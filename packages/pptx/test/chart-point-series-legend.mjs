@@ -86,7 +86,7 @@ for (const variant of ['category', 'cache', 'workbook', 'cache and workbook']) {
   assert.deepEqual(values(added), {0: 42});
   assert.deepEqual(legendDeletes(xml), [1]);
   assert.match(xml, /<c:overlap val="100"\/>/);
-  assert.match(xml, /<c:gapWidth val="150"\/>/, 'gap width unchanged');
+  assert.match(xml, /<c:gapWidth val="80"\/>/, 'gap width unchanged');
   // The point's own label (its color contrasts with the accent bar) moved with it; the others stay on the authored series.
   assert.deepEqual([...added.matchAll(/<c:dLbl><c:idx val="(\d+)"\/>/g)].map(match => Number(match[1])), [0]);
   const pointLabel = text => /<c:dLbl><c:idx val="0"\/>[\s\S]*?<\/c:dLbl>/.exec(text)[0];

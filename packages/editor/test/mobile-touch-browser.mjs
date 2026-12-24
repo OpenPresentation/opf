@@ -428,6 +428,9 @@ async function playground(browser, engine, { width, height }) {
     // A sheet or a menu may still be sliding (a slow machine starts the transition late): measure when nothing moves.
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'), undefined, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(350);
+    // On a phone the closed sheet slides away once at startup, and a busy machine can start that slide after both waits above. Open is at rest
+    // without a transform, closed is at rest when hidden. A sheet that never gets there is still measured, and reported.
+    if (phone) await page.waitForFunction(() => { const style = getComputedStyle(document.querySelector('.inspector')); return document.body.dataset.sheet ? style.transform === 'none' : style.visibility === 'hidden'; }, undefined, { timeout: 30000 }).catch(() => {});
     const report = await page.evaluate(touchAudit);
     assert.ok(report.controls >= 3, `${tag(name)}: found its controls (${report.controls})`);
     const sheetState = await page.evaluate(() => { const node = document.querySelector('.inspector'); const style = getComputedStyle(node); return { sheet: document.body.dataset.sheet ?? null, visibility: style.visibility, transform: style.transform, top: Math.round(node.getBoundingClientRect().top), animations: document.getAnimations().length }; });

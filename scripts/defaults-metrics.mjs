@@ -993,14 +993,15 @@ export function deckMetrics(slides) {
   const darks = slides.map((sl) => sl.dark);
   const switches = darks.slice(1).filter((d, i) => d !== darks[i]).length;
 
-  // recurring page number and fixed eyebrow labels
+  // Recurring page number and fixed eyebrow labels. A page number counts up with the slides (its distance to the slide's index stays the
+  // same), so a chart's value and a list's number that happen to sit at one spot on two slides are none.
   const pn = [];
   for (const sl of slides) {
     for (const r of sl.runs) {
       if (r.text && /^\d{1,3}$/u.test(r.text) && body && r.size <= body * 1.2) {
         const cx = (r.box[0] + r.box[2]) / 2;
         const cy = (r.box[1] + r.box[3]) / 2;
-        if (cx < 140 || cx > sl.width540 - 140 || cy < 80 || cy > 460) pn.push([sl.index, Math.round(cx / 16), Math.round(cy / 16)]);
+        if (cx < 140 || cx > sl.width540 - 140 || cy < 80 || cy > 460) pn.push([sl.index, Math.round(cx / 16), Math.round(cy / 16), Number(r.text) - sl.index]);
       }
     }
   }
@@ -1076,7 +1077,7 @@ export function deckMetrics(slides) {
     rhythm: {
       bg_lum_sd: lums.length > 1 ? rnd(pstdev(lums), 3) : null,
       distinct_bg_colors: clusterColors(slides.map((sl) => [fromHex(sl.bg), 1])).length,
-      page_number_recurrence: rnd(recurrence(pn), 2),
+      page_number_recurrence: rnd(Math.max(0, ...[...new Set(pn.map((mark) => mark[3]))].map((offset) => recurrence(pn.filter((mark) => mark[3] === offset)))), 2),
       eyebrow_fixed_recurrence: rnd(recurrence(eyebrows), 2),
     },
   };

@@ -79,11 +79,12 @@ import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from
 import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, readBackgroundColor} from './background.js';
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
-import {applyBubbleOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
+import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
+import {markLoneLinePoints} from './chart-lone-points.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
@@ -97,7 +98,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartXyPlotInset, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -1344,6 +1345,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       for (const tone of ['dark', 'light']) if (isScrimName(name, toneScrimName(opfSlide, tone))) { images.consumedShapes.add(index); toned = {...imageBackground, appearance: tone}; }
     });
   }
+  // opf#1783: so are its scrims over a gradient background.
+  if (imageBackground?.type === 'gradient') nativeContext.shapes.forEach((shape, index) => {
+    const name = shape['p:nvSpPr']?.['p:cNvPr']?.name;
+    if (typeof name === 'string' && isScrimName(name, scrimName(`slides.${slideIndex}`))) images.consumedShapes.add(index);
+  });
   if (toned) slide.design = {background: toned};
   // RR-96: a slide's own color map override (accents included) is its variant. An override that is the master's map imports nothing, one that is
   // the default map on a dark master is the explicit `light1`.
@@ -3234,11 +3240,11 @@ function pptxColor(value) {
 }
 
 // FR-12: a core IconPaint (a list marker's or a chip's color) as DrawingML color XML: the theme slot it names where the theme holds it
-// (with core's luminance transform), else the literal color (iconColor of src/icons.js).
+// (with core's saturation and luminance transforms), else the literal color (iconColor of src/icons.js).
 function paintXml(paint, context) {
   const value = iconColor(paint, context);
   if (typeof value === 'string') return solidColorXml(value);
-  return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
+  return `<a:schemeClr val="${value.baseColor}">${value.satMod !== undefined ? `<a:satMod val="${Math.round(value.satMod * 1000)}"/>` : ''}${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
 }
 
 // Deck-level background for the slide master, so slides added in PowerPoint match. The written layout already uses bg1, so a theme
@@ -3462,6 +3468,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // Paint order, as in the preview (FA-22 contract): canvas color, the background picture and its overlay, design.watermark,
   // the logo, then the items in core's order: the headings, the placed image blocks at their bands, then the flowed body.
   if (geometry.backgroundImage) await addBackgroundImage(slide, presentation, geometry.backgroundImage, slideIndex, slideContext, context, options);
+  // opf#1783: core's automatic scrims over a gradient no chart text reads on.
+  addScrims(slide, geometry.backgroundScrims, scrimName(`slides.${slideIndex}`), slideIndex, context);
   // RR-34: a captioned image's caption band follows its picture as tagged text boxes linked to the picture by name.
   const drawImage = async (item, itemContext) => {
     const name = await addImageItem(slide, presentation, item, slideIndex, itemContext, options);
@@ -3610,7 +3618,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     // chartTextColor) and adjust shades its authored colors against all of them (or keeps them as written on a picture it cannot measure).
     const chartBackdrop = isChart ? chartItemBackdrop(item, surfaceBackdrop, slideChartText) : undefined;
     const baseContext = item.blockSurface !== undefined ? surfaceContexts[item.blockSurface] ?? slideContext : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
-    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartBackdrop} : baseContext;
+    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartTextBackdrop(item, chartBackdrop, geometry.backgroundScrims ?? geometry.backgroundImage?.scrims)} : baseContext;
     if (item.emphasis && emphasisContext && !emphasisDrawn) {
       emphasisDrawn = true;
       const {box, radius, path: emphasisPath} = geometry.emphasis;
@@ -3754,7 +3762,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     if (source === 'layout' && presentation.design?.[kind] !== undefined) hidden[kind] = 'none';
   }
   const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
-  await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,slideContext,options,slideIndex);
+  await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,{...slideContext,direction:geometry.direction},options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
@@ -4660,12 +4668,17 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   // slide's variant once scheme colors are written), whose fill packaging turns into a linear gradient with alpha stops (attachScrims)
   // unless it is a band of one opacity. It replaces RR-96's 40% scrim of a picture that names its tone, whose name it keeps.
   const tone = isPlainObject(authored) ? authored.appearance : undefined;
-  if (!background.overlay) (background.scrims ?? []).forEach((scrim, index) => {
-    const base = tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), name = index ? `${base} ${index + 1}` : base;
+  if (!background.overlay) addScrims(slide, background.scrims, tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), slideIndex, context);
+  if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
+}
+
+// One native rectangle per scrim, beneath the content.
+function addScrims(slide, scrims, base, slideIndex, context) {
+  (scrims ?? []).forEach((scrim, index) => {
+    const name = index ? `${base} ${index + 1}` : base;
     slide.addShape('rect', { x: scrim.box.x / 96, y: scrim.box.y / 96, w: scrim.box.width / 96, h: scrim.box.height / 96, objectName: name, fill: { color: normalizeHex(scrim.color), transparency: Math.round(100 - scrim.opacity * 100) }, line: { type: 'none' } });
     if (scrim.stops.some(stop => stop.opacity !== scrim.opacity)) (context.scrims[`ppt/slides/slide${slideIndex + 1}.xml`] ??= new Map()).set(name, scrim);
   });
-  if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
 }
 
 // LH-139: the first slide that draws the deck's own picture background (not a slide's) is the media the slide master's picture fill reuses.
@@ -4823,7 +4836,7 @@ function applyChartTextSize(xml, size) {
 // the room for those names out of an outer box, but Keynote leaves none and draws them past the chart frame, cut off ("Cranes" read
 // "ranes"); outside an inner plot both draw them whole. opf#1554: the plot of such a chart ended at the outer box on the sides without axis
 // labels, so its bars were about 5% longer (columns 10% taller) than the preview's, which keeps the value labels' room there.
-function previewPlot(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
+function previewPlot(chart, chartData, layer, valueAxis, region, {scale, secondaryValueAxis, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok) return undefined;
   const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
@@ -4836,12 +4849,28 @@ function previewPlot(chart, chartData, layer, valueAxis, region, {scale, context
   // preview's plot of a bar chart with options, keeps none).
   // (An outer plot area written below a header row is replaced by the preview's plot all the same, opf#1492: Keynote reads a manual box as the
   // inner plot, and cuts the category names of a chart left on the outer box.)
-  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...geometry, box});
+  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(secondaryValueAxis ? {secondaryValueAxis} : {}), ...(layer ? {layer} : {})}, {...geometry, box});
   if (!inset) return undefined;
   const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
   const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
   if (!(right > left && bottom > top)) return undefined;
   return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
+}
+
+// opf#1734: the bubble scale with which PowerPoint draws the preview's bubbles. The preview sizes them by its plot, PowerPoint by the chart's
+// frame, which made them about 15% larger there.
+function bubbleScale(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
+  if (!data.ok) return undefined;
+  const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
+  const language = chartNumberLanguage(chart, deckLanguage);
+  const names = chartData.series.slice(1).map(entry => String(entry.name ?? ''));
+  const inset = chartXyPlotInset(chart, data, names, {valueAxis, ...(layer ? {layer} : {})}, {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})});
+  if (!inset) return undefined;
+  const [radius] = chartBubbleRadii(undefined, 1, box.width - inset.left - inset.right, box.height - inset.top - inset.bottom);
+  return chartBubbleExportScale(radius * 2, box.width, box.height);
 }
 
 // opf#1430: a pie's or doughnut's plot area is the square the preview draws it in (layoutTarget inner), as a doughnut's and a pie's beside
@@ -5051,7 +5080,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors, scale};
   }
   if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
-  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and muted, each a theme color
+  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and neutral, each a theme color
   // where the name points at a scheme slot, as the preview draws them.
   if (stockChart) {
     const fillOf = (name, fallback) => {
@@ -5059,7 +5088,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       const reference = schemeColorValue(name, `#${hex}`, context);
       return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
     };
-    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
+    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('neutral', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
   }
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {
@@ -5115,12 +5144,17 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
   // names stand at the low edge, outside the inner plot (Keynote reads them so too).
   if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
-    && (layerXml.layout.plot || (chartData.type === 'bar' && layerXml.options.valAxisHidden === true && chartOptions.dataLabels)
-      // opf#1513: a chart with a legend option has no header row (the author chose its legend), so no plot area of core's: it is the preview's.
-      // Only where the option shows a legend: a chart with `legend: "none"` keeps the plot it had (PowerPoint's own for a column chart
-      // without labels), which the reference Name measurement of scripts/native-acceptance was taken with (its export is pinned there).
-      || (chartData.type === 'bar' && typeof chart?.legend === 'string' && chart.legend !== 'none'))) {
+    // opf#1277: with or without a header row or a legend, whatever its options. One chart is left out: a column or bar chart with
+    // `legend: "none"` and no data labels keeps PowerPoint's own plot, which the reference Name measurement of scripts/native-acceptance was
+    // taken with (its export is pinned there; opf#1536).
+    && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
+    if (plotBox) layerXml.layout.plot = plotBox;
+  }
+  // opf#1563: so has a combo chart, whose outer or automatic plot PowerPoint sized itself, and below which Keynote drew the category names.
+  // (A Pareto chart drawn as a combo keeps its own axes, which core does not compose.)
+  else if (!layerXml.layout.plot?.target && chartData.combo && !chartData.paretoCombo && chartLayout?.valueAxis) {
+    const plotBox = previewPlot(chart, chartData, layer, chartLayout.valueAxis, region, {scale, secondaryValueAxis: chartLayout.secondaryValueAxis, context, options, presentation});
     if (plotBox) layerXml.layout.plot = plotBox;
   }
   // opf#1430: a pie or doughnut has the preview's square (circularPlot).
@@ -5159,11 +5193,16 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     const key = chart.legend === 'left' ? pad : frameW - pad - drawn;
     // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
     // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
-    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - 6.5 * k), 2 * (frameW - key - nameWidth - 19.5 * k)));
-    const width = nameWidth + 26 * k + slack, left = key - 6.5 * k - slack / 2;
+    // A combo chart's keys are as wide as its line's, 26 px at every text size, 5 px inside the entry and 4 px before the name: an entry needs
+    // 1.0115 x the name and 36 px (PowerPoint 16.0 build 20625). In the narrower box a name was broken and the next one left out.
+    const [before, room] = chartData.combo ? [5, 38] : [6.5 * k, 26 * k];
+    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - before), 2 * (frameW - key - nameWidth - room + before)));
+    // (The wider key moves the box in from the right edge where the preview's legend leaves no room for it.)
+    const width = Math.min(frameW, nameWidth * (chartData.combo ? 1.0115 : 1) + room + slack), left = Math.max(0, Math.min(key - before - slack / 2, frameW - width));
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
+  if (chartData.spec.bubble) context.chartHeadings.get(objectName).bubbleScale = bubbleScale(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
   // A scatter chart's X values and a stack's invisible offset are not legend entries.
   const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
   const chartOptionsXml = {
@@ -5874,10 +5913,11 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     // Logical alignment (RR-05): a right-to-left line starts at the right edge; furniture and metrics pass physical alignments and report no line directions.
     const placed=fit.placement?.lines[index],alignment=placed?.alignment??physicalAlignment(fit.alignments?.[index]??fit.placement?.alignment??config.align??context.contentAlignment??'left',fit.directions?.[index]),factor=alignment==='right'?1:alignment==='center'?.5:0;
     const sourceLine=fit.sourceLines?.[index],boundary=sourceLine?{boundary:sourceLine.boundary,separator:String(text).slice(sourceLine.end,sourceLine.nextStart)}:{};
+    const rtlDeck=!!fit.directions||context.direction==='rtl';
     const headingLine=(config.headingLines?.offset??0)+index,headingJoin=config.headingLines?.join&&index===fit.lines.length-1,headingBoundary=headingJoin?config.headingLines.join:boundary;
     // opf#1493: a left-to-right line of a text block or a heading is written without the whitespace that hangs at its soft wrap (droppedHang);
     // its tag keeps the whitespace as the soft boundary's separator, so import joins the lines as they were authored.
-    const dropped=(config.heading||config.sourceText)&&!headingJoin&&!link?.href&&!config.hyperlink&&sourceLine?.boundary==='soft'?droppedHang(line,{hang:placed?placed.hang:sourceLine.hang,rtlDeck:!!fit.directions}):'',written=dropped?line.slice(0,-dropped.length):line;
+    const dropped=(config.heading||config.sourceText)&&!headingJoin&&!link?.href&&!config.hyperlink&&sourceLine?.boundary==='soft'?droppedHang(line,{hang:placed?placed.hang:sourceLine.hang,rtlDeck:rtlDeck}):'',written=dropped?line.slice(0,-dropped.length):line;
     const droppedBoundary=value=>dropped?{...value,separator:dropped+(value.separator??'')}:value;
     const objectName=config.heading?`OPF heading ${config.path} line ${headingLine}`:config.timeline?`OPF timeline ${config.timeline.group} part ${config.timeline.part} line ${index}`:config.quote?`OPF quote ${config.quote.group} part ${config.quote.part} line ${index}`:config.sourceText?`OPF text ${config.path} line ${index}`:config.objectName?`${config.objectName} line ${index}`:undefined;
     if(config.imageCallout)context.imageCalloutTags.set(objectName,{v:1,...config.imageCallout,role:'text',line:index,count:fit.lines.length,...boundary});
@@ -5892,7 +5932,7 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     else if(config.sourceText)context.plainTextTags.set(objectName,{v:1,group:config.path,line:index,count:fit.lines.length,...droppedBoundary(boundary)});
     // PowerPoint counts the whitespace at the end of a paragraph in its alignment: a line whose whitespace hangs at a soft wrap is
     // anchored that much past its glyphs (core's placement does it for a placed line, TextLineSource.hang for one it did not place).
-    const anchor=paragraphAnchor({placed,line:sourceLine,text:line,box,factor,directions:fit.directions,index,dropHang:dropped!==''});
+    const anchor=paragraphAnchor({placed,line:sourceLine,text:line,box,factor,directions:fit.directions,index,dropHang:dropped!=='',rtlDeck});
     const area=placed?{x:(anchor-box.width*factor)/96,y:(placed.baseline-fit.fontSize)/96,w:box.width/96,h:placed.height/96}:{x:(anchor-box.width*factor)/96,y:(box.y+index*fit.lineHeight)/96,w:box.width/96,h:fit.lineHeight/96};
     // opf#1415: a linked line (a footer social account) is a text box whose whole text is the link, so the link is the shape's click link
     // (a:hlinkClick in its p:cNvPr, linkShapeBlocks): PowerPoint underlines every run that is a link, and the preview draws this line in
@@ -7540,7 +7580,7 @@ async function normalizePptxZip(entries, context) {
       else if(heading!==undefined)writeChartCategoryHeading(entries,chartPart,heading);
       // LH-81: the header caption, legend and plot area at the positions core gave them.
       if(layerLayout)entries[chartPart]=encodeText(applyChartLayerLayout(decodeText(entries[chartPart]),layerLayout));
-      entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec),context.chartHeadings.get(name).rings)));
+      entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec,context.chartHeadings.get(name)),context.chartHeadings.get(name).rings)));
       // 0.38: a stock chart's line group becomes its c:stockChart (src/chart-stock.js).
       const {stock}=context.chartHeadings.get(name);
       if(stock)entries[chartPart]=encodeText(applyStockConstruct(decodeText(entries[chartPart]),stock));
@@ -7564,6 +7604,7 @@ async function normalizePptxZip(entries, context) {
       entries[chartPart]=encodeText(applyChartTextSize(decodeText(entries[chartPart]),textSize));
       // 0.38: a bubble chart's fills at the chart designer's opacity, after the highlight and theme colors (src/chart-xy.js).
       if(spec?.bubble)entries[chartPart]=encodeText(applyBubbleOpacity(decodeText(entries[chartPart]),highlight));
+      if(spec?.radarStyle==='filled')entries[chartPart]=encodeText(applyFilledRadarOpacity(decodeText(entries[chartPart])));
       // RR-35: data labels last, so their own text colors (contrast inside a mark) are not normalized away.
       const {options:chartOptions,kind:optionKind,pointCount}=context.chartHeadings.get(name);
       // LH-92: a pie drawn as nested rings (LH-60) labels inside its rings, as a doughnut does: no c:dLblPos (a doughnut has none) and the
@@ -7634,7 +7675,7 @@ async function normalizePptxZip(entries, context) {
   // on one line, as the preview draws it (chart-options.js noWrapDataLabels).
   for(const part of Object.keys(entries)){
     if(!/^ppt\/charts\/chart\d+\.xml$/.test(part))continue;
-    const xml=decodeText(entries[part]),ordered=orderChartSeries(noWrapDataLabels(xml));
+    const xml=decodeText(entries[part]),ordered=orderChartSeries(markLoneLinePoints(noWrapDataLabels(xml)));
     if(ordered!==xml)entries[part]=encodeText(ordered);
   }
   applyChartFonts(entries,context.chartFonts,parseRelationships);

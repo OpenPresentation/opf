@@ -431,19 +431,6 @@ _No named properties._
 
 _No named properties._
 
-#### CompositionPadding
-
-- Type: `object`
-- Required fields: none
-- Purpose: One inset per side, as a fraction of the container short edge. The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the default, 0.08. A slide's composition overrides the sides it names, one by one. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `top` | no | `number` | The inset above. On a slide it places the headings, and half of it sets where the header band sits. |
-| `bottom` | no | `number` | The inset below. On a slide it ends the body, and half of it sets where the footer band sits. |
-| `start` | no | `number` | The inset on the side the deck starts on: the left in a left-to-right deck, the right in a right-to-left one. On a slide it bounds the headings, the body and the header and footer zones. |
-| `end` | no | `number` | The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one. |
-
 #### Composition
 
 - Type: `object`

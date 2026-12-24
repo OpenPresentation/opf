@@ -13,6 +13,7 @@ import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { slideAdvance, slideClips } from './playback.js';
+import { splitWords } from './split-words.js';
 import { type DesignOverride, designPrecedence as precedence, keepOperations, LEGACY_PRECEDENCE_KEYS } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
@@ -25,6 +26,7 @@ import {
 	centeredBodyRule,
 	layoutMonotonyRule,
 	textShrunkRule,
+	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	tightSpacingRule,
 	designPrecedenceRule,
@@ -123,6 +125,28 @@ const textShrunk: ValidationRule = {
 				message: `The ${worst.item.field === 'items' || worst.item.field === 'bullets' ? 'list' : worst.item.field} is fitted at ${sizePx} px, ${Math.round(worst.ratio * 100)}% of its ${worst.role} px starting size (reference slide); the slide is likely too dense.${others}`,
 				help: 'Split the slide (opf paginate), move detail to the speaker notes, or shorten the text so it can be drawn nearer its role size.',
 				measured: { sizePx, rolePx: worst.role, ratio: round(worst.ratio, 2), minimumRatio: SHRUNK_RATIO, blocks: count },
+			});
+		}
+	},
+};
+
+// ------------------------------------------------------------------ word-split
+
+/** OPF 0.38.2: a word or figure cut by a line break. One finding per slide, at the first one. */
+const wordSplit: ValidationRule = {
+	info: wordSplitRule,
+	run(context) {
+		for (const slide of context.slides) {
+			const found = slide.composition?.items.flatMap(splitWords) ?? [];
+			const first = found[0];
+			if (!first) continue;
+			const more = found.length > 1 ? ` ${found.length - 1} more text${found.length === 2 ? '' : 's'} on this slide ${found.length === 2 ? 'has' : 'have'} a split word.` : '';
+			context.report(wordSplitRule, {
+				path: pointerOfDotted(first.path),
+				slide,
+				message: `'${first.word}' does not fit on a line and is split as '${first.parts[0]}' and '${first.parts[1]}'.${more}`,
+				help: 'Give the block more width (fewer blocks side by side, a stacked layout), set a smaller size, or use a shorter word.',
+				measured: { splits: found.length },
 			});
 		}
 	},
@@ -330,7 +354,7 @@ const layoutMonotony: ValidationRule = {
 	},
 };
 
-/** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
+/** In report order: text-shrunk, word-split, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
 /**
  * OPF 0.38: a deck's or theme's design value that a layout record overrides on some slides (design-precedence.ts): one finding per key,
  * value and record, listing its slides.
@@ -397,4 +421,4 @@ const slideTiming: ValidationRule = {
 		}
 	},
 };
-export const layoutFindingRules: ValidationRule[] = [slideTiming, textShrunk, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];
+export const layoutFindingRules: ValidationRule[] = [slideTiming, textShrunk, wordSplit, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

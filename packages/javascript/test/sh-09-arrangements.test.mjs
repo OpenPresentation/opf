@@ -143,12 +143,13 @@ test('nothing an arrangement does not draw, and nothing its designs cannot hold 
   assert.equal(composeSlide({ layout: 'list', title: 'T', items: ['A', 'B'] }, { layout: gallery.layouts.list }).arrangements, undefined, 'no arrangement region');
 });
 
-test('the paint: nodes in the primary outlined in the background, text readable on the primary, the diamond the primary lightened 80%', () => {
-  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast, applyColorTransform);
+test('the paint: nodes in the primary outlined in the background, text readable on the primary, the diamond a soft tint of the primary, 80% lighter', () => {
+  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast);
   assert.deepEqual([paint.fill.slot, paint.line.slot, paint.text.slot, paint.background.slot], ['accent1', 'bg1', 'bg1', 'accent1']);
   assert.deepEqual([paint.background.lumMod, paint.background.lumOff], [20000, 80000]);
-  assert.equal(paint.background.hex, applyColorTransform('#1F6FB2', { lumMod: 20000, lumOff: 80000 }));
-  assert.equal(arrangementPaint('#F5D547', '#FFFFFF', '#111111', colorContrast, applyColorTransform).text.slot, 'tx1', 'dark text on a light primary');
+  assert.equal(paint.background.hex, '#D2E2F0', '80% of the way to white');
+  assert.ok(paint.background.satMod < 100000, 'less saturated than the primary, not neon');
+  assert.equal(arrangementPaint('#F5D547', '#FFFFFF', '#111111', colorContrast).text.slot, 'tx1', 'dark text on a light primary');
 });
 
 test('the SmartArt domain names why an instance stays native shapes', () => {

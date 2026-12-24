@@ -341,6 +341,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
+| [`opf/word-split`](#opfword-split) | Layout | warning | composition | A word or a number does not fit on one line and is split in the middle. |
 | [`opf/title-slide-style-ignored`](#opftitle-slide-style-ignored) | Layout | info | composition | A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`. |
 | [`opf/design-precedence`](#opfdesign-precedence) | Layout | info | structure | A deck's or theme's design value does not reach some slides, because their layout record sets the key itself. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
@@ -361,6 +362,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/metric-data-empty`](#opfmetric-data-empty) | Content | warning | structure | A metric's data link gives no value. |
 | [`opf/metric-data-delta`](#opfmetric-data-delta) | Content | warning | structure | A metric's change cannot be computed. |
 | [`opf/metric-unit-repeated`](#opfmetric-unit-repeated) | Content | warning | structure | A metric's unit is already printed by its number format. |
+| [`opf/number-format-scale`](#opfnumber-format-scale) | Content | warning | structure | A number format ends its digits with commas that do not scale the number. |
 | [`opf/metric-format-unscaled`](#opfmetric-format-unscaled) | Content | warning | structure | A metric's number format prints K, M or B without scaling the number. |
 | [`opf/datasource-credentials`](#opfdatasource-credentials) | Content | warning | structure | A data source holds a credential. |
 | [`opf/dataset-stale`](#opfdataset-stale) | Content | warning | structure | A dataset is older than its data source says it should be. |
@@ -541,7 +543,7 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 
 Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
 
-**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card's corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card's shape, read from the slide, its layout record, the deck or the theme, is not `roundRect`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1024,7 +1026,7 @@ Default severity: **warning**. Cost: composition. Text color has too little cont
 
 Default severity: **info**. Cost: composition. Text sits on a background picture: a note when core draws its automatic scrim behind it, a warning when the text is too faint over every color the picture can show, otherwise its contrast cannot be guaranteed.
 
-**Why.** Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture.
+**Why.** Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture. A chart's text on a picture without an overlay, text on a surface whose picture has none, and a chip whose color was chosen for the slide's background color while a picture without an overlay covers it, each get a note of their own.
 
 **Basis.** WCAG 2.2 SC 1.4.3 Contrast (Minimum), level AA
 
@@ -1078,7 +1080,7 @@ Default severity: **warning**. Cost: composition. The order content is read diff
 
 **Basis.** WCAG 2.2 SC 1.3.2 Meaningful Sequence, level A (PowerPoint: "Check reading order")
 
-**Approximations.** Compares the composed content order with a visual order recomputed from the composed boxes: items whose vertical centers fall in the same row are ordered along the reading direction (a right-to-left deck is checked by rows only), rows from top to bottom. A block is one unit (RR-105): blocks are ordered by the boxes that hold them, and a group's own items are read, in their own visual order, before the next block, so cards side by side (a picture over a name) read card by card. Headings are expected first. Content drawn entirely above the title, over the columns of the title, is reported; content in a column beside the title is read after it. Free-form overlap is not analyzed. On a slide with a template layout (OPF 0.19) the expected order is the binding order instead (the regions in reading order, then the blocks of each region), and items outside a region (placed images, the row below the grid) are not compared.
+**Approximations.** Compares the composed content order with a visual order recomputed from the composed boxes: items whose vertical centers fall in the same row are ordered along the reading direction (a right-to-left deck is checked by rows only), rows from top to bottom. A block is one unit (RR-105): blocks are ordered by the boxes that hold them, and a group's own items are read, in their own visual order, before the next block, so cards side by side (a picture over a name) read card by card. Headings are expected first. Content drawn entirely above the title, over the columns of the title, is reported, except a picture across the top edge of a slide taller than it is wide, where the picture of a cover goes; content in a column beside the title is read after it. Free-form overlap is not analyzed. On a slide with a template layout (OPF 0.19) the expected order is the binding order instead (the regions in reading order, then the blocks of each region), and items outside a region (placed images, the row below the grid) are not compared.
 
 ### `opf/link-text`
 
@@ -1297,6 +1299,16 @@ Default severity: **info**. Cost: composition. Text is fitted far below its role
 
 **Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.titleSlide.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
 
+### `opf/word-split`
+
+Default severity: **warning**. Cost: composition. A word or a number does not fit on one line and is split in the middle.
+
+**Why.** Text wraps between words. A word wider than its column is cut between two letters instead, which reads as a mistake ("Bottleneck" over "s", "27" over "%"). It happens where blocks stand side by side in narrow columns, most of all on a slide taller than it is wide.
+
+**Basis.** The line breaks composeSlide computed: a soft break between two letters or digits of one word, or inside a figure or between a figure and its sign.
+
+**Approximations.** Reads titles, text, lists and the parts of metrics, quotes and timelines, with the fonts the check measures with. Code, tables, charts and diagrams are not read. A break after a hyphen, an at sign or a full stop inside a long address is not reported, nor is text in a script written without spaces (Chinese, Japanese, Thai). One finding per slide, at the first split word (`measured.splits` counts the texts with one).
+
 ### `opf/title-slide-style-ignored`
 
 Default severity: **info**. Cost: composition. A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`.
@@ -1482,6 +1494,14 @@ Default severity: **warning**. Cost: structure. A metric's unit is already print
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/number-format-scale`
+
+Default severity: **warning**. Cost: structure. A number format ends its digits with commas that do not scale the number.
+
+**Why.** In Excel each comma after the last digit divides the number by 1,000, so `0.0,,"M"` shows 1284500 as 1.3M. OPF does not scale a number by its format: the commas are printed or dropped and the full number is drawn beside the letter.
+
+**Basis.** Excel number format codes, as far as OPF supports them
+
 ### `opf/metric-format-unscaled`
 
 Default severity: **warning**. Cost: structure. A metric's number format prints K, M or B without scaling the number.
@@ -1642,7 +1662,7 @@ Default severity: **warning**. Cost: structure. An inline narrative duration ran
 
 Default severity: **warning**. Cost: structure. An authored chart color cannot be resolved.
 
-**Why.** `chart.colors`, `chart.highlight.color` and `chart.highlight.mutedColor` take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color or the default muted color is drawn instead of what was written.
+**Why.** `chart.colors`, `chart.highlight.color`, `chart.highlight.mutedColor` and the `stroke` of a reference line or error bars take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color, the default muted color or the default line color is drawn instead of what was written.
 
 **Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable, a lighter or darker transform) against the slide's scheme and variables.
 

@@ -104,15 +104,22 @@ that is not a fragment makes it `opf/icon-invalid`, as does text that is not wel
 
 ## Colors
 
-The chip is a light tint of the primary (its luminance times 20% plus 80%, PowerPoint's "Lighter 80%") with the glyph in the primary;
+The chip is a light tint of the primary (the primary mixed with 75% white) with the glyph in the primary;
 on a dark slide or the emphasis surface the inverse, a primary chip with the glyph in the scheme color that reads best on it. A glyph
 under 3:1 against its chip takes the text color. Core computes the colors (`iconColors`); both engines draw core's.
 
-A solid chip on a dark slide or on an icon card, and a list's number chip (`numbering[].chip`), is measured against its ground (#1626,
+A solid chip on a dark slide or on an icon card is measured against its ground (#1626,
 `groundChipColors`): its default fill is the primary where it reads 3:1 against the slide's background (or the card), else the ground's
-text color, so a chip on a background in the primary's own color does not vanish; its glyph or number is the primary where it reads 4.5:1
+text color, so a chip on a background in the primary's own color does not vanish; its glyph is the primary where it reads 4.5:1
 on the chip, else the scheme color that reads best there. Every default is a scheme slot (the export writes `accent1`, `tx1` or `bg1`); an
 explicit `fill` or `color` is kept. The ground is a color: on a picture background without an overlay, set the chip's `fill`.
+
+A list's number badge (`numbering[].chip`) is soft by default and matched to its ground, the slide's background or the card, group or
+region behind the list (#1698, `numberBadgeColors`). On a light ground it is the pale tint above with the number in the primary, darkened
+where it does not read 4.5:1. On a dark ground it is the primary, lightened or darkened to a muted tone a little lighter than the ground, with
+a light number; on a ground of middle lightness, where no such tone holds a readable number, it is the pale tint.
+Where neither stands off the ground it is the solid chip above. Tints and tones are the primary with luminance and saturation transforms
+(a vivid primary is muted, so its badge does not glow), so they recolor with the theme. An explicit `fill` or `color` is kept.
 
 ## Chips (FR-12)
 

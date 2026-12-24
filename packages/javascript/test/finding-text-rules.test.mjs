@@ -71,7 +71,7 @@ const GOLDEN = {
   "duplicate-slide-title": ["Slides 1 and 3 share the title `results`.", "give one of them a title that tells it apart, so people can find each slide by title."],
   "link-text": ["The link text `click here` doesn't say where it goes.", "say what is at https://example.com/report, for example the page or file name."],
   "chart-color-contrast-kept": ["Chart color 2 (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`); it is drawn as written, under the 3:1 a chart mark needs.", "pick a color with at least 3:1 contrast against `#011842`, or set `colorContrast` to `adjust`."],
-  "chart-color-contrast-adjust": ["Chart color 2 (`#7B241C`) is drawn as `#7B241C` (`colorContrast`: `adjust`) and has 1.3:1 contrast against the background under the chart (`#445471`); no one shade reaches 3:1 on every part of it and keeps the series apart, so it is drawn as written.", "pick a color with at least 3:1 contrast against every part of the background under the chart, or remove `colors` to use the palette."],
+  "chart-color-contrast-adjust": ["Chart color 2 (`#7B241C`) is drawn as `#7B241C` (`colorContrast`: `adjust`) and has 1.1:1 contrast against the background under the chart (`#313E4C`); no one shade reaches 3:1 on every part of it and keeps the series apart, so it is drawn as written.", "pick a color with at least 3:1 contrast against every part of the background under the chart, or remove `colors` to use the palette."],
   "chart-color-contrast-picture": ["The chart's colors can't be checked for contrast: it sits on a picture, so `colorContrast`: `adjust` draws them as written.", "give the picture a whole-frame overlay, or put the chart on a solid or gradient surface, and check the chart on the picture yourself until then."],
   "chart-color-contrast-highlight": ["The highlight color (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`); it is drawn as written, under the 3:1 a chart mark needs.", "pick a color with at least 3:1 contrast against `#011842`, or set `colorContrast` to `adjust`."],
   "chart-text-alternative": ["The chart on slide 1 has no text alternative.", "write the message it carries in `alt`, or add text beside it that states what it shows."],
@@ -124,11 +124,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 156 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 158 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 156);
+	assert.equal(RULE_IDS.length, 158);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

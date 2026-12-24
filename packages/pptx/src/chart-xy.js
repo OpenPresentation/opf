@@ -18,7 +18,7 @@
 //                              its text (c:tx c:rich, c:showCatName 1 marks it as the name) in the series' c:dLbls; a highlighted
 //                              point's label in its highlight color, and with `dataLabels.marks` 'highlighted' only the highlighted
 //                              points (a plain scatter keeps PowerPoint's own labels and deletes the others: deleteUnmarkedLabels).
-import {CHART_BUBBLE_MUTED_OPACITY, CHART_BUBBLE_OPACITY, CHART_BUBBLE_SCALE, CHART_CONNECTED_MARKER_SIZE, chartLabelText, formatChartLabelNumber, formatDataNumber} from '@openpresentation/opf/composition';
+import {CHART_FILLED_RADAR_OPACITY, CHART_BUBBLE_MUTED_OPACITY, CHART_BUBBLE_OPACITY, CHART_BUBBLE_SCALE, CHART_CONNECTED_MARKER_SIZE, chartLabelText, formatChartLabelNumber, formatDataNumber} from '@openpresentation/opf/composition';
 
 const escapeXml = value => String(value).replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[char]));
 const NO_LINE = '<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>';
@@ -39,14 +39,15 @@ function seriesSpPr(ser) {
 
 /**
  * Rewrite the generated scatter or bubble group of an XY chart part for its type `spec` (src/chart-types.js): a plain scatter keeps
- * markers without a line (c:scatterStyle marker), a connected scatter takes its line and markers, a bubble chart its scale.
+ * markers without a line (c:scatterStyle marker), a connected scatter takes its line and markers, a bubble chart its scale
+ * (`bubbleScale`, core chartBubbleExportScale).
  */
-export function applyXyConstruct(xml, spec) {
+export function applyXyConstruct(xml, spec, bubbleScale = CHART_BUBBLE_SCALE) {
   if (spec?.bubble) {
     return xml.replace(/<c:bubbleChart>[\s\S]*?<\/c:bubbleChart>/, group => {
       const withoutScale = group.replace(/<c:(bubbleScale|showNegBubbles|sizeRepresents) val="[^"]*"\/>/g, '');
       const at = withoutScale.indexOf('<c:axId ');
-      return `${withoutScale.slice(0, at)}<c:bubbleScale val="${CHART_BUBBLE_SCALE}"/><c:showNegBubbles val="0"/><c:sizeRepresents val="area"/>${withoutScale.slice(at)}`;
+      return `${withoutScale.slice(0, at)}<c:bubbleScale val="${bubbleScale}"/><c:showNegBubbles val="0"/><c:sizeRepresents val="area"/>${withoutScale.slice(at)}`;
     });
   }
   if (!spec?.lines) return xml.replace(/<c:scatterStyle val="[^"]*"\/>/, '<c:scatterStyle val="marker"/>');
@@ -84,7 +85,7 @@ export function applyBubbleOpacity(xml, plan) {
     let index = 0;
     return group.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
       const series = index++;
-      const mutedSeries = plan ? plan.seriesColor(series) === plan.muted : false;
+      const mutedSeries = plan ? !plan.marks.series[series] && !plan.marks.relatedSeries?.[series] : false;
       const own = seriesSpPr(ser);
       let out = ser;
       if (own) {
@@ -93,12 +94,23 @@ export function applyBubbleOpacity(xml, plan) {
       }
       return out.replace(/<c:dPt>([\s\S]*?)<\/c:dPt>/g, (point, inner) => {
         const row = Number(/<c:idx val="(\d+)"\/>/.exec(inner)?.[1]);
-        const muted = plan ? plan.markColor(series, row) === plan.muted : false;
+        const muted = plan ? ![plan.accent, plan.related].includes(plan.markColor(series, row)) : false;
         const fill = fillOf(inner);
         return fill ? point.replace(fill, withAlpha(fill, percent(muted ? CHART_BUBBLE_MUTED_OPACITY : CHART_BUBBLE_OPACITY))) : point;
       });
     });
   });
+}
+
+/** A filled radar's series: the fill at core's CHART_FILLED_RADAR_OPACITY inside an outline of the series color, as the preview draws it. */
+export function applyFilledRadarOpacity(xml) {
+  return xml.replace(/<c:radarChart>[\s\S]*?<\/c:radarChart>/, group => !group.includes('<c:radarStyle val="filled"/>') ? group : group.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
+    const own = seriesSpPr(ser), fill = own && fillOf(own.xml);
+    if (!fill) return ser;
+    const line = `<a:ln w="25400" cap="rnd">${fill}<a:round/></a:ln>`;
+    const properties = own.xml.replace(/<a:ln\b[\s\S]*?<\/a:ln>|<a:ln\b[^>]*\/>/, '').replace(fill, () => `${withAlpha(fill, percent(CHART_FILLED_RADAR_OPACITY))}${line}`);
+    return ser.slice(0, own.at) + properties + ser.slice(own.end);
+  }));
 }
 
 function textProperties(paint, size, font) {

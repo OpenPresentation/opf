@@ -82,6 +82,12 @@ const textOnImage: RuleText = (finding) => {
       message: `Text sits on this picture, so a scrim at ${num(scrim * 100)}% is drawn behind it to keep it readable${needed !== undefined ? ` at ${num(needed)}:1` : ""}.`,
       next: `nothing is needed; to choose your own scrim, set the background's ${code("overlay")}, or ${code('overlay: "none"')} to show the picture without one.`,
     };
+  if (/^The chart's text/.test(finding.message))
+    return { message: "The chart's text sits on a picture, so its contrast can't be measured.", next: `add a full-frame ${code("overlay")} to the picture, or put the chart on a card or a solid surface.` };
+  if (/^The text on this picture surface/.test(finding.message))
+    return { message: "The text on this surface sits on its picture, so its contrast can't be measured.", next: `add a full-frame ${code("overlay")} to the surface, or check the text on the picture yourself.` };
+  if (/^The chip's color/.test(finding.message))
+    return { message: "This chip's color was chosen for the slide's background color, not for the picture behind it.", next: `set the chip's ${code("fill")}, or add a full-frame ${code("overlay")} to the background image.` };
   return {
     message: `Contrast over this picture can't be measured${ratio !== undefined && needed !== undefined ? `: against the lightest or darkest possible pixels it is as low as ${num(ratio, 1)}:1, and ${num(needed)}:1 is needed` : ""}.`,
     next: `add a full-frame ${code("overlay")} to the background image, so the text stays readable on any picture.`,
@@ -190,6 +196,14 @@ const chartColorLabel = (finding: Finding, helpers: Parameters<RuleText>[2]) => 
 };
 
 const chartColorUnresolved: RuleText = (finding, _context, helpers) => {
+  const stroke = match(finding.message, /^(The stroke color of (?:error bars|reference line) \d+) \(/)?.[1];
+  if (stroke) {
+    const value = helpers.valueAt(helpers.segments);
+    return {
+      message: `${stroke}${isText(value) ? ` (${code(value)})` : ""} can't be resolved, so the default line color is used.`,
+      next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
+    };
+  }
   const { shown, muted, highlight, label } = chartColorLabel(finding, helpers);
   return {
     message: `${label} (${code(shown)}) can't be resolved, so ${muted ? "the default muted color" : highlight ? "the primary color" : "the palette color of that position"} is used.`,
@@ -505,6 +519,16 @@ const textShrunk: RuleText = (finding) => {
   };
 };
 
+const wordSplit: RuleText = (finding) => {
+  const parts = match(finding.message, /^'(.+?)' does not fit on a line and is split as '(.+?)' and '(.+?)'\./);
+  if (!parts) return undefined;
+  const more = (measuredNumber(finding, "splits") ?? 1) - 1;
+  return {
+    message: `"${parts[1]}"${onSlide(finding)} does not fit on a line and is split as "${parts[2]}" and "${parts[3]}"${more > 0 ? ` (and ${more} more text${more === 1 ? "" : "s"})` : ""}.`,
+    next: "give the block more width (fewer blocks side by side), set a smaller size, or use a shorter word.",
+  };
+};
+
 const variableOverflow: RuleText = (finding) => {
   const id = match(finding.message, /^'([a-z][a-z0-9-]*)'/)?.[1];
   if (!id) return undefined;
@@ -689,6 +713,11 @@ const metricUnitRepeated: RuleText = (finding) => ({
 const metricFormatUnscaled: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "write that format, or write the value in the unit the format prints.",
+});
+
+const numberFormatScale: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: `write the value in the unit to show, such as 1.3 with ${code('0.0"M"')}, or use a metric with the format ${code("short")}. Quote a comma that is text.`,
 });
 
 const chartMappingAdapted: RuleText = (finding) => ({
@@ -953,6 +982,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/metric-data-empty": metricDataEmpty,
   "opf/metric-data-delta": metricDataDelta,
   "opf/metric-unit-repeated": metricUnitRepeated,
+  "opf/number-format-scale": numberFormatScale,
   "opf/metric-format-unscaled": metricFormatUnscaled,
   "opf/chart-highlight-adapted": chartHighlightAdapted,
   "opf/table-color-scale-no-data": tableColorScaleNoData,
@@ -984,6 +1014,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
+  "opf/word-split": wordSplit,
   "opf/title-slide-style-ignored": titleSlideStyleIgnored,
   "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,

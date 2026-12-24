@@ -54,7 +54,8 @@ A layout with a title and a row of two regions, the most common shape of the bui
 
 The record's `direction` is omitted, so it is `column`: the title on top, then one entry, a split whose own `direction` is
 `row`. A split has no name; it is a place to put regions the other way. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. A record can
-describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout.
+describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout. On a slide taller than it is wide a `row` is
+stacked: see [Slides taller than wide](slide-sizes.md#slides-taller-than-wide).
 
 `hero` nests the other way, with sizes: a row of a text column (the title, the lead and the body) and a
 picture two thirds as wide, bled to the slide's edges. A heading region may sit inside a split.
@@ -253,7 +254,7 @@ Pictures shown whole and videos follow the anchor too (WI-3). A picture with `fi
 block's own, or `auto` that resolves to contain: LH-104, the `image` layout's default) takes a frame of its own proportions, as wide as its cell allows and centered across, and sits at the region's
 anchor down the cell, so a landscape picture beside text starts on the text's first line instead of floating in the middle of
 a tall cell. A video draws in a 16:9 frame, the largest that fits its cell, placed the same way. A frame the block shapes with
-`aspectRatio` or a circle stays centered, and `cover` and `stretch` fill the cell. `image-beside` and `logos` write
+`aspectRatio` or a circle follows the anchor too, unless the picture is alone on its slide, and `cover` and `stretch` fill the cell. `image-beside` and `logos` write
 `anchor: { "y": "middle" }` on their media regions to keep their centered look. A region's `anchor.x` places such a picture, a video or an embed side to side (`start`, `center`, `end`; without it the picture is centered).
 
 ### Second treatments (DD-09)
@@ -559,7 +560,7 @@ subtitle rule below draws first, then the full title rule under it; a line betwe
 
 The 0.37 keys moved: `titleAlignment` is `title.align`, `titlePosition` is `title.position`, and a layout's title region
 `rule: true` is the record's `design.title.rule: "above"`. `opf fix` moves each of them (the fix `move-to-title`); an embedded copy
-of a gallery record is replaced with the current record (`use-current-record`). A layout record's `titleAlignment: "start"` is removed
+of a gallery record from 0.35 to 0.37 keeps its own values, written in the new keys (`move-title-keys`), so its slides draw as they did. A layout record's `titleAlignment: "start"` is removed
 rather than moved: in 0.37 a record's design was the lowest level, so its `start` (the engine default) never beat the deck or the
 theme, and a record's `title.align` now does. Where a 0.37 deck or theme `titlePosition` beat a layout record that sets another
 position (`cycle`, `matrix` and `vertical-process` set `start`), `opf fix` writes the old value on that slide, so it draws as it

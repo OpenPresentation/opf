@@ -516,6 +516,20 @@ export function applyLuminance(hex: string, lumMod = 100000, lumOff = 0): string
 }
 
 /**
+ * A tint of `hex`: the color mixed with white by `share` (0 to 1), as the DrawingML transforms that make it. A luminance transform alone
+ * (`lumMod`, `lumOff`) keeps the HSL saturation, so a dark saturated color turns neon as it gets lighter (#046B56 to #0EFBCB); lowering the
+ * saturation too (`satMod`) gives the plain mix a designer expects, and PowerPoint computes the same color from the theme's slot.
+ */
+export function softTint(hex: string, share: number): { hex: string; satMod: number; lumMod: number; lumOff: number } {
+  const lumMod = Math.round((1 - share) * 100000), lumOff = Math.round(share * 100000), channels = opaqueChannels(hex);
+  if (!channels) return { hex, satMod: 100000, lumMod, lumOff };
+  const [, s, l] = rgbToHsl(channels), to = l + (1 - l) * share, spread = 1 - Math.abs(2 * to - 1);
+  const mixed = spread > 1e-9 ? (1 - Math.abs(2 * l - 1)) * s * (1 - share) / spread : 0;
+  const satMod = s > 1e-9 ? Math.min(100000, Math.round(mixed / s * 100000)) : 100000;
+  return { hex: applyHslTransforms(hex, { satMod, lumMod, lumOff }), satMod, lumMod, lumOff };
+}
+
+/**
  * A scheme color between a slot and its background: the slot's color made as light (or dark) as `share` of the way from the
  * background's luminance to the slot's. `share` 0.15 is PowerPoint's gridline (tx1 at 15%: black on white is luminance 0.85). The
  * transform is chosen on the slot (`lumMod`/`lumOff`), so it keeps the slot's hue, and `hex` is the transform applied, to the thousandth of a percent.
@@ -1196,6 +1210,18 @@ export function chartItemBackdrop(item: { blockSurface?: number; emphasis?: unkn
 }
 
 /**
+ * opf#1783: what the text of a chart stands on: its {@link ChartBackdrop} through the automatic scrim of the slide background (`scrims`, core
+ * SlideComposition.backgroundScrims or backgroundImage.scrims). Under the scrim of a picture that is the grays it was sized for, white and
+ * black when none were measured. The chart's marks keep the backdrop without the scrim, so `adjust` draws them as before.
+ */
+export function chartTextBackdrop(item: { blockSurface?: number }, backdrop: ChartBackdrop | undefined, scrims: readonly { form?: string; color: string; opacity: number; grays?: readonly [number, number] }[] | undefined): ChartBackdrop | undefined {
+  const scrim = item.blockSurface === undefined && backdrop !== undefined ? scrims?.find(entry => entry.form !== 'panel') : undefined;
+  if (!scrim) return backdrop;
+  const under = backdrop === 'unmeasurable' ? (scrim.grays ?? [255, 0]).map(gray => `#${Math.round(gray).toString(16).padStart(2, '0').repeat(3)}`) : backdrop!;
+  return under.map(color => overColor(scrim.color, color, scrim.opacity));
+}
+
+/**
  * FR-20 (release lead, 2026-12-19): the color of a chart's text (axis labels and titles, legend, data labels outside their marks, a small
  * chart's value labels) on what the chart stands on; the preview, the PPTX export and opf/text-contrast all call it. On one color (`backdrop`
  * undefined, or only `fill`) it is {@link textColorForFill}. On several (a gradient, a pattern, a translucent fill, a picture's whole-frame
@@ -1583,6 +1609,12 @@ export function applyHslTransforms(hex: string, transforms: { satMod?: number; l
   return hexOfChannels(hslToRgb([h, clamp(s * (transforms.satMod ?? 100000) / 100000), clamp(l * (transforms.lumMod ?? 100000) / 100000 + (transforms.lumOff ?? 0) / 100000)]));
 }
 
+/** The HSL saturation (0 to 1) of an opaque color; undefined for a color it cannot read. */
+export function hexSaturation(hex: string): number | undefined {
+  const channels = opaqueChannels(hex);
+  return channels ? rgbToHsl(channels)[1] : undefined;
+}
+
 function softTransforms(fill: string, palette: readonly string[], options: { legible?: readonly boolean[]; floor?: (index: number) => number; lead?: boolean }): (ChartSoftColor | undefined)[] {
   const backdrop = opaqueChannels(fill);
   if (!backdrop) return palette.map(() => undefined);
@@ -1641,7 +1673,8 @@ export function chartSoftColors(fill: string, palette: readonly string[], option
 
 /**
  * LH-105: the color of a series' direct label (its name at the end of its line): the series color at full strength, made legible as
- * text on `backdrop` (4.5:1, WCAG 1.4.3) by moving its lightness only, so the label keeps the hue of its line.
+ * text on `backdrop` (4.5:1, WCAG 1.4.3) by moving its lightness only, so the label keeps the hue of its line. On a gradient, a pattern or
+ * a picture it is still measured against this one color (owner, 2026-12-24): a name that matches its line matters more there.
  */
 export function chartSeriesLabelColor(backdrop: string, color: string): string {
   const fill = normalizeHexColor(backdrop)?.slice(0, 7), base = normalizeHexColor(color)?.slice(0, 7);
@@ -1837,7 +1870,7 @@ export function chartContextColor(surface: string, text: string): string {
  * so neighboring context series (stacked segments, slices) are told apart by lightness, as the focused series are by hue. When the mix
  * runs out of room (a dark text color close to the backdrop), the remaining series repeat the strongest step.
  */
-export function chartContextColors(surface: string, text: string, count: number, options: { labeled?: boolean; avoid?: readonly string[] } = {}): string[] {
+export function chartContextColors(surface: string, text: string, count: number, options: { labeled?: boolean; strokes?: boolean; avoid?: readonly string[] } = {}): string[] {
   const fill = normalizeHexColor(surface)?.slice(0, 7) ?? '#FFFFFF';
   const ink = normalizeHexColor(text)?.slice(0, 7) ?? textColorForFill(fill, '#000000');
   const from = opaqueChannels(fill)!, to = opaqueChannels(ink)!;
@@ -1856,6 +1889,8 @@ export function chartContextColors(surface: string, text: string, count: number,
     steps.push(candidate);
   }
   // Out of room: the floor alone (no step met the separations), else the strongest step for the rest.
+  // Filled marks that would repeat a gray take the lighter floor instead: the legend tells them apart only by lightness. Strokes keep theirs.
+  if (steps.length < count && count > 1 && !options.labeled && !options.strokes) return chartContextColors(surface, text, count, { ...options, labeled: true });
   if (!steps.length) steps.push(chartContextFloor(from, to, fill, floor));
   while (steps.length < Math.max(1, count)) steps.push(steps[steps.length - 1]!);
   return steps.slice(0, Math.max(1, count)).reverse();
@@ -1884,7 +1919,7 @@ export function chartFocusContextColors(surface: string, text: string, context: 
   const colors = new Map<number, string>();
   groups.forEach((group, which) => {
     if (!group.length) return;
-    const grays = chartContextColors(surface, text, group.length, { labeled: which === 0, ...(options.avoid ? { avoid: options.avoid } : {}) });
+    const grays = chartContextColors(surface, text, group.length, { labeled: which === 0, strokes: group.some((index) => options.strokes?.[index] === true), ...(options.avoid ? { avoid: options.avoid } : {}) });
     group.forEach((index, k) => {
       colors.set(index, grays[k]!);
     });
@@ -1966,6 +2001,23 @@ export function chartHighlightColors(surface: string, primary: string, text: str
     muted = mixChannels(from, to, amount);
   }
   return { accent, muted, related };
+}
+
+/**
+ * The neutrals of a chart that highlights marks and leaves two or more series (or pie slices) unhighlighted: one gray for each, a
+ * {@link CHART_SERIES_MIN_LIGHTNESS_STEP} lightness step apart, so the legend still tells them apart. `mutedSeries` holds one color per
+ * series, `sliceMuted` one per category of a pie or doughnut. Undefined for one muted series, and for a highlight of categories in a
+ * chart of series (its muted marks are one series). An authored `highlight.mutedColor` and a chart with bands keep their one color.
+ */
+export function chartHighlightContextColors(surface: string, text: string, kind: string | undefined, marks: { series: readonly boolean[]; categories: readonly boolean[]; relatedSeries?: readonly boolean[]; relatedCategories?: readonly boolean[] }, colors: { accent: string; related: string }): { mutedSeries?: string[]; sliceMuted?: string[] } | undefined {
+  const circular = kind === 'pie' || kind === 'doughnut';
+  const named = circular ? marks.categories : marks.series, related = circular ? marks.relatedCategories : marks.relatedSeries;
+  if (!named.some(Boolean)) return undefined;
+  const rest = named.flatMap((on, index) => on || related?.[index] ? [] : [index]);
+  if (rest.length < 2) return undefined;
+  const grays = chartContextColors(surface, text, rest.length, { labeled: true, avoid: related?.some(Boolean) ? [colors.accent, colors.related] : [colors.accent] });
+  const each = named.map((_, index) => grays[Math.max(0, rest.indexOf(index))]!);
+  return circular ? { sliceMuted: each } : { mutedSeries: each };
 }
 
 /** LH-03: smallest contrast every mark of an emphasized small chart keeps against its backdrop: a bar is a graphical object (WCAG 1.4.11, 3:1). */

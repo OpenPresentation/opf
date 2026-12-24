@@ -149,6 +149,29 @@ export function lineMayStartAt(text: string, index: number): boolean {
   return true;
 }
 
+const HAN = /^[\p{Script=Han}々〆ヶ]$/u, HIRAGANA = /^\p{Script=Hiragana}$/u, KATAKANA = /^[\p{Script=Katakana}ー・]$/u;
+const CHINESE_PARTICLES = '了的着过過吗嗎呢吧们們';
+const SMALL_KANA = 'ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞヽヾーｧｨｩｪｫｯｬｭｮｰ';
+/** Whether the text holds Chinese or Japanese characters, which are written without spaces between the words. */
+export const hasChineseOrJapanese = (text: string): boolean => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
+/**
+ * #1315: how well a line of display text may start at `index`, inside a stretch of Chinese or Japanese: 0 between two phrases (after
+ * punctuation, or where kana end and a new word starts), more for a break that may part a word or leave a particle at the start of the
+ * line, and undefined where a line may not start: inside a Katakana or Latin word or a figure, before a small kana or a closing mark.
+ */
+export function phraseBreakCost(text: string, index: number): number | undefined {
+  const before = codePointBefore(text, index), at = codePointAt(text, index);
+  if (before === undefined || at === undefined || !hasChineseOrJapanese(before + at) && !/[\u3000-\u303f\uff00-\uff65]/u.test(before)) return undefined;
+  if (!lineMayStartAt(text, index) || SMALL_KANA.includes(at) || KATAKANA.test(before) && KATAKANA.test(at)) return undefined;
+  if (CLOSING_MARKS.includes(before) && !KATAKANA.test(before) || OPENING_MARKS.includes(at)) return 0;
+  if (HIRAGANA.test(at)) return HIRAGANA.test(before) ? .04 : .08;
+  if (HIRAGANA.test(before)) return 0;
+  if (!HAN.test(before) || !HAN.test(at)) return .02;
+  // In Japanese a run of Han is most often one word. In Chinese any two characters may part, best after a particle and not before one.
+  if (/\p{Script=Hiragana}/u.test(text)) return .1;
+  return CHINESE_PARTICLES.includes(at) ? .08 : CHINESE_PARTICLES.includes(before) ? 0 : .04;
+}
+
 /**
  * The text with each space a line may not break at replaced by U+00A0, for a PowerPoint that wraps the text itself ("26 %" becomes
  * "26" + U+00A0 + "%"). Core's own breaker reads the result the same way (a no-break space is never a break opportunity), so the lines agree.
@@ -182,11 +205,23 @@ export function unbindNoBreak(text: string): string {
   return result;
 }
 
+const LETTER = /^\p{L}$/u;
+/** Whether `index` follows a mark that joins the parts of a compound word, an address or a name: a break there splits no part. */
+function isSeam(text: string, index: number): boolean {
+  const before = codePointBefore(text, index), at = codePointAt(text, index);
+  if (before === undefined || at === undefined || !LETTER.test(at) || !'-\u2010@_.'.includes(before)) return false;
+  return /^[\p{L}\p{N}]$/u.test(codePointBefore(text, index - before.length) ?? '');
+}
+
 /**
  * The offset a line starts at when an over-long word must break at `cuts[k]` (the grapheme boundaries of the word, ascending): that
  * boundary if the rules allow it, else the nearest earlier allowed one after `floor` (the line's start), else `cuts[k]` itself.
+ * OPF 0.38.2: a seam of the word (after a hyphen, an at sign, an underscore, or a full stop between letters) in the second half of the
+ * line is taken before a break between two letters: "hello@department-of-" over "revenue.example", not "hello@department-of-rev".
  */
 export function allowedBreak(text: string, cuts: readonly number[], k: number, floor: number): number {
+  const half = floor + (cuts[k]! - floor) / 2;
+  for (let index = k; index >= 0 && cuts[index]! > half; index--) if (isSeam(text, cuts[index]!)) return cuts[index]!;
   for (let index = k; index >= 0; index--) {
     const at = cuts[index]!;
     if (at <= floor) break;

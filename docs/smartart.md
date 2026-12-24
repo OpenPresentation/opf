@@ -621,7 +621,7 @@ Name and Title Organization Chart), each added from a seed deck OPF writes (`mak
 scripts no `SmartArtLayouts` list, so each layout is a seed graphic's `SmartArt.Layout`) and filled through `SmartArt.Nodes`;
 `powerpoint-smartart.json` is PowerPoint's own reading of every node. Every node's text imports, with no `smartart-text-dropped`.
 A slide whose SmartArt became overlay shapes has only its title besides them. Overlay shapes whose bounds cover at least a fifth of the
-slide (core `overlaysDrawBody`, `OVERLAY_BODY_SHARE`; front layer, placed by fractions) are the slide's body, so its title is a content
+slide (core `overlaysDrawBody`, `OVERLAY_BODY_SHARE`; front layer, placed by fractions), or that run across at least half its width in the middle, are the slide's body, so its title is a content
 slide's, on top, not a cover's centered over the shapes; a badge on a cover leaves the cover as it was. This holds for any slide, authored
 or imported (`examples/technical/shape-overlays.opf.json` slide 5's title moves to the top).
 

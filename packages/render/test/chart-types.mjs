@@ -65,10 +65,10 @@ for(const id of ['column','stacked-column','100pct-stacked-column','bar','stacke
   const bars=marks(render('bar'),'rect',point),y=path=>Number(bars.find(r=>r['data-opf-path']===`${PATH}.data.rows.${path}`).y);
   assert.ok(y('0.1')<y('3.1'),'first category at the top');
   assert.ok(y('0.1')<y('0.2'),'first series highest in its cluster');
-  // LH-176: PowerPoint's gap width is a share of one bar: two clustered series and a 150% gap fill a band of 3.5 bar widths.
+  // LH-176: PowerPoint's gap width is a share of one bar: two clustered series and an 80% gap fill a band of 2.8 bar widths.
   const band=100,two=chartBarGeometry(band,2,'clustered');
-  assert.ok(Math.abs(two.width-band/3.5)<1e-9&&Math.abs(two.group-2*band/3.5)<1e-9&&Math.abs(two.offset-0.75*band/3.5)<1e-9&&two.clustered);
-  assert.equal(chartBarGeometry(band,1,'clustered').width,band/2.5);
+  assert.ok(Math.abs(two.width-band/2.8)<1e-9&&Math.abs(two.group-2*band/2.8)<1e-9&&Math.abs(two.offset-0.4*band/2.8)<1e-9&&two.clustered);
+  assert.equal(chartBarGeometry(band,1,'clustered').width,band/1.8);
   assert.equal(chartBarGeometry(band,2,'stacked').width,band/1.5);
   const columns=marks(render('column'),'rect',/rows\.0\.\d$/).map(r=>Number(r.width));
   assert.ok(columns.every(w=>Math.abs(w-columns[0])<0.01),'one width per clustered column');
@@ -96,10 +96,10 @@ assert.deepEqual(niceScale(0,1,10,{percent:true}).ticks.length,11);
 assert.deepEqual(niceScale(-0.2,1,10,{percent:true}).min,-1);
 checks++;
 
-// Lines: markers only for the -with-markers ids; stacked lines plot cumulative totals.
+// Lines: markers only for the -with-markers ids, and on a value alone between blanks (#1306: the third series' first); stacked lines plot cumulative totals.
 for(const [id,markers] of [['line',false],['line-with-markers',true],['stacked-line',false],['stacked-line-with-markers',true]]){
   const svg=render(id);
-  assert.equal(marks(svg,'circle',point).length,markers?11:0,`${id}: markers`);
+  assert.equal(marks(svg,'circle',point).length,markers?11:1,`${id}: markers`);
   // LH-105: three series are named at their line ends instead of a legend: one line per series, no legend keys.
   assert.equal(marks(svg,'polyline',series).length,3,`${id}: one line per series`);
   checks++;

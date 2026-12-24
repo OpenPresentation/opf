@@ -139,30 +139,16 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
 }
 
 /**
- * LH-93: the inner plot box of a column, line, area or combo chart, and the active-option horizontal bar fallback for explicit references, laid
- * out the way the preview lays it out (opf-render charts.js): below the header row (LH-81) or a top legend, above a bottom legend, the
- * category axis title and the category labels (one line, two, or turned: core reproduces the preview's choice), right of the value
- * axis title and the value tick labels (the composed axis's ticks in the first series' format; half a text size when a small chart drops
- * its value axis), left of a side legend. `composed` is the chart's composed value axis and layer; without a usable axis (none, or one of
- * more than 1000 intervals) there is no inset.
+ * The text measures of a chart and the box its plot is laid out in, carved as the preview carves it: the header row, then an explicit
+ * legend, then the axis titles. `key` is the width of a legend key in text sizes. `legendManaged`: the names need no side legend.
  */
-export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, composed: {valueAxis?: ChartValueAxis; secondaryValueAxis?:ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
-  if (!record(chart) || !resolved.ok) return undefined;
-  const axis = composed.valueAxis, layer = composed.layer;
-  const axisScale = chartAxisScale(axis);
-  if (!axis || !axisScale) return undefined;
-  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
-  const plan = chartDrawPlan(chart, resolved, {language: geometry.language});
-  // opf#1492: a stacked horizontal bar chart with chart options (core pins no plot for it) is laid out as a clustered one, its labels and titles reserved the same way.
-  const horizontal = plan.type === 'bar' || plan.type === 'stacked-bar' || plan.type === '100pct-stacked-bar';
-  const spec: {key?: 'line'; percent?: boolean} | undefined = horizontal ? {percent: plan.type === '100pct-stacked-bar'} : Object.hasOwn(VERTICAL, plan.type) ? VERTICAL[plan.type]! : undefined;
-  if (!spec || plan.columns.length < 2 || !plan.rows.length) return undefined;
+function carvedBox(chart: Record<string, any>, authored: string, names: readonly string[], key: number, horizontal: boolean, resolved: Extract<ResolvedChartData, {ok: true}>, composed: {secondaryValueAxis?: ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry) {
+  const layer = composed.layer;
   const {box, scale} = geometry;
   if (![box.width, box.height, scale].every(Number.isFinite) || box.width <= 0 || box.height <= 0 || scale <= 0) return undefined;
   const fontPx = chartTextSize({width: box.width, height: box.height, scale, minFontSizePx: geometry.minFontSizePx}) * scale;
   const pad = 10 * scale, lineHeight = fontPx * 1.5, rtl = geometry.direction === 'rtl';
   const width = (text: string) => geometry.measure(text, fontPx);
-  const names = plan.columns.slice(1).map(name => name === null || name === undefined ? '' : String(name));
   // The box the plot is laid out in, carved as the preview carves it: the header row, then an explicit legend, then the axis titles.
   let inner = {...box};
   const cut = (side: 'top' | 'bottom' | 'left' | 'right', size: number) => {
@@ -173,7 +159,7 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   };
   if (layer?.header) cut('top', layer.header.height);
   const options = resolveChartOptions(chart, chartOptionTarget(authored));
-  const keyWidth = spec.key === 'line' ? fontPx * 1.4 : fontPx * 0.6, keyGap = fontPx * 0.4;
+  const keyWidth = fontPx * key, keyGap = fontPx * 0.4;
   const legendWidth = (within: number) => Math.min(within * 0.45, keyWidth + keyGap + Math.max(0, ...names.map(width)) + fontPx * 0.5);
   // LH-105: a line chart whose series are named at their line ends (layer.endLabels) draws no legend, and keeps a gutter for the names.
   // LH-109: so does a stacked chart whose series are named beside its last column.
@@ -197,6 +183,33 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
     if (resolved.combo&&composed.secondaryValueAxis&&options.axisTitles.secondary) cut(rtl?'left':'right',lineHeight);
     if (options.axisTitles.category) cut(horizontal ? 'left' : 'bottom', lineHeight);
   }
+  return {inner, options, fontPx, pad, lineHeight, rtl, width, legendWidth, legendManaged};
+}
+
+/**
+ * LH-93: the inner plot box of a column, line, area or combo chart, and the active-option horizontal bar fallback for explicit references, laid
+ * out the way the preview lays it out (opf-render charts.js): below the header row (LH-81) or a top legend, above a bottom legend, the
+ * category axis title and the category labels (one line, two, or turned: core reproduces the preview's choice), right of the value
+ * axis title and the value tick labels (the composed axis's ticks in the first series' format; half a text size when a small chart drops
+ * its value axis), left of a side legend. `composed` is the chart's composed value axis and layer; without a usable axis (none, or one of
+ * more than 1000 intervals) there is no inset.
+ */
+export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, composed: {valueAxis?: ChartValueAxis; secondaryValueAxis?:ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
+  if (!record(chart) || !resolved.ok) return undefined;
+  const axis = composed.valueAxis, layer = composed.layer;
+  const axisScale = chartAxisScale(axis);
+  if (!axis || !axisScale) return undefined;
+  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
+  const plan = chartDrawPlan(chart, resolved, {language: geometry.language});
+  // opf#1492: a stacked horizontal bar chart with chart options (core pins no plot for it) is laid out as a clustered one, its labels and titles reserved the same way.
+  const horizontal = plan.type === 'bar' || plan.type === 'stacked-bar' || plan.type === '100pct-stacked-bar';
+  const spec: {key?: 'line'; percent?: boolean} | undefined = horizontal ? {percent: plan.type === '100pct-stacked-bar'} : Object.hasOwn(VERTICAL, plan.type) ? VERTICAL[plan.type]! : undefined;
+  if (!spec || plan.columns.length < 2 || !plan.rows.length) return undefined;
+  const names = plan.columns.slice(1).map(name => name === null || name === undefined ? '' : String(name));
+  const carved = carvedBox(chart, authored, names, spec.key === 'line' ? 1.4 : 0.6, horizontal, resolved, composed, geometry);
+  if (!carved) return undefined;
+  const {inner, options, fontPx, pad, lineHeight, rtl, width, legendWidth, legendManaged} = carved;
+  const {box} = geometry;
   const hidden = layer?.small?.valueAxis === false;
   const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
   const right = inner.x + inner.width - pad - side;
@@ -348,3 +361,24 @@ function groups<T>(members: readonly T[], extent: (member: T) => [number, number
   return bands;
 }
 
+/**
+ * opf#1734: the inner plot box of a scatter or bubble chart, laid out the way the preview lays it out (opf-render charts.js,
+ * renderScatterChart): value tick labels at the left, one row of X labels below, a text size free at the right and a side legend for more
+ * than one series. `names` are the Y series' names. A formatted X axis, whose end labels may move the plot's sides a little, is not counted.
+ */
+export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, names: readonly string[], composed: {valueAxis?: ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
+  if (!record(chart) || !resolved.ok) return undefined;
+  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
+  const carved = carvedBox(chart, authored, names, 0.6, false, resolved, composed, geometry);
+  if (!carved) return undefined;
+  const {inner, fontPx, pad, lineHeight, width, legendWidth, legendManaged} = carved;
+  const {box} = geometry, axis = composed.valueAxis, scale = chartAxisScale(axis);
+  const plan = chartDrawPlan(chart, resolved, {language: geometry.language}), given = plan.formats[plan.hasX ? 2 : 1];
+  const format = typeof given === 'string' && given !== '' && !numberFormatError(given) ? given : undefined;
+  const tickWidth = scale ? Math.max(...scale.ticks.map(tick => width(tickLabel(tick, false, format, format === undefined && groupsAxisTicks(axis!) ? {language: geometry.language} : undefined, geometry.language)))) + fontPx * 0.5 : fontPx * 2;
+  const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
+  const left = inner.x + pad + tickWidth, right = inner.x + inner.width - pad - side - fontPx;
+  const top = inner.y + pad + lineHeight / 2, bottom = inner.y + inner.height - pad - lineHeight;
+  if (!(right - left > 1 && bottom - top > 1)) return undefined;
+  return {left: left - box.x, top: top - box.y, right: box.x + box.width - right, bottom: box.y + box.height - bottom};
+}

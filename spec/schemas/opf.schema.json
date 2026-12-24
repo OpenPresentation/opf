@@ -2632,7 +2632,7 @@
         "overlay": { "required": ["image"] },
         "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
       },
-      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box, not from the shape's text rectangle, so text on a shape that is not a box (an ellipse, a star) can reach past the outline: give such a shape room with padding.",
+      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box; on a shape that is not a box (an ellipse, a star, a corner rounder than 8 px), from the shape's text rectangle, as PowerPoint insets a shape's text, so the text stays inside the outline.",
       "properties": {
         "preset": {
           "type": "string",
@@ -2672,7 +2672,7 @@
         },
         "padding": {
           "$ref": "#/$defs/Padding",
-          "description": "The room between the surface's edges and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges."
+          "description": "The room between the surface's edges and the content; on a shape that is not a box, between the shape's text rectangle and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges."
         },
         "variant": {
           "oneOf": [
@@ -4072,7 +4072,7 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 10,
-          "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest centered box with this ratio inside the block's region, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
+          "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest box with this ratio inside the block's region, centered across it and, beside other blocks, at the region's anchor (top by default) down it, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
         },
         "size": {
           "$ref": "#/$defs/BlockSize",
@@ -5115,7 +5115,7 @@
         "suffix": {
           "type": "string",
           "enum": ["period", "paren", "paren-both", "none"],
-          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
+          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period, or none for arabic numbers on a `chip`. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
@@ -5123,7 +5123,7 @@
         },
         "chip": {
           "$ref": "#/$defs/Chip",
-          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column, its default fill the solid primary where that stands off the slide; \"none\" (or no key) draws none."
+          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column, its default colors soft and matched to the card or slide behind it: a pale tint of the primary with the number in the primary on a light one, a muted tone of the primary with a light number on a dark one; \"none\" (or no key) draws none."
         }
       }
     },
@@ -6572,7 +6572,7 @@
         },
         "x": {
           "type": "string",
-          "description": "The X column of an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Default: the second column (the first, when the category is the second column), and only when there are three or more columns: with two, the second column is the one series, plotted against row numbers. An X that leaves no series is plotted as the series with a 'chart-mapping-adapted' warning; an X on a chart type without an X axis is ignored with the same warning.",
+          "description": "The X column of an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Default: the second column (the first, when the category is the second column), and only when there are three or more columns. With two columns, a first column of numbers is the X column; a first column of labels leaves the second column as the one series, plotted against row numbers. An X that leaves no series is plotted as the series with a 'chart-mapping-adapted' warning; an X on a chart type without an X axis is ignored with the same warning.",
           "examples": ["Spend"]
         },
         "series": {

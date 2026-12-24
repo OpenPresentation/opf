@@ -132,3 +132,16 @@ test('right to left: siblings share one size as they do left to right', () => {
   const sizes = sizesOf(result);
   assert.equal(new Set(sizes).size, 1, `one size: ${sizes}`);
 });
+
+test('two rows of cards with the same number of lines are equally tall (#1694)', () => {
+  // One word of the second row is made longer a letter at a time, so its text only just fits its card's drawn width at some length.
+  for (const columns of [2, 3]) for (let letters = 2; letters <= 22; letters++) {
+    const words = ['Beds:', 'Water:', 'Tools:', `${'n'.repeat(letters)}:`, 'Seeds:', 'Paths:'].slice(columns === 2 ? 1 : 0).slice(0, 2 * columns);
+    const slide = { title: 'Ask at the shed', design: { surface: 'card' }, composition: { mode: 'grid', columns }, blocks: words.map((word) => ({ text: `${word} ask at the shed on Saturdays.` })) };
+    const result = composeSlide(slide, { width: 1280, height: 720 }), texts = result.items.filter((item) => item.field === 'text' && item.path.includes('.blocks.'));
+    const row = (items) => ({ lines: Math.max(...items.map((item) => item.text.lines.length)), height: Math.round(Math.max(...items.map((item) => item.frameBox.height))) });
+    const first = row(texts.slice(0, columns)), second = row(texts.slice(columns));
+    if (first.lines === second.lines) assert.equal(second.height, first.height, `${columns} columns, ${letters} letters: ${JSON.stringify([first, second])}`);
+    assert.deepEqual(overflow(result), []);
+  }
+});

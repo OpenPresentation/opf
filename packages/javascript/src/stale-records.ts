@@ -11,7 +11,8 @@
  * name (RENAMED_REGIONS), so every block stays in its region, and the 0.35 engine draws the slides (the fix is marked `changesDrawing` when
  * the record changed). A copy of a layout 0.35 removed (`flow`, `vertical-flow`, `agenda-split`) moves its slides to the layout that
  * replaced it, as the slide fix `rename-layout` does, and is dropped. The deck's own records (`catalogs.custom`) are never replaced: they
- * get the fix of each key.
+ * get the fix of each key. A copy from 0.35 to 0.37 fails only because 0.38 moved the title keys: it keeps its own values in the new keys
+ * (`move-title-keys`), since a current record that has changed since would redraw the deck (#1706).
  */
 import { catalogSchemaNames } from './catalog-schemas.js';
 import { catalogGroupSource, embeddedCopy, parseReference, registeredCatalog, renamedLayout, renamedLayoutTitlePosition, resolveReference, type CatalogOptions } from './catalog-refs.js';
@@ -106,7 +107,10 @@ export interface StaleLayoutCopy {
   id: string;
   /** JSON Pointer of the copy. */
   path: string;
-  /** The current record of `id`, as embed copies it, when the catalog registered for the group's source has one. */
+  /**
+   * What replaces the copy: the current record of `id`, as embed copies it, when the catalog registered for the group's source has one; for a
+   * `release: '0.38'` copy the copy itself with its title keys moved, which keeps its slides' drawing.
+   */
   current?: Rec;
   /** For a layout OPF 0.35 removed (`flow`, `vertical-flow`, `agenda-split`): the layout that replaced it and the title position its slides need. */
   renamed?: { id: string; current?: Rec; titlePosition?: 'start' };
@@ -129,8 +133,11 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
   const registered = rec(registeredCatalog(catalogGroupSource(document, group, options), options)?.layouts);
   const base = { group, id, path: pointer(['catalogs', group, 'layouts', id]) };
   if (isRec(registered[id])) {
-    const moved = titleKeysMoved(record);
-    return { ...base, current: embeddedCopy(registered[id]), ...(moved && !layoutRecordIssues(id, moved).length ? { release: '0.38' as const } : {}) };
+    const moved = titleKeysMoved(record), current = embeddedCopy(registered[id]);
+    // #1706: a copy that fails only for its title keys keeps its own record in the 0.38 form, so its slides draw as they did. The kind of
+    // slide, which 0.37 read from the record's id, is the current record's.
+    const kept = moved && current.type !== undefined && moved.type === undefined ? { ...moved, type: current.type } : moved;
+    return kept && !layoutRecordIssues(id, kept).length ? { ...base, current: kept, release: '0.38' } : { ...base, current };
   }
   const next = renamedLayout('layouts', id);
   if (next === undefined) return undefined;
@@ -140,7 +147,7 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
 
 /** What a stale copy is and how to fix it, as the start of a finding's help. */
 export function staleCopyCause(copy: StaleLayoutCopy): string {
-  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 moved the flat title keys into design.title, the title region's rule into design.title.rule and declared each record's kind of slide with type (title, section, titleOnly), so the copy fails the 0.38 layout schema. The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record.`;
+  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 moved the flat title keys into design.title, the title region's rule into design.title.rule and declared each record's kind of slide with type (title, section, titleOnly), so the copy fails the 0.38 layout schema. The fix move-title-keys (\`opf fix -i\` and \`opf embed -i\` apply it) writes the copy's own values in the new keys, so its slides keep their look.`;
   const head = `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.35${copy.renamed ? `, which 0.35 removed (use '${copy.renamed.id}')` : ''}; 0.35 changed the keys of the built-in records, so the copy fails the 0.35 layout schema.`;
   const mirror = `catalogs.${copy.group} mirrors the built-in records (keep a customized layout in catalogs.custom), and the 0.35 engine draws the slides, which may look different.`;
   if (copy.renamed) return `${head} The fix rename-layout (\`opf fix -i\` and \`opf embed -i\` apply it) moves its slides to '${copy.renamed.id}'${copy.renamed.titlePosition ? ` with design.title.position "${copy.renamed.titlePosition}"` : ''} and drops the copy; ${mirror}`;
@@ -229,25 +236,24 @@ export function staleCopyPatch(document: unknown, copy: StaleLayoutCopy, options
   return [...ops, ...droppedCopyOperations(document, copy)];
 }
 
-/** Whether replacing the copy with `target` changes the record its slides draw on (always, for a copy that fails the schema). */
-// OPF 0.38: a copy whose only stale keys are the title keys is compared in the 0.38 form.
+/** Whether replacing the copy with `target` changes the record its slides draw on: always, but for a copy that keeps its own values (`release`). */
 const recordChanged = (document: unknown, copy: StaleLayoutCopy, target: unknown): boolean => {
-  const own = embeddedLayouts(document, copy.group)[copy.id];
-  return !isRec(target) || documentHash((copy.release === '0.38' ? titleKeysMoved(own) : undefined) ?? own) !== documentHash(target);
+  return !copy.release && (!isRec(target) || documentHash(embeddedLayouts(document, copy.group)[copy.id]) !== documentHash(target));
 };
 
 /** The record a stale copy's slides draw on after its fix: the current record, or the layout that replaced a removed one. */
 const replacementOf = (document: unknown, copy: StaleLayoutCopy): unknown => copy.current ?? copy.renamed?.current ?? (copy.renamed ? embeddedLayouts(document, copy.group)[copy.renamed.id] : undefined);
 
 /**
- * The fix of a stale copy (staleCopyPatch): `use-current-record`, or `rename-layout` for a removed layout. Always safe (it loses no
+ * The fix of a stale copy (staleCopyPatch): `use-current-record`, `move-title-keys` for a copy that fails only for its title keys (its own
+ * values stay), or `rename-layout` for a removed layout. Always safe (it loses no
  * content and writes valid OPF; `catalogs.default` mirrors the built-in records), and marked `changesDrawing` when the record changed.
  */
 export function staleCopyFix(document: unknown, copy: StaleLayoutCopy, options: CatalogOptions = {}): FindingFix | undefined {
   const patch = staleCopyPatch(document, copy, options);
   if (!patch) return undefined;
   const marks = { kind: 'patch' as const, safe: true, ...(recordChanged(document, copy, replacementOf(document, copy)) ? { changesDrawing: true } : {}), patch };
-  return copy.renamed ? { id: 'rename-layout', title: `Use layout ${copy.renamed.id} and drop the old copy of ${copy.id}`, ...marks } : { id: 'use-current-record', title: `Take the current ${copy.id} record`, ...marks };
+  return copy.renamed ? { id: 'rename-layout', title: `Use layout ${copy.renamed.id} and drop the old copy of ${copy.id}`, ...marks } : copy.release ? { id: 'move-title-keys', title: `Move the title keys of the ${copy.id} copy`, ...marks } : { id: 'use-current-record', title: `Take the current ${copy.id} record`, ...marks };
 }
 
 const applyOperation = (root: Rec, operation: JsonPatchOperation): void => {
@@ -269,8 +275,8 @@ export interface RefreshedRecord {
   kind: 'layouts';
   id: string;
   source?: string;
-  /** `current`: replaced by the current record; `renamed`: a layout 0.35 removed, its slides moved to `renamedTo` and the copy dropped. */
-  how: 'current' | 'renamed';
+  /** `current`: replaced by the current record; `kept`: its own values written in the 0.38 title keys; `renamed`: a layout 0.35 removed, its slides moved to `renamedTo` and the copy dropped. */
+  how: 'current' | 'kept' | 'renamed';
   renamedTo?: string;
   /** True when the record the slides draw on changed (FindingFix `changesDrawing`): the 0.35 engine draws them, which may look different. */
   changesDrawing?: true;
@@ -298,7 +304,7 @@ export function refreshStaleLayouts(document: Rec, options: CatalogOptions = {})
       const changed = recordChanged(document, copy, replacementOf(document, copy));
       for (const operation of patch) applyOperation(document, operation);
       const source = catalogGroupSource(document, group, options);
-      refreshed.push({ group, kind: 'layouts', id, ...(source !== undefined ? { source } : {}), how: copy.renamed ? 'renamed' : 'current', ...(copy.renamed ? { renamedTo: copy.renamed.id } : {}), ...(changed ? { changesDrawing: true as const } : {}), references: patch.filter((operation) => operation.path.startsWith('/slides/')).map((operation) => operation.path) });
+      refreshed.push({ group, kind: 'layouts', id, ...(source !== undefined ? { source } : {}), how: copy.renamed ? 'renamed' : copy.release ? 'kept' : 'current', ...(copy.renamed ? { renamedTo: copy.renamed.id } : {}), ...(changed ? { changesDrawing: true as const } : {}), references: patch.filter((operation) => operation.path.startsWith('/slides/')).map((operation) => operation.path) });
     }
   }
   return refreshed;

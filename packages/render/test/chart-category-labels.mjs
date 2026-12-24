@@ -227,6 +227,16 @@ for (const count of [3, 12, 49, 120]) {
   assert.ok(rendered.labels.every((entry) => entry.lines.join(' ') === names[entry.row]), 'two lines rejoin to the whole label');
 }
 
+// #1629: a one-line name beside names on two lines sits on their first line, not between the two.
+{
+  const names = Array.from({ length: 12 }, (_, i) => (i === 4 ? 'Asia' : `Region ${i + 1} total`));
+  const rendered = render('column', names.map((name, i) => [name, i + 1]));
+  const one = rendered.labels.filter((entry) => entry.lines.length === 1), two = rendered.labels.filter((entry) => entry.lines.length === 2);
+  assert.ok(one.length >= 1 && two.length >= 1, 'names on one and on two lines');
+  assert.equal(new Set(rendered.labels.map((entry) => entry.y.toFixed(1))).size, 1, `every name starts on the same line: ${rendered.labels.map((entry) => entry.y)}`);
+  cases++;
+}
+
 // A label wider than the chart is ellipsized and reported once.
 {
   const names = Array.from({ length: 4 }, (_, i) => `${wide.repeat(4)}${i + 1}`);

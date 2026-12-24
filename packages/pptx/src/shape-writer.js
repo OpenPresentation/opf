@@ -13,7 +13,7 @@ const degrees = value => Math.round((value > 360 ? value - 360 : value) * 60000)
 export const isPlace = value => Number.isFinite(value), isExtent = value => isLength(value);
 const isAngle = value => Number.isFinite(value) && Math.abs(value) <= 720;
 const oneOf = (...values) => value => values.includes(value);
-const isFillColor = value => isColor(value) || (hasOnly(value, 'baseColor', 'lumMod', 'lumOff') && isColor(value.baseColor) && !isHex(value.baseColor) && [value.lumMod, value.lumOff].every(part => part === undefined || Number.isFinite(part)));
+const isFillColor = value => isColor(value) || (hasOnly(value, 'baseColor', 'satMod', 'lumMod', 'lumOff') && isColor(value.baseColor) && !isHex(value.baseColor) && [value.satMod, value.lumMod, value.lumOff].every(part => part === undefined || Number.isFinite(part)));
 const isFill = value => value?.type === 'none' ? hasOnly(value, 'type') : hasOnly(value, 'type', 'color', 'transparency') && oneOf(undefined, 'solid')(value.type) && isFillColor(value.color) && (value.transparency === undefined || isPercent(value.transparency));
 const DASHES = ['solid', 'dash', 'dashDot', 'lgDash', 'lgDashDot', 'lgDashDotDot', 'sysDash', 'sysDashDot', 'sysDashDotDot', 'sysDot', 'dot'], ARROWS = ['none', 'triangle', 'arrow', 'diamond', 'oval', 'stealth'];
 const LINE = {

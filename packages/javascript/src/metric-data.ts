@@ -8,6 +8,7 @@
 import { chartNumber, datasetColumnDeclaration, type DataDiagnostic } from './chart-data.js';
 import { compareTimeKeys, timeOrderKey } from './chart-time-order.js';
 import { formatMetricNumber, metricFormatError, metricFormatText, unscaledLetter } from './metric-format.js';
+import { numberFormatScaleCommas } from './variables.js';
 import { metricGaugeDiagnostics } from './metric-gauge.js';
 
 export type DataConditionOperator = '=' | '!=' | '<' | '<=' | '>' | '>=' | 'in';
@@ -395,6 +396,8 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   // A format that prints a K, M or B beside a number it does not scale.
   if (shown.isNumber && shown.number !== undefined && shown.format !== undefined && !metricFormatError(shown.format)) {
     const unscaled = unscaledLetter(shown.number, shown.format);
+    const scale = unscaled ? undefined : numberFormatScaleCommas(shown.format);
+    if (scale) diagnostics.push({ code: 'number-format-scale', severity: 'warning', path: format !== undefined ? at(base, 'format') : at(base, 'value'), message: scale });
     if (unscaled) diagnostics.push({ code: 'metric-format-unscaled', severity: 'warning', path: format !== undefined ? at(base, 'format') : at(base, 'value'), message: `The number format "${shown.format}" prints "${unscaled.letter}" without scaling the number, so ${shown.number} is drawn as ${shown.text}. The metric format "${unscaled.instead}" draws ${formatMetricNumber(shown.number, unscaled.instead, language)}.` });
   }
   // The written value or change that differs from the computed one (a reader that does not compute shows the written one).

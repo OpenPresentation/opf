@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
 import { composeSlide, isTitleSlideLayout, layoutType, normalizeTitleRule, TITLE_SLIDE_FLOW_FIELDS, TITLE_SLIDE_OWN_FIELDS, resolveDesignHints, TAG_CHIP_INSET, TITLE_POSITIONS } from '../dist/composition.js';
-import { fix, renameRecordKeys, validate } from '../dist/index.js';
+import { embed, fix, renameRecordKeys, validate } from '../dist/index.js';
 
 const title = (result) => result.items.find((item) => item.field === 'title');
 const subtitle = (result) => result.items.find((item) => item.field === 'subtitle');
@@ -240,7 +240,23 @@ test("opf fix moves titleAlignment and the title region's rule; FR-19's titleSiz
   }
 });
 
-test('a stale embedded 0.37 copy of a gallery title slide is replaced with the current record, which says its type', () => {
+test('#1706: a stale embedded 0.37 copy keeps its own values, so a record that has changed since does not redraw the deck', () => {
+  const { type: _type, $schema: _schema, id: _id, ...record } = structuredClone(gallery.layouts.cover);
+  assert.equal(record.design.variant, 'brand', 'the current cover is brand');
+  // As 0.35 published it: no variant, and the title rule on the region.
+  const old = { ...record, design: undefined, regions: record.regions.map((region) => region.name === 'title' ? { ...region, rule: true } : region) };
+  delete old.design;
+  const deck = { language: 'en-US', slides: [{ layout: 'cover', title: 'Opening' }], catalogs: { default: { source: 'https://www.pptx.gallery', layouts: { cover: old } } } };
+  const result = fix(deck, { catalogs: [gallery] });
+  const kept = result.document.catalogs.default.layouts.cover;
+  assert.equal(kept.design.variant, undefined);
+  assert.deepEqual([kept.type, kept.design.title], ['title', { rule: 'above' }]);
+  assert.ok(result.applied.some((entry) => entry.fix === 'move-title-keys' && !entry.changesDrawing), JSON.stringify(result.applied));
+  const embedded = embed(deck, { catalogs: [gallery] });
+  assert.deepEqual([embedded.refreshed.map((entry) => [entry.id, entry.how, entry.changesDrawing]), embedded.document.catalogs.default.layouts.cover], [[['cover', 'kept', undefined]], kept]);
+});
+
+test('a stale embedded 0.37 copy of a gallery title slide takes the 0.38 keys and the type of its record', () => {
   const old = structuredClone(gallery.layouts.cover);
   delete old.id; delete old.$schema; delete old.type;
   old.design = { titleAlignment: 'start', align: 'start', variant: 'brand' };

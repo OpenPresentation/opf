@@ -2,6 +2,8 @@ import { scanYamlComments, toYaml } from "@openpresentation/opf/yaml";
 import { toMarkdown } from "@openpresentation/opf/markdown";
 import { mountJsonCodeEditor } from "./json-editor.js";
 import { MAX_EXACT_SOURCE_LENGTH, createSourceMemory, updateJsonSource } from "./exact-source.js";
+import { updateMarkdownSource } from "./exact-markdown.js";
+import { createTextMemory, updateYamlSource } from "./exact-yaml.js";
 import { lineForPath, lineOfOffset, offsetOfLine, pathSegments } from "./source-lines.js";
 import { errorText, normalizeFinding, rejectionFindings as findingsOfError } from "./source-findings.js";
 import { formatSource } from "./source-format.js";
@@ -154,6 +156,9 @@ export function createSourcePane(container, options = {}) {
   };
   const exactText = (target, value) => exactTexts.get(`${target}|${JSON.stringify(value)}`);
 
+  // The YAML and Markdown texts of the session's earlier documents (opf#1274), so an edit elsewhere keeps the author's comments and layout, and Undo and Redo the exact text.
+  const textMemory = { yaml: createTextMemory(), md: createTextMemory() };
+
   // ---- DOM ----------------------------------------------------------------------------------------------------------
   const root = el("div", "opf-source opf-ui", { "data-density": density });
   const bar = el("div", "opf-source-bar");
@@ -249,6 +254,7 @@ export function createSourcePane(container, options = {}) {
     initial = first.text;
     baseline = first.text;
     noteFindings = first.notes;
+    textMemory[format]?.note(deck(), first.text);
   }
 
   const catalogs = () => editor.catalogs ?? options.catalogs;
@@ -467,6 +473,10 @@ export function createSourcePane(container, options = {}) {
     dirty = false;
     if (format === "json") jsonText = source;
     else syncJson(deck());
+    if (format !== "json") {
+      if (exactText(format, deck()) !== undefined) rememberText(format, deck(), source);
+      textMemory[format].note(deck(), source);
+    }
     if (format === "md") refreshNotes(answer?.read.markdownNotes, read.deck);
     renderFindings();
     syncAttributes();
@@ -489,7 +499,19 @@ export function createSourcePane(container, options = {}) {
     shownInvalid = false;
     control.update(value, false, null, `${id}-findings`);
   }
-  function fromSession(notice) {
+  /**
+   * The YAML or Markdown of the document now, in the text `source` the author sees: the exact text this document had, else `source` with
+   * only what changed written, else `written` (OPF's own form). A replaced document (`opened`) has nothing to do with `source`.
+   */
+  function keepText(target, source, written, opened) {
+    const memory = textMemory[target];
+    const text = memory.recall(source, deck())
+      ?? (opened ? preferExact(target, deck(), written).text : target === "yaml" ? updateYamlSource(source, deck(), written.text) : updateMarkdownSource(source, written.text))
+      ?? written.text;
+    memory.note(deck(), text);
+    return { ...written, text };
+  }
+  function fromSession(notice, opened = false) {
     clearTimeout(timer);
     timer = null;
     cancelChecks();
@@ -507,12 +529,14 @@ export function createSourcePane(container, options = {}) {
       renderFindings();
       return;
     }
-    if (format === "yaml" && notice !== false) {
-      const before = control.api.getValue(), comments = scanYamlComments(before).count;
-      if (comments > 0 && written.text !== before) transientNotes = [normalizeFinding({ message: `${plural(comments, "comment")} in the YAML ${comments === 1 ? "was" : "were"} dropped when the document changed outside the source.`, severity: "warning" }, "format")];
-    }
-    // A document `replaceDocument` opened or replaced comes back with the exact text it had.
-    written = preferExact(format, deck(), written);
+    if (format !== "json") {
+      const before = control.api.getValue();
+      written = keepText(format, before, written, opened);
+      if (notice !== false && !opened && written.text !== before) {
+        const lost = droppedComments(before) - droppedComments(written.text);
+        if (lost > 0) transientNotes = [normalizeFinding({ message: `${plural(lost, "comment")} in the ${formatOf(format).label} ${lost === 1 ? "was" : "were"} dropped when the document changed outside the source.`, severity: "warning" }, "format")];
+      }
+    } else written = preferExact(format, deck(), written); // A document `replaceDocument` opened or replaced comes back with the exact text it had.
     noteFindings = written.notes;
     if (format !== "json") syncJsonSafe();
     if (written.text !== control.api.getValue()) show(written.text);
@@ -540,7 +564,7 @@ export function createSourcePane(container, options = {}) {
     // Undo, Redo, a restore and a whole-document replace by the host move the text under the typed edits CodeMirror remembers; they
     // would no longer fit it.
     if (event.type === "undo" || event.type === "redo" || event.type === "restore" || event.meta?.replaceDocument) control.resetHistory();
-    fromSession();
+    fromSession(true, event.type === "restore" || Boolean(event.meta?.replaceDocument) || steppedOverReplace(event.type));
   });
 
   // ---- Replacing the whole document ----------------------------------------------------------------------------------
@@ -614,12 +638,20 @@ export function createSourcePane(container, options = {}) {
     if (!(format === "json" && authoredJson !== null)) written = preferExact(format, opened, written);
     rememberText(format, opened, written.text);
     rememberText(format, before, beforeText);
+    for (const [target, memory] of Object.entries(textMemory)) if (target !== format) memory.reset();
+    textMemory[format]?.note(opened, written.text);
     noteFindings = written.notes;
     if (written.text !== control.api.getValue()) show(written.text); else baseline = written.text;
     renderedKey = "";
     renderFindings();
     syncAttributes();
     return change;
+  }
+
+  /** Whether the undo or redo that just ran took a whole-document replace back or did it again. */
+  function steppedOverReplace(type) {
+    if (format === "json" || (type !== "undo" && type !== "redo") || typeof editor.exportHistory !== "function") return false;
+    return Boolean(editor.exportHistory()[type === "undo" ? "redo" : "undo"].at(-1)?.meta?.replaceDocument);
   }
 
   /**
@@ -655,7 +687,12 @@ export function createSourcePane(container, options = {}) {
     const draft = drafts[target.id];
     if (draft && draft.version === version) written = { text: draft.text, notes: [], draft: true };
     else {
-      try { written = preferExact(target.id, deck(), write(target.id, deck())); }
+      try {
+        const own = write(target.id, deck());
+        const shown = textMemory[target.id]?.text ?? null;
+        written = shown !== null ? keepText(target.id, shown, own, false) : preferExact(target.id, deck(), own);
+        textMemory[target.id]?.note(deck(), written.text);
+      }
       catch (error) {
         rejectionFindings = [normalizeFinding({ message: `The document cannot be written as ${target.label}: ${errorText(error)} Fix the findings first.`, kind: "rejected" })];
         renderFindings();
@@ -886,7 +923,7 @@ export function createSourcePane(container, options = {}) {
     control.showShortcuts();
   });
 
-  // Canonicalize with OPF: the text rewritten through core's writer (the old Format). Unlike Format it drops comments, so it asks first and says how many.
+  /** How many comments `text` (in the pane's format) holds: a rewrite from the document drops them. */
   function droppedComments(text) {
     if (format === "yaml") return scanYamlComments(text).count;
     if (format !== "md") return 0;
@@ -903,6 +940,7 @@ export function createSourcePane(container, options = {}) {
     pendingCanonical = null;
     if (returnFocus) control.api.focus();
   }
+  // Canonicalize with OPF: the text rewritten through core's writer (the old Format). Unlike Format it drops comments, so it asks first and says how many.
   /** Rewrite the text through OPF's own writer. Asks first when that drops comments (`confirmed: true` has asked already). Returns "applied", "unchanged", "confirm" (waiting for the answer) or "refused". */
   function canonicalize({ confirmed = false } = {}) {
     flush();

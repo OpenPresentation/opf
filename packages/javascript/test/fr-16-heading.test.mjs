@@ -182,8 +182,11 @@ test('a headingGap that moves nothing is reported', () => {
   const [group] = found(validate(deck({ title: 'A plan', blocks: [{ composition: { headingGap: 0.05 }, blocks }] })));
   assert.equal(group?.path, '/slides/0/blocks/0/composition/headingGap', 'a group: a static warning');
   assert.equal(group.severity, 'warning');
-  const [beside] = found(validate(deck({ title: 'A plan', design: { titlePosition: 'start' }, composition: { headingGap: 0 }, blocks })));
+  const [beside] = found(validate(deck({ title: 'A plan', design: { title: { position: 'start' } }, composition: { headingGap: 0 }, blocks })));
   assert.equal(beside?.path, '/slides/0/composition/headingGap', 'a title at the start: a static warning');
+  assert.match(beside.message, /stands beside the body/);
+  const [inherited] = found(validate({ ...deck({ title: 'A plan', composition: { headingGap: 0 }, blocks }), design: { title: { position: 'start' } } }));
+  assert.equal(inherited?.path, '/slides/0/composition/headingGap', "the deck's title position counts too");
   assert.equal(found(validate(deck({ blocks, composition: { headingGap: 0.02 } }))).length, 1, 'a slide without headings: the composition finding');
 });
 

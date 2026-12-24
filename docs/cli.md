@@ -225,7 +225,7 @@ For a file that will be opened in LibreOffice, `--charts picture` writes the cha
   is installed (`layout: "measured"`); without it they are estimated (`layout: "estimated"`) and `hint` names the install command.
 - **`opf fix`** validates the deck as `opf validate` does and applies each finding's fix that is marked `safe` (it loses no
   content and writes valid OPF: `use-max-1`, `remove:listColumns`, `rename-layout`, `rename-region`, `remove-layout-auto`,
-  `use-current-record` on a stale copy of a built-in layout, a renamed icon, `use-datasource` for the nested `source` object of OPF 0.36, ...), one fix per finding, then validates again, because an error
+  `use-current-record` on a stale copy of a built-in layout (`move-title-keys` when only its title keys are old), a renamed icon, `use-datasource` for the nested `source` object of OPF 0.36, ...), one fix per finding, then validates again, because an error
   in the deck's own keys hides the accessibility, layout and content checks. By default only the checks that repair the document
   apply their fixes (`format`, `references`, `policy`, `layout`); `--audits` applies the audits' safe fixes too (accessibility,
   content), which `fix.audits` lists otherwise. The fixes bring the deck to the 0.35 form and the 0.35 engine draws it: a safe fix that can change
