@@ -5231,7 +5231,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
   // Names that stand upright keep it: closer, the "…" of a cut name touches the columns. So does a plot that only shares its height with its siblings' (previewed is false).
-  const flatNames = (previewed || layer?.endLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
+  const flatNames = (previewed || layer?.endLabels || layer?.bandLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
     && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
   const chartOptionsXml = {
