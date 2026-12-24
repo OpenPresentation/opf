@@ -24,6 +24,7 @@ packages/*/*.tgz
 packages/mcp/app-dist
 
 # Restored by scripts/fetch-assets.mjs or generated from pinned npm dependencies.
+/docs/demos/partner-2026-09-14/offline-demo.html
 /docs/programs/font-fidelity-everywhere/font-tracker.gallery-preview-fonts.json
 /docs/programs/font-fidelity-everywhere/font-tracker.json
 /docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json
