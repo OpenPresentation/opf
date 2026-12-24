@@ -287,7 +287,7 @@ function shapeTextSamples(context: RuleSlide, item: ComposedOverlayShape | (Comp
 	if (!colors.length) return [];
 	const size = (item.text?.fontSize ?? 25 * scale) / scale;
 	return runsOf({ path: textPath, value: text, role: 'body', payload: context.path, field: 'text' }).flatMap((run) => {
-		const color = run.text.trim() && run.style.color ? resolveTextColor(run.style.color, design, '') : '';
+		const color = run.text.trim() && run.style.color ? resolveTextColor(run.style.color, design, '', { ground: on }) : '';
 		return color ? [{ path: `${run.path}/color`, color, sizePx: typeof run.style.fontSize === 'number' ? run.style.fontSize / PX_TO_PT : size, bold: Boolean(run.style.bold) || item.shape.textBold, backdrop: { colors, unknown: false }, source: 'override' as const, colorPath: `${run.path}/color`, label: 'Colored text' }] : [];
 	});
 }
@@ -361,17 +361,18 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				for (const cell of row) {
 					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
 					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header ? { colors: [header], unknown: false } : backdrop;
+					const cellGround = cellBackdrop === backdrop ? undefined : cellBackdrop.colors[0];
 					const cellPath = pointerOfDotted(cell.valuePath);
 					const stylePath = pointerOfDotted(cell.path) + '/style/color';
 					if (cell.style.color != null) {
-						const color = resolveTextColor(cell.style.color, itemDesign, itemDesign.colors.text);
+						const color = resolveTextColor(cell.style.color, itemDesign, itemDesign.colors.text, { ground: cellGround });
 						if (color) samples.push({ path: stylePath, color, sizePx: 15, bold: cell.header, backdrop: cellBackdrop, source: 'override', colorPath: stylePath, label: 'Table cell text' });
 					}
 					if (Array.isArray(cell.value))
 						cell.value.forEach((run: unknown, index: number) => {
 							const colorRef = rec(run).color;
 							if (colorRef == null || colorRef === '') return;
-							const color = resolveTextColor(colorRef, itemDesign, itemDesign.colors.text);
+							const color = resolveTextColor(colorRef, itemDesign, itemDesign.colors.text, { ground: cellGround });
 							if (color) samples.push({ path: `${cellPath}/${index}/color`, color, sizePx: rec(run).fontSize ? Number(rec(run).fontSize) / PX_TO_PT : 15, bold: Boolean(rec(run).bold) || cell.header, backdrop: cellBackdrop, source: 'override', colorPath: `${cellPath}/${index}/color`, label: 'Table cell text' });
 						});
 				}
@@ -404,7 +405,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			if (typeof owner.value === 'string') continue;
 			for (const run of runsOf(owner)) {
 				if (run.style.color == null || run.style.color === '') continue;
-				const color = resolveTextColor(run.style.color, itemDesign, itemDesign.colors.text);
+				const color = resolveTextColor(run.style.color, itemDesign, itemDesign.colors.text, {});
 				if (!color) continue;
 				const size = typeof run.style.fontSize === 'number' ? run.style.fontSize / PX_TO_PT : baseSize;
 				samples.push({ path: `${run.path}/color`, color, sizePx: size, bold: Boolean(run.style.bold) || bold, backdrop, source: 'override', colorPath: `${run.path}/color`, label: 'Colored text' });

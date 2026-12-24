@@ -105,7 +105,7 @@ import {
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
-import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
+import { colorContext, markColorContext, textColorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
 import { readPlainCharacters } from './plain-characters-import.js';
 import { unzipSync, zipSync } from "fflate";
 import { XMLParser, keepParsedXml } from "./xml.js";
@@ -1029,17 +1029,17 @@ function applyRunColors(imported, slideProvenance, restoredGroups, report, optio
     return values;
   };
   const info = slideProvenance.map((entry, index) => entry.structure === "untagged" ? contexts?.[index]?.v2ProtectedBlocks?.size?{protectedValues:protectedValues(index)}:undefined : {record: entry.record, structure: entry.structure === "match", content: restoredContent.has(index), scalars: contexts?.[index]?.listScalars,protectedValues:protectedValues(index)});
-  restoreRunColors(imported.slides, info, colorResolver(imported, options), report);
+  restoreRunColors(imported.slides, info, colorResolver(imported, options, (context, ground) => textColorContext(context, undefined, ground)), report);
 }
 
 // The color a ColorRef is in a slide of the imported document ('#RRGGBB', or undefined), through the document's own color resolution.
-function colorResolver(imported, options) {
+function colorResolver(imported, options, contextOf = colorContext) {
   const contexts = new Map();
-  return (slide, name) => {
+  return (slide, name, ground) => {
     try {
       const key = slide.design ?? imported.design ?? null;
       if (!contexts.has(key)) contexts.set(key, resolvePresentationContext(slide.design ? {...imported, design: {...imported.design, ...slide.design}} : imported, options));
-      return resolveColorRefValue(name, colorContext(contexts.get(key)));
+      return resolveColorRefValue(name, contextOf(contexts.get(key), ground));
     } catch {
       return undefined;
     }
@@ -3140,6 +3140,10 @@ function exportColor(entry, context, fallback) {
   return resolveExportColor(entry, colorContext(context, fallback));
 }
 
+function exportTextColor(entry, context, fallback, ground) {
+  return resolveExportColor(entry, textColorContext(context, fallback, ground));
+}
+
 // The package writer's color for a document color reference: a theme scheme value when the
 // reference names a scheme slot or role that the deck theme holds exactly,
 // otherwise the resolved literal RRGGBB. Alpha stays in the caller's transparency.
@@ -3186,19 +3190,19 @@ function tagChipColors(context) {
   const fillHex = chip.fill === undefined ? primary : normalizeHex(exportColor(chip.fill, context, primary));
   const fill = nativeColor(chip.fill === undefined ? 'primary' : chip.fill, fillHex, context);
   if (chip.color !== undefined) {
-    const textHex = normalizeHex(exportColor(chip.color, context, normalizeHex(context.colors.text)));
+    const textHex = normalizeHex(exportTextColor(chip.color, context, normalizeHex(context.colors.text), fillHex));
     return {fill, fillHex, text: nativeColor(chip.color, textHex, context), textHex};
   }
   const scheme = context.roles ? normalizeHex(readableSchemeColor(`#${fillHex}`, context.roles).hex) : 'FFFFFF', own = context.tagLook?.color;
   if (own === undefined) return {fill, fillHex, text: scheme, textHex: scheme};
-  const ownHex = normalizeHex(exportColor(own, context, scheme)), textHex = normalizeHex(textColorForFill(`#${fillHex}`, `#${ownHex}`, `#${scheme}`));
+  const ownHex = normalizeHex(exportTextColor(own, context, scheme, fillHex)), textHex = normalizeHex(textColorForFill(`#${fillHex}`, `#${ownHex}`, `#${scheme}`));
   return {fill, fillHex, text: textHex === ownHex ? nativeColor(own, ownHex, context) : textHex, textHex};
 }
 function slideTagHex(context) {
   const chip = tagChipColors(context);
   if (chip) return chip.textHex;
   const own = context.tagLook?.color;
-  return own === undefined ? tagHex(context) : normalizeHex(exportColor(own, context, tagHex(context)));
+  return own === undefined ? tagHex(context) : normalizeHex(exportTextColor(own, context, tagHex(context)));
 }
 function slideTagColor(context) {
   const chip = tagChipColors(context);
@@ -3210,13 +3214,13 @@ function slideTagColor(context) {
 // SlideComposition.design.title and .subtitle), else the text color. headingHex is its literal, undefined without one.
 function headingHex(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;
-  return own === undefined ? undefined : normalizeHex(exportColor(own, context, context.colors.text));
+  return own === undefined ? undefined : normalizeHex(exportTextColor(own, context, context.colors.text));
 }
 // FR-18: the header's or footer's own color (design.footer.color, design.header.color: core's part.color), else the muted text color.
 // A scheme slot or role the deck theme holds is written as that scheme color, as a title's is.
 function furnitureColor(part, context) {
   if (part.color === undefined) return context.mutedColor;
-  return nativeColor(part.color, normalizeHex(exportColor(part.color, context, context.colors.mutedText)), context);
+  return nativeColor(part.color, normalizeHex(exportTextColor(part.color, context, context.colors.mutedText)), context);
 }
 function headingColor(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;
@@ -4056,7 +4060,7 @@ function richLineRuns(line,color,native,context,path) {
   const fallback=color.replace(/^#/,''),colors=[];
   return undecoratedLineEnd(line.fragments.map(fragment=>{
     assertXmlText(fragment.run.text ?? fragment.text, path);
-    const runColor=exportColor(fragment.run.color,context,fallback),color=nativeColor(fragment.run.color,runColor,context,native);
+    const runColor=exportTextColor(fragment.run.color,context,fallback),color=nativeColor(fragment.run.color,runColor,context,native);
     colors.push(color);
     return {text:fragment.text,options:{...nativeFontOptions(fragment.style),...eyebrowOptions(fragment.style,fragment.nominalSize??fragment.fontSize),fontSize:(fragment.nominalSize??fragment.fontSize)*.75,color:linkColor(fragment.run,color,context),underline:fragment.run.underline?{style:'sng',color:linkColor(fragment.run,color,context)}:undefined,strike:fragment.run.strikethrough?'sngStrike':undefined,baseline:fragment.baselineShift?-fragment.baselineShift/(fragment.nominalSize??fragment.fontSize)*2000:undefined,hyperlink:exportHyperlink(fragment.run.link, context),...langOptions(context,fragment.style.lang)}};
   }),colors);
@@ -4334,7 +4338,7 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
     const lines = String(text).split(/\r\n|\r|\n/);
     lines.forEach((line, index) => {
       const own = {...base, ...runTypography(run, style, fit?.fontSize ?? 24), ...(run.bold !== undefined && run.fontWeight === undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
-        ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
+        ...(run.color !== undefined && run.color !== '' ? {color: exportTextColor(run.color, context, textHex, backdrop).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportTextColor(run.color, context, textHex, backdrop).slice(0, 6) : textHex, context)} : {}),
         ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {baseline: SUPERSCRIPT} : run.subscript ? {baseline: SUBSCRIPT} : {}),
         ...(aligned ? alignOf(Math.min(paragraph, Math.max(0, paragraphAligns.length - 1))) : {}),
         ...(index < lines.length - 1 ? {breakLine: true} : {}), ...(paragraphStart && paragraphGap ? {paraSpaceBefore: paragraphGap} : {})};
@@ -5172,7 +5176,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // contrast with those colors (src/chart-highlight.js).
   // FR-07 (supervisor, 2026-11-26): in a chart with bands, a highlight's muted marks take the neutral at 1.5:1 from the strongest band, away
   // from the surface (core chartBandMutedColor, called with the colors the preview passes); without bands the muted color stays as it was.
-  const bandColorsFor = {surface: `#${normalizeHex(panelFill).slice(0, 6)}`, text: `#${context.colors.text}`, resolve: name => `#${resolveExportColor(name, {...context, fallback: context.colors.text}).slice(0, 6)}`};
+  const bandColorsFor = {surface: `#${normalizeHex(panelFill).slice(0, 6)}`, text: `#${context.colors.text}`, resolve: name => `#${resolveExportColor(name, markColorContext({...context, fallback: context.colors.text})).slice(0, 6)}`};
   const bandMuted = chartData.chartex || chartData.combo || !chartLayout?.valueAxis ? undefined
     : chartBandMutedColor(chartBandRanges(chartBands(chart), chartLayout.valueAxis).map(band => chartBandFill(band, bandColorsFor)), bandColorsFor.surface, bandColorsFor.text);
   // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust); a scheme name stays a theme color.
@@ -5230,7 +5234,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // where the name points at a scheme slot, as the preview draws them.
   if (stockChart) {
     const fillOf = (name, fallback) => {
-      const hex = exportColor(name, context, fallback).slice(0, 6);
+      const hex = resolveExportColor(name, markColorContext({...context, fallback})).slice(0, 6);
       const reference = schemeColorValue(name, `#${hex}`, context);
       return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
     };
@@ -5496,7 +5500,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // FR-07: bands (core's sorted, clamped ranges over the composed value axis, in core's colors) and a bullet chart's target.
   const bands = chartData.chartex || chartData.combo || !chartLayout?.valueAxis ? undefined : bandPlan(
     chartBandRanges(chartBands(chart), chartLayout.valueAxis),
-    chartBandRanges(chartBands(chart), chartLayout.valueAxis).map(band => chartBandFill(band, {surface: `#${normalizeHex(panelFill).slice(0, 6)}`, text: `#${context.colors.text}`, resolve: name => `#${resolveExportColor(name, {...context, fallback: context.colors.text}).slice(0, 6)}`})),
+    chartBandRanges(chartBands(chart), chartLayout.valueAxis).map(band => chartBandFill(band, {surface: `#${normalizeHex(panelFill).slice(0, 6)}`, text: `#${context.colors.text}`, resolve: name => `#${resolveExportColor(name, markColorContext({...context, fallback: context.colors.text})).slice(0, 6)}`})),
     chartLayout.valueAxis, {kind: chartData.type === 'bar' ? 'bar' : 'area', reserved: [chartData.heading, ...chartData.series.map(entry => entry.name), ...(chartData.target ? [chartData.target.column] : [])]});
   const target = chartData.spec.bullet && chartData.target && chartLayout?.valueAxis ? chartData.target : undefined;
   const targetSeries = target ? {name: target.column, labels: [...chartData.series[0].labels], values: target.values.map(value => value ?? null)} : undefined;
@@ -5659,7 +5663,8 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     const fillReference = cellStyle.fill ?? (header ? `#${headerHex}` : scaled ? `#${scaledFill}` : tinted ? `#${highlightHex}` : undefined);
     const fillValue = fillReference === undefined ? undefined : schemeColorValue(fillReference, baseFill, context);
     const inheritedText = scaled ? scaled.text : textColorForFill(`#${baseFill}`, `#${context.colors.text}`);
-    const baseColor = exportColor(cellStyle.color ?? inheritedText.replace(/^#/, ""), context, inheritedText.replace(/^#/, ""));
+    const ownGround = fillReference === undefined ? undefined : baseFill.slice(0, 6);
+    const baseColor = exportTextColor(cellStyle.color ?? inheritedText.replace(/^#/, ""), context, inheritedText.replace(/^#/, ""), ownGround);
     // Default cell text follows the theme only with a theme-referenced fill: paired slot on a light or dark fill, light1/dark1 on an accent fill.
     // FR-07: a scaled cell's computed text color is named as a color reference, so a theme color it equals is written as that theme color.
     const scaledTextHex = scaled ? scaled.text.replace(/^#/, '').toUpperCase() : undefined;
@@ -5676,7 +5681,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       const run = typeof value === 'string' ? {text:value} : value;
       const fragment = fragments.find(item => item.runIndex === index);
       const runStyle = fragment?.style ?? resolveTextStyle({...style,fontFamily:run.fontFamily ?? style.fontFamily,fontWeight:run.bold === undefined ? style.fontWeight : run.bold ? 700 : 400,italic:run.italic ?? style.italic}, options.textMeasurement);
-      const rawColor = run.color !== undefined && run.color !== '' ? exportColor(run.color, context, baseColor) : baseColor;
+      const rawColor = run.color !== undefined && run.color !== '' ? exportTextColor(run.color, context, baseColor, ownGround) : baseColor;
       const color = nativeColor(run.color !== undefined && run.color !== '' ? run.color : textReference, rawColor, context, defaultText), transparency = rawColor.length === 8 ? (1 - parseInt(rawColor.slice(6), 16) / 255) * 100 : 0;
       const runOptions = {
         // FR-13: a run's capitals and letterSpacing (core's fragment style) as cap and spc, as every other text path writes them.
@@ -5770,7 +5775,7 @@ function pixelBox(region) {
 function richFitLineRuns(line, context, fallback) {
   const colors = [];
   return undecoratedLineEnd(line.fragments.map(fragment => {
-    const runColor = exportColor(fragment.run.color, context, context.colors.text);
+    const runColor = exportTextColor(fragment.run.color, context, context.colors.text);
     const color = nativeColor(fragment.run.color, runColor, context, fallback);
     colors.push(color);
     return {text: fragment.text, options: {...nativeFontOptions(fragment.style), ...eyebrowOptions(fragment.style, fragment.nominalSize ?? fragment.fontSize), fontSize: (fragment.nominalSize ?? fragment.fontSize) * .75, color: linkColor(fragment.run, color, context), underline: fragment.run.underline ? {style: 'sng', color: linkColor(fragment.run, color, context)} : undefined, strike: fragment.run.strikethrough ? 'sngStrike' : undefined, baseline: fragment.baselineShift ? -fragment.baselineShift / (fragment.nominalSize ?? fragment.fontSize) * 2000 : undefined, hyperlink: (fragment.kind !== 'marker' ? exportHyperlink(fragment.run.link, context) : undefined), ...langOptions(context, fragment.style.lang)}};
@@ -5982,7 +5987,7 @@ function addNativeTitle(slide, item, context, options, deckContext, wrap) {
   const runs = [], fragments = [];
   for (const [index, {run, text, fragment}] of rich.entries()) {
     if (!text) continue;
-    const size = (fragment.nominalSize ?? fragment.fontSize), runColor = exportColor(run.color, context, context.colors.text);
+    const size = (fragment.nominalSize ?? fragment.fontSize), runColor = exportTextColor(run.color, context, context.colors.text);
     const written = linkColor(run, nativeColor(run.color, runColor, context, color), context);
     runs.push({text: bindNoBreak(text), options: {...nativeFontOptions(fragment.style), ...eyebrowOptions(fragment.style, size), fontSize: size * .75, color: written,
       underline: run.underline ? {style: 'sng', color: written} : undefined, strike: run.strikethrough ? 'sngStrike' : undefined,
@@ -6517,7 +6522,7 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
 // and tagged into the metric's group as generated decoration (role 'mark' with its part name). Returns the tags to set and the evidence the
 // manifest records: [part, preset, adj1, adj2, fill] for each arc, and the target's two end points in EMU.
 function addMetricGauge(slide,gauge,group,context,backdrop) {
-  const text=`#${normalizeHex(context.colors.text)}`,resolve=name=>`#${resolveExportColor(name,{...context,fallback:context.colors.text}).slice(0,6)}`.toUpperCase();
+  const text=`#${normalizeHex(context.colors.text)}`,resolve=name=>`#${resolveExportColor(name, markColorContext({...context, fallback: context.colors.text})).slice(0,6)}`.toUpperCase();
   const drawing=metricGaugeDrawing(gauge,{surface:backdrop,text,primary:`#${normalizeHex(context.colors.accent)}`,muted:`#${normalizeHex(context.colors.mutedText)}`,resolve});
   const parts=[],arcs=[],angle=degrees=>Math.round((degrees>360?degrees-360:degrees)*60000);
   for (const arc of drawing.arcs) {
@@ -7083,9 +7088,9 @@ function textRuns(value, context, fallbackFontSize, path) {
       options: {
         bold: run?.bold,
         italic: run?.italic,
-        underline: run?.underline ? { style: "sng", color: linkColor(run, nativeColor(run?.color, exportColor(run?.color, context, context.colors.text), context, context.textColor), context) } : undefined,
+        underline: run?.underline ? { style: "sng", color: linkColor(run, nativeColor(run?.color, exportTextColor(run?.color, context, context.colors.text), context, context.textColor), context) } : undefined,
         strike: run?.strikethrough ? "sngStrike" : undefined,
-        color: linkColor(run, nativeColor(run?.color, exportColor(run?.color, context, context.colors.text), context, context.textColor), context),
+        color: linkColor(run, nativeColor(run?.color, exportTextColor(run?.color, context, context.colors.text), context, context.textColor), context),
         fontFace: run?.fontFamily ?? context.fonts.body,
         fontSize: run?.fontSize ?? fallbackFontSize,
         superscript: run?.superscript,

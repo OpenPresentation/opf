@@ -4,7 +4,7 @@ import { OPFPptxError } from './errors.js';
 import { attachTextTags, decodeTextTag, encodeTextTag } from './code-provenance.js';
 import { readBackgroundColor, colorTransforms } from './background.js';
 import { drawingObject } from './background-import.js';
-import { resolveExportColor } from './color-ref.js';
+import { markColorContext, resolveExportColor } from './color-ref.js';
 import { applyComboConstruct, comboFromNative, NATIVE_CHART_ELEMENTS } from './chart-types.js';
 import { isValidFormat } from './format-check.js';
 import { PRESET_DASH_VALUES } from './shape-blocks.js';
@@ -150,7 +150,7 @@ export function applyReferenceSeries(xml, info, binding) {
     if (!line) throw Error('Unexpected reference helper series.');
     const id = `${info.key}:${line.index}`,
       idx = Number(/<c:idx val="(\d+)"/.exec(ser)?.[1]);
-    const color = hiddenAware(resolveExportColor(line.stroke.color, { ...info.context, fallback: info.color }), line);
+    const color = hiddenAware(resolveExportColor(line.stroke.color, markColorContext({ ...info.context, fallback: info.color })), line);
     const hex = color.slice(0, 6),
       alpha = color.length === 8 ? `<a:alpha val="${Math.round((parseInt(color.slice(6), 16) / 255) * 100000)}"/>` : '';
     // RR-105: core may move a label to the other end of its line (off the marks); the record keeps the authored end for the import.
@@ -210,7 +210,7 @@ export function applyReferenceSeries(xml, info, binding) {
           if (!pair) throw Error('Reference overlay has no unique reciprocal native combo axis pair.');
           value.axisIds = pair.axisIds;
         }
-        const color = hiddenAware(resolveExportColor(l.stroke.color, { ...info.context, fallback: info.color }), l);
+        const color = hiddenAware(resolveExportColor(l.stroke.color, markColorContext({ ...info.context, fallback: info.color })), l);
         return { id, index: l.index, ...value, ...authoredRecord(l, color), binding: overlayHash(overlayDoc, binding.frame, owned, value) };
       }),
   });
@@ -492,7 +492,7 @@ export function addReferenceOverlays(slide, lines, { key, tags, context, color, 
   for (const l of lines.filter((l) => !l.native)) {
     const id = `${key}:${l.index}`,
       name = id + ' line',
-      hex = hiddenAware(resolveExportColor(l.stroke.color, { ...context, fallback: color }), l);
+      hex = hiddenAware(resolveExportColor(l.stroke.color, markColorContext({ ...context, fallback: color })), l);
     slide.addShape('line', {
       objectName: name,
       x: l.x1 / 96,

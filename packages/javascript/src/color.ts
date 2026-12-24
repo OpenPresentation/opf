@@ -150,7 +150,26 @@ export interface ResolveColorRefOptions {
   variables?: Record<string, unknown>;
   /** Theme text color returned when a reference cannot be resolved. */
   fallback: string;
+  /**
+   * The contrast a named color keeps against the slide: {@link NAMED_COLOR_TEXT_CONTRAST} from a caller that draws text in the color,
+   * {@link NAMED_COLOR_MARK_CONTRAST} from one that draws a chart mark. Absent, the color is drawn as the scheme writes it (the fill of a panel,
+   * a shape or a table cell, whose own text is read against that fill).
+   */
+  namedColorContrast?: number;
+  /** The fill the named color stands on where that is not the `background` role (a filled table cell, a chip): its contrast is kept against this. */
+  namedColorGround?: string;
 }
+
+/**
+ * The contrast the named colors `positive`, `negative`, `neutral` and `highlight` keep against the slide or panel they are drawn on: a scheme
+ * writes one value, chosen for its light slides, and that value drawn as written on a dark slide came as low as 1.2:1. Where it falls short,
+ * {@link resolveColorRef} moves its lightness (hue and saturation kept, {@link legible}) until it reaches 4.5:1 as text and 3:1 as a chart mark
+ * (WCAG AA), as a metric's trend always did. A chart's `highlight` has its own rule for the mark ({@link chartHighlightColors}). `related` and
+ * `muted` are faint on purpose and stay as they resolve.
+ */
+export const NAMED_COLOR_MARK_CONTRAST = 3;
+export const NAMED_COLOR_TEXT_CONTRAST = 4.5;
+const LEGIBLE_NAMED_COLORS: ReadonlySet<string> = new Set<NamedColor>(['positive', 'negative', 'neutral', 'highlight']);
 
 function schemeSlot(colorScheme: Record<string, unknown>, slot: string, fallback: string): string {
   return normalizeHexColor(colorScheme[slot]) ?? fallback;
@@ -222,11 +241,15 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
 
   if (isNamedColor(reference)) {
     const target = namedColorReference(reference, colorScheme);
-    if (target !== undefined) return resolveColorRef(target, options);
+    if (target !== undefined) {
+      const written = resolveColorRef(target, options), minimum = options.namedColorContrast;
+      const ground = minimum !== undefined && LEGIBLE_NAMED_COLORS.has(reference) ? normalizeHexColor(options.namedColorGround) ?? normalizeHexColor(roles?.background) : undefined;
+      return ground && normalizeHexColor(written) ? legible(written, ground, minimum!) : written;
+    }
     // A derived default, from the slide's background and text roles (both through the color map): positive and negative the engine's sentiment
     // colors on the background, neutral the chart-text gray, muted the background mixed towards the text as a chart highlight's muted color.
     const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
-    if (reference === 'positive' || reference === 'negative') return sentimentColor(reference, background);
+    if (reference === 'positive' || reference === 'negative') return sentimentColor(reference, options.namedColorGround ?? background);
     const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
     if (reference === 'neutral') return derivedNeutral(background, text);
     // related's default: the highlight color mixed towards the background, as a chart highlight's related color.
@@ -1754,7 +1777,8 @@ export function resolveChartColors(colors: unknown, colorScheme: Record<string, 
     if (typeof entry !== 'string') return undefined;
     // A literal with alpha keeps it (resolveColorRef reads a literal as opaque).
     if (/^#[0-9a-f]{8}$/i.test(entry.trim())) return entry.trim().toUpperCase();
-    const resolved = resolveColorRef(entry.trim(), { colorScheme, roles: context.roles, variables: context.variables, fallback: '' });
+    const named = entry.trim() === 'highlight' ? {} : { namedColorContrast: NAMED_COLOR_MARK_CONTRAST };
+    const resolved = resolveColorRef(entry.trim(), { colorScheme, roles: context.roles, variables: context.variables, fallback: '', ...named });
     return keepAlpha(resolved);
   });
 }

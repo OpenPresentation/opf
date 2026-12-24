@@ -1,4 +1,4 @@
-import { type ColorMap, type ColorVariant, type SchemeNeutrals, applyColorTransform, colorTransform, deckBackgroundIsChosen, deckBackgroundIsFixed, defaultSlideBackground, layoutColorVariant, normalizeColorVariant, normalizeHexColor, resolveColorRef, resolveColorRoles } from './color.js';
+import { NAMED_COLOR_TEXT_CONTRAST, type ColorMap, type ColorVariant, type SchemeNeutrals, applyColorTransform, colorTransform, deckBackgroundIsChosen, deckBackgroundIsFixed, defaultSlideBackground, layoutColorVariant, normalizeColorVariant, normalizeHexColor, resolveColorRef, resolveColorRoles } from './color.js';
 import { imageBackground, type FontFamilies } from './composition.js';
 import type { UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import type { SlideContext, SlideContextDiagnostic } from './slide-context.js';
@@ -426,10 +426,13 @@ export function resolveDesign(document: Rec, index: number, context: SlideContex
 	};
 }
 
-/** A text/background color in a content run: the author's ColorRef resolved the way the preview resolves it. */
-export function resolveTextColor(reference: unknown, design: ResolvedDesign, fallback: string): string | undefined {
+/**
+ * A text/background color in a content run: the author's ColorRef resolved the way the preview resolves it. `text` is for a color text is drawn
+ * in: a named color then keeps its contrast against the background, or against `text.ground`, the fill under it (a table cell, a shape).
+ */
+export function resolveTextColor(reference: unknown, design: ResolvedDesign, fallback: string, text?: { ground?: string }): string | undefined {
 	const transform = colorTransform(reference);
-	if (transform) { const base = resolveTextColor(transform.color, design, fallback); return base === undefined ? undefined : applyColorTransform(base, transform); }
+	if (transform) { const base = resolveTextColor(transform.color, design, fallback, text); return base === undefined ? undefined : applyColorTransform(base, transform); }
 	if (typeof reference !== 'string' || !reference.trim()) return undefined;
 	const literal = normalizeHexColor(reference);
 	if (literal) return literal;
@@ -446,6 +449,7 @@ export function resolveTextColor(reference: unknown, design: ResolvedDesign, fal
 		},
 		variables: design.variables,
 		fallback,
+		...(text ? { namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: text.ground } : {}),
 	});
 }
 

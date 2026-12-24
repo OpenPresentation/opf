@@ -2,12 +2,15 @@
 // a reader that tested for hex before it tested for a name must still draw the name. Each named color is written in every position the schema
 // gives a ColorRef (or a SchemeColorName), enumerated from spec/schemas/opf.schema.json, and the deck must draw and export exactly as the
 // same deck with the scheme's own hex for that name written as a literal: the preview's SVG and the PPTX's XML parts are compared.
+// Text is the exception (#1732): a named color keeps 4.5:1 there against the slide, or the fill the text stands on, so where the scheme's value
+// falls short the literal is core's lifted color. Chart marks keep 3:1, which every value here has on the light chart slide.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { inflateRawSync } from "node:zlib";
+import { gallery } from "@openpresentation/gallery";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..", "..", "..");
@@ -39,7 +42,7 @@ const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcS
 
 // The deck, with `c` in every position and `named` in the two that take only a scheme color name (a hex is not allowed there): each slide
 // names the positions it covers.
-function deck(c, colorScheme, named = c) {
+function deck(c, colorScheme, named = c, text = () => c) {
 	const slides = [
 		{ covers: ["SolidBackground.color"], slide: { title: "Solid", design: { background: { type: "solid", color: c } } } },
 		{ covers: ["GradientBackground.gradient.stops.color"], slide: { title: "Gradient", design: { background: { type: "gradient", gradient: { stops: [{ color: c, position: 0 }, { color: "light1", position: 1 }] } } } } },
@@ -76,15 +79,15 @@ function deck(c, colorScheme, named = c) {
 				tag: "Tag",
 				bullets: ["First", "Second"],
 				design: {
-					title: { color: c, rule: { position: "below", color: c } },
-					subtitle: { color: c },
-					tag: { color: c, chip: { fill: c, color: c } },
+					title: { color: text("Styled"), rule: { position: "below", color: c } },
+					subtitle: { color: text("Styled") },
+					tag: { color: text("Styled", c), chip: { fill: c, color: text("Styled", c) } },
 					list: { bullet: { character: "•", color: c } },
-					footer: { center: { text: "Footer" }, color: c },
+					footer: { center: { text: "Footer" }, color: text("Styled") },
 				},
 			},
 		},
-		{ covers: ["TitleSlideTitleStyle.color"], slide: { layout: "cover", title: "Title slide", subtitle: "Styled title slide", design: { titleSlide: { title: { color: c } } } } },
+		{ covers: ["TitleSlideTitleStyle.color"], slide: { layout: "cover", title: "Title slide", subtitle: "Styled title slide", design: { titleSlide: { title: { color: text("Title slide") } } } } },
 		{
 			covers: ["Chart.colors", "ChartBand.color", "ReferenceLineStroke.color"],
 			slide: {
@@ -108,7 +111,7 @@ function deck(c, colorScheme, named = c) {
 				table: {
 					columns: ["Region", "Q1", "Q2"],
 					rows: [
-						[{ value: "North", style: { fill: c, color: c, borders: { bottom: { color: c } } } }, 3, 4],
+						[{ value: "North", style: { fill: c, color: text("Table", c), borders: { bottom: { color: c } } } }, 3, 4],
 						["South", 2, 5],
 					],
 					colorScale: { columns: ["Q1", "Q2"], colors: [named, "surface"] },
@@ -116,7 +119,7 @@ function deck(c, colorScheme, named = c) {
 			},
 		},
 		{ covers: ["DiagramHighlight.color", "DiagramHighlight.mutedColor"], slide: { title: "Diagram", diagram: { source: "flowchart LR\n  Build --> Ship", highlight: { nodes: ["Ship"], color: c, mutedColor: c } } } },
-		{ covers: ["TextRun.color"], slide: { title: "Runs", text: [{ text: "Churn up", color: c }, " this quarter"] } },
+		{ covers: ["TextRun.color"], slide: { title: "Runs", text: [{ text: "Churn up", color: text("Runs") }, " this quarter"] } },
 	];
 	return { covers: slides.flatMap((entry) => entry.covers), document: { name: "Every position", language: "en-US", assets: { pixel }, design: { theme: "studio", colorScheme }, slides: slides.map((entry) => entry.slide) } };
 }
@@ -124,6 +127,7 @@ function deck(c, colorScheme, named = c) {
 // The scheme's own value for each name: a hex (written as a literal in the export) and a slot (written as that theme slot).
 const HEX = { positive: "#1A7F37", negative: "#9A1B1B", neutral: "#4B5563", highlight: "#7A3E00", related: "#5B6C8F", muted: "#D9D4CC" };
 const SLOT = { positive: "accent2", negative: "accent4", neutral: "accent5", highlight: "accent6", related: "accent3", muted: "light2" };
+const STUDIO = JSON.parse(fs.readFileSync(path.join(repo, "packages", "gallery", "catalog", "color-schemes", "studio.json"), "utf8"));
 const EXPORT = { timestamp: "2026-01-01T00:00:00Z", seed: 1, date: "2026-12-18" };
 const text = new TextDecoder();
 
@@ -172,7 +176,14 @@ for (const name of ["negative", "positive", "neutral", "highlight", "related", "
 			const value = values[name];
 			// A hex cannot stand where only a scheme color name is allowed: there the hex run keeps the name on both sides (the slot run tests it).
 			const named = deck(name, colorScheme).document;
-			const literal = deck(value, colorScheme, form === "hex" ? name : value).document;
+			// The literal of a text in the name: the scheme's own value while it reads 4.5:1 on its ground, else core's color for it.
+			const text = (title, fill) => {
+				const roles = opf.resolveSlideContext(named, named.slides.findIndex((slide) => slide.title === title), { catalogs: [gallery] }).resolved.roles;
+				const scheme = { ...STUDIO, ...colorScheme }, resolve = (reference, more) => composition.resolveColorRef(reference, { colorScheme: scheme, roles, fallback: "", ...more });
+				const drawn = resolve(name, { namedColorContrast: 4.5, ...(fill ? { namedColorGround: resolve(name) } : {}) });
+				return drawn === resolve(value) ? value : drawn;
+			};
+			const literal = deck(value, colorScheme, form === "hex" ? name : value, text).document;
 			const findings = opf.validate(named, { only: ["format"] }).findings.filter((finding) => finding.severity === "error");
 			assert.deepEqual(findings.map((finding) => `${finding.path}: ${finding.message}`), []);
 			const [namedSvg, literalSvg] = [await svgs(named), await svgs(literal)];
