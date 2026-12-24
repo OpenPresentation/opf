@@ -1240,7 +1240,7 @@ function drawAreas(c, series, stacks, { plot, band, at, crossing, categorySlot =
     const text = (i) => labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group });
     const shows = (point, i) => Boolean(point) && s.values[i] !== null && c.stackValues?.[j]?.[i] !== false && labeled(c, j, i);
     const step = edge ? pointX(1) - pointX(0) : (pointX(1) - pointX(0)) || band;
-    const places = chartAreaLabels(stacks[j].map(Boolean), stacks[j].map((point, i) => shows(point, i) ? c.width(text(i)) : 0), Math.abs(step), c.fontPx * 0.4);
+    const places = chartAreaLabels(stacks[j].map((point) => point ? stacked ? 1 : point.to : null), stacks[j].map((point, i) => shows(point, i) ? c.width(text(i)) : 0), Math.abs(step), c.fontPx * 0.4);
     stacks[j].forEach((point, i) => {
       if (!shows(point, i)) return;
       const span = spans ? spans[j][i] : { from: point.from, to: point.to, behind: places[i].lone ? null : j };

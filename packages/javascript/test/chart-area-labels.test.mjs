@@ -6,17 +6,24 @@ import {chartAreaLabels, chartAreaLabelSpans} from '../dist/composition.js';
 const shifts = places => places.map(place => place && place.shift);
 
 test('the first and last label of an area move inside, the others stay on their points', () => {
-  assert.deepEqual(shifts(chartAreaLabels([true, true, true, true], [30, 30, 30, 20], 100, 5)), [20, 0, 0, -15]);
+  assert.deepEqual(shifts(chartAreaLabels([9, 8, 9, 7], [30, 30, 30, 20], 100, 5)), [20, 0, 0, -15]);
 });
 test('a gap ends an area, and a lone value has none behind its label', () => {
-  const places = chartAreaLabels([true, true, false, true], [30, 30, 0, 30], 100, 5);
+  const places = chartAreaLabels([9, 8, null, 7], [30, 30, 0, 30], 100, 5);
   assert.deepEqual(shifts(places), [20, -20, null, 0]);
   assert.deepEqual(places.map(place => place && place.lone), [false, false, null, true]);
 });
 test('a label never moves into the next one', () => {
-  assert.deepEqual(shifts(chartAreaLabels([true, true, true], [30, 30, 30], 40, 5)), [10, 0, -10]);
-  assert.deepEqual(shifts(chartAreaLabels([true, true], [30, 30], 40, 5)), [5, -5]);
-  assert.deepEqual(shifts(chartAreaLabels([true, true, true], [30, 30, 30], 20, 5)).map(Math.abs), [0, 0, 0]);
+  assert.deepEqual(shifts(chartAreaLabels([9, 8, 9], [30, 30, 30], 40, 5)), [10, 0, -10]);
+  assert.deepEqual(shifts(chartAreaLabels([9, 8], [30, 30], 40, 5)), [5, -5]);
+  assert.deepEqual(shifts(chartAreaLabels([9, 8, 9], [30, 30, 30], 20, 5)).map(Math.abs), [0, 0, 0]);
+});
+
+test('where the area crosses zero it ends for the label', () => {
+  assert.deepEqual(shifts(chartAreaLabels([9, 8, -6, -9, -8], [30, 30, 30, 30, 30], 100, 5)), [20, -20, 20, 0, -20]);
+  assert.deepEqual(shifts(chartAreaLabels([9, 8, -6, 7, 9], [30, 30, 30, 30, 30], 100, 5)), [20, -20, 0, 20, -20], 'a loss between two gains stays on its point');
+  assert.deepEqual(shifts(chartAreaLabels([null, 9, -6, -9], [0, 30, 30, 30], 100, 5)), [null, 20, 20, -20], 'the end of the area comes first');
+  assert.deepEqual(shifts(chartAreaLabels([9, 0, -6], [30, 30, 30], 100, 5)), [20, 0, -20], 'zero joins both sides');
 });
 
 // opf#1900: labels where one area covers another. One unit is one pixel here.

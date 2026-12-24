@@ -12,21 +12,28 @@ export interface ChartAreaLabel {
 }
 
 /**
- * The placement of each point's label in one area series, or null for a gap. `drawn` says which points the area has, `widths` how wide their
- * labels are, `band` how far apart two points are and `inset` the room between a label and the side of the area. A label never moves so far
- * that it meets the next one.
+ * The placement of each point's label in one area series, or null for a gap. `values` holds the area's points (null for a gap; in a stacked
+ * area any number, since its layers do not cross zero), `widths` how wide their labels are, `band` how far apart two points are and `inset`
+ * the room between a label and the side of the area. Where the area crosses zero beside a point it ends there for the label too: on that side
+ * a loss's minus sign stood outside the area and could not be read. A label never moves so far that it meets the next one.
  */
-export function chartAreaLabels(drawn: readonly boolean[], widths: readonly number[], band: number, inset: number): (ChartAreaLabel | null)[] {
-  return drawn.map((present, i) => {
-    if (!present) return null;
-    const before = i > 0 && drawn[i - 1] === true, after = i < drawn.length - 1 && drawn[i + 1] === true;
-    if (!before && !after) return {shift: 0, lone: true};
-    if (before && after) return {shift: 0, lone: false};
-    const next = after ? i + 1 : i - 1, beyond = after ? drawn[i + 2] === true : drawn[i - 2] === true;
-    // The room to the next label; when that one ends the area too, both move and share it.
-    const room = Math.max(0, band - (widths[i]! + widths[next]!) / 2) / (beyond ? 1 : 2);
-    const shift = Math.min(widths[i]! / 2 + inset, room);
-    return {shift: after ? shift : -shift, lone: false};
+export function chartAreaLabels(values: readonly (number | null)[], widths: readonly number[], band: number, inset: number): (ChartAreaLabel | null)[] {
+  const drawn = (i: number) => typeof values[i] === 'number';
+  const crosses = (i: number, k: number) => values[i]! * values[k]! < 0;
+  // Which way a point's label moves: away from the area's end, else away from the side where the area crosses zero.
+  const way = (i: number) => {
+    const before = drawn(i - 1), after = drawn(i + 1);
+    if (!drawn(i) || !before && !after) return 0;
+    if (before !== after) return after ? 1 : -1;
+    return Number(crosses(i, i - 1)) - Number(crosses(i, i + 1));
+  };
+  return values.map((value, i) => {
+    if (value === null) return null;
+    const step = way(i), next = i + step;
+    if (step === 0) return {shift: 0, lone: !drawn(i - 1) && !drawn(i + 1)};
+    // The room to the next label; when that one moves this way too, both share it.
+    const room = Math.max(0, band - (widths[i]! + widths[next]!) / 2) / (way(next) === -step ? 2 : 1);
+    return {shift: step * Math.min(widths[i]! / 2 + inset, room), lone: false};
   });
 }
 

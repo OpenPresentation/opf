@@ -4845,7 +4845,7 @@ function areaLabels(chart, chartData, {content, separator}, plot, region, edge, 
   const spans = grouping === 'standard' && valueAxis && values.length > 1 ? chartAreaLabelSpans(values.map(entry => entry.values), (from, to) => Math.abs(edgeOf(from) - edgeOf(to)) * region.h * 96, fontPx * 1.4) : undefined;
   return stackCategoryValues(values, count, 'area', grouping).map((points, j) => {
     const widths = points.map((point, row) => values[j].values[row] === null ? 0 : measure(chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, values[j].values[row], language)}, content, separator), fontPx));
-    return chartAreaLabels(points.map(Boolean), widths, band, fontPx * 0.4).map((place, row) => place && values[j].values[row] !== null ? {
+    return chartAreaLabels(points.map(point => point ? grouping === 'standard' ? point.to : 1 : null), widths, band, fontPx * 0.4).map((place, row) => place && values[j].values[row] !== null ? {
       lone: spans ? spans[j][row].behind === null : place.lone, shift: Number((side * place.shift / width).toFixed(5)),
       ...(spans && spans[j][row].behind !== null && spans[j][row].behind !== j ? {behind: spans[j][row].behind} : {}),
       ...(spans && spans[j][row].from !== 0 ? {drop: Number(((edgeOf(spans[j][row].from) + edgeOf(spans[j][row].to) - edgeOf(0) - edgeOf(values[j].values[row])) / 2).toFixed(5))} : {}),
