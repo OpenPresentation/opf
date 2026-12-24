@@ -12,6 +12,7 @@ import {
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
+import { splitWords } from './split-words.js';
 import { type DesignOverride, designPrecedence as precedence, keepOperations, LEGACY_PRECEDENCE_KEYS } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
@@ -24,6 +25,7 @@ import {
 	centeredBodyRule,
 	layoutMonotonyRule,
 	textShrunkRule,
+	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	tightSpacingRule,
 	designPrecedenceRule,
@@ -121,6 +123,28 @@ const textShrunk: ValidationRule = {
 				message: `The ${worst.item.field === 'items' || worst.item.field === 'bullets' ? 'list' : worst.item.field} is fitted at ${sizePx} px, ${Math.round(worst.ratio * 100)}% of its ${worst.role} px starting size (reference slide); the slide is likely too dense.${others}`,
 				help: 'Split the slide (opf paginate), move detail to the speaker notes, or shorten the text so it can be drawn nearer its role size.',
 				measured: { sizePx, rolePx: worst.role, ratio: round(worst.ratio, 2), minimumRatio: SHRUNK_RATIO, blocks: count },
+			});
+		}
+	},
+};
+
+// ------------------------------------------------------------------ word-split
+
+/** OPF 0.38.2: a word or figure cut by a line break. One finding per slide, at the first one. */
+const wordSplit: ValidationRule = {
+	info: wordSplitRule,
+	run(context) {
+		for (const slide of context.slides) {
+			const found = slide.composition?.items.flatMap(splitWords) ?? [];
+			const first = found[0];
+			if (!first) continue;
+			const more = found.length > 1 ? ` ${found.length - 1} more text${found.length === 2 ? '' : 's'} on this slide ${found.length === 2 ? 'has' : 'have'} a split word.` : '';
+			context.report(wordSplitRule, {
+				path: pointerOfDotted(first.path),
+				slide,
+				message: `'${first.word}' does not fit on a line and is split as '${first.parts[0]}' and '${first.parts[1]}'.${more}`,
+				help: 'Give the block more width (fewer blocks side by side, a stacked layout), set a smaller size, or use a shorter word.',
+				measured: { splits: found.length },
 			});
 		}
 	},
@@ -328,7 +352,7 @@ const layoutMonotony: ValidationRule = {
 	},
 };
 
-/** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
+/** In report order: text-shrunk, word-split, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
 /**
  * OPF 0.38: a deck's or theme's design value that a layout record overrides on some slides (design-precedence.ts): one finding per key,
  * value and record, listing its slides.
@@ -349,7 +373,7 @@ const designPrecedence: ValidationRule = {
 		const list = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 		const deckDesign = rec(rec(context.document).design);
 		for (const group of groups.values()) {
-			const { key, value, from, theme, layout, record } = group[0]!, name = `design.${key}`, shown = JSON.stringify(value);
+			const { key, value, from, theme, layout, record } = group[0]!, name = `design.${key}`, shown = key === 'header' || key === 'footer' ? 'zones' : JSON.stringify(value);
 			const slides = group.map((entry) => entry.slide);
 			const where = slides.length === 1 ? `slide ${slides[0]! + 1}` : `slides ${list(slides.map((index) => String(index + 1)))}`;
 			const owner = from === 'deck' ? `the deck's ${name} ${shown}` : `theme \`${theme}\`'s ${name} ${shown}`;
@@ -371,4 +395,4 @@ const designPrecedence: ValidationRule = {
 	},
 };
 
-export const layoutFindingRules: ValidationRule[] = [textShrunk, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];
+export const layoutFindingRules: ValidationRule[] = [textShrunk, wordSplit, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

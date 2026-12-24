@@ -51,6 +51,9 @@
 // six slide layout parts change their type (four cust to title, two cust to secHead) and 20 ppt/tags/opfLayout*.xml parts differ, each only in
 // its stored record hash (the numbers layout's lone anchor among them); compared part by part with the export of origin/main d5c8f49cd (metrics
 // e3bc5d2e..., rtl 8cbe1a4d...). The exports without a catalog and the SVGs are unchanged.
+// The visual review's wider gap between columns re-pinned the two catalog exports: five ppt/slideLayouts parts (columns without cards)
+// differ, only in the position and width of their column placeholders (compared part by part with the export of origin/main 2c6d2c097: metrics ece43dcb..., rtl 044c53fb...);
+// the exports without a catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -59,10 +62,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'ece43dcb5150500f3d0d95039a576116805aa5ff9dc076faebb9bb5902b5b8c6',
+  'metrics.pptx': 'd0d1a8b8f6346a8c1f3cfbca100ea5d485c46c3d96fe3efb15d0e923374ceb95',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'dd9a3f3ce00241cafad4810b5d313a7039b17b3f74496a3073f93f0567d99570',
-  'rtl.pptx': '044c53fbd38e273e570482f5c1fcd1c104a966e795eaf465e749c34492f2d7e2',
+  'rtl.pptx': 'dc97e7539b325b58b7454d1008e804a6fe3d806687fe7230ca5e13d6203dd163',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': '533339aee61480b22cecd2b1b651b62a0e63b5b199fa6975fd94d76391602e68',
 };

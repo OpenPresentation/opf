@@ -4,6 +4,7 @@ import {checkFormat, checkImportedFormat, isValidFormat} from './format-check.js
 import {stripNumeralShape} from './numeral-shapes.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 import {currentTag, upgradeTag} from './legacy-tags.js';
+import {chartLookRecord, statedChartOptions, validChartLook} from './chart-look.js';
 import {chartUsesDataFields, excelCode, isDatasetRef, fromExcelNumberFormat, resolveChartData, resolveTableData, tableCellDisplayValue} from './chart-data.js';
 
 // RR-54: chart and table data survive a PPTX round trip (core docs/chart-table-data.md).
@@ -25,6 +26,8 @@ import {chartUsesDataFields, excelCode, isDatasetRef, fromExcelNumberFormat, res
 //            pasted into a deck whose dataset of the same id holds other data keeps its values inline. `highlight` (FA-14) is
 //            the authored chart.highlight: the native chart carries only the accent and muted colors it produced, which no
 //            exact inference turns back into series and category names, and a chart with only a highlight records its inline `data`.
+//            A chart that states colors, or data labels other than "none", also records them and its legend (`options`, `look`: src/chart-look.js, opf#1847). When that is
+//            the only reason for the record (`lookOnly`), the data is there for importers from before 0.38.1 and is not restored.
 //     table  {v: 1, kind: 'table', table}                                a dataset-backed table, as authored
 //            {v: 1, kind: 'table', headers: [[column, header, text]], cells: [[row, column, value, format, text]]}
 //                                                                         an inline table: the DataColumn or formatted
@@ -307,13 +310,16 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   // 0.38: error bars and an offset record their authored form (an amount column and the offset column are data the caches hold only as
   // literal lengths or as a hidden series).
   const extras = Array.isArray(chart?.errorBars) || chart?.mapping?.offset !== undefined;
-  if (!XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !extras && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
+  const options = statedChartOptions(chart);
+  const lookOnly = !XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !extras && !chartUsesDataFields(chart) && !object(chart?.highlight);
+  if (lookOnly && !options) return undefined;
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
     ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {}),
     // 0.38: dataLabels.marks (the labels the native part holds are those of the chosen marks only).
     ...(chart.dataLabels === 'highlighted' || chart.dataLabels === 'related' ? {labelMarks: chart.dataLabels}
-      : object(chart.dataLabels) && (chart.dataLabels.marks === 'highlighted' || chart.dataLabels.marks === 'related' || object(chart.dataLabels.marks)) ? {labelMarks: clone(chart.dataLabels.marks)} : {})};
+      : object(chart.dataLabels) && (chart.dataLabels.marks === 'highlighted' || chart.dataLabels.marks === 'related' || object(chart.dataLabels.marks)) ? {labelMarks: clone(chart.dataLabels.marks)} : {}),
+    ...(options ? {options} : {}), ...(lookOnly ? {lookOnly} : {})};
 }
 
 /**
@@ -404,7 +410,7 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
     if (!named.length) continue;
     const relationships = parseRelationships(entries, path);
     // Evidence first: every chart part a frame of that name shows (a chartex choice and, without a fallback picture, its classic fallback).
-    const evidence = new Map();
+    const evidence = new Map(), looks = new Map();
     for (const frame of frames) {
       const name = frame.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1];
       const record = records.get(name);
@@ -413,6 +419,7 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
       const part = relationships.get(id)?.path;
       if (!part || !entries[part]) throw Error('Generated chart frame has no chart part.');
       evidence.set(name, [...(evidence.get(name) ?? []), chartEvidence(chartXml(dec.decode(entries[part])))]);
+      if (record.options) looks.set(name, [...(looks.get(name) ?? []), chartLookRecord(dec.decode(entries[part]), record.options)]);
     }
     const relsPath = relationshipsXml(entries, path);
     let rels = dec.decode(entries[relsPath]);
@@ -422,7 +429,7 @@ export function attachDataProvenance(entries, {records, paths = new Map(), datas
       seen.add(name);
       const record = records.get(name);
       const native = record.kind === 'table' ? parser.parse(frames.find(frame => frame.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1] === name))?.['p:graphicFrame']?.['a:graphic']?.['a:graphicData']?.['a:tbl'] : undefined;
-      const value = record.kind === 'chart' ? {...record, evidence: evidence.get(name) ?? []} : {...record, evidence: tableCellEvidence(native, relationships), environment: tableEnvironmentEvidence(entries)};
+      const value = record.kind === 'chart' ? {...record, evidence: evidence.get(name) ?? [], ...(record.options ? {look: looks.get(name) ?? []} : {})} : {...record, evidence: tableCellEvidence(native, relationships), environment: tableEnvironmentEvidence(entries)};
       if (!fits(currentTag(value), paths.get(name) ?? name)) {records.delete(name); seen.delete(name); continue;}
       const part = `ppt/tags/opfData${++count}.xml`;
       if (entries[part]) throw Error('Colliding data tag part.');
@@ -538,6 +545,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'chart' && record.highlight !== undefined && !object(record.highlight)) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.errorBars !== undefined && !(Array.isArray(record.errorBars) && record.errorBars.every(object))) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.labelMarks !== undefined && record.labelMarks !== 'highlighted' && record.labelMarks !== 'related' && !object(record.labelMarks)) throw Error('Invalid chart data record.');
+  if (record.kind === 'chart' && !validChartLook(record)) throw Error('Invalid chart options record.');
   if (record.kind === 'table' && !(object(record.table) || (Array.isArray(record.headers) && Array.isArray(record.cells)))) throw Error('Invalid table data record.');
   // Inline table entries are [column, header, text] and [row, column, value, format, text]; their indices are array
   // indices (non-negative integers), never a key such as "__proto__" or "length".

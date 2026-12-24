@@ -5,6 +5,10 @@
   "title": "Theme",
   "description": "Schema for theme records. Each theme is a small, named bundle that pairs a color scheme, a font scheme, a default theme-controlled background, and a slide size. Documents reference a theme from design.theme; design.colorScheme, design.fontScheme, design.background and design.dimensions take precedence over the resolved theme. The theme's own colorScheme and fontScheme references resolve in the theme's group first, so a catalog's theme finds that catalog's schemes.\n\nA document references a record as a bare id or 'name:id' and resolves it in its own catalogs groups first, then in the catalog the host registered for the group's source; engines never fetch a catalog. A published record file carries '$schema' and 'id'; the copy a document embeds under catalogs.<group>.<kind>.<id> carries neither (the key is the id) and no 'x-*' display metadata.",
   "type": "object",
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
   "required": [
     "$schema",
     "id",
@@ -151,12 +155,12 @@
           "description": "As design.tag of a deck: the look of the slide tag (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         },
         "header": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
-          "description": "The look of the header text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.header. Only the text look: the zones are the deck's or the slide's."
+          "oneOf": [{ "const": "none" }, { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle" }],
+          "description": "The look of the header text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.header. Use 'none' to switch this part off at theme level. The deck and slide can still supply zones."
         },
         "footer": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
-          "description": "The look of the footer text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.footer. Only the text look: the zones are the deck's or the slide's."
+          "oneOf": [{ "const": "none" }, { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle" }],
+          "description": "The look of the footer text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.footer. Use 'none' to switch this part off at theme level. The deck and slide can still supply zones."
         }
       },
       "examples": [

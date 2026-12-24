@@ -17,13 +17,14 @@ const databases = new Map();
  */
 export async function drawSvg(svg, { font, scale = 1, background, dpi = 96, pixels = false, aside = false }) {
   const { fontdb, guard, resvg, svgtypes, tiny_skia, usvg } = await loadConverter("resvg-napi");
+  const { database, family } = fontDatabase(fontdb, font);
   const owned = [];
   const own = value => (owned.push(value), value);
   try {
     const tree = own(usvg.Tree.fromStr(svg, {
       dpi,
-      fontdb: fontDatabase(fontdb, font),
-      fontFamily: font.defaultFontFamily,
+      fontdb: database,
+      fontFamily: family,
       imageHrefResolver: own(new guard.ImageHrefResolver()),
     }));
     const size = own(tree.size());
@@ -42,20 +43,40 @@ export async function drawSvg(svg, { font, scale = 1, background, dpi = 96, pixe
 
 function fontDatabase(fontdb, { fontFiles, fontDirs, loadSystemFonts, defaultFontFamily }) {
   const key = JSON.stringify([fontFiles, fontDirs, loadSystemFonts, defaultFontFamily]);
-  let database = databases.get(key);
+  let entry = databases.get(key);
   databases.delete(key);
-  if (!database) {
-    database = new fontdb.Database();
+  if (!entry) {
+    const database = new fontdb.Database();
     if (loadSystemFonts) database.loadSystemFonts();
+    const system = database.len();
     // A file that is missing or is no font is left out, as a folder scan leaves it out.
     for (const file of fontFiles) try { database.loadFontFile(file); } catch {}
     for (const directory of fontDirs) database.loadFontsDir(directory);
     repairColorFaces(database);
-    for (const generic of ["Serif", "SansSerif", "Cursive", "Fantasy", "Monospace"]) database[`set${generic}Family`](defaultFontFamily);
+    const family = loadedFamily(database, defaultFontFamily, system);
+    for (const generic of ["Serif", "SansSerif", "Cursive", "Fantasy", "Monospace"]) database[`set${generic}Family`](family);
+    entry = { database, family };
     if (databases.size >= DATABASES) databases.delete(databases.keys().next().value);
   }
-  databases.set(key, database);
-  return database;
+  databases.set(key, entry);
+  return entry;
+}
+
+/**
+ * The family that stands in for one the faces do not hold: the default when a face has it, else the first text family of the files given
+ * (`system` faces come before them), else of any face. The rasterizer drops a text whose families and fallback are all missing, so a
+ * picture with live text (an SVG logo in Arial) lost its words in a deck whose own fonts leave the default out.
+ */
+function loadedFamily(database, defaultFontFamily, system) {
+  let given, any, found = false;
+  for (const [index, face] of database.faces().entries()) {
+    const names = face.families.map(([name]) => name), text = names.find(name => !isColorFamily(name));
+    if (names.some(name => name.toLowerCase() === defaultFontFamily.toLowerCase())) found = true;
+    any ??= text;
+    if (index >= system) given ??= text;
+    face.dispose();
+  }
+  return found ? defaultFontFamily : given ?? any ?? defaultFontFamily;
 }
 
 function repairColorFaces(database) {

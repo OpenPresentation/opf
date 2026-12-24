@@ -52,7 +52,7 @@ the seal.
    `native-reference-startup.mjs`, `native-series-name.mjs`. Commit.
 5. **Generation checkout and consumer.** A second, detached worktree at the same commit (installed, not built). Pack the six
    packages from the controller, install them with npm (not pnpm) into an empty consumer folder together with
-   `@expo-google-fonts/roboto` and `@resvg/resvg-js`, and check that the consumer exports the same bytes as step 2.
+   `@expo-google-fonts/roboto` and the `resvg-napi` version that `packages/render/package.json` pins, and check that the consumer exports the same bytes as step 2.
 6. **Suite, envelope, request.** From the generation checkout: `reference-chart-generate.mjs generate --consumer ... --output ...
    --worker-repository <generation>/packages/pptx --expected-revision <commit> --expected-runtime-identity-sha256 <hash>`. From the
    controller: `reference-name-snapshot-profile.mjs create --options <file> --output <envelope>` (prints the envelope hash), then

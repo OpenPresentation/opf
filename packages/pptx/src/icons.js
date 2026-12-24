@@ -35,17 +35,22 @@ export function iconColor(paint, context) {
   if (paint.role === 'ref') return (typeof paint.ref === 'string' ? schemeColorValue(paint.ref, `#${hex(paint.hex)}`, context, {vendor: true}) : undefined) || hex(paint.hex);
   const role = paint.role === 'primary' ? 'primary' : paint.role === 'bg1' ? 'background' : 'text';
   const base = paint.role === 'primary' ? context.colors?.accent ?? paint.hex : paint.hex;
-  const slot = schemeColorValue(role, `#${hex(paint.lumMod !== undefined ? base : paint.hex)}`, context, {vendor: true});
+  const transformed = paint.satMod !== undefined || paint.lumMod !== undefined || paint.lumOff !== undefined;
+  const slot = schemeColorValue(role, `#${hex(transformed ? base : paint.hex)}`, context, {vendor: true});
   if (!slot) return hex(paint.hex);
-  return paint.lumMod !== undefined || paint.lumOff !== undefined ? {baseColor: slot, ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})} : slot;
+  return transformed ? {baseColor: slot, ...(paint.satMod !== undefined ? {satMod: paint.satMod / 1000} : {}), ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})} : slot;
 }
 
 /** Core's path commands (canvas pixels) as the package writer's custGeom points in EMU, relative to `origin` (canvas pixels). */
 function geometryPoints(commands, origin) {
   const x = value => Math.round((value - origin.x) / 96 * EMU), y = value => Math.round((value - origin.y) / 96 * EMU);
   const points = [];
+  let start, closed = false;
   for (const command of commands) {
-    if (command[0] === 'M') points.push({x: x(command[1]), y: y(command[2]), moveTo: true});
+    // An SVG path may draw on after a close, from the closed subpath's start. PowerPoint drops the whole shape without a moveTo there.
+    if (closed && start && command[0] !== 'M' && command[0] !== 'Z') points.push(start);
+    closed = command[0] === 'Z';
+    if (command[0] === 'M') points.push(start = {x: x(command[1]), y: y(command[2]), moveTo: true});
     else if (command[0] === 'L') points.push({x: x(command[1]), y: y(command[2])});
     else if (command[0] === 'C') points.push({x: x(command[5]), y: y(command[6]), curve: {type: 'cubic', x1: x(command[1]), y1: y(command[2]), x2: x(command[3]), y2: y(command[4])}});
     else points.push({close: true});

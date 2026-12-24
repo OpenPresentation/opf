@@ -1,3 +1,4 @@
+import { resolveFurnitureContent } from './design-hints.js';
 import {
 	catalogGroupDeclared,
 	catalogGroupSource,
@@ -567,6 +568,8 @@ const HELP: Record<string, string> = {
 	'metric-data-empty': 'Check the filter and the field: no row meets the filter, or none of the cells is usable for the aggregate. The written value is shown until the link computes a number.',
 	'metric-data-delta': "Give the change something to compare with: two rows for \"previous\", a baseline filter that meets a row, a comparison value other than 0 for a percent, or write the change in a column and use `field`. Until then, the written change is shown if there is one.",
 	'metric-unit-repeated': "Drop the unit, or take the unit's text out of the number format: the unit is printed after the value, and the format already prints it.",
+	'number-format-scale': 'Write the value in the unit you want to show (1.3 with `0.0"M"`), or show the number in a metric with the format `short`. Quote a comma that is text.',
+	'metric-format-unscaled': 'Use `short` in place of the digits ("$short" draws $1.25M), or write the value in the unit the format prints (1.25 with "$0.00M"). A letter in a number format is text and does not scale the number.',
 	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `connector` or `extensions`. A data source never holds credentials.',
 	'dataset-stale': "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking.",
 	'chart-mapping-adapted': 'Choose a compatible chart type or mapping for the selected data. The message explains how the mapping or drawing was adapted.',
@@ -1208,7 +1211,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			}),
 		);
 	// FR-18: a design.header or design.footer size under the readability floor is drawn at the floor.
-	for (const issue of headerFooterSizeRaisedIssues(document))
+	for (const issue of headerFooterSizeRaisedIssues(document, options))
 		findings.push(
 			finding('opf/header-footer-size-raised', {
 				path: issue.path,
@@ -1463,7 +1466,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
  * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
  * default) on a slide that draws that header or footer. Reported once per object that sets the size.
  */
-function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
+function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
 	const issues: { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] = [];
 	if (!document || typeof document !== 'object' || Array.isArray(document)) return issues;
 	const root = document as Record<string, unknown>, reported = new Set<string>();
@@ -1479,11 +1482,12 @@ function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 
 		const composition = objectOf(own.composition) ?? {};
 		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
 		for (const kind of ['header', 'footer'] as const) {
-			// The zones that draw: the slide's header or footer, else the deck's; "none" draws none.
-			const local = objectOf(own.design)?.[kind], drawn = local !== undefined ? local : objectOf(root.design)?.[kind];
-			if (!objectOf(drawn)) continue;
 			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
 			if (size === undefined) continue;
+			const layout = resolveReference(root, 'layouts', own.layout, options)?.record;
+			const look = objectOf(objectOf(layout)?.design)?.[kind];
+			const { value } = resolveFurnitureContent(objectOf(own.design)?.[kind], look, objectOf(root.design)?.[kind], undefined);
+			if (!objectOf(value)) continue;
 			const path = slideSize !== undefined ? `/slides/${index}/design/${kind}/fontSize` : `/design/${kind}/fontSize`;
 			if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
 				reported.add(path);

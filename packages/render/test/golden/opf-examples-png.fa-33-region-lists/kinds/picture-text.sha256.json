@@ -2,10 +2,10 @@
   "deck": "kinds/picture-text.opf.json",
   "entries": {
     "kinds/picture-text.opf.json#0": {
-      "sha256": "5c62a7545e9a813af802f58788e4138ac999c3e4e214ab2d4d780255d9fc8a33"
+      "sha256": "6567623b0bfb83f6213346c4b8724f5fc1a480ea46f0735c4a7694e1893438f1"
     },
     "kinds/picture-text.opf.json#1": {
-      "sha256": "3ab6bd9c655e5a7cd111f8f243f5629121f01afd145e78b1f9f898f10ff25124"
+      "sha256": "3bb7ab71b04b2dab719e418942da539b15da990dfca306cf07bfb1f45889fc37"
     },
     "kinds/picture-text.opf.json#2": {
       "sha256": "12212e5a68bc39420d8fda111ee632c234d9dcc35fdcfc495424668c19ab8669"

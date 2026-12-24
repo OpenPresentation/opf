@@ -66,6 +66,28 @@ export function paragraphGaps(fit, value) {
   }
   return gaps;
 }
+/**
+ * #1590: the lines of each paragraph of a text and their pitch (px): core's height of its tallest line, which follows the paragraph's own
+ * largest run. Undefined when core's lines are not the text's, or the text has no runs: every line then has the fit's one pitch.
+ */
+function paragraphLines(fit, value) {
+  const whole = ownText(value), lines = fit?.lines ?? [], rich = fit?.richLines;
+  if (typeof whole !== 'string' || !rich || rich.length !== lines.length) return undefined;
+  const result = [];
+  let cursor = 0, open = false;
+  for (const [index, line] of lines.entries()) {
+    if (!whole.startsWith(line, cursor)) return undefined;
+    if (!open) result.push({count: 0, pitch: 0});
+    const paragraph = result.at(-1);
+    paragraph.count++;
+    paragraph.pitch = Math.max(paragraph.pitch, rich[index].height);
+    cursor += line.length;
+    const hard = /^(?:\r\n|\r|\n)/.exec(whole.slice(cursor));
+    open = !hard;
+    if (hard) cursor += hard[0].length;
+  }
+  return result;
+}
 // An LTR deck does not ask core for paragraph directions. Conservatively reject
 // RTL letters anywhere (including an embedded phrase), using core's own script rule.
 const hasRtl = text => [...text].some(char => /\p{L}/u.test(char) && paragraphDirection(char, 'rtl') === 'rtl');
@@ -190,8 +212,8 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
 export function nativeTextHeight(item, list) {
   const points = value => Math.round(value * 100) / 100;
   // FR-13 B: a text's paragraphs stand apart by core's paragraph gaps (paragraphSpacing), written as space before.
-  if (!list) return (item.text.lines?.length ?? 1) * points(item.text.lineHeight * .75) / .75 +
-    (paragraphGaps(item.text, item.runs ?? item.value) ?? []).reduce((total, gap) => total + (gap > 0 ? points(gap * .75) / .75 : 0), 0);
+  if (!list) return (paragraphLines(item.text, item.runs ?? item.value) ?? [{count: item.text.lines?.length ?? 1, pitch: item.text.lineHeight}])
+    .reduce((total, {count, pitch}) => total + count * points(pitch * .75) / .75, 0) + (paragraphGaps(item.text, item.runs ?? item.value) ?? []).reduce((total, gap) => total + (gap > 0 ? points(gap * .75) / .75 : 0), 0);
   const entries = item.text.listEntries;
   return entries.reduce((total, entry, index) => {
     const previous = entries[index - 1];
@@ -465,7 +487,9 @@ export function addNativeBody(slide, plan, context, options, helpers) {
   // (its ascent plus descent), which draws lines about 20% taller than core measured. A list entry is one paragraph (an entry with a
   // hard break falls back to measured shapes), so paragraph `index` is entry `index`.
   const entries = list ? item.text.listEntries : undefined;
-  const pitch = index => (entries?.[index]?.text ?? item.text).lineHeight * .75;
+  // #1590: a text's paragraph has the pitch of its own largest run.
+  const textPitches = list ? undefined : paragraphLines(item.text, values[0]);
+  const pitch = index => (textPitches?.[index]?.pitch ?? (entries?.[index]?.text ?? item.text).lineHeight) * .75;
   // FR-13 B: a text's paragraphSpacing is core's gap before each later paragraph (paragraphGaps), written as space before.
   const textGaps = list ? undefined : paragraphGaps(item.text, values[0]) ?? [];
   const gapBefore = index => {

@@ -93,7 +93,12 @@
             }
           ],
           "composition": {
-            "padding": 0.1542,
+            "padding": {
+              "top": 0.2,
+              "bottom": 0.1542,
+              "start": 0.1542,
+              "end": 0.1542
+            },
             "maxFontSizePx": 19
           }
         }
@@ -3776,7 +3781,13 @@
             }
           ],
           "composition": {
-            "maxFontSizePx": 32
+            "maxFontSizePx": 32,
+            "padding": {
+              "top": 0.036,
+              "bottom": 0,
+              "start": 0,
+              "end": 0
+            }
           }
         },
         {
@@ -3806,7 +3817,13 @@
             }
           ],
           "composition": {
-            "maxFontSizePx": 32
+            "maxFontSizePx": 32,
+            "padding": {
+              "top": 0.036,
+              "bottom": 0,
+              "start": 0,
+              "end": 0
+            }
           }
         },
         {
@@ -3836,7 +3853,13 @@
             }
           ],
           "composition": {
-            "maxFontSizePx": 32
+            "maxFontSizePx": 32,
+            "padding": {
+              "top": 0.036,
+              "bottom": 0,
+              "start": 0,
+              "end": 0
+            }
           }
         },
         {
@@ -4051,7 +4074,12 @@
             }
           ],
           "composition": {
-            "padding": 0.1542,
+            "padding": {
+              "top": 0.2,
+              "bottom": 0.1542,
+              "start": 0.1542,
+              "end": 0.1542
+            },
             "maxFontSizePx": 19
           }
         }

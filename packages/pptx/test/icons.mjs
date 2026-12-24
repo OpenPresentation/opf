@@ -36,7 +36,7 @@ for (const chip of chips) assert.match(chip, /<a:prstGeom prst="ellipse">[\s\S]*
 for (const glyph of glyphs) assert.match(glyph, /<a:custGeom>[\s\S]*<a:moveTo>[\s\S]*<a:cubicBezTo>/, 'the glyph is a native custom geometry with curves');
 const metricChips = shapes(slide(2), 'chip"'), metricGlyphs = shapes(slide(2), 'glyph 0"');
 assert.equal(metricChips.length, 2, 'each metric has a chip');
-for (const chip of metricChips) assert.match(chip, /<a:prstGeom prst="ellipse">[\s\S]*<a:solidFill><a:schemeClr val="accent1"><a:lumMod val="20000"\/><a:lumOff val="80000"\/><\/a:schemeClr><\/a:solidFill>/, 'a metric chip is a tint of accent1');
+for (const chip of metricChips) assert.match(chip, /<a:prstGeom prst="ellipse">[\s\S]*<a:solidFill><a:schemeClr val="accent1"><a:satMod val="\d+"\/><a:lumMod val="25000"\/><a:lumOff val="75000"\/><\/a:schemeClr><\/a:solidFill>/, 'a metric chip is a tint of accent1');
 for (const glyph of metricGlyphs) assert.match(glyph, /<a:noFill\/><a:ln w="\d+" cap="rnd"><a:solidFill><a:schemeClr val="accent1"\/><\/a:solidFill>[\s\S]*<a:round\/><\/a:ln>/, 'a stroke icon is a round-capped line in accent1, unfilled');
 checks += 6 + glyphs.length + metricGlyphs.length;
 const third = slide(3);
@@ -57,4 +57,10 @@ assert.equal(presentation.icons?.multi, MULTI);
 const text = JSON.stringify(presentation);
 assert.doesNotMatch(text, /OPF icon/, 'no icon shape comes back as content');
 checks += 5;
+// An icon whose path draws on after a close (the scales) needs a moveTo there: PowerPoint shows nothing for the shape without one.
+const scales = await toPptx({name: 'Scales', language: 'en', slides: [{title: 'Weigh the bins', items: [{text: 'Weigh', description: 'Every bin.', icon: 'lucide:scale'}, {text: 'Share', description: 'Every shop.', icon: 'lucide:users'}]}]}, {catalogs: [gallery, galleryIconSets]});
+const scaleGlyphs = shapes(strFromU8(unzipSync(scales)['ppt/slides/slide1.xml']), 'glyph');
+assert.ok(scaleGlyphs.some(glyph => /<a:close \/><a:moveTo>/.test(glyph)), 'the scales draw on from a new start point');
+for (const glyph of scaleGlyphs) assert.doesNotMatch(glyph, /<a:close \/><a:(?:lnTo|cubicBezTo)>/, 'no segment follows a close without a start point');
+checks += 1 + scaleGlyphs.length;
 console.log(`icons passed: ${checks} checks (native theme-colored glyphs, an SVG picture for a multicolor icon, tags, and the round trip).`);

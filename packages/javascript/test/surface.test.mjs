@@ -13,6 +13,35 @@ const pair = (first, second = { text: 'The second option keeps the old process r
 const SCHEME = { dark1: '#1A1A1A', light1: '#FFFFFF', dark2: '#2E3440', light2: '#EEF1F5', accent1: '#1F5FA8', accent2: '#C2410C', accent3: '#15803D', accent4: '#7C3AED', accent5: '#0E7490', accent6: '#B45309', hyperlink: '#1F5FA8', followedHyperlink: '#7C3AED' };
 
 describe('composition', () => {
+  test('#1638: the padding of a surface that is not a box is measured from its text rectangle', () => {
+    const at = (surface, block = { text: 'Start with one team.' }) => {
+      const result = composeSlide(pair({ surface: { fill: 'light2', padding: 24, ...surface }, ...block }));
+      const frame = result.blockSurfaces[0].box, inner = result.items.filter((item) => item.path.startsWith('slides.0.blocks.0.'));
+      return { frame, left: Math.min(...inner.map((item) => item.box.x)) - frame.x, top: Math.min(...inner.map((item) => item.box.y)) - frame.y };
+    };
+    const box = at({ shape: 'rect' });
+    assert.ok(near(box.left, 24) && near(box.top, 24));
+    assert.ok(near(at({}).left, 24), 'the card\'s corner keeps the box');
+    assert.ok(near(at({ radius: 8 }).left, 24));
+    const ellipse = at({ shape: 'ellipse' }), share = (1 - Math.SQRT1_2) / 2;
+    assert.ok(near(ellipse.left, 24 + share * ellipse.frame.width) && near(ellipse.top, 24 + share * ellipse.frame.height), JSON.stringify(ellipse));
+    for (const corner of [{ adjust: { adj: .25 } }, { radius: 90 }]) {
+      const round = at(corner), radius = corner.radius ?? .25 * Math.min(round.frame.width, round.frame.height);
+      assert.ok(near(round.left, 24 + .29289 * radius) && near(round.top, 24 + .29289 * radius), JSON.stringify(round));
+    }
+    const group = at({ shape: 'ellipse' }, { blocks: [{ text: 'Heading' }, { text: 'A line under it.' }] });
+    assert.ok(near(group.left, 24 + share * group.frame.width), 'a group too');
+  });
+
+  test('#1638: a stacked surface is tall enough for its text inside the shape', () => {
+    for (const shape of ['ellipse', 'hexagon', 'triangle']) {
+      const result = composeSlide({ title: 'Stack', composition: { mode: 'column' }, blocks: [{ surface: { fill: 'light2', shape, padding: 4 }, text: 'One line.' }, { text: 'After' }] });
+      const text = leaf(result, 'slides.0.blocks.0.text'), frame = result.blockSurfaces[0].box;
+      assert.ok(text.text.lines.length * text.text.lineHeight <= text.box.height + 1, `${shape}: ${JSON.stringify([text.box, frame])}`);
+      assert.deepEqual(result.diagnostics.filter((entry) => entry.code === 'text-overflow'), []);
+    }
+  });
+
   test('a surface reserves its padding inside the block\'s cell and is reported behind the block', () => {
     const result = composeSlide(pair({ surface: { fill: 'light2', padding: 30 }, text: 'Start with one team.' }));
     assert.equal(result.blockSurfaces?.length, 1);
@@ -274,6 +303,34 @@ describe('surfaces that are not drawn are reported', () => {
   test('a surface\'s adjust values are checked against its shape (roundRect by default)', () => {
     assert.deepEqual(findings([{ text: 'One', surface: { fill: 'light2', adjust: { adj: 0.9 } } }]), [['opf/shape-adjust-range', '/slides/0/blocks/0/surface/adjust/adj']]);
     assert.deepEqual(findings([{ text: 'One', surface: { fill: 'light2', shape: 'rect', adjust: { adj: 0.1 } } }]), [['opf/shape-adjust-unknown', '/slides/0/blocks/0/surface/adjust/adj']]);
+  });
+});
+
+describe('a card corner is checked against the card\'s resolved shape (#1763)', () => {
+  const block = (surface = 'card') => ({ text: 'Harbor', surface });
+  const findings = (document, options = {}) => validate({ name: 'Corner', slides: [{ title: 'Plan', blocks: [block()] }], ...document }, { only: ['format'], ...options }).findings.map((finding) => [finding.ruleId, finding.path]);
+  const ellipse = { design: { card: { shape: 'ellipse' } } };
+  test('a radius under another level\'s shape changes nothing and is reported once, where it is written', () => {
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', design: { card: { radius: 12 } }, blocks: [block()] }] }), [['opf/surface-ignored', '/slides/0/design/card/radius']]);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', blocks: [block({ preset: 'card', radius: 12 })] }] }), [['opf/surface-ignored', '/slides/0/blocks/0/surface/radius']]);
+    const theme = { name: 'Oval', colorScheme: 'office', fontScheme: 'office', design: { card: { shape: 'ellipse' } } };
+    const slide = { title: 'Plan', blocks: [block()] };
+    assert.deepEqual(findings({ catalogs: { custom: { themes: { oval: theme } } }, design: { theme: 'custom:oval', card: { radius: 12 } }, slides: [slide, slide] }).filter(([rule]) => rule === 'opf/surface-ignored'), [['opf/surface-ignored', '/design/card/radius']]);
+  });
+  test('the finding names the shape and the level that set it', () => {
+    const [finding] = validate({ name: 'Corner', ...ellipse, slides: [{ title: 'Plan', design: { card: { radius: 12 } }, blocks: [block()] }] }, { only: ['format'] }).findings;
+    assert.match(finding.message, /ellipse \(set by the deck's design\.card\)/);
+  });
+  test('an adjust value is checked against the shape another level set', () => {
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', design: { card: { adjust: { adj: 0.1 } } }, blocks: [block()] }] }), [['opf/shape-adjust-unknown', '/slides/0/design/card/adjust/adj']]);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', blocks: [block({ preset: 'card', adjust: { adj: 0.1 } })] }] }), [['opf/shape-adjust-unknown', '/slides/0/blocks/0/surface/adjust/adj']]);
+    assert.deepEqual(findings({ slides: [{ title: 'Plan', blocks: [block({ preset: 'card', adjust: { adj: 0.9 } })] }] }), [['opf/shape-adjust-range', '/slides/0/blocks/0/surface/adjust/adj']]);
+  });
+  test('a corner that is drawn, or that a nearer level replaces, is not reported', () => {
+    assert.deepEqual(findings({ design: { card: { radius: 12 } } }), []);
+    assert.deepEqual(findings({ design: { card: { radius: 12 } }, slides: [{ title: 'Plan', design: { card: { shape: 'ellipse' } }, blocks: [block()] }] }), []);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', design: { card: { shape: 'roundRect', radius: 12 } }, blocks: [block()] }] }), []);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', blocks: [block({ preset: 'card', shape: 'roundRect', radius: 12 }), block({ fill: 'light2', radius: 12 })] }] }), []);
   });
 });
 

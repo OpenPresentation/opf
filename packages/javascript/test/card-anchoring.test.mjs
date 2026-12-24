@@ -1,7 +1,6 @@
 // LH-64 and LH-04: how a row of cards stands in a template region. Body-text cards in a bottom- or middle-anchored region hug a
-// short text and the row centres, a shorter text in the middle of its card (COL-3); very unequal texts start at the card's top
-// under a bottom anchor and center under a middle one; a heading line, a picture or a metric keeps the
-// anchor (LH-22). Top-anchored cards hug their content with one height per row. Short bodies are checked with `fill: false`: LH-48
+// short text and the row centers. Sibling middle regions share a top (#1769). Inside one grid, a shorter text still centers
+// in its card (COL-3). A heading line, a picture or a metric keeps its anchor (LH-22). Top-anchored cards hug their content with one height per row. Short bodies are checked with `fill: false`: LH-48
 // grows an under-filled body and centers it (lone-fill.test.mjs).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -83,23 +82,25 @@ test('top anchor: cards hug their content with one height per row; a chart or pi
   for (const item of cards(mixed)) assert.ok(Math.abs(bottomOf(item.frameBox) - bottomOf(body(mixed))) < 1, `${item.path}: a row with a picture fills its cell`);
 });
 
-test('COL-3: under a middle anchor, very unequal texts center in their filled cards instead of starting at the top', () => {
-  const uneven = composeSlide({ title: 'Cards', blocks: [{ text: `${sentence} ${sentence} ${sentence}` }, { text: 'Two teams.' }, { text: 'Six weeks.' }] }, { layout: columns('middle'), recompose: false });
+test('#1769: very unequal middle columns share a top and fit inside the filled cards', () => {
+  const uneven = composeSlide({ title: 'Cards', blocks: [{ text: [sentence, sentence, sentence].join(' ') }, { text: 'Two teams.' }, { text: 'Six weeks.' }] }, { layout: columns('middle'), recompose: false });
   const items = cards(uneven);
-  for (const item of items.slice(1)) {
-    const over = item.box.y - item.frameBox.y, under = bottomOf(item.frameBox) - bottomOf(item.box);
-    assert.ok(over > 25 && Math.abs(over - under) < 24, `${item.path}: in the middle of its card (${over} above, ${under} under)`);
+  assert.equal(items.length, 3);
+  for (const item of items) {
+    assert.ok(Math.abs(item.box.y - items[0].box.y) < 1, 'every column starts together');
+    assert.ok(item.box.y > item.frameBox.y && bottomOf(item.box) <= bottomOf(item.frameBox) + 0.01, 'inside the card');
   }
 });
 
-test('COL-3: a shorter text in a row of hugging cards sits in the middle of its card', () => {
+test('COL-3 and #1769: hugging cards center their text at bottom and share a top at middle', () => {
   for (const anchor of ['bottom', 'middle']) {
     const result = composeSlide({ title: 'Cards', blocks: [{ text: 'Two teams.' }, { text: 'Keep the scope narrow, collect feedback weekly and give each decision a named owner.' }, { text: 'Six weeks.' }] }, { layout: columns(anchor), fill: false });
     const items = cards(result), height = (item) => item.text.height ?? item.text.lines.length * item.text.lineHeight;
     assert.equal(new Set(items.map((item) => item.frameBox.height)).size, 1, 'one card height');
     for (const item of items) {
       const over = item.box.y - item.frameBox.y, under = bottomOf(item.frameBox) - item.box.y - height(item);
-      assert.ok(Math.abs(over - under) < 16, `${anchor}: ${item.path} centered in its card (${over} above, ${under} under)`);
+      if (anchor === 'middle') assert.ok(Math.abs(item.box.y - items[0].box.y) < 1, 'one top across the row');
+      else assert.ok(Math.abs(over - under) < 16, `${anchor}: ${item.path} centered in its card (${over} above, ${under} under)`);
       assert.ok(bottomOf(item.box) <= bottomOf(item.frameBox) + 0.01, `${item.path}: the payload stays on its card`);
     }
   }

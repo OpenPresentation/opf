@@ -29,10 +29,10 @@
     "color-schemes": {
       "mode": "mirror",
       "records": 16,
-      "contentSha256": "e6995a5d9f3303b883ca56a3e4712bf8285d41149eefd1da489c7bd253f497e0",
+      "contentSha256": "549ec277e8ffd67622628b21a9134dfdcb281970f6e8e543eeed20f9193f2668",
       "gallery": {
         "records": 16,
-        "contentSha256": "e6995a5d9f3303b883ca56a3e4712bf8285d41149eefd1da489c7bd253f497e0"
+        "contentSha256": "549ec277e8ffd67622628b21a9134dfdcb281970f6e8e543eeed20f9193f2668"
       }
     },
     "font-schemes": {
@@ -47,10 +47,10 @@
     "icon-sets": {
       "mode": "mirror",
       "records": 2,
-      "contentSha256": "7e5e6eadfdfbb18242db5e1ef80bf128a081fa95f1857beda0ddda8398965753",
+      "contentSha256": "3c22ee376b1eb4540f31ded98cdfff064d84e13156431b66ea4f21b9d31ffdc6",
       "gallery": {
         "records": 2,
-        "contentSha256": "7e5e6eadfdfbb18242db5e1ef80bf128a081fa95f1857beda0ddda8398965753"
+        "contentSha256": "3c22ee376b1eb4540f31ded98cdfff064d84e13156431b66ea4f21b9d31ffdc6"
       }
     },
     "languages": {

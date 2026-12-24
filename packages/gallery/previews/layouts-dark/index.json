@@ -91,7 +91,7 @@
     {
       "id": "pillars",
       "file": "pillars.svg",
-      "bytes": 6269
+      "bytes": 5707
     },
     {
       "id": "comparison",
@@ -196,17 +196,17 @@
     {
       "id": "chart",
       "file": "chart.svg",
-      "bytes": 5574
+      "bytes": 5568
     },
     {
       "id": "chart-beside",
       "file": "chart-beside.svg",
-      "bytes": 4532
+      "bytes": 4530
     },
     {
       "id": "chart-under-title",
       "file": "chart-under-title.svg",
-      "bytes": 5671
+      "bytes": 5670
     },
     {
       "id": "table",
@@ -221,7 +221,7 @@
     {
       "id": "code",
       "file": "code.svg",
-      "bytes": 3536
+      "bytes": 3537
     },
     {
       "id": "hero",

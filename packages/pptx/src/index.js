@@ -16,6 +16,7 @@ import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
+import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {paragraphDirection, paragraphDirectionAt, paretoPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
@@ -67,8 +68,9 @@ import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
 import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation, pictureSource} from './image-import.js';
-import {extractSignals, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
+import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
 import {arrangeSlide} from './source-arrangement.js';
+import {applyInherited, takeInherited, withoutInherited} from './source-formatting.js';
 import {currentTags} from './legacy-tags.js';
 import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
 import {dedupeMedia, mediaKey} from './media-dedupe.js';
@@ -77,11 +79,12 @@ import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from
 import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, readBackgroundColor} from './background.js';
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
-import {applyBubbleOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
+import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
+import {markLoneLinePoints} from './chart-lone-points.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
@@ -93,9 +96,9 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceLayers,
+  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartXyPlotInset, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -660,7 +663,9 @@ async function readDeck(input, options) {
     if (!root) throw new OPFPptxError('invalid-pptx', `PPTX slide is not a PresentationML slide: ${slidePath}.`, {path: slidePath});
     const tree = root['p:cSld']?.['p:spTree'], relationships = slideLinks.attach(parseRelationships(entries, slidePath));
     const layoutPath = relatedPath(slidePath, 'slideLayout'), layoutTag = layoutTagOf(layoutPath, index);
-    return {root, relationships, shapes: nativeTextShapes(tree), pictures: nativePictures(tree), layoutTag, nativeLayoutType: cachedPart(layoutPath)?.['p:sldLayout']?.type, foreignLayout: layoutTag ? undefined : foreignLayoutReference(cachedPart(layoutPath)?.['p:sldLayout'], options.catalogs),
+    return {root, relationships, shapes: nativeTextShapes(tree), pictures: nativePictures(tree), layoutTag, nativeLayoutType: cachedPart(layoutPath)?.['p:sldLayout']?.type,
+      // opf#1828: a slide PowerPoint made. A slide OPF exported whose tags no longer read is still OPF's own.
+      foreignSlide: !layoutTag && ![...relationships.values()].some(({path}) => /^ppt\/tags\/opf/i.test(path ?? '')), foreignLayout: layoutTag ? undefined : foreignLayoutReference(cachedPart(layoutPath)?.['p:sldLayout'], options.catalogs),
       // RR-81: a region placeholder typed into in PowerPoint has no xfrm of its own; it sits where the template layout puts it.
       layoutBounds: layoutTag ? shape => {
         const ph = shape?.['p:nvSpPr']?.['p:nvPr']?.['p:ph'];
@@ -708,6 +713,7 @@ async function readDeck(input, options) {
   for (let index = 0; index < slidePaths.length; index += 1) {
     furnitureContexts[index].mediaRegistry = mediaRegistry;
     const slideLanguage = observedLanguage.slides?.[index] ?? observedLanguage;
+    furnitureContexts[index].keepFormatting = arrangement === 'keep' && furnitureContexts[index].foreignSlide;
     furnitureContexts[index].rtlSlide = observedRtl(slideLanguage) === true;
     imported.slides.push(importSlide(entries, slidePaths[index], index, dimensions, {...options, hasOpfTags, nativeScalars,nativeLanguages, rtlDeck: observedRtl(slideLanguage), deckLang: slideLanguage.lang, codeFamily: hasOpfTags ? importedCodeFamily(imported, options.catalogs) : undefined, dataProvenance: {datasets, datasources}}, furniture.slides[index], furnitureContexts[index]));
     if (slideLanguage.language !== undefined && slideLanguage.language !== observedLanguage.language) imported.slides[index].language = slideLanguage.language;
@@ -737,6 +743,7 @@ async function readDeck(input, options) {
   // here instead of writing a second slide tag.
   let slideProvenance = slidePaths.map(() => ({structure: "untagged"}));
   let restoredGroups = [], statedVariants = {};
+  const statedLabelKeys = takeStatedLabels(imported);
   try {
     const restored = restoreDocumentProvenance(imported, {entries, presentationRoot, presentationRels,
       // Stored layout ids also resolve in the host's registered catalogs (FA-23).
@@ -801,7 +808,7 @@ async function readDeck(input, options) {
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
   restoreArrangementPaint(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementPaint ?? [])])));
   // opf#1431: a chart without labels keeps `dataLabels: "none"` only where the next export would draw default labels without it.
-  settleDefaultLabels(imported, options);
+  settleDefaultLabels(imported, options, statedLabelKeys);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
   // Links can come from overlays, and a generated destination must leave room for every restored id.
@@ -829,45 +836,127 @@ async function readDeck(input, options) {
 
 // opf#1828: 'keep' (the default) draws a slide PowerPoint made where its objects were; 'restyle' puts its content on a standard layout.
 const ARRANGEMENT_MODES = ['keep', 'restyle'];
+const FILLS_ITS_BOX = /^(?:rect|ellipse|round\w*Rect|snip\w*Rect|flowChartProcess)$/;
 const LIST_ONE_COLUMN = 6; // the engine keeps a list of this many entries or fewer in one column
+
+// Whether a heading with a size of its own could be taller than its frame, by a generous estimate, so that only such a slide is composed to know.
+function mayOverflow(slide, field, box, scale) {
+  const runs = asArray(slide[field]), size = Math.max((slide.design?.[field]?.fontSize ?? 0) * scale, ...runs.map(run => run?.fontSize ?? 0)) * 4 / 3;
+  if (!size || !box) return false;
+  const text = runs.map(run => run?.text ?? run).join('');
+  const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil([...line].reduce((width, char) => width + (char.codePointAt(0) >= 0x2e80 ? 1 : 0.65), 0) * size / Math.max(1, box.w - 19))), 0);
+  return lines * size * 1.25 > box.h - 9;
+}
+
+function withoutTrailingLines(heading) {
+  if (!Array.isArray(heading)) return heading.trimEnd();
+  const runs = [...heading], text = run => run?.text ?? run;
+  while (runs.length > 1 && !text(runs.at(-1)).trim()) runs.pop();
+  const last = runs.at(-1);
+  return [...runs.slice(0, -1), typeof last === 'string' ? last.trimEnd() : {...last, text: last.text.trimEnd()}];
+}
 
 function keepArrangements(imported, {contexts, slideProvenance, entries, slidePaths, dimensions, options, report}) {
   const taken = new Set(Object.keys(imported.catalogs?.custom?.layouts ?? {})), layouts = {}, idOf = new Map();
   if (imported.catalogs?.custom === false || imported.catalogs?.custom?.source !== undefined) return;
   const archive = {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]};
-  const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96};
+  const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96}, scale = Math.min(size.width, size.height) / 720, kept = [];
+  const contextOf = (index, deck = imported) => resolveCoreSlideContext(deck, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
+  const boxesOf = index => (contexts[index].nativeBoxes ??= slideShapeBoxes(slidePaths[index], archive));
+  const arrange = (index, core, heights) => arrangeSlide(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), size, core,
+    type: {title: 'title', secHead: 'section'}[contexts[index].nativeLayoutType], rtl: contexts[index].rtlSlide, heights});
+  // Slides with the same arrangement share one embedded record.
+  const use = (slide, record) => {
+    const key = JSON.stringify(record);
+    if (!idOf.has(key)) {
+      let number = idOf.size + 1;
+      while (taken.has(`arrangement-${number}`)) number += 1;
+      taken.add(`arrangement-${number}`);
+      idOf.set(key, `arrangement-${number}`);
+      layouts[`arrangement-${number}`] = {name: `Arrangement ${number}`, ...record};
+      imported.catalogs = {...imported.catalogs, custom: {...imported.catalogs?.custom, layouts: {...imported.catalogs?.custom?.layouts, ...layouts}}};
+    }
+    slide.layout = `custom:${idOf.get(key)}`;
+  };
   for (const [index, context] of contexts.entries()) {
     const slide = imported.slides[index];
     // A slide with OPF's own tags, or on OPF's own PowerPoint layout, is read by them; a SmartArt that is a layout of its own keeps that layout.
-    if (context.layoutTag || context.smartArtLayout !== undefined || slideProvenance[index]?.structure !== 'untagged' || slide.layout !== undefined) continue;
-    // A slide OPF exported whose tags no longer read is still OPF's own, not one PowerPoint arranged.
-    if ([...archive.relationships(slidePaths[index]).values()].some(({path}) => /^ppt\/tags\/opf/i.test(path ?? ''))) continue;
+    if (!context.foreignSlide || context.smartArtLayout !== undefined || slideProvenance[index]?.structure !== 'untagged' || slide.layout !== undefined) continue;
     if (slide.title === undefined && slide.subtitle === undefined && !slide.blocks?.length) continue;
-    const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
-    const type = {title: 'title', secHead: 'section'}[context.nativeLayoutType];
-    const result = arrangeSlide(slide, {sources: context.signalSources, boxes: slideShapeBoxes(slidePaths[index], archive), size, core, type, rtl: context.rtlSlide});
+    const core = contextOf(index);
+    const result = arrange(index, core);
     if (!result.record) {
       report({code: 'arrangement-not-kept', path: `slides.${index}.layout`, message: `The slide does not keep its PowerPoint arrangement because ${result.reason}; its content is on a standard layout instead.`});
       continue;
     }
-    const key = JSON.stringify(result.record);
-    if (!idOf.has(key)) {
-      let number = idOf.size + 1;
-      while (taken.has(`arrangement-${number}`)) number += 1;
-      const id = `arrangement-${number}`;
-      taken.add(id);
-      idOf.set(key, id);
-      layouts[id] = {name: `Arrangement ${number}`, ...result.record};
-    }
-    slide.layout = `custom:${idOf.get(key)}`;
+    use(slide, result.record);
     slide.blocks?.forEach((block, position) => {
       if (result.regions[position]) block.region = result.regions[position];
       // A long list would flow into columns of its own accord; it keeps the columns its text box has.
       const columns = Math.min(3, result.columns[position] ?? 1);
       if (block.type === 'list' && block.columns === undefined && (columns > 1 || block.items?.length > LIST_ONE_COLUMN)) block.columns = columns;
     });
+    kept.push(index);
   }
-  if (idOf.size) imported.catalogs = {...imported.catalogs, custom: {...imported.catalogs?.custom, layouts: {...imported.catalogs?.custom?.layouts, ...layouts}}};
+  // Part 2: the kept slides take their inherited text formatting; the others import without it, for a standard layout has other sizes and grounds.
+  const theme = kept.length ? readSlideTheme(slidePaths[kept[0]], archive).fonts : undefined;
+  const [major, minor] = ['a:majorFont', 'a:minorFont'].map(font => theme?.[font]?.['a:latin']?.typeface?.trim()).map(font => (font && !font.startsWith('+') ? font : undefined));
+  if ((major || minor) && imported.design?.theme === undefined && imported.design?.fontScheme === undefined) imported.design = {...imported.design, fontScheme: {...(major ? {major} : {}), ...(minor ? {minor} : {})}};
+  const colorOf = colorResolver(imported, options);
+  for (const [index, context] of contexts.entries()) {
+    const slide = imported.slides[index];
+    if (!context.keepFormatting || !kept.includes(index)) continue;
+    const core = contextOf(index), boxes = boxesOf(index), sources = context.signalSources, overlays = context.shapeImport?.overlays ?? [];
+    const plain = {...slide, design: slide.design && {...slide.design}}; // the slide's colors before a title color is written
+    const resolve = name => colorOf(plain, name);
+    // The solid color a text stands on: the nearest filled shape drawn under its middle, else the slide's background.
+    const backdrop = field => {
+      const box = boxes.get((typeof field === 'number' ? sources.blocks[field]?.sources : sources[field])?.[0]);
+      const x = box && (box.x + box.w / 2) / size.width, y = box && (box.y + box.h / 2) / size.height;
+      const under = box && overlays.map(overlay => overlay.entry).filter(shape => FILLS_ITS_BOX.test(shape.shape ?? '') && shape.fill !== undefined && shape.fill !== 'none' && x >= shape.x && x <= shape.x + shape.width && y >= shape.y && y <= shape.y + shape.height).at(-1);
+      const fill = under ? under.fill : slide.design?.background ?? imported.design?.background;
+      if (under ? typeof fill === 'object' && fill.color === undefined : fill !== undefined && !['solid', 'theme'].includes(fill?.type)) return undefined;
+      return under ? resolve(fill) : resolve(fill?.color ?? fill?.slot ?? 'background');
+    };
+    let lost = false;
+    applyInherited(slide, {texts: context.inheritedTexts, headings: context.headingRuns, families: core.options.fontFamilies ?? {}, scale, resolve, backdrop, lost: () => { lost = true; }});
+    // A title in its own size can be taller than its frame: PowerPoint draws it past the frame. It gets that room, or the size that fits.
+    const sized = ['title', 'subtitle'].filter(field => mayOverflow(slide, field, boxes.get(sources[field]?.[0]), scale));
+    const tall = (lines = 1) => {
+      // Its blocks have no part in the size of a heading: a word stands for each, so that measuring costs a heading and not a slide.
+      // Empty lines after a heading take room in neither program.
+      const light = {...slide, ...Object.fromEntries(sized.map(field => [field, withoutTrailingLines(slide[field])])), blocks: slide.blocks?.map(block => (block.region ? {type: 'text', text: 'x', region: block.region} : block))};
+      const {slide: composed, options: composeOptions} = contextOf(index, {...imported, slides: imported.slides.map((other, at) => (at === index ? light : other))}), drawn = composeSlide(composed, {...composeOptions, fill: false}), pixels = size.height / drawn.height;
+      return Object.fromEntries(sized.flatMap(field => {
+        const item = drawn.items.find(entry => entry.path === `slides.${index}.${field}`), area = drawn.headingAreas?.find(entry => entry.name === field);
+        return item && area && item.box.height > area.box.height + 1 && (item.text?.richLines ?? item.text?.lines ?? []).length >= lines ? [[field, item.box.height * pixels * 1.02]] : [];
+      }));
+    };
+    const heights = sized.length ? tall() : {};
+    if (Object.keys(heights).length) {
+      const roomier = arrange(index, core, heights), before = slide.layout;
+      if (roomier.record) use(slide, roomier.record);
+      if (!roomier.record || Object.keys(tall()).length) slide.layout = before;
+      let left = Object.keys(tall(2)); // one line a little taller than its frame reads as it does in PowerPoint
+      // No room: the largest size that fits, down to six tenths. OPF's own size for a heading is no way out, for it does not shrink to a frame.
+      const whole = Object.fromEntries(left.map(field => [field, {look: slide.design?.[field]?.fontSize, runs: slide[field]}]));
+      for (const share of [0.9, 0.8, 0.7, 0.6]) {
+        if (!left.length) break;
+        const scaled = value => Math.round(value * share * 2) / 2;
+        for (const field of left) {
+          const {look, runs} = whole[field];
+          if (look !== undefined) slide.design[field].fontSize = scaled(look);
+          if (Array.isArray(runs)) slide[field] = runs.map(run => (run?.fontSize ? {...run, fontSize: scaled(run.fontSize)} : run));
+        }
+        const over = tall(2);
+        left = left.filter(field => over[field]);
+      }
+    }
+    if (lost) report({code: 'inherited-color-not-kept', path: `slides.${index}`, message: 'A text color of the slide layout or master would not be readable on what the import has behind the text (its picture or shape on the layout or master is not imported), so the text takes the slide\'s own text color.'});
+  }
+  // A record only a first try used is not part of the deck.
+  const used = new Set(imported.slides.map(slide => slide.layout));
+  for (const id of idOf.values()) if (!used.has(`custom:${id}`)) delete imported.catalogs.custom.layouts[id];
 }
 
 // RR-08: run colors named by a ColorRef (variable, scheme slot, role) come back as that name where the document's own
@@ -1244,6 +1333,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       for (const tone of ['dark', 'light']) if (isScrimName(name, toneScrimName(opfSlide, tone))) { images.consumedShapes.add(index); toned = {...imageBackground, appearance: tone}; }
     });
   }
+  // opf#1783: so are its scrims over a gradient background.
+  if (imageBackground?.type === 'gradient') nativeContext.shapes.forEach((shape, index) => {
+    const name = shape['p:nvSpPr']?.['p:cNvPr']?.name;
+    if (typeof name === 'string' && isScrimName(name, scrimName(`slides.${slideIndex}`))) images.consumedShapes.add(index);
+  });
   if (toned) slide.design = {background: toned};
   // RR-96: a slide's own color map override (accents included) is its variant. An override that is the master's map imports nothing, one that is
   // the default map on a dark master is the explicit `light1`.
@@ -1308,9 +1402,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   // FA-10: a heading is its plain text, or TextRun[] when its native runs are formatted differently from one another (the way
   // body text reads current native runs). A tagged line group brings its own value; one native shape (a title placeholder, or the
   // shape the importer took for the title) is read through the native body reader.
-  const headingText = item => {
+  const headingText = (item, field) => {
     const key = item.sources?.length === 1 ? /^sp:(\d+)$/.exec(item.sources[0]) : null;
-    const parts = item.richText === undefined && key ? joinRichLines([{index: Number(key[1])}], nativeContext.readBody, () => '') : undefined;
+    const read = item.richText === undefined && key ? joinRichLines([{index: Number(key[1])}], index => nativeContext.readBody(index, {formatting: nativeContext.keepFormatting}), () => '') : undefined;
+    if (field && read && nativeContext.keepFormatting) (nativeContext.headingRuns ??= {})[field] = read;
+    const parts = read && nativeContext.keepFormatting ? withoutInherited(read) : read;
     const value = item.richText ?? (parts ? headingValue(parts) : undefined);
     // Only when it reads as the same words as the plain path: the native text is authoritative.
     return Array.isArray(value) && value.map(run => typeof run === 'string' ? run : run.text).join('') === item.text ? value : item.text;
@@ -1318,9 +1414,9 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   const tagItem=heading('tag');
   if(tagItem)slide.tag=headingText(tagItem);
   const titleItem = heading('title')??takeTitleItem(items, dimensions, inferHeadings);
-  if (titleItem) slide.title = headingText(titleItem);
+  if (titleItem) slide.title = headingText(titleItem, 'title');
   const subtitleItem = heading('subtitle')??takeSubtitleItem(items, titleItem, dimensions, inferHeadings);
-  if (subtitleItem) slide.subtitle = headingText(subtitleItem);
+  if (subtitleItem) slide.subtitle = headingText(subtitleItem, 'subtitle');
   // OPF 0.38: a foreign file's title placeholder (title or ctrTitle) maps back to design.title: its fields other than the size reach an
   // title slide too, so a centered ctrTitle stays centered on any layout.
   const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
@@ -1382,6 +1478,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     }
   }
   if (blocks.length > 0) slide.blocks = blocks;
+  if (nativeContext.keepFormatting) nativeContext.inheritedTexts = takeInherited(slide);
   // Native bounds of each block in reference px, for content topology matching (document provenance).
   // Which native shapes fed each field and block (import signals); never part of the document.
   nativeContext.signalSources = {tag: tagItem?.sources ?? [], title: titleItem?.sources ?? [], subtitle: subtitleItem?.sources ?? [],
@@ -1416,7 +1513,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   nativeContext.signalRoles = roles;
   const readBody = nativeBodyReader(slidePath, {
     part: (path, parser) => options.nativeLanguages?.has(path) ? parser.parse(decodeText(options.nativeLanguages.get(path))) : parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]
-  }, relationships, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.${diagnostic.path}`}), {deckLang: options.deckLang, codeFamily: options.codeFamily, rtlDeck: options.rtlDeck === true});
+  }, relationships, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.${diagnostic.path}`}), {deckLang: options.deckLang, codeFamily: options.codeFamily, rtlDeck: options.rtlDeck === true,
+    ...(nativeContext.keepFormatting ? {inherited: inheritedTextFormatting(slidePath, {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]})} : {})});
   const scalarScan=options.nativeScalars?.get(slidePath);let rawScalarReader;
   const rawBody=(...args)=>{if(!scalarScan?.tagged.size)return undefined;rawScalarReader??=nativeBodyReader(slidePath,{part:(path,parser)=>parseRequiredXml(entries,path,parser),relationships:path=>parseRelationships(entries,path),bytes:path=>entries[path]},relationships,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.${diagnostic.path}`}),{deckLang:options.deckLang,codeFamily:options.codeFamily,rtlDeck:options.rtlDeck===true});return rawScalarReader(...args);};
   const adoptedScalars=adoptNativeScalarGroups(scalarScan,shapes,rawBody,({group,indexes,carrier,value})=>{
@@ -1573,7 +1671,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if(item&&scalarFallback){item.v2Fallback=true;item.sourceText=true;}
     if (item && ordinaryBody) {
       const bodyReader=scalarFallback?rawBody:readBody,currentBody = bodyReader(index, {onlyScaled: true});
-      item.readNativeBody = () => currentBody ?? bodyReader(index);
+      item.readNativeBody = () => (nativeContext.keepFormatting && !scalarFallback ? bodyReader(index, {formatting: true}) : currentBody ?? bodyReader(index));
       // A saved scale also governs native heading/list size comparisons. Only
       // scaled bodies use resolved sizes here; ordinary classification is unchanged.
       if (currentBody?.some(paragraph => paragraph.nativeFontScale !== undefined)) {
@@ -1790,22 +1888,36 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
   const chartRelId = graphicData?.["c:chart"]?.["r:id"] ?? chartExRelId;
   if (chartRelId) {
     const referenceState={};
+    // opf#1847: what the reading adapted is reported once it is known whether the chart's stated colors return: a line series' own paint is
+    // then no loss.
+    const notes = [];
+    const flushNotes = keep => notes.splice(0).filter(keep).forEach(note => report?.(note));
     // opf#1477, opf#1478: a chart part is untrusted input; one that cannot be read costs that chart (its placeholder and a diagnostic), never the deck.
     let imported;
     try {
       imported = chartExRelId
         ? chartexFromRelationship(entries, relationships, chartExRelId, report)
-        : chartFromRelationship(entries, slidePath, relationships, chartRelId, report, {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
+        : chartFromRelationship(entries, slidePath, relationships, chartRelId, note => notes.push(note), {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
     } catch (error) {
+      flushNotes(() => true);
       data.report?.('chart', {code: 'chart-unreadable', reason: error instanceof OPFPptxError ? error.code : 'error', ...(error instanceof OPFPptxError && error.path ? {location: error.path} : {}), detail: errorMessage(error), message: `The chart ${JSON.stringify(name || chartRelId)} could not be read (${errorMessage(error)}${error instanceof OPFPptxError && error.path ? ` at ${error.path}` : ''}); it imports as a text placeholder and the rest of the deck is unchanged.`});
       imported = null;
     }
     const stored = imported && record('chart');
+    if (!stored?.options) flushNotes(() => true);
     const part = relationships.get(chartRelId)?.path;
-    const restored = stored && part && entries[part]
+    const restored = stored && !stored.lookOnly && part && entries[part]
       ? restore('chart', imported, () => restoreChartData(imported, stored, chartDataEvidence(decodeText(entries[part]), referenceState.xml, data.referenceContext, recordedSeriesCodes(stored, {type: imported.type, datasets: data.datasets})), {datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('chart', diagnostic)}))
       : imported;
-    let chart = restored?.type === 'combo' ? elideComboDefault(restored, data.datasets) : restored;
+    // opf#1847: the stated colors, data labels and legend return while the part shows them as exported (src/chart-look.js).
+    let keptLook = [];
+    const looked = stored?.options && restored && part && entries[part] ? restore('chart', restored, () => {
+      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping});
+      keptLook = kept;
+      return {...next, data: restored.data, ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
+    }) : restored;
+    flushNotes(({option}) => !keptLook.includes(/^series\.\d+\.line\.color$/.test(String(option)) ? 'colors' : String(option).split('.')[0]));
+    let chart = looked?.type === 'combo' ? elideComboDefault(looked, data.datasets) : looked;
     const references=[...(referenceState.references??[]),...(data.referenceOverlays?.get(part)??[])].sort((a,b)=>a.index-b.index).map(({index:_index,...ref})=>ref);
     if(chart&&references.length)chart={...chart,referenceLines:references};
     // FA-09: the frame's descr (or PowerPoint's decorative marker) is the chart's text alternative.
@@ -1844,7 +1956,11 @@ function importPicture(entries, picture, slidePath, relationships, report, alter
   const name = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.name).trim();
   // PptxGenJS (and so exports before this fix) wrote `preencoded.<ext>` for a picture with no alt text; that is no authored description.
   const authoredAlt = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.descr);
-  const alt = /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
+  // opf#1479: Keynote writes the object's name as its description too, with the title (if any) in front: the name OPF gave the picture is no
+  // authored description either.
+  const nameAsAlt = authoredAlt.trim() !== '' && authoredAlt.trim() === name && /OPF (?:image \d+|smartart (?:fallback )?slides\.\d+\.\S+)$/.test(name);
+  if (nameAsAlt) report({code: 'generated-alt-dropped', message: `The description of the picture ${JSON.stringify(name)} is only the object name OPF gave it, which another app copied there (Keynote does); it is not imported as alt text. Write the picture's alt text again.`});
+  const alt = nameAsAlt || /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
   const title = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.title);
   const source = pictureSource(entries, relationships, [picture, ...alternatives], bounds, report);
   if (!source) {
@@ -2230,16 +2346,31 @@ function showsNativeLabels(plotArea) {
 // (core's smallChart, stackCandidate, chartSliceLabels and chartValueList). These layers prove a
 // difference without a second slide layout. Otherwise compare both full compositions as before:
 // e.g. bar labels can affect row alignment with a neighboring table.
-function settleDefaultLabels(imported, options) {
+// opf#1847: a chart whose stated data labels returned keeps them as written. It is marked where it is read; the document records copy the
+// slides, so the marks are taken off first and kept as keys, per slide, of the chart's type and data.
+const statedLabels = Symbol('statedLabels');
+const statedLabelKey = chart => JSON.stringify([chart.type, chart.data]);
+function takeStatedLabels(imported) {
+  const take = (value, keys) => {
+    if (Array.isArray(value)) value.forEach(item => take(item, keys));
+    else if (isPlainObject(value)) {
+      if (value[statedLabels]) { delete value[statedLabels]; keys.add(statedLabelKey(value)); }
+      Object.values(value).forEach(item => take(item, keys));
+    }
+    return keys;
+  };
+  return imported.slides.map(slide => take(slide, new Set()));
+}
+function settleDefaultLabels(imported, options, stated = []) {
   const at = path => String(path).split('.').reduce((value, key) => value?.[key], imported);
-  const chartsIn = value => {
-    if (Array.isArray(value)) return value.flatMap(chartsIn);
+  const chartsIn = (value, kept) => {
+    if (Array.isArray(value)) return value.flatMap(item => chartsIn(item, kept));
     if (!isPlainObject(value)) return [];
-    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
-    return Object.values(value).flatMap(chartsIn);
+    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return kept?.has(statedLabelKey(value)) ? [] : [value];
+    return Object.values(value).flatMap(item => chartsIn(item, kept));
   };
   for (const [index, slide] of imported.slides.entries()) {
-    const charts = chartsIn(slide);
+    const charts = chartsIn(slide, stated[index]);
     if (!charts.length) continue;
     const layers = () => {
       const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
@@ -3076,11 +3207,11 @@ function pptxColor(value) {
 }
 
 // FR-12: a core IconPaint (a list marker's or a chip's color) as DrawingML color XML: the theme slot it names where the theme holds it
-// (with core's luminance transform), else the literal color (iconColor of src/icons.js).
+// (with core's saturation and luminance transforms), else the literal color (iconColor of src/icons.js).
 function paintXml(paint, context) {
   const value = iconColor(paint, context);
   if (typeof value === 'string') return solidColorXml(value);
-  return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
+  return `<a:schemeClr val="${value.baseColor}">${value.satMod !== undefined ? `<a:satMod val="${Math.round(value.satMod * 1000)}"/>` : ''}${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
 }
 
 // Deck-level background for the slide master, so slides added in PowerPoint match. The written layout already uses bg1, so a theme
@@ -3307,6 +3438,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // Paint order, as in the preview (FA-22 contract): canvas color, the background picture and its overlay, design.watermark,
   // the logo, then the items in core's order: the headings, the placed image blocks at their bands, then the flowed body.
   if (geometry.backgroundImage) await addBackgroundImage(slide, presentation, geometry.backgroundImage, slideIndex, slideContext, context, options);
+  // opf#1783: core's automatic scrims over a gradient no chart text reads on.
+  addScrims(slide, geometry.backgroundScrims, scrimName(`slides.${slideIndex}`), slideIndex, context);
   // RR-34: a captioned image's caption band follows its picture as tagged text boxes linked to the picture by name.
   const drawImage = async (item, itemContext) => {
     const name = await addImageItem(slide, presentation, item, slideIndex, itemContext, options);
@@ -3455,7 +3588,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     // chartTextColor) and adjust shades its authored colors against all of them (or keeps them as written on a picture it cannot measure).
     const chartBackdrop = isChart ? chartItemBackdrop(item, surfaceBackdrop, slideChartText) : undefined;
     const baseContext = item.blockSurface !== undefined ? surfaceContexts[item.blockSurface] ?? slideContext : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
-    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartBackdrop} : baseContext;
+    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartTextBackdrop(item, chartBackdrop, geometry.backgroundScrims ?? geometry.backgroundImage?.scrims)} : baseContext;
     if (item.emphasis && emphasisContext && !emphasisDrawn) {
       emphasisDrawn = true;
       const {box, radius, path: emphasisPath} = geometry.emphasis;
@@ -3591,7 +3724,15 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // Core composes furniture above all content and opf-render paints it last, so
   // spTree order (PowerPoint's z-order) matches: header/footer parts come after
   // every content item, and an overlapping footer stays visible over content.
-  await addFurniture(slide,presentation,authoredSlide,geometry.furniture,slideContext,options,slideIndex);
+  // A layout can hide the deck's zones. Preserve that omission as a local override
+  // in the exported furniture record even when the imported deck has no such layout.
+  const hidden = {};
+  for (const kind of ['header', 'footer']) {
+    const {source} = resolveFurnitureContent(authoredSlide.design?.[kind], composeOptions.layout?.design?.[kind], presentation.design?.[kind], composeOptions.themeDesign?.[kind]);
+    if (source === 'layout' && presentation.design?.[kind] !== undefined) hidden[kind] = 'none';
+  }
+  const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
+  await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,{...slideContext,direction:geometry.direction},options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
@@ -4495,12 +4636,17 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   // slide's variant once scheme colors are written), whose fill packaging turns into a linear gradient with alpha stops (attachScrims)
   // unless it is a band of one opacity. It replaces RR-96's 40% scrim of a picture that names its tone, whose name it keeps.
   const tone = isPlainObject(authored) ? authored.appearance : undefined;
-  if (!background.overlay) (background.scrims ?? []).forEach((scrim, index) => {
-    const base = tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), name = index ? `${base} ${index + 1}` : base;
+  if (!background.overlay) addScrims(slide, background.scrims, tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), slideIndex, context);
+  if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
+}
+
+// One native rectangle per scrim, beneath the content.
+function addScrims(slide, scrims, base, slideIndex, context) {
+  (scrims ?? []).forEach((scrim, index) => {
+    const name = index ? `${base} ${index + 1}` : base;
     slide.addShape('rect', { x: scrim.box.x / 96, y: scrim.box.y / 96, w: scrim.box.width / 96, h: scrim.box.height / 96, objectName: name, fill: { color: normalizeHex(scrim.color), transparency: Math.round(100 - scrim.opacity * 100) }, line: { type: 'none' } });
     if (scrim.stops.some(stop => stop.opacity !== scrim.opacity)) (context.scrims[`ppt/slides/slide${slideIndex + 1}.xml`] ??= new Map()).set(name, scrim);
   });
-  if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
 }
 
 // LH-139: the first slide that draws the deck's own picture background (not a slide's) is the media the slide master's picture fill reuses.
@@ -4643,22 +4789,22 @@ function applyChartTextSize(xml, size) {
     `<a:defRPr${/\bsz="[^"]*"/.test(attributes) ? attributes.replace(/\bsz="[^"]*"/, `sz="${size}"`) : `${attributes} sz="${size}"`}${close}>`));
 }
 
-// Keynote: a bar or column chart whose value range runs below zero writes its category names at the low edge of the plot (c:catAx
-// c:tickLblPos low), not at the zero line. Below a header row its plot area is an outer box (src/chart-layer.js); PowerPoint takes the room
-// for those names out of the box, but Keynote leaves none and draws them past the chart frame, cut off ("Cranes" read "ranes"). The plot
-// area is written as the plot itself (layoutTarget inner) with the names outside it: each side where PowerPoint draws axis labels (the
-// category names; the value tick labels unless the value axis is deleted) ends where the preview's plot ends (core horizontalBarPlot or
-// chartPlotInset), and the other sides stay on the outer box, where PowerPoint's plot already reaches. `outer` is that box (fractions of
-// the chart frame); undefined when core lays out no plot.
+// The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
+// frame); undefined when core lays out no plot.
 //
-// opf#1415, `whole`: the plot area is the preview's plot on every side (layoutTarget inner). Below a header row the export wrote an outer
-// plot area from the header's bottom edge (src/chart-layer.js), and PowerPoint started the plot right there: higher and taller than the
-// preview, which keeps its padding and half a text line (the top tick label's half) under the heading, or a whole line for the value label
-// of a small chart's tallest column (core chartPlotInset). Since a small column chart's axis ends at its tallest column (0.35.2, the column
-// plot gap), that label stood on the heading's line, or over the heading on a narrow chart. PowerPoint also keeps no room in an outer or
-// automatic plot area for a label outside a mark, so a small column or bar chart (no value axis, labeled marks) without a header gets the
-// preview's plot too, a horizontal bar chart with the widest label's room beyond its end (core horizontalBarPlot's labelRoom).
-function lowLabelPlot(chart, chartData, layer, valueAxis, outer, region, {scale, valueAxisHidden, context, options, presentation, whole = false}) {
+// opf#1415: below a header row the export wrote an outer plot area from the header's bottom edge (src/chart-layer.js), and PowerPoint
+// started the plot right there: higher and taller than the preview, which keeps its padding and half a text line (the top tick label's
+// half) under the heading, or a whole line for the value label of a small chart's tallest column (core chartPlotInset). Since a small
+// column chart's axis ends at its tallest column (0.35.2, the column plot gap), that label stood on the heading's line, or over the heading
+// on a narrow chart. PowerPoint also keeps no room in an outer or automatic plot area for a label outside a mark, so a small column or bar
+// chart (no value axis, labeled marks) without a header gets the preview's plot too, a horizontal bar chart with the widest label's room
+// beyond its end (core horizontalBarPlot's labelRoom).
+//
+// Negative values: the category names stand at the low edge of the plot (c:catAx c:tickLblPos low), not at the zero line. PowerPoint takes
+// the room for those names out of an outer box, but Keynote leaves none and draws them past the chart frame, cut off ("Cranes" read
+// "ranes"); outside an inner plot both draw them whole. opf#1554: the plot of such a chart ended at the outer box on the sides without axis
+// labels, so its bars were about 5% longer (columns 10% taller) than the preview's, which keeps the value labels' room there.
+function previewPlot(chart, chartData, layer, valueAxis, region, {scale, secondaryValueAxis, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok) return undefined;
   const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
@@ -4671,21 +4817,28 @@ function lowLabelPlot(chart, chartData, layer, valueAxis, outer, region, {scale,
   // preview's plot of a bar chart with options, keeps none).
   // (An outer plot area written below a header row is replaced by the preview's plot all the same, opf#1492: Keynote reads a manual box as the
   // inner plot, and cuts the category names of a chart left on the outer box.)
-  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...geometry, box});
+  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(secondaryValueAxis ? {secondaryValueAxis} : {}), ...(layer ? {layer} : {})}, {...geometry, box});
   if (!inset) return undefined;
-  if (whole) {
-    const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
-    const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
-    if (!(right > left && bottom > top)) return undefined;
-    return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
-  }
-  // The labeled sides: a horizontal bar chart's category names at the left and value ticks at the bottom; a column chart's names at the
-  // bottom and value ticks at the left (the right when its categories run right to left).
-  const labeled = horizontal ? {left: true, bottom: !valueAxisHidden} : {bottom: true, [rtl ? 'right' : 'left']: !valueAxisHidden};
-  const left = labeled.left ? inset.left / box.width : outer.x, top = outer.y;
-  const right = labeled.right ? 1 - inset.right / box.width : outer.x + outer.w, bottom = labeled.bottom ? 1 - inset.bottom / box.height : outer.y + outer.h;
   const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
+  const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
+  if (!(right > left && bottom > top)) return undefined;
   return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
+}
+
+// opf#1734: the bubble scale with which PowerPoint draws the preview's bubbles. The preview sizes them by its plot, PowerPoint by the chart's
+// frame, which made them about 15% larger there.
+function bubbleScale(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
+  if (!data.ok) return undefined;
+  const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
+  const language = chartNumberLanguage(chart, deckLanguage);
+  const names = chartData.series.slice(1).map(entry => String(entry.name ?? ''));
+  const inset = chartXyPlotInset(chart, data, names, {valueAxis, ...(layer ? {layer} : {})}, {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})});
+  if (!inset) return undefined;
+  const [radius] = chartBubbleRadii(undefined, 1, box.width - inset.left - inset.right, box.height - inset.top - inset.bottom);
+  return chartBubbleExportScale(radius * 2, box.width, box.height);
 }
 
 // opf#1430: a pie's or doughnut's plot area is the square the preview draws it in (layoutTarget inner), as a doughnut's and a pie's beside
@@ -4895,7 +5048,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors, scale};
   }
   if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
-  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and muted, each a theme color
+  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and neutral, each a theme color
   // where the name points at a scheme slot, as the preview draws them.
   if (stockChart) {
     const fillOf = (name, fallback) => {
@@ -4903,7 +5056,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       const reference = schemeColorValue(name, `#${hex}`, context);
       return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
     };
-    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
+    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('neutral', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
   }
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {
@@ -4954,21 +5107,22 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const chartColors = chartData.type === 'bar' && chartData.series.length === 1 && !context.chartHeadings.get(objectName).colorBy ? palette.slice(0, 1) : palette;
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const layerXml = chartLayerOptions(layer, {region, scale, textSize, labelColor: markLabelColor, font: context.fonts.body, chart, rtl: context.direction === 'rtl'});
-  // Keynote: the category names of a negative range at the low edge, outside an inner plot area (lowLabelPlot).
-  if (layerXml.layout.plot && !layerXml.layout.plot.target && chartData.type === 'bar' && !chartData.combo && chartLayout?.valueAxis?.min < 0) {
-    const plotBox = lowLabelPlot(chart, chartData, layer, chartLayout.valueAxis, layerXml.layout.plot, region, {scale, valueAxisHidden: layerXml.options.valAxisHidden === true, context, options, presentation});
+  // opf#1415: a column, bar, line or area chart below a header row, and a small column or bar chart (no value axis, labeled marks) with or
+  // without one, has the preview's plot (previewPlot): the plot starts where the preview's does under the heading, and the label of
+  // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
+  // names stand at the low edge, outside the inner plot (Keynote reads them so too).
+  if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
+    // opf#1277: with or without a header row or a legend, whatever its options. One chart is left out: a column or bar chart with
+    // `legend: "none"` and no data labels keeps PowerPoint's own plot, which the reference Name measurement of scripts/native-acceptance was
+    // taken with (its export is pinned there; opf#1536).
+    && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
+    const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
     if (plotBox) layerXml.layout.plot = plotBox;
   }
-  // opf#1415: a column, bar, line or area chart below a header row, and a small column or bar chart (no value axis, labeled marks) with or
-  // without one, has the preview's plot (lowLabelPlot, whole): the plot starts where the preview's does under the heading, and the label of
-  // the tallest column (or longest bar) keeps the room the preview gives it.
-  else if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
-    && (layerXml.layout.plot || (chartData.type === 'bar' && layerXml.options.valAxisHidden === true && chartOptions.dataLabels)
-      // opf#1513: a chart with a legend option has no header row (the author chose its legend), so no plot area of core's: it is the preview's.
-      // Only where the option shows a legend: a chart with `legend: "none"` keeps the plot it had (PowerPoint's own for a column chart
-      // without labels), which the reference Name measurement of scripts/native-acceptance was taken with (its export is pinned there).
-      || (chartData.type === 'bar' && typeof chart?.legend === 'string' && chart.legend !== 'none'))) {
-    const plotBox = lowLabelPlot(chart, chartData, layer, chartLayout?.valueAxis, layerXml.layout.plot, region, {scale, valueAxisHidden: layerXml.options.valAxisHidden === true, context, options, presentation, whole: true});
+  // opf#1563: so has a combo chart, whose outer or automatic plot PowerPoint sized itself, and below which Keynote drew the category names.
+  // (A Pareto chart drawn as a combo keeps its own axes, which core does not compose.)
+  else if (!layerXml.layout.plot?.target && chartData.combo && !chartData.paretoCombo && chartLayout?.valueAxis) {
+    const plotBox = previewPlot(chart, chartData, layer, chartLayout.valueAxis, region, {scale, secondaryValueAxis: chartLayout.secondaryValueAxis, context, options, presentation});
     if (plotBox) layerXml.layout.plot = plotBox;
   }
   // opf#1430: a pie or doughnut has the preview's square (circularPlot).
@@ -5007,11 +5161,16 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     const key = chart.legend === 'left' ? pad : frameW - pad - drawn;
     // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
     // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
-    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - 6.5 * k), 2 * (frameW - key - nameWidth - 19.5 * k)));
-    const width = nameWidth + 26 * k + slack, left = key - 6.5 * k - slack / 2;
+    // A combo chart's keys are as wide as its line's, 26 px at every text size, 5 px inside the entry and 4 px before the name: an entry needs
+    // 1.0115 x the name and 36 px (PowerPoint 16.0 build 20625). In the narrower box a name was broken and the next one left out.
+    const [before, room] = chartData.combo ? [5, 38] : [6.5 * k, 26 * k];
+    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - before), 2 * (frameW - key - nameWidth - room + before)));
+    // (The wider key moves the box in from the right edge where the preview's legend leaves no room for it.)
+    const width = Math.min(frameW, nameWidth * (chartData.combo ? 1.0115 : 1) + room + slack), left = Math.max(0, Math.min(key - before - slack / 2, frameW - width));
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
+  if (chartData.spec.bubble) context.chartHeadings.get(objectName).bubbleScale = bubbleScale(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
   // A scatter chart's X values and a stack's invisible offset are not legend entries.
   const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
   const chartOptionsXml = {
@@ -5278,9 +5437,9 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       const color = nativeColor(run.color !== undefined && run.color !== '' ? run.color : textReference, rawColor, context, defaultText), transparency = rawColor.length === 8 ? (1 - parseInt(rawColor.slice(6), 16) / 255) * 100 : 0;
       const runOptions = {
         // FR-13: a run's capitals and letterSpacing (core's fragment style) as cap and spc, as every other text path writes them.
-        ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
+        ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:(fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize) * .75,
         underline:run.underline ? {style:'sng',color:linkColor(run,color,context)} : undefined,strike:run.strikethrough ? 'sngStrike' : undefined,
-        color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / fragment.fontSize * 2000 : undefined,
+        color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / (fragment.nominalSize ?? fragment.fontSize) * 2000 : undefined,
         hyperlink:exportHyperlink(run.link, context),
         ...langOptions(context, run.language),
       };
@@ -5758,10 +5917,11 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     // Logical alignment (RR-05): a right-to-left line starts at the right edge; furniture and metrics pass physical alignments and report no line directions.
     const placed=fit.placement?.lines[index],alignment=placed?.alignment??physicalAlignment(fit.alignments?.[index]??fit.placement?.alignment??config.align??context.contentAlignment??'left',fit.directions?.[index]),factor=alignment==='right'?1:alignment==='center'?.5:0;
     const sourceLine=fit.sourceLines?.[index],boundary=sourceLine?{boundary:sourceLine.boundary,separator:String(text).slice(sourceLine.end,sourceLine.nextStart)}:{};
+    const rtlDeck=!!fit.directions||context.direction==='rtl';
     const headingLine=(config.headingLines?.offset??0)+index,headingJoin=config.headingLines?.join&&index===fit.lines.length-1,headingBoundary=headingJoin?config.headingLines.join:boundary;
     // opf#1493: a left-to-right line of a text block or a heading is written without the whitespace that hangs at its soft wrap (droppedHang);
     // its tag keeps the whitespace as the soft boundary's separator, so import joins the lines as they were authored.
-    const dropped=(config.heading||config.sourceText)&&!headingJoin&&!link?.href&&!config.hyperlink&&sourceLine?.boundary==='soft'?droppedHang(line,{hang:placed?placed.hang:sourceLine.hang,rtlDeck:!!fit.directions}):'',written=dropped?line.slice(0,-dropped.length):line;
+    const dropped=(config.heading||config.sourceText)&&!headingJoin&&!link?.href&&!config.hyperlink&&sourceLine?.boundary==='soft'?droppedHang(line,{hang:placed?placed.hang:sourceLine.hang,rtlDeck:rtlDeck}):'',written=dropped?line.slice(0,-dropped.length):line;
     const droppedBoundary=value=>dropped?{...value,separator:dropped+(value.separator??'')}:value;
     const objectName=config.heading?`OPF heading ${config.path} line ${headingLine}`:config.timeline?`OPF timeline ${config.timeline.group} part ${config.timeline.part} line ${index}`:config.quote?`OPF quote ${config.quote.group} part ${config.quote.part} line ${index}`:config.sourceText?`OPF text ${config.path} line ${index}`:config.objectName?`${config.objectName} line ${index}`:undefined;
     if(config.imageCallout)context.imageCalloutTags.set(objectName,{v:1,...config.imageCallout,role:'text',line:index,count:fit.lines.length,...boundary});
@@ -5776,7 +5936,7 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     else if(config.sourceText)context.plainTextTags.set(objectName,{v:1,group:config.path,line:index,count:fit.lines.length,...droppedBoundary(boundary)});
     // PowerPoint counts the whitespace at the end of a paragraph in its alignment: a line whose whitespace hangs at a soft wrap is
     // anchored that much past its glyphs (core's placement does it for a placed line, TextLineSource.hang for one it did not place).
-    const anchor=paragraphAnchor({placed,line:sourceLine,text:line,box,factor,directions:fit.directions,index,dropHang:dropped!==''});
+    const anchor=paragraphAnchor({placed,line:sourceLine,text:line,box,factor,directions:fit.directions,index,dropHang:dropped!=='',rtlDeck});
     const area=placed?{x:(anchor-box.width*factor)/96,y:(placed.baseline-fit.fontSize)/96,w:box.width/96,h:placed.height/96}:{x:(anchor-box.width*factor)/96,y:(box.y+index*fit.lineHeight)/96,w:box.width/96,h:fit.lineHeight/96};
     // opf#1415: a linked line (a footer social account) is a text box whose whole text is the link, so the link is the shape's click link
     // (a:hlinkClick in its p:cNvPr, linkShapeBlocks): PowerPoint underlines every run that is a link, and the preview draws this line in
@@ -5928,7 +6088,12 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
   const drawn = [];
   context.furnitureParts[slideIndex] = {path: `ppt/slides/slide${slideIndex + 1}.xml`, parts: drawn};
   if(!layout){
-    if(['header','footer'].some(kind=>{const furniture=source.design?.[kind]??presentation.design?.[kind];return furniture&&furniture!=='none'}))throw new OPFPptxError('missing-furniture-layout','Header/footer export requires coordinated core furniture geometry.',{path:`slides.${slideIndex}.design`});
+    const coreOptions = context.core.options;
+    const visible = ['header', 'footer'].some(kind => {
+      const {value} = resolveFurnitureContent(source.design?.[kind], coreOptions.layout?.design?.[kind], presentation.design?.[kind], coreOptions.themeDesign?.[kind]);
+      return value && value !== 'none';
+    });
+    if (visible) throw new OPFPptxError('missing-furniture-layout','Header/footer export requires coordinated core furniture geometry.',{path:`slides.${slideIndex}.design`});
     const manifest = furnitureManifest(presentation, source, {parts: []}, slideIndex, undefined, undefined, authoredFurniture(context, slideIndex));
     if (manifest) context.furnitureManifests.set(`ppt/slides/slide${slideIndex + 1}.xml`, manifest);
     return;
@@ -7361,7 +7526,7 @@ async function normalizePptxZip(entries, context) {
       else if(heading!==undefined)writeChartCategoryHeading(entries,chartPart,heading);
       // LH-81: the header caption, legend and plot area at the positions core gave them.
       if(layerLayout)entries[chartPart]=encodeText(applyChartLayerLayout(decodeText(entries[chartPart]),layerLayout));
-      entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec),context.chartHeadings.get(name).rings)));
+      entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec,context.chartHeadings.get(name)),context.chartHeadings.get(name).rings)));
       // 0.38: a stock chart's line group becomes its c:stockChart (src/chart-stock.js).
       const {stock}=context.chartHeadings.get(name);
       if(stock)entries[chartPart]=encodeText(applyStockConstruct(decodeText(entries[chartPart]),stock));
@@ -7385,6 +7550,7 @@ async function normalizePptxZip(entries, context) {
       entries[chartPart]=encodeText(applyChartTextSize(decodeText(entries[chartPart]),textSize));
       // 0.38: a bubble chart's fills at the chart designer's opacity, after the highlight and theme colors (src/chart-xy.js).
       if(spec?.bubble)entries[chartPart]=encodeText(applyBubbleOpacity(decodeText(entries[chartPart]),highlight));
+      if(spec?.radarStyle==='filled')entries[chartPart]=encodeText(applyFilledRadarOpacity(decodeText(entries[chartPart])));
       // RR-35: data labels last, so their own text colors (contrast inside a mark) are not normalized away.
       const {options:chartOptions,kind:optionKind,pointCount}=context.chartHeadings.get(name);
       // LH-92: a pie drawn as nested rings (LH-60) labels inside its rings, as a doughnut does: no c:dLblPos (a doughnut has none) and the
@@ -7455,7 +7621,7 @@ async function normalizePptxZip(entries, context) {
   // on one line, as the preview draws it (chart-options.js noWrapDataLabels).
   for(const part of Object.keys(entries)){
     if(!/^ppt\/charts\/chart\d+\.xml$/.test(part))continue;
-    const xml=decodeText(entries[part]),ordered=orderChartSeries(noWrapDataLabels(xml));
+    const xml=decodeText(entries[part]),ordered=orderChartSeries(markLoneLinePoints(noWrapDataLabels(xml)));
     if(ordered!==xml)entries[part]=encodeText(ordered);
   }
   applyChartFonts(entries,context.chartFonts,parseRelationships);

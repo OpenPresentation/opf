@@ -185,3 +185,11 @@ test('opf/title-slide-style-ignored: design.titleSlide on a slide that is no tit
   // A number of points on the same slide is honored and not reported.
   assert.deepEqual(findings(deck([{ ...body, design: { title: { fontSize: 44 } } }]), 'opf/title-slide-style-ignored'), []);
 });
+
+test('a heading with sizes on its runs and a design size: the design size is what a run without a size draws at, and the least height of a line', () => {
+  const runs = [{ text: 'Annual ', fontSize: 30 }, 'review'];
+  const sizes = design => title(composeSlide({ title: runs, items: ['North', 'South'], ...(design ? { design } : {}) })).text.richLines[0].fragments.map(fragment => fragment.fontSize);
+  assert.deepEqual(sizes({ title: { fontSize: 24 } }), [40, 32]);
+  assert.equal(sizes()[0], 40);
+  assert.ok(sizes()[1] > 40, 'without a design size, the role size');
+});

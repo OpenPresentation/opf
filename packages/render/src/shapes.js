@@ -194,6 +194,32 @@ function arrowheadParts(head, end, width, color, helpers) {
   }
 }
 
+// #1559: PowerPoint starts the dash pattern of a straight-sided closed outline again on every side, so each corner is drawn. SVG starts it
+// again only on a new subpath, so each side becomes one, and starts half the line's width early to fill its corner. Other outlines
+// (curves, several subpaths) are returned as they are.
+function dashedSides(d, lead) {
+  const tokens = d.match(/[a-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? [], points = [];
+  let command = "", index = 0;
+  while (index < tokens.length) {
+    if (/^[a-z]$/i.test(tokens[index])) {
+      command = tokens[index++];
+      if (command === "Z" || command === "z") { if (index < tokens.length) return d; break; }
+      if (!"MLHV".includes(command) || (command === "M") !== (points.length === 0)) return d;
+      continue;
+    }
+    const last = points.at(-1), value = Number(tokens[index++]);
+    if (command === "H") points.push([value, last[1]]);
+    else if (command === "V") points.push([last[0], value]);
+    else if (command === "M" || command === "L") points.push([value, Number(tokens[index++])]);
+    else return d;
+  }
+  if (command.toUpperCase() !== "Z" || points.length < 3 || points.flat().some(value => !Number.isFinite(value))) return d;
+  return points.map(([x, y], side) => {
+    const [toX, toY] = points[(side + 1) % points.length], length = Math.hypot(toX - x, toY - y);
+    return length < 1e-6 ? "" : `M${number(x - (toX - x) / length * lead)} ${number(y - (toY - y) / length * lead)}L${number(toX)} ${number(toY)}`;
+  }).join("");
+}
+
 /**
  * The SVG of one stroke (core ComposedStroke) along path data `d`: the line, its compound bands and inside alignment as masks, and
  * its arrowheads at `ends` (an open path's ends). `closed` tells inside from outside. Returns { defs, elements }.
@@ -215,7 +241,7 @@ export function strokeElements(stroke, d, id, { box, closed, ends, helpers, mode
   const region = { x: -1e5, y: -1e5, width: 2e5, height: 2e5 };
   const heads = [stroke.start && ends?.start ? arrowheadParts(stroke.start, ends.start, width, color, helpers) : undefined, stroke.end && ends?.end ? arrowheadParts(stroke.end, ends.end, width, color, helpers) : undefined].filter(Boolean);
   const covers = heads.flatMap(head => head.cover ? [helpers.tag("rect", { transform: head.cover.transform, x: number(head.cover.x), y: number(-head.cover.height / 2 - 1), width: number(head.cover.width + 1), height: number(head.cover.height + 2), fill: "#000" })] : []);
-  const base = { ...HIDDEN, d, fill: "none", ...paint, "stroke-linecap": stroke.cap === "flat" ? undefined : stroke.cap === "round" ? "round" : "square", "stroke-linejoin": stroke.join === "miter" ? "miter" : stroke.join, "stroke-miterlimit": stroke.join === "miter" ? number(stroke.miterLimit) : undefined,
+  const base = { ...HIDDEN, d: dash && closed && !stroke.sketched ? dashedSides(d, plain ? width / 2 : reach) : d, fill: "none", ...paint, "stroke-linecap": stroke.cap === "flat" ? undefined : stroke.cap === "round" ? "round" : "square", "stroke-linejoin": stroke.join === "miter" ? "miter" : stroke.join, "stroke-miterlimit": stroke.join === "miter" ? number(stroke.miterLimit) : undefined,
     "stroke-dasharray": dash ? dash.map(part => number(part * width)).join(" ") : undefined };
   const elements = [], mask = (name, content) => { defs.push(helpers.tag("mask", { id: name, maskUnits: "userSpaceOnUse", ...region }, content + covers.join(""))); return `url(#${name})`; };
   const ring = (radius, color) => radius > 1e-9 ? helpers.tag("path", { d, fill: "none", stroke: color, "stroke-width": number(2 * radius), "stroke-linejoin": base["stroke-linejoin"], "stroke-miterlimit": base["stroke-miterlimit"], "stroke-linecap": base["stroke-linecap"] }) : "";

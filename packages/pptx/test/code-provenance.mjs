@@ -58,5 +58,6 @@ assert.ok(JSON.stringify(changed).includes('Edited label'));
 const native=new PptxGenJS();native.addSlide().addText('placeholder',{x:1,y:2,w:8,h:2});
 const generic=unzipSync(await native.write({outputType:'uint8array'}));
 slide(generic,xml=>xml.replace(/<a:p>[\s\S]*?<\/a:p>/,'<a:p><a:r><a:t> first </a:t></a:r><a:fld id="{D139E475-7F3C-4C0B-9038-F3C6C7B57D67}"><a:t>field</a:t></a:fld><a:br/><a:r><a:t> last </a:t></a:r></a:p>'));
-assert.equal((await fromPptx(zipSync(generic))).slides[0].blocks[0].text,' first field\n last ');
+// The run also holds the size it inherits from the deck (opf#1828).
+assert.deepEqual((await fromPptx(zipSync(generic))).slides[0].blocks[0].text,[{text:' first field\n last ',fontSize:18}]);
 console.log('Code provenance: exact source/metadata, native edits, ordering, empty/Unicode values, five damaged groups and edited generated label verified.');

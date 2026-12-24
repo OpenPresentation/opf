@@ -6,8 +6,9 @@ name: Release
 #   committed, tagged or published; the pipeline up to `npm publish --dry-run` is rehearsed).
 #
 #   plan     main is the ref, `verify` is green for its head (one API call, no waiting), the version is well formed.
-#   gate     nightly.yml as a workflow_call on the dispatched commit (Windows, macOS, Node 22 and 26, packed-install, registry and npm 12
-#            consumers). A red leg stops the release before anything is committed or tagged. In parallel with `prepare`.
+#   gate     once per commit: skipped when a Nightly or a dry run already passed the whole set on this exact commit in the last 48
+#            hours (scripts/release-gate.mjs; the input fresh-gate runs it anyway). Otherwise nightly.yml as a workflow_call on the
+#            dispatched commit (Windows, macOS, Node 22 and 26, packed-install, registry and npm 12 consumers). A red leg stops the release before anything is committed or tagged. In parallel with `prepare`.
 #   prepare  scripts/release.mjs prepare in a runner checkout: the seven versions, core's peers, seven changelogs from changes/, the
 #            gallery stability gate (a patch is refused when a minor is needed), the lockfile. Uploads the result as a patch and
 #            fails fast, so a refused version costs two minutes and not the gate's thirty.
@@ -25,7 +26,7 @@ name: Release
 #            request in each of the three site repositories (MR-52, D17, D19). It opens and labels them only; a site's own CI merges a
 #            patch bump. A failed bump opens an issue and never fails this run. A prerelease (a canary) never bumps a site.
 #   plugin   (not a dry run, a stable version) after the publication succeeded: calls sync-plugin.yml, which copies plugins/opf at
-#            the tag to OpenPresentation/opf-plugin, the repository Claude's directory and the Cursor marketplace read.
+#            the tag to OpenPresentation/opf-plugin, the repository Claude's directory and the Grok Build marketplace read.
 on:
   workflow_dispatch:
     inputs:
@@ -37,7 +38,11 @@ on:
         type: boolean
         default: true
       skip-gate:
-        description: Skip the slow gate (a dry run only; a real release always runs it).
+        description: Skip the slow gate (a dry run only; a real release always needs one that passed on its commit).
+        type: boolean
+        default: false
+      fresh-gate:
+        description: Run the slow gate even if it already passed on this commit in the last 48 hours.
         type: boolean
         default: false
 
@@ -56,8 +61,10 @@ jobs:
     permissions:
       contents: read
       checks: read
+      actions: read
     outputs:
       dry-run: ${{ steps.plan.outputs.dry-run }}
+      gate-run: ${{ steps.gate.outputs.gate-run }}
     steps:
       - name: Check the request
         id: plan
@@ -81,10 +88,25 @@ jobs:
           fi
           echo "dry-run=$DRY_RUN" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+
+      # The run that already passed the gate on this exact commit, or nothing (then the gate runs).
+      - name: Look for a gate that already passed on this commit
+        id: gate
+        if: ${{ inputs.fresh-gate != true && inputs.skip-gate != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-gate.mjs --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA"
+
   gate:
     name: gate
     needs: plan
-    if: ${{ inputs.skip-gate != true }}
+    if: ${{ inputs.skip-gate != true && needs.plan.outputs.gate-run == '' }}
     # nightly.yml's report job asks for issues: write, which a caller has to grant; with report: false it opens no issue.
     permissions:
       contents: read
@@ -165,7 +187,9 @@ jobs:
   commit:
     name: commit and tag
     needs: [plan, prepare, gate]
-    if: ${{ needs.plan.outputs.dry-run != 'true' }}
+    # Spelled out, because a skipped gate would otherwise skip this job: the gate passed in this run, or it was skipped for an earlier
+    # run that passed on this commit. A failed or cancelled gate, or one skipped without that evidence, releases nothing.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.dry-run != 'true' && needs.prepare.result == 'success' && (needs.gate.result == 'success' || (needs.gate.result == 'skipped' && needs.plan.outputs.gate-run != '')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -220,7 +244,8 @@ jobs:
   watch:
     name: follow the publish run
     needs: [plan, prepare, commit]
-    if: ${{ needs.plan.outputs.dry-run != 'true' }}
+    # `!cancelled()` and the result, here and in `sites` and `plugin`: a skipped gate further up would skip them otherwise.
+    if: ${{ !cancelled() && needs.commit.result == 'success' && needs.plan.outputs.dry-run != 'true' }}
     runs-on: ubuntu-24.04
     # build (30 at most) + publish (30) + verify (120: the registry wait is up to 60 minutes) + release (10) + assets (15), with
     # room to spare (the MCP bundle job runs beside build and publish)
@@ -269,7 +294,7 @@ jobs:
     needs: [plan, prepare, watch]
     # Only after the publication jobs of the publish run (build, publish, verify, GitHub release) are green, and only for a stable
     # version. Missing MCP bundle assets do not hold the sites back: the packages they pin are live.
-    if: ${{ needs.plan.outputs.dry-run != 'true' && !contains(needs.prepare.outputs.version, '-') }}
+    if: ${{ !cancelled() && needs.watch.result == 'success' && needs.plan.outputs.dry-run != 'true' && !contains(needs.prepare.outputs.version, '-') }}
     # The caller grants what bump-sites.yml asks for: its failure reporter opens issues. The App's key is passed explicitly.
     permissions:
       contents: read
@@ -285,7 +310,7 @@ jobs:
     name: sync the plugin repository
     needs: [plan, prepare, watch]
     # As the sites: a stable version, after the publication succeeded. The plugin's version is the release's (scripts/release.mjs).
-    if: ${{ needs.plan.outputs.dry-run != 'true' && !contains(needs.prepare.outputs.version, '-') }}
+    if: ${{ !cancelled() && needs.watch.result == 'success' && needs.plan.outputs.dry-run != 'true' && !contains(needs.prepare.outputs.version, '-') }}
     permissions:
       contents: read
     uses: ./.github/workflows/sync-plugin.yml

@@ -150,7 +150,7 @@ test('a slide without icons composes as before', () => {
 
 test('icon colors: a tint of the primary with the glyph in the primary, the inverse on a dark slide', () => {
   const light = iconColors({ primary: '#2874A6', text: '#000000', background: '#FFFFFF' }, false);
-  assert.deepEqual([light.chip.lumMod, light.chip.lumOff, light.glyph.hex], [20000, 80000, '#2874A6']);
+  assert.deepEqual([light.chip.lumMod, light.chip.lumOff, light.glyph.hex], [25000, 75000, '#2874A6']);
   const dark = iconColors({ primary: '#2874A6', text: '#FFFFFF', background: '#000000' }, true);
   assert.equal(dark.chip.hex, '#2874A6');
   assert.equal(dark.glyph.hex, '#FFFFFF');

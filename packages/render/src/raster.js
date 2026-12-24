@@ -142,6 +142,7 @@ function sharpImageCodec() {
   };
 }
 
+const TEXT = /<text\b/;
 const rasterizeSvg = async (svg, options, settings) => (await prepareDrawing(svg, options, settings))();
 
 /** Everything a drawing of `svgInput` needs, as a function that draws it. `pixels` and `aside`: see drawSvg. */
@@ -172,13 +173,20 @@ async function prepareDrawing(svgInput, options, {strictMarker=false,pixels=fals
   const pinning = { ...outlineFont, shape };
   const prepareText = async text => dropScriptTextLength(await pinScriptClusters(text, pinning));
   // An SVG used as an image draws its text with the slide's fonts, so its text is prepared the same way.
-  const nestedSvg = text => prepareText(separateLigatures(addMonochromeFallback(separateFadedColorText(text))));
+  let hasText = false;
+  const nestedSvg = text => {
+    hasText ||= TEXT.test(text);
+    return prepareText(separateLigatures(addMonochromeFallback(separateFadedColorText(text))));
+  };
   // FF-31: resvg ignores the SVG's ligature properties, so separate the letters a Gelasio ligature would join.
   // FF-45: a color family (Noto Color Emoji) draws with its monochrome stand-in when only that is loaded.
   // FF-44: resvg shapes Korean without its language, so pin each grapheme, and misreads the width of complex scripts (raster-text.js).
   const prepared=separateLigatures(addMonochromeFallback(separateFadedColorText(await prepareRasterImages(normalizeSvgInput(svgInput), { nestedSvg }))));
   const markers=await outlineRasterMarkers(prepared,{font:outlineFont,shape,report:options.onDiagnostic,strict:strictMarker,fail:(code,message)=>new OPFRenderError(code,message)});
   const svg = await prepareText(markers);
+  // A handle prepares the faces of the deck's own text, so a deck that is one SVG picture has none, and the picture's words would be lost:
+  // the bundled base faces draw them.
+  if ((hasText || TEXT.test(svg)) && !outlineFont.fontFiles.length && !font.fontDirs.length && !font.loadSystemFonts) font.fontFiles = [...await bundledFontFiles(), ...fontFiles];
 
   return async () => {
     try {

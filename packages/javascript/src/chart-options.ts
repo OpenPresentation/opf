@@ -84,6 +84,8 @@ export interface ResolvedChartOptions {
   /** Undefined = no legend option: each engine keeps its default (a right legend on multi-series, pie and doughnut charts). */
   legend?: ChartLegendPosition;
   dataLabels?: ResolvedChartDataLabels;
+  /** True when the chart's labels sit at the foot of its columns or bars by default, because it draws error bars. */
+  labelsAtFoot?: true;
   /** True when `dataLabels: "none"` switches off the labels a construct draws by default (funnel values, treemap category names). */
   dataLabelsOff?: boolean;
   /**
@@ -189,6 +191,14 @@ export function chartOptionSupport(target: ChartOptionTarget): ChartOptionSuppor
     offset: (target.kind === 'bar' || target.kind === 'area') && target.stacked === true && !target.percent,
     dataLabels: labelSupport(target),
   };
+}
+
+/**
+ * Whether a clustered column or bar chart draws error bars. Its labels then sit at the foot of the columns by default ('inside-base'):
+ * outside the end, where they sit without error bars, the bar's upper half runs through them.
+ */
+export function chartLabelsAtFoot(chart: unknown, target: ChartOptionTarget | undefined): boolean {
+  return target?.kind === 'bar' && chartOptionSupport(target).errorBars.supported && record(chart) && Array.isArray(chart.errorBars) && chart.errorBars.length > 0;
 }
 
 // The catalog chart types that have a preview and a native export (the same set opf-render's CHART_TYPES keeps).
@@ -301,6 +311,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
     else result.legend = chart.legend as ChartLegendPosition;
   }
 
+  if (chartLabelsAtFoot(chart, target)) result.labelsAtFoot = true;
   const labels = dataLabelsForm(chart.dataLabels);
   if (labels === false && support?.dataLabels.defaultOn) result.dataLabelsOff = true;
   if (labels === true || record(labels)) {
@@ -319,6 +330,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       if (!content.length) content.push('value');
       const positions = support?.dataLabels.positions ?? NONE;
       let position: ChartLabelPosition | null = support?.dataLabels.defaultPosition ?? null;
+      if (result.labelsAtFoot) position = 'inside-base';
       let linePosition: ChartLabelPosition | undefined;
       const requestedPosition = typeof options.position === 'string' && POSITIONS.has(options.position) && options.position !== 'auto' ? options.position as ChartLabelPosition : undefined;
       if (combo) {
@@ -410,6 +422,12 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
     if (support && !support.errorBars.supported) adapt('errorBars', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart draws no error bars (only column, bar, line, line-with-markers and the XY types do); errorBars is ignored.`);
     else if (support && !support.errorBars.x) chart.errorBars.forEach((entry, index) => {
       if (record(entry) && entry.axis === 'x') adapt(`errorBars.${index}.axis`, 'unsupported-type', `A '${kind}' chart has no X value axis; its error bars are drawn along the value axis.`);
+    });
+    // #1737: an absent side takes the other side's amount, so a lone 0 leaves no bar on either side.
+    if (support?.errorBars.supported) chart.errorBars.forEach((entry, index) => {
+      if (!record(entry)) return;
+      const {plus, minus} = entry, zero = (amount: unknown) => amount === 0 || (record(amount) && amount.percent === 0);
+      if (zero(plus ?? minus) && zero(minus ?? plus)) adapt(`errorBars.${index}`, 'unsupported-content', `Both sides of these error bars are 0${plus === undefined || minus === undefined ? ` (without '${plus === undefined ? 'plus' : 'minus'}', that side takes the other side's 0)` : ''}, so no bars are drawn. For bars on one side, give that side an amount and set the other to 0.`);
     });
   }
 

@@ -201,7 +201,14 @@ const shapeAdjustRange: RuleText = (finding) => {
 };
 
 const surfaceIgnored: RuleText = (finding) => {
-  const { reason } = params(finding);
+  const { reason, shape, source } = params(finding);
+  if (reason === "radius") {
+    const owner = { slide: "the slide's `design.card`", layout: "the slide's layout", deck: "the deck's `design.card`", theme: "the theme" }[text(source) ?? ""];
+    return {
+      message: `This ${code("radius")} changes nothing: the card's shape is ${text(shape) ?? "not roundRect"}${owner ? `, set by ${owner}` : ""}, and a radius rounds only a roundRect card.`,
+      next: `remove ${code("radius")}, or add ${code('"shape": "roundRect"')} next to it.`,
+    };
+  }
   if (reason === "emphasis") return { message: "This surface is inside a block or group on the emphasis surface, so it is not drawn.", next: "remove the surface, or move the block out of the group with `surface: emphasis`." };
   if (reason === "shape") return { message: "A shape block draws its own fill and outline, so its `surface` is not drawn.", next: "remove the surface and set the shape's `fill` and `stroke`." };
   if (reason === "placement") return { message: "A placed block is drawn at the slide's edge, so its `surface` is not drawn.", next: "remove the surface, or remove `placement`." };
@@ -383,6 +390,7 @@ const numberFormatInvalid: RuleText = (finding, _context, helpers) => {
   const value = helpers.valueAt(helpers.segments);
   const reason = match(finding.message, /^Number format '.*?' ((?:needs|scales|has|uses|asks|allows|is)\b.+)$/)?.[1];
   const subject = typeof value === "string" && value ? `${code(value)} is not a number format OPF can read` : "This is not a number format OPF can read";
+  if (typeof value === "string" && /short/.test(value)) return { message: `${subject} here. ${code("short")} works only in the format of a metric.`, next: `write a format such as ${code("#,##0")}, or show the number in a metric.` };
   return {
     message: `${subject}.${reason ? ` It ${sentence(reason)}` : ""}`,
     next: `write a format such as ${code("0.0")}, ${code("#,##0")}, ${code("0%")} or ${code("$#,##0.00")}.`,
@@ -483,6 +491,8 @@ const variableUnknownBuiltin: RuleText = (finding) => {
 
 const variableFormat: RuleText = (finding, _context, helpers) => {
   const id = text(params(finding).id);
+  // #1308: commas that would scale the number in Excel; the message says what is drawn.
+  if (/ divides by 1,000 in Excel; /.test(finding.message)) return { message: finding.message, next: `store the value in the unit to show, such as 1.3 with ${code('0.0"M"')}, or quote a comma that is text.` };
   const declared = id ? helpers.valueAt(["variables", id, "format"]) : undefined;
   const reason = match(finding.message, /^(?:Number|Date) format '.*?' (.+)$/)?.[1];
   const kind = id ? helpers.valueAt(["variables", id, "type"]) : undefined;
@@ -780,10 +790,11 @@ const unresolvedReference: RuleText = (finding, _context, helpers) => {
   const suggestions = (finding.suggestions ?? []).slice(0, 5).map((entry) => String(entry.value));
   if (embedded) {
     // OPF 0.35: an embedded copy of a built-in layout from before 0.35 carries the fix that takes the current record.
+    const moved = (finding.fixes ?? []).some((fix) => fix.id === "move-title-keys");
     const current = (finding.fixes ?? []).some((fix) => fix.id === "use-current-record" || fix.id === "rename-layout");
     return {
       message: `${noun} ${code(reference)} is embedded, but the record is invalid.`,
-      next: current ? `take the current record (the fix does, as do ${code("opf fix -i")} and ${code("opf embed -i")}).` : `fix the record named in the other problems, or remove the reference.`,
+      next: moved ? `move its title keys to the 0.38 form (the fix does, as do ${code("opf fix -i")} and ${code("opf embed -i")}).` : current ? `take the current record (the fix does, as do ${code("opf fix -i")} and ${code("opf embed -i")}).` : `fix the record named in the other problems, or remove the reference.`,
     };
   }
   const message =

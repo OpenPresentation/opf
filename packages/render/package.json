@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-render",
-  "version": "0.38.0",
+  "version": "0.38.1",
   "description": "Deterministic local OPF renderer for SVG, PNG, and PDF output.",
   "license": "MIT",
   "type": "module",
@@ -395,16 +395,16 @@
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/stix-two-math": "0.4.0",
     "@expo-google-fonts/tinos": "0.4.2",
-    "@hyzyla/pdfium": "3.0.0",
+    "@hyzyla/pdfium": "3.0.1",
     "@jspawn/qpdf-wasm": "0.0.2",
-    "@napi-rs/canvas": "1.1.1",
+    "@napi-rs/canvas": "1.2.1",
     "resvg-napi": "0.15.2",
-    "axe-core": "4.14.0",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "playwright": "1.66.1",
-    "sharp": "0.35.5"
+    "sharp": "0.35.6"
   },
   "bin": {
     "opf-preview-fonts": "./dist/preview-fonts-cli.js"

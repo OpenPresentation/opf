@@ -1,0 +1,174 @@
+import {XMLParser} from './xml.js';
+import {isValidFormat} from './format-check.js';
+import {readColor} from './shape-import.js';
+
+// opf#1847: a chart's stated `colors`, `dataLabels` and `legend` survive a PowerPoint round trip.
+//
+// A native chart shows them only as what they drew: fills that may be softened towards the backdrop, label flags, a legend at a position
+// or none. The import cannot read the stated form back from that. In `full` provenance mode the chart's data record (OPF_DATA_V1,
+// src/data-provenance.js) therefore keeps the stated keys as written (`options`) and what each chart part shows of each key (`look`).
+// Every key is compared on its own: a moved legend does not cost the chart its colors. Where the part shows a key as exported, the stated
+// value returns; where it does not, the chart keeps what it now shows, and a diagnostic names the key.
+
+/** The chart keys a data record keeps as stated. */
+export const CHART_LOOK_KEYS = Object.freeze(['colors', 'dataLabels', 'legend']);
+const MAX_COLORS = 24; // the schema's limit for chart.colors
+
+const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: true});
+const array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const canonical = value => JSON.stringify(value, (_key, item) => object(item) ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
+const clone = value => JSON.parse(JSON.stringify(value));
+const on = node => node !== undefined && node?.val !== '0' && node?.val !== 'false';
+const text = node => typeof node === 'string' ? node : object(node) && typeof node['#text'] === 'string' ? node['#text'] : null;
+
+/**
+ * The stated look keys of an authored chart, or undefined when the native chart says enough: a chart that states only a legend or hidden
+ * labels imports them from the part (or leaves them out where they are the default it draws anyway), so its export needs no record.
+ */
+export function statedChartOptions(chart) {
+  if (chart?.colors === undefined && (chart?.dataLabels === undefined || chart.dataLabels === 'none')) return undefined;
+  const stated = CHART_LOOK_KEYS.filter(key => chart?.[key] !== undefined);
+  return Object.fromEntries(stated.map(key => [key, clone(chart[key])]));
+}
+
+const FILLS = ['a:solidFill', 'a:gradFill', 'a:pattFill', 'a:blipFill', 'a:noFill', 'a:grpFill'];
+// The fill of a shape's properties or of a line, as [canonical form, the parsed a:solidFill].
+const fillOf = node => {
+  const name = FILLS.find(key => node?.[key] !== undefined);
+  return name === undefined ? [null, undefined] : [canonical([name, node[name]]), name === 'a:solidFill' ? node[name] : undefined];
+};
+
+// Where PowerPoint draws labels that name no position, which a save may leave out.
+function defaultLabelPosition(name, group) {
+  if (/^c:bar(?:3D)?Chart$/.test(name)) return (group?.['c:grouping']?.val ?? 'clustered') === 'clustered' ? 'outEnd' : 'ctr';
+  if (/^c:(?:line|scatter|bubble)Chart$/.test(name)) return 'r';
+  return name === 'c:pieChart' ? 'bestFit' : null;
+}
+
+/**
+ * What a chart part shows of its colors, data labels and legend: `{classic, series, points, dataLabels, legend}`. `series` and `points` hold a paint
+ * per series (in c:order) and per individually painted data point (`key`: series and point index): the fill, or the line of a line or an unfilled radar
+ * series, as a canonical form and its parsed solid fill. `dataLabels` is the content, position and separator of the labels each series
+ * shows, its own or its group's. Text formatting, blocks that show nothing (a save drops them) and the cached data are not part of it.
+ */
+export function readChartLook(xml) {
+  const doc = parser.parse(String(xml)), space = doc['c:chartSpace'] ?? doc['cx:chartSpace'];
+  const chart = space?.['c:chart'] ?? space?.['cx:chart'];
+  const series = [], points = [], labels = [];
+  if (chart?.['c:plotArea']) {
+    const entries = Object.entries(chart['c:plotArea']).filter(([name]) => /^c:\w+Chart$/.test(name))
+      .flatMap(([name, groups]) => array(groups).flatMap(group => array(group?.['c:ser']).map(node => ({name, group, node}))))
+      .sort((a, b) => Number(a.node?.['c:order']?.val ?? 0) - Number(b.node?.['c:order']?.val ?? 0));
+    entries.forEach(({name, group, node}, index) => {
+      const lined = /^c:(?:line|stock)/.test(name) || (name === 'c:radarChart' && group?.['c:radarStyle']?.val !== 'filled');
+      const paint = props => name === 'c:scatterChart' ? [canonical([fillOf(node?.['c:marker']?.['c:spPr'])[0], fillOf(props?.['a:ln'])[0]]), undefined] : fillOf(lined ? props?.['a:ln'] : props);
+      const [form, solid] = paint(node?.['c:spPr']);
+      series.push({form, solid});
+      for (const point of array(node?.['c:dPt'])) if (point?.['c:spPr'] !== undefined) {
+        const [pointForm, pointSolid] = paint(point['c:spPr']);
+        points.push({key: `${index}:${point?.['c:idx']?.val}`, form: pointForm, solid: pointSolid});
+      }
+      const shown = block => {
+        if (!object(block) || on(block['c:delete'])) return null;
+        // A save switches on percent and bubble size where the chart has neither, which shows nothing.
+        const content = ['c:showVal', 'c:showCatName', 'c:showSerName', ...(/^c:(?:pie|doughnut|ofPie)/.test(name) ? ['c:showPercent'] : []), ...(name === 'c:bubbleChart' ? ['c:showBubbleSize'] : [])].filter(key => on(block[key]));
+        return content.length ? [content, block['c:dLblPos']?.val ?? defaultLabelPosition(name, group), text(block['c:separator'])] : null;
+      };
+      const block = node?.['c:dLbls'] ?? group?.['c:dLbls'], whole = shown(block);
+      // A point whose own label is the series' label again says nothing more.
+      const single = array(block?.['c:dLbl']).map(point => [String(point?.['c:idx']?.val), shown(point)]).filter(([, label]) => canonical(label) !== canonical(whole));
+      labels.push([whole, single]);
+    });
+    const legend = chart['c:legend'];
+    return {classic: true, series, points, dataLabels: canonical(labels), legend: legend === undefined ? 'none' : legend?.['c:legendPos']?.val ?? 'r'};
+  }
+  array(chart?.['cx:plotArea']?.['cx:plotAreaRegion']?.['cx:series']).forEach((node, index) => {
+    const [form, solid] = fillOf(node?.['cx:spPr']);
+    series.push({form, solid});
+    for (const point of array(node?.['cx:dataPt'])) points.push({key: `${index}:${point?.idx}`, form: fillOf(point?.['cx:spPr'])[0]});
+    const shown = node?.['cx:dataLabels'];
+    labels.push(shown === undefined ? null : [shown?.pos ?? null, canonical(shown?.['cx:visibility'] ?? null)]);
+  });
+  const legend = chart?.['cx:legend'];
+  return {classic: false, series, points, dataLabels: canonical(labels), legend: legend === undefined ? 'none' : legend?.pos ?? 'r'};
+}
+
+/** The stored form of the look of one part: strings only. */
+export function chartLookRecord(xml, options) {
+  const look = readChartLook(xml);
+  return {
+    ...(options.colors !== undefined ? {series: look.series.map(({form}) => form ?? ''), points: look.points.map(({key, form}) => `${key}=${form ?? ''}`)} : {}),
+    ...(options.dataLabels !== undefined ? {dataLabels: look.dataLabels} : {}),
+    ...(options.legend !== undefined ? {legend: look.legend} : {}),
+  };
+}
+
+const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string');
+/** Whether a record's `options` and `look` have the shape an export writes (tags are untrusted input). */
+export function validChartLook({options, look}) {
+  if (options === undefined) return look === undefined;
+  if (!object(options) || !Object.keys(options).length || !Object.keys(options).every(key => CHART_LOOK_KEYS.includes(key))) return false;
+  return Array.isArray(look) && look.every(part => object(part) && (options.colors === undefined || (Array.isArray(options.colors) && strings(part.series) && strings(part.points)))
+    && ['dataLabels', 'legend'].every(key => options[key] === undefined || typeof part[key] === 'string'));
+}
+
+const SERIES_COLORED = /^(?:column|bar|area|combo|line(?:-with-markers)?|(?:stacked|100pct-stacked)-(?:column|bar|area)|stacked-line(?:-with-markers)?|(?:filled-)?radar(?:-with-markers)?)$/;
+
+// The colors a changed chart now states, by position: the stated color where the part shows it as exported, the color the part shows
+// where it does not. Undefined when a changed color has no OPF form or the chart's colors do not go by series or by point.
+function changedColors(chart, stated, recorded, look, mapping) {
+  let before, after;
+  if (/^(?:pie|doughnut)$/.test(chart.type) || chart.colorBy === 'category') {
+    if (look.series.length !== 1) return undefined;
+    const byIndex = entries => { const list = []; for (const [key, value] of entries) { const [owner, index] = key.split(':').map(Number); if (owner === 0 && Number.isSafeInteger(index) && index >= 0 && index < 1000) list[index] = value; } return list; };
+    before = byIndex(recorded.points.map(item => { const at = item.indexOf('='); return [item.slice(0, at), item.slice(at + 1)]; }));
+    after = byIndex(look.points.map(point => [point.key, point]));
+  } else if (SERIES_COLORED.test(chart.type) && look.series.length === chart.data?.columns?.length - 1) {
+    before = recorded.series;
+    after = look.series;
+  } else return undefined;
+  const colors = clone(stated);
+  for (let index = 0; index < Math.min(before.length, after.length); index += 1) {
+    if (after[index] === undefined || (after[index].form ?? '') === before[index]) continue;
+    const color = readColor(after[index].solid, {mapping});
+    // An entry past the stated list needs every entry before it.
+    if (!color || color.dropped.length || color.alpha !== 1 || index > colors.length || index >= MAX_COLORS) return undefined;
+    colors[index] = color.ref;
+  }
+  return colors;
+}
+
+/**
+ * The imported chart with the keys its record states, each while the part shows it as exported: `{chart, kept}`, `kept` the keys that
+ * returned (or, for colors, that the part now shows). `mapping` is the slide's color map. The rest is reported.
+ */
+export function restoreChartLook(chart, record, xml, {report, mapping} = {}) {
+  if (!object(chart) || !object(record?.options)) return {chart, kept: []};
+  const {options} = record, look = readChartLook(xml), next = {...chart}, kept = [], changed = [];
+  for (const key of ['dataLabels', 'legend']) if (options[key] !== undefined) {
+    if (record.look.some(part => part[key] === look[key])) { next[key] = clone(options[key]); kept.push(key); }
+    else changed.push(key === 'legend' ? 'legend' : 'data labels');
+  }
+  let recolored = false;
+  if (options.colors !== undefined) {
+    const now = [look.series.map(({form}) => form ?? ''), look.points.map(({key, form}) => `${key}=${form ?? ''}`)];
+    const same = record.look.some(part => canonical([part.series, part.points]) === canonical(now));
+    const recorded = record.look.find(part => part.series.length === look.series.length) ?? record.look[0];
+    const colors = same ? clone(options.colors) : look.classic && recorded ? changedColors(chart, options.colors, recorded, look, mapping) : undefined;
+    if (colors) { next.colors = colors; kept.push('colors'); }
+    else changed.push('colors');
+    recolored = Boolean(colors) && canonical(colors) !== canonical(options.colors);
+    // Points painted one by one have no field of their own on a chart colored by series.
+    if (colors && !same && SERIES_COLORED.test(chart.type) && chart.colorBy !== 'category' && canonical(recorded.points) !== canonical(now[1])) changed.push('colors of single points');
+  }
+  if (kept.length && !isValidFormat({slides: [{title: 'Data', chart: next}]})) {
+    report?.({code: 'invalid-data-provenance', message: 'The colors, data labels or legend recorded at export do not form a valid chart; the chart imports what it shows.'});
+    return {chart, kept: []};
+  }
+  if (changed.length || recolored) report?.({code: 'chart-look-changed', message: [
+    recolored ? 'Colors of this chart were changed after export; the chart imports the colors it now shows and keeps the others as stated.' : '',
+    changed.length ? `The ${changed.join(', ')} of this chart changed after export, so the values stated in the OPF document were not restored; the chart imports what it shows of them, as far as OPF has a field for it.` : '',
+  ].filter(Boolean).join(' ')});
+  return {chart: next, kept};
+}

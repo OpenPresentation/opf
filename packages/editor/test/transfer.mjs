@@ -239,3 +239,14 @@ assert.equal(mergedData.datasets["sales-2"].datasource, "system-2");
 assert.equal(mergedData.datasources["system-2"].src, "asset:report-2");
 assert.equal(mergedData.assets["report-2"], "b.csv");
 assert.deepEqual(mergedData.slides[1].extensions, newDataDeck.slides[0].extensions);
+// opf#1801: an inserted slide keeps the header and footer it drew, so a footer hidden by its layout record stays hidden, and a slide that
+// only styles the footer keeps its deck's zones with its style over them.
+const quietFooter = prepareOpfImport(source, parseOpfTransfer(JSON.stringify({
+  design: { theme: "studio", header: { start: { text: "Header" } }, footer: { start: { text: "Footer" } } },
+  catalogs: { custom: { layouts: { quiet: { name: "Quiet", direction: "column", regions: [{ name: "title" }, { name: "body" }], design: { footer: "none" } } } } },
+  slides: [{ layout: "custom:quiet", title: "Hidden", text: "Body" }, { title: "Styled", text: "Body", design: { footer: { fontSize: 14 } } }],
+}))).presentation;
+const [hiddenFooter, styledFooter] = quietFooter.slides.slice(-2);
+assert.equal(hiddenFooter.design.footer, "none");
+assert.deepEqual(hiddenFooter.design.header, { start: { text: "Header" } });
+assert.deepEqual(styledFooter.design.footer, { start: { text: "Footer" }, fontSize: 14 });

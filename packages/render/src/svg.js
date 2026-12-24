@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
@@ -526,6 +526,12 @@ function reportLanguageDiagnostic(context, diagnostic) {
  * so a bundled face that has them draws those characters. The PPTX still names the chosen font.
  */
 function reportGlyphFallback(context, note) {
+  // #1530: a space the face lacks (U+202F in a date or a grouped number) draws nothing, so there is nothing to tell the author.
+  if (!Array.isArray(note.codes)) {
+    const characters = [...note.characters].filter(character => !/^\p{Zs}$/u.test(character));
+    if (!characters.length) return;
+    note = { ...note, characters };
+  }
   context.glyphFallbackDiagnostics ??= new Set();
   const key = `${note.fontFamily}\u0000${note.fallbackFamily}\u0000${note.placeholder ?? ""}\u0000${note.path ?? ""}`;
   if (context.glyphFallbackDiagnostics.has(key)) return;
@@ -811,6 +817,8 @@ function renderResolvedSlide(resolved, slideIndex, options) {
   const title = (Array.isArray(bound.slide.title) ? flattenText(bound.slide.title) : bound.slide.title) ?? resolved.presentation.name ?? `Slide ${slideIndex + 1}`;
   let content = [
     renderBackground(bound, width, height, options),
+    // opf#1783: core's automatic scrims over a gradient no chart text reads on.
+    ...(bound.geometry.backgroundScrims ?? []).map((scrim, index) => renderPictureScrim(scrim, index, bound, options)),
     renderBranding(bound, resolved.presentation, width, height, options),
     // SH-04: the back layer of the overlay, above the background and the watermark, below the content and the furniture.
     renderOverlayShapes(bound, options, "back"),
@@ -1094,7 +1102,9 @@ function renderSteps(bound, options, layer = 'back', framed) {
   const steps = bound.geometry.steps;
   if (!steps?.length) return '';
   const onFrames = layer === 'back' ? stepFrames(bound) : undefined;
-  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, family = fontStack(bound.design.fonts.body, schemeType(bound, bound.design.fonts.body));
+  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, type = schemeType(bound, bound.design.fonts.body);
+  // The numerals are bold: a family the font policy keeps by name for its weights (Calibri, Aptos) resolves to the face drawn for 700, as the text beside them does.
+  const family = fontStack(resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 700, path: bound.path }, options.textMeasurement).fontFamily, type);
   return steps.flatMap((step, sequence) => {
     if (layer === 'framed' && sequence !== framed) return [];
     const parts = [];
@@ -1277,7 +1287,7 @@ function renderSlideContent(bound, width, height, options) {
   // FR-20 (release lead, 2026-12-19): a chart on the slide itself stands on every color of the slide background (core slideChartBackdrop):
   // its text reads on all of them (core chartTextColor) and adjust shades its authored colors against all of them, or keeps them as written on
   // a picture without a whole-frame scrim, as the PPTX export and the validator do (core chartItemBackdrop).
-  const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:backdrop}; };
+  const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:chartTextBackdrop(item,backdrop,bound.geometry.backgroundScrims??bound.geometry.backgroundImage?.scrims)}; };
   const slideChartText=slideChartBackdrop(slideChartPaint(bound));
   let surfacesDrawn=0;
   const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
@@ -2209,7 +2219,7 @@ function renderDiagram(item, box, bound, options) {
     const message = loading ? label : diagram?.issue ? `Diagram unavailable: ${diagram.issue.message}` : "Diagram unavailable";
     return tag("g", { ...traceAttrs(options, item.path), "data-opf-diagram-status": loading ? "loading" : "unresolved", role: "img", "aria-label": message }, [
       tag("rect", { x: area.x, y: area.y, width: area.width, height: area.height, fill: "none", stroke: bound.design.roles.neutrals.border.hex, "stroke-width": scale, "stroke-dasharray": `${4 * scale} ${3 * scale}` }),
-      tag("text", { x: area.x + area.width / 2, y: area.y + area.height / 2, "text-anchor": "middle", "dominant-baseline": "middle", "font-family": fontStack(bound.design.fonts.body), "font-size": 20 * scale, fill: bound.design.colors.mutedText }, label),
+      tag("text", { x: area.x + area.width / 2, y: area.y + area.height / 2, "text-anchor": "middle", "dominant-baseline": "middle", "font-family": fontStack(resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 400, path: item.path }, options.textMeasurement).fontFamily), "font-size": 20 * scale, fill: bound.design.colors.mutedText }, label),
     ].join("\n"));
   }
   const painted = paintDiagramGroup(diagram, slideDiagramPalette(item, bound), diagram.box);
@@ -2339,7 +2349,7 @@ function inlineChartRows(data) {
 function renderFurniture(bound, presentation, width, height, options, kind) {
   const layout=bound.geometry.furniture;
   if(!layout){
-    const value=bound.slide.design?.[kind]!==undefined?bound.slide.design[kind]:presentation.design?.[kind];
+    const {value}=resolveFurnitureContent(bound.slide.design?.[kind],bound.layout?.design?.[kind],presentation.design?.[kind],undefined);
     if(value&&value!=='none')throw new OPFRenderError('missing-furniture-layout','Header/footer rendering requires coordinated core furniture geometry.',{path:bound.path});
     return '';
   }

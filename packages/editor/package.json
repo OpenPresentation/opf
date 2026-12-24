@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-editor",
-  "version": "0.38.0",
+  "version": "0.38.1",
   "description": "Embeddable local OPF editor primitives built on the deterministic renderer.",
   "license": "MIT",
   "type": "module",
@@ -518,7 +518,7 @@
     "@openpresentation/opf-pptx": "workspace:*",
     "@openpresentation/opf-render": "workspace:*",
     "resvg-napi": "0.15.2",
-    "axe-core": "4.14.0",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "jszip": "3.10.2",
     "pdf-lib": "1.17.1",

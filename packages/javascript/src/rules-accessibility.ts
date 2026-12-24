@@ -1,7 +1,7 @@
-import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
+import { blockSurfaceLayers, chartItemBackdrop, chartTextBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
-import { dataLabelsForm } from './chart-options.js';
-import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
+import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
+import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
@@ -84,7 +84,10 @@ function slideBackdrop(context: RuleSlide, box?: { x: number; y: number; width: 
 		const band = edge && overlaps(reach, edge.box) ? { color: resolveTextColor(edge.color, design, '#000000') ?? '#000000', opacity: edge.opacity, whole: within(reach, edge.box) } : undefined;
 		return backdropColors({ kind: 'image', opacity: image.opacity ?? 1, base: '#FFFFFF' }, box, design.dimensions, { overlay, ...(scrim?.grays ? { grays: scrim.grays } : {}), ...(duotone ? { duotone } : {}), ...(band ? { band } : {}) });
 	}
-	return backdropColors(design.backdrop, box, design.dimensions);
+	const under = backdropColors(design.backdrop, box, design.dimensions);
+	// opf#1783: core's automatic scrim over a gradient, over the text region it covers at full opacity.
+	const scrim = box ? composition?.backgroundScrims?.find((entry) => within(box, entry.text)) : undefined;
+	return scrim ? { ...under, colors: under.colors.map((color) => blend(scrim.color, color, scrim.opacity)) } : under;
 }
 
 /**
@@ -120,7 +123,7 @@ function colorAlpha(reference: unknown, design: ResolvedDesign): number {
  * DD-26: the colors a back-layer shape paints, each as [color, opacity]: a solid fill's color, a gradient's stops, a pattern's two colors.
  * `undefined` when the fill cannot be read (a picture, an unresolvable color): the backdrop is then unknown. `[]` for no fill.
  */
-function shapePaint(entry: ComposedOverlayShape, design: ResolvedDesign): [string, number][] | undefined {
+function shapePaint(entry: { shape: ComposedShape }, design: ResolvedDesign): [string, number][] | undefined {
 	const fill = entry.shape.fill, opacity = (fill as { opacity?: number }).opacity ?? 1;
 	const paint = (reference: unknown): [string, number] | undefined => {
 		const color = resolveTextColor(reference, design, '');
@@ -228,19 +231,64 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	// FR-20 (release lead, 2026-12-19): what the chart's text stands on, as the engines choose its color (core chartTextColor): every color of
 	// its surface, else of the slide background (slideChartText); on a card or the emphasis surface the one fill.
 	const surfaceBackdrop = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.backdrop : undefined;
-	const textBackdrop = chartItemBackdrop(item, surfaceBackdrop, slideChartText(context));
+	const textBackdrop = chartTextBackdrop(item, chartItemBackdrop(item, surfaceBackdrop, slideChartText(context)), composition?.backgroundScrims ?? composition?.backgroundImage?.scrims);
 	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text, [neutral]);
 	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
 	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
 	const labels = dataLabelsForm(chart.dataLabels);
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
 	const type = String(chart.type ?? '').toLowerCase();
-	const outside = position === 'auto' ? !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
+	const foot = chartLabelsAtFoot(chart, chartOptionTarget(type));
+	const outside = position === 'auto' ? !foot && !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
 	// LH-03: a small chart's default value labels (core chartLayerDataLabels: above a line point, at the outer end of a column) are data labels.
-	const smallLabels = labels === undefined && item.chart?.layer?.small?.labels === true;
+	const smallLabels = labels === undefined && !foot && item.chart?.layer?.small?.labels === true;
 	if (((labels === true || (labels !== null && typeof labels === 'object')) && outside) || smallLabels)
 		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label', chart: true });
 	return samples;
+}
+
+/**
+ * #1807: what text on a picture surface stands on where the picture's overlay is an edge band: the band's color over white and over black
+ * (the worst cases of the picture under it) when the band covers the whole of the text, undefined when it covers part of it or none. A
+ * surface that paints nothing of its own is read through to the surface it lies on.
+ */
+function pictureBand(context: RuleSlide, index: number, box: LayoutBox | undefined): BackdropSample | undefined {
+	const { design } = context, surfaces = context.composition?.blockSurfaces ?? [];
+	for (let at: number | undefined = index; at !== undefined; at = surfaces[at]!.parent) {
+		const surface = surfaces[at]!.surface;
+		if (typeof surface === 'string') return undefined;
+		if (surface.image === undefined) {
+			if (surface.fill !== undefined && surface.fill !== 'none') return undefined;
+			continue;
+		}
+		// The scrim is a shape of its own above the picture (ComposedBlockSurface.items), over the band where the overlay has an edge.
+		const overlay = rec(surface.overlay), scrim = surfaces[at]!.items.find((item) => item.path.endsWith('.surface.scrim'));
+		const color = overlay.edge !== undefined && scrim && box && within(box, scrim.box) ? resolveTextColor(overlay.color, design, '') : '';
+		if (!color) return undefined;
+		const alpha = Number(overlay.opacity) * colorAlpha(overlay.color, design);
+		return { colors: [...new Set(['#FFFFFF', '#000000'].map((under) => blend(color, under, alpha)))], unknown: false };
+	}
+	return undefined;
+}
+
+/**
+ * #1595: the runs of a shape's text that name their own color, judged on the shape's fill as the engines choose the color of the rest
+ * (core `textBackdrop`: a gradient's middle stop, a pattern's background). The rest needs no sample: core picks its color for the fill. A
+ * fill that lets through what is behind it is read over `beneath`; without that (an overlay may lie on anything), the text is not judged.
+ */
+function shapeTextSamples(context: RuleSlide, item: ComposedOverlayShape | (ComposedItem & { shape: ComposedShape }), text: unknown, textPath: string, scale: number, beneath?: BackdropSample): TextSample[] {
+	if (!Array.isArray(text) || item.shape.hidden) return [];
+	const { design } = context, painted = shapePaint(item, design);
+	if (!painted) return [];
+	const on = resolveTextColor(item.shape.textBackdrop, design, '');
+	const colors = painted.length && painted.every(([, alpha]) => alpha >= 1) && on ? [on]
+		: beneath && !beneath.unknown ? (painted.length ? painted.flatMap(([color, alpha]) => beneath.colors.map((under) => blend(color, under, alpha))) : beneath.colors) : [];
+	if (!colors.length) return [];
+	const size = (item.text?.fontSize ?? 25 * scale) / scale;
+	return runsOf({ path: textPath, value: text, role: 'body', payload: context.path, field: 'text' }).flatMap((run) => {
+		const color = run.text.trim() && run.style.color ? resolveTextColor(run.style.color, design, '') : '';
+		return color ? [{ path: `${run.path}/color`, color, sizePx: typeof run.style.fontSize === 'number' ? run.style.fontSize / PX_TO_PT : size, bold: Boolean(run.style.bold) || item.shape.textBold, backdrop: { colors, unknown: false }, source: 'override' as const, colorPath: `${run.path}/color`, label: 'Colored text' }] : [];
+	});
 }
 
 function collectSamples(context: RuleSlide): TextSample[] {
@@ -268,6 +316,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	});
 	const scale = Math.min(design.dimensions.width, design.dimensions.height) / 720;
 	const panels = backLayerSource(context, (box) => slideBackdrop(context, box));
+	const slideTexts = composition.items.some((item) => item.shape) ? textValues(context.slide, context.path) : [];
 	for (const item of composition.items) {
 		// LH-06: an item on the emphasis surface is drawn in the surface's roles on its fill.
 		const onSurface = item.blockSurface !== undefined ? blockSurfaces[item.blockSurface] : undefined;
@@ -280,17 +329,24 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			// and legend sample, with DD-26's UNMEASURABLE backdrop), not dropped as other text there is.
 			if (onSurface?.backdrop === UNMEASURABLE) samples.push(...chartTextSamples(context, item, UNMEASURABLE, scale, emphasis).slice(0, 1));
 			const chartBackdropSample = onSurface?.backdrop === UNMEASURABLE ? undefined : resolveBackdrop(chartSources, item.box);
-			if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
+			// #1778: a slide picture without an overlay cannot be measured either: the chart's text gets the note its marks get.
+			if (chartBackdropSample?.unknown && slideChartText(context) === 'unmeasurable') samples.push(...chartTextSamples(context, item, UNMEASURABLE, scale, emphasis).slice(0, 1));
+			else if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
 			continue;
 		}
 		if (['image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
 		// DD-26: one list of backdrop sources (see BackdropSource); an unmeasurable backdrop (a picture panel) drops the item's samples.
 		// FR-14: an item on an authored surface is judged on the surface's fill or, with none, on what is behind it (its frameBox is the
 		// surface's own frame, not a card).
-		const sources: BackdropSource[] = onSurface ? [() => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
+		const sources: BackdropSource[] = onSurface ? [(box) => (onSurface.backdrop === UNMEASURABLE ? pictureBand(context, item.blockSurface!, box) : undefined), () => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
 		const backdrop = resolveBackdrop(sources, textInkBox(item, measurement));
-		if (!backdrop) continue;
 		const itemPath = pointerOfDotted(item.path);
+		if (item.shape) {
+			const textPath = itemPath.replace(/\/shape$/, '/text');
+			samples.push(...shapeTextSamples(context, item as ComposedItem & { shape: ComposedShape }, slideTexts.find((entry) => entry.path === textPath)?.value, textPath, scale, backdrop));
+			continue;
+		}
+		if (!backdrop) continue;
 		const heading = item.field === 'title' || item.field === 'subtitle' || item.field === 'tag';
 		const baseSize = (item.text?.fontSize ?? 25 * scale) / scale;
 		const bold = item.field === 'title';
@@ -338,15 +394,14 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				});
 			}
 		else parts.push({ path: itemPath, sizePx: baseSize, color: itemDesign.colors.text, label: heading || item.field === 'text' ? label : item.field === 'items' || item.field === 'bullets' ? 'List text' : label });
-		for (const part of parts) samples.push({ path: part.path, color: part.color, sizePx: part.sizePx, bold, backdrop, source: 'default', label: part.label });
 		// Explicit run colors in rich text, list entries and similar.
-		const owners = textValues({ [item.field]: item.value }, '');
+		const owners = textValues({ [item.field]: item.value }, '').map((owner) => ({ ...owner, path: pointer(...splitPointer(itemPath), ...splitPointer(owner.path).slice(1)) }));
+		// #1595: a text whose every run names its own color draws nothing in the theme's color, so only those runs are judged.
+		const recolored = new Set(owners.filter((owner) => typeof owner.value !== 'string' && runsOf(owner).every((run) => !run.text.trim() || !!run.style.color && !!resolveTextColor(run.style.color, itemDesign, ''))).map((owner) => owner.path));
+		for (const part of parts) if (!recolored.has(part.path)) samples.push({ path: part.path, color: part.color, sizePx: part.sizePx, bold, backdrop, source: 'default', label: part.label });
 		for (const owner of owners) {
 			if (typeof owner.value === 'string') continue;
-			// Re-root: owners are paths inside a synthetic slide; rebuild against the item's pointer.
-			const relative = splitPointer(owner.path).slice(1);
-			const base = pointer(...splitPointer(itemPath), ...relative);
-			for (const run of runsOf({ ...owner, path: base })) {
+			for (const run of runsOf(owner)) {
 				if (run.style.color == null || run.style.color === '') continue;
 				const color = resolveTextColor(run.style.color, itemDesign, itemDesign.colors.text);
 				if (!color) continue;
@@ -355,6 +410,8 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			}
 		}
 	}
+	for (const entry of composition.overlayShapes ?? [])
+		if (entry.kind === 'shape') samples.push(...shapeTextSamples(context, entry, rec((context.slide.shapes as unknown[] | undefined)?.[entry.index]).text, `${context.path}/shapes/${entry.index}/text`, scale));
 	// DD-26: the numeral of a step badge is drawn in the color readable on the primary, on a circle in the primary (renderSteps). A badge
 	// with a check mark has no numeral; a ruled row's numeral (`numeral`) is text on the slide in the tag color, and is not a circle.
 	const numeralColor = readableSchemeColor(design.colors.primary, { neutrals: design.neutrals, text: design.colors.text, background: design.colors.background }).hex;
@@ -371,6 +428,45 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			samples.push({ path: pointerOfDotted(part.sourcePath ?? part.path), color: design.colors.mutedText, sizePx: ((part as { fit?: { fontSize: number } }).fit?.fontSize ?? 13 * scale) / scale, bold: false, backdrop, source: 'default', label: part.kind === 'header' ? 'Header text' : 'Footer text' });
 	}
 	return samples;
+}
+
+/**
+ * #1639: the surfaces whose picture is under their text with nothing that bounds its colors (no whole-frame overlay, and no fill that shows
+ * around it, and no edge band over the whole text): one entry per surface, at the surface, or at its first text where a layout record's region has it. A chart there has its own note.
+ */
+function textOnPictureSurfaces(context: RuleSlide): string[] {
+	const { design, composition } = context;
+	if (!composition?.blockSurfaces?.length) return [];
+	const layers = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), composition.blockSurfaces, design.variables);
+	const found = new Map<number, string>();
+	for (const item of composition.items) {
+		const index = item.blockSurface;
+		if (index === undefined || found.has(index) || layers[index]!.backdrop !== 'unmeasurable' || !item.text && !item.quoteLayout && !item.metricLayout && !item.timelineLayout && item.field !== 'table') continue;
+		const entry = composition.blockSurfaces[index]!;
+		if (rec(entry.surface).image === undefined || pictureBand(context, index, textInkBox(item, context.measurement))) continue;
+		found.set(index, entry.region === undefined ? `${pointerOfDotted(entry.path)}/surface` : pointerOfDotted(item.path));
+	}
+	return [...found.values()];
+}
+
+/**
+ * #1697: the first chip of a slide that sits on a background picture shown without an overlay (`overlay: "none"`) in a color OPF chose: a tag's,
+ * a number's or an icon's chip without a `fill` (its paint is then no authored reference, role `ref`) takes its color from the slide's ground
+ * color, which the picture hides. A chip on a card or
+ * another surface is on that surface's fill.
+ */
+function chipOnPicture(context: RuleSlide): { path: string; color: string } | undefined {
+	const { design, composition } = context, image = composition?.backgroundImage;
+	if (!composition || !image || image.overlay || image.scrims?.length || (image.opacity ?? 1) <= 0) return undefined;
+	if (composition.tagChip && composition.tagChip.fill === undefined) return { path: pointerOfDotted(composition.tagChip.path), color: design.colors.primary };
+	const onSlide = new Set(composition.items.filter((item) => item.blockSurface === undefined && !item.emphasis && !item.frameBox).map((item) => item.path));
+	for (const item of composition.items) {
+		if (!onSlide.has(item.path) || !item.text || !('listEntries' in item.text)) continue;
+		for (const entry of item.text.listEntries) if (entry.numberChip && entry.numberChip.colors.chip.role !== 'ref') return { path: `${pointerOfDotted(item.path)}/${entry.index}`, color: entry.numberChip.colors.chip.hex };
+	}
+	for (const icon of composition.icons ?? [])
+		if (icon.chip.shape !== 'none' && icon.colors.chip.role !== 'ref' && [...onSlide].some((path) => icon.owner === path || icon.owner.startsWith(`${path}.`))) return { path: pointerOfDotted(icon.path), color: icon.colors.chip.hex };
+	return undefined;
 }
 
 const contrastRules: ValidationRule[] = [
@@ -457,6 +553,23 @@ const contrastRules: ValidationRule[] = [
 					});
 					if (sample.source === 'default') aggregated.set(key, { diagnostic, extra: 0 });
 				}
+				for (const path of textOnPictureSurfaces(slide))
+					context.report(onImageRule, {
+						path,
+						slide,
+						message: 'The text on this picture surface cannot be checked for contrast: the document does not give the colors of the picture under it.',
+						help: 'Give the surface a whole-frame overlay (a scrim), or a fill with the picture at fit "contain" beside the text, so its text can be measured; until then check the text on the picture yourself.',
+						measured: { ratio: null, needed: thresholds.contrastNormal },
+					});
+				const chip = chipOnPicture(slide);
+				if (chip)
+					context.report(onImageRule, {
+						path: chip.path,
+						slide,
+						message: `The chip's color ${chip.color} was chosen for the slide's background color, not for the background picture it sits on, so it may not stand out there.`,
+						help: "Set the chip's fill to a color that stands out on the picture, or give the background picture a whole-frame overlay.",
+						measured: { ratio: null, needed: thresholds.contrastLarge, chipColor: chip.color },
+					});
 				// LH-02: text on a picture with core's automatic scrim reads at 4.5:1; the note says so, and how to choose otherwise.
 				const scrim = slide.composition?.backgroundImage?.scrims?.[0];
 				if (scrim && !imageReported.done) {
@@ -623,8 +736,10 @@ const readingOrderRules: ValidationRule[] = [
 				// Above means over the title's own columns: content in a column beside the title (a title and a list side by side) is
 				// read after it left to right, whatever its height.
 				const isAbove = (item: (typeof body)[number]) => item.box.y + item.box.height <= title!.box.y + 1 && item.box.x < title!.box.x + title!.box.width && title!.box.x < item.box.x + item.box.width;
-				if (title && body.some(isAbove)) {
-					const above = body.find(isAbove)!;
+				// OPF 0.38.2: a layout with a picture at the slide's edge beside its title puts it at the top of a slide taller than it is wide.
+				const isTopPicture = (item: (typeof body)[number]) => composition.height > composition.width && (item.field === 'image' || item.field === 'video') && item.box.y <= 0 && item.box.x <= 0 && item.box.width >= composition.width;
+				const above = title && body.find((item) => isAbove(item) && !isTopPicture(item));
+				if (above) {
 					context.report(readingOrderRule, {
 						path: pointerOfDotted(above.path),
 						slide,
@@ -677,7 +792,8 @@ type CellOf = (blockPath: string, box: Placed['box']) => Placed['box'] | undefin
 /**
  * FR-14 (row alignment): a block the author places in its cell (its own `anchor` y: a card at the middle or the foot of its row), or a
  * group whose own `composition.anchor` y places its blocks lower in their card, is read where its cell is, not where the anchor moved it
- * inside the cell: the cell of its container's flow that holds the block's box.
+ * inside the cell: the cell of its container's flow that holds the block's box. So is any group: beside a card with a much longer heading,
+ * the texts of a short card end above the middle of the long card's, and the drawn texts alone would look like two rows.
  */
 function placedCells(slide: RuleSlide): CellOf | undefined {
 	const flows = slide.composition?.flows;
@@ -687,7 +803,7 @@ function placedCells(slide: RuleSlide): CellOf | undefined {
 		let block: unknown = slide.slide;
 		for (const part of blockPath.split('.').slice(2)) block = Array.isArray(block) ? block[Number(part)] : recordOf(block)?.[part];
 		const own = recordOf(block);
-		if (recordOf(own?.anchor)?.y === undefined && recordOf(recordOf(own?.composition)?.anchor)?.y === undefined) return undefined;
+		if (!Array.isArray(own?.blocks) && recordOf(own?.anchor)?.y === undefined && recordOf(recordOf(own?.composition)?.anchor)?.y === undefined) return undefined;
 		const flow = flows.find((entry) => entry.path === blockPath.slice(0, blockPath.lastIndexOf('.blocks.')));
 		if (!flow) return undefined;
 		const x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -959,13 +1075,20 @@ const chartRules: ValidationRule[] = [
 			for (const slide of context.slides)
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
-					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					const root = payload.path === slide.path ? slide.path : payload.path;
+					// #1737: the strokes of reference lines and error bars name a color too.
+					const strokes = (['referenceLines', 'errorBars'] as const).flatMap((field) =>
+						(Array.isArray(chart[field]) ? chart[field] : []).flatMap((line, index) => {
+							const color = rec(rec(line).stroke).color;
+							return color === undefined ? [] : [{ entry: color, path: `${root}/chart/${field}/${index}/stroke/color`, label: `The stroke color of ${field === 'errorBars' ? 'error bars' : 'reference line'} ${index + 1}`, muted: false, stroke: true }];
+						}));
+					const entries = [...authoredChartColors(chart, root).map((entry) => ({ ...entry, stroke: false })), ...strokes];
 					if (!entries.length) continue;
 					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
 					resolved.forEach((color, index) => {
 						if (color !== undefined) return;
-						const { entry, path, label, muted } = entries[index]!;
-						const instead = muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
+						const { entry, path, label, muted, stroke } = entries[index]!;
+						const instead = stroke ? 'the default line color is used' : muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
 						context.report(chartColorUnresolvedRule, {
 							path,
 							slide,

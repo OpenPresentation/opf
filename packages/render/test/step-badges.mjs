@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {colorContrast} from '@openpresentation/opf/composition';
+import {loadFonts} from '../dist/fonts-node.js';
 import {toSvg, resolvePresentation} from './catalog-harness.mjs';
 
 // LH-07: the preview draws core's step badges (a primary circle with its numeral, readable on it), connector (a border-colored line
@@ -39,5 +40,12 @@ for (const [index, svg] of svgs.entries()) {
   assert.equal([...group.matchAll(/<path\b/g)].length, steps.arrows?.length ?? 0, 'one arrow between each two chips');
   // Under the text: the sequence group comes before the first list of the slide.
   assert.ok(svg.indexOf('data-opf-steps') < svg.indexOf('data-opf-path="slides.' + index + '.blocks.0.items'), 'drawn under the step text');
+}
+// The numerals are drawn in the face the text beside them is: Calibri's replacement, not the family's name, which no loaded face answers to
+// (the PNG then drew them in another font).
+{
+  const [svg] = toSvg({design: {fontScheme: 'calibri'}, slides: [deck.slides[1]]}, {trace: true, fonts: await loadFonts({pack: 'office'})});
+  const group = svg.match(/<g [^>]*data-opf-steps="column"[^>]*>([\s\S]*?)<\/g>/)[1];
+  assert.deepEqual([...new Set([...group.matchAll(/font-family="([^"]*)"/g)].map(([, family]) => family))], ['Carlito, sans-serif']);
 }
 console.log('LH-07 step badges: the preview draws badges and connectors');

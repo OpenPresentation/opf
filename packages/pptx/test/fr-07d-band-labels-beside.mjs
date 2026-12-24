@@ -44,9 +44,11 @@ const bandLabels = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].flatMap
 // a token diff against main 67ba23113 showed only color values changed, the reference receipt's written color included. Chart theme fonts
 // re-pinned all four: chart text names the theme's body font slots (+mn-lt, +mn-ea, +mn-cs) in place of the face, so a theme font change
 // reaches it; a diff against main 542396f8e showed only typeface values changed.
+// The visual review's chart defaults re-pinned the first two: a token diff against main 2c6d2c097 showed only the bar gap (80, was 150) and the
+// caption's x (the chart's own edge) changed.
 const INSIDE = {
-  'bands-column': '11f1a2ce6df9440686494d379238ea4077ff561f1afd615b728e7ddff1b91e17',
-  'bands-line-reference': 'c679ba9d9c16bd303fdb8301a00c12c1426b25821ae66e759221bffebad901d0',
+  'bands-column': '3fbbf4f7291511f6c54c055f700af24b77210d3a748f7f7a2f351df4f5d065d5',
+  'bands-line-reference': '4dceb4b6cc51ef9ba43f6dfb8c0bef38cfe9968fa33b1aea97ab5c40fa569499',
   'bullet-kpis': '09073653acf9fcfddaa8a01b6c3a1264e50d9d2c6ccd48410ec804e5d5543009',
   'bullet-rtl': 'c5e20be6df6c528a802965b658d436729db993cbed10deb59c94e8de6e3649e1',
 };
