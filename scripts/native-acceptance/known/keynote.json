@@ -4265,6 +4265,54 @@
       "note": "The file writes the step (majorUnit) and the maximum. The values are drawn at the right place.",
       "skill": false,
       "status": "open"
+    },
+    {
+      "id": "kn-area-end-labels",
+      "title": "Value labels on an area chart",
+      "feature": "charts",
+      "sees": "The first and last values are cut off at the plot's edges. Keynote draws the area out to the edges and centers the end labels there",
+      "workaround": "Use a line chart, or put the first and last values in the text",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [],
+      "located": false,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "issue": "OpenPresentation/opf#1895",
+      "note": "Seen on a check deck of five area charts, the same with the 0.38.1 export and with the opf#1895 fix. The file moves the end labels inside the area (c:manualLayout in c:dLbl) and gives a lone value the chart's text color; PowerPoint follows both and Keynote neither.",
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-percent-area-labels",
+      "title": "Value labels on a 100% stacked area chart",
+      "feature": "charts",
+      "sees": "The labels show each value's share (63%) instead of the value (1,200)",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [],
+      "located": false,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "issue": null,
+      "note": "Seen on the same check deck, with the 0.38.1 export too. PowerPoint shows the values.",
+      "skill": true,
+      "status": "open"
     }
   ]
 }
