@@ -1210,6 +1210,18 @@ export function chartItemBackdrop(item: { blockSurface?: number; emphasis?: unkn
 }
 
 /**
+ * opf#1783: what the text of a chart stands on: its {@link ChartBackdrop} through the automatic scrim of the slide background (`scrims`, core
+ * SlideComposition.backgroundScrims or backgroundImage.scrims). Under the scrim of a picture that is the grays it was sized for, white and
+ * black when none were measured. The chart's marks keep the backdrop without the scrim, so `adjust` draws them as before.
+ */
+export function chartTextBackdrop(item: { blockSurface?: number }, backdrop: ChartBackdrop | undefined, scrims: readonly { form?: string; color: string; opacity: number; grays?: readonly [number, number] }[] | undefined): ChartBackdrop | undefined {
+  const scrim = item.blockSurface === undefined && backdrop !== undefined ? scrims?.find(entry => entry.form !== 'panel') : undefined;
+  if (!scrim) return backdrop;
+  const under = backdrop === 'unmeasurable' ? (scrim.grays ?? [255, 0]).map(gray => `#${Math.round(gray).toString(16).padStart(2, '0').repeat(3)}`) : backdrop!;
+  return under.map(color => overColor(scrim.color, color, scrim.opacity));
+}
+
+/**
  * FR-20 (release lead, 2026-12-19): the color of a chart's text (axis labels and titles, legend, data labels outside their marks, a small
  * chart's value labels) on what the chart stands on; the preview, the PPTX export and opf/text-contrast all call it. On one color (`backdrop`
  * undefined, or only `fill`) it is {@link textColorForFill}. On several (a gradient, a pattern, a translucent fill, a picture's whole-frame

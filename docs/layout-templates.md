@@ -254,7 +254,7 @@ Pictures shown whole and videos follow the anchor too (WI-3). A picture with `fi
 block's own, or `auto` that resolves to contain: LH-104, the `image` layout's default) takes a frame of its own proportions, as wide as its cell allows and centered across, and sits at the region's
 anchor down the cell, so a landscape picture beside text starts on the text's first line instead of floating in the middle of
 a tall cell. A video draws in a 16:9 frame, the largest that fits its cell, placed the same way. A frame the block shapes with
-`aspectRatio` or a circle stays centered, and `cover` and `stretch` fill the cell. `image-beside` and `logos` write
+`aspectRatio` or a circle follows the anchor too, unless the picture is alone on its slide, and `cover` and `stretch` fill the cell. `image-beside` and `logos` write
 `anchor: { "y": "middle" }` on their media regions to keep their centered look. A region's `anchor.x` places such a picture, a video or an embed side to side (`start`, `center`, `end`; without it the picture is centered).
 
 ### Second treatments (DD-09)
