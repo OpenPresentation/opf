@@ -2646,7 +2646,7 @@
         },
         "padding": {
           "$ref": "#/$defs/Padding",
-          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter side of the card's cell, at least 12 px. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
+          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter side of the card's cell, at least 12 px; cards of different heights that fill one column by weights or a layout's regions take the widest of theirs across, so their text starts on one edge. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
         },
         "variant": {
           "oneOf": [

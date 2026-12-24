@@ -2167,7 +2167,7 @@ export const DIAGRAM_NOMINAL_SIZE = 32;
 export const QUOTE_NOMINAL_SIZE = 40, CODE_NOMINAL_SIZE = 22;
 /**
  * The largest inset between a content card's edge and its payload, in reference pixels: a card insets a sixteenth of its shorter side,
- * at least the former 12 px and at most this. 24 px (36 px at 1080) follows the ~40 px card padding of Claude's Slides type.
+ * at least the former 12 px and at most this; cards above each other share the widest of theirs across. 24 px (36 px at 1080) follows the ~40 px card padding of Claude's Slides type.
  */
 export const CARD_INSET = 24;
 /** LH-131: the inset of one card around a featured set's cell in a design with cards: the smallest inset of a block's own card. */
@@ -6395,7 +6395,12 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
     && (asides.length === 1 || asides.every(item => !!item.frameBox) || asides.every(item => item.field === 'metric'));
   // C07: a code snippet and the one text or list beside it grow together (growBodyUnits), as a snippet alone does.
   const codeAside = !!result.regions && body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
-  if (body.length < 2 || !(prose || metrics || tableNote || codeAside)) return undefined;
+  // #1412 (A8): on an automatic slide, a short text or list beside one bare metric or table grows with it. The note of a table is one line; a
+  // longer one is LH-75's (tableNote).
+  const pairPartner = !result.regions && body.length === 2 && body.every(item => !item.emphasis && !item.frameBox && inBody(item)) ? body.find(item => (item.field === 'metric' && item.metricLayout && !item.metricTile) || item.field === 'table') : undefined;
+  const pairText = pairPartner && body.find(item => item !== pairPartner && (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text && !item.listColumns);
+  const pair = !!pairText && (pairPartner!.field === 'metric' || pairText.field !== 'text' || ('richLines' in pairText.text! ? (pairText.text as RichTextFit).richLines.length : pairText.text!.lines.length) < TABLE_NOTE_LINES);
+  if (body.length < 2 || !(prose || metrics || tableNote || codeAside || pair)) return undefined;
   const height = (fit: TextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
   const scale = Math.min(result.width, result.height) / 720, metricRows = metrics ? new Set(body.map(item => Math.round(item.box.y))).size : 0;
   // FR-15: a block placed up or down in its cell counts with its height, not its place: centered on the blocks the slide places
@@ -6448,7 +6453,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   // TAB-1 (0.35.2): a table and the note under it grow, as the pair beside each other does (LH-75 follow-up), while they cover under three
   // quarters of the body (TABLE_NOTE_GROWN_TARGET) and up to it: a table of two rows grew to its display size, and one of three, or the
   // same table with a longer note, filled half the body at its role sizes and kept them, smaller, with a third of the body empty.
-  return { fill: covered / (bodyBottom - bodyTop), spare: Math.max(0, bodyBottom - bottom), ...(tableNote ? { target: TABLE_NOTE_GROWN_TARGET } : {}) };
+  return { fill: covered / (bodyBottom - bodyTop), spare: Math.max(0, bodyBottom - bottom), ...(tableNote || (pair && pairPartner!.field === 'table') ? { target: TABLE_NOTE_GROWN_TARGET } : {}) };
 }
 // LH-48: a body of two or more paragraphs and lists that fills under LONE_FILL of its height, with nothing overflowing, is composed again
 // with all of them one, two or three steps of the type scale larger (GROW; each up to its display size), and the largest step that adds
@@ -6751,6 +6756,8 @@ function stackedForSlide(input: unknown, options: ComposeSlideOptions): unknown 
   const bound = new Map(bindRegions(input, layout, { slideIndex: options.slideIndex ?? 0 }).regions.map(region => [region.name, [...region.blocks, ...region.overflow]]));
   return stackedLayout(layout, region => (bound.get(region.name) ?? []).some(block => FILLING_KINDS.has(block.kind)));
 }
+/** composeSlide composes a slide that still splits a figure ("40" over "%") again with every figure on one line, whatever the guard kept. */
+const WHOLE_FIGURES = Symbol('opf.wholeFigures');
 function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if (!options.textMeasurement) options = {...options, [TABLE_MEASUREMENTS]: new WeakMap()} as ComposeSlideOptions;
   // OPF 0.35 removed the slide keys that named cells (`start`, `top:start`, ...; validate reports each with the fix that moves it into a
@@ -6767,6 +6774,10 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   if (options.layout !== beside.layout && !result.steps?.length && layoutTemplate(beside.layout).regions.some(region => region.flow === 'row' && regionSequence(region) !== undefined)) {
     const rows = compose(beside);
     if (rows.steps?.length && overflowCount(rows) <= overflowCount(result)) { result = rows; options = beside; }
+  }
+  if (result.items.some(item => item.metricLayout) && bodyReadability(result, options).splitValues.size) {
+    const whole = compose({ ...options, [WHOLE_FIGURES]: true } as ComposeSlideOptions);
+    if (!bodyReadability(whole, options).splitValues.size && overflowCount(whole) <= overflowCount(result)) result = whole;
   }
   if (cells) rewritePaths(result, cells.path, authoredObjects(input));
   addBlockRules(input, result, options);
@@ -10071,13 +10082,28 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const huggedCell = <T extends LayoutBox>(frame: T, cell: LayoutBox): T => { cellOfHug.set(hugKey(frame), cell); return frame; };
   // A block with a surface of its own that an anchor places in its cell hugs its text and keeps the cell's inset, as the same block does unanchored.
   const huggedBlock = <T extends LayoutBox>(node: Pending, frame: T, cell: LayoutBox): T => node.surface !== undefined ? huggedCell(frame, cell) : frame;
+  const cardSide = (room: LayoutBox): number => Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(room.width, room.height) / 16));
+  // #1620: cards of different heights in one column (the same left edge and width) set their text on one left edge: each takes the widest inset
+  // across that a card of the column has on its own. Cards of equal height share theirs already. By frame, as cellOfHug.
+  const columnInset = new Map<string, number>();
+  const shareInsets = (boxes: readonly LayoutBox[], cards: boolean): void => {
+    if (!cards) return;
+    const columns = new Map<string, LayoutBox[]>();
+    for (const box of boxes) { const frame = acceptedBox(box), key = `${frame.x}|${frame.width}`; columns.set(key, [...columns.get(key) ?? [], frame]); }
+    for (const column of columns.values()) {
+      const widest = Math.min(Math.max(...column.map(cardSide)), column[0]!.width / 4);
+      if (column.some(frame => cardSide(frame) < widest)) for (const frame of column) columnInset.set(hugKey(frame), widest);
+    }
+  };
   const payloadBox = (box: LayoutBox, cards = hasCards, cell?: LayoutBox): LayoutBox => {
     if (!cards) return box;
     // The inset is a sixteenth of the card's shorter side, between the former 12 px and CARD_INSET, so a small card (a KPI tile) keeps
     // the room its payload needs; down, it is at most a tenth of the card's height.
-    const frame = acceptedBox(box), room = cell ?? cellOfHug.get(hugKey(frame)) ?? frame, side = Math.max(12 * scale, Math.min(room.width, room.height) / 16);
+    const frame = acceptedBox(box), hugged = cell ?? cellOfHug.get(hugKey(frame)), room = hugged ?? frame, side = cardSide(room);
     const padding = Math.min(CARD_INSET * scale, side, frame.width / 4, frame.height / 4), vertical = Math.min(padding, room.height / 10);
-    const own = acceptedBox({x:frame.x+padding,y:frame.y+vertical,width:frame.width-2*padding,height:frame.height-2*vertical});
+    // #1620: across, the cards of a column keep one inset (shareInsets).
+    const across = hugged ? padding : Math.max(padding, columnInset.get(hugKey(frame)) ?? 0);
+    const own = acceptedBox({x:frame.x+across,y:frame.y+vertical,width:frame.width-2*across,height:frame.height-2*vertical});
     // FR-14: design.card's padding sides replace the card's inset on those sides.
     return cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own;
   };
@@ -10102,7 +10128,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether the body's leaves (no groups) are two or more metrics, or one table and one text, list, metric or quote (TABLE_ASIDE_FIELDS): the
   // bodies LH-48 grows besides paragraphs and lists.
   const growsAsBody = (units: readonly Pending[]): boolean => units.every(unit => !unit.children && unit.caption === undefined && unit.emphasis === undefined && !unit.eyebrow)
-    && ((units.length >= 2 && units.every(unit => unit.field === 'metric')) || (units.length === 2 && units.every(unit => unit.field === 'table')) || (units.length >= 2 && units.filter(unit => unit.field === 'table').length === 1 && units.filter(unit => TABLE_ASIDE_FIELDS.has(unit.field)).length === units.length - 1)
+    && ((units.length >= 2 && units.every(unit => unit.field === 'metric'))
+      // #1412: one metric and the short text or list beside it.
+      || (!regions.length && units.length === 2 && units.some(unit => unit.field === 'metric') && units.some(unit => unit.field === 'text' || unit.field === 'items' || unit.field === 'bullets'))
+      || (units.length === 2 && units.every(unit => unit.field === 'table')) || (units.length >= 2 && units.filter(unit => unit.field === 'table').length === 1 && units.filter(unit => TABLE_ASIDE_FIELDS.has(unit.field)).length === units.length - 1)
       // C07: a short snippet beside its explanation (a text or a list) grows with it, as a snippet alone grows.
       || (units.length === 2 && units.filter(unit => unit.field === 'code').length === 1 && units.some(unit => unit.field === 'text' || unit.field === 'items' || unit.field === 'bullets')));
   const growBodyUnits = (units: readonly Pending[]): void => {
@@ -10174,7 +10203,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       align:tile?'left':authored??(starts?'left':alignmentFor('metric')),direction:textDirection,...(tile?{tile,...(tileFloors?.get(node.path)?{minimumSizes:tileFloors.get(node.path)}:{}),...(tileFoots.has(node)?{tileFoot:tileFoots.get(node)}:{})}:{}),
       ...(display?{display:{...display,height:contentBox.height}}:{}),...(tier?{eyebrow:true}:{}),
       // LH-135: a tier's price is a figure whatever the guard's other rules do (LH-127): "$1,200/mo" never splits.
-      figure:ruleOn('metric-figure')||tier!==undefined,
+      figure:ruleOn('metric-figure')||tier!==undefined||(options as Record<symbol, unknown>)[WHOLE_FIGURES]===true,
       ...(deckLanguage()!==undefined?{language:deckLanguage()}:{}),
       // LH-137: the delta as a pill beside or above the value (the guarded rule `delta-pill`). Not in LH-83's automatic grid at the floor
       // (RECOMPOSE): the room a pill frees there would decide between the layout and the grid, which the pill, a drawing, never does.
@@ -11387,6 +11416,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // weights and the scoring above are unchanged; only each box moves to its mirrored place within the container.
     const mirrored = (box: LayoutBox): LayoutBox => rtl ? { ...box, x: area.x + area.width - (box.x - area.x) - box.width } : box;
     const boxes = grid.boxes.map(mirrored);
+    // Cards packed at the height their text needs keep the inset that height was measured with.
+    if (!nodes.some(node => contentSized.has(node))) shareInsets(boxes, hasCards && !insideTier);
     if (recorded && !hasRegions) flows.push({path: containerPath, box: {...area}, composition: {...settings}, columns: rtl ? grid.columns.map(track => ({offset: area.width - track.offset - track.size, size: track.size})) : grid.columns, rows: grid.rows, gap: grid.gap, itemCount: nodes.length, slotCount: count});
     // LH-43: the cells of a grid are one set across its rows, as the blocks of a stacked column are.
     const stack: number[] = [];
@@ -13986,6 +14017,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // Right to left: the flow inside a region runs from the right (RR-05).
         const mirrored = (list: LayoutBox[]) => list.map(box => ({ ...box, x: cell.x + cell.width - (box.x - cell.x) - box.width }));
         if (rtl) { boxes = mirrored(boxes); cellBoxes = mirrored(cellBoxes); frames = frames.map(frame => frame && mirrored([frame])[0]); }
+        shareInsets(boxes, cards);
         // A long list (listColumnsOf) is laid out in columns when they read at least as large as one column; with several blocks, a list
         // that does not fit its own cell at the starting size tries columns before it shrinks (RR-81 review: the region's tools before overflow).
         const stack: number[] = [];
