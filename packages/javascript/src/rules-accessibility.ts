@@ -147,7 +147,7 @@ const FILLS_ITS_FRAME = new Set(['rect', 'roundRect', 'round1Rect', 'round2SameR
  * gives both (the worst case, as an edge band does). A picture or unreadable fill makes the backdrop unmeasurable.
  */
 function backLayerSource(context: RuleSlide, under: BackdropSource): BackdropSource {
-	const shapes = (context.composition?.overlayShapes ?? []).filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape' && entry.layer === 'back' && !entry.shape.hidden);
+	const shapes = [...context.composition?.decoration ?? [], ...context.composition?.overlayShapes ?? []].filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape' && entry.layer === 'back' && !entry.shape.hidden);
 	return (box) => {
 		const base = under(box);
 		if (!shapes.length || !box || !base) return base;

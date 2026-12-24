@@ -2,7 +2,7 @@
 // too many labels) is an overlay shape at its exact position, with its text and formatting, and so is a picture that lies over another object
 // (FR-24). Any other block stays one.
 import {INHERITED} from './body-text-import.js';
-import {settleLayers, shapePadding, shapeText} from './shape-import.js';
+import {drawsLook, placement, readShape, settleLayers, shapePadding, shapeText} from './shape-import.js';
 
 const EMU = 9525; // per px
 const FIELDS = new Set(['type', 'text', 'align']);
@@ -57,7 +57,7 @@ export function textRoom(texts, slide, index, width) {
 }
 
 /** The overlay entry of a text block, its box in the px of `size` (the slide), and whether it is behind the content that lies over it. */
-function overlayEntry(block, box, {size, scale, rtl, back}) {
+export function overlayEntry(block, box, {size, scale, rtl, back}) {
   const align = block.align ?? 'start', {insets} = box;
   // Every run states its size: an overlay shape would otherwise choose one.
   const runs = (Array.isArray(block.text) ? block.text : [block.text]).map(run => (typeof run === 'string' ? {text: run} : run));
@@ -148,4 +148,19 @@ export function floatText(slide, context, indexes, {boxes, size, rtl, behind}) {
   sources.blocks = sources.blocks.filter((_, index) => !gone.has(index));
   context.inferredImageFits = (context.inferredImageFits ?? []).filter(index => !gone.has(index)).map(moved);
   if (!slide.blocks.length) delete slide.blocks;
+}
+
+/**
+ * A placeholder's own frame (the fill, line and effects it has or inherits) is a shape behind its text: OPF's title, blocks and footer have none.
+ * Added to the slide's import state, so the text's backdrop is known and the shape joins the others in their drawn order.
+ */
+export function placeholderFrames({signalSources: sources, shapeImport: state}, {boxes, size, rtl, mapping, format}) {
+  const keys = new Set([...sources.title, ...sources.subtitle, ...sources.blocks.flatMap(block => block.sources), ...[...sources.roles].flatMap(([key, role]) => (role === 'furniture' ? [key] : []))]);
+  const context = {width: size.width * EMU, height: size.height * EMU, scale: Math.min(size.width, size.height) / 720, rtl, mapping, format};
+  for (const key of keys) {
+    const box = boxes.get(key);
+    if (!box?.frameProps || !drawsLook(box.frameProps).visible) continue;
+    const frame = {x: box.x * EMU, y: box.y * EMU, cx: box.w * EMU, cy: box.h * EMU, rot: (box.rotation ?? 0) * 60000}, {fields} = readShape({props: box.frameProps, frame}, context);
+    state.overlays.push({z: box.z - 0.5, name: key, entry: {...placement(frame, context), ...fields, decorative: true, layer: 'back'}, frame, opaque: false});
+  }
 }

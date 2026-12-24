@@ -309,6 +309,27 @@ export function removeOverlay(editor, path, meta = {}) {
   return applyPrepared(editor, prepareOverlayRemove(editor.presentation, path), meta, "overlay-remove");
 }
 
+/**
+ * Compute the patch that takes an overlay shape or picture off its slide and draws it behind every slide (`design.decoration`, FR-26). A decoration has
+ * no `id` and no `layer`; a shape attached to a block is refused (`overlay-anchored`): detach it first. Connectors on it are removed with it.
+ */
+export function prepareOverlayRepeat(presentation, path) {
+  const found = requireOverlay(presentation, path, "shape");
+  if (found.entry.at !== undefined) throw fail("overlay-anchored", "This shape is attached to a block of its slide. Detach it from the block first.", { path: found.path });
+  const { id, layer, ...entry } = structuredClone(found.entry);
+  const list = presentation.design?.decoration, removal = prepareOverlayRemove(presentation, path);
+  const add = !isObject(presentation.design) ? { op: "add", path: "/design", value: { decoration: [entry] } }
+    : Array.isArray(list) ? { op: "add", path: `/design/decoration/${list.length}`, value: entry }
+    : { op: "add", path: "/design/decoration", value: [entry] };
+  return { ...prepared(presentation, [...removal.patches, add], `slides.${found.slideIndex}`), removed: removal.removed };
+}
+
+/** Draw an overlay shape or picture behind every slide instead of on its one slide, as one undoable step. */
+export function repeatOverlay(editor, path, meta = {}) {
+  requireEditor(editor);
+  return applyPrepared(editor, prepareOverlayRepeat(editor.presentation, path), meta, "overlay-repeat");
+}
+
 // --- connectors ------------------------------------------------------------------------------------------------------------------
 
 /**

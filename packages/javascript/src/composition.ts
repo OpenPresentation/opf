@@ -93,7 +93,7 @@ export {emphasisSurface, blockSurfaceColors, blockSurfaceLayers, type BlockSurfa
 export type {EmphasisSurface} from './color.js';
 export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextAlignment, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
 export type {ComposedArrowhead, ComposedFill, ComposedGradient, ComposedShape, ComposedShapePath, ComposedStroke, ShapeEnd, ShapeStyleLook, ShapeStyleName} from './shape-block.js';
-export {CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
+export {resolveDecoration, CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
 export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, ConnectionSite, ConnectorEnd, ConnectorFrame, ConnectorPreset, ConnectorRoute, ConnectorRouteGeometry, OverlayEdge, OverlayIssue, OverlayLayer} from './overlay-shapes.js';
 export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
@@ -125,7 +125,7 @@ import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {shapeGeometry} from '#shape-engine';
 import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
-import {composeOverlayShapes,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
+import {composeOverlayShapes,resolveDecoration,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,numberBadgeColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
@@ -1374,6 +1374,12 @@ export interface SlideComposition {
    * coordinates). Placed on the final composition, so it never moves content. Absent on a slide without `shapes`.
    */
   overlayShapes?: ComposedOverlayEntry[];
+  /**
+   * FR-26: the shapes and pictures drawn behind everything but the slide's background (`design.decoration` of the slide, its layout record,
+   * the deck or the theme, the first that has a list), in draw order. `path` is where the entry is written: slides.N.design.decoration.I,
+   * layout.design.decoration.I, design.decoration.I or theme.design.decoration.I. Absent on a slide without any.
+   */
+  decoration?: ComposedOverlayShape[];
   explanation?: CompositionExplanation;
 }
 /**
@@ -6824,10 +6830,10 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   if (options.messageSurface) result.surface = options.messageSurface;
   // SH-04: the overlay goes on the slide's final composition (every arrangement, growth and recomposition settled), so it never moves
   // content and follows the blocks it is attached to; its text is fitted by the slide's own fitter (composeLayout's overlay pass).
-  if (hasOverlayShapes(input)) {
+  if (hasOverlayShapes(input) || slideDecoration(input, options)?.entries.length) {
     composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
     // E7: the automatic scrim was measured before the overlay existed; text on an opaque shape of the overlay needs none, so it is measured again.
-    if (result.backgroundImage?.scrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
+    if (result.backgroundImage?.scrims && [...result.decoration ?? [], ...result.overlayShapes ?? []].some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
       const { scrims: _scrims, ...background } = result.backgroundImage;
       result.backgroundImage = background;
       withPictureScrim(input, options, result);
@@ -6835,6 +6841,8 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   }
   return result;
 }
+/** FR-26: the slide's `design.decoration`, from the first design that has one (resolveDecoration). */
+const slideDecoration = (slide: unknown, options: ComposeSlideOptions) => resolveDecoration(record(slide).design, record(options.layout).design, record(options.presentation).design, options.themeDesign);
 function composeSlideOnce(input: unknown, options: ComposeSlideOptions): SlideComposition {
   const result = growMixedCode(input, options, readableProse(input, options, readableTimelineNotes(input, options, composeSlideBody(input, options))));
   // LH-86: a layout whose whole body is one row of regions keeps its columns (longTextRows) unless the long texts drawn as full-width
@@ -6987,7 +6995,7 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
   const panel = result.pictureText?.panel, onPanel = (box: LayoutBox) => !!panel && box.x >= panel.box.x - .5 && box.x + box.width <= panel.box.x + panel.box.width + .5;
   // E7: text drawn on an opaque rectangle of the slide's own shapes (an overlay shape behind the content) reads on that shape, not on the
   // picture, so it gets no scrim: its scrim only washed the picture around the shape.
-  const backdrops = (result.overlayShapes ?? []).flatMap(entry => entry.kind === 'shape' && opaqueBackdrop(entry) ? [entry.shape.box] : []);
+  const backdrops = [...result.decoration ?? [], ...result.overlayShapes ?? []].flatMap(entry => entry.kind === 'shape' && opaqueBackdrop(entry) ? [entry.shape.box] : []);
   const onBackdrop = (box: LayoutBox) => backdrops.some(back => box.x >= back.x - .5 && box.y >= back.y - .5 && box.x + box.width <= back.x + back.width + .5 && box.y + box.height <= back.y + back.height + .5);
   for (const item of result.items) {
     if (onPanel(item.box) || onBackdrop(result.direction === 'rtl' ? item.box : textInkBox(item, options.textMeasurement)) && (!item.caption || onBackdrop(item.caption.box))) continue;
@@ -9089,14 +9097,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // SH-04: composeSlide's overlay pass: the slide's `shapes` on its final composition, their text fitted as a shape block's.
   const overlayOnto = (options as Record<symbol, unknown>)[OVERLAY_ONTO] as SlideComposition | undefined;
   if (overlayOnto) {
-    const overlayShapes = composeOverlayShapes(slide, overlayOnto, { path, scale, rtl, point: (item, reference) => {
+    const placing: Parameters<typeof composeOverlayShapes>[2] = { path, scale, rtl, point: (item, reference) => {
       const measure = textWidthMeasurer(resolveTextStyle({fontFamily: options.fontFamilies?.body ?? 'sans-serif', fontWeight: 400, italic: false, path: item.path}, options.textMeasurement), options.textMeasurement);
       const language = quoteLanguage(options.presentation, options.slideIndex);
       return chartPointGeometry(item.value, item.chart!, reference, {box: item.box, scale, minFontSizePx: item.composition.minFontSizePx, measure, direction: rtl ? 'rtl' : 'ltr', ...(language !== undefined ? {language} : {})}, options.presentation);
     }, item: (host, shape, itemPath) => {
       if (isOverlayPicture(host)) {
-        // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` as its mask.
+        // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` or `path` as its mask.
         const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, ownFrame: true });
+        // A `path` of the entry's own is the mask no preset draws (`custom`, as edgeSquaredMask writes one).
+        if (host.path !== undefined && shape.paths.length) image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: shape.paths.map(entry => entry.d).join(' ') };
         const textStyle = styleFor('image', `${itemPath}.image`);
         return { textStyle, composition, picture: { path: `${itemPath}.image`, field: 'image', type: 'image', value: host.image, payload: imagePayload(source), box: { ...image.region }, image, textStyle, composition, alignment: 'center' as const } };
       }
@@ -9104,7 +9114,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const textPath = `${itemPath}.text`, alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, composition.minFontSizePx, overlayOnto.diagnostics, Infinity, alignment);
       shapeTexts.set(itemPath, { value: host.text, textPath, alignment });
       return { ...(text ? { text } : {}), ...(shapeIcon ? { shapeIcon } : {}), alignment: shape.textWrap === 'none' ? 'center' as const : alignment, textStyle: { ...styleFor('text', textPath), ...(shape.textBold ? { fontWeight: 700 } : {}) }, composition };
-    } });
+    } };
+    const decoration = slideDecoration(slide, options);
+    if (decoration?.entries.length) {
+      const root = decoration.source === 'slide' ? `${path}.` : decoration.source === 'deck' ? '' : `${decoration.source}.`;
+      const drawn = composeOverlayShapes({ shapes: decoration.entries }, overlayOnto, { ...placing, entryPath: index => `${root}design.decoration.${index}` }).filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape');
+      evenShapeText(drawn);
+      alignShapeIcons(drawn);
+      if (drawn.length) overlayOnto.decoration = drawn.map(entry => ({ ...entry, layer: 'back' as const }));
+    }
+    const overlayShapes = composeOverlayShapes(slide, overlayOnto, placing);
     evenShapeText(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
     alignShapeIcons(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
     if (overlayShapes.length) overlayOnto.overlayShapes = overlayShapes;

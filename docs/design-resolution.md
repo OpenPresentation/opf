@@ -44,7 +44,7 @@ Two field-level rules complete the picture:
      effective scheme: accent1 from the override, everything else
      from the record
   ```
-- **Explicit suppression.** `watermark`, `header`, and `footer` accept `"none"` to switch off an inherited value — distinct from omitting the field, which inherits. A layout record can switch off the deck's `header` or `footer` the same way.
+- **Explicit suppression.** `watermark`, `header`, and `footer` accept `"none"` to switch off an inherited value — distinct from omitting the field, which inherits. An empty `decoration` list hides the inherited [shapes behind every slide](shapes.md#shapes-behind-every-slide). A layout record can switch off the deck's `header` or `footer` the same way.
 
 Every reference inside this chain resolves the one way every content reference does: `catalogs.custom`, then the records embedded under `catalogs.default`, then the catalog the host registered for its source (`name:id` in `catalogs.<name>`, then the host catalog for its source); see [`how-opf-works.md`](./how-opf-works.md) and [the catalogs page](default-catalog.md).
 

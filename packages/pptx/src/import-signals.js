@@ -601,6 +601,18 @@ function indexByTag(nodes, tag) {
 
 const inset = (value, fallback) => (number(value) ?? fallback) / EMU_PER_PX;
 
+const FILL_TAGS = ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill'];
+/** What a placeholder draws behind its text: its outline, fill, line and effects, each from the first of the shape, its layout's and its master's that states it. */
+function framePropsOf(chain) {
+  const states = chain.map(shape => shape?.['p:spPr'] ?? {}), merged = {};
+  for (const tags of [['a:prstGeom', 'a:custGeom'], FILL_TAGS, ['a:ln'], ['a:effectLst', 'a:effectDag']]) {
+    const from = states.find(spPr => tags.some(tag => spPr[tag] !== undefined)), tag = tags.find(name => from?.[name] !== undefined);
+    if (tag) merged[tag] = from[tag];
+  }
+  const style = chain.find(shape => shape?.['p:style'] !== undefined)?.['p:style'];
+  return {'p:spPr': merged, ...(style ? {'p:style': style} : {})};
+}
+
 /**
  * Where PowerPoint draws each native shape of a slide, in reference px, keyed as the importer's recorded sources (`sp:N`, `pic:N`,
  * `frame:N`, `alt:N`): group transforms applied, and a placeholder with no box of its own in its layout's or its master's. A text
@@ -624,6 +636,7 @@ export function slideShapeBoxes(slidePath, archive) {
       const bodies = [props, layoutPh, masterPh].map(shape => shape?.['p:txBody']?.['a:bodyPr']);
       const value = key => bodies.map(body => body?.[key]).find(item => item !== undefined);
       box.anchor = {ctr: 'middle', b: 'bottom'}[value('anchor')] ?? 'top';
+      if (ph) box.frameProps = framePropsOf([props, layoutPh, masterPh]);
       box.columns = number(value('numCol')) ?? 1;
       box.wrap = value('wrap') !== 'none';
       box.vert = value('vert');

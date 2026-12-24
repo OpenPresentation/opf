@@ -304,3 +304,18 @@ test('FR-24: a picture placed on a slide composes as an image item, needs alt te
   const {slide, options} = resolveSlideContext(deck({fit: 'contain'}), 0), [entry] = composeSlide(slide, options).overlayShapes;
   assert.deepEqual([entry.kind, entry.layer, entry.picture.field, entry.picture.path], ['shape', 'back', 'image', 'slides.0.shapes.0.image']);
 });
+
+test('FR-26: design.decoration applies whole from the slide, its layout, the deck or the theme, and takes only placed shapes and pictures', () => {
+  const band = {shape: 'rect', x: 0, y: 0.9, width: 1, height: 0.1, fill: 'accent1'}, rule = {shape: 'rect', x: 0, y: 0, width: 1, height: 0.01};
+  const deck = {
+    name: 'Bands', language: 'en-US', design: {decoration: [band]},
+    catalogs: {custom: {layouts: {ruled: {name: 'Ruled', design: {decoration: [rule, band]}, regions: [{name: 'body'}]}}}},
+    slides: [{title: 'Deck'}, {title: 'None', design: {decoration: []}}, {title: 'Layout', text: 'Words', layout: 'custom:ruled'}]
+  };
+  const paths = index => { const {slide, options} = resolveSlideContext(deck, index); return composeSlide(slide, options).decoration?.map(entry => entry.path) ?? []; };
+  assert.deepEqual([paths(0), paths(1), paths(2)], [['design.decoration.0'], [], ['layout.design.decoration.0', 'layout.design.decoration.1']]);
+  assert.equal(validate(deck).valid, true);
+  const wrong = entry => validate({...deck, design: {decoration: [entry]}}).findings.filter(item => item.severity === 'error').map(item => item.path);
+  assert.deepEqual(wrong({...band, layer: 'back'}), ['/design/decoration/0']);
+  assert.equal(wrong({shape: 'rect', x: 0, y: 0}).length, 1);
+});

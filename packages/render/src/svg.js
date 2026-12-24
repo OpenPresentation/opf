@@ -485,7 +485,7 @@ function reportWeightSubstitutions(context, geometry, textMeasurement) {
     for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (fragment.kind !== "tab" && fragment.style?.requestedWeight !== undefined) styles.push(fragment.style);
   };
   for (const item of geometry.items ?? []) visit(item.textStyle, item.text);
-  for (const entry of geometry.overlayShapes ?? []) visit(entry.textStyle, entry.text);
+  for (const entry of [...geometry.decoration ?? [], ...geometry.overlayShapes ?? []]) visit(entry.textStyle, entry.text);
   context.weightDiagnostics ??= new Set();
   for (const style of styles) {
     const family = style.sourceFontFamily ?? style.fontFamily, weight = style.requestedWeight, key = `${family} ${weight}`;
@@ -817,6 +817,8 @@ function renderResolvedSlide(resolved, slideIndex, options) {
   const title = (Array.isArray(bound.slide.title) ? flattenText(bound.slide.title) : bound.slide.title) ?? resolved.presentation.name ?? `Slide ${slideIndex + 1}`;
   let content = [
     renderBackground(bound, width, height, options),
+    // FR-26: design.decoration, on the background and below everything else.
+    renderDecoration(bound, options),
     renderBranding(bound, resolved.presentation, width, height, options),
     // SH-04: the back layer of the overlay, above the background and the watermark, below the content and the furniture.
     renderOverlayShapes(bound, options, "back"),
@@ -1224,7 +1226,21 @@ function renderOverlayShapes(bound, options, layer) {
   const overlay = bound.geometry.overlayShapes?.filter(entry => (entry.kind === "shape" && entry.layer === "back" ? "back" : "front") === layer);
   if (!overlay?.length) return "";
   // FR-12: an overlay shape's icon (entry.shapeIcon) over the shape and its text, as the export groups them.
-  return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : entry.picture ? renderOverlayPicture(entry, bound, options) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "")).join("\n");
+  return overlay.map(entry => renderOverlayEntry(entry, bound, options)).join("\n");
+}
+function renderOverlayEntry(entry, bound, options) {
+  return entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : entry.picture ? renderOverlayPicture(entry, bound, options) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "");
+}
+// FR-26: the shapes and pictures behind every slide (core's geometry.decoration). They are the slide's look, not its content: a reader skips
+// them unless an entry has alt text, and with trace they name themselves in data-opf-decoration, so an editor's click finds the content.
+function renderDecoration(bound, options) {
+  const entries = bound.geometry.decoration;
+  if (!entries?.length) return "";
+  const plain = { ...options, trace: false };
+  return entries.map(entry => {
+    const drawn = renderOverlayEntry(entry, bound, plain);
+    return drawn && tag("g", { ...(entry.payload.alt === undefined && !entry.text ? HIDDEN : {}), ...(options.trace ? { "data-opf-decoration": entry.path } : {}) }, drawn);
+  }).join("");
 }
 // FR-24: an overlay picture: the image block's drawing in the placed frame. Its own alt (or decorative) names it, else the image's.
 function renderOverlayPicture(entry, bound, options) {

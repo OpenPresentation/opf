@@ -206,7 +206,9 @@ await fromPptx(bytes); // arrangement: 'keep', the default
 await fromPptx(bytes, { arrangement: 'restyle' }); // every slide's content on a standard layout
 ```
 
-Slides this package exported import from their provenance tags and are the same either way. Logos and pictures drawn on the slide layout and master are not part of the arrangement.
+Slides this package exported import from their provenance tags and are the same either way.
+
+What the slide master and the slide layout draw behind the content (bars, logos, pictures, fixed words) becomes [`design.decoration`](https://github.com/OpenPresentation/opf/blob/main/docs/shapes.md#shapes-behind-every-slide): once on the deck when at least half of the slides show the same drawings, else on the slides, with an empty list on a slide that hides them (`showMasterSp="0"`, or a shape of the background's own color over the whole slide). The fill and line a placeholder has or inherits become a shape behind its text, and a picture background takes `overlay: "none"`, so no scrim is drawn over it. With `arrangement: 'restyle'` a slide made in PowerPoint imports without them, since a standard layout has other places. A picture format OPF cannot draw (EMF, WMF), a table or a chart on the master and a turned picture are reported.
 
 ## Import signals
 

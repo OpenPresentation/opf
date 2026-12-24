@@ -44,7 +44,7 @@ function settleText(shape, same, resolve, style, look) {
 }
 
 /** Remove what a theme style gives from one shape (an overlay shape or a shape block), and its effects' defaults. */
-function settleShape(shape, resolve) {
+export function settleShape(shape, resolve) {
   const style = shape.style ?? 'moderate';
   const look = shapeStyleLook(style);
   const same = (a, b) => { const x = resolve(a), y = resolve(b); return x !== undefined && y !== undefined && x.toUpperCase() === y.toUpperCase(); };

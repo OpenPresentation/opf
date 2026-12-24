@@ -36,6 +36,7 @@ await copyFile(new URL('src/furniture-fields.js', root), new URL('furniture-fiel
 await copyFile(new URL('src/native-furniture.js', root), new URL('native-furniture.js', dist));
 await copyFile(new URL('src/native-footer-classification.js', root), new URL('native-footer-classification.js', dist));
 await copyFile(new URL('src/master-furniture.js', root), new URL('master-furniture.js', dist));
+await copyFile(new URL('src/master-decoration.js', root), new URL('master-decoration.js', dist));
 await copyFile(new URL('src/template-layouts.js', root), new URL('template-layouts.js', dist));
 await copyFile(new URL('src/chart-workbook.js', root), new URL('chart-workbook.js', dist));
 await copyFile(new URL('src/chart-types.js', root), new URL('chart-types.js', dist));

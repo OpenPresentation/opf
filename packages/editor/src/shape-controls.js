@@ -10,7 +10,7 @@ import { COLOR_NAMES, PATTERN_PRESETS } from "./background-options.js";
 import { createShapePicker, shapeThumbnailNode } from "./shape-picker.js";
 import { loadShapeEngine, shapeEngine } from "./shape-engine.js";
 import { readShape, readShapeAdjust, setShapeAdjust, setShapePreset, setShapeProperties, shapeLabel } from "./shape-options.js";
-import { CONNECTOR_ROUTES, setOverlayAnchor, listChartPointTargets, detachOverlay, listConnectionEnds, moveOverlayLayer, readOverlay, removeOverlay, setConnector, setOverlayFrame, slideIsRtl } from "./shape-overlays.js";
+import { CONNECTOR_ROUTES, setOverlayAnchor, listChartPointTargets, detachOverlay, listConnectionEnds, moveOverlayLayer, readOverlay, removeOverlay, repeatOverlay, setConnector, setOverlayFrame, slideIsRtl } from "./shape-overlays.js";
 import { slideLinkOptions } from "./slide-link-options.js";
 
 // The groups open when the section does; the rest open on a click.
@@ -448,7 +448,13 @@ export function createShapeControls(ctx) {
     reselect?.(`slides.${slideIndex}.title`);
   }, { quiet: true, title: "Delete this overlay (and the connectors that end on it)" });
   remove.dataset.role = "overlay-remove";
-  const stackGroup = group("Stacking", "shape-stack-group", h("div", { class: "opf-sc-row", "data-role": "overlay-layers" }, ...layerButtons), remove);
+  const repeat = button("Repeat on every slide", () => {
+    const slideIndex = path.split(".")[1];
+    run(() => repeatOverlay(editor, path), "Drawn behind every slide.");
+    reselect?.(`slides.${slideIndex}.title`);
+  }, { quiet: true, title: "Draw this shape behind the content of every slide, written once" });
+  repeat.dataset.role = "overlay-repeat";
+  const stackGroup = group("Stacking", "shape-stack-group", h("div", { class: "opf-sc-row", "data-role": "overlay-layers" }, ...layerButtons), repeat, remove);
 
   // --- a connector: its route and ends -------------------------------------------------------------------------------------------------------
   const connectorChange = (change, done) => run(() => setConnector(editor, path, change), done);
@@ -479,6 +485,7 @@ export function createShapeControls(ctx) {
     placementGroup.hidden = !overlay || connector;
     fitField.wrap.hidden = !picture;
     stackGroup.hidden = !overlay;
+    repeat.hidden = connector;
     aspect.wrap.hidden = overlay;
     link.wrap.hidden = connector;
     linkSlide.wrap.hidden = false;

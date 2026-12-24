@@ -509,6 +509,13 @@
           "oneOf": [{ "const": "none" }, { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle" }],
           "description": "The look of the footer text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.footer and above the deck's and the theme's. Use 'none' to hide the deck's zones unless the slide supplies its own. A style alone does not supply zones."
         },
+        "decoration": {
+          "type": "array",
+          "items": {
+            "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DecorationShape"
+          },
+          "description": "As design.decoration of a deck, for the slides that use this layout: shapes and pictures drawn behind the slide's content. It replaces the deck's list; the slide's own replaces it."
+        },
         "variant": {
           "oneOf": [
             {

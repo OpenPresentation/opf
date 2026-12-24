@@ -404,7 +404,7 @@ export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | '
  * the slide is left out (validation reports opf/shape-anchor-missing and opf/connector-end-missing). `item` fits an overlay shape's text
  * as composition fits a shape block's.
  */
-export function composeOverlayShapes(slide: unknown, composition: SlideComposition, context: { path: string; scale: number; rtl: boolean; point: (item: ComposedItem, reference: unknown) => ChartPointGeometry | ChartPointMissing; item: (host: Rec, shape: ComposedShape, path: string) => OverlayShapeItemFields }): ComposedOverlayEntry[] {
+export function composeOverlayShapes(slide: unknown, composition: SlideComposition, context: { path: string; entryPath?: (index: number) => string; scale: number; rtl: boolean; point: (item: ComposedItem, reference: unknown) => ChartPointGeometry | ChartPointMissing; item: (host: Rec, shape: ComposedShape, path: string) => OverlayShapeItemFields }): ComposedOverlayEntry[] {
   const entries = Array.isArray(record(slide).shapes) ? record(slide).shapes as unknown[] : [];
   if (!entries.length) return [];
   const { scale, rtl } = context, width = composition.width, height = composition.height;
@@ -419,7 +419,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
   entries.forEach((entry, index) => {
     const host = record(entry);
     if (!Object.keys(host).length || isOverlayConnector(host)) return;
-    const path = `${context.path}.shapes.${index}`;
+    const path = context.entryPath?.(index) ?? `${context.path}.shapes.${index}`;
     let placed: ReturnType<typeof overlayBox>;
     try {
       placed = overlayBox(host, { path, width, height, scale, rtl, blockOf, point: (block, at) => {
@@ -586,7 +586,7 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 /** The keys of the overlay vocabulary that only an overlay shape takes (a connector takes id, connector, adjust, stroke, alt, decorative, hidden and extensions). */
 const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'image', 'fit', 'focus', 'recolor', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'link']);
 /** What an overlay picture (`image`) takes; every other key says something a picture has no part for. */
-const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'shape', 'adjust', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden', 'extensions']);
+const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'shape', 'adjust', 'path', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden', 'extensions']);
 const PICTURE_ONLY_KEYS = ['fit', 'focus', 'recolor'] as const;
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
@@ -610,12 +610,25 @@ function siteCount(id: string, slide: Rec, blockPaths: Map<string, string>, over
   return Array.isArray(host.blocks) ? 4 : count(host);
 }
 
+/** The findings of a `design.decoration` list at `path` (a JSON Pointer), as overlayIssues checks a slide's shapes. */
+export function decorationIssues(entries: unknown, path: string, canvas?: {width: number; height: number; rtl: boolean}): OverlayIssue[] {
+  return Array.isArray(entries) ? overlayIssues({ shapes: entries }, '', undefined, canvas, path) : [];
+}
+/** Where a slide's decoration comes from: the first of the slide, its layout record, the deck and the theme that has a list (an empty one draws nothing). */
+export function resolveDecoration(slide: unknown, layout: unknown, deck: unknown, theme: unknown): { source: 'slide' | 'layout' | 'deck' | 'theme'; entries: unknown[] } | undefined {
+  for (const [source, design] of [['slide', slide], ['layout', layout], ['deck', deck], ['theme', theme]] as const) {
+    const entries = record(design).decoration;
+    if (Array.isArray(entries)) return { source, entries };
+  }
+  return undefined;
+}
+
 /**
  * The findings of a slide's `shapes`: an overlay shape with both placements or none (opf/schema), an `at` block that is not on the slide
  * (opf/shape-anchor-missing), a connector end that names no block or overlay shape of the slide (opf/connector-end-missing) and a site index
  * the end's shape does not have (opf/schema). `slidePath` is the slide's JSON Pointer (`/slides/0`).
  */
-export function overlayIssues(slide: unknown, slidePath: string, presentation?: unknown, canvas?: {width: number; height: number; rtl: boolean}): OverlayIssue[] {
+export function overlayIssues(slide: unknown, slidePath: string, presentation?: unknown, canvas?: {width: number; height: number; rtl: boolean}, entriesPath = `${slidePath}/shapes`): OverlayIssue[] {
   const value = record(slide), entries = Array.isArray(value.shapes) ? value.shapes as unknown[] : [];
   if (!entries.length) return [];
   const issues: OverlayIssue[] = [];
@@ -635,7 +648,7 @@ export function overlayIssues(slide: unknown, slidePath: string, presentation?: 
   }
   const known = [...blockPaths.keys(), ...overlays.keys()];
   entries.forEach((entry, index) => {
-    const host = record(entry), at = `${slidePath}/shapes/${index}`;
+    const host = record(entry), at = `${entriesPath}/${index}`;
     if (!Object.keys(host).length) return;
     if (isOverlayConnector(host)) {
       for (const key of Object.keys(host)) if (SHAPE_ONLY_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a connector; a connector takes only id, connector, adjust, stroke, alt, decorative, hidden and extensions`, params: { field: key } });

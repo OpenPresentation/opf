@@ -34,7 +34,7 @@ export const canonical = value => JSON.stringify(value, (_key, item) => item && 
 /** An image block's own fields (everything but its type, asset, id, caption and extensions). FR-21's size is one: an unchanged picture reads back with it. */
 export const IMAGE_TREATMENT_KEYS = Object.freeze(['fit', 'focus', 'shape', 'adjust', 'stroke', 'opacity', 'recolor', 'overlay', 'aspectRatio', 'placement', 'portrait', BLOCK_SIZE_KEY]);
 /** What an overlay picture (`image` in a slide's `shapes`) states beside its image, id, layer and anchor, which the overlay record keeps. */
-export const OVERLAY_PICTURE_KEYS = Object.freeze(['x', 'y', 'width', 'height', 'shape', 'adjust', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden', 'extensions']);
+export const OVERLAY_PICTURE_KEYS = Object.freeze(['x', 'y', 'width', 'height', 'shape', 'adjust', 'path', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden', 'extensions']);
 /** An image background's own fields besides its source. */
 export const BACKGROUND_IMAGE_KEYS = Object.freeze(['alt', 'fit', 'focus', 'opacity', 'recolor', 'overlay']);
 
@@ -241,6 +241,23 @@ function ownTag(container, relationships, entries, name) {
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]));
 
 /**
+ * FR-26: what the unchanged pictures of `design.decoration` stated (their fit, mask, line and exact place), as Map<picture, {fields, src}>. They stand
+ * on the slide master or a layout, under another name than they were tagged with.
+ */
+export function importDecorationPictures({pictures, relationships, entries, mediaKeyOf}) {
+  const found = new Map();
+  for (const picture of pictures) {
+    let manifest;
+    try { manifest = ownTag(picture['p:nvPicPr']?.['p:nvPr']?.['p:custDataLst'], relationships, entries, IMAGE_TAG); } catch { continue; }
+    if (manifest?.v !== 1 || manifest.role !== 'overlay' || !object(manifest.treatment) || !/\.design\.decoration\.\d+$/.test(manifest.path)) continue;
+    if (canonical(picture['p:spPr']) !== canonical(manifest.properties) || canonical(blipFillIdentity(picture['p:blipFill'])) !== canonical(normalizeCrop(manifest.blipFill))) continue;
+    const own = typeof manifest.media === 'string' && mediaKeyOf(picture) === manifest.media && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
+    found.set(picture, {fields: pick(manifest.treatment, OVERLAY_PICTURE_KEYS), ...(own !== undefined ? {src: own} : {})});
+  }
+  return found;
+}
+
+/**
  * Recover image blocks and an image background from unchanged tagged pictures and overlays of one slide.
  * - `blocks`: Map<picture index, fields> to merge into the ordinary image block read from that picture;
  * - `overlayPictures`: Map<picture index, fields> of the unchanged overlay pictures (FR-24);
@@ -300,7 +317,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     const path = role === 'background' ? `${slide}.design.background` : slide;
     try {
       if (manifest?.v !== 1 || manifest.slide !== slide || !['block', 'background', 'overlay'].includes(role) || !object(manifest.treatment)) throw Error('Invalid image manifest.');
-      if (role === 'overlay' ? name !== `OPF shape ${manifest.path}` || !new RegExp(`^${slide.replace('.', '\\.')}\\.shapes\\.\\d+$`).test(manifest.path) : role === 'block' ? !/^OPF image \d+$/.test(name ?? '') : name !== backgroundImageName(slide)) throw Error('Image identity changed.');
+      if (role === 'overlay' ? name !== `OPF shape ${manifest.path}` || !new RegExp(`^${slide.replace('.', '\\.')}\\.(?:shapes|design\\.decoration)\\.\\d+$`).test(manifest.path) : role === 'block' ? !/^OPF image \d+$/.test(name ?? '') : name !== backgroundImageName(slide)) throw Error('Image identity changed.');
       if (canonical(picture['p:spPr']) !== canonical(manifest.properties) || canonical(blipFillIdentity(picture['p:blipFill'])) !== canonical(normalizeCrop(manifest.blipFill))) throw Error('Image geometry or effects changed.');
     } catch {
       if (plain) continue;
