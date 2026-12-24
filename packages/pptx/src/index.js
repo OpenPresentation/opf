@@ -5233,9 +5233,11 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
   // Names that stand upright keep it, and cut ones get more: the "…" of a cut name reached 8 px over the axis line at PowerPoint's own gap
-  // (14 px at a third of it, on a 1920 px slide). So does a plot that only shares its height with its siblings' (previewed is false).
-  const flatNames = (previewed || layer?.endLabels || layer?.bandLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
+  // (14 px at a third of it, on a 1920 px slide). So does a
+  // chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
+  const flatNames = !(chart?.legend === 'none' && !chartOptions.dataLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
     && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
+  if (flatNames || categoryNames?.cut) layerXml.layout.nameGap = flatNames ? 0 : 250;
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
   const chartOptionsXml = {
     objectName,
@@ -5253,7 +5255,6 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
     ...(categoryNames ? {catAxisLabelAngle: categoryNames.angle, catAxisLabelEvery: categoryNames.every} : {}),
-    ...(flatNames ? {catAxisLabelOffset: 0} : categoryNames?.cut ? {catAxisLabelOffset: 250} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,
