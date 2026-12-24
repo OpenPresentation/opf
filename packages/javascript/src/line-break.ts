@@ -205,11 +205,23 @@ export function unbindNoBreak(text: string): string {
   return result;
 }
 
+const LETTER = /^\p{L}$/u;
+/** Whether `index` follows a mark that joins the parts of a compound word, an address or a name: a break there splits no part. */
+function isSeam(text: string, index: number): boolean {
+  const before = codePointBefore(text, index), at = codePointAt(text, index);
+  if (before === undefined || at === undefined || !LETTER.test(at) || !'-\u2010@_.'.includes(before)) return false;
+  return /^[\p{L}\p{N}]$/u.test(codePointBefore(text, index - before.length) ?? '');
+}
+
 /**
  * The offset a line starts at when an over-long word must break at `cuts[k]` (the grapheme boundaries of the word, ascending): that
  * boundary if the rules allow it, else the nearest earlier allowed one after `floor` (the line's start), else `cuts[k]` itself.
+ * OPF 0.38.2: a seam of the word (after a hyphen, an at sign, an underscore, or a full stop between letters) in the second half of the
+ * line is taken before a break between two letters: "hello@department-of-" over "revenue.example", not "hello@department-of-rev".
  */
 export function allowedBreak(text: string, cuts: readonly number[], k: number, floor: number): number {
+  const half = floor + (cuts[k]! - floor) / 2;
+  for (let index = k; index >= 0 && cuts[index]! > half; index--) if (isSeam(text, cuts[index]!)) return cuts[index]!;
   for (let index = k; index >= 0; index--) {
     const at = cuts[index]!;
     if (at <= floor) break;

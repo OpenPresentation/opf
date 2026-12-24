@@ -1,0 +1,35 @@
+{
+  "deck": "technical/portrait-slides.opf.json",
+  "entries": {
+    "technical/portrait-slides.opf.json#0": {
+      "sha256": "5d7a6a4825768e943b3fe2fe19484fc756f988270767651974726379b554710f"
+    },
+    "technical/portrait-slides.opf.json#1": {
+      "sha256": "879309530fa7af1c3875715527cf341ac3914dea73975e3e795b736d351106d5"
+    },
+    "technical/portrait-slides.opf.json#2": {
+      "sha256": "1ca21fe45bee30f69e3bdbae0d703d7c675c64d71668b77164cbf5f48bd01139"
+    },
+    "technical/portrait-slides.opf.json#3": {
+      "sha256": "7f7c9796a79aba7209e258f277501620b2f359dc9d0db7a38ab13196f1823912"
+    },
+    "technical/portrait-slides.opf.json#4": {
+      "sha256": "4e356dacce6e13226758867f6151220e4fefa8f30b7f30e847aff147314a0373"
+    },
+    "technical/portrait-slides.opf.json#5": {
+      "sha256": "8afa6049185f93a5892e3d76d197b8f2d2a36f2b6f039116bb12a80a832be87e"
+    },
+    "technical/portrait-slides.opf.json#6": {
+      "sha256": "d670dd742185ecee184ba1312d20a251f217db775cd073d2ba912fc3d520c55c"
+    },
+    "technical/portrait-slides.opf.json#7": {
+      "sha256": "9c3b2acc3cb3a126d1c148cd7f43812b8aebc009eb054173b1e181ea9118bd73"
+    },
+    "technical/portrait-slides.opf.json#8": {
+      "sha256": "6688b799d584adc5842e9b52055eec80834d2b1ff5bc5255e547ebd335fd9f11"
+    },
+    "technical/portrait-slides.opf.json#9": {
+      "sha256": "f7255c4ae6b916947b80785dcd27788b061959a5afe66c5da53cacf5ce987ff2"
+    }
+  }
+}
