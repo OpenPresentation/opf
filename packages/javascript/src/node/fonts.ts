@@ -49,7 +49,6 @@ const FAMILY_KEYS = new Set(["fontFamily", "major", "minor"]);
 function unknownFamilies(presentation: unknown): string[] {
 	const found = new Set<string>();
 	const walk = (value: unknown): void => {
-		if (Array.isArray(value)) return value.forEach(walk);
 		if (!value || typeof value !== "object") return;
 		for (const [key, item] of Object.entries(value)) {
 			if (typeof item === "string") {
