@@ -54,7 +54,8 @@ A layout with a title and a row of two regions, the most common shape of the bui
 
 The record's `direction` is omitted, so it is `column`: the title on top, then one entry, a split whose own `direction` is
 `row`. A split has no name; it is a place to put regions the other way. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. A record can
-describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout.
+describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout. On a slide taller than it is wide a `row` is
+stacked: see [Slides taller than wide](slide-sizes.md#slides-taller-than-wide).
 
 `hero` nests the other way, with sizes: a row of a text column (the title, the lead and the body) and a
 picture two thirds as wide, bled to the slide's edges. A heading region may sit inside a split.
