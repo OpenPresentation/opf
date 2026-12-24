@@ -49,7 +49,7 @@ export function unknownOption(options, known) {
 
 /**
  * A color with `transparency` percent (0 writes none): `a:srgbClr` for RRGGBB, `a:schemeClr` for a theme slot, or a theme slot with its
- * luminance changed, `{baseColor, lumMod, lumOff}` in percent.
+ * saturation or luminance changed, `{baseColor, satMod, lumMod, lumOff}` in percent.
  */
 export function colorXml(color, transparency) {
   const {baseColor, satMod, lumMod, lumOff} = typeof color === 'string' ? {baseColor: color} : color;

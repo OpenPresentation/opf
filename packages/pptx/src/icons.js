@@ -35,9 +35,10 @@ export function iconColor(paint, context) {
   if (paint.role === 'ref') return (typeof paint.ref === 'string' ? schemeColorValue(paint.ref, `#${hex(paint.hex)}`, context, {vendor: true}) : undefined) || hex(paint.hex);
   const role = paint.role === 'primary' ? 'primary' : paint.role === 'bg1' ? 'background' : 'text';
   const base = paint.role === 'primary' ? context.colors?.accent ?? paint.hex : paint.hex;
-  const slot = schemeColorValue(role, `#${hex(paint.lumMod !== undefined ? base : paint.hex)}`, context, {vendor: true});
+  const transformed = paint.satMod !== undefined || paint.lumMod !== undefined || paint.lumOff !== undefined;
+  const slot = schemeColorValue(role, `#${hex(transformed ? base : paint.hex)}`, context, {vendor: true});
   if (!slot) return hex(paint.hex);
-  return paint.lumMod !== undefined || paint.lumOff !== undefined ? {baseColor: slot, ...(paint.satMod !== undefined ? {satMod: paint.satMod / 1000} : {}), ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})} : slot;
+  return transformed ? {baseColor: slot, ...(paint.satMod !== undefined ? {satMod: paint.satMod / 1000} : {}), ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})} : slot;
 }
 
 /** Core's path commands (canvas pixels) as the package writer's custGeom points in EMU, relative to `origin` (canvas pixels). */

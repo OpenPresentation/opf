@@ -4957,7 +4957,7 @@
         "suffix": {
           "type": "string",
           "enum": ["period", "paren", "paren-both", "none"],
-          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
+          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period, or none for arabic numbers on a `chip`. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
@@ -4965,7 +4965,7 @@
         },
         "chip": {
           "$ref": "#/$defs/Chip",
-          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column, its default fill the solid primary where that stands off the slide; \"none\" (or no key) draws none."
+          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column, its default colors soft and matched to the card or slide behind it: a pale tint of the primary with the number in the primary on a light one, a muted tone of the primary with a light number on a dark one; \"none\" (or no key) draws none."
         }
       }
     },

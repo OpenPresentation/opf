@@ -3207,7 +3207,7 @@ function pptxColor(value) {
 }
 
 // FR-12: a core IconPaint (a list marker's or a chip's color) as DrawingML color XML: the theme slot it names where the theme holds it
-// (with core's luminance transform), else the literal color (iconColor of src/icons.js).
+// (with core's saturation and luminance transforms), else the literal color (iconColor of src/icons.js).
 function paintXml(paint, context) {
   const value = iconColor(paint, context);
   if (typeof value === 'string') return solidColorXml(value);
