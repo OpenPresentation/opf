@@ -47,6 +47,8 @@ export interface ResolvedChartDataLabels {
   position: ChartLabelPosition | null;
   /** Combo charts only: the concrete position of the line series' labels (`position` is the column series' one). */
   linePosition?: ChartLabelPosition;
+  /** opf#1905: a combo chart whose author names no position: core places each label (chartComboLabels). */
+  placed?: boolean;
   separator: string;
   /**
    * 0.38: `dataLabels.marks`: which marks carry labels (their content, position and separator are the ones above). Absent: every mark
@@ -353,7 +355,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
         separator = separator.replace(/[\r\n]+/g, ' ');
         adapt('dataLabels.separator', 'unsupported-content', 'A data label is one line; the line break in the separator is replaced with a space.');
       }
-      result.dataLabels = {content, position, separator, ...(linePosition ? {linePosition} : {})};
+      result.dataLabels = {content, position, separator, ...(linePosition ? {linePosition} : {}), ...(combo && !requestedPosition && !result.labelsAtFoot ? {placed: true} : {})};
       // 0.38: a tier of the highlight ('highlighted', 'related'), or `{tier?, series?, categories?}` naming further marks.
       const listed = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((entry): entry is string => typeof entry === 'string'))] : [];
       const tierOf = (value: unknown): 'highlighted' | 'related' | undefined => value === 'highlighted' || value === 'related' ? value : undefined;

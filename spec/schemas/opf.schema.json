@@ -5593,7 +5593,7 @@
       ],
       "examples": ["none", { "width": 2 }, { "color": "accent2", "width": 2, "dash": "dash" }]
     },
-    "ReferenceLineStroke": {
+    "ChartLineStroke": {
       "description": "The stroke of a chart line (a reference line, error bars): its color, width and dash, or 'none' for no line. The dash takes the preset names a shape outline's Stroke.dash takes (a:prstDash); a custom dash array is not available on a chart line. Every part is optional and falls back to the default of the place the stroke is used (ChartReferenceLine.stroke, ChartErrorBars.stroke).",
       "anyOf": [
         { "const": "none", "description": "No line." },
@@ -5633,7 +5633,7 @@
           "description": "Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label.",
           "examples": ["Target", { "text": "Target", "position": "start" }]
         },
-        "stroke": { "$ref": "#/$defs/ReferenceLineStroke", "description": "The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn." }
+        "stroke": { "$ref": "#/$defs/ChartLineStroke", "description": "The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn." }
       }
     },
     "ChartBand": {
@@ -5787,7 +5787,7 @@
           "description": "True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick). Both engines draw either, so it is never adapted (no warning)."
         },
         "stroke": {
-          "$ref": "#/$defs/ReferenceLineStroke",
+          "$ref": "#/$defs/ChartLineStroke",
           "description": "The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width; the PowerPoint export converts it to EMU at the slide's scale, as it does a reference line's) and its dash, or 'none' to draw no bars. Defaults: the color is the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one, and a color that cannot be resolved draws that default too; the width is 2 (1.5 points); the dash is 'solid'. Both engines draw every stroke, so it is never adapted (no warning).",
           "examples": [{ "width": 3 }, { "color": "accent2", "width": 2, "dash": "dot" }]
         }

@@ -89,7 +89,7 @@ function deck(c, colorScheme, named = c, text = () => c) {
 		},
 		{ covers: ["TitleSlideTitleStyle.color"], slide: { layout: "cover", title: "Title slide", subtitle: "Styled title slide", design: { titleSlide: { title: { color: text("Title slide") } } } } },
 		{
-			covers: ["Chart.colors", "ChartBand.color", "ReferenceLineStroke.color"],
+			covers: ["Chart.colors", "ChartBand.color", "ChartLineStroke.color"],
 			slide: {
 				title: "Chart",
 				chart: {

@@ -104,7 +104,7 @@ export function chartErrorBarAxis(type: unknown, axis: unknown): ChartErrorBarAx
 }
 
 /**
- * The line of error bars (`errorBars.stroke`, a ReferenceLineStroke): the authored color (the engines resolve it; absent, see
+ * The line of error bars (`errorBars.stroke`, a ChartLineStroke): the authored color (the engines resolve it; absent, see
  * {@link chartErrorBarColor}), the width in reference pixels ({@link CHART_ERROR_BAR_WIDTH} by default; 0 or 'none' draws no bars) and the
  * dash ('solid' by default).
  */

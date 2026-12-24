@@ -16554,6 +16554,7 @@ export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
 export {chartNumericAxes} from './chart-numeric-axes.js';
 export {chartAreaLabels,chartAreaLabelSpans} from './chart-area-labels.js';
+export {chartComboLabels,type ChartComboLabels,type ChartComboLabelsInput} from './chart-combo-labels.js';
 export {columnValueLabel} from './chart-layer.js';
 export type {ChartAreaLabel,ChartAreaLabelSpan} from './chart-area-labels.js';
 export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE,chartBubbleExportScale} from './chart-bubble.js';
