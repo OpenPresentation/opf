@@ -35,8 +35,8 @@ import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const EXIT = { ok: 0, red: 1, dirty: 2, closed: 3, headMoved: 4, refused: 5, usage: 64, timeout: 75 };
-/** Checks that never gate (advisory bots), in `--required all`. */
-export const NEUTRAL_BOTS = new Set(['Cursor Bugbot']);
+/** Checks that never gate in `--required all`: advisory bots, and the verdict of a draft's light run, which marking the pull request ready cancels. */
+export const NEUTRAL_BOTS = new Set(['Cursor Bugbot', 'draft checks']);
 export const RED_CONCLUSIONS = new Set(['FAILURE', 'CANCELLED', 'TIMED_OUT', 'STARTUP_FAILURE', 'ACTION_REQUIRED', 'STALE']);
 /** Merge refusals that clear on their own once GitHub has computed mergeability or the checks registered. */
 export const TRANSIENT_REFUSAL = /mergeability check has not yet completed|required status checks are expected|has not been computed|try again/i;
