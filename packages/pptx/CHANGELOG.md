@@ -2,6 +2,81 @@
 
 ## Unreleased
 
+## 0.38.1 (2026-12-24)
+
+- Layouts and themes can set `design.header` or `design.footer` to `"none"`. A layout can hide the deck footer on a title slide while leaving it on the other slides. A slide that supplies its own zones takes precedence.
+
+- A related tier in chart highlights: `highlight.related` names the series and categories that belong with the highlighted mark (the second tier of a story), and they are drawn in a related color between the highlight color and the muted color. The default is the chart's own highlight color mixed halfway towards the background (a neutral stronger than the muted color when the highlight color is too pale to step down), so it follows the story color in any color scheme. A sixth named color, `related`, sets one for the whole deck in the color scheme, and `highlight.relatedColor` sets it for one chart. The preview and the PPTX export draw it on every chart type that takes a highlight except the stock chart and the sunburst. Decks without `highlight.related` draw exactly as before.
+
+- A `world` chart whose rows name US states or countries now draws the map itself, shaded by value with a five-step scale, instead of tiles: states match by English name or postal code, countries by name in the deck language and 21 common languages, by ISO two-letter code or by a common short name. `highlight.categories`, `highlight.related` and `dataLabels` (with `marks`) work on the map. The PPTX export writes it by default as one group of editable native shapes that needs no online map service and imports back as the same chart; `chartex: "native"` still writes PowerPoint's own map chart and `"fallback"` the column chart. A row that is not on the map is the new warning `opf/chart-map-unknown-place`, and a highlight on a `world` chart that is not drawn as a map is `chart-highlight-adapted`. Core exports `chartMapMatch`, and `/composition` also `chartMapPlan` and `chartMapRegionPath`. The outlines (public-domain US Census and Natural Earth data, about 27 KB gzip) are bundled; places of no bundled map, such as Canadian provinces, keep their tiles.
+
+- A metric can write a big number with K, M or B: `"format": "short"` draws 1250000 as 1.25M, and `"$short"` as $1.25M. It works in `metric.format` and in the format of a computed change. A new warning, `opf/metric-format-unscaled`, reports a format such as `$#,##0.0M` on a number it doesn't scale (it draws $1,250,000.0M).
+
+- A table can set its own sizes: `table.rowHeight` is the height of every row and `table.columnWidth` the width of every column (one number) or of each column (a list, where `null` leaves a column to its content), in reference pixels. A table whose columns all have a width is as wide as their total, so the two keys together draw a grid of equal cells, such as a 10 by 10 grid that shows 37 of 100. The preview and the PPTX export draw the same sizes; in PowerPoint they are the table's own rows and columns, and they survive a round trip.
+
+- `dataLabels.marks` chooses which marks carry a label on column, bar, line, area, pie, doughnut and radar charts as well as the XY types: `"highlighted"`, the new `"related"` (the highlighted marks and the ones `highlight.related` names), or an object `{ "tier"?, "series"?, "categories"? }` that labels a tier and named marks together, such as the story mark and one context bar. A label never changes a mark's color. The PPTX export keeps PowerPoint's own labels and deletes the ones not chosen, and the choice survives a round trip. A chart that labels only some marks keeps its value axis. `dataLabels.content` also takes one part as a bare string (`"content": "category"`). Every 0.38.0 value of `marks` is still valid.
+
+- Classic charts (column, bar, line, area, radar, pie, doughnut, scatter, bubble, stock, combo and bullet charts, with reference lines and bands), their embedded workbooks and the workbook of a sunburst are written by OPF's own chart writer instead of the vendored PptxGenJS fork. Exported files are byte-identical, except for the corrected category names of a chart with a blank category.
+
+- Output-changing: PNG files, raster PDFs and the pictures inside PowerPoint files draw emoji in color, as browsers do. They were
+black silhouettes. resvg paints a dark box over 294 of the glyphs of Noto Color Emoji (every flag, 📦, 💻, ⚠️), so the renderer
+has it draw those from the font's second set of drawings. Where only the monochrome Noto Emoji is loaded, it still draws, and
+so it does in the vector PDF.
+
+- Data labels of a column or bar chart with `errorBars` sit at the foot of the columns by default, so the error bars no longer run through them. An authored `dataLabels.position` is kept; write `outside-end` for the old place.
+
+- Validation, drawing and export take less time, with the same output: every file made from the example decks is byte-identical. A slide that has not changed is laid out once and reused while its deck is validated, drawn and exported. Node uses the validators compiled at build time instead of compiling the schemas in every process. The renderer encodes a font file only when a slide embeds the whole face, and draws up to four PNG slides at a time. PowerPoint import and export parse each part of the file once. The `opf` command keeps its compiled code in Node's compile cache (`NODE_DISABLE_COMPILE_CACHE=1` turns it off).
+
+- `fromPptx` keeps the arrangement of a slide made in PowerPoint: the positions of its title and blocks become a layout record embedded in `catalogs.custom.layouts`, with each block pinned to its region, so blocks stay editable and compose where they were. A slide whose objects overlap or fit no layout grid takes a standard layout as before and reports `arrangement-not-kept`. `fromPptx(bytes, { arrangement: 'restyle' })` puts every slide on a standard layout, as before. Slides exported by OPF import unchanged.
+
+- A slide made in PowerPoint that keeps its arrangement in `fromPptx` also keeps the text formatting it inherits from its slide layout, master and the deck's defaults: headings take their color, size, weight, letter spacing, capitals and alignment as `design.title` and `design.subtitle`, other text takes them on its runs, and the theme fonts become `design.fontScheme`. A second content placeholder no longer reads the formatting of the date placeholder of the master. A title that wraps past its frame gets free space or a size that fits. An inherited color that could not be read on the imported background is left out and reported as `inherited-color-not-kept`. `arrangement: 'restyle'` and slides exported by OPF import unchanged.
+
+- The PowerPoint package (slides, notes, theme, master, layout, media and properties) is written by OPF's own writer instead of the vendored PptxGenJS fork. Exported files are byte-identical.
+
+- Pictures are written by OPF's own picture writer instead of the vendored PptxGenJS fork. Exported files are byte-identical.
+
+- PowerPoint export no longer ships PptxGenJS. `@openpresentation/opf-pptx` drops its vendored copies of the PptxGenJS fork and JSZip and the dependencies `@node-projects/jszip` and `pako`, and it no longer replaces `Math.random` during an export; `options.seed` has no effect. Exported files are byte-identical except for two corrections: the colors of a pie, doughnut or scatter chart with more slices or series than its palette repeat in order, as in the preview, instead of at random; and table cell margins on very small slides are no longer read as inches.
+
+- PNG output, raster PDF and the picture fallbacks in PowerPoint files are drawn by `resvg-napi` 0.15.2 (resvg 0.50) in place of `@resvg/resvg-js` (resvg 0.34). Install `resvg-napi@0.15.2` where you installed `@resvg/resvg-js`; the old package is no longer used. Picture sizes stay the same and slides look the same: of 2,080 example slides, 82 differ at review scale, mostly in the edges of blurred shadows and scaled pictures. An SVG passed to `toPng` or `toPdf` no longer loads pictures from file paths, only from `data:` URLs. Text inside an SVG picture is drawn with the slide instead of being flattened to a bitmap first, so it is smoother.
+
+- Shapes and text boxes are written by OPF's own shape writer instead of the vendored PptxGenJS fork: outlines, fills, lines and arrows, paragraphs, bullets, run styles and links. Exported files are byte-identical.
+
+- sharp 0.35.6 (was 0.35.5), which decodes WebP and rotated JPEG pictures, fixes several memory leaks. The accepted range stays `^0.35.5`.
+
+- Tables are written by OPF's own table writer instead of the vendored PptxGenJS fork: columns, rows, merged cells, fills, rules, rich text and links. Exported files are byte-identical.
+
+- A bubble chart whose data is one column of values is exported with a size for every bubble. Its size range in the chart and the embedded workbook was empty and ran backwards.
+
+- A chart with a blank category name opens under PowerPoint's Edit Data again, with every name in its row. The blank name was left out of the embedded workbook's strings, so the last category pointed at a string that did not exist and PowerPoint refused to open the workbook. The drawn chart is unchanged.
+
+- PowerPoint import now opens decks with uneven SmartArt text insets, line joins with a miter limit below 1, or tables wrapped for equations. It keeps the other cells and reports where equation layout or text could not be preserved. EMF and WMF pictures use an embedded SVG or raster alternative when available. Otherwise a placeholder preserves the picture’s place and alt text, and the import reports the unsupported format. Editable PowerPoint export keeps blank lines in rich headings so imported decks with those headings can be exported again.
+
+- Icons whose outline continues after a closed part (`lucide:scale`, `lucide:mop` and `lucide:calendar-fold`) now show in PowerPoint. Their shape was in the file, but PowerPoint drew an empty circle.
+
+- An imported slide that keeps its arrangement now leaves the header and footer exactly the height its layout draws them at. A thin rule or another object close to the header or footer no longer sends the slide to a standard layout.
+
+- A chart's stated `colors` and `dataLabels`, and the `legend` stated with them, survive a PowerPoint round trip (#1847). They were lost or read back only as drawn, mostly without a warning. A series or slice recolored in PowerPoint imports the color it now shows, and the others stay as stated. A changed label or legend stays changed, and the new `chart-look-changed` diagnostic names what was not restored. This needs a file exported with full provenance (the default).
+
+- A picture that Keynote saved no longer imports its object name, such as "OPF image 1", as alt text (#1479). The image has no `alt`, so validation reports it as missing, and the import reports `generated-alt-dropped`.
+
+- Big numbers in a row of metrics no longer break in the middle. When one doesn't fit on its line, the numbers beside it take the same smaller size, down to the size limit of the slide. A row of numbers without cards over a chart or other content sits in the middle of its band, instead of close under the title. The title over such a row keeps the accent rule its layout draws.
+
+- PowerPoint export with `bodyText: "native"` now preserves a run's explicit `caps: "none"` setting inside a paragraph, including a paragraph in all caps or small caps.
+
+- Bar and column charts with values below zero have the same bars in PowerPoint and Keynote as in the preview. Bars were about 5% longer and columns about 10% taller, with no room for the label of the longest one (#1554).
+
+- A scatter or bubble chart whose data is one column of values shows its points in PowerPoint. Its axes ended at 1.2 whatever the values, so every point fell outside the chart, and a bubble chart's bubbles had no size.
+
+- A shape anchored to a chart point (`at.point`) whose centered frame would cross a slide edge, such as a callout on the last point of a line, is moved inside the slide along that axis, so its text is no longer cut off. The preview and the PowerPoint export take the same frame. A frame larger than the slide keeps its centered place.
+
+- PowerPoint import reuses table measurements and avoids redundant slide layouts when checking whether a chart needs its data labels kept hidden.
+
+- English lines of an Arabic, Hebrew, Persian or Urdu deck read in the right order in PowerPoint. A line without a digit was drawn backwards, or with its closing punctuation in the wrong place, in text, titles, quotes and timelines (#1873, part of #1458).
+
+- Superscript and subscript text has the preview's size in PowerPoint. The export wrote it small, and PowerPoint made it smaller again (#1558).
+
+- Matching cards in a row still line up when another card arranges its own blocks. That card keeps the arrangement you chose.
+
 ## 0.38.0 (2026-12-22)
 
 - Three chart types for relationships between two measures: `bubble`, `scatter-straight-lines` and `scatter-straight-lines-with-markers`. A bubble chart is a scatter plot whose size column sets each bubble's area: `mapping.size` (the new mapping key) names it, and without it the last column is the size when the data has at least four columns (name, X, Y, size); a three-column table (X, Y, size, PowerPoint's own layout) or a `mapping.series` without `mapping.size` takes its size column too and says so (`chart-mapping-adapted`), and a zero or negative size draws no bubble and no label in either engine; it exports as a native PowerPoint bubble chart (`c:bubbleChart`, bubble scale 55%, size by area) with bubbles drawn 80% opaque, so overlaps stay readable, and muted context bubbles 55%. `scatter-straight-lines-with-markers` joins the points in data order with a 2pt round line and 12pt markers (a connected scatter plot, such as profit against sales by year); `scatter-straight-lines` draws the same straight line with no markers (two rows at each change that share the X value draw a step outline, for example a price that steps up over the year). Both export as native XY charts (`c:scatterStyle` `lineMarker`). `chart.highlight` works on all three, and the new `dataLabels.marks: "highlighted"` (on every XY type) labels the highlighted points, and only those, with their category name in the highlight color, the way a designer calls out the few points a slide is about; the PowerPoint export writes these as per-point labels that stay editable. All three come back from a `.pptx` with their type and data: from the OPF data record when there is one, and from the native chart otherwise (the bubble sizes as the last column, `Size`). The gallery adds the three chart-type records in the XY (Scatter) group, and `examples/technical/relationship-charts.opf.json` shows them on invented data.
