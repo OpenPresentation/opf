@@ -440,7 +440,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -471,7 +471,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "finding": "LG-02",
@@ -508,7 +508,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -575,7 +575,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -606,7 +606,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -633,7 +633,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1418",
       "skill": true,
@@ -661,7 +661,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -688,7 +688,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -716,7 +716,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -763,7 +763,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "finding": "QC-02",
@@ -897,7 +897,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -937,7 +937,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -969,7 +969,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -1005,7 +1005,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1040,7 +1040,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -1072,7 +1072,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -1149,7 +1149,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1608,7 +1608,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -1991,7 +1991,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -2154,7 +2154,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -2185,7 +2185,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -2231,7 +2231,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
@@ -2263,7 +2263,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-04",
@@ -2292,7 +2292,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-03",
@@ -2357,7 +2357,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-04",
@@ -2389,7 +2389,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-05",
@@ -2441,7 +2441,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "LY-03",
@@ -2503,7 +2503,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1477",
       "finding": "RT-01",
@@ -2537,7 +2537,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1477",
       "finding": "QC-01",
@@ -2579,7 +2579,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-03",
@@ -2645,7 +2645,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-01",
@@ -2679,7 +2679,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1481",
       "finding": "SW-02",
@@ -2731,7 +2731,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1478",
       "finding": "RT-02",
@@ -2783,7 +2783,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1478",
       "finding": "LY-05",
@@ -2919,7 +2919,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "LY-01",
@@ -2978,7 +2978,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "LY-02",
@@ -3101,7 +3101,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "LG-01",
@@ -3180,7 +3180,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-07",
@@ -3213,7 +3213,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-08",
@@ -3241,7 +3241,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "RT-06",
@@ -3285,7 +3285,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QT-01",
@@ -3395,7 +3395,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1479",
       "finding": "LY-04",
@@ -3424,7 +3424,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-02",
@@ -3452,7 +3452,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-07",
@@ -3480,7 +3480,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-08",
@@ -3508,7 +3508,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-09",
@@ -3540,7 +3540,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QC-10",
@@ -3568,7 +3568,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "RT-09",
@@ -3596,7 +3596,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-06",
@@ -3665,7 +3665,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "LY-06",
@@ -3727,7 +3727,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-01",
@@ -3815,7 +3815,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-02",
@@ -3843,7 +3843,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-03",
@@ -3871,7 +3871,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-04",
@@ -3899,7 +3899,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-05",
@@ -3927,7 +3927,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-06",
@@ -3955,7 +3955,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-07",
@@ -3987,7 +3987,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "QS-08",
@@ -4016,7 +4016,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "LG-04",
@@ -4044,7 +4044,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "RT-08",
@@ -4069,7 +4069,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": false,
@@ -4093,7 +4093,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "skill": false,
       "status": "open",
@@ -4130,7 +4130,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "skill": false,
       "status": "open",
@@ -4170,7 +4170,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "skill": false,
       "status": "open"
