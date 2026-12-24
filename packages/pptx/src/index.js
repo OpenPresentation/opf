@@ -4821,7 +4821,9 @@ function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context,
   // column is wide enough for two lines of its name, which then show it whole.
   const flat = angle === 0, pitch = plot.w * frameW / names.length, longest = flat ? Math.max(...names.map(name => measure(name, fontPx))) + fontPx * 0.25 : 0;
   const room = flat ? Math.max(lineHeight, Math.min(longest, inner * (pitch >= fontPx * 2.5 ? 0.5 : 0.4))) : reserve;
-  return {every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
+  // A column wide enough for two lines of its name shows the whole name; in a narrower one PowerPoint cuts a name longer than the room.
+  const cut = (angle === 90 || flat) && pitch < fontPx * 2.5 && names.some(name => measure(name, fontPx) > room);
+  return {cut, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
 }
 
 // The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
@@ -5230,7 +5232,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
-  // Names that stand upright keep it: closer, the "…" of a cut name touches the columns. So does a plot that only shares its height with its siblings' (previewed is false).
+  // Names that stand upright keep it, and cut ones get more: the "…" of a cut name reached 8 px over the axis line at PowerPoint's own gap
+  // (14 px at a third of it, on a 1920 px slide). So does a plot that only shares its height with its siblings' (previewed is false).
   const flatNames = (previewed || layer?.endLabels || layer?.bandLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
     && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
@@ -5250,7 +5253,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
     ...(categoryNames ? {catAxisLabelAngle: categoryNames.angle, catAxisLabelEvery: categoryNames.every} : {}),
-    ...(flatNames ? {catAxisLabelOffset: 0} : {}),
+    ...(flatNames ? {catAxisLabelOffset: 0} : categoryNames?.cut ? {catAxisLabelOffset: 250} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,
