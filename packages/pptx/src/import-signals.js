@@ -236,7 +236,7 @@ export function inheritedTextFormatting(slidePath, archive) {
     context ??= buildContext(slidePath, archive);
     const merged = mergeParagraphLevels(inheritedStyles(shape['p:nvSpPr']?.['p:nvPr']?.['p:ph'], context).flatMap(style => [style?.['a:defPPr'], style?.[`a:lvl${level}pPr`]]));
     const {idx, ...color} = shape['p:style']?.['a:fontRef'] ?? {};
-    return {run: mergeNativeRunProperties(POWERPOINT_TEXT, merged.rpr, Object.keys(color).length ? {'a:solidFill': color} : undefined), align: merged.attrs.algn};
+    return {run: mergeNativeRunProperties(POWERPOINT_TEXT, merged.rpr, Object.keys(color).length ? {'a:solidFill': color} : undefined), align: merged.attrs.algn, ...(merged.bullet ? {bullet: {[merged.bullet.key]: merged.bullet.value}} : {})};
   };
 }
 

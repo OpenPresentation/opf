@@ -49,9 +49,14 @@ assert.deepEqual(kept.slides.map(slide => slide.design?.decoration), [undefined,
 assert.equal(kept.slides[2].shapes, undefined, 'the cover is no shape of its own');
 assert.equal((await fromPptx(file, {arrangement: 'restyle'})).design?.decoration, undefined);
 // PowerPoint's white box with an accent line has the style indexes of its filled one; the colors of the style decide.
-const boxed = xml => first(xml, `<p:sp><p:nvSpPr><p:cNvPr id="904" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="609600" y="4800600"/><a:ext cx="2438400" cy="685800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:style><a:lnRef idx="2"><a:schemeClr val="accent2"/></a:lnRef><a:fillRef idx="1"><a:schemeClr val="lt1"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent2"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="dk1"/></a:fontRef></p:style></p:sp>`);
-edit('ppt/slides/slide1.xml', boxed);
-const box = (await fromPptx(zipSync(foreign))).slides[0].shapes[0];
-assert.deepEqual([box.fill, box.stroke.color], ['light1', 'accent2']);
+const box = (line, fill) => `<p:sp><p:nvSpPr><p:cNvPr id="904" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="609600" y="4800600"/><a:ext cx="2438400" cy="685800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:style><a:lnRef idx="2">${line}</a:lnRef><a:fillRef idx="1"><a:schemeClr val="${fill}"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent2"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="dk1"/></a:fontRef></p:style></p:sp>`;
+const slide1 = strFromU8(foreign['ppt/slides/slide1.xml']);
+const looks = [['<a:schemeClr val="accent2"/>', 'lt1', 'light1', 'accent2'], ['<a:schemeClr val="accent1"><a:shade val="50000"/></a:schemeClr>', 'accent1', undefined, undefined],
+  ['<a:schemeClr val="accent3"><a:shade val="50000"/></a:schemeClr>', 'accent3', 'accent3', {color: 'accent3', darken: 0.5}]];
+for (const [line, fill, ...expected] of looks) {
+  foreign['ppt/slides/slide1.xml'] = strToU8(first(slide1, box(line, fill)));
+  const read = (await fromPptx(zipSync(foreign))).slides[0].shapes[0];
+  assert.deepEqual([read.fill, read.stroke?.color], expected);
+}
 
 console.log('Decoration: preview, one native copy, import and the drawings of a slide master passed.');
