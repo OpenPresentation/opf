@@ -121,7 +121,7 @@ function textProperties(labelColor, font, size) {
   return `<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="${size}">${solidFill(labelColor)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></cx:txPr>`;
 }
 
-const CX_POSITION = Object.freeze({center: 'ctr', 'inside-end': 'inEnd', 'inside-base': 'inBase', 'outside-end': 'outEnd'});
+const CX_POSITION = Object.freeze({center: 'ctr', 'inside-end': 'inEnd', 'inside-base': 'inBase', 'outside-end': 'outEnd', left: 'l', right: 'r'});
 
 // RR-35: an explicit dataLabels option writes the selected content, position and separator for every construct that takes it;
 // `dataLabels: "none"` removes the labels a treemap or funnel carries by default. Without the option the defaults are unchanged.
@@ -261,12 +261,18 @@ function axes(spec, gridColor, text, titles = {}, run = {}, code, hiddenValue = 
 // (the deck's text #29343C) drew yellow or red (pptx3 pass). The treemap keeps its tiles' cx:txPr. So a funnel writes one
 // label color (chartexLabelColor, in the style part and in the series cx:txPr), chosen so that what PowerPoint draws on every bar is core's
 // funnelLabelColor, the color the preview draws there.
-function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, funnelColors, options, sunburst}) {
+function insideLabels(spec, entry, color, {boxLabels, palette, markLabelColor, markLabelBackground, font, textSize, funnelColors, options, sunburst}) {
+  // opf#1641: the labels of a box that core left out, by PowerPoint's own numbering of its points.
+  if (spec.layoutId === 'boxWhisker') return boxLabels && {text: undefined, points: boxLabels.hidden.map(idx => `<cx:dataLabelHidden idx="${idx}"/>`).join('')};
   if (!markLabelColor || (spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel' && spec.layoutId !== 'sunburst')) return undefined;
   if (spec.layoutId === 'sunburst') {
     const field = pointLabelField(options?.dataLabels?.content ?? ['category']);
-    const points = sunburstPoints(sunburst)
-      .map(({idx, fill}) => `<cx:dataLabel idx="${idx}">${pointTextProperties(insideLabelColor(fill, markLabelColor, markLabelBackground), font, textSize, field)}</cx:dataLabel>`).join('');
+    // opf#1733: PowerPoint draws each label white or black by its segment's fill, whatever color the file writes (core funnelLabelColor), and
+    // breaks one longer than its ring inside a word: only the labels core found room for are shown, at the size it chose.
+    const all = sunburstPoints(sunburst), shown = sunburst?.labeled ? all.filter(point => sunburst.labeled.has(point.node)) : all, size = sunburst?.textSize ?? textSize;
+    const points = shown
+      .map(({idx, fill}) => `<cx:dataLabel idx="${idx}">${pointTextProperties(funnelLabelColor(`#${fill}`, markLabelBackground ? `#${markLabelBackground}` : undefined).color.slice(1), font, size, field)}</cx:dataLabel>`).join('')
+      + all.filter(point => !shown.includes(point)).map(({idx}) => `<cx:dataLabelHidden idx="${idx}"/>`).join('');
     return {text: undefined, points};
   }
   if (spec.layoutId === 'funnel') return {text: textProperties(funnelLabel(entry.values, color, {palette, markLabelColor, markLabelBackground, funnelColors}).color, font, textSize)};
@@ -289,7 +295,7 @@ function sunburstPoints(sunburst) {
   paths.forEach((path, row) => {
     path.forEach((index, level) => {
       if (level === sunburst.levels.length - 1 || paths[row - 1]?.[level] !== index) {
-        points.push({idx: points.length, fill: sunburst.fills[index]});
+        points.push({idx: points.length, node: index, fill: sunburst.fills[index]});
       }
     });
   });
@@ -337,7 +343,7 @@ function chartexCaption(caption, {labelColor, font, textSize, rtl}) {
     `<a:p><a:pPr algn="${rtl ? 'r' : 'l'}"><a:defRPr ${props}>${fill}</a:defRPr></a:pPr><a:r><a:rPr lang="en-US" ${props}>${fill}</a:rPr><a:t>${escapeXml(caption)}</a:t></a:r></a:p></cx:rich></cx:tx></cx:title>`;
 }
 
-export function chartexPartXml({spec, series, hasCategories, number, workbookRelId, fill, labelColor, markLabelColor, markLabelBackground, gridColor, font, palette, textSize, options, formats = [], groups = [], waterfall, rtl = false, histogram, numericAxes, funnelColors = 0, sunburst}) {
+export function chartexPartXml({spec, series, hasCategories, number, workbookRelId, fill, labelColor, markLabelColor, markLabelBackground, gridColor, font, palette, textSize, options, formats = [], groups = [], waterfall, boxLabels, rtl = false, histogram, numericAxes, funnelColors = 0, sunburst}) {
   // LH-107: core's waterfall layer applies to the native waterfall only.
   if (spec.layoutId !== 'waterfall') waterfall = undefined;
   // LH-153: the number format of each series' value labels and of the value axis, where the author wrote none: `#,##0` for a series that groups
@@ -381,7 +387,7 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
         .map((pointColor, row) => pointColor ? `<cx:dataPt idx="${row}"><cx:spPr>${solidFill(pointColor)}${connectors ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>` : '').join('');
     // Box whiskers, median lines and mean markers are drawn with the series line; without one PowerPoint used black (native check 2026-09-30).
     const line = spec.layoutId === 'boxWhisker' ? `<a:ln w="9525">${solidFill(labelColor)}</a:ln>` : connectors ? connectorLine(waterfall.connector ?? gridColor) : separator;
-    const inside = insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors, sunburst});
+    const inside = insideLabels(spec, entry, color, {boxLabels, palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors, sunburst});
     return `<cx:series layoutId="${spec.owner ?? spec.layoutId}" uniqueId="${seriesUniqueId(number, index)}">` +
       `<cx:tx><cx:txData><cx:f>Sheet1!$${letter}$1</cx:f><cx:v>${escapeXml(entry.name)}</cx:v></cx:txData></cx:tx>` +
       `<cx:spPr>${solidFill(color)}${line}</cx:spPr>${pointFills}${waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff ? waterfallLabels(waterfall, entry, {labelColor: markLabelColor ?? labelColor, font, textSize, code: labelCodes[index]}) : dataLabels(spec, inside?.text ?? labelText, options, labelCodes[index], inside?.points)}<cx:dataId val="${index}"/>${layoutProperties(spec, entry, hasCategories, histogram)}` +

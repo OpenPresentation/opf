@@ -50,7 +50,8 @@ describe("chart option support table", () => {
     // 0.38: a map labels a region at its label point (no position choice).
     assert.equal(chartOptionSupport({ kind: "map" }).dataLabels.supported, true);
     assert.deepEqual(chartOptionSupport({ kind: "map" }).dataLabels.positions, []);
-    assert.equal(chartOptionSupport({ kind: "box" }).dataLabels.supported, false);
+    assert.deepEqual([...chartOptionSupport({ kind: "box" }).dataLabels.positions], ["left", "right"]);
+    assert.deepEqual([...chartOptionSupport({ kind: "box" }).dataLabels.content], ["value"]);
   });
 
   test("percent labels exist only on pie and doughnut charts", () => {

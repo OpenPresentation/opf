@@ -59,7 +59,8 @@ import {exportedShape, importNativeShape, importNativeConnectors, importOverlayP
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
-import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
+import {restoreUndrawnIcons} from './undrawn-icons.js';
+import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordUndrawnIcons, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
 import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './sections.js';
 import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
@@ -98,9 +99,9 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
+  resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineRangeOpacity, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineRangeOpacity, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -829,6 +830,7 @@ async function readDeck(input, options) {
   settleDefaultLabels(imported, options, statedLabelKeys);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
+  giveUndrawnIconsBack(imported, slideProvenance, restoredGroups, report);
   // Links can come from overlays, and a generated destination must leave room for every restored id.
   slideLinks.assignIds(imported.slides);
   if (imported.design?.theme === undefined) for (const diagnostic of themeDesign.diagnostics) if (diagnostic.code === "theme-unverified") report(diagnostic);
@@ -1058,6 +1060,17 @@ function restoreItemIds(imported, slideProvenance, restoredGroups, report) {
     lost += restoreEntryIds(imported.slides[index], record, {changed: entry.structure !== 'match' || !restoredContent.has(index), taken});
   });
   if (lost) report({code: 'entry-ids-not-restored', path: '', message: `${lost} list item, bullet, timeline event or table row ${lost === 1 ? 'id was' : 'ids were'} not restored: PowerPoint no longer shows the entry ${lost === 1 ? 'it' : 'they'} belonged to (entries were added or removed, or the slide's objects changed), so ${lost === 1 ? 'that entry comes' : 'those entries come'} back without ${lost === 1 ? 'an id' : 'ids'}.`});
+}
+
+// opf#1307: the icons the export did not draw go back on their list items, metrics and blocks, under the same rule as the entry ids.
+function giveUndrawnIconsBack(imported, slideProvenance, restoredGroups, report) {
+  const restoredContent = new Set(restoredGroups.filter(group => group.applied && group.contentPaths).map(group => group.contentPaths.slide));
+  let lost = 0;
+  slideProvenance.forEach((entry, index) => {
+    const record = entry?.record?.undrawnIcons;
+    if (record) lost += restoreUndrawnIcons(imported.slides[index], record, {changed: entry.structure !== 'match' || !restoredContent.has(index)});
+  });
+  if (lost) report({code: 'icons-not-restored', path: '', message: `${lost} ${lost === 1 ? 'icon the export could not draw was' : 'icons the export could not draw were'} not restored: PowerPoint no longer shows the entry or block ${lost === 1 ? 'it' : 'they'} belonged to as it was exported.`});
 }
 
 // SH-05: the overlay shapes and connectors of each slide join it, in the order they were drawn.
@@ -3443,6 +3456,19 @@ async function prepareNativeMeasurements(presentation, options, requests) {
   for (const request of pending) options.nativeMeasurementRequests.add(key(request));
 }
 
+// opf#1307, opf#1328: an icon that does not resolve (no such set or name, a set the caller registered no catalog for, a file nobody read) is
+// missing from the file, so the export says so; core already reports the icons it had no room for (`icon-dropped`). Both kinds are recorded.
+function reportUndrawnIcons(geometry, presentation, slide, slideIndex, context, options) {
+  const path = `slides.${slideIndex}`, undrawn = new Set(geometry.diagnostics.filter(entry => entry.code === 'icon-dropped').map(entry => entry.path.replace(/\.icon\.name$/, '.icon')));
+  for (const {path: iconPath, value} of documentIcons(slide)) {
+    if (parseIconReference(value)?.kind === 'logo' || resolveIcon(presentation, value).ok) continue;
+    const at = path + iconPath.slice('slide'.length), found = resolveIcon(presentation, value, {catalogs: options.catalogs});
+    undrawn.add(at.replace(/\.icon\.name$/, '.icon'));
+    options.onDiagnostic?.({code: found.code ?? 'icon-unloaded', path: at, message: `The icon is not drawn. ${found.message ?? `${value} is not loaded.`}`});
+  }
+  if (undrawn.size) recordUndrawnIcons(context.documentProvenance, slide, slideIndex, iconPath => undrawn.has(`${path}.${iconPath}`));
+}
+
 async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, options) {
   options = {...options, textMeasurement: slideTextMeasurement(presentation, slideIndex, options)};
   const slide = pptx.addSlide();
@@ -3522,6 +3548,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   recordContentTopology(context.documentProvenance, opfSlide, slideIndex, nativeBody ? geometry.items.map(item => { const plan = nativePlans.find(plan => plan.item === item); return plan ? {...item, box: plan.box, text: undefined} : item; }) : geometry.items);
   recordOverlays(context.documentProvenance, authoredSlide, slideIndex);
   recordEntryIds(context.documentProvenance, opfSlide, slideIndex);
+  reportUndrawnIcons(geometry, presentation, opfSlide, slideIndex, context, options);
   // Paint order, as in the preview (FA-22 contract): canvas color, the background picture and its overlay, design.watermark,
   // the logo, then the items in core's order: the headings, the placed image blocks at their bands, then the flowed body.
   if (geometry.backgroundImage) await addBackgroundImage(slide, presentation, geometry.backgroundImage, slideIndex, slideContext, context, options);
@@ -4885,10 +4912,10 @@ async function addLogo(slide, presentation, logo, slideIndex, slideContext, cont
 // density call the same function with the same inputs, so the axis core composed matches the text drawn. The export writes the size in hundredths
 // of a point (DrawingML `sz`) on core's 0.01 pt grid, as core composes every font size (RR-16): the request rounds down, never below the
 // grid-rounded floor (core `gridFontSize`, `snapFontSizeUp(floor)` against `snapFontSizeDown(request)`).
-function chartTextHundredths(context, region) {
+function chartTextHundredths(context, region, size) {
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const floor = context.composition?.minFontSizePx ?? 16;
-  const px = coreChartTextSize({width: region.w * 96, height: region.h * 96, scale, minFontSizePx: floor});
+  const px = size ?? coreChartTextSize({width: region.w * 96, height: region.h * 96, scale, minFontSizePx: floor});
   return Math.max(Math.ceil(floor * scale * 75 - 1e-6), Math.floor(px * scale * 75 + 1e-6));
 }
 
@@ -4976,8 +5003,14 @@ function previewPlot(chart, chartData, layer, valueAxis, region, {scale, seconda
   // preview's plot of a bar chart with options, keeps none).
   // (An outer plot area written below a header row is replaced by the preview's plot all the same, opf#1492: Keynote reads a manual box as the
   // inner plot, and cuts the category names of a chart left on the outer box.)
-  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(secondaryValueAxis ? {secondaryValueAxis} : {}), ...(layer ? {layer} : {})}, {...geometry, box});
+  // opf#1904: a stock chart has the plot of a line chart without a legend (its four series are one candlestick).
+  const inset = barInset ?? chartPlotInset(chartData.spec.stock ? {...chart, type: 'line', legend: chart.legend ?? 'none'} : chart, data, {valueAxis, ...(secondaryValueAxis ? {secondaryValueAxis} : {}), ...(layer ? {layer} : {})}, {...geometry, box});
   if (!inset) return undefined;
+  return innerPlot(inset, box);
+}
+
+// An inset from the chart's box as the plot area's manual layout (layoutTarget inner, fractions of the chart frame).
+function innerPlot(inset, box) {
   const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
   const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
   if (!(right > left && bottom > top)) return undefined;
@@ -5035,20 +5068,27 @@ function comboLabels(chart, chartData, {content, separator}, plot, region, {valu
   });
 }
 
-// opf#1734: the bubble scale with which PowerPoint draws the preview's bubbles. The preview sizes them by its plot, PowerPoint by the chart's
-// frame, which made them about 15% larger there.
-function bubbleScale(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
+// opf#1904: the plot of a scatter, bubble or radar chart as the preview lays it out, an inset from the chart's box in pixels. A radar's is
+// the square around its web.
+function ownPlotInset(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok) return undefined;
   const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
   const language = chartNumberLanguage(chart, deckLanguage);
-  const names = chartData.series.slice(1).map(entry => String(entry.name ?? ''));
-  const inset = chartXyPlotInset(chart, data, names, {valueAxis, ...(layer ? {layer} : {})}, {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})});
+  const geometry = {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
+  if (chartData.spec.radarStyle) return chartRadarPlotInset(chart, data, layer, geometry);
+  return chartXyPlotInset(chart, data, chartData.series.slice(1).map(entry => String(entry.name ?? '')), {valueAxis, ...(layer ? {layer} : {})}, geometry);
+}
+
+// opf#1734: the bubble scale with which PowerPoint draws the preview's bubbles. The preview sizes them by its plot, PowerPoint by the chart's
+// frame, which made them about 15% larger there.
+function bubbleScale(chart, chartData, layer, valueAxis, region, tools) {
+  const inset = ownPlotInset(chart, chartData, layer, valueAxis, region, tools), width = region.w * 96, height = region.h * 96;
   if (!inset) return undefined;
-  const [radius] = chartBubbleRadii(undefined, 1, box.width - inset.left - inset.right, box.height - inset.top - inset.bottom);
-  return chartBubbleExportScale(radius * 2, box.width, box.height);
+  const [radius] = chartBubbleRadii(undefined, 1, width - inset.left - inset.right, height - inset.top - inset.bottom);
+  return chartBubbleExportScale(radius * 2, width, height);
 }
 
 // opf#1430: a pie's or doughnut's plot area is the square the preview draws it in (layoutTarget inner), as a doughnut's and a pie's beside
@@ -5288,14 +5328,17 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // accent for the named segments and the muted color for the rest (core chartSunburstColors), as the preview draws them.
     const sunburst = chartData.chartex.layoutId === 'sunburst' ? (() => {
       const levels = chartData.levels ?? [series[0]?.labels ?? []];
+      // opf#1733: core's labels that fit their segments and their size (layer.sunburst).
+      const fitted = chartLayout?.layer?.sunburst;
       const plan = chartSunburstPlan(levels[0], levels.slice(1), (series[0]?.values ?? []).map(chartNumber));
       const names = chartOptions.highlight?.categories ?? [];
       const marked = chartSunburstHighlight(plan, names);
       const surface = `#${normalizeHex(panelFill).slice(0, 6)}`;
       const colors = marked ? coreChartHighlightColors(surface, highlightPrimary, `#${markLabelColor}`, highlightAuthored) : undefined;
-      return {levels, plan, fills: chartSunburstColors(plan, palette, surface, marked ? {marked, accent: colors.accent, muted: colors.muted} : undefined).map((hex) => hex.slice(1))};
+      return {levels, plan, fills: chartSunburstColors(plan, palette, surface, marked ? {marked, accent: colors.accent, muted: colors.muted} : undefined).map((hex) => hex.slice(1)),
+        ...(fitted ? {labeled: new Set(fitted.labels.map(entry => entry.node)), textSize: chartTextHundredths(context, region, fitted.fontSizePx)} : {})};
     })() : undefined;
-    context.chartex.set(objectName, {path, frame: region, spec: chartData.chartex, series, hasCategories: chartData.hasCategories, ...(sunburst ? {sunburst} : {}), fill, labelColor, markLabelColor, markLabelBackground: normalizeHex(`#${context.colors.background}`), gridColor, font: context.fonts.body, palette, textSize, options: chartOptions, ...(histogram ? {histogram} : {}), ...(chartLayout?.layer?.numericAxes ? {numericAxes: chartLayout.layer.numericAxes} : {}), ...(numberFormats ? {formats: numberFormats.series, groups: numberFormats.groups} : {}), ...(waterfallInfo ? {waterfall: waterfallInfo, rtl: context.direction === 'rtl'} : {}), ...(chartData.chartex?.layoutId === 'funnel' && funnelPointColorCount(chart) > 1 ? {funnelColors: funnelPointColorCount(chart)} : {})});
+    context.chartex.set(objectName, {path, frame: region, spec: chartData.chartex, series, hasCategories: chartData.hasCategories, ...(sunburst ? {sunburst} : {}), ...(chartLayout?.layer?.boxLabels ? {boxLabels: chartLayout.layer.boxLabels} : {}), fill, labelColor, markLabelColor, markLabelBackground: normalizeHex(`#${context.colors.background}`), gridColor, font: context.fonts.body, palette, textSize, options: chartOptions, ...(histogram ? {histogram} : {}), ...(chartLayout?.layer?.numericAxes ? {numericAxes: chartLayout.layer.numericAxes} : {}), ...(numberFormats ? {formats: numberFormats.series, groups: numberFormats.groups} : {}), ...(waterfallInfo ? {waterfall: waterfallInfo, rtl: context.direction === 'rtl'} : {}), ...(chartData.chartex?.layoutId === 'funnel' && funnelPointColorCount(chart) > 1 ? {funnelColors: funnelPointColorCount(chart)} : {})});
     // DD-31 (opf#1628): PowerPoint draws a funnel label white on a dark bar and dark on a light one, whatever the file writes (chartex.js
     // funnelLabel); a stage on which that label reads under 4.5:1 (only a color the deck writes) is reported (funnel-label-contrast, info), as the preview does.
     if (chartData.chartex.layoutId === 'funnel' && !chartOptions.dataLabelsOff) {
@@ -5349,6 +5392,12 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // (A Pareto chart drawn as a combo keeps its own axes, which core does not compose.)
   else if (!layerXml.layout.plot?.target && chartData.combo && !chartData.paretoCombo && chartLayout?.valueAxis) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout.valueAxis, region, {scale, secondaryValueAxis: chartLayout.secondaryValueAxis, context, options, presentation});
+    if (plotBox) layerXml.layout.plot = plotBox;
+  }
+  // opf#1904: so have a scatter, bubble and radar chart (and a stock chart above), whose automatic plot PowerPoint sized itself, 3 to 17 px off the preview's.
+  else if (!layerXml.layout.plot?.target && (chartData.spec.radarStyle || chartData.type === 'scatter')) {
+    const inset = ownPlotInset(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
+    const plotBox = inset && innerPlot(inset, {width: region.w * 96, height: region.h * 96});
     if (plotBox) layerXml.layout.plot = plotBox;
   }
   // opf#1430: a pie or doughnut has the preview's square (circularPlot).

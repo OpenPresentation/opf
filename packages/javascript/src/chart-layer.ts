@@ -25,6 +25,8 @@ import type {ChartLayerFocus} from './chart-focus.js';
 import type {ChartLayerRows} from './chart-rows.js';
 import type {ChartLayerDoughnut, ChartLayerReferences, ChartLayerStack, ChartLayerValueList, ChartLayerWaterfall} from './chart-marks.js';
 import type {ChartLayerHistogram} from './chart-histogram.js';
+import type {ChartLayerBoxLabels} from './chart-box.js';
+import type {ChartLayerSunburst} from './chart-sunburst-labels.js';
 import type {ChartNumericAxes} from './chart-numeric-axes.js';
 import {chartRadarLayout, type ChartLayerRadar} from './chart-radar.js';
 
@@ -132,6 +134,10 @@ export interface ChartLayer {
   references?: ChartLayerReferences;
   /** LH-160: a histogram's bin count and edge decimals, and whether its data labels fit (chart-histogram.ts). */
   histogram?: ChartLayerHistogram;
+  /** opf#1733: a sunburst's label size and the labels that fit their segments (chart-sunburst-labels.ts). */
+  sunburst?: ChartLayerSunburst;
+  /** opf#1641: the value labels of a box-and-whisker chart (chart-box.ts). */
+  boxLabels?: ChartLayerBoxLabels;
   /** RR-105: a radar's legend placement and value axis (chart-radar.ts). */
   radar?: ChartLayerRadar;
 }

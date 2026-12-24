@@ -312,7 +312,7 @@ export function chartTargetFor(typeId) {
 // ---------------------------------------------------------------------------
 // Import (chartex)
 
-const CX_POSITION_BACK = Object.freeze({ctr: 'center', inEnd: 'inside-end', inBase: 'inside-base', outEnd: 'outside-end'});
+const CX_POSITION_BACK = Object.freeze({ctr: 'center', inEnd: 'inside-end', inBase: 'inside-base', outEnd: 'outside-end', l: 'left', r: 'right'});
 const cxFlag = value => value === '1' || value === 'true' || value === true || value === 1;
 
 function axisTitleText(axis) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   resolveChartData, resolveChartOptions, chartOptionTarget, chartValueAxis, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors,
-  chartSunburstTint, CHART_SUNBURST_TINT_MAX, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH
+  chartSunburstHole, chartSunburstLabelRotation, chartSunburstLabels, chartSunburstTint, CHART_SUNBURST_TINT_MAX, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH
 } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
@@ -115,4 +115,24 @@ test('sunburst: an empty deeper cell ends a path, an empty category is not drawn
   assert.deepEqual(plan.nodes.map((node) => node.path.join('/')), ['A', 'A/x', 'A/x/deep', 'B', 'B/z']);
   assert.equal(plan.total, 4);
   assert.equal(plan.nodes[3].end - plan.nodes[3].start, 0, 'a negative value takes no angle');
+});
+
+test('sunburst: the hole is as deep as a ring, siblings run from the largest to the smallest, and labels follow the radius (opf#1733)', () => {
+  for (const depth of [1, 2, 3, 4]) assert.ok(Math.abs(chartSunburstHole(depth) - 1 / (depth + 1)) < 1e-12);
+  const plan = chartSunburstPlan(['A', 'B', 'C', 'D'], [], [10, 40, 10, 20]);
+  assert.deepEqual([...plan.nodes].sort((a, b) => a.start - b.start).map((node) => node.name), ['B', 'D', 'A', 'C'], 'largest first, equals in row order');
+  assert.deepEqual(plan.nodes.map((node) => node.branch), [0, 1, 2, 3], 'the colors keep the row order');
+  assert.equal(chartSunburstLabelRotation({ start: 0, end: 0.5 }), 0);
+  assert.equal(chartSunburstLabelRotation({ start: 0, end: 0.25 }), -45);
+  assert.equal(chartSunburstLabelRotation({ start: 0.5, end: 0.75 }), -45, 'turned the right way up on the left half');
+});
+
+test('sunburst labels: a label that is longer than its ring or wider than its segment is left out, never broken inside a word (opf#1733)', () => {
+  const chart = { type: 'sunburst', data: { columns: ['Site', 'Unit', 'Cost'], rows: [['South pier', 'Office', 90], ['South pier', 'Incomprehensibilities', 60], ['Depot', 'Tiny', 1]] } };
+  const layer = (value) => chartSunburstLabels(value, resolveChartData(value), { box: { x: 0, y: 0, width: 600, height: 400 }, scale: 1, measure: (text, size) => text.length * size * 0.5 });
+  const { fontSizePx, labels } = layer(chart);
+  assert.ok(fontSizePx >= 16 && fontSizePx <= 20);
+  assert.deepEqual(labels.map((label) => label.lines), [['South', 'pier'], ['Office']]);
+  assert.equal(layer({ ...chart, dataLabels: 'none' }), undefined);
+  assert.equal(layer({ type: 'treemap', data: chart.data }), undefined);
 });

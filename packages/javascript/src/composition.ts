@@ -30,6 +30,8 @@ import {chartSlideFocus,slideFocusSources,tableHighlightRows,tableSlideFocus,typ
 import {chartDoughnut,restackForRows,chartStack,chartReferences,chartValueList,chartWaterfall,horizontalBarPlot,placeReferences,refreshChartMarks} from './chart-marks.js';
 import {chartReferenceSources} from './chart-references.js';
 import {chartHistogram} from './chart-histogram.js';
+import {chartBoxLabels} from './chart-box.js';
+import {chartSunburstLabels} from './chart-sunburst-labels.js';
 import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
@@ -11597,8 +11599,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-160: a histogram's bin count, edge decimals and whether its value labels fit (chart-histogram.ts).
       const histogram = chartHistogram(drawn.chart, drawn.data, geometry);
       if (histogram) layer = {...layer, histogram};
+      // opf#1733: the labels of a sunburst that fit their segments, and their size (chart-sunburst-labels.ts).
+      const sunburst = chartSunburstLabels(drawn.chart, drawn.data, geometry);
+      if (sunburst) layer = {...layer, sunburst};
       const numericAxes = chartNumericAxes(drawn.chart, drawn.data, geometry, layer);
       if (numericAxes) layer = {...layer, numericAxes};
+      // opf#1641: the value labels of a box-and-whisker chart that stand clear of each other (chart-box.ts).
+      const boxLabels = chartBoxLabels(drawn.chart, drawn.data, layer, geometry);
+      if (boxLabels) layer = {...layer, boxLabels};
       // LH-107 with LH-113: one emphasis per chart. A waterfall in its role colors (totals strong, gains in the accent, losses gray) has
       // that as its emphasis, so it takes no focus from the slide's texts (neither engine would draw one on its bars).
       if (waterfall?.waterfall.colors && layer?.focus) { const {focus: _focus, ...rest} = layer; layer = rest; }
@@ -16539,7 +16547,7 @@ export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptio
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
-export {chartPlotInset,chartXyPlotInset,shareSiblingPlots,categoryLabelLines,categoryLabelPlan,categoryLabelWidth} from './chart-plot.js';
+export {chartPlotInset,chartRadarPlotInset,chartXyPlotInset,shareSiblingPlots,categoryLabelLines,categoryLabelPlan,categoryLabelWidth} from './chart-plot.js';
 export {chartCircleSquare,horizontalBarPlot} from './chart-marks.js';
 export {chartDoughnut,restackForRows,chartWaterfall,waterfallRoles,waterfallLabelText,waterfallSignedFormat,chartValueList,chartStack,placeStackNames,chartReferences,placeReferences,refreshChartMarks,CHART_VALUE_LIST_MAX_ROWS,CHART_VALUE_LIST_SMALL_SLICE} from './chart-marks.js';
 export type {ChartLayerDoughnut,WaterfallRole,ChartLayerWaterfall,ChartValueListRow,ChartValueListHole,ChartLayerValueList,ChartStackName,ChartStackEnd,ChartLayerStack,ChartReferenceLine,ChartLayerReferences} from './chart-marks.js';
@@ -16559,7 +16567,9 @@ export {columnValueLabel} from './chart-layer.js';
 export type {ChartAreaLabel,ChartAreaLabelSpan} from './chart-area-labels.js';
 export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE,chartBubbleExportScale} from './chart-bubble.js';
 export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarAxis,chartErrorBarStroke,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
-export {CHART_SUNBURST_HOLE,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
+export {chartBoxLabels,chartBoxStatistics,type ChartBoxLabel,type ChartBoxStatistics,type ChartLayerBoxLabels} from './chart-box.js';
+export {chartSunburstLabels,chartSunburstLabelRotation,type ChartLayerSunburst,type ChartSunburstLabel} from './chart-sunburst-labels.js';
+export {chartSunburstHole,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
 export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
 export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChartErrorBars} from './chart-error-bars.js';
 export type {ChartNumericAxes} from './chart-numeric-axes.js';

@@ -135,6 +135,8 @@ const STACKED_POSITIONS: readonly ChartLabelPosition[] = ['center', 'inside-end'
 const POINT_POSITIONS: readonly ChartLabelPosition[] = ['above', 'below', 'left', 'right', 'center'];
 const PIE_POSITIONS: readonly ChartLabelPosition[] = ['center', 'inside-end', 'outside-end'];
 const NONE: readonly ChartLabelPosition[] = [];
+const SIDE_POSITIONS: readonly ChartLabelPosition[] = ['left', 'right'];
+const VALUE_ONLY: readonly ChartLabelContent[] = ['value'];
 const VALUE_CATEGORY: readonly ChartLabelContent[] = ['category', 'value'];
 const ALL_CONTENT: readonly ChartLabelContent[] = ['category', 'value', 'percent'];
 
@@ -178,6 +180,8 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
     case 'histogram':
     case 'pareto':
     case 'waterfall': return {...none, positions: END_POSITIONS, defaultPosition: 'outside-end'};
+    // opf#1641: the values of a box, beside it (core chart-box.ts keeps those that stand clear of each other).
+    case 'box': return {...none, content: VALUE_ONLY, positions: SIDE_POSITIONS, defaultPosition: 'right'};
     default: return {...none, supported: false, content: []};
   }
 }

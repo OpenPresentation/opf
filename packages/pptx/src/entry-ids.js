@@ -22,7 +22,7 @@ const MAX_ID = 256;
 const FIELDS = ['items', 'bullets', 'events', 'rows'];
 
 // 32-bit FNV-1a as 8 hex digits. Change detection, not security.
-function fingerprint(text) {
+export function fingerprint(text) {
   let h = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) { h ^= text.charCodeAt(index); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
@@ -41,7 +41,7 @@ function cellText(cell) {
 }
 
 /** What an entry said, as the matcher compares it. */
-function entryText(field, entry) {
+export function entryText(field, entry) {
   if (field === 'rows') return (Array.isArray(entry) ? entry : object(entry) && Array.isArray(entry.cells) ? entry.cells : []).map(cellText).join('\t');
   if (field === 'events') return object(entry) ? [entry.when, entry.what, entry.description].map(value => squash(runsText(value))).join('\n') : '';
   if (object(entry)) return `${squash(runsText(entry.text))}\n${squash(runsText(entry.description))}`;
@@ -56,7 +56,7 @@ const entriesOf = (node, field) => {
   return Array.isArray(timeline) ? timeline : object(timeline) && Array.isArray(timeline.events) ? timeline.events : undefined;
 };
 
-const payloadAt = (slide, path) => {
+export const payloadAt = (slide, path) => {
   let node = slide;
   if (path === '') return node;
   const tokens = path.split('.');
