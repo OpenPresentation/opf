@@ -98,7 +98,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -1339,6 +1339,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       for (const tone of ['dark', 'light']) if (isScrimName(name, toneScrimName(opfSlide, tone))) { images.consumedShapes.add(index); toned = {...imageBackground, appearance: tone}; }
     });
   }
+  // opf#1783: so are its scrims over a gradient background.
+  if (imageBackground?.type === 'gradient') nativeContext.shapes.forEach((shape, index) => {
+    const name = shape['p:nvSpPr']?.['p:cNvPr']?.name;
+    if (typeof name === 'string' && isScrimName(name, scrimName(`slides.${slideIndex}`))) images.consumedShapes.add(index);
+  });
   if (toned) slide.design = {background: toned};
   // RR-96: a slide's own color map override (accents included) is its variant. An override that is the master's map imports nothing, one that is
   // the default map on a dark master is the explicit `light1`.
@@ -3436,6 +3441,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // Paint order, as in the preview (FA-22 contract): canvas color, the background picture and its overlay, design.watermark,
   // the logo, then the items in core's order: the headings, the placed image blocks at their bands, then the flowed body.
   if (geometry.backgroundImage) await addBackgroundImage(slide, presentation, geometry.backgroundImage, slideIndex, slideContext, context, options);
+  // opf#1783: core's automatic scrims over a gradient no chart text reads on.
+  addScrims(slide, geometry.backgroundScrims, scrimName(`slides.${slideIndex}`), slideIndex, context);
   // RR-34: a captioned image's caption band follows its picture as tagged text boxes linked to the picture by name.
   const drawImage = async (item, itemContext) => {
     const name = await addImageItem(slide, presentation, item, slideIndex, itemContext, options);
@@ -3584,7 +3591,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     // chartTextColor) and adjust shades its authored colors against all of them (or keeps them as written on a picture it cannot measure).
     const chartBackdrop = isChart ? chartItemBackdrop(item, surfaceBackdrop, slideChartText) : undefined;
     const baseContext = item.blockSurface !== undefined ? surfaceContexts[item.blockSurface] ?? slideContext : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
-    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartBackdrop} : baseContext;
+    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartTextBackdrop(item, chartBackdrop, geometry.backgroundScrims ?? geometry.backgroundImage?.scrims)} : baseContext;
     if (item.emphasis && emphasisContext && !emphasisDrawn) {
       emphasisDrawn = true;
       const {box, radius, path: emphasisPath} = geometry.emphasis;
@@ -4634,12 +4641,17 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   // slide's variant once scheme colors are written), whose fill packaging turns into a linear gradient with alpha stops (attachScrims)
   // unless it is a band of one opacity. It replaces RR-96's 40% scrim of a picture that names its tone, whose name it keeps.
   const tone = isPlainObject(authored) ? authored.appearance : undefined;
-  if (!background.overlay) (background.scrims ?? []).forEach((scrim, index) => {
-    const base = tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), name = index ? `${base} ${index + 1}` : base;
+  if (!background.overlay) addScrims(slide, background.scrims, tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), slideIndex, context);
+  if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
+}
+
+// One native rectangle per scrim, beneath the content.
+function addScrims(slide, scrims, base, slideIndex, context) {
+  (scrims ?? []).forEach((scrim, index) => {
+    const name = index ? `${base} ${index + 1}` : base;
     slide.addShape('rect', { x: scrim.box.x / 96, y: scrim.box.y / 96, w: scrim.box.width / 96, h: scrim.box.height / 96, objectName: name, fill: { color: normalizeHex(scrim.color), transparency: Math.round(100 - scrim.opacity * 100) }, line: { type: 'none' } });
     if (scrim.stops.some(stop => stop.opacity !== scrim.opacity)) (context.scrims[`ppt/slides/slide${slideIndex + 1}.xml`] ??= new Map()).set(name, scrim);
   });
-  if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
 }
 
 // LH-139: the first slide that draws the deck's own picture background (not a slide's) is the media the slide master's picture fill reuses.
