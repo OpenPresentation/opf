@@ -1,56 +1,56 @@
 {
   "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated.",
   "entries": {
-    "browser": 852109,
-    "composition": 439612,
-    "convert": 730398,
+    "browser": 852386,
+    "composition": 440142,
+    "convert": 730644,
     "data": 27749,
-    "deck": 768411,
+    "deck": 768672,
     "diagram-engine-eager": 302116,
     "diagram-engine-lazy": 11758,
     "diff": 6251,
     "font-policy": 16292,
-    "format": 110123,
-    "ids": 712568,
-    "markdown": 764369,
-    "pagination": 715469,
-    "patch": 710662,
-    "precompiled": 306984,
-    "schema": 142346,
-    "schema-engine-ajv": 182955,
-    "schema-engine-precompiled": 307020,
-    "schemas": 137468,
+    "format": 110241,
+    "ids": 712732,
+    "markdown": 764523,
+    "pagination": 715712,
+    "patch": 710773,
+    "precompiled": 307249,
+    "schema": 142469,
+    "schema-engine-ajv": 183074,
+    "schema-engine-precompiled": 307276,
+    "schemas": 137586,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 156,
     "shape-geometry": 36545,
-    "source": 291582,
+    "source": 291698,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 710398,
-    "yaml": 747714
+    "validator": 710586,
+    "yaml": 747965
   },
   "measured": {
     "browser": {
-      "minified": 2546704,
-      "gzip": 827290
+      "minified": 2547764,
+      "gzip": 827559
     },
     "composition": {
-      "minified": 1205769,
-      "gzip": 426807
+      "minified": 1207010,
+      "gzip": 427322
     },
     "convert": {
-      "minified": 2161948,
-      "gzip": 709124
+      "minified": 2162999,
+      "gzip": 709363
     },
     "data": {
       "minified": 82291,
       "gzip": 26940
     },
     "deck": {
-      "minified": 2279675,
-      "gzip": 746030
+      "minified": 2280727,
+      "gzip": 746283
     },
     "diagram-engine-eager": {
       "minified": 778310,
@@ -65,8 +65,8 @@
       "gzip": 6068
     },
     "docs": {
-      "minified": 2059158,
-      "gzip": 676987
+      "minified": 2060165,
+      "gzip": 677349
     },
     "examples": {
       "minified": 2128215,
@@ -77,48 +77,48 @@
       "gzip": 15817
     },
     "format": {
-      "minified": 383806,
-      "gzip": 106915
+      "minified": 384452,
+      "gzip": 107030
     },
     "ids": {
-      "minified": 2113869,
-      "gzip": 691813
+      "minified": 2114921,
+      "gzip": 691972
     },
     "markdown": {
-      "minified": 2268100,
-      "gzip": 742105
+      "minified": 2269152,
+      "gzip": 742255
     },
     "pagination": {
-      "minified": 2121513,
-      "gzip": 694630
+      "minified": 2122564,
+      "gzip": 694866
     },
     "patch": {
-      "minified": 2109130,
-      "gzip": 689963
+      "minified": 2110182,
+      "gzip": 690070
     },
     "precompiled": {
-      "minified": 1882722,
-      "gzip": 298042
+      "minified": 1884251,
+      "gzip": 298300
     },
     "repo-readme": {
       "minified": 25778,
       "gzip": 9004
     },
     "schema": {
-      "minified": 506408,
-      "gzip": 138200
+      "minified": 507054,
+      "gzip": 138319
     },
     "schema-engine-ajv": {
-      "minified": 643447,
-      "gzip": 177626
+      "minified": 644093,
+      "gzip": 177741
     },
     "schema-engine-precompiled": {
-      "minified": 1882769,
-      "gzip": 298077
+      "minified": 1884298,
+      "gzip": 298326
     },
     "schemas": {
-      "minified": 494454,
-      "gzip": 133464
+      "minified": 495100,
+      "gzip": 133578
     },
     "shape-catalog": {
       "minified": 12018,
@@ -137,8 +137,8 @@
       "gzip": 35480
     },
     "source": {
-      "minified": 967653,
-      "gzip": 283089
+      "minified": 968299,
+      "gzip": 283201
     },
     "spec-files": {
       "minified": 5164,
@@ -153,12 +153,12 @@
       "gzip": 20
     },
     "validator": {
-      "minified": 2106895,
-      "gzip": 689706
+      "minified": 2107947,
+      "gzip": 689889
     },
     "yaml": {
-      "minified": 2221067,
-      "gzip": 725935
+      "minified": 2222117,
+      "gzip": 726179
     }
   }
 }

@@ -4947,6 +4947,8 @@ export type ListText = string | readonly (string | RichTextRun)[];
 export type ListValue = ListText | {text:ListText; description?:ListText; level?:number; start?:number; bullet?:'none'};
 export interface ListEntryLayout {
   index:number; level:number; textPath?:string; descriptionPath?:string;
+  /** The entry's own `bullet: "none"`: it draws no bullet and no number, whatever its list draws. */
+  plain?:true;
   value:ListText; descriptionValue?:ListText;
   text:RichTextFit; description?:RichTextFit;
   textBox:LayoutBox; descriptionBox?:LayoutBox;
@@ -5400,7 +5402,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       const paint=number?numberPaint(number):own?bulletPaint:undefined;
       const marker={text:number&&!badge?number.text:own?own.text:'',x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:own?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(labelStyle(item),options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(none?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint&&!none?{paint}:{})};
       if(numberChip)bottom=Math.max(bottom,numberChip.chip.cy+numberChip.chip.diameter/2);
-      entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(badge?{badge}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),...(iconChip?{icon:iconChip}:{}),...(options.pairs==='term'&&described?{accent:true as const}:{}),...(item.direction?{direction:item.direction}:{})});
+      entries.push({index:item.index,level:item.level,...(item.plain?{plain:true as const}:{}),value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(badge?{badge}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),...(iconChip?{icon:iconChip}:{}),...(options.pairs==='term'&&described?{accent:true as const}:{}),...(item.direction?{direction:item.direction}:{})});
       y=bottom;
     }
     const height=y-box.y;
@@ -5503,7 +5505,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       const marker={text:number&&!badged?number.text:own?own.text:unmarked?'':bulletText(item.level),x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:bulleted?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(style,options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(unmarked?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint?{paint}:{})},side=fontSize*PICTURE_BULLET_SCALE;
       const badge=badged&&number?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter,label:listNumberLabel(number,options.language),fontSize}:undefined;
       const icon=over?{cx:rtl?box.x+box.width-over/2:box.x+over/2,cy:overTop+over/2,diameter:over}:iconed&&drawsIcon(item)?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter:ownChip}:undefined;
-      entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(heading?{heading:true as const}:{}),...(badge?{badge}:{}),...(icon?{icon}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),
+      entries.push({index:item.index,level:item.level,...(item.plain?{plain:true as const}:{}),value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(heading?{heading:true as const}:{}),...(badge?{badge}:{}),...(icon?{icon}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),
         ...(item.direction?{direction:item.direction}:{}),
         ...(options.bulletImage&&!number&&!unmarked?{bulletImage:options.bulletImage,bulletBox:{x:rtl?marker.x-side:marker.x,y:marker.y-side,width:side,height:side}}:{})});
       // RR-105: a nested entry of an icon list stays close under its entry; the gap above the next chip row is the chips' gap.

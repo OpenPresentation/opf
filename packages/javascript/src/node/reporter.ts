@@ -241,7 +241,6 @@ const HELP: Record<string, string> = {
 	"unsupported-image-crop": "The full image was imported without PowerPoint's crop, which OPF cannot express. Crop the image file itself if only part of it should show.",
 	"invalid-svg-image": "The SVG could not be read (the message says why). Replace it with a valid SVG; on import, the picture's PNG fallback stands in for it where the file has one.",
 	"svg-sanitized": "Nothing needs to change unless the SVG needs the removed parts (scripts, external references): redraw it without them.",
-	"mixed-body-paragraphs": "Make every paragraph of the body bulleted, or none, to import it as a list or plain text; the text was kept as list entries.",
 	"math-equation-flattened": "The equation's fallback text was imported as plain text, because OPF has no equation model. Retype it as text, or use a picture of it in an image block.",
 	"numbering-mixed": "The list mixes numbered and other paragraphs, so it imports as bullets. Number every paragraph of the list in PowerPoint to import it as a numbered list.",
 	"numbering-scheme-adapted": "Use an arabic, letter or roman numbering scheme in PowerPoint; the others import as arabic with a period.",
