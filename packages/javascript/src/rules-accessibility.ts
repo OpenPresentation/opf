@@ -1,4 +1,4 @@
-import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
+import { blockSurfaceLayers, chartItemBackdrop, chartTextBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
 import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
 import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, textInkBox } from './composition.js';
@@ -84,7 +84,10 @@ function slideBackdrop(context: RuleSlide, box?: { x: number; y: number; width: 
 		const band = edge && overlaps(reach, edge.box) ? { color: resolveTextColor(edge.color, design, '#000000') ?? '#000000', opacity: edge.opacity, whole: within(reach, edge.box) } : undefined;
 		return backdropColors({ kind: 'image', opacity: image.opacity ?? 1, base: '#FFFFFF' }, box, design.dimensions, { overlay, ...(scrim?.grays ? { grays: scrim.grays } : {}), ...(duotone ? { duotone } : {}), ...(band ? { band } : {}) });
 	}
-	return backdropColors(design.backdrop, box, design.dimensions);
+	const under = backdropColors(design.backdrop, box, design.dimensions);
+	// opf#1783: core's automatic scrim over a gradient, over the text region it covers at full opacity.
+	const scrim = box ? composition?.backgroundScrims?.find((entry) => within(box, entry.text)) : undefined;
+	return scrim ? { ...under, colors: under.colors.map((color) => blend(scrim.color, color, scrim.opacity)) } : under;
 }
 
 /**
@@ -228,7 +231,7 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	// FR-20 (release lead, 2026-12-19): what the chart's text stands on, as the engines choose its color (core chartTextColor): every color of
 	// its surface, else of the slide background (slideChartText); on a card or the emphasis surface the one fill.
 	const surfaceBackdrop = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.backdrop : undefined;
-	const textBackdrop = chartItemBackdrop(item, surfaceBackdrop, slideChartText(context));
+	const textBackdrop = chartTextBackdrop(item, chartItemBackdrop(item, surfaceBackdrop, slideChartText(context)), composition?.backgroundScrims ?? composition?.backgroundImage?.scrims);
 	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text, [neutral]);
 	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
 	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
