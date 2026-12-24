@@ -51,7 +51,7 @@ test("an unchanged candidate draws every existing record the same and needs only
   assert.deepEqual(minimumBump({ fragments: [], stability: result }), { bump: "patch", reasons: [] });
 });
 
-test("an undeclared drawing change fails; declaring it passes and forces a minor train", async () => {
+test("an undeclared drawing change fails; declaring it passes and a patch may ship it", async () => {
   const result = await compareReleases(baseline, release("0.26.1", moveTwoColumn), engines);
   assert.deepEqual(result.kinds.layouts.changed.map((change) => change.id), ["two-column"]);
   const undeclared = judge(result, []);
@@ -64,10 +64,10 @@ test("an undeclared drawing change fails; declaring it passes and forces a minor
   const declared = judge(result, [declaredBy]);
   assert.equal(declared.ok, true, declared.problems.join("\n"));
   assert.deepEqual(declared.stale, []);
-  const bump = minimumBump({ fragments: [declaredBy], stability: result });
-  assert.equal(bump.bump, "minor");
-  assert.match(bump.reasons.join(), /declared drawing change: layouts:two-column/);
-  assert.equal(minimumBump({ fragments: [declaredBy] }).bump, "minor", "the declaration alone is enough when the comparison did not run");
+  assert.deepEqual(minimumBump({ fragments: [declaredBy], stability: result }), { bump: "patch", reasons: [] });
+  const silent = minimumBump({ fragments: [], stability: result });
+  assert.equal(silent.bump, "minor", "an undeclared change never slips into a patch");
+  assert.match(silent.reasons.join(), /undeclared drawing change \(check:stability fails it\): layouts:two-column/);
 });
 
 test("a changed region is caught on the filled slide and a collapse change on the empty one", async () => {
@@ -106,7 +106,7 @@ test("a removed id fails until declared, and forces a minor train even when the 
   assert.deepEqual(minimumBump({ fragments: [], stability: result }).reasons, ["removed record id: tones:formal"], "even an undeclared removal asks for a minor");
   const declared = [fragment("mr-99-tone", 'drawing: ["tones:formal"]')];
   assert.equal(judge(result, declared).ok, true);
-  assert.equal(minimumBump({ fragments: declared, stability: result }).bump, "minor");
+  assert.deepEqual(minimumBump({ fragments: declared, stability: result }), { bump: "minor", reasons: ["removed record id: tones:formal"] }, "a declared removal still needs a minor");
   // The display kinds count too.
   const chart = await compareReleases(baseline, release("0.26.1", (_, display) => { delete display.chartTypes[Object.keys(display.chartTypes)[0]]; }), engines);
   assert.equal(judge(chart, []).ok, false);
@@ -132,8 +132,7 @@ test("a declared id that did not change warns and does not fail", async () => {
   assert.deepEqual(verdict.stale, ["layouts:hero", "tones:formal"]);
   assert.equal(verdict.warnings.length, 2);
   assert.match(verdict.warnings[0], /^layouts:hero: declared in changes\/mr-99-nothing\.md but it did not change against 5\.0\.0$/);
-  // The declaration still counts for the release type: a declared drawing change is a minor train.
-  assert.equal(minimumBump({ fragments: [fragment("mr-99-nothing", 'drawing: ["layouts:hero"]')], stability: result }).bump, "minor");
+  assert.equal(minimumBump({ fragments: [fragment("mr-99-nothing", 'drawing: ["layouts:hero"]')], stability: result }).bump, "patch");
   // A narrative whose content changed is touched, so declaring it is no stale entry.
   const reworded = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.tones.formal = { ...gallery.tones.formal, description: "Reworded." }; }), engines);
   assert.deepEqual(judge(reworded, [fragment("mr-99-tone", 'drawing: ["tones:formal"]')]).stale, []);
