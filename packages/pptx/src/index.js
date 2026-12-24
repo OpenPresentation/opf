@@ -18,7 +18,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {paragraphDirection, paragraphDirectionAt, paretoPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -4782,6 +4782,36 @@ function applyChartTextSize(xml, size) {
     `<a:defRPr${/\bsz="[^"]*"/.test(attributes) ? attributes.replace(/\bsz="[^"]*"/, `sz="${size}"`) : `${attributes} sz="${size}"`}${close}>`));
 }
 
+// The lines a series name takes in a legend that is `room` wide, broken at spaces (a longer word is broken where the room ends).
+function legendNameLines(name, room, measure) {
+  let lines = 1, line = '';
+  for (const word of name.split(/\s+/)) {
+    const joined = line ? `${line} ${word}` : word;
+    if (measure(joined) <= room) { line = joined; continue; }
+    if (line) lines++;
+    lines += Math.max(0, Math.ceil(measure(word) / room) - 1);
+    line = word;
+  }
+  return lines;
+}
+
+// How the preview sets the category names under this plot (core categoryLabelPlan): undefined where they lie flat and each one is drawn, which
+// PowerPoint does on its own; else the turn, every how many names one is drawn, and the plot height that leaves them their room.
+function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context, options}) {
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const names = (chartData.series[0]?.labels ?? []).map(String), frameW = region.w * 96, frameH = region.h * 96, lineHeight = fontPx * 1.5;
+  const inner = frameH - (layer?.header?.height ?? 0), edge = layer?.stack?.edge === true && names.length >= 2;
+  const band = edge ? plot.w * frameW / (names.length - 1) : 0;
+  const {reserve, every, angle} = categoryLabelPlan(names, {x: plot.x * frameW - band / 2, width: plot.w * frameW + band}, Math.max(lineHeight + fontPx * 1.22, inner * 0.4), pad, {width: text => measure(text, fontPx), fontPx, lineHeight});
+  if (every === 1 && angle === 0) return undefined;
+  // Names that would look the same once cut stay flat in the preview, one every few columns. PowerPoint breaks and places such names its own way
+  // and moves the plot under the legend to make room (measured), so they are written upright too: at up to half the chart's height where a
+  // column is wide enough for two lines of its name, which then show it whole.
+  const flat = angle === 0, pitch = plot.w * frameW / names.length, longest = flat ? Math.max(...names.map(name => measure(name, fontPx))) + fontPx * 0.25 : 0;
+  const room = flat ? Math.max(lineHeight, Math.min(longest, inner * (pitch >= fontPx * 2.5 ? 0.5 : 0.4))) : reserve;
+  return {every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
+}
+
 // The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
 // frame); undefined when core lays out no plot.
 //
@@ -5084,6 +5114,19 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const chartColors = chartData.type === 'bar' && chartData.series.length === 1 && !context.chartHeadings.get(objectName).colorBy ? palette.slice(0, 1) : palette;
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const layerXml = chartLayerOptions(layer, {region, scale, textSize, labelColor: markLabelColor, font: context.fonts.body, chart, rtl: context.direction === 'rtl'});
+  // A scatter chart's X values and a stack's invisible offset are not legend entries.
+  const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
+  // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
+  // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
+  const showLegend = !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || plottedCount > 1);
+  // The side of the preview's legend beside a bar or column chart: the author's, or the right, where a chart whose series do not fit a header
+  // row keeps its own (opf#1874). Bands, references and an invisible offset add or hide entries, so those charts keep PowerPoint's own box.
+  const plainLegend = chart?.legend === undefined && showLegend && !layer?.header?.legend && !chartData.combo && !chartData.offset && !layer?.bandLabels && !layer?.references && !chart?.bands;
+  const sideLegend = circular || context.direction === 'rtl' || chartData.series.length < 2 ? undefined
+    : !['bar', 'line', 'area'].includes(chartData.type) ? undefined
+    : ['left', 'right'].includes(chart?.legend) && !chartData.combo && !chartData.offset && showLegend ? chart.legend
+    : plainLegend ? 'right' : undefined;
+  let categoryNames, previewed = false;
   // opf#1415: a column, bar, line or area chart below a header row, and a small column or bar chart (no value axis, labeled marks) with or
   // without one, has the preview's plot (previewPlot): the plot starts where the preview's does under the heading, and the label of
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
@@ -5094,7 +5137,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // taken with (its export is pinned there; opf#1536).
     && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
-    if (plotBox) layerXml.layout.plot = plotBox;
+    if (plotBox) {
+      layerXml.layout.plot = plotBox;
+      previewed = true;
+    }
   }
   // opf#1563: so has a combo chart, whose outer or automatic plot PowerPoint sized itself, and below which Keynote drew the category names.
   // (A Pareto chart drawn as a combo keeps its own axes, which core does not compose.)
@@ -5127,33 +5173,56 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the entry (and 1 px for the entry's own margin). The box therefore hugs what is drawn: the longest name as the preview draws it plus
   // those 26 px, placed so PowerPoint's key lands on the preview's: 6.5 px left of it (the preview's key is a pad in from the frame's edge
   // on the left, and the legend's width and a pad in from the right edge on the right). An error in the name's width moves the key by half of
-  // it. y and height are the preview's rows (a line and a half tall each, centered on the frame). A name wider than the preview's legend
+  // it. y and height are the preview's rows (a line and a half tall each, centered on the frame below its header row). A name wider than the preview's legend
   // (at most 45% of the chart) is wrapped or cut there; the box keeps that width. Top and bottom legends are PowerPoint's own, as before.
-  if (chartData.type === 'bar' && !circular && ['left', 'right'].includes(chart?.legend) && layerXml.layout.plot?.target === 'inner' && context.direction !== 'rtl' && chartData.series.length >= 2) {
+  // opf#1874: the legend a chart keeps at the right without a `legend` option is written the same way, centered below the header row's caption.
+  // Without a box PowerPoint wrapped its names in a small chart and left the last one out. A line's key is 0.8 text sizes longer than a swatch.
+  if (sideLegend && layerXml.layout.plot?.target === 'inner') {
     const frameW = region.w * 96, frameH = region.h * 96, fontPx = textSize / 75, pad = 10 * scale, k = fontPx / 20;
     const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
     const names = chartData.series.map(entry => String(entry.name ?? ''));
-    const nameWidth = Math.min(Math.max(0, ...names.map(name => measure(name, fontPx))), frameW * 0.45 - fontPx * 1.5);
-    const drawn = Math.min(frameW * 0.45, fontPx * 0.6 + fontPx * 0.4 + nameWidth + fontPx * 0.5), height = names.length * fontPx * 1.5;
-    const key = chart.legend === 'left' ? pad : frameW - pad - drawn;
+    const longest = Math.max(0, ...names.map(name => measure(name, fontPx)));
+    const nameWidth = Math.min(longest, frameW * 0.45 - fontPx * 1.5);
+    const lineKey = chartData.type === 'line' ? fontPx * 0.8 : 0;
+    const drawn = Math.min(frameW * 0.45, lineKey + fontPx * 0.6 + fontPx * 0.4 + nameWidth + fontPx * 0.5), top = layer?.header?.height ?? 0;
+    const key = sideLegend === 'left' ? pad : frameW - pad - drawn;
     // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
     // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
     const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - 6.5 * k), 2 * (frameW - key - nameWidth - 19.5 * k)));
-    const width = nameWidth + 26 * k + slack, left = key - 6.5 * k - slack / 2;
-    layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
+    const boxed = nameWidth + lineKey + 26 * k + slack;
+    // A name that needs more than this box, because the preview cuts it at 45% of the chart or the frame's edge cuts the slack, would wrap, and the
+    // last names would find no room. The box then takes what the longest name needs, up to half the chart. PowerPoint gives every entry the
+    // height of the one with the most lines (measured on 192 charts), so names that wrap even there make every row taller; where the chart
+    // is too low for that, the box takes up to 60% of its width.
+    const need = longest * 1.06 + lineKey + 30 * k, long = longest * 1.03 + lineKey + 26 * k > boxed, onLeft = sideLegend === 'left';
+    const box = share => {
+      const width = long ? Math.max(boxed, Math.min(need, frameW * share)) : boxed;
+      const lines = long ? Math.max(...names.map(name => legendNameLines(name, width - lineKey - 26 * k, text => measure(text, fontPx)))) : 1;
+      return {width, height: names.length * Math.max(1.5, lines > 1 ? lines * 1.25 : 0) * fontPx};
+    };
+    const {width, height: rows} = [0.5, 0.55].map(box).find(({height}) => height <= frameH - top) ?? box(0.6), height = Math.min(rows, frameH - top);
+    const left = onLeft ? Math.max(0, key - 6.5 * k - slack / 2) : Math.min(key - 6.5 * k - slack / 2, frameW - width);
+    // The plot ends where such a box starts (a line's entry can be wider than the preview's legend too). At the left it moves by what the box
+    // is wider than the preview's legend, so the axis labels keep their room.
+    const plot = layerXml.layout.plot, end = left - (long ? fontPx * 0.4 : 0), moved = long || lineKey ? Math.max(0, left + width - key - drawn) / frameW : 0;
+    if (onLeft && moved) Object.assign(plot, {x: Number((plot.x + moved).toFixed(4)), w: Number(Math.max(0.1, plot.w - moved).toFixed(4))});
+    if (!onLeft && (lineKey || long) && (plot.x + plot.w) * frameW > end) plot.w = Number(Math.max(0.1, end / frameW - plot.x).toFixed(4));
+    // Under its own plot PowerPoint makes room for the category names; under this fixed one it slants, cuts or drops them. They are written
+    // as the preview sets them.
+    if (previewed && chartData.barDir !== 'bar') {
+      categoryNames = categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context, options});
+      if (categoryNames) plot.h = categoryNames.height;
+    }
+    layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
-  // A scatter chart's X values and a stack's invisible offset are not legend entries.
-  const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
   const chartOptionsXml = {
     objectName,
     x: region.x,
     y: region.y,
     w: region.w,
     h: region.h,
-    // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
-    // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
-    showLegend: !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || plottedCount > 1),
+    showLegend,
     ...classicChartOptions(chartOptions, {labelColor, font: context.fonts.body, textSize}),
     showTitle: false,
     chartColors,
@@ -5162,6 +5231,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     plotArea: {fill:{color:null}},
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
+    ...(categoryNames ? {catAxisLabelAngle: categoryNames.angle, catAxisLabelEvery: categoryNames.every} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,

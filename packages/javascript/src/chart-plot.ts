@@ -72,13 +72,20 @@ export function tickLabel(value: number, percent: boolean, format: string | unde
   return formatDataNumber(clean(value), format, language);
 }
 
+/** The least room, in text sizes, in which an upright category label is cut (about eight characters); with less, labels are skipped. */
+const CUT_LABEL_ROOM = 4;
+/** The least distance between such labels, in text sizes: their letters stay clear of each other. */
+const CUT_LABEL_PITCH = 0.95;
+
 /**
  * The room the category labels take under a plot (the preview's planBottomLabels): one line, or two when a label with spaces only fits
- * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else every n-th label on one line.
+ * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else labels turned 90 degrees and cut at `cap`; else,
+ * where that leaves too little of them or two the same, every n-th label on one line. `every` is that n and `angle` the turn, which the
+ * PowerPoint export writes where its plot has a fixed box.
  */
-function categoryLabelReserve(labels: readonly string[], plot: {x: number; width: number}, cap: number, leftLimit: number, m: {width: (text: string) => number; fontPx: number; lineHeight: number}): number {
+export function categoryLabelPlan(labels: readonly string[], plot: {x: number; width: number}, cap: number, leftLimit: number, m: {width: (text: string) => number; fontPx: number; lineHeight: number}): {reserve: number; every: number; angle: 0 | 45 | 90} {
   const count = labels.length;
-  if (!count) return m.lineHeight;
+  if (!count) return {reserve: m.lineHeight, every: 1, angle: 0};
   const band = plot.width / count, gap = m.fontPx * 0.1, lineH = m.fontPx * 1.22;
   const minX = plot.x - m.fontPx * 0.5, maxX = plot.x + plot.width + m.fontPx * 0.5, limit = Math.max(1, maxX - minX);
   const allowTwo = cap >= m.lineHeight + lineH - 0.01;
@@ -95,14 +102,14 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
     }
     return best;
   };
-  const ellipsized = (text: string): number => {
+  const ellipsized = (text: string, limit: number): string => {
     const chars = Array.from(text);
     const fits = (length: number) => m.width(chars.slice(0, length).join('').trimEnd() + ELLIPSIS) <= limit;
     let low = 0, high = chars.length;
     while (low < high) { const middle = Math.ceil((low + high) / 2); if (fits(middle)) low = middle; else high = middle - 1; }
-    return m.width(chars.slice(0, low).join('').trimEnd() + ELLIPSIS);
+    return chars.slice(0, low).join('').trimEnd() + ELLIPSIS;
   };
-  type Option = {n: number; reserve: number};
+  type Option = {n: number; reserve: number; angle: 0 | 45 | 90};
   const horizontal = (n: number): Option | undefined => {
     const slot = n * band - gap;
     let prevRight = -Infinity, rows = 1;
@@ -110,18 +117,18 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
       let width = widths[i]!, lines = 1;
       if (authored[i]!.length > 1) { width = categoryLabelWidth(labels[i], m.width); lines = authored[i]!.length; }
       else if (width > slot && allowTwo) { const split = two(flat[i]!); if (split !== undefined && split <= slot) { width = split; lines = 2; } }
-      if (width > limit) { width = ellipsized(flat[i]!); lines = 1; }
+      if (width > limit) { width = m.width(ellipsized(flat[i]!, limit)); lines = 1; }
       const cx = plot.x + (i + 0.5) * band;
       const left = Math.min(Math.max(cx - width / 2, minX), maxX - width);
       if (left < prevRight + gap - 1e-6) return undefined;
       prevRight = left + width;
       rows = Math.max(rows, lines);
     }
-    return {n, reserve: m.lineHeight + (rows - 1) * lineH};
+    return {n, reserve: m.lineHeight + (rows - 1) * lineH, angle: 0};
   };
   let plain: Option | undefined;
   for (let n = 1; n <= count && !plain; n++) plain = horizontal(n);
-  plain ??= {n: count, reserve: m.lineHeight};
+  plain ??= {n: count, reserve: m.lineHeight, angle: 0};
   const rotated = (angle: 45 | 90): Option | undefined => {
     const sin = angle === 90 ? 1 : Math.SQRT1_2, cos = angle === 90 ? 0 : Math.SQRT1_2;
     const n = Math.max(1, Math.ceil(lineH / sin / band - 1e-9));
@@ -132,10 +139,17 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
       extent = Math.max(extent, widths[i]! * sin + lineH * cos);
     }
     const reserve = Math.max(m.lineHeight, m.fontPx * 0.25 + extent);
-    return reserve > cap + 1e-6 ? undefined : {n, reserve};
+    return reserve > cap + 1e-6 ? undefined : {n, reserve, angle};
   };
-  const options = [plain, rotated(45), rotated(90)].filter((option): option is Option => option !== undefined);
-  return (options.find(option => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best)).reserve;
+  const turned = rotated(90), options = [plain, rotated(45), turned].filter((option): option is Option => option !== undefined);
+  const whole = options.find(option => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
+  // opf#1874: names too long for all of these stand upright and are cut at `cap`, unless the cut leaves two of them the same.
+  const upright = Math.max(1, Math.ceil(m.fontPx * CUT_LABEL_PITCH / band - 1e-9)), room = cap - m.fontPx * 0.25;
+  const kept = {reserve: whole.reserve, every: whole.n, angle: whole.angle};
+  if (turned || whole.angle || whole.n <= upright || room < m.fontPx * CUT_LABEL_ROOM || plot.x + band / 2 - lineH / 2 < leftLimit - 1e-6) return kept;
+  const names = flat.filter((_, index) => index % upright === 0), cut = names.map(text => m.width(text) > room ? ellipsized(text, room) : text);
+  if (new Set(cut).size < new Set(names).size) return kept;
+  return {reserve: Math.max(m.lineHeight, m.fontPx * 0.25 + Math.max(...cut.map(text => m.width(text)))), every: upright, angle: 90};
 }
 
 /**
@@ -265,7 +279,7 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   const cap = Math.max(lineHeight + fontPx * 1.22, inner.height * 0.4);
   // The labels of an edge-to-edge plot sit on its n points: laid out as the centers of n bands over a plot one band wider.
   const pointBand = edge ? plotWidth / (labels.length - 1) : 0;
-  const reserve = categoryLabelReserve(labels, edge ? {x: x - pointBand / 2, width: plotWidth + pointBand} : {x, width: plotWidth}, cap, inner.x + pad, {width, fontPx, lineHeight});
+  const {reserve} = categoryLabelPlan(labels, edge ? {x: x - pointBand / 2, width: plotWidth + pointBand} : {x, width: plotWidth}, cap, inner.x + pad, {width, fontPx, lineHeight});
   // An edge-to-edge area's labels sit a fifth of a text size lower, clear of the value axis's zero label under its first point.
   const bottom = inner.y + inner.height - pad - reserve - (edge ? fontPx * 0.2 : 0);
   if (!(bottom - top > 1)) return undefined;

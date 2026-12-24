@@ -791,6 +791,11 @@ function reportTruncatedLabels(c, paths) {
   }, c.options);
 }
 
+// The least room, in text sizes, in which an upright category label is cut (about eight characters); with less, labels are skipped.
+const CUT_LABEL_ROOM = 4;
+// The least distance between such labels, in text sizes: their letters stay clear of each other.
+const CUT_LABEL_PITCH = 0.95;
+
 // A horizontal category axis (labels below the plot). Returns the arrangement
 // with the space it needs under the plot: { angle, n, reserve, labels }.
 function planBottomLabels(c, entries, plot, maxReserve, { minX, maxX, rotatedMinX }) {
@@ -841,8 +846,19 @@ function planBottomLabels(c, entries, plot, maxReserve, { minX, maxX, rotatedMin
     const reserve = Math.max(c.lineHeight, topGap + extent);
     return reserve > maxReserve + 1e-6 ? null : { angle, n, reserve, labels: placed, topGap };
   };
-  const options = [plain, rotated(45), rotated(90)].filter(Boolean);
-  return options.find((option) => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
+  const upright = rotated(90), options = [plain, rotated(45), upright].filter(Boolean);
+  const whole = options.find((option) => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
+  // opf#1874: names too long for all of these stand upright and are cut, which tells more than naming one column in twelve: unless the cut
+  // leaves two of them the same ("Category name num…").
+  const topGap = c.fontPx * 0.25, room = maxReserve - topGap, n = Math.max(1, Math.ceil(c.fontPx * CUT_LABEL_PITCH / band - 1e-9));
+  if (upright || whole.angle || whole.n <= n || room < c.fontPx * CUT_LABEL_ROOM || plot.x + band / 2 - lineH / 2 < rotatedMinX - 1e-6) return whole;
+  const placed = [];
+  for (let i = 0; i < count; i += n) {
+    const cut = labels[i].width > room, { text, width } = cut ? ellipsize(c, labels[i].text, room) : labels[i];
+    placed.push({ i, text, width, lines: 1, cx: plot.x + (i + 0.5) * band, truncated: cut });
+  }
+  if (new Set(placed.map((label) => label.text)).size < new Set(placed.map((label) => labels[label.i].text)).size) return whole;
+  return { angle: 90, n, reserve: Math.max(c.lineHeight, topGap + Math.max(...placed.map((label) => label.width))), labels: placed, topGap };
 }
 
 // Lay out the plot for a horizontal category axis. `geometry(reserve)` returns
