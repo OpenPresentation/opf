@@ -106,6 +106,7 @@ import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLa
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
+import { readPlainCharacters } from './plain-characters-import.js';
 import { unzipSync, zipSync } from "fflate";
 import { XMLParser, keepParsedXml } from "./xml.js";
 import {
@@ -587,6 +588,7 @@ async function readDeck(input, options) {
     const xml = decodeText(entries[path]), joined = joinPointSeries(xml, diagnostic => options.onDiagnostic?.({...diagnostic, path}), () => pointSeriesWorkbookReader(entries, path));
     if (joined !== xml) entries[path] = encodeText(joined);
   }
+  readPlainCharacters(entries, decodeText, encodeText);
   const presentationDoc = parseRequiredXml(entries, "ppt/presentation.xml");
   const presentationRoot = presentationDoc["p:presentation"];
   if (!presentationRoot) {

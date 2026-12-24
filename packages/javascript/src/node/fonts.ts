@@ -5,6 +5,7 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { OPFApiError } from "../api-errors.js";
+import { fontPolicyFor } from "../font-policy.js";
 import { type Diagnostic, type EmbeddedFace, type FontsHandle, type Renderer, missingPeerFrom } from "./peers.js";
 import type { Reporter } from "./reporter.js";
 
@@ -37,16 +38,41 @@ export async function listFontDirectories(directories: string[], label = "--font
 	return files;
 }
 
+/** The face that stands in for a family the font policy has no row for: Arial's metrics, which PowerPoint falls back to as well. */
+const UNKNOWN_FAMILY_FACE = "Arimo";
+const FAMILY_KEYS = new Set(["fontFamily", "major", "minor"]);
+
+/**
+ * The families a deck names that the font policy has no row for, such as the typeface of an imported PowerPoint file. A --fonts file of
+ * that family is used first; without one the text is laid out with a stand-in and reported, and a PPTX keeps the name.
+ */
+function unknownFamilies(presentation: unknown): string[] {
+	const found = new Set<string>();
+	const walk = (value: unknown): void => {
+		if (Array.isArray(value)) return value.forEach(walk);
+		if (!value || typeof value !== "object") return;
+		for (const [key, item] of Object.entries(value)) {
+			if (typeof item === "string") {
+				if (FAMILY_KEYS.has(key) && item.trim() === item && item !== "" && !/^var:|[{},+]/.test(item) && !fontPolicyFor(item)) found.add(item);
+			} else walk(item);
+		}
+	};
+	walk(presentation);
+	return [...found].sort();
+}
+
 /**
  * The office pack (Carlito, Intos, the open families font schemes select and the open replacements the font policy
  * routes to, with lazy faces loaded on demand), visual substitution, and Noto script packages for the scripts the
  * deck's text draws when they are installed. `faces` are the --fonts files, loaded first.
  */
 export async function prepareFonts(renderer: Renderer, presentation: unknown, userFonts: string[], reporter: Reporter, embedScriptFonts = false, renderOptions?: Record<string, unknown>): Promise<PreparedFonts> {
+	const unknown = unknownFamilies(presentation);
 	try {
 		const handle = await renderer.fonts.loadFonts({
 			pack: "office",
 			substitutionPolicy: "visual",
+			...(unknown.length ? { aliases: Object.fromEntries(unknown.map((family) => [family, UNKNOWN_FAMILY_FACE])) } : {}),
 			scripts: "auto",
 			embedScriptFonts,
 			presentation,
@@ -91,7 +117,7 @@ const shared = new Map<string, SharedEntry>();
  */
 export async function leaseSharedFonts(renderer: Renderer, presentation: unknown, userFonts: string[], reporter: Reporter, embedScriptFonts = false, renderOptions?: Record<string, unknown>): Promise<FontsLease | undefined> {
 	const select = (renderer.fonts as { autoScriptSelection?: (presentation: unknown, options?: Record<string, unknown>) => { detected?: unknown[]; scripts?: unknown[]; unavailable?: unknown[] } }).autoScriptSelection;
-	if (typeof select !== "function") return undefined;
+	if (typeof select !== "function" || unknownFamilies(presentation).length) return undefined;
 	const selection = select(presentation, renderOptions);
 	if (selection.detected?.length || selection.scripts?.length || selection.unavailable?.length) return undefined;
 	const key = JSON.stringify([userFonts, embedScriptFonts]);
@@ -178,7 +204,9 @@ export function reportSubstitutions(reporter: Reporter, handle: FontsHandle) {
 					? `${requested} is openly licensed, but no font package OPF bundles serves it`
 					: compatibility === "generic"
 						? `no bundled face or declared replacement serves ${requested}`
-						: undefined;
+						: !fontPolicyFor(requested)
+							? `OPF does not know the font ${requested}`
+							: undefined;
 		const kind = SUBSTITUTE_KIND[compatibility] ?? `a ${compatibility} substitute`;
 		reporter.add("fonts", {
 			code: "font-substituted",
