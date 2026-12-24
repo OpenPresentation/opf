@@ -274,7 +274,7 @@ New word: **gap**, the distance between blocks.
 
 - `gap` is the distance between the blocks of a slide or group, as a share of its short edge (0.25 in at 16:9 on a slide by default).
 - `padding` is the room inside a slide's body or a group, as a share of its short edge (0.08 on a slide, 0 in a group).
-- `headingGap` is the distance between the title and the body, as a share of the slide's short edge.
+- `headingGap` is the distance between the title and the body, as a share of the slide's short edge. A wider one moves a short list or text down and keeps its size while it fits.
 - A card's `padding` is in pixels (section 7).
 
 ```json

@@ -75,7 +75,7 @@ export {DATE_NAMES,DATE_NAMES_MISSING,DATE_NAME_SOURCE,DATE_PATTERNS} from './da
 export {ENGLISH_DATE_NAMES,dateNamesOf,longDatePattern,type DateNames} from './date-names.js';
 export {tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
 import {legible, luminance as legibleLuminance, normalize as legibleHex} from './legible-color.js';
-import {applyColorTransform,blockSurfaceLayers,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
+import {applyColorTransform,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
 import {pictureScrims,SCRIM_MARGIN,SCRIM_TARGET_CONTRAST,type ComposedScrim,type PictureLuminance,type ScrimBox,type ScrimEdge} from './picture-scrim.js';
 export {pictureScrims,luminanceGrid,scrimOpacity,scrimGeometry,sampledGrays,sampledWeight,grayOfLuminance,SCRIM_TARGET_CONTRAST,SCRIM_MARGIN,SCRIM_FADE,type ComposedScrim,type PictureLuminance,type PictureWeights,type ScrimEdge} from './picture-scrim.js';
 import {choosePictureText,scorePictureText,PICTURE_PANEL_SHARES,PICTURE_TEXT_COLUMNS,PICTURE_TEXT_PLACEMENTS,type PictureText,type PictureTextAlignment,type PictureTextAnchor,type PictureTextCandidate,type PictureTextInput,type PictureTextPlacement} from './picture-text.js';
@@ -98,7 +98,7 @@ export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, Conn
 export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
 export {mixOklab,srgbToOklab,oklabToSrgb} from './oklab.js';
-export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
+export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartTextBackdrop, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
 export type {NamedColor, ChartColorContext, ChartPaletteOptions, ColorAccentSlot, ColorBaseSlot, ColorMap, LayoutVariantDeck, LayoutVariantRole, ColorVariant, ColorVariantBackground, ColorVariantInput, SchemeColor, SchemeNeutrals, ResolveColorRefOptions, ResolveColorRefRoles, ResolveColorRolesOptions, ResolvedColorRoles} from './color.js';
 export {resolveScriptFonts, resolveSlideDirection, scriptFontRole} from './script-fonts.js';
 export {itemizeScripts, scriptOfCharacter, type ScriptTextRun, type ScriptItemizationProfile} from './script-itemization.js';
@@ -1136,7 +1136,7 @@ export interface ComposedImage {
   calloutFrame?: LayoutBox;
   /** Allocated region, equal to the item's box: the flow cell (after any card padding and caption band) or the placement band. */
   region: LayoutBox;
-  /** Picture frame inside the region: the band inside the slide padding for an inset placement, then the largest centered box with `aspectRatio` (a circle uses 1). */
+  /** Picture frame inside the region: the band inside the slide padding for an inset placement, then the largest box with `aspectRatio` (a circle uses 1), centered or at the anchor. */
   box: LayoutBox;
   /** The effective fit: the block's own fit, else the effective design.image.fit, else cover, with `auto` resolved for this frame (autoImageFit). */
   fit: ImageFit;
@@ -1301,6 +1301,12 @@ export interface SlideComposition {
   design: ResolvedDesignHints;
   /** Picture background of this slide; absent when the effective background is not an image. */
   backgroundImage?: ComposedBackgroundImage;
+  /**
+   * opf#1783: the automatic scrims over a gradient background, drawn directly above it and beneath furniture and content. Present when a chart
+   * stands on a gradient that no text color reads on at 4.5:1 (it runs from light to dark), unless the chart writes
+   * `colorContrast: "as-written"`.
+   */
+  backgroundScrims?: ComposedScrim[];
   /** Deck logo on a cover or section slide; absent on content slides and when no logo resolves. */
   logo?: ComposedLogo;
   /**
@@ -1713,7 +1719,7 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
@@ -1725,7 +1731,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const aspect = context.ownFrame ? undefined : kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
   if (aspect) {
     const frameWidth = Math.min(box.width, box.height * aspect), frameHeight = frameWidth / aspect;
-    box = { x: box.x + (box.width - frameWidth) / 2, y: box.y + (box.height - frameHeight) / 2, width: frameWidth, height: frameHeight };
+    box = { x: box.x + (box.width - frameWidth) / 2, y: box.y + (context.beside && context.anchor ? anchoredOffset(box.height - frameHeight, context.anchor) : (box.height - frameHeight) / 2), width: frameWidth, height: frameHeight };
   }
   // LH-104: `auto` is decided on the frame the picture would fill (the cell, or the frame the block shapes), before a contained
   // picture's frame takes the picture's own proportions; preview and export both draw the composed fit.
@@ -1737,7 +1743,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
     box = { x: box.x + anchoredOffsetX(box.width - frameWidth, context.anchorX, context.rtl), y: box.y, width: frameWidth, height: frameWidth / pictureAspect };
   }
   // ... and it sits at the region's anchor (top, middle or bottom of the cell) instead of always centered. A frame the block sets
-  // with aspectRatio or a circle shape stays centered, as the schema says.
+  // with aspectRatio or a circle shape takes the same place beside other blocks (`beside`, opf#1623), and stays centered on its own.
   if (context.anchor && fit === 'contain' && !aspect && box.height < frameArea.height) box.y = frameArea.y + anchoredOffset(frameArea.height - box.height, context.anchor);
   box = roundBox(box);
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
@@ -6844,6 +6850,10 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   if (hasOverlayShapes(input)) {
     composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
     // E7: the automatic scrim was measured before the overlay existed; text on an opaque shape of the overlay needs none, so it is measured again.
+    if (result.backgroundScrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
+      delete result.backgroundScrims;
+      withPictureScrim(input, options, result);
+    }
     if (result.backgroundImage?.scrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
       const { scrims: _scrims, ...background } = result.backgroundImage;
       result.backgroundImage = background;
@@ -6919,8 +6929,29 @@ function tightened(input: unknown, options: ComposeSlideOptions, normal: SlideCo
   const fewer = normal.items.some(item => item.requestedSize && item.text && tight.items.some(other => other.path === item.path && other.field === item.field && other.requestedSize && other.text && fitLines(other.text) < fitLines(item.text!)));
   return fewer || [...after].some(([key, size]) => size > (before.get(key) ?? Infinity) + FONT_GRID_EPSILON) ? tight : normal;
 }
+/** opf#1660: the slide's title keeps its role size and wraps, instead of stepping down to one line (LH-51). */
+const TITLE_WHOLE = Symbol('opf.titleWhole');
+/**
+ * opf#1660: beside a picture placed at a side of the slide, a title that stepped down to stay on one line (LH-51) can end up smaller than
+ * the short list or text that grew under it (LH-48). The title then keeps its size and wraps, when nothing more overflows and the text under
+ * it keeps at least three quarters of its size, the most LH-51 takes from a title.
+ */
+function headingBesideBand(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
+  if ((options as Record<symbol, unknown>)[TITLE_WHOLE] === true || !result.items.some(item => item.image?.placement && !item.image.placement.automatic && (item.image.placement.edge === 'left' || item.image.placement.edge === 'right'))) return result;
+  const titleSize = (composed: SlideComposition) => { const title = composed.items.find(item => item.field === 'title'); return title?.requestedSize ? undefined : title?.text?.fontSize; };
+  const stepped = titleSize(result), full = 54 * Math.min(result.width, result.height) / 720;
+  if (stepped === undefined || stepped >= full - FONT_GRID_EPSILON) return result;
+  const bodySizes = (composed: SlideComposition) => [...drawnSizes(composed)].filter(([key]) => /:(?:text|items|bullets)$/.test(key));
+  if (!bodySizes(result).some(([, size]) => size > stepped + FONT_GRID_EPSILON)) return result;
+  const whole = composeSlideBody(input, { ...options, [TITLE_WHOLE]: true } as ComposeSlideOptions), before = new Map(bodySizes(result));
+  if ((titleSize(whole) ?? 0) <= stepped + FONT_GRID_EPSILON || overflowCount(whole) > overflowCount(result)) return result;
+  return bodySizes(whole).every(([key, size]) => size >= (before.get(key) ?? 0) * .75 - FONT_GRID_EPSILON) ? whole : result;
+}
 function composeSlideBody(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if ((options as Record<symbol, unknown>)[RULES] !== undefined) return composeArranged(input, options);
+  return headingBesideBand(input, options, composeSlideSettled(input, options));
+}
+function composeSlideSettled(input: unknown, options: ComposeSlideOptions): SlideComposition {
   const result = settled(input, options);
   if (!result.steps) return withPictureScrim(input, options, result);
   // LH-07: step badges are drawing and never worth a size. Their band changes how much of the body a slide fills, and so whether LH-48
@@ -6993,9 +7024,53 @@ function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
  */
 function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
   const background = result.backgroundImage;
-  if (!background) return result;
+  const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+  if (!background) {
+    const gradient = unreadableGradient(input, options, result, roles);
+    if (!gradient) return result;
+    const { groups, texts, line } = scrimTexts(options, result, roles);
+    const scrims = pictureScrims({ path: gradient.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background], pixels: gradient.colors, scale: Math.min(result.width, result.height) / 720, ...(line ? { line } : {}) });
+    if (scrims.length) result.backgroundScrims = scrims;
+    return result;
+  }
   const authored = background.path === 'theme' ? options.themeBackground : background.path === 'design.background' ? record(record(options.presentation).design).background : record(record(input).design).background;
   if (background.overlay || record(authored).overlay !== undefined) return result;
+  const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
+  // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
+  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
+  const scrims = pictureScrims({
+    path: background.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
+    ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
+    ...(luminance ? { luminance } : {}), scale: Math.min(result.width, result.height) / 720, ...(line ? { line } : {}),
+  });
+  // The panel is drawn first, as an opaque scrim in the slide background color: the same native rectangle in both engines.
+  if (panel) {
+    const color = roles.background.slice(0, 7).toUpperCase(), reached = colorContrast(roles.text, color) ?? 21;
+    scrims.unshift({ path: `${background.path}.textPlacement`, color, opacity: 1, form: 'panel', edge: panel.edge, box: panel.box, axis: 'horizontal', stops: [{ position: 0, opacity: 1 }, { position: 1, opacity: 1 }], text: panel.box, contrast: Math.round(reached * 100) / 100, target: SCRIM_TARGET_CONTRAST, basis: 'worst-case' });
+  }
+  if (scrims.length) result.backgroundImage = { ...background, scrims };
+  return result;
+}
+/**
+ * opf#1783: the gradient background under a chart that no text color reads on: a chart drawn straight on the slide, and neither the chart's
+ * text colors nor black or white at 4.5:1 on every color of the gradient. `colors` is every color of it (slideChartBackdrop).
+ */
+function unreadableGradient(input: unknown, options: ComposeSlideOptions, result: SlideComposition, roles: NonNullable<ComposeSlideOptions['roles']>): { path: string; colors: readonly string[] } | undefined {
+  const charts = result.items.filter(item => item.field === 'chart' && chartItemBackdrop(item, 'unmeasurable', ['#000000']) !== undefined && item.blockSurface === undefined);
+  if (!charts.length || charts.some(item => record(item.value).colorContrast === 'as-written')) return undefined;
+  const own = record(record(input).design), deck = record(record(options.presentation).design);
+  if (layoutVariantApplies(own, options.layout, deck, options.themeBackground)) return undefined;
+  const [value, path] = own.background !== undefined ? [own.background, `slides.${options.slideIndex ?? 0}.design.background`] : deck.background !== undefined ? [deck.background, 'design.background'] : [options.themeBackground, 'theme'];
+  const background = record(value);
+  if (background.type !== 'gradient') return undefined;
+  const stops = record(background.gradient).stops, colorOf = (reference: unknown) => (options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: options.roles, fallback: '' })) || roles.background;
+  const colors = slideChartBackdrop({ kind: 'gradient', stops: (Array.isArray(stops) ? stops : []).map(stop => ({ color: colorOf(record(stop).color), ...(typeof record(stop).position === 'number' ? { position: record(stop).position as number } : {}) })), under: roles.background, ...(typeof background.opacity === 'number' ? { opacity: background.opacity } : {}) });
+  if (!colors || colors === 'unmeasurable') return undefined;
+  const text = chartTextColor(roles.background, colors, roles.neutrals?.chartText.hex ?? roles.text, roles.text);
+  return colors.some((color: string) => (colorContrast(text, color) ?? 21) < 4.5) ? { path, colors } : undefined;
+}
+/** The text of a slide that is drawn straight on its background, in the groups that get a scrim each, with the colors it is drawn in. */
+function scrimTexts(options: ComposeSlideOptions, result: SlideComposition, roles: NonNullable<ComposeSlideOptions['roles']>): { groups: LayoutBox[][]; texts: { color: string; target: number }[]; line: number } {
   // The body and headings, the header and the footer each get a scrim of their own, so header and footer text at the slide's edges
   // does not stretch the body's scrim over the whole picture.
   const body: LayoutBox[] = [], header: LayoutBox[] = [], footer: LayoutBox[] = [];
@@ -7016,22 +7091,8 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
     if (item.metricLayout || item.timelineLayout) accent = true;
   }
   for (const part of result.furniture?.parts ?? []) if (part.type === 'text') { (part.kind === 'header' ? header : footer).push(part.box); muted = true; }
-  const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   const texts = [{ color: roles.text, target: 4.5 }, ...(muted ? [{ color: roles.textSecondary, target: 4.5 }] : []), ...(accent ? [{ color: roles.primary, target: 3 }] : [])];
-  // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
-  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
-  const scrims = pictureScrims({
-    path: background.path, width: result.width, height: result.height, groups: [body, header, footer], texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
-    ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
-    ...(luminance ? { luminance } : {}), scale: Math.min(result.width, result.height) / 720, ...(line ? { line } : {}),
-  });
-  // The panel is drawn first, as an opaque scrim in the slide background color: the same native rectangle in both engines.
-  if (panel) {
-    const color = roles.background.slice(0, 7).toUpperCase(), reached = colorContrast(roles.text, color) ?? 21;
-    scrims.unshift({ path: `${background.path}.textPlacement`, color, opacity: 1, form: 'panel', edge: panel.edge, box: panel.box, axis: 'horizontal', stops: [{ position: 0, opacity: 1 }, { position: 1, opacity: 1 }], text: panel.box, contrast: Math.round(reached * 100) / 100, target: SCRIM_TARGET_CONTRAST, basis: 'worst-case' });
-  }
-  if (scrims.length) result.backgroundImage = { ...background, scrims };
-  return result;
+  return { groups: [body, header, footer], texts, line };
 }
 
 /**
@@ -8530,6 +8591,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let headingMark: LayoutBox | undefined;
   // FR-16: why a composition.headingGap moved nothing (reported as heading-gap-ignored); a title beside the body is a static warning instead.
   let headingGapIgnored: string | undefined;
+  // opf#1684: the height a composition.headingGap wider than the gap between blocks takes from the body.
+  let headingRoom = 0;
   const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
   /** The vertical extent of a heading group with its mark and its rules. */
   const groupSpan = (list: ComposedItem[]): { top: number; bottom: number } => {
@@ -8683,7 +8746,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (requested > role && fit.fontSize < requested - FONT_GRID_EPSILON) headingOffScale = true;
         push(field, value, fieldPath, box, fit); continue;
       }
-      const fitted = fitTitle(value, text, box, requested, fieldPath);
+      const fitted = (options as Record<symbol, unknown>)[TITLE_WHOLE] === true ? { fit: fitPlacedText('title', value, text, box, requested, minSize, fieldPath), single: false } : fitTitle(value, text, box, requested, fieldPath);
       // LH-76: a "Topic: qualifier" title that still wraps sets the topic as the title on one line and the qualifier below it at
       // the subtitle size, when the slide has no subtitle and the topic fits one line. The document is unchanged: both items
       // carry the title's path and their range of it (`titleSplit`); the PPTX export tags them as the one title.
@@ -9349,6 +9412,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-16: composition.headingGap is the space between the headings and the body under them (the gap otherwise: half after the last
       // heading, half here).
       y = groupSpan(headingItems).bottom + headingGap;
+      headingRoom = Math.max(0, headingGap - gap);
     } else y += gap * 0.5;
     keepRules(headingItems, headingShift);
   } else if (!useTemplate && headingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
@@ -11263,7 +11327,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-102: promoted regions that each run the body's full height (`start`, `center+end`), holding paragraphs and lists that fill too
     // little of it (LH-48's growBody composes them with CENTER), set their blocks as one band in the middle of the body, each at the height
     // the tallest of them needs, instead of each at the top of its column over an empty foot.
-    const proseColumns = hasRegions && nodes.every(node => node.region?.[0].length === rows.length && proseLeaf(node));
+    const proseColumns = hasRegions && columnsOnly && nodes.every(node => proseLeaf(node));
     const regionBand = (options as Record<symbol, unknown>)[CENTER] === true && proseColumns && !pullItem && area === contentBox
       ? Math.max(...nodes.map(node => naturalHeight(node, regionBox(node.region!, area, actualGap, regionTracks).width, hasCards && !insideTier, undefined, settings) + 2 * rasterPadding + scale)) : undefined;
     const spans: (readonly [number, number])[] = [];
@@ -11888,7 +11952,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const context = { ...imageContext(undefined, anchor, settings), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) };
       if (composeImage(host, node.hostPath ?? node.path, frameBox, frameBox, { ...context, diagnostics: [], callout: undefined }).fit === 'cover') { imageHost = host; box = frameBox; frameBox = undefined; }
     }
-    const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, sizedDown, settings), ...(ownSize && sizesBothSides(ownSize) && imageHost.aspectRatio === undefined ? { ownFrame: true } : {}), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
+    const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, sizedDown, settings), beside: !node.lone && !node.fills, ...(ownSize && sizesBothSides(ownSize) && imageHost.aspectRatio === undefined ? { ownFrame: true } : {}), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
     // IM1: the caption of a picture shown whole in a bled region's cell starts at the picture's edge, as wide as the picture.
     if (caption && image && wholePictures.has(node) && caption.position !== 'above' && image.box.width < captionArea.width - 1) caption = captionOf(node, { ...captionArea, x: image.box.x, width: image.box.width }) ?? caption;
     if (caption && ownSize && image) {
@@ -12400,7 +12464,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
     };
-    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
+    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * (inner.height + (prose ? headingRoom : 0))) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
       // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
@@ -12413,6 +12477,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const floor = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale);
     if (prose) {
+      // opf#1684: a wider heading gap moves the block down; it does not make it smaller while it still fits.
+      const most = Math.min(inner.height, LONE_TARGET * (inner.height + headingRoom));
       const start = proseMeasure(node, inner.width).size, display = (node.field === 'text' ? LONE_DISPLAY_SIZES.text : LONE_DISPLAY_SIZES.list) * scale;
       let chosen: number | undefined;
       for (let size = start; ; ) {
@@ -12421,7 +12487,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         proseGrowth.set(node, step);
         const height = plainNeed(), measure = proseMeasure(node, inner.width);
         const fit = fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: measure.width }, step, floor, node.path, node.payload.numbering);
-        if (height > LONE_TARGET * inner.height || fit.overflow || fit.fontSize < step - 1e-9) break;
+        if (height > most || fit.overflow || fit.fontSize < step - 1e-9) break;
         chosen = step; best = height; size = step;
       }
       if (chosen === undefined) proseGrowth.delete(node); else { proseGrowth.set(node, chosen); loneGrowth = true; }
@@ -12431,7 +12497,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // longer sit at list size in an empty body beside the display size of the same words written as one text. A list that is or may be
       // drawn keeps its drawing and its size: ruled rows or entries with descriptions (LH-133), badges, icons, a region's arrangement, or
       // check tiles, which grow with the list while their text takes no more lines than at the list size (tileGrowth, DD-45).
-      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && best < LONE_FILL * inner.height) {
+      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && best < LONE_FILL * (inner.height + headingRoom)) {
         const lines = (size: number) => fitLines(fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: proseMeasure(node, inner.width).width }, size, floor, node.path, node.payload.numbering));
         // The cap by the list's first-level entries (SPARSE_LIST_DISPLAY): one to three up to the compact display size, four or five a step
         // of the type scale lower, six or more none past the list display size.
@@ -12448,7 +12514,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           proseGrowth.set(node, step);
           const height = plainNeed(), measure = proseMeasure(node, inner.width);
           const fit = fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: measure.width }, step, floor, node.path, node.payload.numbering);
-          if (height > LONE_TARGET * inner.height || fit.overflow || fit.fontSize < step - 1e-9 || fitLines(fit) > oneLine) break;
+          if (height > most || fit.overflow || fit.fontSize < step - 1e-9 || fitLines(fit) > oneLine) break;
           further = step; best = height; size = step;
         }
         proseGrowth.set(node, further ?? chosen);
@@ -13433,6 +13499,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-16: the body rows under heading rows that drew start `headingExtra` lower (headingGap in place of the gap).
     const headingDrawn = heights.slice(0, headingRows).some(size => size > 0) && heights.slice(headingRows).some(size => size > 0);
     const headingShift = headingExtra !== 0 && headingDrawn ? headingExtra : 0;
+    headingRoom = Math.max(0, headingShift);
     if (headingShift) for (let row = headingRows; row < rowY.length; row++) rowY[row] = rowY[row]! + headingShift;
     if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart) {
       const shared = [...new Set(collapsed.grid.slice(0, headingRows).flat().filter(name => name !== 'title' && name !== 'subtitle' && name !== '.'))];
