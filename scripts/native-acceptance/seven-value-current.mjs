@@ -72,7 +72,7 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // ppt/charts/chart7.xml, the inner plot of a bar chart with a value below zero), `decks` and `decks['all-seven']` are byte-identical. Previous: 3a7ca75941861272bcbba334e7f7668d73fca57035db8bc359f2c74945145e60, 188341 bytes.
 // Chart and column defaults (2026-12-23, the owner's yes to the drawing changes with before and after pictures): the fixture's `source` review record and `entries` export hashes moved
 // (review-chartex-fallback-archives.mjs against origin/main 2c6d2c097: the bar gap (gapWidth 80, was 150), the caption edge and the column gap of the slide layouts' placeholders), `decks` and `decks['all-seven']` are byte-identical. Previous: 0e2382273294f345c75f46877be76d0adea2bea5b7a5c8863f376a62c14b26a3.
-export const CURRENT_SEVEN_FIXTURE_SHA256='bbcbd21cc1d69780f71797672bfa704bf1dd7eb45e74b5171606a60be8ae8d78';
+export const CURRENT_SEVEN_FIXTURE_SHA256='31e101597a68a20f375beb07bd98d4c65a40f31897120a06815cc5b852c1b00f';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));
