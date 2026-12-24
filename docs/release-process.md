@@ -89,9 +89,9 @@ records in a small pull request. The rules, who does what and how to read a resu
 - `prepare` refuses a version that is not above the shared line's previous release, and one already on npm for any package
   (a published version is never reused; fix forward).
 - **The gallery stability rule** (`scripts/gallery-stability.mjs`, `pnpm check:stability`; see
-  [default-catalog.md](default-catalog.md)): a declared drawing change (a `drawing` entry in a gallery fragment), a removed record
-  id or a `CATALOG_SCHEMA` change needs a **minor** release; `prepare` refuses a patch. New records and unchanged drawings go in
-  any release. The baseline is the gallery's `latest` dist-tag, never its highest version.
+  [default-catalog.md](default-catalog.md)): a removed record id or a `CATALOG_SCHEMA` change needs a **minor** release; `prepare`
+  refuses a patch. New records and changed looks go in any release, as long as a gallery fragment declares the change (its
+  `drawing` entry), so the release notes name it. An undeclared one is refused. The baseline is the gallery's `latest` dist-tag, never its highest version.
 - **The publish gate** (`release.mjs check-publish`, run by `publish`): each package's version is above its own registry
   `latest`, except the gallery, which is compared with the shared line, because its `latest` was 5.0.0 before it joined the
   shared 0.x line (D16). A stable version needs `latest`, a prerelease must not take it. 5.0.0 and the older gallery versions

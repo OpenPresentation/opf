@@ -170,9 +170,12 @@ the editor and this package from 0.26.0, with MCP joining in 0.27.0). The galler
 on npm, and `latest` points at the shared line, so `^5` consumers keep 5.0.0 and get no further catalog fixes. While the
 shared version is 0.x, a breaking change is a minor bump.
 
-- **New records** are allowed in any release. Every existing record draws exactly as before.
-- **A drawing change, a removed or renamed id, or a new record schema (`CATALOG_SCHEMA`)** is declared in the changelog
-  fragment for the gallery (`drawing: ["layouts:hero"]`) and makes the release a minor version, never a patch.
+- **New records** are allowed in any release.
+- **A drawing change** (an existing record draws differently, such as a color scheme with clearer chart colors) is allowed in
+  any release too. It is declared in the changelog fragment for the gallery (`drawing: ["layouts:hero"]`), so the release notes
+  name every record that looks different.
+- **A removed or renamed id, or a new record schema (`CATALOG_SCHEMA`)** is declared the same way and makes the release a minor
+  version, never a patch.
 - **Text a drawing never shows** (a name, a summary, a tag), the package code and the declarations change no drawing and
   may ship in a patch.
 
@@ -214,7 +217,7 @@ value to `design.variant`. There is no separate dark theme: the `dark` theme of 
    new id; an existing id never changes meaning.
 2. `pnpm rehash` (the index and manifest hashes), write the layout's sample slide in `scripts/editorial-previews.mjs`, then `pnpm previews` (its two SVG previews).
 3. Run `pnpm test` and `pnpm check:stability`. A new layout passes; if the check reports a changed record, restore it or
-   declare it in the changelog fragment (a minor release).
+   declare it in the changelog fragment (a removed id needs a minor release).
 4. Open a pull request with a `changes/<slug>.md` fragment (`packages: [gallery]`).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks, the version rule and the license.
