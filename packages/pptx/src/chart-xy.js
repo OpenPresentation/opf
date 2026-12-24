@@ -39,14 +39,15 @@ function seriesSpPr(ser) {
 
 /**
  * Rewrite the generated scatter or bubble group of an XY chart part for its type `spec` (src/chart-types.js): a plain scatter keeps
- * markers without a line (c:scatterStyle marker), a connected scatter takes its line and markers, a bubble chart its scale.
+ * markers without a line (c:scatterStyle marker), a connected scatter takes its line and markers, a bubble chart its scale
+ * (`bubbleScale`, core chartBubbleExportScale).
  */
-export function applyXyConstruct(xml, spec) {
+export function applyXyConstruct(xml, spec, bubbleScale = CHART_BUBBLE_SCALE) {
   if (spec?.bubble) {
     return xml.replace(/<c:bubbleChart>[\s\S]*?<\/c:bubbleChart>/, group => {
       const withoutScale = group.replace(/<c:(bubbleScale|showNegBubbles|sizeRepresents) val="[^"]*"\/>/g, '');
       const at = withoutScale.indexOf('<c:axId ');
-      return `${withoutScale.slice(0, at)}<c:bubbleScale val="${CHART_BUBBLE_SCALE}"/><c:showNegBubbles val="0"/><c:sizeRepresents val="area"/>${withoutScale.slice(at)}`;
+      return `${withoutScale.slice(0, at)}<c:bubbleScale val="${bubbleScale}"/><c:showNegBubbles val="0"/><c:sizeRepresents val="area"/>${withoutScale.slice(at)}`;
     });
   }
   if (!spec?.lines) return xml.replace(/<c:scatterStyle val="[^"]*"\/>/, '<c:scatterStyle val="marker"/>');
