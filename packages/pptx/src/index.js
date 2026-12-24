@@ -5051,7 +5051,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   if (layer?.endLabels) {
     const fills = highlight ? highlight.seriesFills : strongPalette;
     context.chartHeadings.get(objectName).endLabels = {...layer.endLabels, region, rtl: context.direction === 'rtl',
-      colors: layer.endLabels.entries.map(entry => normalizeHex(chartSeriesLabelColor(panelFill, `#${fills[entry.series % fills.length]}`)))};
+      colors: layer.endLabels.entries.map(entry => normalizeHex(chartSeriesLabelColor(panelFill, `#${fills[entry.series % fills.length]}`, context.chartTextBackdrop)))};
   }
   if (chartData.chartex) {
     // The native chartex part is added when the package is normalized (attachChartexParts). RR-105: its mc:Fallback is a picture of

@@ -1198,7 +1198,7 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
   for (const entry of c.endLabels?.entries ?? []) {
     const s = series[entry.series];
     if (!s) continue;
-    const fill = chartSeriesLabelColor(c.surface, c.highlight ? seriesColor(c, entry.series) : c.strongColors[entry.series % c.strongColors.length]);
+    const fill = chartSeriesLabelColor(c.surface, c.highlight ? seriesColor(c, entry.series) : c.strongColors[entry.series % c.strongColors.length], c.bound.chartTextBackdrop);
     const element = c.svg.renderTextBox(isolateNumerals(entry.text ?? entry.name), entry.box, c.bound, {
       path: c.tracePath(`${c.path}.data.columns.${s.column}`), fontSize: c.fontPx / c.u, fontFamily: c.bound.design.fonts.body, fontWeight: entry.bold ? 700 : 400,
       fill, options: c.options, align: rtl(c) ? "right" : "left", verticalAlign: "middle"

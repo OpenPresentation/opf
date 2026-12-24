@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartTextBackdrop, chartTextColor, colorContrast, composeSlide, slideChartBackdrop } from '../dist/composition.js';
+import { chartSeriesLabelColor, chartTextBackdrop, chartTextColor, colorContrast, composeSlide, slideChartBackdrop } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
 // opf#1783: a chart on a gradient no text color reads on gets the automatic scrim a chart on a picture has.
@@ -44,4 +44,21 @@ test("a chart's text on a picture's scrim is measured through it; its marks and 
   assert.equal(chartTextBackdrop({ blockSurface: 0 }, 'unmeasurable', scrims), 'unmeasurable');
   assert.equal(chartTextBackdrop({}, 'unmeasurable', undefined), 'unmeasurable');
   assert.equal(slideChartBackdrop({ kind: 'picture' }), 'unmeasurable');
+});
+
+test('a series name reads on every color under the chart, in the hue of its line', () => {
+  for (const variant of ['light1', 'dark1']) {
+    const { result, roles } = compose({ chart: { ...chart, type: 'line' }, design: { variant, background: gradient('#FFFFFF', '#0B1B33') } });
+    const backdrop = chartTextBackdrop({}, slideChartBackdrop({ kind: 'gradient', stops }), result.backgroundScrims);
+    for (const series of ['#0A7F64', '#5B9E74', '#F2B705']) {
+      const name = chartSeriesLabelColor(roles.background, series, backdrop);
+      for (const color of backdrop) assert.ok(colorContrast(name, color) >= 4.5, `${variant}: ${name} on ${color}`);
+    }
+  }
+  assert.equal(chartSeriesLabelColor('#FFFFFF', '#0A4D3C', ['#FFFFFF', '#C8CCD2']), '#0A4D3C', 'a color that reads stays');
+  const one = chartSeriesLabelColor('#FFFFFF', '#5B9E74');
+  for (const backdrop of [undefined, 'unmeasurable', ['#FFFFFF']]) assert.equal(chartSeriesLabelColor('#FFFFFF', '#5B9E74', backdrop), one);
+  // No shade reads on white and on black: the best weakest contrast, never worse than the series color.
+  const best = chartSeriesLabelColor('#FFFFFF', '#F2E205', ['#FFFFFF', '#000000']), low = (color) => Math.min(colorContrast(color, '#FFFFFF'), colorContrast(color, '#000000'));
+  assert.ok(low(best) > low('#F2E205'));
 });
