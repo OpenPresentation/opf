@@ -55,7 +55,7 @@ export {hslStopColor,stopDeclarationList,stopElementAttributes,stopOpacityValue,
 import {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalAlignment,type TextDirection} from './direction.js';
 import {resolveSlideDirection,type ScriptMeasurementProfile} from './script-fonts.js';
 import {quoteLanguage,quoteMarksFor,type QuoteMarks} from './quote-marks.js';
-import {allowedBreak,proseTokens,proseWords} from './line-break.js';
+import {type ProseToken,allowedBreak,hasChineseOrJapanese,phraseBreakCost,proseTokens,proseWords} from './line-break.js';
 /** LH-11: where a line may not break (a number and its unit, a closing mark), and the same rule written as no-break spaces for a PowerPoint that wraps the text itself. */
 export {bindNoBreak,unbindNoBreak,lineMayStartAt} from './line-break.js';
 import {ENGINE_DEFAULT_FONT_SCHEME,LANGUAGES,SOCIAL_PLATFORMS} from './engine-vocabularies.js';
@@ -2253,6 +2253,35 @@ const NARROW_MEASURE_PENALTY = 20;
 const WRAP_TOLERANCE = .01;
 /** A line of a greedy wrap, as the balancer reads it: its source range and whether a paragraph (a hard break or the end) follows it. */
 interface WrappedLine { start: number; end: number; hard: boolean }
+/**
+ * The words the balancer sets, with the cost of starting a line at each. A word is what whitespace separates; #1315: Chinese and Japanese
+ * have none, so a stretch of them is cut where a line may start (phraseBreakCost), at every such place while the paragraph stays within
+ * BALANCE_MAX_WORDS, else between its phrases.
+ */
+function phraseWords(text:string,from:number,to:number):{start:number;end:number;text:string;cost:number}[] {
+  const words=proseWords(text.slice(from,to)).map(word=>({start:from+word.start,end:from+word.end,text:word.text,cost:0}));
+  if (!hasChineseOrJapanese(text.slice(from,to))) return words;
+  const cut=(most:number)=>words.flatMap(word=>{
+    if (!hasChineseOrJapanese(word.text)||/[\u00a0\u202f\u2060\ufeff]/u.test(word.text)) return [word];
+    const starts=[{at:word.start,cost:0}];
+    for (const {index} of textSegments.segment(word.text)) {
+      const cost=index?phraseBreakCost(text,word.start+index):undefined;
+      if (cost!==undefined&&cost<=most) starts.push({at:word.start+index,cost});
+    }
+    return starts.map(({at,cost},index)=>{const end=starts[index+1]?.at??word.end;return {start:at,end,text:text.slice(at,end),cost};});
+  });
+  const all=cut(Infinity);
+  return all.length<=BALANCE_MAX_WORDS?all:cut(0);
+}
+/** The tokens of prose, cut where the balancer starts a line inside one (#1315). */
+function tokensAt(text:string,forced:ReadonlySet<number>|undefined):readonly ProseToken[] {
+  const tokens=proseTokens(text);
+  if (!forced||!hasChineseOrJapanese(text)) return tokens;
+  return tokens.flatMap(token=>{
+    const end=token.index+token[0].length,cuts=[token.index,...[...forced].filter(at=>at>token.index&&at<end).sort((a,b)=>a-b),end];
+    return cuts.length===2?[token]:cuts.slice(0,-1).map((at,index)=>({index:at,0:text.slice(at,cuts[index+1])}));
+  });
+}
 /** A sentence or clause end (with closing marks): a break after it reads better than one in the middle of a phrase. */
 const SENTENCE_END = /[.!?\u2026\u3002\uff01\uff1f]["'\u201d\u2019)\]\u00bb]*$/u, CLAUSE_END = /[,;:\u2013\u2014\u060c\u061b\uff0c\u3001\uff1b\uff1a]["'\u201d\u2019)\]\u00bb]*$/u;
 /**
@@ -2287,7 +2316,7 @@ function balancedBreaks(text:string,lines:readonly WrappedLine[],widthOf:(start:
     const count=group.length;
     if (count<2) return;
     const from=group[0]!.start,to=group.at(-1)!.end;
-    const words=proseWords(text.slice(from,to)).map(word=>({start:from+word.start,end:from+word.end,text:word.text}));
+    const words=phraseWords(text,from,to);
     const total=words.length;
     if (total<count||total>BALANCE_MAX_WORDS) return;
     // RR-105: gaps[k], how many authored gaps (AUTHORED_GAP) lie between words[0] and words[k]; a line words[first, last) holds one
@@ -2312,7 +2341,7 @@ function balancedBreaks(text:string,lines:readonly WrappedLine[],widthOf:(start:
       if (gaps[last-1]!>gaps[first]!) continue;
       const width=span(first,last);
       if (width>boxWidth+WRAP_TOLERANCE) continue;
-      const cost=before+((width-target)/target)**2-credit(last);
+      const cost=before+((width-target)/target)**2-credit(last)+(last<total?words[last]!.cost:0);
       if (cost<best[line]![last]!) {best[line]![last]=cost;from_[line]![last]=first;}
     }
     if (best[count]![total]===Infinity) return;
@@ -4425,7 +4454,7 @@ function fitSourceText(text:string,box:LayoutBox,size:number,minimum:number,step
       start=nextStart;end=nextStart;
     };
     const tokens=prose?/\r\n|\r|\n|[^\S\r\n\u00a0\u202f\ufeff]+|(?:[^\s]|\u00a0|\u202f|\ufeff)+/gu:/\r\n|\r|\n|[^\S\r\n]+|[^\s]+/gu;
-    for (const token of prose?proseTokens(text):text.matchAll(tokens)) {
+    for (const token of prose?tokensAt(text,forced):text.matchAll(tokens)) {
       if (token.index===undefined) throw new Error('Missing code token source offset.');
       const a=token.index,b=a+token[0].length;
       if (/^[\r\n]/.test(token[0])) {push(a,b,'hard');continue;}
@@ -4815,7 +4844,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     const ranges:{start:number;end:number}[]=[],hung=new Map<number,number>();
     let lineStart=0,lineEnd=0,hangFrom=-1;
     const push=(end:number)=>{if(hangFrom>=0)hung.set(ranges.length,hangFrom);hangFrom=-1;ranges.push({start:lineStart,end});lineStart=end;lineEnd=end;};
-    for(const match of proseTokens(whole)){
+    for(const match of tokensAt(whole,forced)){
       const start=match.index,end=start+match[0].length;
       if(/^[\r\n]/.test(match[0])){push(start);lineStart=end;lineEnd=end;continue;}
       // A break the balancer chose (headings): the line ends before this word.
