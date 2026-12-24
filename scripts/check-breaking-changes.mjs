@@ -17,7 +17,9 @@
 //      only gained values, or whose sibling node still exists but with the
 //      `enum` keyword removed while other schema keywords are also present,
 //      is treated the same way: the loss of the constraint's old values is
-//      what's breaking.
+//      what's breaking. An enum that moved into a branch of a `oneOf` or
+//      `anyOf` at the same path (the words, or an object as well) lost
+//      nothing when every old value is still accepted there.
 //   5. a package export (an `exports` subpath of packages/javascript/package.json,
 //      such as `./node`) that existed at the tag no longer exists (RR-70). Its
 //      import specifier stops resolving for every caller.
@@ -167,6 +169,34 @@ function getAtPath(root, pathSegments) {
   return node;
 }
 
+// Whether a schema node, or a branch of its choice, accepts the string `value`: true, false, or null when this check cannot
+// tell (a $ref, a pattern, any keyword it does not read), which counts as not accepted.
+const ANNOTATIONS = new Set(["description", "title", "default", "examples", "$comment"]);
+
+function branchAccepts(branch, value) {
+  if (!branch || typeof branch !== "object" || Array.isArray(branch)) return null;
+  if (branch.type !== undefined) {
+    const types = [branch.type].flat();
+    if (!types.includes("string")) return false;
+  }
+  if (Array.isArray(branch.enum) && !branch.enum.includes(value)) return false;
+  const read = Object.keys(branch).every((key) => key === "type" || key === "enum" || ANNOTATIONS.has(key));
+  return read && Array.isArray(branch.enum) ? true : null;
+}
+
+// Kind 4: the enum moved into a branch of the node's `oneOf` or `anyOf`, and every old value is still valid. The node may hold
+// nothing else that constrains a value, and exactly one branch of a `oneOf` may accept it.
+function enumKeptByChoice(node, enumValues) {
+  const choices = ["oneOf", "anyOf"].filter((key) => Array.isArray(node[key]));
+  if (choices.length !== 1 || !Object.keys(node).every((key) => key === choices[0] || ANNOTATIONS.has(key))) return false;
+  return enumValues.every((value) => {
+    if (typeof value !== "string") return false;
+    const verdicts = node[choices[0]].map((branch) => branchAccepts(branch, value));
+    if (choices[0] === "anyOf") return verdicts.includes(true);
+    return verdicts.filter((verdict) => verdict === true).length === 1 && !verdicts.includes(null);
+  });
+}
+
 function topLevelKeys(schema, key) {
   const value = schema?.[key];
   return value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
@@ -295,7 +325,7 @@ async function checkSchemas(tag) {
       const jsonPath = pathSegments.length > 0 ? pathSegments.join(".") : "(root)";
       const newEnumValues = Array.isArray(newNode.enum) ? newNode.enum : null;
       if (newEnumValues === null) {
-        if (enumValues.length > 0) {
+        if (enumValues.length > 0 && !enumKeptByChoice(newNode, enumValues)) {
           removedSchema.push({ key: `${path.basename(relPath)}:${jsonPath}`, message:
             `[enum lost] ${relPath} at '${jsonPath}': enum constraint removed (was: ${JSON.stringify(enumValues)})` });
         }
