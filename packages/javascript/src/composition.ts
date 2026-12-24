@@ -8,7 +8,8 @@ import {presetTextRect} from './smart-art-layout.js';
 export {nativeTreeGeometry,opfTreeGeometry,type NativeTreeKind,type NativeTreeNode,type NativeTreeConnector,type NativeTreeGeometry,type NativeTreeGeometryResult} from './native-tree-arrangement.js';
 export {arrangementTree,type ArrangementTreeNode,type ArrangementTreeResult} from './tree-arrangement.js';
 export {vennNodes,type VennBox,type VennNode} from './venn-arrangement.js';
-import {timelineDurationFractions} from './timeline-duration.js';
+import {TIMELINE_RANGE_BAND,timelineDurationFractions} from './timeline-duration.js';
+export {timelineRangeOpacity} from './timeline-duration.js';
 import {tableGrid,type TableCellStyle} from './table.js';
 import {inlineChartData,inlineTableData,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText,type DataTableCell} from './chart-data.js';
 import {bulletPlot} from './chart-bullet.js';
@@ -41,7 +42,7 @@ import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTempl
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
-import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isHeadingLabel,isLabelText,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
+import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isHeadingLabel,isLabelText,ownLabelLook,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
 import {allocateRows,areaRects,collapseAreas,columnWidths,flowCells,flowShape,gridFlowShape,LIST_WHOLE_ENTRIES,listColumnBreaks,listGridShape,shareHeights,type CellRect,type FlowShape,type RowDemand} from './template-geometry.js';
 import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} from './metric-trend.js';
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
@@ -4147,6 +4148,8 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   const bandWidthAt=(_index:number)=>bandWidth;
   const centerAt=(index:number)=>box.x+bandStep/2+(rtl?count-1-index:index)*bandStep;
   const durationTrack=durations?(options.compact?16:24)*scale:0;
+  // #1304: the period band is thick enough to read its proportions; a compact track leaves it 2 px on each side.
+  const rangeBand=Math.min(TIMELINE_RANGE_BAND*scale,durationTrack-4*scale);
   const lineWidth=(part:TimelineTextPart,reduction:number)=>{const measured=measure(part,sizeAt(part,reduction),1e6,'left');return measured.fit.sourceLines.length===1?measured.fit.sourceLines[0]!.width+(outlines?2*padding:0):Infinity;};
   // LH-41: labels alternate above and below only when a `when` or `what` label is wider than its event spacing; otherwise they all
   // sit in one band.
@@ -4217,7 +4220,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         const top=placeHeader(box.y+(options.horizontal?0:Math.max(0,(box.height-headerHeight-envelope)/2))),lineY=top+(eyebrow?eyebrow+lift:0)+extent;
         events.forEach((fields,index)=>{
           const x=centerAt(index),width=bandWidthAt(index);
-          if(durations){const range=durations[index]!,rangeY=lineY+extent+lift+durationTrack/2;ranges.push({path:eventPath(index),eventIndex:index,box:{x:box.x+(rtl?1-range.start-range.size:range.start)*box.width,y:rangeY-5*scale,width:range.size*box.width,height:10*scale}});rangeLinks.push({path:eventPath(index),eventIndex:index,x1:box.x+(rtl?1-range.start-range.size/2:range.start+range.size/2)*box.width,y1:rangeY,x2:x,y2:lineY});}
+          if(durations){const range=durations[index]!,rangeY=lineY+extent+lift+durationTrack/2;ranges.push({path:eventPath(index),eventIndex:index,box:{x:box.x+(rtl?1-range.start-range.size:range.start)*box.width,y:rangeY-rangeBand/2,width:range.size*box.width,height:rangeBand}});rangeLinks.push({path:eventPath(index),eventIndex:index,x1:box.x+(rtl?1-range.start-range.size/2:range.start+range.size/2)*box.width,y1:rangeY,x2:x,y2:lineY});}
           markers.push(marker(index,x,lineY));
           let cursor=lineY+extent+lift+durationTrack;
           const when=whenOf(fields),widths=inline?pair(fields):undefined;
@@ -4249,7 +4252,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         const top=placeHeader(box.y+Math.max(0,(box.height-headerHeight-upper-lower)/2)),lineY=top+upper;
         events.forEach((fields,index)=>{
           const x=start+(rtl?count-1-index:index)*step,width=alternatingWidth(index),top=index%2===0?lineY-clearance-heights[index]!:lineY+clearance+durationTrack,bottom=index%2===0?lineY-clearance:box.y+box.height;
-          if(durations){const range=durations[index]!,rangeY=lineY+durationTrack/2;ranges.push({path:eventPath(index),eventIndex:index,box:{x:box.x+(rtl?1-range.start-range.size:range.start)*box.width,y:rangeY-5*scale,width:range.size*box.width,height:10*scale}});rangeLinks.push({path:eventPath(index),eventIndex:index,x1:box.x+(rtl?1-range.start-range.size/2:range.start+range.size/2)*box.width,y1:rangeY,x2:x,y2:lineY});}
+          if(durations){const range=durations[index]!,rangeY=lineY+durationTrack/2;ranges.push({path:eventPath(index),eventIndex:index,box:{x:box.x+(rtl?1-range.start-range.size:range.start)*box.width,y:rangeY-rangeBand/2,width:range.size*box.width,height:rangeBand}});rangeLinks.push({path:eventPath(index),eventIndex:index,x1:box.x+(rtl?1-range.start-range.size/2:range.start+range.size/2)*box.width,y1:rangeY,x2:x,y2:lineY});}
           markers.push(marker(index,x,lineY));let cursor=top;
           for(const [fieldIndex,part] of fields.entries()){const placed=place(part,x-width/2,cursor,width,'center');cursor+=placed.box.height;if(cursor>bottom+.01)report(placed,'event-space','Timeline event labels exceed their side of the connector; change the arrangement or paginate events.',cursor-bottom);if(fieldIndex<fields.length-1)cursor+=fieldGap;}
         });
@@ -4282,9 +4285,9 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
           for(const [fieldIndex,part] of fields.entries()){const placed=place(part,textX,y,fieldWidth(part),'left');first??=placed;y+=placed.box.height;if(fieldIndex<fields.length-1)y+=4*scale;}
           const markerY=range?labelY+needs[index]!/2:top+(options.tall&&first?.fit?first.fit.lineHeight/2:Math.min(first?.box.height??2*radius,2*radius)/2);
           if(range){
-            const rangeX=rtl?box.x+box.width-10*scale:box.x;
-            ranges.push({path:eventPath(index),eventIndex:index,box:{x:rangeX,y:rangeTop+range.start*rangeHeight,width:10*scale,height:range.size*rangeHeight}});
-            rangeLinks.push({path:eventPath(index),eventIndex:index,x1:rangeX+5*scale,y1:rangeTop+(range.start+range.size/2)*rangeHeight,x2:x,y2:markerY});
+            const rangeX=rtl?box.x+box.width-TIMELINE_RANGE_BAND*scale:box.x;
+            ranges.push({path:eventPath(index),eventIndex:index,box:{x:rangeX,y:rangeTop+range.start*rangeHeight,width:TIMELINE_RANGE_BAND*scale,height:range.size*rangeHeight}});
+            rangeLinks.push({path:eventPath(index),eventIndex:index,x1:rangeX+TIMELINE_RANGE_BAND/2*scale,y1:rangeTop+(range.start+range.size/2)*rangeHeight,x2:x,y2:markerY});
             labelY+=needs[index]!+spacing;
           }
           markers.push(marker(index,x,markerY));
@@ -9563,7 +9566,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const listBlock = (host: Record<string, any>) => (host.items !== undefined || host.bullets !== undefined) && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'items' || field === 'bullets' || host[field] === undefined);
     const groupBlock = (host: Record<string, any>) => Array.isArray(host.blocks) && host.surface === undefined;
     const sequence = template?.regions.some(region => regionSequence(region) !== undefined) === true;
-    const label = (host: Record<string, any>) => plainBlock(host) && isHeadingLabel(host.text);
+    const label = (host: Record<string, any>) => plainBlock(host) && isHeadingLabel(host.text) && !ownLabelLook(host.text);
     const mark = (labelBase: string, owner: string, value: unknown) => {
       const labelPath = `${labelBase}.text`;
       eyebrowHosts.add(labelBase);
@@ -9585,7 +9588,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // A heading the author set in runs (bold, a color) on a card stays the heading it was written as.
         if (!plainBlock(first.host) || (carded && Array.isArray(first.host.text))) continue;
         const paragraph = plainBlock(next.host) && eyebrowLabel(first.host.text, next.host.text);
-        if (!paragraph && !(!arranged && isHeadingLabel(first.host.text) && (nested || !sequence) && (listBlock(next.host) || (groupBlock(next.host) && content(next.host, depth))))) continue;
+        if (!paragraph && !(!arranged && label(first.host) && (nested || !sequence) && (listBlock(next.host) || (groupBlock(next.host) && content(next.host, depth))))) continue;
         mark(`${base}.blocks.${first.index}`, `${base}.blocks.${next.index}`, first.host.text);
         if (!nested) eyebrowBlocks.add(first.index);
         at++;
@@ -11412,6 +11415,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // The container's anchor across that direction (and along it where it spread nothing) places each block in its own cell.
     const containerX = spread && alongKey === 'anchor.x' ? undefined : settings.anchor?.x, containerY = spread && alongKey === 'anchor.y' && along !== 'fill' ? undefined : settings.anchor?.y;
+    // opf#1412: a row of short columns, each a heading and the paragraphs or lists under it, sits in the middle of the body as a row of plain
+    // lists does (LH-48 composes it with CENTER), every column at one top. An anchor or distribute of the row or a column places it instead.
+    if ((options as Record<symbol, unknown>)[CENTER] === true && singleRow && !spread && !hasRegions && !hasCards && !pullItem && area === contentBox && settings === rootSettings && settings.anchor === undefined
+      && count === nodes.length && nodes.every(node => node.anchor === undefined && node.surface === undefined && (node.children ? node.children.every(proseLeaf) : proseLeaf(node))) && nodes.some(node => node.children)) {
+      const needs = nodes.map((node, index) => placedNeed(node, grid.boxes[index]!.width, settings, false) ?? Infinity), need = Math.max(...needs);
+      if (need < area.height) grid.boxes = grid.boxes.map(box => ({ ...box, y: area.y + (area.height - need) / 2, height: (area.height + need) / 2 }));
+    }
     // Right to left: the first column and the `start` region sit at the right of their container (RR-05). Track sizes,
     // weights and the scoring above are unchanged; only each box moves to its mirrored place within the container.
     const mirrored = (box: LayoutBox): LayoutBox => rtl ? { ...box, x: area.x + area.width - (box.x - area.x) - box.width } : box;

@@ -238,7 +238,7 @@ Which variant a slide has, from the most specific to the least (slide design, th
 
 1. a `variant`;
 2. a theme-slot background (`"dark1"`, `{ "type": "theme", "slot": "dark1" }`), which is the variant of that slot, so `design.background` stays a shorthand;
-3. a picture or gradient background with an `appearance` (`"dark"` or `"light"`), which is the `dark1` or `light1` variant. Without one a picture takes the appearance its recolor, opacity and overlay imply ([images](image-treatments.md)); when they imply none, only a variant of a less specific level can apply, and with none the slide counts as light, as before;
+3. a picture or gradient background with an `appearance` (`"dark"` or `"light"`), which is the `dark1` or `light1` variant. Without one a picture takes the appearance its recolor, opacity and overlay imply ([images](image-treatments.md)), and a gradient the one its stops imply (dark when light text reads better over all of them); when they imply none, only a variant of a less specific level can apply, and with none the slide counts as light, as before;
 4. any other background (a solid or pattern color) decides by luminance (dark below 0.179), as before.
 
 A layout record's `design.variant` (LH-01) is a default a gallery layout gives, and a background the author fixed beats it (LH-103; docs/programs/layout-harvest/README.md, Decisions). From the most specific:
@@ -465,7 +465,7 @@ editable and imports as written. Arabic, Hebrew, CJK and other scripts without c
 the joining of a cursive script).
 
 A short label next to a longer text is that text's eyebrow (LH-50): a root text block of one line, 2 to 32 characters, 3 words or fewer
-and no full stop (`isLabelText`), right before a plain text block that is no label and at least twice as long (`eyebrowLabel`). The two
+and no full stop (`isLabelText`), right before a plain text block that is no label and at least twice as long (`eyebrowLabel`). A label with a run that says `bold: false` stays text, as written. The two
 are one block of the body: the label is bound to no region and takes no cell; it is drawn as an eyebrow at `eyebrowSize` of the paragraph (`EYEBROW_SHARE`, 0.6 of its size, from `EYEBROW_MIN_SIZE` 20 to
 `EYEBROW_MAX_SIZE` 24 reference px, and always under the paragraph's size: one step of the type scale under a paragraph of 20 px or less, never
 under the floor), `EYEBROW_GAP` (half a gap) over

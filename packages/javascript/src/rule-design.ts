@@ -279,17 +279,29 @@ export function pictureColors(definition: unknown, scheme: Rec, variables: Rec =
 	return overlay.edge === undefined ? covered : [...pixels, ...covered];
 }
 
+/** #1305: the colors a gradient background shows: its stops in order and the color halfway between each two, over the default slide background by its opacity. */
+function gradientColors(definition: unknown, scheme: Rec, variables: Rec): string[] {
+	const background = rec(definition), stops = rec(background.gradient).stops, base = defaultSlideBackground(scheme);
+	if (!Array.isArray(stops)) return [];
+	const opacity = typeof background.opacity === 'number' ? background.opacity : 1;
+	const colors = [...stops].sort((a, b) => Number(rec(a).position ?? 0) - Number(rec(b).position ?? 0)).map((stop) => backgroundColorRef(rec(stop).color, scheme, variables, base));
+	return colors.flatMap((color, index) => (index ? [blend(color, colors[index - 1]!, 0.5), color] : [color])).map((color) => blend(color, base, opacity));
+}
+
 /**
  * RR-105: the tone a picture background that names none implies (ImageBackground.tone): `dark` when the light text of the dark1 variant
  * reads better than the dark text of light1 over the worst of {@link pictureColors} (by {@link TONE_MARGIN}), `light` the other way, else
  * undefined (an unknown photograph with nothing over it, where the automatic scrim keeps either readable). A duotone in dark colors or a
  * dark overlay strong enough makes a picture dark; a picture with neither stays as it was. `grays`, when a host measured the picture
  * under the text, bounds the pixels instead of the full ramp.
+ *
+ * #1305: a gradient that names no appearance takes one the same way, over its stops and the colors halfway between them (its opacity
+ * lays them over the scheme's default slide background).
  */
 export function pictureTone(definition: unknown, scheme: Rec, variables: Rec = {}, grays?: readonly [number, number]): 'dark' | 'light' | undefined {
-	const picture = imageBackground(definition);
-	if (!picture || (picture.recolor === undefined && picture.overlay === undefined && picture.opacity === undefined && !grays)) return undefined;
-	const colors = pictureColors(definition, scheme, variables, grays);
+	const picture = imageBackground(definition), gradient = rec(definition).type === 'gradient' ? gradientColors(definition, scheme, variables) : [];
+	if (!gradient.length && (!picture || (picture.recolor === undefined && picture.overlay === undefined && picture.opacity === undefined && !grays))) return undefined;
+	const colors = gradient.length ? gradient : pictureColors(definition, scheme, variables, grays);
 	const worst = (text: string) => Math.min(...colors.map((color) => contrastRatio(text, color)));
 	const onDark = worst(resolveColorRoles(scheme, { variant: { background: 'dark1' } }).text), onLight = worst(resolveColorRoles(scheme, { variant: { background: 'light1' } }).text);
 	return onDark >= onLight * TONE_MARGIN ? 'dark' : onLight >= onDark * TONE_MARGIN ? 'light' : undefined;
@@ -310,7 +322,7 @@ export interface ColorChoice {
  *
  * 1. a `variant` wins (a solid or pattern background at the same level still supplies the fill color);
  * 2. a theme-slot background (`"dark1"`, `{ type: "theme", slot }`) is the variant of that slot;
- * 3. a picture or gradient background with a `tone` is the dark1 or light1 variant; without a tone only a variant of a less specific
+ * 3. a picture or gradient background with an `appearance`, or one its colors imply (pictureTone), is the dark1 or light1 variant; without either only a variant of a less specific
  *    level can still apply, and otherwise the default (light) holds, as before;
  * 4. any other background (a solid or pattern color) decides by its luminance, with no variant.
  *
@@ -334,7 +346,7 @@ export function colorChoice(levels: readonly Rec[], scheme: Rec, variables: Rec 
 		if (variantOnly || definition === undefined || definition === null || definition === false) continue;
 		if (themeSlot) return { variant: { background: themeSlot } };
 		if (isPicture) {
-			// RR-105: a picture that names no tone takes the one its recolor, opacity and overlay imply (pictureTone), when they imply one.
+			// RR-105, #1305: a picture or gradient that names no appearance takes the one its colors imply (pictureTone), when they imply one.
 			const tone = rec(definition).appearance ?? pictureTone(definition, scheme, variables);
 			if (tone === 'dark' || tone === 'light') return { variant: { background: tone === 'dark' ? 'dark1' : 'light1' } };
 			variantOnly = true;

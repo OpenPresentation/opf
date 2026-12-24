@@ -206,13 +206,13 @@ describe('slide resolution', () => {
 		assert.equal(roles(deck({ variant: { background: 'dark1' } }, { background: 'light1' })).dark, false);
 	});
 
-	test('a solid color decides by luminance; a picture or gradient takes its tone, else the deck variant, else light', () => {
+	test('a solid color decides by luminance; a picture or gradient takes its tone, else the one its colors imply, else the deck variant, else light', () => {
 		assert.equal(roles(deck({ background: '#101820' })).dark, true);
 		assert.equal(roles(deck({ background: { type: 'solid', color: '#FFFFFF' } })).dark, false);
 		const gradient = (tone) => ({ type: 'gradient', gradient: { stops: [{ color: '#101820', position: 0 }, { color: '#000000', position: 1 }] }, ...(tone ? { appearance: tone } : {}) });
 		assert.equal(roles(deck({ background: gradient('dark') })).dark, true);
 		assert.equal(roles(deck({ background: gradient('light') })).dark, false);
-		assert.equal(roles(deck({ background: gradient() })).dark, false, 'no appearance, no variant: light, as before');
+		assert.equal(roles(deck({ background: gradient() })).dark, true, 'no appearance: the one its dark colors imply (#1305)');
 		assert.equal(roles(deck({ variant: { background: 'dark1' } }, { background: gradient() })).dark, true, 'no appearance: the deck variant applies');
 		const image = (tone) => ({ type: 'image', src: 'asset:cover', ...(tone ? { appearance: tone } : {}) });
 		assert.equal(roles(deck({ background: image('dark') })).dark, true);

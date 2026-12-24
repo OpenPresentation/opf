@@ -133,8 +133,9 @@ describe("resolveSlideContext", () => {
     assert.equal(dark({ type: "solid", color: "dark1" }, {}, scheme), true);
     assert.equal(dark({ type: "solid", color: "primary" }, {}, scheme), true);
     assert.equal(dark({ type: "solid", color: "light1" }, {}, scheme), false);
-    // A gradient has no single colour and counts as light; a picture reads light1.
-    assert.equal(dark({ type: "gradient", gradient: { stops: [{ color: "#000000" }, { color: "#111111" }] } }), false);
+    // A gradient is as dark as its stops (#1305), and counts as light when they run from dark to light; a picture reads light1.
+    assert.equal(dark({ type: "gradient", gradient: { stops: [{ color: "#000000" }, { color: "#111111" }] } }), true);
+    assert.equal(dark({ type: "gradient", gradient: { stops: [{ color: "#000000" }, { color: "#FFFFFF" }] } }), false);
     assert.equal(dark({ type: "image", image: { src: "asset:x" } }), false);
   });
 

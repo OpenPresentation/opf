@@ -292,6 +292,11 @@ function shapeTextSamples(context: RuleSlide, item: ComposedOverlayShape | (Comp
 	});
 }
 
+/** The color the design writes for a slide's title, subtitle or tag (a ColorRef), as composition resolved it for the slide; undefined without one. */
+function ownHeadingColor(context: RuleSlide, field: string): unknown {
+	return rec(rec(context.composition?.design)[field]).color;
+}
+
 function collectSamples(context: RuleSlide): TextSample[] {
 	const measurement = context.measurement;
 	const { design, composition } = context;
@@ -395,6 +400,15 @@ function collectSamples(context: RuleSlide): TextSample[] {
 					label: item.field === 'quote' ? (role === 'footer' ? 'Quote attribution' : 'Quote') : item.field === 'metric' ? (role === 'value' ? 'Metric value' : 'Metric label') : 'Timeline text',
 				});
 			}
+		else if (heading && ownHeadingColor(context, item.field) !== undefined) {
+			// #1592: a title, subtitle or tag whose color the design sets (design.title.color) is judged in that color, on the tag's chip when it has one.
+			const own = ownHeadingColor(context, item.field), chip = item.field === 'tag' ? composition.tagChip : undefined;
+			// On a chip the engines keep the tag's color only where it reads, so only a color the chip itself sets can be too faint.
+			const reference = chip ? chip.color : own, fill = chip ? resolveTextColor(chip.fill ?? 'primary', itemDesign, itemDesign.colors.primary) : undefined;
+			const color = reference === undefined ? undefined : resolveTextColor(reference, itemDesign, itemDesign.colors.text, fill ? { ground: fill } : {});
+			const written = `${context.path}/design/${item.field}/color`, onSlide = !chip && rec(rec(rec(context.slide).design)[item.field]).color !== undefined;
+			if (color) samples.push({ path: itemPath, color, sizePx: baseSize, bold, backdrop: fill ? { colors: [fill], unknown: false } : backdrop, source: 'override', ...(onSlide ? { colorPath: written } : {}), label });
+		}
 		else parts.push({ path: itemPath, sizePx: baseSize, color: itemDesign.colors.text, label: heading || item.field === 'text' ? label : item.field === 'items' || item.field === 'bullets' ? 'List text' : label });
 		// Explicit run colors in rich text, list entries and similar.
 		const owners = textValues({ [item.field]: item.value }, '').map((owner) => ({ ...owner, path: pointer(...splitPointer(itemPath), ...splitPointer(owner.path).slice(1)) }));
