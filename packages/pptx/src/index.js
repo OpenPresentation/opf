@@ -4807,6 +4807,22 @@ function legendNameLines(name, room, measure) {
   return lines;
 }
 
+// The names cut with "…" to `room`: at their end as the preview does, or at their start where names that begin alike would then look the same.
+function shortenedNames(names, room, measure) {
+  const cut = (name, keep) => {
+    if (measure(name) <= room) return name;
+    const letters = Array.from(name);
+    let length = letters.length - 1;
+    while (length > 1 && measure(keep(letters, length)) > room) length--;
+    return keep(letters, length);
+  };
+  const distinct = list => new Set(list).size;
+  const ends = names.map(name => cut(name, (letters, length) => `${letters.slice(0, length).join('').trimEnd()}…`));
+  if (distinct(ends) === distinct(names)) return ends;
+  const starts = names.map(name => cut(name, (letters, length) => `…${letters.slice(-length).join('').replace(/^\S*\s+(?=\S)/, '')}`));
+  return distinct(starts) > distinct(ends) ? starts : ends;
+}
+
 // How the preview sets the category names under this plot (core categoryLabelPlan): undefined where they lie flat and each one is drawn, which
 // PowerPoint does on its own; else the turn, every how many names one is drawn, and the plot height that leaves them their room.
 function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context, options}) {
@@ -4817,13 +4833,14 @@ function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context,
   const {reserve, every, angle} = categoryLabelPlan(names, {x: plot.x * frameW - band / 2, width: plot.w * frameW + band}, Math.max(lineHeight + fontPx * 1.22, inner * 0.4), pad, {width: text => measure(text, fontPx), fontPx, lineHeight});
   if (every === 1 && angle === 0) return undefined;
   // Names that would look the same once cut stay flat in the preview, one every few columns. PowerPoint breaks and places such names its own way
-  // and moves the plot under the legend to make room (measured), so they are written upright too: at up to half the chart's height where a
-  // column is wide enough for two lines of its name, which then show it whole.
+  // and moves the plot under the legend to make room (measured), so they are written upright too, at up to 40% of the chart's height.
   const flat = angle === 0, pitch = plot.w * frameW / names.length, longest = flat ? Math.max(...names.map(name => measure(name, fontPx))) + fontPx * 0.25 : 0;
-  const room = flat ? Math.max(lineHeight, Math.min(longest, inner * (pitch >= fontPx * 2.5 ? 0.5 : 0.4))) : reserve;
-  // A column wide enough for two lines of its name shows the whole name; in a narrower one PowerPoint cuts a name longer than the room.
-  const cut = (angle === 90 || flat) && pitch < fontPx * 2.5 && names.some(name => measure(name, fontPx) > room);
-  return {cut, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
+  const room = flat ? Math.max(lineHeight, Math.min(longest, inner * 0.4)) : reserve;
+  // Keynote draws an upright name in full, over the text below the chart or past the slide, whatever room the plot leaves it. So a name longer
+  // than the room is written shortened (applyChartLayerLayout); the workbook and the data record keep it whole.
+  // It ends one text size short of the room: with a wider substitute font PowerPoint cut names again that filled it, and those stood over the axis line.
+  const shown = angle === 90 || flat ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx)) : names;
+  return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
 }
 
 // The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
@@ -5264,12 +5281,15 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
-  // Names that stand upright keep it, and cut ones get more: the "…" of a cut name reached 8 px over the axis line at PowerPoint's own gap
-  // (14 px at a third of it, on a 1920 px slide). So does a
-  // chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
+  // Names that stand upright keep it. So does a chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
   const flatNames = !(chart?.legend === 'none' && !chartOptions.dataLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
     && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
-  if (flatNames || categoryNames?.cut) layerXml.layout.nameGap = flatNames ? 0 : 250;
+  if (flatNames) layerXml.layout.nameGap = 0;
+  // Without a full data record the import could not give the whole names back: then they are written whole.
+  if (categoryNames?.shown && context.dataRecords && context.provenanceMode === 'full') {
+    layerXml.layout.names = categoryNames.shown;
+    recordPayloadData(context, objectName, 'chart', presentation, path, undefined, {fallback: true});
+  }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
   if (chartData.spec.bubble) context.chartHeadings.get(objectName).bubbleScale = bubbleScale(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
   const chartOptionsXml = {

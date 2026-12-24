@@ -2,7 +2,7 @@
 // name missing from a side legend (opf#1874), bars below zero longer than the preview's (opf#1554), and raised or lowered text shrunk twice
 // (opf#1558). Each check reads the exported parts, and where the preview is the measure, its SVG.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {toSvg} from '@openpresentation/opf-render';
 import {fromPptx, toPptx} from '../dist/index.js';
 
@@ -94,6 +94,28 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
   for (const [index, type] of ['column', 'line', 'stacked-column', 'bar'].entries()) {
     const gap = xml[`ppt/charts/chart${index + 1}.xml`].match(/<c:lblAlgn val="ctr"\/>\s*<c:lblOffset val="(\d+)"\/>/)?.[1];
     assert.equal(gap, type === 'bar' ? undefined : '0', `${type}: the gap between the axis and its names`);
+  }
+}
+
+// Long names under a crowded chart are drawn shortened: Keynote draws an upright name in full, over the text below. The workbook keeps them whole,
+// and so does an import, also after an edit in PowerPoint, which fills the cache from the workbook again.
+{
+  const chart = names => ({type: 'column', data: {columns: ['Month', ...['Parcels processed', 'On-time deliveries', 'Returns handled', 'Damaged items', 'Manual escalations'].map(name => `${name} (thousands)`)], rows: names.map((name, i) => [name, 60 + i, 70 - i, 80, 90, 100])}});
+  const months = Array.from({length: 12}, (_, i) => `Month ${i + 1}: northern distribution region & its partners`), alike = Array.from({length: 12}, (_, i) => `Regional distribution category name number ${i + 1}`);
+  const deck = {name: 'long', slides: [months, alike].map(names => ({title: 'Parcels', layout: 'chart-beside', blocks: [{chart: chart(names)}, {text: 'Notes'}]}))};
+  const bytes = await toPptx(deck), files = unzipSync(bytes), back = await fromPptx(bytes);
+  for (const [index, names] of [months, alike].entries()) {
+    const part = `ppt/charts/chart${index + 1}.xml`, xml = strFromU8(files[part]), cached = [...xml.match(/<c:cat>[\s\S]*?<\/c:cat>/)[0].matchAll(/<c:v>([^<]*)</g)].map(match => match[1]);
+    assert.equal(cached.length, 12);
+    assert.ok(cached.every(name => name.length < 30 && (index ? name.startsWith('…') : name.endsWith('…'))), `shortened names: ${cached[0]}`);
+    assert.equal(new Set(cached).size, 12, 'every name differs');
+    const chartOf = imported => imported.slides[index].chart ?? imported.slides[index].blocks.find(block => block.chart).chart;
+    assert.deepEqual(chartOf(back).data.rows.map(row => row[0]), names, 'the import has the whole names');
+    const book = unzipSync(Object.entries(files).filter(([name]) => name.endsWith('.xlsx'))[index][1]);
+    assert.ok(Object.values(book).some(bytes => strFromU8(bytes).includes(names[11].replace('&', '&amp;'))), 'so has the workbook');
+    let point = 0;
+    const edited = {...files, [part]: strToU8(xml.replace(/<c:cat>[\s\S]*?<\/c:cat>/g, cat => (point = 0, cat.replace(/<c:v>[^<]*</g, () => `<c:v>${names[point++].replace('&', '&amp;')}<`))))};
+    assert.deepEqual(chartOf(await fromPptx(zipSync(edited))).data.rows.map(row => row[0]), names, 'and an import after an edit');
   }
 }
 
