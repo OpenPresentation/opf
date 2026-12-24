@@ -6,10 +6,14 @@ const MARKUP = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'};
 const PLAIN_ARROWS = {'\u{1f868}': '←', '\u{1f869}': '↑', '\u{1f86a}': '→', '\u{1f86b}': '↓'};
 const typeface = (properties, slot) => new RegExp(`<a:${slot}\\b[^>]*?\\btypeface="([^"]*)"`).exec(properties)?.[1];
 
-/** Numeric references (`&#8217;`, which some tools write for every character outside ASCII) as the characters; controls stay references. */
+/**
+ * Numeric references (`&#8217;`, which some tools write for every character outside ASCII) as the characters; controls stay references.
+ * A bullet's character is left as written: OPF's exports write it as a reference, and their records hold a fingerprint of that XML.
+ */
 export function plainReferences(xml) {
   if (!xml.includes('&#')) return xml;
-  return xml.replace(/&#(x[0-9a-f]+|\d+);/gi, (reference, number) => {
+  return xml.replace(/<a:buChar\b[^>]*>|&#(x[0-9a-f]+|\d+);/gi, (reference, number) => {
+    if (!number) return reference;
     const code = Number(number.replace(/^x/i, '0x'));
     if (code < 0x20 || code > 0x10ffff || code >= 0x7f && code < 0xa0 || code >= 0xd800 && code < 0xe000) return reference;
     const character = String.fromCodePoint(code);
