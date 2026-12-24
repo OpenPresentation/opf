@@ -168,7 +168,7 @@ for (const record of keptRecords) {
   assert.equal(xml.match(/<c:scatterStyle val="([^"]*)"\/>/)?.[1], openxml.scatterStyle, `${record.id}: exported scatterStyle`);
   if (spec.pptx === 'scatter' && !spec.lines) assert.ok(got.series.every((ser) => /<c:spPr>[\s\S]*?<a:ln[^>]*>\s*<a:noFill\/>/.test(ser)), 'scatter markers are drawn without a connecting line');
   if (spec.lines) assert.ok(got.series.every((ser) => /<c:spPr><a:solidFill>[\s\S]*?<\/a:solidFill><a:ln w="25400" cap="rnd"><a:solidFill>/.test(ser)), `${record.id}: the points are joined by a 2 pt line`);
-  if (spec.stock) assert.match(xml, /<\/c:ser><c:dLbls>[\s\S]*?<\/c:dLbls><c:hiLowLines><c:spPr><a:ln w="12700"[^>]*>[\s\S]*?<\/c:hiLowLines><c:upDownBars><c:gapWidth val="70"\/><c:upBars>[\s\S]*?<\/c:upBars><c:downBars>[\s\S]*?<\/c:downBars><\/c:upDownBars><c:axId /, `${record.id}: the candles in CT_StockChart order`);
+  if (spec.stock) assert.match(xml, /<\/c:ser><c:dLbls>[\s\S]*?<\/c:dLbls><c:hiLowLines><c:spPr><a:ln w="19050"[^>]*>[\s\S]*?<\/c:hiLowLines><c:upDownBars><c:gapWidth val="70"\/><c:upBars>[\s\S]*?<\/c:upBars><c:downBars>[\s\S]*?<\/c:downBars><\/c:upDownBars><c:axId /, `${record.id}: the candles in CT_StockChart order`);
   if (spec.bubble) assert.match(xml, /<c:bubbleScale val="55"\/><c:showNegBubbles val="0"\/><c:sizeRepresents val="area"\/><c:axId /, `${record.id}: the chart designer's bubble scale`);
   if (spec.pptx === 'line' || spec.pptx === 'radar') {
     const expectMarkers = openxml.marker === true || openxml.radarStyle === 'marker';

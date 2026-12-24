@@ -15,7 +15,7 @@ export const REFERENCE_NAME_POLICY=Object.freeze({policy:'reference-name-exact-o
 export const REFERENCE_NAME_CASE='reference-native-lines';
 // FR-15 (2026-12-16): FR-15 converted the gallery layout records' anchors to { y }, which changes only the record hash in the OPF_LAYOUT_V1 tags:
 // the reference export moved from 137416 B (25d40205...) to 137413 B (ce5f720f...) and differs from the previous input only in 22 ppt/tags/opfLayout*.xml parts, each only in its record hash field (compared part by part with the export of origin/main 306272bd4, which reproduces the previous input); helper series names unchanged. Stage 19 of the worker admits it; the PowerPoint measurement follows.
-export const REFERENCE_NAME_INPUT=Object.freeze({bytes:146441,sha256:'301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'});
+export const REFERENCE_NAME_INPUT=Object.freeze({bytes:146438,sha256:'51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c'});
 export const REFERENCE_NAME_ACTION=Object.freeze({op:'set-chart-series-name',slideIndex:1,chartName:'OPF chart 1',seriesIndex:1,expectedName:'Actual',newName:'Actual edited'});
 export const referenceNamePlan=()=>[{...REFERENCE_NAME_ACTION}];
 // DD-07a (stage 16, owner-approved 2026-12-04): the witness deck names theme studio (minimal was removed), 2392 B; 0.38.0 batch 3: dataLabels "none" and a reference line's label { text, position } (the format's own rewrites, opf fix), 2430 B.

@@ -114,7 +114,8 @@ for (const type of ['pie', 'doughnut']) {
   assert.equal(fills.length, 3, `${type}: a c:dPt per slice`);
   assert.equal(fills[1], ACCENT, `${type}: APAC takes the accent`);
   assert.match(fills[0], /^<a:srgbClr/);
-  assert.equal(fills[0], fills[2], `${type}: the other slices share the muted colour`);
+  assert.match(fills[2], /^<a:srgbClr/);
+  assert.notEqual(fills[0], fills[2], `${type}: each other slice takes its own muted gray, so the legend reads`);
   assert.deepEqual(diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option), ['highlight.series']);
 }
 
@@ -188,8 +189,15 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
   const expected = chartHighlightColors(panel, DEFAULT_ACCENT, label);
   const exportedXml = exported.classic;
   const mutedHexes = [...exportedXml.matchAll(/<a:srgbClr val="(\w{6})"\/>/g)].map(match => `#${match[1]}`);
-  assert.ok(colors.has(expected.muted.toUpperCase()), `${type}: the preview draws the core muted colour`);
-  assert.ok(mutedHexes.includes(expected.muted.toUpperCase()), `${type}: the export writes the same muted colour`);
+  // Two or more muted slices take one gray each; the export writes the grays the preview draws.
+  if (type === 'pie') {
+    const grays = [...colors].filter(color => color && color !== expected.accent.toUpperCase());
+    assert.equal(grays.length, 2, 'pie: the preview draws one gray per muted slice');
+    for (const gray of grays) assert.ok(mutedHexes.includes(gray), `pie: the export writes the same gray ${gray}`);
+  } else {
+    assert.ok(colors.has(expected.muted.toUpperCase()), `${type}: the preview draws the core muted colour`);
+    assert.ok(mutedHexes.includes(expected.muted.toUpperCase()), `${type}: the export writes the same muted colour`);
+  }
   assert.ok(colors.has(expected.accent.toUpperCase()), `${type}: the preview draws the accent`);
   assert.match(exportedXml, /<a:schemeClr val="accent1"\/>/, `${type}: the export writes the accent as accent1`);
   assert.equal(`#${themeAccent1(exported.theme)}`, expected.accent.toUpperCase(), `${type}: accent1 of the exported theme is the preview's accent colour`);

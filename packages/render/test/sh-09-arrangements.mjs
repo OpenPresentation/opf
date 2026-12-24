@@ -3,10 +3,11 @@
 // its node in the color that reads on the primary.
 import assert from 'node:assert/strict';
 import {gallery} from '@openpresentation/gallery';
-import {applyColorTransform} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from '../src/svg.js';
 
 const catalogs = [gallery];
+// A tint is the plain mix with white, so a dark saturated color does not turn neon.
+const mixedWithWhite = (hex, share) => `#${[1, 3, 5].map(at => Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - share) + 255 * share).toString(16).padStart(2, '0')).join('')}`;
 const deck = {design: {colorScheme: {id: 'test', dark1: '#111111', light1: '#FFFFFF', dark2: '#333333', light2: '#EEEEEE', accent1: '#1F6FB2', accent2: '#C0504D', accent3: '#9BBB59', accent4: '#8064A2', accent5: '#4BACC6', accent6: '#F79646', hyperlink: '#0563C1', followedHyperlink: '#954F72'}},
   slides: [{layout: 'pyramid', title: 'Our strategy', items: ['Vision', 'Goals', 'Programs', 'Teams']}, {layout: 'matrix', title: 'Four markets', items: ['North', 'South', 'East', 'West']}, {layout: 'matrix', title: 'Three markets', items: ['North', 'South', 'East']}]};
 const resolved = resolvePresentation(deck, {catalogs});
@@ -30,7 +31,7 @@ const primary = resolved.slides[0].design.colors.primary, background = resolved.
 {
   const svg = toSvg(deck, 2, {catalogs, trace: true});
   assert.match(svg, /data-opf-arrangement="matrix"/);
-  assert.match(svg, new RegExp(`<path [^>]*fill="${applyColorTransform(primary, {lumMod: 20000, lumOff: 80000})}"`, 'i'), 'the diamond, the primary lightened 80%');
+  assert.match(svg, new RegExp(`<path [^>]*fill="${mixedWithWhite(primary, 0.8)}"`, 'i'), 'the diamond, the primary lightened 80%');
   const quadrants = [...svg.matchAll(/<rect [^>]*data-opf-arrangement-path[^>]*>|<rect [^>]*>/g)].map(match => match[0])
     .filter(rect => / rx="[^"]+"/.test(rect) && rect.toLowerCase().includes(`fill="${primary.toLowerCase()}"`));
   assert.equal(quadrants.length, 4, 'four quadrants');

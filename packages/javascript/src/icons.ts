@@ -12,7 +12,7 @@
 // them, as `ensureDiagrams` does for diagram types. Every icon is normalized to one form: path commands (M, L, C, Z only) in a
 // 24 x 24 viewBox, which the preview draws as SVG paths and the PPTX export as a native custom geometry. An SVG that is not one
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
-import { applyHslTransforms, applyLuminance, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, type ResolvedColorRoles } from './color.js';
+import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, softTint, type ResolvedColorRoles } from './color.js';
 import { gridCells } from './grid-cells.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 
@@ -810,8 +810,8 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
  * which the export writes as the theme color it names where the theme holds it.
  */
 export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; satMod?: number; lumMod?: number; lumOff?: number; ref?: unknown }
-/** LH-14: on a light slide the chip is the primary lightened to 20% of its luminance plus 80% (PowerPoint's "Lighter 80%"). */
-export const ICON_CHIP_TINT = { lumMod: 20000, lumOff: 80000 } as const;
+/** LH-14: on a light slide the chip is the primary mixed with 75% white (softTint): at 80% it fell within the noise of the card it stands on in most schemes. */
+export const ICON_CHIP_TINT = { lumMod: 25000, lumOff: 75000 } as const;
 /** The least contrast of an icon's glyph against its chip (WCAG 1.4.11, graphical objects). */
 export const ICON_MIN_CONTRAST = 3;
 
@@ -827,7 +827,7 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
     const readable = readableSchemeColor(primary, roles as ResolvedColorRoles);
     return { chip: { hex: primary, role: 'primary' }, glyph: { hex: readable.hex, role: readable.slot === 'bg1' ? 'bg1' : 'tx1' } };
   }
-  const chip: IconPaint = { hex: applyLuminance(primary, ICON_CHIP_TINT.lumMod, ICON_CHIP_TINT.lumOff), role: 'primary', ...ICON_CHIP_TINT };
+  const chip: IconPaint = { ...softTint(primary, ICON_CHIP_TINT.lumOff / 100000), role: 'primary' };
   const glyph: IconPaint = (colorContrast(primary, chip.hex) ?? 0) >= ICON_MIN_CONTRAST ? { hex: primary, role: 'primary' } : { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
   return { chip, glyph };
 }

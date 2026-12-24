@@ -13,7 +13,8 @@ const fixture = JSON.parse(
 );
 // LH-164: slide 1 is one short message, which takes the accent surface; a longer paragraph keeps the deck's own surface, which is what these color checks are about.
 fixture.slides[0].text = [...fixture.slides[0].text, ' This closing sentence makes it a paragraph of more than twenty five words, so it is no short message.'];
-const forest = defaultCatalog.colorSchemes['forest-green'];
+// The deck carries its own copy of the scheme, and its colors are the ones drawn, also when the gallery's record changes.
+const forest = fixture.catalogs.default.colorSchemes['forest-green'];
 assert.ok(forest, 'forest-green color scheme');
 
 const svgDeck = fixture.slides.slice(0, 3).map((_, index) =>

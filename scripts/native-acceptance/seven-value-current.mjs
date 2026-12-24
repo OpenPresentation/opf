@@ -70,7 +70,9 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // (review-chartex-fallback-archives.mjs against #1774 6823199a8: in all nine archives only ppt/tags/opfLayout34.xml differs, only in its stored record hash), `decks` and `decks['all-seven']` are byte-identical. Previous: 742056eb3b122f8a284f199abc736a983a9cdbe795719000a6997a318266a5f9.
 // opf#1554 (2026-12-23): the fixture's `source` note and the `all-seven` export hash moved (compared part by part with the export of origin/main 58d7386f3: only
 // ppt/charts/chart7.xml, the inner plot of a bar chart with a value below zero), `decks` and `decks['all-seven']` are byte-identical. Previous: 3a7ca75941861272bcbba334e7f7668d73fca57035db8bc359f2c74945145e60, 188341 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='0e2382273294f345c75f46877be76d0adea2bea5b7a5c8863f376a62c14b26a3';
+// Chart and column defaults (2026-12-23, the owner's yes to the drawing changes with before and after pictures): the fixture's `source` review record and `entries` export hashes moved
+// (review-chartex-fallback-archives.mjs against origin/main 2c6d2c097: the bar gap (gapWidth 80, was 150), the caption edge and the column gap of the slide layouts' placeholders), `decks` and `decks['all-seven']` are byte-identical. Previous: 0e2382273294f345c75f46877be76d0adea2bea5b7a5c8863f376a62c14b26a3.
+export const CURRENT_SEVEN_FIXTURE_SHA256='bbcbd21cc1d69780f71797672bfa704bf1dd7eb45e74b5171606a60be8ae8d78';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));
