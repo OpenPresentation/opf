@@ -358,6 +358,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/metric-data-empty`](#opfmetric-data-empty) | Content | warning | structure | A metric's data link gives no value. |
 | [`opf/metric-data-delta`](#opfmetric-data-delta) | Content | warning | structure | A metric's change cannot be computed. |
 | [`opf/metric-unit-repeated`](#opfmetric-unit-repeated) | Content | warning | structure | A metric's unit is already printed by its number format. |
+| [`opf/number-format-scale`](#opfnumber-format-scale) | Content | warning | structure | A number format ends its digits with commas that do not scale the number. |
 | [`opf/metric-format-unscaled`](#opfmetric-format-unscaled) | Content | warning | structure | A metric's number format prints K, M or B without scaling the number. |
 | [`opf/datasource-credentials`](#opfdatasource-credentials) | Content | warning | structure | A data source holds a credential. |
 | [`opf/dataset-stale`](#opfdataset-stale) | Content | warning | structure | A dataset is older than its data source says it should be. |
@@ -521,7 +522,7 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 
 Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
 
-**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card's corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card's shape, read from the slide, its layout record, the deck or the theme, is not `roundRect`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1004,7 +1005,7 @@ Default severity: **warning**. Cost: composition. Text color has too little cont
 
 Default severity: **info**. Cost: composition. Text sits on a background picture: a note when core draws its automatic scrim behind it, a warning when the text is too faint over every color the picture can show, otherwise its contrast cannot be guaranteed.
 
-**Why.** Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture.
+**Why.** Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture. A chart's text on a picture without an overlay, text on a surface whose picture has none, and a chip whose color was chosen for the slide's background color while a picture without an overlay covers it, each get a note of their own.
 
 **Basis.** WCAG 2.2 SC 1.4.3 Contrast (Minimum), level AA
 
@@ -1454,6 +1455,14 @@ Default severity: **warning**. Cost: structure. A metric's unit is already print
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/number-format-scale`
+
+Default severity: **warning**. Cost: structure. A number format ends its digits with commas that do not scale the number.
+
+**Why.** In Excel each comma after the last digit divides the number by 1,000, so `0.0,,"M"` shows 1284500 as 1.3M. OPF does not scale a number by its format: the commas are printed or dropped and the full number is drawn beside the letter.
+
+**Basis.** Excel number format codes, as far as OPF supports them
+
 ### `opf/metric-format-unscaled`
 
 Default severity: **warning**. Cost: structure. A metric's number format prints K, M or B without scaling the number.
@@ -1614,7 +1623,7 @@ Default severity: **warning**. Cost: structure. An inline narrative duration ran
 
 Default severity: **warning**. Cost: structure. An authored chart color cannot be resolved.
 
-**Why.** `chart.colors`, `chart.highlight.color` and `chart.highlight.mutedColor` take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color or the default muted color is drawn instead of what was written.
+**Why.** `chart.colors`, `chart.highlight.color`, `chart.highlight.mutedColor` and the `stroke` of a reference line or error bars take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color, the default muted color or the default line color is drawn instead of what was written.
 
 **Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable, a lighter or darker transform) against the slide's scheme and variables.
 

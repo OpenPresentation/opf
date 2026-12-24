@@ -14,6 +14,16 @@ test('front overlay shapes covering a fifth of the slide are its body', () => {
   assert.equal(overlaysDrawBody(undefined), false);
 });
 
+test('a low row of shapes across the middle is the body too, wherever another shape sits (#1612)', () => {
+  const chevrons = [0, 1, 2, 3].map(index => ({ shape: 'chevron', x: 0.06 + index * 0.22, y: 0.4, width: 0.2, height: 0.16, text: `Step ${index + 1}` }));
+  const caption = { shape: 'rect', x: 0.06, y: 0.9, width: 0.88, height: 0.05, text: 'A caption' };
+  const title = shapes => composeSlide({ title: 'Four steps', shapes }, {}).items.find(item => item.field === 'title').box;
+  assert.ok(title(chevrons).y + title(chevrons).height <= 0.4 * 720, 'the title stands over the shapes');
+  assert.deepEqual(title(chevrons), title([...chevrons, caption]), 'an unrelated shape does not decide it');
+  assert.equal(overlaysDrawBody([{ x: 0.62, y: 0.35, width: 0.3, height: 0.3 }]), false, 'a mark beside a cover title');
+  assert.equal(overlaysDrawBody([{ x: 0.05, y: 0.62, width: 0.9, height: 0.01 }]), false, 'a rule under a cover title');
+});
+
 test('a title over a drawing of overlay shapes sits on top; a cover with a badge stays centered', () => {
   const title = slide => composeSlide(slide, {}).items.find(item => item.field === 'title').box;
   const drawing = title({ title: 'Basic Venn', shapes: [{ x: 0.3, y: 0.2, width: 0.4, height: 0.6, shape: 'ellipse' }] });

@@ -104,3 +104,14 @@ void [shorthand,full,typed,noSrc,sandbox,ratio,value,aspect,credential,lines,bad
   const errors=ts.getPreEmitDiagnostics(program);
   assert.equal(errors.length,0,ts.formatDiagnosticsWithColorAndContext(errors,{getCurrentDirectory:()=>process.cwd(),getCanonicalFileName:file=>file,getNewLine:()=> '\n'}));
 });
+
+test('SchemeColorName takes the names the schema accepts and no others (#1731)', async () => {
+  const {schemas} = await import('../dist/index.js');
+  const {SchemeColorName, SlotOrRoleName, NamedColorName} = schemas.presentation.$defs;
+  const accepted = [...SlotOrRoleName.enum, ...NamedColorName.enum].filter((name) => !SchemeColorName.not.enum.includes(name)).sort();
+  const file = fileURLToPath(new URL('../src/generated/types/presentation.ts', import.meta.url));
+  const program = ts.createProgram([file], {noEmit: true, strict: true}), checker = program.getTypeChecker();
+  const declared = program.getSourceFile(file).statements.find((statement) => ts.isTypeAliasDeclaration(statement) && statement.name.text === 'SchemeColorName');
+  const type = checker.getTypeAtLocation(declared.name);
+  assert.deepEqual(type.types.map((member) => member.value).sort(), accepted);
+});

@@ -866,6 +866,8 @@ function planCategoryAxis(c, entries, geometry) {
 
 function drawBottomLabels(c, plan, plot, entries, drop = 0) {
   const y = plot.y + plot.height + drop, band = plot.width / Math.max(1, entries.length), lineH = c.textHeight;
+  // #1629: every name starts on the band's first line, as PowerPoint sets them: one with fewer lines than the tallest leaves its room below it.
+  const most = Math.max(1, ...plan.labels.map((label) => label.lines));
   for (const label of plan.labels) {
     const path = entries[label.i].path;
     if (plan.angle) {
@@ -876,10 +878,10 @@ function drawBottomLabels(c, plan, plot, entries, drop = 0) {
       if (text) c.children.push(c.svg.tag("g", { transform: `rotate(${-plan.angle} ${c.num(px)} ${c.num(py)})` }, text));
       continue;
     }
-    const centered = Math.abs(label.left - (label.cx - label.width / 2)) < 1e-6;
+    const centered = Math.abs(label.left - (label.cx - label.width / 2)) < 1e-6, height = plan.reserve - (most - label.lines) * lineH;
     const rect = plan.n === 1 && centered && label.width <= band
-      ? { x: plot.x + label.i * band, y, width: band, height: plan.reserve }
-      : { x: label.left - 1, y, width: label.width + 2, height: plan.reserve };
+      ? { x: plot.x + label.i * band, y, width: band, height }
+      : { x: label.left - 1, y, width: label.width + 2, height };
     c.text(label.text, rect, path);
   }
   reportTruncatedLabels(c, plan.labels.filter((label) => label.truncated).map((label) => entries[label.i].path));
@@ -1179,8 +1181,10 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
     // 0.38: error bars over the line and under its markers; the end cap as wide as a marker.
     if (c.errorBars) drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => [plot.x + (categorySlot(i) + 0.5) * band, at(v)], cap: spec.markers ? radius * 2 : undefined });
     // FA-14: with a highlight each point takes its own color, and a line without markers marks the highlighted categories' points.
-    if (spec.markers || c.highlight?.categories.some(Boolean) || c.highlight?.relatedCategories?.some(Boolean)) stacks[j].forEach((point, i) => {
-      if (!point || (!spec.markers && !c.highlight.categories[i] && !c.highlight.relatedCategories?.[i])) return;
+    // opf#1306: a point with a blank on each side has no line segment, so it is marked too; before, it was not drawn at all.
+    stacks[j].forEach((point, i) => {
+      const lone = !stacks[j][i - 1] && !stacks[j][i + 1];
+      if (!point || (!spec.markers && !lone && !c.highlight?.categories[i] && !c.highlight?.relatedCategories?.[i])) return;
       const fill = markColor(c, j, i);
       c.mark("circle", { cx: plot.x + (categorySlot(i) + 0.5) * band, cy: at(point.to), r: radius, fill, stroke: fill, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${i}.${s.column}`);
     });

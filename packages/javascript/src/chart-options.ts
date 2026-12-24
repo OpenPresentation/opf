@@ -423,6 +423,12 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
     else if (support && !support.errorBars.x) chart.errorBars.forEach((entry, index) => {
       if (record(entry) && entry.axis === 'x') adapt(`errorBars.${index}.axis`, 'unsupported-type', `A '${kind}' chart has no X value axis; its error bars are drawn along the value axis.`);
     });
+    // #1737: an absent side takes the other side's amount, so a lone 0 leaves no bar on either side.
+    if (support?.errorBars.supported) chart.errorBars.forEach((entry, index) => {
+      if (!record(entry)) return;
+      const {plus, minus} = entry, zero = (amount: unknown) => amount === 0 || (record(amount) && amount.percent === 0);
+      if (zero(plus ?? minus) && zero(minus ?? plus)) adapt(`errorBars.${index}`, 'unsupported-content', `Both sides of these error bars are 0${plus === undefined || minus === undefined ? ` (without '${plus === undefined ? 'plus' : 'minus'}', that side takes the other side's 0)` : ''}, so no bars are drawn. For bars on one side, give that side an amount and set the other to 0.`);
+    });
   }
 
   result.active = result.legend !== undefined || result.dataLabels !== undefined || result.dataLabelsOff === true || result.axisTitles.category !== undefined || result.axisTitles.value !== undefined || result.axisTitles.secondary !== undefined;

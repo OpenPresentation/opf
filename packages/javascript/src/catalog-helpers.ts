@@ -75,7 +75,7 @@ export interface EmbedResult {
   added: EmbeddedRecord[];
   /**
    * OPF 0.35: the embedded copies of built-in layout records from before 0.35 that failed the layout schema and were replaced
-   * (`how`: `current` or `renamed`; see refreshStaleLayouts), with `changesDrawing` when the record changed. Empty for any other
+   * (`how`: `current`, `kept` or `renamed`; see refreshStaleLayouts), with `changesDrawing` when the record changed. Empty for any other
    * deck. Take `document` whenever this or `added` is non-empty.
    */
   refreshed: RefreshedRecord[];
