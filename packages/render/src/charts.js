@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { CHART_FILLED_RADAR_OPACITY, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
+import { CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawCrossedLabels, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -1231,11 +1231,18 @@ function drawAreas(c, series, stacks, { plot, band, at, crossing, categorySlot =
     if (d) c.mark("path", { d, fill: seriesColor(c, j) }, `${c.path}.data.columns.${s.column}`);
   }
   // RR-35: an area's label sits in the area at each category, halfway between its lower and upper edge. A gap has no label (RR-105).
-  if (c.dataLabels) series.forEach((s, j) => stacks[j].forEach((point, i) => {
-    if (!point || s.values[i] === null || c.stackValues?.[j]?.[i] === false || !labeled(c, j, i)) return;
-    const lowerEdge = point.from === 0 ? crossing : at(point.from);
-    drawCenteredLabel(c, labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group }), pointX(i), (lowerEdge + at(point.to)) / 2, `${c.path}.data.rows.${i}.${s.column}`, seriesColor(c, j));
-  }));
+  // opf#1895: at the ends of an area the label stands inside it, and a lone value's label takes the chart's text color (core chartAreaLabels).
+  if (c.dataLabels) series.forEach((s, j) => {
+    const text = (i) => labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group });
+    const shows = (point, i) => Boolean(point) && s.values[i] !== null && c.stackValues?.[j]?.[i] !== false && labeled(c, j, i);
+    const step = edge ? pointX(1) - pointX(0) : (pointX(1) - pointX(0)) || band;
+    const places = chartAreaLabels(stacks[j].map(Boolean), stacks[j].map((point, i) => shows(point, i) ? c.width(text(i)) : 0), Math.abs(step), c.fontPx * 0.4);
+    stacks[j].forEach((point, i) => {
+      if (!shows(point, i)) return;
+      const lowerEdge = point.from === 0 ? crossing : at(point.from);
+      drawCenteredLabel(c, text(i), pointX(i) + (places[i].shift ? places[i].shift * Math.sign(step) : 0), (lowerEdge + at(point.to)) / 2, `${c.path}.data.rows.${i}.${s.column}`, places[i].lone ? undefined : seriesColor(c, j));
+    });
+  });
 }
 
 // Explicit reference values and independent strokes, with optional labels at the endpoints core placed.
