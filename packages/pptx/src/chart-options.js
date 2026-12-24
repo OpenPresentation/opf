@@ -64,9 +64,10 @@ function labelFlags(labels, {leaderLines}) {
     (leaderLines ? '<c:showLeaderLines val="0"/>' : '');
 }
 
-// `shift` moves the label along the category axis, as a fraction of the chart's width (c:manualLayout: an offset from the label's own place).
-const dLbl = (index, color, labels, {size, font, shift = 0}) =>
-  `<c:dLbl><c:idx val="${index}"/>${shift ? `<c:layout><c:manualLayout><c:x val="${shift}"/><c:y val="0"/></c:manualLayout></c:layout>` : ''}<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
+// `shift` moves the label along the category axis, as a fraction of the chart's width, and `drop` down, as one of its height (c:manualLayout:
+// an offset from the label's own place).
+const dLbl = (index, color, labels, {size, font, shift = 0, drop = 0}) =>
+  `<c:dLbl><c:idx val="${index}"/>${shift || drop ? `<c:layout><c:manualLayout><c:x val="${shift}"/><c:y val="${drop}"/></c:manualLayout></c:layout>` : ''}<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
 
 /**
  * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. The package writer writes labels per series and per
@@ -84,6 +85,7 @@ const dLbl = (index, color, labels, {size, font, shift = 0}) =>
  *
  * opf#1895: `areaLabels` holds, per series and point of an area chart, `{shift, lone}` (core chartAreaLabels) or null: the labels at the ends
  * of an area stand inside it, and a lone value's label, which has no area behind it, takes the chart text color.
+ * opf#1900: `drop` moves a label into the part of its area that shows, and `behind` names the series in front where none does.
  *
  * `info`: {resolved, kind, palette (series colors, hex without #), labelColor, font, textSize, pointCount, highlight?}.
  */
@@ -108,8 +110,8 @@ export function applyDataLabels(xml, info) {
   // DD-01: the text color, else the slide's background color, else black or white (the preview's labelFill).
   const contrast = fill => String(textColorForFill(`#${fill}`, `#${labelColor}`, background)).replace(/^#/, '').toUpperCase();
   const block = (color, {points = 0, leaderLines = false, fills, places = []} = {}) =>
-    `<c:dLbls>${Array.from({length: Math.max(points, places.length)}, (_, index) => index >= points && !places[index]?.shift && !places[index]?.lone ? ''
-      : dLbl(index, places[index]?.lone || !inside ? labelColor : index < points ? contrast(fills?.[index] ?? palette[index % palette.length]) : color, labels, {size: textSize, font, shift: places[index]?.shift})).join('')}` +
+    `<c:dLbls>${Array.from({length: Math.max(points, places.length)}, (_, index) => index >= points && !places[index]?.shift && !places[index]?.drop && !places[index]?.lone && places[index]?.behind === undefined ? ''
+      : dLbl(index, places[index]?.lone || !inside ? labelColor : places[index]?.behind !== undefined ? contrast(palette[places[index].behind % palette.length]) : index < points ? contrast(fills?.[index] ?? palette[index % palette.length]) : color, labels, {size: textSize, font, shift: places[index]?.shift, drop: places[index]?.drop})).join('')}` +
     `<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, textSize, font)}${labelFlags(labels, {leaderLines})}</c:dLbls>`;
   const circular = kind === 'pie' || kind === 'doughnut';
   const replaceBlocks = (text, make) => text.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, existing => make(existing));

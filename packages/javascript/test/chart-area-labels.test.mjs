@@ -1,7 +1,7 @@
 // opf#1895: the value labels at the ends of an area stand inside it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {chartAreaLabels} from '../dist/composition.js';
+import {chartAreaLabels, chartAreaLabelSpans} from '../dist/composition.js';
 
 const shifts = places => places.map(place => place && place.shift);
 
@@ -17,4 +17,20 @@ test('a label never moves into the next one', () => {
   assert.deepEqual(shifts(chartAreaLabels([true, true, true], [30, 30, 30], 40, 5)), [10, 0, -10]);
   assert.deepEqual(shifts(chartAreaLabels([true, true], [30, 30], 40, 5)), [5, -5]);
   assert.deepEqual(shifts(chartAreaLabels([true, true, true], [30, 30, 30], 20, 5)).map(Math.abs), [0, 0, 0]);
+});
+
+// opf#1900: labels where one area covers another. One unit is one pixel here.
+const spans = (values, height = 20) => chartAreaLabelSpans(values, (from, to) => Math.abs(to - from), height);
+
+test('a label stands in the part of its area that shows', () => {
+  assert.deepEqual(spans([[120, 150], [70, 60]]), [[{from: 70, to: 120, behind: 0}, {from: 60, to: 150, behind: 0}], [{from: 0, to: 70, behind: 1}, {from: 0, to: 60, behind: 1}]]);
+  assert.deepEqual(spans([[-120, -150], [-70, -60]])[0][0], {from: -70, to: -120, behind: 0});
+  assert.deepEqual(spans([[120, 150], [-70, -60]])[0][0], {from: 0, to: 120, behind: 0}, 'an area on the other side of zero covers nothing');
+});
+test('a hidden area\'s label stands on the area in front, clear of its label', () => {
+  assert.deepEqual(spans([[120, 120], [150, 115]])[0], [{from: 100, to: 120, behind: 1}, {from: 95, to: 115, behind: 1}]);
+  assert.deepEqual(spans([[80, 80], [150, 150]])[0][0], {from: 0, to: 80, behind: 1}, 'halfway up where the other label is in the way');
+});
+test('a lone value in front covers nothing, and a gap has no label', () => {
+  assert.deepEqual(spans([[120, null, 90], [null, 80, null]]), [[{from: 0, to: 120, behind: null}, null, {from: 0, to: 90, behind: null}], [null, {from: 0, to: 80, behind: null}, null]]);
 });
