@@ -116,7 +116,8 @@ function readPart(part, context) {
 /** `read(slideIndex, slide)`: the decoration a slide shows, `[]` when it shows none. `slide`: its root, the paths of its layout and master, rtl, and
  * `ownOnly` to read only what this export wrote. */
 export function decorationReader({entries, size, readers, report}) {
-  const memo = new Map();
+  // A program that saved an exported file without its tags leaves the furniture as plain drawings.
+  const memo = new Map(), tagged = Object.keys(entries).some(path => path.startsWith('ppt/tags/'));
   return (slideIndex, {root, layout, master, rtl, ownOnly}) => {
     if (!layout) return [];
     const slidePath = readers.slidePath(slideIndex), slideXml = dec.decode(entries[slidePath]), ownSlide = {path: slidePath, layout, kind: 'slide'};
@@ -127,7 +128,7 @@ export function decorationReader({entries, size, readers, report}) {
       const own = part !== ownSlide && colorMap && !/<a:masterClrMapping\s*\/>/.test(colorMap) ? colorMap : '';
       const key = JSON.stringify([part.path, own, rtl, ownOnly]);
       if (!memo.has(key)) memo.set(key, readPart(part, {entries, size, readers, report, rtl, slideIndex, colorMap: own,
-        take: name => decorationName(name) || part !== ownSlide && !ownOnly && !/^OPF furniture /.test(name)}));
+        take: name => decorationName(name) || part !== ownSlide && !ownOnly && !(tagged && /^OPF furniture /.test(name))}));
       return structuredClone(memo.get(key));
     });
   };

@@ -48,4 +48,10 @@ assert.deepEqual(kept.design.decoration.map(({shape: preset, x, y, width, height
 assert.deepEqual(kept.slides.map(slide => slide.design?.decoration), [undefined, [], [], undefined]);
 assert.equal(kept.slides[2].shapes, undefined, 'the cover is no shape of its own');
 assert.equal((await fromPptx(file, {arrangement: 'restyle'})).design?.decoration, undefined);
+// PowerPoint's white box with an accent line has the style indexes of its filled one; the colors of the style decide.
+const boxed = xml => first(xml, `<p:sp><p:nvSpPr><p:cNvPr id="904" name="Box"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="609600" y="4800600"/><a:ext cx="2438400" cy="685800"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:style><a:lnRef idx="2"><a:schemeClr val="accent2"/></a:lnRef><a:fillRef idx="1"><a:schemeClr val="lt1"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent2"/></a:effectRef><a:fontRef idx="minor"><a:schemeClr val="dk1"/></a:fontRef></p:style></p:sp>`);
+edit('ppt/slides/slide1.xml', boxed);
+const box = (await fromPptx(zipSync(foreign))).slides[0].shapes[0];
+assert.deepEqual([box.fill, box.stroke.color], ['light1', 'accent2']);
+
 console.log('Decoration: preview, one native copy, import and the drawings of a slide master passed.');

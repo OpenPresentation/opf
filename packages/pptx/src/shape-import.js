@@ -529,9 +529,13 @@ export function readShape(drawn, context) {
   if (fill.fill !== undefined) { fields.fill = fill.fill; if (fill.opacity !== undefined) fields.opacity = fill.opacity; }
   else if (fill.opacity !== undefined) fields.opacity = fill.opacity;
   let stroke = readStroke(spPr['a:ln'], colors, drop, scale);
-  if (style.name === undefined) {
-    // A p:style OPF has no name for: its references give the fill and the line the shape does not state itself.
+  // A p:style OPF has no name for, or a named one in other colors than the style's own (PowerPoint's white box with an accent line has the
+  // indexes of the filled one): its references give the fill and the line the shape does not state itself.
+  const named = style.name !== undefined && style.name !== 'none', based = color => color === 'accent1' || color?.color === 'accent1';
+  if (style.name === undefined || (named && !based(style.fill?.color))) {
     if (fields.fill === undefined && style.fill?.idx > 0 && style.fill.color) fields.fill = style.fill.color;
+  }
+  if (style.name === undefined || (named && !(based(style.ln?.color) && (style.ln.color.darken !== undefined) === (style.name === 'moderate')))) {
     // The line a theme style reference gives (its color, and its width from the theme's line styles) joins what the shape states.
     if (stroke !== 'none' && style.ln?.idx > 0 && style.ln.color && (stroke === undefined || (!stroke.color && !stroke.gradient))) {
       const widths = array(context.format?.['a:lnStyleLst']?.['a:ln']);
