@@ -74,8 +74,9 @@ try{
   const text=()=>page.evaluate(()=>editor.get('slides.0.text'));
   const input=()=>page.getByRole('textbox',{name:'Edit rich text inline',exact:true});
   const mount=async value=>{await page.evaluate(args=>mountRich(args),{deck:value,faces});await paint();};
+  // Text with a link is a group, because a button must not contain a link: its selection handle is the tab stop.
   // Keyboard entry selects all text (a pointer press places the caret instead; see click-entry-browser.mjs).
-  const begin=async()=>{const node=page.locator('[data-canvas-target][data-opf-path="slides.0.text"]');await node.focus();await page.keyboard.press('Enter');await paint();assert.equal(await input().count(),1);};
+  const begin=async()=>{const node=page.locator('[data-canvas-target][data-opf-path="slides.0.text"]'),handle=node.locator(':scope > .opf-selection[tabindex="0"]');await (await handle.count()?handle:node).focus();await page.keyboard.press('Enter');await paint();assert.equal(await input().count(),1);};
   const select=async(start,end=start)=>{await input().evaluate((node,{start,end})=>{node.setSelectionRange(start,end);node.dispatchEvent(new Event('select'));},{start,end});await paint();};
   const commit=async()=>{await input().press('Control+Enter');await paint();assert.equal(await input().count(),0);};
   const passed=async(name,details={})=>{assert.deepEqual(await page.evaluate(()=>failures),[],name);report.checks.push({name,...details});};
