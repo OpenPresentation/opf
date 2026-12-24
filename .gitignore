@@ -183,6 +183,9 @@ packages/mcp/app-dist
 /scripts/native-acceptance/fixtures/dense-survey/preview.png
 /scripts/native-acceptance/fixtures/metrics-font-empty-frame/input.pptx
 /scripts/native-acceptance/fixtures/wide.png
+/scripts/native-acceptance/runs/0.36.0/keynote.json
+/scripts/native-acceptance/runs/0.37.0/keynote.json
+/scripts/native-acceptance/runs/0.37.0/powerpoint.json
 /scripts/native-acceptance/test-fixtures/reference-combo/reference-native-axes.pptx
 /scripts/native-acceptance/test-fixtures/reference-width/reference-native-lines.pptx
 /scripts/native-acceptance/test-fixtures/seven-chart/chart-all-seven.pptx
