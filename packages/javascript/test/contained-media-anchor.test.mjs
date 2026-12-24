@@ -64,12 +64,20 @@ test('a layout without a contained default still crops: the engine default is co
   }
 });
 
-test('a frame the block shapes with aspectRatio stays centered whatever the fit', () => {
+test('opf#1623: a frame the block shapes with aspectRatio starts level with the text beside it, whatever the fit', () => {
   const frame = (fit) => composeSlide({ title: 'T', blocks: [{ image: svg(1600, 1000), aspectRatio: 2, fit }, { text: body }] }, { layout: columns() }).items.find((item) => item.field === 'image');
   for (const fit of ['contain', 'cover']) {
     const item = frame(fit);
-    near(item.image.box.y + item.image.box.height / 2, item.box.y + item.box.height / 2, fit);
+    near(item.image.box.y, item.box.y, fit);
+    near(item.image.box.x + item.image.box.width / 2, item.box.x + item.box.width / 2, fit);
   }
+  const circle = composeSlide({ title: 'T', composition: { mode: 'row' }, blocks: [{ text: body }, { image: svg(1600, 1000), shape: 'ellipse' }] }), [text, round] = ['text', 'image'].map((field) => circle.items.find((item) => item.field === field));
+  near(round.image.box.y, text.box.y, 'a circle in a row');
+});
+
+test('opf#1623: a picture alone on its slide stays centered in its shaped frame', () => {
+  const item = composeSlide({ title: 'T', blocks: [{ image: svg(1600, 1000), aspectRatio: 4 }] }).items.find((entry) => entry.field === 'image');
+  near(item.image.box.y + item.image.box.height / 2, item.box.y + item.box.height / 2, 'alone');
 });
 
 test('a caption closes up under a top-anchored frame', () => {
