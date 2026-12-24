@@ -190,7 +190,7 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   // slide does not, and loses its chip whole where the record writes "none" or the deck "none" under a record's chip.
   const outerIcon = deckDesign.icon !== undefined ? { value: deckDesign.icon, from: "deck" as const } : themeDesign.icon !== undefined ? { value: themeDesign.icon, from: "theme" as const } : undefined;
   if (outerIcon && record.icon !== undefined && own.icon === undefined && iconLoses(outerIcon.value, record.icon)) push("icon", outerIcon.value, outerIcon.from, record.icon);
-  // opf#1865: design.advance and design.transition are new in 0.38.2, so only validation tells of one that loses a field to the record's.
+  // opf#1865: design.advance and design.transition are new in 0.39.0, so only validation tells of one that loses a field to the record's.
   for (const [key, short] of Object.entries(PLAYBACK_KEYS)) {
     const fields = (value: unknown): Record<string, unknown> => (typeof value === "string" ? { [short]: value } : isRecord(value) ? value : {});
     const outer = deckDesign[key] ?? themeDesign[key], mine = fields(own[key]), records = fields(record[key]);
