@@ -80,13 +80,22 @@
       "minified": 362698,
       "gzip": 101626
     },
-    "ids": 686149,
+    "ids": {
+      "minified": 2097061,
+      "gzip": 686149
+    },
     "markdown": {
       "minified": 2193573,
       "gzip": 715627
     },
-    "pagination": 689065,
-    "patch": 684275,
+    "pagination": {
+      "minified": 2104715,
+      "gzip": 689065
+    },
+    "patch": {
+      "minified": 2092323,
+      "gzip": 684275
+    },
     "precompiled": {
       "minified": 1829048,
       "gzip": 287577
