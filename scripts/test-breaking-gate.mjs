@@ -19,6 +19,25 @@ try{
  assert.equal(rejected.status,1,rejected.stdout+rejected.stderr);assert.match(rejected.stdout+rejected.stderr,/opf-v0.1.0/);
  write("packages/javascript/package.json",{version:"0.2.0"});
  const accepted=run(process.execPath,["scripts/check-breaking-changes.mjs"]);assert.equal(accepted.status,0,accepted.stdout+accepted.stderr);
+ // An enum that moved into a branch of a `oneOf` or `anyOf` kept its values when every one is still accepted; one that is not is lost.
+ write("packages/javascript/package.json",{version:"0.1.1"});
+ const asChoice=(mode)=>{write("spec/schemas/example.schema.json",{properties:{mode}});return run(process.execPath,["scripts/check-breaking-changes.mjs"]);};
+ const words=(...values)=>({type:"string",enum:values}),object={type:"object",properties:{tier:words("a")}};
+ for(const [name,mode] of Object.entries({
+  "oneOf words or object":{description:"d",default:"a",oneOf:[words("a","b","c"),object]},
+  "anyOf words or object":{anyOf:[words("a","b"),object]},
+  "values split over two branches":{oneOf:[words("a"),words("b"),object]},
+ })){const kept=asChoice(mode);assert.equal(kept.status,0,`${name}: ${kept.stdout}${kept.stderr}`);}
+ for(const [name,mode] of Object.entries({
+  "a value is gone":{oneOf:[words("a","c"),object]},
+  "only the object is left":{oneOf:[object]},
+  "a value matches two oneOf branches":{oneOf:[words("a","b"),words("b")]},
+  "a branch this check cannot read":{oneOf:[words("a","b"),{$ref:"#/$defs/Other"}]},
+  "the accepting branch is narrowed":{anyOf:[{...words("a","b"),maxLength:0},object]},
+  "the node is narrowed beside the choice":{not:words("b"),oneOf:[words("a","b"),object]},
+  "no enum left":{type:"string"},
+ })){const lost=asChoice(mode);assert.equal(lost.status,1,`${name}: ${lost.stdout}${lost.stderr}`);assert.match(lost.stderr,/\[enum lost\] spec\/schemas\/example\.schema\.json at 'properties\.mode'/,name);}
+ write("packages/javascript/package.json",{version:"0.2.0"});write("spec/schemas/example.schema.json",{properties:{mode:{enum:["a"]}}});
  // RR-70: a removed package export is breaking. The version bump acknowledges it, or before the bump a pending `changed`
  // fragment that names the removed specifier exactly.
  const manifest=(version,exports)=>write("packages/javascript/package.json",{name:"@openpresentation/opf",version,exports});
