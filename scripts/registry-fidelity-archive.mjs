@@ -7,8 +7,9 @@ import {tar} from './archive-tar.mjs';
 // remains the separately verified registry installation linked by the caller.
 // `prefix` is the package's directory inside the checkout (MR-34: `packages/render` in this repository, where the old
 // repositories' commits are imported under packages/<directory>/); without it the package is the checkout's root.
-// `folders` are the package's directories to take: its tests, and the renderer's scripts, unless named.
-export function archiveRegistryFidelity({checkout, ref, repo, directory, prefix = '', source, folders = repo==='opf-render'?['test','scripts']:['test']}) {
+// `folders` are the package's directories to take: its tests and the scripts they import, unless named (since 0.38.1 the PPTX smoke
+// test imports scripts/pptxgenjs-package.mjs).
+export function archiveRegistryFidelity({checkout, ref, repo, directory, prefix = '', source, folders = ['opf-render','opf-pptx'].includes(repo)?['test','scripts']:['test']}) {
  const archive=path.join(directory,'tests.tar');
  const base=prefix?prefix.replace(/\/+$/,'')+'/':'';
  execFileSync('git',['archive',ref,...folders.map(folder=>base+folder),'--output',archive],{cwd:checkout});
