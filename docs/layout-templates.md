@@ -560,7 +560,7 @@ subtitle rule below draws first, then the full title rule under it; a line betwe
 
 The 0.37 keys moved: `titleAlignment` is `title.align`, `titlePosition` is `title.position`, and a layout's title region
 `rule: true` is the record's `design.title.rule: "above"`. `opf fix` moves each of them (the fix `move-to-title`); an embedded copy
-of a gallery record is replaced with the current record (`use-current-record`). A layout record's `titleAlignment: "start"` is removed
+of a gallery record from 0.35 to 0.37 keeps its own values, written in the new keys (`move-title-keys`), so its slides draw as they did. A layout record's `titleAlignment: "start"` is removed
 rather than moved: in 0.37 a record's design was the lowest level, so its `start` (the engine default) never beat the deck or the
 theme, and a record's `title.align` now does. Where a 0.37 deck or theme `titlePosition` beat a layout record that sets another
 position (`cycle`, `matrix` and `vertical-process` set `start`), `opf fix` writes the old value on that slide, so it draws as it

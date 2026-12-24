@@ -139,8 +139,8 @@ the same records from `@openpresentation/gallery`, where `defaultCatalog` is `ga
   the records it references (a theme's color and font schemes). A bare id from the host default goes under
   `catalogs.default` with the catalog's source. Records already embedded are kept as they are, except a copy of a built-in
   layout from before OPF 0.35 that fails the layout schema: `catalogs.default` mirrors the built-in records, so it takes the
-  current record first (`refreshed`; see [the 0.35 migration note](migrations/0.35.md#self-contained-decks-embedded-copies-of-built-in-layouts)); `x-*`, `$schema`
-  and `id` are stripped. It returns `{ document, added, refreshed, unresolved }` and is idempotent. Authoring tools call it on save and
+  current record first (`refreshed`; see [the 0.35 migration note](migrations/0.35.md#self-contained-decks-embedded-copies-of-built-in-layouts)); a copy
+  from 0.35 to 0.37 keeps its own values in the 0.38 title keys; `x-*`, `$schema` and `id` are stripped. It returns `{ document, added, refreshed, unresolved }` and is idempotent. Authoring tools call it on save and
   export; `opf embed` does it on the command line.
 - **`copySlides(from, to, indexes, { catalogs, at })`** copies slides with their records. Groups match by `source`, not
   by name: references are rewritten to the target's name for that source, and a missing group is added (renamed

@@ -728,6 +728,8 @@ $rawFile = $null
 try {
 foreach ($entry in @($work.files)) {
   $dir = [string]$entry.dir
+  # The plan names the folder; it need not exist yet (opf#1760: PowerPoint's SaveCopyAs fails in a missing folder).
+  [void](New-Item -ItemType Directory -Force $dir)
   $rawFile = Join-Path $dir 'powerpoint-raw.json'
   [void]$ids.Add($entry.id)
   $raw = $null

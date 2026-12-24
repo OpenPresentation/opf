@@ -26,6 +26,8 @@ export const MAX_NUMBERING_LEVELS = 9;
 export const MAX_NUMBERING_START = 32767;
 
 const DEFAULT_LEVEL = Object.freeze({ style: "arabic", start: 1, suffix: "period" });
+/** The suffix of a level that writes none: nothing for arabic numbers on a badge (`chip`), else a period, as core draws it. */
+export const defaultSuffix = (level) => (level?.chip !== undefined && level.chip !== "none" && (level.style ?? DEFAULT_LEVEL.style) === "arabic" ? "none" : DEFAULT_LEVEL.suffix);
 const STYLES = NUMBERING_STYLE_OPTIONS.map((option) => option.value);
 const SUFFIXES = NUMBERING_SUFFIX_OPTIONS.map((option) => option.value);
 const FIELDS = ["items", "bullets"];
@@ -92,7 +94,7 @@ function resolveLevels(value) {
     ? { none: true }
     : typeof entry === "string"
     ? { ...DEFAULT_LEVEL, style: entry }
-    : { style: entry?.style ?? DEFAULT_LEVEL.style, start: entry?.start ?? DEFAULT_LEVEL.start, suffix: entry?.suffix ?? DEFAULT_LEVEL.suffix,
+    : { style: entry?.style ?? DEFAULT_LEVEL.style, start: entry?.start ?? DEFAULT_LEVEL.start, suffix: entry?.suffix ?? defaultSuffix(entry),
         ...(entry?.color !== undefined ? { color: structuredClone(entry.color) } : {}), ...(entry?.chip !== undefined ? { chip: structuredClone(entry.chip) } : {}) }));
 }
 
@@ -100,7 +102,7 @@ const sameLevel = (a, b) => a.none === b.none && a.style === b.style && a.start 
 
 function levelEntry({ style, start, suffix, color, chip, none }) {
   if (none) return "none";
-  const fields = { ...(style !== "arabic" ? { style } : {}), ...(start !== 1 ? { start } : {}), ...(suffix !== "period" ? { suffix } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
+  const fields = { ...(style !== "arabic" ? { style } : {}), ...(start !== 1 ? { start } : {}), ...(suffix !== defaultSuffix({ style, chip }) ? { suffix } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
   const names = Object.keys(fields);
   if (!names.length) return "arabic";
   return names.length === 1 && names[0] === "style" ? style : fields;
@@ -112,7 +114,7 @@ function levelEntry({ style, start, suffix, color, chip, none }) {
  * redundant trailing entries dropped (the last entry repeats for deeper levels).
  */
 export function numberingValue(levels) {
-  const list = levels.map((level) => (level?.none ? { none: true } : { ...DEFAULT_LEVEL, ...level }));
+  const list = levels.map((level) => (level?.none ? { none: true } : { ...DEFAULT_LEVEL, suffix: defaultSuffix(level), ...level }));
   if (!list.length) throw fail("invalid-numbering", "Numbering needs at least one level.");
   if (list.length > MAX_NUMBERING_LEVELS) throw fail("invalid-numbering", `Numbering holds at most ${MAX_NUMBERING_LEVELS} levels.`);
   // FR-12: an unnumbered level (`none`) needs the array form and a numbered level beside it.

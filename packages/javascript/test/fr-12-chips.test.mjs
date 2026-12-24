@@ -4,7 +4,7 @@
 // that).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ICON_CHIP_COMPACT, ICON_CHIP_FLOOR, colorContrast, composeSlide, formatListNumber, groundChipColors, listNumbers } from '../dist/composition.js';
+import { ICON_CHIP_COMPACT, ICON_CHIP_FLOOR, colorContrast, composeSlide, formatListNumber, groundChipColors, listNumbers, numberBadgeColors } from '../dist/composition.js';
 import { resolveSlideContext, validate } from '../dist/index.js';
 import { gallery } from './support/catalog.mjs';
 
@@ -256,6 +256,12 @@ test('numbering per level: none leaves a level unnumbered, suffix none, color, a
   assert.deepEqual(numbers.map(number => number?.value), [1, undefined, 2]);
   // PowerPoint has a plain auto-number for arabic only: another style keeps its period and says so.
   assert.equal(listNumbers(['a'], { style: 'roman-upper', suffix: 'none' })[0].adapted, 'plain-suffix');
+  // #1698: on a chip an arabic number has no period unless the level writes one; the other styles keep theirs, which is no adaptation.
+  assert.equal(listNumbers(['a'], { chip: {} })[0].text, '1');
+  assert.equal(listNumbers(['a'], { suffix: 'period', chip: {} })[0].text, '1.');
+  assert.equal(listNumbers(['a'], { chip: 'none' })[0].text, '1.');
+  const roman = listNumbers(['a'], { style: 'roman-upper', chip: {} })[0];
+  assert.deepEqual([roman.text, roman.adapted], ['I.', undefined]);
   const chipped = listOf(compose(deckOf({ title: 'Steps', items, numbering: [{ suffix: 'none', chip: { shape: 'roundRect' } }, 'none'] })));
   const [first, nested, second] = chipped.text.listEntries;
   assert.deepEqual([first.marker.text, second.marker.text], ['1', '2']);
@@ -356,7 +362,7 @@ test('Markdown and YAML: the example deck with every FR-12 key reads back deep-e
   assert.deepEqual(fromYaml(toYaml(deck).yaml).presentation, deck);
 });
 
-// #1626: the default fill of a number chip and of a solid icon chip is measured against its ground (groundChipColors, core icons.ts).
+// #1626: the default fill of a solid icon chip is measured against its ground (groundChipColors, core icons.ts).
 const SCHEMES = {
   studio: { primary: '#046B56', light1: '#F8F5EF', dark1: '#29343C', accent2: '#579970' },
   night: { primary: '#D2C829', light1: '#F2EEE7', dark1: '#1D1B18', accent2: '#8F8F4A' },
@@ -385,7 +391,7 @@ test('groundChipColors: the primary where it reads 3:1 on the ground, else the g
   for (const { chip, glyph } of [onAccent, onLight, onDarkCard, onAccent2]) for (const paint of [chip, glyph]) assert.ok(paint.role !== 'ref' || typeof paint.ref === 'string');
 });
 
-test('number chips on the studio and night themes: off-ground on accent1 and accent2, unchanged where the primary reads (studio light1, night dark1)', () => {
+test('number badges are soft by default and stand off every ground of the studio, night and gazette themes', () => {
   const numbering = [{ style: 'arabic', suffix: 'none', chip: { shape: 'roundRect' } }];
   const background = color => color.startsWith('accent') ? { type: 'solid', color } : color;
   const chipOn = (theme, color, chip = numbering) => {
@@ -394,18 +400,54 @@ test('number chips on the studio and night themes: off-ground on accent1 and acc
     const entry = listOf(composeSlide(context.slide, context.options)).text.listEntries[0];
     return { ...entry.numberChip.colors, ground: context.options.roles.background, paint: entry.marker.paint };
   };
-  for (const theme of ['studio', 'night']) for (const color of ['accent1', 'accent2']) {
-    const { chip, glyph, ground, paint } = chipOn(theme, color);
-    assert.equal(chip.role, 'tx1', `${theme} ${color}: the chip takes the slide's text color`);
-    assert.ok(colorContrast(chip.hex, ground) >= 3, `${theme} ${color}: the chip stands off its ground`);
-    assert.ok(colorContrast(glyph.hex, chip.hex) >= 4.5, `${theme} ${color}: the number reads on its chip`);
+  // Every ground: a tint or tone of the primary, never a literal, that stands off its ground and holds a readable number.
+  for (const theme of ['studio', 'night', 'gazette']) for (const color of ['light1', 'light2', 'dark1', 'dark2', 'accent1', 'accent2']) {
+    const { chip, glyph, ground, paint } = chipOn(theme, color), where = `${theme} ${color}`;
+    assert.equal(chip.role, 'primary', `${where}: the badge is of the primary`);
+    assert.ok(colorContrast(chip.hex, ground) >= (color.startsWith('dark') ? 1.9 : 1.2), `${where}: the badge stands off its ground`);
+    assert.ok(colorContrast(glyph.hex, chip.hex) >= 4.5, `${where}: the number reads on its badge`);
     assert.equal(paint.hex, glyph.hex);
   }
-  assert.deepEqual(chipOn('studio', 'light1').chip.role, 'primary');
-  assert.deepEqual(chipOn('night', 'dark1').chip.role, 'primary');
-  assert.equal(chipOn('studio', 'light1').glyph.role, 'bg1');
-  assert.equal(chipOn('night', 'dark1').glyph.role, 'bg1');
+  // A light ground takes the pale tint with the number in the primary; a dark one a tone with a light number.
+  assert.deepEqual([chipOn('gazette', 'dark2').chip.lumMod, chipOn('studio', 'light1').chip.lumOff, chipOn('studio', 'light1').glyph.role], [undefined, 75000, 'primary']);
+  assert.ok(colorContrast(chipOn('studio', 'dark1').glyph.hex, '#000000') > 12);
   // An explicit fill is drawn as written, on any ground.
   const own = chipOn('studio', 'accent1', [{ suffix: 'none', chip: { shape: 'roundRect', fill: 'accent1' } }]);
   assert.equal(own.chip.ref, 'accent1');
+});
+
+// #1698: a number chip on a surface is measured against that surface, not the slide.
+test('a number chip on a card, group or region surface reads on that surface', () => {
+  const colorScheme = { name: 'Navy', light1: '#F8F5EF', dark1: '#1B2A41', light2: '#E9E4D8', dark2: '#0F1B2D', accent1: '#24507A', accent2: '#C8553D', accent3: '#588B8B', accent4: '#F2A541', accent5: '#7A5C8E', accent6: '#4F772D', hyperlink: '#24507A', followedHyperlink: '#7A5C8E' };
+  const items = ['Check the forecast', 'Load the lifeboat', 'Call the harbor'], numbering = { chip: { shape: 'roundRect' } };
+  const slide = (background, blocks, extra = {}) => ({ title: 'Before you sail', design: { variant: { background } }, blocks, ...extra });
+  const card = fill => ({ preset: 'card', fill });
+  const deck = { name: 'Navy', variables: { ink: { type: 'color', value: 'dark1' } }, design: { colorScheme }, slides: [
+    slide('dark1', [{ surface: card('light1'), items, numbering }]),
+    slide('light1', [{ surface: card('dark1'), items, numbering }]),
+    slide('light1', [{ surface: card('dark1'), blocks: [{ text: 'In this order' }, { items, numbering }] }]),
+    slide('light1', [{ surface: card({ gradient: { type: 'linear', stops: [{ color: 'dark1', position: 0 }, { color: 'dark2', position: 1 }] } }), items, numbering }]),
+    slide('light1', [{ surface: card('dark1'), items, numbering: { chip: { fill: 'accent1', color: 'accent2' } } }]),
+    slide('light1', [{ items, numbering }]),
+    slide('dark1', [{ items, numbering }]),
+  ] };
+  const chipsOf = index => listOf(compose(deck, index)).text.listEntries.map(entry => ({ chip: entry.numberChip.colors.chip.hex, glyph: entry.numberChip.colors.glyph.hex, paint: entry.marker.paint.hex }));
+  const all = (index, chip, glyph) => assert.deepEqual(chipsOf(index), items.map(() => ({ chip, glyph, paint: glyph })), `slide ${index + 1}`);
+  const tint = { chip: '#CCDCEC', glyph: colorScheme.accent1 }, tone = { chip: '#2C6295', glyph: colorScheme.light1 };
+  all(0, tint.chip, tint.glyph); // was light on light: the slide's text color on the light card
+  all(1, tone.chip, tone.glyph); // was the navy primary on the navy card
+  all(2, tone.chip, tone.glyph);
+  all(3, tone.chip, tone.glyph);
+  all(4, colorScheme.accent1, colorScheme.accent2); // the author's own colors stay
+  all(5, tint.chip, tint.glyph); // straight on the slide
+  all(6, tone.chip, tone.glyph);
+});
+
+test('numberBadgeColors: an own fill or color stays; where the own color does not read on the soft fill, the badge is the solid one', () => {
+  const { primary, light1, dark1 } = SCHEMES.studio, resolve = resolverOf(SCHEMES.studio), roles = { primary, text: dark1, background: light1 };
+  assert.deepEqual(numberBadgeColors(roles, light1, { fill: 'accent2', color: 'accent1' }, resolve), groundChipColors(roles, light1, { fill: 'accent2', color: 'accent1' }, resolve));
+  const light = numberBadgeColors(roles, light1, { color: 'light1' }, resolve);
+  assert.deepEqual(light, { chip: { hex: primary, role: 'primary' }, glyph: { hex: light1, role: 'ref', ref: 'light1' } });
+  const dark = numberBadgeColors(roles, light1, { color: 'dark1' }, resolve);
+  assert.deepEqual([dark.chip.lumOff, dark.glyph.ref], [75000, 'dark1'], 'the soft tint, its number in the author\'s color');
 });

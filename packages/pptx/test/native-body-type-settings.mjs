@@ -172,4 +172,11 @@ for (const index of [3, 4, 5]) {
   assert.equal(gaps.length, 2);
   assert.ok(Math.abs(gaps[1] - 0.8 * item.text.fontSize) < 0.01, `paragraph gap ${gaps[1]}`);
 }
+// #1590: each paragraph has the pitch of its own largest run: a large first line does not spread the paragraph after it.
+{
+  const mixed = {...deck, slides: [{title: 'Numbers', text: [{text: '42', fontSize: 60}, {text: '\nOrders rose on the year while the coastal stores led the growth and the online desk opened in March.', fontSize: 20}]}]};
+  const [shape] = nativeBodies(unzipSync(await toPptx(mixed, {fonts, bodyText: 'native'})), 0), paragraphs = paragraphProps(shape);
+  assert.equal(paragraphs.length, 2);
+  assert.deepEqual(paragraphs.map(paragraph => Math.round(paragraph.lnSpc / 122)), [60, 20], JSON.stringify(paragraphs));
+}
 console.log(`native-body-type-settings: ${tightAt} native bodies with type settings, ${cases.length} tight-wrap fallbacks`);

@@ -149,6 +149,29 @@ export function lineMayStartAt(text: string, index: number): boolean {
   return true;
 }
 
+const HAN = /^[\p{Script=Han}々〆ヶ]$/u, HIRAGANA = /^\p{Script=Hiragana}$/u, KATAKANA = /^[\p{Script=Katakana}ー・]$/u;
+const CHINESE_PARTICLES = '了的着过過吗嗎呢吧们們';
+const SMALL_KANA = 'ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞヽヾーｧｨｩｪｫｯｬｭｮｰ';
+/** Whether the text holds Chinese or Japanese characters, which are written without spaces between the words. */
+export const hasChineseOrJapanese = (text: string): boolean => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text);
+/**
+ * #1315: how well a line of display text may start at `index`, inside a stretch of Chinese or Japanese: 0 between two phrases (after
+ * punctuation, or where kana end and a new word starts), more for a break that may part a word or leave a particle at the start of the
+ * line, and undefined where a line may not start: inside a Katakana or Latin word or a figure, before a small kana or a closing mark.
+ */
+export function phraseBreakCost(text: string, index: number): number | undefined {
+  const before = codePointBefore(text, index), at = codePointAt(text, index);
+  if (before === undefined || at === undefined || !hasChineseOrJapanese(before + at) && !/[\u3000-\u303f\uff00-\uff65]/u.test(before)) return undefined;
+  if (!lineMayStartAt(text, index) || SMALL_KANA.includes(at) || KATAKANA.test(before) && KATAKANA.test(at)) return undefined;
+  if (CLOSING_MARKS.includes(before) && !KATAKANA.test(before) || OPENING_MARKS.includes(at)) return 0;
+  if (HIRAGANA.test(at)) return HIRAGANA.test(before) ? .04 : .08;
+  if (HIRAGANA.test(before)) return 0;
+  if (!HAN.test(before) || !HAN.test(at)) return .02;
+  // In Japanese a run of Han is most often one word. In Chinese any two characters may part, best after a particle and not before one.
+  if (/\p{Script=Hiragana}/u.test(text)) return .1;
+  return CHINESE_PARTICLES.includes(at) ? .08 : CHINESE_PARTICLES.includes(before) ? 0 : .04;
+}
+
 /**
  * The text with each space a line may not break at replaced by U+00A0, for a PowerPoint that wraps the text itself ("26 %" becomes
  * "26" + U+00A0 + "%"). Core's own breaker reads the result the same way (a no-break space is never a break opportunity), so the lines agree.
