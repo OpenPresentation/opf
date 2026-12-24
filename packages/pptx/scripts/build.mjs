@@ -36,6 +36,8 @@ await copyFile(new URL('src/furniture-fields.js', root), new URL('furniture-fiel
 await copyFile(new URL('src/native-furniture.js', root), new URL('native-furniture.js', dist));
 await copyFile(new URL('src/native-footer-classification.js', root), new URL('native-footer-classification.js', dist));
 await copyFile(new URL('src/master-furniture.js', root), new URL('master-furniture.js', dist));
+await copyFile(new URL('src/master-decoration.js', root), new URL('master-decoration.js', dist));
+await copyFile(new URL('src/plain-characters-import.js', root), new URL('plain-characters-import.js', dist));
 await copyFile(new URL('src/template-layouts.js', root), new URL('template-layouts.js', dist));
 await copyFile(new URL('src/chart-workbook.js', root), new URL('chart-workbook.js', dist));
 await copyFile(new URL('src/chart-types.js', root), new URL('chart-types.js', dist));
@@ -71,6 +73,7 @@ await copyFile(new URL('src/connectors.js', root), new URL('connectors.js', dist
 await copyFile(new URL('src/chart-scheme-colors.js', root), new URL('chart-scheme-colors.js', dist));
 await copyFile(new URL('src/chart-order.js', root), new URL('chart-order.js', dist));
 await copyFile(new URL('src/chart-look.js', root), new URL('chart-look.js', dist));
+await copyFile(new URL('src/chart-lone-points.js', root), new URL('chart-lone-points.js', dist));
 await copyFile(new URL('src/chart-fallback.js', root), new URL('chart-fallback.js', dist));
 await copyFile(new URL('src/data-provenance.js', root), new URL('data-provenance.js', dist));
 await copyFile(new URL("src/index.d.ts", root), new URL("index.d.ts", dist));
@@ -92,7 +95,7 @@ await copyFile(new URL('src/background.js', root), new URL('background.js', dist
 await copyFile(new URL('src/background-import.js', root), new URL('background-import.js', dist));
 await copyFile(new URL('src/image-import.js', root), new URL('image-import.js', dist));
 await copyFile(new URL('src/import-signals.js', root), new URL('import-signals.js', dist));
-for (const name of ['source-arrangement.js', 'source-formatting.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+for (const name of ['source-arrangement.js', 'source-formatting.js', 'floating-text.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 
 await copyFile(new URL('src/table-import.js', root), new URL('table-import.js', dist));
 for (const name of ['native-text-style.js', 'native-autofit.js', 'body-text-import.js', 'font-weights.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));

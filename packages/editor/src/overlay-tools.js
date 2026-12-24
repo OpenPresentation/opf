@@ -309,8 +309,8 @@ export function createOverlayTools(root, options) {
     if (event.button !== 0 || connecting || destroyed || options.isTextEditing?.()) return;
     const target = event.target?.closest?.("[data-canvas-target]");
     const path = target ? overlayOf(target.getAttribute("data-opf-path")) : undefined;
-    // Only the shape's own outline target (its path is the entry), never its text, a connector or another block.
-    if (!path || target.getAttribute("data-opf-path") !== path || !shapeEntry(lastGeometry, path)) return;
+    // Only the shape's own outline target (its path is the entry) or its picture, never its text, a connector or another block.
+    if (!path || ![path, `${path}.image`].includes(target.getAttribute("data-opf-path")) || !shapeEntry(lastGeometry, path)) return;
     pending = { path, x: event.clientX, y: event.clientY, pointerId: event.pointerId };
   };
   const onMove = (event) => {

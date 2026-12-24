@@ -374,6 +374,9 @@ export const isDefaultsMetricsInput = (file) => DEFAULTS_METRICS_INPUT_PREFIXES.
 
 // --- The decision -----------------------------------------------------------------------------------------------------
 
+/** What the last job of a light run is called. `verify` is the required check, so a light run must never report under that name. */
+export const LIGHT_VERDICTS = Object.freeze({ draft: "draft checks", superseded: "superseded by a newer merge" });
+
 /** Overall change class, the rows of the plan's target table (section 4). */
 const classOf = ({ forced, changed, suites, root }) => {
   if (forced) return "all";
@@ -387,9 +390,13 @@ const classOf = ({ forced, changed, suites, root }) => {
 
 /**
  * The decision for one change.
- * @param {{ files: string[], graph: Record<string, string[]>, event?: string }} input
+ * `light` runs only the `lint` legs, and the run then reports under the name LIGHT_VERDICTS gives it, never as `verify`:
+ *   - "draft": a draft pull request. Marking it ready starts a new run with everything the change selects;
+ *   - "superseded": a push to main that a newer push replaced before its run began. The newest push gets the whole run.
+ * @param {{ files: string[], graph: Record<string, string[]>, event?: string, light?: "draft"|"superseded"|null }} input
  */
-export function scope({ files, graph, event = "pull_request" }) {
+export function scope({ files, graph, event = "pull_request", light = null }) {
+  if (light !== null && !Object.hasOwn(LIGHT_VERDICTS, light)) throw new Error(`light is draft or superseded, not ${light}`);
   const reasons = [];
   const changed = new Set();
   const unclassified = [];
@@ -446,11 +453,16 @@ export function scope({ files, graph, event = "pull_request" }) {
     "pack-shape": packShape ? "full" : "skip",
     "defaults-metrics": defaultsMetrics ? "full" : "skip",
   };
+  if (light) {
+    for (const name of Object.keys(jobs)) if (name !== "lint") jobs[name] = "skip";
+    reasons.push(light === "draft" ? "a draft runs only lint; the rest runs when it is marked ready for review" : "a newer push to main replaced this one, so only the static lint leg runs here");
+  }
   const gates = GATE_JOBS.filter((job) => jobs[job] !== "skip");
   // A docs-only change has the one light leg; a file of the root checks needs all of them.
   const lintTier = lintOnly && classes.root === 0 ? "docs" : "full";
   return {
     event,
+    verdict: light ? LIGHT_VERDICTS[light] : "verify",
     files: files.length,
     forced,
     tier: classOf({ forced, changed: changedIds, suites, root: classes.root }),
@@ -460,7 +472,7 @@ export function scope({ files, graph, event = "pull_request" }) {
     jobs,
     required: Object.entries(jobs).filter(([, tier]) => tier !== "skip").map(([name]) => name),
     skipped: Object.entries(jobs).filter(([, tier]) => tier === "skip").map(([name]) => name),
-    legs: JOB_ORDER.flatMap((job) => (job === "gates" ? legsFor(job, gates.length > 0 ? "full" : "skip", gates) : legsFor(job, job === "lint" ? lintTier : jobs[job]))).filter((leg) => changed.has(leg.job) || !DIRECT_ONLY_KINDS[leg.job]?.includes(leg.kind)),
+    legs: JOB_ORDER.flatMap((job) => (job === "gates" ? legsFor(job, gates.length > 0 ? "full" : "skip", gates) : legsFor(job, job === "lint" ? lintTier : jobs[job]))).filter((leg) => changed.has(leg.job) || !DIRECT_ONLY_KINDS[leg.job]?.includes(leg.kind)).filter((leg) => light !== "superseded" || leg.kind === "static"),
     unclassified,
     reasons,
   };
@@ -516,6 +528,7 @@ function parseArgs(argv) {
     else if (arg === "--event") options.event = value();
     else if (arg === "--graph") options.graph = value();
     else if (arg === "--format") options.format = value();
+    else if (arg === "--light") options.light = value() || null;
     else if (arg === "--github-output") options.githubOutput = true;
     else if (arg === "--summary") options.summary = true;
     else if (arg === "--files") {
@@ -544,14 +557,14 @@ export function run(argv, env = process.env, cwd = process.cwd()) {
     }
   }
   const { graph, source } = loadGraph(repoRoot, options.graph ?? "union");
-  const decision = scope({ files, graph, event });
+  const decision = scope({ files, graph, event, light: options.light ?? null });
   if (listError) decision.reasons.unshift(`could not list the changed paths (${listError})`);
   decision.graph = source;
   const text = options.format === "text" ? renderText(decision) : options.format === "markdown" ? renderMarkdown(decision) : JSON.stringify(decision, null, 2);
   if (options.githubOutput && env.GITHUB_OUTPUT) {
     appendFileSync(
       env.GITHUB_OUTPUT,
-      [`tier=${decision.tier}`, `forced=${decision.forced}`, `changed=${JSON.stringify(decision.changed)}`, `affected=${JSON.stringify(decision.affected)}`, `jobs=${JSON.stringify(decision.jobs)}`, `legs=${JSON.stringify(decision.legs)}`, `required=${JSON.stringify(decision.required)}`, ""].join("\n"),
+      [`tier=${decision.tier}`, `verdict=${decision.verdict}`, `forced=${decision.forced}`, `changed=${JSON.stringify(decision.changed)}`, `affected=${JSON.stringify(decision.affected)}`, `jobs=${JSON.stringify(decision.jobs)}`, `legs=${JSON.stringify(decision.legs)}`, `required=${JSON.stringify(decision.required)}`, ""].join("\n"),
     );
   }
   if (options.summary && env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${renderMarkdown(decision)}\n`);

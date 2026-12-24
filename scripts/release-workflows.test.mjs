@@ -195,7 +195,9 @@ test('release.yml: the pre-release gate is nightly.yml called with no issue repo
   assert.match(triggersOf(nightly), /^ {2}workflow_call:/mu);
   assert.match(gate, /contents: read\n {6}issues: write/u);
   assert.deepEqual(jobsWith(nightly, /issues: write/u), ['report']);
-  assert.match(job(release, 'gate').text, /if: \$\{\{ inputs\.skip-gate != true \}\}/u);
+  assert.match(job(release, 'gate').text, /if: \$\{\{ inputs\.skip-gate != true && needs\.plan\.outputs\.gate-run == '' \}\}/u, 'one gate per commit');
+  assert.match(job(release, 'plan').text, /if: \$\{\{ inputs\.fresh-gate != true && inputs\.skip-gate != true \}\}\n[\s\S]*run: node scripts\/release-gate\.mjs --repo "\$GITHUB_REPOSITORY" --sha "\$GITHUB_SHA"/u);
+  assert.match(job(release, 'plan').text, /actions: read/u);
   assert.match(job(release, 'plan').text, /\[ "\$SKIP_GATE" != true \] \|\| fail/u, 'a real release never skips the gate');
 });
 
@@ -222,7 +224,9 @@ test('release.yml: only the commit job holds the App token; it waits for the gat
   assert.deepEqual(jobsWith(release, /ECOSYSTEM_APP_PRIVATE_KEY/u), ['commit', 'sites', 'plugin']);
   const commit = job(release, 'commit');
   assert.deepEqual(needsOf(commit), ['plan', 'prepare', 'gate']);
-  assert.match(commit.text, /if: \$\{\{ needs\.plan\.outputs\.dry-run != 'true' \}\}/u);
+  // A skipped gate skips every job below it unless the condition says otherwise, so each one spells out what it needs.
+  assert.match(commit.text, /if: \$\{\{ !cancelled\(\) && needs\.plan\.result == 'success' && needs\.plan\.outputs\.dry-run != 'true' && needs\.prepare\.result == 'success' && \(needs\.gate\.result == 'success' \|\| \(needs\.gate\.result == 'skipped' && needs\.plan\.outputs\.gate-run != ''\)\) \}\}/u);
+  assert.match(job(release, 'watch').text, /if: \$\{\{ !cancelled\(\) && needs\.commit\.result == 'success' && needs\.plan\.outputs\.dry-run != 'true' \}\}/u);
   assert.match(commit.text, /app-id: \$\{\{ vars\.ECOSYSTEM_APP_ID \}\}/u);
   assert.match(commit.text, /repositories: opf\n {10}permission-contents: write/u);
   assert.match(commit.text, /token: \$\{\{ steps\.app\.outputs\.token \}\}/u);
@@ -252,7 +256,7 @@ test('release.yml: a real run follows the publish run on the tag; a dry run disp
 test('release.yml: the sites are bumped only after the whole publish run succeeded, for a real stable release, and never fail the release', () => {
   const sites = job(release, 'sites');
   assert.deepEqual(needsOf(sites), ['plan', 'prepare', 'watch']);
-  assert.match(sites.text, /if: \$\{\{ needs\.plan\.outputs\.dry-run != 'true' && !contains\(needs\.prepare\.outputs\.version, '-'\) \}\}/u, 'a dry run and a prerelease bump nothing');
+  assert.match(sites.text, /if: \$\{\{ !cancelled\(\) && needs\.watch\.result == 'success' && needs\.plan\.outputs\.dry-run != 'true' && !contains\(needs\.prepare\.outputs\.version, '-'\) \}\}/u, 'a dry run and a prerelease bump nothing');
   assert.match(sites.text, /uses: \.\/\.github\/workflows\/bump-sites\.yml/u);
   assert.match(sites.text, /contents: read\n {6}issues: write/u, 'the caller grants what the failure reporter asks for');
   assert.match(sites.text, /ECOSYSTEM_APP_PRIVATE_KEY: \$\{\{ secrets\.ECOSYSTEM_APP_PRIVATE_KEY \}\}/u);
@@ -262,7 +266,7 @@ test('release.yml: the sites are bumped only after the whole publish run succeed
 test('release.yml: the plugin repository is synced from the tag after the publication, for a real stable release, and never fails the release', () => {
   const plugin = job(release, 'plugin');
   assert.deepEqual(needsOf(plugin), ['plan', 'prepare', 'watch']);
-  assert.match(plugin.text, /if: \$\{\{ needs\.plan\.outputs\.dry-run != 'true' && !contains\(needs\.prepare\.outputs\.version, '-'\) \}\}/u);
+  assert.match(plugin.text, /if: \$\{\{ !cancelled\(\) && needs\.watch\.result == 'success' && needs\.plan\.outputs\.dry-run != 'true' && !contains\(needs\.prepare\.outputs\.version, '-'\) \}\}/u);
   assert.match(plugin.text, /uses: \.\/\.github\/workflows\/sync-plugin\.yml/u);
   assert.match(plugin.text, /ref: \$\{\{ needs\.prepare\.outputs\.tag \}\}/u);
   const sync = readFileSync(new URL('../.github/workflows/sync-plugin.yml', import.meta.url), 'utf8');

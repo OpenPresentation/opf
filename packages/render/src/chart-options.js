@@ -105,10 +105,26 @@ export function labelString(c, { category, value, share, format, group }) {
 
 const labelSize = (c, text) => ({ width: c.width(text) + c.fontPx * 0.5, height: c.lineHeight });
 
-function drawLabel(c, text, rect, path, fill, weight = 400) {
+function drawLabel(c, text, rect, path, fill, weight = 400, outside = false) {
   if (!text) return;
+  // A value a reference line runs through stands over the line on a plate of the chart's surface, as PowerPoint draws a filled data label
+  // above every series: it waits until the lines are drawn (drawCrossedLabels).
+  if (outside && c.referenceLines?.some((line) => rect.y < line.y1 && line.y1 < rect.y + rect.height && rect.x < line.x2 && line.x1 < rect.x + rect.width)) {
+    (c.crossedLabels ??= []).push({ text, rect, path, fill, weight });
+    return;
+  }
   const element = c.textElement(text, rect, path, "center", fill, weight);
   if (element) c.children.push(element);
+}
+
+/** The labels held back because a reference line crosses them, over the drawn lines, each on a plate of the chart's surface. */
+export function drawCrossedLabels(c) {
+  for (const { text, rect, path, fill, weight } of c.crossedLabels ?? []) {
+    c.mark("rect", { ...rect, fill: c.surface }, path);
+    const element = c.textElement(text, rect, path, "center", fill, weight);
+    if (element) c.children.push(element);
+  }
+  c.crossedLabels = undefined;
 }
 
 /** The text color for a label placed inside a mark of color `fill`: the contrasting one; outside marks keep the chart text color. */
@@ -145,7 +161,7 @@ export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400)
     else if (position === "inside-base") x = sign < 0 ? baseEdge - width : baseEdge;
     else x = centerX;
   }
-  drawLabel(c, text, { x, y, width, height }, path, labelFill(c, position, fill), weight);
+  drawLabel(c, text, { x, y, width, height }, path, labelFill(c, position, fill), weight, position === "outside-end");
 }
 
 /** `text` broken at spaces into lines at most `limit` wide (a longer word keeps its own line). */
@@ -193,7 +209,7 @@ export function drawPointLabel(c, text, point, path, position = c.dataLabels.pos
   }
   // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
   const [x, y] = pointLabelRect(c, { width, height }, point, position, markRadius + c.fontPx * 0.25, markRadius);
-  drawLabel(c, text, { x, y, width, height }, path, color);
+  drawLabel(c, text, { x, y, width, height }, path, color, 400, position !== "center");
 }
 
 /** A label at the middle of an area (or any mark with no position choice), centered on (x, y). */

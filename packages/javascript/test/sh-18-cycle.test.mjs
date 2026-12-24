@@ -80,17 +80,19 @@ test("OPF's cycle fills the region: a ring of rounded rectangles, or a loop of t
   }
   assert.equal(cycleLoop(area, 2, gap), undefined, 'a loop needs three entries');
   const loop = cycleLoop(area, 5, gap);
-  assert.deepEqual(loop.nodes.map(node => [Math.round(node.box.x), Math.round(node.box.y), Math.round(node.box.width)]), [[0, 0, 368], [416, 0, 368], [832, 0, 368], [624, 324, 576], [0, 324, 576]],
-    'three across the top, two back along the bottom, widened so both rows span the area');
-  // No place on a loop's edge is ever empty: every row (and a three-row loop's middle row, a node at each end) spans the area.
+  assert.deepEqual(loop.nodes.map(node => [Math.round(node.box.x), Math.round(node.box.y), Math.round(node.box.width)]), [[0, 0, 368], [416, 0, 368], [832, 0, 368], [624, 324, 368], [208, 324, 368]],
+    'three across the top, two of the same size back along the bottom, centered');
+  // Every node is one size; the full rows (and a three-row loop's middle row, a node at each end) span the area and a shorter row is centered.
   const spans = nodes => { const rows = new Map(); for (const node of nodes) rows.set(node.box.y, [...(rows.get(node.box.y) ?? []), node.box]); return [...rows.values()]; };
   for (const count of [3, 4, 5, 6, 7, 8]) for (const rows of [2, 3]) {
     const shapes = cycleLoop(area, count, gap, false, rows);
     if (!shapes) { assert.ok(rows === 3 && count < 5, `${count} in ${rows} rows`); continue; }
     assert.equal(shapes.nodes.length, count); assert.equal(shapes.arrows.length, count);
+    assert.equal(new Set(shapes.nodes.map(node => `${node.box.width.toFixed(3)}x${node.box.height.toFixed(3)}`)).size, 1, `${count}/${rows}: one node size`);
     for (const row of spans(shapes.nodes)) {
-      near(Math.min(...row.map(box => box.x)), 0, `${count}/${rows}: a row starts at the area's edge`);
-      near(Math.max(...row.map(box => box.x + box.width)), 1200, `${count}/${rows}: and ends at the other`);
+      const left = Math.min(...row.map(box => box.x)), right = Math.max(...row.map(box => box.x + box.width));
+      near(left, 1200 - right, `${count}/${rows}: a row is centered in the area`);
+      if (row[0].y === 0) near(left, 0, `${count}/${rows}: the top row spans it`);
       if (row.length > 1 && row.length < count) for (const [index, box] of row.entries()) if (index) assert.ok(Math.abs(box.x - row[index - 1].x) > box.width, `${count}/${rows}: boxes apart`);
     }
   }
@@ -100,9 +102,11 @@ test("OPF's cycle fills the region: a ring of rounded rectangles, or a loop of t
   assert.ok(tall.nodes[0].box.x > tall.nodes[3].box.x && tall.nodes[1].box.y > tall.nodes[0].box.y, 'down the right column, up the left');
 });
 
-test("the paint: circles in the primary, arrows in the primary lightened 40%", () => {
-  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast, applyColorTransform);
-  assert.deepEqual(paint.arrow, { slot: 'accent1', hex: applyColorTransform('#1F6FB2', { lumMod: 60000, lumOff: 40000 }), lumMod: 60000, lumOff: 40000 });
+test("the paint: circles in the primary, arrows in a soft tint of it, 40% lighter", () => {
+  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast);
+  const { satMod } = paint.arrow;
+  assert.ok(satMod < 100000, 'less saturated than the primary, not neon');
+  assert.deepEqual(paint.arrow, { slot: 'accent1', hex: '#79A9D1', satMod, lumMod: 60000, lumOff: 40000 });
 });
 
 const compose = slide => composeSlide(slide, { layout: gallery.layouts[slide.layout] });

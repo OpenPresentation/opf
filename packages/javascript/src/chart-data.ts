@@ -6,7 +6,7 @@
 // Browser-safe and synchronous: no file access, no network, no fonts or DOM.
 import { chartOptionTarget } from './chart-options.js';
 import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
-import { formatVariableNumber, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
+import { formatVariableNumber, numberFormatScaleCommas, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
 import { localizeNumberText } from './numerals.js';
 import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type DataProvenance, type DataSource } from './data-sources.js';
 import { tableRows } from './table.js';
@@ -73,6 +73,7 @@ export type DataDiagnosticCode =
   | 'table-color-scale-no-data'
   | 'table-color-scale-range'
   | 'number-format-invalid'
+  | 'number-format-scale'
   | 'metric-data-stale'
   | 'metric-data-aggregate'
   | 'metric-data-empty'
@@ -103,8 +104,9 @@ export type ResolvedChartData =
       /** Column names in canonical order: category, then (scatter only) X, then every series. */
       columns: string[];
       /**
-       * True when `columns[1]` is the X column: an XY chart with three or more resolved columns. An XY chart with two
-       * columns has no X column; its second column is the one series, plotted against row numbers (the legacy rule).
+       * True when `columns[1]` is the X column: an XY chart with three or more resolved columns, or with two columns whose first holds
+       * only numbers (it is then both the category and the X column). An XY chart of a label column and one value column has no X
+       * column; its one series is plotted against row numbers.
        */
       hasX: boolean;
       /** The number format of each column (from its DataColumn), aligned with `columns`. */
@@ -498,11 +500,17 @@ function duplicateColumns(names: string[], columnsPath: string, diagnostics: Dat
   });
 }
 
+/** A number format that cannot be read (error), or one whose trailing commas do not scale the number as they do in Excel (warning). */
+function checkNumberFormat(format: unknown, path: string, diagnostics: DataDiagnostic[]): void {
+  const error = numberFormatError(format), scale = error || typeof format !== 'string' ? undefined : numberFormatScaleCommas(format);
+  if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path, message: error });
+  else if (scale) diagnostics.push({ code: 'number-format-scale', severity: 'warning', path, message: scale });
+}
+
 function formatDiagnostics(columns: unknown[], columnsPath: string, diagnostics: DataDiagnostic[]): void {
   columns.forEach((column, index) => {
     if (!record(column) || column.format === undefined) return;
-    const error = numberFormatError(column.format);
-    if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path: at(columnsPath, index, 'format'), message: error });
+    checkNumberFormat(column.format, at(columnsPath, index, 'format'), diagnostics);
   });
 }
 
@@ -794,7 +802,12 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
   let x: number | undefined;
   if (xy) {
     let mapped = known(mapping?.x, at(mappingPath, 'x'));
-    if (mapped === category) {
+    // Two columns of numbers are the X and Y values of each point: the first column names the points and places them.
+    const pair = names.length === 2 && rows.length > 0 && rows.every(row => {
+      const cell = Array.isArray(row) ? row[selected ? selected[category]! : category] : undefined;
+      return typeof cell === 'number' && Number.isFinite(cell);
+    });
+    if (mapped === category && !pair) {
       diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, 'x'), message: `the X column ${JSON.stringify(names[category])} is also the category column; the default X column is used` });
       mapped = undefined;
     }
@@ -802,6 +815,7 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     // is the one series, plotted against row numbers. An X that leaves no series is adapted below.
     x = mapped ?? (names.length > 2 ? (category === 1 ? 0 : 1) : undefined);
     if (x !== undefined && (x >= names.length || x === category)) x = undefined;
+    if (pair && x === undefined) x = category;
   } else if (mapping?.x !== undefined) {
     diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, 'x'), message: `a '${String(record(chart) ? chart.type : '')}' chart has no X value axis; mapping.x is ignored` });
   }
@@ -1369,8 +1383,7 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
   });
   const check = (cell: unknown, path: string) => {
     if (!record(cell) || cell.format === undefined) return;
-    const error = numberFormatError(cell.format);
-    if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path: at(path, 'format'), message: error });
+    checkNumberFormat(cell.format, at(path, 'format'), diagnostics);
   };
   columns?.forEach((header, index) => { check(header, at(base, 'columns', index)); });
   bodyRows.forEach((row, rowIndex) => {

@@ -60,7 +60,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('shape-option-unsupported-payload', 'format', 'error', 'A shape option is on a payload that is not a shape block.', '`fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.', { standard: SCHEMA }),
 	rule('shape-adjust-unknown', 'format', 'warning', 'An adjust value names a guide the preset does not have.', 'Each preset has its own adjust handles (DrawingML\'s avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset\'s default is drawn.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml' }),
 	rule('shape-adjust-range', 'format', 'warning', 'An adjust value is outside the range of the preset\'s handle.', 'An adjust value outside the range its handle allows is pinned by the preset\'s own formulas, so the shape is not drawn as the value says; core draws the preset\'s default instead and both engines agree.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml', approximations: 'Ranges are checked at a square shape of the default size; a handle whose range depends on the shape\'s proportions is checked at those proportions when the shape is drawn.' }),
-	rule('surface-ignored', 'format', 'warning', 'A surface is written where it cannot be drawn.', 'The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.', { standard: SCHEMA }),
+	rule('surface-ignored', 'format', 'warning', 'A surface is written where it cannot be drawn.', 'The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card\'s corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card\'s shape, read from the slide, its layout record, the deck or the theme, is not `roundRect`.', { standard: SCHEMA }),
 	rule('shape-link-hidden', 'format', 'warning', 'A hidden shape carries a link.', 'A hidden shape (`hidden: true`) is not drawn, so its `link` can never be clicked in a slide show.', { standard: SCHEMA }),
 	rule('shape-path-units', 'format', 'warning', 'A custom path is written on a grid far larger than the 0 to 1 box.', 'A custom `path` without a `viewBox` is drawn in a 0 to 1 box stretched to the frame. Coordinates from 0 to 100 (or an icon\'s 0 to 24) put the outline far outside the frame, so it floods the slide or is not seen, with no other sign. Give the path a `viewBox` for its own grid, or write it from 0 to 1.', { standard: SCHEMA, approximations: 'The extent is read from the path\'s end points and control points (an arc by its end point). A path whose width or height is at most three times the box is taken as a deliberate overshoot and not reported.' }),
 	rule('shape-anchor-missing', 'format', 'error', 'An overlay shape has no resolvable block or qualified plotted chart point.', 'An overlay shape placed with `at` sits against a composed block of its slide, named by the block\'s `id`. A chart point also requires a unique plotted category and series in a qualified shared plot. When an identity or geometry is missing, the shape is not drawn.', { standard: SCHEMA }),
@@ -216,6 +216,7 @@ const dataRules: ValidationRuleInfo[] = [
 	rule('metric-data-empty', 'content', 'warning', "A metric's data link gives no value.", "No row of the dataset meets the filter, or none of the kept cells is usable for the aggregate. The written value is drawn instead.", { standard: SCHEMA }),
 	rule('metric-data-delta', 'content', 'warning', "A metric's change cannot be computed.", "A previous row needs two kept rows, a baseline needs a row that meets its filter, a percent needs a comparison value other than 0, and the value must be a number. The value is still drawn, with no change.", { standard: SCHEMA }),
 	rule('metric-unit-repeated', 'content', 'warning', "A metric's unit is already printed by its number format.", "The unit is printed after the value, so a format that already writes the same text as a prefix or suffix draws it twice.", { standard: SCHEMA }),
+	rule('number-format-scale', 'content', 'warning', 'A number format ends its digits with commas that do not scale the number.', 'In Excel each comma after the last digit divides the number by 1,000, so `0.0,,"M"` shows 1284500 as 1.3M. OPF does not scale a number by its format: the commas are printed or dropped and the full number is drawn beside the letter.', { standard: 'Excel number format codes, as far as OPF supports them' }),
 	rule('metric-format-unscaled', 'content', 'warning', "A metric's number format prints K, M or B without scaling the number.", "A letter in a number format is text, so $#,##0.0M draws 1250000 as $1,250,000.0M, a million times too much. Excel's scaling commas are not read either. The format `short` scales the number and writes the letter.", { standard: SCHEMA }),
 	rule('datasource-credentials', 'content', 'warning', 'A data source holds a credential.', 'A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host\'s own store and name the connection in `connector` or `extensions`.', { standard: SCHEMA }),
 	rule('dataset-stale', 'content', 'warning', 'A dataset is older than its data source says it should be.', 'A data source may say how often it is meant to be taken again (`refreshEvery`, an ISO 8601 duration). Given a date to check as of, a dataset whose `retrieved` is older than that is reported. Core has no clock, so without a date nothing is reported, and no engine takes the data again.', { standard: SCHEMA }),
@@ -257,7 +258,7 @@ export const onImageRule = rule(
 	'accessibility',
 	'info',
 	'Text sits on a background picture: a note when core draws its automatic scrim behind it, a warning when the text is too faint over every color the picture can show, otherwise its contrast cannot be guaranteed.',
-	'Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture.',
+	'Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture. A chart\'s text on a picture without an overlay, text on a surface whose picture has none, and a chip whose color was chosen for the slide\'s background color while a picture without an overlay covers it, each get a note of their own.',
 	{
 		standard: 'WCAG 2.2 SC 1.4.3 Contrast (Minimum), level AA',
 		thresholds: ['contrastNormal', 'contrastLarge'],
@@ -275,7 +276,7 @@ export const altRule = rule(
 	{
 		standard: 'WCAG 2.2 SC 1.1.1 Non-text Content, level A',
 		approximations:
-			'Checks the alt field of images (image blocks, Slide.image and region images, placed or not), video, organization logos (each shape and background), header/footer images (a logo reference such as var:organization.logo.icon is checked on the organization), quote photos and speaker photos, following asset: references to the assets registry and image variables (var:<id>, RR-105) to their value (a template\'s unfilled variable to its example). Whether the text describes the picture well is not judged here (see opf/poor-alt-text). Charts carry `chart.alt` and are checked by opf/chart-text-alternative. Picture backgrounds are decorative unless they carry their own alt, and watermarks are decorative, so neither is checked.',
+			'Checks the alt field of images (image blocks, Slide.image and region images, placed or not, and pictures among the shapes of a slide that have no alt of their own), video, organization logos (each shape and background), header/footer images (a logo reference such as var:organization.logo.icon is checked on the organization), quote photos and speaker photos, following asset: references to the assets registry and image variables (var:<id>, RR-105) to their value (a template\'s unfilled variable to its example). Whether the text describes the picture well is not judged here (see opf/poor-alt-text). Charts carry `chart.alt` and are checked by opf/chart-text-alternative. Picture backgrounds are decorative unless they carry their own alt, and watermarks are decorative, so neither is checked.',
 	},
 );
 export const poorAltRule = rule(
@@ -312,7 +313,7 @@ export const readingOrderRule = rule(
 		standard: 'WCAG 2.2 SC 1.3.2 Meaningful Sequence, level A (PowerPoint: "Check reading order")',
 		cost: 'composition',
 		approximations:
-			'Compares the composed content order with a visual order recomputed from the composed boxes: items whose vertical centers fall in the same row are ordered along the reading direction (a right-to-left deck is checked by rows only), rows from top to bottom. A block is one unit (RR-105): blocks are ordered by the boxes that hold them, and a group\'s own items are read, in their own visual order, before the next block, so cards side by side (a picture over a name) read card by card. Headings are expected first. Content drawn entirely above the title, over the columns of the title, is reported; content in a column beside the title is read after it. Free-form overlap is not analyzed. On a slide with a template layout (OPF 0.19) the expected order is the binding order instead (the regions in reading order, then the blocks of each region), and items outside a region (placed images, the row below the grid) are not compared.',
+			'Compares the composed content order with a visual order recomputed from the composed boxes: items whose vertical centers fall in the same row are ordered along the reading direction (a right-to-left deck is checked by rows only), rows from top to bottom. A block is one unit (RR-105): blocks are ordered by the boxes that hold them, and a group\'s own items are read, in their own visual order, before the next block, so cards side by side (a picture over a name) read card by card. Headings are expected first. Content drawn entirely above the title, over the columns of the title, is reported, except a picture across the top edge of a slide taller than it is wide, where the picture of a cover goes; content in a column beside the title is read after it. Free-form overlap is not analyzed. On a slide with a template layout (OPF 0.19) the expected order is the binding order instead (the regions in reading order, then the blocks of each region), and items outside a region (placed images, the row below the grid) are not compared.',
 	},
 );
 export const linkRule = rule(
@@ -361,7 +362,7 @@ export const chartColorUnresolvedRule = rule(
 	'content',
 	'warning',
 	'An authored chart color cannot be resolved.',
-	'`chart.colors`, `chart.highlight.color` and `chart.highlight.mutedColor` take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color or the default muted color is drawn instead of what was written.',
+	'`chart.colors`, `chart.highlight.color`, `chart.highlight.mutedColor` and the `stroke` of a reference line or error bars take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color, the default muted color or the default line color is drawn instead of what was written.',
 	{ approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable, a lighter or darker transform) against the slide\'s scheme and variables.' },
 );
 export const languageRule = rule(
@@ -638,6 +639,18 @@ export const textShrunkRule = rule(
 		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or `design.title.fontSize`, `design.titleSlide.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
 	},
 );
+export const wordSplitRule = rule(
+	'word-split',
+	'layout',
+	'warning',
+	'A word or a number does not fit on one line and is split in the middle.',
+	'Text wraps between words. A word wider than its column is cut between two letters instead, which reads as a mistake ("Bottleneck" over "s", "27" over "%"). It happens where blocks stand side by side in narrow columns, most of all on a slide taller than it is wide.',
+	{
+		cost: 'composition',
+		standard: 'The line breaks composeSlide computed: a soft break between two letters or digits of one word, or inside a figure or between a figure and its sign.',
+		approximations: 'Reads titles, text, lists and the parts of metrics, quotes and timelines, with the fonts the check measures with. Code, tables, charts and diagrams are not read. A break after a hyphen, an at sign or a full stop inside a long address is not reported, nor is text in a script written without spaces (Chinese, Japanese, Thai). One finding per slide, at the first split word (`measured.splits` counts the texts with one).',
+	},
+);
 export const titleSlideStyleIgnoredRule = rule(
 	'title-slide-style-ignored',
 	'layout',
@@ -817,6 +830,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	emptySlideRule,
 	languageTagRule,
 	textShrunkRule,
+	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	designPrecedenceRule,
 	centeredBodyRule,

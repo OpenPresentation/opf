@@ -68,6 +68,9 @@ export declare function moveOverlayLayer(editor: EditorSession, path: string, wh
 export declare function prepareOverlayRemove(presentation: unknown, path: string): PreparedOverlayChange & { removed: string[] };
 /** Delete an overlay shape (and the connectors that end on it) or a connector as one undoable step. */
 export declare function removeOverlay(editor: EditorSession, path: string, meta?: Record<string, unknown>): OverlayChange & { removed: string[] };
+export declare function prepareOverlayRepeat(presentation: unknown, path: string): PreparedOverlayChange & { removed: string[] };
+/** Draw an overlay shape or picture behind every slide (`design.decoration`) instead of on its one slide, as one undoable step. */
+export declare function repeatOverlay(editor: EditorSession, path: string, meta?: Record<string, unknown>): OverlayChange & { removed: string[] };
 
 export interface ConnectionEnd { path: string; kind: "block" | "shape"; id?: string; label: string }
 /** What a connector can join on a slide: its blocks and its overlay shapes. */

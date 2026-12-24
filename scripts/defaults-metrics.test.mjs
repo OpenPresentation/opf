@@ -7,7 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { TARGETS_FILE, chartTextRuns, clusterColors, contrast, decodePng, evaluate, expandPattern, isNumeric, main, measureDeck, measureOf, parsePaint, pathBox, pureBlackChartMisses, readSvg, relLum, rnd, roundHalfEven } from "./defaults-metrics.mjs";
+import { TARGETS_FILE, chartTextRuns, clusterColors, contrast, decodePng, evaluate, expandPattern, isNumeric, deckMetrics, main, measureDeck, measureOf, parsePaint, pathBox, pureBlackChartMisses, readSvg, relLum, rnd, roundHalfEven } from "./defaults-metrics.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = path.join(root, "scripts", "fixtures", "defaults-metrics", "deck.opf.json");
@@ -196,6 +196,10 @@ test("the fixture deck measures what its design says", async () => {
   assert.ok(measured.slides[2].pictures[0].share > 0.3, "the picture fills much of its slide");
   assert.equal(dm.type.cover_title_words, 2);
   assert.equal(dm.rhythm.page_number_recurrence, 0, "no furniture");
+  // A page number counts up with the slides; the same corner holding any other numbers (a chart's value, a list's number) has none.
+  const corner = (numbers) => measured.slides.map((sl, i) => ({ ...sl, runs: [...sl.runs, { ...sl.runs[0], text: String(numbers[i]), size: 8, box: [900, 500, 910, 510] }] }));
+  assert.equal(deckMetrics(corner([1, 2, 3, 4])).rhythm.page_number_recurrence, 1, "a page number on every slide");
+  assert.ok(deckMetrics(corner([100, 7, 31, 2])).rhythm.page_number_recurrence <= 0.25, "numbers that only share a place");
   assert.equal(measured.theme, null);
 });
 

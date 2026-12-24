@@ -5,7 +5,7 @@
 // resolveChartData order) and this module rewrites the generated c:lineChart into a c:stockChart, in CT_StockChart's order:
 //
 //   c:ser x 4      the series, each with no line (a:ln a:noFill) and no marker (c:symbol none): PowerPoint draws only the candles;
-//   c:hiLowLines   the wick of each period from its low to its high: CHART_STOCK_WICK_WIDTH pt in the muted color;
+//   c:hiLowLines   the wick of each period from its low to its high: CHART_STOCK_WICK_WIDTH pt in the neutral color;
 //   c:upDownBars   the body from its open to its close, c:gapWidth CHART_STOCK_GAP_WIDTH (the chart designer's bodies): the up bars
 //                  (close above open) in the named color `positive`, the down bars in `negative`, each a:schemeClr where the name points at a
 //                  scheme slot (src/theme-colors.js schemeColorValue), else its sRGB value;

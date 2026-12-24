@@ -33,14 +33,14 @@ test('q6: a short first line of a card is its eyebrow, a long one is not', () =>
   assert.deepEqual(eyebrows('A driver collects the order within two hours today'), []);
 });
 
-test('q6 scope: runs, weights and layout regions draw no eyebrow; a row of cards each has one (as before the surfaces)', () => {
+test('q6 scope: runs and weights draw no eyebrow; the cards of a row and of layout regions each have one', () => {
   const body = 'A driver collects the order within two hours of the call.';
   const count = (blocks, extra = {}) => composeSlide({title: 'Steps', design: {surface: 'card'}, blocks, ...extra}, size).items.filter(item => item.eyebrow).length;
   assert.equal(count([{blocks: [{text: [{text: 'Pickup', bold: true}]}, {text: body}]}]), 0, 'a first line written as runs stays a heading');
   assert.equal(count([{composition: {weights: [1, 2]}, blocks: [{text: 'Pickup'}, {text: body}]}]), 0, 'weights place the blocks as written');
   assert.equal(count([row(card('Pickup', body), card('Sorting', body))]), 2, 'a row of cards: one eyebrow each');
   const region = (name, head) => ({region: name, ...card(head, body)});
-  assert.equal(count([region('first', 'Plan'), region('second', 'Run'), region('third', 'Review')], {layout: 'three-column'}), 0, 'blocks placed in layout regions draw none');
+  assert.equal(count([region('first', 'Plan'), region('second', 'Run'), region('third', 'Review')], {layout: 'three-column'}), 3, 'blocks placed in layout regions have theirs, as the same cards without a region do');
 });
 
 // FR-14 q6 (lead, 2026-12-19): the eyebrow is added above the body, at its own small size; the body keeps the size it has as the card's plain

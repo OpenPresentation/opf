@@ -206,7 +206,7 @@ await check('every link names an OPF path that exists in the document', async ()
   assert.equal(signals.slides[0].shapes[1].opf.path, 'slides.0.subtitle');
   const body = signals.slides[1].shapes.find(shape => shape.placeholder?.idx === 1);
   assert.equal(body.opf.role, 'block');
-  assert.equal(at(document, body.opf.path).type, 'text');
+  assert.equal(at(document, body.opf.path).type, 'list', 'its bullets come from the slide master');
   const picture = signals.slides[3].shapes[1];
   assert.equal(at(document, picture.opf.path).type, 'image');
   const table = signals.slides[3].shapes[2];

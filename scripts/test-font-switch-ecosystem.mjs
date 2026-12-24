@@ -32,8 +32,8 @@
 //   block        bullets, cards, table, timeline, metric, quote, code, chart.
 //   chart        every distinct chart export path of the non-deprecated chart types
 //                (element, bar direction, chartex extension): column, bar, line, pie,
-//                doughnut, area, scatter, radar, treemap, histogram, pareto,
-//                waterfall, funnel, box-and-whisker, world.
+//                doughnut, area, scatter, bubble, stock, radar, treemap, sunburst,
+//                histogram, pareto, waterfall, funnel, box-and-whisker, world.
 //   headerFooter off, slide number, date, text.
 //   background   theme slot, solid, gradient, pattern, image.
 //   image        none and the image treatments by geometry: full-bleed
@@ -173,7 +173,7 @@ for (const record of catalogs.chartTypes) {
   CHART_CLASSES.set(key, [...(CHART_CLASSES.get(key) ?? []), record.id]);
 }
 // Representative first, then the other records of the class (stacked, markers, ...) in rotation.
-const CHART_LEVELS = ['column', 'bar', 'line', 'pie', 'doughnut', 'area', 'scatter', 'radar', 'treemap', 'histogram', 'pareto', 'waterfall', 'funnel', 'box-and-whisker', 'world'];
+const CHART_LEVELS = ['column', 'bar', 'line', 'pie', 'doughnut', 'area', 'scatter', 'bubble', 'stock', 'radar', 'treemap', 'sunburst', 'histogram', 'pareto', 'waterfall', 'funnel', 'box-and-whisker', 'world'];
 const chartMembers = new Map(CHART_LEVELS.map((level) => {
   const members = [...CHART_CLASSES.values()].find((ids) => ids.includes(level));
   assert.ok(members, `chart class ${level} exists in the catalog`);
@@ -181,6 +181,8 @@ const chartMembers = new Map(CHART_LEVELS.map((level) => {
 }));
 assert.equal(CHART_CLASSES.size, CHART_LEVELS.length, `the catalog has ${CHART_CLASSES.size} chart export paths: ${[...CHART_CLASSES.keys()]}`);
 const chartData = (record) => {
+  // Open, high, low, close: the high is the row's largest value and the low its smallest.
+  if (record.id === 'stock') return {columns: ['Quarter', 'Open', 'High', 'Low', 'Close'], rows: ['Q1', 'Q2', 'Q3', 'Q4'].map((quarter, row) => [quarter, 12 + row, 18 + row, 9 + row, 15 + row])};
   const width = Math.max(record.series + 1, 2);
   return {columns: ['Quarter', ...Array.from({length: width - 1}, (_, index) => `Series ${index + 1}`)], rows: ['Q1', 'Q2', 'Q3', 'Q4'].map((quarter, row) => [quarter, ...Array.from({length: width - 1}, (_, column) => (row + 1) * (column + 2) + column)])};
 };
@@ -783,7 +785,7 @@ const matrix = generateMatrix();
 const generationMilliseconds = Date.now() - generationStarted;
 if (isMainThread) console.log(`Pairwise covering array: ${matrix.rows.length} decks over ${FACTORS.length} dimensions (${FACTORS.map((factor) => `${factor.levels.length}${factor.slots > 1 ? `x${factor.slots}` : ''}`).join(' ')} classes and slots), seed ${matrix.seed}, every value-class pair covered (generated in ${generationMilliseconds} ms).`);
 if (process.argv.includes('--plan')) process.exit(0);
-assert.ok(matrix.rows.length >= 50 && matrix.rows.length <= 80, `the covering array has ${matrix.rows.length} decks`);
+assert.ok(matrix.rows.length >= 50 && matrix.rows.length <= 95, `the covering array has ${matrix.rows.length} decks`);
 
 let switches = 0;
 let pairwiseDecks = 0;
@@ -1023,11 +1025,10 @@ if (FULL) {
 // Renderer 0.11.3 previews every kept classic chart type natively and 0.11.4 the seven chartex types, so every non-deprecated type draws its own
 // construct (axes, legend, arcs or tiles). An older pinned renderer approximates the rest by a plain row of bars.
 const PREVIEW_NATIVE = catalogs.chartTypes.map((entry) => entry.id);
-// Types whose classic chart part (the Fallback of a chartex construct, or the whole export of `world`) is not the element the catalog names:
-// opf-pptx 0.11.6 exports the six confirmed chartex types as a native chartEx part with the clustered column as Fallback (chartex: 'auto').
-// FF-56: `world` stays the clustered column (PowerPoint's map needs online geodata) and has no chartEx part.
-const CHARTEX_NATIVE = {'box-and-whisker': 'boxWhisker', funnel: 'funnel', histogram: 'clusteredColumn', pareto: 'clusteredColumn', treemap: 'treemap', waterfall: 'waterfall'};
-const EXPORT_FALLBACK = {'box-and-whisker': 'barChart', funnel: 'barChart', histogram: 'barChart', pareto: 'barChart', treemap: 'barChart', waterfall: 'barChart', world: 'barChart'};
+// The chartex types export as a native chartEx part alone, in an AlternateContent whose Fallback is a picture of the preview: no classic part.
+// `world` is the clustered column where its categories are not places (the shaded map needs them), and has no chartEx part.
+const CHARTEX_NATIVE = {'box-and-whisker': 'boxWhisker', funnel: 'funnel', histogram: 'clusteredColumn', pareto: 'clusteredColumn', sunburst: 'sunburst', treemap: 'treemap', waterfall: 'waterfall'};
+const EXPORT_FALLBACK = {world: 'barChart'};
 const marks = (svg) => ({text: (svg.match(/<text\b/g) ?? []).length, shapes: (svg.match(/<(?:path|rect|circle|line|polygon|polyline)\b/g) ?? []).length});
 const chartPaths = [];
 for (const chart of catalogs.chartTypes) {
@@ -1043,17 +1044,17 @@ for (const chart of catalogs.chartTypes) {
   const exportedBytes = await toPptx(deck, measured);
   const exported = unzipSync(exportedBytes);
   const part = Object.keys(exported).find((name) => /^ppt\/charts\/chart\d+\.xml$/.test(name));
-  assert.ok(part, `${chart.id}: the export carries a chart part`);
-  const element = /<c:(\w+Chart)>/.exec(decoder.decode(exported[part]))?.[1];
+  assert.equal(part === undefined, CHARTEX_NATIVE[chart.id] !== undefined, `${chart.id}: ${part ? 'the export carries a classic chart part' : 'the export carries no classic chart part'}`);
+  const element = part && /<c:(\w+Chart)>/.exec(decoder.decode(exported[part]))?.[1];
   const nominal = chart.mappings.openxml.element;
-  assert.equal(element, EXPORT_FALLBACK[chart.id] ?? nominal, `${chart.id}: exported as ${element}${EXPORT_FALLBACK[chart.id] || element === nominal ? '' : '; limitation resolved: delete its EXPORT_FALLBACK entry'}`);
+  if (part) assert.equal(element, EXPORT_FALLBACK[chart.id] ?? nominal, `${chart.id}: exported as ${element}${EXPORT_FALLBACK[chart.id] || element === nominal ? '' : '; limitation resolved: delete its EXPORT_FALLBACK entry'}`);
   if (EXPORT_FALLBACK[chart.id]) assert.notEqual(element, nominal, `${chart.id}: limitation resolved, delete its EXPORT_FALLBACK entry`);
   const chartEx = Object.keys(exported).find((name) => /^ppt\/charts\/chartEx\d+\.xml$/.test(name));
   if (CHARTEX_NATIVE[chart.id]) {
     assert.ok(chartEx, `${chart.id}: the default export carries a native chartEx part`);
     assert.ok(decoder.decode(exported[chartEx]).includes(`<cx:series layoutId="${CHARTEX_NATIVE[chart.id]}"`), `${chart.id}: the chartEx series is the ${CHARTEX_NATIVE[chart.id]} construct`);
-    assert.ok(decoder.decode(exported['ppt/slides/slide1.xml']).includes('<mc:AlternateContent'), `${chart.id}: the chartEx frame is an AlternateContent with the classic chart as Fallback`);
-  } else assert.equal(chartEx, undefined, `${chart.id}: no chartEx part (a classic type, or the map, which stays the clustered column)`);
+    assert.match(decoder.decode(exported['ppt/slides/slide1.xml']), /<mc:AlternateContent[\s\S]*<mc:Fallback>\s*<p:pic>/, `${chart.id}: the chartEx frame is an AlternateContent with a picture as Fallback`);
+  } else assert.equal(chartEx, undefined, `${chart.id}: no chartEx part (a classic type, or a map without places, which stays the clustered column)`);
   assert.deepEqual(checkTypefaces(exported, {families: ['Calibri', 'Roboto Mono'], monospace: ['Roboto Mono']}).violations, [], `${chart.id}: chart parts name only the chosen fonts`);
   digests[`chart:${chart.id}`] = {pptx: sha256(exportedBytes), svg: sha256(toSvg(deck, measured).join('\0'))};
   chartPaths.push({id: chart.id, nominal, exported: element, previewNative: native});
@@ -1085,7 +1086,7 @@ if (FULL) {
   assert.deepEqual(untouched.problems, [], 'controls start from a valid package');
   const workbook = Object.keys(original).find((name) => name.endsWith('.xlsx'));
   assert.ok(workbook, 'the control deck embeds a chart workbook');
-  assert.ok(reasons(audit((entries) => edited(entries, 'ppt/slides/slide1.xml', /<a:latin typeface="Calibri"/, '<a:latin typeface="Arial"'))).has('foreign-typeface'), 'a leaked slide font is caught');
+  assert.ok(reasons(audit((entries) => edited(entries, 'ppt/slides/slide1.xml', /<a:latin typeface="[^"]*"/, '<a:latin typeface="Arial"'))).has('foreign-typeface'), 'a leaked slide font is caught');
   assert.ok(reasons(audit((entries) => edited(entries, 'ppt/theme/theme1.xml', /<a:minorFont><a:latin typeface="Calibri"/, '<a:minorFont><a:latin typeface="Aptos"'))).has('foreign-theme-reference'), 'a leaked theme font is caught');
   assert.ok(reasons(audit((entries) => {
     const nested = unzipSync(entries[workbook]);
@@ -1171,7 +1172,7 @@ for (const fallback of GLYPH_FALLBACK_CASES) {
   const fonts = chosenFonts(deck);
   assert.deepEqual(checkTypefaces(exportBytes, {families: [...fonts.chosen, ...fonts.contentEastAsian], monospace: fonts.monospace}).violations, [], `${fallback.id}: the measured export names only the chosen fonts`);
 }
-// A one-column histogram used to lose its chart silently: no chart part, no graphic frame and no diagnostic.
+// A one-column histogram used to lose its chart silently: no chart part of either kind, no graphic frame and no diagnostic.
 {
   const id = 'single-series-histogram-chart';
   const histogram = byId('chartTypes', 'histogram');
@@ -1180,7 +1181,6 @@ for (const fallback of GLYPH_FALLBACK_CASES) {
   const exportDiagnostics = [];
   const bytes = await toPptx(deck, {...engineOptions(deck), onDiagnostic: (diagnostic) => exportDiagnostics.push(diagnostic)});
   const exported = unzipSync(bytes);
-  assert.ok(Object.keys(exported).some((name) => /^ppt\/charts\/chart\d+\.xml$/.test(name)), `${id}: a chart part is exported`);
   assert.ok(decoder.decode(exported['ppt/slides/slide1.xml']).includes('graphicFrame'), `${id}: the slide has a graphic frame`);
   // chartex 'auto' (opf-pptx 0.11.6): PowerPoint bins natively, so the export adapts nothing. The fallback mode still bins and says so.
   assert.deepEqual(exportDiagnostics.map((diagnostic) => [diagnostic.code, diagnostic.adaptation, diagnostic.path]), [], `${id}: the native histogram reports no adaptation`);
@@ -1192,6 +1192,17 @@ for (const fallback of GLYPH_FALLBACK_CASES) {
   const fonts = chosenFonts(deck);
   assert.deepEqual(checkTypefaces(bytes, {families: [...fonts.chosen, ...fonts.contentEastAsian], monospace: fonts.monospace}).violations, [], `${id}: the chart and its workbook name only the chosen fonts`);
   assert.equal((await fromPptx(bytes)).slides.length, 1, `${id}: re-imports`);
+}
+
+// ---------------------------------------------------------------------------
+// The pinned substitutions no deck above happened to draw (the matrix samples a few schemes of each class, and a script's
+// default font can change): one deck in a font scheme that names the family.
+// ---------------------------------------------------------------------------
+if (FULL) for (const family of Object.keys(EXPECTED_SUBSTITUTIONS)) {
+  if ([...substitutionLog.keys()].some((key) => key.startsWith(`${family}>`))) continue;
+  const scheme = catalogs.fontSchemes.find((entry) => [entry.major, entry.minor].includes(family));
+  assert.ok(scheme, `${family}: no font scheme names it any more, so delete its EXPECTED_SUBSTITUTIONS entry`);
+  await verifyState(`scheme:${scheme.id}`, {name: scheme.id, language: tag('english'), design: {fontScheme: scheme.id}, slides: [{id: 'a', title: TEXT.english.title, text: TEXT.english.body}]});
 }
 
 // ---------------------------------------------------------------------------

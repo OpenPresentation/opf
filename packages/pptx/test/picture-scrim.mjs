@@ -45,4 +45,21 @@ for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: '
   assert.deepEqual(imported.slides[0].design.background.overlay, background.overlay, JSON.stringify(background));
 }
 
+// opf#1783: a gradient under a chart no text color reads on gets the same native scrim; it imports back as the gradient alone.
+{
+  const document = {name: 'Riders', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'Riders',
+    chart: {type: 'column', data: {columns: ['Season', 'Riders'], rows: [['Spring', 420], ['Winter', 300]]}},
+    design: {background: {type: 'gradient', gradient: {angle: 0, stops: [{color: '#FFFFFF', position: 0}, {color: '#0B1B33', position: 1}]}}}}]};
+  const context = resolveSlideContext(document, 0);
+  const [scrim] = composeSlide(context.slide, context.options).backgroundScrims;
+  const xml = strFromU8(unzipSync(await toPptx(document))['ppt/slides/slide1.xml']), written = scrimShapes(xml);
+  assert.equal(written.length, 1);
+  assert.match(written[0], new RegExp(`<a:alpha val="${Math.round(scrim.opacity * 100000)}"/>`));
+  assert.ok(xml.indexOf('OPF background scrim') < xml.indexOf('<p:graphicFrame>'), 'beneath the chart');
+  const imported = await fromPptx(await toPptx(document));
+  assert.equal(imported.slides[0].design.background.type, 'gradient');
+  assert.equal(JSON.stringify(imported.slides[0]).includes('OPF background scrim'), false);
+  assert.equal(imported.slides[0].blocks, undefined, 'no shape imports as a block');
+}
+
 console.log('picture-scrim passed: native gradient scrims at core geometry for the body, header and footer, no content on import, an author overlay and overlay none.');

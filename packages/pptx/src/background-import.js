@@ -50,7 +50,7 @@ export function readSlideTheme(slidePath, {part, relationships, bytes}) {
   for (const {root} of [...chain].reverse()) {
     const override = root?.['p:clrMapOvr'];
     if (override?.['a:overrideClrMapping']) mapping = {...defaultMapping, ...override['a:overrideClrMapping']};
-    else if (override && Object.hasOwn(override, 'a:masterClrMapping')) mapping = masterMapping;
+    // <a:masterClrMapping/> states no colors of its own: a slide of a layout with other colors (a dark title layout) keeps the layout's, as PowerPoint draws it.
   }
   let colors, fonts, format, formatPath;
   for (const {path} of [...chain].reverse()) {

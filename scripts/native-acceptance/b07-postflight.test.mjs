@@ -370,7 +370,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const themeFontInputWorker=Buffer.from(themeFontInputState);assert.equal(themeFontInputWorker.length,93931);assert.equal(digest(themeFontInputWorker),'79e20ab331efc28beca843b9dbfff83ca7d36e850e0ce96bd24fdb43ba7453fe');
   let themeFontInputInverse=themeFontInputState;for(const [prior,next]of [...themeFontInputEdits].reverse()){assert.equal(themeFontInputInverse.split(next).length-1,1);themeFontInputInverse=themeFontInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(themeFontInputInverse),titleKeysInputWorker,'Twenty-second-stage inverse preserves all twenty-one immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),themeFontInputWorker);
+  // Stage23 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1862: wider bars and more space between columns)
+  // admits the visual-review reference export (146438 B, 51e6bb8f...), which differs from the stage-22 input in ppt/charts/chart3.xml only in c:gapWidth (150 to 80) and in the slideLayout parts of Comparison, Image beside, Chart beside, Table beside and Code only in the place and width of their two columns; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-22 worker.
+  const columnGapInputEdits=[
+  [
+    "if($SourceBytes -ne 146441 -or $SourceHash -cne '301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'",
+    "if($SourceBytes -ne 146438 -or $SourceHash -cne '51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c'"
+  ]
+];
+  let columnGapInputState=themeFontInputState;for(const [prior,next]of columnGapInputEdits){assert.equal(columnGapInputState.split(prior).length-1,1);columnGapInputState=columnGapInputState.replace(prior,next);}
+  const columnGapInputWorker=Buffer.from(columnGapInputState);assert.equal(columnGapInputWorker.length,93931);assert.equal(digest(columnGapInputWorker),'6f1f6f74cc2e1be05b78687d98fade07e204bf3bdc6f83a2c705fea865a0dcd7');
+  let columnGapInputInverse=columnGapInputState;for(const [prior,next]of [...columnGapInputEdits].reverse()){assert.equal(columnGapInputInverse.split(next).length-1,1);columnGapInputInverse=columnGapInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(columnGapInputInverse),themeFontInputWorker,'Twenty-third-stage inverse preserves all twenty-two immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),columnGapInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

@@ -35,6 +35,8 @@ export const REFERENCE_NAME_SNAPSHOT_ENTRIES=['reference-name-snapshot-contract.
 const files=(dense,reference=false,snapshots=false)=>ownedControllerFiles(ROOT,[...entries,...(snapshots?REFERENCE_NAME_SNAPSHOT_ENTRIES:[]),...(reference?['scripts/native-acceptance/reference-name-contract.mjs','scripts/native-acceptance/reference-name-profile.mjs','scripts/native-acceptance/reference-name-profile.test.mjs','scripts/native-acceptance/run-reference-name-profile.ps1']:[]),...(dense?['scripts/native-acceptance/dense-furniture-profile.mjs','scripts/native-acceptance/run-dense-furniture-profile.ps1','scripts/native-acceptance/dense-furniture-profile.test.mjs']:[]),...workerFiles,'scripts/native-acceptance/owned-postflight.ps1',FURNITURE_POLICY.observerSource]);
 const hex=v=>assert.match(v??'',/^[a-f0-9]{64}$/u);
 const json=v=>Buffer.from(JSON.stringify(v,null,2)+'\n');
+// The envelope lists every file of the installed packages twice, so it is written without indentation: indented, it outgrew the 4 MiB limit of bindFurnitureEnvelope.
+const envelopeJson=e=>Buffer.from(JSON.stringify(e)+'\n');
 const wire=v=>JSON.stringify(v).split('').map(c=>c.charCodeAt(0)>126?'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'):c).join('');
 const keys=assertOwnedKeys;
 const at=(root,name)=>canonicalOwnedPath(path.join(root,name));
@@ -64,7 +66,7 @@ function furnitureRoute(mode){
 function bindFurnitureEnvelope(file,sha){
  hex(sha);const bytes=readOwnedFile(file,4194304);assert.equal(digest(bytes),sha);return validateFurnitureEnvelope(JSON.parse(bytes),bytes,sha);
 }
-function validateFurnitureEnvelope(e,bytes=json(e),sha=digest(bytes)){
+function validateFurnitureEnvelope(e,bytes=envelopeJson(e),sha=digest(bytes)){
  keys(e,['schemaVersion','profile','policy','generation','controller','node','selectedCase','plan','captureTextFonts','nativeAcceptance','registryAcceptance',...(reference?['sourceAdmission']:[])]);
  assert.equal(e.schemaVersion,1);assert.equal(e.profile,profile);assert.deepEqual(e.policy,policy);assert.equal(e.nativeAcceptance,false);assert.equal(e.registryAcceptance,false);assert.equal(typeof e.captureTextFonts,'boolean');
  if(reference){
@@ -155,7 +157,7 @@ function admitFurnitureExecution(b){
 }
 async function main(argv){
  const [command,...args]=argv,o={};assert.equal(args.length%2,0);for(let i=0;i<args.length;i+=2){assert.ok(args[i].startsWith('--')&&!Object.hasOwn(o,args[i]));o[args[i]]=args[i+1];}
- if(command==='create'){keys(o,['--options','--output']);const e=createFurnitureEnvelope(readOwnedJson(o['--options']));outputPath(o['--output'],[ROOT,e.generation.suiteDirectory,e.generation.producerRepository,e.generation.consumer,e.generation.provenance.workerRepository.directory]);fs.writeFileSync(canonicalOwnedPath(o['--output']),json(e),{flag:'wx'});console.log(wire(fileIdentity(o['--output'])));return;}
+ if(command==='create'){keys(o,['--options','--output']);const e=createFurnitureEnvelope(readOwnedJson(o['--options']));outputPath(o['--output'],[ROOT,e.generation.suiteDirectory,e.generation.producerRepository,e.generation.consumer,e.generation.provenance.workerRepository.directory]);fs.writeFileSync(canonicalOwnedPath(o['--output']),envelopeJson(e),{flag:'wx'});console.log(wire(fileIdentity(o['--output'])));return;}
  if(command==='prepare'){keys(o,['--envelope','--sha256','--output','--require-office']);assert.ok(['true','false'].includes(o['--require-office']));console.log(wire(prepareFurnitureExecution(o['--envelope'],o['--sha256'],o['--output'],{runOfficeRequested:o['--require-office']==='true'})));return;}
  keys(o,['--envelope','--sha256','--output','--require-office']);assert.ok(['true','false'].includes(o['--require-office']));const b=verifyFurnitureExecution(o['--envelope'],o['--sha256'],o['--output'],o['--require-office']==='true');
  if(command==='verify-execution'){console.log(wire({verified:true,requestSha256:b.requestSha256}));return;}
