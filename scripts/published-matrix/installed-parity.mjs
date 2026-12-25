@@ -11,7 +11,7 @@
 // Versions come from the registry's `latest` dist-tag of each package (scripts/registry-plan.mjs; MR-34).
 // OPF_PARITY_OVERRIDES ("<package>@<version>", comma or space separated) replaces individual entries, e.g. a patch release the tag
 // does not name yet. The gallery snippets come from GALLERY_DIR (a
-// pptx-gallery checkout, built with the gallery's own builders by gen-snippets.mjs) when it is set, else from the committed
+// pptx-gallery checkout, built with the gallery's own builders by gen-snippets.mjs) when it is set, else from the pinned
 // snapshot scripts/published-matrix/fixtures/gallery-snippets-<gallery commit>.json.gz of that same build, because
 // pptx-gallery is a private repository that the workflow token cannot read. No tolerance or check of the harness changes.
 import assert from 'node:assert/strict';
@@ -25,6 +25,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {linkModules} from './link-modules.mjs';
 import {assertParityWorkDirectory} from './parity-work-directory.mjs';
 import {registryPlan} from '../registry-plan.mjs';
+import {parseLock, restore} from '../fetch-assets.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -150,6 +151,12 @@ async function snippets() {
     run(process.execPath, [path.join(scripts, 'gen-snippets.mjs')], {cwd: scripts, env: {GALLERY_DIR: path.resolve(process.env.GALLERY_DIR)}});
     return;
   }
+  // Registry-only jobs skip the workspace install. Restore just the gallery
+  // input they need and verify its digest even when it is already cached.
+  const lock = parseLock(await readFile(new URL('../assets.lock', import.meta.url), 'utf8'));
+  const galleryInputs = [...lock.files].filter(([name]) => name.startsWith('scripts/published-matrix/fixtures/gallery-snippets-'));
+  assert.equal(galleryInputs.length, 1, 'Expected one pinned gallery snapshot');
+  restore({ref: lock.ref, files: new Map(galleryInputs)}, root);
   const fixtures = path.join(here, 'fixtures');
   const files = existsSync(fixtures) ? (await readdir(fixtures)).filter((file) => /^gallery-snippets-[0-9a-f]{7,40}\.json\.gz$/.test(file)) : [];
   assert.equal(files.length, 1, `scripts/published-matrix/fixtures holds exactly one gallery-snippets-<commit>.json.gz (found ${files.length}); or set GALLERY_DIR`);

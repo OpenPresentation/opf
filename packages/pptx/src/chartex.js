@@ -477,11 +477,11 @@ export const chartexFallbackName = name => `${name} fallback picture`;
 
 /**
  * Wrap the package writer's chart frame: the mc:Choice references the chartex part,
- * the mc:Fallback holds `fallback` (RR-105: the chart's picture), else the
- * classic chart frame. The choice frame copies the name, id, description and
+ * the mc:Fallback holds `fallback` (RR-105: the chart's picture, or the
+ * classic chart frame). The choice frame copies the name, id, description and
  * transform of the original.
  */
-export function wrapChartexFrame(frame, relId, requires, fallback = frame) {
+export function wrapChartexFrame(frame, relId, requires, fallback) {
   const namespace = CHARTEX_NAMESPACES[requires];
   if (!namespace) throw new Error(`Unknown chartex namespace ${requires}.`);
   const head = frame.match(/^<p:graphicFrame>[\s\S]*?<\/p:xfrm>/)?.[0];
@@ -498,10 +498,11 @@ export function wrapChartexFrame(frame, relId, requires, fallback = frame) {
  * name) gets that picture as its mc:Fallback, moved from its place in the
  * slide, and its classic chart is removed: the chart part, its relationships,
  * its content type and the slide's relationship to it. The embedded workbook
- * stays, related from the chartex part alone. Returns the removed chart parts.
+ * stays, related from the chartex part alone. A classic chart that stays the
+ * fallback is an object of its own, with an unused id.
  */
 export function attachChartexParts(entries, chartex, parseRelationships) {
-  if (!chartex.size) return [];
+  if (!chartex.size) return;
   const slides = Object.keys(entries).filter(part => /^ppt\/slides\/slide\d+\.xml$/.test(part)).sort((a, b) => Number(a.match(/(\d+)\.xml$/)[1]) - Number(b.match(/(\d+)\.xml$/)[1]));
   const overrides = [], removed = [];
   const fallbacks = new Set([...chartex.values()].map(chart => chart.fallback).filter(Boolean));
@@ -512,8 +513,9 @@ export function attachChartexParts(entries, chartex, parseRelationships) {
     let rels = text(entries[relsPart]);
     let nextId = Math.max(0, ...[...rels.matchAll(/\bId="rId(\d+)"/g)].map(match => Number(match[1]))) + 1;
     // RR-105: each fallback picture leaves its place for its frame's mc:Fallback.
-    const pictures = new Map();
-    let xml = text(entries[part]).replace(/<p:pic>[\s\S]*?<\/p:pic>/g, picture => {
+    const pictures = new Map(), source = text(entries[part]);
+    let nextObjectId = Math.max(0, ...[...source.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match => Number(match[1]))) + 1;
+    let xml = source.replace(/<p:pic>[\s\S]*?<\/p:pic>/g, picture => {
       const name = picture.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1];
       if (!fallbacks.has(name)) return picture;
       pictures.set(name, picture);
@@ -543,7 +545,7 @@ export function attachChartexParts(entries, chartex, parseRelationships) {
       changed = true;
       const picture = chart.fallback && pictures.get(chart.fallback);
       if (chart.fallback && !picture) throw new Error('A chartex chart has no fallback picture.');
-      if (!picture) return wrapChartexFrame(frame, relId, chart.spec.requires);
+      if (!picture) return wrapChartexFrame(frame, relId, chart.spec.requires, frame.replace(/(<p:cNvPr\b[^>]*\bid=")\d+/, (_, before) => `${before}${nextObjectId++}`));
       pictures.delete(chart.fallback);
       // The classic chart is no longer shown by any reader: it and the slide's relationship to it go (the workbook stays).
       const relationship = new RegExp(`<Relationship\\b[^>]*\\bId="${classicId}"[^>]*/>`);
@@ -566,7 +568,6 @@ export function attachChartexParts(entries, chartex, parseRelationships) {
     types = types.replace(override, '');
   }
   if (overrides.length || removed.length) entries['[Content_Types].xml'] = encoder.encode(types.replace('</Types>', `${overrides.join('')}</Types>`));
-  return removed;
 }
 
 /**

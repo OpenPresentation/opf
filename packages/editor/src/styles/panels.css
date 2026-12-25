@@ -1771,6 +1771,154 @@
 
 /* ---------------------------------------------------------------- chart options (opf-chart-*, opf-co-*) */
 
+[data-opf-object-studio] > .opf-object-editor {
+  height: clamp(490px, 68vh, 940px);
+}
+
+[data-opf-object-studio] > .opf-object-inspector pre {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.opf-object-panel {
+  padding: 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 8px;
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  font: 14px var(--opf-ui-font);
+  min-width: 0;
+}
+
+[data-opf-object-studio] > :is(.opf-object-bar, .opf-object-inspector) > :is(span, div),
+.opf-object-panel :is(.opf-object-bar > span, details > div) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.opf-object-panel :is(.opf-object-bar, details) :is(button, select) {
+  max-width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--opf-ui-border-strong);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: inherit;
+  background: var(--opf-ui-bg);
+  cursor: pointer;
+}
+
+.opf-object-panel :is(label, pre) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.opf-object-panel pre {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.opf-object-panel summary {
+  cursor: pointer;
+  padding-block: 12px;
+}
+
+.opf-track-weights {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.opf-track-weights summary {
+  cursor: pointer;
+}
+
+.opf-object-bar .opf-track-weights form {
+  display: grid;
+  width: min(100%, 32rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 10px;
+  padding-block: 10px;
+}
+
+.opf-track-weights :is(small, .opf-weight-preview, input[type=range], .opf-weight-actions) {
+  grid-column: 1 / -1;
+}
+
+.opf-weight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opf-track-weights input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--opf-ui-accent);
+}
+
+.opf-weight-preview:not([hidden]) {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+
+.opf-weight-preview span {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: var(--opf-ui-accent);
+}
+
+.opf-weight-preview span:nth-child(even) {
+  background: var(--opf-ui-muted-fg);
+}
+
+.opf-object-tools {
+  min-width: 0;
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 8px;
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  overflow: auto;
+}
+
+.opf-object-tools > button {
+  display: block;
+  margin: 0 0 4px auto;
+  padding: 5px 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 6px;
+  background: var(--opf-ui-bg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.opf-object-tools .opf-chart-options:not([hidden], .opf-chart-bands) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px 20px;
+}
+
+.opf-object-tools .opf-co-title {
+  grid-column: 1 / -1;
+}
+
+.opf-object-tools .opf-co-group {
+  min-width: 0;
+}
+
+/* The Studio toolbar already exposes the legend position. */
+.opf-object-tools [data-group="legend"] {
+  display: none;
+}
+
 .opf-chart-options {
   margin: 8px 0;
   padding: 8px 0;

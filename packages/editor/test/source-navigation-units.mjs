@@ -30,6 +30,26 @@ const deck = {
 const formats = { json: JSON.stringify(deck, null, 2), yaml: toYaml(deck).yaml, md: toMarkdown(deck).markdown };
 const options = { catalogs: [gallery] };
 
+// The chart mapping and both sides of an error bar are column references,
+// even when another dataset declares columns with the same names.
+{
+  const data = { dataset: "visits" };
+  const sample = { columns: ["Area", "Orders", "Staff", "Margin"], rows: [["West", 8, 2, 1]] };
+  const mapped = { name: "Visits", datasets: { other: sample, visits: structuredClone(sample) }, slides: [
+    { chart: { type: "bubble", data, mapping: { size: "Staff" } } },
+    { chart: { type: "bullet", data, mapping: { target: "Orders" } } },
+    { chart: { type: "stacked-column", data, mapping: { offset: "Staff" } } },
+    { chart: { type: "sunburst", data, mapping: { levels: ["Area"] } } },
+    { chart: { type: "column", data, errorBars: [{ plus: { column: "Margin" }, minus: { column: "Staff" } }] } },
+  ] };
+  for (const [format, text] of Object.entries({ json: JSON.stringify(mapped), yaml: toYaml(mapped).yaml })) {
+    const analysis = analyze(text, format, options);
+    const uses = analysis.occurrences.filter(item => item.kind === "column" && item.role === "ref");
+    assert.deepEqual(uses.map(item => item.id).sort(), ["Area", "Margin", "Orders", "Staff", "Staff", "Staff"], format);
+    for (const use of uses) assert.equal(definitionOf(analysis, use).occurrence.scope, "visits");
+  }
+}
+
 const readDeck = (text, format) => (format === "json" ? JSON.parse(text) : format === "yaml" ? parseYaml(text) : fromMarkdown(text, { validate: false }).presentation);
 const offsetOf = (text, needle, nth = 0, shift = 0) => {
   let at = -1;

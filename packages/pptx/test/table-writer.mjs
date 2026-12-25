@@ -21,6 +21,7 @@ const covered = {
   'two tables on a slide': {name: 'Two', slides: [{title: 'Two', blocks: [{table: {columns, rows}}, {table: {rows: [[[{text: 'b', link: 'https://example.com/2'}]]]}}]}]},
   'merged cells': deck({columns: ['A', 'B', 'C', 'D'], rows: [[{value: 'wide', colSpan: 2}, null, 'c', 'd'], [{value: 'tall', rowSpan: 3}, 'b', {value: 'block', colSpan: 2, rowSpan: 2}, null], [null, 'b', null, null], [null, 'b', 'c', 'd']]}),
   'cell styles': deck({columns: [{name: 'A'}, 'B'], rows: [[{value: 'x', style: {fill: '#ffeecc', color: 'accent1', bold: true, align: 'end', verticalAlign: 'top', padding: {start: 20, top: 2}, borders: {top: {color: '#ff0000', width: 3, dash: 'dash'}}}}, {value: 1, style: {fill: 'accent1', verticalAlign: 'bottom', align: 'center'}}], [{value: 'half', style: {fill: '#00ff0080', color: '#00000080'}}, {value: 2, style: {bold: false}}]]}),
+  'regular header text': deck({columns: [{value: 'A', style: {bold: false}}, {value: [{text: 'B', bold: true}, ' b'], style: {bold: false}}, 'C'], rows: [[1, 2, 3]]}),
   'color scale': deck({columns: ['A', 'B', 'C'], rows: [['x', 1, 5], ['y', 3, 9]], colorScale: {columns: ['B', 'C']}}),
   'highlighted row': deck({columns: ['A', 'B'], rows: [['x', 1], ['y', 3]], highlight: {rows: ['y']}}),
   'number formats': deck({columns: ['K', {name: 'Share', format: '0.0%'}], rows: [['a', 0.25], ['b', 0]]}),

@@ -1,7 +1,7 @@
 // opf-pptx#175: the classic chart series in ECMA-376 schema order (Part 1, dml-chart.xsd).
 //
-// pptxgenjs-plus 4.3.4 writes a line series' c:dLbls before its c:marker, and gives radar series the bar-only
-// c:invertIfNegative; the scatter X axis (a c:valAx) carries the category-axis-only c:auto, c:lblAlgn and c:noMultiLvlLbl.
+// chart-writer.js writes a line series' c:dLbls before its c:marker, gives every series the bar-only c:invertIfNegative and the scatter X
+// axis (a c:valAx) the category-axis-only c:auto, c:lblAlgn and c:noMultiLvlLbl; the rewrites of highlights, labels and error bars add more.
 // PowerPoint opens these parts, but stricter consumers (the Open XML SDK validator, LibreOffice, Keynote) may not. This runs
 // last on each generated chart part, after every other chart rewrite: a series whose children are already in sequence keeps
 // its bytes, and only a series that needs it is rebuilt (stable, so repeated c:dPt keep their order).

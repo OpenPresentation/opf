@@ -24,13 +24,14 @@ const bundled = await build({stdin: {resolveDir: fileURLToPath(new URL('../', im
   window.mountCanvas = async ({deck, faces}) => {
     const fonts = await loadFonts({ faces: faces.map((face) => ({...face, data: Uint8Array.from(atob(face.dataUrl.split(',')[1]), (c) => c.charCodeAt(0))})), substitutionPolicy: 'visual', fallbackFamily: 'Roboto' });
     const editor = createEditorSession(deck, {rejectInvalid: true, catalogs: [defaultCatalog]});
-    window.cv = createCanvasEditor(document.querySelector('#canvas'), {editor, fonts});
+    window.followed = [];
+    window.cv = createCanvasEditor(document.querySelector('#canvas'), {editor, fonts, onLink: link => window.followed.push(link)});
     await cv.ready;
   };`}, bundle: true, platform: 'browser', format: 'iife', write: false, minify: true});
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP0cAAAAASUVORK5CYII=';
 const columns = ['Quarter', 'Revenue'], rows = [['Q1', 12], ['Q2', 18]];
-const deck = {design: {fontScheme: 'roboto'}, slides: [
+const deck = {design: {fontScheme: 'roboto'}, assets: {cover: png}, slides: [
   {title: 'Media slide', composition: {mode: 'grid', columns: 2}, blocks: [
     {image: {src: png, alt: 'Named picture'}},
     {image: {src: png, alt: ''}},
@@ -53,6 +54,10 @@ const deck = {design: {fontScheme: 'roboto'}, slides: [
   {title: 'Chart slide', composition: {mode: 'grid', columns: 2}, blocks: [
     {chart: {type: 'waterfall', data: {columns: ['Step', 'Value'], rows: [['Start', 100], ['Expansion', 24], ['Churn', -8], ['End', 116]]}}},
     {chart: {type: 'combo', lineSeries: ['Margin'], secondaryAxis: ['Margin'], data: {columns: ['Quarter', 'Revenue', 'Margin'], rows: [['Q1', 12.4, 0.31], ['Q2', 18.1, 0.34]]}}},
+  ]},
+  {title: 'Order flow', blocks: [
+    {diagram: {source: 'flowchart LR\n  A[Order] --> B{In stock?}\n  B -->|Yes| C[Ship]\n  B -->|No| D[Review]', alt: 'Ship available orders and review the rest.'}},
+    {embed: {src: 'https://example.test/orders', title: 'Order history', preview: 'asset:cover'}},
   ]},
 ]};
 
@@ -97,7 +102,7 @@ try {
   assert.equal(await page.getByRole('button', {name: /^Edit chart/}).count(), 2, 'both charts are reachable as buttons');
   // WCAG 2.5.3 Label in Name (axe-core 4.14 label-content-name-mismatch): every editing target's accessible name contains the text it draws.
   await page.addScriptTag({content: axeSource});
-  for (const [index, title] of [[0, 'Media slide'], [1, 'Text slide'], [2, 'More text']]) {
+  for (const [index, title] of [[0, 'Media slide'], [1, 'Text slide'], [2, 'More text'], [4, 'Order flow']]) {
     await page.evaluate((slide) => cv.setSlide(slide), index);
     const mismatches = await page.evaluate(() => window.axe.run(document.querySelector('#canvas'), {runOnly: {type: 'rule', values: ['label-content-name-mismatch']}}).then((result) => result.violations.flatMap((violation) => violation.nodes.map((node) => node.target.join(' ') + ' ' + node.html.slice(0, 160)))));
     assert.deepEqual(mismatches, [], `${title}: every editing target's name contains its visible text`);
@@ -110,7 +115,7 @@ try {
   // that is not focusable; its selection handle (the first child) is the button and the tab stop, and the targets inside stay buttons.
   const containerPaths = [[1, 'slides.1.blocks.3.table'], [1, 'slides.1.blocks.1.items'], [2, 'slides.2.blocks.0.code'], [2, 'slides.2.blocks.1.metric'], [2, 'slides.2.blocks.2.timeline'], [1, 'slides.1.blocks.2.quote'], [3, 'slides.3.blocks.0.chart'], [3, 'slides.3.blocks.1.chart']];
   const containerStates = [];
-  for (const [index, title] of [[0, 'Media slide'], [1, 'Text slide'], [2, 'More text'], [3, 'Chart slide']]) {
+  for (const [index, title] of [[0, 'Media slide'], [1, 'Text slide'], [2, 'More text'], [3, 'Chart slide'], [4, 'Order flow']]) {
     await page.evaluate((slide) => cv.setSlide(slide), index);
     const violations = await page.evaluate(() => window.axe.run(document.querySelector('#canvas'), {runOnly: {type: 'rule', values: ['nested-interactive', 'aria-hidden-focus', 'aria-allowed-role', 'button-name', 'aria-required-children']}}).then((result) => result.violations.flatMap((violation) => violation.nodes.map((node) => violation.id + ' ' + node.target.join(' ') + ' ' + node.html.slice(0, 120)))));
     assert.deepEqual(violations, [], `${title}: no nested interactive control and no other canvas ARIA violation`);
@@ -130,6 +135,28 @@ try {
     }
   }
   const containerSeen = new Set(containerStates.map((state) => state.path));
+  await page.evaluate(() => cv.setSlide(4));
+  const diagram = page.getByRole('button', {name: 'Edit diagram: Yes No Order In stock? Ship Review', exact: true});
+  assert.equal(await diagram.count(), 1, 'the diagram editing control keeps each drawn label as a separate word');
+  assert.equal(await page.getByRole('group', {name: 'Ship available orders and review the rest.'}).count(), 1);
+  await diagram.press('Enter');
+  assert.equal(await page.evaluate(() => cv.editingPath), 'slides.4.blocks.0.diagram');
+  await page.evaluate(() => cv.cancel());
+  const embed = page.getByRole('button', {name: 'Edit embed: Order history', exact: true});
+  assert.equal(await embed.count(), 1);
+  const orders = page.getByRole('link', {name: 'Order history'});
+  await orders.click();
+  assert.deepEqual(await page.evaluate(() => window.followed), [], 'a pointer click on the embed stays in the editor');
+  await embed.press('Enter');
+  assert.equal(await page.evaluate(() => cv.editingPath), 'slides.4.blocks.1.embed');
+  await page.evaluate(() => cv.cancel());
+  await embed.focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await orders.evaluate(node => document.activeElement === node), true);
+  assert.deepEqual(await page.evaluate(() => window.followed), []);
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(() => window.followed), [{href: 'https://example.test/orders'}]);
+  assert.equal(page.url(), 'about:blank');
   for (const [, path] of containerPaths) assert.ok(containerSeen.has(path), `${path} is a container with targets in the checked states (${[...containerSeen]})`);
   // A container stays selectable by keyboard and by pointer: Tab reaches its handle then its children; Enter on the handle edits it;
   // clicking the handle or the container's own drawing selects it and keeps focus on the handle.
