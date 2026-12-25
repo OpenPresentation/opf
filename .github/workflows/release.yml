@@ -23,7 +23,7 @@ name: Release
 # The fallback is a release pull request: `pnpm release:prepare X.Y.Z` locally, merge it, push the tag vX.Y.Z (owner steps).
 # npm-publish.yml, not this workflow, is the trusted publisher (it is the workflow npm sees; see its header).
 #   sites    (not a dry run, a stable version) after the publication succeeded: calls bump-sites.yml, which opens a "bump to vX.Y.Z" pull
-#            request in each of the three site repositories (MR-52, D17, D19). It opens and labels them only; a site's own CI merges a
+#            request in each of the four site repositories (MR-52, D17, D19). It opens and labels them only; a site's own CI merges a
 #            patch bump. A failed bump opens an issue and never fails this run. A prerelease (a canary) never bumps a site.
 #   plugin   (not a dry run, a stable version) after the publication succeeded: calls sync-plugin.yml, which copies plugins/opf at
 #            the tag to OpenPresentation/opf-plugin, the repository Claude's directory and the Grok Build marketplace read.

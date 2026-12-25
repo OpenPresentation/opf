@@ -408,6 +408,8 @@ for r in openpresentation-site pptx-gallery pptx-dev; do
 done
 ```
 
+The fourth site, `OpenPresentation/opf-gallery` (opf.gallery, default branch `main`), needs the same two steps: tick it in the App's `OpenPresentation` installation, and add the same two secrets to it.
+
 Two secrets per site. The agent's drafts of the merge workflows (`opf-bump-merge.yml`, and `build-and-smoke.yml` for pptx-gallery) are in `docs/programs/monorepo/site-workflows/` with install notes; MR-52 lands them by one pull request per site after the App exists. Before the first real release run Actions, **Bump sites** in OpenPresentation/opf once with `dry-run` true (the default) to prove the token and the lockfile refresh; if the label step answers 403, add Issues: write to the App (O4) or create the labels `auto-merge` and `needs-review` in each site. The proof is the dry-run bump of MR-52: a patch bump pull request opened by the App waits for `build-and-smoke`, is merged by the site's CI, and the site's push workflow starts; a minor one stays open with the `needs-review` label.
 
 **Undo.** Delete the two secrets in each site; uninstall the App from the sites: Organization settings, Installed GitHub Apps, **Configure**, remove the repository; disable `bump-sites.yml` (an agent task).
