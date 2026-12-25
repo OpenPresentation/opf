@@ -1,0 +1,538 @@
+{
+ "$schema": "https://openpresentation.org/schema/opf/v1",
+ "name": "0.39 fixes",
+ "language": "en-US",
+ "slides": [
+  {
+   "title": "Three signals from the pilot",
+   "blocks": [
+    {
+     "text": [
+      {
+       "text": "Deliveries up 12% ",
+       "color": "positive",
+       "bold": true
+      },
+      {
+       "text": "since March. "
+      },
+      {
+       "text": "Returns up 4% ",
+       "color": "negative",
+       "bold": true
+      },
+      {
+       "text": "in the same weeks. "
+      },
+      {
+       "text": "Costs unchanged.",
+       "color": "neutral",
+       "bold": true
+      }
+     ]
+    },
+    {
+     "chart": {
+      "type": "column",
+      "dataLabels": "all",
+      "legend": "none",
+      "colors": [
+       "positive",
+       "negative",
+       "neutral"
+      ],
+      "data": {
+       "columns": [
+        "Kind",
+        "Deliveries",
+        "Returns",
+        "Costs"
+       ],
+       "rows": [
+        [
+         "March",
+         42,
+         30,
+         28
+        ],
+        [
+         "April",
+         51,
+         34,
+         28
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "design": {
+    "variant": "dark1"
+   }
+  },
+  {
+   "title": "Wait time stayed in the good band",
+   "chart": {
+    "type": "line-with-markers",
+    "legend": "none",
+    "data": {
+     "columns": [
+      "Week",
+      "Minutes"
+     ],
+     "rows": [
+      [
+       "W1",
+       14
+      ],
+      [
+       "W2",
+       9
+      ],
+      [
+       "W3",
+       6
+      ],
+      [
+       "W4",
+       5
+      ]
+     ]
+    },
+    "bands": [
+     {
+      "to": 7,
+      "label": "Good",
+      "color": "positive"
+     },
+     {
+      "to": 12,
+      "label": "Watch",
+      "color": "accent3"
+     },
+     {
+      "to": 16,
+      "label": "Late",
+      "color": "negative"
+     }
+    ]
+   },
+   "design": {
+    "variant": "dark1"
+   }
+  },
+  {
+   "title": "Satisfaction is above target",
+   "metric": {
+    "value": 82,
+    "unit": "%",
+    "label": "Satisfied customers",
+    "trend": "up",
+    "delta": "+6",
+    "gauge": {
+     "max": 100,
+     "target": 75,
+     "bands": [
+      {
+       "to": 40,
+       "color": "negative"
+      },
+      {
+       "to": 70
+      },
+      {
+       "to": 100,
+       "color": "positive"
+      }
+     ]
+    }
+   },
+   "design": {
+    "variant": "dark1"
+   }
+  },
+  {
+   "title": "A dark gradient takes light text",
+   "design": {
+    "background": {
+     "type": "gradient",
+     "gradient": {
+      "angle": 90,
+      "stops": [
+       {
+        "color": "#10243A",
+        "position": 0
+       },
+       {
+        "color": "#2A5277",
+        "position": 1
+       }
+      ]
+     }
+    }
+   },
+   "text": "The text is light because every color of the gradient is dark."
+  },
+  {
+   "title": "Sales reached the target early",
+   "blocks": [
+    {
+     "metric": {
+      "value": "94%",
+      "label": "Of the yearly target"
+     }
+    },
+    {
+     "text": "Three regions finished in October and the fourth follows in December."
+    }
+   ]
+  },
+  {
+   "title": "Two teams start in spring",
+   "blocks": [
+    {
+     "table": {
+      "columns": [
+       "Team",
+       "Start"
+      ],
+      "rows": [
+       [
+        "North",
+        "March"
+       ],
+       [
+        "South",
+        "June"
+       ]
+      ]
+     }
+    },
+    {
+     "text": "The help desk is trained before the first team starts."
+    }
+   ]
+  },
+  {
+   "title": "Four numbers to remember",
+   "design": {
+    "surface": "card"
+   },
+   "blocks": [
+    {
+     "metric": {
+      "value": "40%",
+      "label": "Less waiting"
+     }
+    },
+    {
+     "metric": {
+      "value": "12",
+      "label": "Teams live"
+     }
+    },
+    {
+     "metric": {
+      "value": "98%",
+      "label": "On time"
+     }
+    },
+    {
+     "metric": {
+      "value": "3",
+      "label": "Sites left"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Oval cards",
+   "design": {
+    "surface": "card",
+    "card": {
+     "shape": "ellipse"
+    }
+   },
+   "blocks": [
+    {
+     "text": "We ran the pilot for six weeks with three teams and one shared workflow.",
+     "surface": "card"
+    },
+    {
+     "text": "Two teams go live in March and the third follows in June.",
+     "surface": "card"
+    }
+   ]
+  },
+  {
+   "title": "Emphasis beside a card",
+   "design": {
+    "surface": "card",
+    "card": {
+     "shape": "roundRect"
+    }
+   },
+   "blocks": [
+    {
+     "text": "Ship in March",
+     "surface": "emphasis"
+    },
+    {
+     "text": "Two teams go live in March and the third in June."
+    }
+   ]
+  },
+  {
+   "title": "Orders grew while returns fell",
+   "chart": {
+    "type": "combo",
+    "dataLabels": "all",
+    "data": {
+     "columns": [
+      "Quarter",
+      "Orders",
+      "Returns"
+     ],
+     "rows": [
+      [
+       "Q1",
+       42,
+       38
+      ],
+      [
+       "Q2",
+       51,
+       44
+      ],
+      [
+       "Q3",
+       58,
+       41
+      ],
+      [
+       "Q4",
+       66,
+       30
+      ]
+     ]
+    },
+    "lineSeries": [
+     "Returns"
+    ]
+   }
+  },
+  {
+   "title": "Half of all sales come from online",
+   "chart": {
+    "type": "sunburst",
+    "data": {
+     "columns": [
+      "Channel",
+      "Region",
+      "Sales"
+     ],
+     "rows": [
+      [
+       "Online",
+       "Europe",
+       90
+      ],
+      [
+       "Online",
+       "Asia",
+       60
+      ],
+      [
+       "Online",
+       "Americas",
+       120
+      ],
+      [
+       "Partners",
+       "Europe",
+       70
+      ],
+      [
+       "Partners",
+       "Asia",
+       45
+      ],
+      [
+       "Retail",
+       "Americas",
+       80
+      ],
+      [
+       "Retail",
+       "Europe",
+       35
+      ],
+      [
+       "Direct sales",
+       "Asia Pacific",
+       40
+      ]
+     ]
+    },
+    "mapping": {
+     "category": "Channel",
+     "levels": [
+      "Region"
+     ],
+     "series": [
+      "Sales"
+     ]
+    }
+   }
+  },
+  {
+   "title": "East delivers more evenly than North",
+   "chart": {
+    "type": "box-and-whisker",
+    "data": {
+     "columns": [
+      "Team",
+      "Days"
+     ],
+     "rows": [
+      [
+       "North",
+       10
+      ],
+      [
+       "North",
+       12
+      ],
+      [
+       "North",
+       13
+      ],
+      [
+       "North",
+       18
+      ],
+      [
+       "North",
+       20
+      ],
+      [
+       "North",
+       26
+      ],
+      [
+       "North",
+       29
+      ],
+      [
+       "North",
+       33
+      ],
+      [
+       "East",
+       20
+      ],
+      [
+       "East",
+       22
+      ],
+      [
+       "East",
+       23
+      ],
+      [
+       "East",
+       25
+      ],
+      [
+       "East",
+       26
+      ],
+      [
+       "East",
+       29
+      ],
+      [
+       "East",
+       30.5
+      ],
+      [
+       "East",
+       60
+      ]
+     ]
+    },
+    "dataLabels": "all"
+   }
+  },
+  {
+   "title": "Leads grow with spend",
+   "chart": {
+    "type": "scatter",
+    "data": {
+     "columns": [
+      "Spend",
+      "Leads"
+     ],
+     "rows": [
+      [
+       10,
+       40
+      ],
+      [
+       20,
+       55
+      ],
+      [
+       30,
+       90
+      ],
+      [
+       45,
+       120
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "title": "Prices moved in a narrow range",
+   "chart": {
+    "type": "radar",
+    "data": {
+     "columns": [
+      "Skill",
+      "North",
+      "South"
+     ],
+     "rows": [
+      [
+       "Speed",
+       4,
+       3
+      ],
+      [
+       "Care",
+       5,
+       4
+      ],
+      [
+       "Reach",
+       3,
+       5
+      ],
+      [
+       "Cost",
+       4,
+       2
+      ],
+      [
+       "Reuse",
+       2,
+       4
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}
