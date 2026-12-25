@@ -290,6 +290,11 @@ export interface ToPptxOptions {
   onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartMapShapesUnavailableDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
   baseDir?: string;
   compressionLevel?: number;
+  /**
+   * opf#1865: the bytes of a clip (an MP4), by the address the deck gives it (an `asset:` reference already followed). The clip is embedded as a
+   * native PowerPoint video. Nothing, or an error, keeps the placeholder that links to it (`clip-not-embedded`). Without this option no clip is embedded.
+   */
+  clipResolver?: (src: string, context: { presentation: unknown; path: string }) => Uint8Array | null | undefined | Promise<Uint8Array | null | undefined>;
   imageResolver?: (src: string, context: ImageResolverContext) => ImageResolverResult | Promise<ImageResolverResult | null | undefined> | null | undefined;
   /**
    * LH-14: reads an icon's SVG file (an `asset:` reference, a relative path or an HTTPS URL the deck's icons name) for `ensureIcons`;

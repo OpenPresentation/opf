@@ -22,6 +22,8 @@ const EXPECTED_WARNINGS = {
 	"coverage-regions": ["opf/reading-order"],
 	"coverage-languages": ["opf/language-tag"],
 	"coverage-charts": ["opf/chart-mapping-adapted"],
+	// opf#1865: one clip is only a path, the short form, which has no place for alt text.
+	"coverage-playback": ["opf/missing-alt-text"],
 	"coverage-template": ["opf/variable-unfilled"],
 	"coverage-warnings": ["opf/shape-off-slide", "opf/shape-anchor-size-unit", "opf/timeline-period-short"],
 	// coverage-design (by id) and coverage-catalogs (embedded under catalogs.default) name the gallery theme `classic`: DD-07 retired it

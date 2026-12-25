@@ -277,7 +277,8 @@ describe('descriptions state what the engines do', () => {
     assert.match(defs.CatalogSource.description, /registers the catalog/);
     assert.equal(defs.CatalogEntry, undefined, "OPF 0.15 groups records by catalog (CatalogGroup), not by kind");
     assert.match(defs.Slide.properties.video.description, /placeholder/);
-    assert.match(defs.Slide.properties.video.description, /Native playback is out of scope/);
+    // opf#1865: a web presenter plays a clip; every other output draws its preview.
+    assert.match(defs.Slide.properties.video.description, /Where it is not played, engines draw its 'preview'/);
     assert.match(defs.ContentPayload.properties.video.description, /placeholder/);
     assert.match(defs.Watermark.description, /fixed frame/);
     assert.equal(defs.ChartDataSource, undefined);

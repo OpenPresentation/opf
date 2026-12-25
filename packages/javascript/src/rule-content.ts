@@ -1,4 +1,5 @@
 import { visitContentPayloads } from './content-walk.js';
+import { viewsOf } from './playback.js';
 import { tableRows } from './table.js';
 import { type Rec, rec } from './rule-design.js';
 import { LOGO_SHAPES } from './logos.js';
@@ -22,7 +23,7 @@ export interface Payload {
 	root: boolean;
 }
 
-const BODY_FIELDS = ['text', 'items', 'bullets', 'image', 'video', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
+const BODY_FIELDS = ['text', 'items', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
 export const bodyFields = BODY_FIELDS;
 
 /** Root payload, then every block of a slide (recursively). */
@@ -199,6 +200,7 @@ export function assetRefs(document: Rec, slide: Rec, slidePath: string, includeD
 		const at = (...tail: string[]) => pointer(...splitPointer(payload.path), ...tail);
 		if (payload.node.image !== undefined && !isLogoReference(payload.node.image)) out.push({ path: at('image'), value: payload.node.image, kind: 'image' });
 		if (payload.node.video !== undefined) out.push({ path: at('video'), value: payload.node.video, kind: 'video' });
+		for (const view of viewsOf(payload.node)) if (view.kind !== 'diagram' && !isLogoReference(view.value)) out.push({ path: at('views', String(view.index), view.kind), value: view.value, kind: view.kind });
 		if (rec(payload.node.quote).photo !== undefined) out.push({ path: at('quote', 'photo'), value: rec(payload.node.quote).photo, kind: 'quote-photo' });
 	}
 	// FR-24: a picture placed on the slide. Its own alt or decorative speaks for it, else its image's alt.

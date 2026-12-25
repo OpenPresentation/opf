@@ -41,7 +41,7 @@ import { chartNumber, inlineTableData, isDatasetRef } from "../chart-data.js";
 import { rowCells } from "../table.js";
 import { fenceCode, levelsFromIndents, parseCodeFence, parseListLine, parseQuoteLines, splitWhen } from "./text-lines.js";
 
-export type ContentKind = "text" | "list" | "quote" | "metric" | "code" | "timeline" | "chart" | "table" | "image" | "video" | "embed" | "group" | "metrics";
+export type ContentKind = "text" | "list" | "quote" | "metric" | "code" | "timeline" | "chart" | "table" | "image" | "video" | "views" | "embed" | "group" | "metrics";
 
 /** Display label of every content kind. `metrics` is the target "a group of metric blocks". */
 export const CONTENT_KIND_LABELS: Readonly<Record<ContentKind, string>> = Object.freeze({
@@ -55,6 +55,7 @@ export const CONTENT_KIND_LABELS: Readonly<Record<ContentKind, string>> = Object
   table: "Table",
   image: "Image",
   video: "Video",
+  views: "Views",
   embed: "Embed",
   group: "Group",
   metrics: "Metric blocks",

@@ -124,7 +124,7 @@ describe("opf convert, deck to deck", () => {
 
   test("names and files: exit 2", async () => {
     const dir = await folder();
-    assert.match(run(["convert", "deck.opf.json", "deck.docx"], { cwd: dir, status: 2 }).error.error, /writes \.json, \.opf\.yaml, \.yml, \.opf\.md, \.pdf, \.pptx, \.png, \.svg or \.zip files/);
+    assert.match(run(["convert", "deck.opf.json", "deck.docx"], { cwd: dir, status: 2 }).error.error, /writes \.json, \.opf\.yaml, \.yml, \.opf\.md, \.pdf, \.pptx, \.png, \.svg, \.html, \.mp4 or \.zip files/);
     assert.equal(run(["convert", "notes.txt", "deck.opf.md"], { cwd: dir, status: 2 }).error.code, "input-not-found");
     assert.equal(run(["convert", "absent.opf.json", "deck.opf.md"], { cwd: dir, status: 2 }).error.code, "input-not-found");
     assert.equal(run(["convert", "deck.opf.json"], { cwd: dir, status: 2 }).error.code, "missing-argument");
@@ -140,9 +140,9 @@ describe("opf convert, flags apply only where their format is involved", () => {
     const dir = await folder();
     await writeFile(path.join(dir, "deck.opf.yaml"), "name: Y\nslides:\n  - title: A\n");
     const cases = [
-      [["deck.opf.json", "x.opf.md", "--scale", "2"], /--scale applies to pdf, pptx, png and svg outputs/],
-      [["deck.opf.json", "x.opf.yaml", "--slides", "1"], /--slides applies to pdf, pptx, png and svg outputs/],
-      [["deck.opf.json", "x.opf.json", "--fonts", "fonts"], /--fonts applies to pdf, pptx, png and svg outputs/],
+      [["deck.opf.json", "x.opf.md", "--scale", "2"], /--scale applies to pdf, pptx, png, svg, html and mp4 outputs/],
+      [["deck.opf.json", "x.opf.yaml", "--slides", "1"], /--slides applies to pdf, pptx, png, svg, html and mp4 outputs/],
+      [["deck.opf.json", "x.opf.json", "--fonts", "fonts"], /--fonts applies to pdf, pptx, png, svg, html and mp4 outputs/],
       [["deck.opf.json", "x.opf.json", "--split", "headings"], /--split applies to a Markdown input/],
       [["deck.opf.json", "x.opf.md", "--title", "T"], /--title applies to a Markdown input/],
       [["deck.opf.json", "x.opf.md", "--aliases"], /--aliases applies to a YAML input/],

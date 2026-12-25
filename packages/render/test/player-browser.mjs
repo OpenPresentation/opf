@@ -434,6 +434,21 @@ try {
   assert.equal(await popup.locator('.slidebox').nth(1).locator('svg').getAttribute('aria-hidden'), 'true', 'the next-slide preview is not read twice');
   assert.match(await popup.locator('header .muted').first().innerText(), /Section: Opening/);
   if (process.env.PLAYER_DUMP) { await popup.screenshot({path: path.join(outputDirectory, 'speaker-view.png')}); await page.screenshot({path: path.join(outputDirectory, 'player.png')}); }
+  // opf#1865: the pen and the laser pointer of the speaker view show on the audience's slide, in the same place of it.
+  const onAudience = () => page.evaluate(() => { const root = document.querySelector('[data-opf-player]').shadowRoot; return {strokes: [...root.querySelectorAll('.frame polyline')].map(node => node.getAttribute('points').split(' ')[0].split(',').map(Number)), laser: !root.querySelector('[data-laser]').hidden}; });
+  const slideBox = await popup.locator('.slidebox').first().boundingBox();
+  await popup.getByRole('button', {name: 'Pen'}).click();
+  await popup.mouse.move(slideBox.x + slideBox.width / 2, slideBox.y + slideBox.height / 4); await popup.mouse.down(); await popup.mouse.move(slideBox.x + slideBox.width * 0.75, slideBox.y + slideBox.height / 2); await popup.mouse.up();
+  await page.waitForFunction(() => document.querySelector('[data-opf-player]').shadowRoot.querySelector('.frame polyline'));
+  const [start] = (await onAudience()).strokes;
+  assert.ok(Math.abs(start[0] - 0.5) < 0.02 && Math.abs(start[1] - 0.25) < 0.02, `the stroke starts where it was drawn: ${start}`);
+  await popup.getByRole('button', {name: 'Erase'}).click();
+  await page.waitForFunction(() => !document.querySelector('[data-opf-player]').shadowRoot.querySelector('.frame polyline'));
+  await popup.getByRole('button', {name: 'Laser pointer'}).click();
+  await popup.mouse.move(slideBox.x + slideBox.width / 3, slideBox.y + slideBox.height / 3);
+  await page.waitForFunction(() => !document.querySelector('[data-opf-player]').shadowRoot.querySelector('[data-laser]').hidden);
+  await popup.getByRole('button', {name: 'Laser pointer'}).click();
+  assert.equal(await pv.position(), 'Slide 2 of 5', 'drawing does not move the show');
   // Timer and clock are exact with an injected clock.
   assert.match(await popup.locator('[role=timer]').innerText(), /^0:0\d$/, 'the timer starts with the view');
   assert.equal(await popup.locator('header .muted').nth(1).innerText(), 'of 10:00', 'the deck duration is the target');

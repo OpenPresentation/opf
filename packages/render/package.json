@@ -69,6 +69,18 @@
       "types": "./dist/player.d.ts",
       "default": "./dist/player.js"
     },
+    "./web-page": {
+      "types": "./dist/web-page.d.ts",
+      "default": "./dist/web-page.js"
+    },
+    "./video": {
+      "types": "./dist/video.d.ts",
+      "default": "./dist/video.js"
+    },
+    "./video-node": {
+      "types": "./dist/video-node.d.ts",
+      "default": "./dist/video-node.js"
+    },
     "./live-embeds": {
       "types": "./dist/live-embeds.d.ts",
       "default": "./dist/live-embeds.js"
@@ -147,6 +159,9 @@
     "test:emoji-math-browser": "node test/emoji-math-browser.mjs artifacts/emoji-math-browser.json",
     "test:player": "node test/player-unit.mjs",
     "test:player-browser": "node test/player-browser.mjs artifacts/player",
+    "test:playback-browser": "node test/playback-browser.mjs",
+    "test:video-browser": "node test/video-browser.mjs",
+    "test:web-page-browser": "node test/web-page-browser.mjs",
     "test:preview-a11y-browser": "node test/preview-a11y-browser.mjs",
     "test:forced-colors-browser": "node test/forced-colors-browser.mjs artifacts/forced-colors"
   },

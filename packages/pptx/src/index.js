@@ -108,8 +108,8 @@ import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLa
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, markColorContext, textColorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
+import { strToU8, unzipSync, zipSync, zlibSync } from "fflate";
 import { readPlainCharacters } from './plain-characters-import.js';
-import { unzipSync, zipSync } from "fflate";
 import { XMLParser, keepParsedXml } from "./xml.js";
 import {
   hasContentVariables,
@@ -120,6 +120,8 @@ import {
   resolveVariables,
   validate
 } from "@openpresentation/opf";
+import {assetSource, clipLength, clipValue, selectViews, slideAdvance, slideClips, slideTransition} from "@openpresentation/opf";
+import {importClips, mp4Seconds, mp4Size, readPlayback, tagClips, writePlayback} from "./playback-parts.js";
 import {checkFormat, checkImportedFormat, isValidFormat} from "./format-check.js";
 import {OPFPptxError} from './errors.js';
 import {exportHyperlink, slideLinkNumber, slideLinkResolver, slideLinkTargets} from './slide-links.js';
@@ -300,7 +302,7 @@ async function writeDeck(input, options) {
   options = {...options, strictReferences: options.strictReferences ?? options.strictAssets === true};
   // The document as given, before the deck-wide variable pass: the furniture manifest records the authored header and footer text.
   const authored = parseInput(input);
-  const presentation = resolveTemplateInput(authored, options);
+  const presentation = firstViews(resolveTemplateInput(authored, options), options);
   assertValidBoundary(presentation);
   // In a browser core loads each diagram type on demand: load the deck's before anything composes it (a no-op in Node).
   await ensureDiagrams(presentation);
@@ -376,6 +378,10 @@ async function writeDeck(input, options) {
   context.cardTags = new Map();
   context.surfaceTags = new Map();
   context.mediaTags = new Map();
+  // opf#1865: the clips embedded as native videos, by the name of their picture.
+  context.clips = new Map();
+  context.clipTags = new Map();
+  context.playback = {presentation, options};
   // FR-08: the OPF_EMBED_V1 records of the embeds' pictures and card panels (full provenance), and each card panel's description (its group's alt text).
   context.embedTags = new Map();
   context.embedCards = new Map();
@@ -1453,6 +1459,9 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     }),
     diagnostic => options.onDiagnostic?.({...diagnostic, path: watermarkPath}));
   if (watermark.design) slide.design = {...slide.design, ...watermark.design};
+  // opf#1865: when the slide moves on and how it arrives.
+  const playback = readPlayback(decodeText(entries[slidePath]));
+  if (Object.keys(playback).length) slide.design = {...slide.design, ...playback};
   nativeContext.watermarkPictures = watermark.consumed;
   // The generated cover logo picture is not content; the logo returns from the stored organization (or, without one, from the picture).
   const logoPath = `slides.${slideIndex}.design.logo`;
@@ -1680,6 +1689,11 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     mediaKeyOf: picture => { const bytes = entries[relationships.get(picture?.['p:blipFill']?.['a:blip']?.['r:embed'])?.path]; return bytes ? mediaKey(bytes) : undefined; },
     readPicture: picture => importPicture(entries, picture, slidePath, relationships, () => {}),
     valid: payload => isValidFormat({slides: [{blocks: [payload]}]}), report: diagnostic => options.onDiagnostic?.(diagnostic)});
+  // opf#1865: a tagged clip whose file and picture are as exported is its video block again.
+  const clips = importClips({pictures: nativeContext.pictures, registry: nativeContext.mediaRegistry, relationships, entries, slideIndex,
+    keyOf: id => { const bytes = entries[relationships.get(id)?.path]; return bytes ? mediaKey(bytes) : undefined; },
+    valid: (payload, assets) => isValidFormat({assets, slides: [{blocks: [payload]}]}), report: diagnostic => options.onDiagnostic?.(diagnostic)});
+  nativeContext.mediaAssets = {...nativeContext.mediaAssets, ...clips.assets};
   const embedShapes = new Set();
   for (const card of embeds.cards) {
     for (const member of card.members) { embedShapes.add(member); roles.set(`sp:${member}`, 'embed'); }
@@ -1872,6 +1886,10 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (pictureRole ?? (decorationName(picture['p:nvPicPr']?.['p:cNvPr']?.name) ? 'decoration' : undefined)) { roles.set(`pic:${index}`, pictureRole ?? 'decoration'); continue; }
     if (diagrams.pictures.has(index)) {
       items.push({kind: 'diagram', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: diagrams.pictures.get(index), sources: [`pic:${index}`]});
+      continue;
+    }
+    if (clips.pictures.has(index)) {
+      items.push({kind: 'video', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: clips.pictures.get(index), sources: [`pic:${index}`]});
       continue;
     }
     if (embeds.pictures.has(index)) {
@@ -3044,6 +3062,15 @@ function parseInput(input) {
 // exports with each unfilled variable's example (reported as variable-example-used); a normal deck with an unfilled
 // required variable is refused. Decks without content variables are returned untouched. The package stores the resolved
 // deck, not the template form, so fromPptx returns the filled deck.
+// opf#1865: PowerPoint has no switch between views, so the first is exported, as in every other file.
+function firstViews(presentation, options) {
+  const shown = selectViews(presentation);
+  if (shown !== presentation) (presentation.slides ?? []).forEach((slide, index) => {
+    if (JSON.stringify(slide)?.includes('"views":')) options.onDiagnostic?.({code: "views-first-only", path: `slides.${index}`, message: "PowerPoint shows one view: the first is exported and the others are left out."});
+  });
+  return shown;
+}
+
 function resolveTemplateInput(presentation, options) {
   if (!isPlainObject(presentation)) return presentation;
   const values = options.variables;
@@ -3981,7 +4008,7 @@ async function addPayload(slide, presentation, payload, region, path, context, o
       await addImagePayload(slide, presentation, payload.image, region, path, context, options);
       break;
     case "video":
-      addMediaPayload(slide, presentation, payload.video, region, path, context, options);
+      if (!await addClipPicture(slide, presentation, payload.video, region, path, context, options)) addMediaPayload(slide, presentation, payload.video, region, path, context, options);
       break;
     case "embed":
       await addEmbedPayload(slide, presentation, payload.embed, region, path, context, options);
@@ -6848,9 +6875,65 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
   }
 }
 
+// A 1 by 1 PNG of a color, for the picture PowerPoint shows of a clip that has no preview.
+function colorPng(hex) {
+  const chunk = (type, data) => {
+    const body = new Uint8Array([...strToU8(type), ...data]);
+    let crc = ~0;
+    for (const byte of body) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1; }
+    const word = value => [value >>> 24, (value >>> 16) & 255, (value >>> 8) & 255, value & 255];
+    return [...word(data.length), ...body, ...word(~crc >>> 0)];
+  };
+  const pixel = [0, ...[0, 2, 4].map(at => Number.parseInt(hex.slice(at, at + 2), 16))];
+  return new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, ...chunk('IHDR', [0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]), ...chunk('IDAT', zlibSync(new Uint8Array(pixel), {level: 0})), ...chunk('IEND', [])]);
+}
+
+// opf#1865: a clip whose file the host supplies (`clipResolver`) is a native PowerPoint video: a picture of its preview, in the shape of the
+// clip, that plays the embedded file (src/playback-parts.js). Without the file, or when it is no MP4, the linked placeholder below stands for it.
+async function addClipPicture(slide, presentation, value, region, path, context, options) {
+  const clip = clipValue(value);
+  if (!clip || typeof options.clipResolver !== 'function') return false;
+  const source = assetSource(presentation, clip.src);
+  let bytes;
+  try { bytes = await options.clipResolver(source, {presentation, path}); }
+  catch (error) {
+    if (error?.name === 'AbortError') throw error;
+    options.onDiagnostic?.({code: 'clip-not-embedded', path, message: `${errorMessage(error)} The placeholder links to the clip instead.`});
+    return false;
+  }
+  if (!bytes) return false;
+  const seconds = mp4Seconds(bytes), size = seconds && mp4Size(bytes);
+  if (!size) { options.onDiagnostic?.({code: 'clip-not-embedded', path, message: 'The clip is not an MP4 file with a picture, so PowerPoint could not play it. The placeholder links to it instead.'}); return false; }
+  const scale = Math.min(region.w / size.width, region.h / size.height), w = size.width * scale, h = size.height * scale;
+  const box = {...region, x: region.x + (region.w - w) / 2, y: region.y + (region.h - h) / 2, w, h};
+  const name = `OPF media ${path} frame`, alt = clip.alt ?? mediaCaption(value, presentation.assets ?? {});
+  const draw = picture => addImagePicture(slide, presentation, picture, box, path, context, options, {fit: 'cover', shrink: false, objectName: name, alt,
+    unresolved: 'The clip\'s preview could not be read; PowerPoint shows a plain color until the clip plays.'});
+  if (!(clip.preview !== undefined && await draw(clip.preview)) && !await draw({src: `data:image/png;base64,${bytesToBase64(colorPng(normalizeHex(context.colors.surface)))}`})) return false;
+  if (clip.speed !== 1) options.onDiagnostic?.({code: 'clip-speed-dropped', path, message: 'PowerPoint plays the clip at its own speed.'});
+  if (clip.captions !== undefined) options.onDiagnostic?.({code: 'clip-captions-dropped', path, message: 'The clip\'s captions are not written to PowerPoint; add the file there with Insert Captions.'});
+  context.clips.set(name, {...clip, bytes, seconds});
+  if (context.provenanceMode === 'full') {
+    const {video, assets, omitted} = mediaFrameRecord(value, path, presentation, 'full', options.onDiagnostic);
+    if (!omitted) context.clipTags.set(name, {v: 1, path, video, ...(assets ? {assets} : {})});
+  }
+  return true;
+}
+
+/** When each slide moves on and how it arrives, for PowerPoint. A slide that waits for a clip PowerPoint does not have waits for a click. */
+function slidePlayback({presentation, options}, clips) {
+  return (presentation.slides ?? []).map((_slide, index) => {
+    const {on, after, hold} = slideAdvance(presentation, index, {catalogs: options.catalogs}), transition = slideTransition(presentation, index, {catalogs: options.catalogs});
+    const first = after === 'video' ? [...clips].find(([name]) => name.startsWith(`OPF media slides.${index}.`))?.[1] : undefined;
+    const milliseconds = on === 'click' || after === undefined ? undefined : typeof after === 'number' ? (after + hold) * 1000
+      : first && !first.loop ? clipLength({...first, speed: 1}, first.seconds) + hold * 1000 : undefined;
+    if (on !== 'click' && after === 'video' && milliseconds === undefined) options.onDiagnostic?.({code: 'slide-timing-dropped', path: `slides.${index}`, message: 'The slide waits for a clip that is not embedded, so in PowerPoint it waits for a click.'});
+    return {advance: {on: milliseconds === undefined ? 'click' : on, milliseconds}, transition};
+  });
+}
+
 // Mirror the renderer's media placeholder: a bordered surface, a centered 72px
-// play badge and a centered caption (title, then source). Native video embedding
-// is not attempted; the caption keeps the reference editable.
+// play badge and a centered caption (title, then source): a clip that is not embedded.
 function addMediaPayload(slide, presentation, value, region, path, context, options) {
   const box = pixelBox(region);
   const icon = {x: box.x + (box.width - 72) / 2, y: box.y + (box.height - 72) / 2};
@@ -7898,6 +7981,8 @@ async function normalizePptxZip(entries, context) {
   attachAnnotationTags(entries,context);
   attachFurnitureFields(entries,context.furnitureFields);
   attachFurnitureTags(entries,context.furnitureTags,context.furnitureManifests);
+  // opf#1865: native videos, timers and transitions.
+  writePlayback(entries, {clips: context.clips, slides: slidePlayback(context.playback, context.clips), rtl: context.direction === 'rtl'});
   // RR-11: the recorded footer shapes become PowerPoint's date, footer and slide-number placeholders.
   context.nativePlaceholders = attachNativePlaceholders(entries,context.nativeFurniture,context.nativeFurnitureBands,context.footerText);
   // The "Image unavailable" panel of an unresolved logo: identity only, so import does not read it as content.
@@ -8122,8 +8207,10 @@ async function normalizePptxZip(entries, context) {
   }
   // FR-08: the embeds' pictures and card panels carry OPF_EMBED_V1 in full provenance: the link and the picture's media key (or the card's title text) are its evidence.
   try {
-    tagEmbeds(entries, context.embedTags, {relationshipsOf: parseRelationships,
-      mediaKeyFor: (part, id) => { const target = parseRelationships(entries, part).get(id)?.path, bytes = entries[target]; return bytes ? mediaKey(imageMetadata.get(target) ? normalizeImageOrientation(bytes, imageMetadata.get(target)) : bytes) : undefined; }});
+    const mediaKeyFor = (part, id) => { const target = parseRelationships(entries, part).get(id)?.path, bytes = entries[target]; return bytes ? mediaKey(imageMetadata.get(target) ? normalizeImageOrientation(bytes, imageMetadata.get(target)) : bytes) : undefined; };
+    tagEmbeds(entries, context.embedTags, {relationshipsOf: parseRelationships, mediaKeyFor});
+    // opf#1865: a clip's picture carries the authored block and the keys of its two files.
+    tagClips(entries, context.clipTags, mediaKeyFor);
   } catch (error) {
     throw new OPFPptxError("packaging-failed", `Embed tags could not be attached: ${errorMessage(error)}`);
   }
