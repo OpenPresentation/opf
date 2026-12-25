@@ -18,11 +18,3 @@ export function timelineDurationFractions(values: readonly (number | undefined)[
     return interval;
   });
 }
-
-/** #1304: the thickness of a timeline's period band, in reference pixels. */
-export const TIMELINE_RANGE_BAND = 14;
-
-/** #1304: how strongly the period of event `index` is drawn in the primary: neighbors alternate, so each period's length reads. */
-export function timelineRangeOpacity(index: number): number {
-  return index % 2 ? 0.35 : 0.7;
-}

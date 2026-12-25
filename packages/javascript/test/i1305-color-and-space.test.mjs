@@ -1,9 +1,9 @@
-// #1305, #1592, #1594, #1304 and a case of #1412: a dark gradient takes light text, a heading color that cannot be read is reported, a heading the
-// author styled is no eyebrow, timeline periods alternate, and a row of short headed columns sits in the middle of the body.
+// #1305, #1592, #1594 and a case of #1412: a dark gradient takes light text, a heading color that cannot be read is reported, a heading the
+// author styled is no eyebrow, and a row of short headed columns sits in the middle of the body.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveSlideContext, validate } from '../dist/index.js';
-import { composeSlide, timelineRangeOpacity } from '../dist/composition.js';
+import { composeSlide } from '../dist/composition.js';
 
 const deck = (design, slide) => ({ name: 'x', language: 'en-US', design, slides: [{ title: 'Title', blocks: [{ text: 'Some text.' }], ...slide }] });
 const gradient = (...colors) => ({ type: 'gradient', gradient: { angle: 90, stops: colors.map((color, index) => ({ color, position: index / (colors.length - 1) })) } });
@@ -48,9 +48,4 @@ test('#1412: a row of short headed columns sits in the middle, all at one top', 
   const middle = composeSlide({ title: 'Milestones', composition: { mode: 'row' }, blocks: columns((text) => text) });
   const y = (composed) => composed.items.find((item) => item.field === 'items').box.y;
   assert.ok(y(top) < y(middle) - 50, 'an anchor places the row instead');
-});
-
-test('#1304: neighboring periods are drawn at two strengths', () => {
-  assert.ok(timelineRangeOpacity(0) - timelineRangeOpacity(1) >= 0.3);
-  assert.equal(timelineRangeOpacity(2), timelineRangeOpacity(0));
 });
