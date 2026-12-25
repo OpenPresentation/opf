@@ -2174,7 +2174,9 @@ export function boxStatistics(values, path = "chart") {
   return stats;
 }
 
-// Box and whisker: rows with the same category form one box per series; median line, mean marker and outliers, gap width 100%.
+// Box and whisker: rows with the same category form one box per series; median line, mean marker and outliers, gap width 100%. Drawn as
+// PowerPoint draws the exported chart: whiskers and outlines in the text color, caps BOX_CAP of the box wide and a small outlier dot.
+const BOX_CAP = 0.3, BOX_OUTLIER = 1.5;
 function renderBoxWhiskerChart(c) {
   const { fontPx } = c;
   // A lone value column has no category column: like the exporter, its values plot against their row numbers (one box per row).
@@ -2206,24 +2208,24 @@ function renderBoxWhiskerChart(c) {
       if (!stats) return;
       const x = plot.x + i * band + offset + j * width, mid = x + width / 2;
       const top = at(stats.q3), bottom = at(stats.q1);
-      c.mark("line", { x1: mid, y1: at(stats.high), x2: mid, y2: top, stroke: color, "stroke-width": c.pt }, path);
-      c.mark("line", { x1: mid, y1: bottom, x2: mid, y2: at(stats.low), stroke: color, "stroke-width": c.pt }, path);
-      c.mark("line", { x1: x + width * 0.25, y1: at(stats.high), x2: x + width * 0.75, y2: at(stats.high), stroke: color, "stroke-width": c.pt }, path);
-      c.mark("line", { x1: x + width * 0.25, y1: at(stats.low), x2: x + width * 0.75, y2: at(stats.low), stroke: color, "stroke-width": c.pt }, path);
-      c.mark("rect", { x, y: top, width, height: Math.max(c.pt, bottom - top), fill: color }, path);
+      c.mark("line", { x1: mid, y1: at(stats.high), x2: mid, y2: top, stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("line", { x1: mid, y1: bottom, x2: mid, y2: at(stats.low), stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("line", { x1: x + width * (1 - BOX_CAP) / 2, y1: at(stats.high), x2: x + width * (1 + BOX_CAP) / 2, y2: at(stats.high), stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("line", { x1: x + width * (1 - BOX_CAP) / 2, y1: at(stats.low), x2: x + width * (1 + BOX_CAP) / 2, y2: at(stats.low), stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("rect", { x, y: top, width, height: Math.max(c.pt, bottom - top), fill: color, stroke: c.labelColor, "stroke-width": c.pt }, path);
       c.mark("line", { x1: x, y1: at(stats.median), x2: x + width, y2: at(stats.median), stroke: c.labelColor, "stroke-width": c.pt }, path);
-      const r = 2.5 * c.pt, my = at(stats.mean);
+      const r = 3.25 * c.pt, my = at(stats.mean);
       c.mark("path", { d: `M ${c.num(mid - r)} ${c.num(my - r)} L ${c.num(mid + r)} ${c.num(my + r)} M ${c.num(mid - r)} ${c.num(my + r)} L ${c.num(mid + r)} ${c.num(my - r)}`, fill: "none", stroke: c.labelColor, "stroke-width": c.pt }, path);
       for (const value of stats.outliers) {
         const row = entry.rows.find((k) => s.values[k] === value);
-        c.mark("circle", { cx: mid, cy: at(value), r: 3 * c.pt, fill: color, stroke: color, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${row}.${s.column}`);
+        c.mark("circle", { cx: mid, cy: at(value), r: BOX_OUTLIER * c.pt, fill: color, stroke: c.labelColor, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${row}.${s.column}`);
       }
     });
   });
   // opf#1641: the labels core kept (layer.boxLabels), beside the box, the whisker's cap or the outlier's dot, where PowerPoint draws them.
   const { side, labels } = c.item.chart?.layer?.boxLabels ?? { labels: [] };
   for (const { group: i, part, value, text } of labels) {
-    const reach = part === "outlier" ? 3 * c.pt : part === "low" || part === "high" ? width / 4 : width / 2, sign = side === "left" ? -1 : 1, labelWidth = c.width(text) + fontPx * 0.2;
+    const reach = part === "outlier" ? 2 * c.pt : part === "low" || part === "high" ? width * BOX_CAP / 2 : width / 2, sign = side === "left" ? -1 : 1, labelWidth = c.width(text) + fontPx * 0.2;
     const edge = plot.x + (i + 0.5) * band + sign * (reach + fontPx * 0.25), row = groups[i].rows[0];
     c.text(text, { x: sign < 0 ? edge - labelWidth : edge, y: at(value) - c.lineHeight / 2, width: labelWidth, height: c.lineHeight }, `${c.path}.data.rows.${row}.${series[0].column}`, sign < 0 ? "right" : "left", c.labelColor);
   }
