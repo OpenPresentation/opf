@@ -67,7 +67,7 @@ export function deriveListNumbering(paragraphs) {
   if (!numbered.length) return {numbering: undefined, starts: new Map(), diagnostics};
   // FR-12: a level whose every paragraph is unnumbered (bulleted or plain) under numbered levels is a `none` level; a level that mixes
   // numbered and unnumbered paragraphs has no OPF equivalent.
-  const unnumbered = new Set(paragraphs.filter(paragraph => !paragraph.number).map(paragraph => paragraph.level ?? 0));
+  const unnumbered = new Set(paragraphs.filter(paragraph => !paragraph.number && !paragraph.plain).map(paragraph => paragraph.level ?? 0));
   if (numbered.some(paragraph => unnumbered.has(paragraph.level ?? 0))) {
     diagnostics.push({code: 'numbering-mixed', message: 'A list level that mixes numbered and bulleted or plain paragraphs has no OPF equivalent (numbering applies to a whole level); it imports as bullets.'});
     return {numbering: undefined, starts: new Map(), diagnostics};
@@ -91,6 +91,7 @@ export function deriveListNumbering(paragraphs) {
   // Per-entry starts: restart wherever the displayed number is not what counting gives.
   const counters = [], starts = new Map();
   paragraphs.forEach((paragraph, index) => {
+    if (paragraph.plain) return;
     if (!paragraph.number) { counters.length = Math.min(counters.length, paragraph.level ?? 0); return; }
     const level = paragraph.level ?? 0, value = paragraph.number.value;
     const natural = counters[level] === undefined ? filled[level].start : counters[level] + 1;

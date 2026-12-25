@@ -192,6 +192,7 @@ export function listNumbers(items: readonly unknown[], numbering: NumberingInput
     if (typeof level !== 'number' || !Number.isInteger(level) || level < 0) throw new RangeError('List levels must be nonnegative integers.');
     const own = object?.start;
     if (own !== undefined && (typeof own !== 'number' || !Number.isInteger(own) || own < 1 || own > MAX_NUMBERING_VALUE)) throw new RangeError(`A list item start must be an integer from 1 to ${MAX_NUMBERING_VALUE}.`);
+    if (object?.bullet === 'none') return undefined;
     const { style: authored, start, suffix: written, color, chip, none } = numberingAtLevel(levels, level);
     if (none) { counters.length = level; return undefined; }
     const previous = counters[level];

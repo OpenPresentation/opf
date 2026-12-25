@@ -4941,6 +4941,12 @@
               "minimum": 0,
               "description": "Zero-based nesting level for the list item."
             },
+            "bullet": {
+              "type": "string",
+              "const": "none",
+              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it. PowerPoint: a:buNone.",
+              "examples": ["none"]
+            },
             "assistant": {
               "type": "boolean",
               "description": "org-chart only: the entry is its manager's assistant, written among the reports and drawn beside the line below the manager. See docs/smartart.md."
@@ -5003,6 +5009,12 @@
               "type": "integer",
               "minimum": 0,
               "description": "Zero-based nesting level for the bullet."
+            },
+            "bullet": {
+              "type": "string",
+              "const": "none",
+              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it. PowerPoint: a:buNone.",
+              "examples": ["none"]
             },
             "start": {
               "type": "integer",
