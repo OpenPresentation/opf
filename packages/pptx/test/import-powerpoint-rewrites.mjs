@@ -202,10 +202,11 @@ let checks = 0;
     // change reaches it; only typeface values in the chart parts moved (charts, breaks).
     // The visual review's wider bars re-pinned charts and breaks: only a chart's gap width moved (80, was 150).
     // opf#1847: a chart that states colors or shown data labels gets a data record; the slides and charts keep their content.
-    charts: '92a4013d17e74abfb68b729672878c5907c95330b0f3fa863e6ffca3ddfc36c8',
+    // The gap under the category names (c:lblOffset 0) re-pinned charts and breaks: one element more in a chart's category axis.
+    charts: '8b76cdc75613e83c1db1cc33ef0e508477c93f45f669a4ad6a9ac5c8a4ae8d83',
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
-    breaks: 'a573e30c242727cd336e73c3d0a4fac816165b9048e620b9b6d66569f33b027a',
+    breaks: 'd1a670cbeb6cb5e751ea5a43c54dfbee5d754bfa5da021cb483b9ff970b38321',
     tables: '39c61ad285de11b73939510425277b39f3c0bcb6b86445d05c3b17868e98a8d1',
     backgrounds: 'f9231ac12ee6f84ce957ec0a4c39d0cb2a558cf21abe2cacb2701f1f6afd032c'
   };

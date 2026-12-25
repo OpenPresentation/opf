@@ -2,6 +2,88 @@
 
 ## Unreleased
 
+## 0.38.2 (2026-12-25)
+
+- Shapes and pictures behind every slide, written once: `design.decoration` on a deck, slide, theme or layout record is a list of overlay shapes and placed pictures drawn above the background and below everything else. A slide replaces the list with its own, and an empty list hides it. The PowerPoint export writes it on the slide master or a slide layout, and it imports as the same list. In the editor, Repeat on every slide moves a selected shape there, and a slide can hide the shapes. Existing decks do not change.
+
+- A picture can be placed freely on a slide: an entry of a slide's `shapes` takes `image`, with `x`, `y`, `width` and `height` (or `at`), `layer`, `fit`, `focus`, `recolor`, `opacity`, `stroke` and a `shape` or `path` as its mask. The preview draws it, the PowerPoint export writes a native picture that imports as the same entry, and the editor moves, resizes and stacks it. Existing decks do not change.
+
+- `opf validate` reports a word or a number that its column is too narrow for, so that it is split in the middle over two lines (`opf/word-split`, warning).
+
+- Titles, subtitles and one-message slides in Chinese and Japanese are balanced when they wrap, as text with spaces already is: the lines are of even length, break between phrases where possible, keep a Katakana word and a figure with its unit whole, and no longer leave a character or two alone on the last line. Because the lines are even, such a title may also be drawn larger. (#1315)
+
+- opf#1688: `layout.schema.json` no longer carries its own copy of `CompositionPadding`. The name stays and refers to the definition in the presentation schema, as its other shared definitions do. The same layouts are valid, and a schema that refers to the name keeps working.
+
+- `fromPptx` keeps the arrangement of slides whose text lies over other content. Text over a picture, chart, table or other text, and small labels the grid has no room for, become overlay shapes without fill or line at the same place and size; a picture that covers the slide behind everything becomes the slide's background. Of pictures that overlap each other or a list, the smallest become pictures placed on the slide. Only slides whose charts, tables or lists overlap each other still take a standard layout and report `arrangement-not-kept`. Lists keep the size of their text: `composition.maxFontSizePx` carries it, a frame lower than its text grows into the free room around it, and blank entries take the room they have in PowerPoint. The text of shapes on a slide that keeps its arrangement keeps its font sizes.
+
+- A token too long for its line (an email address, a compound with hyphens) breaks after a `-`, `@`, `_` or `.` in the second half of the line when it has one, instead of wherever the line is full.
+
+- Number badges are softer by default, and one on a card always shows.
+
+- A list number on a badge (`numbering[].chip` without a `fill`) is now a pale tint of the primary color with the number in the primary on a light ground, and a muted tone with a light number on a dark one, instead of a solid block. The colors are matched to the card, group or region behind the list, not only to the slide, so a badge no longer vanishes on a card that contrasts with its slide.
+- An arabic number on a badge has no period by default. Write `"suffix": "period"` to keep it.
+- The PowerPoint export writes the badge as a theme color, so it follows a theme change, and the import gives the badge back as written. Colors you set yourself stay as they are.
+
+- Output-changing for slides taller than they are wide (`9:16`, `4:5`, custom sizes); slides as wide as they are tall, or wider, draw as before. What a layout sets side by side now stacks at the full width of the slide: a cover's picture goes over its title, text goes under its picture or chart, and columns, steps and figures run down the slide with each step's number beside it. Lone pictures, timelines, trees, pyramids and charts use the height of the slide instead of sitting small or at the top. Slides without a layout are composed the same way. New example deck: `portrait-slides`.
+
+- Chart defaults (output-changing): clustered bars are wider (gap width 80, was 150); a chart's caption and legend start at the chart's own edge, under the title; a filled radar is see-through with an outline, so no series hides another; two or more muted series or slices take one gray each, so the legend still reads; a stock chart's wicks are 1.5 pt in the neutral color; a reference line stops at a value label it would cross.
+
+- A cycle drawn as a loop has boxes of one size, with a shorter row centered, and seven or eight long entries in a narrow region are drawn as a loop with closer boxes instead of a list. Lightened scheme colors (cycle and process arrows, a matrix's diamond, icon chips) are a plain mix with white, so a dark green gives a soft green and not a neon one; the exported file writes the same color with `satMod`, `lumMod` and `lumOff`. An icon's circle is a little stronger (the primary mixed with 75% white, was 80%), so it stands out from the card under it.
+
+- Layout defaults for plain content (output-changing): a short label over a paragraph in a layout region is drawn as its eyebrow, as in a card without one; up to five words count as a card's heading label; an icon in a narrow card stands over its heading instead of beside it; two columns without cards stand two gaps apart and three or more one and a half (a gap written on the slide stays exact); a row of four or more blocks whose columns are narrower than one of their words wraps to a grid, and process steps that wrap keep their numbers; a portrait with a name and a role is one card; a wide timeline alternates its labels above and below the line with less room per event.
+
+- **Commas at the end of a number format are reported.** In Excel `0.0,,"M"` shows 1284500 as 1.3M; OPF does not scale a number by its format and drew `1284500.0,,M` without a word. `opf validate` now warns with `opf/number-format-scale` in a table, chart, dataset or metric, and with `opf/variable-format` for a variable. The shapes guide also says that connectors do not route around other shapes (#1308).
+
+- opf#1590 (output-changing for text whose runs set a `fontSize` smaller than its role's): the line spacing of a paragraph follows its largest run. A subtitle or a title of small runs is no longer spread out at its role's spacing, and takes only the room it needs. With `--body-text native`, a large first line no longer spreads the paragraphs after it in PowerPoint.
+
+- **The contrast check judges the colors that are drawn.** A text whose runs all name their own color, such as white text on a dark panel, is no longer reported in the theme's text color, and a colored run inside a shape is now checked against the shape's fill, which found no problem before (#1595).
+
+- opf#1612 (output-changing for slides with a title, shapes and no other content): a low row of `shapes` across the middle of the slide (chevrons, a drawn process) keeps the title on top. Before, the slide was composed as a cover and the title was drawn under the shapes, unless another shape made the drawing taller.
+
+- A picture with its own `aspectRatio`, or a circle, starts level with the text beside it instead of floating in the middle of its cell.
+
+- opf#1638 (output-changing for a `surface` with a `shape` other than `rect`, an `adjust` or a `radius` over 8): the surface's padding is measured from its shape's text rectangle, as PowerPoint insets a shape's text. Text stays inside an ellipse, a hexagon or a very round corner. Before, it was measured from the frame's box and the first and last lines could cross the outline.
+
+- A heading beside a picture at the side of the slide keeps its size and wraps when stepping down to one line would leave it smaller than the list or text under it.
+
+- Texts and lists placed side by side in the cells under a banner share one top edge.
+
+- A wider `composition.headingGap` moves a short list or text down and no longer makes it smaller while it fits.
+
+- opf#1694 (output-changing for some grids of low, wide cards): a row of cards is no longer a line taller than its text needs. Rows whose cards have the same number of lines are equally tall again. Before, the row's height was measured with wider side insets than a low card is drawn with, so a text that only just fit its card counted a line too many.
+
+- **`opf fix` and `opf embed` no longer redraw a deck when they update an embedded layout from OPF 0.35 to 0.37.** Such a copy failed validation only because 0.38 renamed its title keys, yet it was replaced with today's gallery record, which could turn a light opener into a dark one. The copy now keeps its own values, written in the new keys (the fix `move-title-keys`). A copy from before 0.35 is still replaced (#1706).
+
+- opf#1731: the TypeScript type `SchemeColorName` leaves out the hyperlink colors, as the schema does. Before, the type accepted `hyperlink` and `followedHyperlink` and validation then refused them.
+
+- opf#1734 (output-changing for PowerPoint files with bubble charts): PowerPoint draws the bubbles at the size of the preview. It sizes them by the chart frame, not by the plot, and drew them about 15% larger. The preview is unchanged.
+
+- **A reference line or error bar color that cannot be resolved is reported**, as other chart colors are (`opf/chart-color-unresolved`), and error bars whose two sides are both 0 say that nothing is drawn (`opf/chart-option-adapted`) (#1737).
+
+- opf#1759, opf#1758: a theme record refuses a key it does not declare, as layout, font-scheme and color-scheme records do (publisher `x-*` members are accepted). A deck whose embedded theme carries such a key, for example a misspelled `colourScheme`, is now invalid; before, the key was ignored without a word. A color role (`text`, `background`, `primary`, ...) written on a color-scheme record, which was already invalid, no longer changes the drawing; write it on `design.colorScheme`.
+
+- opf#1763: `validate` reads a card's corner on the card it is drawn on. A `radius` in `design.card` or on a `preset: "card"` surface that rounds nothing, because the slide, its layout, the deck or the theme gives the card another shape, is reported as `opf/surface-ignored` and names the level that set the shape; an `adjust` value there is checked against that shape. `opf/heading-gap-ignored` reports a `headingGap` beside a title placed at the start again: it still read the key's name before 0.38.
+
+- opf#1778, opf#1639, opf#1697: `opf/text-on-image` notes three things on a picture that it left unsaid: a chart's text on a slide picture without an overlay, the text on a surface whose picture has no overlay, and a chip whose color OPF chose for the slide's background color while a bare picture covers it. Each gets one info note with the change that removes it.
+
+- A chart on a gradient that runs from light to dark gets the soft fade that charts on pictures have, so its labels and the title read. Chart labels on a picture's automatic scrim take a color that reads through it. `colorContrast: "as-written"` on the chart turns the fade over a gradient off.
+
+- **Text on a picture with an edge band is checked for contrast** when the band covers the whole text: it is measured on the band's color over the lightest and darkest pixels a picture can have. Text the band covers in part, or not at all, keeps the note that it cannot be measured (#1807).
+
+- opf#1895 (output-changing for area charts with value labels): the first and last value of an area stand inside the area, in the preview and in PowerPoint. Half of each label lay outside, in a color that could not be read there. A lone value between two gaps, which has no area behind it, shows its label in the chart's text color. Where an area crosses zero beside a value, that value moves away from the crossing: a loss's minus sign stood outside the area. Keynote ignores the new places and still cuts the end labels off.
+
+- opf#1900 (output-changing for unstacked area charts of several series with value labels): where one area covers part of another, the value stands in the part that shows, in the preview and in PowerPoint. It stood halfway up its area, often on the other series' color or label. A value whose area is hidden takes the color that reads on the area in front.
+
+- Superscript and subscript text in a shape no longer stops the PowerPoint export with "run option superscript", and it no longer makes the text around it 43% larger than written. Font sizes and faces written on the text of an overlay shape return when an exported deck is imported again.
+
+- A small column, bar, line or area chart with five or more series shows every series name in PowerPoint. The legend beside the chart wrapped long names and left the last one out (#1874). Names too long to lie flat under a chart now all stand upright, cut with "…", instead of most of them being left out; names that a cut would make equal stay flat in the preview, and lose their beginning instead in PowerPoint ("…name number 7"). An exported chart stores the shortened names, because Keynote draws an upright name in full, over the text below; its workbook and an import keep the whole names. A legend beside a stacked column, line or area chart lists the series, and any shaded bands, from the top of the stack down, in the preview as in PowerPoint, and in PowerPoint names that lie flat under the columns stand as close as in the preview.
+
+- A deck that names a font OPF has no replacement for, such as Tw Cen MT in an imported PowerPoint file, converts to PPTX, PDF, PNG and SVG again. The text is laid out with Arimo (Arial's metrics), `fonts/font-substituted` says so, a PPTX keeps the font's name, and `--fonts` files of that family still come first. `opf convert` and the `convert`, `save` and `paginate` API refused such a deck.
+
+- A scatter chart with two columns of numbers plots the first as X. It plotted the second column against the row numbers 1, 2, 3 and so on under the first column's name. With a first column of names nothing changes.
+
+- A dense table no longer runs over the note under it: the note gives up room, down to the smallest text size, before the table does.
+
 ## 0.38.1 (2026-12-24)
 
 - Layouts and themes can set `design.header` or `design.footer` to `"none"`. A layout can hide the deck footer on a title slide while leaving it on the other slides. A slide that supplies its own zones takes precedence.

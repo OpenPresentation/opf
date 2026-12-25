@@ -112,7 +112,10 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // of its own language, and the lines leave out the space at their soft wrap and stand in the unshifted box. In PowerPoint every line has the
 // preview's word order and lies within 3 px of it at 1920 wide (2026-12-23). Eight tags moved with them (the separators of six lines and the
 // two slide records); every other part is the same bytes. Previous '54f415ef1054cb7c', '05dcca8e4e017450' and tags '7d2629ab40e1645a'.
-const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '2b8f144ec4cac3d0', '85501d959661ab0a'];
+// opf#1672 re-pinned slides 6 and 7 once more: a line that starts with a Hebrew or Arabic phrase and goes on after it begins with a left-to-right mark (U+200E),
+// without which Keynote turned the line around. Neither app shows the mark or moves a line (2026-12-24); every other part is the same
+// bytes. Previous '2b8f144ec4cac3d0', '85501d959661ab0a'.
+const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '1656082cd06ee17e', '4a04fa7870d64ecc'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');

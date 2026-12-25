@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createEditorSession } from "../src/index.js";
-import { setShapeProperties } from "../src/shape-options.js";
-import { CONNECTOR_ROUTES, OVERLAY_LAYER_MOVES, connectShapes, detachOverlay, insertOverlayShape, listConnectionEnds, moveOverlayLayer, overlayPathForSelection, prepareConnect, readOverlay, slideIsRtl, removeOverlay, setConnector, setOverlayFrame } from "../src/shape-overlays.js";
+import { readShape, setShapeProperties } from "../src/shape-options.js";
+import { setDesignOption } from "../src/design-options.js";
+import { CONNECTOR_ROUTES, OVERLAY_LAYER_MOVES, connectShapes, detachOverlay, insertOverlayShape, listConnectionEnds, moveOverlayLayer, overlayPathForSelection, prepareConnect, readOverlay, slideIsRtl, removeOverlay, repeatOverlay, setConnector, setOverlayFrame } from "../src/shape-overlays.js";
 
 // SH-06 part B: overlay shapes and connectors as one undoable step each: insert, move and resize (fractions, or an anchored shape keeps its `at`),
 // restack (array order), remove, connect two blocks or overlays (ends without an id get one), change a connector.
@@ -129,6 +130,21 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
   assert.equal(connectorOnly.presentation.slides[0].shapes.length, 2);
 }
 
+// FR-26: a shape repeated on every slide moves to design.decoration, and one undo takes it back
+{
+  const editor = session(), before = structuredClone(editor.presentation);
+  const { id, layer, ...entry } = before.slides[0].shapes[0];
+  const change = repeatOverlay(editor, "slides.0.shapes.0");
+  assert.deepEqual(change.removed, ["slides.0.shapes.0", "slides.0.shapes.2"], "with the connector that ended on it");
+  assert.deepEqual(editor.presentation.design.decoration, [entry], "without the id and the layer a decoration does not take");
+  setDesignOption(editor, "decoration", [], { slideIndex: 0 });
+  assert.deepEqual(editor.presentation.slides[0].design, { decoration: [] }, "a slide hides it with an empty list");
+  editor.undo();
+  editor.undo();
+  assert.deepEqual(editor.presentation, before);
+  assert.throws(() => repeatOverlay(editor, "slides.0.shapes.1"), (error) => error.code === "overlay-anchored");
+}
+
 // connecting: ids are given, one undo takes everything back
 {
   const editor = session();
@@ -194,6 +210,21 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
  assert.equal(editor.presentation.slides[0].shapes[1].y,-0.1);
  editor.undo();editor.undo();
  assert.equal(editor.presentation.slides[0].shapes[1].at.block,'alpha');
+}
+
+// A picture placed on a slide is moved, fitted, named and joined as an overlay shape is, and refuses what a picture does not take.
+{
+  const document = deck(), picture = {x: 0.1, y: 0.1, width: 0.2, height: 0.2, image: {src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", alt: "Logo"}};
+  document.slides[1].shapes = [picture, {...picture, x: 0.5}];
+  const editor = createEditorSession(document), path = "slides.1.shapes.0", entry = () => editor.presentation.slides[1].shapes[0];
+  assert.deepEqual([readShape(editor.presentation, path).picture, readShape(editor.presentation, "slides.0.shapes.0").picture], [true, false]);
+  setOverlayFrame(editor, path, {x: 0.3});
+  setShapeProperties(editor, path, {fit: "contain", decorative: true, opacity: 0.5});
+  assert.deepEqual([entry().x, entry().fit, entry().decorative, entry().opacity], [0.3, "contain", true, 0.5]);
+  setShapeProperties(editor, path, {fit: "cover"});
+  assert.equal(entry().fit, undefined, "cover is the default, so it is not written");
+  fails(() => setShapeProperties(editor, path, {fill: "accent1"}), "invalid-opf-edit");
+  assert.equal(listConnectionEnds(editor.presentation, 1).at(-1).label, "Logo");
 }
 console.log("shape overlays ok");
 

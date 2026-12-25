@@ -30,7 +30,7 @@ const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === k
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
-  ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "header", "footer", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
+  ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "header", "footer", "decoration", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("titleSlide.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("titleSlide.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
   ...styleKeys("card", CARD_STYLE_KEYS),
 ]);

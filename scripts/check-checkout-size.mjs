@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // 2026-12-23 (owner): raised from 90,000,000 when main alone measured 89,672,417, so that ordinary pull requests fit.
-export const checkoutLimit = 92_000_000;
+// 2026-12-24 (owner): raised from 92,000,000 when main alone measured 91,942,931; pull requests 1868 and 1887 need about 93,500,000.
+export const checkoutLimit = 96_000_000;
 export const fileLimit = 5_000_000;
 // Exceptions must name one exact path and explain why it belongs in Git.
 // All bytes, including exceptions, still count toward the checkout budget.

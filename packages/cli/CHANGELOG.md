@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.38.2 (2026-12-25)
+
+- **`opf fix` and `opf embed` no longer redraw a deck when they update an embedded layout from OPF 0.35 to 0.37.** Such a copy failed validation only because 0.38 renamed its title keys, yet it was replaced with today's gallery record, which could turn a light opener into a dark one. The copy now keeps its own values, written in the new keys (the fix `move-title-keys`). A copy from before 0.35 is still replaced (#1706).
+
+- A deck that names a font OPF has no replacement for, such as Tw Cen MT in an imported PowerPoint file, converts to PPTX, PDF, PNG and SVG again. The text is laid out with Arimo (Arial's metrics), `fonts/font-substituted` says so, a PPTX keeps the font's name, and `--fonts` files of that family still come first. `opf convert` and the `convert`, `save` and `paginate` API refused such a deck.
+
 ## 0.38.1 (2026-12-24)
 
 - A key that sounds right but isn't OPF now gets an answer instead of "Review it against this object's schema". `opf/schema` says where the content goes and offers a fix that moves it with every value kept: `list` on a slide or block is `items`; `value`, `label` and a metric's other fields on a block go inside `metric`; `content` and region names such as `body` and `lead` on a slide go into `blocks`, the name as the block's `region`; `background` on a slide, and `theme`, `colorScheme`, `fontScheme` or `background` on the deck, go inside `design`; `speakerNotes` is `notes`. The fixes are not marked safe, so `opf fix` doesn't apply them on its own.

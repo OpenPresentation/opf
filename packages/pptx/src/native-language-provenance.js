@@ -1,5 +1,6 @@
 import {XMLParser} from './xml.js';
 import {resolveScriptFonts} from '@openpresentation/opf/composition';
+import {LEFT_TO_RIGHT_MARK,withoutLineMarks} from './line-mark.js';
 import {attachTextTags,decodeTextTag,nativeTextHash} from './code-provenance.js';
 
 export const NATIVE_LANGUAGE_TAG='OPF_NATIVE_LANGUAGE_V1';
@@ -83,7 +84,9 @@ const RTL_LETTER=/[\p{Script=Hebrew}\p{Script=Arabic}]/u;
 const plainRun=/<a:r>(<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*[^/]>[\s\S]*?<\/a:rPr>)<a:t>([^<]*)<\/a:t><\/a:r>|<a:br\b/g;
 // PowerPoint orders the words of a run by the run's language, and guesses the direction of a paragraph that states none. So a left-to-right
 // paragraph with such a phrase says rtl="0", and the phrase is a run of its own language. Its altLang repeats that language: no authored
-// run does, so the import knows the split is the exporter's.
+// run does, so the import knows the split is the exporter's. Keynote ignores rtl="0" and guesses the direction from the first letter, so a
+// line that starts with a phrase and goes on after it begins with a left-to-right mark, which neither app shows; line-mark.js takes it out
+// on import. A line that is one phrase reads the same either way.
 export function markRightToLeftPhrases(xml){
  if(!RTL_LETTER.test(xml))return xml;
  return xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g,shape=>{
@@ -92,12 +95,13 @@ export function markRightToLeftPhrases(xml){
    const pieces=[...body.matchAll(plainRun)].map(match=>match[2]===undefined?'\n':decode(match[2])),text=pieces.join('');
    const phrases=[...text.matchAll(PHRASE)].map(match=>({from:match.index,to:match.index+match[0].length,lang:phraseLanguage(match[0])}));
    if(!phrases.length||/^\s*<a:pPr\b[^>]*\srtl="/.test(body))return paragraph;
+   const guess=phrases[0].to-phrases[0].from<text.length?/[\p{L}\u200E\u200F\u061C]/u.exec(text)?.index:undefined;
    let piece=0,at=0;
    const split=body.replace(plainRun,(run,properties)=>{
     const value=pieces[piece++],start=at,end=at+value.length;at=end;
     if(properties===undefined||attribute(properties.match(/<a:rPr\b[^>]*>/)[0],'altLang')!==undefined)return run;
     const parts=[];let cursor=start;
-    const make=(from,to,lang)=>{if(to>from)parts.push('<a:r>'+(lang?properties.replace(/\slang="[^"]*"/,' lang="'+lang+'" altLang="'+lang+'"'):properties)+'<a:t>'+escapeXml(text.slice(from,to))+'</a:t></a:r>');};
+    const make=(from,to,lang)=>{if(to>from)parts.push('<a:r>'+(lang?properties.replace(/\slang="[^"]*"/,' lang="'+lang+'" altLang="'+lang+'"'):properties)+'<a:t>'+(lang&&from===guess?LEFT_TO_RIGHT_MARK:'')+escapeXml(text.slice(from,to))+'</a:t></a:r>');};
     for(const {from,to,lang}of phrases){
      const left=Math.max(from,start),right=Math.min(to,end);
      if(left>=right)continue;
@@ -154,7 +158,7 @@ export function attachNativeLanguageTags(entries,slotGroups=new Map(),excludedNa
 export function nativeLanguageReadView(entries,parseRelationships,report=()=>{},excludedNames=new Map()){
  const result=new Map(),paths=Object.keys(entries).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)),left=leftLanguage(entries,paths);
  for(const path of paths){
-  const source=decoder.decode(entries[path]),xml=joinPhrases(source),rels=parseRelationships(entries,path);
+  const source=decoder.decode(entries[path]),xml=joinPhrases(withoutLineMarks(source)),rels=parseRelationships(entries,path);
   const normalized=xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g,shape=>{
    if(partName(attribute(shape.match(/<p:cNvPr\b[^>]*>/)?.[0]??'','name')??''))return restorePart(shape,left);
    if(shape.startsWith('<p:graphicFrame>'))return shape;

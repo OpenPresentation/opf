@@ -696,6 +696,75 @@
           "paragraphSpacing": 0.4
         }
       ]
+    },
+    {
+      "id": "pictures-and-decoration",
+      "title": "Pictures placed on the slide and shapes behind every slide",
+      "design": {
+        "decoration": [
+          {
+            "shape": "rect",
+            "x": 0,
+            "y": 0.96,
+            "width": 1,
+            "height": 0.04,
+            "fill": "accent2",
+            "stroke": "none"
+          },
+          {
+            "image": {
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII="
+            },
+            "x": 0.86,
+            "y": 0.04,
+            "width": 0.1,
+            "height": 0.08,
+            "fit": "contain"
+          }
+        ]
+      },
+      "text": "Three pictures stand below this paragraph.",
+      "shapes": [
+        {
+          "image": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
+            "alt": "Two color fields, filling the frame"
+          },
+          "x": 0.06,
+          "y": 0.68,
+          "width": 0.2,
+          "height": 0.2,
+          "fit": "cover",
+          "focus": {
+            "x": 0.2,
+            "y": 0.5
+          }
+        },
+        {
+          "image": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
+            "alt": "Two color fields, stretched"
+          },
+          "x": 0.3,
+          "y": 0.68,
+          "width": 0.2,
+          "height": 0.2,
+          "fit": "stretch",
+          "shape": "ellipse"
+        },
+        {
+          "image": {
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
+            "alt": "Two color fields, recolored"
+          },
+          "x": 0.54,
+          "y": 0.68,
+          "width": 0.2,
+          "height": 0.2,
+          "fit": "contain",
+          "recolor": "grayscale"
+        }
+      ]
     }
   ]
 }

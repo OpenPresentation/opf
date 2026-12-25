@@ -1105,7 +1105,10 @@ export function createDesignControls(container, options = {}) {
     const watermarkOff = checkField("watermark-off", "Hide inherited watermark", {
       onChange: (checked) => run(() => setDesignOption(editor, "watermark", checked ? "none" : null, scoped()), checked ? "Watermark hidden." : "Watermark restored."),
     });
-    body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap);
+    const decorationOff = checkField("decoration-off", "Hide shapes behind every slide", {
+      onChange: (checked) => run(() => setDesignOption(editor, "decoration", checked ? [] : null, scoped()), checked ? "Shapes hidden." : "Shapes restored."),
+    });
+    body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap, decorationOff.wrap);
     const warningList = h("ul", { class: "opf-dc-warnings", "aria-label": "Logo warnings" });
     body.append(warningList);
     syncs.push(() => {
@@ -1126,6 +1129,9 @@ export function createDesignControls(container, options = {}) {
       const own = scopeIndex() === undefined ? editor.presentation.design?.watermark : editor.presentation.slides?.[scopeIndex()]?.design?.watermark;
       watermarkOff.set(own === "none");
       watermarkOff.wrap.hidden = state.scope !== "slide";
+      const ownDecoration = scopeIndex() === undefined ? undefined : editor.presentation.slides?.[scopeIndex()]?.design?.decoration;
+      decorationOff.set(Array.isArray(ownDecoration) && !ownDecoration.length);
+      decorationOff.wrap.hidden = state.scope !== "slide";
       warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });
   }
