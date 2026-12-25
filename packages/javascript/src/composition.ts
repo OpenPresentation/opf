@@ -2630,7 +2630,9 @@ export interface QuoteLayoutOptions {
  * still under the title's 54; a list, a quote, code and a metric's parts by about as much. LH-101: a lone metric's value grows to its
  * display size, about three times its role size (Claude Design draws a lone figure at about 230 px).
  */
-export const LONE_DISPLAY_SIZES = { text: 43, list: 37, table: 32, quote: 56, quoteFooter: 24, code: 32, codeHeader: 18, value: 232, unit: 28, label: 28, delta: 28, description: 22, trend: 20 } as const;
+export const LONE_DISPLAY_SIZES = { text: 43, list: 37, table: 32, quote: 56, quoteFooter: 24, code: 32, codeHeader: 18, value: 232, unit: 40, label: 40, delta: 34, description: 28, trend: 26 } as const;
+/** opf#1593: the sizes a lone metric's label and description grow to where a larger one would take a second line. */
+const LONE_PLAIN_SIZES = { label: 28, description: 22 } as const;
 /**
  * LH-48: a body under LONE_FILL of its height at its role sizes grows, to at most LONE_TARGET of it. LH-101: a lone metric, whose value is
  * one short line, grows to at most LONE_METRIC_TARGET.
@@ -3583,6 +3585,14 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
   const requestedAlignment=options.band?'left':options.align??'center';
   if (!['left','center','right'].includes(requestedAlignment)) throw new RangeError('Invalid metric alignment.');
   const sourcePath=options.path??'metric',parts:MetricTextPart[]=[],diagnostics:MetricLayoutDiagnostic[]=[];
+  // opf#1593: the text under a lone figure grows past LONE_PLAIN_SIZES only as far as it stays on one line.
+  const besideFigure=(role:MetricTextRole,text:string):number=>{
+    const display=LONE_DISPLAY_SIZES[role];
+    if ((options.growth??1)<=1||role!=='label'&&role!=='description') return display;
+    const plain=LONE_PLAIN_SIZES[role],style=resolveTextStyle({fontFamily:options.fontFamilies?.body??'sans-serif',fontWeight:role==='label'?500:400,italic:false,path:options.path??'metric'},options.textMeasurement);
+    const width=textWidthMeasurer(style,options.textMeasurement)(text,plain*scale);
+    return width>0?Math.max(plain,Math.min(display,Math.floor(plain*.98*box.width/width))):display;
+  };
   for (const role of ['value','unit','label','description','delta','trend'] as const) {
     const sourceValue=metric[role];
     if (sourceValue===undefined) continue;
@@ -3597,7 +3607,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     // LH-135: an eyebrow label is the tag's size and style (bold, capitals and letterSpacing where its script has case, in the accent family).
     const eyebrow=options.eyebrow===true&&role==='label'&&!options.tile,caps=eyebrow&&eyebrowCaps(text);
     // LH-188: a one-message slide's figure of at most FIGURE_CEILING.characters grows to FIGURE_CEILING.size.
-    const display=options.proportional?Infinity:role==='value'&&options.message&&messageCharacters(text)<=FIGURE_CEILING.characters?FIGURE_CEILING.size:LONE_DISPLAY_SIZES[role];
+    const display=options.proportional?Infinity:role==='value'&&options.message&&messageCharacters(text)<=FIGURE_CEILING.characters?FIGURE_CEILING.size:besideFigure(role,text);
     // FR-07, part 3: a gauge asks each role for the size its arc sets (GAUGE_SIZES), in place of the role size and its growth.
     const gaugeSize=((options as Record<symbol,unknown>)[GAUGE_SIZES] as Partial<Record<MetricTextRole,number>>|undefined)?.[role];
     const nominal=gaugeSize!==undefined?Math.max(gaugeSize,least):Math.max(Math.min(grownRoleSize(role==='value'?valueSize:role==='description'?20:role==='trend'?18:eyebrow?EYEBROW_TAG_SIZE:23,eyebrow?undefined:options.growth,display)*scale,options.roleSizes?.[role]??Infinity),least);
@@ -6572,6 +6582,16 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   // same table with a longer note, filled half the body at its role sizes and kept them, smaller, with a third of the body empty.
   return { fill: covered / (bodyBottom - bodyTop), spare: Math.max(0, bodyBottom - bottom), ...(tableNote || (pair && pairPartner!.field === 'table') ? { target: TABLE_NOTE_GROWN_TARGET } : {}) };
 }
+// opf#1402: one list written as a block for each of its entries: every block is a list of one plain entry and nothing else.
+function entryBlocks(blocks: readonly unknown[]): boolean {
+  return blocks.length > 1 && blocks.every(block => {
+    const own = record(block), items = own.items ?? own.bullets;
+    const entry = Array.isArray(items) && items.length === 1 ? items[0] : undefined;
+    // An entry with a description, an icon or a status is a card or a step.
+    return entry !== undefined && (typeof entry !== 'object' || Array.isArray(entry) || Object.keys(record(entry)).every(key => key === 'id' || key === 'text')) && Object.keys(own).every(key => ['id', 'type', 'items', 'bullets'].includes(key));
+  });
+}
+
 // LH-48: a body of two or more paragraphs and lists that fills under LONE_FILL of its height, with nothing overflowing, is composed again
 // with all of them one, two or three steps of the type scale larger (GROW; each up to its display size), and the largest step that adds
 // no finding, sets every block larger and fills at most LONE_TARGET is kept. The body then sits in the middle of the space under the
@@ -6661,7 +6681,7 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
     // stays out of the sibling body's growth. Each step keeps the body's arrangement: as many
     // columns and rows as the three steps left.
     const blocks = record(input).blocks, drawn = bodyIcons(input) || (result.steps !== undefined && !PLACED_TILES.has(result))
-      || (Array.isArray(blocks) && (blocks.some(block => Array.isArray(record(block).blocks)) || (blocks.length >= TEXT_TILE_MIN && blocks.length <= TEXT_TILE_MAX && permitsTextTiles(result.composition))));
+      || (Array.isArray(blocks) && (blocks.some(block => Array.isArray(record(block).blocks)) || (blocks.length >= TEXT_TILE_MIN && blocks.length <= TEXT_TILE_MAX && permitsTextTiles(result.composition) && (record(input).composition !== undefined || !entryBlocks(blocks)))));
     // A layout whose regions may draw their content (a sequence's badges or Basic Process, a diagram) keeps LH-48's three steps there, so
     // a drawing and the plain body its guard compares it with are held to the same size.
     const arranged = isLayoutTemplate(options.layout) && layoutTemplate(options.layout).regions.some(region => region.arrangement !== undefined);
@@ -12837,7 +12857,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const growth = TYPE_SCALE_RATIO ** power;
         growthOf.set(node, growth);
         const height = need();
-        let fits: boolean;
+        let fits: boolean, beside = 0;
         if (node.field === 'table') {
           // A table keeps its words whole and every cell at the grown size.
           const table = measureTable(node, inner.width, settings), size = gridFontSize(grownRoleSize(TABLE_NOMINAL_SIZE, growth, LONE_DISPLAY_SIZES.table) * scale, floor);
@@ -12846,6 +12866,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         } else {
           const layout = node.field === 'quote' ? measureQuote(node, inner, settings) : node.field === 'code' ? measureCode(node, inner, settings) : measureMetric(node, inner, settings);
           fits = !layout.overflow && (layout.parts as readonly { fit?: { fontSize: number }; requestedFontSize: number; visible?: boolean }[]).every(part => part.visible === false || (part.fit !== undefined && part.fit.fontSize >= part.requestedFontSize - 1e-9));
+          // opf#1593: the larger label and description never cost the figure a step.
+          if (node.field === 'metric') for (const part of layout.parts as readonly { role: string; visible?: boolean; fit?: TextFit }[]) if ((part.role === 'label' || part.role === 'description') && part.visible !== false && part.fit) beside += Math.max(0, part.fit.fontSize - LONE_PLAIN_SIZES[part.role] * scale) / part.fit.fontSize * part.fit.lines.length * part.fit.lineHeight;
           // LH-144: growth stops at composition.maxFontSizePx.
           if (largestPart(layout) > capOf(settings) + FONT_GRID_EPSILON) fits = false;
           // LH-188: a quote grown past LONE_DISPLAY_SIZES.quote keeps every word of its body whole.
@@ -12855,7 +12877,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && quoteLines !== undefined && fitLines(quoteBody.fit) > quoteLines && stubLine(quoteBody.fit)) fits = false;
           if (fits && quoteBody?.fit) quoteLines = fitLines(quoteBody.fit);
         }
-        if ((ownRows ? automaticNeed() : height) > target * inner.height || !fits) break;
+        if ((ownRows ? automaticNeed() : height) - beside > target * inner.height || !fits) break;
         chosen = growth; best = height;
       }
       if (chosen === undefined) growthOf.delete(node); else { growthOf.set(node, chosen); loneGrowth = true; }
@@ -12894,6 +12916,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (useTemplate || regions.length || !Array.isArray(slide.blocks) || chartSplit || modeFor(rootSettings) !== 'auto' || rootSettings.columns !== undefined || rootSettings.weights?.length) return undefined;
     const blockOf = (node: Pending) => node.children ? node.path : node.path.slice(0, node.path.lastIndexOf('.'));
     if (new Set(nodes.map(blockOf)).size !== nodes.length || slide.blocks.some((block: unknown) => record(block).region !== undefined)) return undefined;
+    // opf#1402: one list written as a block for each of its entries stands as one: the entries under each other, not a grid of single bullets.
+    if (nodes.length > 1 && entryBlocks(slide.blocks)) return { nodes, settings: { ...rootSettings, mode: 'column' } };
     // LH-50: a paragraph with an eyebrow pairs with nothing. A `bullets` list groups as the list it draws (an `items` list), never as
     // a paragraph of no length, which paired every two of them as long + short paragraphs.
     const grouping = nodes.map(node => node.children ? { kind: 'group', group: true } : node.eyebrow ? { kind: EYEBROW_TEXT_KIND } : { kind: node.field === 'bullets' ? 'list' : kind(node.field), ...(node.field === 'text' ? { length: textLength(node.value) } : {}) });
