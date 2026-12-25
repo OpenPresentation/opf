@@ -8331,6 +8331,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // estimates that read one inset. Its other fields are the drawing of every card (cardDrawing, below); none set, today's card.
   const cardStyle = hints.card, cardPad = surfaceInsets(cardStyle?.padding, scale, rtl);
   const cardInsetPx = cardPad && (cardPad.left !== undefined || cardPad.right !== undefined) ? Math.max(cardPad.left ?? CARD_INSET * scale, cardPad.right ?? CARD_INSET * scale) : CARD_INSET * scale;
+  // #1920: the shape design.card gives every card, when it is not a box: the card's inset is then measured from the shape's text rectangle,
+  // as on a surface that writes the shape itself (#1638). Undefined for a rounded or square card, whose inset clears its corners.
+  const cardShape = cardStyle?.shape !== undefined && cardStyle.shape !== 'roundRect' && cardStyle.shape !== 'rect' ? { shape: cardStyle.shape, ...(cardStyle.adjust !== undefined ? { adjust: cardStyle.adjust } : {}) } as Record<string, unknown> : undefined;
   // FR-14: a card's corner radius in canvas pixels (design.card.radius, else CARD_RADIUS); undefined where design.card draws another shape or corner.
   const cardRadiusPx = cardStyle?.adjust === undefined && (cardStyle?.shape === undefined || cardStyle.shape === 'roundRect') ? (cardStyle?.radius ?? CARD_RADIUS) * scale : undefined;
   // FR-14: the emphasis surface (a contrasting card, and the foot band) takes design.card's corner, so the cards and the emphasis surface on
@@ -8353,8 +8356,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const side = Math.min(CARD_INSET * scale, width / 4), fallback = withSides(cardPad ?? {}, { top: side, right: side, bottom: side, left: side });
     const own = typeof region.surface === 'object' ? surfaceInsets(record(region.surface).padding, scale, rtl) : undefined;
     const pad = own ? withSides(own, fallback) : fallback, style = record(region.surface);
-    // Its own shape and corner only: the design's card (design.card) keeps its inset from the frame, one card drawn one way.
-    const shape = surfaceShapeInsets(style, width, height, scale);
+    // Its own shape and corner, else (a card region) the shape of the design's cards.
+    const shape = surfaceShapeInsets(style.shape === undefined && (region.surface === 'card' || style.preset === 'card') ? cardShape ?? style : style, width, height, scale);
     return shape ? addedSides(pad, shape) : pad;
   };
   const composition: Composition = mergeComposition(layout.composition, slide.composition);
@@ -9979,16 +9982,27 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // a card of its own (composition diagnostic surface-ignored, opf/surface-ignored).
   let currentSurface: number | undefined, insideBare = false, insideEmphasisRegion = false;
   const surfacePad = (node: Pending): Partial<SurfaceInsets> | undefined => surfaceInsets(node.surface?.style.padding, scale, rtl);
-  // #1638: the sides a block's or group's own surface keeps outside the text rectangle of the shape or corner it sets itself (design.card's keeps the frame's inset), in a frame `width` by `height`.
-  const shapePad = (node: Pending, width: number, height: number): SurfaceInsets | undefined => node.surface?.own ? surfaceShapeInsets(node.surface.own, width, height, scale) : undefined;
-  const insideShape = (node: Pending, frame: LayoutBox, payload: LayoutBox): LayoutBox => { const pad = shapePad(node, frame.width, frame.height); return pad ? acceptedBox(insetBox(payload, pad)) : payload; };
+  // #1920: whether a block or group is drawn on a card of the deck's shape (cardShape): on the design's cards (`cards`) or a card of its own,
+  // not on the emphasis surface (a rounded box) or a surface that writes its own shape. A group is, only where the group itself is the card.
+  const onCardShape = (node: Pending, cards: boolean): boolean => {
+    if (!cardShape || node.bare || (node.emphasis !== undefined && node.emphasis === chosenEmphasis)) return false;
+    if (node.surface?.own) return node.surface.own.preset === 'card' && node.surface.own.shape === undefined;
+    return node.children ? cardedNode(node) || (cards && tierGroups.has(node.path)) : cards || cardedNode(node);
+  };
+  // #1638: the sides a block's or group's surface keeps outside the text rectangle of the shape or corner it sets itself, or of the deck's
+  // card shape (#1920), in a frame `width` by `height`.
+  const shapePad = (node: Pending, width: number, height: number, cards = false): SurfaceInsets | undefined => {
+    const style = onCardShape(node, cards) ? cardShape : node.surface?.own;
+    return style ? surfaceShapeInsets(style, width, height, scale) : undefined;
+  };
+  const insideShape = (node: Pending, frame: LayoutBox, payload: LayoutBox, cards = false): LayoutBox => { const pad = shapePad(node, frame.width, frame.height, cards); return pad ? acceptedBox(insetBox(payload, pad)) : payload; };
   // The nodes whose height naturalHeight and placedNeed are measuring inside their shape's text rectangle.
   const measuredInShape = new WeakSet<Pending>();
-  const heightInShape = <T extends number | undefined>(node: Pending, width: number, measure: (inner: number) => T): T => {
+  const heightInShape = <T extends number | undefined>(node: Pending, width: number, cards: boolean, measure: (inner: number) => T): T => {
     measuredInShape.add(node);
     try {
       if (measure(width) === undefined) return undefined as T;
-      return shapedHeight(width, height => shapePad(node, width, height), sides => measure(Math.max(scale, width - sides.left - sides.right))!) as T;
+      return shapedHeight(width, height => shapePad(node, width, height, cards), sides => measure(Math.max(scale, width - sides.left - sides.right))!) as T;
     } finally { measuredInShape.delete(node); }
   };
   const surfaceEntry = (path: string, box: LayoutBox, surface: ComposedBlockSurface['surface'], region?: string): number => {
@@ -10007,7 +10021,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cellCardPayload = (frame: LayoutBox, node: Pending): LayoutBox => {
     // FR-14: a surface's authored padding sides replace the default inset's; a side it leaves out keeps it.
     const own = surfacePad(node), pad = cellCardInset(node), card = acceptedBox(frame);
-    const fallback = pad === undefined ? payloadBox(frame, true) : acceptedBox({ x: card.x + pad, y: card.y + pad, width: Math.max(scale, card.width - 2 * pad), height: Math.max(scale, card.height - 2 * pad) });
+    const fallback = pad === undefined ? payloadBox(frame, true, undefined, false) : acceptedBox({ x: card.x + pad, y: card.y + pad, width: Math.max(scale, card.width - 2 * pad), height: Math.max(scale, card.height - 2 * pad) });
     return insideShape(node, card, own ? acceptedBox(sidesBox(card, own, fallback)) : fallback);
   };
   const groups: ComposedGroup[] = [], flows: ComposedFlow[] = [];
@@ -10097,7 +10111,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (column.some(frame => cardSide(frame) < widest)) for (const frame of column) columnInset.set(hugKey(frame), widest);
     }
   };
-  const payloadBox = (box: LayoutBox, cards = hasCards, cell?: LayoutBox): LayoutBox => {
+  // `shaped` false leaves out the deck's card shape (#1920), for a caller that knows the block and adds its shape (insideShape).
+  const payloadBox = (box: LayoutBox, cards = hasCards, cell?: LayoutBox, shaped = true): LayoutBox => {
     if (!cards) return box;
     // The inset is a sixteenth of the card's shorter side, between the former 12 px and CARD_INSET, so a small card (a KPI tile) keeps
     // the room its payload needs; down, it is at most a tenth of the card's height.
@@ -10107,7 +10122,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const across = hugged ? padding : Math.max(padding, columnInset.get(hugKey(frame)) ?? 0);
     const own = acceptedBox({x:frame.x+across,y:frame.y+vertical,width:frame.width-2*across,height:frame.height-2*vertical});
     // FR-14: design.card's padding sides replace the card's inset on those sides.
-    return cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own;
+    const padded = cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own, shape = shaped && cardShape ? surfaceShapeInsets(cardShape, frame.width, frame.height, scale) : undefined;
+    return shape ? acceptedBox(insetBox(padded, shape)) : padded;
   };
   // The deck language tag the quote marks follow, resolved on first use.
   let languageTag: string | undefined | null = null;
@@ -10640,7 +10656,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const drawnWidth = (node: Pending, cell: LayoutBox, width: number): { width: number; fits: boolean } | undefined => {
       const size = sizeOf(node), ownX = node.anchor?.x;
       if (!size || ownX === 'start' || ownX === 'center' || ownX === 'end') return undefined;
-      const pad = surfacePad(node), card = node.field === 'shape' ? 0 : tableCardInset(), shape = shapePad(node, width, cell.height), inset = card + (pad?.left ?? 0) + (pad?.right ?? 0) + (shape ? shape.left + shape.right : 0);
+      const pad = surfacePad(node), card = node.field === 'shape' ? 0 : tableCardInset(), shape = shapePad(node, width, cell.height, card > 0), inset = card + (pad?.left ?? 0) + (pad?.right ?? 0) + (shape ? shape.left + shape.right : 0);
       const inner = { x: 0, y: 0, width: Math.max(scale, width - inset), height: Math.max(scale, cell.height - card - (pad?.top ?? 0) - (pad?.bottom ?? 0) - (shape ? shape.top + shape.bottom : 0)) };
       // The height its frame gets: a caption takes its band from the cell first.
       const height = Math.max(scale, captionOf(node, inner)?.mediaBox.height ?? inner.height);
@@ -10848,6 +10864,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // as the payload), so it is placed without a card of its own and given the cell as its frame. FR-14: a block with a surface of its own
     // is placed on it (placeNode); one of `surface: none` (or in such a group) takes no card.
     if (node.surface !== undefined) { placeNode(node, cell, settings); return; }
+    // #1921: the block on the emphasis surface among carded blocks: the surface is its card and fills the cell, its content in the middle.
+    if (hasCards && node.emphasis !== undefined && node.emphasis === chosenEmphasis) {
+      if (!stackShare.has(node)) stackShare.set(node, cell);
+      const need = MEASURED_FIELDS.has(node.field) ? naturalHeight(node, cell.width, true, undefined, settings) + 2 * rasterPadding + scale : Infinity;
+      if (need >= cell.height) { placeNode(node, cell, settings); return; }
+      contentSized.add(node);
+      placeNode(node, { ...cell, y: cell.y + (cell.height - need) / 2, height: need }, settings);
+      if (surface?.path === node.emphasis) { const box = acceptedBox(cell); surface = { ...surface, box, radius: emphasisRadius(box) }; }
+      return;
+    }
     const carded = hasCards && !node.bare && !insideBare, inner = carded ? payloadBox(cell) : cell;
     // LH-78 with LH-52: a quote beside other blocks takes its own card (placeNode), measured with the card's insets, in the middle of its cell.
     if (!hasCards && !node.bare && !insideBare && besideQuote(node)) {
@@ -10956,7 +10982,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // width, a group its blocks stacked (side by side in a row group); undefined for a block that takes the room it is given (a chart, a
   // video, a picture that covers its cell).
   const placedNeed = (node: Pending, width: number, settings: Composition, cards: boolean): number | undefined => {
-    if (!node.bare && !measuredInShape.has(node) && shapePad(node, width, width)) return heightInShape(node, width, inner => placedNeed(node, inner, settings, cards));
+    if (!node.bare && !measuredInShape.has(node) && shapePad(node, width, width, cards)) return heightInShape(node, width, cards, inner => placedNeed(node, inner, settings, cards));
     if (node.children) {
       // A group drawn on a card sets its blocks inside the card's insets, as naturalHeight measures it: its blocks are measured at the
       // card's inner width, and the card's top and bottom insets are added (a card placed at this height then holds them).
@@ -11970,7 +11996,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     let frameBox = cards ? acceptedBox(frame ?? box) : insideCard;
     // #1793: a content-sized card keeps the inset of the room it was given (stackShare), not of the box it hugs.
-    const ownPad = authored ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => { const payload = ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area)))) : payloadBox(area, carded, roomOf(area)); return authored ? insideShape(node, acceptedBox(area), payload) : payload; };
+    const ownPad = authored ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => { const payload = ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area), false))) : payloadBox(area, carded, roomOf(area), false); return authored || carded ? insideShape(node, acceptedBox(area), payload, carded) : payload; };
     let metricHeight = metricReferenceHeight === undefined ? undefined : padded({...box,height:metricReferenceHeight},cards).height;
     const cell = box;
     box = padded(box, cards);
@@ -12383,7 +12409,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `atFloor` (WI-1): the height at the minimum font size instead, which says how far the block can shrink; text and lists
   // are measured there, other payloads scale their need by the minimum over the starting size.
   const naturalHeight = (node: Pending, cellWidth: number, cards: boolean, metricReferenceHeight?: number, naturalSettings: Composition = composition, atFloor = false, sizeOverride?: number): number => {
-    if (!node.bare && !measuredInShape.has(node) && shapePad(node, cellWidth, cellWidth)) return heightInShape(node, cellWidth, width => naturalHeight(node, width, cards, metricReferenceHeight, naturalSettings, atFloor, sizeOverride));
+    if (!node.bare && !measuredInShape.has(node) && shapePad(node, cellWidth, cellWidth, cards)) return heightInShape(node, cellWidth, cards, width => naturalHeight(node, width, cards, metricReferenceHeight, naturalSettings, atFloor, sizeOverride));
     // LH-131: the emphasis surface's block or group and a featured set's cell are drawn on a card whatever the design's cards.
     // FR-14: so is a block or group with a surface of its own.
     if (node.bare) cards = false;
@@ -12586,7 +12612,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // The cell the block is placed in: its need, plus a card's vertical insets as payloadBox gives a card that tall, in the middle.
     const middleCell = (): LayoutBox => {
       let height = best;
-      if (cards) for (let pass = 0; pass < 3; pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true, cell).height; if (room >= best - 1e-6) break; height += best - room; }
+      if (cards) for (let pass = 0; pass < (cardShape ? 24 : 3); pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true, cell).height; if (room >= best - 1e-6) break; height += best - room; }
       height = Math.min(cell.height, height);
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
@@ -13015,7 +13041,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const longTextRowBoxes = (units: Pending[], cell: LayoutBox, settings: Composition, gapSize: number): LayoutBox[] => {
     const cardNeed = (unit: Pending, size: number): number => {
       let height = 0, inner = cell.width;
-      for (let pass = 0; pass < 3; pass++) {
+      for (let pass = 0; pass < (cardShape ? 12 : 3); pass++) {
         const text = naturalHeight(unit, inner, false, undefined, settings, false, size) + 2 * rasterPadding + scale;
         const frame = acceptedBox({ x: 0, y: 0, width: cell.width, height: Math.max(height, text) }), box = payloadBox(frame, true);
         height = text + frame.height - box.height;
@@ -13841,7 +13867,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const HUG_FILL = .45, UNEQUAL_PAYLOADS = 1.5, fillSpace = requestedTemplateGap * CARD_FILL_SPACE, underFilled = bodySteps > 0 || (options as Record<symbol, unknown>)[CENTER] === true;
     const hugHeights = (units: Pending[], cells: LayoutBox[], estimate: number): number[] => units.map((unit, index) => {
       const frame = acceptedBox({ ...cells[index]!, height: estimate }), inner = payloadBox(frame, true);
-      return Math.min(estimate, naturalHeight(unit, inner.width, false, undefined, settings) + 2 * rasterPadding + scale + 2 * (inner.y - frame.y));
+      return Math.min(estimate, naturalHeight(unit, inner.width, false, undefined, settings) + 2 * rasterPadding + scale + Math.max(2 * (inner.y - frame.y), cardShape ? frame.height - inner.height : 0));
     });
     const hugHeight = (units: Pending[], cells: LayoutBox[], estimate: number): number => Math.min(estimate, Math.max(...hugHeights(units, cells, estimate)));
     const hugsContent = (unit: Pending) => !unit.children && unit.caption === undefined && ['text', 'items', 'bullets', 'quote', 'metric'].includes(unit.field) && !metricTiles.has(unit);
