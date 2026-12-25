@@ -46,9 +46,10 @@ const bandLabels = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].flatMap
 // reaches it; a diff against main 542396f8e showed only typeface values changed.
 // The visual review's chart defaults re-pinned the first two: a token diff against main 2c6d2c097 showed only the bar gap (80, was 150) and the
 // caption's x (the chart's own edge) changed.
+// The gap under the category names (c:lblOffset 0) re-pinned the first two; nothing else moved against main dcb9dfff3.
 const INSIDE = {
-  'bands-column': '3fbbf4f7291511f6c54c055f700af24b77210d3a748f7f7a2f351df4f5d065d5',
-  'bands-line-reference': '4dceb4b6cc51ef9ba43f6dfb8c0bef38cfe9968fa33b1aea97ab5c40fa569499',
+  'bands-column': '58c3797781767ccdc5d066dc5d7e1ff2f850d840faf9778b6ba1e862275e528a',
+  'bands-line-reference': 'dee4d086b068df8e598e26dc8ab4cde3e09f20a8335d29ae0627dc8c8b5ad3a5',
   'bullet-kpis': '09073653acf9fcfddaa8a01b6c3a1264e50d9d2c6ccd48410ec804e5d5543009',
   'bullet-rtl': 'c5e20be6df6c528a802965b658d436729db993cbed10deb59c94e8de6e3649e1',
 };

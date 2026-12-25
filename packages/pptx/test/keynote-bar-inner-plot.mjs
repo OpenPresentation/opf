@@ -120,6 +120,8 @@ for (const [index, name] of names.entries()) {
     // A 100% stacked bar chart's right edge is pulled in by what its "100%" end label lacks (PowerPoint moved the whole plot left by 2.3 px
     // otherwise, measured 2026-11-25); the preview keeps no room for that label, so this one edge is allowed to be up to 4 px short, never long.
     if (side === 'right' && /^100pct/.test(cases[name].type)) { assert.ok(preview.right - plotArea.plot.right >= -step && preview.right - plotArea.plot.right <= 4, `${name}: plot right ${plotArea.plot.right.toFixed(3)} in the file, ${preview.right.toFixed(3)} in the preview`); continue; }
+    // opf#1874: the names of a side legend are wider in PowerPoint than the preview's cut ones, so a left legend's plot starts up to 2% later.
+    if (side === 'left' && name === 'bar with long series names, legend at the left') { assert.ok(plotArea.plot.left >= preview.left - step && plotArea.plot.left - preview.left <= 0.02 * dimension, `${name}: plot left ${plotArea.plot.left.toFixed(3)} in the file, ${preview.left.toFixed(3)} in the preview`); continue; }
     assert.ok(Math.abs(plotArea.plot[side] - preview[side]) <= step, `${name}: plot ${side} ${plotArea.plot[side].toFixed(3)} in the file, ${preview[side].toFixed(3)} in the preview`);
   }
   boxes++;
@@ -196,6 +198,13 @@ assert.ok(boxes >= 20, `most of the charts have a manual plot area (${boxes})`);
     if (chart.legend === 'right') {
       nameWidth = fx + fw - 10 - 30 - keyAt;
       slack = Math.max(0, Math.min(0.06 * nameWidth + 4, 2 * (fx + fw - keyAt - nameWidth - 19.5)));
+    } else if (name === 'bar with long series names, legend at the left') {
+      // opf#1874: the frame cuts this slack below what PowerPoint needs to keep the longest name on one line, so the box grows to the right.
+      nameWidth = names2.get(chart.data.columns.join()) ?? (box.w - 30) / 1.06;
+      assert.ok(Math.abs(box.w - (1.06 * nameWidth + 30)) < 0.5 && Math.abs(box.x - fx) < 0.05, `${name}: the box starts at the frame and holds the longest name (${box.w.toFixed(2)})`);
+      if (!names2.has(chart.data.columns.join())) names2.set(chart.data.columns.join(), nameWidth);
+      placed++;
+      continue;
     } else {
       slack = 2 * (keyAt - fx - 6.5);
       nameWidth = box.w - 26 - slack;
@@ -213,9 +222,9 @@ assert.ok(boxes >= 20, `most of the charts have a manual plot area (${boxes})`);
     placed++;
   }
   assert.ok(placed >= 10, `side legends are placed (${placed})`);
-  // A line chart's legend is not touched.
+  // opf#1874: a line chart's side legend has a box too, wider by the length of its line keys.
   const line = unzipSync(await toPptx({slides: [{title: 'Line', chart: {type: 'line', legend: 'right', data: {columns: ['Month', 'A', 'B'], rows: [['Jan', 1, 2], ['Feb', 2, 3]]}}}]}));
-  assert.ok(!/<c:legend>\s*<c:legendPos val="r"\/>\s*<c:layout>/.test(strFromU8(line['ppt/charts/chart1.xml'])), 'a line chart keeps PowerPoint\'s own legend place');
+  assert.ok(/<c:legend>\s*<c:legendPos val="r"\/>\s*<c:layout><c:manualLayout>/.test(strFromU8(line['ppt/charts/chart1.xml'])), 'a line chart writes the place of its side legend');
 }
 
 // The first case is the report's: its category names have their room at the left, as the preview's gutter.

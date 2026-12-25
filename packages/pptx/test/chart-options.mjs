@@ -48,8 +48,8 @@ function assertDLblsOrder(xml, label) {
     assert.deepEqual(indexes, [...indexes].sort((a, b) => a - b), `${label}: CT_DLbls order (${names.join(', ')})`);
   }
   for (const [, point] of xml.matchAll(/<c:dLbl>([\s\S]*?)<\/c:dLbl>/g)) {
-    const names = [...point.replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g, '<c:txPr/>').replace(/<c:spPr>[\s\S]*?<\/c:spPr>/g, '<c:spPr/>').matchAll(/<(c:\w+)\b/g)].map(match => match[1]);
-    const order = ['c:idx', ...DLBLS_ORDER.slice(0, 10), 'c:separator'];
+    const names = [...point.replace(/<c:layout>[\s\S]*?<\/c:layout>/g, '<c:layout/>').replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g, '<c:txPr/>').replace(/<c:spPr>[\s\S]*?<\/c:spPr>/g, '<c:spPr/>').matchAll(/<(c:\w+)\b/g)].map(match => match[1]);
+    const order = ['c:idx', 'c:layout', ...DLBLS_ORDER.slice(0, 10), 'c:separator'];
     const indexes = names.map(name => order.indexOf(name));
     assert.ok(indexes.every(index => index >= 0) && indexes.every((index, i) => i === 0 || index > indexes[i - 1]), `${label}: CT_DLbl order (${names.join(', ')})`);
   }

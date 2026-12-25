@@ -18,7 +18,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {paragraphDirection, paragraphDirectionAt, paretoPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -100,7 +100,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartXyPlotInset, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -4903,6 +4903,55 @@ function applyChartTextSize(xml, size) {
     `<a:defRPr${/\bsz="[^"]*"/.test(attributes) ? attributes.replace(/\bsz="[^"]*"/, `sz="${size}"`) : `${attributes} sz="${size}"`}${close}>`));
 }
 
+// The lines a series name takes in a legend that is `room` wide, broken at spaces (a longer word is broken where the room ends).
+function legendNameLines(name, room, measure) {
+  let lines = 1, line = '';
+  for (const word of name.split(/\s+/)) {
+    const joined = line ? `${line} ${word}` : word;
+    if (measure(joined) <= room) { line = joined; continue; }
+    if (line) lines++;
+    lines += Math.max(0, Math.ceil(measure(word) / room) - 1);
+    line = word;
+  }
+  return lines;
+}
+
+// The names cut with "…" to `room`: at their end as the preview does, or at their start where names that begin alike would then look the same.
+function shortenedNames(names, room, measure) {
+  const cut = (name, keep) => {
+    if (measure(name) <= room) return name;
+    const letters = Array.from(name);
+    let length = letters.length - 1;
+    while (length > 1 && measure(keep(letters, length)) > room) length--;
+    return keep(letters, length);
+  };
+  const distinct = list => new Set(list).size;
+  const ends = names.map(name => cut(name, (letters, length) => `${letters.slice(0, length).join('').trimEnd()}…`));
+  if (distinct(ends) === distinct(names)) return ends;
+  const starts = names.map(name => cut(name, (letters, length) => `…${letters.slice(-length).join('').replace(/^\S*\s+(?=\S)/, '')}`));
+  return distinct(starts) > distinct(ends) ? starts : ends;
+}
+
+// How the preview sets the category names under this plot (core categoryLabelPlan): undefined where they lie flat and each one is drawn, which
+// PowerPoint does on its own; else the turn, every how many names one is drawn, and the plot height that leaves them their room.
+function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context, options}) {
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const names = (chartData.series[0]?.labels ?? []).map(String), frameW = region.w * 96, frameH = region.h * 96, lineHeight = fontPx * 1.5;
+  const inner = frameH - (layer?.header?.height ?? 0), edge = layer?.stack?.edge === true && names.length >= 2;
+  const band = edge ? plot.w * frameW / (names.length - 1) : 0;
+  const {reserve, every, angle} = categoryLabelPlan(names, {x: plot.x * frameW - band / 2, width: plot.w * frameW + band}, Math.max(lineHeight + fontPx * 1.22, inner * 0.4), pad, {width: text => measure(text, fontPx), fontPx, lineHeight});
+  if (every === 1 && angle === 0) return undefined;
+  // Names that would look the same once cut stay flat in the preview, one every few columns. PowerPoint breaks and places such names its own way
+  // and moves the plot under the legend to make room (measured), so they are written upright too, at up to 40% of the chart's height.
+  const flat = angle === 0, pitch = plot.w * frameW / names.length, longest = flat ? Math.max(...names.map(name => measure(name, fontPx))) + fontPx * 0.25 : 0;
+  const room = flat ? Math.max(lineHeight, Math.min(longest, inner * 0.4)) : reserve;
+  // Keynote draws an upright name in full, over the text below the chart or past the slide, whatever room the plot leaves it. So a name longer
+  // than the room is written shortened (applyChartLayerLayout); the workbook and the data record keep it whole.
+  // It ends one text size short of the room: with a wider substitute font PowerPoint cut names again that filled it, and those stood over the axis line.
+  const shown = angle === 90 || flat ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx)) : names;
+  return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
+}
+
 // The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
 // frame); undefined when core lays out no plot.
 //
@@ -4937,6 +4986,60 @@ function previewPlot(chart, chartData, layer, valueAxis, region, {scale, seconda
   const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
   if (!(right > left && bottom > top)) return undefined;
   return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
+}
+
+// opf#1895 and opf#1900: the place of each value label of an area chart (core chartAreaLabels and chartAreaLabelSpans): its shift as a
+// fraction of the chart's width and its rise as one of its height, and the series whose area lies behind it.
+function areaLabels(chart, chartData, {content, separator}, plot, region, edge, valueAxis, textSize, {context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
+  if (!data.ok) return undefined;
+  const width = region.w * 96, fontPx = textSize / 75, count = data.rows.length, first = data.columns.length - chartData.series.length;
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
+  const values = chartData.series.map(entry => ({values: Array.from({length: count}, (_, row) => entry.values[row] ?? null)}));
+  const band = plot.w * width / Math.max(1, edge ? count - 1 : count), side = context.direction === 'rtl' ? -1 : 1;
+  const grouping = chartData.spec.grouping ?? 'standard';
+  const edgeOf = value => (valueAxis.max - Math.min(valueAxis.max, Math.max(valueAxis.min, value))) / (valueAxis.max - valueAxis.min) * plot.h;
+  const spans = grouping === 'standard' && valueAxis && values.length > 1 ? chartAreaLabelSpans(values.map(entry => entry.values), (from, to) => Math.abs(edgeOf(from) - edgeOf(to)) * region.h * 96, fontPx * 1.4) : undefined;
+  return stackCategoryValues(values, count, 'area', grouping).map((points, j) => {
+    const widths = points.map((point, row) => values[j].values[row] === null ? 0 : measure(chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, values[j].values[row], language)}, content, separator), fontPx));
+    return chartAreaLabels(points.map(point => point ? grouping === 'standard' ? point.to : 1 : null), widths, band, fontPx * 0.4).map((place, row) => place && values[j].values[row] !== null ? {
+      lone: spans ? spans[j][row].behind === null : place.lone, shift: Number((side * place.shift / width).toFixed(5)),
+      ...(spans && spans[j][row].behind !== null && spans[j][row].behind !== j ? {behind: spans[j][row].behind} : {}),
+      ...(spans && spans[j][row].from !== 0 ? {drop: Number(((edgeOf(spans[j][row].from) + edgeOf(spans[j][row].to) - edgeOf(0) - edgeOf(values[j].values[row])) / 2).toFixed(5))} : {}),
+    } : null);
+  });
+}
+
+// The value labels a native reference line runs through, per series: a function from a label's position (c:dLblPos) to the points whose label
+// needs a plate, by the rectangle the preview gives the label (render drawPointLabel and drawBarLabel).
+function crossedLabels(chart, chartData, labels, lines, plot, region, axes, textSize, {scale, context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
+  if (!data.ok || !axes?.valueAxis || plot?.target !== 'inner') return undefined;
+  const count = data.rows.length, first = data.columns.length - chartData.series.length, fontPx = textSize / 75;
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const language = chartNumberLanguage(chart, typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47);
+  const box = {x: (region.x + plot.x * region.w) * 96, y: (region.y + plot.y * region.h) * 96, width: plot.w * region.w * 96, height: plot.h * region.h * 96};
+  const rtl = context.direction === 'rtl', band = box.width / count, height = fontPx * 1.5, gap = 4 * scale + fontPx * 0.25;
+  const native = lines.filter(line => line.native && line.strokeWidth > 0);
+  const roles = chartData.series.map((_, j) => chartData.combo?.[j]?.role ?? (chartData.type === 'bar' ? 'bar' : 'line'));
+  const bars = roles.flatMap((role, j) => role === 'bar' ? [j] : []), bar = bars.length ? chartBarGeometry(band, bars.length, 'clustered') : undefined;
+  return chartData.series.map((entry, j) => position => {
+    const axis = chartData.combo?.[j]?.axis === 'secondary' ? axes.secondaryValueAxis : axes.valueAxis;
+    if (!axis) return [];
+    return Array.from({length: count}, (_, row) => row).filter(row => {
+      const value = entry.values[row];
+      if (typeof value !== 'number') return false;
+      const text = chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, value, language)}, labels?.content ?? ['value'], labels?.separator ?? ', ');
+      const width = measure(text, fontPx) + fontPx * 0.5, slot = (rtl ? count - 1 - row : row) * band + box.x;
+      const at = box.y + (axis.max - Math.min(axis.max, Math.max(axis.min, value))) / (axis.max - axis.min) * box.height;
+      const center = roles[j] === 'bar' ? slot + bar.offset + chartBarSeriesOffset(bar, bars.indexOf(j), bars.length, rtl) + bar.width / 2 : slot + band / 2;
+      const x = position === 'l' ? center - gap - width : position === 'r' ? center + gap : center - width / 2;
+      const y = position === 'outEnd' ? value < 0 ? at : at - height : position === 'b' ? at + gap : position === 't' ? at - gap - height : at - height / 2;
+      // Half a pixel of tolerance: a label that stands on the line of its own value is not crossed.
+      return native.some(line => y + 0.5 < line.y1 && line.y1 < y + height - 0.5 && x < line.x2 && line.x1 < x + width);
+    });
+  });
 }
 
 // opf#1734: the bubble scale with which PowerPoint draws the preview's bubbles. The preview sizes them by its plot, PowerPoint by the chart's
@@ -5221,6 +5324,19 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const chartColors = chartData.type === 'bar' && chartData.series.length === 1 && !context.chartHeadings.get(objectName).colorBy ? palette.slice(0, 1) : palette;
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const layerXml = chartLayerOptions(layer, {region, scale, textSize, labelColor: markLabelColor, font: context.fonts.body, chart, rtl: context.direction === 'rtl'});
+  // A scatter chart's X values and a stack's invisible offset are not legend entries.
+  const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
+  // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
+  // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
+  const showLegend = !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || plottedCount > 1);
+  // The side of the preview's legend beside a bar or column chart: the author's, or the right, where a chart whose series do not fit a header
+  // row keeps its own (opf#1874). Bands, references and an invisible offset add or hide entries, so those charts keep PowerPoint's own box.
+  const plainLegend = chart?.legend === undefined && showLegend && !layer?.header?.legend && !chartData.combo && !chartData.offset && !layer?.bandLabels && !layer?.references && !chart?.bands;
+  const sideLegend = circular || context.direction === 'rtl' || chartData.series.length < 2 ? undefined
+    : !['bar', 'line', 'area'].includes(chartData.type) ? undefined
+    : ['left', 'right'].includes(chart?.legend) && !chartData.combo && !chartData.offset && showLegend ? chart.legend
+    : plainLegend ? 'right' : undefined;
+  let categoryNames, previewed = false;
   // opf#1415: a column, bar, line or area chart below a header row, and a small column or bar chart (no value axis, labeled marks) with or
   // without one, has the preview's plot (previewPlot): the plot starts where the preview's does under the heading, and the label of
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
@@ -5231,7 +5347,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // taken with (its export is pinned there; opf#1536).
     && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
-    if (plotBox) layerXml.layout.plot = plotBox;
+    if (plotBox) {
+      layerXml.layout.plot = plotBox;
+      previewed = true;
+    }
   }
   // opf#1563: so has a combo chart, whose outer or automatic plot PowerPoint sized itself, and below which Keynote drew the category names.
   // (A Pareto chart drawn as a combo keeps its own axes, which core does not compose.)
@@ -5264,17 +5383,58 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the entry (and 1 px for the entry's own margin). The box therefore hugs what is drawn: the longest name as the preview draws it plus
   // those 26 px, placed so PowerPoint's key lands on the preview's: 6.5 px left of it (the preview's key is a pad in from the frame's edge
   // on the left, and the legend's width and a pad in from the right edge on the right). An error in the name's width moves the key by half of
-  // it. y and height are the preview's rows (a line and a half tall each, centered on the frame). A name wider than the preview's legend
+  // it. y and height are the preview's rows (a line and a half tall each, centered on the frame below its header row). A name wider than the preview's legend
   // (at most 45% of the chart) is wrapped or cut there; the box keeps that width. Top and bottom legends are PowerPoint's own, as before.
-  if (chartData.type === 'bar' && !circular && ['left', 'right'].includes(chart?.legend) && layerXml.layout.plot?.target === 'inner' && context.direction !== 'rtl' && chartData.series.length >= 2) {
+  // opf#1874: the legend a chart keeps at the right without a `legend` option is written the same way, centered below the header row's caption.
+  // Without a box PowerPoint wrapped its names in a small chart and left the last one out. A line's key is 0.8 text sizes longer than a swatch.
+  if (sideLegend && layerXml.layout.plot?.target === 'inner') {
+    const frameW = region.w * 96, frameH = region.h * 96, fontPx = textSize / 75, pad = 10 * scale, k = fontPx / 20;
+    const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+    // The labeled bands the legend lists take rows too: without them the last series found no room in the box.
+    const banded = chartLayout?.valueAxis && !(layer?.bandLabels && !layer.bandLabels.legend) ? chartBandRanges(chartBands(chart), chartLayout.valueAxis).filter(band => band.label !== undefined) : [];
+    const names = [...banded.map(band => String(band.label)), ...chartData.series.map(entry => String(entry.name ?? ''))];
+    const longest = Math.max(0, ...names.map(name => measure(name, fontPx)));
+    const nameWidth = Math.min(longest, frameW * 0.45 - fontPx * 1.5);
+    const lineKey = chartData.type === 'line' ? fontPx * 0.8 : 0;
+    const drawn = Math.min(frameW * 0.45, lineKey + fontPx * 0.6 + fontPx * 0.4 + nameWidth + fontPx * 0.5), top = layer?.header?.height ?? 0;
+    const key = sideLegend === 'left' ? pad : frameW - pad - drawn;
+    // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
+    // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
+    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - 6.5 * k), 2 * (frameW - key - nameWidth - 19.5 * k)));
+    const boxed = nameWidth + lineKey + 26 * k + slack;
+    // A name that needs more than this box, because the preview cuts it at 45% of the chart or the frame's edge cuts the slack, would wrap, and the
+    // last names would find no room. The box then takes what the longest name needs, up to half the chart. PowerPoint gives every entry the
+    // height of the one with the most lines (measured on 192 charts), so names that wrap even there make every row taller; where the chart
+    // is too low for that, the box takes up to 60% of its width.
+    const need = longest * 1.06 + lineKey + 30 * k, long = longest * 1.03 + lineKey + 26 * k > boxed, onLeft = sideLegend === 'left';
+    const box = share => {
+      const width = long ? Math.max(boxed, Math.min(need, frameW * share)) : boxed;
+      const lines = long ? Math.max(...names.map(name => legendNameLines(name, width - lineKey - 26 * k, text => measure(text, fontPx)))) : 1;
+      return {width, height: names.length * Math.max(1.5, lines > 1 ? lines * 1.25 : 0) * fontPx};
+    };
+    const {width, height: rows} = [0.5, 0.55].map(box).find(({height}) => height <= frameH - top) ?? box(0.6), height = Math.min(rows, frameH - top);
+    const left = onLeft ? Math.max(0, key - 6.5 * k - slack / 2) : Math.min(key - 6.5 * k - slack / 2, frameW - width);
+    // The plot ends where such a box starts (a line's entry can be wider than the preview's legend too). At the left it moves by what the box
+    // is wider than the preview's legend, so the axis labels keep their room.
+    const plot = layerXml.layout.plot, end = left - (long ? fontPx * 0.4 : 0), moved = long || lineKey ? Math.max(0, left + width - key - drawn) / frameW : 0;
+    if (onLeft && moved) Object.assign(plot, {x: Number((plot.x + moved).toFixed(4)), w: Number(Math.max(0.1, plot.w - moved).toFixed(4))});
+    if (!onLeft && (lineKey || long) && (plot.x + plot.w) * frameW > end) plot.w = Number(Math.max(0.1, end / frameW - plot.x).toFixed(4));
+    // Under its own plot PowerPoint makes room for the category names; under this fixed one it slants, cuts or drops them. They are written
+    // as the preview sets them.
+    if (previewed && chartData.barDir !== 'bar') {
+      categoryNames = categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context, options});
+      if (categoryNames) plot.h = categoryNames.height;
+    }
+    layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
+  }
+  // A combo chart, and a chart on an invisible offset, with an authored side legend: the preview's box for its series alone.
+  else if (chartData.type === 'bar' && !circular && ['left', 'right'].includes(chart?.legend) && layerXml.layout.plot?.target === 'inner' && context.direction !== 'rtl' && chartData.series.length >= 2) {
     const frameW = region.w * 96, frameH = region.h * 96, fontPx = textSize / 75, pad = 10 * scale, k = fontPx / 20;
     const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
     const names = chartData.series.map(entry => String(entry.name ?? ''));
     const nameWidth = Math.min(Math.max(0, ...names.map(name => measure(name, fontPx))), frameW * 0.45 - fontPx * 1.5);
     const drawn = Math.min(frameW * 0.45, fontPx * 0.6 + fontPx * 0.4 + nameWidth + fontPx * 0.5), height = names.length * fontPx * 1.5;
     const key = chart.legend === 'left' ? pad : frameW - pad - drawn;
-    // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
-    // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
     // A combo chart's keys are as wide as its line's, 26 px at every text size, 5 px inside the entry and 4 px before the name: an entry needs
     // 1.0115 x the name and 36 px (PowerPoint 16.0 build 20625). In the narrower box a name was broken and the next one left out.
     const [before, room] = chartData.combo ? [5, 38] : [6.5 * k, 26 * k];
@@ -5283,19 +5443,26 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     const width = Math.min(frameW, nameWidth * (chartData.combo ? 1.0115 : 1) + room + slack), left = Math.max(0, Math.min(key - before - slack / 2, frameW - width));
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
+  // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
+  // Names that stand upright keep it. So does a chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
+  const flatNames = !(chart?.legend === 'none' && !chartOptions.dataLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
+    && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
+  if (flatNames) layerXml.layout.nameGap = 0;
+  // Without a full data record the import could not give the whole names back: then they are written whole.
+  if (categoryNames?.shown && context.dataRecords && context.provenanceMode === 'full') {
+    layerXml.layout.names = categoryNames.shown;
+    recordPayloadData(context, objectName, 'chart', presentation, path, undefined, {fallback: true});
+  }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
+  if (chartData.type === 'area' && chartOptions.dataLabels && layerXml.layout.plot?.target === 'inner') context.chartHeadings.get(objectName).areaLabels = areaLabels(chart, chartData, chartOptions.dataLabels, layerXml.layout.plot, region, layer?.stack?.edge === true, chartLayout?.valueAxis, textSize, {context, options, presentation});
   if (chartData.spec.bubble) context.chartHeadings.get(objectName).bubbleScale = bubbleScale(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
-  // A scatter chart's X values and a stack's invisible offset are not legend entries.
-  const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
   const chartOptionsXml = {
     objectName,
     x: region.x,
     y: region.y,
     w: region.w,
     h: region.h,
-    // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
-    // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
-    showLegend: !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || plottedCount > 1),
+    showLegend,
     ...classicChartOptions(chartOptions, {labelColor, font: context.fonts.body, textSize}),
     showTitle: false,
     chartColors,
@@ -5304,6 +5471,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     plotArea: {fill:{color:null}},
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
+    ...(categoryNames ? {catAxisLabelAngle: categoryNames.angle, catAxisLabelEvery: categoryNames.every} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,
@@ -5397,7 +5565,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   const referenceLines=layer?.references?.lines??[];
   if(referenceLines.some(l=>!l.native))options.onDiagnostic?.({code:'chart-reference-overlay',path,message:'Horizontal bars and singleton categories use explicit full-plot line/text overlays. These editable shapes do not follow independent chart moves or data/axis edits; edited or uncertain bindings import as visible ordinary shapes.'});
-  const refInfo=referenceLines.length?{key:objectName,lines:referenceLines,primaryCount:chartData.series.length,...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
+  const platedLabels = referenceLines.some(line => line.native && line.strokeWidth > 0) && !bands ? crossedLabels(chart, chartData, chartOptions.dataLabels, referenceLines, layerXml.layout.plot, region, chartLayout, textSize, {scale, context, options, presentation}) : undefined;
+  const refInfo=referenceLines.length?{key:objectName,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
   if(refInfo&&!referenceLines.some(l=>l.native))assertReferenceExportBudget(chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',multiAxisOverlays:chartData.combo?.some(entry=>entry.axis==='secondary')??false});
   if(refInfo)context.chartHeadings.get(objectName).references=refInfo;
   const comboArgs=chartData.combo?.length&&chartData.combo.length===chartData.series.length?comboChart(chartData,chartOptionsXml,{palette,chartOptions,labelColor,font:context.fonts.body,textSize}):undefined;
@@ -7638,7 +7807,7 @@ async function normalizePptxZip(entries, context) {
       // 0.38: a bubble chart's or connected scatter's labels name their points (src/chart-xy.js); every other chart keeps applyDataLabels.
       const {xy}=context.chartHeadings.get(name);
       if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,labeled:context.chartHeadings.get(name).labeled,...(spec?.bubble?{sizes:xy.sizes}:{})}));
-      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
+      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{areaLabels:context.chartHeadings.get(name).areaLabels,resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
       // 0.38: a plain scatter's dataLabels.marks 'highlighted': the labels of the points the highlight does not name are deleted (src/chart-xy.js).
       if(!xy&&chartOptions?.dataLabels&&context.chartHeadings.get(name).labeled)entries[chartPart]=encodeText(deleteUnmarkedLabels(decodeText(entries[chartPart]),{labeled:context.chartHeadings.get(name).labeled,points:pointCount}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.
