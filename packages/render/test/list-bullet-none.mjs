@@ -26,6 +26,10 @@ assert.ok(textX(bulleted, 'Clear scope') - left > 30, 'the bulleted label sits a
 const fromSlide = toSvg(deck({}, { design: { list: { bullet: 'none' } } }), 1);
 assert.deepEqual(markers(fromSlide), []);
 
+// A blank entry keeps its room and has no bullet, as in PowerPoint.
+const blank = { design: { list: { style: 'stack' } }, slides: [{ title: 'Pillars', items: ['Clear scope', '', 'Consistent measures'] }] };
+assert.deepEqual(markers(toSvg(blank, 1)), ['•', '•']);
+
 // Numbers are not bullets: numbering wins over none.
 const numbered = toSvg(deck({ list: { bullet: 'none' } }, { numbering: 'arabic' }), 1);
 assert.deepEqual(markers(numbered), ['1.', '2.']);

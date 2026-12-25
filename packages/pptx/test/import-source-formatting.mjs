@@ -14,6 +14,7 @@ const shape = (paragraphs, [x, y, w, h], {ph = '', list = '', style = '', fill =
   <p:txBody><a:bodyPr wrap="square"/><a:lstStyle>${list}</a:lstStyle>${(typeof paragraphs === 'string' ? [[[paragraphs]]] : paragraphs).map(runs => `<a:p>${pPr}${runs.map(([words, attributes = '', children = '']) =>
     `<a:r><a:rPr lang="en-US"${attributes}>${children}</a:rPr><a:t>${words}</a:t></a:r>`).join('')}</a:p>`).join('')}</p:txBody></p:sp>`;
 const TITLE = '<p:ph type="title"/>', HEAD = [100, 40, 1000, 120], BODY = [100, 220, 1000, 200], LOW = [100, 460, 1000, 160];
+const BULLET = '<a:pPr marL="285750" indent="-285750"><a:buChar char="&#8226;"/></a:pPr>';
 const level = (attributes, run, children = '') => `<a:lvl1pPr${attributes}><a:defRPr${run}>${children}</a:defRPr></a:lvl1pPr>`;
 const color = hex => `<a:solidFill><a:srgbClr val="${hex}"/></a:solidFill>`;
 
@@ -56,8 +57,8 @@ const composedTitle = (deck, index) => {
     shape([[['Big ', ' sz="4400"'], ['small']]], HEAD, {ph: TITLE}) + shape([[['Own', ' sz="1400" b="0"', color('117733')], [' given']]], BODY, {list: level(' algn="r"', ' sz="2000" b="1" i="1"', color('AA3300'))}),
     // A paragraph's own alignment wins over the master's; two paragraphs with one look are one run.
     shape([[['Left']]], HEAD, {ph: TITLE, pPr: '<a:pPr algn="l"/>'}) + shape([[['One']], [['Two']]], BODY, {list: level(' algn="ctr"', ' sz="1600"')}),
-    // Objects that overlap: a standard layout, so its sizes too.
-    shape('Heading', HEAD, {ph: TITLE}) + shape('Under', BODY) + shape('Over', [200, 250, 200, 60], {list: level('', ' sz="900"')}),
+    // Lists that overlap: a standard layout, so its sizes too.
+    shape('Heading', HEAD, {ph: TITLE}) + shape([[['Under']], [['Again']]], [100, 200, 200, 80], {pPr: BULLET}) + shape([[['Over']], [['Too']]], [110, 205, 200, 60], {pPr: BULLET, list: level('', ' sz="900"')}),
   ];
   const bytes = await deckOf(slides, {titleStyle, fonts, background: 'FFFFFF'});
   const {deck, lost} = await open(bytes);

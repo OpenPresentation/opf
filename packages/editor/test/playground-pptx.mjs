@@ -168,7 +168,8 @@ try {
   await page.getByLabel('Import as', { exact: true }).selectOption('replace');
   await page.waitForFunction(() => !document.querySelector('#import-apply').disabled || document.querySelector('#import-error').textContent, undefined, { timeout: 60000 });
   assert.equal(await page.locator('#import-error').innerText(), '');
-  await page.locator('#import-apply').click();
+  // Opening a document of over 20 MB takes about 10 s here and three times that on a slow macOS runner; the click waits for it.
+  await page.locator('#import-apply').click({ timeout: 90000 });
   assert.deepEqual(await source(), imageOpf);
   await button('Undo').click();
   assert.deepEqual(await source(), imported);

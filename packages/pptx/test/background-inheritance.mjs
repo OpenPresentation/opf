@@ -56,7 +56,8 @@ await check(p=>bg(p,master,scheme('bg1')),undefined);
 await check(p=>{bg(p,master,scheme('bg1'));edit(p,master,x=>x.replace(/(<p:clrMap [^>]*)bg1="\w+"/,'$1bg1="accent1"'));},{type:'solid',color:'#123456'});
 await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');edit(p,slide,x=>x.replace(/<p:clrMapOvr>.*?<\/p:clrMapOvr>/s,''));},{type:'solid',color:'#123456'});
 await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'override','accent2');},{type:'solid',color:'#ABCDEF'});
-await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'master');},undefined);
+// <a:masterClrMapping/> on a slide states no map of its own, so the layout's override still holds, as PowerPoint draws it (LH-96 writes for that).
+await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'master');},{type:'solid',color:'#123456'});
 
 const fillList = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:gradFill><a:gsLst><a:gs pos="0"><a:schemeClr val="accent1"/></a:gs><a:gs pos="100000"><a:schemeClr val="accent2"/></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill><a:solidFill><a:srgbClr val="13579B"/></a:solidFill>';
 const setStyles = p => edit(p,theme,x=>x.replace(/<a:fillStyleLst>.*?<\/a:fillStyleLst>/s,`<a:fillStyleLst>${fillList}</a:fillStyleLst>`).replace(/<a:bgFillStyleLst>.*?<\/a:bgFillStyleLst>/s,`<a:bgFillStyleLst>${fillList}</a:bgFillStyleLst>`));

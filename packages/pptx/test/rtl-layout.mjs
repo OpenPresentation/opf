@@ -131,8 +131,9 @@ const rtl = await read(deck('ar')), ltr = await read(deck('en'));
   // Text content is preserved exactly.
   const joined = nested.runs.map(run => run.text).join('');
   assert.equal(joined, 'العنصر الثاني: v2.0 و PowerPoint 365');
-  // In a left-to-right deck the Arabic phrases are the runs of their own (opf#1672), and the text is the same.
-  assert.deepEqual(shapes(ltr.xml, 1).map(shape => shape.runs.map(run => run.text).join('')).filter(text => text.includes('v2.0')), [joined]);
+  // In a left-to-right deck the Arabic phrases are the runs of their own (opf#1672), and the text is the same after the
+  // left-to-right mark that keeps a line starting with Arabic from turning around in Keynote; the import leaves the mark out.
+  assert.deepEqual(shapes(ltr.xml, 1).map(shape => shape.runs.map(run => run.text).join('')).filter(text => text.includes('v2.0')), ['\u200E' + joined]);
 }
 
 // Master default levels start right-to-left and start at the right edge.

@@ -1,5 +1,6 @@
 import { XMLParser } from './xml.js';
 import { withDisplayedNumbers } from './numbered-list.js';
+import { withoutLineMarks } from './line-mark.js';
 import { unbindNoBreak } from '@openpresentation/opf/composition';
 
 // Native shape tags are standard PresentationML customer data. Uppercase hex
@@ -129,7 +130,7 @@ const orderedShapes = tree => [...children(tree,'p:sp'),...children(tree,'p:grpS
 // object groups all a:r before a:fld and cannot represent their original order.
 export function nativeShapeParagraphs(xml, rootElement = 'p:sld') {
   const reader = rootElement === 'p:notes' ? orderedNotes : ordered;
-  const root = children(reader.parse(xml),rootElement)[0];
+  const root = children(reader.parse(withoutLineMarks(xml)),rootElement)[0];
   const tree = children(children(root,'p:cSld')[0],'p:spTree')[0];
   return orderedShapes(tree).map(shape=>children(children(shape,'p:txBody')[0],'a:p').map(paragraph=>{
     let text = '', maxFontSize = 0, bullet = false, level = 0, math = null, autoNum;

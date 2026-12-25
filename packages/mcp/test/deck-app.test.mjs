@@ -210,7 +210,7 @@ describe("the deck view", () => {
 		const entry = tools.find((tool) => tool.name === "open_editor");
 		assert.deepEqual(entry._meta, { ui: { resourceUri: DECK_APP_URI }, "ui/resourceUri": DECK_APP_URI, "openai/ui": { entrypoints: [{ type: "global" }] } });
 		assert.equal(entry._meta.ui.visibility, undefined, "visible to the model");
-		assert.equal(entry.title, "OpenPresentation");
+		assert.equal(entry.title, "OPF editor");
 		assert.equal(entry.inputSchema.type, "object");
 		assert.equal(entry.inputSchema.required, undefined, "every input is optional");
 		assert.deepEqual(Object.keys(entry.inputSchema.properties).sort(), ["example", "session", "title"]);

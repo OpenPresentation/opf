@@ -316,9 +316,8 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   checked++;
 }
 
-// ---- 7. Third-party masters. A picture or text on a master PowerPoint (or another tool) wrote is template decoration: the importer
-// does not read master or layout shapes without OPF provenance, so it is neither slide content nor header/footer furniture (as before
-// RR-72). The same holds for an export without provenance: its master furniture is not read back.
+// ---- 7. Third-party masters. A picture or text on a master PowerPoint (or another tool) wrote is template decoration: neither slide
+// content nor header/footer furniture (as before RR-72). It imports as `design.decoration` (FR-26). The same holds for an export without provenance.
 {
   const native = new PptxGenJS();
   native.defineSlideMaster({title: 'BRANDED', objects: [{image: {x: .3, y: 6.8, w: .5, h: .5, data: uri(bytes.square)}}, {text: {text: 'Template footer', options: {x: 1, y: 6.9, w: 4, h: .3, fontSize: 10}}}]});
@@ -328,8 +327,10 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   assert.ok(Object.keys(foreignEntries).some(path => /^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(path) && /<p:pic>/.test(text(foreignEntries, path))), 'the fixture has a master picture');
   const {imported, reports} = await read(foreign);
   assert.equal(imported.design?.header, undefined); assert.equal(imported.design?.footer, undefined);
-  assert.ok(!JSON.stringify(imported).includes('data:image/png'), 'the master picture is not imported');
-  assert.ok(!JSON.stringify(imported).includes('Template footer'), 'nor the master text');
+  assert.equal(imported.design.decoration.length, 2);
+  assert.match(imported.design.decoration[0].image.src, /^data:image\/png;base64,/, 'the master picture is decoration');
+  assert.match(JSON.stringify(imported.design.decoration[1].text), /Template footer/, 'and so is the master text');
+  assert.doesNotMatch(JSON.stringify(imported.slides), /data:image|Template footer/, 'neither is slide content');
   assert.deepEqual(imported.slides.map(slide => slide.title.map(run => run.text).join('')), ['First', 'Second']);
   assert.deepEqual(reports.filter(item => /furniture/.test(item.code)), []);
   // An OPF export with every tag removed is a plain PowerPoint file: the same rule. (Furniture tags are written whatever the
@@ -345,8 +346,9 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
     /^ppt\/(?:slides|slideLayouts|slideMasters)\/_rels\//.test(path) ? enc.encode(dec.decode(data).replace(/<Relationship [^>]*relationships\/tags"[^>]*\/>/g, '')) :
     path === '[Content_Types].xml' ? enc.encode(dec.decode(data).replace(/<Override PartName="\/ppt\/tags\/[^>]*\/>/g, '')) : data])));
   const plain = await read(untagged);
-  assert.ok(!JSON.stringify(plain.imported).includes('data:image/png'), 'the master logo of a plain file is not imported');
-  assert.ok(!JSON.stringify(plain.imported).includes('Board review'), 'nor its master header text');
+  assert.match(JSON.stringify(plain.imported.design.decoration), /data:image\/png/, 'the master logo of a plain file is decoration');
+  assert.match(JSON.stringify(plain.imported.design.decoration), /Board review/, 'and so is its master header text');
+  assert.equal(plain.imported.design.header, undefined);
   assert.deepEqual(plain.imported.design.footer, {center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}, 'the native placeholders still import');
   checked++;
 }
