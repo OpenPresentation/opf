@@ -713,7 +713,7 @@
           },
           {
             "image": {
-              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg=="
+              "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII="
             },
             "x": 0.86,
             "y": 0.04,
@@ -727,7 +727,7 @@
       "shapes": [
         {
           "image": {
-            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==",
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
             "alt": "Two color fields, filling the frame"
           },
           "x": 0.06,
@@ -742,7 +742,7 @@
         },
         {
           "image": {
-            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==",
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
             "alt": "Two color fields, stretched"
           },
           "x": 0.3,
@@ -754,7 +754,7 @@
         },
         {
           "image": {
-            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==",
+            "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAIAAAAt/+nTAAAAPklEQVR42u3PMQ0AMAgAMJzsxd2MzOk+FKCBg69JDTTO/avq5aoQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEJhq4YJ8taJq6+UAAAAASUVORK5CYII=",
             "alt": "Two color fields, recolored"
           },
           "x": 0.54,

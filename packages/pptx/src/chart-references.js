@@ -127,13 +127,27 @@ export function referenceChartTypes(base, series, lines, options) {
   return types;
 }
 /**
- * A series' labels outside its marks on a fill of the chart's surface: a reference line that runs through a value stops at it. PowerPoint
- * draws every label above every series, the helper lines included. Labels inside their marks keep no fill.
+ * A series' labels that a reference line runs through (`crossed`, from a label position to point indexes) on a fill of the chart's surface, so
+ * the line stops at them. PowerPoint draws every label above every series, the helper lines included. The other labels keep no fill: it would
+ * be a box over the data line or a gradient. Labels inside their marks never get one.
  */
-function plateLabels(ser, surface) {
-  if (!surface) return ser;
-  return ser.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, (labels) => /<c:dLblPos val="(?:outEnd|t|b|l|r)"\/>/.test(labels) && !/<c:dLblPos val="(?:ctr|inEnd|inBase)"\/>/.test(labels)
-    ? labels.replace(/<c:spPr>\s*<a:noFill\/>/g, `<c:spPr><a:solidFill><a:srgbClr val="${surface}"/></a:solidFill>`) : labels);
+function plateLabels(ser, surface, crossed) {
+  if (!surface || !crossed) return ser;
+  const fill = `<c:spPr><a:solidFill><a:srgbClr val="${surface}"/></a:solidFill>`, plated = (xml) => xml.replace(/<c:spPr>\s*<a:noFill\/>/, fill);
+  const placeOf = (xml) => /<c:dLblPos val="(outEnd|t|b|l|r)"\/>/.exec(xml)?.[1];
+  return ser.replace(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/, (block, inner) => {
+    const entries = new Map([...inner.matchAll(/<c:dLbl>\s*<c:idx val="(\d+)"\/>[\s\S]*?<\/c:dLbl>/g)].map(([xml, index]) => [Number(index), xml]));
+    const group = inner.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, ''), place = placeOf(group), shown = /<c:show(?:Val|CatName|SerName|Percent) val="1"\/>/;
+    for (const [index, xml] of entries) {
+      const own = placeOf(xml);
+      if (own && shown.test(xml) && crossed(own).includes(index)) entries.set(index, plated(xml));
+    }
+    if (place && shown.test(group)) for (const index of crossed(place)) {
+      // CT_DLbl: the group's own format, paint, text, place and flags for this one point; c:showLeaderLines belongs to the group alone.
+      if (!entries.has(index)) entries.set(index, `<c:dLbl><c:idx val="${index}"/>${plated(group.replace(/<c:showLeaderLines\b[^>]*\/>|<c:leaderLines>[\s\S]*?<\/c:leaderLines>|<c:extLst>[\s\S]*?<\/c:extLst>/g, ''))}</c:dLbl>`);
+    }
+    return `<c:dLbls>${[...entries].sort(([a], [b]) => a - b).map(([, xml]) => xml).join('')}${group}</c:dLbls>`;
+  });
 }
 /** Patch only generated helper series after ordinary chart formatting; never modify the package writer. */
 export function applyReferenceSeries(xml, info, binding) {
@@ -144,7 +158,7 @@ export function applyReferenceSeries(xml, info, binding) {
   let out = applyComboConstruct(xml).replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (ser) => {
     const index = ordinal++ - info.primaryCount;
     // FR-07: a chart's band series follow its helpers (src/chart-bands.js rewrites them afterwards).
-    if (index < 0) return info.bandCount ? ser : plateLabels(ser, info.surface);
+    if (index < 0) return info.bandCount ? ser : plateLabels(ser, info.surface, info.platedLabels?.[index + info.primaryCount]);
     if (index >= ordered.length && index < ordered.length + (info.bandCount ?? 0)) return ser;
     const line = ordered[index];
     if (!line) throw Error('Unexpected reference helper series.');

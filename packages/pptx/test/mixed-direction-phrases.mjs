@@ -69,4 +69,14 @@ for (const [provenance, language] of [['full', 'en-US'], ['full', undefined], [f
   assert.equal((await fromPptx(zipSync(files), options)).slides[0].blocks[0].items[0], 'Haifa says ערב טוב today');
 }
 
+// Keynote guesses a line's direction from its first letter: a line that starts with a phrase begins with a left-to-right mark, any other
+// line does not. The import drops the exporter's mark and keeps the author's own.
+{
+  const mark = '\u200E', texts = ['שה-Dock Scheduler הראה.', '12 خطة, and', 'calls it שלום, and', mark + 'שלום there'];
+  const bytes = await toPptx({name: 'mark', language: 'en-US', slides: [{title: 'Marks', blocks: [{items: texts}]}]}, options), written = paragraphs(xmlOf(bytes)).map(({runs}) => runs.map(run => run[2]).join(''));
+  assert.deepEqual(texts.map(text => written.includes(text)), [false, false, true, true]);
+  assert.ok(written.includes(mark + texts[0]) && written.includes('12 ' + mark + 'خطة, and'));
+  assert.deepEqual((await fromPptx(bytes, options)).slides[0].blocks[0].items, texts);
+}
+
 console.log('Mixed-direction phrases: a stated direction, a run for each Hebrew or Arabic phrase, and the same deck back.');

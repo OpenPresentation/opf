@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.38.2 (2026-12-25)
+
+- A change to how an existing record looks, such as a color scheme with clearer chart colors, can now ship in any release, a patch too. The release notes name every record that looks different. Removing a record still needs a minor release.
+- Four color schemes give their third color a hue or lightness that stands apart from the first two, so a chart with three series reads: Corporate Blue, Forest Green, Slate Gray and Steel Blue. Each scheme keeps the same six accents in another order (output-changing where a slide uses the moved ones).
+  Drawing change (existing records that draw differently or are gone): `colorSchemes:corporate-blue`, `colorSchemes:forest-green`, `colorSchemes:slate-gray`, `colorSchemes:steel-blue`.
+
 ## 0.38.1 (2026-12-24)
 
 - Tabler outline 3.60.0 (was 3.51.0) adds 468 icons, 5,701 in all. Every earlier name stays, and 21 icons are redrawn: `align-justified`, `barcode`, `barcode-off`, `bike-off`, `blind`, `dumbbell`, `fall`, `gymnastics`, `massage`, `old`, `pencil-ruler`, `physiotherapist`, `pray`, `scuba-diving`, `snowboarding`, `stretching`, `swimming`, `treadmill`, `trekking`, `unlink` and `walk`.
