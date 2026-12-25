@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.38.4 (2026-12-25)
+
+- Very long texts, very large list levels, documents with many mistakes, and unusual SVG pictures and PowerPoint files take time in proportion to their size to check, draw and import. Ordinary decks draw and export as before.
+
 ## 0.38.3 (2026-12-25)
 
 - Very long or malformed values in SVG pictures, footers and imported files are read in one pass, so they no longer slow down checking, drawing or exporting a deck.
