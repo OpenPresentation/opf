@@ -86,6 +86,13 @@ try{
   assert.equal(await realpath(path.join(fixture,alias)),await realpath(path.join(installed,'dist')));
  }
  const tests=[];
+ // Both sites depend on the Studio subpaths. A missing export or omitted
+ // runtime module must fail here even when relative workspace imports pass.
+ {
+  const file='studio-consumer.mjs',entry=path.join(fixture,'test',file);
+  const output=execFileSync(process.execPath,[entry,'--export-all'],{cwd:consumer,encoding:'utf8'});
+  process.stdout.write(output);tests.push({file,fixtureSha256:hash(await readFile(entry)),output:output.trim()});
+ }
  for(const file of ['json-source.mjs','json-options.mjs']){
   const output=execFileSync(process.execPath,[path.join(fixture,'test',file)],{cwd:consumer,encoding:'utf8'});
   process.stdout.write(output);tests.push({file,fixtureSha256:hash(await readFile(path.join(fixture,'test',file))),output:output.trim()});

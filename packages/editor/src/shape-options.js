@@ -19,6 +19,7 @@ const INDEX = /^(0|[1-9][0-9]*)$/;
 /** The keys an overlay connector shares with a shape (PartB: a connector has its own line, accessibility keys and `connector`, nothing else). */
 export const CONNECTOR_PROPERTY_KEYS = Object.freeze(["stroke", "alt", "decorative", "hidden", "adjust"]);
 const CONNECTOR_PATH = /^slides\.(0|[1-9][0-9]*)\.shapes\.(0|[1-9][0-9]*)$/;
+const DECORATION_PATH = /^(?:slides\.(?:0|[1-9]\d*)\.)?design\.decoration\.(?:0|[1-9]\d*)$/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const bad = (message, details) => fail("invalid-shape", message, details);
 
@@ -127,6 +128,13 @@ function requireShape(presentation, path, fields) {
     parts = splitOpfPath(path);
   } catch {
     parts = [];
+  }
+  // A shape drawn behind every slide (design.decoration) is edited by its path; it is never a selected block.
+  const start = parts[0] === "slides" ? 2 : 0;
+  const decorationPath = parts.slice(0, start + 3).join(".");
+  const decoration = DECORATION_PATH.test(decorationPath) ? getValueAtPath(presentation, parts.slice(0, start + 3)) : undefined;
+  if (isObject(decoration) && isShapeBlock(decoration)) {
+    return { path: decorationPath, explicit: true, overlay: true, preset: decoration.shape, custom: decoration.shape === undefined, block: structuredClone(decoration) };
   }
   const connectorPath = parts.slice(0, 4).join(".");
   const entry = CONNECTOR_PATH.test(connectorPath) ? getValueAtPath(presentation, parts.slice(0, 4)) : undefined;

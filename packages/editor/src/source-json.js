@@ -66,11 +66,13 @@ export function skeleton(root, path, skip) {
       const out = {};
       for (const property of node.children ?? []) {
         const key = property.children?.[0]?.value, value = property.children?.[1];
-        if (typeof key !== "string" || !value) continue;
+        if (typeof key !== "string") continue;
         if (rest.length && String(key) === String(rest[0])) {
-          if (rest.length === 1 && skip) continue;
-          out[key] = build(value, rest.slice(1), skip);
-        } else out[key] = key === "catalogs" && rest.length === 0 ? getNodeValue(value) : shallow(value);
+          // Keep the key even when its value is unfinished. In a union such
+          // as an error amount, "column" selects another branch than "percent".
+          if (rest.length === 1 && skip) out[key] = undefined;
+          else if (value) out[key] = build(value, rest.slice(1), skip);
+        } else if (value) out[key] = key === "catalogs" && rest.length === 0 ? getNodeValue(value) : shallow(value);
       }
       return out;
     }

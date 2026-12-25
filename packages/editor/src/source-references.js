@@ -17,7 +17,8 @@ export const REFERENCE_RULES = Object.freeze([
   { kind: "dataset", definitions: ["DatasetId"], keys: [], phrases: [] },
   // FR-04: a string `datasource` of a dataset or of inline chart data is the id of an entry of the root `datasources`.
   { kind: "datasource", definitions: ["DataSourceId", "DataSourceChoice"], keys: [], phrases: [] },
-  { kind: "datasetColumn", definitions: ["DatasetFields"], keys: ["category", "x", "series", "lineSeries", "secondaryAxis", "field"], phrases: ["column"], item: true },
+  { kind: "datasetColumn", definitions: ["DatasetFields"], keys: ["category", "x", "series", "target", "size", "offset", "levels", "column", "lineSeries", "secondaryAxis", "field"], phrases: ["column"], item: true },
+  { kind: "chartCategory", definitions: [], keys: ["categories"], phrases: ["row labels"], item: true },
   { kind: "cite", definitions: [], keys: ["cite"], phrases: ["references"], item: true },
   { kind: "beat", definitions: [], keys: ["beat"], phrases: ["narrative"], item: true },
   { kind: "region", definitions: [], keys: ["region"], phrases: ["a region of that layout"] },
@@ -173,7 +174,12 @@ export function columnSourceFor(site, read) {
     const direct = read([...owner, "dataset"]);
     if (typeof direct === "string") return { dataset: direct };
     const via = read([...owner, "data", "dataset"]);
-    if (typeof via === "string") return { dataset: via };
+    if (typeof via === "string") {
+      // Chart mappings see the projected columns. The data.fields list
+      // itself is handled above and can still pick any original column.
+      const fields = read([...owner, "data", "fields"]);
+      return Array.isArray(fields) ? { dataset: via, fields } : { dataset: via };
+    }
     const inline = read([...owner, "data", "columns"]);
     if (Array.isArray(inline)) return { inline: inline.map(columnName).filter(Boolean) };
   }

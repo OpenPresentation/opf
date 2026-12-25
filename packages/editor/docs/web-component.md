@@ -144,6 +144,7 @@ el.addEventListener("opf-slide", ({ detail }) => console.log(detail.index, detai
 | `opf-fonts`, `opf-geometry`, `opf-sync`, `opf-render` | font loading state; the slide's size; after every update; a slide was drawn |
 | `opf-draft`, `opf-commit`, `opf-cancel` | an inline canvas edit and its end |
 | `opf-status` | a message for the status line |
+| `opf-read-only` | the editor switched between editable and read-only modes (`{ readOnly }`) |
 | `opf-error` | `{ error, message, ... }`; see [Errors](#errors) |
 | `opf-kept`, `opf-rename`, `opf-export` | the source was copied or downloaded; the file was renamed; an export finished |
 | `opf-persistence`, `opf-review`, `opf-review-goto`, `opf-review-focus` | autosave status; Review counts and its go-to and focus requests |

@@ -10,7 +10,8 @@ const mark = (name) => checks.push(name);
 const reactEntry = `
   import * as React from 'react';
   import { createRoot } from 'react-dom/client';
-  window.R = { React, createRoot, version: React.version };
+  import { OpfObjectStudio, OpfStudioPanel } from './src/object-studio-react.js';
+  window.R = { React, createRoot, OpfObjectStudio, OpfStudioPanel, version: React.version };
 `;
 
 async function run(label, alias, expectedMajor) {
@@ -90,6 +91,59 @@ async function run(label, alias, expectedMajor) {
     assert.deepEqual(after, baseline, 'unmount leaves no Studio, listener or observer');
     assert.equal(await ev(() => window.created[0].destroyed), true);
     mark(`${label}: unmount destroys the Studio and leaves nothing behind`);
+    await ev((documentCopy) => {
+      const { React, createRoot, OpfObjectStudio, OpfStudioPanel } = window.R;
+      const h = React.createElement;
+      const target = document.body.appendChild(document.createElement('div'));
+      const app = createRoot(target);
+      window.owned = React.createRef();
+      window.shared = React.createRef();
+      window.readyCount = 0;
+      window.changes = [];
+      function App({ panel, readOnly, revision }) {
+        const [editor, setEditor] = React.useState(null);
+        return h(React.Fragment, null,
+          h(OpfObjectStudio, {
+            ref: window.owned, id: 'full', kind: 'chart', readOnly, fonts: window.fonts,
+            catalogs: [window.opfWs.gallery], examples: [{ label: 'Chart', document: documentCopy }],
+            onReady: ({ editor }) => { window.readyCount++; setEditor(editor); },
+            onChange: ({ document }) => window.changes.push([revision, document.slides[0].blocks[0].chart.legend]),
+          }),
+          panel && h(OpfStudioPanel, { ref: window.shared, editor, id: 'controls', kind: panel }));
+      }
+      window.show = (panel, readOnly = false, revision = 0) =>
+        app.render(h(React.StrictMode, null, h(App, { panel, readOnly, revision })));
+      window.closeApp = () => app.unmount();
+      window.show('chart');
+    }, { ...studioDeck(), slides: studioDeck().slides.slice(-1) });
+    const legend = id => page.locator('#' + id + ' select[data-studio-field=Legend]');
+    await page.locator('#controls select[data-studio-field=Object]').selectOption('slides.0.blocks.0.chart', { timeout: 10000 });
+    await legend('controls').waitFor({ timeout: 10000 });
+    await page.locator('#full .opf-canvas-preview svg').first().waitFor({ timeout: 10000 });
+    await page.waitForFunction(() => window.shared.current && window.owned.current);
+    assert.equal(await ev(() => {
+      window.borrowed = window.shared.current.editor;
+      return window.owned.current.editor === window.borrowed && window.readyCount === 1;
+    }), true);
+    await ev(() => window.show('table', false, 1));
+    await page.locator('#controls section[aria-label="Table controls"]').waitFor();
+    await ev(() => window.show('chart', false, 2));
+    await legend('controls').selectOption('left');
+    assert.equal(await legend('full').inputValue(), 'left');
+    assert.deepEqual(await ev(() => window.changes.at(-1)), [2, 'left']);
+    await ev(() => window.show('chart', true));
+    await legend('full').waitFor({ state: 'detached' });
+    assert.equal(await legend('controls').count(), 0);
+    await ev(() => window.show(null));
+    await legend('full').waitFor();
+    assert.equal(await legend('full').inputValue(), 'left');
+    assert.equal(await ev(() => window.shared.current === null && window.readyCount === 1 && !window.borrowed.destroyed), true);
+    await ev(() => window.borrowed.undo());
+    assert.equal(await ev(() => window.borrowed.session.canUndo), false);
+    assert.equal(await ev(() => window.borrowed.getDocument().slides[0].blocks[0].chart.legend), undefined);
+    await ev(() => window.closeApp());
+    assert.equal(await ev(() => window.borrowed.destroyed && window.owned.current === null), true);
+    mark(`${label}: standalone Chart Studio shares a draft with switchable panels, honors read-only and the latest callback, and owns cleanup`);
     const warnings = errors.filter((text) => !/Download the React DevTools/.test(text));
     assert.deepEqual(warnings, [], 'no React warning or page error');
   } finally {
