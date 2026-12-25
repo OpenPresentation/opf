@@ -757,7 +757,7 @@
           "y": 0.22,
           "width": 0.96,
           "height": 0.7,
-          "fill": "surface",
+          "fill": "light2",
           "stroke": "none",
           "adjust": {
             "adj": 0.06

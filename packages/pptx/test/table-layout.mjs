@@ -96,7 +96,11 @@ for (const align of ['start', 'center', 'end']) {
         assert.ok(find(pPr, 'a:spcPts').length, 'Native cell must carry measured line spacing');
         assert.equal(Number(find(pPr, 'a:spcPts')[0]['@_val']), Math.round(expectedSize * 1.22 * 75), 'Native line spacing matches measured lines');
         const margins = cell['a:tcPr'];
-        assert.equal(Number(margins['@_marL']), 10 * scale * 9525);
+        // opf#1916: a line that fills its cell takes at most TABLE_LINE_ROOM (0.09) of its size from the margins its text does not stand against.
+        const [left, right] = ['@_marL', '@_marR'].map(side => 10 * scale - Number(margins[side]) / 9525), given = left + right;
+        assert.ok(left > -.01 && right > -.01 && given <= .09 * expectedSize + .02, `${path} gives at most the line's room`);
+        if (align === 'center') assert.ok(Math.abs(left - right) < .01, 'Centered text keeps its middle');
+        else assert.ok(Math.abs(align === 'start' ? left : right) < .01, 'The margin the text stands against is the preview\'s');
         assert.equal(Number(margins['@_marT']), 6 * scale * 9525); // DD-23: even insets (TABLE_CELL_PADDING)
         if (expectedSize < 15 * scale) shrunk++;
         checked++;

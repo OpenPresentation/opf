@@ -3590,7 +3590,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const display=LONE_DISPLAY_SIZES[role];
     if ((options.growth??1)<=1||role!=='label'&&role!=='description') return display;
     const plain=LONE_PLAIN_SIZES[role],style=resolveTextStyle({fontFamily:options.fontFamilies?.body??'sans-serif',fontWeight:role==='label'?500:400,italic:false,path:options.path??'metric'},options.textMeasurement);
-    const width=textWidthMeasurer(style,options.textMeasurement)(text,plain*scale);
+    const measureLine=textWidthMeasurer(style,options.textMeasurement),width=Math.max(...text.split(/\r\n|\r|\n/).map(line=>line?measureLine(line.replace(/\t/g,'    '),plain*scale):0));
     return width>0?Math.max(plain,Math.min(display,Math.floor(plain*.98*box.width/width))):display;
   };
   for (const role of ['value','unit','label','description','delta','trend'] as const) {
@@ -6582,9 +6582,10 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   // same table with a longer note, filled half the body at its role sizes and kept them, smaller, with a third of the body empty.
   return { fill: covered / (bodyBottom - bodyTop), spare: Math.max(0, bodyBottom - bottom), ...(tableNote || (pair && pairPartner!.field === 'table') ? { target: TABLE_NOTE_GROWN_TARGET } : {}) };
 }
-// opf#1402: one list written as a block for each of its entries: every block is a list of one plain entry and nothing else.
+// opf#1402: one list written as a block for each of its entries: two to five blocks, each a list of one plain entry and
+// nothing else (more would be drawn smaller under each other than in a grid).
 function entryBlocks(blocks: readonly unknown[]): boolean {
-  return blocks.length > 1 && blocks.every(block => {
+  return blocks.length > 1 && blocks.length <= 5 && blocks.every(block => {
     const own = record(block), items = own.items ?? own.bullets;
     const entry = Array.isArray(items) && items.length === 1 ? items[0] : undefined;
     // An entry with a description, an icon or a status is a card or a step.
