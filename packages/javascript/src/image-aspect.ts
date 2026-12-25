@@ -99,7 +99,7 @@ function svgDimensions(text: string): Dimensions | undefined {
   // Absolute SVG lengths share CSS's 96 px/in convention. Font-relative or percentage
   // dimensions cannot establish a ratio without a host viewport/font; use viewBox instead.
   const length = (value: string | undefined): number | undefined => {
-    const match = value && /^\s*([0-9]*\.?[0-9]+)\s*(px|pt|in|cm|mm)?\s*$/i.exec(value);
+    const match = value && /^\s*([0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*(?:(px|pt|in|cm|mm)\s*)?$/i.exec(value);
     if (!match) return undefined;
     const number = Number(match[1]);
     const unit = (match[2] ?? 'px').toLowerCase();

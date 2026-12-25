@@ -17,7 +17,8 @@ export function drawingObject(nodes) {
     const child = {...(node[':@'] ?? {}), ...drawingObject(value)};
     if (['a:srgbClr', 'a:sysClr', 'a:schemeClr'].includes(name)) child[colorTransforms] = orderedChildren(value);
     else if (name === 'a:path') child[pathCommands] = orderedChildren(value);
-    if (Object.hasOwn(result, name)) result[name] = Array.isArray(result[name]) ? [...result[name], child] : [result[name], child];
+    if (Array.isArray(result[name])) result[name].push(child);
+    else if (Object.hasOwn(result, name)) result[name] = [result[name], child];
     else result[name] = child;
   }
   return result;

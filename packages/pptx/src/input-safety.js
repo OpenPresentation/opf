@@ -14,6 +14,27 @@ function limit(name,actual,path){
 function memberName(name){
  if(typeof name!=='string'||!name||/[\\\x00-\x1f]/.test(name)||name.startsWith('/')||/^[a-z]:/i.test(name)||name.split('/').some((p,i,a)=>p==='.'||p==='..'||p===''&&i!==a.length-1))throw invalid('PPTX contains a noncanonical ZIP member name.',name);
 }
+// The parts of an XML text that hold no elements, with what ends each.
+const SKIPPED_XML=[['<!--','-->'],['<![CDATA[',']]>'],['<?','?>']];
+const TAG_NAME=/<(\/?)([^\s<>\/"'=!?]+)/y;
+// Where the tag whose name ends at `at` ends (after its `>`, quoted values read whole), or undefined when another `<` or the end of the text comes first.
+function tagEnd(text,at){
+ for(;at<text.length;at++){
+  const char=text[at];
+  if(char==='>')return at+1;
+  if(char==='<')return undefined;
+  if(char==='"'||char==="'"){at=text.indexOf(char,at+1);if(at<0)return undefined;}
+ }
+ return undefined;
+}
+// Whether the tag that ends at the `>` at `end` is an empty element (`/>`, spaces allowed between).
+function selfClosing(text,end){let at=end-1;while(/\s/.test(text[at]))at--;return text[at]==='/';}
+const encoder=new TextEncoder();
+const escapeLess=text=>text.replace(/</g,'&lt;');
+// Checks a part and returns it with every `<` starting a real tag: a comment or processing instruction that holds one is dropped, a CDATA
+// section or quoted value that holds one is written escaped, which reads the same. The readers search parts for tags with regular
+// expressions, and a crafted comment full of start tags makes such a search look for the end again from each of them.
+// Ordinary parts have none of these and come back as the same bytes.
 function checkXml(bytes,path){
  limit('xmlBytes',bytes.length,path);
  // Check nesting before any recursive parser/tree walk; skip comments, CDATA and PIs.
@@ -21,34 +42,53 @@ function checkXml(bytes,path){
  let text;
  const encoding=bytes[0]===0xff&&bytes[1]===0xfe?'utf-16le':bytes[0]===0xfe&&bytes[1]===0xff?'utf-16be':'utf-8';
  try{text=new TextDecoder(encoding,{fatal:true}).decode(bytes);}catch{throw invalid('PPTX XML is not valid encoded text.',path);}
- const declarations=text.replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>/g,'');
- if(/<!DOCTYPE\b|<!ENTITY\b/i.test(declarations))throw invalid('PPTX XML document entities are not supported.',path);
- const stack=[];
- // Count broad XML name tokens, including Unicode/namespace names the OOXML parser
- // accepts. This is a resource preflight, not a replacement XML grammar validator.
- const tokens=/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<\/?[^\s<>\/"'=!?]+(?:[^<>"']|"[^"]*"|'[^']*')*>/g;
- for(const [token]of text.matchAll(tokens)){
-  if(token.startsWith('<?')||token.startsWith('<!'))continue;
-  const name=/^<\/?([^\s<>\/"'=!?]+)/.exec(token)[1];
-  if(token.startsWith('</')){if(stack.pop()!==name)throw invalid('PPTX XML has an unmatched closing element.',path);}
-  else {limit('xmlDepth',stack.length+1,path);if(!/\/\s*>$/.test(token))stack.push(name);}
+ // One pass over the text: a comment, CDATA section, processing instruction or tag that never ends is malformed XML and stops the
+ // check there. (A regular expression would look for its end again from every later start, which takes hours on a crafted 16 MiB part.)
+ let markup='',kept=0,plain='',copied=0;const stack=[];
+ const rewrite=(from,to,value)=>{plain+=text.slice(copied,from)+value;copied=to;};
+ for(let at=text.indexOf('<');at>=0;at=text.indexOf('<',at)){
+  const skipped=SKIPPED_XML.find(([open])=>text.startsWith(open,at));
+  if(skipped){
+   const end=text.indexOf(skipped[1],at+skipped[0].length);
+   if(end<0)throw invalid('PPTX XML has an unclosed comment, CDATA section or processing instruction.',path);
+   const close=end+skipped[1].length,inner=text.slice(at+skipped[0].length,end);
+   if(inner.includes('<'))rewrite(at,close,skipped[0]==='<![CDATA['?escapeLess(inner.replace(/&/g,'&amp;')).replace(/>/g,'&gt;'):'');
+   markup+=text.slice(kept,at);at=kept=close;continue;
+  }
+  // Count broad XML name tokens, including Unicode/namespace names the OOXML parser
+  // accepts. This is a resource preflight, not a replacement XML grammar validator.
+  TAG_NAME.lastIndex=at;
+  const tag=TAG_NAME.exec(text);
+  // A `<` that starts no tag is text. Written escaped, it can't join what follows a dropped comment into a tag this check never saw.
+  if(!tag){rewrite(at,at+1,'&lt;');at++;continue;}
+  const end=tagEnd(text,TAG_NAME.lastIndex);
+  if(end===undefined)throw invalid('PPTX XML has an unclosed tag.',path);
+  if(tag[1]){if(stack.pop()!==tag[2])throw invalid('PPTX XML has an unmatched closing element.',path);}
+  else{limit('xmlDepth',stack.length+1,path);if(!selfClosing(text,end-1))stack.push(tag[2]);}
+  const next=text.indexOf('<',at+1);
+  if(next>=0&&next<end)rewrite(at+1,end,escapeLess(text.slice(at+1,end)));
+  at=end;
  }
+ if(/<!DOCTYPE\b|<!ENTITY\b/i.test(markup+text.slice(kept)))throw invalid('PPTX XML document entities are not supported.',path);
  if(stack.length)throw invalid('PPTX XML has unclosed elements.',path);
+ return copied?encoder.encode(plain+text.slice(copied)):bytes;
 }
 function stateOf(entries){
  let state=states.get(entries);
  if(!state){
-  const budget={members:0,expanded:0};state={budget,depth:0,cache:new Map()};
+  const budget={members:0,expanded:0};state={budget,depth:0,cache:new Map(),entries};
   for(const [name,bytes]of Object.entries(entries)){
    memberName(name);if(!(bytes instanceof Uint8Array))throw invalid('PPTX member is not bytes.',name);
    limit('members',++budget.members,name);limit('memberBytes',bytes.length,name);budget.expanded+=bytes.length;limit('expandedBytes',budget.expanded,name);
-   if(xmlPart(name))checkXml(bytes,name);
+   if(!xmlPart(name))continue;
+   const plain=checkXml(bytes,name);
+   if(plain!==bytes){if(state.entries===entries)state.entries={...entries};state.entries[name]=plain;}
   }
-  states.set(entries,state);
+  states.set(entries,state);states.set(state.entries,state);
  }
  return state;
 }
-export function checkInputEntries(entries){stateOf(entries);return entries;}
+export function checkInputEntries(entries){return stateOf(entries).entries;}
 
 export function readInputZip(input,{budget={members:0,expanded:0},depth=0,path}={}){
  const bytes=input instanceof ArrayBuffer?new Uint8Array(input):input;
@@ -88,8 +128,7 @@ export function readInputZip(input,{budget={members:0,expanded:0},depth=0,path}=
      if(final){
       if(count!==expected.originalSize)throw invalid('PPTX expanded member size differs from its directory.',file.name);
       const data=new Uint8Array(count);let at=0;for(const part of chunks){data.set(part,at);at+=part.length;}chunks.length=0;
-      if(xmlPart(file.name))checkXml(data,file.name);
-      entries[file.name]=data;
+      entries[file.name]=xmlPart(file.name)?checkXml(data,file.name):data;
      }
     }catch(error){failure=error;}
    };
