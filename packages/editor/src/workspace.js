@@ -2053,8 +2053,10 @@ export function createOpfEditor(element, options = {}) {
       return waiting() ? (requested.name ?? options.source?.name) : undefined;
     },
     setReadOnly(value) {
+      const changed = readOnly !== Boolean(value);
       readOnly = Boolean(value);
       if (mounted) applyReadOnly();
+      if (changed) emit("readOnly", { readOnly });
     },
     setTheme(theme) {
       return themeController.update(theme);

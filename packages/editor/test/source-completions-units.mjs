@@ -125,6 +125,7 @@ const SITES = [
   ['color', ['slides', 0, 'design', 'background', 'color'], { slides: [{ design: { background: { type: 'solid', color: '' } } }] }],
   ['color', ['slides', 0, 'chart', 'colors', 0], { slides: [{ chart: { colors: [''] } }] }],
   ['color', ['slides', 0, 'table', 'rows', 0, 0, 'style', 'fill'], { slides: [{ table: { rows: [[{ text: 'a', style: { fill: '' } }]] } }] }],
+  ['chartCategory', ['slides', 0, 'chart', 'highlight', 'categories', 0], { slides: [{ chart: { highlight: { categories: [''] } } }] }],
   // Not references: free text, other ids, lists as a whole.
   [null, ['slides', 0, 'title'], { slides: [{ title: '' }] }],
   [null, ['slides', 0, 'notes'], { slides: [{ notes: '' }] }],
@@ -134,7 +135,7 @@ const SITES = [
   [null, ['slides', 0, 'tag'], { slides: [{ tag: '' }] }],
   [null, ['slides', 0, 'chart', 'type'], { slides: [{ chart: { type: '' } }] }],
   [null, ['slides', 0, 'chart', 'data', 'fields'], { slides: [{ chart: { data: { dataset: 'a', fields: [] } } }] }],
-  [null, ['slides', 0, 'chart', 'highlight', 'categories', 0], { slides: [{ chart: { highlight: { categories: [''] } } }] }],
+  [null, ['slides', 0, 'chart', 'highlight', 'categories'], { slides: [{ chart: { highlight: { categories: [] } } }] }],
   [null, ['slides', 0, 'chart', 'mapping', 'series'], { slides: [{ chart: { mapping: { series: [] } } }] }],
   [null, ['design', 'logo'], { design: { logo: '' } }],
   [null, ['slides', 0, 'layout'], { slides: [{ layout: '' }] }],
@@ -186,6 +187,14 @@ assert.equal(valueAt({ a: 1 }, ['a', 'b', 'c']), undefined);
 // ---- the lists the references give, in the three formats ------------------------------------------------------------------------------------
 const SALES = '"datasets":{"sales":{"columns":["Quarter","Revenue"],"rows":[]},"pipeline":{"columns":["Stage"],"rows":[]}}';
 const JSON_LISTS = [
+  ['{"slides":[{"blocks":[{"chart":{"type":"bubble","data":{"columns":["City","X","Y",{"name":"Reach"}]},"mapping":{"size":"|"}}}]}]}', ['Reach'], []],
+  ['{"slides":[{"chart":{"type":"bullet","data":{"columns":["City","Amount","Goal"]},"mapping":{"target":"|"}}}]}', ['Goal'], []],
+  ['{"slides":[{"chart":{"type":"stacked-column","data":{"columns":["Date","Base","Sales"]},"mapping":{"offset":"|"}}}]}', ['Base'], []],
+  ['{"slides":[{"chart":{"type":"sunburst","data":{"columns":["Zone","City","Orders"]},"mapping":{"levels":["|"]}}}]}', ['City'], []],
+  ['{"slides":[{"chart":{"type":"column","data":{"columns":["City","Orders","Margin"]},"errorBars":[{"plus":{"column":"|"}}]}}]}', ['Margin'], []],
+  ['{"datasets":{"orders":{"columns":["Hidden","Sales","Region"],"rows":[["old",12,"East"],["older",7,"West"]]}},"slides":[{"chart":{"type":"column","data":{"dataset":"orders","fields":["Region","Sales"]},"highlight":{"categories":["|"]}}}]}', ['East','West'], ['Region','Sales','old','older']],
+  ['{"datasets":{"orders":{"columns":["Hidden","Sales","Region"],"rows":[]}},"slides":[{"chart":{"type":"column","data":{"dataset":"orders","fields":["Region","Sales"]},"mapping":{"category":"|"}}}]}', ['Region','Sales'], ['Hidden']],
+  ['{"slides":[{"chart":{"type":"sunburst","data":{"columns":["Zone","City","Orders"],"rows":[["West","LA",7],["West","SF",12]]},"mapping":{"levels":["City"]},"highlight":{"categories":["|"]}}}]}', ['West','LA','SF'], ['City','Orders','7']],
   ['{"assets":{"logo":"a.png"},"slides":[{"image":"|"}]}', ['asset:logo'], []],
   [`{${SALES},"slides":[{"chart":{"data":{"dataset":"|"}}}]}`, ['sales', 'pipeline'], []],
   ['{"datasources":{"warehouse":{"connector":"postgres"},"feed":{"src":"./a.csv"}},"datasets":{"sales":{"columns":["Q"],"rows":[],"datasource":"|"}}}', ['warehouse', 'feed'], ['sales']],
@@ -210,6 +219,8 @@ assert.equal(labels('{"slides":[{"image":"|"}]}'), null, 'no assets, no list');
 assert.equal(labels('{"narrative":"nope","slides":[{"beat":"|"}]}'), null, 'a narrative that is not there has no beats');
 assert.equal(labels('{"variables":{"a":{"type":"text","value":"x"}},"slides":[{"notes":"|"}]}'), null, 'free text offers nothing');
 const YAML_LISTS = [
+  ['slides:\n  - chart:\n      type: bubble\n      data:\n        columns: [City, X, Y, Reach]\n      mapping:\n        size: |', ['Reach']],
+  ['slides:\n  - chart:\n      type: column\n      data:\n        columns: [City, Orders]\n        rows: [[London, 2], [Leeds, 1]]\n      highlight:\n        categories: [|]', ['London', 'Leeds']],
   ['assets:\n  logo: a.png\nslides:\n  - image: |', ['asset:logo']],
   ['datasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - table:\n      dataset: sales\n      fields: [|]', ['Quarter', 'Revenue']],
   ['datasets:\n  sales:\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - chart:\n      data:\n        dataset: sales\n      mapping:\n        category: |', ['Quarter', 'Revenue']],

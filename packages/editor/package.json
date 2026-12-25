@@ -26,6 +26,18 @@
     "LICENSE"
   ],
   "exports": {
+    "./studio-catalog": {
+      "types": "./dist/studio-catalog.d.ts",
+      "default": "./dist/studio-catalog.js"
+    },
+    "./object-studio": {
+      "types": "./dist/object-studio.d.ts",
+      "default": "./dist/object-studio.js"
+    },
+    "./object-studio/react": {
+      "types": "./dist/object-studio-react.d.ts",
+      "default": "./dist/object-studio-react.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

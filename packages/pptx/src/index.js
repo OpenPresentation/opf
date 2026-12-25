@@ -68,7 +68,7 @@ import {liftMasterFurniture} from './master-furniture.js';
 import {decorationName, decorationReader, settleDecoration} from './master-decoration.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
-import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
+import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation, pictureSource} from './image-import.js';
 import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
 import {arrangeSlide} from './source-arrangement.js';
@@ -191,8 +191,6 @@ export const runtimePolicy = Object.freeze({
 
 const FIXED_TIMESTAMP = "1980-01-01T00:00:00Z";
 // RR-105 (#1290): the neutral author and application name of the parts OPF writes instead of the package writer's own.
-const WORKBOOK_AUTHOR = "OPF";
-const APPLICATION_NAME = "OPF";
 // fflate derives the DOS zip date from local-time fields, so build this from
 // local components: a UTC instant rolls back to 1979 west of UTC (below
 // fflate's 1980 floor) and would otherwise yield timezone-dependent bytes.
@@ -346,8 +344,6 @@ async function writeDeck(input, options) {
   }
 
   const context = resolvePresentationContext(presentation, {...options,textMeasurement:undefined});
-  // RR-105 (#1290): the embedded chart workbooks name the deck's author, else a neutral "OPF" (normalizeNestedZip).
-  context.workbookAuthor = normalizeAuthor(presentation.author) || WORKBOOK_AUTHOR;
   context.listMarkers = new Map();
   context.imagePlaceholders = new Map();
   // opf-pptx#221: the placeholder panels written as one native group, and the OPF_IMAGE_PLACEHOLDER_V1 records of image blocks.
@@ -355,7 +351,6 @@ async function writeDeck(input, options) {
   context.imagePlaceholderTags = new Map();
   context.imageCalloutTags = new Map();
   context.tableHeaders = new Map();
-  context.tableCells = new Map();
   // FA-23: every exported image picture (image blocks, the alt-text form of an image background, timeline pictures) and
   // every image overlay shape, by object name (src/image-provenance.js).
   context.images = new Map();
@@ -379,7 +374,6 @@ async function writeDeck(input, options) {
   context.logoPlaceholderTags = new Map();
   context.bulletImages = new Map();
   context.backgroundFills = new Map();
-  context.notesWithCarriageReturns = new Map();
   context.cardTags = new Map();
   context.surfaceTags = new Map();
   context.mediaTags = new Map();
@@ -3439,13 +3433,16 @@ function importThemeDesign(entries, presentationRoot, presentationRels, catalogs
 // What the package says about the deck itself: its size, its file properties and the theme's fonts.
 function packageProperties(presentation, context) {
   // RR-105 (#1290): File > Info > Company is the deck's primary organization (role 'primary', else the first, as a logo
-  // reference picks it), not a fixed name; a deck with no organization name writes no Company (normalizePartBytes).
+  // reference picks it), not a fixed name; a deck with no organization name writes no Company.
   const organizations = asArray(presentation.organization).filter(isPlainObject);
   const company = (organizations.find(item => item.role === "primary") ?? organizations[0])?.name;
   return {
     width: context.dimensions.widthInches,
     height: context.dimensions.heightInches,
     author: normalizeAuthor(presentation.author) ?? DEFAULT_AUTHOR,
+    // RR-105 (#1290): the embedded chart workbooks name the deck's author, else the application.
+    workbookAuthor: normalizeAuthor(presentation.author) || undefined,
+    timestamp: context.timestamp,
     company: typeof company === "string" ? company : "",
     subject: presentation.description ?? "",
     title: presentation.name ?? presentation.filename ?? "OPF Presentation",
@@ -3857,9 +3854,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     await chartexFallback(slide, name, chart, () => (preview ??= smartArtSlideSvg(presentation, slideIndex + 1, options)), context, options);
 
   if (opfSlide.notes) {
-    const notes = String(opfSlide.notes);
-    slide.addNotes(notes);
-    if (notes.includes('\r')) context.notesWithCarriageReturns.set(`ppt/notesSlides/notesSlide${slideIndex + 1}.xml`, notes);
+    slide.addNotes(String(opfSlide.notes));
   }
 }
 
@@ -5766,6 +5761,8 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
         // carry their resolved weight, so a bold header default must not turn
         // an explicit bold:false run back on.
         ...(rich ? {bold:false,italic:false} : {}),
+        // A header cell the author set to regular weight says so: PowerPoint's first-row flag and any table style bold a header.
+        ...(header && cellStyle.bold === false ? {regular:true} : {}),
         lineSpacing: fit.lineHeight * 0.75,
         paraSpaceAfter: 0,
         align: physicalAlignment(cell.alignment, cell.direction),
@@ -5788,7 +5785,6 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   if (typeof authoredTable?.alt === 'string') context.frameAlts.set(objectName, authoredTable.alt);
   // RR-105 (#1290): with no authored alt, the generated description (src/default-alt.js).
   else { const generated = tableAlt(authoredTable, presentation); if (generated) context.frameAlts.set(objectName, generated); }
-  if (layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length))) context.tableCells.set(objectName, {layout, scale, context, ruleHex, defaultBorder:{color:`#${ruleHex}`,width:1/scale}, hiddenBorder:{color:'#000000',width:0}});
   // LH-29: the preview draws a dotted cell border as dots one line width long and two apart; PowerPoint has no such preset and
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
@@ -5796,6 +5792,9 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   const narrowTable = Boolean(layout.rows[0]) && layout.rows[0].box.width < region.w * 96 - .01;
   slide.addTable(rows, {
     objectName,
+    // Viewers and later imports tell the column labels from the data rows by it.
+    firstRow: hasHeaders,
+    ...(layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length)) ? {cellEdges: tableCellEdges(layout, {scale, ruleHex, context})} : {}),
     // FR-25 (0.38): a table of fixed columns (table.columnWidth) is as wide as their total and sits where core placed it.
     // A table that fills its region keeps the region's own numbers, so its bytes are as before.
     x: narrowTable ? layout.rows[0].box.x / 96 : region.x,
@@ -5818,6 +5817,38 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     margin: [TABLE_CELL_PADDING.top * .75 * scale, TABLE_CELL_PADDING.right * .75 * scale, TABLE_CELL_PADDING.bottom * .75 * scale, TABLE_CELL_PADDING.left * .75 * scale],
     valign: "middle"
   });
+}
+
+// The margins and lines of a table whose cells have styles of their own, by grid row and column (table-writer.js `cellEdges`).
+function tableCellEdges(layout, {scale, ruleHex, context}) {
+  const anchors = layout.rows.flatMap(row => row.cells), pixels = value => Math.round(value * scale * 9525);
+  const ownerAt = (row, column) => anchors.find(anchor => row >= anchor.row && row < anchor.row + anchor.rowSpan && column >= anchor.column && column < anchor.column + anchor.colSpan);
+  const defaultBorder = {color: `#${ruleHex}`, width: 1 / scale}, hidden = {color: '#000000', width: 0};
+  // A border without a color or a width keeps the table rule's own (the scheme's border neutral, one slide pixel).
+  const line = border => {
+    const width = border.width ?? 1 / scale, hex = border.color == null ? ruleHex ?? context.colors.border : exportColor(border.color, context, ruleHex ?? context.colors.border);
+    const opacity = hex.length === 8 ? parseInt(hex.slice(6), 16) / 255 : 1, scheme = opacity === 1 ? schemeColorValue(border.color, hex, context) : undefined;
+    const fill = width === 0 ? '<a:noFill/>' : scheme ? `<a:solidFill><a:schemeClr val="${scheme}"/></a:solidFill>` : nativeBackgroundFill({type: 'solid', color: `#${hex.slice(0, 6)}`, opacity}, {width: 1, height: 1}, context.colors.border);
+    return {width: pixels(width), fill, dash: {solid: 'solid', dash: 'dash', dot: 'sysDot'}[border.dash ?? 'solid']};
+  };
+  return layout.rows.map(({cells}, row) => Array.from({length: layout.columnCount}, (_, column) => {
+    const cell = cells.find(entry => entry.column === column), owner = cell ?? ownerAt(row, column);
+    if (!owner) return {};
+    // PowerPoint reads each physical continuation's perimeter border. Anchor-only styling truncates dashes and restores hidden segments.
+    const perimeter = {left: column === owner.column, right: column === owner.column + owner.colSpan - 1, top: row === owner.row, bottom: row === owner.row + owner.rowSpan - 1};
+    const borders = cell ? {...cell.style?.borders} : Object.fromEntries(Object.keys(perimeter).map(edge => [edge, perimeter[edge] ? owner.style?.borders?.[edge] ?? (edge === 'left' || edge === 'right' ? hidden : defaultBorder) : hidden]));
+    // Native shared-edge precedence can let an implicit neighbor cover an explicit merge border. Give both physical sides that border.
+    for (const [edge, opposite, down, across] of [['left', 'right', 0, -1], ['right', 'left', 0, 1], ['top', 'bottom', -1, 0], ['bottom', 'top', 1, 0]]) {
+      if (!perimeter[edge] || borders[edge] || owner.rowSpan > 1 || owner.colSpan > 1) continue;
+      const neighbor = ownerAt(row + down, column + across)?.style?.borders?.[opposite];
+      if (neighbor) borders[edge] = neighbor;
+    }
+    const padding = cell?.style?.padding && {...TABLE_CELL_PADDING, ...cell.style.padding};
+    return {
+      ...(padding ? {margins: ['top', 'right', 'bottom', 'left'].map(edge => pixels(padding[edge]))} : {}),
+      lines: Object.fromEntries(Object.entries(borders).filter(([, border]) => border).map(([edge, border]) => [edge, line(border)])),
+    };
+  }));
 }
 
 function pixelBox(region) {
@@ -7964,7 +7995,7 @@ async function normalizePptxZip(entries, context) {
   // Chartex charts: the native cx:chartSpace part, its style parts and the mc:AlternateContent frame. RR-105: the mc:Fallback is the chart's
   // fallback picture and the classic chart above is removed (its workbook stays, the chartex part's); without a picture the classic chart is the fallback.
   try {
-    context.removedChartParts = attachChartexParts(entries, context.chartex, parseRelationships);
+    attachChartexParts(entries, context.chartex, parseRelationships);
   } catch (error) {
     throw new OPFPptxError('packaging-failed', `Chartex chart parts could not be attached: ${errorMessage(error)}`);
   }
@@ -8101,11 +8132,9 @@ async function normalizePptxZip(entries, context) {
   // LH-106: a chart on a slide whose language has digits of its own draws them (numeral-shape prefixes, src/numeral-shapes.js).
   applyNumeralShapes(entries, context.partSlides, index => context.scriptFonts?.slides?.[index]?.bcp47 ?? context.scriptFonts?.deck?.bcp47);
   const output = {};
-  // RR-105: a classic chart removed for its chartex fallback picture keeps its number, so no other chart part is renamed by it.
-  const renameMaps = buildRenameMaps([...Object.keys(entries), ...(context.removedChartParts ?? [])]);
   // The host may transform assets or supply a filename/MIME hint that no
   // longer matches its bytes. Native package metadata must describe the bytes.
-  renameMaps.media = new Map();
+  const mediaRenames = new Map();
   for (const [path, metadata] of imageMetadata) {
     if (!metadata) continue;
     const extension = metadata.mediaType.slice('image/'.length);
@@ -8113,12 +8142,11 @@ async function normalizePptxZip(entries, context) {
     if (currentExtension === extension || (extension === 'jpeg' && currentExtension === 'jpg')) continue;
     const target = path.replace(/\.[^/.]+$/, `.${extension}`);
     if (target !== path && Object.hasOwn(entries, target)) throw new OPFPptxError('packaging-failed', 'Normalized image paths collide.', {path, target});
-    renameMaps.media.set(path, target);
+    mediaRenames.set(path, target);
   }
   for (const path of Object.keys(entries).sort()) {
-    const normalizedPath = normalizePartPath(path, renameMaps);
-    const bytes = normalizePartBytes(path, entries[path], context, renameMaps, entries, imageMetadata);
-    output[normalizedPath] = [bytes, {
+    const bytes = normalizePartBytes(path, entries[path], context, mediaRenames, entries, imageMetadata);
+    output[mediaRenames.get(path) ?? path] = [bytes, {
       level: context.compressionLevel,
       mtime: context.zipDate
     }];
@@ -8220,8 +8248,8 @@ async function normalizePptxZip(entries, context) {
     const workbookPath = target && `ppt/embeddings/${target}`;
     if (!workbookPath || !output[workbookPath]) throw new OPFPptxError('packaging-failed', 'A split chart series has no embedded workbook.', {path});
     try {
-      const workbook = writePointSeriesWorkbook(unzipSync(output[workbookPath][0]), split.workbook);
-      output[workbookPath] = [normalizeNestedZip(zipSync(workbook), context), output[workbookPath][1]];
+      const workbook = repairChartWorkbookRanges(writePointSeriesWorkbook(unzipSync(output[workbookPath][0]), split.workbook));
+      output[workbookPath] = [packWorkbook(workbook, context), output[workbookPath][1]];
     } catch (error) {
       throw new OPFPptxError('packaging-failed', 'The workbook columns of a split chart series could not be written.', {path, cause: errorMessage(error)});
     }
@@ -8242,7 +8270,6 @@ async function normalizePptxZip(entries, context) {
       throw new OPFPptxError('packaging-failed', 'The open fonts could not be embedded.', {cause: errorMessage(error)});
     }
   }
-  // Sort after chart/worksheet renaming; source counters can cross digit widths.
   const sortedOutput = Object.fromEntries(Object.keys(output).sort().map(path => [path, output[path]]));
   return stampGeneratedZip(zipSync(sortedOutput, {
     level: context.compressionLevel,
@@ -8250,74 +8277,20 @@ async function normalizePptxZip(entries, context) {
   }), context.zipDateStamp);
 }
 
-function preserveCarriageReturns(xml, textElements) {
-  // Only our generated text content is rewritten. Escaped literal entity text
-  // remains escaped, and XML formatting outside these elements is untouched.
-  return xml.replace(/(<([\w:]+)\b[^>]*>)([^<]*)(<\/\2>)/g, (element, open, name, text, close) =>
-    textElements.has(name) ? open + text.replace(/\r/g, '&#13;') + close : element);
-}
-
-const CORE_TEXT_ELEMENTS = new Set(['dc:title', 'dc:subject', 'dc:description', 'dc:creator']);
-
-function preserveGeneratedNotes(xml, notes, path) {
-  // The package writer changes LF to CRLF. For authored CR, write the original text into
-  // its one generated native notes body; nothing is retained in hidden tags.
-  const text = notes.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&apos;').replace(/\r/g, '&#13;');
-  let bodies = 0, texts = 0;
-  const output = xml.replace(/<p:sp\b[^>]*>[\s\S]*?<\/p:sp>/g, shape => {
-    if (!/<p:ph\b[^>]*\btype="body"/.test(shape)) return shape;
-    bodies++;
-    return shape.replace(/(<a:t\b[^>]*>)[^<]*(<\/a:t>)/g, (_, open, close) => {
-      texts++;
-      return open + text + close;
-    });
-  });
-  if (bodies !== 1 || texts !== 1) throw new OPFPptxError('packaging-failed', 'Generated notes must have one body text element.', {path});
-  return output;
-}
-
-function normalizeCoreProperties(xml, timestamp) {
-  return preserveCarriageReturns(xml, CORE_TEXT_ELEMENTS)
-    .replace(/<dcterms:created xsi:type="dcterms:W3CDTF">[^<]*<\/dcterms:created>/g, `<dcterms:created xsi:type="dcterms:W3CDTF">${timestamp}</dcterms:created>`)
-    .replace(/<dcterms:modified xsi:type="dcterms:W3CDTF">[^<]*<\/dcterms:modified>/g, `<dcterms:modified xsi:type="dcterms:W3CDTF">${timestamp}</dcterms:modified>`);
-}
-
-function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMetadata) {
+function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMetadata) {
   if (imageMetadata.has(path)) return normalizeImageOrientation(bytes, imageMetadata.get(path));
-  if (path.endsWith(".xlsx")) {
-    return normalizeNestedZip(bytes, context);
-  }
-  if (path === "docProps/core.xml") {
-    return encodeText(normalizePartReferences(normalizeCoreProperties(decodeText(bytes), context.timestamp), renameMaps));
-  }
+  if (path.endsWith(".xlsx")) return packWorkbook(unzipSync(bytes), context);
   if (isXmlPart(path)) {
     let xml=decodeText(bytes);
-    if (context.notesWithCarriageReturns.has(path)) xml = preserveGeneratedNotes(xml, context.notesWithCarriageReturns.get(path), path);
     if (path === '[Content_Types].xml') {
-      // PptxGenJS 4.0.1 emitted one slide-master override per slide even
-      // though it created only the actual master parts (pptxgenjs-plus fixed
-      // this, #1444). Omit any phantom master declaration without changing
-      // any existing part or relationship.
-      xml = xml.replace(/<Override PartName="\/(ppt\/slideMasters\/slideMaster\d+\.xml)"[^>]*\/>/g,
-        (override, part) => Object.hasOwn(entries, part) ? override : '');
-      // Explicit per-part types describe the actual bytes (PptxGenJS 4.0.1's
-      // image/jpg default; pptxgenjs-plus writes image/jpeg).
+      // Explicit per-part types describe the actual bytes.
       const overrides = [...imageMetadata].filter(([, metadata]) => metadata).map(([part, metadata]) =>
         `<Override PartName="/${part}" ContentType="${metadata.mediaType}"/>`).join('');
       xml = xml.replace('</Types>', `${overrides}</Types>`);
     }
-    if (/^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path)) {
-      // Name the generated master; PowerPoint's layout category also needs the default theme name. Script masters copy this label.
-      xml = themeMasterBulletFonts(xml).replace(/<p:cSld\b([^>]*)>/, (_, attributes) =>
-        `<p:cSld${attributes.replace(/\s+name="[^"]*"/, '')} name="pptx.gallery">`);
-    }
     if (context.clrMap && /^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(path)) xml = writeColorMap(xml, context.clrMap);
     if (context.masterBackground && path === 'ppt/slideMasters/slideMaster1.xml') xml = writeMasterBackground(xml, context.masterBackground);
     if (context.masterBackground && /^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(path)) xml = inheritLayoutBackground(xml);
-    if (path === 'ppt/presentation.xml') xml = standardNotesPage(presentationInSchemaOrder(xml));
-    // RR-105 (#1290): File > Info names the application that wrote the file; the package writer claims PowerPoint.
-    if (path === 'docProps/app.xml') xml = neutralApplication(xml).replace(/\s*<Company><\/Company>/, '');
     if (path === 'ppt/theme/theme1.xml') xml = writeThemeColors(xml, {colors: context.themeColors, schemeName: context.schemeName, themeName: context.themeName});
     if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
       xml = writeLinkSentinels(xml, context.linkSentinels);
@@ -8336,82 +8309,6 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
           return `<p:bg><p:bgPr>${nativeImageBackgroundFill(id, metadata, {...fill.image, fitImage})}<a:effectLst/></p:bgPr></p:bg>`;
         });
       }
-      // The package writer's table IDs can collide with other objects on the same slide.
-      // Preserve existing IDs and allocate unused IDs only for duplicates. This
-      // export path creates no connector attachments or animation ID references.
-      const objectIds = [...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match => Number(match[1]));
-      let nextObjectId = Math.max(0, ...objectIds) + 1;
-      const seenObjectIds = new Set();
-      // SH-16: a SmartArt's fallback picture is the same object as its frame (mc:Fallback of the frame's mc:Choice) and keeps its id.
-      xml = xml.replace(/(<p:cNvPr\b[^>]*\bid=")(\d+)(")|<mc:Fallback><p:pic>[\s\S]*?<\/mc:Fallback>/g, (node, before, rawId, after) => {
-        if (before === undefined) return node;
-        const id = Number(rawId);
-        if (seenObjectIds.has(id)) return `${before}${nextObjectId++}${after}`;
-        seenObjectIds.add(id);
-        return node;
-      });
-      // PptxGenJS 4 has no firstRow option. Set the native flag explicitly so
-      // viewers and later imports distinguish column labels from data rows.
-      xml = xml.replace(/<p:graphicFrame>([\s\S]*?)<\/p:graphicFrame>/g, frame => {
-        const name = frame.match(/name="(OPF table \d+)"/)?.[1];
-        if (!context.tableHeaders.has(name)) return frame;
-        frame = frame.replace('<a:tblPr/>', `<a:tblPr firstRow="${context.tableHeaders.get(name) ? 1 : 0}"/>`);
-        const table = context.tableCells.get(name);
-        if (!table) return frame;
-        const anchors = table.layout.rows.flatMap(row => row.cells);
-        const ownerAt = (row,column) => anchors.find(anchor => row >= anchor.row && row < anchor.row + anchor.rowSpan && column >= anchor.column && column < anchor.column + anchor.colSpan);
-        let rowIndex = 0;
-        return frame.replace(/<a:tr\b[^>]*>[\s\S]*?<\/a:tr>/g, rowXml => {
-          const currentRow = rowIndex++;
-          const cells = table.layout.rows[currentRow].cells;
-          let column = 0;
-          return rowXml.replace(/<a:tc\b[^>]*>[\s\S]*?<\/a:tc>/g, cellXml => {
-            const currentColumn = column++;
-            const cell = cells.find(cell => cell.column === currentColumn);
-            const owner = cell ?? ownerAt(currentRow,currentColumn);
-            if (!owner) return cellXml;
-            // PowerPoint reads each physical continuation's perimeter border.
-            // Anchor-only styling truncates dashes and restores hidden segments.
-            const perimeter = {left:currentColumn === owner.column, right:currentColumn === owner.column + owner.colSpan - 1,
-              top:currentRow === owner.row, bottom:currentRow === owner.row + owner.rowSpan - 1};
-            const style = cell ? {...cell.style} : {borders:Object.fromEntries(Object.keys(perimeter).map(edge => [edge,perimeter[edge] ? owner.style?.borders?.[edge] ?? (edge === 'left' || edge === 'right' ? table.hiddenBorder : table.defaultBorder) : {color:'#000000',width:0}]))};
-            style.borders = {...style.borders};
-            // Native shared-edge precedence can let an implicit neighbor cover
-            // an explicit merge border. Give both physical sides that border.
-            for (const [edge,opposite,dr,dc] of [['left','right',0,-1],['right','left',0,1],['top','bottom',-1,0],['bottom','top',1,0]]) {
-              if (!perimeter[edge] || style.borders[edge] || owner.rowSpan > 1 || owner.colSpan > 1) continue;
-              const neighbor = ownerAt(currentRow+dr,currentColumn+dc);
-              if (neighbor?.style?.borders?.[opposite]) style.borders[edge] = neighbor.style.borders[opposite];
-            }
-            // A header cell the author set to regular weight says b="0": PowerPoint's first-row flag and any table style bold a header.
-            if (cell?.header && cell.style?.bold === false) cellXml = regularRunsStateWeight(cellXml);
-            cellXml = cellXml.replace(/<a:tcPr\b([^>]*)\/>/, '<a:tcPr$1></a:tcPr>');
-            return cellXml.replace(/<a:tcPr\b([^>]*)>([\s\S]*?)<\/a:tcPr>/, (properties, attributes, contents) => {
-              if (style.padding) {
-                const padding = {...TABLE_CELL_PADDING, ...style.padding};
-                for (const [edge, key] of [['top','marT'],['right','marR'],['bottom','marB'],['left','marL']]) {
-                  attributes = attributes.replace(new RegExp(` ${key}="[^"]*"`), '');
-                  attributes += ` ${key}="${Math.round(padding[edge] * table.scale * 9525)}"`;
-                }
-              }
-              for (const [edge, native] of [['left','lnL'],['right','lnR'],['top','lnT'],['bottom','lnB']]) {
-                const border = style.borders?.[edge];
-                if (!border) continue;
-                // A border without a color or a width keeps the table rule's own (the scheme's border neutral, one slide pixel).
-                const slideContext = table.context, borderWidth = border.width ?? 1 / table.scale, borderHex = border.color == null ? table.ruleHex ?? slideContext.colors.border : exportColor(border.color, slideContext, table.ruleHex ?? slideContext.colors.border);
-                const borderOpacity = borderHex.length === 8 ? parseInt(borderHex.slice(6), 16) / 255 : 1;
-                const borderScheme = borderOpacity === 1 ? schemeColorValue(border.color, borderHex, slideContext) : undefined;
-                const fill = borderWidth === 0 ? '<a:noFill/>' : borderScheme ? `<a:solidFill><a:schemeClr val="${borderScheme}"/></a:solidFill>` : nativeBackgroundFill({type:'solid',color:'#' + borderHex.slice(0, 6), opacity: borderOpacity},{width:1,height:1}, slideContext.colors.border);
-                const dash = {solid:'solid',dash:'dash',dot:'sysDot'}[border.dash ?? 'solid'];
-                const line = `<a:${native} w="${Math.round(borderWidth * table.scale * 9525)}" cap="flat" cmpd="sng" algn="ctr">${fill}<a:prstDash val="${dash}"/></a:${native}>`;
-                const existing = new RegExp(`<a:${native}\\b[^>]*>[\\s\\S]*?<\\/a:${native}>`);
-                contents = existing.test(contents) ? contents.replace(existing, line) : contents + line;
-              }
-              return `<a:tcPr${attributes}>${contents}</a:tcPr>`;
-            });
-          });
-        });
-      });
       // Image data is already resolved and embedded by the package writer. Read those
       // exact bytes instead of fetching or resolving the source a second time.
       const relationships = parseRelationships(entries, path);
@@ -8478,14 +8375,6 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>describe(context.imagePlaceholders.get(name)));
       xml=groupEmbedCards(xml,context.embedCards,name=>describe(context.embedCards.get(name)));
       xml=groupShapeIcons(xml,context.shapeIconGroups);
-      // PptxGenJS 4.0.1 emitted pPr before each rich run (pptxgenjs-plus writes
-      // one). OOXML allows one pPr, before all runs. Paragraph options belong
-      // to the first run.
-      xml=xml.replace(/<a:p>([\s\S]*?)<\/a:p>/g,(_,body)=>{
-        let properties='';
-        const content=body.replace(/<a:pPr\b[^>]*(?:\/>|>[\s\S]*?<\/a:pPr>)/g,node=>{properties ||= node;return '';});
-        return `<a:p>${properties}${content}</a:p>`;
-      });
       xml = nativeSubtitles(nativeTitleEndMarks(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.titleEndMarks), context.nativeSubtitles);
     }
     // theme1.xml: FF-24 colors and names above, then FF-07 fonts here; they touch disjoint elements.
@@ -8506,19 +8395,11 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
     else if (/^ppt\/theme\/theme\d+\.xml$/.test(path)) xml = themeEastAsianFromLatin(xml);
     if (/^ppt\/(?:slides\/slide|notesSlides\/notesSlide)\d+\.xml$/.test(path)) xml = stripRunScriptFonts(xml);
     if (context.scriptFonts && /^ppt\/slides\/slide\d+\.xml$/.test(path)) xml = runLanguageFonts(xml, context.scriptFonts, context.partSlides.get(path) ?? 0);
-    return encodeText(normalizePartReferences(xml, renameMaps));
+    return encodeText(renameMediaReferences(xml, mediaRenames));
   }
   return bytes;
 }
 
-// The master (as PptxGenJS wrote it) hard-codes Arial as the bullet font on
-// all nine bodyStyle levels, while each level's text already uses +mn-lt.
-// Point those bullets at the same theme minor (body) font so a document's
-// fontScheme also governs master bullets. a:buFont is CT_TextFont, like
-// a:latin, so the theme reference is schema-valid. Slide list markers keep
-// their explicit per-shape buFont; only the master bodyStyle is touched.
-const VENDOR_MASTER_BULLET_FONT = '<a:buFont typeface="Arial" pitchFamily="34" charset="0"/>';
-const THEME_MINOR_BULLET_FONT = '<a:buFont typeface="+mn-lt"/>';
 // opf-pptx#221: each unavailable-image placeholder (panel, then its label lines or cross strokes, written consecutively) becomes
 // one p:grpSp (CT_GroupShape: nvGrpSpPr, grpSpPr, members) named "<panel> group" with the accessible name as its descr. Its
 // transform is the identity (chOff/chExt equal off/ext, the members' union), so every member keeps its box and stays an
@@ -8547,113 +8428,23 @@ function groupImagePlaceholders(xml,panels,description){
   });
 }
 
-function themeMasterBulletFonts(xml) {
-  return xml.replace(/<p:bodyStyle>[\s\S]*?<\/p:bodyStyle>/, bodyStyle =>
-    bodyStyle.split(VENDOR_MASTER_BULLET_FONT).join(THEME_MINOR_BULLET_FONT));
-}
-
-// FF-05: PptxGenJS (4.0.1 and pptxgenjs-plus 4.3.4) writes p:notesMasterIdLst after p:sldIdLst, but CT_Presentation is a sequence
-// (sldMasterIdLst, notesMasterIdLst, handoutMasterIdLst, sldIdLst, sldSz, ...). PowerPoint reads the out-of-order
-// list as no notes master and lists a default-theme font (Aptos) in Presentation.Fonts; schema order restores
-// the exporter's own notes master. Only the list's position changes.
-function presentationInSchemaOrder(xml) {
-  const notes = /<p:notesMasterIdLst>[\s\S]*?<\/p:notesMasterIdLst>/.exec(xml)?.[0];
-  if (!notes || xml.indexOf(notes) < xml.indexOf('</p:sldMasterIdLst>')) return xml;
-  return xml.replace(notes, '').replace('</p:sldMasterIdLst>', `</p:sldMasterIdLst>${notes}`);
-}
-
-// RR-105 (#1290, ribbon audit gap 16): the package writer gives p:notesSz the slide size turned on its side (7.5 x 13.33 in for
-// 16:9), so View > Notes Page and printed notes pages lay out on an odd page. The notes master's placeholders (package-parts.js) are
-// placed on the standard portrait notes page, 7.5 x 10 in, which is what PowerPoint itself writes; nothing reads the value back.
-const NOTES_PAGE = '<p:notesSz cx="6858000" cy="9144000"/>';
-function standardNotesPage(xml) {
-  return xml.replace(/<p:notesSz\b[^>]*\/>/, NOTES_PAGE);
-}
-
 function isXmlPart(path) {
   return path.endsWith(".xml") || path.endsWith(".rels") || path === "[Content_Types].xml";
 }
 
-function buildRenameMaps(paths) {
-  return {
-    charts: numberedFilenameMap(paths, /^ppt\/charts\/chart(\d+)\.xml$/),
-    worksheets: numberedFilenameMap(paths, /^ppt\/embeddings\/Microsoft_Excel_Worksheet(\d+)\.xlsx$/)
-  };
-}
-
-function numberedFilenameMap(paths, pattern) {
-  const ids = [...new Set(paths.flatMap((path) => {
-    const match = pattern.exec(path);
-    return match ? [Number(match[1])] : [];
-  }))].sort((a, b) => a - b);
-  return new Map(ids.map((id, index) => [String(id), String(index + 1)]));
-}
-
-function normalizePartPath(path, renameMaps) {
-  return normalizePartReferences(renameMaps.media?.get(path) ?? path, renameMaps);
-}
-
-function normalizePartReferences(value, renameMaps) {
-  let output = value;
-  for (const [oldId, newId] of renameMaps.charts) {
-    output = output.replace(new RegExp(escapeRegExp(`chart${oldId}.xml`), "g"), `chart${newId}.xml`);
-  }
-  for (const [oldId, newId] of renameMaps.worksheets) {
-    output = output.replace(
-      new RegExp(escapeRegExp(`Microsoft_Excel_Worksheet${oldId}.xlsx`), "g"),
-      `Microsoft_Excel_Worksheet${newId}.xlsx`
-    );
-  }
-  // Rewrite package references only, not user-visible text containing paths.
-  output = output.replace(/\b(Target|PartName)="([^"]+)"/g, (attribute, name, value) => {
-    const prefix = value.startsWith('../media/') ? '../' : value.startsWith('/ppt/media/') ? '/ppt/' : null;
-    if (!prefix) return attribute;
-    const part = 'ppt/' + value.slice(prefix.length);
-    const target = renameMaps.media?.get(part);
+// Rewrite package references only, not user-visible text containing paths.
+function renameMediaReferences(xml, mediaRenames) {
+  if (!mediaRenames.size) return xml;
+  return xml.replace(/\b(Target|PartName)="(\.\.\/|\/ppt\/)(media\/[^"]+)"/g, (attribute, name, prefix, part) => {
+    const target = mediaRenames.get(`ppt/${part}`);
     return target ? `${name}="${prefix}${target.slice('ppt/'.length)}"` : attribute;
   });
-  return output;
 }
 
-const xmlText = value => value.replace(/[&<>]/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[char]));
-
-function workbookCoreProperties(xml, author) {
-  const name = xmlText(author).replace(/\r/g, '&#13;');
-  return xml.replace(/<dc:creator>[^<]*<\/dc:creator>/, `<dc:creator>${name}</dc:creator>`)
-    .replace(/<cp:lastModifiedBy>[^<]*<\/cp:lastModifiedBy>/, `<cp:lastModifiedBy>${name}</cp:lastModifiedBy>`);
-}
-
-// docProps/app.xml Application names the program that wrote the package (File > Info).
-function neutralApplication(xml) {
-  return xml.replace(/<Application>[^<]*<\/Application>/, `<Application>${APPLICATION_NAME}</Application>`);
-}
-
-function normalizeNestedZip(bytes, context) {
-  // RR-17 (opf-pptx#162): valid table and dimension ranges, or Keynote drops the chart (see chart-workbook.js).
-  const entries = repairChartWorkbookRanges(unzipSync(bytes));
-  const output = {};
-  for (const path of Object.keys(entries).sort()) {
-    // A gap in the chart data is a blank workbook cell, not a numeric cell with an empty value. RR-54 (opf-pptx#172): the
-    // engine writes a scatter (and bubble) X gap as `<v>${val}</v>`, so a null X value became `<v>null</v>`, a numeric cell
-    // that is no number; it is a gap too. Zero values are kept as `<v>0</v>` (pptxgenjs-plus fixed the `values[idx] || ''`
-    // of PptxGenJS 4.0.1, upstream issue #1430; test/chart-workbook-values.mjs).
-    // RR-105 (#1290): Excel's File > Info shows the workbook's author and application; the package writer names itself there.
-    const entryBytes = path === "docProps/core.xml"
-      ? encodeText(workbookCoreProperties(normalizeCoreProperties(decodeText(entries[path]), context.timestamp), context.workbookAuthor ?? WORKBOOK_AUTHOR))
-      : path === "docProps/app.xml"
-        ? encodeText(neutralApplication(decodeText(entries[path])))
-      : /^xl\/worksheets\/sheet\d+\.xml$/.test(path)
-        ? encodeText(decodeText(entries[path]).replace(/<c ((?:r|s)="[^"]*"(?: (?:r|s)="[^"]*")*)><v>(?:null|undefined)?<\/v><\/c>/g, "<c $1/>"))
-        : entries[path];
-    output[path] = [entryBytes, {
-      level: context.compressionLevel,
-      mtime: context.zipDate
-    }];
-  }
-  return stampGeneratedZip(zipSync(output, {
-    level: context.compressionLevel,
-    mtime: context.zipDate
-  }), context.zipDateStamp);
+function packWorkbook(parts, context) {
+  const options = {level: context.compressionLevel, mtime: context.zipDate};
+  const sorted = Object.fromEntries(Object.keys(parts).sort().map(path => [path, [parts[path], options]]));
+  return stampGeneratedZip(zipSync(sorted, options), context.zipDateStamp);
 }
 
 // Explicit ZIP dates use UTC calendar fields. fflate clones mtime and reads
@@ -8726,10 +8517,6 @@ function stampGeneratedZip(bytes, stamp) {
   if (central !== end || localEnd !== start) fail();
   for (const position of positions) view.setUint32(position, stamp, true);
   return bytes;
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function asUint8Array(value) {
