@@ -150,7 +150,11 @@ This intentionally tightens the previous host-dependent `Date` parsing contract.
 
 ## Video references
 
-A `video` payload exports as editable placeholder shapes, a play badge and a caption. When its resolved source is HTTP(S), these link to the source; a local source remains a captioned reference. The exporter does not fetch or embed video bytes or provide playback inside PowerPoint, including for MP4/WebM or YouTube/Vimeo links.
+With `clipResolver(src, context)`, a `video` payload whose MP4 bytes the host supplies exports as a native PowerPoint video that plays from inside the file, with its preview picture, trim, loop and mute. `design.advance` and `design.transition` export as PowerPoint's own slide timing and transitions. `opf convert` and `convert` supply the clips of a deck themselves.
+
+A clip without bytes (no `clipResolver`, a file that cannot be read, or a YouTube or Vimeo page) exports as editable placeholder shapes, a play badge and a caption. When its resolved source is HTTP(S), these link to the source; a local source remains a captioned reference. This package never downloads a clip itself.
+
+PowerPoint ignores the first click on a slide that has both a clip that starts by itself and a timed advance; the second click moves on, and the time still works. A slide made in PowerPoint does the same (measured in PowerPoint for Windows, build 20625).
 
 ## v1 Import Mapping
 
