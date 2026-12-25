@@ -101,7 +101,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -6726,13 +6726,21 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
   for(const part of layout.parts)if(!part.fit)throw new OPFPptxError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
   const scale=Math.min(context.dimensions.widthInches,context.dimensions.heightInches)*96/720;
   const group=String(context.timelineTags.size),anchor=timelineManifest(value,layout),connectorName=`OPF timeline ${group} connector`;
-  const {x1,y1,x2,y2}=layout.connector;
-  slide.addShape('line',{objectName:connectorName,x:x1/96,y:y1/96,w:(x2-x1)/96,h:(y2-y1)/96,line:{color:context.colors.border,width:(layout.lineWidth??3*scale)*.75}});
-  context.timelineTags.set(connectorName,{v:1,group,role:'connector'});
+  if(layout.connector){
+    const {x1,y1,x2,y2}=layout.connector;
+    slide.addShape('line',{objectName:connectorName,x:x1/96,y:y1/96,w:(x2-x1)/96,h:(y2-y1)/96,line:{color:context.colors.border,width:(layout.lineWidth??3*scale)*.75}});
+    context.timelineTags.set(connectorName,{v:1,group,role:'connector'});
+  }
+  // FA-11: a status draws from the deck's colors through core's shared shapes: native ellipses (solid fill, or the
+  // background fill plus a line for a hollow marker or a ring) and a muted text color for a planned event.
+  const statusColors={background:`#${normalizeHex(context.colors.background)}`,primary:`#${context.colors.accent}`,text:`#${normalizeHex(context.colors.text)}`,mutedText:`#${context.colors.mutedText}`};
+  // #1304: the periods of a timeline with durations are native rectangles, as the preview draws them.
+  const blockText=new Map();
   for(const range of layout.ranges??[]){
-    const name=`OPF timeline ${group} range ${range.eventIndex}`,box=range.box;
-    slide.addShape('rect',{objectName:name,x:box.x/96,y:box.y/96,w:box.width/96,h:box.height/96,fill:{color:context.colors.accent,transparency:68},line:{color:normalizeHex(context.colors.background),width:scale*1.5}});
-    context.timelineTags.set(name,{v:1,group,role:'range',eventIndex:range.eventIndex});
+    const name=`OPF timeline ${group} range ${range.eventIndex}`,shape=timelineBlockShape(range,statusColors),box=shape.box;
+    blockText.set(range.eventIndex,normalizeHex(shape.text));
+    slide.addShape('rect',{objectName:name,x:box.x/96,y:box.y/96,w:box.width/96,h:box.height/96,fill:{color:shape.stroke?normalizeHex(shape.fill):context.colors.accent},line:shape.stroke?{color:normalizeHex(shape.stroke.color),width:shape.stroke.width*.75}:{transparency:100}});
+    context.timelineTags.set(name,{v:1,group,role:'range',eventIndex:range.eventIndex,...(range.status?{status:range.status}:{})});
   }
   for(const link of layout.rangeLinks??[]){
     const name=`OPF timeline ${group} range link ${link.eventIndex}`,dx=link.x2-link.x1,dy=link.y2-link.y1;
@@ -6745,9 +6753,6 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
     slide.addShape('line',{objectName:progressName,x:x1/96,y:y1/96,w:(x2-x1)/96,h:(y2-y1)/96,line:{color:context.colors.accent,width:(layout.lineWidth??3*scale)*.75}});
     context.timelineTags.set(progressName,{v:1,group,role:'progress'});
   }
-  // FA-11: a status draws from the deck's colors through core's shared shapes: native ellipses (solid fill, or the
-  // background fill plus a line for a hollow marker or a ring) and a muted text color for a planned event.
-  const statusColors={background:`#${normalizeHex(context.colors.background)}`,primary:`#${context.colors.accent}`,text:`#${normalizeHex(context.colors.text)}`,mutedText:`#${context.colors.mutedText}`};
   for(const marker of layout.markers){
     if(!marker.status){
       const objectName=`OPF timeline ${group} marker ${marker.eventIndex}`;
@@ -6763,7 +6768,7 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
     }
   }
   for(const [index,part]of layout.parts.entries()){
-    const statusColor=part.status==='planned'?normalizeHex(timelineTextColor(part,statusColors)):undefined;
+    const statusColor=part.onBlock?blockText.get(part.eventIndex):part.status==='planned'?normalizeHex(timelineTextColor(part,statusColors)):undefined;
     // Native RTL proofing reorders Latin date digits even when the paragraph is LTR.
     // Keep a wholly Latin date as one English run, as the existing bidi writer does
     // for Latin phrases, without parsing dates or changing any text or geometry.

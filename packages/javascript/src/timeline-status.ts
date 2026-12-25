@@ -13,6 +13,7 @@
  * Text colors are kept at 4.5:1 against the slide background, outlines and rings at 3:1.
  */
 import type { TimelineLayout, TimelineTextPart } from './composition.js';
+import { textColorForFill } from './color.js';
 import { legible, normalize } from './legible-color.js';
 
 export const TIMELINE_STATUSES = Object.freeze(['done', 'current', 'planned'] as const);
@@ -73,4 +74,15 @@ export function timelineTextColor(part: Pick<TimelineTextPart, 'status'> & { rol
   if (part.status !== 'planned' && part.role !== 'status') return colors.text;
   const muted = normalize(colors.mutedText);
   return muted ? legible(muted, background, TIMELINE_TEXT_MIN_CONTRAST) : colors.mutedText;
+}
+
+/** #1304: how one period block of `layout.ranges` is drawn: its rectangle (an outline stays inside the block), its fill, its outline and the color of a name on it. */
+export function timelineBlockShape(range: NonNullable<TimelineLayout['ranges']>[number], colors: TimelineStatusColors): { box: { x: number; y: number; width: number; height: number }; fill: string; stroke?: { color: string; width: number }; text: string } {
+  if (range.status !== 'planned') return { box: range.box, fill: colors.primary, text: textColorForFill(colors.primary, colors.background, colors.text) };
+  const background = normalize(colors.background) ?? '#FFFFFF', primary = normalize(colors.primary);
+  const width = Math.min(range.strokeWidth ?? 0, range.box.width / 2, range.box.height / 2), { x, y } = range.box;
+  return {
+    box: { x: x + width / 2, y: y + width / 2, width: range.box.width - width, height: range.box.height - width }, fill: colors.background,
+    stroke: { color: primary ? legible(primary, background, TIMELINE_OUTLINE_MIN_CONTRAST) : colors.primary, width }, text: timelineTextColor({ status: 'planned', role: 'what' }, colors),
+  };
 }

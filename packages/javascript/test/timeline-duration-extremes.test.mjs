@@ -13,9 +13,10 @@ for (const durations of RATIOS)
 		assert.equal(validate(deck, { only: ['format'] }).valid, true);
 		const out = layoutTimeline(events(durations), { x: 0, y: 0, width: 800, height: 400 });
 		assert.equal(out.ranges.length, durations.length);
-		for (const range of out.ranges) assert.ok(range.box.width > 0 && Number.isFinite(range.box.width), 'every range keeps a positive finite size');
-		const sum = out.ranges.reduce((total, range) => total + range.box.width, 0);
-		assert.ok(Math.abs(sum - 800) < 1e-6, `the ranges still fill the box (${sum})`);
+		const [axis, length] = out.arrangement === 'vertical' ? ['height', 400] : ['width', 800];
+		for (const range of out.ranges) assert.ok(range.box[axis] > 0 && Number.isFinite(range.box[axis]), 'every range keeps a positive finite size');
+		const sum = out.ranges.reduce((total, range) => total + range.box[axis], 0);
+		assert.ok(Math.abs(sum - (length - 3 * (durations.length - 1))) < 1e-6, `the ranges fill the box but for the gaps between them (${sum})`);
 		assert.doesNotThrow(() => composeSlide(deck.slides[0]));
 	});
 

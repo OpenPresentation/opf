@@ -391,7 +391,8 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const valueRole = (role: string) => role === 'value' || (role === 'unit' && item.metricLayout?.arrangement === 'inline-unit');
 		if (layoutOf)
 			for (const part of layoutOf.parts as readonly Rec[]) {
-				if (!part.fit || part.visible === false) continue;
+				// #1304: a name on a solid block has a color chosen for the block's fill (timelineBlockShape); on a hollow one it is on the slide.
+				if (!part.fit || part.visible === false || part.onBlock && part.status !== 'planned') continue;
 				const role = String(part.role ?? '');
 				parts.push({
 					path: typeof part.path === 'string' && part.path.startsWith('slides.') ? pointerOfDotted(part.path) : itemPath,

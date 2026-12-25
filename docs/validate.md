@@ -1223,7 +1223,7 @@ Default severity: **warning**. Cost: composition. A reference label meets anothe
 
 Default severity: **warning**. Cost: composition. A timeline period is too short to read.
 
-**Why.** A timeline period keeps the proportion its `duration` gives it, whatever the size. A period shorter than its marker is drawn as it is and reported; it is not text overflow, so a strict composition (`overflow: "error"`) does not refuse the slide.
+**Why.** A timeline period keeps the proportion its `duration` gives it, whatever the size. A period shorter than two pixels is drawn as it is and reported; it is not text overflow, so a strict composition (`overflow: "error"`) does not refuse the slide.
 
 ### `opf/shape-off-slide`
 
