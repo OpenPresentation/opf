@@ -60,7 +60,7 @@ function parsePart(entries, path, required) {
 const UNIT_POINTS = { pt: 1, in: 72, cm: 72 / 2.54, mm: 72 / 25.4, px: 0.75, pc: 12 };
 /** An ODF length in points (officeGenUtils lengthToPt), or undefined; a percentage is no length. */
 export function lengthToPt(value) {
-  const match = /^\s*(-?\d*\.?\d+(?:e[-+]?\d+)?)\s*(pt|in|cm|mm|px|pc)?\s*$/i.exec(value ?? '');
+  const match = /^\s*(-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(?:(pt|in|cm|mm|px|pc)\s*)?$/i.exec(value ?? '');
   if (!match) return undefined;
   const pt = Number(match[1]) * UNIT_POINTS[(match[2] ?? 'pt').toLowerCase()];
   // odpLength's bound: no page is 224 inches.

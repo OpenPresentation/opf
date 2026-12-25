@@ -1,4 +1,5 @@
 import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
+import {paragraphLevel} from './xml-text.js';
 import {addNativeBody, nativeBodyDefaults, nativeSubtitles, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
 import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
@@ -2177,7 +2178,7 @@ function readParagraphs(txBody) {
         // LH-11: a no-break space the exporter wrote where core's line breaker never breaks is the space again.
         text: unbindNoBreak(texts.join("")),
         bullet: asArray(paragraph?.["a:pPr"]).some(props => props?.["a:buChar"] !== undefined || props?.["a:buBlip"] !== undefined || props?.["a:buAutoNum"] !== undefined),
-        level: Number(asArray(paragraph?.["a:pPr"])[0]?.lvl ?? 0),
+        level: paragraphLevel(asArray(paragraph?.["a:pPr"])[0]?.lvl),
         ...(PARAGRAPH_ALIGNMENTS[asArray(paragraph?.["a:pPr"])[0]?.algn] ? {align: PARAGRAPH_ALIGNMENTS[asArray(paragraph?.["a:pPr"])[0].algn]} : {}),
         maxFontSize: sizes.length > 0 ? Math.max(...sizes) : 0,
         ...(zones.length ? {math: {zones: zones.length, text: linear}} : {}),
@@ -4945,6 +4946,8 @@ function shortenedNames(names, room, measure) {
     if (measure(name) <= room) return name;
     const letters = Array.from(name);
     let length = letters.length - 1;
+    // A very long name is halved until its half fits, and only then shortened letter by letter.
+    while (length > 256 && measure(keep(letters, length >> 1)) > room) length >>= 1;
     while (length > 1 && measure(keep(letters, length)) > room) length--;
     return keep(letters, length);
   };

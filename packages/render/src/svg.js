@@ -1700,7 +1700,7 @@ function svgRootAttributes(text) {
 
 // The root has an intrinsic size: width and height lengths, or a viewBox (the same rule core and opf-pptx use).
 function svgHasIntrinsicSize(attributes) {
-  const length = value => { const match = value && /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|q)?\s*$/i.exec(value); return match && Number(match[1]) > 0 ? Number(match[1]) : undefined; };
+  const length = value => { const match = value && /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(?:(px|pt|pc|mm|cm|in|q)\s*)?$/i.exec(value); return match && Number(match[1]) > 0 ? Number(match[1]) : undefined; };
   const box = (attributes.viewBox ?? "").trim().split(/[\s,]+/).map(Number);
   const view = box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0;
   return Boolean((length(attributes.width) && length(attributes.height)) || view);
