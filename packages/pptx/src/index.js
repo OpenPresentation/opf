@@ -5881,12 +5881,14 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
     options.onDiagnostic?.({code: 'export-lossy', feature: 'border-dot', path, message: 'A dotted table border exports as PowerPoint\'s square dot, one line width on and one off; the preview leaves two widths between dots, so the dots sit closer together in PowerPoint.'});
+  const edges = layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length)) ? tableCellEdges(layout, {scale, ruleHex, context}) : undefined;
+  const cellEdges = tableLineRoom(layout, edges, {scale, measure: style => textWidthMeasurer(style, options.textMeasurement)});
   const narrowTable = Boolean(layout.rows[0]) && layout.rows[0].box.width < region.w * 96 - .01;
   slide.addTable(rows, {
     objectName,
     // Viewers and later imports tell the column labels from the data rows by it.
     firstRow: hasHeaders,
-    ...(layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length)) ? {cellEdges: tableCellEdges(layout, {scale, ruleHex, context})} : {}),
+    ...(cellEdges ? {cellEdges} : {}),
     // FR-25 (0.38): a table of fixed columns (table.columnWidth) is as wide as their total and sits where core placed it.
     // A table that fills its region keeps the region's own numbers, so its bytes are as before.
     x: narrowTable ? layout.rows[0].box.x / 96 : region.x,
@@ -5909,6 +5911,26 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     margin: [TABLE_CELL_PADDING.top * .75 * scale, TABLE_CELL_PADDING.right * .75 * scale, TABLE_CELL_PADDING.bottom * .75 * scale, TABLE_CELL_PADDING.left * .75 * scale],
     valign: "middle"
   });
+}
+
+// opf#1916: PowerPoint breaks a line up to 2.5 px before it fills its cell (measured on bold words at 29 and 32 px, 2026-12-25), and core sizes
+// a column to its longest word: the last letter of a header moved to a line of its own. A cell whose longest line leaves less than this share
+// of its text size takes the rest out of the margin its text does not stand against (both margins of centered text), so the text keeps its place.
+const TABLE_LINE_ROOM = 0.09;
+function tableLineRoom(layout, edges, {scale, measure}) {
+  let result = edges;
+  layout.rows.forEach(({cells}, row) => cells.forEach(cell => {
+    const {fit} = cell, width = measure(cell.textStyle);
+    const widest = Math.max(0, ...(cell.rich ? fit.richLines.map(line => line.width) : fit.lines.map(line => width(line.trimEnd(), fit.fontSize))));
+    const short = widest + fit.fontSize * TABLE_LINE_ROOM - cell.textBox.width;
+    if (!widest || short <= 0.01 || widest > cell.textBox.width + 0.01) return;
+    const own = {...TABLE_CELL_PADDING, ...cell.style?.padding}, side = physicalAlignment(cell.alignment, cell.direction);
+    const take = (edge, amount) => { own[edge] = Math.max(0, own[edge] - amount / scale); };
+    if (side === 'center') { take('left', short / 2); take('right', short / 2); } else take(side === 'right' ? 'left' : 'right', short);
+    result ??= layout.rows.map(() => Array.from({length: layout.columnCount}, () => ({})));
+    result[row][cell.column] = {...result[row][cell.column], margins: ['top', 'right', 'bottom', 'left'].map(edge => Math.round(own[edge] * scale * 9525))};
+  }));
+  return result;
 }
 
 // The margins and lines of a table whose cells have styles of their own, by grid row and column (table-writer.js `cellEdges`).

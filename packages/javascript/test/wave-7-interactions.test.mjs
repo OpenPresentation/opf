@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
-import { composeSlide } from '../dist/composition.js';
+import { composeSlide, LONE_DISPLAY_SIZES } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
 const { layouts } = gallery;
@@ -131,6 +131,9 @@ for (const [language, text] of Object.entries(TEXT)) {
       if (index === 2) {
         const without = new Map(sizes(plain)), value = ([key]) => key.includes('.metric');
         for (const [key, size] of sizes(result)) if (value([key])) assert.ok(without.get(key) >= size, `slide 2: ${key}`); else assert.equal(size, without.get(key), `slide 2: ${key}`);
+      } else if (index === 0) {
+        // opf#1402: without their icons these blocks stand as one list, so the icons are held to a list's display size instead.
+        for (const [key, size] of sizes(result)) if (key.includes('.items')) assert.ok(size >= LONE_DISPLAY_SIZES.list - 0.05, `slide 0: ${key}`);
       } else assert.deepEqual(sizes(result), sizes(plain), `slide ${index}: no text smaller or larger with icons`);
       assert.ok(result.icons?.length, `slide ${index}: icons drawn`);
       for (const icon of result.icons) assert.equal(icon.colors.chip.role, 'primary', `slide ${index}: the chip is the theme's primary`);

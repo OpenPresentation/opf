@@ -753,14 +753,11 @@
           "id": "panel",
           "layer": "back",
           "shape": "roundRect",
-          "x": 0.03,
+          "x": 0.02,
           "y": 0.22,
-          "width": 0.94,
+          "width": 0.96,
           "height": 0.7,
-          "fill": {
-            "color": "accent1",
-            "darken": 0.55
-          },
+          "fill": "light2",
           "stroke": "none",
           "adjust": {
             "adj": 0.06
@@ -771,11 +768,11 @@
           "id": "stripe",
           "layer": "back",
           "shape": "rect",
-          "x": 0.03,
+          "x": 0.02,
           "y": 0.22,
-          "width": 0.012,
+          "width": 0.008,
           "height": 0.7,
-          "fill": "light1",
+          "fill": "accent1",
           "stroke": "none",
           "decorative": true
         },
