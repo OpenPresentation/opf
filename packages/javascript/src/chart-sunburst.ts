@@ -104,7 +104,8 @@ export function chartSunburstPlan(categories: readonly unknown[], levels: readon
   const total = (childList.get(-1) ?? []).reduce((sum, index) => sum + nodes[index]!.value, 0);
   const place = (parent: number, start: number, span: number, sum: number) => {
     let at = start;
-    for (const index of [...childList.get(parent) ?? []].sort((a, b) => nodes[b]!.value - nodes[a]!.value)) {
+    // The largest first; segments of equal size stand in the reverse of their order in the data, as PowerPoint draws them (16.0.20625).
+    for (const index of [...childList.get(parent) ?? []].reverse().sort((a, b) => nodes[b]!.value - nodes[a]!.value)) {
       const node = nodes[index]!;
       const share = sum > 0 ? span * node.value / sum : 0;
       node.start = at;

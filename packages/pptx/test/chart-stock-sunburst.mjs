@@ -96,8 +96,10 @@ assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'chart-opt
   // opf#1733: the labels that fit their segments are written and the others hidden, one of the two for every point.
   const hidden = [...highlighted.matchAll(/<cx:dataLabelHidden idx="(\d+)"\/>/g)].map(match => Number(match[1]));
   assert.deepEqual([...labels.map(match => Number(match[1])), ...hidden].sort((a, b) => a - b), Array.from({length: 11}, (_, idx) => idx));
-  assert.match(highlighted, /<\/cx:dataLabel><cx:dataLabelHidden/, 'the hidden points follow the written labels');
+  assert.deepEqual(hidden, [], 'every label of this chart fits');
   assert.ok(labels.some(match => [3, 6, 9].includes(Number(match[1]))) && labels.every(match => (match[2] === 'FFFFFF') === [3, 6, 9].includes(Number(match[1]))), 'white on the accent, dark on the muted color');
+
+  assert.match(xml, /<\/cx:dataLabel><cx:dataLabelHidden/, 'in the chart with three rings the labels that do not fit are hidden, after the written ones');
 
   // A short branch, a repeated leaf and an intervening branch all change the point numbering.
   const varied = structuredClone(deck);

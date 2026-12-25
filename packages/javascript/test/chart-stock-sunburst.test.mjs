@@ -120,11 +120,26 @@ test('sunburst: an empty deeper cell ends a path, an empty category is not drawn
 test('sunburst: the hole is as deep as a ring, siblings run from the largest to the smallest, and labels follow the radius (opf#1733)', () => {
   for (const depth of [1, 2, 3, 4]) assert.ok(Math.abs(chartSunburstHole(depth) - 1 / (depth + 1)) < 1e-12);
   const plan = chartSunburstPlan(['A', 'B', 'C', 'D'], [], [10, 40, 10, 20]);
-  assert.deepEqual([...plan.nodes].sort((a, b) => a.start - b.start).map((node) => node.name), ['B', 'D', 'A', 'C'], 'largest first, equals in row order');
+  assert.deepEqual([...plan.nodes].sort((a, b) => a.start - b.start).map((node) => node.name), ['B', 'D', 'C', 'A'], 'largest first, equals in the reverse of the row order, as PowerPoint draws them');
   assert.deepEqual(plan.nodes.map((node) => node.branch), [0, 1, 2, 3], 'the colors keep the row order');
   assert.equal(chartSunburstLabelRotation({ start: 0, end: 0.5 }), 0);
   assert.equal(chartSunburstLabelRotation({ start: 0, end: 0.25 }), -45);
   assert.equal(chartSunburstLabelRotation({ start: 0.5, end: 0.75 }), -45, 'turned the right way up on the left half');
+});
+
+test('sunburst labels: lines break where PowerPoint breaks them, and none nearly fills its ring (opf#1733)', () => {
+  // Rings of 63.3 px; a character is `share` of the text size wide.
+  const at = (name, share) => {
+    const chart = { type: 'sunburst', data: { columns: ['Site', 'Unit', 'Cost'], rows: [[name, 'A', 60], ['B', 'C', 40]] } };
+    return chartSunburstLabels(chart, resolveChartData(chart), { box: { x: 0, y: 0, width: 600, height: 400 }, scale: 1, measure: (text, size) => text.length * size * share });
+  };
+  const ring = 380 / 2 / 3;
+  for (let share = 0.2; share < 0.6; share += 0.01) {
+    const { fontSizePx, labels } = at('Asia Pacific', share);
+    for (const label of labels) for (const line of label.lines) assert.ok(line.length * fontSizePx * share <= ring * 0.9 + 1e-9, `${share}: ${line}`);
+    const lines = labels.find((label) => label.lines[0].startsWith('Asia'))?.lines, whole = 12 * fontSizePx * share;
+    if (lines) assert.equal(lines.length, whole > ring ? 2 : 1, `${share}: PowerPoint breaks only a line longer than the ring`);
+  }
 });
 
 test('sunburst labels: a label that is longer than its ring or wider than its segment is left out, never broken inside a word (opf#1733)', () => {
