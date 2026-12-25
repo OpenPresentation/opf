@@ -5,7 +5,7 @@ A PPTX opened in Keynote is not drawn like OPF's preview or PowerPoint. The 0.34
 Keynote's exported images carry a Display P3 profile and an alpha channel. A comparison that ignores the profile reads colors as grayer and a gradient as shifted, and one that drops alpha without compositing reads a transparent fill as opaque. The first pass did both, so its "gradients shift" and "saturated fills grayer" rows are not differences and are not listed; no remaining row about color has evidence that survives the correction.
 
 <!-- native-known:keynote:start -->
-These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.38.1.
+These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.38.2.
 
 | What the deck has | What an author sees in Keynote | What to do |
 | --- | --- | --- |
