@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.38.3 (2026-12-25)
+
+- Very long or malformed values in SVG pictures, footers and imported files are read in one pass, so they no longer slow down checking, drawing or exporting a deck.
+
+## 0.38.2 (2026-12-25)
+
+- Shapes and pictures behind every slide, written once: `design.decoration` on a deck, slide, theme or layout record is a list of overlay shapes and placed pictures drawn above the background and below everything else. A slide replaces the list with its own, and an empty list hides it. The PowerPoint export writes it on the slide master or a slide layout, and it imports as the same list. In the editor, Repeat on every slide moves a selected shape there, and a slide can hide the shapes. Existing decks do not change.
+
+- A picture can be placed freely on a slide: an entry of a slide's `shapes` takes `image`, with `x`, `y`, `width` and `height` (or `at`), `layer`, `fit`, `focus`, `recolor`, `opacity`, `stroke` and a `shape` or `path` as its mask. The preview draws it, the PowerPoint export writes a native picture that imports as the same entry, and the editor moves, resizes and stacks it. Existing decks do not change.
+
+- Number badges are softer by default, and one on a card always shows.
+
+- A list number on a badge (`numbering[].chip` without a `fill`) is now a pale tint of the primary color with the number in the primary on a light ground, and a muted tone with a light number on a dark one, instead of a solid block. The colors are matched to the card, group or region behind the list, not only to the slide, so a badge no longer vanishes on a card that contrasts with its slide.
+- An arabic number on a badge has no period by default. Write `"suffix": "period"` to keep it.
+- The PowerPoint export writes the badge as a theme color, so it follows a theme change, and the import gives the badge back as written. Colors you set yourself stay as they are.
+
+- Output-changing for slides taller than they are wide (`9:16`, `4:5`, custom sizes); slides as wide as they are tall, or wider, draw as before. What a layout sets side by side now stacks at the full width of the slide: a cover's picture goes over its title, text goes under its picture or chart, and columns, steps and figures run down the slide with each step's number beside it. Lone pictures, timelines, trees, pyramids and charts use the height of the slide instead of sitting small or at the top. Slides without a layout are composed the same way. New example deck: `portrait-slides`.
+
+- An edit made on the slide, in the design controls or by a tool no longer rewrites a YAML or Markdown deck in the source pane. In YAML only the lines that changed are written, so comments, blank lines, key order and quoting stay. In Markdown the slides that did not change, the separators and the front matter keep their text. Undo and Redo bring the exact text back. A comment goes only when the entry it belongs to goes, and the pane then says so. (#1274)
+
 ## 0.38.1 (2026-12-24)
 
 - Layouts and themes can set `design.header` or `design.footer` to `"none"`. A layout can hide the deck footer on a title slide while leaving it on the other slides. A slide that supplies its own zones takes precedence.

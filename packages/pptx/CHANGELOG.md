@@ -2,6 +2,66 @@
 
 ## Unreleased
 
+## 0.38.3 (2026-12-25)
+
+- Very long or malformed values in SVG pictures, footers and imported files are read in one pass, so they no longer slow down checking, drawing or exporting a deck.
+
+## 0.38.2 (2026-12-25)
+
+- Shapes and pictures behind every slide, written once: `design.decoration` on a deck, slide, theme or layout record is a list of overlay shapes and placed pictures drawn above the background and below everything else. A slide replaces the list with its own, and an empty list hides it. The PowerPoint export writes it on the slide master or a slide layout, and it imports as the same list. In the editor, Repeat on every slide moves a selected shape there, and a slide can hide the shapes. Existing decks do not change.
+
+- A picture can be placed freely on a slide: an entry of a slide's `shapes` takes `image`, with `x`, `y`, `width` and `height` (or `at`), `layer`, `fit`, `focus`, `recolor`, `opacity`, `stroke` and a `shape` or `path` as its mask. The preview draws it, the PowerPoint export writes a native picture that imports as the same entry, and the editor moves, resizes and stacks it. Existing decks do not change.
+
+- Titles, subtitles and one-message slides in Chinese and Japanese are balanced when they wrap, as text with spaces already is: the lines are of even length, break between phrases where possible, keep a Katakana word and a figure with its unit whole, and no longer leave a character or two alone on the last line. Because the lines are even, such a title may also be drawn larger. (#1315)
+
+- `fromPptx` keeps what the slide master and layouts draw behind the content (bars, logos, pictures, fixed words) as `design.decoration`, the fill and line of a placeholder as a shape behind its text, and shapes that are filled with the slide background. A picture background of a slide that keeps its arrangement takes no scrim. A slide whose colors come from its layout, and a slide background in a second color of the theme on a dark slide, import with the colors PowerPoint shows. A shape in one of PowerPoint's outlined styles (a white box with a colored line) keeps its white fill and its line color, instead of the accent fill.
+
+- `fromPptx` keeps the arrangement of slides whose text lies over other content. Text over a picture, chart, table or other text, and small labels the grid has no room for, become overlay shapes without fill or line at the same place and size; a picture that covers the slide behind everything becomes the slide's background. Of pictures that overlap each other or a list, the smallest become pictures placed on the slide. Only slides whose charts, tables or lists overlap each other still take a standard layout and report `arrangement-not-kept`. Lists keep the size of their text: `composition.maxFontSizePx` carries it, a frame lower than its text grows into the free room around it, and blank entries take the room they have in PowerPoint. The text of shapes on a slide that keeps its arrangement keeps its font sizes.
+
+- Number badges are softer by default, and one on a card always shows.
+
+- A list number on a badge (`numbering[].chip` without a `fill`) is now a pale tint of the primary color with the number in the primary on a light ground, and a muted tone with a light number on a dark one, instead of a solid block. The colors are matched to the card, group or region behind the list, not only to the slide, so a badge no longer vanishes on a card that contrasts with its slide.
+- An arabic number on a badge has no period by default. Write `"suffix": "period"` to keep it.
+- The PowerPoint export writes the badge as a theme color, so it follows a theme change, and the import gives the badge back as written. Colors you set yourself stay as they are.
+
+- Output-changing for slides taller than they are wide (`9:16`, `4:5`, custom sizes); slides as wide as they are tall, or wider, draw as before. What a layout sets side by side now stacks at the full width of the slide: a cover's picture goes over its title, text goes under its picture or chart, and columns, steps and figures run down the slide with each step's number beside it. Lone pictures, timelines, trees, pyramids and charts use the height of the slide instead of sitting small or at the top. Slides without a layout are composed the same way. New example deck: `portrait-slides`.
+
+- Chart defaults (output-changing): clustered bars are wider (gap width 80, was 150); a chart's caption and legend start at the chart's own edge, under the title; a filled radar is see-through with an outline, so no series hides another; two or more muted series or slices take one gray each, so the legend still reads; a stock chart's wicks are 1.5 pt in the neutral color; a reference line stops at a value label it would cross.
+
+- A cycle drawn as a loop has boxes of one size, with a shorter row centered, and seven or eight long entries in a narrow region are drawn as a loop with closer boxes instead of a list. Lightened scheme colors (cycle and process arrows, a matrix's diamond, icon chips) are a plain mix with white, so a dark green gives a soft green and not a neon one; the exported file writes the same color with `satMod`, `lumMod` and `lumOff`. An icon's circle is a little stronger (the primary mixed with 75% white, was 80%), so it stands out from the card under it.
+
+- opf#1563, opf#1277 (output-changing for PowerPoint files with these charts): a combo chart, and every column, bar, line and area chart, writes the plot the preview draws. Before, PowerPoint sized the plot of a combo chart and of charts with a legend or other options itself, and Keynote drew a combo chart's category names below the chart. A column or bar chart with `legend: "none"` and no data labels still leaves its plot to PowerPoint (opf#1536).
+
+- **A line chart draws a value that stands alone between two blanks.** With no neighbor to draw a line to, the value was missing from the preview and from PowerPoint. It is now marked with a small circle in the line's color in both, and stays an ordinary point of the native chart (#1306).
+
+- opf#1563 (output-changing for PowerPoint files with these charts): a combo chart with its legend at the side shows every series name in PowerPoint. The box was too narrow for the wider keys PowerPoint draws in a combo chart, so a name could break over two lines and the next one be left out.
+
+- opf#1590 (output-changing for text whose runs set a `fontSize` smaller than its role's): the line spacing of a paragraph follows its largest run. A subtitle or a title of small runs is no longer spread out at its role's spacing, and takes only the room it needs. With `--body-text native`, a large first line no longer spreads the paragraphs after it in PowerPoint.
+
+- opf#1612 (output-changing for slides with a title, shapes and no other content): a low row of `shapes` across the middle of the slide (chevrons, a drawn process) keeps the title on top. Before, the slide was composed as a cover and the title was drawn under the shapes, unless another shape made the drawing taller.
+
+- opf#1638 (output-changing for a `surface` with a `shape` other than `rect`, an `adjust` or a `radius` over 8): the surface's padding is measured from its shape's text rectangle, as PowerPoint insets a shape's text. Text stays inside an ellipse, a hexagon or a very round corner. Before, it was measured from the frame's box and the first and last lines could cross the outline.
+
+- opf#1734 (output-changing for PowerPoint files with bubble charts): PowerPoint draws the bubbles at the size of the preview. It sizes them by the chart frame, not by the plot, and drew them about 15% larger. The preview is unchanged.
+
+- A chart on a gradient that runs from light to dark gets the soft fade that charts on pictures have, so its labels and the title read. Chart labels on a picture's automatic scrim take a color that reads through it. `colorContrast: "as-written"` on the chart turns the fade over a gradient off.
+
+- opf#1895 (output-changing for area charts with value labels): the first and last value of an area stand inside the area, in the preview and in PowerPoint. Half of each label lay outside, in a color that could not be read there. A lone value between two gaps, which has no area behind it, shows its label in the chart's text color. Where an area crosses zero beside a value, that value moves away from the crossing: a loss's minus sign stood outside the area. Keynote ignores the new places and still cuts the end labels off.
+
+- opf#1900 (output-changing for unstacked area charts of several series with value labels): where one area covers part of another, the value stands in the part that shows, in the preview and in PowerPoint. It stood halfway up its area, often on the other series' color or label. A value whose area is hidden takes the color that reads on the area in front.
+
+- opf#1911: in PowerPoint, a value label of a chart with a reference line stands on a fill of the slide's color only where the line runs through it, as in the preview. No fill cuts a line chart's own line or shows as a box on a gradient.
+
+- `fromPptx` reads the bullets and numbers PowerPoint's content placeholder takes from the slide layout and master, so an ordinary bullet slide imports as a list with its levels instead of plain text. Only placeholders of the type `body` had them.
+
+- `fromPptx` reads two kinds of indirectly written characters as what they show: numeric references (`&#8217;`, written by some tools instead of ’) came in as that literal text, and the arrows and other symbols PowerPoint's AutoCorrect sets in Wingdings within a line of ordinary text came in as private-use codes no font can draw.
+
+- Hebrew and Arabic phrases in an English slide keep their place in the sentence in PowerPoint and Keynote. PowerPoint could move the phrases, and the English words between them, to another order; Keynote moved a comma, a period or a hyphen beside a phrase, and turned around a line that begins with one (part of #1672).
+
+- Superscript and subscript text in a shape no longer stops the PowerPoint export with "run option superscript", and it no longer makes the text around it 43% larger than written. Font sizes and faces written on the text of an overlay shape return when an exported deck is imported again.
+
+- A small column, bar, line or area chart with five or more series shows every series name in PowerPoint. The legend beside the chart wrapped long names and left the last one out (#1874). Names too long to lie flat under a chart now all stand upright, cut with "…", instead of most of them being left out; names that a cut would make equal stay flat in the preview, and lose their beginning instead in PowerPoint ("…name number 7"). An exported chart stores the shortened names, because Keynote draws an upright name in full, over the text below; its workbook and an import keep the whole names. A legend beside a stacked column, line or area chart lists the series, and any shaded bands, from the top of the stack down, in the preview as in PowerPoint, and in PowerPoint names that lie flat under the columns stand as close as in the preview.
+
 ## 0.38.1 (2026-12-24)
 
 - Layouts and themes can set `design.header` or `design.footer` to `"none"`. A layout can hide the deck footer on a title slide while leaving it on the other slides. A slide that supplies its own zones takes precedence.
