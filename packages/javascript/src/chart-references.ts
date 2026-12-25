@@ -1,7 +1,8 @@
 // Explicit chart references. Document properties alone determine values, axes, styles and placement.
 import {chartAxisFraction, chartTextSize, type ChartValueAxis} from './chart-axis.js';
-import {chartNumber,type ResolvedChartData} from './chart-data.js';
-import {chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
+import {chartNumber,formatDataNumber,type ResolvedChartData} from './chart-data.js';
+import {chartBarGeometry,chartBarSeriesOffset,chartLayerDataLabels,type ChartLayer} from './chart-layer.js';
+import {chartLabelMarks,chartLabelText,chartOptionTarget,formatChartLabelNumber,resolveChartOptions} from './chart-options.js';
 import type {ChartPlotGeometry} from './chart-plot.js';
 import {CHART_REFERENCE_DASHES, CHART_REFERENCE_TYPES, type ChartReferenceDash} from './chart-reference-types.js';
 
@@ -56,13 +57,33 @@ export function chartReferenceSources(chart: unknown): number[] {
 export const stableNameWidths=(chart:unknown):boolean=>chartReferences(chart).length>0;
 const overlap=(a:Box,b:Box)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
 const inside=(a:Box,b:Box)=>a.x>=b.x-0.01&&a.y>=b.y-0.01&&a.x+a.width<=b.x+b.width+0.01&&a.y+a.height<=b.y+b.height+0.01;
+/**
+ * opf#1915: the text and the place of the value label of each mark, as both engines draw them (the chart's own labels, else a small chart's
+ * default ones), or undefined for a chart without labels. A combo chart's labels have a plan of their own (chart-combo-labels.ts).
+ */
+function valueLabels(chart:unknown,data:ResolvedChartData,layer:ChartLayer|undefined,kind:'bar'|'line',language:string|undefined):((series:number,row:number)=>{text:string;position:string}|undefined)|undefined {
+  if(!data.ok||data.combo)return undefined;
+  const options=chartLayerDataLabels(resolveChartOptions(chart,chartOptionTarget(record(chart)?chart.type:undefined)),layer,kind),labels=options.dataLabels;
+  if(!labels)return undefined;
+  const marks=chartLabelMarks(options,data);
+  return (series,row)=>{
+    const value=chartNumber(data.rows[row]?.[series+1]),category=data.rows[row]?.[0],format=data.formats[series+1];
+    if(value===null||marks&&!marks[series]?.[row])return undefined;
+    const text=chartLabelText({category:category===null||category===undefined?'':String(category),value:typeof format==='string'&&format!==''?formatDataNumber(value,format,language):formatChartLabelNumber(value,{language},language)},labels.content,labels.separator);
+    return text?{text,position:labels.position??'center'}:undefined;
+  };
+}
 /** The same category-center span for SVG and native helpers; bars and singleton categories use full-plot overlays. */
-export function placeReferences(refs:readonly ChartReference[],data:ResolvedChartData,axes:{value:ChartValueAxis;secondary?:ChartValueAxis},box:Box,inset:{left:number;top:number;right:number;bottom:number},geometry:Omit<ChartPlotGeometry,'box'>&{horizontal?:boolean;chartType?:string}):ChartLayerReferences|undefined {
+export function placeReferences(refs:readonly ChartReference[],data:ResolvedChartData,axes:{value:ChartValueAxis;secondary?:ChartValueAxis},box:Box,inset:{left:number;top:number;right:number;bottom:number},geometry:Omit<ChartPlotGeometry,'box'>&{horizontal?:boolean;chartType?:string;chart?:unknown;layer?:ChartLayer}):ChartLayerReferences|undefined {
   if(!data.ok||!refs.length)return undefined;
   const plot={x:box.x+inset.left,y:box.y+inset.top,width:box.width-inset.left-inset.right,height:box.height-inset.top-inset.bottom};
   if(!(plot.width>1&&plot.height>1))return undefined;
   const horizontal=geometry.horizontal===true,rtl=geometry.direction==='rtl',count=data.rows.length,native=!horizontal&&count>=2;
   const font=chartTextSize({...box,scale:geometry.scale,minFontSizePx:geometry.minFontSizePx})*geometry.scale,lineHeight=font*1.5,gap=font*0.1;
+  // opf#1915: the ink of the value labels, which a reference's name stays off where another of its places is free.
+  const labelOf=geometry.chart===undefined?undefined:valueLabels(geometry.chart,data,geometry.layer,['column','bar'].includes(geometry.chartType??'')?'bar':'line',geometry.language);
+  const values:Box[]=[];
+  const valueInk=(text:string,x:number,y:number)=>{const width=geometry.measure(text,font);values.push({x:x-width/2,y:y-font*0.45,width,height:font*0.9});};
   // A label can use either adjacent side. Test actual ordinary line/marker ink as well as earlier labels.
   const segments:{x1:number;y1:number;x2:number;y2:number;pad:number}[]=[];
   if(!horizontal&&(data.combo||geometry.chartType===undefined||['line','line-with-markers','area'].includes(geometry.chartType))){
@@ -75,6 +96,11 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
         const point={x:plot.x+((rtl?count-1-index:index)+.5)*plot.width/count,y:plot.y+chartAxisFraction(value,axis,true)*plot.height};
         if(previous)segments.push({x1:previous.x,y1:previous.y,x2:point.x,y2:point.y,pad:4/3*geometry.scale});
         if(role||geometry.chartType==='line-with-markers')segments.push({x1:point.x,y1:point.y,x2:point.x,y2:point.y,pad:4*geometry.scale});
+        const label=['line','line-with-markers'].includes(geometry.chartType??'')?labelOf?.(series,index):undefined;
+        if(label){
+          const width=geometry.measure(label.text,font)+font*0.5,away=4*geometry.scale+font*0.25,side=label.position;
+          valueInk(label.text,point.x+(side==='right'?1:side==='left'?-1:0)*(away+width/2),point.y+(side==='above'?-1:side==='below'?1:0)*(away+lineHeight/2));
+        }
         previous=point;
       });
     });
@@ -92,6 +118,12 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       const slot=chartBarSeriesOffset(bar,j,barSeries.length,!horizontal&&rtl),end=at(Math.min(axis.max,Math.max(axis.min,value)));
       const start=(horizontal?plot.y:plot.x)+(horizontal||!rtl?index:count-1-index)*band+bar.offset+slot;
       marks.push(horizontal?{x:Math.min(base,end),y:start,width:Math.abs(end-base),height:bar.width}:{x:start,y:Math.min(base,end),width:bar.width,height:Math.abs(end-base)});
+      const label=labelOf?.(series,index);
+      if(label){
+        const size=horizontal?geometry.measure(label.text,font)+font*0.5:lineHeight,out=(end===base?(horizontal?value>=0:value<0):end>base)?1:-1;
+        const along=label.position==='outside-end'?end+out*size/2:label.position==='inside-end'?end-out*size/2:label.position==='inside-base'?base+out*size/2:(end+base)/2,across=start+bar.width/2;
+        valueInk(label.text,horizontal?along:across,horizontal?across:along);
+      }
     });});
   }
   if(!horizontal&&!data.combo&&geometry.chartType==='area'){
@@ -126,7 +158,8 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       const clearance=gap+line.strokeWidth/2;
       const parts=ref.label.split(/\r\n|\r|\n/u),width=Math.max(...parts.map(text=>geometry.measure(text,font)))+font*0.5,height=lineHeight*parts.length;
       // RR-105: the label's four places, in order: beside the line at the authored end (above, then below; right, then left of a bar
-      // chart's line), then the same two at the other end. The first free one wins: inside the chart, off every mark, data line and earlier label.
+      // chart's line), then the same two at the other end. The first free one wins: inside the chart, off every mark, data line and earlier label,
+      // and where a place allows it, off the value labels too.
       const place=(end:'start'|'end',other:boolean)=>{
         const startSide=(end==='start')!==rtl,endpointX=startSide?a:b,endpointY=end==='start'?plot.y:plot.y+plot.height;
         const labelX=native?endpointX-width/2:startSide?endpointX:endpointX-width;
@@ -141,7 +174,7 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       const spare=horizontal?Math.max(0,lineHeight-font*1.25)/2:0;
       const onMark=(candidate:Box)=>marks.some(mark=>overlap({...candidate,y:candidate.y+spare,height:candidate.height-2*spare},mark));
       const fits=(candidate:Box)=>inside(candidate,box)&&boxes.every(other=>!overlap(candidate,other))&&segments.every(segment=>!crosses(segment,candidate))&&!onMark(candidate);
-      const chosen=candidates.find(candidate=>fits(candidate.box))??candidates[0]!,labelBox=chosen.box;
+      const chosen=candidates.find(candidate=>fits(candidate.box)&&!values.some(value=>overlap(candidate.box,value)))??candidates.find(candidate=>fits(candidate.box))??candidates[0]!,labelBox=chosen.box;
       line.labelBox=labelBox;line.labelSide=chosen.side;line.labelAlign=chosen.align;line.endpoint=endpointOf(chosen.end);boxes.push(labelBox);
       // A label that has to stay on a bar or an area stands on a plate of the chart's surface, so it reads against what is behind it.
       if(onMark(labelBox))line.labelPlate=true;
