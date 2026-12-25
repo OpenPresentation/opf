@@ -16,7 +16,16 @@ test('a very large list level is drawn like the deepest one a box holds', () => 
 });
 test('a rich text of very many characters or runs', () => {
   quick('one long word', () => validate({slides: [{bullets: ['#'.repeat(8000)]}]}));
-  quick('many runs', () => validate({slides: [{bullets: [Array.from({length: 1500}, (_, index) => ({text: `w${index} `, bold: index % 2 > 0}))]}]}));
+  // Eight times the runs take about ten times as long on any machine; they used to take 28 times as long.
+  // Each deck has its own words, because a text that was laid out is remembered.
+  const runs = (length, word) => {
+    const deck = {slides: [{bullets: [Array.from({length}, (_, index) => ({text: `${word}${index} `, bold: index % 2 > 0}))]}]}, start = performance.now();
+    validate(deck);
+    return performance.now() - start;
+  };
+  runs(500, 'a');
+  const few = Math.min(runs(500, 'b'), runs(500, 'c')), many = runs(4000, 'd');
+  assert.ok(many < few * 20, `500 runs took ${Math.round(few)} ms, 4000 took ${Math.round(many)} ms`);
 });
 test('a long line in a wide box is measured a few times, not at every word', () => {
   const words = 4000;
