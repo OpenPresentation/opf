@@ -116,7 +116,9 @@ export function readContent(payload: unknown): ContentInfo | undefined {
 
 const MAX_METRIC_VALUE = 24;
 const INDENT = "  ";
-const indentRuns = (runs: Run[], level: number): Run[] => (level > 0 ? [INDENT.repeat(level), ...runs] : runs);
+/** No deeper than this, so a list level of any size gives text of a sensible length. */
+const MAX_INDENT = 20;
+const indentRuns = (runs: Run[], level: number): Run[] => (level > 0 ? [INDENT.repeat(Math.min(level, MAX_INDENT)), ...runs] : runs);
 
 function toLines(kind: ContentKind, content: Json, options: ConvertOptions, loss: Loss): Run[][] {
   switch (kind) {
