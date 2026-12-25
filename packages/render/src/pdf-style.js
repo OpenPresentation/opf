@@ -92,7 +92,7 @@ export function parseColor(value, current) {
 /** A number with an optional unit as user units (px). `reference` resolves percentages, `fontSize` em. */
 export function parseLength(value, { reference = 0, fontSize = 16 } = {}) {
   if (value === undefined || value === null) return undefined;
-  const match = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|em|ex|%)?\s*$/i.exec(String(value));
+  const match = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(?:(px|pt|pc|mm|cm|in|em|ex|%)\s*)?$/i.exec(String(value));
   if (!match) return undefined;
   const number = parseFloat(match[1]);
   switch ((match[2] ?? "").toLowerCase()) {

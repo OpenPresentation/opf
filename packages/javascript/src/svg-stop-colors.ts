@@ -14,7 +14,12 @@ const MODERN_HSL = new RegExp(`^hsla?\\(\\s*(${NUMBER})(deg|grad|rad|turn)?\\s+(
 const OPACITY = new RegExp(`^\\s*(${NUMBER})(%?)\\s*$`, 'i');
 const UNITS: Record<string, number> = { deg: 1, grad: 0.9, rad: 180 / Math.PI, turn: 360 };
 /** One CSS declaration of a list, with what surrounds it, so a rewrite keeps every other byte. */
-const DECLARATION = /(^|;)(\s*)([-\w]+)(\s*:\s*)([^;]*?)(\s*(?:!important)?\s*)(?=;|$)/gi;
+const DECLARATION = /(^|;)(\s*)([-\w]+)(\s*:\s*)([^;]*)/gi;
+/** A declaration's value and what follows it (white space and `!important`). */
+const valueAndTail = (rest: string): [value: string, tail: string] => {
+	const value = rest.trimEnd().replace(/!important$/i, '').trimEnd();
+	return [value, rest.slice(value.length)];
+};
 
 /** Reads a stop-color value: the sRGB color and alpha to write for it, or undefined to leave it as written. */
 export type StopColorReader = (value: string) => { color: string; alpha: number } | undefined;
@@ -46,7 +51,8 @@ export function stopOpacityValue(value: string | undefined): number | undefined 
 }
 const opacityText = (value: number) => String(Number(value.toFixed(4)));
 const scaleOpacities = (css: string, factor: number) =>
-	css.replace(DECLARATION, (whole, lead, space, property, colon, value, tail) => {
+	css.replace(DECLARATION, (whole, lead, space, property, colon, rest) => {
+		const [value, tail] = valueAndTail(rest);
 		const own = String(property).toLowerCase() === 'stop-opacity' ? stopOpacityValue(value) : undefined;
 		return own === undefined ? whole : `${lead}${space}${property}${colon}${opacityText(own * factor)}${tail}`;
 	});
@@ -59,7 +65,8 @@ const scaleOpacities = (css: string, factor: number) =>
  */
 export function stopDeclarationList(css: string, converted: () => void, inherited = 1, color: StopColorReader = hslStopColor): string {
 	let alpha = 1;
-	const next = css.replace(DECLARATION, (whole, lead, space, property, colon, value, tail) => {
+	const next = css.replace(DECLARATION, (whole, lead, space, property, colon, rest) => {
+		const [value, tail] = valueAndTail(rest);
 		if (String(property).toLowerCase() !== 'stop-color') return whole;
 		const stop = color(value);
 		if (!stop) return whole;
@@ -69,14 +76,15 @@ export function stopDeclarationList(css: string, converted: () => void, inherite
 	});
 	if (alpha >= 1) return next;
 	let scaled = false;
-	const withOpacity = next.replace(DECLARATION, (whole, lead, space, property, colon, value, tail) => {
+	const withOpacity = next.replace(DECLARATION, (whole, lead, space, property, colon, rest) => {
+		const [value, tail] = valueAndTail(rest);
 		const own = String(property).toLowerCase() === 'stop-opacity' ? stopOpacityValue(value) : undefined;
 		if (own === undefined) return whole;
 		scaled = true;
 		return `${lead}${space}${property}${colon}${opacityText(own * alpha)}${tail}`;
 	});
 	if (scaled) return withOpacity;
-	const trimmed = next.replace(/\s*;?\s*$/, '');
+	const trimmed = next.trimEnd().replace(/;$/, '').trimEnd();
 	return `${trimmed}${trimmed ? ';' : ''}stop-opacity:${opacityText(inherited * alpha)}`;
 }
 
