@@ -1,5 +1,6 @@
 // Current ordinary native body text only. This reader never reads OPF tags or
 // recovers authoring boundaries across separate native text shapes.
+import {paragraphLevel} from './xml-text.js';
 import {XMLParser} from './xml.js';
 import {DISPLAY_LETTER_SPACING, EYEBROW_LETTER_SPACING, unbindNoBreak} from '@openpresentation/opf/composition';
 import {drawingObject, readSlideTheme} from './background-import.js';
@@ -179,7 +180,7 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
     if (!languageOnly) reportNativeAutofit(fit, bodyReport);
     return nodes(body, 'a:p').map((paragraph, paragraphIndex) => {
       const content = paragraph['a:p'], pPr = drawingObject(child(content, 'a:pPr'));
-      const level = Number(nodes(content, 'a:pPr')[0]?.[':@']?.lvl ?? 0) + 1;
+      const level = paragraphLevel(nodes(content, 'a:pPr')[0]?.[':@']?.lvl) + 1;
       const inheritedBody = inheritedStyles[index] !== undefined;
       const defaults = mergeNativeRunProperties(inheritedRunDefaults(inheritedStyles[index]?.styles, level), listStyle['a:defPPr']?.['a:defRPr'], listStyle[`a:lvl${level}pPr`]?.['a:defRPr'], pPr['a:defRPr']);
       // Membership alone follows native paragraph/shape/layout/master precedence.

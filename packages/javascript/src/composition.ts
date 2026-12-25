@@ -1940,7 +1940,7 @@ const UNSPACED_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p
 function breaksInsideWord(text: string, fit: SourceTextFit): boolean {
   return fit.sourceLines.some(line => {
     if (line.boundary !== 'soft' || line.nextStart <= 0 || line.nextStart >= text.length) return false;
-    const before = [...text.slice(0, line.nextStart)].at(-1) ?? '', after = [...text.slice(line.nextStart, line.nextStart + 2)][0] ?? '';
+    const before = [...text.slice(Math.max(0, line.nextStart - 2), line.nextStart)].at(-1) ?? '', after = [...text.slice(line.nextStart, line.nextStart + 2)][0] ?? '';
     return SPACED_WORD_CHARACTER.test(before) && SPACED_WORD_CHARACTER.test(after) && !UNSPACED_SCRIPT.test(before) && !UNSPACED_SCRIPT.test(after);
   });
 }
@@ -2263,6 +2263,28 @@ const MEASURE_MIN_LINES = 4;
 const NARROW_MEASURE_PENALTY = 20;
 /** A line may exceed its box by this much (reference pixels) before it wraps: the overflow tests already allow it, and an exact fit (a monospace line of 0.6 em cells filling the box) must not wrap one word early on a rounding error. */
 const WRAP_TOLERANCE = .01;
+/** From this many characters a line is long enough that wrapping looks ahead instead of measuring it again at every word. */
+const LONG_LINE = 512;
+/**
+ * Whether the part of `text` from a line's start to `to` fits `limit`. A wrap asks this after every word, and each answer measures the line from
+ * its start, so a line of very many words (a wide box, characters without a width) would take time with the square of its length. From
+ * LONG_LINE on, the answer also looks for how much further the line fits, in halving steps, and the words up to there are not measured.
+ */
+function lineFits(text: string, width: (start: number, end: number) => number, limit: number): (start: number, to: number) => boolean {
+  let line = -1, known = -1, stride = 0, paragraph = -1;
+  return (start, to) => {
+    if (start !== line) { line = start; known = -1; stride = 0; }
+    if (to <= known) return true;
+    if (!(width(start, to) <= limit)) return false;
+    if (to - start < LONG_LINE) return true;
+    if (paragraph < to) { const ahead = text.slice(to).search(/[\r\n]/); paragraph = ahead < 0 ? text.length : to + ahead; }
+    for (stride = Math.max(stride * 2, to - start); stride >= 32; stride >>= 1) {
+      const ahead = Math.min(to + stride, paragraph);
+      if (ahead > to && width(start, ahead) <= limit) { known = ahead; break; }
+    }
+    return true;
+  };
+}
 /** A line of a greedy wrap, as the balancer reads it: its source range and whether a paragraph (a hard break or the end) follows it. */
 interface WrappedLine { start: number; end: number; hard: boolean }
 /**
@@ -4468,7 +4490,7 @@ function fitSourceText(text:string,box:LayoutBox,size:number,minimum:number,step
       }
       return {width:x,segments};
     };
-    const width=(start:number,end:number)=>measureLine(start,end).width;
+    const width=(start:number,end:number)=>measureLine(start,end).width,fits=lineFits(text,width,box.width+WRAP_TOLERANCE);
     const sourceLines:CodeLineSource[]=[];
     let start=0,end=0,hangFrom=-1;
     const push=(last:number,nextStart:number,boundary:CodeLineSource['boundary'])=>{
@@ -4488,13 +4510,13 @@ function fitSourceText(text:string,box:LayoutBox,size:number,minimum:number,step
       if (/^[\r\n]/.test(token[0])) {push(a,b,'hard');continue;}
       // A break the balancer chose (headings): the line ends before this word.
       if (forced?.has(a) && end>start && /\S/u.test(text.slice(start,end))) push(a,a,'soft');
-      if (width(start,b)<=box.width+WRAP_TOLERANCE) {end=b;continue;}
+      if (fits(start,b)) {end=b;continue;}
       // A space that does not fit hangs at the end of the line instead of starting the next one.
       if (prose && end>start && /\S/u.test(text.slice(start,end)) && HANGING_SPACE.test(token[0][0]!)) {if(hangFrom<0)hangFrom=end;end=b;continue;}
       // Prefer a word boundary. Keep indentation with a following token's
       // fitting prefix instead of eagerly placing it on a separate line.
       if (end>start && /\S/u.test(text.slice(start,end))) push(a,a,'soft');
-      if (width(start,b)<=box.width+WRAP_TOLERANCE) {end=b;continue;}
+      if (fits(start,b)) {end=b;continue;}
       // Nonbreaking spaces and word joiners carry an explicit author constraint.
       // Keep the protected token intact and report overflow at the chosen floor.
       if (prose&&/[\u00a0\u202f\u2060\ufeff]/u.test(token[0])) {end=b;continue;}
@@ -4502,7 +4524,7 @@ function fitSourceText(text:string,box:LayoutBox,size:number,minimum:number,step
       const cuts=prose?[...textSegments.segment(token[0])].map(segment=>a+segment.index):undefined;
       for (const [k,segment] of [...textSegments.segment(token[0])].entries()) {
         const next=a+segment.index+segment.segment.length;
-        if (end>start && width(start,next)>box.width+.01) {const at=cuts?allowedBreak(text,cuts,k,start):a+segment.index;push(at,at,'soft');}
+        if (end>start && !fits(start,next)) {const at=cuts?allowedBreak(text,cuts,k,start):a+segment.index;push(at,at,'soft');}
         end=next;
       }
     }
@@ -4824,15 +4846,21 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     // FR-13: an authored line spacing replaces the body and the display pitch; paragraph spacing adds space before a paragraph's first line.
     const spacing=options.lineHeight!==undefined&&Number.isFinite(options.lineHeight)&&options.lineHeight>0?options.lineHeight:undefined;
     const paragraphGap=options.paragraphSpacing!==undefined&&Number.isFinite(options.paragraphSpacing)&&options.paragraphSpacing>0?options.paragraphSpacing*fontSize:0;
+    const measurers=new Map<TextStyle,MeasureTextWidth>();
+    const measurerOf=(style:TextStyle)=>{let measure=measurers.get(style);if(!measure)measurers.set(style,measure=textWidthMeasurer(style,options.textMeasurement));return measure;};
     const fragments=(start:number,end:number):RichTextFragment[]=>{
-      let x=0;const result:RichTextFragment[]=[];
-      for(const entry of display?tracked:source){
+      let x=0;const result:RichTextFragment[]=[],entries=display?tracked:source;
+      // The runs lie end to end: start at the first one that reaches the range and stop after it.
+      let first=0;
+      for(let past=entries.length;first<past;){const middle=(first+past)>>1;if(entries[middle]!.end<start)first=middle+1;else past=middle;}
+      for(let index=first;index<entries.length&&entries[index]!.start<=end;index++){
+        const entry=entries[index]!;
         // RR-105: an empty marked run draws its marker on the line that holds its offset: after the text before it (a soft wrap leaves
         // it at the end of the earlier line), or at the start of the text or of a paragraph.
         if(entry.marker&&entry.start===entry.end){
           const at=entry.start;
           if((at>start&&at<=end)||(at===start&&(at===0||/[\r\n]/.test(whole[at-1]!)))){
-            const normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize,measure=textWidthMeasurer(entry.style,options.textMeasurement);
+            const normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize,measure=measurerOf(entry.style);
             const markerSize=Math.round(normalSize*CITATION_MARKER_SCALE*FONT_SIZE_GRID_PER_PX)/FONT_SIZE_GRID_PER_PX,width=measure(entry.marker,markerSize);
             result.push({kind:'marker',text:entry.marker,runIndex:entry.runIndex,start:0,end:0,x,width,fontSize:markerSize,nominalSize:normalSize,baselineShift:-normalSize*CITATION_MARKER_RAISE,style:entry.style,run:entry.run});
             x+=width;
@@ -4843,7 +4871,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         const text=whole.slice(a,b),normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize;
         const script=entry.run.superscript||entry.run.subscript;
         const size=script?paint(normalSize*0.7):paint(normalSize),nominal=script?{nominalSize:paint(normalSize)}:{},baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
-        const measure=textWidthMeasurer(entry.style,options.textMeasurement);
+        const measure=measurerOf(entry.style);
         let cursor=0;
         for(const [index,segment] of text.split('\t').entries()) {
           if(index) {
@@ -4868,7 +4896,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         }
       }return result;
     };
-    const width=(start:number,end:number)=>fragments(start,end).reduce((sum,fragment)=>sum+fragment.width,0);
+    const width=(start:number,end:number)=>fragments(start,end).reduce((sum,fragment)=>sum+fragment.width,0),fits=lineFits(whole,width,box.width+WRAP_TOLERANCE);
     const ranges:{start:number;end:number}[]=[],hung=new Map<number,number>();
     let lineStart=0,lineEnd=0,hangFrom=-1;
     const push=(end:number)=>{if(hangFrom>=0)hung.set(ranges.length,hangFrom);hangFrom=-1;ranges.push({start:lineStart,end});lineStart=end;lineEnd=end;};
@@ -4877,18 +4905,18 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
       if(/^[\r\n]/.test(match[0])){push(start);lineStart=end;lineEnd=end;continue;}
       // A break the balancer chose (headings): the line ends before this word.
       if(forced?.has(start)&&lineEnd>lineStart&&/\S/u.test(whole.slice(lineStart,lineEnd)))push(start);
-      if(width(lineStart,end)<=box.width+WRAP_TOLERANCE){lineEnd=end;continue;}
+      if(fits(lineStart,end)){lineEnd=end;continue;}
       // Wrap at word boundaries; retain whitespace in the source ranges. RR-17: whitespace that does not fit hangs at the end of the line
       // (the source stays lossless and the next line never starts with a space); hanging whitespace is not part of the line's width.
       if(HANGING_SPACE.test(match[0][0]!)&&lineEnd>lineStart&&/\S/u.test(whole.slice(lineStart,lineEnd))){if(hangFrom<0)hangFrom=lineEnd;lineEnd=end;continue;}
       if(lineEnd>lineStart)push(start);
-      if(width(start,end)<=box.width+WRAP_TOLERANCE){lineEnd=end;continue;}
+      if(fits(start,end)){lineEnd=end;continue;}
       // Match plain prose: protected tokens stay whole and report overflow at the readability floor.
       if(/[\u00a0\u202f\u2060\ufeff]/u.test(match[0])){lineEnd=end;continue;}
-      const cuts=[...textSegments.segment(match[0])];
+      const cuts=[...textSegments.segment(match[0])],cutsAt=cuts.map(cut=>start+cut.index);
       for(const [k,{segment,index}]of cuts.entries()){
         const next=start+index+segment.length;
-        if(lineEnd>lineStart&&width(lineStart,next)>box.width+WRAP_TOLERANCE)push(allowedBreak(whole,cuts.map(cut=>start+cut.index),k,lineStart));
+        if(lineEnd>lineStart&&!fits(lineStart,next))push(allowedBreak(whole,cutsAt,k,lineStart));
         lineEnd=next;
       }
     }
@@ -5439,7 +5467,8 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       }
       return (level:number)=>own.get(level)??hanging;
     })():undefined;
-    const levelOffset=(level:number)=>{let sum=0;for(let at=0;at<level;at++)sum+=levelHanging?levelHanging(at):hanging;return sum;};
+    // The offset is never used past the box's width, so a level of any size stops there.
+    const levelOffset=(level:number)=>{let sum=0;for(let at=0;at<level&&sum<box.width;at++)sum+=levelHanging?levelHanging(at):hanging;return sum;};
     for(const [position,item] of source.entries()){
       const rtl=item.direction==='rtl';
       const over=iconOver&&drawsIcon(item)?chipFor(item.index,fontSize):0,overTop=y;
