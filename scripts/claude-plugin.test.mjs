@@ -170,3 +170,21 @@ test('data import options stay in the local skill and the hosted copy keeps the 
   assert.match(hosted, /references\/content\.md/);
   assert.doesNotMatch(hosted, /--(?:dataset|date|into|id)\b/);
 });
+
+test('the OpenAI icon is a real copy of the Claude icon, and start_here names the plugin skill names', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
+  try {
+    for (const part of ['skills', 'plugins', '.claude-plugin', '.cursor-plugin', 'packages/mcp/package.json', 'packages/mcp/src/server.ts']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    assert.deepEqual(check(dir), []);
+    rmSync(path.join(dir, 'plugins/opf/assets/icon.png'));
+    assert.match(check(dir).join('\n'), /assets\/icon\.png is missing/);
+    writeFileSync(path.join(dir, 'plugins/opf/assets/icon.png'), readFileSync(path.join(dir, 'plugins/opf/assets/logo.png')));
+    assert.match(check(dir).join('\n'), /assets\/icon\.png differs from/);
+    cpSync(path.join(dir, 'plugins/opf/.claude-plugin/icon.png'), path.join(dir, 'plugins/opf/assets/icon.png'));
+    const server = path.join(dir, 'packages/mcp/src/server.ts');
+    writeFileSync(server, readFileSync(server, 'utf8').replace('"opf-presets": "opf-catalog"', '"opf-presets": "opf-presets"'));
+    assert.match(check(dir).join('\n'), /PLUGIN_SKILL_NAMES .* is not PLUGIN_NAMES'/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
