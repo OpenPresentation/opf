@@ -107,12 +107,8 @@ import {
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
-<<<<<<< HEAD
-import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
-import { strToU8, unzipSync, zipSync, zlibSync } from "fflate";
-=======
 import { colorContext, markColorContext, textColorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
->>>>>>> origin/main
+import { strToU8, unzipSync, zipSync, zlibSync } from "fflate";
 import { readPlainCharacters } from './plain-characters-import.js';
 import { XMLParser, keepParsedXml } from "./xml.js";
 import {
