@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.38.3 (2026-12-25)
+
+No package changes; released with the set.
+
 ## 0.38.2 (2026-12-25)
 
 - A change to how an existing record looks, such as a color scheme with clearer chart colors, can now ship in any release, a patch too. The release notes name every record that looks different. Removing a record still needs a minor release.
