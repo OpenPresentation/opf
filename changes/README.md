@@ -52,8 +52,8 @@ Moved the hero layout's media region; the night theme follows its color scheme.
   renderer and compares them. A changed or removed id that no fragment declares **fails the pull request** (a color scheme or
   font scheme change also changes every theme that uses it: declare those too); a declared id that did not change warns; new
   ids always pass.
-- A declared drawing change, a removed record id or a `CATALOG_SCHEMA` change makes the release a **minor** train at least,
-  never a patch: `scripts/gallery-stability.mjs` exports `minimumBump` and `gateVersion` for the release script, and
+- A declared drawing change ships in any release, a patch too. A removed record id, declared or not, or a `CATALOG_SCHEMA`
+  change makes the release a **minor** train at least, never a patch: `scripts/gallery-stability.mjs` exports `minimumBump` and `gateVersion` for the release script, and
   `pnpm check:breaking` accepts a removed record id only with that bump or a gallery fragment declaring it.
 - `assemble` adds the declared ids to the gallery changelog bullet, so the release note carries them.
 

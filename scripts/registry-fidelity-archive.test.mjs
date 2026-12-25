@@ -39,7 +39,7 @@ test('pinned renderer tests retain static script imports while executing install
   assert.equal(result.trim(),'static closure and installed runtime verified');
   const pptx=path.join(root,'pptx-verification');mkdirSync(pptx);
   archiveRegistryFidelity({checkout,ref,repo:'opf-pptx',directory:pptx});
-  assert.equal(existsSync(path.join(pptx,'scripts')),false,'PPTX archive scope remains test-only');
+  assert.equal(readFileSync(path.join(pptx,'scripts/example-baseline.mjs'),'utf8'),helper,'the PPTX tests import helpers from scripts (since 0.38.1)');
   assert.equal(existsSync(path.join(pptx,'test/golden.mjs')),true);
  } finally {
   rmSync(root,{recursive:true,force:true});

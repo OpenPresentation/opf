@@ -64,8 +64,10 @@ function labelFlags(labels, {leaderLines}) {
     (leaderLines ? '<c:showLeaderLines val="0"/>' : '');
 }
 
-const dLbl = (index, color, labels, {size, font}) =>
-  `<c:dLbl><c:idx val="${index}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
+// `shift` moves the label along the category axis, as a fraction of the chart's width, and `drop` down, as one of its height (c:manualLayout:
+// an offset from the label's own place).
+const dLbl = (index, color, labels, {size, font, shift = 0, drop = 0}) =>
+  `<c:dLbl><c:idx val="${index}"/>${shift || drop ? `<c:layout><c:manualLayout><c:x val="${shift}"/><c:y val="${drop}"/></c:manualLayout></c:layout>` : ''}<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
 
 /**
  * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. The package writer writes labels per series and per
@@ -80,6 +82,10 @@ const dLbl = (index, color, labels, {size, font}) =>
  * FA-14: with a chart highlight (`info.highlight`, src/chart-highlight.js) `palette` holds the highlight-aware series colors, and a
  * label inside a mark whose color differs per point (pie and doughnut slices, columns and bars with a category highlight) is written
  * per point with the color that contrasts with that point's fill.
+ *
+ * opf#1895: `areaLabels` holds, per series and point of an area chart, `{shift, lone}` (core chartAreaLabels) or null: the labels at the ends
+ * of an area stand inside it, and a lone value's label, which has no area behind it, takes the chart text color.
+ * opf#1900: `drop` moves a label into the part of its area that shows, and `behind` names the series in front where none does.
  *
  * `info`: {resolved, kind, palette (series colors, hex without #), labelColor, font, textSize, pointCount, highlight?}.
  */
@@ -96,15 +102,16 @@ export function applyDataLabels(xml, info) {
       return applyDataLabels(group, {...info, kind: line ? 'line' : 'bar', palette, resolved: {...info.resolved, dataLabels}});
     });
   }
-  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight} = info;
+  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight, areaLabels} = info;
   const labels = resolved.dataLabels;
   // Where the label sits on its mark: a bar or pie label placed inside the mark, and the labels of an area or a doughnut ring,
   // take the color that contrasts with the mark; every other label keeps the chart text color (as the preview does).
   const inside = kind === 'area' || kind === 'doughnut' || (['bar', 'pie', 'histogram', 'pareto', 'waterfall'].includes(kind) && INSIDE.has(labels.position));
   // DD-01: the text color, else the slide's background color, else black or white (the preview's labelFill).
   const contrast = fill => String(textColorForFill(`#${fill}`, `#${labelColor}`, background)).replace(/^#/, '').toUpperCase();
-  const block = (color, {points = 0, leaderLines = false, fills} = {}) =>
-    `<c:dLbls>${Array.from({length: points}, (_, index) => dLbl(index, inside ? contrast(fills?.[index] ?? palette[index % palette.length]) : labelColor, labels, {size: textSize, font})).join('')}` +
+  const block = (color, {points = 0, leaderLines = false, fills, places = []} = {}) =>
+    `<c:dLbls>${Array.from({length: Math.max(points, places.length)}, (_, index) => index >= points && !places[index]?.shift && !places[index]?.drop && !places[index]?.lone && places[index]?.behind === undefined ? ''
+      : dLbl(index, places[index]?.lone || !inside ? labelColor : places[index]?.behind !== undefined ? contrast(palette[places[index].behind % palette.length]) : index < points ? contrast(fills?.[index] ?? palette[index % palette.length]) : color, labels, {size: textSize, font, shift: places[index]?.shift, drop: places[index]?.drop})).join('')}` +
     `<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, textSize, font)}${labelFlags(labels, {leaderLines})}</c:dLbls>`;
   const circular = kind === 'pie' || kind === 'doughnut';
   const replaceBlocks = (text, make) => text.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, existing => make(existing));
@@ -115,7 +122,7 @@ export function applyDataLabels(xml, info) {
     const color = inside && !circular ? contrast(palette[index % palette.length]) : labelColor;
     const fills = highlight?.pointFills(index);
     const points = circular ? pointCount : inside && fills ? fills.length : 0;
-    return replaceBlocks(ser, existing => block(color, {points, fills, leaderLines: /<c:showLeaderLines\b/.test(existing)}));
+    return replaceBlocks(ser, existing => block(color, {points, fills, places: areaLabels?.[index], leaderLines: /<c:showLeaderLines\b/.test(existing)}));
   });
   const outside = withSeries.split(/(<c:ser>[\s\S]*?<\/c:ser>)/);
   const groupLevel = outside.map((part, index) => index % 2 ? part : replaceBlocks(part, existing => block(labelColor, {leaderLines: /<c:showLeaderLines\b/.test(existing)}))).join('');

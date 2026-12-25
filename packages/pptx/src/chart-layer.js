@@ -16,6 +16,7 @@
 // Import does not write these defaults back as options: a value label that is the small-chart default (`withoutLayerDefaults`) and the
 // header legend (chart-options.js `chartOptionsFromClassic`) import as no option, so a deck exported and imported again keeps its
 // authored options only.
+import {escapeXmlText as escapeXml} from './xml-text.js';
 import {schemeColorXml} from './chart-scheme-colors.js';
 import {chartContextColors, chartEmphasisColors, chartFocusContextColors, chartSeriesStrokes, chartOptionSupport, chartOptionTarget, chartValueAxisHidden, resolveChartData, smallChart} from '@openpresentation/opf/composition';
 
@@ -109,11 +110,15 @@ const manualLayout = (box, target) => `<c:layout><c:manualLayout>${target ? `<c:
  * (LH-93). A part without a layout is returned unchanged.
  */
 export function applyChartLayerLayout(xml, layout) {
-  if (!layout || (!layout.title && !layout.legend && !layout.plot)) return xml;
+  if (!layout || (!layout.title && !layout.legend && !layout.plot && layout.nameGap === undefined && !layout.names)) return xml;
   let out = xml;
   if (layout.title) out = out.replace(/(<c:title>[\s\S]*?<\/c:tx>)\s*(?:<c:layout\/>|<c:layout>[\s\S]*?<\/c:layout>)?/, (_, head) => `${head}${manualLayout(layout.title)}`);
   if (layout.legend) out = out.replace(/(<c:legend>\s*<c:legendPos val="[tblr]"\/>)\s*(?:<c:layout\/>|<c:layout>[\s\S]*?<\/c:layout>)?/, (_, head) => `${head}${manualLayout(layout.legend)}`);
   if (layout.plot) out = out.replace(/(<c:plotArea>)\s*(?:<c:layout\/>|<c:layout>[\s\S]*?<\/c:layout>)/, (_, head) => `${head}${manualLayout(layout.plot, layout.plot.target ?? 'outer')}`);
+  // The distance of the category names from the plot, in percent of PowerPoint's own (c:lblOffset follows c:lblAlgn); a hidden axis has none.
+  if (layout.nameGap !== undefined) out = out.replace(/<c:catAx>[\s\S]*?<\/c:catAx>/g, (axis) => /<c:delete val="1"\/>/.test(axis) ? axis : axis.replace(/<c:lblOffset val="[^"]*"\/>/, '').replace(/<c:lblAlgn val="[^"]*"\/>/, (align) => `${align}<c:lblOffset val="${layout.nameGap}"/>`));
+  // The category names as drawn (shortened ones end in "…"), in the cache alone: the embedded workbook keeps the whole names.
+  if (layout.names) out = out.replace(/<c:cat>\s*<c:strRef>[\s\S]*?<\/c:cat>/g, (cat) => cat.replace(/(<c:pt idx="(\d+)">\s*<c:v>)[^<]*(<\/c:v>)/g, (point, head, index, tail) => layout.names[index] === undefined ? point : `${head}${escapeXml(layout.names[index])}${tail}`));
   return out;
 }
 

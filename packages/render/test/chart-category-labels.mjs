@@ -203,6 +203,14 @@ for (const count of [3, 12, 49, 120]) {
   at('column', 49, 'long', { angle: 0, step: 9 });
   at('column', 120, 'short', { angle: -90, step: 3 });
   at('column', 120, 'long', { angle: 0, step: 21 });
+  // opf#1874: long labels that stay apart when they are cut stand upright, every one of them; the labels above would all read "Category name num…".
+  {
+    const names = ['January: northern hubs', 'February: coastal hubs', 'March: inland waterways', 'April: cross-docking', 'May: regional returns', 'June: seasonal staff', 'July: partner fulfilment', 'August: peak preparation', 'September: cold chain', 'October: last-mile vans', 'November: holiday volume', 'December: year-end stock'].map((name) => `${name}, all regions together`);
+    const rendered = render('column', names.map((name, i) => [name, i + 1]));
+    const { truncated } = check('column/12/cut', rendered, names);
+    assert.deepEqual([rendered.labels.length, truncated.size, ...new Set(rendered.labels.map((entry) => entry.angle))], [12, 12, -90], 'twelve long labels are cut and all drawn upright');
+    assert.ok(rendered.labels.every((entry, i) => entry.text.startsWith(names[i].slice(0, 4))), 'each cut label starts as its own');
+  }
   // Rotated labels shrink the plot to make room, as Office does.
   const plotHeight = (rendered) => { const g = rendered.grids.filter((line) => line.y1 === line.y2).map((line) => Number(line.y1)); return Math.max(...g) - Math.min(...g); };
   assert.ok(plotHeight(short16) < plotHeight(short3) - 20, 'rotated labels shorten the plot');
