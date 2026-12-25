@@ -166,7 +166,7 @@ export function numberingState(presentation, path) {
     depth,
     value: numbering,
     markers,
-    entry: entry === undefined || selected === undefined ? undefined : { index: entry, start: isObject(selected) ? selected.start : undefined, marker: markers.find((marker) => marker.index === entry)?.text },
+    entry: entry === undefined || selected === undefined ? undefined : { index: entry, start: isObject(selected) ? selected.start : undefined, ...(isObject(selected) && selected.bullet === "none" ? { plain: true } : {}), marker: markers.find((marker) => marker.index === entry)?.text },
   };
 }
 
@@ -218,4 +218,21 @@ export function setEntryStart(editor, itemPath, start, meta = {}) {
   }
   if (!patches.length) return { presentation: editor.presentation, patches: [], inversePatches: [], validation: editor.validation };
   return editor.applyPatch(patches, { source: "list-numbering-start", rejectInvalid: true, ...meta });
+}
+
+/**
+ * Draw an entry with its bullet or number (`shown` true, the default for every entry) or without it (`bullet: "none"`): a lead line,
+ * a subheading or a closing line. An entry without a number has no `start`, and one left with only its text goes back to the plain
+ * form. One undoable validated edit.
+ */
+export function setEntryBullet(editor, itemPath, shown, meta = {}) {
+  checkEditor(editor);
+  const target = listPayloadAt(editor.presentation, itemPath);
+  if (!target || target.entry === undefined) throw fail("not-an-entry", "Select a list entry to change its bullet.", { path: itemPath });
+  const item = target.payload[target.field][target.entry];
+  if ((isObject(item) && item.bullet === "none") === !shown) return { presentation: editor.presentation, patches: [], inversePatches: [], validation: editor.validation };
+  const { bullet: _bullet, start, ...rest } = isObject(item) ? item : { text: item };
+  const value = !shown ? { ...rest, bullet: "none" } : start !== undefined ? { ...rest, start } : Object.keys(rest).length === 1 && rest.text !== undefined ? rest.text : rest;
+  const patches = [{ op: "replace", path: opfPathToJsonPointer(`${target.path}.${target.entry}`), value: structuredClone(value) }];
+  return editor.applyPatch(patches, { source: "list-entry-bullet", rejectInvalid: true, ...meta });
 }
