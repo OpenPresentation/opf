@@ -411,3 +411,31 @@ export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, na
   if (!(right - left > 1 && bottom - top > 1)) return undefined;
   return {left: left - box.x, top: top - box.y, right: box.x + box.width - right, bottom: box.y + box.height - bottom};
 }
+
+/**
+ * opf#1904: the square a radar's web is drawn in, as an inset from the chart box, laid out the way the preview lays it out (opf-render
+ * charts.js, renderRadarChart): its center is the web's and its side the web's diameter. PowerPoint draws a radar in an inner plot area as a
+ * circle around the area's center with half its shorter side as the radius, its spoke labels outside (measured 2026-12-24).
+ */
+export function chartRadarPlotInset(chart: unknown, resolved: ResolvedChartData, layer: ChartLayer | undefined, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
+  if (!record(chart) || !resolved.ok) return undefined;
+  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '', names = resolved.columns.slice(1).map(name => String(name ?? ''));
+  // A default legend that core moved under the web takes the room of a bottom legend.
+  const placed = layer?.radar?.legend === 'bottom' && chart.legend === undefined ? {...chart, legend: 'bottom'} : chart;
+  const carved = carvedBox(placed, authored, names, authored === 'filled-radar' ? 0.6 : 1.4, false, resolved, {...(layer ? {layer} : {})}, geometry);
+  if (!carved) return undefined;
+  const {inner, fontPx, pad, lineHeight, width, legendWidth, legendManaged} = carved, {box} = geometry;
+  const labels = resolved.rows.map(row => categoryLabelLines(row[0]).join(' '));
+  const labelWidth = Math.min(inner.width * 0.2, Math.max(0, ...labels.map(text => text ? width(text) : 0)) + fontPx * 0.5);
+  const wraps = labels.some(text => {
+    if (width(text) <= labelWidth + 0.01) return false;
+    const words = text.split(BREAKABLE).filter(Boolean);
+    return words.some((_, split) => split > 0 && Math.max(width(words.slice(0, split).join(' ')), width(words.slice(split).join(' '))) <= labelWidth + 0.01);
+  });
+  const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
+  const area = {x: inner.x + pad, y: inner.y + pad, width: Math.max(1, inner.width - 2 * pad - side), height: Math.max(1, inner.height - 2 * pad)};
+  const radius = Math.min(area.width / 2 - labelWidth, area.height / 2 - lineHeight - (wraps ? fontPx * 1.22 : 0));
+  if (!(radius > 1)) return undefined;
+  const cx = area.x + area.width / 2 - box.x, cy = area.y + area.height / 2 - box.y;
+  return {left: cx - radius, top: cy - radius, right: box.width - cx - radius, bottom: box.height - cy - radius};
+}

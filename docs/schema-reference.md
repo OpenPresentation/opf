@@ -226,7 +226,7 @@ _No named properties._
 | `colorScheme` | no | `oneOf:string / ref:ColorScheme` | Color scheme for the presentation. Accepts two forms: - A colorSchemes reference: a bare id ('cool-horizon') or 'name:id' ('acme:ocean'). - Object form: a ColorScheme with an optional 'id' reference as the base plus s... |
 | `fontScheme` | no | `oneOf:string / ref:FontScheme` | Font scheme for heading, body, accent, and code text. Accepts two forms: - A fontSchemes reference: a bare id ('aptos') or 'name:id' ('acme:inter'). - Object form: a FontScheme with an optional 'id' reference as the b... |
 | `dimensions` | no | `oneOf:ref:DimensionPreset / ref:Dimensions` | Slide dimensions and aspect ratio. String shorthand such as 'widescreen' is equivalent to { preset: 'widescreen' }. |
-| `background` | no | `oneOf:ref:BackgroundShortcut / ref:Background` | Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A background is the only canvas fill and never moves content... |
+| `background` | no | `oneOf:ref:BackgroundShortcut / ref:Background` | Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A slide that holds only a message draws on the accent surfac... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | Optional color variant, as a background slot ('light1', 'light2', 'dark1', 'dark2', or an accent 'accent1' to 'accent6'; the same as { background: slot }) or the object form, which is needed only for an accent order:... |
 | `logo` | no | `oneOf:string / const:"none"` | Which logo covers, section dividers and picture bullets draw. Logos live on the organization (Organization.logo); without this field covers and sections draw the primary organization's full logo and picture bullets it... |
 | `watermark` | no | `oneOf:const:"none" / ref:Asset / ref:Watermark` | Optional decorative watermark applied across slides: an image or a text stamp, in the fixed frame and at the opacity described on Watermark. Use 'none' to suppress an inherited watermark in slide-level design; a strin... |
@@ -652,7 +652,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `appearance` | no | `enum:dark \| light` | Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a picture or gradient takes the deck's variant, else counts as light. |
+| `appearance` | no | `enum:dark \| light` | Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a gradient takes the one its colors imply (dark when light text reads... |
 | `type` | yes | `const:"gradient"` | Fixed gradient background fill. |
 | `gradient` | yes | `object` | Gradient fill definition: a linear gradient along 'angle' (default 0, left to right). A shape fill's Gradient also takes radial and path types; a background does not. |
 | `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). |
@@ -1434,7 +1434,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `id` | no | `string` | Optional stable identifier for this timeline event, unique among every slide, payload, overlay, item, bullet, event and table-row id in the document (one namespace). An opaque string: readers never parse it. Use it wh... |
 | `when` | no | `string` | Event time, date, or sequence label. Use ISO-like values when possible, but human labels are allowed for quarters, eras, and relative milestones. |
-| `duration` | no | `number` | Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2 5). Omitted means one unit. When any event supplies duration, both engines draw proportio... |
+| `duration` | no | `number` | Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2 5). Omitted means one unit. When any event supplies duration, both engines draw the timel... |
 | `what` | yes | `string` | Short event label. |
 | `description` | no | `string` | Optional event detail. |
 | `status` | no | `enum:done \| current \| planned` | Progress of the event, drawn from the deck's own colors by both the SVG renderer and the PPTX exporter. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done'... |
@@ -1707,7 +1707,7 @@ _No named properties._
 _No named properties._
 
 
-### ReferenceLineStroke
+### ChartLineStroke
 
 - Type: `anyOf:const:"none" / object`
 - Required fields: none
@@ -1727,7 +1727,7 @@ _No named properties._
 | `value` | yes | `ref:FiniteNumber` | Finite value in the associated data-axis units. With format 0%, 0.25 means 25%; 25 means 2500%. Every reference expands automatic bounds when needed. |
 | `axis` | no | `enum:value \| secondary` | Secondary requires a combo chart with an actual secondary line series. |
 | `label` | no | `oneOf:string / object` | Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label. |
-| `stroke` | no | `ref:ReferenceLineStroke` | The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn. |
+| `stroke` | no | `ref:ChartLineStroke` | The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn. |
 
 
 ### ChartBand
@@ -1740,7 +1740,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `to` | yes | `ref:FiniteNumber` | The band's upper end, in the value axis's units (with format 0%, 0.8 is 80%). Bands expand automatic axis bounds to the last 'to', as reference lines do. |
 | `label` | no | `string` | The band's name, such as 'Poor' or 'On target': its legend entry and its text alternative. Absent: the band has no legend entry. |
-| `color` | no | `ref:SchemeColorName` | A scheme color instead of the neutral, for ranges that mean good or bad. Drawn as a light tint of that color (25% of it over the chart's surface). Absent: the next neutral. |
+| `color` | no | `ref:SchemeColorName` | A scheme color instead of the neutral, for ranges that mean good or bad. Drawn as a tint of that color (25% of it over the chart's surface, more where that would be under 1.5:1 against a dark surface or 1.15:1 against... |
 
 
 ### Chart
@@ -1783,7 +1783,7 @@ _No named properties._
 | `plus` | no | `ref:ChartErrorAmount` | How far each bar reaches on the plus side. Absent: the 'minus' amount (symmetric bars). 0 draws no plus side. A column that does not exist is a 'chart-mapping-unknown-column' error, and one that is the category or X c... |
 | `minus` | no | `ref:ChartErrorAmount` | How far each bar reaches on the minus side. Absent: the 'plus' amount (symmetric bars). 0 draws no minus side. A column that does not exist is a 'chart-mapping-unknown-column' error, and one that is the category or X... |
 | `endCap` | no | `boolean` | True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick). Both engines draw either, so it is never adapted (no warning). |
-| `stroke` | no | `ref:ReferenceLineStroke` | The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width; the PowerPoint export converts it to EMU at the slide's scale, as it does a reference line'... |
+| `stroke` | no | `ref:ChartLineStroke` | The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width; the PowerPoint export converts it to EMU at the slide's scale, as it does a reference line'... |
 
 
 ### ChartErrorAmount

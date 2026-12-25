@@ -117,7 +117,7 @@ describe("combo options (resolveChartOptions)", () => {
   });
 
   test("labels: columns default to outside-end and lines to above; a one-part position applies to that part", () => {
-    assert.deepEqual(resolveChartOptions(combo({ dataLabels: "all" }), chartOptionTarget("combo")).dataLabels, { content: ["value"], position: "outside-end", separator: ", ", linePosition: "above" });
+    assert.deepEqual(resolveChartOptions(combo({ dataLabels: "all" }), chartOptionTarget("combo")).dataLabels, { content: ["value"], position: "outside-end", separator: ", ", linePosition: "above", placed: true });
     const center = resolveChartOptions(combo({ dataLabels: { position: "center" } }), chartOptionTarget("combo"));
     assert.equal(center.dataLabels.position, "center");
     assert.equal(center.dataLabels.linePosition, "center");

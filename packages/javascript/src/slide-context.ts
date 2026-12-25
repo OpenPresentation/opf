@@ -1,6 +1,6 @@
 import { OPFUnresolvedReferenceError, checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogOptions, type RecordProvenance, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import { composeSlide, resolveCanvasDimensions, resolveFontFamilies, type ComposeSlideOptions, type Fonts, type MessageSurface } from './composition.js';
-import { invalidNamedColors, layoutVariantApplies, resolveColorRef, resolveColorRoles, type ColorVariant, type NamedColor, type ResolvedColorRoles } from './color.js';
+import { NAMED_COLOR_TEXT_CONTRAST, invalidNamedColors, layoutVariantApplies, resolveColorRef, resolveColorRoles, type ColorVariant, type NamedColor, type ResolvedColorRoles } from './color.js';
 import { resolveDesignRecords } from './design-records.js';
 import { drawsAccentByDesign, messageDisplayed, resolveMessageSurface } from './message-surface.js';
 import { colorChoice, colorLevels } from './rule-design.js';
@@ -164,7 +164,7 @@ export function resolveSlideContext(presentation: unknown, index: number, option
       slideCount: options.slideCount ?? slides.length,
       fontFamilies: resolveFontFamilies(fontScheme),
       darkBackground: roles.dark,
-      ...(surface ? { messageSurface: surface, resolveRunColor: (reference: unknown) => resolveColorRef(reference, { colorScheme, roles, variables: rec(deck.variables), fallback: '' }) || undefined } : {}),
+      ...(surface ? { messageSurface: surface, resolveRunColor: (reference: unknown) => resolveColorRef(reference, { colorScheme, roles, variables: rec(deck.variables), fallback: '', namedColorContrast: NAMED_COLOR_TEXT_CONTRAST }) || undefined } : {}),
       resolveColor: (reference: unknown) => resolveColorRef(reference, { colorScheme, roles, variables: rec(deck.variables), fallback: '' }) || undefined,
       // LH-02: the colors the automatic scrim of a picture background is sized for. #1698: all of them, for the fills of the slide's surfaces.
       roles: { ...roles },

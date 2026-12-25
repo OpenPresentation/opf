@@ -6,7 +6,7 @@ import {paginate} from '../dist/pagination.js';
 test('cards preserve outer tracks, regions and headings while measuring a rounded inner box',()=>{
   for(const dimensions of [{width:1280,height:720},{width:540,height:960},{width:731.2345678,height:1280}]){
     const slide={title:'Unchanged title',composition:{mode:'row',weights:[2,1]},blocks:[{metric:{value:42,unit:'ms',label:'Latency',trend:'up'}},{bullets:['First','Second']}]};
-    const before=structuredClone(slide),plain=composeSlide(slide,dimensions),boxed=composeSlide(slide,{...dimensions,surface:'card'});
+    const before=structuredClone(slide),plain=composeSlide(slide,{...dimensions,fill:false}),boxed=composeSlide(slide,{...dimensions,surface:'card'});
     assert.deepEqual(boxed.flows,plain.flows);assert.deepEqual(boxed.items[0],plain.items[0]);assert.deepEqual(slide,before);
     for(const [index,item]of boxed.items.entries())if(index){
       // The card is the flow's cell (LH-52 may center the plain payload in it, so the plain item box can be shorter).

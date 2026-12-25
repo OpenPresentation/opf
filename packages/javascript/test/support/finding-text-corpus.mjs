@@ -122,7 +122,7 @@ export const CASES = [
 	{ name: 'contract', rule: 'opf/contract', input: deck([{ layout: 'cover', title: 'K' }]), options: { contracts: [{ path: '/slides/*/layout', allowedValues: ['text', 'title'] }], ...withGallery } },
 	{ name: 'contract-host-message', rule: 'opf/contract', input: deck([{ layout: 'cover', title: 'K' }]), options: { contracts: [{ path: '/slides/*/layout', allowedValues: ['text'], message: 'Brand rules allow only {{allowed}} here.' }], ...withGallery } },
 	{ name: 'text-contrast', rule: 'opf/text-contrast', input: deck([{ title: 'T', text: ['Readable and ', { text: 'faint', color: '#CCCCCC' }] }], { design: white }) },
-	{ name: 'text-contrast-default', rule: 'opf/text-contrast', input: deck([{ title: 'Gradient', text: 'Body' }], { design: { background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#10103A', position: 1 }] } } } }) },
+	{ name: 'text-contrast-default', rule: 'opf/text-contrast', input: deck([{ title: 'Gradient', text: 'Body' }], { design: { background: { type: 'gradient', appearance: 'light', gradient: { angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#10103A', position: 1 }] } } } }) },
 	{ name: 'text-on-image', rule: 'opf/text-on-image', input: deck([{ title: 'On a picture', design: { background: { type: 'image', src: 'https://example.com/hero.jpg' } } }], { design: white }) },
 	{ name: 'missing-alt-text', rule: 'opf/missing-alt-text', input: deck([{ title: 'A', image: 'https://example.com/a.png' }]) },
 	{ name: 'poor-alt-text', rule: 'opf/poor-alt-text', input: deck([{ title: 'A', image: { src: 'https://example.com/a.png', alt: 'IMG_2041.png' } }]) },

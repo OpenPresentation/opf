@@ -81,8 +81,9 @@ export function chartLayerOptions(layer, {region, scale, textSize, labelColor, f
   if (header.legend) {
     Object.assign(options, {showLegend: true, legendPos: 't'});
     // PowerPoint lays the entries out inside the box with its own key and spacing metrics: the box takes a text size of slack per entry,
-    // grown away from the chart edge it is aligned to, so the entries stay on one row.
-    const box = header.legend.box, slack = fontPx * header.legend.entries.length;
+    // grown away from the chart edge it is aligned to, so the entries stay on one row. A combo chart's wide column keys (opf#1559) already have most of theirs.
+    const wide = String(chart?.type ?? '').trim().toLowerCase() === 'combo' ? header.legend.entries.filter(entry => !entry.key).length : 0;
+    const box = header.legend.box, slack = fontPx * (header.legend.entries.length - 0.8 * wide);
     const atEnd = Math.abs(box.x + box.width - (left + width)) < Math.abs(box.x - left);
     const x = Math.max(left, atEnd ? box.x - slack : box.x), right = Math.min(left + width, atEnd ? box.x + box.width : box.x + box.width + slack);
     layout.legend = {x: fraction((x - left) / width), y: fraction((box.y - top) / height), w: fraction((right - x) / width), h: fraction(box.height / height)};

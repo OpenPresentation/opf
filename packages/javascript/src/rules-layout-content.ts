@@ -107,7 +107,7 @@ const layoutRules: ValidationRule[] = [
 						context.report(unresolvedRule, { path, slide, message: diagnostic.message, help: 'Remove the surface, or move the block out of the emphasis region (its region pin) if it needs a surface of its own.' });
 					// FR-07, part 3: a gauge its region cannot hold, drawn as a plain metric: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'metric-gauge-dropped') continue;
-					// RR-105: a timeline period shorter than its marker (geometry, not overflow).
+					// RR-105: a timeline period too short to draw (geometry, not overflow).
 					else if (diagnostic.code === 'timeline-period-short')
 						context.report(timelinePeriodShortRule, { path, slide, message: diagnostic.message, help: 'Give the timeline more room, or make its shortest period longer relative to the others.' });
 					else if (Object.hasOwn(REGION_RULES, diagnostic.code)) {

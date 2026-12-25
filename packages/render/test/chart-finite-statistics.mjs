@@ -25,7 +25,8 @@ assert.equal(boxStatistics([null]),null);
 // DD-07b: a deck that names no theme draws as studio (light ground, studio's scheme, Figtree), which changes both charts' bytes; re-pinned to
 // the measured values.
 // 0.38: a world chart over countries is the world map (core chartMapPlan), so the world capture moved to the map's bytes.
-const ordinary={'box-and-whisker':'c01722dbc5558662cc4a4c7b038de4f71c31113972ff2ee7b518f69c79038687',world:'6a87b6c8d42680d4864f063ec98a21955a15f40f17772474503a4d27c0a6afd0'};
+// opf#1641: the box chart's whiskers, outlines, caps and outlier dots are drawn as PowerPoint draws them, which moved its bytes.
+const ordinary={'box-and-whisker':'d40153debe2fba1985c15bbbb5fdc75044e7ce7e2e0ca5e529645b43f7681617',world:'6a87b6c8d42680d4864f063ec98a21955a15f40f17772474503a4d27c0a6afd0'};
 const labels={'box-and-whisker':['A','B'],world:['DE','FR']};
 for(const [type,expected] of Object.entries(ordinary)) {
   const [a,b]=labels[type];

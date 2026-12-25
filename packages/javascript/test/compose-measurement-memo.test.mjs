@@ -81,8 +81,8 @@ test('a table laid out again in the same box is not laid out twice, and a caller
   resolved = 0;
   const own = layoutTable(item.value, item.box, { textMeasurement }), once = resolved;
   assert.ok(once > 0, 'a layout resolves the cell style');
-  // The guards compare about 32 different boxes for this slide; without the reuse the table was laid out 65 times.
-  assert.ok(composing <= 40 * once, `composing laid the table out ${composing / once} times`);
+  // The guards and the growth steps compare about 58 different boxes for this slide (#1412: the text and the table grow together).
+  assert.ok(composing <= 64 * once, `composing laid the table out ${composing / once} times`);
   assert.notEqual(layoutTable(item.value, item.box, { textMeasurement }), own, 'nothing is shared outside a composeSlide call');
   // The next call starts again: a table changed in place is laid out as it now is.
   table.rows[0][0] = 'A region with a much longer name than before';
