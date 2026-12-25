@@ -536,8 +536,10 @@ export function describeYamlErrors(text: string, doc: Document.Parsed, errors: r
   const out: YamlProblem[] = [];
   let lastLine = -10;
   let lastCode = "";
+  // One locator for all the errors: a text can hold as many errors as characters.
+  const locate = createLocator(text);
   for (const error of errors) {
-    const line = lineNumber(text, error.pos[0]);
+    const line = locate(error.pos[0], 0).line;
     if (out.length && CASCADE.has(error.code) && CASCADE.has(lastCode) && line - lastLine <= 2 && error.code !== "DUPLICATE_KEY") continue;
     const reading = readError(text, error, doc, scanned);
     const next = reading.next;

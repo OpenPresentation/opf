@@ -193,7 +193,7 @@ function transformCommands(commands: readonly IconCommand[], m: Matrix): IconCom
 /** An SVG `transform` list as one matrix; undefined when it cannot be read. */
 function parseTransform(value: string): Matrix | undefined {
   let m: Matrix = IDENTITY;
-  const pattern = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g;
+  const pattern = /(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^()]*)\)/g;
   let consumed = '';
   for (const match of value.matchAll(pattern)) {
     consumed += match[0];

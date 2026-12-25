@@ -77,6 +77,9 @@ const CUT_LABEL_ROOM = 4;
 /** The least distance between such labels, in text sizes: their letters stay clear of each other. */
 const CUT_LABEL_PITCH = 0.95;
 
+/** From this many words the two-line split of a category label is searched for, not tried at every word. */
+const MANY_WORDS = 64;
+
 /**
  * The room the category labels take under a plot (the preview's planBottomLabels): one line, or two when a label with spaces only fits
  * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else labels turned 90 degrees and cut at `cap`; else,
@@ -96,7 +99,19 @@ export function categoryLabelPlan(labels: readonly string[], plot: {x: number; w
   const two = (text: string): number | undefined => {
     const words = text.split(BREAKABLE).filter(Boolean);
     let best: number | undefined;
-    for (let split = 1; split < words.length; split++) {
+    let from = 1, to = words.length;
+    // A label of very many words is measured near the split where the two lines are about equal, not at every split (as render's twoLines).
+    if (words.length > MANY_WORDS) {
+      let low = 1, high = words.length - 1;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (m.width(words.slice(0, middle).join(' ')) < m.width(words.slice(middle).join(' '))) low = middle + 1;
+        else high = middle;
+      }
+      from = Math.max(1, low - 2);
+      to = Math.min(words.length, low + 3);
+    }
+    for (let split = from; split < to; split++) {
       const width = Math.max(m.width(words.slice(0, split).join(' ')), m.width(words.slice(split).join(' ')));
       if (best === undefined || width < best - 1e-9) best = width;
     }

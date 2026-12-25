@@ -1003,7 +1003,12 @@ class Analyzer {
     if (first?.kind === "comma") to = first.end;
     // Last in its object and a comma before it: that comma goes, or the property before ends in a comma.
     else if (!entryFollows(second) && before?.kind === "comma") from = before.start;
-    const alone = from === start && /^[ \t]*$/.test(text.slice(lineBounds(text, start).start, start)) && /^[ \t]*$/.test(text.slice(to, lineBounds(text, Math.max(to - 1, 0)).end));
+    // Only the spaces and tabs around the entry are read, not its whole line: a file can hold every entry on one line.
+    let left = start;
+    while (left > 0 && (text[left - 1] === " " || text[left - 1] === "\t")) left--;
+    let right = to;
+    while (right < text.length && (text[right] === " " || text[right] === "\t")) right++;
+    const alone = from === start && (left === 0 || isBreak(text[left - 1])) && (right === text.length || isBreak(text[right]));
     if (alone) {
       const bounds = lineBounds(text, start);
       let lineEnd = lineBounds(text, Math.max(to - 1, 0)).end;

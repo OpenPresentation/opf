@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf",
-  "version": "0.38.2",
+  "version": "0.38.4",
   "description": "Canonical Open Presentation Format schemas, TypeScript types, local validation and composition; in Node, the file API and the CLI defaults register the pptx.gallery catalog of @openpresentation/gallery.",
   "license": "MIT",
   "author": "Open Presentation",
@@ -223,8 +223,8 @@
     "workerd": "1.20261217.1"
   },
   "peerDependencies": {
-    "@openpresentation/opf-pptx": "^0.38.2",
-    "@openpresentation/opf-render": "^0.38.2"
+    "@openpresentation/opf-pptx": "^0.38.4",
+    "@openpresentation/opf-render": "^0.38.4"
   },
   "peerDependenciesMeta": {
     "@openpresentation/opf-pptx": {

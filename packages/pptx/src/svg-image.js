@@ -66,7 +66,7 @@ function decodeText(bytes) {
 }
 
 const number = value => {
-  const match = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(px|pt|pc|mm|cm|in|q)?\s*$/i.exec(value ?? '');
+  const match = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(?:(px|pt|pc|mm|cm|in|q)\s*)?$/i.exec(value ?? '');
   if (!match) return null;
   const unit = {px: 1, pt: 96 / 72, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96, q: 96 / 101.6}[(match[2] ?? 'px').toLowerCase()];
   const result = Number(match[1]) * unit;
@@ -90,15 +90,43 @@ export function svgIntrinsicSize(attributes) {
   return size && size.width <= 1e7 && size.height <= 1e7 && size.width / size.height <= 1e4 && size.height / size.width <= 1e4 ? size : null;
 }
 
-const filterUrls = value => value.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)/gi, (reference, double, single, bare) => {
-  const target = (double ?? single ?? bare ?? '').trim();
-  return target.startsWith('#') || INLINE_RASTER.test(target) ? reference : 'none';
-});
-const filterCss = value => filterUrls(value.replace(/@import\b[^;{}]*(?:;|$)/gi, ''));
+const SPACES = /\s*/y, BARE_URL = /[^)\s]*/y;
+const endOf = (pattern, value, from) => { pattern.lastIndex = from; pattern.exec(value); return pattern.lastIndex; };
+
+// `url(...)` references that are not a fragment or an inline raster become `none`. One pass over the text: an unquoted reference that
+// never closes is read once, not again from every `url(` inside it.
+function filterUrls(value) {
+  const open = /url\(/gi;
+  let out = '', copied = 0, unclosed = 0;
+  for (let match; (match = open.exec(value));) {
+    const start = endOf(SPACES, value, open.lastIndex), quote = value[start];
+    let target, end = -1;
+    if (quote === '"' || quote === "'") {
+      const close = value.indexOf(quote, start + 1), after = close < 0 ? -1 : endOf(SPACES, value, close + 1);
+      if (close >= 0 && value[after] === ')') target = value.slice(start + 1, close), end = after + 1;
+    }
+    if (end < 0 && start >= unclosed) {
+      const stop = endOf(BARE_URL, value, start), after = endOf(SPACES, value, stop);
+      if (value[after] === ')') target = value.slice(start, stop), end = after + 1;
+      else unclosed = stop;
+    }
+    if (end < 0) continue;
+    target = target.trim();
+    if (!target.startsWith('#') && !INLINE_RASTER.test(target)) {
+      out += value.slice(copied, match.index) + 'none';
+      copied = end;
+    }
+    open.lastIndex = end;
+  }
+  return out + value.slice(copied);
+}
+// An `@import` that runs into a block is not a rule and stays as written.
+const filterCss = value => filterUrls(value.replace(/@import\b[^;{}]*([;{}]|$)/gi, (rule, end) => end === '{' || end === '}' ? rule : ''));
 
 const START_TAG = /<([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)((?:\s+[^\s=\/>"'<]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>/y;
 const ATTRIBUTE = /\s+([^\s=\/>"'<]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/y;
 const END_TAG = /<\/([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)\s*>/y;
+const DOCTYPE = /<!DOCTYPE\s[^[>]*([[>])/y, SUBSET_END = /\]\s*>/g;
 const escapeAttribute = value => value.replace(/"/g, '&quot;');
 
 function parseAttributes(source) {
@@ -198,16 +226,26 @@ function sanitize(input, text) {
     }
     if (text.startsWith('<!DOCTYPE', index)) {
       if (root || stack.length) malformed('a DOCTYPE after the root element');
-      const match = /^<!DOCTYPE\s+[^\[>]*(?:\[([\s\S]*?)\]\s*)?>/.exec(text.slice(index));
-      if (!match) malformed('an unreadable DOCTYPE');
-      for (const declaration of (match[1] ?? '').matchAll(/<!ENTITY\b[^>]*>/g)) {
+      DOCTYPE.lastIndex = index;
+      const opened = DOCTYPE.exec(text);
+      if (!opened) malformed('an unreadable DOCTYPE');
+      let end = DOCTYPE.lastIndex, subset = '';
+      if (opened[1] === '[') {
+        SUBSET_END.lastIndex = end;
+        const closed = SUBSET_END.exec(text);
+        if (!closed) malformed('an unreadable DOCTYPE');
+        subset = text.slice(end, closed.index);
+        end = SUBSET_END.lastIndex;
+      }
+      for (const declaration of subset.matchAll(/<!ENTITY\b[^>]*(>|$)/g)) {
+        if (!declaration[1]) break;
         const entity = /^<!ENTITY\s+([A-Za-z_][\w.-]*)\s+(?:"([^"]*)"|'([^']*)')\s*>$/.exec(declaration[0]);
         const value = entity?.[2] ?? entity?.[3];
         if (!entity || value.includes('&') || value.includes('<')) throw new SvgError('svg-unsafe', 'The SVG declares an external or markup entity, which is not read.');
         entities.set(entity[1], value);
       }
       removed.add('a DOCTYPE declaration');
-      index += match[0].length;
+      index = end;
       continue;
     }
     if (text.startsWith('</', index)) {
