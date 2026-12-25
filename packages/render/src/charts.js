@@ -763,12 +763,25 @@ function labelCandidates(c, entries) {
   });
 }
 
+const MANY_WORDS = 64;
 // The two-line split with the narrowest widest line, or null for one word.
 function twoLines(c, label) {
   if (label.two !== undefined) return label.two;
   const words = label.text.split(BREAKABLE).filter(Boolean);
-  let best = null;
-  for (let split = 1; split < words.length; split++) {
+  let best = null, from = 1, to = words.length;
+  // A label of very many words is measured near the split where the two lines are about equal, not at every split: the first line only
+  // grows and the second only shrinks from one split to the next.
+  if (words.length > MANY_WORDS) {
+    let low = 1, high = words.length - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (c.width(words.slice(0, middle).join(" ")) < c.width(words.slice(middle).join(" "))) low = middle + 1;
+      else high = middle;
+    }
+    from = Math.max(1, low - 2);
+    to = Math.min(words.length, low + 3);
+  }
+  for (let split = from; split < to; split++) {
     const first = words.slice(0, split).join(" "), second = words.slice(split).join(" ");
     const width = Math.max(c.width(first), c.width(second));
     if (!best || width < best.width - 1e-9) best = { text: `${first}\n${second}`, width };

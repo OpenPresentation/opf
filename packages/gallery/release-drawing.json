@@ -1,9 +1,4 @@
 {
-  "version": "0.38.2",
-  "drawing": [
-    "colorSchemes:corporate-blue",
-    "colorSchemes:forest-green",
-    "colorSchemes:slate-gray",
-    "colorSchemes:steel-blue"
-  ]
+  "version": "0.38.4",
+  "drawing": []
 }
