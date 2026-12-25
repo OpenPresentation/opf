@@ -65,7 +65,7 @@ export function listBlockContainers(presentation,{slideIndex,includeImplicit=fal
   return result;
 }
 
-const contentFields=['text','items','bullets','image','video','embed','chart','table','code','diagram','metric','quote','timeline'];
+const contentFields=['text','items','bullets','image','video','views','embed','chart','table','code','diagram','metric','quote','timeline'];
 function preparedChange(presentation,container,next,path) {
   const pointer=opfPathToJsonPointer(container);
   const patches=[{op:'test',path:pointer,value:structuredClone(getValueAtPath(presentation,container))},

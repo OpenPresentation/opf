@@ -1,0 +1,191 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Coverage: views, clips, timing and transitions",
+  "description": "opf#1865 format coverage: views of pictures, clips and diagrams, every clip setting, every way a slide moves on and every transition. A click deck: only the slides that say so move on by time.",
+  "language": "en-US",
+  "design": {
+    "advance": {
+      "on": "click",
+      "after": 5
+    },
+    "transition": "fade"
+  },
+  "assets": {
+    "arrival": {
+      "src": "./assets/arrival.mp4",
+      "alt": "A ship enters the harbor"
+    },
+    "still": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgdmlld0JveD0iMCAwIDEyODAgNzIwIj48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiMwYjM5NTQiLz48cGF0aCBkPSJNMCA1MjBoMTI4MHYyMDBIMHoiIGZpbGw9IiMwODdlOGIiLz48cGF0aCBkPSJNMzYwIDQzMGg1NjBsLTcwIDExMEg0MzB6IiBmaWxsPSIjZmY1YTVmIi8+PHBhdGggZD0iTTU2MCAyNTBoMTYwdjE4MEg1NjB6IiBmaWxsPSIjZjRmMWRlIi8+PC9zdmc+",
+      "alt": "A ship in the harbor"
+    },
+    "tides": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgdmlld0JveD0iMCAwIDEyODAgNzIwIj48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiNmNGYxZGUiLz48cGF0aCBkPSJNMTYwIDU2MGg5NjBNMTYwIDU2MFYxNjAiIHN0cm9rZT0iIzBiMzk1NCIgc3Ryb2tlLXdpZHRoPSI4IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTIwMCA1MDBsMjIwLTkwIDIyMCAzMCAyMjAtMTYwIDIyMC00MCIgc3Ryb2tlPSIjZmY1YTVmIiBzdHJva2Utd2lkdGg9IjEyIiBmaWxsPSJub25lIi8+PC9zdmc+",
+      "alt": "The tide over one day"
+    }
+  },
+  "slides": [
+    {
+      "title": "The arrival, filmed and drawn",
+      "type": "views",
+      "views": [
+        {
+          "label": "Film",
+          "video": {
+            "src": "asset:arrival",
+            "preview": "asset:still"
+          }
+        },
+        {
+          "label": "Tide",
+          "image": "asset:tides"
+        },
+        {
+          "label": "Steps",
+          "diagram": "flowchart LR\n  Arrive --> Moor --> Unload"
+        }
+      ],
+      "design": {
+        "advance": {
+          "on": "click-or-time",
+          "after": "video",
+          "hold": 0.5
+        }
+      }
+    },
+    {
+      "title": "Two ways to read one step",
+      "blocks": [
+        {
+          "text": "The pilot boards before the ship turns."
+        },
+        {
+          "type": "views",
+          "views": [
+            {
+              "label": "Steps",
+              "diagram": {
+                "source": "flowchart LR\n  Pilot --> Turn --> Berth",
+                "syntax": "mermaid"
+              }
+            },
+            {
+              "label": "Picture",
+              "image": "asset:still"
+            }
+          ]
+        }
+      ],
+      "design": {
+        "transition": {
+          "type": "push",
+          "duration": 0.8
+        }
+      }
+    },
+    {
+      "title": "Part of a clip, faster and without sound",
+      "video": {
+        "src": "./assets/arrival.mp4",
+        "title": "The arrival",
+        "alt": "The ship turns toward the quay",
+        "description": "The ship turns and moors.",
+        "mediaType": "video/mp4",
+        "preview": "asset:still",
+        "captions": "./assets/arrival.vtt",
+        "play": "auto",
+        "trim": {
+          "from": 0.5,
+          "to": 1.5
+        },
+        "speed": 1.5,
+        "muted": true
+      },
+      "design": {
+        "advance": "click-or-time",
+        "transition": "cover"
+      }
+    },
+    {
+      "title": "A clip that repeats until the click",
+      "video": {
+        "src": "asset:arrival",
+        "play": "click",
+        "loop": true,
+        "preview": "asset:still"
+      },
+      "design": {
+        "transition": "wipe"
+      }
+    },
+    {
+      "title": "Moves on after four seconds",
+      "text": "No click is needed here.",
+      "design": {
+        "advance": {
+          "on": "time",
+          "after": 4
+        },
+        "transition": {
+          "type": "fade",
+          "duration": 1.2
+        }
+      }
+    },
+    {
+      "title": "Cover, set in full",
+      "text": "The new slide slides over the old one.",
+      "design": {
+        "advance": {
+          "on": "click"
+        },
+        "transition": {
+          "type": "cover",
+          "duration": 0.6
+        }
+      }
+    },
+    {
+      "title": "Wipe, set in full",
+      "text": "The new slide is uncovered from one side.",
+      "design": {
+        "transition": {
+          "type": "wipe",
+          "duration": 0.6
+        }
+      }
+    },
+    {
+      "title": "Push",
+      "text": "The new slide pushes the old one out.",
+      "design": {
+        "advance": "click",
+        "transition": "push"
+      }
+    },
+    {
+      "title": "A clip named by its path",
+      "video": "./assets/arrival.mp4",
+      "caption": "The arrival",
+      "design": {
+        "advance": "time"
+      }
+    },
+    {
+      "title": "No transition",
+      "text": "The slide changes at once.",
+      "design": {
+        "transition": "none"
+      }
+    },
+    {
+      "title": "No transition, set in full",
+      "text": "The same, written as an object.",
+      "design": {
+        "transition": {
+          "type": "none"
+        }
+      }
+    }
+  ]
+}

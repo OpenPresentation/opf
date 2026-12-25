@@ -23,6 +23,11 @@ export type BlankMode = "none" | "black" | "white";
 export interface PresentOptions {
   /** The self-hosted font root URL (see `copyPreviewFonts`), or a browser fonts handle the page already has (`loadFonts` from `/fonts-browser`). Without it layout uses estimated widths and system fonts. */
   fonts?: string | BrowserFontsHandle;
+  /**
+   * The address files beside the deck are read from: pictures, clips and captions the deck names by a relative path. Default: the deck's own
+   * address when `source` is a URL or an `<opf-deck src>`, else the page's.
+   */
+  baseUrl?: string;
   /** Extra `toSvg` options (catalogs, imageResolver, date, ...). */
   renderOptions?: Partial<ToSvgOptions>;
   /** 1-based slide to start on, in the sequence that plays. Default 1. */
@@ -61,7 +66,7 @@ export interface PresentOptions {
   store?: unknown;
 }
 
-/** A running slideshow. Events: `slidechange` (PlayerSlideChange), `blank` ({ mode }), `presenterview` ({ open }), `close` ({ slide, index, page }). */
+/** A running slideshow. Events: `slidechange` (PlayerSlideChange), `blank` ({ mode }), `viewchange` ({ view }), `presenterview` ({ open }), `diagnostic` ({ code, message, path }: a picture or clip that did not load), `close` ({ slide, index, page }). */
 export declare class PlayerSession extends EventTarget {
   /** The 1-based number of the showing slide. */
   readonly slide: number;
@@ -74,6 +79,15 @@ export declare class PlayerSession extends EventTarget {
   readonly presenterViewOpen: boolean;
   /** The next step: the next page of a continued slide, else the next slide. */
   next(): boolean;
+  /** The labels of the showing slide's `views`, empty on a slide without them, and the one that is shown. */
+  readonly views: readonly string[];
+  readonly view: string | undefined;
+  /** Show the view with this label. The slide then waits for the viewer: it no longer moves on by time. */
+  setView(label: string): boolean;
+  /** Pause the showing slide's clips and timer, or go on with them. */
+  togglePlayback(): boolean;
+  /** Show or leave the overview of all slides. The show waits while it is open. */
+  toggleOverview(): void;
   /** The previous step: the previous page, else the last page of the slide before. */
   previous(): boolean;
   first(): boolean;
@@ -90,15 +104,39 @@ export declare class PlayerSession extends EventTarget {
   close(): void;
   addEventListener(type: "slidechange", listener: (event: CustomEvent<PlayerSlideChange>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: "blank", listener: (event: CustomEvent<{ mode: BlankMode }>) => void, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: "viewchange", listener: (event: CustomEvent<{ view: string | undefined }>) => void, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: "diagnostic", listener: (event: CustomEvent<{ code: "asset-failed" | "clip-failed"; message: string; path?: string }>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: "presenterview", listener: (event: CustomEvent<{ open: boolean }>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: "close", listener: (event: CustomEvent<{ slide: number; index?: number; page?: number }>) => void, options?: boolean | AddEventListenerOptions): void;
   addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
 }
 
+/** The parts of the show whose class names a shell may add to. */
+export type ShowPart = "slide" | "message" | "counterText" | "exit" | "live";
+export interface ShowOptions extends Pick<PresentOptions, "renderOptions" | "continuation" | "includeHidden" | "embeds" | "baseUrl" | "channel"> {
+  document: unknown;
+  /** The document index of the slide to open on, and its 0-based page. */
+  index?: number;
+  page?: number;
+  fonts?: BrowserFontsHandle;
+  date?: string;
+  names?: Partial<Record<ShowPart, string>>;
+  text?: { exit?: string; exitTitle?: string; position?(number: number, total: number, page: number, pages: number): string };
+  /** The exit button, or Escape. */
+  onclose?(): void;
+  /** The full screen button, or its key. */
+  onfullscreen?(): void;
+}
+/**
+ * The slideshow inside a dialog of your own: `shell` is the dialog, which you open, close, focus and give full screen. Hand it the key presses
+ * with `key`, and a changed deck with `replace`. `<opf-deck>` and most pages want `present` instead.
+ */
+export declare function mountShow(shell: HTMLElement, options: ShowOptions): { readonly session: PlayerSession; key(event: KeyboardEvent): void; replace(document: unknown): void; dispose(): void };
+
 /**
  * Start a slideshow over the page. `source` is an OPF document (object or JSON text), the URL of one, or an `<opf-deck>`
  * element. Keys: arrows, Page Up/Down, Space, Enter, N and P (next, previous), Home/End, a slide number then Enter, B and W
- * (black and white screen), S (speaker view), F (full screen), Escape to leave. Hidden slides are skipped. Call it from a
+ * (black and white screen), S (speaker view), F (full screen), K (pause or play), V (next view), O (all slides), L (laser pointer), D (pen), E (erase the drawing), Escape to leave. Hidden slides are skipped. Call it from a
  * click or key handler: full screen and the speaker view need a user gesture.
  */
 export declare function present(source: unknown, options?: PresentOptions): Promise<PlayerSession>;

@@ -806,7 +806,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       const count = mediaSettings(editor.getDocument(), target).references;
       add(controls, "small", count + (count === 1 ? " reference" : " references") + " in this deck");
     }
-    if (adapter.kind === "video") add(controls, "small", "Preview and PowerPoint show a play badge. An HTTPS video opens from the exported link.");
+    if (adapter.kind === "video") add(controls, "small", "Present plays the clip. The preview shows its picture or a play badge, and an HTTPS video opens from the link in PowerPoint.");
     if (adapter.kind === "embed") add(controls, "small", "Preview and PowerPoint use a linked picture or card. The editor never opens the page.");
     if (layouts && editor.views.includes("layouts")) button(controls, "Edit regions", run(editRegions));
     else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));

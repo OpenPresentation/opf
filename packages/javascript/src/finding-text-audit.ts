@@ -767,6 +767,14 @@ const embedCredentials: RuleText = (finding) => {
   };
 };
 
+const viewLabelDuplicate: RuleText = (finding) => ({ message: finding.message, next: "give each view a label of its own." });
+const videoTrimOrder: RuleText = (finding) => ({ message: finding.message, next: "set `trim.to` after `trim.from`, or remove `trim`." });
+const videoDataUri: RuleText = (finding) => ({ message: finding.message, next: "save the clip as a file beside the document, or give its https address." });
+const slideTiming: RuleText = (finding) => ({
+  message: finding.message,
+  next: /loops/.test(finding.message) ? "remove `loop` from the clip, or set `design.advance.after` to a number of seconds." : "set `design.advance.after` to a number of seconds, or to `\"video\"` on a slide with a clip.",
+});
+
 const chartHighlightAdapted: RuleText = (finding) => {
   const name = unquote(match(finding.message, /^highlight names \w+ ("(?:[^"\\]|\\.)*"), which is not plotted as a series/)?.[1]);
   if (!name) return undefined;
@@ -982,6 +990,10 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/chart-map-unknown-place": chartMapUnknownPlace,
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
+  "opf/view-label-duplicate": viewLabelDuplicate,
+  "opf/video-trim-order": videoTrimOrder,
+  "opf/video-data-uri": videoDataUri,
+  "opf/slide-timing": slideTiming,
   "opf/run-weight-bold": runWeightBold,
   "opf/text-option-ignored": textOptionIgnored,
   "opf/tag-size-raised": tagSizeRaised,

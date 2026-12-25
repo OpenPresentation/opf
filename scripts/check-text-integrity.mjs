@@ -102,6 +102,8 @@ export function inspectTextBytes(file, bytes, { maxOutputLength = 64 * 1024 * 10
   // or WebP, and a gzip archive that is not one of the compressed text reports handled below (a .tgz reads as
   // hundreds of mojibake false positives).
   if (isRasterImage(bytes)) return { kind: "binaryImages" };
+  // opf#1865: an MP4 starts with its `ftyp` box, after four bytes of length.
+  if (bytes.subarray(4, 8).toString("latin1") === "ftyp") return { kind: "binaryVideos" };
   const compressedName = /\.(?:json|log|txt|md|svg|xml)\.gz$/i.test(file);
   // RR-110: archive evidence is binary; named gzip text reports still take the strict decoder below.
   if (!compressedName && isZipArchive(bytes)) return { kind: "binaryArchives" };
@@ -125,7 +127,7 @@ async function main() {
   const files = (await Promise.all(activeScanTargets().map(collectFiles))).flat().sort();
   const failures = [];
 
-  const counts = { binaryImages: 0, binaryDocuments: 0, binaryFonts: 0, binaryArchives: 0, compressedText: 0 };
+  const counts = { binaryImages: 0, binaryDocuments: 0, binaryFonts: 0, binaryArchives: 0, binaryVideos: 0, compressedText: 0 };
 
   for (const file of files) {
     const bytes = await readFile(file);
@@ -143,7 +145,7 @@ async function main() {
     process.exit(1);
   }
 
-  process.stdout.write(`${JSON.stringify({ valid: true, files: files.length - counts.binaryImages - counts.binaryDocuments - counts.binaryFonts - counts.binaryArchives, ...counts }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ valid: true, files: files.length - counts.binaryImages - counts.binaryDocuments - counts.binaryFonts - counts.binaryArchives - counts.binaryVideos, ...counts }, null, 2)}\n`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -27,13 +27,15 @@ export interface OpfDeckEventMap {
 }
 
 /**
- * `<opf-deck src="deck.opf.json" fonts="/opf-fonts/">`: an embedded OPF deck. Attributes: `src`, `slide` (1-based), `fonts`,
+ * `<opf-deck src="deck.opf.json" fonts="/opf-fonts/">`: an embedded OPF deck. Attributes: `src`, `base`, `slide` (1-based), `fonts`,
  * `thumbnails`, `controls="none"`, `present`, `include-hidden`, `label`, `keyboard="off"`, `continuation="off"`. It draws the renderer's own SVG.
  */
 export interface OpfDeckElement extends HTMLElement {
   src: string;
   /** The OPF document. Setting it (an object or JSON text) replaces `src`. */
   document: unknown;
+  /** The address files beside the deck are read from. Default: the deck's own address (`src`), else the page's. Reflects `base`. */
+  base: string;
   /** The 1-based number of the showing slide in the sequence that plays; set it to navigate. */
   slide: number;
   readonly total: number;

@@ -517,6 +517,10 @@
       "source": "scripts/native-acceptance/qualification/decks/coverage-warnings.opf.json"
     },
     {
+      "id": "coverage-playback",
+      "source": "scripts/native-acceptance/qualification/decks/coverage-playback.opf.json"
+    },
+    {
       "id": "coverage-size-16x9",
       "source": "scripts/native-acceptance/qualification/decks/coverage-size-16x9.opf.json"
     },

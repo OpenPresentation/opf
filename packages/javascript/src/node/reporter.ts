@@ -13,7 +13,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "pdf" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "pdf" | "html" | "mp4" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([
@@ -78,6 +78,12 @@ const HELP: Record<string, string> = {
 	"inherited-color-not-kept": "The text is readable in the slide's own text color. The color its PowerPoint layout gives it was made for a picture or shape on that layout, which is not imported: add that picture or color as the slide's background and set the text color again if you want it.",
 	"shape-not-imported": "A filled shape across the whole slide is a background, and an overlay shape is drawn over the content; set the slide's background in OPF instead.",
 	// opf-pptx: export findings.
+	"views-first-only": "Nothing needs to change: the web viewer shows every view. To show another one in PowerPoint, put it first in `views`, or give each view a slide of its own.",
+	"clip-not-embedded": "Save the clip as an MP4 file beside the deck or give its https address, and export without `offline`, so that the output can play it from inside the file.",
+	"clip-speed-dropped": "Nothing needs to change if normal speed is fine; otherwise change the speed of the clip file itself before the export.",
+	"clip-captions-dropped": "In PowerPoint, select the video and choose Playback, Insert Captions, then the deck's captions file.",
+	"slide-timing-dropped": "Embed the clip the slide waits for, or set `design.advance.after` to a number of seconds.",
+	"clip-provenance-changed": "Check the slide: the picture or clip was changed in PowerPoint, so it is imported as it is there. Set the block's `video` again if it should still be a clip.",
 	"native-body-fallback": "Nothing needs to change: this text was exported as measured text boxes, one per line, which look like the preview but do not re-wrap when edited; the reason in the finding says why. A wrapped title falls back in either body-text mode (a tab, a citation marker, lines in two directions). Under --body-text native, a text, list or bullets region falls back when it is in a group, shares its region, has several columns, overflows, has right-to-left text, nested, described, picture-bulleted or restarted list entries, a hard break inside a list entry, step badges, citations or footnotes, tabs or unsupported run properties, or lines PowerPoint could wrap differently; the opf-pptx README (Choosing body text mode) lists the reasons.",
 	"unsupported-pattern": "Only the background color was exported: this pattern has no DrawingML preset. Use one of DrawingML's presets (such as pct20, ltUpDiag or smGrid; see docs/shapes.md) for a native pattern, or accept the plain color.",
 	"numbering-unsupported-core": "The installed @openpresentation/opf is too old to compose numbered lists, so the list was exported with bullets. Install the @openpresentation/opf of the same version as @openpresentation/opf-pptx (they are released together), then export again.",

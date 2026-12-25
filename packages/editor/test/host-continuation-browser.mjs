@@ -97,14 +97,14 @@ try {
   const shownStreams = () => drawnWorkstreams('.opf-presenter-slide');
   await page.waitForFunction(() => document.querySelector('.opf-presenter-slide svg'));
   assert.deepEqual(await shownStreams(), [1, 2, 3, 4], 'the presentation opens on page 1 of the slide the editor showed');
-  assert.equal((await step())[0], '02 / 03 · 1/2');
+  assert.equal((await step())[0], '2 / 3 · 1/2');
   await shot('editor-presenter-page-1.png');
   await page.keyboard.press('ArrowRight');
   assert.deepEqual(await shownStreams(), [5, 6, 7, 8]);
-  assert.equal((await step())[0], '02 / 03 · 2/2', 'a page step keeps the slide number');
+  assert.equal((await step())[0], '2 / 3 · 2/2', 'a page step keeps the slide number');
   assert.match((await step())[1], /Slide 2 of 3, page 2 of 2/);
   await page.keyboard.press('ArrowRight');
-  assert.equal((await step())[0], '03 / 03', 'the next slide is still slide 3 of 3 (the hidden slide is skipped)');
+  assert.equal((await step())[0], '3 / 3', 'the next slide is still slide 3 of 3 (the hidden slide is skipped)');
   await page.keyboard.press('ArrowLeft');
   assert.deepEqual(await shownStreams(), [5, 6, 7, 8], 'back lands on the last page');
   await page.keyboard.press('Escape');

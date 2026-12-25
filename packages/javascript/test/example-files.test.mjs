@@ -22,7 +22,8 @@ test("examples/showcase is in the repository and not in the package", () => {
   assert.ok(existsSync(path.join(root, "kinds", "photos", "stove-embers.jpg")), "dist/example-files/kinds/photos");
   let bytes = 0;
   for (const name of readdirSync(root, { recursive: true })) { const stat = statSync(path.join(root, name)); if (stat.isFile()) bytes += stat.size; }
-  assert.ok(bytes < 1_800_000, `dist/example-files is ${bytes} bytes`);
+  // opf#1865: the playback example's two clips are 0.6 MB of it.
+  assert.ok(bytes < 2_500_000, `dist/example-files is ${bytes} bytes`);
 });
 
 test("every local image an example names, that exists in examples/, is published with the package", () => {

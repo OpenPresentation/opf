@@ -91,6 +91,7 @@
     "playground:present-button-browser": 10.4,
     "playground:presenter-browser": 16.3,
     "playground:presenter-embeds-browser": 3.3,
+    "playground:presenter-playback-browser": 3.3,
     "playground:presenter-links-browser": 4.9,
     "playground:review-hook-browser": 4.5,
     "playground:review-panel-browser": 39.8,

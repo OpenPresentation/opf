@@ -1,10 +1,11 @@
 // Local images for render and export. A deck's relative image paths resolve against the deck's folder (or
-// --asset-dir; the assetDir option of convert, which defaults to the input file's folder and has none for a deck object). Nothing outside that folder is read, nothing is fetched, and only image files are accepted, so a deck
-// cannot pull another file on the machine into an output. Data URIs need no resolver and are used as they are.
+// --asset-dir; the assetDir option of convert, which defaults to the input file's folder and has none for a deck object). Nothing outside that folder is read, and only image files are accepted, so a deck
+// cannot pull another file on the machine into an output. Pictures at https addresses are downloaded by `prefetch` (opf#1865, ./remote-assets.ts) before anything is drawn. Data URIs need no resolver and are used as they are.
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { localAssetSources } from "../stats.js";
+import { fetchRemote, REMOTE_LIMITS, RemoteAssetError, type RemoteOptions } from "./remote-assets.js";
 import type { Reporter } from "./reporter.js";
 
 const MEDIA: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
@@ -57,7 +58,7 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 	const cache = new Map<string, Outcome>();
 	const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
 	function load(source: string): Outcome {
-		// Schemes (https:, data:, asset:) are never read here: opf-render and opf-pptx handle them, and nothing is fetched.
+		// Schemes (https:, data:, asset:) are never read here: `prefetch` has the pictures at https addresses, the engines handle the rest.
 		if (/^[a-z][a-z0-9+.-]*:/i.test(source) && !/^file:/i.test(source) && !/^[a-z]:[\\/]/i.test(source)) return { skipped: true };
 		if (base === undefined) return { problem: "blocked", reason: "no asset directory was given, so no local file is read." };
 		let file: string;
@@ -91,11 +92,68 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 		}
 		return outcome;
 	}
+	/** What a downloaded file is, by its bytes: a server's media type is not trusted, and a page (a sign-in, an error) is not a picture. */
+	const pictureOf = (bytes: Uint8Array): Outcome => {
+		const mediaType = Object.values(MEDIA).find((type) => looksLike(type, bytes));
+		return mediaType && !/^\s*(?:<!doctype html|<html\b)/i.test(new TextDecoder().decode(bytes.subarray(0, 512))) ? { image: { bytes, mediaType } } : { problem: "blocked", reason: "the address does not lead to a PNG, JPEG, GIF, WebP or SVG picture." };
+	};
 	return {
+		/**
+		 * opf#1865: download the pictures at web addresses, so the synchronous resolvers below have them. An address that cannot be used is
+		 * kept with its reason and reported where the picture is drawn. `offline` downloads nothing and says so.
+		 */
+		prefetch: async (sources: readonly string[], { offline = false, signal, remote = {} }: { offline?: boolean; signal?: AbortSignal; remote?: Partial<RemoteOptions> } = {}): Promise<void> => {
+			const wanted = sources.filter((source) => !cache.has(source));
+			if (offline) {
+				for (const source of wanted) cache.set(source, { problem: "blocked", reason: "this export is offline, so nothing is downloaded." });
+				return;
+			}
+			const time = AbortSignal.timeout(REMOTE_LIMITS.seconds * 1000), stop = signal ? AbortSignal.any([signal, time]) : time;
+			let next = 0, total = 0;
+			const worker = async () => {
+				while (next < wanted.length) {
+					const source = wanted[next++]!;
+					try {
+						if (total >= REMOTE_LIMITS.total) throw new RemoteAssetError("the files of this deck are too large together.");
+						const file = await fetchRemote(source, { maxBytes: MAX_BYTES, ...remote, signal: stop });
+						total += file.bytes.length;
+						cache.set(source, pictureOf(file.bytes));
+					} catch (error) {
+						signal?.throwIfAborted();
+						cache.set(source, { problem: "blocked", reason: error instanceof RemoteAssetError ? error.message : "the download took too long." });
+					}
+				}
+			};
+			await Promise.all(Array.from({ length: Math.min(REMOTE_LIMITS.parallel, wanted.length) }, worker));
+		},
+		/** opf#1865: a clip's file for PowerPoint, from beside the deck or a web address, under the same rules as the pictures. */
+		clip: async (source: string, { offline = false, signal, remote = {} }: { offline?: boolean; signal?: AbortSignal; remote?: Partial<RemoteOptions> } = {}): Promise<Uint8Array | null> => {
+			if (/^https:/i.test(source)) {
+				if (offline) return null;
+				const time = AbortSignal.timeout(REMOTE_LIMITS.seconds * 1000);
+				return (await fetchRemote(source, { maxBytes: REMOTE_LIMITS.video, ...remote, signal: signal ? AbortSignal.any([signal, time]) : time })).bytes;
+			}
+			if (/^[a-z][a-z0-9+.-]*:/i.test(source) || base === undefined) return null;
+			let real: string;
+			try {
+				real = realpathSync(path.resolve(base, source));
+			} catch {
+				throw new AssetError(`The clip "${shown(source)}" was not found under ${base}.`, { path: source });
+			}
+			const relative = path.relative(base, real), info = statSync(real);
+			if (relative.startsWith("..") || path.isAbsolute(relative)) throw new AssetError(`The clip "${shown(source)}" is outside the asset directory ${base}.`, { path: source });
+			if (!info.isFile() || info.size > REMOTE_LIMITS.video) throw new AssetError(`The clip "${shown(source)}" is larger than ${REMOTE_LIMITS.video / 1024 / 1024} MB.`, { path: source });
+			return new Uint8Array(readFileSync(real));
+		},
 		/** The reason a local source cannot be read (`missing`: no such file; `blocked`: outside the folder, not an image, too large), or undefined when it can, or is not a local file. */
 		check: (source: string): { problem: "blocked" | "missing"; reason: string } | undefined => {
 			const outcome = read(source);
 			return "problem" in outcome ? outcome : undefined;
+		},
+		/** opf#1865: a picture that was read, as a file of an offline package. */
+		picture: (source: string): ResolvedImage | undefined => {
+			const outcome = read(source);
+			return "image" in outcome ? outcome.image : undefined;
 		},
 		/** opf-render: a data URI string, or null for the placeholder (a missing file is reported by the renderer as unresolved-asset). */
 		forSvg: (source: string | undefined, context: { path: string }): string | null => {

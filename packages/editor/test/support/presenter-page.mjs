@@ -16,7 +16,7 @@ export async function startPresenterPage({ viewport = { width: 1000, height: 600
   const countSvg = {
     name: 'count-svg',
     setup(b) {
-      b.onResolve({ filter: /^@openpresentation\/opf-render\/svg$/ }, (args) => (args.importer.endsWith('presenter.js') ? { path: 'counted-svg', namespace: 'counted' } : undefined));
+      b.onResolve({ filter: /^\.\/svg\.js$/ }, (args) => (args.importer.endsWith('deck-runtime.js') ? { path: 'counted-svg', namespace: 'counted' } : undefined));
       b.onLoad({ filter: /.*/, namespace: 'counted' }, () => ({
         contents: `import { toSvg as real } from ${JSON.stringify(realSvg)};
           export function toSvg(deck, slides, options) { (window.svgCalls ??= []).push({ slides: [].concat(slides), at: performance.now() }); return real(deck, slides, options); }`,
