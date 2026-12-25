@@ -260,7 +260,7 @@ const categories = series => JSON.stringify(categoryParser.parse(item(series, 'c
 function numericPoints(points) {
   const values = new Map();
   for (const {row, text} of points) {
-    const raw = /<c:v>\s*([^<]+?)\s*<\/c:v>/.exec(text)?.[1];
+    const raw = /<c:v>([^<]+)<\/c:v>/.exec(text)?.[1];
     if (raw === undefined || !raw.trim() || !Number.isFinite(Number(raw)) || values.has(row)) throw Error('a marker series cache point is not a unique number');
     values.set(row, Number(raw));
   }

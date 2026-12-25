@@ -100,7 +100,7 @@ export function slideTokenSpans(text: string): [number, number][] {
 
 const skippedKeys = new Set(["extensions"]);
 /** A whole-field organization reference that may be a logo (`var:organization.logo.icon`). */
-const logoReferencePattern = /^var:organization(?:.[A-Za-z0-9_-]+){1,3}$/;
+const logoReferencePattern = /^var:organization(?:\.[A-Za-z0-9_-]+){1,3}$/;
 const OMIT = Symbol("omit");
 
 /** What the slide-scoped logo references need: the deck (its organizations) and the slide's background. */
