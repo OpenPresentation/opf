@@ -1,17 +1,17 @@
 # Studio inventory
 
-The latest audit covers 17 schema files, 189 named definitions, 143 properties across four main objects and 12 gallery directories. Each of the 47 routes below serves a reusable object or a distinct preview. Nested settings share their parent’s editor.
+The latest audit covers 17 schema files, 195 named definitions, 147 properties across four main objects and 12 gallery directories. Each of the 47 routes below serves a reusable object or a distinct preview. Nested settings share their parent’s editor.
 
 | Family | Studios | Scope |
 | --- | --- | --- |
 | Data visuals | chart-studio, table-studio, metric-studio | Chart types and mappings, error bars, axes, bands, highlights, offsets, table cells and scales, computed metrics, deltas and gauges |
 | Relationships | diagram-studio, timeline-studio | Families, nodes, links, highlights and events |
-| Structure | deck-studio, slide-studio, layout-studio, composition-studio, group-studio | Deck metadata and sections, slide types, notes, links, layout regions and previews, grids, placement, block sizes, distribution, tracks, rules and nested blocks |
+| Structure | deck-studio, slide-studio, layout-studio, composition-studio, group-studio | Deck metadata and sections, slide types, notes, links, slide timing and transitions, layout regions and previews, grids, placement, block sizes, distribution, tracks, rules and nested blocks |
 | Design | theme-studio, color-scheme-studio, font-scheme-studio, typography-studio | Themes and slide overrides, variants, named roles, contrast, font pairs, script fallback, title, subtitle, tag, caption, rich runs and paragraph spacing |
 | Decoration | surface-studio, background-studio, fill-studio, stroke-studio, effect-studio | Cards, radii, solid, gradient, image and pattern fills, borders, lines, arrowheads, shadow, reflection, glow, blur and opacity |
 | Drawing | shape-studio, connector-studio, icon-studio, icon-set-studio | Presets and custom paths, adjustments, overlay shapes, shapes behind every slide, anchors, connectors, marks, chips and icon sets |
 | Content | text-studio, list-studio, quote-studio, code-studio | Text and links, list levels, markers, numbering, quotations and code blocks |
-| Media | image-studio, video-studio, embed-studio, asset-studio | Fit, focus, crop, masks, placement, alt text, posters, supported embeds and portable asset bundles |
+| Media | image-studio, video-studio, embed-studio, asset-studio | Fit, focus, crop, masks, placement, alt text, clip playback, switchable views, posters, supported embeds and portable asset bundles |
 | Branding | furniture-studio, logo-studio, watermark-studio | Header, footer, numbering, organization identity and repeated marks |
 | Data authoring | dataset-studio, data-source-studio, variable-studio, template-studio | Typed columns, queries, source attribution and versions, filters, bindings, limits, substitutions, translations and template inputs |
 | Intent | narrative-studio, audience-studio, purpose-studio, tone-studio, language-studio, social-platform-studio, reference-studio | Beats and planning records, speaker links, language tags, citations and references with a consuming example |
@@ -71,7 +71,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | theme-studio | `design` |
 | timeline-studio | `timeline` |
 | typography-studio | `title`, `subtitle`, `tag`, `caption` |
-| video-studio | `video` |
+| video-studio | `video`, `views` |
 
 ### Design
 
@@ -88,6 +88,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | list-studio | `list` |
 | logo-studio | `logo` |
 | shape-studio | `decoration` |
+| slide-studio | `advance`, `transition` |
 | surface-studio | `surface`, `card` |
 | theme-studio | `theme`, `variant` |
 | typography-studio | `title`, `titleSlide`, `subtitle`, `align`, `tag` |
@@ -117,7 +118,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | text-studio | `text` |
 | timeline-studio | `timeline` |
 | typography-studio | `caption`, `fontWeight`, `letterSpacing`, `caps`, `lineHeight`, `paragraphSpacing` |
-| video-studio | `video` |
+| video-studio | `video`, `views` |
 
 ### $defs
 
@@ -127,7 +128,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | audience-studio | `Audience` |
 | background-studio | `BackgroundShortcut`, `Background`, `SolidBackground`, `GradientBackground`, `ImageBackground`, `PatternBackground` |
 | catalog-studio | `Catalogs`, `CatalogGroup`, `CatalogSource`, `CatalogRecords`, `CatalogReference` |
-| chart-studio | `ReferenceLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxisTitles`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
+| chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxisTitles`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
 | code-studio | `Code` |
 | color-scheme-studio | `ColorScheme`, `NamedColorValue`, `SlotOrRoleName`, `NamedColorName`, `HexColor`, `ColorRef`, `ColorTransform`, `SchemeColorName` |
 | composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks` |
@@ -153,7 +154,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | quote-studio | `Quote` |
 | reference-studio | `Reference` |
 | shape-studio | `ShapePreset`, `ShapePath`, `ShapeAdjust`, `OverlayShape`, `DecorationShape`, `OverlayAnchor`, `ImageOrShapeBlockOption`, `ShapeBlockOption` |
-| slide-studio | `Slide` |
+| slide-studio | `Slide`, `Advance`, `Transition` |
 | social-platform-studio | `Socials` |
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
 | surface-studio | `Surface`, `SurfaceStyle`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow` |
@@ -164,6 +165,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | tone-studio | `Tone` |
 | typography-studio | `TextSpacingOption`, `TextAlignBlockOption`, `FontWeight`, `LetterSpacing`, `TextCaps`, `LineHeight`, `ParagraphSpacing`, `TitleStyle`, `TitleSlideTitleStyle`, `TitlePosition`, `TitleSlideStyle`, `SubtitleStyle`, `TitleRule`, `TagStyle`, `Caption` |
 | variable-studio | `Variables`, `Variable`, `ColorVariable`, `TextVariable`, `NumberVariable`, `NumberFormat`, `DateVariable`, `ImageVariable`, `UrlVariable`, `ListVariable` |
+| video-studio | `VideoPayload`, `VideoTrim`, `Views`, `View` |
 | watermark-studio | `Watermark` |
 
 ### Schema files

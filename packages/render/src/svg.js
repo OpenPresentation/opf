@@ -2,9 +2,9 @@
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
   layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
-  resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
+  resolveColorRef as resolveCoreColorRef, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
-  timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
+  timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
   arrangementPaint, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
@@ -228,14 +228,27 @@ function resolveColorRef(value, bound, fallback) {
   return resolveColorRefIn(value, bound.design, fallback);
 }
 
+/** The color of a chart's mark, band or line: a named color of the scheme keeps 3:1 against the slide or panel, as chart.colors does. */
+function resolveMarkColorRef(value, bound, fallback) {
+  return resolveColorRefIn(value, bound.design, fallback, {namedColorContrast: NAMED_COLOR_MARK_CONTRAST});
+}
+
+/**
+ * The color of text: a named color of the scheme (positive, negative, ...) keeps 4.5:1 against the slide or panel, where a chart mark keeps 3:1.
+ * `ground` is the fill the text stands on where it has one of its own (a table cell, a chip).
+ */
+function resolveTextColorRef(value, bound, fallback, ground) {
+  return resolveColorRefIn(value, bound.design, fallback, {namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground});
+}
+
 // `design` supplies colorScheme, colors (roles) and variables; resolveDesign passes a
 // partial one for the background, before the text-dependent roles exist.
-function resolveColorRefIn(value, design, fallback) {
+function resolveColorRefIn(value, design, fallback, named) {
   if (value == null || value === "") return fallback;
   // SH-02: { color, lighten } or { color, darken } resolves its base, then applies core's transform (an alpha byte is kept).
   const transform = colorTransform(value);
   if (transform) {
-    const base = resolveColorRefIn(transform.color, design, fallback);
+    const base = resolveColorRefIn(transform.color, design, fallback, named);
     return typeof base === "string" ? applyColorTransform(base, transform) : base;
   }
   if (typeof value !== "string") return fallback;
@@ -257,6 +270,7 @@ function resolveColorRefIn(value, design, fallback) {
       textSecondary: colors.mutedText
     },
     variables: design.variables,
+    ...named,
     fallback
   });
 }
@@ -319,7 +333,7 @@ function slideTagFill(bound) {
   const chip = tagChipColors(bound);
   if (chip) return chip.text;
   const color = bound.geometry?.design?.tag?.color;
-  return color === undefined ? tagFill(bound.design) : resolveColorRef(color, bound, tagFill(bound.design));
+  return color === undefined ? tagFill(bound.design) : resolveTextColorRef(color, bound, tagFill(bound.design));
 }
 // OPF 0.38 (F5): the tag chip's fill and the tag's text color on it (core geometry.tagChip): the chip's own fill, else the primary; its own
 // color, else design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color that reads better there (core
@@ -328,15 +342,15 @@ function tagChipColors(bound) {
   const chip = bound.geometry?.tagChip;
   if (!chip) return undefined;
   const fill = resolveColorRef(chip.fill, bound, bound.design.colors.primary);
-  if (chip.color !== undefined) return { fill, text: resolveColorRef(chip.color, bound, bound.design.colors.text) };
+  if (chip.color !== undefined) return { fill, text: resolveTextColorRef(chip.color, bound, bound.design.colors.text, fill) };
   const own = bound.geometry?.design?.tag?.color, scheme = readableSchemeColor(fill, bound.design.roles).hex;
-  return { fill, text: own === undefined ? scheme : textColorForFill(fill, resolveColorRef(own, bound, scheme), scheme) };
+  return { fill, text: own === undefined ? scheme : textColorForFill(fill, resolveTextColorRef(own, bound, scheme, fill), scheme) };
 }
 // OPF 0.38: a title's or subtitle's own color (design.title.color, design.titleSlide.title.color on a title slide, design.subtitle.color: core's
 // SlideComposition.design.title and .subtitle), else the text color.
 function headingFill(bound, field) {
   const color = field === "title" || field === "subtitle" ? bound.geometry?.design?.[field]?.color : undefined;
-  return color === undefined ? bound.design.colors.text : resolveColorRef(color, bound, bound.design.colors.text);
+  return color === undefined ? bound.design.colors.text : resolveTextColorRef(color, bound, bound.design.colors.text);
 }
 // FR-13: small capitals as core measures them (TextStyle.smallCaps): each stretch of lower-case letters drawn as its capitals at
 // SMALL_CAPS_SCALE of `size` in a tspan, the rest at the text's size. `content` is the escaped capitals of `text` (styledText); content
@@ -1021,13 +1035,13 @@ function shapeHelpers(item, bound, options) {
     colors: { primary: colors.primary, background: bound.design.backgroundColor ?? colors.background, text: colors.text, border: colors.border },
     resolveColorRef: (value, fallback) => resolveColorRef(value, bound, fallback),
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
-    drawText: (shapeItem, area, fill) => {
+    drawText: (shapeItem, area, fill, ground) => {
       const drawn = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
       // FR-13: a plain text with lineHeight or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
       // keeps the plain text box it always had.
       const spaced = shapeItem.payload.lineHeight !== undefined || shapeItem.payload.paragraphSpacing !== undefined;
       const value = spaced && typeof drawn === "string" && shapeItem.text && "richLines" in shapeItem.text ? [drawn] : drawn;
-      const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: shapeItem.alignment ?? "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
+      const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: shapeItem.alignment ?? "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, ground, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
       return Array.isArray(value) ? renderRichTextBox(value, area, bound, config) : renderTextBox(flattenText(value), area, bound, config);
     },
   };
@@ -2041,7 +2055,7 @@ function renderMetric(item, box, bound, options) {
 // FR-07, part 3: the colors a gauge is drawn in (core metricGaugeDrawing), against the metric's backdrop. The PowerPoint export passes the same.
 function gaugeColors(bound,backdrop) {
   const text=bound.design.colors.text;
-  return {surface:backdrop,text,primary:bound.design.colors.primary,muted:bound.design.colors.mutedText,resolve:name=>String(resolveColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
+  return {surface:backdrop,text,primary:bound.design.colors.primary,muted:bound.design.colors.mutedText,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
 }
 // FR-07, part 3: a metric's gauge. Each arc is PowerPoint's blockArc preset at its frame and adjustments (core presetGeometry draws its
 // outline), so the preview draws what the native shapes draw; the target is a line, the ends' labels text centered under the arc's ends.
@@ -2105,13 +2119,19 @@ function renderTimeline(item, box, bound, options) {
   if(!layout)throw new OPFRenderError('missing-timeline-layout','Timeline rendering requires a coordinated core build with shared timeline geometry.',{path:item.path});
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
   const background=bound.design.backgroundColor??bound.design.colors.background;
-  const children=[tag('line',{...HIDDEN,...layout.connector,stroke:bound.design.colors.border,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path)})];
-  for(const range of layout.ranges??[])children.push(tag('rect',{...HIDDEN,x:stableNumber(range.box.x),y:stableNumber(range.box.y),width:stableNumber(range.box.width),height:stableNumber(range.box.height),fill:bound.design.colors.primary,'fill-opacity':.32,stroke:background,'stroke-width':stableNumber(2*scale),...traceAttrs(options,range.path),...(options.trace?{'data-opf-timeline-range':range.eventIndex}:{})}));
+  const statusColors={background,primary:bound.design.colors.primary,text:bound.design.colors.text,mutedText:bound.design.colors.mutedText};
+  const children=layout.connector?[tag('line',{...HIDDEN,...layout.connector,stroke:bound.design.colors.border,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path)})]:[];
+  // #1304: the periods of a timeline with durations are solid blocks (core's timelineBlockShape), with the event's name on its block.
+  const blockText=new Map();
+  for(const range of layout.ranges??[]){
+    const shape=timelineBlockShape(range,statusColors),{x,y,width,height}=shape.box;
+    blockText.set(range.eventIndex,shape.text);
+    children.push(tag('rect',{...HIDDEN,x:stableNumber(x),y:stableNumber(y),width:stableNumber(width),height:stableNumber(height),fill:shape.fill,...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':stableNumber(shape.stroke.width)}:{}),...traceAttrs(options,range.path),...(options.trace?{'data-opf-timeline-range':range.eventIndex,...(range.status?{'data-opf-timeline-status':range.status}:{})}:{})}));
+  }
   for(const link of layout.rangeLinks??[])children.push(tag('line',{...HIDDEN,x1:stableNumber(link.x1),y1:stableNumber(link.y1),x2:stableNumber(link.x2),y2:stableNumber(link.y2),stroke:bound.design.colors.border,'stroke-width':stableNumber(scale),...traceAttrs(options,link.path),...(options.trace?{'data-opf-timeline-range-link':link.eventIndex}:{})}));
   // LH-121: the connector up to the current event in the primary color, over the border-colored rest.
   if(layout.progress)children.push(tag('line',{...HIDDEN,...layout.progress,stroke:bound.design.colors.primary,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path),...(options.trace?{'data-opf-timeline-progress':'true'}:{})}));
   // FA-11: status colors come from the deck (core's timelineMarkerShapes / timelineTextColor); a marker with no status draws the plain primary circle.
-  const statusColors={background,primary:bound.design.colors.primary,text:bound.design.colors.text,mutedText:bound.design.colors.mutedText};
   for(const marker of layout.markers){
     if(!marker.status){
       children.push(tag('circle',{...HIDDEN,cx:marker.x,cy:marker.y,r:marker.radius,fill:bound.design.colors.primary,...traceAttrs(options,marker.path)}));
@@ -2123,7 +2143,7 @@ function renderTimeline(item, box, bound, options) {
     if(!part.fit)throw new OPFRenderError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
     children.push(tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,
-      fill:part.status?timelineTextColor(part,statusColors):bound.design.colors.text,diagnosticsHandled:true,options,
+      fill:part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text,diagnosticsHandled:true,options,
     })));
   }
   // LH-121: the generated status word under each label; it traces to its event, not to a source field.
@@ -2168,7 +2188,7 @@ function renderTable(item, box, bound, options) {
     const defaultText = cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill ?? ground, bound.design.colors.text);
     const textFill = style.color == null
       ? defaultText
-      : resolveColorRef(style.color, bound, defaultText);
+      : resolveTextColorRef(style.color, bound, defaultText, fill);
     children.push(tag("rect", {
       ...HIDDEN,
       x: stableNumber(cell.box.x), y: stableNumber(cell.box.y),
@@ -2192,7 +2212,7 @@ function renderTable(item, box, bound, options) {
     children.push((cell.rich ? renderRichTextBox : renderTextBox)(cell.rich ? cell.value : flattenText(cell.value ?? ""), cell.textBox, bound, {
       path:own(cell.path), fontSize:15, fontFamily:bound.design.fonts.body,
       fontWeight:cell.header ? 700 : 400, textStyle:cell.textStyle, fit:cell.fit,
-      fill:textFill, align:cell.alignment, options
+      fill:textFill, ...(fill ? {ground:fill} : {}), align:cell.alignment, options
     }));
   }
 
@@ -2280,7 +2300,7 @@ function renderDiagram(item, box, bound, options) {
 function renderChart(item, box, bound, options) {
   // Catalog chart types preview the native
   // construct opf-pptx exports; other ids keep the legacy single-series preview.
-  const rendered = renderCatalogChart(item, box, bound, options, { tag, traceAttrs, stableNumber, renderTextBox, reportDiagnostic, resolveColorRef: (value, fallback) => resolveColorRef(value, bound, fallback) });
+  const rendered = renderCatalogChart(item, box, bound, options, { tag, traceAttrs, stableNumber, renderTextBox, reportDiagnostic, resolveColorRef: (value, fallback) => resolveMarkColorRef(value, bound, fallback) });
   if (rendered) return rendered;
   const chart = item.value ?? {};
   const chartType = chart.type ?? engineDefaults.chartType;
@@ -2409,7 +2429,7 @@ function renderFurniture(bound, presentation, width, height, options, kind) {
     if(part.type==='image')return tag('g',trace,renderImage({value:part.image,path:part.path},part.box,bound,{...options,imageFit:'contain',imageUnlabeled:true}));
     // FR-18: the header's or footer's own color (design.footer.color, core's part.color), else the muted text color; its size, weight,
     // capitals and letter spacing are in part.fit and part.style.
-    const fill=part.color===undefined?bound.design.colors.mutedText:resolveColorRef(part.color,bound,bound.design.colors.mutedText);
+    const fill=part.color===undefined?bound.design.colors.mutedText:resolveTextColorRef(part.color,bound,bound.design.colors.mutedText);
     return tag('g',trace,renderTextBox(part.text,part.box,bound,{path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.style.fontFamily,align:part.alignment,fill,diagnosticsHandled:true,options}));
   }).join(''));
 }
@@ -2805,7 +2825,7 @@ function renderRichLines(value,fit,box,bound,config) {
     const linked = fragment.kind !== 'marker' && typeof run.link === 'string' && LINK_URL.test(run.link);
     const runFill = run.color == null
       ? (linked ? bound.design.colors.hyperlink : config.fill)
-      : resolveColorRef(run.color, bound, config.fill);
+      : resolveTextColorRef(run.color, bound, config.fill, config.ground);
     let fixedAdvance=(fragment.kind==='tab'||placed)&&fragment.width>0;
     // RR-59 (#175): measured fragments of a line core did not place (a list entry) keep their measured origin; a mixed-script one
     // positions its runs (scriptLine runPlacement) as a placed line does.

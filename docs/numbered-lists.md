@@ -41,6 +41,7 @@ Numbering = { style?: NumberingStyle (default "arabic"),
 - FR-12: a region that draws its own step badges (`steps`, `numbered`) ignores the first level's `chip` and `color` (`numbering-adapted`).
 - `start` is the first number counted at that level. It is limited to 32767, the largest value `a:buAutoNum@startAt` holds; validation reports a list that would count past it.
 - An object item (`ListItem` or `BulletItem`) may carry its own `start`: the count restarts at that number for that entry, and the entries after it continue from it. Pagination uses this to keep the numbers of the whole list on continuation pages (see below); it is also the way to author "continue from 5" in a second list. `start` on an entry without `numbering` on the payload has no effect and validation warns.
+- An object item with `"bullet": "none"` draws neither a bullet nor a number and starts at the edge its level's bullets start at: a lead line, a subheading between entries or a closing line. The count passes over it.
 
 ## Counting
 

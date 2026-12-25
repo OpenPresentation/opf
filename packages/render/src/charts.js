@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartAreaLabelSpans, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
+import { CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartBoxStatistics, chartAreaLabelSpans, chartComboLabels, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, chartSunburstHole, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawCrossedLabels, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -118,8 +118,9 @@ function drawHeader(c, spec, header) {
       const s = c.series()[entry.series];
       const key = entry.key === "line" ? "line" : undefined;
       const marker = key === "line" && (spec.kind === "combo" ? plan?.[entry.series]?.role === "line" : Boolean(spec.markers));
-      const metrics = { swatch: c.fontPx * 0.6, gap: c.fontPx * 0.4, keyWidth: key ? c.fontPx * 1.4 : c.fontPx * 0.6 };
-      drawLegendEntry(c, { name: entry.name, color: seriesColor(c, entry.series), path: `${c.path}.data.columns.${s?.column ?? entry.series + 1}`, key, marker }, entry.box.x, entry.box.y, entry.box.height, metrics, entry.box.width);
+      const wide = !key && spec.kind === "combo";
+      const metrics = { swatch: c.fontPx * 0.6, gap: c.fontPx * 0.4, keyWidth: key || wide ? c.fontPx * 1.4 : c.fontPx * 0.6 };
+      drawLegendEntry(c, { name: entry.name, color: seriesColor(c, entry.series), path: `${c.path}.data.columns.${s?.column ?? entry.series + 1}`, key, marker, wide }, entry.box.x, entry.box.y, entry.box.height, metrics, entry.box.width);
     }
   }
   const outer = c.box;
@@ -582,7 +583,9 @@ function drawLegendEntry(c, entry, x, y, rowHeight, { swatch, gap, keyWidth }, w
   // series, a marker for scatter series, a filled square otherwise.
   if (entry.key === "line") c.mark("polyline", { points: `${c.num(x)},${c.num(middle)} ${c.num(x + keyWidth)},${c.num(middle)}`, fill: "none", stroke: entry.color, "stroke-width": 2 * c.pt }, entry.path);
   if (entry.key === "marker" || (entry.key === "line" && entry.marker)) c.mark("circle", { cx: x + keyWidth / 2, cy: middle, r: 3 * c.pt, fill: entry.color, stroke: entry.color, "stroke-width": 0.75 * c.pt }, entry.path);
-  if (!entry.key) c.mark("rect", { x, y: middle - swatch / 2, width: swatch, height: swatch, fill: entry.color }, entry.path);
+  // opf#1559: beside a line's key PowerPoint draws a column's key as wide as that one and half a text size high.
+  const keyHeight = entry.wide ? c.fontPx * 0.5 : swatch;
+  if (!entry.key) c.mark("rect", { x, y: middle - keyHeight / 2, width: entry.wide ? keyWidth : swatch, height: keyHeight, fill: entry.color }, entry.path);
   c.text(entry.name, { x: x + keyWidth + gap, y, width: Math.max(1, width - keyWidth - gap), height: rowHeight }, entry.path, "left");
 }
 
@@ -1163,7 +1166,7 @@ function drawErrorBars(c, j, { value, place, cap = CHART_ERROR_BAR_CAP * c.pt, a
   }
 }
 
-function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, categorySlot = (i) => i, rowTop = (i) => plot.y + i * band }) {
+function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, categorySlot = (i) => i, rowTop = (i) => plot.y + i * band, labelPosition }) {
   // Bars grow from zero, or from the axis minimum (maximum, for all-negative data) when zero is off the axis.
   const base = (value) => Math.min(scale.max, Math.max(scale.min, value));
   // LH-176: core's bar geometry, PowerPoint's gap width (clustered 150%, stacked 50%) and overlap, as the PPTX export writes them.
@@ -1187,7 +1190,7 @@ function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, 
         rect = { x, y: Math.min(a, b), width: geometry.width, height: Math.abs(b - a) };
         c.mark("rect", { ...rect, fill: color }, path);
       }
-      if (c.dataLabels && c.stackValues?.[j]?.[i] !== false && labeled(c, j, i)) labels.push({ rect, direction: horizontal ? (point.to >= point.from ? "right" : "left") : (point.to >= point.from ? "up" : "down"), path, color, text: labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group }) });
+      if (c.dataLabels && c.stackValues?.[j]?.[i] !== false && labeled(c, j, i)) labels.push({ rect, position: labelPosition?.[j]?.[i] ?? undefined, direction: horizontal ? (point.to >= point.from ? "right" : "left") : (point.to >= point.from ? "up" : "down"), path, color, text: labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group }) });
     });
   });
   // 0.38: error bars over the bars (PowerPoint draws them over the series' fill), from the middle of each bar's end.
@@ -1197,7 +1200,7 @@ function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, 
     drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => horizontal ? [at(v), middle(i)] : [middle(i), at(v)] });
   });
   // RR-35: data labels sit on top of every bar.
-  for (const label of labels) drawBarLabel(c, label.text, label.rect, label.direction, label.path, label.color);
+  for (const label of labels) drawBarLabel(c, label.text, label.rect, label.direction, label.path, label.color, undefined, label.position);
 }
 
 function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i) => i }) {
@@ -1429,10 +1432,10 @@ function comboPlan(c, series) {
   return series.map((_, index) => ({ role: series.length > 1 && index === series.length - 1 ? "line" : "bar", axis: "primary" }));
 }
 
-/** Legend entries in series order: a square key for a column series, a line with a marker for a line series. */
+/** Legend entries in series order: a wide key for a column series, a line with a marker for a line series. */
 function comboLegendEntries(c, series) {
   const plan = comboPlan(c, series);
-  return series.map((s, index) => ({ name: s.name, color: c.colors[s.index % c.colors.length], path: `${c.path}.data.columns.${s.column}`, ...(plan[index].role === "line" ? { key: "line", marker: true } : {}) }));
+  return series.map((s, index) => ({ name: s.name, color: c.colors[s.index % c.colors.length], path: `${c.path}.data.columns.${s.column}`, ...(plan[index].role === "line" ? { key: "line", marker: true } : { wide: true }) }));
 }
 
 function renderComboChart(c, spec) {
@@ -1505,9 +1508,23 @@ function renderComboChart(c, spec) {
   if (secondary) for (const tick of secondary.ticks) tickLabel(formatTick(tick, false, secondaryFormat, secondaryGroup, c.language), atSecondary(tick), rtl ? "left" : "right", axis.secondaryWidth);
   const band = plot.width / count;
   // Column series come first in core's order, so a column's palette index is its series index.
-  if (bars.length) drawBars(c, spec, bars, stackCategoryValues(bars, count, "bar", "clustered", c.path), { plot, band, at, horizontal: false, scale, categorySlot });
   const point = (s, i, value) => [plot.x + (categorySlot(i) + 0.5) * band, (onSecondary(s) ? atSecondary : at)(value)];
   const radius = 3 * c.pt;
+  const labelOf = (s, i) => labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group });
+  // opf#1905: without a position of the author's, core places the labels of the columns and lines clear of each other, as the PPTX export writes them.
+  let places;
+  if (c.dataLabels?.placed && chartComboLabels) {
+    const geometry = chartBarGeometry(band, bars.length, spec.grouping), clamp = (value) => Math.min(scale.max, Math.max(scale.min, value));
+    places = chartComboLabels({
+      columns: bars.map((s, j) => s.values.map((value, i) => value === null ? null : {
+        x: plot.x + categorySlot(i) * band + geometry.offset + chartBarSeriesOffset(geometry, j, bars.length, rtl) + geometry.width / 2, width: geometry.width,
+        end: at(value), base: at(clamp(0)), label: labeled(c, j, i) ? c.width(labelOf(s, i)) : 0,
+      })),
+      lines: lines.map((s) => s.values.map((value, i) => { if (value === null) return null; const [x, y] = point(s, i, value); return { x, y, label: c.width(labelOf(s, i)) }; })),
+      fontPx, lineHeight: c.lineHeight, marker: radius, top: plot.y - c.lineHeight, bottom: plot.y + plot.height,
+    });
+  }
+  if (bars.length) drawBars(c, spec, bars, stackCategoryValues(bars, count, "bar", "clustered", c.path), { plot, band, at, horizontal: false, scale, categorySlot, labelPosition: places?.columns });
   for (const s of lines) {
     const color = c.colors[s.index % c.colors.length];
     let run = [];
@@ -1524,11 +1541,12 @@ function renderComboChart(c, spec) {
     });
   }
   // Line labels sit beside each point at the combo's line position (core: above unless a point position was asked for).
-  if (c.dataLabels) for (const s of lines) s.values.forEach((value, i) => {
+  if (c.dataLabels) lines.forEach((s, j) => s.values.forEach((value, i) => {
     if (value === null) return;
-    const category = c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]);
-    drawPointLabel(c, labelString(c, { category, value, format: s.format, group: s.group }), point(s, i, value), `${c.path}.data.rows.${i}.${s.column}`, c.dataLabels.linePosition ?? "above");
-  });
+    const place = places?.lines[j][i], ground = place?.ground;
+    drawPointLabel(c, labelOf(s, i), point(s, i, value), `${c.path}.data.rows.${i}.${s.column}`, place?.position ?? c.dataLabels.linePosition ?? "above", radius,
+      ground ? labelFill(c, "center", markColor(c, ground.series, ground.point)) : c.labelColor, place?.plate);
+  }));
   const primaryX = rtl ? plot.x + plot.width : plot.x, secondaryX = rtl ? plot.x : plot.x + plot.width;
   axisLine(c, primaryX, plot.y, primaryX, plot.y + plot.height);
   if (secondary) axisLine(c, secondaryX, plot.y, secondaryX, plot.y + plot.height);
@@ -2113,10 +2131,10 @@ function renderTreemapChart(c) {
   });
 }
 
-// 0.38: a sunburst (core chartSunburstPlan): one ring per level, the category column innermost, around a small hole; each segment's angle is in
+// 0.38: a sunburst (core chartSunburstPlan): one ring per level, the category column innermost, around a hole as deep as a ring; each segment's angle is in
 // proportion to the summed values below it, clockwise from twelve o'clock. A top-level branch takes palette color i and its segments a tint
 // of it (core chartSunburstColors); with a highlight, the named segments and those inside them take the accent, the rest the muted color.
-// Segments are separated by 1 pt surface-colored outlines; a segment's name is drawn on it when it fits, as on a treemap's tiles.
+// Segments are separated by 1 pt surface-colored outlines; a segment's label is drawn on it when core found room for it.
 function renderSunburstChart(c) {
   const { box, pad, fontPx } = c;
   // A lone value column is one ring over the row numbers, as the export plots it.
@@ -2129,7 +2147,8 @@ function renderSunburstChart(c) {
   }
   if (!Number.isFinite(plan.total)) throw chartAggregateError(c.path, "segment total");
   const cx = area.x + area.width / 2, cy = area.y + area.height / 2, radius = Math.min(area.width, area.height) / 2;
-  const hole = radius * CHART_SUNBURST_HOLE, ring = (radius - hole) / plan.depth;
+  // opf#1733: the hole is as deep as a ring, as PowerPoint draws it.
+  const hole = radius * chartSunburstHole(plan.depth), ring = (radius - hole) / plan.depth;
   const marked = c.highlight?.names ? chartSunburstHighlight(plan, c.highlight.names) : undefined;
   const fills = chartSunburstColors(plan, c.colors, c.surface, marked ? { marked, accent: c.highlight.accent, muted: c.highlight.muted } : undefined);
   plan.nodes.forEach((node, index) => {
@@ -2141,18 +2160,18 @@ function renderSunburstChart(c) {
       ? `${circlePath(c, cx, cy, outer)} ${circlePath(c, cx, cy, inner)}`
       : slicePath(c, cx, cy, outer, inner, start, end);
     c.mark("path", { d, fill: fills[index], "fill-rule": "evenodd", stroke: c.outlineColor, "stroke-width": c.pt }, path);
-    if (c.dataLabelsOff) return;
-    // The name, level, at the middle of the segment when it fits there: across the segment a level line has the ring's depth where the
-    // segment runs up and down (at 3 and 9 o'clock) and its chord where it runs across (at 12 and 6), and a mix of the two between.
-    const mid = (start + end) / 2, middle = inner + ring / 2;
-    const chord = 2 * middle * Math.sin(Math.min((end - start) / 2, Math.PI / 2));
-    const across = Math.abs(Math.cos(mid)), along = Math.abs(Math.sin(mid));
-    const text = c.dataLabels ? labelString(c, { category: node.name, value: node.value, format: c.formats[column], group: c.group(column) }) : node.name;
-    const textWidth = c.width(text), width = textWidth + fontPx * 0.2;
-    if (textWidth > 0.85 * (across * ring + along * chord) || c.lineHeight > 0.85 * (along * ring + across * chord)) return;
-    const [x, y] = polar(cx, cy, middle, mid);
-    insideText(c, text, { x: x - width / 2, y: y - c.lineHeight / 2, width, height: c.lineHeight }, path, fills[index]);
   });
+  // The labels core found room for, along the radius, over every segment, in the white or black PowerPoint picks by the fill.
+  for (const { node: index, lines, rotation } of c.item.chart?.layer?.sunburst?.labels ?? []) {
+    const node = plan.nodes[index], size = c.item.chart.layer.sunburst.fontSizePx, height = size * c.u * 1.22 * lines.length, width = ring;
+    if (!node) continue;
+    const [x, y] = polar(cx, cy, hole + (node.level + 0.5) * ring, (node.start + node.end) * Math.PI - Math.PI / 2);
+    const element = c.svg.renderTextBox(isolateNumerals(lines.join("\n")), { x: x - width / 2, y: y - height / 2, width, height }, c.bound, {
+      path: c.tracePath(`${c.path}.data.rows.${node.rows[0]}.${node.level === 0 ? 0 : column}`), fontSize: size, fontFamily: c.bound.design.fonts.body, fontWeight: 400,
+      fill: funnelLabelColor(fills[index], c.bound.design.colors.background).color, options: c.options, align: "center", verticalAlign: "middle"
+    });
+    if (element) c.children.push(c.svg.tag("g", { transform: `rotate(${c.num(rotation)} ${c.num(x)} ${c.num(y)})` }, element));
+  }
 }
 
 /**
@@ -2162,26 +2181,17 @@ function renderSunburstChart(c) {
  * 1.5 IQR of the box, and values beyond are outliers.
  */
 export function boxStatistics(values, path = "chart") {
-  const sorted = values.filter((value) => value !== null && Number.isFinite(value)).sort((a, b) => a - b);
-  const n = sorted.length;
-  if (!n) return null;
-  const quantile = (p) => {
-    const rank = p * (n + 1);
-    if (rank <= 1) return sorted[0];
-    if (rank >= n) return sorted[n - 1];
-    const lower = Math.floor(rank), fraction = rank - lower;
-    return sorted[lower - 1] + fraction * (sorted[lower] - sorted[lower - 1]);
-  };
-  const q1 = quantile(0.25), median = quantile(0.5), q3 = quantile(0.75);
-  const iqr = q3 - q1;
-  const mean = sorted.reduce((sum, value) => sum + value, 0) / n;
-  if (![q1, median, q3, iqr, mean].every(Number.isFinite)) throw chartAggregateError(path, "box statistics");
-  const inside = sorted.filter((value) => value >= q1 - 1.5 * iqr && value <= q3 + 1.5 * iqr);
-  return { q1, median, q3, mean, low: inside[0] ?? q1, high: inside[inside.length - 1] ?? q3, outliers: sorted.filter((value) => value < q1 - 1.5 * iqr || value > q3 + 1.5 * iqr) };
+  if (!values.some((value) => value !== null && Number.isFinite(value))) return null;
+  const stats = chartBoxStatistics(values);
+  if (!stats) throw chartAggregateError(path, "box statistics");
+  return stats;
 }
 
-// Box and whisker: rows with the same category form one box per series; median line, mean marker and outliers, gap width 100%.
+// Box and whisker: rows with the same category form one box per series; median line, mean marker and outliers, gap width 100%. Drawn as
+// PowerPoint draws the exported chart: whiskers and outlines in the text color, caps BOX_CAP of the box wide and a small outlier dot.
+const BOX_CAP = 0.3, BOX_OUTLIER = 1.5;
 function renderBoxWhiskerChart(c) {
+  const { fontPx } = c;
   // A lone value column has no category column: like the exporter, its values plot against their row numbers (one box per row).
   const lone = c.columns.length === 1;
   const series = lone ? [{ name: c.label(c.columns[0]), column: 0, index: 0, ...(c.formats[0] !== undefined ? { format: c.formats[0] } : {}), values: c.rows.map((row) => chartNumber(row[0])) }] : c.series();
@@ -2211,20 +2221,27 @@ function renderBoxWhiskerChart(c) {
       if (!stats) return;
       const x = plot.x + i * band + offset + j * width, mid = x + width / 2;
       const top = at(stats.q3), bottom = at(stats.q1);
-      c.mark("line", { x1: mid, y1: at(stats.high), x2: mid, y2: top, stroke: color, "stroke-width": c.pt }, path);
-      c.mark("line", { x1: mid, y1: bottom, x2: mid, y2: at(stats.low), stroke: color, "stroke-width": c.pt }, path);
-      c.mark("line", { x1: x + width * 0.25, y1: at(stats.high), x2: x + width * 0.75, y2: at(stats.high), stroke: color, "stroke-width": c.pt }, path);
-      c.mark("line", { x1: x + width * 0.25, y1: at(stats.low), x2: x + width * 0.75, y2: at(stats.low), stroke: color, "stroke-width": c.pt }, path);
-      c.mark("rect", { x, y: top, width, height: Math.max(c.pt, bottom - top), fill: color }, path);
+      c.mark("line", { x1: mid, y1: at(stats.high), x2: mid, y2: top, stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("line", { x1: mid, y1: bottom, x2: mid, y2: at(stats.low), stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("line", { x1: x + width * (1 - BOX_CAP) / 2, y1: at(stats.high), x2: x + width * (1 + BOX_CAP) / 2, y2: at(stats.high), stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("line", { x1: x + width * (1 - BOX_CAP) / 2, y1: at(stats.low), x2: x + width * (1 + BOX_CAP) / 2, y2: at(stats.low), stroke: c.labelColor, "stroke-width": c.pt }, path);
+      c.mark("rect", { x, y: top, width, height: Math.max(c.pt, bottom - top), fill: color, stroke: c.labelColor, "stroke-width": c.pt }, path);
       c.mark("line", { x1: x, y1: at(stats.median), x2: x + width, y2: at(stats.median), stroke: c.labelColor, "stroke-width": c.pt }, path);
-      const r = 2.5 * c.pt, my = at(stats.mean);
+      const r = 3.25 * c.pt, my = at(stats.mean);
       c.mark("path", { d: `M ${c.num(mid - r)} ${c.num(my - r)} L ${c.num(mid + r)} ${c.num(my + r)} M ${c.num(mid - r)} ${c.num(my + r)} L ${c.num(mid + r)} ${c.num(my - r)}`, fill: "none", stroke: c.labelColor, "stroke-width": c.pt }, path);
       for (const value of stats.outliers) {
         const row = entry.rows.find((k) => s.values[k] === value);
-        c.mark("circle", { cx: mid, cy: at(value), r: 3 * c.pt, fill: color, stroke: color, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${row}.${s.column}`);
+        c.mark("circle", { cx: mid, cy: at(value), r: BOX_OUTLIER * c.pt, fill: color, stroke: c.labelColor, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${row}.${s.column}`);
       }
     });
   });
+  // opf#1641: the labels core kept (layer.boxLabels), beside the box, the whisker's cap or the outlier's dot, where PowerPoint draws them.
+  const { side, labels } = c.item.chart?.layer?.boxLabels ?? { labels: [] };
+  for (const { group: i, part, value, text } of labels) {
+    const reach = part === "outlier" ? 2 * c.pt : part === "low" || part === "high" ? width * BOX_CAP / 2 : width / 2, sign = side === "left" ? -1 : 1, labelWidth = c.width(text) + fontPx * 0.2;
+    const edge = plot.x + (i + 0.5) * band + sign * (reach + fontPx * 0.25), row = groups[i].rows[0];
+    c.text(text, { x: sign < 0 ? edge - labelWidth : edge, y: at(value) - c.lineHeight / 2, width: labelWidth, height: c.lineHeight }, `${c.path}.data.rows.${row}.${series[0].column}`, sign < 0 ? "right" : "left", c.labelColor);
+  }
 }
 
 // LH-56: a label inside a mark (a treemap tile, a funnel bar, a map tile) takes core's markLabelColor for that fill: the full text color

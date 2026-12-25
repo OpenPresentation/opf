@@ -9,7 +9,7 @@ const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseT
 let cases=0;
 for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(const cards of [true,false])for(const alpha of [false,true]){
   const metric={value:42,unit:'ms',label:'Latency',trend:'up'};
-  const deck={design:{surface:cards?'card':'none',fontScheme:'roboto',background:'#FFFFFF',colorScheme:{id:'cool-horizon',light2:alpha?'#F8FAFC80':'#F8FAFC',accent5:alpha?'#64748B80':'#64748B'},dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{title:'Editable cards',composition:{mode:'row'},blocks:[{text:'Exact body text'},{metric}]}]},before=structuredClone(deck);
+  const deck={design:{surface:cards?'card':'none',fontScheme:'roboto',background:'#FFFFFF',colorScheme:{id:'cool-horizon',light2:alpha?'#F8FAFC80':'#F8FAFC',accent5:alpha?'#64748B80':'#64748B'},dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{title:'Editable cards',composition:{mode:'row'},blocks:[{text:'Exact'},{metric}]}]},before=structuredClone(deck);
   const resolved=resolvePresentation(deck,options).slides[0],geometry=resolved.geometry,border=resolved.design.roles.neutrals.border.hex.slice(1).toUpperCase();
   const bytes=await toPptx(deck,options),zip=unzipSync(bytes),xml=new TextDecoder().decode(zip['ppt/slides/slide1.xml']);
   const theme=themeColorsOf(new TextDecoder().decode(zip['ppt/theme/theme1.xml'])),map=clrMapOf(new TextDecoder().decode(zip['ppt/slideMasters/slideMaster1.xml']));
@@ -29,7 +29,7 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
     assert.equal(style['a:ln']['a:solidFill']['a:schemeClr']['a:alpha'],undefined,'neutral card edge stays opaque despite accent alpha');
     if(alpha)assert.ok(Math.abs(Number(style['a:solidFill']['a:srgbClr']['a:alpha'].val)-128/255*100000)<1);
   }
-  const body=shapes.find(s=>JSON.stringify(s['p:txBody']??{}).includes('Exact body text')),item=geometry.items.find(i=>i.field==='text'&&i.value==='Exact body text'),box=item.box,placed=item.text.placement.lines[0],position=body['p:spPr']['a:xfrm'];
+  const body=shapes.find(s=>JSON.stringify(s['p:txBody']??{}).includes('Exact')),item=geometry.items.find(i=>i.field==='text'&&i.value==='Exact'),box=item.box,placed=item.text.placement.lines[0],position=body['p:spPr']['a:xfrm'];
   // Native text now uses one accepted line box; the card keeps its entire allocation.
   for(const [actual,expected]of [[position['a:off'].x,placed.x],[position['a:off'].y,placed.baseline-item.text.fontSize],[position['a:ext'].cx,box.width],[position['a:ext'].cy,placed.height]])assert.ok(Math.abs(Number(actual)/9525-expected)<.001);
   const diagnostics=[],imported=await fromPptx(bytes,{onDiagnostic:d=>diagnostics.push(d)});assert.deepEqual(imported.slides[0].blocks.filter(b=>b.metric!==undefined),[{metric}],'the authored (untyped) metric block returns');

@@ -20,8 +20,7 @@ const bandFills = (all) => [0, 1, 2].map((k) => all.find((mark) => mark.tag === 
 const dataFills = (all, row) => all.filter((mark) => mark.tag === 'rect' && new RegExp(`\\.data\\.rows\\.${row ?? '\\d+'}\\.\\d+$`).test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill);
 const combos = themes.flatMap((theme) => schemes.flatMap((colorScheme) => variants.map((variant) => ({ theme, colorScheme, variant }))));
 
-// (1) and (2): the bands and their labels, asserted over the classic theme light and dark (their scope since round 2); over every theme and
-// variant the lowest values are printed only (a colored surface, as the bold theme's dark2, lowers them; reported to the supervisor).
+// (1) and (2): the bands and their labels, asserted over every theme, color scheme and variant (#1523).
 {
   const worst = { visible: { ratio: Infinity }, text: { ratio: Infinity } }, wide = { visible: { ratio: Infinity }, text: { ratio: Infinity } };
   let asserted = false;
@@ -45,9 +44,9 @@ const combos = themes.flatMap((theme) => schemes.flatMap((colorScheme) => varian
   }
   const line = (check, from = worst) => `${from[check].ratio.toFixed(3)}:1 (${from[check].name}, ${from[check].what})`;
   console.log(`FR-07 bands, classic theme light1 and dark1 over ${schemes.length} schemes: (1) lowest band step ${line('visible')}; (2) lowest band label on its band ${line('text')}`);
-  console.log(`FR-07 bands over all ${combos.length} theme, scheme and variant combinations (printed only): (1) lowest band step ${line('visible', wide)}; (2) lowest band label on its band ${line('text', wide)}`);
-  assert.ok(worst.visible.ratio >= 1.15, `(1) bands visible: ${line('visible')}`);
-  assert.ok(worst.text.ratio >= 4.5, `(2) a band label on its band: ${line('text')}`);
+  console.log(`FR-07 bands over all ${combos.length} theme, scheme and variant combinations: (1) lowest band step ${line('visible', wide)}; (2) lowest band label on its band ${line('text', wide)}`);
+  assert.ok(wide.visible.ratio >= 1.15, `(1) bands visible: ${line('visible', wide)}`);
+  assert.ok(wide.text.ratio >= 4.5, `(2) a band label on its band: ${line('text', wide)}`);
   checks += 2;
 }
 

@@ -5,11 +5,16 @@
 // A sunburst's rows are paths through a hierarchy: the category column is the innermost ring, each level column (mapping.levels) the next
 // ring outwards, and the value column the size of the row's leaf. A row whose deeper level cells are empty ends at the last level it fills
 // (its leaf is on an inner ring, as PowerPoint draws it). Each segment's angle is in proportion to the summed positive values below it;
-// rows whose value is not a positive number add nothing. Segments keep the order of the rows (first appearance), clockwise from twelve
-// o'clock, as PowerPoint lays out a sunburst whose data is not sorted.
+// rows whose value is not a positive number add nothing. The segments inside one parent run from the largest to the smallest, clockwise from
+// twelve o'clock, equals in the order of the rows, as PowerPoint lays them out (opf#1733); their colors keep the order of the rows.
 
-/** The share of the sunburst's radius left as the hole at its center. */
-export const CHART_SUNBURST_HOLE = 0.12;
+/**
+ * opf#1733: the share of the radius the hole of a sunburst of `depth` rings takes. Every ring takes the same share, as PowerPoint draws them
+ * (measured 2026-12-24 with one to four rings: 1/2, 1/3, 1/4 and 1/5 of the radius).
+ */
+export function chartSunburstHole(depth: number): number {
+  return 1 / (Math.max(1, depth) + 1);
+}
 /** How far a segment one ring further out is mixed toward the surface from its parent's color, per ring (tints of the branch's color). */
 export const CHART_SUNBURST_TINT_STEP = 0.28;
 /** The most a segment is mixed toward the surface, however deep its ring. */
@@ -99,7 +104,8 @@ export function chartSunburstPlan(categories: readonly unknown[], levels: readon
   const total = (childList.get(-1) ?? []).reduce((sum, index) => sum + nodes[index]!.value, 0);
   const place = (parent: number, start: number, span: number, sum: number) => {
     let at = start;
-    for (const index of childList.get(parent) ?? []) {
+    // The largest first; segments of equal size stand in the reverse of their order in the data, as PowerPoint draws them (16.0.20625).
+    for (const index of [...childList.get(parent) ?? []].reverse().sort((a, b) => nodes[b]!.value - nodes[a]!.value)) {
       const node = nodes[index]!;
       const share = sum > 0 ? span * node.value / sum : 0;
       node.start = at;

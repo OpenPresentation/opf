@@ -66,8 +66,8 @@ function labelFlags(labels, {leaderLines}) {
 
 // `shift` moves the label along the category axis, as a fraction of the chart's width, and `drop` down, as one of its height (c:manualLayout:
 // an offset from the label's own place).
-const dLbl = (index, color, labels, {size, font, shift = 0, drop = 0}) =>
-  `<c:dLbl><c:idx val="${index}"/>${shift || drop ? `<c:layout><c:manualLayout><c:x val="${shift}"/><c:y val="${drop}"/></c:manualLayout></c:layout>` : ''}<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
+const dLbl = (index, color, labels, {size, font, shift = 0, drop = 0, plate}) =>
+  `<c:dLbl><c:idx val="${index}"/>${shift || drop ? `<c:layout><c:manualLayout><c:x val="${shift}"/><c:y val="${drop}"/></c:manualLayout></c:layout>` : ''}<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr>${plate ? `<a:solidFill><a:srgbClr val="${plate}"/></a:solidFill>` : '<a:noFill/>'}<a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
 
 /**
  * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. The package writer writes labels per series and per
@@ -87,30 +87,37 @@ const dLbl = (index, color, labels, {size, font, shift = 0, drop = 0}) =>
  * of an area stand inside it, and a lone value's label, which has no area behind it, takes the chart text color.
  * opf#1900: `drop` moves a label into the part of its area that shows, and `behind` names the series in front where none does.
  *
+ * opf#1905: `comboLabels` holds, per series and point of a combo chart, core's place for the label (chartComboLabels) or null. A label that
+ * does not stand at its series' default is written with its own position; the default stays on the series, so an import reads it.
+ *
  * `info`: {resolved, kind, palette (series colors, hex without #), labelColor, font, textSize, pointCount, highlight?}.
  */
 export function applyDataLabels(xml, info) {
   // FA-15: a combo chart labels its column group like clustered columns and its line groups like line points (core's
   // `linePosition`); the series colors run on across the groups.
   if (info.kind === 'combo') {
-    let offset = 0;
+    let offset = 0, first = 0;
     return xml.replace(/<c:(barChart|lineChart)>[\s\S]*?<\/c:\1>/g, (group, element) => {
       const line = element === 'lineChart';
       const dataLabels = line ? {...info.resolved.dataLabels, position: info.resolved.dataLabels.linePosition ?? 'above'} : info.resolved.dataLabels;
       const palette = info.palette.slice(offset).concat(info.palette.slice(0, offset));
-      offset = (offset + (group.match(/<c:ser>/g)?.length ?? 0)) % Math.max(1, info.palette.length);
-      return applyDataLabels(group, {...info, kind: line ? 'line' : 'bar', palette, resolved: {...info.resolved, dataLabels}});
+      const count = group.match(/<c:ser>/g)?.length ?? 0, places = info.comboLabels?.slice(first, first + count);
+      offset = (offset + count) % Math.max(1, info.palette.length);
+      first += count;
+      return applyDataLabels(group, {...info, comboLabels: places, kind: line ? 'line' : 'bar', palette, resolved: {...info.resolved, dataLabels}});
     });
   }
-  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight, areaLabels} = info;
+  const {resolved, kind, palette, labelColor, background, font, textSize, pointCount, highlight, areaLabels, comboLabels} = info;
   const labels = resolved.dataLabels;
   // Where the label sits on its mark: a bar or pie label placed inside the mark, and the labels of an area or a doughnut ring,
   // take the color that contrasts with the mark; every other label keeps the chart text color (as the preview does).
   const inside = kind === 'area' || kind === 'doughnut' || (['bar', 'pie', 'histogram', 'pareto', 'waterfall'].includes(kind) && INSIDE.has(labels.position));
   // DD-01: the text color, else the slide's background color, else black or white (the preview's labelFill).
   const contrast = fill => String(textColorForFill(`#${fill}`, `#${labelColor}`, background)).replace(/^#/, '').toUpperCase();
-  const block = (color, {points = 0, leaderLines = false, fills, places = []} = {}) =>
-    `<c:dLbls>${Array.from({length: Math.max(points, places.length)}, (_, index) => index >= points && !places[index]?.shift && !places[index]?.drop && !places[index]?.lone && places[index]?.behind === undefined ? ''
+  const own = places => (places ?? []).map((place, index) => place && (place.position !== labels.position || place.on !== undefined || place.plate)
+    ? dLbl(index, place.on !== undefined ? contrast(place.on) : labelColor, {...labels, position: place.position}, {size: textSize, font, plate: place.plate}) : '').join('');
+  const block = (color, {points = 0, leaderLines = false, fills, places = [], placed} = {}) =>
+    `<c:dLbls>${placed ? own(placed) : Array.from({length: Math.max(points, places.length)}, (_, index) => index >= points && !places[index]?.shift && !places[index]?.drop && !places[index]?.lone && places[index]?.behind === undefined ? ''
       : dLbl(index, places[index]?.lone || !inside ? labelColor : places[index]?.behind !== undefined ? contrast(palette[places[index].behind % palette.length]) : index < points ? contrast(fills?.[index] ?? palette[index % palette.length]) : color, labels, {size: textSize, font, shift: places[index]?.shift, drop: places[index]?.drop})).join('')}` +
     `<c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, textSize, font)}${labelFlags(labels, {leaderLines})}</c:dLbls>`;
   const circular = kind === 'pie' || kind === 'doughnut';
@@ -122,7 +129,7 @@ export function applyDataLabels(xml, info) {
     const color = inside && !circular ? contrast(palette[index % palette.length]) : labelColor;
     const fills = highlight?.pointFills(index);
     const points = circular ? pointCount : inside && fills ? fills.length : 0;
-    return replaceBlocks(ser, existing => block(color, {points, fills, places: areaLabels?.[index], leaderLines: /<c:showLeaderLines\b/.test(existing)}));
+    return replaceBlocks(ser, existing => block(color, {points, fills, places: areaLabels?.[index], placed: comboLabels?.[index], leaderLines: /<c:showLeaderLines\b/.test(existing)}));
   });
   const outside = withSeries.split(/(<c:ser>[\s\S]*?<\/c:ser>)/);
   const groupLevel = outside.map((part, index) => index % 2 ? part : replaceBlocks(part, existing => block(labelColor, {leaderLines: /<c:showLeaderLines\b/.test(existing)}))).join('');
@@ -229,7 +236,8 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
   // LH-92: a point that names its doughnut ring (the series name on one slice) is not the labels' pattern; read another point.
   const pattern = points.filter(point => !flag(point?.['c:showSerName']));
   const pool = pattern.length ? pattern : points;
-  const source = points.length ? pool.find(point => String(point?.['c:idx']?.val) === '0') ?? pool[0] : block;
+  // opf#1905: a combo chart's point labels are core's own places; the series' block states what the author chose.
+  const source = points.length && !(combo && block['c:dLblPos']) ? pool.find(point => String(point?.['c:idx']?.val) === '0') ?? pool[0] : block;
   const content = [];
   if (flag(source['c:showCatName'])) content.push('category');
   if (flag(source['c:showVal'])) content.push('value');
@@ -304,7 +312,7 @@ export function chartTargetFor(typeId) {
 // ---------------------------------------------------------------------------
 // Import (chartex)
 
-const CX_POSITION_BACK = Object.freeze({ctr: 'center', inEnd: 'inside-end', inBase: 'inside-base', outEnd: 'outside-end'});
+const CX_POSITION_BACK = Object.freeze({ctr: 'center', inEnd: 'inside-end', inBase: 'inside-base', outEnd: 'outside-end', l: 'left', r: 'right'});
 const cxFlag = value => value === '1' || value === 'true' || value === true || value === 1;
 
 function axisTitleText(axis) {

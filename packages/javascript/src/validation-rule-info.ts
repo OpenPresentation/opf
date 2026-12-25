@@ -524,7 +524,7 @@ export const timelinePeriodShortRule = rule(
 	'layout',
 	'warning',
 	'A timeline period is too short to read.',
-	'A timeline period keeps the proportion its `duration` gives it, whatever the size. A period shorter than its marker is drawn as it is and reported; it is not text overflow, so a strict composition (`overflow: "error"`) does not refuse the slide.',
+	'A timeline period keeps the proportion its `duration` gives it, whatever the size. A period shorter than two pixels is drawn as it is and reported; it is not text overflow, so a strict composition (`overflow: "error"`) does not refuse the slide.',
 	{ cost: 'composition' },
 );
 export const unplacedRule = rule(

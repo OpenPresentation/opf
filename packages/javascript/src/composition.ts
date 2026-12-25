@@ -9,7 +9,7 @@ import {presetTextRect} from './smart-art-layout.js';
 export {nativeTreeGeometry,opfTreeGeometry,type NativeTreeKind,type NativeTreeNode,type NativeTreeConnector,type NativeTreeGeometry,type NativeTreeGeometryResult} from './native-tree-arrangement.js';
 export {arrangementTree,type ArrangementTreeNode,type ArrangementTreeResult} from './tree-arrangement.js';
 export {vennNodes,type VennBox,type VennNode} from './venn-arrangement.js';
-import {timelineDurationFractions} from './timeline-duration.js';
+import {timelineDurationFractions,timelineLabelRows} from './timeline-duration.js';
 import {tableGrid,type TableCellStyle} from './table.js';
 import {inlineChartData,inlineTableData,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText,type DataTableCell} from './chart-data.js';
 import {bulletPlot} from './chart-bullet.js';
@@ -30,6 +30,8 @@ import {chartSlideFocus,slideFocusSources,tableHighlightRows,tableSlideFocus,typ
 import {chartDoughnut,restackForRows,chartStack,chartReferences,chartValueList,chartWaterfall,horizontalBarPlot,placeReferences,refreshChartMarks} from './chart-marks.js';
 import {chartReferenceSources} from './chart-references.js';
 import {chartHistogram} from './chart-histogram.js';
+import {chartBoxLabels} from './chart-box.js';
+import {chartSunburstLabels} from './chart-sunburst-labels.js';
 import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
@@ -42,7 +44,7 @@ import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTempl
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
-import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isHeadingLabel,isLabelText,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
+import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isHeadingLabel,isLabelText,ownLabelLook,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
 import {allocateRows,areaRects,collapseAreas,columnWidths,flowCells,flowShape,gridFlowShape,LIST_WHOLE_ENTRIES,listColumnBreaks,listGridShape,shareHeights,type CellRect,type FlowShape,type RowDemand} from './template-geometry.js';
 import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} from './metric-trend.js';
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
@@ -99,7 +101,7 @@ export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, Conn
 export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
 export {mixOklab,srgbToOklab,oklabToSrgb} from './oklab.js';
-export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartTextBackdrop, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
+export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartTextBackdrop, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
 export type {NamedColor, ChartColorContext, ChartPaletteOptions, ColorAccentSlot, ColorBaseSlot, ColorMap, LayoutVariantDeck, LayoutVariantRole, ColorVariant, ColorVariantBackground, ColorVariantInput, SchemeColor, SchemeNeutrals, ResolveColorRefOptions, ResolveColorRefRoles, ResolveColorRolesOptions, ResolvedColorRoles} from './color.js';
 export {resolveScriptFonts, resolveSlideDirection, scriptFontRole} from './script-fonts.js';
 export {itemizeScripts, scriptOfCharacter, type ScriptTextRun, type ScriptItemizationProfile} from './script-itemization.js';
@@ -111,7 +113,7 @@ export {METRIC_TREND_ARROW_GAP, METRIC_TREND_ARROW_SIZE, METRIC_TREND_MIN_CONTRA
 export type {MetricSentiment, MetricTrend, MetricTrendColorOptions, MetricTrendMark} from './metric-trend.js';
 export {blockArcPath, METRIC_GAUGE_BOWL_GAP, METRIC_GAUGE_MAX_WIDTH_PX, METRIC_GAUGE_MIN_WIDTH_PX, METRIC_GAUGE_TARGET_LENGTH, METRIC_GAUGE_TARGET_WIDTH_PX, METRIC_GAUGE_THICKNESS, METRIC_GAUGE_NEUTRAL_STEP, METRIC_GAUGE_TRACK_SHARE, METRIC_GAUGE_VALUE_DISTANCE, METRIC_GAUGE_VALUE_SHARE, metricGaugeAngle, metricGaugeDiagnostics, metricGaugeDrawing, metricGaugeGeometry, metricGaugeInput, metricGaugeNeutralContrasts, metricGaugeNumber, metricGaugePoint, metricGaugeShare, metricGaugeSpec, metricGaugeTrackFill, metricGaugeTrackFillFor, metricGaugeValueFill} from './metric-gauge.js';
 export type {MetricGaugeArc, MetricGaugeBand, MetricGaugeColors, MetricGaugeDrawing, MetricGaugeEnd, MetricGaugeInput, MetricGaugeLayout} from './metric-gauge.js';
-export {TIMELINE_OUTLINE_MIN_CONTRAST, TIMELINE_STATUSES, TIMELINE_TEXT_MIN_CONTRAST, timelineMarkerShapes, timelineTextColor} from './timeline-status.js';
+export {TIMELINE_OUTLINE_MIN_CONTRAST, TIMELINE_STATUSES, TIMELINE_TEXT_MIN_CONTRAST, timelineBlockShape, timelineMarkerShapes, timelineTextColor} from './timeline-status.js';
 export type {TimelineMarkerShape, TimelineStatusColors} from './timeline-status.js';
 export {codeHighlightBands, codeHighlightColors, codeHighlightLines, codeLineNumbers} from './code-highlight.js';
 export type {CodeHighlightBand, CodeHighlightColors, CodeHighlightEntry, CodeHighlightIssue, CodeHighlightLines} from './code-highlight.js';
@@ -236,7 +238,7 @@ export interface LayoutDiagnostic {
    * RR-105: two marks drawn without room that no size or arrangement changes, which are geometry, not overflow (a strict `overflow: "error"`
    * composition reports them and does not refuse the slide): `chart-label-collision` for an explicit reference label that meets another label
    * or a data line on both of its sides (drawn at its preferred place, its text and value kept), and `timeline-period-short` for a timeline
-   * period shorter than its marker (LH-16's proportions are the author's).
+   * period too short to draw (LH-16's proportions are the author's).
    * `shape-off-slide` for an overlay shape or an image callout that lies wholly outside the slide, so nothing of it is drawn (advice, not an
    * overflow: a strict composition still composes it; a hidden shape is exempt, and a rotated one is judged by the circle through its corners).
    * FR-21: `block-size-clamped` for an image or shape block whose `size` in pixels does not fit its cell, drawn at the largest size that fits
@@ -2168,7 +2170,7 @@ export const DIAGRAM_NOMINAL_SIZE = 32;
 export const QUOTE_NOMINAL_SIZE = 40, CODE_NOMINAL_SIZE = 22;
 /**
  * The largest inset between a content card's edge and its payload, in reference pixels: a card insets a sixteenth of its shorter side,
- * at least the former 12 px and at most this. 24 px (36 px at 1080) follows the ~40 px card padding of Claude's Slides type.
+ * at least the former 12 px and at most this; cards above each other share the widest of theirs across. 24 px (36 px at 1080) follows the ~40 px card padding of Claude's Slides type.
  */
 export const CARD_INSET = 24;
 /** LH-131: the inset of one card around a featured set's cell in a design with cards: the smallest inset of a block's own card. */
@@ -4014,6 +4016,8 @@ export interface TimelineTextPart {
   eventIndex?: number;
   /** The event's status; absent for metadata parts and for events without a status. */
   status?: TimelineStatus;
+  /** #1304: an event's name drawn on its period's block, in the block's text color (`timelineBlockShape`). */
+  onBlock?: true;
   path: string;
   text: string;
   sources: {path:string;start:number;end:number}[];
@@ -4035,6 +4039,7 @@ export interface TimelineLayout {
    * `band` (LH-41): one horizontal connector with each event's `when` above its marker and its `what` and description below,
    * every label within its event spacing. `alternating`: labels alternate above and below the connector, each up to two event
    * spacings wide, for labels wider than one spacing. `vertical`: a marker rail down the start edge with the labels beside it.
+   * A timeline with durations is a bar of consecutive blocks (`ranges`): along the slide in a `band`, down it in a `vertical` one.
    */
   arrangement: 'band' | 'alternating' | 'vertical';
   attempts: number;
@@ -4042,17 +4047,21 @@ export interface TimelineLayout {
   textOutlines: 'provided' | 'unavailable';
   parts: TimelineTextPart[];
   /**
-   * One marker per event. `radius` is the marker's own radius; `status` repeats the event's status
+   * One marker per event; none in a timeline with durations, whose blocks (`ranges`) stand for its events. `radius` is the marker's own radius; `status` repeats the event's status
    * (absent without one). A 'current' marker also has `ring.radius`, 1.6 times `radius`, and a
    * 'current' or 'planned' marker has the `strokeWidth` of its outline and ring. Every radius is that
    * of the drawn ellipse; an outline is centered on the ellipse edge, so it reaches half a stroke beyond.
    */
   markers: {path:string;eventIndex:number;x:number;y:number;radius:number;duration?:number;status?:TimelineStatus;ring?:{radius:number};strokeWidth?:number}[];
-  /** LH-16: consecutive duration ranges, in reading order; their lengths preserve authored ratios in every arrangement. */
-  ranges?: {path:string;eventIndex:number;box:LayoutBox}[];
-  /** Each proportional range links to its readable label/marker track; labels never inherit a short period's narrow cell. */
+  /**
+   * LH-16, #1304: the blocks of consecutive durations, in reading order; their lengths preserve authored ratios in every arrangement. A
+   * current block is thicker than the others; a planned one is hollow, with an outline of `strokeWidth`.
+   */
+  ranges?: {path:string;eventIndex:number;box:LayoutBox;status?:TimelineStatus;strokeWidth?:number}[];
+  /** The lines that tie a label to its block where it cannot stand right beside it; most timelines have none. */
   rangeLinks?: {path:string;eventIndex:number;x1:number;y1:number;x2:number;y2:number}[];
-  connector: {x1:number;y1:number;x2:number;y2:number};
+  /** The line through the markers; absent in a timeline with durations. */
+  connector?: {x1:number;y1:number;x2:number;y2:number};
   /** TLN-1: the connector's (and progress line's) width where the band grew with `sizeScale` or a size offset; absent: 3 reference pixels. */
   lineWidth?: number;
   /**
@@ -4149,7 +4158,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
     if(!Number.isFinite(height))throw new RangeError('Timeline text exceeds finite layout coordinates.');
     measured={fit,ink,height};cache.set(key,measured);return measured;
   };
-  type Candidate={arrangement:TimelineLayout['arrangement'];lineWidth?:number;parts:TimelineTextPart[];markers:TimelineLayout['markers'];ranges?:TimelineLayout['ranges'];rangeLinks?:TimelineLayout['rangeLinks'];connector:TimelineLayout['connector'];progress?:TimelineLayout['progress'];diagnostics:TimelineLayoutDiagnostic[];score:number};
+  type Candidate={arrangement:TimelineLayout['arrangement'];lineWidth?:number;parts:TimelineTextPart[];markers:TimelineLayout['markers'];ranges?:TimelineLayout['ranges'];rangeLinks?:TimelineLayout['rangeLinks'];connector?:TimelineLayout['connector'];progress?:TimelineLayout['progress'];diagnostics:TimelineLayoutDiagnostic[];score:number};
   let selected:Candidate|undefined,attempts=0,connectorWidth:number|undefined;
   // The search starts `sizeOffset` from the role sizes and steps down one reference pixel at a time to the floor.
   // LH-16: ranged labels never shrink, whatever offset a stack or a cap asks for (placement); their natural height (intrinsic) is measured
@@ -4165,11 +4174,10 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   // the size offset, so a timeline measured at the floor has the arrangement it is placed in.
   const count=events.length,labelSize=gridFontSize(roles.what*scale,minimum);
   const bandStep=box.width/count;
-  const narrow=!options.horizontal&&count>1&&(box.width/Math.max(2,count)<(box.width>=2*box.height&&!durations?TIMELINE_NARROW_WIDE_EM:TIMELINE_NARROW_EM)*labelSize||!!durations&&!options.intrinsic&&box.height>box.width*1.15);
+  const narrow=!options.horizontal&&count>1&&(box.width/Math.max(2,count)<(durations||box.width>=2*box.height?TIMELINE_NARROW_WIDE_EM:TIMELINE_NARROW_EM)*labelSize||!!durations&&!options.intrinsic&&box.height>box.width*1.15);
   const bandWidth=count>1?Math.max(scale,bandStep-Math.min(16*scale,bandStep/4)):box.width;
   const bandWidthAt=(_index:number)=>bandWidth;
   const centerAt=(index:number)=>box.x+bandStep/2+(rtl?count-1-index:index)*bandStep;
-  const durationTrack=durations?(options.compact?16:24)*scale:0;
   const lineWidth=(part:TimelineTextPart,reduction:number)=>{const measured=measure(part,sizeAt(part,reduction),1e6,'left');return measured.fit.sourceLines.length===1?measured.fit.sourceLines[0]!.width+(outlines?2*padding:0):Infinity;};
   // LH-41: labels alternate above and below only when a `when` or `what` label is wider than its event spacing; otherwise they all
   // sit in one band.
@@ -4178,6 +4186,99 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   // whole words in its spacing.
   const wrapsWell=(part:TimelineTextPart,reduction:number,index:number)=>{const fit=measure(part,sizeAt(part,reduction),bandWidthAt(index),'center').fit;return fit.sourceLines.length<=TIMELINE_WHAT_LINES&&!breaksInsideWord(part.text,fit);};
   const wideAt=(reduction:number)=>count>1&&events.some((fields,index)=>fields.some(part=>(part.role==='when'||part.role==='what')&&lineWidth(part,reduction)>bandWidthAt(index)+.01&&!(sizeScale>1&&part.role==='what'&&wrapsWell(part,reduction,index))));
+  const partOrder=new Map(source.map((part,index)=>[part.path,index]));
+  type BlockPlacement={
+    durations:{start:number;size:number}[];ranges:NonNullable<TimelineLayout['ranges']>;rangeLinks:NonNullable<TimelineLayout['rangeLinks']>;headerHeight:number;
+    place:(part:TimelineTextPart,x:number,y:number,width:number,alignment:TimelineTextPart['alignment'])=>TimelineTextPart;
+    heightOf:(part:TimelineTextPart,width:number,alignment:TimelineTextPart['alignment'])=>number;placeHeader:(top:number)=>number;
+    report:(part:TimelineTextPart,reason:TimelineLayoutDiagnostic['reason'],message:string)=>void;penalty:(score:number)=>void;
+  };
+  // #1304: a timeline with durations is one bar of blocks, each as long as its period, with the event's name on its block and the date and
+  // the other texts at the block's start (under a horizontal bar, beside a vertical one). A name that does not fit its block stands with them.
+  const placeBlocks=(arrangement:TimelineLayout['arrangement'],reduction:number,{durations,ranges,rangeLinks,headerHeight,place,heightOf,placeHeader,report,penalty}:BlockPlacement):void=>{
+    const grown=growthAt(reduction),vertical=arrangement==='vertical',compact=!!options.compact;
+    const padX=(compact?10:18)*scale*grown,padY=(compact?6:14)*scale*grown,fieldGap=(compact?2:4)*scale,labelGap=12*scale;
+    const raise=timeline.events.some(event=>event.status==='current')?(compact?3:6)*scale:0;
+    const whatOf=(fields:TimelineTextPart[])=>fields.find(part=>part.role==='what')!;
+    const wordsOf=(part:TimelineTextPart)=>{const size=sizeAt(part,reduction),width=textWidthMeasurer(part.style,options.textMeasurement);return Math.max(0,...part.text.split(/\s+/).filter(Boolean).map(word=>UNSPACED_SCRIPT.test(word)?Math.min(4*size,width(word,size)):width(word,size)))+(outlines?2*padding:0)+scale;};
+    // The width a text asks for: its line, up to a readable measure, and never less than its longest word.
+    const wanted=(part:TimelineTextPart)=>Math.max(wordsOf(part),Math.min(lineWidth(part,reduction)+scale,(part.role==='event-description'?12:14)*sizeAt(part,reduction)));
+    const readable=(part:TimelineTextPart,width:number)=>part.role==='event-description'?Math.min(width,32*sizeAt(part,reduction)):width;
+    const fits=(part:TimelineTextPart,width:number,lines:number)=>{if(width<wordsOf(part)-scale)return false;const fit=measure(part,sizeAt(part,reduction),width,'left').fit;return !fit.overflow&&fit.sourceLines.length<=lines&&!breaksInsideWord(part.text,fit);};
+    // The texts beside a block in the order they are read there: a name that is not on its block first, then the date.
+    const beside=(fields:TimelineTextPart[],inside:boolean)=>[...(inside?[]:[whatOf(fields)]),...fields.filter(part=>part.role!=='what')];
+    const stackHeight=(fields:TimelineTextPart[],width:number)=>fields.reduce((height,part)=>height+heightOf(part,readable(part,width),'left'),0)+Math.max(0,fields.length-1)*fieldGap;
+    const placeStack=(fields:TimelineTextPart[],x:number,y:number,width:number)=>{for(const part of fields){const area=readable(part,width),placed=place(part,rtl?x+width-area:x,y,area,'left');y+=placed.box.height+fieldGap;}};
+    const block=(index:number,area:LayoutBox)=>{const status=timeline.events[index]!.status;ranges.push({path:eventPath(index),eventIndex:index,box:area,...(status?{status}:{}),...(status==='planned'?{strokeWidth:2*scale}:{})});};
+    const onBlock=(part:TimelineTextPart,x:number,y:number,width:number)=>{place(part,x,y,width,'left').onBlock=true;};
+    // The blocks share what the gaps between them leave, so their lengths keep the exact ratios.
+    const along=(length:number)=>{const gap=count>1?Math.min(3*scale,length/4/(count-1)):0,room=length-gap*(count-1);return durations.map((period,index)=>({start:period.start*room+index*gap,length:period.size*room}));};
+    if(!vertical){
+      const blocks=along(box.width),inside=events.map((fields,index)=>fits(whatOf(fields),blocks[index]!.length-2*padX,TIMELINE_WHAT_LINES));
+      const thickness=Math.max((compact?28:52)*scale*grown,...events.map((fields,index)=>inside[index]?heightOf(whatOf(fields),blocks[index]!.length-2*padX,'left')+2*padY:0));
+      const labels=events.map((fields,index)=>beside(fields,inside[index]!)),widthsBy=(ask:(part:TimelineTextPart)=>number)=>{
+        // A label takes what its texts ask for, and the rest of its block up to the next label (which stands further back at the bar's end).
+        const least=labels.map((fields,index)=>{
+          if(!fields.length)return 0;
+          // One the bar's end would push back under another block wraps first, down to its longest word.
+          // A description wraps inside a block that is wide enough to read it in, so that it does not reach into the next one.
+          const own=blocks[index]!.length-(index<count-1?labelGap:0);
+          const width=Math.min(box.width,Math.max(...fields.map(part=>part.role==='event-description'&&own>=Math.max(6*sizeAt(part,reduction),wordsOf(part))?Math.min(own,ask(part)):ask(part)))),room=box.width-blocks[index]!.start;
+          return width<=room+labelGap?width:Math.min(width,Math.max(room,...fields.map(wordsOf)));
+        }),starts=blocks.map((entry,index)=>Math.max(0,Math.min(entry.start,box.width-least[index]!)));
+        return labels.map((fields,index)=>fields.length?Math.max(least[index]!,Math.min(blocks[index]!.length,(index<count-1?Math.min(starts[index+1]!,blocks[index]!.start+blocks[index]!.length)-labelGap:box.width)-blocks[index]!.start)):0);
+      };
+      // Labels that find no row at their natural width try again as narrow as their longest words.
+      const rowsOf=(sizes:number[])=>timelineLabelRows(blocks.map(entry=>entry.start),sizes,box.width,labelGap-.01,4*scale);
+      let widths=widthsBy(wanted),found=rowsOf(widths);
+      if(!found){const narrow=widthsBy(wordsOf),fallback=rowsOf(narrow);if(fallback){widths=narrow;found=fallback;}}
+      const rows=found??blocks.map((entry,index)=>({start:Math.max(0,Math.min(entry.start,box.width-widths[index]!)),row:count-1-index}));
+      if(!found)report(whatOf(events[0]!),'event-space','Timeline labels do not fit under their periods; enlarge the timeline or split its events.');
+      // Two rows of labels read well on a wide bar; more of them, or two on a short bar, give way to a bar down the slide where that fits.
+      if(rows.some(entry=>entry.row>(box.width<30*labelSize?0:1)))penalty(.5);
+      const heights=labels.map((fields,index)=>stackHeight(fields,widths[index]!));
+      const rowHeights=Array.from({length:Math.max(...rows.map(entry=>entry.row))+1},(_,row)=>Math.max(0,...heights.filter((_,index)=>rows[index]!.row===row)));
+      const lift=(compact?5:8)*scale*grown,envelope=thickness+2*raise+rowHeights.reduce((height,row)=>height+(row?row+lift:0),0);
+      const top=placeHeader(box.y+(options.horizontal?0:Math.max(0,(box.height-headerHeight-envelope)/2)))+raise;
+      const xOf=(start:number,width:number)=>rtl?box.x+box.width-start-width:box.x+start;
+      events.forEach((fields,index)=>{
+        const {start,length}=blocks[index]!,extra=timeline.events[index]!.status==='current'?raise:0;
+        block(index,{x:xOf(start,length),y:top-extra,width:length,height:thickness+2*extra});
+        if(inside[index]){const width=length-2*padX;onBlock(whatOf(fields),xOf(start+padX,width),top+(thickness-heightOf(whatOf(fields),width,'left'))/2,width);}
+        if(!labels[index]!.length)return;
+        const {row,start:at}=rows[index]!,y=top+thickness+raise+lift+rowHeights.slice(0,row).reduce((height,entry)=>height+entry+lift,0);
+        // A line from the block to a label in a lower row, and to one the bar's end moved back under another block.
+        if(row||start-at>labelGap){const x=xOf(start+(row?scale/2:length/2),0);rangeLinks.push({path:eventPath(index),eventIndex:index,x1:x,y1:top+thickness+extra,x2:x,y2:y});}
+        placeStack(labels[index]!,xOf(at,widths[index]!),y,widths[index]!);
+      });
+      return;
+    }
+    const top=placeHeader(box.y),available=Math.max(scale,box.y+box.height-top),gutter=16*scale*grown,inset=(compact?3:6)*scale;
+    // The bar is as wide as its names ask for, up to nearly half of the box, or more beside short texts; names alone take all of it.
+    const alone=events.every(fields=>fields.length===1),across=box.width-2*raise;
+    const side=Math.max(0,...events.flatMap(fields=>fields.filter(part=>part.role!=='what').map(wanted))),share=Math.max(.45,Math.min(.65,(across-gutter-side)/across));
+    const thickness=alone&&events.every(fields=>fits(whatOf(fields),across-2*padX,TIMELINE_WHAT_LINES))?across:Math.max(scale,Math.min(across*share,Math.max(options.tall?across*.4:48*scale,...events.map(fields=>wanted(whatOf(fields))+2*padX))));
+    const column=Math.max(scale,box.width-thickness-2*raise-gutter),nameWidth=thickness-2*padX,named=events.map(fields=>fits(whatOf(fields),nameWidth,3));
+    const nameHeights=events.map((fields,index)=>named[index]?heightOf(whatOf(fields),nameWidth,'left')+2*inset:0);
+    const asked=events.map((fields,index)=>stackHeight(beside(fields,named[index]!),column)),needed=asked.reduce((sum,height)=>sum+height+labelGap,0);
+    const length=options.intrinsic?Math.min(available,Math.max(needed,Math.min(needed*2+48*scale*count,Math.max(...nameHeights.map((height,index)=>height/durations[index]!.size))))):available;
+    const blocks=along(length),inside=named.map((fit,index)=>fit&&nameHeights[index]!<=blocks[index]!.length+.01);
+    const labels=events.map((fields,index)=>beside(fields,inside[index]!)),heights=labels.map(fields=>stackHeight(fields,column));
+    // Each label stands beside the middle of its block; where two would meet they move apart, and a line ties a label that left its block to it.
+    const tops=blocks.map((entry,index)=>Math.max(0,entry.start+(entry.length-heights[index]!)/2));
+    for(let index=1;index<count;index++)tops[index]=Math.max(tops[index]!,tops[index-1]!+heights[index-1]!+(heights[index-1]!?labelGap:0));
+    for(let index=count-1,limit=length;index>=0;index--){tops[index]=Math.max(0,Math.min(tops[index]!,limit-heights[index]!));if(heights[index])limit=tops[index]!-labelGap;}
+    const barX=rtl?box.x+box.width-raise-thickness:box.x+raise,columnX=rtl?box.x:box.x+box.width-column;
+    events.forEach((fields,index)=>{
+      const {start,length:size}=blocks[index]!,extra=timeline.events[index]!.status==='current'?raise:0,middle=top+start+size/2;
+      block(index,{x:barX-extra,y:top+start,width:thickness+2*extra,height:size});
+      if(inside[index])onBlock(whatOf(fields),barX+padX,middle-(nameHeights[index]!-2*inset)/2,nameWidth);
+      if(!labels[index]!.length)return;
+      const y=top+tops[index]!,center=y+heights[index]!/2;
+      if(Math.abs(center-middle)>size/2)rangeLinks.push({path:eventPath(index),eventIndex:index,x1:rtl?barX-extra:barX+thickness+extra,y1:middle,x2:rtl?columnX+column+4*scale:columnX-4*scale,y2:center});
+      placeStack(labels[index]!,columnX,y,column);
+    });
+  };
   const tryArrangement=(arrangement:TimelineLayout['arrangement'],reduction:number):TimelineLayoutDiagnostic[]=>{
       attempts++;connectorWidth=undefined;
       const parts:TimelineTextPart[]=[],markers:TimelineLayout['markers']=[],ranges:NonNullable<TimelineLayout['ranges']>=[],rangeLinks:NonNullable<TimelineLayout['rangeLinks']>=[],diagnostics:TimelineLayoutDiagnostic[]=[];
@@ -4196,7 +4297,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
       const heightOf=(part:TimelineTextPart,width:number,alignment:TimelineTextPart['alignment'])=>measure(part,sizeAt(part,reduction),Math.max(scale,width),alignment).height;
       // The name and description, planned first so that a horizontal timeline can center the whole block in its box. A band of a stack
       // sets them at its start edge, as a heading over the band; a lone timeline centers them.
-      const metaAlignment:TimelineTextPart['alignment']=arrangement==='band'&&options.horizontal?'left':'center',metaGap=(options.compact?6:8)*scale,inlineGap=12*scale;
+      const metaAlignment:TimelineTextPart['alignment']=durations||arrangement==='band'&&options.horizontal?'left':'center',metaGap=(options.compact?6:8)*scale,inlineGap=12*scale;
       const header:{part:TimelineTextPart;x:number;dy:number;width:number}[]=[];let headerHeight=0;
       const [name,description]=metadata.length===2?metadata:[];
       const nameWidth=name&&options.inlineHeader&&arrangement==='band'?lineWidth(name,reduction)+scale:Infinity,descriptionWidth=Number.isFinite(nameWidth)?lineWidth(description!,reduction)+scale:Infinity;
@@ -4216,7 +4317,8 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         const status=statusOf(index);
         return {path:eventPath(index),eventIndex:index,x,y,radius,...(timeline.events[index]!.duration!==undefined?{duration:timeline.events[index]!.duration}:{}),...(status?{status}:{}),...(status==='current'?{ring:{radius:ringRadius}}:{}),...(status==='current'||status==='planned'?{strokeWidth}:{})};
       };
-      if(arrangement==='band'){
+      if(durations)placeBlocks(arrangement,reduction,{durations,place,heightOf,placeHeader,headerHeight,ranges,rangeLinks,report,penalty:value=>{score+=value;}});
+      else if(arrangement==='band'){
         // LH-41: a band, every label one event spacing wide. Each `when` is an eyebrow above its marker (bottom-aligned, so the eyebrows
         // end on one line) and each `what` and description sit below it. A compact band (four or more timelines in a region) sets
         // each event's `when` and `what` on one row below the marker when every pair fits, as Claude Design's compact bands do. A
@@ -4236,13 +4338,12 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         const rowHeight=(fields:TimelineTextPart[],index:number)=>{const widths=pair(fields);return widths?Math.max(heightOf(whenOf(fields)!,widths.when,'left'),heightOf(whatOf(fields),widths.what,'left')):heightOf(whatOf(fields),bandWidthAt(index),'center');};
         const whenHeights=events.map((fields,index)=>{const when=whenOf(fields);return when&&!inline?heightOf(when,bandWidthAt(index),'center'):0;});
         const belowHeights=events.map((fields,index)=>(inline?rowHeight(fields,index)+(below(fields).length?fieldGap:0):0)+below(fields).reduce((height,part)=>height+heightOf(part,bandWidthAt(index),'center'),0)+Math.max(0,below(fields).length-1)*fieldGap);
-        const eyebrow=Math.max(0,...whenHeights),envelope=(eyebrow?eyebrow+lift:0)+2*extent+lift+durationTrack+Math.max(0,...belowHeights);
+        const eyebrow=Math.max(0,...whenHeights),envelope=(eyebrow?eyebrow+lift:0)+2*extent+lift+Math.max(0,...belowHeights);
         const top=placeHeader(box.y+(options.horizontal?0:Math.max(0,(box.height-headerHeight-envelope)/2))),lineY=top+(eyebrow?eyebrow+lift:0)+extent;
         events.forEach((fields,index)=>{
           const x=centerAt(index),width=bandWidthAt(index);
-          if(durations){const range=durations[index]!,rangeY=lineY+extent+lift+durationTrack/2;ranges.push({path:eventPath(index),eventIndex:index,box:{x:box.x+(rtl?1-range.start-range.size:range.start)*box.width,y:rangeY-5*scale,width:range.size*box.width,height:10*scale}});rangeLinks.push({path:eventPath(index),eventIndex:index,x1:box.x+(rtl?1-range.start-range.size/2:range.start+range.size/2)*box.width,y1:rangeY,x2:x,y2:lineY});}
           markers.push(marker(index,x,lineY));
-          let cursor=lineY+extent+lift+durationTrack;
+          let cursor=lineY+extent+lift;
           const when=whenOf(fields),widths=inline?pair(fields):undefined;
           if(widths&&when){
             // `when` then `what`, centered under the marker as one row (in reading order: a right-to-left row starts at the right) and
@@ -4268,11 +4369,10 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         const heights=events.map((fields,index)=>fields.reduce((height,part)=>height+heightOf(part,alternatingWidth(index),'center'),0)+Math.max(0,fields.length-1)*fieldGap);
         const markerExtent=hasRing?ringRadius+strokeWidth/2:radius;
         const upper=Math.max(markerExtent,...heights.filter((_,index)=>index%2===0).map(height=>height+clearance));
-        const lower=Math.max(markerExtent,...heights.filter((_,index)=>index%2===1).map(height=>height+clearance+durationTrack));
+        const lower=Math.max(markerExtent,...heights.filter((_,index)=>index%2===1).map(height=>height+clearance));
         const top=placeHeader(box.y+Math.max(0,(box.height-headerHeight-upper-lower)/2)),lineY=top+upper;
         events.forEach((fields,index)=>{
-          const x=start+(rtl?count-1-index:index)*step,width=alternatingWidth(index),top=index%2===0?lineY-clearance-heights[index]!:lineY+clearance+durationTrack,bottom=index%2===0?lineY-clearance:box.y+box.height;
-          if(durations){const range=durations[index]!,rangeY=lineY+durationTrack/2;ranges.push({path:eventPath(index),eventIndex:index,box:{x:box.x+(rtl?1-range.start-range.size:range.start)*box.width,y:rangeY-5*scale,width:range.size*box.width,height:10*scale}});rangeLinks.push({path:eventPath(index),eventIndex:index,x1:box.x+(rtl?1-range.start-range.size/2:range.start+range.size/2)*box.width,y1:rangeY,x2:x,y2:lineY});}
+          const x=start+(rtl?count-1-index:index)*step,width=alternatingWidth(index),top=index%2===0?lineY-clearance-heights[index]!:lineY+clearance,bottom=index%2===0?lineY-clearance:box.y+box.height;
           markers.push(marker(index,x,lineY));let cursor=top;
           for(const [fieldIndex,part] of fields.entries()){const placed=place(part,x-width/2,cursor,width,'center');cursor+=placed.box.height;if(cursor>bottom+.01)report(placed,'event-space','Timeline event labels exceed their side of the connector; change the arrangement or paginate events.',cursor-bottom);if(fieldIndex<fields.length-1)cursor+=fieldGap;}
         });
@@ -4282,7 +4382,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         // OPF 0.38.2: on a slide taller than it is wide a lone timeline spreads its events down its box, up to TIMELINE_TALL_GAP more between
         // two of them, and the block sits in the middle of what is left.
         let y=box.y,spread=0;
-        if(options.tall&&!durations&&count>1){
+        if(options.tall&&count>1){
           const room=9*scale*2+(hasRing?9*scale*(TIMELINE_RING_RATIO-1)*2:0)+14*scale,used=headerHeight+events.reduce((sum,fields)=>sum+fields.reduce((height,part)=>height+heightOf(part,box.width-room,'left'),0)+Math.max(0,fields.length-1)*4*scale,0)+(count-1)*16*scale;
           const free=Math.max(0,box.height-used-2*scale);
           spread=Math.min(TIMELINE_TALL_GAP*scale,free/(count-1));y+=(free-spread*(count-1))/2;
@@ -4290,37 +4390,23 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
         y=placeHeader(y);
         setRadius(Math.min(9*scale,box.width/Math.max(2,count)/5,Math.max(scale,box.y+box.height-y)*.04));
         const lead=hasRing?ringRadius+strokeWidth/2:radius+(outlined?strokeWidth/2:0),gap=2*lead+12*scale;
-        const track=durations?34*scale:0;
-        const x=rtl?box.x+box.width-lead-track:box.x+lead+track,textX=rtl?box.x:box.x+gap+track,width=box.width-gap-track;
-        const fieldWidth=(part:TimelineTextPart)=>durations?Math.min(width,32*sizeAt(part,reduction)):width;
-        const rangeTop=y,fieldHeights=events.map(fields=>fields.reduce((height,part)=>height+heightOf(part,fieldWidth(part),'left'),0)+Math.max(0,fields.length-1)*4*scale);
-        const needs=fieldHeights.map(height=>Math.max(height,2*lead)),needed=needs.reduce((sum,height)=>sum+height,0);
-        const availableHeight=Math.max(scale,box.y+box.height-rangeTop),rangeHeight=durations&&options.intrinsic?Math.min(availableHeight,needed+Math.max(0,count-1)*16*scale):availableHeight;
-        const spacing=durations?Math.max(0,(rangeHeight-needed)/(count+1)):16*scale;
-        let labelY=rangeTop+spacing;
+        const x=rtl?box.x+box.width-lead:box.x+lead,textX=rtl?box.x:box.x+gap,width=box.width-gap;
         events.forEach((fields,index)=>{
-          const range=durations?.[index];
-          if(range)y=labelY+(needs[index]!-fieldHeights[index]!)/2;
           const top=y;let first:TimelineTextPart|undefined;
-          for(const [fieldIndex,part] of fields.entries()){const placed=place(part,textX,y,fieldWidth(part),'left');first??=placed;y+=placed.box.height;if(fieldIndex<fields.length-1)y+=4*scale;}
-          const markerY=range?labelY+needs[index]!/2:top+(options.tall&&first?.fit?first.fit.lineHeight/2:Math.min(first?.box.height??2*radius,2*radius)/2);
-          if(range){
-            const rangeX=rtl?box.x+box.width-10*scale:box.x;
-            ranges.push({path:eventPath(index),eventIndex:index,box:{x:rangeX,y:rangeTop+range.start*rangeHeight,width:10*scale,height:range.size*rangeHeight}});
-            rangeLinks.push({path:eventPath(index),eventIndex:index,x1:rangeX+5*scale,y1:rangeTop+(range.start+range.size/2)*rangeHeight,x2:x,y2:markerY});
-            labelY+=needs[index]!+spacing;
-          }
+          for(const [fieldIndex,part] of fields.entries()){const placed=place(part,textX,y,width,'left');first??=placed;y+=placed.box.height;if(fieldIndex<fields.length-1)y+=4*scale;}
+          const markerY=top+(options.tall&&first?.fit?first.fit.lineHeight/2:Math.min(first?.box.height??2*radius,2*radius)/2);
           markers.push(marker(index,x,markerY));
           y+=16*scale+spread;
         });
       }
       for(const range of ranges){const length=arrangement==='vertical'?range.box.height:range.box.width;if(length<2*scale){diagnostics.push({code:'timeline-period-short',reason:'event-space',path:range.path,message:'Timeline period is too short to draw readably; enlarge the timeline or split its events.'});score+=2*scale-length;}}
       for(const marker of markers){const extent=(marker.ring?.radius??marker.radius)+(marker.strokeWidth??0)/2;if(marker.x-extent<box.x-.01||marker.y-extent<box.y-.01||marker.x+extent>box.x+box.width+.01||marker.y+extent>box.y+box.height+.01){diagnostics.push({code:'text-overflow',reason:'event-space',path:marker.path,message:'Timeline marker has no usable space; increase the cell or paginate events.'});score+=1;}}
-      const firstMarker=markers[0]!,last=markers.at(-1)!,connector=rtl?{x1:Math.min(firstMarker.x,last.x),y1:firstMarker.y,x2:Math.max(firstMarker.x,last.x),y2:last.y}:{x1:firstMarker.x,y1:firstMarker.y,x2:last.x,y2:last.y};
+      if(durations)parts.sort((a,b)=>partOrder.get(a.path)!-partOrder.get(b.path)!);
+      const firstMarker=markers[0],last=markers.at(-1),connector=!firstMarker||!last?undefined:rtl?{x1:Math.min(firstMarker.x,last.x),y1:firstMarker.y,x2:Math.max(firstMarker.x,last.x),y2:last.y}:{x1:firstMarker.x,y1:firstMarker.y,x2:last.x,y2:last.y};
       // LH-121: progress runs from the first event to the current one, or to the last done one when none is current.
       const current=markers.findIndex(entry=>entry.status==='current'),reached=current>=0?current:markers.map(entry=>entry.status).lastIndexOf('done');
-      const end=reached>0?markers[reached]!:undefined,progress=end?rtl?{x1:Math.min(firstMarker.x,end.x),y1:firstMarker.y,x2:Math.max(firstMarker.x,end.x),y2:end.y}:{x1:firstMarker.x,y1:firstMarker.y,x2:end.x,y2:end.y}:undefined;
-      const candidate={arrangement,parts,markers,...(durations?{ranges,rangeLinks}:{}),connector,...(progress?{progress}:{}),...(arrangement!=='vertical'&&connectorWidth!==undefined?{lineWidth:connectorWidth}:{}),diagnostics,score};
+      const end=reached>0?markers[reached]!:undefined,progress=end&&firstMarker?rtl?{x1:Math.min(firstMarker.x,end.x),y1:firstMarker.y,x2:Math.max(firstMarker.x,end.x),y2:end.y}:{x1:firstMarker.x,y1:firstMarker.y,x2:end.x,y2:end.y}:undefined;
+      const candidate={arrangement,parts,markers,...(durations?{ranges,rangeLinks}:{}),...(connector?{connector}:{}),...(progress?{progress}:{}),...(arrangement!=='vertical'&&connectorWidth!==undefined?{lineWidth:connectorWidth}:{}),diagnostics,score};
       if(!selected||score<selected.score)selected=candidate;
       return diagnostics;
   };
@@ -4330,9 +4416,9 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   // Then, per size: the horizontal arrangement the labels call for, the other one when a band's labels do not fit its spacing, and
   // the vertical rail (except in a band of a stack).
   for(let reduction=0;reduction<=Math.max(0,reductions)&&!settled;reduction++){
-    const primary=wideAt(reduction)?'alternating':'band',found=tryArrangement(primary,reduction);
-    if(!found.length){settled=true;break;}
-    if(primary==='band'&&found.some(entry=>entry.reason==='text-fit')&&!tryArrangement('alternating',reduction).length){settled=true;break;}
+    const primary=!durations&&wideAt(reduction)?'alternating':'band',found=tryArrangement(primary,reduction);
+    if(!found.length&&selected!.score===0){settled=true;break;}
+    if(primary==='band'&&!durations&&found.some(entry=>entry.reason==='text-fit')&&!tryArrangement('alternating',reduction).length){settled=true;break;}
     if(!options.horizontal&&!tryArrangement('vertical',reduction).length)settled=true;
   }
   const {score,...result}=selected!;
@@ -4973,9 +5059,11 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
 }
 
 export type ListText = string | readonly (string | RichTextRun)[];
-export type ListValue = ListText | {text:ListText; description?:ListText; level?:number; start?:number};
+export type ListValue = ListText | {text:ListText; description?:ListText; level?:number; start?:number; bullet?:'none'};
 export interface ListEntryLayout {
   index:number; level:number; textPath?:string; descriptionPath?:string;
+  /** The entry's own `bullet: "none"`: it draws no bullet and no number, whatever its list draws. */
+  plain?:true;
   value:ListText; descriptionValue?:ListText;
   text:RichTextFit; description?:RichTextFit;
   textBox:LayoutBox; descriptionBox?:LayoutBox;
@@ -5258,7 +5346,7 @@ function contentNominalSize(field:string):number { return field==='items'||field
 export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=contentNominalSize('items'),minFontSizePx=16,options:ListFitOptions={style:{fontFamily:'sans-serif',fontWeight:400}}):ListFit {
   if(!Array.isArray(input)||![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0))throw new RangeError('List content, dimensions and font sizes must be valid.');
   const source=input.map((value,index)=>{
-    const object=typeof value==='object'&&!Array.isArray(value)?value as {text:ListText;description?:ListText;level?:number}:undefined;
+    const object=typeof value==='object'&&!Array.isArray(value)?value as {text:ListText;description?:ListText;level?:number;bullet?:'none'}:undefined;
     const text=object?object.text:value as ListText,description=object?.description,level=object?.level??0;
     if(!Number.isInteger(level)||level<0)throw new RangeError('List levels must be nonnegative integers.');
     const runs=(value:ListText)=>typeof value==='string'?[value]:value;
@@ -5267,7 +5355,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
     const plain=(value:ListText)=>typeof value==='string'?value:value.map(run=>typeof run==='string'?run:run.text).join('');
     // A right-to-left deck mirrors the entries whose own paragraph is right-to-left (RR-05).
     const direction:TextDirection|undefined=options.direction==='rtl'?paragraphDirection(plain(text),'rtl'):undefined;
-    return {index,level,direction,value:text,descriptionValue:description,textPath:base?base+(object?'.text':''):undefined,descriptionPath:base?base+'.description':undefined,runs:runs(text),descriptionRuns:description===undefined?undefined:runs(description)};
+    return {index,level,direction,plain:object?.bullet==='none',value:text,descriptionValue:description,textPath:base?base+(object?'.text':''):undefined,descriptionPath:base?base+'.description':undefined,runs:runs(text),descriptionRuns:description===undefined?undefined:runs(description)};
   });
   const numbers=options.numbering===undefined?undefined:listNumbers(input,options.numbering);
   // FR-12: every entry numbered (no level left unnumbered, `none`): what step badges and numeral columns need.
@@ -5323,7 +5411,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   // chip column: the marker starts half the room the bullet leaves in the chip in from the column's start edge, and its hanging indent is
   // that much shorter, so PowerPoint's native bullet (at the paragraph's indent) sits where the preview draws it.
   const chipBullet=(item:typeof source[number],chip:number,fontSize:number,style:TextStyle)=>{
-    if(!iconed||item.level>0||hasIcon(item.index)||options.bullet==='none')return undefined;
+    if(!iconed||item.level>0||item.plain||hasIcon(item.index)||options.bullet==='none')return undefined;
     const text=bulletText(item.level);
     return {text,shift:Math.max(0,(chip-textWidthMeasurer(resolveTextStyle(style,options.textMeasurement),options.textMeasurement)(text,bulletSize(fontSize)))/2)};
   };
@@ -5429,7 +5517,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       const paint=number?numberPaint(number):own?bulletPaint:undefined;
       const marker={text:number&&!badge?number.text:own?own.text:'',x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:own?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(labelStyle(item),options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(none?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint&&!none?{paint}:{})};
       if(numberChip)bottom=Math.max(bottom,numberChip.chip.cy+numberChip.chip.diameter/2);
-      entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(badge?{badge}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),...(iconChip?{icon:iconChip}:{}),...(options.pairs==='term'&&described?{accent:true as const}:{}),...(item.direction?{direction:item.direction}:{})});
+      entries.push({index:item.index,level:item.level,...(item.plain?{plain:true as const}:{}),value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(badge?{badge}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),...(iconChip?{icon:iconChip}:{}),...(options.pairs==='term'&&described?{accent:true as const}:{}),...(item.direction?{direction:item.direction}:{})});
       y=bottom;
     }
     const height=y-box.y;
@@ -5476,9 +5564,9 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       if(over)y+=over*(1+ICON_CHIP_GAP);
       // RR-105: a nested entry of an icon list draws no chip: its bullet (unless the design asks for none) stands under its entry's text,
       // a nested list's hanging indent of 1.1 em, and each deeper level steps in by that much.
-      const nested=iconed&&item.level>0,nestedBullet=nested&&options.bullet!=='none',chipRow=chipped&&!nested;
+      const nested=iconed&&item.level>0,nestedBullet=nested&&options.bullet!=='none'&&!item.plain,chipRow=chipped&&!nested;
       // No marker: no hanging indent either; a nested level still steps in by one marker width.
-      const indent=nested?(nestedBullet?fontSize*1.1:0):none&&!chipped?0:levelHanging?levelHanging(item.level):hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:levelOffset(item.level)),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
+      const indent=nested?(nestedBullet?fontSize*1.1:0):(none&&!chipped)||(item.plain&&!chipped)?0:levelHanging?levelHanging(item.level):hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:levelOffset(item.level)),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
       if(offset+indent>=box.width)overflow=true;
       const textBox={x,y,width,height:over?Math.max(1,box.height-(y-box.y)):box.height};
       const style={...options.style,path:item.textPath};
@@ -5527,13 +5615,13 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       if(numberSide)y=Math.max(y,textBox.y+center+numberSide/2);
       // LH-174: an entry without an icon in a list with icons keeps its bullet in the chip column (chipBullet).
       // FR-12: in a numbered list, an entry of a level left unnumbered (`none`) draws the list's bullet, or nothing where the design asks for none.
-      const own=chipBullet(item,diameter,fontSize,style),unmarked=(none||(numbers!==undefined&&!number&&options.bullet==='none'))&&!own&&!nestedBullet;
+      const own=chipBullet(item,diameter,fontSize,style),unmarked=(none||item.plain||(numbers!==undefined&&!number&&options.bullet==='none'))&&!own&&!nestedBullet;
       const startEdge=rtl?box.x+box.width-offset:box.x+offset,numberChip=number&&!badged?numberChipAt(number,item.index,startEdge,rtl,textBox.y+center,fontSize,markerWidths[item.index]!):undefined;
       const shift=own?.shift??numberChip?.shift??0,bulleted=!number&&!unmarked,paint=number&&!badged?numberPaint(number):bulleted?bulletPaint:undefined;
       const marker={text:number&&!badged?number.text:own?own.text:unmarked?'':bulletText(item.level),x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:bulleted?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(style,options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(unmarked?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint?{paint}:{})},side=fontSize*PICTURE_BULLET_SCALE;
       const badge=badged&&number?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter,label:listNumberLabel(number,options.language),fontSize}:undefined;
       const icon=over?{cx:rtl?box.x+box.width-over/2:box.x+over/2,cy:overTop+over/2,diameter:over}:iconed&&drawsIcon(item)?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter:ownChip}:undefined;
-      entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(heading?{heading:true as const}:{}),...(badge?{badge}:{}),...(icon?{icon}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),
+      entries.push({index:item.index,level:item.level,...(item.plain?{plain:true as const}:{}),value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(heading?{heading:true as const}:{}),...(badge?{badge}:{}),...(icon?{icon}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),
         ...(item.direction?{direction:item.direction}:{}),
         ...(options.bulletImage&&!number&&!unmarked?{bulletImage:options.bulletImage,bulletBox:{x:rtl?marker.x-side:marker.x,y:marker.y-side,width:side,height:side}}:{})});
       // RR-105: a nested entry of an icon list stays close under its entry; the gap above the next chip row is the chips' gap.
@@ -6425,7 +6513,12 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
     && (asides.length === 1 || asides.every(item => !!item.frameBox) || asides.every(item => item.field === 'metric'));
   // C07: a code snippet and the one text or list beside it grow together (growBodyUnits), as a snippet alone does.
   const codeAside = !!result.regions && body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
-  if (body.length < 2 || !(prose || metrics || tableNote || codeAside)) return undefined;
+  // #1412 (A8): on an automatic slide, a short text or list beside one bare metric or table grows with it. The note of a table is one line; a
+  // longer one is LH-75's (tableNote).
+  const pairPartner = !result.regions && body.length === 2 && body.every(item => !item.emphasis && !item.frameBox && inBody(item)) ? body.find(item => (item.field === 'metric' && item.metricLayout && !item.metricTile) || item.field === 'table') : undefined;
+  const pairText = pairPartner && body.find(item => item !== pairPartner && (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text && !item.listColumns);
+  const pair = !!pairText && (pairPartner!.field === 'metric' || pairText.field !== 'text' || ('richLines' in pairText.text! ? (pairText.text as RichTextFit).richLines.length : pairText.text!.lines.length) < TABLE_NOTE_LINES);
+  if (body.length < 2 || !(prose || metrics || tableNote || codeAside || pair)) return undefined;
   const height = (fit: TextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
   const scale = Math.min(result.width, result.height) / 720, metricRows = metrics ? new Set(body.map(item => Math.round(item.box.y))).size : 0;
   // FR-15: a block placed up or down in its cell counts with its height, not its place: centered on the blocks the slide places
@@ -6478,7 +6571,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   // TAB-1 (0.35.2): a table and the note under it grow, as the pair beside each other does (LH-75 follow-up), while they cover under three
   // quarters of the body (TABLE_NOTE_GROWN_TARGET) and up to it: a table of two rows grew to its display size, and one of three, or the
   // same table with a longer note, filled half the body at its role sizes and kept them, smaller, with a third of the body empty.
-  return { fill: covered / (bodyBottom - bodyTop), spare: Math.max(0, bodyBottom - bottom), ...(tableNote ? { target: TABLE_NOTE_GROWN_TARGET } : {}) };
+  return { fill: covered / (bodyBottom - bodyTop), spare: Math.max(0, bodyBottom - bottom), ...(tableNote || (pair && pairPartner!.field === 'table') ? { target: TABLE_NOTE_GROWN_TARGET } : {}) };
 }
 // LH-48: a body of two or more paragraphs and lists that fills under LONE_FILL of its height, with nothing overflowing, is composed again
 // with all of them one, two or three steps of the type scale larger (GROW; each up to its display size), and the largest step that adds
@@ -6781,6 +6874,8 @@ function stackedForSlide(input: unknown, options: ComposeSlideOptions): unknown 
   const bound = new Map(bindRegions(input, layout, { slideIndex: options.slideIndex ?? 0 }).regions.map(region => [region.name, [...region.blocks, ...region.overflow]]));
   return stackedLayout(layout, region => (bound.get(region.name) ?? []).some(block => FILLING_KINDS.has(block.kind)));
 }
+/** composeSlide composes a slide that still splits a figure ("40" over "%") again with every figure on one line, whatever the guard kept. */
+const WHOLE_FIGURES = Symbol('opf.wholeFigures');
 function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if (!options.textMeasurement) options = {...options, [TABLE_MEASUREMENTS]: new WeakMap()} as ComposeSlideOptions;
   // OPF 0.35 removed the slide keys that named cells (`start`, `top:start`, ...; validate reports each with the fix that moves it into a
@@ -6800,6 +6895,10 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   if (options.layout !== beside.layout && !result.steps?.length && layoutTemplate(beside.layout).regions.some(region => region.flow === 'row' && regionSequence(region) !== undefined)) {
     const rows = compose(beside);
     if (rows.steps?.length && overflowCount(rows) <= overflowCount(result)) { result = rows; options = beside; }
+  }
+  if (result.items.some(item => item.metricLayout) && bodyReadability(result, options).splitValues.size) {
+    const whole = compose({ ...options, [WHOLE_FIGURES]: true } as ComposeSlideOptions);
+    if (!bodyReadability(whole, options).splitValues.size && overflowCount(whole) <= overflowCount(result)) result = whole;
   }
   if (cells) rewritePaths(result, cells.path, authoredObjects(input));
   if (views) rewritePaths(result, views.path, authoredObjects(input));
@@ -8352,6 +8451,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // estimates that read one inset. Its other fields are the drawing of every card (cardDrawing, below); none set, today's card.
   const cardStyle = hints.card, cardPad = surfaceInsets(cardStyle?.padding, scale, rtl);
   const cardInsetPx = cardPad && (cardPad.left !== undefined || cardPad.right !== undefined) ? Math.max(cardPad.left ?? CARD_INSET * scale, cardPad.right ?? CARD_INSET * scale) : CARD_INSET * scale;
+  // #1920: the shape design.card gives every card, when it is not a box: the card's inset is then measured from the shape's text rectangle,
+  // as on a surface that writes the shape itself (#1638). Undefined for a rounded or square card, whose inset clears its corners.
+  const cardShape = cardStyle?.shape !== undefined && cardStyle.shape !== 'roundRect' && cardStyle.shape !== 'rect' ? { shape: cardStyle.shape, ...(cardStyle.adjust !== undefined ? { adjust: cardStyle.adjust } : {}) } as Record<string, unknown> : undefined;
   // FR-14: a card's corner radius in canvas pixels (design.card.radius, else CARD_RADIUS); undefined where design.card draws another shape or corner.
   const cardRadiusPx = cardStyle?.adjust === undefined && (cardStyle?.shape === undefined || cardStyle.shape === 'roundRect') ? (cardStyle?.radius ?? CARD_RADIUS) * scale : undefined;
   // FR-14: the emphasis surface (a contrasting card, and the foot band) takes design.card's corner, so the cards and the emphasis surface on
@@ -8374,8 +8476,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const side = Math.min(CARD_INSET * scale, width / 4), fallback = withSides(cardPad ?? {}, { top: side, right: side, bottom: side, left: side });
     const own = typeof region.surface === 'object' ? surfaceInsets(record(region.surface).padding, scale, rtl) : undefined;
     const pad = own ? withSides(own, fallback) : fallback, style = record(region.surface);
-    // Its own shape and corner only: the design's card (design.card) keeps its inset from the frame, one card drawn one way.
-    const shape = surfaceShapeInsets(style, width, height, scale);
+    // Its own shape and corner, else (a card region) the shape of the design's cards.
+    const shape = surfaceShapeInsets(style.shape === undefined && (region.surface === 'card' || style.preset === 'card') ? cardShape ?? style : style, width, height, scale);
     return shape ? addedSides(pad, shape) : pad;
   };
   const composition: Composition = mergeComposition(layout.composition, slide.composition);
@@ -9586,7 +9688,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const listBlock = (host: Record<string, any>) => (host.items !== undefined || host.bullets !== undefined) && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'items' || field === 'bullets' || host[field] === undefined);
     const groupBlock = (host: Record<string, any>) => Array.isArray(host.blocks) && host.surface === undefined;
     const sequence = template?.regions.some(region => regionSequence(region) !== undefined) === true;
-    const label = (host: Record<string, any>) => plainBlock(host) && isHeadingLabel(host.text);
+    const label = (host: Record<string, any>) => plainBlock(host) && isHeadingLabel(host.text) && !ownLabelLook(host.text);
     const mark = (labelBase: string, owner: string, value: unknown) => {
       const labelPath = `${labelBase}.text`;
       eyebrowHosts.add(labelBase);
@@ -9608,7 +9710,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // A heading the author set in runs (bold, a color) on a card stays the heading it was written as.
         if (!plainBlock(first.host) || (carded && Array.isArray(first.host.text))) continue;
         const paragraph = plainBlock(next.host) && eyebrowLabel(first.host.text, next.host.text);
-        if (!paragraph && !(!arranged && isHeadingLabel(first.host.text) && (nested || !sequence) && (listBlock(next.host) || (groupBlock(next.host) && content(next.host, depth))))) continue;
+        if (!paragraph && !(!arranged && label(first.host) && (nested || !sequence) && (listBlock(next.host) || (groupBlock(next.host) && content(next.host, depth))))) continue;
         mark(`${base}.blocks.${first.index}`, `${base}.blocks.${next.index}`, first.host.text);
         if (!nested) eyebrowBlocks.add(first.index);
         at++;
@@ -10000,16 +10102,27 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // a card of its own (composition diagnostic surface-ignored, opf/surface-ignored).
   let currentSurface: number | undefined, insideBare = false, insideEmphasisRegion = false;
   const surfacePad = (node: Pending): Partial<SurfaceInsets> | undefined => surfaceInsets(node.surface?.style.padding, scale, rtl);
-  // #1638: the sides a block's or group's own surface keeps outside the text rectangle of the shape or corner it sets itself (design.card's keeps the frame's inset), in a frame `width` by `height`.
-  const shapePad = (node: Pending, width: number, height: number): SurfaceInsets | undefined => node.surface?.own ? surfaceShapeInsets(node.surface.own, width, height, scale) : undefined;
-  const insideShape = (node: Pending, frame: LayoutBox, payload: LayoutBox): LayoutBox => { const pad = shapePad(node, frame.width, frame.height); return pad ? acceptedBox(insetBox(payload, pad)) : payload; };
+  // #1920: whether a block or group is drawn on a card of the deck's shape (cardShape): on the design's cards (`cards`) or a card of its own,
+  // not on the emphasis surface (a rounded box) or a surface that writes its own shape. A group is, only where the group itself is the card.
+  const onCardShape = (node: Pending, cards: boolean): boolean => {
+    if (!cardShape || node.bare || (node.emphasis !== undefined && node.emphasis === chosenEmphasis)) return false;
+    if (node.surface?.own) return node.surface.own.preset === 'card' && node.surface.own.shape === undefined;
+    return node.children ? cardedNode(node) || (cards && tierGroups.has(node.path)) : cards || cardedNode(node);
+  };
+  // #1638: the sides a block's or group's surface keeps outside the text rectangle of the shape or corner it sets itself, or of the deck's
+  // card shape (#1920), in a frame `width` by `height`.
+  const shapePad = (node: Pending, width: number, height: number, cards = false): SurfaceInsets | undefined => {
+    const style = onCardShape(node, cards) ? cardShape : node.surface?.own;
+    return style ? surfaceShapeInsets(style, width, height, scale) : undefined;
+  };
+  const insideShape = (node: Pending, frame: LayoutBox, payload: LayoutBox, cards = false): LayoutBox => { const pad = shapePad(node, frame.width, frame.height, cards); return pad ? acceptedBox(insetBox(payload, pad)) : payload; };
   // The nodes whose height naturalHeight and placedNeed are measuring inside their shape's text rectangle.
   const measuredInShape = new WeakSet<Pending>();
-  const heightInShape = <T extends number | undefined>(node: Pending, width: number, measure: (inner: number) => T): T => {
+  const heightInShape = <T extends number | undefined>(node: Pending, width: number, cards: boolean, measure: (inner: number) => T): T => {
     measuredInShape.add(node);
     try {
       if (measure(width) === undefined) return undefined as T;
-      return shapedHeight(width, height => shapePad(node, width, height), sides => measure(Math.max(scale, width - sides.left - sides.right))!) as T;
+      return shapedHeight(width, height => shapePad(node, width, height, cards), sides => measure(Math.max(scale, width - sides.left - sides.right))!) as T;
     } finally { measuredInShape.delete(node); }
   };
   const surfaceEntry = (path: string, box: LayoutBox, surface: ComposedBlockSurface['surface'], region?: string): number => {
@@ -10028,7 +10141,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cellCardPayload = (frame: LayoutBox, node: Pending): LayoutBox => {
     // FR-14: a surface's authored padding sides replace the default inset's; a side it leaves out keeps it.
     const own = surfacePad(node), pad = cellCardInset(node), card = acceptedBox(frame);
-    const fallback = pad === undefined ? payloadBox(frame, true) : acceptedBox({ x: card.x + pad, y: card.y + pad, width: Math.max(scale, card.width - 2 * pad), height: Math.max(scale, card.height - 2 * pad) });
+    const fallback = pad === undefined ? payloadBox(frame, true, undefined, false) : acceptedBox({ x: card.x + pad, y: card.y + pad, width: Math.max(scale, card.width - 2 * pad), height: Math.max(scale, card.height - 2 * pad) });
     return insideShape(node, card, own ? acceptedBox(sidesBox(card, own, fallback)) : fallback);
   };
   const groups: ComposedGroup[] = [], flows: ComposedFlow[] = [];
@@ -10105,15 +10218,32 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const huggedCell = <T extends LayoutBox>(frame: T, cell: LayoutBox): T => { cellOfHug.set(hugKey(frame), cell); return frame; };
   // A block with a surface of its own that an anchor places in its cell hugs its text and keeps the cell's inset, as the same block does unanchored.
   const huggedBlock = <T extends LayoutBox>(node: Pending, frame: T, cell: LayoutBox): T => node.surface !== undefined ? huggedCell(frame, cell) : frame;
-  const payloadBox = (box: LayoutBox, cards = hasCards, cell?: LayoutBox): LayoutBox => {
+  const cardSide = (room: LayoutBox): number => Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(room.width, room.height) / 16));
+  // #1620: cards of different heights in one column (the same left edge and width) set their text on one left edge: each takes the widest inset
+  // across that a card of the column has on its own. Cards of equal height share theirs already. By frame, as cellOfHug.
+  const columnInset = new Map<string, number>();
+  const shareInsets = (boxes: readonly LayoutBox[], cards: boolean): void => {
+    if (!cards) return;
+    const columns = new Map<string, LayoutBox[]>();
+    for (const box of boxes) { const frame = acceptedBox(box), key = `${frame.x}|${frame.width}`; columns.set(key, [...columns.get(key) ?? [], frame]); }
+    for (const column of columns.values()) {
+      const widest = Math.min(Math.max(...column.map(cardSide)), column[0]!.width / 4);
+      if (column.some(frame => cardSide(frame) < widest)) for (const frame of column) columnInset.set(hugKey(frame), widest);
+    }
+  };
+  // `shaped` false leaves out the deck's card shape (#1920), for a caller that knows the block and adds its shape (insideShape).
+  const payloadBox = (box: LayoutBox, cards = hasCards, cell?: LayoutBox, shaped = true): LayoutBox => {
     if (!cards) return box;
     // The inset is a sixteenth of the card's shorter side, between the former 12 px and CARD_INSET, so a small card (a KPI tile) keeps
     // the room its payload needs; down, it is at most a tenth of the card's height.
-    const frame = acceptedBox(box), room = cell ?? cellOfHug.get(hugKey(frame)) ?? frame, side = Math.max(12 * scale, Math.min(room.width, room.height) / 16);
+    const frame = acceptedBox(box), hugged = cell ?? cellOfHug.get(hugKey(frame)), room = hugged ?? frame, side = cardSide(room);
     const padding = Math.min(CARD_INSET * scale, side, frame.width / 4, frame.height / 4), vertical = Math.min(padding, room.height / 10);
-    const own = acceptedBox({x:frame.x+padding,y:frame.y+vertical,width:frame.width-2*padding,height:frame.height-2*vertical});
+    // #1620: across, the cards of a column keep one inset (shareInsets).
+    const across = hugged ? padding : Math.max(padding, columnInset.get(hugKey(frame)) ?? 0);
+    const own = acceptedBox({x:frame.x+across,y:frame.y+vertical,width:frame.width-2*across,height:frame.height-2*vertical});
     // FR-14: design.card's padding sides replace the card's inset on those sides.
-    return cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own;
+    const padded = cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own, shape = shaped && cardShape ? surfaceShapeInsets(cardShape, frame.width, frame.height, scale) : undefined;
+    return shape ? acceptedBox(insetBox(padded, shape)) : padded;
   };
   // The deck language tag the quote marks follow, resolved on first use.
   let languageTag: string | undefined | null = null;
@@ -10136,7 +10266,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether the body's leaves (no groups) are two or more metrics, or one table and one text, list, metric or quote (TABLE_ASIDE_FIELDS): the
   // bodies LH-48 grows besides paragraphs and lists.
   const growsAsBody = (units: readonly Pending[]): boolean => units.every(unit => !unit.children && unit.caption === undefined && unit.emphasis === undefined && !unit.eyebrow)
-    && ((units.length >= 2 && units.every(unit => unit.field === 'metric')) || (units.length === 2 && units.every(unit => unit.field === 'table')) || (units.length >= 2 && units.filter(unit => unit.field === 'table').length === 1 && units.filter(unit => TABLE_ASIDE_FIELDS.has(unit.field)).length === units.length - 1)
+    && ((units.length >= 2 && units.every(unit => unit.field === 'metric'))
+      // #1412: one metric and the short text or list beside it.
+      || (!regions.length && units.length === 2 && units.some(unit => unit.field === 'metric') && units.some(unit => unit.field === 'text' || unit.field === 'items' || unit.field === 'bullets'))
+      || (units.length === 2 && units.every(unit => unit.field === 'table')) || (units.length >= 2 && units.filter(unit => unit.field === 'table').length === 1 && units.filter(unit => TABLE_ASIDE_FIELDS.has(unit.field)).length === units.length - 1)
       // C07: a short snippet beside its explanation (a text or a list) grows with it, as a snippet alone grows.
       || (units.length === 2 && units.filter(unit => unit.field === 'code').length === 1 && units.some(unit => unit.field === 'text' || unit.field === 'items' || unit.field === 'bullets')));
   const growBodyUnits = (units: readonly Pending[]): void => {
@@ -10208,7 +10341,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       align:tile?'left':authored??(starts?'left':alignmentFor('metric')),direction:textDirection,...(tile?{tile,...(tileFloors?.get(node.path)?{minimumSizes:tileFloors.get(node.path)}:{}),...(tileFoots.has(node)?{tileFoot:tileFoots.get(node)}:{})}:{}),
       ...(display?{display:{...display,height:contentBox.height}}:{}),...(tier?{eyebrow:true}:{}),
       // LH-135: a tier's price is a figure whatever the guard's other rules do (LH-127): "$1,200/mo" never splits.
-      figure:ruleOn('metric-figure')||tier!==undefined,
+      figure:ruleOn('metric-figure')||tier!==undefined||(options as Record<symbol, unknown>)[WHOLE_FIGURES]===true,
       ...(deckLanguage()!==undefined?{language:deckLanguage()}:{}),
       // LH-137: the delta as a pill beside or above the value (the guarded rule `delta-pill`). Not in LH-83's automatic grid at the floor
       // (RECOMPOSE): the room a pill frees there would decide between the layout and the grid, which the pill, a drawing, never does.
@@ -10267,7 +10400,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // 24 and 28, or 28 and 32), when it keeps its arrangement and fits its box; then by LH-41's few pixels.
     // A label that wraps at the larger size reads worse than the smaller one on its line: every label (the name, a date, an event)
     // keeps its line count; descriptions may wrap.
-    const lines = (layout: TimelineLayout) => layout.parts.map(part => part.role === 'description' || part.role === 'event-description' ? 0 : part.fit?.lines.length ?? 0).join();
+    const lines = (layout: TimelineLayout) => layout.parts.map(part => part.role === 'description' || part.role === 'event-description' ? 0 : part.onBlock ? 'block' : part.fit?.lines.length ?? 0).join() + (layout.rangeLinks?.length ?? 0);
     // LH-144: growth stops at composition.maxFontSizePx.
     const capped = (layout: TimelineLayout) => largestPart(layout) <= capOf(settings) + FONT_GRID_EPSILON;
     // LH-16 owner review: a ranged rail fills its height even with tiny labels, so occupied bounds cannot decide growth.
@@ -10278,7 +10411,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       for (const size of candidates) {
         if (size <= start + FONT_GRID_EPSILON) continue;
         const grown = measureTimeline(node, box, settings, 'placed', (size - start) / scale);
-        if (!grown.overflow && lines(grown) === lines(placed) && capped(grown) && grown.parts.every((part, index) => { const before = placed.parts[index]?.fit; return !!part.fit && !!before && part.fit.fontSize >= before.fontSize - FONT_GRID_EPSILON; })) return grown;
+        if (!grown.overflow && grown.arrangement === placed.arrangement && lines(grown) === lines(placed) && capped(grown) && grown.parts.every((part, index) => { const before = placed.parts[index]?.fit; return !!part.fit && !!before && part.fit.fontSize >= before.fontSize - FONT_GRID_EPSILON; })) return grown;
       }
     }
     // TLN-1: a lone band (no durations) first grows in proportion, every role by one factor, its `what` labels up through the type
@@ -10288,11 +10421,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const stepped = (): TimelineLayout => {
       for (const growth of [...(height > width && placed.arrangement === 'vertical' && !ranged ? TIMELINE_TALL_GROWTH : []), ...TIMELINE_STEP_GROWTH]) {
         const grown = measureTimeline(node, box, settings, 'placed', growth);
-        if (!grown.overflow && (ranged || grown.arrangement === placed.arrangement) && lines(grown) === lines(placed) && capped(grown)) return grown;
+        if (!grown.overflow && grown.arrangement === placed.arrangement && lines(grown) === lines(placed) && capped(grown)) return grown;
       }
       for (let growth = TIMELINE_GROWTH; growth > 0; growth--) {
         const grown = measureTimeline(node, box, settings, 'placed', growth);
-        if (!grown.overflow && (ranged || grown.arrangement === placed.arrangement) && capped(grown)) return grown;
+        if (!grown.overflow && grown.arrangement === placed.arrangement && capped(grown)) return grown;
       }
       return placed;
     };
@@ -10643,7 +10776,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const drawnWidth = (node: Pending, cell: LayoutBox, width: number): { width: number; fits: boolean } | undefined => {
       const size = sizeOf(node), ownX = node.anchor?.x;
       if (!size || ownX === 'start' || ownX === 'center' || ownX === 'end') return undefined;
-      const pad = surfacePad(node), card = node.field === 'shape' ? 0 : tableCardInset(), shape = shapePad(node, width, cell.height), inset = card + (pad?.left ?? 0) + (pad?.right ?? 0) + (shape ? shape.left + shape.right : 0);
+      const pad = surfacePad(node), card = node.field === 'shape' ? 0 : tableCardInset(), shape = shapePad(node, width, cell.height, card > 0), inset = card + (pad?.left ?? 0) + (pad?.right ?? 0) + (shape ? shape.left + shape.right : 0);
       const inner = { x: 0, y: 0, width: Math.max(scale, width - inset), height: Math.max(scale, cell.height - card - (pad?.top ?? 0) - (pad?.bottom ?? 0) - (shape ? shape.top + shape.bottom : 0)) };
       // The height its frame gets: a caption takes its band from the cell first.
       const height = Math.max(scale, captionOf(node, inner)?.mediaBox.height ?? inner.height);
@@ -10851,6 +10984,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // as the payload), so it is placed without a card of its own and given the cell as its frame. FR-14: a block with a surface of its own
     // is placed on it (placeNode); one of `surface: none` (or in such a group) takes no card.
     if (node.surface !== undefined) { placeNode(node, cell, settings); return; }
+    // #1921: the block on the emphasis surface among carded blocks: the surface is its card and fills the cell, its content in the middle.
+    if (hasCards && node.emphasis !== undefined && node.emphasis === chosenEmphasis) {
+      if (!stackShare.has(node)) stackShare.set(node, cell);
+      const need = MEASURED_FIELDS.has(node.field) ? naturalHeight(node, cell.width, true, undefined, settings) + 2 * rasterPadding + scale : Infinity;
+      if (need >= cell.height) { placeNode(node, cell, settings); return; }
+      contentSized.add(node);
+      placeNode(node, { ...cell, y: cell.y + (cell.height - need) / 2, height: need }, settings);
+      if (surface?.path === node.emphasis) { const box = acceptedBox(cell); surface = { ...surface, box, radius: emphasisRadius(box) }; }
+      return;
+    }
     const carded = hasCards && !node.bare && !insideBare, inner = carded ? payloadBox(cell) : cell;
     // LH-78 with LH-52: a quote beside other blocks takes its own card (placeNode), measured with the card's insets, in the middle of its cell.
     if (!hasCards && !node.bare && !insideBare && besideQuote(node)) {
@@ -10959,7 +11102,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // width, a group its blocks stacked (side by side in a row group); undefined for a block that takes the room it is given (a chart, a
   // video, a picture that covers its cell).
   const placedNeed = (node: Pending, width: number, settings: Composition, cards: boolean): number | undefined => {
-    if (!node.bare && !measuredInShape.has(node) && shapePad(node, width, width)) return heightInShape(node, width, inner => placedNeed(node, inner, settings, cards));
+    if (!node.bare && !measuredInShape.has(node) && shapePad(node, width, width, cards)) return heightInShape(node, width, cards, inner => placedNeed(node, inner, settings, cards));
     if (node.children) {
       // A group drawn on a card sets its blocks inside the card's insets, as naturalHeight measures it: its blocks are measured at the
       // card's inner width, and the card's top and bottom insets are added (a card placed at this height then holds them).
@@ -11417,10 +11560,19 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // The container's anchor across that direction (and along it where it spread nothing) places each block in its own cell.
     const containerX = spread && alongKey === 'anchor.x' ? undefined : settings.anchor?.x, containerY = spread && alongKey === 'anchor.y' && along !== 'fill' ? undefined : settings.anchor?.y;
+    // opf#1412: a row of short columns, each a heading and the paragraphs or lists under it, sits in the middle of the body as a row of plain
+    // lists does (LH-48 composes it with CENTER), every column at one top. An anchor or distribute of the row or a column places it instead.
+    if ((options as Record<symbol, unknown>)[CENTER] === true && singleRow && !spread && !hasRegions && !hasCards && !pullItem && area === contentBox && settings === rootSettings && settings.anchor === undefined
+      && count === nodes.length && nodes.every(node => node.anchor === undefined && node.surface === undefined && (node.children ? node.children.every(proseLeaf) : proseLeaf(node))) && nodes.some(node => node.children)) {
+      const needs = nodes.map((node, index) => placedNeed(node, grid.boxes[index]!.width, settings, false) ?? Infinity), need = Math.max(...needs);
+      if (need < area.height) grid.boxes = grid.boxes.map(box => ({ ...box, y: area.y + (area.height - need) / 2, height: (area.height + need) / 2 }));
+    }
     // Right to left: the first column and the `start` region sit at the right of their container (RR-05). Track sizes,
     // weights and the scoring above are unchanged; only each box moves to its mirrored place within the container.
     const mirrored = (box: LayoutBox): LayoutBox => rtl ? { ...box, x: area.x + area.width - (box.x - area.x) - box.width } : box;
     const boxes = grid.boxes.map(mirrored);
+    // Cards packed at the height their text needs keep the inset that height was measured with.
+    if (!nodes.some(node => contentSized.has(node))) shareInsets(boxes, hasCards && !insideTier);
     if (recorded && !hasRegions) flows.push({path: containerPath, box: {...area}, composition: {...settings}, columns: rtl ? grid.columns.map(track => ({offset: area.width - track.offset - track.size, size: track.size})) : grid.columns, rows: grid.rows, gap: grid.gap, itemCount: nodes.length, slotCount: count});
     // LH-43: the cells of a grid are one set across its rows, as the blocks of a stacked column are.
     const stack: number[] = [];
@@ -11590,8 +11742,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-160: a histogram's bin count, edge decimals and whether its value labels fit (chart-histogram.ts).
       const histogram = chartHistogram(drawn.chart, drawn.data, geometry);
       if (histogram) layer = {...layer, histogram};
+      // opf#1733: the labels of a sunburst that fit their segments, and their size (chart-sunburst-labels.ts).
+      const sunburst = chartSunburstLabels(drawn.chart, drawn.data, geometry);
+      if (sunburst) layer = {...layer, sunburst};
       const numericAxes = chartNumericAxes(drawn.chart, drawn.data, geometry, layer);
       if (numericAxes) layer = {...layer, numericAxes};
+      // opf#1641: the value labels of a box-and-whisker chart that stand clear of each other (chart-box.ts).
+      const boxLabels = chartBoxLabels(drawn.chart, drawn.data, layer, geometry);
+      if (boxLabels) layer = {...layer, boxLabels};
       // LH-107 with LH-113: one emphasis per chart. A waterfall in its role colors (totals strong, gains in the accent, losses gray) has
       // that as its emphasis, so it takes no focus from the slide's texts (neither engine would draw one on its bars).
       if (waterfall?.waterfall.colors && layer?.focus) { const {focus: _focus, ...rest} = layer; layer = rest; }
@@ -11958,7 +12116,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     let frameBox = cards ? acceptedBox(frame ?? box) : insideCard;
     // #1793: a content-sized card keeps the inset of the room it was given (stackShare), not of the box it hugs.
-    const ownPad = authored ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => { const payload = ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area)))) : payloadBox(area, carded, roomOf(area)); return authored ? insideShape(node, acceptedBox(area), payload) : payload; };
+    const ownPad = authored ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => { const payload = ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area), false))) : payloadBox(area, carded, roomOf(area), false); return authored || carded ? insideShape(node, acceptedBox(area), payload, carded) : payload; };
     let metricHeight = metricReferenceHeight === undefined ? undefined : padded({...box,height:metricReferenceHeight},cards).height;
     const cell = box;
     box = padded(box, cards);
@@ -12371,7 +12529,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `atFloor` (WI-1): the height at the minimum font size instead, which says how far the block can shrink; text and lists
   // are measured there, other payloads scale their need by the minimum over the starting size.
   const naturalHeight = (node: Pending, cellWidth: number, cards: boolean, metricReferenceHeight?: number, naturalSettings: Composition = composition, atFloor = false, sizeOverride?: number): number => {
-    if (!node.bare && !measuredInShape.has(node) && shapePad(node, cellWidth, cellWidth)) return heightInShape(node, cellWidth, width => naturalHeight(node, width, cards, metricReferenceHeight, naturalSettings, atFloor, sizeOverride));
+    if (!node.bare && !measuredInShape.has(node) && shapePad(node, cellWidth, cellWidth, cards)) return heightInShape(node, cellWidth, cards, width => naturalHeight(node, width, cards, metricReferenceHeight, naturalSettings, atFloor, sizeOverride));
     // LH-131: the emphasis surface's block or group and a featured set's cell are drawn on a card whatever the design's cards.
     // FR-14: so is a block or group with a surface of its own.
     if (node.bare) cards = false;
@@ -12574,7 +12732,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // The cell the block is placed in: its need, plus a card's vertical insets as payloadBox gives a card that tall, in the middle.
     const middleCell = (): LayoutBox => {
       let height = best;
-      if (cards) for (let pass = 0; pass < 3; pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true, cell).height; if (room >= best - 1e-6) break; height += best - room; }
+      if (cards) for (let pass = 0; pass < (cardShape ? 24 : 3); pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true, cell).height; if (room >= best - 1e-6) break; height += best - room; }
       height = Math.min(cell.height, height);
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
@@ -13003,7 +13161,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const longTextRowBoxes = (units: Pending[], cell: LayoutBox, settings: Composition, gapSize: number): LayoutBox[] => {
     const cardNeed = (unit: Pending, size: number): number => {
       let height = 0, inner = cell.width;
-      for (let pass = 0; pass < 3; pass++) {
+      for (let pass = 0; pass < (cardShape ? 12 : 3); pass++) {
         const text = naturalHeight(unit, inner, false, undefined, settings, false, size) + 2 * rasterPadding + scale;
         const frame = acceptedBox({ x: 0, y: 0, width: cell.width, height: Math.max(height, text) }), box = payloadBox(frame, true);
         height = text + frame.height - box.height;
@@ -13829,7 +13987,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const HUG_FILL = .45, UNEQUAL_PAYLOADS = 1.5, fillSpace = requestedTemplateGap * CARD_FILL_SPACE, underFilled = bodySteps > 0 || (options as Record<symbol, unknown>)[CENTER] === true;
     const hugHeights = (units: Pending[], cells: LayoutBox[], estimate: number): number[] => units.map((unit, index) => {
       const frame = acceptedBox({ ...cells[index]!, height: estimate }), inner = payloadBox(frame, true);
-      return Math.min(estimate, naturalHeight(unit, inner.width, false, undefined, settings) + 2 * rasterPadding + scale + 2 * (inner.y - frame.y));
+      return Math.min(estimate, naturalHeight(unit, inner.width, false, undefined, settings) + 2 * rasterPadding + scale + Math.max(2 * (inner.y - frame.y), cardShape ? frame.height - inner.height : 0));
     });
     const hugHeight = (units: Pending[], cells: LayoutBox[], estimate: number): number => Math.min(estimate, Math.max(...hugHeights(units, cells, estimate)));
     const hugsContent = (unit: Pending) => !unit.children && unit.caption === undefined && ['text', 'items', 'bullets', 'quote', 'metric'].includes(unit.field) && !metricTiles.has(unit);
@@ -14020,6 +14178,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // Right to left: the flow inside a region runs from the right (RR-05).
         const mirrored = (list: LayoutBox[]) => list.map(box => ({ ...box, x: cell.x + cell.width - (box.x - cell.x) - box.width }));
         if (rtl) { boxes = mirrored(boxes); cellBoxes = mirrored(cellBoxes); frames = frames.map(frame => frame && mirrored([frame])[0]); }
+        shareInsets(boxes, cards);
         // A long list (listColumnsOf) is laid out in columns when they read at least as large as one column; with several blocks, a list
         // that does not fit its own cell at the starting size tries columns before it shrinks (RR-81 review: the region's tools before overflow).
         const stack: number[] = [];
@@ -16531,14 +16690,14 @@ export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptio
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
-export {chartPlotInset,chartXyPlotInset,shareSiblingPlots,categoryLabelLines,categoryLabelPlan,categoryLabelWidth} from './chart-plot.js';
+export {chartPlotInset,chartRadarPlotInset,chartXyPlotInset,shareSiblingPlots,categoryLabelLines,categoryLabelPlan,categoryLabelWidth} from './chart-plot.js';
 export {chartCircleSquare,horizontalBarPlot} from './chart-marks.js';
 export {chartDoughnut,restackForRows,chartWaterfall,waterfallRoles,waterfallLabelText,waterfallSignedFormat,chartValueList,chartStack,placeStackNames,chartReferences,placeReferences,refreshChartMarks,CHART_VALUE_LIST_MAX_ROWS,CHART_VALUE_LIST_SMALL_SLICE} from './chart-marks.js';
 export type {ChartLayerDoughnut,WaterfallRole,ChartLayerWaterfall,ChartValueListRow,ChartValueListHole,ChartLayerValueList,ChartStackName,ChartStackEnd,ChartLayerStack,ChartReferenceLine,ChartLayerReferences} from './chart-marks.js';
 export type {ChartReference,ChartReferenceDiagnostic} from './chart-references.js';
 export {CHART_REFERENCE_TYPES,chartReferenceSources} from './chart-references.js';
 // FR-07: bands on value axes and the bullet chart; the gauge reuses the sorted, clamped band list and the band colors.
-export {CHART_BAND_TYPES,CHART_BAND_NEUTRAL_CONTRASTS,CHART_BAND_MUTED_CONTRAST,chartBandMutedColor,neutralFill as chartBandNeutral,CHART_BAND_COLOR_SHARE,chartBands,chartBandMaximum,chartBandRanges,chartBandFill,chartBandFills,chartBandDiagnostics,BULLET_CHART_TYPE,BULLET_BAR_SHARE,BULLET_TARGET_SHARE,BULLET_TARGET_WIDTH_PX,BULLET_GAP_WIDTH} from './chart-bands.js';
+export {CHART_BAND_TYPES,CHART_BAND_NEUTRAL_CONTRASTS,CHART_BAND_MUTED_CONTRAST,chartBandMutedColor,neutralFill as chartBandNeutral,CHART_BAND_COLOR_SHARE,CHART_BAND_COLOR_CONTRASTS,chartBands,chartBandMaximum,chartBandRanges,chartBandFill,chartBandFills,chartBandDiagnostics,BULLET_CHART_TYPE,BULLET_BAR_SHARE,BULLET_TARGET_SHARE,BULLET_TARGET_WIDTH_PX,BULLET_GAP_WIDTH} from './chart-bands.js';
 export type {ChartBandSpec,ChartBandRange,ChartBandColors,ChartBandDiagnostic} from './chart-bands.js';
 export {bulletPlot,bandLegendNames} from './chart-bullet.js';
 export {placeBandLabels,placeBandLabelsBeside,bandLabelColor,BAND_LABEL_PADDING,BAND_LABEL_MIN_CONTRAST,BAND_LABEL_BESIDE_LIMIT} from './chart-band-labels.js';
@@ -16546,11 +16705,14 @@ export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
 export {chartNumericAxes} from './chart-numeric-axes.js';
 export {chartAreaLabels,chartAreaLabelSpans} from './chart-area-labels.js';
+export {chartComboLabels,type ChartComboLabels,type ChartComboLabelsInput} from './chart-combo-labels.js';
 export {columnValueLabel} from './chart-layer.js';
 export type {ChartAreaLabel,ChartAreaLabelSpan} from './chart-area-labels.js';
 export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE,chartBubbleExportScale} from './chart-bubble.js';
 export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarAxis,chartErrorBarStroke,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
-export {CHART_SUNBURST_HOLE,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
+export {chartBoxLabels,chartBoxStatistics,type ChartBoxLabel,type ChartBoxStatistics,type ChartLayerBoxLabels} from './chart-box.js';
+export {chartSunburstLabels,chartSunburstLabelRotation,type ChartLayerSunburst,type ChartSunburstLabel} from './chart-sunburst-labels.js';
+export {chartSunburstHole,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
 export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
 export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChartErrorBars} from './chart-error-bars.js';
 export type {ChartNumericAxes} from './chart-numeric-axes.js';

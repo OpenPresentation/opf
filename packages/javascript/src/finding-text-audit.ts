@@ -416,7 +416,7 @@ const blockSizeClamped: RuleText = (finding) => ({
   next: "lower the size or write it as a fraction of the cell, or give the block a larger cell.",
 });
 
-// RR-105: a timeline period shorter than its marker.
+// RR-105: a timeline period too short to draw.
 const timelinePeriodShort: RuleText = () => ({
   message: "A timeline period is too short to read: its duration gives it less room than its marker.",
   next: "give the timeline more room, or make its shortest period longer.",

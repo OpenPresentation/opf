@@ -287,9 +287,14 @@ function shapeTextSamples(context: RuleSlide, item: ComposedOverlayShape | (Comp
 	if (!colors.length) return [];
 	const size = (item.text?.fontSize ?? 25 * scale) / scale;
 	return runsOf({ path: textPath, value: text, role: 'body', payload: context.path, field: 'text' }).flatMap((run) => {
-		const color = run.text.trim() && run.style.color ? resolveTextColor(run.style.color, design, '') : '';
+		const color = run.text.trim() && run.style.color ? resolveTextColor(run.style.color, design, '', { ground: on }) : '';
 		return color ? [{ path: `${run.path}/color`, color, sizePx: typeof run.style.fontSize === 'number' ? run.style.fontSize / PX_TO_PT : size, bold: Boolean(run.style.bold) || item.shape.textBold, backdrop: { colors, unknown: false }, source: 'override' as const, colorPath: `${run.path}/color`, label: 'Colored text' }] : [];
 	});
+}
+
+/** The color the design writes for a slide's title, subtitle or tag (a ColorRef), as composition resolved it for the slide; undefined without one. */
+function ownHeadingColor(context: RuleSlide, field: string): unknown {
+	return rec(rec(context.composition?.design)[field]).color;
 }
 
 function collectSamples(context: RuleSlide): TextSample[] {
@@ -361,17 +366,18 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				for (const cell of row) {
 					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
 					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header ? { colors: [header], unknown: false } : backdrop;
+					const cellGround = cellBackdrop === backdrop ? undefined : cellBackdrop.colors[0];
 					const cellPath = pointerOfDotted(cell.valuePath);
 					const stylePath = pointerOfDotted(cell.path) + '/style/color';
 					if (cell.style.color != null) {
-						const color = resolveTextColor(cell.style.color, itemDesign, itemDesign.colors.text);
+						const color = resolveTextColor(cell.style.color, itemDesign, itemDesign.colors.text, { ground: cellGround });
 						if (color) samples.push({ path: stylePath, color, sizePx: 15, bold: cell.header, backdrop: cellBackdrop, source: 'override', colorPath: stylePath, label: 'Table cell text' });
 					}
 					if (Array.isArray(cell.value))
 						cell.value.forEach((run: unknown, index: number) => {
 							const colorRef = rec(run).color;
 							if (colorRef == null || colorRef === '') return;
-							const color = resolveTextColor(colorRef, itemDesign, itemDesign.colors.text);
+							const color = resolveTextColor(colorRef, itemDesign, itemDesign.colors.text, { ground: cellGround });
 							if (color) samples.push({ path: `${cellPath}/${index}/color`, color, sizePx: rec(run).fontSize ? Number(rec(run).fontSize) / PX_TO_PT : 15, bold: Boolean(rec(run).bold) || cell.header, backdrop: cellBackdrop, source: 'override', colorPath: `${cellPath}/${index}/color`, label: 'Table cell text' });
 						});
 				}
@@ -385,7 +391,8 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const valueRole = (role: string) => role === 'value' || (role === 'unit' && item.metricLayout?.arrangement === 'inline-unit');
 		if (layoutOf)
 			for (const part of layoutOf.parts as readonly Rec[]) {
-				if (!part.fit || part.visible === false) continue;
+				// #1304: a name on a solid block has a color chosen for the block's fill (timelineBlockShape); on a hollow one it is on the slide.
+				if (!part.fit || part.visible === false || part.onBlock && part.status !== 'planned') continue;
 				const role = String(part.role ?? '');
 				parts.push({
 					path: typeof part.path === 'string' && part.path.startsWith('slides.') ? pointerOfDotted(part.path) : itemPath,
@@ -394,6 +401,15 @@ function collectSamples(context: RuleSlide): TextSample[] {
 					label: item.field === 'quote' ? (role === 'footer' ? 'Quote attribution' : 'Quote') : item.field === 'metric' ? (role === 'value' ? 'Metric value' : 'Metric label') : 'Timeline text',
 				});
 			}
+		else if (heading && ownHeadingColor(context, item.field) !== undefined) {
+			// #1592: a title, subtitle or tag whose color the design sets (design.title.color) is judged in that color, on the tag's chip when it has one.
+			const own = ownHeadingColor(context, item.field), chip = item.field === 'tag' ? composition.tagChip : undefined;
+			// On a chip the engines keep the tag's color only where it reads, so only a color the chip itself sets can be too faint.
+			const reference = chip ? chip.color : own, fill = chip ? resolveTextColor(chip.fill ?? 'primary', itemDesign, itemDesign.colors.primary) : undefined;
+			const color = reference === undefined ? undefined : resolveTextColor(reference, itemDesign, itemDesign.colors.text, fill ? { ground: fill } : {});
+			const written = `${context.path}/design/${item.field}/color`, onSlide = !chip && rec(rec(rec(context.slide).design)[item.field]).color !== undefined;
+			if (color) samples.push({ path: itemPath, color, sizePx: baseSize, bold, backdrop: fill ? { colors: [fill], unknown: false } : backdrop, source: 'override', ...(onSlide ? { colorPath: written } : {}), label });
+		}
 		else parts.push({ path: itemPath, sizePx: baseSize, color: itemDesign.colors.text, label: heading || item.field === 'text' ? label : item.field === 'items' || item.field === 'bullets' ? 'List text' : label });
 		// Explicit run colors in rich text, list entries and similar.
 		const owners = textValues({ [item.field]: item.value }, '').map((owner) => ({ ...owner, path: pointer(...splitPointer(itemPath), ...splitPointer(owner.path).slice(1)) }));
@@ -404,7 +420,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			if (typeof owner.value === 'string') continue;
 			for (const run of runsOf(owner)) {
 				if (run.style.color == null || run.style.color === '') continue;
-				const color = resolveTextColor(run.style.color, itemDesign, itemDesign.colors.text);
+				const color = resolveTextColor(run.style.color, itemDesign, itemDesign.colors.text, {});
 				if (!color) continue;
 				const size = typeof run.style.fontSize === 'number' ? run.style.fontSize / PX_TO_PT : baseSize;
 				samples.push({ path: `${run.path}/color`, color, sizePx: size, bold: Boolean(run.style.bold) || bold, backdrop, source: 'override', colorPath: `${run.path}/color`, label: 'Colored text' });

@@ -13,10 +13,13 @@ for(const language of ['en','ar'])for(const dimensions of [{width:1280,height:72
   const bytes=await toPptx(document,options),entries=unzipSync(bytes),xml=decode(entries['ppt/slides/slide1.xml']),shapes=array(parser.parse(xml)['p:sld']['p:cSld']['p:spTree']['p:sp']);
   const ranges=shapes.filter(shape=>/OPF timeline \d+ range \d+/.test(shape['p:nvSpPr']['p:cNvPr'].name));assert.equal(ranges.length,3);
   for(const [index,shape] of ranges.entries()){
-    assert.equal(shape['p:spPr']['a:prstGeom'].prst,'rect');const xfrm=shape['p:spPr']['a:xfrm'],box=layout.ranges[index].box;
+    assert.equal(shape['p:spPr']['a:prstGeom'].prst,'rect');const xfrm=shape['p:spPr']['a:xfrm'],{x,y,width,height}=layout.ranges[index].box,inset=layout.ranges[index].strokeWidth??0;
+    // The outline of a planned block is drawn inside it.
+    const box={x:x+inset/2,y:y+inset/2,width:width-inset,height:height-inset};
     for(const [actual,expected] of [[xfrm['a:off'].x,box.x],[xfrm['a:off'].y,box.y],[xfrm['a:ext'].cx,box.width],[xfrm['a:ext'].cy,box.height]])assert.equal(Number(actual),Math.round(expected/96*914400));
   }
-  const links=shapes.filter(shape=>/OPF timeline \d+ range link \d+/.test(shape['p:nvSpPr']['p:cNvPr'].name));assert.equal(links.length,3);
+  const links=shapes.filter(shape=>/OPF timeline \d+ range link \d+/.test(shape['p:nvSpPr']['p:cNvPr'].name));assert.equal(links.length,layout.rangeLinks.length);
+  assert.ok(!shapes.some(shape=>/OPF timeline \d+ (marker|connector|ring|progress)/.test(shape['p:nvSpPr']['p:cNvPr'].name)),'blocks have no markers and no line');
   for(const [index,shape] of links.entries()){
     const link=layout.rangeLinks[index],xfrm=shape['p:spPr']['a:xfrm'];assert.equal(shape['p:spPr']['a:prstGeom'].prst,'line');
     for(const [actual,expected] of [[xfrm['a:off'].x,Math.min(link.x1,link.x2)],[xfrm['a:off'].y,Math.min(link.y1,link.y2)],[xfrm['a:ext'].cx,Math.abs(link.x2-link.x1)],[xfrm['a:ext'].cy,Math.abs(link.y2-link.y1)]])assert.equal(Number(actual),Math.round(expected/96*914400));
