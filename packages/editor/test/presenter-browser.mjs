@@ -198,6 +198,17 @@ try {
   await shownBecomes(3, 'a tap on the right advances');
   await touch('touchStart', 80, 300); await touch('touchEnd');
   await shownBecomes(2, 'a tap on the left third goes back');
+  // A busy browser can leave out the click it adds after a touch: the tap counts without it, and once with it.
+  await page.waitForTimeout(700);
+  const bare = await page.evaluate(() => {
+    const slide = document.querySelector('.opf-presenter-slide'), at = { clientX: 80, clientY: 300, bubbles: true, composed: true, cancelable: true };
+    const tap = () => { for (const type of ['pointerdown', 'pointerup']) slide.dispatchEvent(new PointerEvent(type, { ...at, pointerId: 9, pointerType: 'touch' })); };
+    window.presenter.goTo(3); tap();
+    const alone = window.presenter.getSlide();
+    window.presenter.goTo(3); tap(); slide.dispatchEvent(new MouseEvent('click', at));
+    return [alone, window.presenter.getSlide()];
+  });
+  assert.deepEqual(bare, [2, 2], 'a tap moves once, with or without the click of the browser');
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter')).touchAction), 'none', 'the browser does not scroll or zoom under a swipe');
   mark('swipe left and right move on touch; short or vertical drags and taps behave');
 

@@ -16,6 +16,8 @@ import { clipLength } from "@openpresentation/opf";
 
 export { DeckError } from "./deck-runtime.js";
 
+// A touch that moves at most this far (CSS pixels), for at most this long, is a tap; a click this soon after one is the same touch.
+const TAP_SLOP = 10, TAP_MAX_MS = 600, CLICK_GUARD_MS = 450;
 const AUDIENCE_CSS = `
 :host { all: initial; color-scheme: inherit; }
 * { box-sizing: border-box; }
@@ -433,7 +435,7 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
   const settle = () => { motion?.finish(); motion = undefined; };
   const view = {
     clock, tools, clips: undefined, paused: false,
-    host, parts, surface: undefined, idleTimer: undefined, swiped: false, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
+    host, parts, surface: undefined, idleTimer: undefined, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
     setName(name) { parts.root.setAttribute("aria-label", `Slideshow: ${name}`); },
     failed(message) { parts.message.setAttribute("role", "alert"); parts.message.hidden = false; parts.message.textContent = message; },
     render(surface, change = {}) {
@@ -672,26 +674,41 @@ function mountAudience({ doc, win, container, session, embeds, shell, names = {}
   parts.speaker.addEventListener("click", () => session.openPresenterView());
   parts.exit.addEventListener("click", () => session.close());
   parts.root.addEventListener("pointermove", () => view.wake());
-  parts.root.addEventListener("pointerdown", (event) => { view.swiped = false; view.start = tools.busy || !parts.overview.hidden ? undefined : { x: event.clientX, y: event.clientY, id: event.pointerId }; view.wake(); });
+  // Touch and pen: a swipe and a tap are both read when the finger lifts, because a busy browser can leave out the click it adds after a touch.
+  // When that click does come it must not act again, on this slide or on what the next one has under the finger.
+  let guardUntil = 0;
+  const guard = () => { guardUntil = win.performance.now() + CLICK_GUARD_MS; }; // after the move: drawing a slide takes time too
+  parts.root.addEventListener("pointerdown", (event) => {
+    guardUntil = 0;
+    view.start = tools.busy || !parts.overview.hidden ? undefined : { x: event.clientX, y: event.clientY, id: event.pointerId, at: win.performance.now() };
+    view.wake();
+  });
+  parts.root.addEventListener("pointercancel", () => { view.start = undefined; });
   parts.root.addEventListener("pointerup", (event) => {
     const start = view.start; view.start = undefined;
     if (!start || start.id !== event.pointerId || !view.surface) return;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
-    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) { view.swiped = true; if (dx < 0) view.surface.next(); else view.surface.previous(); }
+    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) { if (dx < 0) view.surface.next(); else view.surface.previous(); guard(); }
+    else if (event.pointerType !== "mouse" && Math.max(Math.abs(dx), Math.abs(dy)) <= TAP_SLOP && win.performance.now() - start.at <= TAP_MAX_MS && onSlide(event) && !linkUnder(event)) { press(event); guard(); }
   });
+  parts.root.addEventListener("click", (event) => { if (win.performance.now() < guardUntil) { guardUntil = 0; event.preventDefault(); event.stopPropagation(); } }, true);
   parts.root.addEventListener("click", (event) => {
-    if (view.swiped) { view.swiped = false; return; }
-    if (!view.surface || tools.busy || event.composedPath().includes(parts.hud) || event.composedPath().includes(parts.overview)) return;
+    if (!onSlide(event)) return;
     // FR-03: a slide link jumps to its slide; any other link is the browser's and does not move the show.
-    const hit = linkAt(event.composedPath?.()[0] ?? event.target);
-    if (hit && view.surface.blank === "none") { if (hit.slide) { event.preventDefault(); view.surface.gotoSlideId(hit.slide); } return; }
-    if (view.surface.blank !== "none") { view.surface.apply({ blank: "none" }); return; }
-    const box = parts.root.getBoundingClientRect();
-    if (event.clientX - box.left < box.width / 3) view.surface.previous(); else view.surface.next();
+    const hit = linkUnder(event);
+    if (hit) { if (hit.slide) { event.preventDefault(); view.surface.gotoSlideId(hit.slide); } return; }
+    press(event);
   });
   // Keep Tab inside the dialog.
   dialog.addEventListener("keydown", onTab);
   return view;
+  function onSlide(event) { return view.surface && !tools.busy && !event.composedPath().includes(parts.hud) && !event.composedPath().includes(parts.overview); }
+  function linkUnder(event) { return view.surface.blank === "none" ? linkAt(event.composedPath()[0] ?? event.target) : undefined; }
+  function press(event) {
+    if (view.surface.blank !== "none") { view.surface.apply({ blank: "none" }); return; }
+    const box = parts.root.getBoundingClientRect();
+    if (event.clientX - box.left < box.width / 3) view.surface.previous(); else view.surface.next();
+  }
   function onTab(event) {
     if (event.key !== "Tab") return;
     const buttons = [...parts.root.querySelectorAll("button")].filter((button) => (button.checkVisibility?.() ?? button.offsetParent !== null) && !button.closest("[inert]"));
