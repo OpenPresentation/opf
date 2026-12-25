@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "opf",
   "displayName": "OpenPresentation (OPF)",
-  "version": "0.38.3",
+  "version": "0.38.4",
   "description": "Write, check and show slide decks in the Open Presentation Format, an open JSON format, and export them to PowerPoint, PDF and PNG.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [

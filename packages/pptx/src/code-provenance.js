@@ -1,4 +1,5 @@
 import { XMLParser } from './xml.js';
+import {paragraphLevel} from './xml-text.js';
 import { withDisplayedNumbers } from './numbered-list.js';
 import { withoutLineMarks } from './line-mark.js';
 import { unbindNoBreak } from '@openpresentation/opf/composition';
@@ -161,7 +162,7 @@ export function nativeShapeParagraphs(xml, rootElement = 'p:sld') {
         text += fallback || linear;
       }
       if (child['a:pPr'] !== undefined) {
-        level = Number(child[':@']?.lvl ?? 0);
+        level = paragraphLevel(child[':@']?.lvl);
         bullet = child['a:pPr'].some(node=>node['a:buChar'] !== undefined || node['a:buBlip'] !== undefined || node['a:buAutoNum'] !== undefined);
         // RR-33: a native auto-number; the last bullet element of the paragraph properties wins.
         const numbering = child['a:pPr'].findLast(node=>node['a:buAutoNum'] !== undefined || node['a:buNone'] !== undefined || node['a:buChar'] !== undefined || node['a:buBlip'] !== undefined);
