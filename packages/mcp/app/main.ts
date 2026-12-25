@@ -988,7 +988,7 @@ async function saveFile(name: string, type: string, data: Blob | string): Promis
  * preview's fonts and catalogs so the file matches the slides. The exporter loads only when this runs. It makes no request: a
  * remote picture stays a labeled placeholder, and an SVG picture's PNG fallback is drawn by the renderer's browser rasterizer.
  */
-async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageResolver?: ExampleImages["resolve"]; onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void }): Promise<{ bytes: Uint8Array; warnings: string[] }> {
+async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageResolver?: ExampleImages["resolve"]; pictureSizes?: (src: string) => { width: number; height: number; svg?: boolean } | undefined; onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void }): Promise<{ bytes: Uint8Array; warnings: string[] }> {
 	const check = () => request.signal.throwIfAborted();
 	// An export is a saved copy: every record the deck references is embedded first, so the file is built from the document itself.
 	const whole = embed(structuredClone(deck) as never, { catalogs }).document as unknown as { slides?: unknown[] };
@@ -1006,6 +1006,7 @@ async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageRe
 		// DD-30: the open faces the file names travel with it (the bytes the preview draws), so PowerPoint shows the deck in its own
 		// fonts where they are not installed; licensed fonts are never embedded. The note below then names only the fonts left out.
 		embedFonts: "open",
+		...(request.pictureSizes ? { pictureSizes: request.pictureSizes } : {}),
 		// The example images the preview draws (read_example_files). Any other file path is refused here, so the exporter does not try
 		// to read it (in a browser that is a request to the view's own origin): it exports the placeholder and notes why.
 		imageResolver: (src: string) => request.imageResolver?.(src) ?? refuseFilePath(src),

@@ -16,7 +16,7 @@ export function planVideo(input, { fonts, renderOptions = {}, date, continuation
   const deck = selectViews(source), catalogs = renderOptions.catalogs ?? [], media = new Map();
   let drawn = deck, pages = deck.slides.map((_, index) => [index]);
   if (continuation !== false) {
-    const result = continueOverfull(deck, { catalogs, ...(fonts?.textMeasurement ? { fonts: { textMeasurement: fonts.textMeasurement } } : {}), ...(date ? { date } : {}) });
+    const result = continueOverfull(deck, { catalogs, ...(renderOptions.pictureSizes ? { pictureSizes: renderOptions.pictureSizes } : {}), ...(fonts?.textMeasurement ? { fonts: { textMeasurement: fonts.textMeasurement } } : {}), ...(date ? { date } : {}) });
     if (result.continued.length) { drawn = result.presentation; pages = continuationPages(result, deck.slides.length); }
   }
   const slides = deck.slides.map((slide, index) => {

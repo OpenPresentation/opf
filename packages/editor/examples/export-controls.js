@@ -6,7 +6,7 @@ import { toPptx } from '@openpresentation/opf-pptx';
 import { fontGate } from '../src/font-gate.js';
 
 export function pptxExporter({ editor, fonts, measurementFor }) {
-  return async (deck, { signal, onProgress, pictureLuminance }) => {
+  return async (deck, { signal, onProgress, pictureLuminance, pictureSizes }) => {
     const diagnostics = [];
     // Text is measured with the loaded faces, so the faces the deck needs load before conversion measures anything.
     const gate = fontGate(fonts);
@@ -23,6 +23,7 @@ export function pptxExporter({ editor, fonts, measurementFor }) {
       strictAssets: true,
       // LH-145: the preview's picture measurements, so the file draws the same scrim as the preview.
       ...(pictureLuminance ? { pictureLuminance } : {}),
+      ...(pictureSizes ? { pictureSizes } : {}),
       onDiagnostic: issue => diagnostics.push(issue),
     });
     return { bytes, warnings: diagnostics };

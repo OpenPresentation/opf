@@ -35,6 +35,7 @@ import { checkFormat, firstErrorMessage } from "./checks.js";
 import { createCanvasPages } from "./canvas-pages.js";
 import { continuationOf, pageCount } from "./continuation.js";
 import { createPictureMeter } from "./picture-luminance.js";
+import { withPictureSizes } from "./picture-sizes.js";
 import { linkAt } from "./view-links.js";
 export { getEditableFields } from "./canvas-fields.js";
 export { whenFontsReady, FONTS_PENDING, FONTS_UNAVAILABLE } from "./font-gate.js";
@@ -88,7 +89,7 @@ export function createCanvasEditor(container, options = {}) {
   // (CE-20; the session's \`presentation\` copies the whole deck on every read).
   const current = () => editor.snapshot?.().presentation ?? editor.presentation;
   // The renderer draws with the session's registered catalogs (plus any `renderOptions.catalogs`): the same list core resolves with.
-  const resolveOptions = () => ({ ...renderOptions, catalogs: mergeCatalogs(editor.catalogs, renderOptions.catalogs) });
+  const resolveOptions = () => withPictureSizes({ ...renderOptions, catalogs: mergeCatalogs(editor.catalogs, renderOptions.catalogs) });
   // RR-61: the handle measures, and the canvas embeds no face: the browser handle already added its faces to the page, so
   // `@font-face` data would repeat megabytes of base64 in every redraw. Exports keep the default and carry the faces they draw.
   // LH-145: the pictures behind the text are measured once (in the page, cached), so the automatic scrim under text on a photo is sized for
@@ -162,7 +163,7 @@ export function createCanvasEditor(container, options = {}) {
     const token = ++pagesToken, index = slideIndex;
     win.setTimeout(() => {
       if (disposed || token !== pagesToken || index !== slideIndex) return;
-      const continuation = continuationOf(presentation, { fonts: handle, catalogs: resolveOptions().catalogs, date: renderOptions.date });
+      const continuation = continuationOf(presentation, { fonts: handle, catalogs: resolveOptions().catalogs, date: renderOptions.date, pictureSizes: resolveOptions().pictureSizes });
       const count = pageCount(continuation, index);
       const before = pages.count;
       pages.update(count, (page) => toSvg(continuation.presentation, continuation.pages[index][page] + 1, drawOptions({ trace: false })));

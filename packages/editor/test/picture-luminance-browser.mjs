@@ -71,8 +71,21 @@ try {
     out.exportDark = (new TextDecoder().decode(svg.files[0].bytes).match(/<linearGradient\b/g) ?? []).length;
     const svgOff = await convert(deck('rgb(16,22,38)'), { format: 'svg', catalogs: [window.harness.defaultCatalog], renderOptions: { pictureLuminance: () => undefined } });
     out.exportDarkHostWorst = (new TextDecoder().decode(svgOff.files[0].bytes).match(/<linearGradient\b/g) ?? []).length;
+    // opf#1777: a file picture the host's resolver returns is placed as the same picture embedded in the deck, in the canvas and in the export.
+    const embedded = (() => { const canvas = document.createElement('canvas'); canvas.width = 120; canvas.height = 208; canvas.getContext('2d').fillRect(0, 0, 120, 208); return canvas.toDataURL('image/png'); })();
+    const pictures = (src) => ({ name: 'Pictures', slides: [{ id: 'whole', title: 'A whole picture', blocks: [{ text: 'The site opened in May.' }, { image: { src, alt: 'Tall' }, fit: 'contain' }] }] });
+    const imageResolver = (src) => (src === './tall.png' ? embedded : undefined);
+    const place = (root) => ['x', 'y', 'width', 'height'].map((name) => root.querySelector('image').getAttribute(name)).join();
+    out.inlinePlace = place(mount(pictures(embedded)).container);
+    out.filedPlace = place(mount(pictures('./tall.png'), { renderOptions: { imageResolver } }).container);
+    out.unreadPlace = place(mount(pictures('./tall.png'), { renderOptions: { imageResolver, pictureSizes: () => undefined } }).container);
+    const drawn = await convert(pictures('./tall.png'), { format: 'svg', catalogs: [window.harness.defaultCatalog], renderOptions: { imageResolver } });
+    out.exportPlace = place(new DOMParser().parseFromString(new TextDecoder().decode(drawn.files[0].bytes), 'image/svg+xml'));
     return out;
   });
+  assert.equal(result.filedPlace, result.inlinePlace, 'a file picture takes the place of the embedded one');
+  assert.equal(result.exportPlace, result.inlinePlace, 'and so it does in the export');
+  assert.notEqual(result.unreadPlace, result.inlinePlace, "a host's own pictureSizes wins");
   assert.ok(result.darkFirst > 0, `the first draw is the worst case (${result.darkFirst})`);
   assert.equal(result.darkSettled, 0, 'a dark photo under light text loses its scrim once measured');
   assert.ok(result.lightSettled > 0, 'a light photo under light text keeps a scrim');

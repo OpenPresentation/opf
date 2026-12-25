@@ -1,7 +1,7 @@
 import type { RenderFonts, ScriptFonts } from "./fonts.js";
 import type { Catalog, Finding, SlideSelection, UnresolvedReferenceDiagnostic } from "@openpresentation/opf";
 export type { SlideSelection } from "@openpresentation/opf";
-import type { SlideComposition, LayoutDiagnostic, TextMeasurement, PictureLuminance } from "@openpresentation/opf/composition";
+import type { SlideComposition, LayoutDiagnostic, TextMeasurement, PictureLuminance, PictureSizes } from "@openpresentation/opf/composition";
 export declare const packageName = "@openpresentation/opf-render";
 
 export declare const releaseLane: Readonly<{
@@ -131,6 +131,12 @@ export interface ToSvgOptions {
    * picture (core `ComposeSlideOptions.pictureLuminance`). Pass the same function to the PPTX export, so both draw the same scrim.
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
+  /**
+   * opf#1777: the pixel size of a picture core cannot read itself (a file, a web address), so it is placed as the same picture embedded in the
+   * deck is (core `ComposeSlideOptions.pictureSizes`; `pictureSizesFrom(imageResolver)` of `@openpresentation/opf/composition` makes it). Pass
+   * the same function to the PPTX export.
+   */
+  pictureSizes?: PictureSizes;
   strictAssets?: boolean;
   imageResolver?: (src: string | undefined, context: { asset: unknown; path: string }) => string | null | undefined;
   /**

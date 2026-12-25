@@ -34,7 +34,7 @@ import {chartBoxLabels} from './chart-box.js';
 import {chartSunburstLabels} from './chart-sunburst-labels.js';
 import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
-import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
+import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
 import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
@@ -49,7 +49,8 @@ import {allocateRows,areaRects,collapseAreas,columnWidths,flowCells,flowShape,gr
 import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} from './metric-trend.js';
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
 /** The pixel size and aspect (width / height) of an embedded picture (a data URI, or an `asset:<id>` that names one), the reading composeSlide uses, for engines that place host-resolved pictures. */
-export {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
+export {intrinsicImageAspect,intrinsicImageSize,pictureSizesFrom} from './image-aspect.js';
+export type {PictureSizes} from './image-aspect.js';
 import {BLOCK_SIZE_KEY,blockSize,fixedBlockHeight,fixedBlockWidth,fixesBlockHeight,sizedBox,sizesBothSides,type BlockSize,type BlockSizeAnchor} from './block-size.js';
 /** FR-21: the key of an image or shape block's own size in its cell, and its reading (schema BlockSize). */
 export {BLOCK_SIZE_KEY,blockSize,sizedBlockOffset,sizedBox,type BlockSize,type BlockSizeAnchor,type BlockSizeClamp} from './block-size.js';
@@ -1488,6 +1489,13 @@ export interface ComposeSlideOptions {
    * given the same function, or none (then every scrim is sized for the worst case, black to white).
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
+  /**
+   * opf#1777: a host that can read a picture core cannot (a file path, a web address) returns its pixel size, and the picture is then
+   * placed exactly as the same picture embedded as a `data:` URI: a contained picture's frame and card hug it, `auto` chooses its fit, and
+   * a portrait keeps its heads. Asked with the source as the deck writes it (after `asset:` references). Engines that draw the same slide
+   * must be given the same function, or none (then such a picture keeps its whole cell). `pictureSizesFrom(resolver)` makes one.
+   */
+  pictureSizes?: PictureSizes;
 }
 export class OPFCompositionError extends Error {
   readonly code = "layout-overflow";
@@ -6884,7 +6892,7 @@ function authoredObjects(value: unknown, into = new WeakSet<object>(), depth = 0
   return into;
 }
 export function composeSlide(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
-  return cachedComposition(input, options, composeSlideAfresh);
+  return cachedComposition(input, options, (slide, given) => withPictureSizes(given.pictureSizes, () => composeSlideAfresh(slide, given)));
 }
 /** OPF 0.38.2: the slide's layout record stacked (stackedLayout), each region judged by the blocks the slide binds to it. */
 function stackedForSlide(input: unknown, options: ComposeSlideOptions): unknown {

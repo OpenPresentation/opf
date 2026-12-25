@@ -300,6 +300,7 @@ export function createDeckStore({ document, fonts, renderOptions = {}, date, con
         catalogs: renderOptions.catalogs ?? [],
         ...(fonts?.textMeasurement ? { fonts: { textMeasurement: fonts.textMeasurement } } : {}),
         ...((renderOptions.date ?? date) !== undefined ? { date: renderOptions.date ?? date } : {}),
+        ...(renderOptions.pictureSizes ? { pictureSizes: renderOptions.pictureSizes } : {}),
         ...(renderOptions.strictReferences === true ? { strictReferences: true } : {}),
       });
       if (result.continued.length) plan = { presentation: result.presentation, continued: result.continued, pages: continuationPages(result, deck.slides.length) };

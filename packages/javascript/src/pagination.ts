@@ -547,6 +547,8 @@ export interface PresentationPaginationOptions extends CatalogOptions {
   maxSlides?: number;
   /** Host-supplied current calendar date (ISO YYYY-MM-DD) for `date: true` header/footer fields. */
   date?: string;
+  /** opf#1777: the pixel sizes the host read (see `ComposeSlideOptions.pictureSizes`): pass what the engine that draws the pages is given. */
+  pictureSizes?: ComposeSlideOptions['pictureSizes'];
   /** Throw OPFUnresolvedReferenceError for a reference that resolves nowhere, instead of falling back (strict export). */
   strictReferences?: boolean;
   /** Receives each `unresolved-reference` diagnostic once per reference path; pagination continues with the fallback. */
@@ -698,7 +700,7 @@ function paginateSlides(input: unknown, options: PresentationPaginationOptions, 
         if (!reported.has(key)) { reported.add(key); options.onDiagnostic?.(diagnostic); }
       }
       if (output.length>=maxSlides) throw new OPFPaginationError(`Pagination needs more than ${maxSlides} slides. No partial result was returned.`);
-      const slideOptions = {...context.options,textRasterPadding:options.textRasterPadding,fonts:options.fonts,...(options.catalogs?{catalogs:options.catalogs}:{}),presentation,slideIndex:index,slideNumber:output.length+1,slideCount,date:options.date,maxSlides:maxSlides-output.length,minFontSizePx:options.minFontSizePx,reservedIds} as PaginationOptions;
+      const slideOptions = {...context.options,textRasterPadding:options.textRasterPadding,fonts:options.fonts,...(options.catalogs?{catalogs:options.catalogs}:{}),presentation,slideIndex:index,slideNumber:output.length+1,slideCount,date:options.date,...(options.pictureSizes?{pictureSizes:options.pictureSizes}:{}),maxSlides:maxSlides-output.length,minFontSizePx:options.minFontSizePx,reservedIds} as PaginationOptions;
       const result = split(slide,slideOptions,index);
       if (!result) { output.push(slide); return; }
       const outputStart = output.length;

@@ -141,7 +141,7 @@ export async function smartArtSlideSvg(presentation, slideNumber, options) {
     throw Object.assign(new Error('it needs the optional peer @openpresentation/opf-render', {cause: error}), {code: 'smartart-renderer-unavailable'});
   }
   const base = {trace: true, validate: false, strictAssets: false, onDiagnostic: () => {}, ...(options.catalogs ? {catalogs: options.catalogs} : {}),
-    ...(options.date ? {date: options.date} : {}), ...(typeof options.pictureLuminance === 'function' ? {pictureLuminance: options.pictureLuminance} : {})};
+    ...(options.date ? {date: options.date} : {}), ...(typeof options.pictureLuminance === 'function' ? {pictureLuminance: options.pictureLuminance} : {}), ...(typeof options.pictureSizes === 'function' ? {pictureSizes: options.pictureSizes} : {})};
   if (!options.fonts) return toSvg(presentation, slideNumber, base);
   // `typefaces: "safe"`: the slide is laid out and drawn with the Office-safe families the export writes, as the export lays it out.
   const fonts = options.safeTypeface && options.fonts.textMeasurement

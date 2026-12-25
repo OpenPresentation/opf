@@ -28,7 +28,7 @@ export async function toWebPage(input, { fonts, renderOptions = {}, date, contin
   const catalogs = renderOptions.catalogs ?? [];
   let split;
   if (continuation !== false) {
-    const result = continueOverfull(deck, { catalogs, ...(fonts?.textMeasurement ? { fonts: { textMeasurement: fonts.textMeasurement } } : {}), ...(date ? { date } : {}) });
+    const result = continueOverfull(deck, { catalogs, ...(renderOptions.pictureSizes ? { pictureSizes: renderOptions.pictureSizes } : {}), ...(fonts?.textMeasurement ? { fonts: { textMeasurement: fonts.textMeasurement } } : {}), ...(date ? { date } : {}) });
     if (result.continued.length) split = { presentation: result.presentation, pages: continuationPages(result, deck.slides.length) };
   }
   const drawnDeck = split?.presentation ?? deck;

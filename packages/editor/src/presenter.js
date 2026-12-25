@@ -3,6 +3,7 @@
 // same from the editor and from a web page: clips, views, timers, transitions, the overview, the pointer and the pen. This module owns what belongs
 // to the editor: the dialog, its focus and full screen, the fonts a deck still needs, and the deck changing while it shows. `createPresentButton`
 // is the icon-only trigger and `bindPresentShortcut` binds F5. Styles in src/styles/presenter.css (`opf-presenter*`, `opf-present-button`).
+import { withPictureSizes } from "./picture-sizes.js";
 import { mountShow } from "@openpresentation/opf-render/player";
 import { mergeCatalogs } from "./catalogs.js";
 import { el, icon } from "./export-dom.js";
@@ -102,7 +103,7 @@ export function createPresenter(container, options = {}) {
 
   // The snapshot is cached between edits, so reading it on every move is cheap.
   const deckNow = () => (editor ? (editor.snapshot?.().presentation ?? editor.presentation) : typeof source === "function" ? source() : source);
-  const resolveOptions = () => ({ ...(options.renderOptions ?? {}), catalogs: mergeCatalogs(editor?.catalogs, options.renderOptions?.catalogs) });
+  const resolveOptions = () => withPictureSizes({ ...(options.renderOptions ?? {}), catalogs: mergeCatalogs(editor?.catalogs, options.renderOptions?.catalogs) });
 
   let active = false, destroyed = false, opener = null, enteredFullscreen = false, returnTo = null, pendingRequests = 0;
   // The running show, the deck object it draws, and the slide and page the host was last told about.

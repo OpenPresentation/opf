@@ -286,6 +286,11 @@ export interface ToPptxOptions {
    * picture, not for any picture. `measurePictures(deck)` of `@openpresentation/opf-render` returns it; pass the same function to `toSvg`, so both engines draw the same scrim.
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
+  /**
+   * opf#1777: the pixel size of a picture core cannot read itself (a file, a web address), so its frame and card hug it as an embedded picture's do.
+   * `pictureSizesFrom(imageResolver)` of `@openpresentation/opf/composition` makes it; pass the same function to `toSvg`, so both engines place it alike.
+   */
+  pictureSizes?: ComposeSlideOptions["pictureSizes"];
   /** Layout diagnostics, `media-provenance-omitted` when video data cannot be stored, and, from core's slide context, `unresolved-reference` (once per reference path) when a layout, theme, color-scheme or font-scheme reference resolves nowhere (not embedded in the document's `catalogs` and not in a registered catalog): core's engine defaults are drawn instead, and a slide whose layout resolves nowhere, like one with no layout, composes automatically. Also from core's slide context, `named-color-ignored` when a color scheme's named color holds a value it cannot take (another named color, a variable): it takes its default. None of them refuses the export unless `strictReferences` is set (`named-color-ignored` never does). */
   onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartMapShapesUnavailableDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
   baseDir?: string;

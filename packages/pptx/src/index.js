@@ -3517,7 +3517,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // Core's resolved options (canvas, layout, families, alignment, content box, darkBackground), with the exporter's own additions:
   // the families after the measurement provider's resolution of the chosen family and the raster padding. Core formats socials
   // handles from its own SOCIAL_PLATFORMS vocabulary.
-  const composeOptions = { ...slideContext.core.options, fontFamilies: slideContext.composeFonts, textRasterPadding:options.textRasterPadding, ...(typeof options.pictureLuminance === "function" ? {pictureLuminance: options.pictureLuminance} : {}) };
+  const composeOptions = { ...slideContext.core.options, fontFamilies: slideContext.composeFonts, textRasterPadding:options.textRasterPadding, ...(typeof options.pictureLuminance === "function" ? {pictureLuminance: options.pictureLuminance} : {}), ...(typeof options.pictureSizes === "function" ? {pictureSizes: options.pictureSizes} : {}) };
   // Core resolves every shared design key once (slide design, deck design, then the layout record's design): the text alignment of
   // each item (item.alignment), and each image item's own fit and treatment (item.image).
   const geometry = composeSlide(opfSlide, composeOptions);

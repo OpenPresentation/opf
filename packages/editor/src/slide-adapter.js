@@ -46,9 +46,9 @@ const COMMANDS = {
 export const SLIDE_COMMANDS = Object.freeze(Object.keys(COMMANDS));
 
 /** Core composition of slide `slideIndex` (portable text estimate unless `fonts` measure), as the session's `composeSlide` does. */
-export function composeSlideGeometry(presentation, slideIndex, { catalogs, fonts } = {}) {
+export function composeSlideGeometry(presentation, slideIndex, { catalogs, fonts, pictureSizes } = {}) {
   const { slide, options } = resolveSlideContext(presentation, slideIndex, { catalogs, fonts });
-  return composeSlide(slide, options);
+  return composeSlide(slide, { ...options, ...(pictureSizes ? { pictureSizes } : {}) });
 }
 
 /**
