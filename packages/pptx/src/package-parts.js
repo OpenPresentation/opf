@@ -1,8 +1,7 @@
 /*! The XML of the package around the slides is adapted from PptxGenJS (https://github.com/gitbrent/PptxGenJS), Copyright (c) 2015-2022 Brent Ely, Copyright (c) 2026 lofcz, MIT License. */
 // The parts of a PowerPoint package around its slides: properties, presentation, theme, master, layout and notes. Their text, white space
-// included, is that of PptxGenJS (pptxgenjs-plus 4.3.4; see DEPENDENCY-NOTES.md), which wrote them before: index.js rewrites most of them
-// (theme colors, layouts, masters, color maps) and finds the text it expects. A deck starts with one master, one layout and one theme;
-// index.js adds the others.
+// included, is that of PptxGenJS (pptxgenjs-plus 4.3.4; see DEPENDENCY-NOTES.md), which wrote them before. index.js then writes what depends
+// on the finished slides (theme colors, layouts, color maps) and adds masters, layouts and themes to the one of each that a deck starts with.
 import {escapeXmlText as escape} from './xml-text.js';
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -17,6 +16,11 @@ export const EMPTY_TREE = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/>
 const WHITE = '<p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>';
 const COLOR_MAP = '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>';
 const CREATION_ID = '<p:extLst><p:ext uri="{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}"><p14:creationId xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="1024086991"/></p:ext></p:extLst>';
+
+/** The application that wrote the file, and the author of a deck without one. */
+export const APPLICATION_NAME = 'OPF';
+/** Text whose carriage returns survive reading: XML reads a bare one as a line feed. */
+const withReturns = value => escape(value).replace(/\r/g, '&#13;');
 
 /** A relationships part: `[id number, type, target, external?]` each; a type is one of Office's unless it is a URL. */
 export const relationshipsXml = entries => `${DECLARATION}<Relationships xmlns="${PACKAGE}/relationships">${entries.map(([id, type, target, external]) => `<Relationship Id="rId${id}" Type="${OFFICE_RELATIONSHIPS}/${type}" Target="${target}"${external ? ' TargetMode="External"' : ''}/>`).join('')}</Relationships>`;
@@ -51,7 +55,7 @@ export function appPropertiesXml({company, paragraphs, slides, hidden, notes}) {
 	
 	<TotalTime>0</TotalTime>
 	<Words>0</Words>
-	<Application>Microsoft Office PowerPoint</Application>
+	<Application>${APPLICATION_NAME}</Application>
 	<PresentationFormat>On-screen Show (16:9)</PresentationFormat>
 	<Paragraphs>${paragraphs}</Paragraphs>
 	<Slides>${slides}</Slides>
@@ -70,8 +74,7 @@ ${variant('lpstr', 'Fonts Used')}${variant('i4', 2)}${variant('lpstr', 'Theme')}
 			<vt:lpstr>Office Theme</vt:lpstr>
 			${Array.from({length: slides}, (_, index) => `<vt:lpstr>Slide ${index + 1}</vt:lpstr>`).join('')}
 		</vt:vector>
-	</TitlesOfParts>
-	<Company>${escape(company)}</Company>
+	</TitlesOfParts>${company ? `\n\t<Company>${escape(company)}</Company>` : ''}
 	<LinksUpToDate>false</LinksUpToDate>
 	<SharedDoc>false</SharedDoc>
 	
@@ -80,12 +83,12 @@ ${variant('lpstr', 'Fonts Used')}${variant('i4', 2)}${variant('lpstr', 'Theme')}
 	</Properties>`;
 }
 
-/** index.js sets the dates. */
-export function corePropertiesXml({title, subject, author, keywords, language, date = '1980-01-01T00:00:00Z'}) {
+/** `timestamp` is the date the file was created and changed. */
+export function corePropertiesXml({title, subject, author, keywords, language, timestamp}) {
   return `${HEAD}
 	<cp:coreProperties xmlns:cp="${PACKAGE}/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-		<dc:title>${escape(title)}</dc:title>
-		<dc:subject>${escape(subject)}</dc:subject>
+		<dc:title>${withReturns(title)}</dc:title>
+		<dc:subject>${withReturns(subject)}</dc:subject>
 		
 		${keywords ? `<cp:keywords>${escape(keywords)}</cp:keywords>` : ''}
 		
@@ -94,11 +97,11 @@ export function corePropertiesXml({title, subject, author, keywords, language, d
 		${language ? `<dc:language>${escape(language)}</dc:language>` : ''}
 		
 		
-		<dc:creator>${escape(author)}</dc:creator>
+		<dc:creator>${withReturns(author)}</dc:creator>
 		<cp:lastModifiedBy>${escape(author)}</cp:lastModifiedBy>
 		<cp:revision>1</cp:revision>
-		<dcterms:created xsi:type="dcterms:W3CDTF">${date}</dcterms:created>
-		<dcterms:modified xsi:type="dcterms:W3CDTF">${date}</dcterms:modified>
+		<dcterms:created xsi:type="dcterms:W3CDTF">${timestamp}</dcterms:created>
+		<dcterms:modified xsi:type="dcterms:W3CDTF">${timestamp}</dcterms:modified>
 	</cp:coreProperties>`;
 }
 
@@ -106,10 +109,16 @@ export function corePropertiesXml({title, subject, author, keywords, language, d
 const levelXml = (level, head, size, {lead = '', font = 'mn'} = {}) => `<a:lvl${level}pPr ${head} defTabSz="914400" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1">${lead}<a:defRPr sz="${size}" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+${font}-lt"/><a:ea typeface="+${font}-ea"/><a:cs typeface="+${font}-cs"/></a:defRPr></a:lvl${level}pPr>`;
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9], plainLevel = size => level => levelXml(level, `marL="${(level - 1) * 457200}" algn="l"`, size);
 
-/** The first slide has relationship 2, after the master; the notes master follows the slides. */
+// The notes page is 7.5 x 10 in, portrait, as PowerPoint writes it; the notes master's placeholders are placed on it.
+const NOTES_PAGE = '<p:notesSz cx="6858000" cy="9144000"/>';
+
+/**
+ * The first slide has relationship 2, after the master; the notes master follows the slides. Its list stands before the slides' (the order of
+ * CT_Presentation): PowerPoint reads a list out of order as no notes master, and lists a font of its default theme among the deck's.
+ */
 export const presentationXml = ({slides, width, height}) => `${DECLARATION}<p:presentation ${NAMESPACES} firstSlideNum="1"  saveSubsetFonts="1" autoCompressPictures="0"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>`
-  + `<p:sldIdLst>${Array.from({length: slides}, (_, index) => `<p:sldId id="${256 + index}" r:id="rId${index + 2}"/>`).join('')}</p:sldIdLst><p:notesMasterIdLst><p:notesMasterId r:id="rId${slides + 2}"/></p:notesMasterIdLst>`
-  + `<p:sldSz cx="${width}" cy="${height}"/><p:notesSz cx="${height}" cy="${width}"/><p:defaultTextStyle>${LEVELS.map(plainLevel(1800)).join('')}</p:defaultTextStyle></p:presentation>`;
+  + `<p:notesMasterIdLst><p:notesMasterId r:id="rId${slides + 2}"/></p:notesMasterIdLst><p:sldIdLst>${Array.from({length: slides}, (_, index) => `<p:sldId id="${256 + index}" r:id="rId${index + 2}"/>`).join('')}</p:sldIdLst>`
+  + `<p:sldSz cx="${width}" cy="${height}"/>${NOTES_PAGE}<p:defaultTextStyle>${LEVELS.map(plainLevel(1800)).join('')}</p:defaultTextStyle></p:presentation>`;
 
 export const presentationRelationshipsXml = slides => relationshipsXml([[1, 'slideMaster', 'slideMasters/slideMaster1.xml'], ...Array.from({length: slides}, (_, index) => [index + 2, 'slide', `slides/slide${index + 1}.xml`]),
   ...[['notesMaster', 'notesMasters/notesMaster1.xml'], ['presProps', 'presProps.xml'], ['viewProps', 'viewProps.xml'], ['theme', 'theme/theme1.xml'], ['tableStyles', 'tableStyles.xml']].map((entry, index) => [slides + 2 + index, ...entry])]);
@@ -143,9 +152,10 @@ export function themeXml({headingFont, bodyFont}) {
 // The body levels of the master: left margin, first-line indent, bullet and size.
 const BODY_LEVELS = [[342900, -342900, '•', 3200], [742950, -285750, '–', 2800], [1143000, -228600, '•', 2400], [1600200, -228600, '–', 2000], [2057400, -228600, '»', 2000], [2514600, -228600, '•', 2000], [2971800, -228600, '•', 2000], [3429000, -228600, '•', 2000], [3886200, -228600, '•', 2000]];
 const before = percent => `<a:spcBef><a:spcPct val="${percent}"/></a:spcBef>`;
-export const MASTER = `${DECLARATION}<p:sldMaster ${NAMESPACES}><p:cSld><p:spTree>${EMPTY_TREE}</p:spTree></p:cSld>${COLOR_MAP}<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:hf sldNum="0" hdr="0" ftr="0" dt="0"/>`
+// The master's name; its bullets take the theme's body font, as its text does.
+export const MASTER = `${DECLARATION}<p:sldMaster ${NAMESPACES}><p:cSld name="pptx.gallery"><p:spTree>${EMPTY_TREE}</p:spTree></p:cSld>${COLOR_MAP}<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:hf sldNum="0" hdr="0" ftr="0" dt="0"/>`
   + `<p:txStyles> <p:titleStyle>  ${levelXml(1, 'algn="ctr"', 4400, {lead: `${before(0)}<a:buNone/>`, font: 'mj'})} </p:titleStyle>`
-  + ` <p:bodyStyle>${BODY_LEVELS.map(([margin, indent, bullet, size], index) => `  ${levelXml(index + 1, `marL="${margin}" indent="${indent}" algn="l"`, size, {lead: `${before(20000)}<a:buFont typeface="Arial" pitchFamily="34" charset="0"/><a:buChar char="${bullet}"/>`})}`).join('')} </p:bodyStyle>`
+  + ` <p:bodyStyle>${BODY_LEVELS.map(([margin, indent, bullet, size], index) => `  ${levelXml(index + 1, `marL="${margin}" indent="${indent}" algn="l"`, size, {lead: `${before(20000)}<a:buFont typeface="+mn-lt"/><a:buChar char="${bullet}"/>`})}`).join('')} </p:bodyStyle>`
   + ` <p:otherStyle>  <a:defPPr><a:defRPr lang="en-US"/></a:defPPr>${LEVELS.map(level => `  ${plainLevel(1800)(level)}`).join('')} </p:otherStyle></p:txStyles></p:sldMaster>`;
 export const MASTER_RELATIONSHIPS = relationshipsXml([[1, 'slideLayout', '../slideLayouts/slideLayout1.xml'], [2, 'theme', '../theme/theme1.xml']]);
 
@@ -165,7 +175,7 @@ export const NOTES_MASTER_RELATIONSHIPS = `${DECLARATION}<Relationships xmlns="$
 
 /** The notes of slide `number`; a slide without notes has an empty page. */
 export function notesXml(text, number) {
-  const run = text ? `<a:r><a:rPr lang="en-US" dirty="0"/><a:t>${escape(text.replace(/\r*\n/g, '\r\n'))}</a:t></a:r>` : '';
+  const run = text ? `<a:r><a:rPr lang="en-US" dirty="0"/><a:t>${text.includes('\r') ? withReturns(text) : escape(text.replace(/\n/g, '\r\n'))}</a:t></a:r>` : '';
   const placeholder = (id, name, locks, type, body = '') => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name} Placeholder ${id - 1}"/><p:cNvSpPr><a:spLocks noGrp="1"${locks}/></p:cNvSpPr><p:nvPr><p:ph type="${type}/></p:nvPr></p:nvSpPr><p:spPr/>${body && `<p:txBody><a:bodyPr/><a:lstStyle/><a:p>${body}</a:p></p:txBody>`}</p:sp>`;
   return `${DECLARATION}<p:notes ${NAMESPACES}><p:cSld><p:spTree>${EMPTY_TREE}${placeholder(2, 'Slide Image', ' noRot="1" noChangeAspect="1"', 'sldImg"')}${placeholder(3, 'Notes', '', 'body" idx="1"', `${run}<a:endParaRPr lang="en-US" dirty="0"/>`)}`
     + `${placeholder(4, 'Slide Number', '', 'sldNum" sz="quarter" idx="10"', `<a:fld id="{F7021451-1387-4CA6-816F-3879F97B5CBC}" type="slidenum"><a:rPr lang="en-US"/><a:t>${number}</a:t></a:fld><a:endParaRPr lang="en-US"/>`)}</p:spTree>${CREATION_ID}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>`;
