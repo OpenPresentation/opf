@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.38.4 (2026-12-25)
+
+No package changes; released with the set.
+
 ## 0.38.3 (2026-12-25)
 
 - Very long or malformed values in SVG pictures, footers and imported files are read in one pass, so they no longer slow down checking, drawing or exporting a deck.
