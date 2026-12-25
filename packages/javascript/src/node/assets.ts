@@ -44,6 +44,15 @@ export class AssetError extends Error {
 	}
 }
 
+/**
+ * Whether `file` names a network share (or a device) other than the one `base` is on. Windows contacts the server as soon as such a path is
+ * looked up, so it is refused before that. Never the case on other systems, where the root of every path is `/`.
+ */
+export function isForeignShare(base: string, file: string, paths: Pick<typeof path, "parse"> = path) {
+	const root = paths.parse(file).root;
+	return /^[\\/]{2}/.test(root) && root.toLowerCase() !== paths.parse(base).root.toLowerCase();
+}
+
 export function createImageResolver(root: string | undefined, reporter: Reporter, passDirectory = "pass --asset-dir") {
 	const base = root === undefined ? undefined : realpathSync(root);
 	const cache = new Map<string, Outcome>();
@@ -58,6 +67,7 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 		} catch {
 			return { problem: "blocked", reason: "the path is not valid." };
 		}
+		if (isForeignShare(base, file)) return { problem: "blocked", reason: `it is outside the asset directory ${base}.` };
 		let real: string;
 		try {
 			real = realpathSync(file);
