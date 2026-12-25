@@ -203,6 +203,14 @@ for (const count of [3, 12, 49, 120]) {
   at('column', 49, 'long', { angle: 0, step: 9 });
   at('column', 120, 'short', { angle: -90, step: 3 });
   at('column', 120, 'long', { angle: 0, step: 21 });
+  // opf#1874: long labels that stay apart when they are cut stand upright, every one of them; the labels above would all read "Category name num…".
+  {
+    const names = ['January: northern hubs', 'February: coastal hubs', 'March: inland waterways', 'April: cross-docking', 'May: regional returns', 'June: seasonal staff', 'July: partner fulfilment', 'August: peak preparation', 'September: cold chain', 'October: last-mile vans', 'November: holiday volume', 'December: year-end stock'].map((name) => `${name}, all regions together`);
+    const rendered = render('column', names.map((name, i) => [name, i + 1]));
+    const { truncated } = check('column/12/cut', rendered, names);
+    assert.deepEqual([rendered.labels.length, truncated.size, ...new Set(rendered.labels.map((entry) => entry.angle))], [12, 12, -90], 'twelve long labels are cut and all drawn upright');
+    assert.ok(rendered.labels.every((entry, i) => entry.text.startsWith(names[i].slice(0, 4))), 'each cut label starts as its own');
+  }
   // Rotated labels shrink the plot to make room, as Office does.
   const plotHeight = (rendered) => { const g = rendered.grids.filter((line) => line.y1 === line.y2).map((line) => Number(line.y1)); return Math.max(...g) - Math.min(...g); };
   assert.ok(plotHeight(short16) < plotHeight(short3) - 20, 'rotated labels shorten the plot');
@@ -225,6 +233,16 @@ for (const count of [3, 12, 49, 120]) {
   assert.ok(rendered.labels.some((entry) => entry.lines.length === 2), 'labels wrap at spaces onto two lines');
   assert.ok(rendered.labels.every((entry) => entry.angle === 0), 'two-line labels stay horizontal');
   assert.ok(rendered.labels.every((entry) => entry.lines.join(' ') === names[entry.row]), 'two lines rejoin to the whole label');
+}
+
+// #1629: a one-line name beside names on two lines sits on their first line, not between the two.
+{
+  const names = Array.from({ length: 12 }, (_, i) => (i === 4 ? 'Asia' : `Region ${i + 1} total`));
+  const rendered = render('column', names.map((name, i) => [name, i + 1]));
+  const one = rendered.labels.filter((entry) => entry.lines.length === 1), two = rendered.labels.filter((entry) => entry.lines.length === 2);
+  assert.ok(one.length >= 1 && two.length >= 1, 'names on one and on two lines');
+  assert.equal(new Set(rendered.labels.map((entry) => entry.y.toFixed(1))).size, 1, `every name starts on the same line: ${rendered.labels.map((entry) => entry.y)}`);
+  cases++;
 }
 
 // A label wider than the chart is ellipsized and reported once.

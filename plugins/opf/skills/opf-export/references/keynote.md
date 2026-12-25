@@ -42,6 +42,8 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | Labels on some points of a stacked area chart | The labels between the labeled points are dropped in every series | Label every point or none (not yet tried in Keynote) |
 | Long legend entries | The legend leaves the chart frame, over the block beside it, or is cut | Shorter series names, or the legend at the bottom (not yet tried in Keynote) |
 | Picture alt text | Not shown: the image Description is the object name ("OPF image 1"), and Keynote's PowerPoint export writes that name back as the alt | Check the alt text after a round trip through Keynote (not yet tried in Keynote) |
+| Value labels on an area chart | The first and last values are cut off at the plot's edges. Keynote draws the area out to the edges and centers the end labels there | Use a line chart, or put the first and last values in the text (not yet tried in Keynote) |
+| Value labels on a 100% stacked area chart | The labels show each value's share (63%) instead of the value (1,200) | None |
 <!-- native-known:keynote:end -->
 
 Pattern fills are not a difference in Keynote 16.0, and it applies the tight letter spacing of the large display text (`spc` -63 to -283). Its navigator, outline and notes page size were not run, and PowerPoint for Mac was not tested.

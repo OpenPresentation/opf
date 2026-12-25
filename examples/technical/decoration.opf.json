@@ -1,0 +1,126 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Decoration and free pictures",
+  "description": "Technical fixture for shapes behind every slide (design.decoration, FR-26) and pictures placed on a slide (image in shapes, FR-24): a band, a rule and a logo written once for the deck, a slide with a decoration of its own, a slide with none, and pictures that overlap.",
+  "language": "en-US",
+  "assets": {
+    "logo": {
+      "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2240%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2216%22 fill=%22%230F766E%22/%3E%3Cpath d=%22M48 12h64v6H48zM48 24h44v6H48z%22 fill=%22%230F172A%22/%3E%3C/svg%3E",
+      "alt": "Northwind logo"
+    },
+    "portrait": {
+      "src": "assets/alice.png",
+      "alt": "Portrait of the harbor manager"
+    }
+  },
+  "design": {
+    "decoration": [
+      {
+        "shape": "rect",
+        "x": 0,
+        "y": 0,
+        "width": 0.02,
+        "height": 1,
+        "fill": "accent1",
+        "stroke": "none"
+      },
+      {
+        "shape": "rect",
+        "x": 0.06,
+        "y": 0.93,
+        "width": 0.7,
+        "height": 0.003,
+        "fill": "accent1",
+        "stroke": "none"
+      },
+      {
+        "image": "asset:logo",
+        "x": 0.82,
+        "y": 0.9,
+        "width": 0.12,
+        "height": 0.06,
+        "fit": "contain"
+      }
+    ]
+  },
+  "slides": [
+    {
+      "title": "Two terminals open this year",
+      "bullets": [
+        "North pier takes container ships from March",
+        "South pier takes ferries from June",
+        "Both share one customs hall"
+      ]
+    },
+    {
+      "title": "The schedule holds",
+      "bullets": [
+        "Every slide shows the band, the rule and the logo",
+        "They are written once, in the design of the deck"
+      ]
+    },
+    {
+      "title": "North pier",
+      "bullets": [
+        "This slide has a shape of its own behind the content",
+        "It replaces the shapes of the deck"
+      ],
+      "design": {
+        "decoration": [
+          {
+            "shape": "rtTriangle",
+            "x": 0,
+            "y": 0.72,
+            "width": 0.5,
+            "height": 0.28,
+            "fill": "light2",
+            "stroke": "none"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Partners",
+      "bullets": [
+        "An empty list draws nothing behind this slide",
+        "The pictures stand at places of their own"
+      ],
+      "design": {
+        "decoration": []
+      },
+      "shapes": [
+        {
+          "id": "card",
+          "shape": "roundRect",
+          "x": 0.56,
+          "y": 0.74,
+          "width": 0.36,
+          "height": 0.2,
+          "fill": "light2",
+          "stroke": "none",
+          "decorative": true
+        },
+        {
+          "image": "asset:logo",
+          "x": 0.6,
+          "y": 0.77,
+          "width": 0.2,
+          "height": 0.14,
+          "fit": "contain"
+        },
+        {
+          "image": "asset:portrait",
+          "x": 0.83,
+          "y": 0.66,
+          "width": 0.11,
+          "height": 0.1955,
+          "shape": "ellipse",
+          "stroke": {
+            "color": "accent1",
+            "width": 3
+          }
+        }
+      ]
+    }
+  ]
+}

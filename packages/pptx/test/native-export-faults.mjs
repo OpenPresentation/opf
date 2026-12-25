@@ -1,8 +1,8 @@
-// Three faults that PowerPoint showed in exported decks (Windows, 16.0): English in a right-to-left deck drawn backwards (opf#1873), bars below
-// zero longer than the preview's (opf#1554), and raised or lowered text shrunk twice (opf#1558). Each check reads the exported parts, and where
-// the preview is the measure, its SVG.
+// Four faults that PowerPoint showed in exported decks (Windows, 16.0): English in a right-to-left deck drawn backwards (opf#1873), a series
+// name missing from a side legend (opf#1874), bars below zero longer than the preview's (opf#1554), and raised or lowered text shrunk twice
+// (opf#1558). Each check reads the exported parts, and where the preview is the measure, its SVG.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {toSvg} from '@openpresentation/opf-render';
 import {fromPptx, toPptx} from '../dist/index.js';
 
@@ -34,6 +34,42 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
   assert.deepEqual(back.slides.map(({title, blocks}) => ({title, blocks})), deck.slides, 'the imported deck names no language of its own');
 }
 
+// opf#1874: a chart with more series than a header row holds keeps its legend at the side. Without a box PowerPoint wrapped long names and left
+// the last out; with one, each name has its line, right of the plot.
+{
+  const names = ['Parcels processed (thousands)', 'On-time deliveries (thousands)', 'Returns handled (thousands)', 'Damaged items (hundreds)', 'Manual escalations (hundreds)'];
+  const months = ['January: northern hubs', 'February: northern hubs', 'March: northern hubs', 'April: southern hubs', 'May: southern hubs', 'June: southern hubs'];
+  const chart = (type, categories) => ({type, data: {columns: ['Month', ...names], rows: categories.map((name, row) => [name, ...names.map((_, column) => 60 + 7 * row + 5 * column)])}});
+  const deck = categories => ({name: 'legend', slides: ['column', 'line', 'area'].map(type => ({title: 'Volumes', blocks: [{chart: chart(type, categories)}, {text: 'The plan holds for every hub.'}, {text: 'No change is needed.'}]}))});
+  const crowded = await parts(deck(months)), roomy = await parts(deck(['Q1', 'Q2', 'Q3']));
+  for (const [index, type] of ['column', 'line', 'area'].entries()) {
+    const xml = crowded[`ppt/charts/chart${index + 1}.xml`], legend = layouts(xml.slice(xml.indexOf('<c:legend>')))[0], plot = layouts(xml).find(box => box.inner);
+    assert.ok(legend && plot, `${type}: the plot and the legend have a box`);
+    assert.ok(plot.x + plot.w <= legend.x + 0.005 && legend.x + legend.w <= 1, `${type}: the legend stands between the plot and the chart's edge`);
+    assert.equal((xml.match(/<c:ser>/g) ?? []).length, 5);
+    // Names wider than their category stand upright and none is skipped; short names stay as they were.
+    assert.match(xml, /<a:bodyPr rot="-5400000" vert="horz"\/>/, `${type}: long names stand upright`);
+    assert.match(xml, /<c:tickLblSkip val="1"\/> <c:noMultiLvlLbl/, `${type}: every name is written`);
+    assert.doesNotMatch(roomy[`ppt/charts/chart${index + 1}.xml`], /rot="-5400000"|tickLblSkip/, `${type}: short names lie flat`);
+  }
+  // A name longer than the preview's legend (45% of the chart) gets up to half the chart: LibreOffice wrapped such names and left the last out.
+  const long = deck(months);
+  for (const {blocks} of long.slides) blocks[0].chart.data.columns[1] = 'Parcels processed by every regional hub and partner depot (thousands)';
+  const wide = await parts(long);
+  for (const [index, type] of ['column', 'line', 'area'].entries()) {
+    const xml = wide[`ppt/charts/chart${index + 1}.xml`], legend = layouts(xml.slice(xml.indexOf('<c:legend>')))[0], plot = layouts(xml).find(box => box.inner);
+    assert.ok(legend.w >= 0.4999 && legend.x + legend.w <= 1.0001, `${type}: the legend has half the chart (${legend.x} + ${legend.w})`);
+    assert.ok(plot.x + plot.w < legend.x, `${type}: the plot ends before it`);
+  }
+  // So does a name only a little longer than 45%: PowerPoint wrapped two of five in the narrower box and left two out. Names that wrap in half
+  // the chart get the height their lines need.
+  for (const [index, type] of ['column', 'line', 'area'].entries()) {
+    const box = xml => { const text = xml[`ppt/charts/chart${index + 1}.xml`]; return layouts(text.slice(text.indexOf('<c:legend>')))[0]; };
+    assert.ok(box(crowded).w >= 0.4999, `${type}: names just over 45% of the chart get half of it (${box(crowded).w})`);
+    assert.ok(box(wide).h > box(crowded).h, `${type}: a wrapped name makes the legend taller`);
+  }
+}
+
 // opf#1554: with values below zero the plot kept the header row's outer box on the sides without axis labels, so PowerPoint drew longer bars.
 {
   for (const type of ['bar', 'column']) {
@@ -51,6 +87,38 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
   }
 }
 
+// The names under a plot written as the preview draws it stand without PowerPoint's own gap below it (7 to 9 px too low before, measured).
+{
+  const deck = {name: 'gap', slides: ['column', 'line', 'stacked-column', 'bar'].map(type => ({title: 'Orders', chart: {type, legend: 'right', data: {columns: ['Product', 'Orders', 'Returns'], rows: [['Cranes', 140, 70], ['Software', 220, 111]]}}}))};
+  const xml = await parts(deck);
+  for (const [index, type] of ['column', 'line', 'stacked-column', 'bar'].entries()) {
+    const gap = xml[`ppt/charts/chart${index + 1}.xml`].match(/<c:lblAlgn val="ctr"\/>\s*<c:lblOffset val="(\d+)"\/>/)?.[1];
+    assert.equal(gap, type === 'bar' ? undefined : '0', `${type}: the gap between the axis and its names`);
+  }
+}
+
+// Long names under a crowded chart are drawn shortened: Keynote draws an upright name in full, over the text below. The workbook keeps them whole,
+// and so does an import, also after an edit in PowerPoint, which fills the cache from the workbook again.
+{
+  const chart = names => ({type: 'column', data: {columns: ['Month', ...['Parcels processed', 'On-time deliveries', 'Returns handled', 'Damaged items', 'Manual escalations'].map(name => `${name} (thousands)`)], rows: names.map((name, i) => [name, 60 + i, 70 - i, 80, 90, 100])}});
+  const months = Array.from({length: 12}, (_, i) => `Month ${i + 1}: northern distribution region & its partners`), alike = Array.from({length: 12}, (_, i) => `Regional distribution category name number ${i + 1}`);
+  const deck = {name: 'long', slides: [months, alike].map(names => ({title: 'Parcels', layout: 'chart-beside', blocks: [{chart: chart(names)}, {text: 'Notes'}]}))};
+  const bytes = await toPptx(deck), files = unzipSync(bytes), back = await fromPptx(bytes);
+  for (const [index, names] of [months, alike].entries()) {
+    const part = `ppt/charts/chart${index + 1}.xml`, xml = strFromU8(files[part]), cached = [...xml.match(/<c:cat>[\s\S]*?<\/c:cat>/)[0].matchAll(/<c:v>([^<]*)</g)].map(match => match[1]);
+    assert.equal(cached.length, 12);
+    assert.ok(cached.every(name => name.length < 30 && (index ? name.startsWith('…') : name.endsWith('…'))), `shortened names: ${cached[0]}`);
+    assert.equal(new Set(cached).size, 12, 'every name differs');
+    const chartOf = imported => imported.slides[index].chart ?? imported.slides[index].blocks.find(block => block.chart).chart;
+    assert.deepEqual(chartOf(back).data.rows.map(row => row[0]), names, 'the import has the whole names');
+    const book = unzipSync(Object.entries(files).filter(([name]) => name.endsWith('.xlsx'))[index][1]);
+    assert.ok(Object.values(book).some(bytes => strFromU8(bytes).includes(names[11].replace('&', '&amp;'))), 'so has the workbook');
+    let point = 0;
+    const edited = {...files, [part]: strToU8(xml.replace(/<c:cat>[\s\S]*?<\/c:cat>/g, cat => (point = 0, cat.replace(/<c:v>[^<]*</g, () => `<c:v>${names[point++].replace('&', '&amp;')}<`))))};
+    assert.deepEqual(chartOf(await fromPptx(zipSync(edited))).data.rows.map(row => row[0]), names, 'and an import after an edit');
+  }
+}
+
 // opf#1558: PowerPoint draws a run with a baseline offset at two thirds of its written size (measured at 30%, 50%, -25% and -28.6%), and shifts
 // it by that share of the written size. So the run is written at the size of the text around it, and the preview's shift of that size.
 {
@@ -63,4 +131,4 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
     assert.deepEqual([lowered.value, lowered.sz, lowered.baseline], ['2', body, -20000], `slide ${slide}: subscript`);
   }
 }
-console.log('Native export faults: English lines in a right-to-left deck, plots below zero, and raised and lowered text.');
+console.log('Native export faults: English lines in a right-to-left deck, a side legend of five names, plots below zero, and raised and lowered text.');

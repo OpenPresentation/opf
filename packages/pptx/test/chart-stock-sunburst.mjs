@@ -45,7 +45,7 @@ for (const [index, xml] of classic.entries()) {
   // CT_StockChart: ser{3,4}, dLbls?, dropLines?, hiLowLines?, upDownBars?, axId{2}.
   const order = [...stock.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, '<c:ser/>').replace(/<c:(dLbls|hiLowLines|upDownBars)>[\s\S]*?<\/c:\1>/g, '<c:$1/>').matchAll(/<c:(\w+)\b/g)].map(match => match[1]);
   assert.deepEqual(order, ['ser', 'ser', 'ser', 'ser', 'dLbls', 'hiLowLines', 'upDownBars', 'axId', 'axId'], `stock ${index}: CT_StockChart order`);
-  assert.match(stock, /<c:hiLowLines><c:spPr><a:ln w="12700"[^>]*><a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>/, `stock ${index}: 1 pt high-low lines in the muted color`);
+  assert.match(stock, /<c:hiLowLines><c:spPr><a:ln w="19050"[^>]*><a:solidFill><a:schemeClr val="tx2"\/><\/a:solidFill>/, `stock ${index}: 1.5 pt high-low lines in the neutral color`);
   assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:srgbClr val="15803D"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in positive (the default engine green)`);
   assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:srgbClr val="B91C1C"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in negative (the default engine red)`);
   assert.doesNotMatch(xml, /<c:legend>/, `stock ${index}: no legend by default`);

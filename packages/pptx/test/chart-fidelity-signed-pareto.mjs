@@ -142,7 +142,7 @@ test('signed Pareto resolves numeric strings/gaps, refuses aggregate overflow an
 });
 
 test('categorical histogram fallback uses broad bins and the composed histogram axis, ordinary columns keep their gaps', async () => {
-  for (const [type, gap] of [['histogram', 6], ['column', 150], ['stacked-column', 50]]) {
+  for (const [type, gap] of [['histogram', 6], ['column', 80], ['stacked-column', 50]]) {
     const chart = {type, data: {columns: ['Region', 'Value'], rows}};
     const source = {slides: [{title: 'Geometry', chart}]};
     const parts = unzipSync(await toPptx(source));

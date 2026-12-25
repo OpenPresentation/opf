@@ -1,5 +1,6 @@
 import {XMLParser} from './xml.js';
 import {resolveScriptFonts} from '@openpresentation/opf/composition';
+import {LEFT_TO_RIGHT_MARK,withoutLineMarks} from './line-mark.js';
 import {attachTextTags,decodeTextTag,nativeTextHash} from './code-provenance.js';
 
 export const NATIVE_LANGUAGE_TAG='OPF_NATIVE_LANGUAGE_V1';
@@ -76,6 +77,60 @@ const leftLanguage=(entries,paths)=>{
  };
 };
 
+// Hebrew and Arabic phrases of a left-to-right deck: from the first letter to the last letter or number, with what stands between them.
+const PHRASE=/[\p{Script=Hebrew}\p{Script=Arabic}](?:[^\p{L}\n]*(?:[\p{Script=Hebrew}\p{Script=Arabic}]|\p{Nd}[%٪‰°]?))*\p{M}*/gu;
+const phraseLanguage=text=>/^\p{Script=Hebrew}/u.test(text)?'he-IL':'ar-SA';
+const RTL_LETTER=/[\p{Script=Hebrew}\p{Script=Arabic}]/u;
+const plainRun=/<a:r>(<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*[^/]>[\s\S]*?<\/a:rPr>)<a:t>([^<]*)<\/a:t><\/a:r>|<a:br\b/g;
+// PowerPoint orders the words of a run by the run's language, and guesses the direction of a paragraph that states none. So a left-to-right
+// paragraph with such a phrase says rtl="0", and the phrase is a run of its own language. Its altLang repeats that language: no authored
+// run does, so the import knows the split is the exporter's. Keynote ignores rtl="0" and guesses the direction from the first letter, so a
+// line that starts with a phrase and goes on after it begins with a left-to-right mark, which neither app shows; line-mark.js takes it out
+// on import. A line that is one phrase reads the same either way.
+export function markRightToLeftPhrases(xml){
+ if(!RTL_LETTER.test(xml))return xml;
+ return xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g,shape=>{
+  if(!RTL_LETTER.test(shape)||!/^OPF /.test(attribute(shape.match(/<p:cNvPr\b[^>]*>/)?.[0]??'','name')??''))return shape;
+  return shape.replace(/<a:p>([\s\S]*?)<\/a:p>/g,(paragraph,body)=>{
+   const pieces=[...body.matchAll(plainRun)].map(match=>match[2]===undefined?'\n':decode(match[2])),text=pieces.join('');
+   const phrases=[...text.matchAll(PHRASE)].map(match=>({from:match.index,to:match.index+match[0].length,lang:phraseLanguage(match[0])}));
+   if(!phrases.length||/^\s*<a:pPr\b[^>]*\srtl="/.test(body))return paragraph;
+   const guess=phrases[0].to-phrases[0].from<text.length?/[\p{L}\u200E\u200F\u061C]/u.exec(text)?.index:undefined;
+   let piece=0,at=0;
+   const split=body.replace(plainRun,(run,properties)=>{
+    const value=pieces[piece++],start=at,end=at+value.length;at=end;
+    if(properties===undefined||attribute(properties.match(/<a:rPr\b[^>]*>/)[0],'altLang')!==undefined)return run;
+    const parts=[];let cursor=start;
+    const make=(from,to,lang)=>{if(to>from)parts.push('<a:r>'+(lang?properties.replace(/\slang="[^"]*"/,' lang="'+lang+'" altLang="'+lang+'"'):properties)+'<a:t>'+(lang&&from===guess?LEFT_TO_RIGHT_MARK:'')+escapeXml(text.slice(from,to))+'</a:t></a:r>');};
+    for(const {from,to,lang}of phrases){
+     const left=Math.max(from,start),right=Math.min(to,end);
+     if(left>=right)continue;
+     make(cursor,left);make(left,right,lang);cursor=right;
+    }
+    if(cursor===start)return run;
+    make(cursor,end);return parts.join('');
+   });
+   return '<a:p>'+(/^\s*<a:pPr\b/.test(split)?split.replace(/<a:pPr\b/,'<a:pPr rtl="0"'):'<a:pPr rtl="0"/>'+split)+'</a:p>';
+  });
+ });
+}
+// The read side: such a run has its paragraph's language again and joins the runs beside it that look the same.
+const phraseRun=properties=>{const lang=attribute(properties,'lang');return lang!==undefined&&attribute(properties,'altLang')===lang&&rtlLanguage(lang);};
+const joinPhrases=xml=>!/\saltLang="(?:he-IL|ar-SA)"/.test(xml)?xml:xml.replace(/<a:p>[\s\S]*?<\/a:p>/g,paragraph=>{
+ const runs=[...paragraph.matchAll(/<a:rPr\b[^>]*>/g)].map(([properties])=>properties);
+ if(attribute(paragraph.match(/<a:pPr\b[^>]*>/)?.[0]??'','rtl')!=='0'||!runs.some(phraseRun))return paragraph;
+ const base=attribute(paragraph.match(/<a:endParaRPr\b[^>]*>/)?.[0]??'','lang')??runs.map(properties=>attribute(properties,'altLang')===undefined?attribute(properties,'lang'):undefined).find(Boolean)??'en-US';
+ const restored=[];let last;
+ const joined=paragraph.replace(/<a:r>(<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*[^/]>[\s\S]*?<\/a:rPr>)<a:t>([^<]*)<\/a:t><\/a:r>|<a:(?:br|fld)\b/g,(run,properties,text)=>{
+  if(properties===undefined){last=undefined;return run;}
+  const phrase=phraseRun(properties.match(/<a:rPr\b[^>]*>/)[0]),own=phrase?properties.replace(/\slang="[^"]*"/,' lang="'+base+'"').replace(/\saltLang="[^"]*"/,''):properties;
+  if(last&&last.properties===own&&(phrase||last.phrase)){last.text+=text;last.phrase=phrase;return '';}
+  last={properties:own,text,phrase};restored.push(last);
+  return '\u0000'+(restored.length-1)+'\u0000';
+ });
+ return joined.replace(/\u0000(\d+)\u0000/g,(_,index)=>'<a:r>'+restored[index].properties+'<a:t>'+restored[index].text+'</a:t></a:r>').replace(/(<a:pPr\b[^>]*?)\srtl="0"/,'$1');
+});
+
 export function attachNativeLanguageTags(entries,slotGroups=new Map(),excludedNames=new Set()){
  const records=new Map();
  for(const path of Object.keys(entries).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p))){
@@ -103,7 +158,7 @@ export function attachNativeLanguageTags(entries,slotGroups=new Map(),excludedNa
 export function nativeLanguageReadView(entries,parseRelationships,report=()=>{},excludedNames=new Map()){
  const result=new Map(),paths=Object.keys(entries).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)),left=leftLanguage(entries,paths);
  for(const path of paths){
-  const xml=decoder.decode(entries[path]),rels=parseRelationships(entries,path);
+  const source=decoder.decode(entries[path]),xml=joinPhrases(withoutLineMarks(source)),rels=parseRelationships(entries,path);
   const normalized=xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g,shape=>{
    if(partName(attribute(shape.match(/<p:cNvPr\b[^>]*>/)?.[0]??'','name')??''))return restorePart(shape,left);
    if(shape.startsWith('<p:graphicFrame>'))return shape;
@@ -151,7 +206,7 @@ export function nativeLanguageReadView(entries,parseRelationships,report=()=>{},
     let index=0;return shape.replace(/<a:p>[\s\S]*?<\/a:p>/g,()=>paragraphs[index++]);
    }catch(error){report({code:'native-language-reference-changed',path,message:error.message+' Current native proofing language is retained.'});return shape;}
   });
-  if(normalized!==xml)result.set(path,encoder.encode(normalized));
+  if(normalized!==source)result.set(path,encoder.encode(normalized));
  }
  return result;
 }

@@ -49,11 +49,11 @@ export function unknownOption(options, known) {
 
 /**
  * A color with `transparency` percent (0 writes none): `a:srgbClr` for RRGGBB, `a:schemeClr` for a theme slot, or a theme slot with its
- * luminance changed, `{baseColor, lumMod, lumOff}` in percent.
+ * saturation or luminance changed, `{baseColor, satMod, lumMod, lumOff}` in percent.
  */
 export function colorXml(color, transparency) {
-  const {baseColor, lumMod, lumOff} = typeof color === 'string' ? {baseColor: color} : color;
-  const inner = (transparency ? `<a:alpha val="${Math.round((100 - transparency) * 1000)}"/>` : '') + (lumMod === undefined ? '' : `<a:lumMod val="${Math.round(lumMod * 1000)}"/>`) + (lumOff === undefined ? '' : `<a:lumOff val="${Math.round(lumOff * 1000)}"/>`);
+  const {baseColor, satMod, lumMod, lumOff} = typeof color === 'string' ? {baseColor: color} : color;
+  const inner = (transparency ? `<a:alpha val="${Math.round((100 - transparency) * 1000)}"/>` : '') + (satMod === undefined ? '' : `<a:satMod val="${Math.round(satMod * 1000)}"/>`) + (lumMod === undefined ? '' : `<a:lumMod val="${Math.round(lumMod * 1000)}"/>`) + (lumOff === undefined ? '' : `<a:lumOff val="${Math.round(lumOff * 1000)}"/>`);
   const [tag, value] = HEX.test(baseColor) ? ['srgbClr', baseColor.toUpperCase()] : ['schemeClr', baseColor];
   return inner ? `<a:${tag} val="${value}">${inner}</a:${tag}>` : `<a:${tag} val="${value}"/>`;
 }

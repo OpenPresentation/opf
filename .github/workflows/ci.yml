@@ -18,10 +18,16 @@ name: CI
 # registry and npm 12 consumers. They run in nightly.yml and before every release; the label `full-ci` runs them on a pull request
 # too (full-ci.yml). The label does not change what this workflow runs.
 #
+# Light runs (scripts/ci-scope.mjs, `light`): a draft pull request runs only `lint`, and so does a push to main that a newer push
+# replaces within two minutes, so merges made close together share one full run. A light run ends in a job named `draft checks` or
+# `superseded by a newer merge`, never in `verify`: a draft has no `verify` until it is marked ready (or this workflow is run by hand
+# on its branch), so nothing merges, and nothing is released, on light checks.
+#
 # Triggers: no merge_group (there is no merge queue), no `labeled` type (an unrelated label must not re-run a required check, and a
-# skipped re-run would replace a red result with a green one).
+# skipped re-run would replace a red result with a green one). `ready_for_review` starts the full run of a former draft.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -41,9 +47,10 @@ jobs:
   scope:
     name: scope
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     outputs:
       tier: ${{ steps.scope.outputs.tier }}
+      verdict: ${{ steps.scope.outputs.verdict }}
       jobs: ${{ steps.scope.outputs.jobs }}
       legs: ${{ steps.scope.outputs.legs }}
     steps:
@@ -65,9 +72,27 @@ jobs:
         with:
           node-version: 24
 
+      # A push to main waits two minutes: when another merge lands meanwhile, that one's run covers this commit too. If main cannot be
+      # read, this run stays a full one.
+      - name: Is this a light run?
+        id: light
+        env:
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        run: |
+          light=""
+          if [ "$DRAFT" = true ]; then light=draft; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+            sleep 120
+            newest="$(git ls-remote origin refs/heads/main | cut -f1)" || newest=""
+            if [ -n "$newest" ] && [ "$newest" != "$GITHUB_SHA" ]; then light=superseded; fi
+          fi
+          echo "light=$light" >> "$GITHUB_OUTPUT"
+
       - name: Scope this change
         id: scope
-        run: node scripts/ci-scope.mjs --event "$GITHUB_EVENT_NAME" --base HEAD^1 --head HEAD --github-output --summary --format text
+        env:
+          LIGHT: ${{ steps.light.outputs.light }}
+        run: node scripts/ci-scope.mjs --event "$GITHUB_EVENT_NAME" --light "$LIGHT" --base HEAD^1 --head HEAD --github-output --summary --format text
 
   # Every leg of every selected job (LEG_PLAN and JOB_SHAPE in scripts/ci-scope.mjs), one matrix entry each; the check names are the
   # old job names (`lint (static)`, `render (tests 1/4)`, `core`). The entry says how the leg runs: `browser` legs run in the pinned
@@ -422,8 +447,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # The name is `verify` for a full run only (see "Light runs" above); without a scope result it is `verify`, and red.
   verify:
-    name: verify
+    name: ${{ needs.scope.outputs.verdict || 'verify' }}
     needs: [scope, check]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
@@ -458,7 +484,7 @@ jobs:
       # a `report main` job would be listed as skipped on every pull request. The reporter reads this job's status (the verdict
       # above, or a failed step before it), and it never fails verify (continue-on-error).
       - name: Open, update or close the main-red issue
-        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && (needs.scope.outputs.verdict || 'verify') == 'verify' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

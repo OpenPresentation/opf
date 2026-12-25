@@ -53,6 +53,10 @@ assert.equal(shadeColor('#2874A6', 'norm'), '#2874A6');
   const lines = strokeElements({ color: '#000000', width: 2, dash: 'dot', cap: 'flat', join: 'miter', miterLimit: 8, compound: 'single', align: 'center' }, 'M0 0H10V10H0Z', 'x',
     { box: { x: 0, y: 0, width: 10, height: 10 }, closed: true, helpers: { tag: (name, attrs, children = '') => `<${name} ${Object.entries(attrs).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}="${v}"`).join(' ')}>${children}</${name}>`, resolveColorRef: (value, fallback) => value ?? fallback, colors: { border: '#888888' } } });
   assert.match(lines.elements, /stroke-dasharray="2 6"/);
+  // #1559: each straight side is its own subpath, so the dashes start again at every corner; a curved outline stays one line.
+  assert.match(lines.elements, / d="M-1 0L10 0M10 -1L10 10M11 10L0 10M0 11L0 0"/);
+  const ellipse = svgOf([{ shape: 'ellipse', style: 'none', stroke: { color: 'accent2', width: 4, dash: 'dash' } }]);
+  assert.equal(ellipse.match(/<path[^>]* d="([^"]*)"[^>]*stroke-dasharray|<path[^>]*stroke-dasharray[^>]* d="([^"]*)"/).slice(1).find(Boolean).split('M').length - 1, 1, 'one dash pattern around an ellipse');
 }
 
 // Coincident authored stops make a hard edge without blending into the next regular sample.

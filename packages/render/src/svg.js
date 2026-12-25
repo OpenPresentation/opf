@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
@@ -485,7 +485,7 @@ function reportWeightSubstitutions(context, geometry, textMeasurement) {
     for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (fragment.kind !== "tab" && fragment.style?.requestedWeight !== undefined) styles.push(fragment.style);
   };
   for (const item of geometry.items ?? []) visit(item.textStyle, item.text);
-  for (const entry of geometry.overlayShapes ?? []) visit(entry.textStyle, entry.text);
+  for (const entry of [...geometry.decoration ?? [], ...geometry.overlayShapes ?? []]) visit(entry.textStyle, entry.text);
   context.weightDiagnostics ??= new Set();
   for (const style of styles) {
     const family = style.sourceFontFamily ?? style.fontFamily, weight = style.requestedWeight, key = `${family} ${weight}`;
@@ -526,6 +526,12 @@ function reportLanguageDiagnostic(context, diagnostic) {
  * so a bundled face that has them draws those characters. The PPTX still names the chosen font.
  */
 function reportGlyphFallback(context, note) {
+  // #1530: a space the face lacks (U+202F in a date or a grouped number) draws nothing, so there is nothing to tell the author.
+  if (!Array.isArray(note.codes)) {
+    const characters = [...note.characters].filter(character => !/^\p{Zs}$/u.test(character));
+    if (!characters.length) return;
+    note = { ...note, characters };
+  }
   context.glyphFallbackDiagnostics ??= new Set();
   const key = `${note.fontFamily}\u0000${note.fallbackFamily}\u0000${note.placeholder ?? ""}\u0000${note.path ?? ""}`;
   if (context.glyphFallbackDiagnostics.has(key)) return;
@@ -811,6 +817,10 @@ function renderResolvedSlide(resolved, slideIndex, options) {
   const title = (Array.isArray(bound.slide.title) ? flattenText(bound.slide.title) : bound.slide.title) ?? resolved.presentation.name ?? `Slide ${slideIndex + 1}`;
   let content = [
     renderBackground(bound, width, height, options),
+    // opf#1783: core's automatic scrims over a gradient no chart text reads on.
+    ...(bound.geometry.backgroundScrims ?? []).map((scrim, index) => renderPictureScrim(scrim, index, bound, options)),
+    // FR-26: design.decoration, on the background and below everything else.
+    renderDecoration(bound, options),
     renderBranding(bound, resolved.presentation, width, height, options),
     // SH-04: the back layer of the overlay, above the background and the watermark, below the content and the furniture.
     renderOverlayShapes(bound, options, "back"),
@@ -1094,7 +1104,9 @@ function renderSteps(bound, options, layer = 'back', framed) {
   const steps = bound.geometry.steps;
   if (!steps?.length) return '';
   const onFrames = layer === 'back' ? stepFrames(bound) : undefined;
-  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, family = fontStack(bound.design.fonts.body, schemeType(bound, bound.design.fonts.body));
+  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, type = schemeType(bound, bound.design.fonts.body);
+  // The numerals are bold: a family the font policy keeps by name for its weights (Calibri, Aptos) resolves to the face drawn for 700, as the text beside them does.
+  const family = fontStack(resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 700, path: bound.path }, options.textMeasurement).fontFamily, type);
   return steps.flatMap((step, sequence) => {
     if (layer === 'framed' && sequence !== framed) return [];
     const parts = [];
@@ -1216,7 +1228,28 @@ function renderOverlayShapes(bound, options, layer) {
   const overlay = bound.geometry.overlayShapes?.filter(entry => (entry.kind === "shape" && entry.layer === "back" ? "back" : "front") === layer);
   if (!overlay?.length) return "";
   // FR-12: an overlay shape's icon (entry.shapeIcon) over the shape and its text, as the export groups them.
-  return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "")).join("\n");
+  return overlay.map(entry => renderOverlayEntry(entry, bound, options)).join("\n");
+}
+function renderOverlayEntry(entry, bound, options) {
+  return entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : entry.picture ? renderOverlayPicture(entry, bound, options) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "");
+}
+// FR-26: the shapes and pictures behind every slide (core's geometry.decoration). They are the slide's look, not its content: a reader skips
+// them unless an entry has alt text, and with trace they name themselves in data-opf-decoration, so an editor's click finds the content.
+function renderDecoration(bound, options) {
+  const entries = bound.geometry.decoration;
+  if (!entries?.length) return "";
+  const plain = { ...options, trace: false };
+  return entries.map(entry => {
+    const drawn = renderOverlayEntry(entry, bound, plain);
+    return drawn && tag("g", { ...(entry.payload.alt === undefined && !entry.text ? HIDDEN : {}), ...(options.trace ? { "data-opf-decoration": entry.path } : {}) }, drawn);
+  }).join("");
+}
+// FR-24: an overlay picture: the image block's drawing in the placed frame. Its own alt (or decorative) names it, else the image's.
+function renderOverlayPicture(entry, bound, options) {
+  if (entry.payload.hidden) return "";
+  const {alt, decorative} = entry.payload;
+  const picture = renderImageBlock(entry.picture, bound, {...options, ...(decorative ? {imageDecorative: true} : {}), ...(alt !== undefined ? {imageAlt: alt} : {})});
+  return options.trace ? tag("g", traceAttrs(options, entry.path), picture) : picture;
 }
 // LH-130: the short accent rule core sets above a cover's or section's title (geometry.titleRule), filled in the tag's color (tagFill), as
 // the PPTX export draws it. With trace it names the title it stands for in data-opf-title-rule, not data-opf-path: it is the layout's
@@ -1277,7 +1310,7 @@ function renderSlideContent(bound, width, height, options) {
   // FR-20 (release lead, 2026-12-19): a chart on the slide itself stands on every color of the slide background (core slideChartBackdrop):
   // its text reads on all of them (core chartTextColor) and adjust shades its authored colors against all of them, or keeps them as written on
   // a picture without a whole-frame scrim, as the PPTX export and the validator do (core chartItemBackdrop).
-  const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:backdrop}; };
+  const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:chartTextBackdrop(item,backdrop,bound.geometry.backgroundScrims??bound.geometry.backgroundImage?.scrims)}; };
   const slideChartText=slideChartBackdrop(slideChartPaint(bound));
   let surfacesDrawn=0;
   const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
@@ -1438,7 +1471,7 @@ function listEntriesSvg(item, fit, bound, options) {
   for(const entry of fit.listEntries){
     // FR-12: a number's chip (entry.numberChip, numbering[].chip) under its number.
     if(entry.numberChip)children.push(chipSvg(entry.numberChip,entry.numberChip.colors.chip.hex));
-    if(entry.marker.none){/* design.list.bullet: none draws no marker */}
+    if(entry.marker.none||(!entry.marker.number&&!bullet&&blankEntry(entry))){/* design.list.bullet: none draws no marker, and a blank entry has no bullet, as in PowerPoint */}
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
     // DD-29 (opf#1636): a bullet character its face lacks is drawn in the face the engines pick for it (scriptFonts.bulletFace), the one the
     // PPTX writes as a:buFont, never in a face the rasterizer or browser would pick itself.
@@ -1462,6 +1495,7 @@ function listEntriesSvg(item, fit, bound, options) {
   return children;
 }
 
+const blankEntry = entry => !entry.description && !entry.icon && entry.text.richLines.every(line => line.fragments.every(fragment => !/\S/u.test(fragment.text)));
 // A numbered list's marker (numbering) draws the number with the weight and slant core measured it at: PowerPoint draws an
 // auto-number in the first run's character formatting. Bullet markers carry no such attributes.
 function numberMarkerStyle(marker) {
@@ -1518,8 +1552,9 @@ const HIDDEN = Object.freeze({ "aria-hidden": "true" });
 function imageAccessibility(asset, options) {
   // An empty alt marks the picture decorative (FA-30), as it does a chart; a picture that is only furniture (a header or footer
   // logo repeated on every slide) is decorative unless the author named it.
-  if (options.imageDecorative || asset.alt === "" || (options.imageUnlabeled && asset.alt === undefined)) return HIDDEN;
-  return { role: "img", "aria-label": asset.alt ?? options.imageLabel ?? "Image" };
+  const alt = options.imageAlt ?? asset.alt;
+  if (options.imageDecorative || alt === "" || (options.imageUnlabeled && alt === undefined)) return HIDDEN;
+  return { role: "img", "aria-label": alt ?? options.imageLabel ?? "Image" };
 }
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -2209,7 +2244,7 @@ function renderDiagram(item, box, bound, options) {
     const message = loading ? label : diagram?.issue ? `Diagram unavailable: ${diagram.issue.message}` : "Diagram unavailable";
     return tag("g", { ...traceAttrs(options, item.path), "data-opf-diagram-status": loading ? "loading" : "unresolved", role: "img", "aria-label": message }, [
       tag("rect", { x: area.x, y: area.y, width: area.width, height: area.height, fill: "none", stroke: bound.design.roles.neutrals.border.hex, "stroke-width": scale, "stroke-dasharray": `${4 * scale} ${3 * scale}` }),
-      tag("text", { x: area.x + area.width / 2, y: area.y + area.height / 2, "text-anchor": "middle", "dominant-baseline": "middle", "font-family": fontStack(bound.design.fonts.body), "font-size": 20 * scale, fill: bound.design.colors.mutedText }, label),
+      tag("text", { x: area.x + area.width / 2, y: area.y + area.height / 2, "text-anchor": "middle", "dominant-baseline": "middle", "font-family": fontStack(resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 400, path: item.path }, options.textMeasurement).fontFamily), "font-size": 20 * scale, fill: bound.design.colors.mutedText }, label),
     ].join("\n"));
   }
   const painted = paintDiagramGroup(diagram, slideDiagramPalette(item, bound), diagram.box);

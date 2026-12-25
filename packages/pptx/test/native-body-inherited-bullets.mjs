@@ -102,7 +102,8 @@ await noList(changed(shape => shape.replace('<p:ph type="body" idx="1"/>', '<p:p
 await noList(changed(undefined, parts => {const path = 'ppt/slides/_rels/slide17.xml.rels'; parts[path] = strToU8(strFromU8(parts[path]).replace(/<Relationship\b[^>]*Type="[^"]*\/slideLayout"[^>]*\/>/, ''));}));
 await noList(changed(undefined, parts => {const path = 'ppt/slideLayouts/_rels/slideLayout33.xml.rels'; parts[path] = strToU8(strFromU8(parts[path]).replace(/<Relationship\b[^>]*Type="[^"]*\/slideMaster"[^>]*\/>/, ''));}));
 await noList(changed(undefined, parts => {delete parts[master];}));
-await noList(changed(undefined, parts => {parts[master] = strToU8(strFromU8(parts[master]).replace('<p:ph type="body" idx="1"/>', '<p:ph type="body" idx="999"/>'));}));
+// PowerPoint finds the master's body by its type, whatever its index.
+assert.equal(entries((await read(changed(undefined, parts => {parts[master] = strToU8(strFromU8(parts[master]).replace('<p:ph type="body" idx="1"/>', '<p:ph type="body" idx="999"/>'));}))).deck).items.length, 3);
 await noList(changed(undefined, parts => {
   const path = 'ppt/slides/_rels/slide17.xml.rels', value = strFromU8(parts[path]);
   const relation = value.match(/<Relationship\b[^>]*Type="[^"]*\/slideLayout"[^>]*\/>/)[0];

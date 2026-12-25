@@ -12,7 +12,7 @@
 // them, as `ensureDiagrams` does for diagram types. Every icon is normalized to one form: path commands (M, L, C, Z only) in a
 // 24 x 24 viewBox, which the preview draws as SVG paths and the PPTX export as a native custom geometry. An SVG that is not one
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
-import { applyLuminance, colorContrast, normalizeHexColor, readableSchemeColor, type ResolvedColorRoles } from './color.js';
+import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, softTint, type ResolvedColorRoles } from './color.js';
 import { gridCells } from './grid-cells.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 
@@ -809,9 +809,9 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
  * color the author set (a chip's `fill` or `color`, an icon's `color` or a shape's text color): `ref` is the ColorRef as written,
  * which the export writes as the theme color it names where the theme holds it.
  */
-export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; lumMod?: number; lumOff?: number; ref?: unknown }
-/** LH-14: on a light slide the chip is the primary lightened to 20% of its luminance plus 80% (PowerPoint's "Lighter 80%"). */
-export const ICON_CHIP_TINT = { lumMod: 20000, lumOff: 80000 } as const;
+export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; satMod?: number; lumMod?: number; lumOff?: number; ref?: unknown }
+/** LH-14: on a light slide the chip is the primary mixed with 75% white (softTint): at 80% it fell within the noise of the card it stands on in most schemes. */
+export const ICON_CHIP_TINT = { lumMod: 25000, lumOff: 75000 } as const;
 /** The least contrast of an icon's glyph against its chip (WCAG 1.4.11, graphical objects). */
 export const ICON_MIN_CONTRAST = 3;
 
@@ -827,7 +827,7 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
     const readable = readableSchemeColor(primary, roles as ResolvedColorRoles);
     return { chip: { hex: primary, role: 'primary' }, glyph: { hex: readable.hex, role: readable.slot === 'bg1' ? 'bg1' : 'tx1' } };
   }
-  const chip: IconPaint = { hex: applyLuminance(primary, ICON_CHIP_TINT.lumMod, ICON_CHIP_TINT.lumOff), role: 'primary', ...ICON_CHIP_TINT };
+  const chip: IconPaint = { ...softTint(primary, ICON_CHIP_TINT.lumOff / 100000), role: 'primary' };
   const glyph: IconPaint = (colorContrast(primary, chip.hex) ?? 0) >= ICON_MIN_CONTRAST ? { hex: primary, role: 'primary' } : { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
   return { chip, glyph };
 }
@@ -884,7 +884,7 @@ export function chipColors(base: { chip: IconPaint; glyph: IconPaint }, chip: Ic
 /** FR-12 #1626: the least contrast of the number or glyph on a ground-aware chip (groundChipColors) against the chip (WCAG 1.4.3, text). */
 export const CHIP_TEXT_MIN_CONTRAST = 4.5;
 /**
- * FR-12 #1626: the colors of a solid chip whose default fill is the primary (a number chip, an icon chip drawn solid), measured against the
+ * FR-12 #1626: the colors of a solid chip whose default fill is the primary (an icon chip drawn solid, a number badge that cannot be soft), measured against the
  * ground it sits on (`ground`: the slide's background color, or the fill of the card it sits in). The default fill is the primary where it
  * reads ICON_MIN_CONTRAST (3:1) against the ground, else the ground's text color (the slide's text, or the scheme's light or dark where it
  * reads better there). The number or glyph is the primary where it reads CHIP_TEXT_MIN_CONTRAST (4.5:1) on the chip, else the scheme
@@ -906,6 +906,57 @@ export function groundChipColors(roles: Pick<ResolvedColorRoles, 'primary' | 'te
   if (color) return { chip: fill, glyph: color };
   if (contrast(primary.hex, fill.hex) >= CHIP_TEXT_MIN_CONTRAST) return { chip: fill, glyph: primary };
   return { chip: fill, glyph: best([background, text, ...scheme], fill.hex) };
+}
+/** #1698: the least contrast of a number badge's pale tint against a light ground, and of its tone against a dark one. */
+const BADGE_TINT_MIN = 1.2, BADGE_TONE_MIN = 1.9;
+/** #1698: the contrast against a dark ground that a number badge's tone aims for: it stands off the ground without shining. */
+const BADGE_TONE_TARGET = 2.4;
+/** #1698: the relative luminance above which a ground is light: it takes a pale tint (black reads 9:1 on it, white 2.3:1). */
+const BADGE_LIGHT_GROUND = 0.4;
+/** #1698: the most a badge's tint or tone is saturated (HSL): a vivid primary's would glow (a deep green's is neon mint). */
+const BADGE_TINT_SATURATION = 0.45, BADGE_TONE_SATURATION = 0.55;
+/**
+ * #1698: the default colors of a number badge (`numbering[].chip` without a `fill`), soft and matched to the ground it sits on (`ground`: the
+ * slide's background, or the fill of the card, group or region behind the list). On a light ground: a pale tint of the primary with the
+ * number in the primary, darkened where it does not read 4.5:1. On a dark one: the primary lightened or darkened to a tone a little
+ * lighter than the ground, with a light number; where no such tone holds a readable number (a ground of middle lightness), the pale tint. Where neither stands off the ground, the solid badge (groundChipColors). A tint or tone is the primary with a luminance
+ * and saturation transform, so it recolors with the theme; a vivid primary's is muted. The chip's own `fill` is kept as written and its own `color` too: where that color does not
+ * read on the soft fill, the badge is the solid one.
+ */
+export function numberBadgeColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, ground: string | undefined, chip: IconChipSpec | undefined, resolve: (reference: unknown) => string | undefined): { chip: IconPaint; glyph: IconPaint } {
+  const solid = groundChipColors(roles, ground, chip, resolve);
+  if (chip?.fill !== undefined && solid.chip.role === 'ref') return solid;
+  const contrast = (a: string, b: string) => colorContrast(a, b) ?? 0;
+  const primary = normalizeHexColor(roles.primary) ?? roles.primary;
+  const back = normalizeHexColor(ground) ?? normalizeHexColor(roles.background) ?? '#FFFFFF';
+  const own = chip?.color !== undefined && solid.glyph.role === 'ref' ? solid.glyph : undefined;
+  const reads = (glyph: IconPaint, fill: IconPaint) => contrast(glyph.hex, fill.hex) >= CHIP_TEXT_MIN_CONTRAST;
+  /** The primary at `mod` percent of its luminance plus `off` percent, no more saturated than `cap`. */
+  const shade = (mod: number, off = 0, cap = 1): IconPaint => {
+    const saturation = hexSaturation(primary) ?? 0;
+    const transforms = { ...(saturation > cap ? { satMod: Math.round(100 * cap / saturation) * 1000 } : {}), ...(mod !== 100 ? { lumMod: mod * 1000 } : {}), ...(off ? { lumOff: off * 1000 } : {}) };
+    return { hex: Object.keys(transforms).length ? applyHslTransforms(primary, transforms) : primary, role: 'primary', ...transforms };
+  };
+  const slots: IconPaint[] = [{ hex: normalizeHexColor(roles.background) ?? roles.background, role: 'bg1' }, { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' },
+    ...(['light1', 'dark1'] as const).flatMap(slot => { const hex = normalizeHexColor(resolve(slot)); return hex ? [{ hex, role: 'ref' as const, ref: slot }] : []; })];
+  const best = (fill: IconPaint) => slots.reduce((kept, next) => contrast(next.hex, fill.hex) > contrast(kept.hex, fill.hex) ? next : kept);
+  const tint = (least: number) => {
+    for (const off of [80, 75, 70, 65, 60, 50, 40]) {
+      const fill = shade(100 - off, off, BADGE_TINT_SATURATION);
+      if (contrast(fill.hex, back) < least) continue;
+      const glyph = own ?? [shade(100), shade(75), shade(50)].find(ink => reads(ink, fill)) ?? best(fill);
+      if (reads(glyph, fill)) return { chip: fill, glyph };
+    }
+    return undefined;
+  };
+  // Contrast with black is (luminance + .05) / .05.
+  if (contrast(back, '#000000') >= (BADGE_LIGHT_GROUND + .05) / .05) return tint(BADGE_TINT_MIN) ?? solid;
+  const tones = [100, 90, 80, 70, 60, 50, 40, 30].map(mod => shade(mod, 0, BADGE_TONE_SATURATION)).concat([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map(off => shade(100 - off, off, BADGE_TONE_SATURATION)));
+  const lighter = (a: string, b: string) => contrast(a, '#000000') > contrast(b, '#000000');
+  const tone = tones.map(fill => ({ chip: fill, glyph: own ?? best(fill), off: Math.abs(contrast(fill.hex, back) - BADGE_TONE_TARGET) }))
+    .filter(pair => lighter(pair.chip.hex, back) && lighter(pair.glyph.hex, pair.chip.hex) && contrast(pair.chip.hex, back) >= BADGE_TONE_MIN && reads(pair.glyph, pair.chip))
+    .reduce<{ chip: IconPaint; glyph: IconPaint; off: number } | undefined>((kept, next) => kept && kept.off <= next.off ? kept : next, undefined);
+  return tone ? { chip: tone.chip, glyph: tone.glyph } : tint(BADGE_TINT_MIN) ?? solid;
 }
 /**
  * FR-16: the color of a slide's heading mark (`slide.icon`), drawn with no chip: the primary where it reads ICON_MIN_CONTRAST against the

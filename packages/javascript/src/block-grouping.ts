@@ -88,6 +88,8 @@ type RootNode = BoundBlock & { value: Record<string, any> };
 
 /** LH-50: a label has at most this many words and characters. */
 export const EYEBROW_LABEL_WORDS = 3, EYEBROW_LABEL_CHARS = 32;
+/** The heading of a list, a paragraph or a card's content may be a longer label than one that stands alone ({@link isHeadingLabel}). */
+export const HEADING_LABEL_WORDS = 5;
 /** LH-50: the grouping kind of a paragraph that has a label as its eyebrow: it pairs with nothing (repeatedPairs, majorityKind). */
 export const EYEBROW_TEXT_KIND = 'text:eyebrow';
 const plainOf = (value: unknown): string | undefined => typeof value === 'string' ? value : Array.isArray(value) && value.every(run => typeof run === 'string' || (run && typeof run === 'object' && typeof (run as { text?: unknown }).text === 'string'))
@@ -98,6 +100,13 @@ const plainOf = (value: unknown): string | undefined => typeof value === 'string
  */
 export function isLabelText(value: unknown): boolean {
   return labelWithin(value, EYEBROW_LABEL_WORDS, EYEBROW_LABEL_CHARS);
+}
+/**
+ * A label that heads the content after it: as isLabelText, with up to HEADING_LABEL_WORDS words ("One bake a day"). A longer one whose colon
+ * has text after it ("Item 1: Persian number") says something of its own and stays text.
+ */
+export function isHeadingLabel(value: unknown): boolean {
+  return isLabelText(value) || (labelWithin(value, HEADING_LABEL_WORDS, EYEBROW_LABEL_CHARS) && !/:\s+\S|\uFF1A\s*\S/u.test(plainOf(value)!.trim()));
 }
 /** A one-line label of 2 to `chars` characters and at most `words` words, with no full stop at its end (isLabelText, rowLabel). */
 function labelWithin(value: unknown, words: number, chars: number): boolean {
@@ -115,13 +124,13 @@ export function rowLabel(value: unknown): boolean {
   return labelWithin(value, ROW_LABEL_WORDS, ROW_LABEL_CHARS);
 }
 /**
- * LH-50: a short label next to a longer text is that text's eyebrow: `label` reads as a label (isLabelText), and `text`, the paragraph right
+ * LH-50: a short label next to a longer text is that text's eyebrow: `label` reads as a heading label (isHeadingLabel), and `text`, the paragraph right
  * after it, is no label itself and at least PAIR_LENGTH_RATIO times as long. Claude Design draws such a label ("Signal", "Inputs") small,
  * in capitals, over the text it names, in the text's cell.
  */
 export function eyebrowLabel(label: unknown, text: unknown): boolean {
   const name = plainOf(label)?.trim(), body = plainOf(text)?.trim();
-  return !!name && !!body && isLabelText(name) && !isLabelText(body) && [...body].length >= PAIR_LENGTH_RATIO * [...name].length;
+  return !!name && !!body && isHeadingLabel(name) && !isLabelText(body) && [...body].length >= PAIR_LENGTH_RATIO * [...name].length;
 }
 
 /** A grouping node of a root node of the binding. */

@@ -21,6 +21,12 @@
 // template or logo reference) into `shared`, keyed by slot, with `on: 'master' | 'layout'`; importers before 0.18,
 // which read only slide shapes, ignore `shared` and read the rest of the slide's furniture as before.
 
+//
+// Decoration (FR-26). The shapes and pictures of `design.decoration` stand behind every slide, so they always move: to the master when every
+// slide that shows anything of the master has the same ones, else to a layout. The list moves whole (its order is its paint order), below
+// the furniture, and its shapes keep their own tags, so import reads them as it reads any other master's drawings. It stays on a slide
+// whose background is a picture shape, which would cover the master, or whose decoration is not made of plain shapes and pictures.
+
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 
 const dec = new TextDecoder('utf-8', {fatal: true}), enc = new TextEncoder();
@@ -28,7 +34,7 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const TAGS_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.tags+xml';
 const LAYOUT_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml';
 const NS = 'http://schemas.openxmlformats.org/presentationml/2006/main';
-const TAG = 'OPF_FURNITURE_V1';
+const TAG = 'OPF_FURNITURE_V1', DECORATION = 'decoration.all.shapes';
 
 const relsOf = path => path.replace(/([^/]+)$/, '_rels/$1.rels');
 const attribute = (xml, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(xml)?.[1];
@@ -100,7 +106,10 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
     const xml = read(slide.path), layout = related(slide.path, 'slideLayout'), master = layout && related(layout, 'slideMaster');
     if (!layout || !master) continue;
     const elements = new Map(shapeElements(xml).map(element => [element.name, element]));
-    const furnitureNames = new Set(slide.parts.flatMap(part => part.names));
+    const decoration = slide.decoration ?? [], first = xml.search(/<p:(?:sp|pic|grpSp|graphicFrame|cxnSp|contentPart)>|<mc:AlternateContent\b/);
+    const plain = new Map(shapeElements(xml.replace(/<p:grpSp>[\s\S]*<\/p:grpSp>/g, '')).map(element => [element.name, element]));
+    const decorationLifts = decoration.length > 0 && decoration.every(name => plain.has(name)) && xml.indexOf(plain.get(decoration[0]).xml) === first;
+    const furnitureNames = new Set([...slide.parts.flatMap(part => part.names), ...(decorationLifts ? decoration : [])]);
     // Every other shape's frame: furniture under any of them keeps its paint order on the slide.
     let others = xml;
     for (const element of shapeElements(xml)) if (furnitureNames.has(element.name)) others = others.replace(element.xml, '');
@@ -113,6 +122,14 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
       return rel ? `${rel.type}|${rel.external ? `external:${rel.target}` : resolvePart(slide.path, rel.target)}` : `missing:${id}`;
     };
     const candidates = new Map(), pinned = new Set();
+    // Drawn content and box: the shape XML without its object id, name and tags, relationship ids read as their targets.
+    const signatureOf = shapes => shapes.map(shape => shape.xml.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '')
+      .replace(/(<p:cNvPr\b[^>]*?)\s(?:id|name)="[^"]*"/g, '$1').replace(/(<p:cNvPr\b[^>]*?)\s(?:id|name)="[^"]*"/g, '$1')
+      .replace(RELATIONSHIP_ATTRIBUTE, (match, kind, id) => `r:${kind}="${relationOf(id)}"`)).join('\n');
+    if (decorationLifts) {
+      const shapes = decoration.map(name => plain.get(name));
+      candidates.set(DECORATION, {slot: DECORATION, signature: signatureOf(shapes), part: {kind: 'decoration'}, shapes});
+    }
     for (const part of slide.parts) {
       if (part.native || !part.names.length) continue;
       const shapes = part.names.map(name => elements.get(name));
@@ -120,10 +137,7 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
       if (shapes.some(shape => /<a:fld\b/.test(shape.xml))) continue;
       const box = bounds(shapes.map(shape => shape.xml).join(''));
       if (!box) continue;
-      // Drawn content and box: the shape XML without its object id, name and tags, relationship ids read as their targets.
-      const signature = shapes.map(shape => shape.xml.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '')
-        .replace(/(<p:cNvPr\b[^>]*?)\s(?:id|name)="[^"]*"/g, '$1').replace(/(<p:cNvPr\b[^>]*?)\s(?:id|name)="[^"]*"/g, '$1')
-        .replace(RELATIONSHIP_ATTRIBUTE, (match, kind, id) => `r:${kind}="${relationOf(id)}"`)).join('\n');
+      const signature = signatureOf(shapes);
       const slot = `${part.kind}.${part.zone}.${part.field}`;
       candidates.set(slot, {slot, signature, part, shapes, box});
       if (occupied.some(frame => overlaps(frame, box))) pinned.add(slot);
@@ -155,8 +169,8 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
     const layouts = new Map();
     for (const plan of group) {
       const showsMaster = plan.candidates.size ? common.every(slot => free(plan, slot)) : !common.length;
-      const extras = [...plan.candidates.keys()].filter(slot => free(plan, slot) && (showsMaster ? !common.includes(slot) && counts.get(id(slot, value(plan, slot))) >= 2
-        : common.includes(slot) || counts.get(id(slot, value(plan, slot))) >= 2)).sort();
+      const repeats = slot => slot === DECORATION || counts.get(id(slot, value(plan, slot))) >= 2;
+      const extras = [...plan.candidates.keys()].filter(slot => free(plan, slot) && (showsMaster ? !common.includes(slot) && repeats(slot) : common.includes(slot) || repeats(slot))).sort();
       const key = `${plan.layout}\u0002${showsMaster ? 1 : 0}\u0001${extras.map(slot => id(slot, value(plan, slot))).join('\u0001')}`;
       plan.extras = extras;
       plan.lifted = new Map([...(showsMaster ? common.map(slot => [slot, 'master']) : []), ...extras.map(slot => [slot, 'layout'])]);
@@ -208,16 +222,18 @@ export function liftMasterFurniture(output, slides, report = () => {}) {
       });
       const tagRel = tagId && rels(plan.slide.path).find(item => item.id === tagId);
       if (tagRel) {
-        const source = resolvePart(plan.slide.path, tagRel.target), record = decodeTextTag(read(source).match(/\bval="([^"]*)"/)[1]);
-        const {group, part, ...rest} = record;
-        const path = tagPart(++tagNumber);
-        output[path] = [enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:tagLst xmlns:p="${NS}"><p:tag name="${TAG}" val="${encodeTextTag({...rest, slot})}"/></p:tagLst>`), options];
+        const source = resolvePart(plan.slide.path, tagRel.target), path = tagPart(++tagNumber);
+        if (slot === DECORATION) output[path] = [output[source][0], options];
+        else {
+          const {group, part, ...rest} = decodeTextTag(read(source).match(/\bval="([^"]*)"/)[1]);
+          output[path] = [enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:tagLst xmlns:p="${NS}"><p:tag name="${TAG}" val="${encodeTextTag({...rest, slot})}"/></p:tagLst>`), options];
+        }
         types = types.replace('</Types>', `<Override PartName="/${path}" ContentType="${TAGS_TYPE}"/></Types>`);
         const result = relationshipId(relsXml, `${REL}/tags`, relativeTarget(target, path), false);
         relsXml = result.relsXml;
         copy = copy.replace(/<p:nvPr\s*\/>/, '<p:nvPr></p:nvPr>').replace('</p:nvPr>', `<p:custDataLst><p:tags r:id="${result.rid}"/></p:custDataLst></p:nvPr>`);
       }
-      const name = `OPF furniture ${slot.replace(/\./g, ' ')}${candidate.part.type === 'text' ? ` line ${line}` : ''}`;
+      const name = slot === DECORATION ? `OPF decoration ${line}` : `OPF furniture ${slot.replace(/\./g, ' ')}${candidate.part.type === 'text' ? ` line ${line}` : ''}`;
       return copy.replace(/(<p:cNvPr\b[^>]*?\bid=")\d+(")/, `$1${nextId++}$2`).replace(/(<p:cNvPr\b[^>]*?\bname=")[^"]*(")/, `$1${escapeAttribute(name)}$2`);
     });
     const end = xml.lastIndexOf('</p:spTree>');
@@ -310,7 +326,7 @@ function layoutsFor(assignments, plan) {
 // remaining parts are renumbered in the slide's own shape tags, so an importer that does not know `shared` reads the slide as it is.
 function moveManifestEntries(output, plan, read, write) {
   const path = `ppt/tags/opfFurnitureSlide${plan.slideIndex}.xml`;
-  if (!Object.hasOwn(output, path) || !plan.lifted.size) return;
+  if (!Object.hasOwn(output, path) || ![...plan.lifted.keys()].some(slot => slot !== DECORATION)) return;
   const manifest = decodeTextTag(read(path).match(/\bval="([^"]*)"/)[1]);
   const shared = {}, keep = [], renumber = new Map();
   for (const [index, part] of manifest.parts.entries()) {

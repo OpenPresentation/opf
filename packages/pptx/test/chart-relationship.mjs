@@ -1,7 +1,7 @@
 // 0.38 chart types bubble, scatter-straight-lines and scatter-straight-lines-with-markers in the PPTX export and import, on the public lookalike
 // deck examples/technical/relationship-charts.opf.json (invented data in the shape of the chart designer's relationship slides).
 //
-// Asserts the native construct (c:bubbleChart with bubbleScale 55 and sizeRepresents area; c:scatterChart lineMarker with a 2pt
+// Asserts the native construct (c:bubbleChart with a bubbleScale (test/bubble-scale.mjs) and sizeRepresents area; c:scatterChart lineMarker with a 2pt
 // round line and 12pt markers; scatter-straight-lines with no markers), the bubble transparency (story 80%, context 55%), that
 // dataLabels.marks 'highlighted' writes per-point category labels for the highlighted points only and in the accent (and deletes a
 // plain scatter's other labels), that the round trip restores type, data, highlight and dataLabels from the data record, and that a
@@ -32,7 +32,7 @@ assert.equal(xml.length, 5, 'one chart part per chart');
 for (const part of xml.slice(0, 2)) {
   assert.match(part, /<c:bubbleChart>/, 'bubble exports as c:bubbleChart');
   assert.doesNotMatch(part, /<c:scatterChart>/, 'bubble is not a scatter chart');
-  assert.match(part, /<c:bubbleScale val="55"\/><c:showNegBubbles val="0"\/><c:sizeRepresents val="area"\/><c:axId /, 'bubbleScale, showNegBubbles and sizeRepresents in schema order before the axes');
+  assert.match(part, /<c:bubbleScale val="\d+"\/><c:showNegBubbles val="0"\/><c:sizeRepresents val="area"\/><c:axId /, 'bubbleScale, showNegBubbles and sizeRepresents in schema order before the axes');
   assert.match(part, /<c:bubbleSize>/, 'the size column is written');
   assert.match(part, /<a:alpha val="55000"\/>/, 'context bubbles are 55% opaque');
   assert.match(part, /<a:alpha val="80000"\/>/, 'story bubbles are 80% opaque');

@@ -55,7 +55,8 @@ const rtl = await read(deck('ar')), ltr = await read(deck('en'));
   assert.equal(right(first), right(last));
   assert.ok(Number(attribute(nested.pPr, 'marL')) > Number(attribute(first.pPr, 'marL')), 'a nested level steps in from the right');
   const ltrList = shapes(ltr.xml, 1).slice(1);
-  assert.ok(ltrList.every(entry => attribute(entry.pPr, 'rtl') === undefined && attribute(entry.pPr, 'algn') === 'l'), 'a left-to-right deck writes no direction and left alignment');
+  assert.ok(ltrList.every(entry => attribute(entry.pPr, 'rtl') !== '1' && attribute(entry.pPr, 'algn') === 'l'), 'a left-to-right deck keeps its direction and left alignment');
+  assert.ok(ltrList.some(entry => attribute(entry.pPr, 'rtl') === '0'), 'and states it for an Arabic item, whose direction PowerPoint would guess (opf#1672)');
 }
 
 // Regions mirror.
@@ -130,8 +131,9 @@ const rtl = await read(deck('ar')), ltr = await read(deck('en'));
   // Text content is preserved exactly.
   const joined = nested.runs.map(run => run.text).join('');
   assert.equal(joined, 'العنصر الثاني: v2.0 و PowerPoint 365');
-  // A left-to-right deck keeps its runs.
-  assert.ok(shapes(ltr.xml, 1).every(shape => shape.runs.length <= 1));
+  // In a left-to-right deck the Arabic phrases are the runs of their own (opf#1672), and the text is the same after the
+  // left-to-right mark that keeps a line starting with Arabic from turning around in Keynote; the import leaves the mark out.
+  assert.deepEqual(shapes(ltr.xml, 1).map(shape => shape.runs.map(run => run.text).join('')).filter(text => text.includes('v2.0')), ['\u200E' + joined]);
 }
 
 // Master default levels start right-to-left and start at the right edge.

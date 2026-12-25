@@ -1,7 +1,8 @@
 import type { ErrorObject, ValidateFunction } from "ajv/dist/2020.js";
 
-import type { Catalog } from "./catalog-refs.js";
+import { resolveReference, type Catalog } from "./catalog-refs.js";
 import { catalogSchemaNames, type CatalogRecordKind } from "./catalog-schemas.js";
+import { resolveDesignHints, type ResolvedDesignHints } from "./design-hints.js";
 import { resolveDesignRecords } from "./design-records.js";
 import { chartOptionTarget, resolveChartOptions } from "./chart-options.js";
 import { credentialInSrc, dataSourceDiagnostics, provenanceDiagnostics } from "./data-source-checks.js";
@@ -14,7 +15,7 @@ import { annotationIssues } from "./annotation-validation.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
 import { BLOCK_SIZE_KEY } from "./block-size.js";
-import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
+import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, decorationIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
 import { diagramHighlightNameIssues } from "./diagram.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
@@ -223,13 +224,17 @@ function resolveValidator(schemaOrKind: SchemaOrKind): {
 // SlideDesign is Design plus `not: { required: ["dimensions"] }` (schemaPath "…/allOf/1/not" on a design object); Ajv says "must NOT be valid".
 const slideDimensionsSchemaPath = /\/allOf\/1\/not$/;
 const designInstancePath = /\/design$/;
+// FR-26: DecorationShape is OverlayShape plus a `not` of the keys that only mean something on one slide.
+const decorationInstancePath = /\/design\/decoration\/\d+$/;
 function toIssue(error: UnionError): ValidationIssue {
   const slideDimensions = error.keyword === "not" && slideDimensionsSchemaPath.test(error.schemaPath) && designInstancePath.test(error.instancePath);
   const issue: ValidationIssue = {
     path: error.instancePath || "/",
     message: slideDimensions
       ? "a slide's design cannot set 'dimensions': a PPTX has one slide size, so set design.dimensions on the deck (or its theme)"
-      : error.message ?? "failed validation",
+      : error.keyword === "not" && decorationInstancePath.test(error.instancePath)
+        ? "an entry of design.decoration takes no 'connector', 'at', 'layer' or 'id': its shapes are drawn behind every slide, so put such an entry in the 'shapes' of one slide"
+        : error.message ?? "failed validation",
     keyword: error.keyword,
     schemaPath: error.schemaPath,
     params: error.params as Record<string, unknown>,
@@ -363,7 +368,8 @@ function validateContentPayload(
   // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
   // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
   // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
-  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect).
+  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect); those of a card
+  // that takes its shape from design.card are checked against that shape (cardCornerWarnings).
   if (hasOwn(value, "surface") && !options.slideRoot) {
     const surface = value.surface, at = pathFor(path, "surface");
     const ignored = (reason: string, why: string) => issues.push(semanticIssue(at, `surface is not drawn: ${why}`, { code: "surface-ignored", reason }));
@@ -373,7 +379,7 @@ function validateContentPayload(
     if (isRecord(surface)) {
       if (hasOwn(surface, "opacity") && (surface.fill === "none" || (!hasOwn(surface, "fill") && !hasOwn(surface, "variant") && !hasOwn(surface, "preset"))))
         issues.push(semanticIssue(pathFor(at, "opacity"), surface.fill === "none" ? "opacity changes nothing: it is the opacity of the surface's fill, and this surface's fill is 'none'" : "opacity changes nothing: it is the opacity of the surface's fill, and this surface has none (no fill, variant or preset)", { code: "surface-ignored", reason: "opacity" }));
-      const frame = { shape: typeof surface.shape === "string" ? surface.shape : "roundRect", ...(surface.adjust !== undefined ? { adjust: surface.adjust } : {}) };
+      const frame = { shape: typeof surface.shape === "string" ? surface.shape : "roundRect", ...(surface.adjust !== undefined && !cardTakesShape(surface) ? { adjust: surface.adjust } : {}) };
       for (const issue of shapeIssues(frame, (...keys) => keys.reduce((point, key) => pathFor(point, key), at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
     }
   }
@@ -598,6 +604,23 @@ function deckMetadataIssues(value: Record<string, unknown>): ValidationIssue[] {
   return issues;
 }
 
+// FR-26: the shapes of a design's `decoration`, checked as a slide's shapes are (shape adjusts and links, one placement, picture keys).
+function decorationSemanticIssues(design: unknown, path: string, canvas?: {width: number; height: number; rtl: boolean}): ValidationIssue[] {
+  if (!isRecord(design) || !Array.isArray(design.decoration)) return [];
+  const at = `${path}/decoration`;
+  return [
+    ...design.decoration.flatMap((entry, index) => isRecord(entry) ? shapeIssues(entry, (...keys) => keys.reduce((point, key) => pathFor(point, key), `${at}/${index}`)) : []),
+    ...decorationIssues(design.decoration, at, canvas),
+  ].map(issue => semanticIssue(issue.path, issue.message, { ...(issue.code ? { code: issue.code } : {}), ...issue.params }));
+}
+
+// The layout and theme records a document embeds, with the path of each record's design.
+function* embeddedDesigns(value: Record<string, unknown>): Generator<[unknown, string]> {
+  for (const [name, groups] of Object.entries(isRecord(value.catalogs) ? value.catalogs : {}))
+    for (const kind of ["layouts", "themes"]) for (const [id, entry] of Object.entries(isRecord(groups) && isRecord(groups[kind]) ? groups[kind] : {}))
+      if (isRecord(entry)) yield [entry.design, ["catalogs", name, kind, id, "design"].reduce(pathFor, "")];
+}
+
 function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[], slideLinks?: false | readonly string[]): ValidationIssue[] {
   if (!isRecord(value) || !Array.isArray(value.slides)) {
     return [];
@@ -633,6 +656,12 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
     const canvas = deckCanvas();
     return canvas ? {...canvas, rtl: resolveSlideDirection(value, index) === 'rtl'} : undefined;
   };
+  const canvasForDecoration = (design: unknown, index?: number) => {
+    const canvas = isRecord(design) && Array.isArray(design.decoration) && design.decoration.length ? deckCanvas() : undefined;
+    return canvas ? {...canvas, rtl: index !== undefined && resolveSlideDirection(value, index) === 'rtl'} : undefined;
+  };
+  issues.push(...decorationSemanticIssues(value.design, "/design", canvasForDecoration(value.design)));
+  for (const [design, path] of embeddedDesigns(value)) issues.push(...decorationSemanticIssues(design, path, canvasForDecoration(design)));
   const hasCallouts = (node: unknown, depth = 0): boolean => isRecord(node) && depth <= 34 && Object.entries(node).some(([key, entry]) => key === 'callouts' ? Array.isArray(entry) && entry.length > 0 : key === 'image' || key === 'blocks' ? (Array.isArray(entry) ? entry.some(item => hasCallouts(item, depth + 1)) : hasCallouts(entry, depth + 1)) : false);
   value.slides.forEach((slide, index) => {
     if (isRecord(slide)) {
@@ -671,6 +700,7 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
         if (checked) for (const issue of shapeIssues(checked, (...keys) => keys.reduce((at, key) => pathFor(at, key), entryPath))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
       });
       for (const issue of overlayIssues(slide, slidePath, value, canvasForOverlays(slide, index))) issues.push(semanticIssue(issue.path, issue.message, { ...(issue.code ? { code: issue.code } : {}), ...issue.params }));
+      issues.push(...decorationSemanticIssues(slide.design, `${slidePath}/design`, canvasForDecoration(slide.design, index)));
       issues.push(...enUkIssues(slide.language, `${slidePath}/language`));
       issues.push(...validateSlideRoot(slide, slidePath, hasCallouts(slide) ? deckCanvas() : undefined), ...validateSlideCells(slide, slidePath));
       const payloadTableIssues = (payload: Record<string, unknown>, path: string): void => {
@@ -1086,6 +1116,64 @@ function runAlignWarnings(root: unknown): ValidationIssue[] {
   return issues;
 }
 
+function slideDesignHints(document: Record<string, unknown>, slide: Record<string, unknown>, index: number, catalogs: readonly Catalog[] | undefined): ResolvedDesignHints {
+  const options = { catalogs: catalogs ?? [] };
+  return resolveDesignHints({
+    slide,
+    layout: typeof slide.layout === "string" ? resolveReference(document, "layouts", slide.layout, options)?.record : undefined,
+    theme: resolveDesignRecords(document, index, options).theme,
+    presentation: document,
+    slideIndex: index,
+  });
+}
+
+/** Whether a surface object is a card with no shape of its own, so design.card's shape is the one it is drawn with (surfacePresetStyle). */
+const cardTakesShape = (surface: Record<string, unknown>): boolean => surface.preset === "card" && typeof surface.shape !== "string";
+
+/** Where a design source writes the card's shape, as the messages name it. */
+const cardShapeLevels = { slide: "the slide's design.card", layout: "the slide's layout record", deck: "the deck's design.card", theme: "the theme" } as const;
+
+/**
+ * A card corner written at one level of the design under a shape written at another: the schema sees each object on its own, so only the
+ * resolved card shows that a `radius` rounds nothing (it applies to the rounded box alone, opf/surface-ignored) or that an `adjust` value
+ * is not one the shape has (opf/shape-adjust-unknown, opf/shape-adjust-range). It reads the slide's design.card, the deck's where the deck's
+ * corner is the one drawn, and the `preset: "card"` surfaces of the slide's blocks. Two things are choices, not conflicts, and are not reported: a
+ * corner that a nearer level's shape or corner replaces, and one a layout record or a theme writes.
+ */
+function cardCornerWarnings(document: Record<string, unknown>, slide: Record<string, unknown>, index: number, hints: () => ResolvedDesignHints): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const cardOf = (owner: Record<string, unknown>) => isRecord(owner.design) && isRecord(owner.design.card) ? owner.design.card : undefined;
+  const check = (corner: Record<string, unknown>, at: string): void => {
+    const shape = hints().card?.shape;
+    const known = typeof shape === "string" ? shape : "roundRect";
+    if (corner.radius !== undefined && known !== "roundRect") {
+      const source = hints().sources["card.shape"] as keyof typeof cardShapeLevels;
+      issues.push(semanticIssue(pathFor(at, "radius"), `radius changes nothing: it rounds the corners of a roundRect card, and this card's shape is ${known} (set by ${cardShapeLevels[source]})`, { code: "surface-ignored", reason: "radius", shape: known, source }));
+    }
+    if (corner.adjust !== undefined)
+      for (const issue of shapeIssues({ shape: known, adjust: corner.adjust }, (...keys) => keys.reduce(pathFor, at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
+  };
+  const own = cardOf(slide), shared = cardOf(document);
+  const hasCorner = (card: Record<string, unknown> | undefined): card is Record<string, unknown> => card !== undefined && (card.radius !== undefined || card.adjust !== undefined);
+  if (hasCorner(own)) check(own, `/slides/${index}/design/card`);
+  // The deck's corner is drawn where no nearer level writes one or a shape; then its shape is the deck's own or the theme's.
+  else if (hasCorner(shared)) {
+    const { sources } = hints();
+    const nearer = (field: "card.shape" | "card.radius" | "card.adjust") => sources[field] === "slide" || sources[field] === "layout";
+    if (!nearer("card.shape") && !nearer("card.radius") && !nearer("card.adjust")) check(shared, "/design/card");
+  }
+  // Nothing on the emphasis surface takes a surface of its own, and a shape or a placed block draws none: opf/surface-ignored already says so.
+  const emphasized: string[] = [];
+  visitContentPayloads(slide, `/slides/${index}`, (payload, path) => {
+    const inside = emphasized.some((at) => path.startsWith(`${at}/`));
+    if (payload.surface === "emphasis") emphasized.push(path);
+    const surface = payload.surface;
+    if (inside || !isRecord(surface) || !cardTakesShape(surface) || isShapeBlock(payload) || payload.placement !== undefined) return;
+    if (surface.radius !== undefined || surface.adjust !== undefined) check(surface, pathFor(path, "surface"));
+  });
+  return issues;
+}
+
 function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalog[] | undefined): ValidationIssue[] {
   if (!isRecord(value) || !Array.isArray(value.slides)) {
     return [];
@@ -1116,10 +1204,13 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     placeWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, placeWarnings);
+    // The design the slide is drawn with (its own, its layout record's, the deck's, the theme's), resolved once and only where a check reads it.
+    let resolved: ResolvedDesignHints | undefined;
+    const hints = (): ResolvedDesignHints => (resolved ??= slideDesignHints(value, slide, index, catalogs));
+    for (const issue of cardCornerWarnings(value, slide, index, hints)) if (!issues.some((earlier) => earlier.path === issue.path && earlier.keyword === issue.keyword && earlier.message === issue.message)) issues.push(issue);
     // FR-16: a heading gap where nothing stands under a heading group: in a group, and beside a title placed at the start.
-    const titlePosition = (isRecord(slide.design) ? slide.design.titlePosition : undefined) ?? (isRecord(value.design) ? value.design.titlePosition : undefined);
-    if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && titlePosition === "start")
-      issues.push(semanticIssue(`${slidePath}/composition/headingGap`, "composition.headingGap is ignored: the title stands beside the body (design.titlePosition \"start\"), so nothing stands under it", { code: "heading-gap-ignored" }));
+    if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && hints().title?.position === "start")
+      issues.push(semanticIssue(`${slidePath}/composition/headingGap`, "composition.headingGap is ignored: the title stands beside the body (design.title.position \"start\"), so nothing stands under it", { code: "heading-gap-ignored" }));
     visitContentPayloads(slide, slidePath, (payload, path) => {
       if (Array.isArray(payload.blocks) && isRecord(payload.composition) && payload.composition.headingGap !== undefined)
         issues.push(semanticIssue(`${path}/composition/headingGap`, "composition.headingGap is ignored in a group: only a slide sets its body under a heading group", { code: "heading-gap-ignored" }));
@@ -1315,6 +1406,7 @@ export function validateAgainstSchema(value: unknown, schemaOrKind: SchemaOrKind
     for (let index = errors.length - 1; index >= 0; index--) if ((errors[index]!.keyword === "oneOf" || errors[index]!.keyword === "anyOf") && covers(errors[index]!.path)) errors.splice(index, 1);
     for (const issue of template) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
   }
+  if (valid && isRecord(subject) && (resolved.schemaName === "layout" || resolved.schemaName === "theme")) errors.push(...decorationSemanticIssues(subject.design, "/design"));
   const warnings: ValidationIssue[] = [];
 
   if (resolved.schemaName === "presentation") {

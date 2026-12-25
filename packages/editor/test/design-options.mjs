@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "accentFont", "logo", "watermark", "decoration"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).

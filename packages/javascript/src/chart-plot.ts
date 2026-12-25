@@ -72,13 +72,20 @@ export function tickLabel(value: number, percent: boolean, format: string | unde
   return formatDataNumber(clean(value), format, language);
 }
 
+/** The least room, in text sizes, in which an upright category label is cut (about eight characters); with less, labels are skipped. */
+const CUT_LABEL_ROOM = 4;
+/** The least distance between such labels, in text sizes: their letters stay clear of each other. */
+const CUT_LABEL_PITCH = 0.95;
+
 /**
  * The room the category labels take under a plot (the preview's planBottomLabels): one line, or two when a label with spaces only fits
- * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else every n-th label on one line.
+ * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else labels turned 90 degrees and cut at `cap`; else,
+ * where that leaves too little of them or two the same, every n-th label on one line. `every` is that n and `angle` the turn, which the
+ * PowerPoint export writes where its plot has a fixed box.
  */
-function categoryLabelReserve(labels: readonly string[], plot: {x: number; width: number}, cap: number, leftLimit: number, m: {width: (text: string) => number; fontPx: number; lineHeight: number}): number {
+export function categoryLabelPlan(labels: readonly string[], plot: {x: number; width: number}, cap: number, leftLimit: number, m: {width: (text: string) => number; fontPx: number; lineHeight: number}): {reserve: number; every: number; angle: 0 | 45 | 90} {
   const count = labels.length;
-  if (!count) return m.lineHeight;
+  if (!count) return {reserve: m.lineHeight, every: 1, angle: 0};
   const band = plot.width / count, gap = m.fontPx * 0.1, lineH = m.fontPx * 1.22;
   const minX = plot.x - m.fontPx * 0.5, maxX = plot.x + plot.width + m.fontPx * 0.5, limit = Math.max(1, maxX - minX);
   const allowTwo = cap >= m.lineHeight + lineH - 0.01;
@@ -95,14 +102,14 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
     }
     return best;
   };
-  const ellipsized = (text: string): number => {
+  const ellipsized = (text: string, limit: number): string => {
     const chars = Array.from(text);
     const fits = (length: number) => m.width(chars.slice(0, length).join('').trimEnd() + ELLIPSIS) <= limit;
     let low = 0, high = chars.length;
     while (low < high) { const middle = Math.ceil((low + high) / 2); if (fits(middle)) low = middle; else high = middle - 1; }
-    return m.width(chars.slice(0, low).join('').trimEnd() + ELLIPSIS);
+    return chars.slice(0, low).join('').trimEnd() + ELLIPSIS;
   };
-  type Option = {n: number; reserve: number};
+  type Option = {n: number; reserve: number; angle: 0 | 45 | 90};
   const horizontal = (n: number): Option | undefined => {
     const slot = n * band - gap;
     let prevRight = -Infinity, rows = 1;
@@ -110,18 +117,18 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
       let width = widths[i]!, lines = 1;
       if (authored[i]!.length > 1) { width = categoryLabelWidth(labels[i], m.width); lines = authored[i]!.length; }
       else if (width > slot && allowTwo) { const split = two(flat[i]!); if (split !== undefined && split <= slot) { width = split; lines = 2; } }
-      if (width > limit) { width = ellipsized(flat[i]!); lines = 1; }
+      if (width > limit) { width = m.width(ellipsized(flat[i]!, limit)); lines = 1; }
       const cx = plot.x + (i + 0.5) * band;
       const left = Math.min(Math.max(cx - width / 2, minX), maxX - width);
       if (left < prevRight + gap - 1e-6) return undefined;
       prevRight = left + width;
       rows = Math.max(rows, lines);
     }
-    return {n, reserve: m.lineHeight + (rows - 1) * lineH};
+    return {n, reserve: m.lineHeight + (rows - 1) * lineH, angle: 0};
   };
   let plain: Option | undefined;
   for (let n = 1; n <= count && !plain; n++) plain = horizontal(n);
-  plain ??= {n: count, reserve: m.lineHeight};
+  plain ??= {n: count, reserve: m.lineHeight, angle: 0};
   const rotated = (angle: 45 | 90): Option | undefined => {
     const sin = angle === 90 ? 1 : Math.SQRT1_2, cos = angle === 90 ? 0 : Math.SQRT1_2;
     const n = Math.max(1, Math.ceil(lineH / sin / band - 1e-9));
@@ -132,37 +139,30 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
       extent = Math.max(extent, widths[i]! * sin + lineH * cos);
     }
     const reserve = Math.max(m.lineHeight, m.fontPx * 0.25 + extent);
-    return reserve > cap + 1e-6 ? undefined : {n, reserve};
+    return reserve > cap + 1e-6 ? undefined : {n, reserve, angle};
   };
-  const options = [plain, rotated(45), rotated(90)].filter((option): option is Option => option !== undefined);
-  return (options.find(option => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best)).reserve;
+  const turned = rotated(90), options = [plain, rotated(45), turned].filter((option): option is Option => option !== undefined);
+  const whole = options.find(option => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
+  // opf#1874: names too long for all of these stand upright and are cut at `cap`, unless the cut leaves two of them the same.
+  const upright = Math.max(1, Math.ceil(m.fontPx * CUT_LABEL_PITCH / band - 1e-9)), room = cap - m.fontPx * 0.25;
+  const kept = {reserve: whole.reserve, every: whole.n, angle: whole.angle};
+  if (turned || whole.angle || whole.n <= upright || room < m.fontPx * CUT_LABEL_ROOM || plot.x + band / 2 - lineH / 2 < leftLimit - 1e-6) return kept;
+  const names = flat.filter((_, index) => index % upright === 0), cut = names.map(text => m.width(text) > room ? ellipsized(text, room) : text);
+  if (new Set(cut).size < new Set(names).size) return kept;
+  return {reserve: Math.max(m.lineHeight, m.fontPx * 0.25 + Math.max(...cut.map(text => m.width(text)))), every: upright, angle: 90};
 }
 
 /**
- * LH-93: the inner plot box of a column, line, area or combo chart, and the active-option horizontal bar fallback for explicit references, laid
- * out the way the preview lays it out (opf-render charts.js): below the header row (LH-81) or a top legend, above a bottom legend, the
- * category axis title and the category labels (one line, two, or turned: core reproduces the preview's choice), right of the value
- * axis title and the value tick labels (the composed axis's ticks in the first series' format; half a text size when a small chart drops
- * its value axis), left of a side legend. `composed` is the chart's composed value axis and layer; without a usable axis (none, or one of
- * more than 1000 intervals) there is no inset.
+ * The text measures of a chart and the box its plot is laid out in, carved as the preview carves it: the header row, then an explicit
+ * legend, then the axis titles. `key` is the width of a legend key in text sizes. `legendManaged`: the names need no side legend.
  */
-export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, composed: {valueAxis?: ChartValueAxis; secondaryValueAxis?:ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
-  if (!record(chart) || !resolved.ok) return undefined;
-  const axis = composed.valueAxis, layer = composed.layer;
-  const axisScale = chartAxisScale(axis);
-  if (!axis || !axisScale) return undefined;
-  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
-  const plan = chartDrawPlan(chart, resolved, {language: geometry.language});
-  // opf#1492: a stacked horizontal bar chart with chart options (core pins no plot for it) is laid out as a clustered one, its labels and titles reserved the same way.
-  const horizontal = plan.type === 'bar' || plan.type === 'stacked-bar' || plan.type === '100pct-stacked-bar';
-  const spec: {key?: 'line'; percent?: boolean} | undefined = horizontal ? {percent: plan.type === '100pct-stacked-bar'} : Object.hasOwn(VERTICAL, plan.type) ? VERTICAL[plan.type]! : undefined;
-  if (!spec || plan.columns.length < 2 || !plan.rows.length) return undefined;
+function carvedBox(chart: Record<string, any>, authored: string, names: readonly string[], key: number, horizontal: boolean, resolved: Extract<ResolvedChartData, {ok: true}>, composed: {secondaryValueAxis?: ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry) {
+  const layer = composed.layer;
   const {box, scale} = geometry;
   if (![box.width, box.height, scale].every(Number.isFinite) || box.width <= 0 || box.height <= 0 || scale <= 0) return undefined;
   const fontPx = chartTextSize({width: box.width, height: box.height, scale, minFontSizePx: geometry.minFontSizePx}) * scale;
   const pad = 10 * scale, lineHeight = fontPx * 1.5, rtl = geometry.direction === 'rtl';
   const width = (text: string) => geometry.measure(text, fontPx);
-  const names = plan.columns.slice(1).map(name => name === null || name === undefined ? '' : String(name));
   // The box the plot is laid out in, carved as the preview carves it: the header row, then an explicit legend, then the axis titles.
   let inner = {...box};
   const cut = (side: 'top' | 'bottom' | 'left' | 'right', size: number) => {
@@ -173,7 +173,7 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   };
   if (layer?.header) cut('top', layer.header.height);
   const options = resolveChartOptions(chart, chartOptionTarget(authored));
-  const keyWidth = spec.key === 'line' ? fontPx * 1.4 : fontPx * 0.6, keyGap = fontPx * 0.4;
+  const keyWidth = fontPx * key, keyGap = fontPx * 0.4;
   const legendWidth = (within: number) => Math.min(within * 0.45, keyWidth + keyGap + Math.max(0, ...names.map(width)) + fontPx * 0.5);
   // LH-105: a line chart whose series are named at their line ends (layer.endLabels) draws no legend, and keeps a gutter for the names.
   // LH-109: so does a stacked chart whose series are named beside its last column.
@@ -197,6 +197,33 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
     if (resolved.combo&&composed.secondaryValueAxis&&options.axisTitles.secondary) cut(rtl?'left':'right',lineHeight);
     if (options.axisTitles.category) cut(horizontal ? 'left' : 'bottom', lineHeight);
   }
+  return {inner, options, fontPx, pad, lineHeight, rtl, width, legendWidth, legendManaged};
+}
+
+/**
+ * LH-93: the inner plot box of a column, line, area or combo chart, and the active-option horizontal bar fallback for explicit references, laid
+ * out the way the preview lays it out (opf-render charts.js): below the header row (LH-81) or a top legend, above a bottom legend, the
+ * category axis title and the category labels (one line, two, or turned: core reproduces the preview's choice), right of the value
+ * axis title and the value tick labels (the composed axis's ticks in the first series' format; half a text size when a small chart drops
+ * its value axis), left of a side legend. `composed` is the chart's composed value axis and layer; without a usable axis (none, or one of
+ * more than 1000 intervals) there is no inset.
+ */
+export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, composed: {valueAxis?: ChartValueAxis; secondaryValueAxis?:ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
+  if (!record(chart) || !resolved.ok) return undefined;
+  const axis = composed.valueAxis, layer = composed.layer;
+  const axisScale = chartAxisScale(axis);
+  if (!axis || !axisScale) return undefined;
+  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
+  const plan = chartDrawPlan(chart, resolved, {language: geometry.language});
+  // opf#1492: a stacked horizontal bar chart with chart options (core pins no plot for it) is laid out as a clustered one, its labels and titles reserved the same way.
+  const horizontal = plan.type === 'bar' || plan.type === 'stacked-bar' || plan.type === '100pct-stacked-bar';
+  const spec: {key?: 'line'; percent?: boolean} | undefined = horizontal ? {percent: plan.type === '100pct-stacked-bar'} : Object.hasOwn(VERTICAL, plan.type) ? VERTICAL[plan.type]! : undefined;
+  if (!spec || plan.columns.length < 2 || !plan.rows.length) return undefined;
+  const names = plan.columns.slice(1).map(name => name === null || name === undefined ? '' : String(name));
+  const carved = carvedBox(chart, authored, names, spec.key === 'line' ? 1.4 : 0.6, horizontal, resolved, composed, geometry);
+  if (!carved) return undefined;
+  const {inner, options, fontPx, pad, lineHeight, rtl, width, legendWidth, legendManaged} = carved;
+  const {box} = geometry;
   const hidden = layer?.small?.valueAxis === false;
   const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
   const right = inner.x + inner.width - pad - side;
@@ -265,7 +292,7 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   const cap = Math.max(lineHeight + fontPx * 1.22, inner.height * 0.4);
   // The labels of an edge-to-edge plot sit on its n points: laid out as the centers of n bands over a plot one band wider.
   const pointBand = edge ? plotWidth / (labels.length - 1) : 0;
-  const reserve = categoryLabelReserve(labels, edge ? {x: x - pointBand / 2, width: plotWidth + pointBand} : {x, width: plotWidth}, cap, inner.x + pad, {width, fontPx, lineHeight});
+  const {reserve} = categoryLabelPlan(labels, edge ? {x: x - pointBand / 2, width: plotWidth + pointBand} : {x, width: plotWidth}, cap, inner.x + pad, {width, fontPx, lineHeight});
   // An edge-to-edge area's labels sit a fifth of a text size lower, clear of the value axis's zero label under its first point.
   const bottom = inner.y + inner.height - pad - reserve - (edge ? fontPx * 0.2 : 0);
   if (!(bottom - top > 1)) return undefined;
@@ -348,3 +375,24 @@ function groups<T>(members: readonly T[], extent: (member: T) => [number, number
   return bands;
 }
 
+/**
+ * opf#1734: the inner plot box of a scatter or bubble chart, laid out the way the preview lays it out (opf-render charts.js,
+ * renderScatterChart): value tick labels at the left, one row of X labels below, a text size free at the right and a side legend for more
+ * than one series. `names` are the Y series' names. A formatted X axis, whose end labels may move the plot's sides a little, is not counted.
+ */
+export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, names: readonly string[], composed: {valueAxis?: ChartValueAxis; layer?: ChartLayer}, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
+  if (!record(chart) || !resolved.ok) return undefined;
+  const authored = typeof chart.type === 'string' ? chart.type.trim().toLowerCase() : '';
+  const carved = carvedBox(chart, authored, names, 0.6, false, resolved, composed, geometry);
+  if (!carved) return undefined;
+  const {inner, fontPx, pad, lineHeight, width, legendWidth, legendManaged} = carved;
+  const {box} = geometry, axis = composed.valueAxis, scale = chartAxisScale(axis);
+  const plan = chartDrawPlan(chart, resolved, {language: geometry.language}), given = plan.formats[plan.hasX ? 2 : 1];
+  const format = typeof given === 'string' && given !== '' && !numberFormatError(given) ? given : undefined;
+  const tickWidth = scale ? Math.max(...scale.ticks.map(tick => width(tickLabel(tick, false, format, format === undefined && groupsAxisTicks(axis!) ? {language: geometry.language} : undefined, geometry.language)))) + fontPx * 0.5 : fontPx * 2;
+  const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
+  const left = inner.x + pad + tickWidth, right = inner.x + inner.width - pad - side - fontPx;
+  const top = inner.y + pad + lineHeight / 2, bottom = inner.y + inner.height - pad - lineHeight;
+  if (!(right - left > 1 && bottom - top > 1)) return undefined;
+  return {left: left - box.x, top: top - box.y, right: box.x + box.width - right, bottom: box.y + box.height - bottom};
+}

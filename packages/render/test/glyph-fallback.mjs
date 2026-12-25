@@ -310,4 +310,14 @@ function designatedFamiliesAll() {
   const base = await loadFonts({pack: 'base'});
   assert.throws(() => toSvg(deck('ja', 'roboto', '四半期', 'Body'), {fonts: base}), {code: 'missing-glyph'});
 }
+
+// 9. #1530: a space the face lacks (U+202F, which OPF's own Russian long date holds) draws nothing, so it is not reported; a letter still is.
+{
+  const document = {name: 'space', language: 'ru', design: {fontScheme: {heading: 'Montserrat', body: 'Montserrat'}}, variables: {day: {type: 'date', value: '2026-03-05'}}, slides: [{title: 'Отчёт на {{day}}'}]};
+  const spaced = assertDrawable('narrow no-break space', document);
+  assert.match(spaced.svg, /\u202f/, 'the date keeps its narrow no-break space');
+  assert.deepEqual(spaced.diagnostics, []);
+  document.slides[0].title = '{{day}} Ω𝛼';
+  assert.ok(assertDrawable('space and letter', document).diagnostics.every((item) => item.characters.length && !item.characters.includes('\u202f')), 'the note names letters only');
+}
 console.log(`Glyph fallback passed: ${cases} scheme and script cases, CJK Han fallback, strict faces, chain order, notes, estimated stacks and raster.`);

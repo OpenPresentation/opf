@@ -5,7 +5,9 @@
 // A layout is a grid of cuts that run all the way across their cell, so the record is found by cutting: the slide's content box is
 // cut wherever no object is in the way, each part is cut again, and what is left empty becomes a `gap-N` region that keeps its room.
 // Positions are whole steps of a grid over the content box, so edges that lined up in the file are one cut in the record and slides
-// with the same arrangement share one record. A slide whose objects overlap has no such grid: `arrangeSlide` says why and changes nothing.
+// with the same arrangement share one record. A slide whose objects overlap has no such grid. The fewest text boxes that make room for one
+// are set aside, to be drawn as overlay shapes at their exact place (floating-text.js); when that is not enough, `arrangeSlide` says why
+// and changes nothing.
 import {layoutFurniture, layoutTemplateIssues} from '@openpresentation/opf/composition';
 
 const GRID_STEPS = [0.5, 1, 2]; // percent of the content box; a coarser grid has fewer distinct cuts (a record compiles to at most 12 x 12)
@@ -36,8 +38,24 @@ function objectBox(sources, boxes, kind, size) {
   return box.w > 0 && box.h > 0 ? {...box, anchor: TEXT.has(kind) ? found[0].anchor ?? 'top' : 'top', columns: found[0].columns ?? 1} : undefined;
 }
 
-/** Trim boxes that only just meet, or a text frame that runs a little under another object. False when two objects really overlap. */
-function separate(items, size) {
+/** Give up the empty part of a text frame that another object lies in: under text that stands at the top, over text at the foot, beside short lines. */
+function vacate(text, other) {
+  const need = text.room?.(text.w);
+  if (!need) return false;
+  if (text.anchor === 'top' && other.y - text.y >= need.height) { text.h = other.y - text.y; return true; }
+  if (text.anchor === 'bottom' && bottom(text) - bottom(other) >= need.height) { text.h = bottom(text) - bottom(other); text.y = bottom(other); return true; }
+  if (need.start && other.x - text.x >= need.width) { text.w = other.x - text.x; return true; }
+  return false;
+}
+
+/** Whether a text frame trimmed to `box` would be too small for its text. */
+const squeezes = (text, box) => text.room?.(box.w)?.height > box.h;
+
+/**
+ * Trim boxes that only just meet, or a text frame that runs a little under another object. Returns the first two objects that really overlap;
+ * so do two of which one `floats` when a frame cut in height would be too low for its text (one cut at its side is text indented beside a picture).
+ */
+function separate(items, size, floats) {
   for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) {
     const a = items[i], b = items[j];
     const across = Math.min(right(a), right(b)) - Math.max(a.x, b.x), down = Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y);
@@ -49,15 +67,33 @@ function separate(items, size) {
       let share = amount / total <= TOUCHING ? 0.5 : undefined;
       if (share === undefined && (room(first) || room(second))) share = room(first) && room(second) ? 0.5 : room(first) ? 1 : 0;
       if (share === undefined || first[length] <= amount * share || second[length] <= amount * (1 - share)) return false;
+      if (length === 'h' && [[first, share], [second, 1 - share]].some(([item, part]) => squeezes(item, {...item, [length]: item[length] - amount * part})) && (floats(first) || floats(second))) return false;
       first[length] -= amount * share;
       second[at] += amount * (1 - share);
       second[length] -= amount * (1 - share);
       return true;
     };
     const vertical = () => cut('y', 'h', size.height, down), horizontal = () => cut('x', 'w', size.width, across);
-    if (!(down / size.height <= across / size.width ? vertical() || horizontal() : horizontal() || vertical())) return false;
+    if (!(down / size.height <= across / size.width ? vertical() || horizontal() : horizontal() || vertical()) && !vacate(a, b) && !vacate(b, a)) return [a, b];
   }
-  return true;
+  return undefined;
+}
+
+/** Text taller than its frame runs past it in PowerPoint. The frame grows over that room where nothing else is, short of the footer. */
+function grow(items, size) {
+  for (const item of items) {
+    const more = (item.room?.(item.w)?.height ?? 0) - item.h;
+    if (more <= 0) continue;
+    const beside = items.filter(other => other !== item && other.x < right(item) && right(other) > item.x);
+    const free = {
+      above: item.y - Math.max(size.height * 0.08, ...beside.filter(other => bottom(other) <= item.y + 0.5).map(bottom)),
+      below: Math.min(size.height * 0.92, ...beside.filter(other => other.y >= bottom(item) - 0.5).map(other => other.y)) - bottom(item)
+    };
+    const share = {middle: 0.5, bottom: 1}[item.anchor] ?? 0;
+    const up = Math.max(0, Math.min(free.above, more * share)), down = Math.max(0, Math.min(free.below, more * (1 - share)));
+    item.y -= up;
+    item.h += up + down;
+  }
 }
 
 /** Cut `box` (grid units) into region entries that hold `items` at their places. Undefined when no straight cut separates them. */
@@ -131,16 +167,30 @@ function record(items, frame, step, type) {
  * `sources` are the slide's recorded native sources, `boxes` the slide's `slideShapeBoxes`, `size` the slide in the same px, `core` the
  * slide's resolved core context (its header and footer), `type` the record's layout type, `rtl` whether the layout mirrors and `heights`
  * the least height of a heading, by name: PowerPoint draws a title taller than its frame past the frame, away from the edge it stands on.
+ * `room(index, width)` is the least room of a text block's words, `{width, height, start}`, or undefined when it is not known.
+ * `mayFloat` are the blocks that can be overlay shapes, by index, with the order they are set aside in (text before pictures); `floating` in the result those that are not in the record. The
+ * block at `behind` is the slide's background and has no place in it either.
  */
-export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = false, heights = {}}) {
+export function arrangeSlide(slide, {mayFloat = new Map(), floating = [], behind, ...options}) {
+  const aside = new Set(floating);
+  for (;;) {
+    const {move, ...result} = arrange(slide, {...options, aside, behind, mayFloat});
+    if (result.record) return {...result, floating: [...aside].sort((a, b) => a - b)};
+    if (move === undefined) return result;
+    aside.add(move);
+  }
+}
+
+/** One try, without the blocks set `aside`. A result without a record names the block whose moving aside could make room (`move`). */
+function arrange(slide, {sources, boxes, size, core, type, rtl = false, heights = {}, aside, behind, mayFloat, room}) {
   const objects = [
     ...['title', 'subtitle'].filter(name => slide[name] !== undefined).map(name => ({name, kind: name, keys: sources?.[name]})),
     // An empty text box draws nothing and needs no place.
-    ...(slide.blocks ?? []).flatMap((block, index) => block.type === 'text' && block.text === '' ? [] : [{name: `block-${index + 1}`, kind: block.type, keys: sources?.blocks[index]?.sources}])
+    ...(slide.blocks ?? []).flatMap((block, index) => aside.has(index) || index === behind || (block.type === 'text' && block.text === '') ? [] : [{name: `block-${index + 1}`, index, kind: block.type, keys: sources?.blocks[index]?.sources}])
   ];
   if (!objects.length) return {reason: 'it has no title or content'};
   const items = [];
-  for (const {name, kind, keys} of objects) {
+  for (const {name, kind, keys, index} of objects) {
     const box = objectBox(keys, boxes, kind, size);
     if (!box) return {reason: 'an object has no position in the file or lies outside the slide'};
     const heading = name === 'title' || name === 'subtitle', more = (heights[name] ?? 0) - box.h;
@@ -149,9 +199,14 @@ export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = fal
       box.y = Math.max(0, foot - box.h - more);
       box.h = foot - box.y;
     }
-    items.push({...box, ...(rtl ? {x: size.width - right(box)} : {}), kind, region: {name, anchor: {y: box.anchor}, ...(heading ? {} : {max: 1, empty: 'keep'})}});
+    items.push({...box, ...(rtl ? {x: size.width - right(box)} : {}), kind, ...(index !== undefined && TEXT.has(kind) && !rtl ? {room: width => room?.(index, width)} : {}), region: {name, anchor: {y: box.anchor}, ...(heading ? {} : {max: 1, empty: 'keep'})}});
   }
-  if (!separate(items, size)) return {reason: 'objects overlap'};
+  // The smallest text box among some objects, else the smallest picture: moving a label out of the grid costs less than moving a paragraph.
+  const indexOf = item => Number(/^block-(\d+)$/.exec(item.region.name)?.[1]) - 1;
+  const smallest = found => found.map(item => ({area: item.w * item.h, index: indexOf(item)})).filter(item => mayFloat.has(item.index)).sort((a, b) => mayFloat.get(a.index) - mayFloat.get(b.index) || a.area - b.area)[0]?.index;
+  const clash = separate(items, size, item => mayFloat.has(indexOf(item)));
+  if (clash) return {reason: 'objects overlap', move: smallest(clash)};
+  grow(items, size);
 
   // The content box: the default margins, or less where an object reaches further out. The header and footer keep their bands, which
   // follow the top and bottom margins; an object that reaches into a band pushes it toward the slide's edge.
@@ -177,7 +232,7 @@ export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = fal
   }
   for (const item of items) {
     const top = Math.max(item.y, frame.y), foot = Math.min(bottom(item), frame.y + frame.h), lost = item.h - (foot - top);
-    if (foot - top <= 0 || (lost / size.height > TOUCHING && !(TEXT.has(item.kind) && lost <= item.h * TRIM))) return {reason: 'an object covers the header or footer'};
+    if (foot - top <= 0 || (lost / size.height > TOUCHING && !(TEXT.has(item.kind) && lost <= item.h * TRIM))) return {reason: 'an object covers the header or footer', move: smallest([item])};
     item.y = top; item.h = foot - top;
   }
 
@@ -186,5 +241,5 @@ export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = fal
     const found = record(items.map(item => ({...item})), frame, step, type);
     if (found && !layoutTemplateIssues(found).length) return {record: found, regions: placed.map(item => item?.region.name), columns: placed.map(item => item?.columns)};
   }
-  return {reason: 'its arrangement does not fit a layout grid'};
+  return {reason: 'its arrangement does not fit a layout grid', move: smallest(items)};
 }

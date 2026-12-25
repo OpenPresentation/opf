@@ -200,11 +200,13 @@ let checks = 0;
   const BEFORE = {
     // Chart theme fonts: chart text names the theme's body font slots (+mn-lt, +mn-ea, +mn-cs) in place of the face, so a theme font
     // change reaches it; only typeface values in the chart parts moved (charts, breaks).
+    // The visual review's wider bars re-pinned charts and breaks: only a chart's gap width moved (80, was 150).
     // opf#1847: a chart that states colors or shown data labels gets a data record; the slides and charts keep their content.
-    charts: 'e4be7a12ddb65ad3bc3a8c729babc6ce0f80fa1ddf9519c2e28962df957ff0f5',
+    // The gap under the category names (c:lblOffset 0) re-pinned charts and breaks: one element more in a chart's category axis.
+    charts: '8b76cdc75613e83c1db1cc33ef0e508477c93f45f669a4ad6a9ac5c8a4ae8d83',
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
-    breaks: 'c8dcae2841b08c4d960d237de1d933a5bde11c13385a22b0fdade2493dfd99f6',
+    breaks: 'd1a670cbeb6cb5e751ea5a43c54dfbee5d754bfa5da021cb483b9ff970b38321',
     tables: '39c61ad285de11b73939510425277b39f3c0bcb6b86445d05c3b17868e98a8d1',
     backgrounds: 'f9231ac12ee6f84ce957ec0a4c39d0cb2a558cf21abe2cacb2701f1f6afd032c'
   };

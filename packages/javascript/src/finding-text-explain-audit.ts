@@ -198,6 +198,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { slides: [{ title: "Findings", blocks: [{ items: LONG_ITEMS }, { items: LONG_ITEMS }, { items: LONG_ITEMS }] }] },
     { slides: [{ title: "Findings", items: LONG_ITEMS.slice(0, 3) }, { title: "Findings (continued)", items: LONG_ITEMS.slice(3) }] },
   ),
+  "opf/word-split": ex(
+    "Give the block more width (fewer blocks side by side, a stacked layout), set a smaller size, or use a shorter word, so no line ends inside a word or a number.",
+    { slides: [{ title: "Themes", composition: { mode: "row" }, blocks: [{ text: "Internationalization" }, { text: "Institutionalization" }, { text: "Telecommunications" }, { text: "Counterintelligence" }, { text: "Interoperability" }, { text: "Misunderstandings" }] }] },
+    { slides: [{ title: "Themes", items: ["Internationalization", "Institutionalization", "Telecommunications", "Counterintelligence", "Interoperability", "Misunderstandings"] }] },
+  ),
   "opf/variable-overflow": ex(
     "Shorten the value, or raise the limit (`maxLength`, `maxLines`, `maxItems`) in the variable's declaration if the slide has the room. The limit is the room the template was designed for; the deck still draws.",
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },

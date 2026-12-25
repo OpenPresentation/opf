@@ -54,8 +54,8 @@ All six packages share one version and are released together (`npm-publish.yml`)
 change in a fragment `changes/<slug>.md` with `packages: [gallery]` (see `changes/README.md`).
 
 New records are always allowed. A change to how an existing record draws, a removed id or a new `CATALOG_SCHEMA` must be
-declared in the fragment (`drawing: ["layouts:hero", "themes:night"]`) and makes the release a minor version, never a
-patch; `pnpm check:stability` fails an undeclared change. Text a drawing never shows (names, summaries, tags), the code and
+declared in the fragment (`drawing: ["layouts:hero", "themes:night"]`); `pnpm check:stability` fails an undeclared change. A
+declared drawing change may ship in any release. A removed id or a new `CATALOG_SCHEMA` makes the release a minor version. Text a drawing never shows (names, summaries, tags), the code and
 the declarations change no drawing.
 
 ## License

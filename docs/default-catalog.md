@@ -139,8 +139,8 @@ the same records from `@openpresentation/gallery`, where `defaultCatalog` is `ga
   the records it references (a theme's color and font schemes). A bare id from the host default goes under
   `catalogs.default` with the catalog's source. Records already embedded are kept as they are, except a copy of a built-in
   layout from before OPF 0.35 that fails the layout schema: `catalogs.default` mirrors the built-in records, so it takes the
-  current record first (`refreshed`; see [the 0.35 migration note](migrations/0.35.md#self-contained-decks-embedded-copies-of-built-in-layouts)); `x-*`, `$schema`
-  and `id` are stripped. It returns `{ document, added, refreshed, unresolved }` and is idempotent. Authoring tools call it on save and
+  current record first (`refreshed`; see [the 0.35 migration note](migrations/0.35.md#self-contained-decks-embedded-copies-of-built-in-layouts)); a copy
+  from 0.35 to 0.37 keeps its own values in the 0.38 title keys; `x-*`, `$schema` and `id` are stripped. It returns `{ document, added, refreshed, unresolved }` and is idempotent. Authoring tools call it on save and
   export; `opf embed` does it on the command line.
 - **`copySlides(from, to, indexes, { catalogs, at })`** copies slides with their records. Groups match by `source`, not
   by name: references are rewritten to the target's name for that source, and a missing group is added (renamed
@@ -214,9 +214,10 @@ validate(document, { catalogs: [gallery] });
 
 `gallery` replaces what `@openpresentation/opf/catalog` exported as `defaultCatalog` (`source` and the eight content kinds, records
 keyed by id without `$schema`, `id` or `x-*`); the package also exports `GALLERY_SOURCE`, `CATALOG_SCHEMA`,
-`catalogDisplay`, `catalogIndexes` and `catalogManifest`, and `/previews`. New records go in any release; an id removed
-or renamed, a changed drawing or a record schema change is declared in the `changes/` fragment and makes the release a minor
-one (a patch is refused), which the pixel-stability check (`pnpm check:stability`, against the `latest` release) enforces.
+`catalogDisplay`, `catalogIndexes` and `catalogManifest`, and `/previews`. New records and changed drawings go in any release; a
+changed drawing is declared in the `changes/` fragment, so the release notes name it. An id removed or renamed or a record schema
+change is declared too and makes the release a minor one (a patch is refused). The pixel-stability check
+(`pnpm check:stability`, against the `latest` release) enforces both.
 From OPF 0.19 core and the CLI depend on it (`workspace:^` in this checkout, published as `^X.Y.Z` of the same release), core's
 Node defaults register `gallery`, and core drops `/catalog` and `spec/catalogs/`. Gallery 1.0.0 to 5.0.0 stay on npm and
 are never deprecated, because published core 0.25.0 depends on `^5.0.0`; the shared line cannot use those versions again

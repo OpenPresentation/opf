@@ -29,9 +29,9 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | done (#1613; sized-block anchor follow-up #1803) |
 | FR-22 | F9: Chart axes, gridlines, data labels and chart title. Phase 2 (0.39.0) | [Below](#fr-22-chart-axes-gridlines-data-labels-and-chart-title-f9) | todo |
 | FR-23 | F7: Metric value color, label place, ring and bar gauges. Phase 2 (0.39.0) | [Below](#fr-23-metric-value-color-label-place-and-gauges-f7) | todo |
-| FR-24 | F10: Pictures on the overlay layer and per-side picture inset (breaking: `inset` boolean to number or object). Phase 2 (0.39.0) | [Below](#fr-24-pictures-on-the-overlay-layer-and-per-side-inset-f10) | todo |
+| FR-24 | F10: Pictures on the overlay layer and per-side picture inset (breaking: `inset` boolean to number or object). Phase 2 (0.39.0) | [Below](#fr-24-pictures-on-the-overlay-layer-and-per-side-inset-f10) | in progress (0.38.2: pictures on the overlay; 0.39.0: per-side inset) |
 | FR-25 | F13: Tables: table style, column widths, row height, icon cells, featured column. Phase 2 (0.39.0) | [Below](#fr-25-tables-style-widths-row-height-icon-cells-featured-column-f13) | todo |
-| FR-26 | F20: Deck-level decoration (shapes on every slide, written on the slide master). Phase 2 (0.39.0) | [Below](#fr-26-deck-level-decoration-f20) | todo |
+| FR-26 | F20: Deck-level decoration (shapes on every slide, written on the slide master). 0.38.2 | [Below](#fr-26-deck-level-decoration-f20) | in progress |
 | FR-27 | F23: Pictogram chart. Phase 2 (0.39.0) | [Below](#fr-27-pictogram-chart-f23) | todo |
 | FR-28 | F22: Series style: dash, outline-only and translucent fills, stacked combo, emphasized doughnut slice. Phase 2 (0.39.0) | [Below](#fr-28-series-style-f22) | todo |
 | FR-29 | F14: Overlay anchors: corners, outset, clip to a block, table cells, a picture's drawn frame. Phase 3 | `OverlayAnchor.edge` gains the four corners; `at.outset`, `at.clip` and `at.cell` anchor, offset, clip and attach to table cells. | todo |
@@ -559,6 +559,8 @@ Acceptance:
 
 Progress log:
 
+- 2026-12-23: split by Michael's choice: `image` on `OverlayShape` ships in 0.38.2 (additive), built with preview, PowerPoint export and import, editor, docs, example and tests. `ImagePlacement.inset` as a number or per side is breaking and stays in 0.39.0.
+
 ## FR-25: tables: style, widths, row height, icon cells, featured column (F13)
 
 `table.style: { header, body, banded }`, `columns[].width`, `rowHeight`, `cellSpacing`, a cell value `{ icon }`, `table.featured`, and paragraphs with their own alignment in a cell.
@@ -578,6 +580,8 @@ Acceptance:
 - Shapes in the slide master or layout `p:spTree`, native and editable once; master shapes import back as decoration, not dropped.
 
 Progress log:
+
+- 2026-12-23: moved to 0.38.2 by Michael's choice. `design.decoration` on a deck, slide, theme and layout record: composition, preview, PowerPoint export on the slide master or layouts, import of what a master and its layouts draw, editor, docs, example and tests. Not in it: `height` and `chip` on footer items.
 
 ## FR-27: pictogram chart (F23)
 

@@ -267,14 +267,15 @@ const organization = {id: 'acme', name: 'Acme', role: 'primary', logo: {full: {o
     assert.equal(imported.organization, undefined, `${provenance}: the organization is not stored`);
   }
   // The same package without OPF tags is a plain PowerPoint file whose slide master holds a picture: a master picture is not slide
-  // content, so it is not imported (as before RR-72); test/master-furniture.mjs has a third-party slide picture and master picture.
+  // content but `design.decoration` (FR-26); test/master-furniture.mjs has a third-party slide picture and master picture.
   const untagged = zipSync(Object.fromEntries(Object.entries(entries).filter(([path]) => !/^ppt\/tags\//.test(path)).map(([path, data]) => [path,
     /^ppt\/(?:slides\/slide|slideLayouts\/slideLayout|slideMasters\/slideMaster)\d+\.xml$/.test(path) ? encoder.encode(decoder.decode(data).replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '')) :
     /^ppt\/(?:slides|slideLayouts|slideMasters)\/_rels\//.test(path) ? encoder.encode(decoder.decode(data).replace(/<Relationship [^>]*relationships\/tags"[^>]*\/>/g, '')) :
     path === '[Content_Types].xml' ? encoder.encode(decoder.decode(data).replace(/<Override PartName="\/ppt\/tags\/[^>]*\/>/g, '')) : data])));
   const plain = await fromPptx(untagged);
   assert.ok(!JSON.stringify(plain).includes('var:organization'), 'a plain PPTX never gains a logo reference');
-  assert.ok(!JSON.stringify(plain).includes('data:image/png'), 'a picture on a plain PPTX slide master is not imported');
+  assert.match(JSON.stringify([plain.design.decoration, ...plain.slides.map(slide => slide.design?.decoration)]), /data:image\/png/, 'a picture on a plain PPTX slide master is decoration');
+  assert.ok(plain.slides.every(slide => !JSON.stringify({...slide, design: undefined}).includes('data:image/png')), 'and no slide content');
   checked++;
 }
 

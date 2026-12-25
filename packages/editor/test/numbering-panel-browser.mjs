@@ -158,6 +158,20 @@ try {
   assert.equal(two.slides[1].blocks[0].numbering, undefined);
   mark('several lists on a slide');
 
+  // #1698: a badge drops the period of arabic numbers (its default, so nothing but the chip is written); without the badge it is back.
+  const badge = dialog.getByLabel('On a badge').first(), after = dialog.getByLabel('After the number').first();
+  await badge.check();
+  await waitDoc(current => JSON.stringify(current.slides[1].blocks[1].numbering) === '{"chip":{}}', 'numbers on a badge');
+  assert.equal(await after.inputValue(), 'none');
+  await after.selectOption('period');
+  await waitDoc(current => current.slides[1].blocks[1].numbering?.suffix === 'period' && current.slides[1].blocks[1].numbering.chip !== undefined, 'a badge with a period');
+  await after.selectOption('none');
+  await waitDoc(current => JSON.stringify(current.slides[1].blocks[1].numbering) === '{"chip":{}}', 'the badge default again');
+  await badge.uncheck();
+  await waitDoc(current => current.slides[1].blocks[1].numbering === 'arabic', 'the badge off');
+  assert.equal(await after.inputValue(), 'period');
+  mark('a badge and its suffix');
+
   // Turn off numbering on the first slide: one edit removes numbering and entry starts; one Undo brings it all back.
   await dialog.locator('#numbering-close').click();
   await page.locator('#slide-list > *').first().click();

@@ -43,8 +43,11 @@ export interface ComposedScrim {
   contrast: number;
   /** The contrast the opacity was chosen for (4.5:1). */
   target: number;
-  /** `worst-case`: any pixel from black to white; `sampled`: the gray range the host measured under the text (`grays`). */
-  basis: 'worst-case' | 'sampled';
+  /**
+   * `worst-case`: any pixel from black to white; `sampled`: the gray range the host measured under the text (`grays`); `known`: the colors
+   * of a gradient background (SlideComposition.backgroundScrims).
+   */
+  basis: 'worst-case' | 'sampled' | 'known';
   /** The darkest and lightest gray (0 to 255, sRGB) of the picture under the text, when sampled. */
   grays?: [number, number];
 }
@@ -251,6 +254,8 @@ export interface ScrimInput {
   opacity?: number;
   /** The picture's whole rectangle on the slide (its fit placement), when known: sampling maps the text region into it. */
   picture?: ScrimBox;
+  /** opf#1783: every color of a gradient background, which is known, in place of a picture's grays. */
+  pixels?: readonly string[];
   /** The host's luminance grid of the picture, when it measured one (and the picture is not recolored). */
   luminance?: PictureLuminance;
   /** Reference pixels per canvas pixel: min(width, height) / 720. */
@@ -299,13 +304,13 @@ export function pictureScrims(input: ScrimInput): ComposedScrim[] {
     else for (const base of input.bases) { const canvas = opaque(base); if (canvas) ramp.push(`#${over(channels(hex), channels(canvas), input.opacity).map(c => c.toString(16).padStart(2, '0')).join('')}`.toUpperCase()); }
   }
   if (outside) for (const base of input.bases) { const canvas = opaque(base); if (canvas) ramp.push(canvas); }
-  const { opacity, contrast: reached } = scrimOpacity(input.texts, color, ramp);
+  const { opacity, contrast: reached } = scrimOpacity(input.texts, color, input.pixels ?? ramp);
   if (opacity <= 0) return [];
   return shapes.map(({ solid, ...shape }) => ({
-    path: `${input.path}.overlay`, color, opacity, ...shape,
+    path: input.pixels ? input.path : `${input.path}.overlay`, color, opacity, ...shape,
     box: { x: r2(shape.box.x), y: r2(shape.box.y), width: r2(shape.box.width), height: r2(shape.box.height) },
     text: { x: r2(shape.text.x), y: r2(shape.text.y), width: r2(shape.text.width), height: r2(shape.text.height) },
     stops: scrimStops(shape.box, shape.axis, solid, opacity), contrast: reached, target: SCRIM_TARGET_CONTRAST,
-    basis: grays ? 'sampled' as const : 'worst-case' as const, ...(grays ? { grays } : {}),
+    basis: input.pixels ? 'known' as const : grays ? 'sampled' as const : 'worst-case' as const, ...(grays ? { grays } : {}),
   }));
 }
