@@ -11104,6 +11104,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A block on a card or surface of its own (FR-14), and #1921's on the emphasis surface among carded blocks, is placed on it (placeNode):
     // the surface fills the cell and its content sits in the middle, as on the design's cards beside it.
     const emphasis = hasCards && node.emphasis !== undefined && node.emphasis === chosenEmphasis;
+    // A picture on the surface is what the card shows, so its content stays at the top, clear of the picture's middle.
+    if (!emphasis && node.surface?.style.image !== undefined) { placeNode(node, cell, settings); return; }
     if (emphasis || node.surface !== undefined || (hasCards && node.cardCell)) {
       // A lone card that hugs its text places itself (fillLone). A text or list keeps the size it has in its whole card and is moved to the
       // card's middle at the end (centerCardText); any other payload is measured and placed there.
