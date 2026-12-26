@@ -384,6 +384,12 @@ const INSTRUCTIONS = `OPF (Open Presentation Format) is a JSON format for slide 
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown), call validate_deck, fix the findings (each has a rule id, a JSON Pointer path and a hint), repeat until ok. convert changes a deck between JSON, YAML and Markdown. Validation is not proof of how a deck looks: it does not render.`;
 
+/**
+ * The OPF plugin (plugins/opf, scripts/claude-plugin.mjs PLUGIN_NAMES) installs two of these skills under another name. A client with the
+ * plugin has only the plugin's name, so start_here names both; the resource URI keeps the repository name.
+ */
+const PLUGIN_SKILL_NAMES: Record<string, string> = { "opf-author": "opf-create", "opf-presets": "opf-catalog" };
+
 /** DD-14: the design standard for authors and models, a reference of the opf-author skill (its path under the skill). */
 const DESIGN_STANDARD = "references/design-standard.md";
 
@@ -602,7 +608,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		let step = 0;
 		const steps: Record<string, unknown>[] = [
 			{ step: ++step, action: "Read the format card: the whole authoring surface on one page.", why: "Every later step assumes its vocabulary.", uri: URI.doc("format-card") },
-			...skills.map((skill) => ({ step: ++step, action: `Read the ${skill.name} skill: ${skill.use}.`, why: "It says how to do this well, and where OPF and its renderers differ.", uri: skill.uri })),
+			...skills.map((skill) => ({ step: ++step, action: `Read the ${skill.name} skill${PLUGIN_SKILL_NAMES[skill.name] ? ` (${PLUGIN_SKILL_NAMES[skill.name]} in the OPF plugin)` : ""}: ${skill.use}.`, why: "It says how to do this well, and where OPF and its renderers differ.", uri: skill.uri })),
 			...(designStandard ? [{ step: ++step, action: "Read the design standard: the measured ranges of a designed deck (words per slide, grounds by slide role, pictures, one accent), the themes and a ten-slide plan.", why: "A deck that names a theme and a layout per slide, and keeps to these ranges, looks designed without any styling. Each theme's showcase deck is examples/showcase/<theme>/ in the OPF repository.", uri: URI.skill(`opf-author/${DESIGN_STANDARD}`) }] : []),
 			...found.map((hit) => ({ step: ++step, action: `Read ${hit.title}.`, why: hit.snippet, uri: hit.uri })),
 			...(asked ? [] : [{ step: ++step, action: "Read how OPF works: the document model, content shapes, catalog resolution and validation.", why: "The mental model behind the format card.", uri: URI.doc("how-opf-works") }]),

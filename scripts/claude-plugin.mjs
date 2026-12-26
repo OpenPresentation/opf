@@ -30,12 +30,19 @@ export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
 export const OPENAI_MANIFEST = `${PLUGIN_DIR}/plugin.json`;
 export const OPENAI_MCP = `${PLUGIN_DIR}/.openai/mcp.json`;
 /** What goes into the ChatGPT ZIP: the portable components only (no Claude manifests, README or license needed there). */
-export const OPENAI_PACKAGE = ['plugin.json', 'skills'];
+export const OPENAI_PACKAGE = ['plugin.json', 'skills', 'assets/icon.png'];
 /**
- * Files the ZIP carries under another path: the one icon lives at .claude-plugin/icon.png for Claude, and OpenAI's guide puts
- * icons under ./assets/, which is where plugin.json's logo and composerIcon point; and mcp.json at the root is Grok Build's, so OpenAI's is .openai/mcp.json. ZIP path -> path in the plugin folder.
+ * Files the ZIP carries under another path: mcp.json at the root is Grok Build's, so OpenAI's is .openai/mcp.json. ZIP path -> path
+ * in the plugin folder. The icon is a real file at assets/icon.png (where OpenAI's guide puts icons and plugin.json's logo and
+ * composerIcon point), a copy of Claude's .claude-plugin/icon.png, so the paths also resolve in the plugin folder and in
+ * OpenPresentation/opf-plugin, not only in the ZIP; check keeps the two copies equal.
  */
-export const OPENAI_RENAMED = { 'assets/icon.png': '.claude-plugin/icon.png', 'mcp.json': '.openai/mcp.json' };
+export const OPENAI_RENAMED = { 'mcp.json': '.openai/mcp.json' };
+/** The OpenAI icon and the Claude icon it copies. */
+export const OPENAI_ICON = 'assets/icon.png';
+export const CLAUDE_ICON = '.claude-plugin/icon.png';
+/** Where the MCP server names the plugin's skill names (start_here), which must equal PLUGIN_NAMES for the source skills. */
+export const SERVER_SOURCE = 'packages/mcp/src/server.ts';
 /** The file in the plugin folder that a ZIP path comes from. */
 const packedSource = (rel) => OPENAI_RENAMED[rel] ?? rel;
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
@@ -374,6 +381,27 @@ export function check(root = REPOSITORY_ROOT) {
     else if (rel.split('/').some((part) => SYSTEM_FILES.has(part))) problems.push(`${PLUGIN_DIR}/${rel} is a system file`);
     else if (!IMAGE.test(rel) && lstatSync(full).size > MAX_TEXT_BYTES) problems.push(`${PLUGIN_DIR}/${rel} is over 256 KiB`);
     else if (/\.(zip|pdf|ico|mcpb|dxt|exe)$/i.test(rel)) problems.push(`${PLUGIN_DIR}/${rel} is a binary the directory holds for a reviewer`);
+  }
+
+  // The OpenAI icon is a copy of Claude's, so every manifest's icon path resolves in the folder itself.
+  const openaiIcon = path.join(pluginRoot, OPENAI_ICON);
+  const claudeIcon = path.join(pluginRoot, CLAUDE_ICON);
+  if (!existsSync(openaiIcon)) problems.push(`${PLUGIN_DIR}/${OPENAI_ICON} is missing: copy ${PLUGIN_DIR}/${CLAUDE_ICON}`);
+  else if (existsSync(claudeIcon) && !readFileSync(openaiIcon).equals(readFileSync(claudeIcon))) problems.push(`${PLUGIN_DIR}/${OPENAI_ICON} differs from ${PLUGIN_DIR}/${CLAUDE_ICON}: copy it again`);
+
+  // The server's start_here names the plugin's name of a renamed source skill; it must be PLUGIN_NAMES' (opf-view has no source skill).
+  const serverFile = path.join(root, SERVER_SOURCE);
+  if (existsSync(serverFile)) {
+    const map = /const PLUGIN_SKILL_NAMES[^=]*=\s*(\{[^}]*\})/u.exec(readFileSync(serverFile, 'utf8'));
+    const expected = Object.fromEntries(Object.entries(PLUGIN_NAMES).filter(([source]) => !PLUGIN_ONLY_SKILLS.includes(PLUGIN_NAMES[source]) && sourceSkills(root).includes(source)));
+    let found = null;
+    try {
+      found = map ? JSON.parse(map[1]) : null;
+    } catch {
+      found = null;
+    }
+    if (!found) problems.push(`${SERVER_SOURCE}: no PLUGIN_SKILL_NAMES map for start_here`);
+    else if (JSON.stringify(Object.entries(found).sort()) !== JSON.stringify(Object.entries(expected).sort())) problems.push(`${SERVER_SOURCE}: PLUGIN_SKILL_NAMES ${JSON.stringify(found)} is not PLUGIN_NAMES' ${JSON.stringify(expected)}`);
   }
   return problems;
 }
