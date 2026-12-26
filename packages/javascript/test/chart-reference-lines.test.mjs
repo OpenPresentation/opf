@@ -161,3 +161,17 @@ test('opf#1915: a reference name stays off the value labels when another of its 
   assert.equal(line('column', {position: 'inside-end'}).endpoint, 3);
   assert.equal(line('column', 'all', [['Q1', 49], ...rows.slice(1)]).endpoint, 3);
 });
+
+test('opf#1931: with value labels on every place, a reference name moves past the one at its end', () => {
+  const at = (type, values, position) => composeSlide({title: 'Target', chart: {type, data: {columns: ['Quarter', 'Sales'], rows: values.map((value, index) => [`Q${index + 1}`, value])}, referenceLines: [{value: 50, label: position ? {text: 'Target', position} : 'Target'}], dataLabels: 'all'}}, {width: 1280, height: 720}).items.find(item => item.field === 'chart').chart.layer.references.lines[0];
+  const moved = at('column', [49, 47, 80, 48]);
+  assert.equal(moved.endpoint, 3);
+  assert.equal(moved.labelSide, 'above');
+  assert.ok(moved.labelShift > 0);
+  // Its box keeps its size and ends above the value label, farther from the line than its own place.
+  assert.ok(moved.labelBox.y + moved.labelBox.height < moved.y1 - moved.labelShift);
+  assert.equal(at('column', [49, 47, 80, 48], 'start').endpoint, 0);
+  assert.ok(at('line', [50, 47, 80, 49]).labelShift > 0);
+  // A free place is used as before, with no shift.
+  assert.equal(at('column', [20, 47, 80, 48]).labelShift, undefined);
+});

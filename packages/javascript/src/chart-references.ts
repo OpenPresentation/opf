@@ -29,6 +29,8 @@ export interface ChartReferenceLine extends ChartReference {
   labelAlign?: 'left' | 'right' | 'center';
   /** RR-105: the label could not avoid a mark at either end, so it stands on a plate of the chart's surface color. */
   labelPlate?: boolean;
+  /** opf#1931: how far the label was moved away from its line, past the value labels that take its places, in slide pixels. */
+  labelShift?: number;
 }
 export interface ChartReferenceDiagnostic {index: number; code: 'chart-reference-label-overflow' | 'chart-reference-label-collision'; message: string}
 export interface ChartLayerReferences {lines: ChartReferenceLine[]; diagnostics: ChartReferenceDiagnostic[]}
@@ -174,8 +176,21 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       const spare=horizontal?Math.max(0,lineHeight-font*1.25)/2:0;
       const onMark=(candidate:Box)=>marks.some(mark=>overlap({...candidate,y:candidate.y+spare,height:candidate.height-2*spare},mark));
       const fits=(candidate:Box)=>inside(candidate,box)&&boxes.every(other=>!overlap(candidate,other))&&segments.every(segment=>!crosses(segment,candidate))&&!onMark(candidate);
-      const chosen=candidates.find(candidate=>fits(candidate.box)&&!values.some(value=>overlap(candidate.box,value)))??candidates.find(candidate=>fits(candidate.box))??candidates[0]!,labelBox=chosen.box;
-      line.labelBox=labelBox;line.labelSide=chosen.side;line.labelAlign=chosen.align;line.endpoint=endpointOf(chosen.end);boxes.push(labelBox);
+      const clear=(candidate:Box)=>fits(candidate)&&!values.some(value=>overlap(candidate,value));
+      // opf#1931: where value labels take every place, the name moves away from the line past the value labels in its way, the authored end first.
+      const past=candidates.flatMap(candidate=>{
+        const away=candidate.side==='above'||candidate.side==='left'?-1:1,moved={...candidate.box};
+        for(let pass=0;pass<4;pass++){
+          const hit=values.filter(value=>overlap(moved,value));
+          if(!hit.length)break;
+          if(horizontal)moved.x=away<0?Math.min(...hit.map(value=>value.x))-gap-width:Math.max(...hit.map(value=>value.x+value.width))+gap;
+          else moved.y=away<0?Math.min(...hit.map(value=>value.y))-gap-height:Math.max(...hit.map(value=>value.y+value.height))+gap;
+        }
+        const shift=Math.abs(horizontal?moved.x-candidate.box.x:moved.y-candidate.box.y);
+        return shift>0&&shift<=lineHeight*2+(horizontal?width:0)?[{...candidate,box:moved,shift}]:[];
+      });
+      const chosen:typeof candidates[number]&{shift?:number}=candidates.find(candidate=>clear(candidate.box))??past.find(candidate=>clear(candidate.box))??candidates.find(candidate=>fits(candidate.box))??candidates[0]!,labelBox=chosen.box;
+      line.labelBox=labelBox;line.labelSide=chosen.side;line.labelAlign=chosen.align;line.endpoint=endpointOf(chosen.end);if(chosen.shift)line.labelShift=chosen.shift;boxes.push(labelBox);
       // A label that has to stay on a bar or an area stands on a plate of the chart's surface, so it reads against what is behind it.
       if(onMark(labelBox))line.labelPlate=true;
       if(!inside(labelBox,box))diagnostics.push({index,code:'chart-reference-label-overflow',message:'The explicit reference label extends beyond its chart; enlarge the chart or use a shorter label. Its value and text are retained.'});

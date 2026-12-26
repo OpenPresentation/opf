@@ -865,6 +865,7 @@ _No named properties._
 | `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group... |
 | `shadow` | no | `ref:SurfaceShadow` | Outer shadow of the surface, or 'none' for no shadow (to remove the shadow design.card gives a card that starts from the preset). |
+| `bar` | no | `ref:SurfaceBar` | A colored bar along one edge of the surface, inside its frame, or 'none' for no bar (where design.card gives a card one). Only on a rounded or square box (shape roundRect or rect). An object merges with design.card's... |
 | `padding` | no | `ref:Padding` | The room between the surface's edges and the content; on a shape that is not a box, between the shape's text rectangle and the content. Default design.card's padding, else the card's inset (24 px at most, less in a sm... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
 | `image` | no | `allOf:ref:ImagePayload + schema` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's co... |
@@ -888,6 +889,7 @@ _No named properties._
 | `stroke` | no | `ref:Stroke` | The card's border, or 'none'. Default 1 px in the card's border neutral. An object merges with a farther level's object, and with that default, field by field: { "width": 2 } keeps the border's color. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read a translucent fill blended over the slide. |
 | `shadow` | no | `ref:SurfaceShadow` | The card's outer shadow, or 'none' (to turn off a farther level's shadow). Default none. |
+| `bar` | no | `ref:SurfaceBar` | A colored bar along one edge of every card, inside its frame, or 'none' (to turn off a farther level's bar). Default none. An object merges with a farther level's object field by field. Only on a rounded or square car... |
 | `padding` | no | `ref:Padding` | The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter sid... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant the content on a card is drawn in, as a surface object's variant. Without a fill in design.card (or on the surface object), the card's fill is the variant's background; with one, the card keeps that... |
 
@@ -911,6 +913,26 @@ _No named properties._
 | --- | --- | --- | --- |
 | `adjust` | no | `unknown` |  |
 | `shape` | no | `const:"roundRect"` |  |
+
+
+### SurfaceBar
+
+- Type: `anyOf:const:"none" / object`
+- Required fields: none
+- Purpose: A colored bar along one edge of a surface or a card. It follows the rounded corners of the box, covers its border on that edge, and the content keeps its padding from the bar. PPTX export writes it as a native shape.
+
+_No named properties._
+
+
+### SurfaceBarRule
+
+- Type: `object`
+- Required fields: none
+- Purpose: bar belongs to the rounded or square box: an object that writes it writes no other shape.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `shape` | no | `enum:rect \| roundRect` |  |
 
 
 ### SurfaceShadow

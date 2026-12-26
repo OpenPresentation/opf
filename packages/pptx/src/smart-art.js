@@ -571,7 +571,10 @@ export function attachSmartArtFallbacks(entries, records, relationshipsOf) {
       const bleed = Math.round((record.fallback.bleed ?? 0) * EMU);
       const grown = `<a:xfrm><a:off x="${Number(x) - bleed}" y="${Number(y) - bleed}"/><a:ext cx="${Number(cx) + 2 * bleed}" cy="${Number(cy) + 2 * bleed}"/></a:xfrm>`;
       const named = picture.replace(/<p:cNvPr\b[^>]*?(\/?)>/, (_, close) => `<p:cNvPr id="${id}" name="${escapeXml(smartArtName(record.arrangement.path))}" descr="${descr}"${close}>`);
-      return alternate.replace(picture, named.replace(/<a:xfrm>[\s\S]*?<\/a:xfrm>/, grown));
+      // opf#1479: the live SmartArt says the same as its picture: its entries in one line, which the frame got first, become the outline.
+      const list = `descr="${escapeXml(record.values.map(plain).join(', '))}"`;
+      const described = alternate.replace(/(<mc:Choice\b[\s\S]*?)(<p:cNvPr\b[^>]*>)/, (_, before, properties) => before + properties.replace(list, () => `descr="${descr}"`));
+      return described.replace(picture, () => named.replace(/<a:xfrm>[\s\S]*?<\/a:xfrm>/, grown));
     });
     if (next !== xml) entries[part] = encoder.encode(next);
   }

@@ -2,8 +2,8 @@
 //
 // The exporter draws each authored surface behind its content as native shapes: a preset (`card`, `emphasis`) as one rounded frame named
 // `OPF surface <path>`, a SurfaceStyle as a shape block (`OPF shape <path>.surface`, and `OPF shape <path>.surface.scrim` for a picture's
-// scrim) and a picture (`OPF surface <path> picture`). Each carries one OPF_SURFACE_V1 tag `{v: 1, path, role}` (role `card`, `emphasis`,
-// `frame`, `scrim` or `picture`). The surface itself returns with the content structure (the block's or group's `surface` in the slide's
+// scrim, `OPF shape <path>.surface.bar` for its bar) and a picture (`OPF surface <path> picture`). Each carries one OPF_SURFACE_V1 tag `{v: 1, path, role}` (role `card`, `emphasis`,
+// `frame`, `scrim`, `bar` or `picture`). The surface itself returns with the content structure (the block's or group's `surface` in the slide's
 // OPF_SLIDE_V1 record; a region's in the layout record), so import consumes these shapes as its drawing, not as content: the name must be
 // the one the exporter gives that role and path, and the tag the shape's only OPF tag. An edited fill or frame is not read back (the
 // stored surface wins); a shape whose tag or name does not match is imported as an ordinary shape and reported.
@@ -11,7 +11,7 @@ import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 
 const TAG = 'OPF_SURFACE_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
-const ROLES = new Set(['card', 'emphasis', 'frame', 'scrim', 'picture']);
+const ROLES = new Set(['card', 'emphasis', 'frame', 'scrim', 'bar', 'picture']);
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 
@@ -19,7 +19,7 @@ const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value 
 export const surfaceName = (path, role) => `OPF surface ${path}${role === 'picture' ? ' picture' : ''}`;
 
 // The name the exporter gives a surface shape of `role` at `path`.
-const expectedName = (path, role) => role === 'frame' ? `OPF shape ${path}.surface` : role === 'scrim' ? `OPF shape ${path}.surface.scrim` : surfaceName(path, role);
+const expectedName = (path, role) => role === 'frame' ? `OPF shape ${path}.surface` : role === 'scrim' || role === 'bar' ? `OPF shape ${path}.surface.${role}` : surfaceName(path, role);
 
 /** Tag every drawn surface shape and picture (records: object name to `{v, path, role}`). */
 export function attachSurfaceTags(entries, records) {

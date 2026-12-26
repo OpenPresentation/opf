@@ -136,7 +136,7 @@ export const HEADER_FOOTER_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'let
  * FR-14 (OPF 0.38): the fields of design.card, what a card looks like: a surface object's frame fields (opf.schema.json CardStyle) with
  * `radius`, the rounded box's corner in reference pixels.
  */
-export const CARD_STYLE_KEYS = ['shape', 'adjust', 'radius', 'fill', 'stroke', 'opacity', 'shadow', 'padding', 'variant'] as const;
+export const CARD_STYLE_KEYS = ['shape', 'adjust', 'radius', 'fill', 'stroke', 'opacity', 'shadow', 'bar', 'padding', 'variant'] as const;
 /** FR-14: design.card as a document writes it (and as resolveDesignHints resolves it); every field optional. */
 export interface CardStyle {
   shape?: string;
@@ -148,6 +148,8 @@ export interface CardStyle {
   opacity?: number;
   /** A Shadow, or 'none'. */
   shadow?: unknown;
+  /** #1782: a bar along one edge, `{ edge, width, color }`, or 'none'; objects merge field by field. */
+  bar?: unknown;
   /** A Padding: a number, or { top, bottom, start, end }; resolved side by side. */
   padding?: number | { top?: number; bottom?: number; start?: number; end?: number };
   variant?: unknown;
@@ -162,6 +164,7 @@ export function cardValueAllowed(key: string, value: unknown): boolean {
     case 'adjust': return plainObject(value) && Object.values(value).every(entry => typeof entry === 'number' && Number.isFinite(entry));
     case 'radius': return reachPixels(value);
     case 'fill': case 'stroke': case 'shadow': case 'variant': return (typeof value === 'string' && value !== '') || plainObject(value);
+    case 'bar': return value === 'none' || plainObject(value);
     case 'opacity': return typeof value === 'number' && value >= 0 && value <= 1;
     case 'padding': return reachPixels(value) || (plainObject(value) && PADDING_SIDES.some(side => reachPixels(value[side])));
     default: return false;
@@ -183,7 +186,7 @@ export function mergeCardLine(far: unknown, near: unknown): unknown {
 }
 /**
  * FR-14: design.card resolved over `levels` (the nearest first): each field from the nearest level that writes it, `padding` side by side
- * (a side a nearer level leaves out comes from a farther one), `stroke` and `shadow` objects field by field (mergeCardLine). The corner is one decision: the nearest level that writes `radius` or
+ * (a side a nearer level leaves out comes from a farther one), `stroke`, `shadow` and `bar` objects field by field (mergeCardLine). The corner is one decision: the nearest level that writes `radius` or
  * `adjust` sets it, and a level that writes `shape` drops the corner of the levels beyond it (an adjust belongs to its shape); `radius`
  * is dropped where the resolved shape is not the rounded box. `at` is told the level each field came from. Undefined when no level
  * writes a field.
@@ -196,7 +199,7 @@ export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, 
     if (index >= 0) { card[key] = own[index]![key]; at?.(key, index); }
   }
   // A stroke or a shadow merges object over object, from the farthest level in (mergeCardLine); `at` names the nearest level writing it.
-  for (const key of ['stroke', 'shadow'] as const) {
+  for (const key of ['stroke', 'shadow', 'bar'] as const) {
     let value: unknown, nearest = -1;
     for (let index = own.length - 1; index >= 0; index -= 1) {
       const given = own[index]![key];

@@ -230,3 +230,4 @@ await mkdir(path.join(site, 'data'), { recursive: true });
 await copyFile(path.join(out, 'opf-spec.json'), path.join(site, 'data', 'opf-spec.json'));
 await verifyLinkedAssets(fileURLToPath(target));
 console.log(`Vendored the gallery editor and the schema reference into ${site}.`);
+console.log('The editor page reads the gallery icons from ./opf-icons/, which this script does not copy: the site copies them from @openpresentation/gallery/dist/icons (docs/icons.md, "Loading").');
