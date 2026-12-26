@@ -4971,9 +4971,9 @@ function legendNameLines(name, room, measure) {
 }
 
 // The names cut with "…" to `room`: at their end as the preview does, or at their start where names that begin alike would then look the same.
-function shortenedNames(names, room, measure) {
+function shortenedNames(names, room, measure, whole = room) {
   const cut = (name, keep) => {
-    if (measure(name) <= room) return name;
+    if (measure(name) <= whole) return name;
     const letters = Array.from(name);
     let length = letters.length - 1;
     // A very long name is halved until its half fits, and only then shortened letter by letter.
@@ -5004,9 +5004,9 @@ function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context,
   // Keynote draws an upright name in full, over the text below the chart or past the slide, whatever room the plot leaves it. So a name longer
   // than the room is written shortened (applyChartLayerLayout); the workbook and the data record keep it whole.
   // It ends one text size short of the room: with a wider substitute font PowerPoint cut names again that filled it, and those stood over the axis line.
-  // Names the preview shows whole stay whole.
+  // A name the preview shows whole stays whole: PowerPoint, with its substitute font, at most breaks it into two lines (PowerPoint 2026-12-26).
   const shorten = flat ? widest > room - fontPx : angle === 90 && widest > reserve;
-  const shown = shorten ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx)) : names;
+  const shown = shorten ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx), flat ? room - fontPx : reserve) : names;
   return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, turned: !flat, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
 }
 
