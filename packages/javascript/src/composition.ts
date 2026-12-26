@@ -11119,7 +11119,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       contentSized.add(node);
       placeNode(node, { ...cell, y: cell.y + (cell.height - need) / 2, height: need }, settings);
       const box = acceptedBox(cell);
-      if (emphasis) { if (surface?.path === node.emphasis) surface = { ...surface, box, radius: emphasisRadius(box) }; }
+      if (emphasis) { if (surface && surface.path === node.emphasis) surface = { ...surface, box, radius: emphasisRadius(box) }; }
       else for (const item of items.slice(first)) item.frameBox = box;
       return;
     }
