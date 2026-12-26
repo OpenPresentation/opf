@@ -749,9 +749,45 @@ function parseInput(input) {
   throw new OPFEditorError("invalid-input", "OPF input must be a parsed object, JSON string, or Uint8Array.");
 }
 
+/**
+ * A copy of a document or a part of one, as `JSON.parse(JSON.stringify(value))` gives it, without writing the text: a string cannot change,
+ * so the copy shares it. An embedded picture is one string of many megabytes, and each read of `presentation` is a copy (#1914).
+ */
 function clone(value) {
   if (value === undefined) return undefined;
-  return JSON.parse(JSON.stringify(value));
+  if (typeof value === "string") return value;
+  try {
+    return copyJson(value);
+  } catch (error) {
+    // A cycle (or a tree deeper than the stack): JSON's own answer.
+    if (error instanceof RangeError) return JSON.parse(JSON.stringify(value));
+    throw error;
+  }
+}
+
+const PLAIN_JSON = new Set([Object.prototype, null]);
+
+function copyJson(value) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value + 0 : null;
+  if (typeof value !== "object" || typeof value.toJSON === "function") return toJsonValue(value);
+  if (Array.isArray(value)) return Array.from(value, (item) => { const next = copyJson(item); return next === undefined ? null : next; });
+  if (!PLAIN_JSON.has(Object.getPrototypeOf(value))) return toJsonValue(value);
+  const out = {};
+  for (const key of Object.keys(value)) {
+    const next = copyJson(value[key]);
+    if (next === undefined) continue;
+    // JSON.parse makes `__proto__` a key of its own; an assignment would set the prototype.
+    if (key === "__proto__") Object.defineProperty(out, key, { value: next, writable: true, enumerable: true, configurable: true });
+    else out[key] = next;
+  }
+  return out;
+}
+
+/** What JSON makes of a value that is no plain JSON: a date's text, nothing for a function, an error for a bigint. */
+function toJsonValue(value) {
+  const text = JSON.stringify(value);
+  return text === undefined ? undefined : JSON.parse(text);
 }
 
 /** JSON with object keys sorted, so two documents compare equal whatever order their keys were written in. */

@@ -365,7 +365,7 @@ export function variableLimitDiagnostics(declaration: VariableDeclaration, value
 
 /** True when any string outside `variables`, `catalogs`, `extensions` carries a built-in token or whole-field reference. */
 function usesBuiltins(value: unknown, root = true): boolean {
-  if (typeof value === "string") return value.length >= 6 && builtinUsePattern.test(value);
+  if (typeof value === "string") return (value.includes("{{") || value.startsWith("var:")) && builtinUsePattern.test(value);
   if (Array.isArray(value)) return value.some((entry) => usesBuiltins(entry, false));
   if (!isRecord(value)) return false;
   for (const [key, entry] of Object.entries(value)) {

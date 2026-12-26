@@ -47,6 +47,8 @@ const fit = fitRichText(
 // richLines contains positioned fragments, resolved styles, and baselines.
 ```
 
+A run's `fontSize` is absolute, in points. Where a short body grows to fill its slide ([a body that fills too little](layout-templates.md#a-body-that-fills-too-little-lh-48)), the runs without a `fontSize` grow and a run with one keeps the size it asks for, so it can end up smaller than the text around it.
+
 Verification: `node packages/javascript/test/rich-text.mjs`, composition/pagination regressions, and `pnpm test:rich-text`. The latter produces SVG, OPF, and PPTX specimens under `artifacts/rich-text/`. The SVG specimen has been visually inspected in the browser; PPTX verification currently inspects native run XML, not a PowerPoint raster comparison.
 
 ## Rich headings and quotes

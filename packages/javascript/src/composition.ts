@@ -1259,7 +1259,7 @@ export interface CompositionDecision {
    * `split-fill` (LH-71): two or three blocks of an automatic body took one row or one column instead of the scored grid, because it
    * fills more of the body; `candidates` are the scored ones.
    */
-  reason: 'lowest-score' | 'configured-mode' | 'promoted-regions' | 'chart-primary' | 'table-width' | 'paragraph-columns' | 'lead-stack' | 'split-fill';
+  reason: 'lowest-score' | 'configured-mode' | 'promoted-regions' | 'chart-primary' | 'table-width' | 'paragraph-columns' | 'lead-stack' | 'split-fill' | 'text-stack';
   selectedColumns?: number;
   /** Only candidates actually evaluated by automatic selection, in tie-break order. */
   candidates: CompositionCandidate[];
@@ -6262,6 +6262,9 @@ export const QUOTE_PULL_MAX_CHARACTERS = 140;
 const GROW = Symbol('opf.grow');
 /** LH-48: composeSlide composes an under-filled body again in the middle of the space under the headings (growBody). */
 const CENTER = Symbol('opf.center');
+/** opf#1412 (TXT-1): composeSlide composes two or three one-line texts under each other instead of side by side (textStack). */
+const TEXT_STACK = Symbol('opf.text-stack');
+const NO_TEXT_STACK = Symbol('opf.no-text-stack');
 /** LH-129: composeSlide composes a slide whose headings are its message again with them this many type-scale steps larger (growTemplate). */
 const HEADING_STEPS = Symbol('opf.headingSteps');
 /**
@@ -6560,11 +6563,11 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
     && (asides.length === 1 || asides.every(item => !!item.frameBox) || asides.every(item => item.field === 'metric'));
   // C07: a code snippet and the one text or list beside it grow together (growBodyUnits), as a snippet alone does.
   const codeAside = !!result.regions && body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
-  // #1412 (A8): on an automatic slide, a short text or list beside one bare metric or table grows with it. The note of a table is one line; a
+  // #1412 (A8): on an automatic slide, a short text or list beside one bare metric, table or quote card grows with it. The note of a table is one line; a
   // longer one is LH-75's (tableNote).
-  const pairPartner = !result.regions && body.length === 2 && body.every(item => !item.emphasis && !item.frameBox && inBody(item)) ? body.find(item => (item.field === 'metric' && item.metricLayout && !item.metricTile) || item.field === 'table') : undefined;
+  const pairPartner = !result.regions && body.length === 2 && body.every(item => !item.emphasis && (!item.frameBox || item.field === 'quote') && inBody(item)) ? body.find(item => (item.field === 'metric' && item.metricLayout && !item.metricTile) || item.field === 'table' || item.field === 'quote') : undefined;
   const pairText = pairPartner && body.find(item => item !== pairPartner && (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text && !item.listColumns);
-  const pair = !!pairText && (pairPartner!.field === 'metric' || pairText.field !== 'text' || ('richLines' in pairText.text! ? (pairText.text as RichTextFit).richLines.length : pairText.text!.lines.length) < TABLE_NOTE_LINES);
+  const pair = !!pairText && (pairPartner!.field === 'metric' || pairPartner!.field === 'quote' || pairText.field !== 'text' || ('richLines' in pairText.text! ? (pairText.text as RichTextFit).richLines.length : pairText.text!.lines.length) < TABLE_NOTE_LINES);
   if (body.length < 2 || !(prose || metrics || tableNote || codeAside || pair)) return undefined;
   const height = (fit: TextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
   const scale = Math.min(result.width, result.height) / 720, metricRows = metrics ? new Set(body.map(item => Math.round(item.box.y))).size : 0;
@@ -7701,6 +7704,27 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
   return best === result ? undefined : portraitQuotes(result) ? withPortraits(input, options, best, bestExtra, before, floor) : best;
 }
 /**
+ * opf#1412 (TXT-1): two or three short texts side by side read as one broken sentence ("Revenue grew in every   Costs stayed flat." with
+ * "region." under it). Where the engine chose the row (no authored mode, columns, weights, gap or places) and the texts under each other each
+ * take one line, at least as large as the row grew them, they are drawn so. Undefined keeps the row.
+ */
+function textStack(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition | undefined {
+  if ((options as Record<symbol, unknown>)[TEXT_STACK] === true || (options as Record<symbol, unknown>)[NO_TEXT_STACK] === true || options.fill === false || overflowCount(result) > 0 || result.emphasis || result.width < result.height) return undefined;
+  const slide = record(input), own = record(slide.composition), blocks = slide.blocks;
+  if (!Array.isArray(blocks) || blocks.length < 2 || blocks.length > 3 || (result.composition.mode ?? 'auto') !== 'auto' || ['mode', 'columns', 'weights', 'gap', 'anchor', 'distribute'].some(key => own[key] !== undefined)) return undefined;
+  // A block with a place, a surface or a size of its own is a design the author made.
+  if (!blocks.every(block => typeof record(block).text === 'string' && Object.keys(record(block)).every(key => key === 'id' || key === 'type' || key === 'text'))) return undefined;
+  const body = (composed: SlideComposition) => composed.items.filter(item => !headings.has(item.field) && !item.eyebrow);
+  const lines = (item: ComposedItem) => item.text ? 'richLines' in item.text ? (item.text as RichTextFit).richLines.length : item.text.lines.length : Infinity;
+  const texts = body(result);
+  if (texts.length !== blocks.length || texts.some(item => item.field !== 'text' || !item.text || item.frameBox || item.emphasis || (result.regions && (item.region === undefined || item.region !== texts[0]!.region))) || new Set(texts.map(item => Math.round(item.box.x))).size < 2) return undefined;
+  const extra = { ...options, [TEXT_STACK]: true } as ComposeSlideOptions, column = guardedCompose(input, extra);
+  if (new Set(body(column).map(item => Math.round(item.box.x))).size > 1) return undefined;
+  const stacked = settle(input, extra, column), row = settle(input, { ...options, [NO_TEXT_STACK]: true } as ComposeSlideOptions, result);
+  const smallest = (composed: SlideComposition) => Math.min(...body(composed).map(item => item.text?.fontSize ?? 0));
+  return overflowCount(stacked) === 0 && body(stacked).length === texts.length && body(stacked).every(item => lines(item) === 1 && !item.frameBox) && smallest(stacked) >= smallest(row) - FONT_GRID_EPSILON ? stacked : undefined;
+}
+/**
  * The slide after its guarded composition (`result`): a message set in the middle of the slide grows (LH-129, growTemplate); an
  * under-filled body of paragraphs and lists grows (LH-48, growBody); a template slide is recomposed as the automatic grid when the
  * layout leaves a chart's plot too short (LH-49, chartRecomposition) or a body role at the readability floor (LH-83, recomposeAtFloor);
@@ -7710,6 +7734,8 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
 function settle(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
   if ((options as Record<symbol, unknown>)[LAYOUT_MASTER] === true) return result;
   if (PLACED_TILES.has(result)) options = { ...options, [WITH_PLACED_TILES]: true } as ComposeSlideOptions;
+  const stacked = textStack(input, options, result);
+  if (stacked) return stacked;
   const filled = growTemplate(input, options, result);
   if (filled) return filled;
   // TAB-1: a table and its note past LONE_FILL, which LH-75 sets side by side, keep that arrangement; the growth takes the others.
@@ -11542,6 +11568,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       splitChoice = chosen !== cols;
       cols = chosen;
     }
+    // opf#1412 (TXT-1): short texts, one line each, under each other (textStack).
+    const textStacked = (options as Record<symbol, unknown>)[TEXT_STACK] === true && ownFlow && !paragraphs && !lead && area === contentBox && nodes.every(node => node.field === 'text');
+    if (textStacked) cols = 1;
     // LH-44: an automatic or a `grid` arrangement whose column count is not set gives way when it leaves a table too narrow for its
     // words (a grid's own columns are not scored, so either table candidate is better than its split words).
     const spanning = (mode === 'auto' || mode === 'grid') && !hasRegions && count === nodes.length && count > 1 && settings.columns === undefined ? tableArrangement(nodes, area, settings, actualGap, cols, best) : undefined;
@@ -11571,7 +11600,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (whole) { fire('list-words'); wordWeights = whole; }
     }
     if (recorded && !decided) decisions?.push({path:containerPath,mode:hasRegions?'regions':mode,
-      reason:hasRegions?'promoted-regions':settings === rootSettings && chartSplit ? 'chart-primary' : paragraphs ? 'paragraph-columns' : lead ? 'lead-stack' : splitChoice ? 'split-fill' : mode==='auto'?'lowest-score':'configured-mode',
+      reason:hasRegions?'promoted-regions':settings === rootSettings && chartSplit ? 'chart-primary' : paragraphs ? 'paragraph-columns' : lead ? 'lead-stack' : textStacked ? 'text-stack' : splitChoice ? 'split-fill' : mode==='auto'?'lowest-score':'configured-mode',
       ...(hasRegions?{}:{selectedColumns:cols}),candidates:candidates ?? []});
     const grid = gridGeometry(count, area, cols, actualGap, wordWeights ?? (mode === 'auto' && !hasRegions ? autoRowWeights(nodes, count, cols, area, actualGap, settings) : mode === 'row' && !hasRegions ? tableRowWeights(nodes, count, cols, area, actualGap, settings) : undefined) ?? settings.weights ?? [], mode === "column");
     // LH-47 widened: the cells of the scored grid's short last row stretch to the full width, as a region's grid does (flowCells'
@@ -11650,10 +11679,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // The container's anchor across that direction (and along it where it spread nothing) places each block in its own cell.
     const containerX = spread && alongKey === 'anchor.x' ? undefined : settings.anchor?.x, containerY = spread && alongKey === 'anchor.y' && along !== 'fill' ? undefined : settings.anchor?.y;
-    // opf#1412: a row of short columns, each a heading and the paragraphs or lists under it, sits in the middle of the body as a row of plain
+    // opf#1412: a row of short columns, each a heading and the paragraphs or lists under it, or of four or more paragraphs and lists (A6), sits in the middle of the body as a row of plain
     // lists does (LH-48 composes it with CENTER), every column at one top. An anchor or distribute of the row or a column places it instead.
     if ((options as Record<symbol, unknown>)[CENTER] === true && singleRow && !spread && !hasRegions && !hasCards && !pullItem && area === contentBox && settings === rootSettings && settings.anchor === undefined
-      && count === nodes.length && nodes.every(node => node.anchor === undefined && node.surface === undefined && (node.children ? node.children.every(proseLeaf) : proseLeaf(node))) && nodes.some(node => node.children)) {
+      && count === nodes.length && nodes.every(node => node.anchor === undefined && node.surface === undefined && (node.children ? node.children.every(proseLeaf) : proseLeaf(node))) && (count > 3 || nodes.some(node => node.children))) {
       const needs = nodes.map((node, index) => placedNeed(node, grid.boxes[index]!.width, settings, false) ?? Infinity), need = Math.max(...needs);
       if (need < area.height) grid.boxes = grid.boxes.map(box => ({ ...box, y: area.y + (area.height - need) / 2, height: (area.height + need) / 2 }));
     }
@@ -13673,7 +13702,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // A row whose columns are narrower than its longest word at the steps' size (six steps on a 4:3 or portrait slide) wraps to a grid, so no
       // word breaks in two.
       if (region.flow === 'row') return units.length > 3 && rowSplitsWord(units, (cell.width - gap * (units.length - 1)) / units.length) ? 'grid' : 'row';
-      const flow = singleBlockRegion(region) && units.length <= 1 ? 'column' : region.flow;
+      const flow = (singleBlockRegion(region) && units.length <= 1) || ((options as Record<symbol, unknown>)[TEXT_STACK] === true && region.flow === 'auto') ? 'column' : region.flow;
       if (flow === 'column') return 'column';
       if (flow === 'grid') return 'grid';
       const shape = gridFlowShape(units.length, wideCell(units, cell));
