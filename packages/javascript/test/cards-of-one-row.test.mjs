@@ -32,3 +32,9 @@ test('a card of its own keeps the size its text had at the top of the card', () 
   const [item] = body(compose(['card', 'card', 'card'], false));
   assert.ok(item.text.fontSize >= 40, `${item.text.fontSize}`);
 });
+
+test('a card with a picture keeps its text at the top, clear of the picture', () => {
+  const picture = { image: 'asset:field', fit: 'contain', fill: 'light2', padding: 24 };
+  const composed = compose([picture, picture, picture], false, {}), items = body(composed);
+  for (const item of items) assert.ok(item.box.y - frameOf(composed, item).y < 40, `${item.path}: ${item.box.y} in ${JSON.stringify(frameOf(composed, item))}`);
+});
