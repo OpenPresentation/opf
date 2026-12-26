@@ -31,7 +31,7 @@ const after=composeSlide(max.presentation.slides[0]).flows[0];assert.ok(Math.abs
 assert.equal(prepareTrackResize(deck,flow,0,0).fraction,.05);
 for(const [boundary,fraction]of [[-1,.5],[2,.5],[0,NaN],[0,2]])assert.throws(()=>prepareTrackResize(deck,flow,boundary,fraction));
 // Content flow resizes are independent of retired layout slot counts.
-const automatic={slides:[{blocks:[{text:'A'},{text:'B'}]}]};
+const automatic={slides:[{blocks:[{text:'Revenue grew in every region this year. North led with 42 percent.'},{text:'Costs stayed flat this year. We hired two people and closed one office.'}]}]};
 const automaticFlow=composeSlide(automatic.slides[0]).flows[0];
 assert.equal(prepareTrackResize(automatic,automaticFlow,0,.6).fraction,.6);
 const promoted=composeSlide({blocks:[{region:'start',text:'Fixed'},{region:'end',blocks:[{text:'Top'},{text:'Bottom'}],composition:{mode:'column'}}]});
