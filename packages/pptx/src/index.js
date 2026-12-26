@@ -4999,13 +4999,15 @@ function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context,
   if (every === 1 && angle === 0) return undefined;
   // Names that would look the same once cut stay flat in the preview, one every few columns. PowerPoint breaks and places such names its own way
   // and moves the plot under the legend to make room (measured), so they are written upright too, at up to 40% of the chart's height.
-  const flat = angle === 0, pitch = plot.w * frameW / names.length, longest = flat ? Math.max(...names.map(name => measure(name, fontPx))) + fontPx * 0.25 : 0;
+  const flat = angle === 0, pitch = plot.w * frameW / names.length, widest = Math.max(...names.map(name => measure(name, fontPx))), longest = widest + fontPx * 0.25;
   const room = flat ? Math.max(lineHeight, Math.min(longest, inner * 0.4)) : reserve;
   // Keynote draws an upright name in full, over the text below the chart or past the slide, whatever room the plot leaves it. So a name longer
   // than the room is written shortened (applyChartLayerLayout); the workbook and the data record keep it whole.
   // It ends one text size short of the room: with a wider substitute font PowerPoint cut names again that filled it, and those stood over the axis line.
-  const shown = angle === 90 || flat ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx)) : names;
-  return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
+  // Names the preview shows whole stay whole.
+  const shorten = flat ? widest > room - fontPx : angle === 90 && widest > reserve;
+  const shown = shorten ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx)) : names;
+  return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, turned: !flat, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
 }
 
 // The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
@@ -5532,6 +5534,16 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       if (categoryNames) plot.h = categoryNames.height;
     }
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
+  }
+  // opf#1910: without a side legend too, names the preview turns are written turned. Left to itself under the fixed plot, Keynote drew three of
+  // twelve such names, flat, the first cut off at the slide's edge (Keynote 16.0, 2026-12-26). Names the preview keeps flat stay PowerPoint's own.
+  else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner' && !(chart?.legend === 'none' && !chartOptions.dataLabels)) {
+    const plan = categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
+    if (plan?.turned) {
+      categoryNames = plan;
+      // Charts side by side share the lower edge of their plots: a plot only gets shorter here.
+      layerXml.layout.plot = {...layerXml.layout.plot, h: Math.min(layerXml.layout.plot.h, plan.height)};
+    }
   }
   // A combo chart, and a chart on an invisible offset, with an authored side legend: the preview's box for its series alone.
   else if (chartData.type === 'bar' && !circular && ['left', 'right'].includes(chart?.legend) && layerXml.layout.plot?.target === 'inner' && context.direction !== 'rtl' && chartData.series.length >= 2) {

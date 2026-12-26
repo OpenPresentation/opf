@@ -70,4 +70,26 @@ for (const direction of ['ltr', 'rtl']) {
     else assert.equal(bare.length, 0, `${label}: every value axis has the preview's scale`);
   }
 }
+
+// opf#1910: names the preview turns are written turned, each of them, without a side legend too, and beside a second chart (Keynote drew every fourth
+// one flat and cut off). They are shortened only where the preview shortens them.
+const table = labels => ({columns: ['Center', 'Orders'], rows: labels.map((label, index) => [label, 20 + (index * 37) % 50])});
+const centers = Array.from({length: 12}, (_, index) => `Regional distribution center number ${index + 1}`);
+const cities = ['Philadelphia', 'San Francisco', 'Minneapolis West', 'Jacksonville', 'Albuquerque East', 'Colorado Springs', 'Salt Lake Valley', 'Oklahoma City', 'New Orleans Port', 'Fort Lauderdale', 'Virginia Beach', 'Corpus Christi', 'Baton Rouge', 'Grand Rapids'];
+const chart = (labels, type = 'column') => ({chart: {type, data: table(labels)}});
+const turned = unzipSync(await toPptx({slides: [
+  ...['column', 'line', 'area'].map(type => ({title: 'Orders by center', blocks: [chart(centers, type)]})),
+  {title: 'Orders by city', blocks: [chart(cities)]},
+  {title: 'Two charts', blocks: [chart(centers), chart(centers)]},
+  {title: 'Short names', blocks: [chart(['North', 'South', 'East'])]},
+]}));
+const axisOf = n => /<c:catAx>[\s\S]*?<\/c:catAx>/.exec(strFromU8(turned[`ppt/charts/chart${n}.xml`]))[0];
+const namesOf = n => [.../<c:cat>[\s\S]*?<\/c:cat>/.exec(strFromU8(turned[`ppt/charts/chart${n}.xml`]))[0].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map(([, name]) => name);
+for (const n of [1, 2, 3, 4, 5, 6]) {
+  assert.match(axisOf(n), /<a:bodyPr rot="-5400000" vert="horz"\/>/, `chart ${n}: the names stand upright`);
+  assert.match(axisOf(n), /<c:tickLblSkip val="1"\/>/, `chart ${n}: every name is drawn`);
+}
+for (const n of [1, 2, 3, 5, 6]) assert.ok(namesOf(n).every((name, index) => name.startsWith('…') && name.endsWith(String(index + 1))), `chart ${n}: names are cut at their start`);
+assert.deepEqual(namesOf(4), cities, 'names the preview shows whole are written whole');
+assert.doesNotMatch(axisOf(7), /<a:bodyPr rot/, 'names that lie flat stay as they were');
 console.log(`classic-inner-plot: ${names.length} charts in two directions have the preview's plot and value axes`);
