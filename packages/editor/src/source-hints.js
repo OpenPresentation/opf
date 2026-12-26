@@ -86,9 +86,9 @@ function readDraft(format, text, position) {
       if (!context) return null;
       return { path: context.path, firstIsObject: context.mode === "key", deck, read: (path) => (path.length ? valueAt(deck, path) : deck), where: "text" };
     }
-    if (where.region === "fence" && where.part === "body" && (where.fence.kind === "opf-slide" || where.fence.kind === "opf-block")) {
+    if (where.region === "fence" && where.part === "body" && ["opf-slide", "opf-block", "opf-assets"].includes(where.fence.kind)) {
       const { fence } = where;
-      const prefix = fence.kind === "opf-slide" ? ["slides", fence.slide] : ["slides", fence.slide, "blocks", 0];
+      const prefix = fence.kind === "opf-assets" ? ["assets"] : fence.kind === "opf-slide" ? ["slides", fence.slide] : ["slides", fence.slide, "blocks", 0];
       const context = yamlContextAt(text.slice(fence.bodyFrom, fence.bodyTo), position - fence.bodyFrom, { explicit: true, prefix });
       if (!context) return null;
       // An opf-block fence is read from its own YAML (its index among the blocks is not the 0 the context pictures).

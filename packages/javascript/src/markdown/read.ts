@@ -1,7 +1,7 @@
 // Reading Markdown into a document and the source ranges of its parts, before any validation. Internal module: `fromMarkdown` validates
 // the result; `locate` and `pathAt` of `@openpresentation/opf/source` use the ranges alone.
 import type { Obj } from "../convert/shared.js";
-import { type ParseOptions, emptySegment, frontMatter, isOutline, parseSlide, readYamlMapping, splitSegments } from "./parse.js";
+import { type ParseOptions, emptySegment, frontMatter, isOutline, parseSlide, readYamlMapping, splitSegments, takeAssets } from "./parse.js";
 import { Ctx, type Line, type Range, lineRange, splitLines } from "./support.js";
 
 export interface ReadMarkdownOptions extends ParseOptions {
@@ -15,6 +15,8 @@ export interface MarkdownRead {
   document: Obj;
   /** The range of the YAML between the front matter lines, when the text opens with front matter. */
   front?: Range;
+  /** The range of the YAML in the `opf-assets` fence, when there is one. */
+  assets?: Range;
   /** The lines of the slide segments that were read as slides, by slide index. */
   segments: Line[][];
 }
@@ -45,6 +47,24 @@ export function readMarkdown(source: string, options: ReadMarkdownOptions = {}):
     body = lines.slice(matter.end);
   }
 
+  // OPF 0.39: the document's `assets`, written after the last slide so that the slides stay readable.
+  const taken = takeAssets(body);
+  body = taken.body;
+  let assets: Obj | undefined;
+  let assetsRange: Range | undefined;
+  taken.fences.forEach((fence, index) => {
+    const whole = lineRange(fence.open, fence.close ?? fence.yaml.at(-1) ?? fence.open);
+    if (!fence.close) ctx.error("fence-unterminated", "A fenced block is not closed.", `Add a closing ${fence.marker} line.`, whole, "/assets");
+    if (index > 0 || Object.hasOwn(front, "assets")) return ctx.error("opf-assets-duplicate", index > 0 ? "The deck has more than one opf-assets block." : "The deck sets assets in the front matter and in an opf-assets block.", "Keep one opf-assets block after the last slide and put every asset in it.", whole, "/assets");
+    const range = fence.yaml.length ? lineRange(fence.yaml[0]!, fence.yaml.at(-1)) : { start: fence.open.end, end: fence.open.end };
+    assetsRange = range;
+    ctx.ranges.set("/assets", whole);
+    const parsed = readYamlMapping(source.slice(range.start, range.end), range.start, ctx, "opf-assets", range);
+    if (!parsed.ok) return;
+    assets = parsed.value;
+    for (const [key, found] of parsed.keys) ctx.ranges.set(`/assets/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`, found);
+  });
+
   const document: Obj = { ...(options.defaults ?? {}), ...front };
   // `auto` (RR-75): an outline (no `---` line, two or more `# ` headings outside fences, comments and notes) is cut at its headings.
   const split = options.split ?? "auto";
@@ -64,5 +84,9 @@ export function readMarkdown(source: string, options: ReadMarkdownOptions = {}):
     slides.push(parseSlide(ctx, segment, slides.length));
   });
   document.slides = slides;
-  return { ctx, document, ...(frontRange ? { front: frontRange } : {}), segments: kept };
+  if (assets) {
+    delete document.assets;
+    document.assets = assets;
+  }
+  return { ctx, document, ...(frontRange ? { front: frontRange } : {}), ...(assetsRange ? { assets: assetsRange } : {}), segments: kept };
 }

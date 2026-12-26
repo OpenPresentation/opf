@@ -19,12 +19,12 @@ function yamlProblems(text) {
   return yamlMemo.problems;
 }
 
-/** The YAML regions of a Markdown text: its front matter and its `opf-slide` and `opf-block` fences, as `{ from, to }` of the YAML itself. */
+/** The YAML regions of a Markdown text: its front matter and its `opf-slide`, `opf-block` and `opf-assets` fences, as `{ from, to }` of the YAML itself. */
 function markdownYamlRegions(text) {
   const scan = scanMarkdown(text);
   const regions = [];
   if (scan.frontMatter) regions.push({ from: scan.frontMatter.yamlFrom, to: scan.frontMatter.yamlTo });
-  for (const fence of scan.fences) if (fence.kind === "opf-slide" || fence.kind === "opf-block") regions.push({ from: fence.bodyFrom, to: fence.bodyTo });
+  for (const fence of scan.fences) if (["opf-slide", "opf-block", "opf-assets"].includes(fence.kind)) regions.push({ from: fence.bodyFrom, to: fence.bodyTo });
   return regions;
 }
 
@@ -312,7 +312,7 @@ export function syntaxFixesFor(format, text, finding) {
   if (!finding?.location || format === "json") return null;
   const id = String(finding.ruleId ?? "");
   try {
-    if (id.startsWith("yaml/") || (format === "md" && (id === "markdown/front-matter" || id === "markdown/opf-slide" || id === "markdown/opf-block"))) return yamlSyntax(format, text, finding);
+    if (id.startsWith("yaml/") || (format === "md" && ["markdown/front-matter", "markdown/opf-slide", "markdown/opf-block", "markdown/opf-assets"].includes(id))) return yamlSyntax(format, text, finding);
     const make = markdownRules[id];
     if (make) {
       const fixes = make(text, finding).filter((entry) => entry.edits.length);

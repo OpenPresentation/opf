@@ -19,7 +19,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {gallery} from '@openpresentation/gallery';
-import {fromPptx, toPptx} from '../dist/index.js';
+import {fromPptx as importPptx, toPptx} from '../dist/index.js';
+import {inlinePictures} from './helpers/inline-pictures.mjs';
+const fromPptx = inlinePictures(importPptx);
 import {chartexIdentity} from './helpers/chartex-identity.mjs';
 import {packageIntegrity} from './helpers/package-integrity.mjs';
 

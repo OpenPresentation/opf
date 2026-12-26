@@ -143,7 +143,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
 	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
 	// The title keys (#1690) set it to 1,492,000 on 2026-12-17 (see the unminified ceiling above).
-	assert.ok(compressed < 1_545_000, `${compressed} gzip bytes`);
+	// `assets` last, embedded data moved there, and the Markdown `opf-assets` block (0.39), measured on 2026-12-26 (vetoable): 1,547,236 gzip
+	// bytes, over 1,545,000, against 1,543,176 before (no MCP source changed); back to 3% above, rounded up to 1,000 bytes: 1,594,000. The
+	// unminified (9,200,599 against 9,457,000) and minified (5,917,392 against 6,046,000) ceilings still hold.
+	assert.ok(compressed < 1_594_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {

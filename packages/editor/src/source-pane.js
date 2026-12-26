@@ -930,7 +930,7 @@ export function createSourcePane(container, options = {}) {
     const scan = scanMarkdown(text);
     let count = scan.comments.filter((comment) => comment.kind === "comment").length;
     if (scan.frontMatter) count += scanYamlComments(text.slice(scan.frontMatter.yamlFrom, scan.frontMatter.yamlTo)).count;
-    for (const fence of scan.fences) if (fence.kind === "opf-slide" || fence.kind === "opf-block") count += scanYamlComments(text.slice(fence.bodyFrom, fence.bodyTo)).count;
+    for (const fence of scan.fences) if (["opf-slide", "opf-block", "opf-assets"].includes(fence.kind)) count += scanYamlComments(text.slice(fence.bodyFrom, fence.bodyTo)).count;
     return count;
   }
   let pendingCanonical = null;

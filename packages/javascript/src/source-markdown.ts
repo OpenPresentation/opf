@@ -2,7 +2,7 @@
 // comments, the fences and the speaker notes of a text with the converter's own line rules, and `locateMarkdown` / `pathAtMarkdown` map between
 // JSON Pointers and offsets using the ranges the converter records while it reads (the ranges findings are located by). Internal module.
 import { FENCE_KINDS, type FenceKind, SLIDE_OPTION_KEYS } from "./markdown/dialect.js";
-import { COMMENT, NOTES, fenceClose, fenceStart, frontMatter, isOutline, splitSegments } from "./markdown/parse.js";
+import { COMMENT, NOTES, fenceClose, fenceStart, frontMatter, isOutline, splitSegments, takeAssets } from "./markdown/parse.js";
 import { readMarkdown as readUncached } from "./markdown/read.js";
 import { rememberByText } from "./source-text.js";
 import { type Line, type Range, splitLines } from "./markdown/support.js";
@@ -48,12 +48,13 @@ export interface MarkdownFenceScan extends ScanRange {
   infoTo: number;
   /** The first word of the info string. */
   word: string;
-  /** `chart`, `metric`, `timeline`, `opf-block`, `opf-slide`, or `code` for any other fence. */
+  /** `chart`, `metric`, `timeline`, `opf-block`, `opf-slide`, `opf-assets`, or `code` for any other fence. */
   kind: FenceKind | "code";
   /** The lines between the fences: `bodyFrom` is the start of the first line, `bodyTo` the end of the last (equal when the body is empty). */
   bodyFrom: number;
   bodyTo: number;
   closed: boolean;
+  /** The slide it is in; -1 for the `opf-assets` fence, which belongs to the deck. */
   slide: number;
 }
 
@@ -108,10 +109,14 @@ function scanUncached(source: string, options: ScanMarkdownOptions = {}): Markdo
     scan.frontMatter = { from: lines[0]!.start, to: closing.end, line: 1, yamlFrom: matter.yaml.start, yamlTo: matter.yaml.end, closed: true };
     body = lines.slice(matter.end);
   }
+  const taken = takeAssets(body);
+  body = taken.body;
   const split = options.split ?? "auto";
   const segments = splitSegments(body, split === "headings" || (split === "auto" && isOutline(body)) ? "headings" : "rules");
   const inSegment = new Set(segments.flat());
   for (const line of body) if (!inSegment.has(line) && !BLANK.test(line.text)) scan.separators.push(line.start);
+  scan.separators.push(...taken.separators.map((line) => line.start));
+  scan.separators.sort((a, b) => a - b);
   let index = 0;
   for (const segment of segments) {
     const first = segment.find((line) => !BLANK.test(line.text));
@@ -121,6 +126,7 @@ function scanUncached(source: string, options: ScanMarkdownOptions = {}): Markdo
     scanSegment(segment, index, scan);
     index++;
   }
+  for (const fence of taken.fences) scanSegment([fence.open, ...fence.yaml, ...(fence.close ? [fence.close] : [])], -1, scan);
   return scan;
 }
 
@@ -235,10 +241,16 @@ function embeddedFenceAt(scan: MarkdownScan, offset: number): MarkdownFenceScan 
 
 /** A pointer's range in a Markdown text, with the converter's ranges; undefined when the text has nothing to point at. */
 export function locateMarkdown(text: string, segments: readonly string[], part: YamlPart): MarkdownLocateResult | undefined {
-  const { ctx, front } = readMarkdown(text);
+  const { ctx, front, assets } = readMarkdown(text);
   if (segments.length === 0) {
     const trimmed = text.replace(/\s+$/, "").length;
     return trimmed > 0 ? { offset: 0, length: trimmed, exact: true } : undefined;
+  }
+  if (segments[0] === "assets" && assets) {
+    const inside = segments.length > 1 ? locateYaml(text.slice(assets.start, assets.end), segments.slice(1), part) : undefined;
+    if (inside) return { offset: inside.offset + assets.start, length: inside.length, exact: inside.exact };
+    const whole = ctx.ranges.get("/assets")!;
+    return { ...(segments.length > 1 || part === "open" || part === "key" ? firstLine(text, whole) : spanOf(whole)), exact: segments.length === 1 };
   }
   if (segments[0] !== "slides") {
     if (!front) return undefined;
@@ -308,7 +320,13 @@ const spanOf = (range: Range): Span => ({ offset: range.start, length: range.end
 
 /** The document path under an offset of Markdown text. */
 export function pathAtMarkdown(text: string, offset: number): MarkdownPathResult {
-  const { ctx, front } = readMarkdown(text);
+  const { ctx, front, assets } = readMarkdown(text);
+  const block = ctx.ranges.get("/assets");
+  if (assets && block && offset >= block.start && offset <= block.end) {
+    const inside = offset >= assets.start && offset <= assets.end ? pathAtYaml(text.slice(assets.start, assets.end), offset - assets.start) : undefined;
+    if (!inside || inside.part === "none") return { path: ["assets"], part: "between", range: spanOf(block) };
+    return { path: ["assets", ...inside.path], part: inside.part, ...(inside.range ? { range: { offset: inside.range.offset + assets.start, length: inside.range.length } } : {}) };
+  }
   if (front && offset >= front.start && offset <= front.end) {
     const inside = pathAtYaml(text.slice(front.start, front.end), offset - front.start);
     return { path: inside.path, part: inside.part === "none" ? "between" : inside.part, ...(inside.range ? { range: { offset: inside.range.offset + front.start, length: inside.range.length } } : {}) };

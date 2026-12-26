@@ -9,9 +9,9 @@ export const BLOCK_OPTION_KEYS = ["id", "type", "as", "region"] as const;
 export const BLOCK_AS_VALUES = ["bullets", "video"] as const;
 /**
  * The first word of a fence info string that is not code: `chart`, `metric`, `timeline`, `mermaid`, `dot` and `plantuml` (a diagram in that syntax)
- * and the two YAML escape hatches.
+ * the two YAML escape hatches, and the document's `assets` after the last slide (`opf-assets`).
  */
-export const FENCE_KINDS = ["chart", "metric", "timeline", "mermaid", "dot", "plantuml", "opf-block", "opf-slide"] as const;
+export const FENCE_KINDS = ["chart", "metric", "timeline", "mermaid", "dot", "plantuml", "opf-block", "opf-slide", "opf-assets"] as const;
 /** Lines of a ```metric fence: `key: value`. */
 export const METRIC_KEYS = ["value", "label", "description", "unit", "delta", "trend", "sentiment"] as const;
 /** Attributes after the info word: `chart` and the diagram fences take `alt`, `timeline` `name` and `description`, a code fence `title`. */

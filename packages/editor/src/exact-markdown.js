@@ -5,7 +5,7 @@
 import { fromMarkdown } from "@openpresentation/opf/markdown";
 import { parse as parseYaml } from "yaml";
 import { MAX_EXACT_SOURCE_LENGTH } from "./exact-source.js";
-import { equal, matchItems, updateYamlSource } from "./exact-yaml.js";
+import { equal, matchItems, movesAssetsLast, updateYamlSource } from "./exact-yaml.js";
 import { documentSymbols } from "./source-symbols.js";
 
 const read = (text) => fromMarkdown(text, { validate: false }).presentation;
@@ -23,18 +23,21 @@ function partsOf(text, count) {
   };
 }
 
-const rest = (deck) => { const { slides, ...other } = deck; return other; };
+// The `opf-assets` fence stands after the slides, so its `assets` are compared with the tail; front matter `assets` with the head.
+const rest = (deck, tailed) => { const { slides, ...other } = deck; if (tailed) delete other.assets; return other; };
+const ASSETS = /^(?:`{3,}|~{3,})opf-assets\b/m;
 
 /** `source` (Markdown) with `document` in it, or null when that cannot be done. `canonical` is the Markdown OPF writes for `document` (`toMarkdown`). */
 export function updateMarkdownSource(source, canonical) {
   if (source.length > MAX_EXACT_SOURCE_LENGTH || source.includes("\r") || source.startsWith("\ufeff")) return null;
   try {
     const before = read(source), after = read(canonical);
-    if (equal(before, after)) return source;
+    if (equal(before, after) && !movesAssetsLast(before, after)) return source;
     const old = partsOf(source, before.slides?.length ?? 0), own = partsOf(canonical, after.slides?.length ?? 0);
     if (!old || !own) return null;
     let head = old.head;
-    if (!equal(rest(before), rest(after))) {
+    const tailed = !before.assets || ASSETS.test(old.tail);
+    if (!equal(rest(before, tailed), rest(after, tailed))) {
       const front = FRONT.exec(old.head), ownFront = FRONT.exec(own.head);
       const yaml = front && ownFront ? updateYamlSource(front[1], parseYaml(ownFront[1]), ownFront[1]) : null;
       head = yaml === null ? own.head : `---\n${yaml}---${old.head.slice(front[0].length)}`;
@@ -47,7 +50,8 @@ export function updateMarkdownSource(source, canonical) {
       if (at) result += inPlace ? old.gaps[at - 1] : from[at] > 0 && from[at - 1] === from[at] - 1 ? old.gaps[from[at - 1]] : "\n\n---\n\n";
       result += text;
     });
-    result += old.tail;
-    return equal(read(result), after) ? result : null;
+    result += tailed && !equal(before.assets, after.assets) ? own.tail : old.tail;
+    const back = read(result);
+    return equal(back, after) && !movesAssetsLast(back, after) ? result : null;
   } catch { return null; }
 }

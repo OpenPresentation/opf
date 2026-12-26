@@ -128,6 +128,8 @@ const referenceRules: ValidationRuleInfo[] = [
 		{ standard: SCHEMA },
 	),
 	rule('asset-cycle', 'references', 'error', 'Asset references form a cycle.', 'An asset whose source points back at itself never resolves to a file.', { standard: SCHEMA }),
+	rule('embedded-data-inline', 'references', 'warning', 'An embedded file is written inside a slide instead of in `assets`.', 'A picture written into the document as a data URI is thousands of characters nobody can read, in the middle of the words people and tools came for, and it is written again wherever it is used. In `assets`, the last key of the file, it stands once and out of the way. The safe fix moves every embedded file of the document in one step and changes nothing in the drawing.', { standard: SCHEMA, approximations: 'Reports data URIs over 1,000 characters (EMBEDDED_DATA_LIMIT) where an `asset:<id>` reference may stand; `assets`, `icons`, `datasources`, `catalogs` and `extensions` are not checked. One finding for the document, at the first file. The fix names an asset after the first words of its alt text, else after its use (logo, background), else picture-1.' }),
+	rule('assets-not-last', 'references', 'info', '`assets` is not the last key of the document.', 'Files that keep `assets` at the end read from the top: name, design, slides. The order of the keys has no meaning, so this is a note about reading, never about the drawing. The safe fix moves `assets` to the end; `opf format` does too.', { standard: SCHEMA }),
 	rule(
 		'catalog-record',
 		'references',

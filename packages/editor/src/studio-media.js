@@ -40,7 +40,7 @@ export function studioLandscape(dusk = false) {
 }
 
 function example(name, block, assets) {
-  return { name, language: "en-US", ...(assets ? { assets } : {}), slides: [{ title: name, blocks: [block] }] };
+  return { name, language: "en-US", slides: [{ title: name, blocks: [block] }], ...(assets ? { assets } : {}) };
 }
 const film = (date, title) => ({
   src: "https://media.openpresentation.org/videos/" + date + "/" + date + "-blog-16x9.mp4", title, alt: title, mediaType: "video/mp4",
@@ -51,8 +51,8 @@ const morning = studioLandscape();
 const evening = studioLandscape(true);
 export const mediaStarters = {
   image: [
-    ["Lake at sunrise", example("The morning crossing", { image: morning, fit: "contain" })],
-    ["Evening portrait", example("After sunset", { image: evening, fit: "cover", shape: "ellipse", aspectRatio: 1, focus: { x: 0.6, y: 0.5 } })],
+    ["Lake at sunrise", example("The morning crossing", { image: "asset:lake", fit: "contain" }, { lake: morning })],
+    ["Evening portrait", example("After sunset", { image: "asset:lake", fit: "cover", shape: "ellipse", aspectRatio: 1, focus: { x: 0.6, y: 0.5 } }, { lake: evening })],
   ],
   video: [
     ["Sales pitch", example("A reusable pitch", { video: sales })],

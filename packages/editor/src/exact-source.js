@@ -279,7 +279,8 @@ export function updateJsonSource(source, presentation, memory = sharedMemory, op
   }
   const ops = [];
   diff(previous, presentation, [], ops);
-  if (!ops.length) return source;
+  const assetsLast = isObject(presentation) && Object.keys(presentation).at(-1) === "assets";
+  if (!ops.length && !(assetsLast && Object.keys(previous).at(-1) !== "assets")) return source;
   const key = JSON.stringify(presentation);
   const remembered = recall(memory, key);
   if (remembered !== undefined && equalOutside(source, remembered, maskPaths(ops))) {
@@ -333,6 +334,14 @@ export function updateJsonSource(source, presentation, memory = sharedMemory, op
     for (const op of ops) {
       if (op.kind === "remove") result = removeChild(result, op.path);
       else if (op.kind === "insert") insert(op.path, op.value);
+    }
+    // `assets` closes the file when it does so in the document: a new root key was written after it, or it was moved there. Its text stays.
+    if (assetsLast && findNodeAtLocation(parseTree(result), ["assets"]) && Object.keys(JSON.parse(result)).at(-1) !== "assets") {
+      const property = findNodeAtLocation(parseTree(result), ["assets"]).parent;
+      const own = result.slice(property.offset, property.offset + property.length);
+      result = removeChild(result, ["assets"]);
+      const root = parseTree(result);
+      result = insertChild(result, root, root.children.length, () => own) ?? "";
     }
   } catch { result = ""; }
   let valid = false;

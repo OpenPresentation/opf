@@ -287,6 +287,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
+| [`opf/embedded-data-inline`](#opfembedded-data-inline) | References | warning | structure | An embedded file is written inside a slide instead of in `assets`. |
+| [`opf/assets-not-last`](#opfassets-not-last) | References | info | structure | `assets` is not the last key of the document. |
 | [`opf/catalog-record`](#opfcatalog-record) | References | error | structure | An embedded or registered catalog record is invalid. |
 | [`opf/layout-template`](#opflayout-template) | References | error | structure | A layout template's region list is malformed. |
 | [`opf/layout-region`](#opflayout-region) | References | error | structure | A layout template's regions are not valid. |
@@ -833,6 +835,24 @@ Default severity: **error**. Cost: structure. An `asset:` reference names an ass
 Default severity: **error**. Cost: structure. Asset references form a cycle.
 
 **Why.** An asset whose source points back at itself never resolves to a file.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/embedded-data-inline`
+
+Default severity: **warning**. Cost: structure. An embedded file is written inside a slide instead of in `assets`.
+
+**Why.** A picture written into the document as a data URI is thousands of characters nobody can read, in the middle of the words people and tools came for, and it is written again wherever it is used. In `assets`, the last key of the file, it stands once and out of the way. The safe fix moves every embedded file of the document in one step and changes nothing in the drawing.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+**Approximations.** Reports data URIs over 1,000 characters (EMBEDDED_DATA_LIMIT) where an `asset:<id>` reference may stand; `assets`, `icons`, `datasources`, `catalogs` and `extensions` are not checked. One finding for the document, at the first file. The fix names an asset after the first words of its alt text, else after its use (logo, background), else picture-1.
+
+### `opf/assets-not-last`
+
+Default severity: **info**. Cost: structure. `assets` is not the last key of the document.
+
+**Why.** Files that keep `assets` at the end read from the top: name, design, slides. The order of the keys has no meaning, so this is a note about reading, never about the drawing. The safe fix moves `assets` to the end; `opf format` does too.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
