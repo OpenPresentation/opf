@@ -1,0 +1,5 @@
+{"name":"Links","slides":[
+{"title":"Our markets","items":[{"text":"Japan","description":"Opened in 2021","icon":"https://cdn.jsdelivr.net/npm/circle-flags@2.8.3/flags/jp.svg"},{"text":"Brazil","description":"Opened in 2023","icon":"https://cdn.jsdelivr.net/npm/circle-flags@2.8.3/flags/br.svg"},{"text":"Norway","description":"Opens this spring","icon":"https://cdn.jsdelivr.net/npm/circle-flags@2.8.3/flags/no.svg"}]},
+{"title":"What customers say","quote":{"text":"We cut our reporting time in half.","attribution":"Head of Operations","photo":{"src":"https://opf.gallery/media/photos/cherries.3f4ace10569a.jpg","alt":"Cherries"}}},
+{"title":"Where we work","blocks":[{"text":"Our field team works in the far north.","surface":{"image":{"src":"https://opf.gallery/media/photos/arctic-plain.fd7fe695fef5.jpg","alt":"Arctic plain"}}},{"text":"The river survey starts in June and ends before the first snow.","surface":{"image":{"src":"https://opf.gallery/media/photos/braided-river-aerial.576a1e27b05a.jpg","alt":"River"}}}]}
+]}
