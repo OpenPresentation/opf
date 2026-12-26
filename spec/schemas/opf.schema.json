@@ -5852,6 +5852,12 @@
           "description": "Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label.",
           "examples": ["Target", { "text": "Target", "position": "start" }]
         },
+        "span": {
+          "type": "string",
+          "enum": ["categories", "plot"],
+          "default": "categories",
+          "description": "How far the line reaches on a vertical chart with two or more categories: from the middle of the first category to the middle of the last (the default), or across the whole plot. Bar charts and charts with one category always draw it across the whole plot."
+        },
         "stroke": { "$ref": "#/$defs/ChartLineStroke", "description": "The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn." }
       }
     },

@@ -12,6 +12,8 @@ export interface ChartReference {
   axis: 'value' | 'secondary';
   label?: string;
   labelPosition: 'start' | 'end';
+  /** 'plot': the line crosses the whole plot instead of running between the middles of the first and the last category. */
+  span?: 'plot';
   stroke: {color?: unknown; width: number; dash: ChartReferenceDash};
   /** Original authored stroke, retained only while native paint is unchanged. */
   authoredStroke?: unknown;
@@ -43,7 +45,7 @@ export function chartReferences(chart: unknown): ChartReference[] {
     const stroke=entry.stroke==='none'?{width:0}:record(entry.stroke)?entry.stroke:{};
     // OPF 0.38: label is the text, or { text, position } (0.37: labelPosition beside it).
     const label:Record<string,unknown>=record(entry.label)?entry.label:{text:entry.label};
-    return [{value:entry.value,axis:entry.axis==='secondary'?'secondary':'value',...(typeof label.text==='string'&&label.text.trim()?{label:label.text}:{}),labelPosition:label.position==='start'?'start':'end',stroke:{...(stroke.color!==undefined?{color:stroke.color}:{}),width:typeof stroke.width==='number'&&Number.isFinite(stroke.width)?stroke.width:4/3,dash:typeof stroke.dash==='string'&&CHART_REFERENCE_DASHES.has(stroke.dash)?stroke.dash as ChartReferenceDash:'dash'},...(entry.stroke!==undefined?{authoredStroke:entry.stroke}:{})}];
+    return [{value:entry.value,axis:entry.axis==='secondary'?'secondary':'value',...(typeof label.text==='string'&&label.text.trim()?{label:label.text}:{}),labelPosition:label.position==='start'?'start':'end',...(entry.span==='plot'?{span:'plot' as const}:{}),stroke:{...(stroke.color!==undefined?{color:stroke.color}:{}),width:typeof stroke.width==='number'&&Number.isFinite(stroke.width)?stroke.width:4/3,dash:typeof stroke.dash==='string'&&CHART_REFERENCE_DASHES.has(stroke.dash)?stroke.dash as ChartReferenceDash:'dash'},...(entry.stroke!==undefined?{authoredStroke:entry.stroke}:{})}];
   });
 }
 /** The authored position (`referenceLines.<n>`) of each reference chartReferences keeps, in its order: an entry without a finite value is skipped. */
@@ -154,8 +156,10 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
     if(!axis||!(axis.max>axis.min))return;
     const f=chartAxisFraction(ref.value,axis,!horizontal),position=horizontal?plot.x+f*plot.width:plot.y+f*plot.height;
     const a=native?plot.x+plot.width/(2*count):plot.x,b=native?plot.x+plot.width*(1-1/(2*count)):plot.x+plot.width;
+    // The label keeps its category (the native helper's data label), whatever the line's reach.
+    const [from,to]=ref.span==='plot'?[plot.x,plot.x+plot.width]:[a,b];
     const endpointOf=(end:'start'|'end')=>end==='start'?0:Math.max(0,count-1);
-    const line:ChartReferenceLine={...ref,index,x1:horizontal?position:a,y1:horizontal?plot.y:position,x2:horizontal?position:b,y2:horizontal?plot.y+plot.height:position,strokeWidth:ref.stroke.width*geometry.scale,native,endpoint:endpointOf(ref.labelPosition)};
+    const line:ChartReferenceLine={...ref,index,x1:horizontal?position:from,y1:horizontal?plot.y:position,x2:horizontal?position:to,y2:horizontal?plot.y+plot.height:position,strokeWidth:ref.stroke.width*geometry.scale,native,endpoint:endpointOf(ref.labelPosition)};
     if(ref.label!==undefined){
       const clearance=gap+line.strokeWidth/2;
       const parts=ref.label.split(/\r\n|\r|\n/u),width=Math.max(...parts.map(text=>geometry.measure(text,font)))+font*0.5,height=lineHeight*parts.length;

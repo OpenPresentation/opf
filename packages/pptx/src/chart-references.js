@@ -149,6 +149,15 @@ function plateLabels(ser, surface, crossed) {
     return `<c:dLbls>${[...entries].sort(([a], [b]) => a - b).map(([, xml]) => xml).join('')}${group}</c:dLbls>`;
   });
 }
+const UNPAINTED = '<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>';
+const spanTrendline = (paint) => `<c:trendline>${paint}<c:trendlineType val="linear"/><c:forward val="0.5"/><c:backward val="0.5"/><c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline>`;
+/** The trendline of a helper written with span 'plot', while it still is the one the export wrote. */
+function readSpanTrendline(ser) {
+  const [line, ...more] = arr(ser?.['c:trendline']);
+  if (!line || more.length || line['c:trendlineType']?.val !== 'linear' || Number(line['c:forward']?.val) !== 0.5 || Number(line['c:backward']?.val) !== 0.5) return;
+  const shown = (name) => ['1', 'true'].includes(String(line[name]?.val ?? (line[name] ? '1' : '0')));
+  return shown('c:dispRSqr') || shown('c:dispEq') || line['c:trendlineLbl'] || line['c:intercept'] ? undefined : line;
+}
 /** Patch only generated helper series after ordinary chart formatting; never modify the package writer. */
 export function applyReferenceSeries(xml, info, binding) {
   const refs = info.lines.filter((l) => l.native),
@@ -172,6 +181,9 @@ export function applyReferenceSeries(xml, info, binding) {
     // RR-105: core may move a label to the other end of its line (off the marks); the record keeps the authored end for the import.
     helpers.push({ id, index: line.index, ...authoredRecord(line, color), ...(line.label !== undefined ? { labelAt: line.endpoint, labelPosition: line.labelPosition, ...(shift ? { labelShift: shift } : {}) } : {}) });
     const paint = `<c:spPr><a:ln w="${Math.round(line.strokeWidth * 9525)}" cap="flat"><a:solidFill><a:srgbClr val="${hex}">${alpha}</a:srgbClr></a:solidFill><a:prstDash val="${PRESET_DASH_VALUES[line.stroke.dash] ?? 'dash'}"/></a:ln></c:spPr>`;
+    // span 'plot': the helper itself is not painted; a linear trendline over its constant values, half a category longer at each end, is
+    // the line. A line series reaches the category middles only, and a second dashed line over it would not keep one dash pattern.
+    const whole = line.span === 'plot';
     let next = ser
       .replace(/<c:spPr>[\s\S]*?<\/c:spPr>/g, '')
       .replace(/<c:marker>[\s\S]*?<\/c:marker>/g, '')
@@ -189,7 +201,11 @@ export function applyReferenceSeries(xml, info, binding) {
     const labels = line.label === undefined
       ? '<c:dLbls><c:delete val="1"/></c:dLbls>'
       : `<c:dLbls>${label}<c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/><c:showLeaderLines val="0"/></c:dLbls>`;
-    next = next.replace(/(<c:tx>[\s\S]*?<\/c:tx>)/, `$1${paint}${marker}${labels}`);
+    next = next.replace(/(<c:tx>[\s\S]*?<\/c:tx>)/, `$1${whole ? UNPAINTED : paint}${marker}${labels}`);
+    if (whole) {
+      next = next.replace('<c:cat>', `${spanTrendline(paint)}<c:cat>`);
+      info.trendlines = (info.trendlines ?? 0) + 1;
+    }
     next = addExt(next, '</c:ser>', 'reference', { v: 1, id });
     info.hidden.push(idx);
     return next;
@@ -202,6 +218,11 @@ export function applyReferenceSeries(xml, info, binding) {
       /(<c:legend>\s*<c:legendPos\b[^>]*\/>)/,
       `$1${info.hidden.map((idx) => legendOrder.indexes.get(idx) ?? idx).sort((a, b) => a - b).map((idx) => `<c:legendEntry><c:idx val="${idx}"/><c:delete val="1"/></c:legendEntry>`).join('')}`,
     );
+  // A legend counts the trendlines after every series.
+  if (info.trendlines) {
+    const deleted = Array.from({ length: info.trendlines }, (_, n) => `<c:legendEntry><c:idx val="${ordinal + n}"/><c:delete val="1"/></c:legendEntry>`).join('');
+    out = out.replace(/(<c:legend>\s*<c:legendPos\b[^>]*\/>(?:<c:legendEntry>[\s\S]*?<\/c:legendEntry>)*)/, `$1${deleted}`);
+  }
   const overlayDoc = info.lines.some(line => !line.native) ? parser.parse(out) : undefined;
   const overlayPlot = overlayDoc?.['c:chartSpace']?.['c:chart']?.['c:plotArea'];
   const pairs = arr(overlayPlot?.['c:valAx']).length > 1 ? overlayAxisPairs(overlayPlot) : undefined;
@@ -280,7 +301,7 @@ const paintKey = (emu, hex, alpha, dash) => `${emu}|${String(hex).replace(/^#/, 
 /** What the export wrote and the stroke the document had, so an unchanged line imports as authored: no explicit defaults, color names kept. */
 function authoredRecord(line, color) {
   const written = paintKey(Math.round(line.strokeWidth * 9525), color.slice(0, 6), color.length === 8 ? parseInt(color.slice(6), 16) : 255, line.stroke.dash);
-  return { written, ...(line.authoredStroke !== undefined ? { stroke: line.authoredStroke } : {}) };
+  return { written, ...(line.span ? { span: line.span } : {}), ...(line.authoredStroke !== undefined ? { stroke: line.authoredStroke } : {}) };
 }
 function currentPaintKey(node, colors) {
   const ln = node?.['a:ln'],
@@ -294,7 +315,7 @@ function currentPaintKey(node, colors) {
 function authoredBudgetRecord(line) {
   const emu = Number.isFinite(line.strokeWidth) ? Math.round(line.strokeWidth * 9525) : 4294967295;
   const written = paintKey(emu, 'FFFFFF', line.strokeWidth > 0 ? 255 : 0, line.stroke?.dash ?? 'solid');
-  return {written, ...(line.authoredStroke !== undefined ? {stroke: line.authoredStroke} : {})};
+  return {written, ...(line.span ? {span: line.span} : {}), ...(line.authoredStroke !== undefined ? {stroke: line.authoredStroke} : {})};
 }
 /** Keep the reader's canonical axis/label fields; recover only the authored stroke while native paint is unchanged. */
 function authoredReference(ref, owned, key, report) {
@@ -315,6 +336,7 @@ function authoredReference(ref, owned, key, report) {
     axis: ref.axis,
     // OPF 0.38: a label at the start is label: { text, position: 'start' }; one at the end (the default) is the text.
     ...(ref.label !== undefined ? { label: ref.labelPosition === 'start' ? { text: ref.label, position: 'start' } : ref.label } : {}),
+    ...(owned?.span === 'plot' ? { span: 'plot' } : {}),
     ...(stroke !== undefined ? { stroke } : {}),
   };
 }
@@ -379,7 +401,7 @@ export function readNativeReferences(xml, { scale = 1, colors = {}, report, pars
     const value = drawingObject(nodes)['c:ser'],
       id = record(value, 'reference')?.id;
     if (id) {
-      styles.set(id, value['c:spPr']);
+      styles.set(id, readSpanTrendline(value)?.['c:spPr'] ?? value['c:spPr']);
       labelTexts.set(id, currentLabelText(nodes));
     }
   }
@@ -424,6 +446,7 @@ export function readNativeReferences(xml, { scale = 1, colors = {}, report, pars
       cats = points(e?.ser?.['c:cat']);
     const axis = axes.filter((a) => ids(e?.node).includes(String(a['c:axId']?.val))),
       axisName = String(axis[0]?.['c:axId']?.val) === primaryId ? 'value' : 'secondary';
+    const whole = h.span === 'plot';
     const paint = stroke(styles.get(h.id) ?? e?.ser?.['c:spPr'], scale, colors),
       labels = arr(e?.ser?.['c:dLbls']?.['c:dLbl']),
       label = labels[0],
@@ -448,7 +471,7 @@ export function readNativeReferences(xml, { scale = 1, colors = {}, report, pars
       JSON.stringify(cats) === JSON.stringify(baseCats) &&
       cats.length === values.length &&
       !e.ser['c:dPt'] &&
-      !e.ser['c:trendline'] &&
+      (whole ? readSpanTrendline(e.ser) !== undefined : !e.ser['c:trendline']) &&
       !e.ser['c:errBars'] &&
       !unsupportedLabels &&
       labels.length <= 1 &&
