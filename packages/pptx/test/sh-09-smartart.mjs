@@ -31,7 +31,7 @@ const live = await exported(deck);
   const frame = /<p:graphicFrame>(?:(?!<\/p:graphicFrame>)[\s\S])*?drawingml\/2006\/diagram[\s\S]*?<\/p:graphicFrame>/.exec(slide)?.[0];
   assert.ok(frame, 'a SmartArt graphic frame');
   assert.match(frame, /name="OPF smartart slides\.0\.items"/);
-  assert.match(frame, /descr="Vision, Goals, Programs, Teams"/);
+  assert.match(frame, /descr="Pyramid of 4 levels, top to bottom:&#10;Vision&#10;Goals&#10;Programs&#10;Teams"/);
   assert.match(frame, /<dgm:relIds [^>]*r:dm="(rId\d+)" r:lo="" r:qs="(rId\d+)" r:cs="(rId\d+)"\/>/, 'an empty r:lo: no layout relationship');
   assert.match(frame, /<p:custDataLst><p:tags r:id="[^"]+"\/><\/p:custDataLst>/, 'the OPF_SMARTART_V1 tag (full provenance)');
   assert.doesNotMatch(rels, /diagramLayout/);

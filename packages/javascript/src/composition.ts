@@ -36,7 +36,7 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
@@ -2190,6 +2190,8 @@ export const CELL_CARD_INSET = 12;
 export const CARD_FILL_SPACE = 0.5;
 /** The corner radius of a content card and of the emphasis card and band, in reference pixels (the engines draw cards with it). */
 export const CARD_RADIUS = 8;
+/** #1782: the default thickness of a surface's or card's bar, in reference pixels at a 720-pixel short edge. */
+export const SURFACE_BAR_WIDTH = 6;
 /** FR-14: the room on each side of a surface's content, in canvas pixels. */
 export interface SurfaceInsets { top: number; right: number; bottom: number; left: number }
 /**
@@ -2228,12 +2230,39 @@ const sidesBox = (outer: LayoutBox, own: Partial<SurfaceInsets>, fallback: Layou
   bottom: outer.y + outer.height - fallback.y - fallback.height, right: outer.x + outer.width - fallback.x - fallback.width,
 }));
 /**
+ * #1782: the bar along one edge of a surface or card (`bar`: an object, not 'none'), its physical side and its thickness in canvas pixels on a
+ * box `width` by `height` (at most a quarter of it). Undefined on a shape that is not a rounded or square box.
+ */
+const surfaceBar = (style: Record<string, unknown> | undefined, width: number, height: number, scale: number, rtl: boolean): { side: keyof SurfaceInsets; width: number; color: unknown } | undefined => {
+  const bar = style?.bar, shape = style?.shape ?? 'roundRect';
+  if (bar === null || typeof bar !== 'object' || Array.isArray(bar) || (shape !== 'roundRect' && shape !== 'rect')) return undefined;
+  const { edge, width: own, color } = bar as Record<string, unknown>;
+  const side = edge === 'top' || edge === 'bottom' ? edge : (edge === 'end') !== rtl ? 'right' : 'left';
+  const thick = (typeof own === 'number' && Number.isFinite(own) && own > 0 ? Math.min(40, own) : SURFACE_BAR_WIDTH) * scale;
+  return { side, width: Math.min(thick, (side === 'left' || side === 'right' ? width : height) / 4), color };
+};
+/**
+ * #1782: the outline of a bar `thick` wide along `side` of a box `width` by `height` with corner `radius`, as SVG path data in the bar's own
+ * box: the strip of the rounded box, so its corners are the box's.
+ */
+const surfaceBarPath = (side: keyof SurfaceInsets, thick: number, width: number, height: number, radius: number): { d: string; viewBox: string } => {
+  const upright = side === 'left' || side === 'right', long = upright ? height : width, r = Math.min(radius, long / 2, (upright ? width : height) / 2);
+  const reach = Math.min(r, thick), cut = r - Math.sqrt(Math.max(0, r * r - (r - reach) ** 2));
+  // Drawn for a left bar: `a` runs from the outer edge inward, `b` along the edge; the other sides mirror or swap the two.
+  const at = (a: number, b: number) => { const inward = side === 'right' || side === 'bottom' ? thick - a : a; return (upright ? [inward, b] : [b, inward]).map(value => round(value)).join(' '); };
+  const sweep = side === 'left' || side === 'bottom' ? 0 : 1, arc = (a: number, b: number) => r > 0 ? `A${round(r)} ${round(r)} 0 0 ${sweep} ${at(a, b)}` : `L${at(a, b)}`;
+  return { d: `M${at(thick, reach < r ? cut : 0)}${reach < r ? '' : `L${at(reach, 0)}`}${arc(0, r)}L${at(0, long - r)}${arc(reach, reach < r ? long - cut : long)}L${at(thick, reach < r ? long - cut : long)}Z`, viewBox: upright ? `0 0 ${round(thick)} ${round(long)}` : `0 0 ${round(long)} ${round(thick)}` };
+};
+/** #1782: `insets` with the room of the surface's bar added on its side. */
+const withBar = (insets: SurfaceInsets | undefined, bar: ReturnType<typeof surfaceBar>): SurfaceInsets | undefined => bar ? addedSides(insets ?? { top: 0, right: 0, bottom: 0, left: 0 }, { top: 0, right: 0, bottom: 0, left: 0, [bar.side]: bar.width }) : insets;
+/**
  * #1638: the room the shape of an authored surface keeps outside its preset's text rectangle, in canvas pixels, for a frame `width` by
  * `height`: the surface's padding is measured from that rectangle, as DrawingML insets a shape's text, so text stays inside a round corner
  * or an ellipse. Undefined for a box: `rect`, and the rounded box at the card's corner radius or a smaller one, whose rectangle is within
  * 2.3 px of the frame.
  */
-const surfaceShapeInsets = (style: Record<string, unknown> | undefined, width: number, height: number, scale: number): SurfaceInsets | undefined => {
+const surfaceShapeInsets = (style: Record<string, unknown> | undefined, width: number, height: number, scale: number, rtl: boolean): SurfaceInsets | undefined => withBar(shapeInsets(style, width, height, scale), surfaceBar(style, width, height, scale, rtl));
+const shapeInsets = (style: Record<string, unknown> | undefined, width: number, height: number, scale: number): SurfaceInsets | undefined => {
   const shape = style?.shape ?? 'roundRect', engine = shapeGeometry();
   if (!style || !engine || !isPresetShape(shape) || shape === 'rect') return undefined;
   const w = Math.max(1, width), h = Math.max(1, height);
@@ -8482,7 +8511,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cardInsetPx = cardPad && (cardPad.left !== undefined || cardPad.right !== undefined) ? Math.max(cardPad.left ?? CARD_INSET * scale, cardPad.right ?? CARD_INSET * scale) : CARD_INSET * scale;
   // #1920: the shape design.card gives every card, when it is not a box: the card's inset is then measured from the shape's text rectangle,
   // as on a surface that writes the shape itself (#1638). Undefined for a rounded or square card, whose inset clears its corners.
-  const cardShape = cardStyle?.shape !== undefined && cardStyle.shape !== 'roundRect' && cardStyle.shape !== 'rect' ? { shape: cardStyle.shape, ...(cardStyle.adjust !== undefined ? { adjust: cardStyle.adjust } : {}) } as Record<string, unknown> : undefined;
+  // #1782: likewise the room of the bar design.card gives every card (`cardBar`), on a rounded or square one.
+  const cardOutline = cardStyle?.shape !== undefined && cardStyle.shape !== 'roundRect' && cardStyle.shape !== 'rect' ? { shape: cardStyle.shape, ...(cardStyle.adjust !== undefined ? { adjust: cardStyle.adjust } : {}) } as Record<string, unknown> : undefined;
+  const cardBar = !cardOutline && surfaceBar({ bar: cardStyle?.bar }, width, height, scale, rtl) ? record(cardStyle?.bar) : undefined;
+  const cardShape: Record<string, unknown> | undefined = cardOutline ?? (cardBar ? { shape: 'rect', bar: cardBar } : undefined);
+  // The shape and bar whose room a card keeps that starts from the preset and writes `own` keys, but no shape.
+  const presetCardShape = (own: Record<string, unknown>): Record<string, unknown> => cardOutline ?? { ...own, bar: mergeCardLine(cardBar, own.bar) };
   // FR-14: a card's corner radius in canvas pixels (design.card.radius, else CARD_RADIUS); undefined where design.card draws another shape or corner.
   const cardRadiusPx = cardStyle?.adjust === undefined && (cardStyle?.shape === undefined || cardStyle.shape === 'roundRect') ? (cardStyle?.radius ?? CARD_RADIUS) * scale : undefined;
   // FR-14: the emphasis surface (a contrasting card, and the foot band) takes design.card's corner, so the cards and the emphasis surface on
@@ -8506,7 +8540,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const own = typeof region.surface === 'object' ? surfaceInsets(record(region.surface).padding, scale, rtl) : undefined;
     const pad = own ? withSides(own, fallback) : fallback, style = record(region.surface);
     // Its own shape and corner, else (a card region) the shape of the design's cards.
-    const shape = surfaceShapeInsets(style.shape === undefined && (region.surface === 'card' || style.preset === 'card') ? cardShape ?? style : style, width, height, scale);
+    const shape = surfaceShapeInsets(style.shape === undefined && (region.surface === 'card' || style.preset === 'card') ? presetCardShape(style) : style, width, height, scale, rtl);
     return shape ? addedSides(pad, shape) : pad;
   };
   const composition: Composition = mergeComposition(layout.composition, slide.composition);
@@ -9663,7 +9697,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // proportions) and its caption, inset as a card (or by its padding), in the middle of the half's content box (FR-14 Q7).
       const content = { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) };
       const side = Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(content.width, content.height) / 16), content.width / 4, content.height / 4);
-      const ins = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, withSides(cardPad ?? {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side }));
+      const sides = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, withSides(cardPad ?? {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side }));
+      const ins = withBar(sides, host.surface === 'card' || typeof host.surface === 'object' ? surfaceBar(surfacePresetStyle(host.surface === 'card' ? { preset: 'card' } : record(host.surface), resolveColorRoles({}), cardStyle as Record<string, unknown> | undefined), content.width, content.height, scale, rtl) : undefined)!;
       const captionOf = (box: LayoutBox) => host.caption === undefined ? undefined : layoutCaption(host.caption, roundBox(box), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true });
       const inner = insetBox(content, ins), probe = captionOf(inner), media = probe?.mediaBox ?? inner, band = inner.height - media.height;
       const frame = composeImage(host, hostPath, media, media, { ...imageContext(undefined, 'top'), diagnostics: [] }).box;
@@ -10141,8 +10176,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // #1638: the sides a block's or group's surface keeps outside the text rectangle of the shape or corner it sets itself, or of the deck's
   // card shape (#1920), in a frame `width` by `height`.
   const shapePad = (node: Pending, width: number, height: number, cards = false): SurfaceInsets | undefined => {
-    const style = onCardShape(node, cards) ? cardShape : node.surface?.own;
-    return style ? surfaceShapeInsets(style, width, height, scale) : undefined;
+    const own = node.surface?.own, style = onCardShape(node, cards) ? (own ? presetCardShape(own) : cardShape) : own;
+    return style ? surfaceShapeInsets(style, width, height, scale, rtl) : undefined;
   };
   const insideShape = (node: Pending, frame: LayoutBox, payload: LayoutBox, cards = false): LayoutBox => { const pad = shapePad(node, frame.width, frame.height, cards); return pad ? acceptedBox(insetBox(payload, pad)) : payload; };
   // The nodes whose height naturalHeight and placedNeed are measuring inside their shape's text rectangle.
@@ -10271,7 +10306,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const across = hugged ? padding : Math.max(padding, columnInset.get(hugKey(frame)) ?? 0);
     const own = acceptedBox({x:frame.x+across,y:frame.y+vertical,width:frame.width-2*across,height:frame.height-2*vertical});
     // FR-14: design.card's padding sides replace the card's inset on those sides.
-    const padded = cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own, shape = shaped && cardShape ? surfaceShapeInsets(cardShape, frame.width, frame.height, scale) : undefined;
+    const padded = cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own, shape = shaped && cardShape ? surfaceShapeInsets(cardShape, frame.width, frame.height, scale, rtl) : undefined;
     return shape ? acceptedBox(insetBox(padded, shape)) : padded;
   };
   // The deck language tag the quote marks follow, resolved on first use.
@@ -16589,6 +16624,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   }
   // FR-14: each authored surface over its final box (a block's or group's: the frames of its items, which later passes may have moved; else
   // where it was placed) with its drawing: a SurfaceStyle's frame as a shape block and its picture as an image block (ComposedBlockSurface).
+  // #1782: a bar without a color takes the first of the slide's accents that stands out from the surface (3:1), else the text color.
+  const barColor = (fill: string): string => {
+    const under = (fill === 'none' ? undefined : colorOf(fill)) ?? colorOf('background');
+    return ['primary', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'].find(name => { const hex = colorOf(name); return !under || !hex || (colorContrast(hex, under) ?? 3) >= 3; }) ?? 'text';
+  };
   const composedSurfaces: ComposedBlockSurface[] = blockSurfaces.map((entry, index) => {
     const frames = entry.region === undefined ? items.filter(item => item.blockSurface === index && item.frameBox).map(item => item.frameBox!) : [];
     const x = frames.length ? Math.min(...frames.map(box => box.x)) : 0, y = frames.length ? Math.min(...frames.map(box => box.y)) : 0;
@@ -16623,6 +16663,18 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const scrim = composeShape(scrimHost, roundBox(overlay.box), { scale, aspect: 0 });
         drawn.push({ path: `${entry.path}.surface.scrim`, field: 'shape', type: 'shape', value: undefined, payload: scrimHost, box: { ...scrim.box }, shape: scrim, composition, alignment: 'center' });
       }
+    }
+    // #1782: the bar along one edge, over the frame and the border on that edge (grown by half the border's width), in the frame's own outline.
+    const bar = surfaceBar(style, box.width, box.height, scale, rtl);
+    if (bar) {
+      const line = style.stroke !== undefined && style.stroke !== 'none' ? record(style.stroke).width : 0, grow = (typeof line === 'number' && Number.isFinite(line) ? line : 1) * scale / 2;
+      const inner = roundBox(box), outer = { x: inner.x - grow, y: inner.y - grow, width: inner.width + 2 * grow, height: inner.height + 2 * grow }, thick = bar.width + grow;
+      const adj = preset === 'roundRect' ? Number(record(adjust.adjust).adj ?? 1 / 6) : 0, corner = adj > 0 ? Math.min(.5, adj) * Math.min(inner.width, inner.height) + grow : 0;
+      const at = bar.side === 'left' || bar.side === 'right' ? { x: bar.side === 'left' ? outer.x : outer.x + outer.width - thick, y: outer.y, width: thick, height: outer.height }
+        : { x: outer.x, y: bar.side === 'top' ? outer.y : outer.y + outer.height - thick, width: outer.width, height: thick };
+      const barHost: Record<string, unknown> = { path: surfaceBarPath(bar.side, thick, outer.width, outer.height, corner), fill: bar.color ?? barColor(typeof fill === 'string' ? fill : 'background'), style: 'none', stroke: 'none' };
+      const shape = composeShape(barHost, at, { scale, aspect: 0 });
+      drawn.push({ path: `${entry.path}.surface.bar`, field: 'shape', type: 'shape', value: undefined, payload: barHost, box: { ...shape.box }, shape, composition, alignment: 'center' });
     }
     return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), ...nested, box, surface: style, items: drawn };
   });

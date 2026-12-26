@@ -3914,7 +3914,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
   for (const item of entry.items) {
     if (item.field === 'shape') {
       const name = await addShapeItem(slide, item, slideIndex, slideContext, context);
-      context.surfaceTags.set(name, {v: 1, path, role: item.path.endsWith('.scrim') ? 'scrim' : 'frame'});
+      context.surfaceTags.set(name, {v: 1, path, role: item.path.endsWith('.scrim') ? 'scrim' : item.path.endsWith('.surface.bar') ? 'bar' : 'frame'});
       continue;
     }
     const image = item.image, effects = imageEffects(image, slideContext);
@@ -5686,7 +5686,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const referenceLines=layer?.references?.lines??[];
   if(referenceLines.some(l=>!l.native))options.onDiagnostic?.({code:'chart-reference-overlay',path,message:'Horizontal bars and singleton categories use explicit full-plot line/text overlays. These editable shapes do not follow independent chart moves or data/axis edits; edited or uncertain bindings import as visible ordinary shapes.'});
   const platedLabels = referenceLines.some(line => line.native && line.strokeWidth > 0) && !bands ? crossedLabels(chart, chartData, chartOptions.dataLabels, referenceLines, layerXml.layout.plot, region, chartLayout, textSize, {scale, context, options, presentation}) : undefined;
-  const refInfo=referenceLines.length?{key:objectName,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
+  const refInfo=referenceLines.length?{key:objectName,height:region.h*96,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
   if(refInfo&&!referenceLines.some(l=>l.native))assertReferenceExportBudget(chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',multiAxisOverlays:chartData.combo?.some(entry=>entry.axis==='secondary')??false});
   if(refInfo)context.chartHeadings.get(objectName).references=refInfo;
   const comboArgs=chartData.combo?.length&&chartData.combo.length===chartData.series.length?comboChart(chartData,chartOptionsXml,{palette,chartOptions,labelColor,font:context.fonts.body,textSize}):undefined;

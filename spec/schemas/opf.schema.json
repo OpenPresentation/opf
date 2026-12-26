@@ -2658,6 +2658,7 @@
         "fit": { "required": ["image"] },
         "focus": { "required": ["image"] },
         "overlay": { "required": ["image"] },
+        "bar": { "$ref": "#/$defs/SurfaceBarRule" },
         "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
       },
       "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box; on a shape that is not a box (an ellipse, a star, a corner rounder than 8 px), from the shape's text rectangle, as PowerPoint insets a shape's text, so the text stays inside the outline.",
@@ -2698,6 +2699,10 @@
           "$ref": "#/$defs/SurfaceShadow",
           "description": "Outer shadow of the surface, or 'none' for no shadow (to remove the shadow design.card gives a card that starts from the preset)."
         },
+        "bar": {
+          "$ref": "#/$defs/SurfaceBar",
+          "description": "A colored bar along one edge of the surface, inside its frame, or 'none' for no bar (where design.card gives a card one). Only on a rounded or square box (shape roundRect or rect). An object merges with design.card's bar field by field on a card that starts from the preset."
+        },
         "padding": {
           "$ref": "#/$defs/Padding",
           "description": "The room between the surface's edges and the content; on a shape that is not a box, between the shape's text rectangle and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges."
@@ -2734,6 +2739,7 @@
         { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 },
         { "preset": "card", "shadow": "soft", "padding": { "top": 16, "bottom": 16, "start": 24, "end": 24 } },
         { "variant": "accent2" },
+        { "preset": "card", "bar": { "edge": "start", "width": 6, "color": "accent1" } },
         { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }
       ]
     },
@@ -2741,6 +2747,7 @@
       "type": "object",
       "additionalProperties": false,
       "dependentSchemas": {
+        "bar": { "$ref": "#/$defs/SurfaceBarRule" },
         "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
       },
       "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
@@ -2776,6 +2783,10 @@
           "$ref": "#/$defs/SurfaceShadow",
           "description": "The card's outer shadow, or 'none' (to turn off a farther level's shadow). Default none."
         },
+        "bar": {
+          "$ref": "#/$defs/SurfaceBar",
+          "description": "A colored bar along one edge of every card, inside its frame, or 'none' (to turn off a farther level's bar). Default none. An object merges with a farther level's object field by field. Only on a rounded or square card (shape roundRect or rect); a card of another shape draws none."
+        },
         "padding": {
           "$ref": "#/$defs/Padding",
           "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter side of the card's cell, at least 12 px; cards of different heights that fill one column by weights or a layout's regions take the widest of theirs across, so their text starts on one edge. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
@@ -2791,6 +2802,7 @@
       "examples": [
         { "stroke": { "color": "accent1", "width": 2 }, "radius": 16, "shadow": "soft", "padding": 36 },
         { "fill": "#FFFFFF", "stroke": "none", "radius": 12, "shadow": "soft" },
+        { "bar": { "color": "accent2" }, "stroke": "none" },
         { "shadow": "none", "padding": { "top": 20, "bottom": 20 } }
       ]
     },
@@ -2804,6 +2816,43 @@
     "SurfaceRadiusRule": {
       "description": "radius sets the corner of the rounded box: an object that writes it writes no adjust, and no shape other than roundRect.",
       "properties": { "adjust": false, "shape": { "const": "roundRect" } }
+    },
+    "SurfaceBar": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "none",
+          "description": "No bar, also where design.card gives a card one."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "edge": {
+              "type": "string",
+              "enum": ["start", "end", "top", "bottom"],
+              "description": "The edge the bar runs along: start is the left edge in a left-to-right deck and the right edge in a right-to-left one. Default start."
+            },
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 40,
+              "description": "The bar's thickness in reference pixels at a 720-pixel short edge. Default 6. A bar takes at most a quarter of the surface."
+            },
+            "color": {
+              "$ref": "#/$defs/ColorRef",
+              "description": "The bar's color. Default the slide's primary color, or the first accent that stands out from the surface (3:1), else the text color."
+            }
+          }
+        }
+      ],
+      "description": "A colored bar along one edge of a surface or a card. It follows the rounded corners of the box, covers its border on that edge, and the content keeps its padding from the bar. PPTX export writes it as a native shape.",
+      "examples": [{ "color": "accent1" }, { "edge": "top", "width": 8, "color": "accent2" }, "none"]
+    },
+    "SurfaceBarRule": {
+      "description": "bar belongs to the rounded or square box: an object that writes it writes no other shape.",
+      "properties": { "shape": { "enum": ["rect", "roundRect"] } }
     },
     "SurfaceShadow": {
       "anyOf": [

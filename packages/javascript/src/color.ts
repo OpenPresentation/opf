@@ -913,6 +913,8 @@ export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<R
   const merged: Record<string, unknown> = { fill: roles.neutrals.card.hex, ...frame, ...own, stroke: mergeCardLine(mergeCardLine(engineStroke, frame.stroke), own.stroke) };
   const shadow = mergeCardLine(frame.shadow, own.shadow);
   if (shadow === undefined) delete merged.shadow; else merged.shadow = shadow;
+  const bar = mergeCardLine(frame.bar, own.bar);
+  if (bar === undefined) delete merged.bar; else merged.bar = bar;
   if (merged.radius !== undefined && !rounded(merged.shape)) delete merged.radius;
   if ((own.variant !== undefined && own.fill === undefined) || (frame.variant !== undefined && frame.fill === undefined && own.fill === undefined)) delete merged.fill;
   return merged;

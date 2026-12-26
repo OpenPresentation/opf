@@ -248,6 +248,6 @@ describe('CardStyle and SurfaceStyle do not drift', () => {
     assert.deepEqual(Object.keys(card).sort(), expected);
     const shape = ({ description: _description, examples: _examples, default: _default, ...rest }) => rest;
     for (const key of expected) assert.deepEqual(shape(card[key]), shape(surface[key]), key);
-    assert.deepEqual(schema.CardStyle.dependentSchemas, { radius: schema.SurfaceStyle.dependentSchemas.radius }, "the same corner rule");
+    assert.deepEqual(schema.CardStyle.dependentSchemas, { bar: schema.SurfaceStyle.dependentSchemas.bar, radius: schema.SurfaceStyle.dependentSchemas.radius }, "the same bar and corner rules");
   });
 });
