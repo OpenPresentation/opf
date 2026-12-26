@@ -69,7 +69,7 @@ export interface GalleryIconFetcher {
   fetch(input: string): Promise<Response>;
 }
 
-/** The ids of the gallery's icon sets: `["lucide", "tabler"]`. */
+/** The ids of the gallery's icon sets: `["lucide", "tabler", "phosphor", "phosphor-fill"]`. */
 export declare const GALLERY_ICON_SETS: readonly string[];
 
 /** A batch that asks for more icons of one set than this (40) reads the whole-set file once instead. */

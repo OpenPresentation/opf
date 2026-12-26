@@ -24,20 +24,34 @@ test("the icon-set records are what the pinned packages give", async () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.devDependencies["lucide-static"], "1.72.0");
   assert.equal(pkg.devDependencies["@tabler/icons"], "3.60.0");
+  assert.equal(pkg.devDependencies["@phosphor-icons/core"], "2.1.1");
   assert.ok(pkg.files.includes("THIRD-PARTY-NOTICES.md"));
 });
 
 test("each set records its license and copyright, and the notices carry the full license texts", () => {
   const notices = read("THIRD-PARTY-NOTICES.md");
-  for (const [id, license] of [["lucide", "ISC"], ["tabler", "MIT"]]) {
+  for (const [id, license, size, least] of [["lucide", "ISC", 24, 1900], ["tabler", "MIT", 24, 5000], ["phosphor", "MIT", 256, 1500], ["phosphor-fill", "MIT", 256, 1500]]) {
     const record = JSON.parse(read(`catalog/icon-sets/${id}.json`));
     assert.equal(record.license, license);
     assert.match(record.copyright, /^Copyright \(c\)/);
     assert.ok(record.licenseText.includes(license === "ISC" ? "ISC License" : "MIT License"));
     assert.ok(notices.includes(record.licenseText), `${id}: license text in the notices`);
-    assert.deepEqual(record.viewBox, [0, 0, 24, 24]);
-    assert.ok(Object.keys(record.icons).length > (id === "lucide" ? 1900 : 5000));
+    assert.deepEqual(record.viewBox, [0, 0, size, size]);
+    assert.ok(Object.keys(record.icons).length > least);
   }
+});
+
+test("Phosphor's two sets are filled drawings under the same names, with its former names and subject keywords", () => {
+  const [outline, solid] = ["phosphor", "phosphor-fill"].map((id) => JSON.parse(read(`catalog/icon-sets/${id}.json`)));
+  for (const record of [outline, solid]) {
+    assert.equal(record.style, "fill");
+    assert.ok(Object.values(record.icons).every((icon) => typeof icon === "string" && icon.startsWith("M")));
+    for (const [former, name] of Object.entries(record.renamed)) assert.ok(record.icons[name] && !record.icons[former], former);
+    assert.ok(Object.values(record.tags).flat().every((word) => !word.includes("*")), "no release marker is a keyword");
+  }
+  assert.deepEqual(Object.keys(outline.icons), Object.keys(solid.icons));
+  assert.notEqual(outline.icons.rocket, solid.icons.rocket);
+  assert.equal(outline.renamed.caduceus, "asclepius");
 });
 
 test("the catalog carries no icon data: the icon sets are an entry of their own, code only, over static files, and every icon's path data reads", async () => {
@@ -49,10 +63,10 @@ test("the catalog carries no icon data: the icon sets are an entry of their own,
   for (const file of ["icon-sets.js", "icon-set-ids.js", "icon-files.js", "icon-files-node.js"]) assert.ok(read(`dist/${file}`).length < 12_000, `dist/${file} holds no icon data`);
   const sets = galleryIconSets();
   assert.equal(sets.source, gallery.source);
-  assert.deepEqual(Object.keys(sets.iconSets), ["lucide", "tabler"]);
-  assert.deepEqual(GALLERY_ICON_SETS, ["lucide", "tabler"]);
+  assert.deepEqual(Object.keys(sets.iconSets), ["lucide", "tabler", "phosphor", "phosphor-fill"]);
+  assert.deepEqual(GALLERY_ICON_SETS, ["lucide", "tabler", "phosphor", "phosphor-fill"]);
   assert.ok(Object.values(sets.iconSets).every((loader) => typeof loader === "function"));
-  assert.deepEqual(catalogIndexes.iconSets.records.map((entry) => entry.id), ["lucide", "tabler"]);
+  assert.deepEqual(catalogIndexes.iconSets.records.map((entry) => entry.id), ["lucide", "tabler", "phosphor", "phosphor-fill"]);
   for (const id of Object.keys(sets.iconSets)) {
     const record = JSON.parse(read(`catalog/icon-sets/${id}.json`));
     const index = JSON.parse(read(`dist/icons/${id}.json`));

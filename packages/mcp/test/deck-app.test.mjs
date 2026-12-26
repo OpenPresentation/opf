@@ -101,7 +101,7 @@ describe("the deck view", () => {
 		assert.match(result.content[0].text, /Checks: 0 errors, \d+ warnings/);
 		assert.deepEqual(JSON.parse(result.content[1].text), deck);
 		const { viewer, ...rest } = result.structuredContent;
-		assert.deepEqual({ ...rest, findings: undefined, counts: undefined }, { opened: true, display: "unconfirmed", checked: true, view: "both", slide: 2, iconSets: ["lucide", "tabler"], format: "json", name: "Quarterly update", slides: 2, outline: [{ slide: 1, title: "Revenue grew 18%" }, { slide: 2, title: "Next steps" }], valid: true, findings: undefined, counts: undefined });
+		assert.deepEqual({ ...rest, findings: undefined, counts: undefined }, { opened: true, display: "unconfirmed", checked: true, view: "both", slide: 2, iconSets: ["lucide", "tabler", "phosphor", "phosphor-fill"], format: "json", name: "Quarterly update", slides: 2, outline: [{ slide: 1, title: "Revenue grew 18%" }, { slide: 2, title: "Next steps" }], valid: true, findings: undefined, counts: undefined });
 		assert.match(viewer.session, /^deck-[0-9a-f]{32}$/, "derived from the deck name");
 		assert.match(result.content[0].text, new RegExp(`Viewer session: ${viewer.session}\. `));
 		const yaml = await client.callTool({ name: "show_deck", arguments: { document: "name: Y\nslides:\n  - title: One\n", format: "yaml" } });
@@ -296,12 +296,12 @@ describe("the deck view", () => {
 		assert.doesNotMatch(client.getInstructions(), /validate_deck|convert/);
 		const result = await client.callTool({ name: "show_deck", arguments: { document: deck } });
 		const { viewer: key, ...opened } = result.structuredContent;
-		assert.deepEqual(opened, { opened: true, display: "unconfirmed", checked: false, view: "preview", iconSets: ["lucide", "tabler"], format: "json" });
+		assert.deepEqual(opened, { opened: true, display: "unconfirmed", checked: false, view: "preview", iconSets: ["lucide", "tabler", "phosphor", "phosphor-fill"], format: "json" });
 		assert.ok(key.session && key.createdAt > 0 && Number.isInteger(key.tie));
 		assert.match(result.content[0].text, /does not check decks itself/);
 		// Not even a broken deck is read.
 		const broken = await client.callTool({ name: "show_deck", arguments: { document: "{ not json" } });
-		assert.deepEqual({ ...broken.structuredContent, viewer: undefined }, { opened: true, display: "unconfirmed", checked: false, view: "preview", iconSets: ["lucide", "tabler"], viewer: undefined });
+		assert.deepEqual({ ...broken.structuredContent, viewer: undefined }, { opened: true, display: "unconfirmed", checked: false, view: "preview", iconSets: ["lucide", "tabler", "phosphor", "phosphor-fill"], viewer: undefined });
 		const path = (await client.callTool({ name: "start_here", arguments: { goal: "a board update" } })).structuredContent;
 		assert.equal(path.validate.tool, "show_deck");
 		assert.ok(path.steps.every((step) => step.tool !== "validate_deck" && step.tool !== "convert"));

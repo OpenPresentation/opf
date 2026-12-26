@@ -60,7 +60,7 @@ assignable to it.
 
 ## Icon sets
 
-`@openpresentation/gallery/icon-sets` exports `galleryIconSets(load?)`, a catalog of two icon sets that decks name as `<set>:<name>` in an `icon` field: `lucide:truck` ([Lucide](https://lucide.dev), ISC, 2,029 icons, the default set) and `tabler:rocket` ([Tabler outline](https://tabler.io/icons), MIT, 5,203 icons). The icon data is plain static files under `dist/icons/`, exported as `@openpresentation/gallery/icons/*` (each set's index with its license and every name, one small file per icon, the whole set in one file, and the search keywords), read one icon at a time, so a host pays for the icons its decks draw and a bundle carries none of the data. Register it beside `gallery`:
+`@openpresentation/gallery/icon-sets` exports `galleryIconSets(load?)`, a catalog of four icon sets that decks name as `<set>:<name>` in an `icon` field: `lucide:truck` ([Lucide](https://lucide.dev), ISC, 2,052 icons, the default set), `tabler:rocket` ([Tabler outline](https://tabler.io/icons), MIT, 5,701 icons), and `phosphor:truck` and `phosphor-fill:truck` ([Phosphor](https://phosphoricons.com), MIT, 1,512 icons, as outlines and as solid shapes under the same names). The icon data is plain static files under `dist/icons/`, exported as `@openpresentation/gallery/icons/*` (each set's index with its license and every name, one small file per icon, the whole set in one file, and the search keywords), read one icon at a time, so a host pays for the icons its decks draw and a bundle carries none of the data. Register it beside `gallery`:
 
 ```js
 import { gallery } from "@openpresentation/gallery";
