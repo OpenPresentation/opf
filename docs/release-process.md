@@ -187,8 +187,8 @@ a new artifact).
 ### After a release: the sites
 
 After a **stable** release, `release.yml` calls `.github/workflows/bump-sites.yml` (a prerelease never does). For each of the
-three sites (`Data-Advantage/openpresentation-site` and `Data-Advantage/pptx-gallery` on `main`, `Data-Advantage/pptx-dev` on
-`master`) it opens one pull request, "bump to vX.Y.Z", from the branch `bot/opf-vX.Y.Z`. What a bump touches is the site's own
+four sites (`Data-Advantage/openpresentation-site` and `Data-Advantage/pptx-gallery` on `main`, `Data-Advantage/pptx-dev` on
+`master`, `OpenPresentation/opf-gallery` on `main`) it opens one pull request, "bump to vX.Y.Z", from the branch `bot/opf-vX.Y.Z`. What a bump touches is the site's own
 business, so each site owns one script, `pnpm opf:bump <X.Y.Z> [--opf <checkout>]` (`scripts/opf-bump.mjs` of the site), that sets its
 `@openpresentation/*` pins, refreshes its lockfile, regenerates every file it derives from the release (a release history from the
 registry and these release notes, a pin mirror, preview fonts, chart previews, the vendored editor bundle, a homepage manifest) and runs

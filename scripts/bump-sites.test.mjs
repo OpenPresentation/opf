@@ -133,8 +133,8 @@ test('bump-sites.yml: called after a release or dispatched by hand; the dispatch
   assert.match(triggers, /workflow_dispatch:[\s\S]*dry-run:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: true/u);
   assert.match(triggers, /workflow_call:[\s\S]*dry-run:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: false/u);
   assert.match(bump, /^permissions:\n {2}contents: read$/mu);
-  for (const [repo, branch] of [['openpresentation-site', 'main'], ['pptx-gallery', 'main'], ['pptx-dev', 'master']]) {
-    assert.ok(bump.includes(`{"repo":"${repo}","branch":"${branch}"}`), `${repo} on ${branch}`);
+  for (const [owner, repo, branch] of [['Data-Advantage', 'openpresentation-site', 'main'], ['Data-Advantage', 'pptx-gallery', 'main'], ['Data-Advantage', 'pptx-dev', 'master'], ['OpenPresentation', 'opf-gallery', 'main']]) {
+    assert.ok(bump.includes(`{"owner":"${owner}","repo":"${repo}","branch":"${branch}"}`), `${owner}/${repo} on ${branch}`);
   }
   assert.match(bump, /node scripts\/bump-site\.mjs published "\$VERSION" --wait 5/u, 'the bump follows verification: the packages must be on the registry');
   assert.match(bump, /\^\(0\|\[1-9\]\[0-9\]\*\)\\\.\(0\|\[1-9\]\[0-9\]\*\)\\\.\(0\|\[1-9\]\[0-9\]\*\)\$/u, 'a stable X.Y.Z only');
@@ -162,7 +162,7 @@ test('bump-site.mjs branch prints one field of the branch plan from git ls-remot
 });
 
 test('bump-sites.yml: the App token is per site repository and narrow; the pull request is opened, labeled and never merged', () => {
-  assert.match(bump, /uses: actions\/create-github-app-token@[0-9a-f]{40}[^\n]*\n {8}with:\n {10}app-id: \$\{\{ vars\.ECOSYSTEM_APP_ID \}\}\n {10}private-key: \$\{\{ secrets\.ECOSYSTEM_APP_PRIVATE_KEY \}\}\n {10}owner: Data-Advantage\n {10}repositories: \$\{\{ matrix\.repo \}\}\n {10}permission-contents: write\n {10}permission-pull-requests: write\n/u);
+  assert.match(bump, /uses: actions\/create-github-app-token@[0-9a-f]{40}[^\n]*\n {8}with:\n {10}app-id: \$\{\{ vars\.ECOSYSTEM_APP_ID \}\}\n {10}private-key: \$\{\{ secrets\.ECOSYSTEM_APP_PRIVATE_KEY \}\}\n {10}owner: \$\{\{ matrix\.owner \}\}\n {10}repositories: \$\{\{ matrix\.repo \}\}\n {10}permission-contents: write\n {10}permission-pull-requests: write\n/u);
   assert.doesNotMatch(code(bump), /gh pr merge|\s--auto\b/u, 'D19: the workflow never merges');
   assert.match(bump, /gh pr create --repo "\$SITE" --base "\$BASE" --head "\$branch" --title "\$title" --body-file "\$RUNNER_TEMP\/body\.md" --label "\$LABEL"/u);
   assert.match(bump, /title="bump to v\$VERSION"/u);
@@ -346,7 +346,7 @@ test('bump-sites.yml: the site is checked out without credentials, its script ge
   // The tag is a checkout of its own (opf-tag): pptx-gallery imports the gallery package's preview sources from it, so they are files,
   // and it reads the renderer's version from packages/render/package.json (opf#1417).
   assert.match(bump, /- name: Check out the release tag\n {8}id: tag\n {8}if: \$\{\{ steps\.app\.outcome == 'success' \}\}\n {8}continue-on-error: true\n {8}uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n {8}with:\n {10}ref: refs\/tags\/v\$\{\{ inputs\.version \}\}\n {10}persist-credentials: false\n {10}sparse-checkout: \|\n {12}scripts\n {12}packages\/gallery\n {12}packages\/render\n {10}sparse-checkout-cone-mode: true\n {10}path: opf-tag\n/u, 'every site reads the tag, not only pptx-gallery');
-  assert.match(bump, /repository: Data-Advantage\/\$\{\{ matrix\.repo \}\}\n {10}ref: \$\{\{ matrix\.branch \}\}\n {10}token: \$\{\{ steps\.app\.outputs\.token \}\}\n {10}persist-credentials: false\n {10}path: site/u);
+  assert.match(bump, /repository: \$\{\{ matrix\.owner \}\}\/\$\{\{ matrix\.repo \}\}\n {10}ref: \$\{\{ matrix\.branch \}\}\n {10}token: \$\{\{ steps\.app\.outputs\.token \}\}\n {10}persist-credentials: false\n {10}path: site/u);
   assert.match(bump, /- name: Bump the site \(pnpm opf:bump\)\n {8}id: bump\n {8}if: \$\{\{ steps\.pm\.outcome == 'success' && steps\.tag\.outcome == 'success' \}\}\n {8}continue-on-error: true\n {8}env:\n(?: {10}#[^\n]*\n)? {10}GH_TOKEN: \$\{\{ github\.token \}\}\n {8}run: node opf\/scripts\/bump-site\.mjs bump --site site --version "\$VERSION" --write --refresh-lockfile --opf-checkout opf-tag --github-output/u);
   assert.doesNotMatch(bump, /--vendor-editor|VENDOR_EDITOR|vendor\[@\]/u, 'the pptx-gallery bundle is the site script\'s business now');
   assert.match(bump, /steps\.tag\.outcome == 'failure' \|\| steps\.bump\.outcome == 'failure'/u);

@@ -1,14 +1,15 @@
 name: Bump sites
 
 # MR-52 (docs/programs/monorepo/README.md, section 6, decisions D17 and D19): after a stable release, open one "bump to vX.Y.Z"
-# pull request in each of the three site repositories, with the seven @openpresentation pins set to the released version.
+# pull request in each of the four site repositories, with the seven @openpresentation pins set to the released version.
 #
 #   release.yml calls this workflow after the whole release (npm-publish.yml: publish, verify, GitHub release) succeeded and the
 #   version is stable. By hand: Actions, Bump sites, Run workflow with the version (dry-run is true by default: the edits are shown
 #   in the job summary and nothing is pushed).
 #
 #   plan   the version is a stable X.Y.Z and all seven packages are on the registry at it (a short bounded wait for propagation).
-#   bump   one leg per site (Data-Advantage/openpresentation-site and pptx-gallery on main, pptx-dev on master): a GitHub App
+#   bump   one leg per site (Data-Advantage/openpresentation-site and pptx-gallery on main, pptx-dev on master, and
+#          OpenPresentation/opf-gallery on main): a GitHub App
 #          token for that one repository, then scripts/bump-site.mjs, which runs the site's OWN script (`pnpm run opf:bump X.Y.Z
 #          --opf opf`, scripts/opf-bump.mjs of the site: its pins, its lockfile, every file it generates from the release, and the
 #          checks of its own CI that read them, so the pull request needs no human edit to be green), the branch bot/opf-vX.Y.Z and the
@@ -45,7 +46,7 @@ on:
         default: false
     secrets:
       ECOSYSTEM_APP_PRIVATE_KEY:
-        description: The private key of the GitHub App installed on the three site repositories (owner steps O4 and O8)
+        description: The private key of the GitHub App installed on the four site repositories (owner steps O4 and O8)
         required: true
   workflow_dispatch:
     inputs:
@@ -57,7 +58,7 @@ on:
         type: boolean
         default: true
       sites:
-        description: Comma-separated subset of openpresentation-site, pptx-gallery, pptx-dev (empty means all three)
+        description: Comma-separated subset of openpresentation-site, pptx-gallery, pptx-dev, opf-gallery (empty means all four)
         required: false
         default: ''
 
@@ -100,7 +101,7 @@ jobs:
         env:
           SELECTED: ${{ inputs.sites }}
         run: |
-          all='[{"repo":"openpresentation-site","branch":"main"},{"repo":"pptx-gallery","branch":"main"},{"repo":"pptx-dev","branch":"master"}]'
+          all='[{"owner":"Data-Advantage","repo":"openpresentation-site","branch":"main"},{"owner":"Data-Advantage","repo":"pptx-gallery","branch":"main"},{"owner":"Data-Advantage","repo":"pptx-dev","branch":"master"},{"owner":"OpenPresentation","repo":"opf-gallery","branch":"main"}]'
           sites="$(jq -c --arg selected "$SELECTED" '($selected | split(",") | map(gsub("[ ]"; "")) | map(select(length > 0))) as $want | [.[] | select(($want | length) == 0 or (.repo as $repo | $want | index($repo)))]' <<<"$all")"
           [ "$(jq length <<<"$sites")" -gt 0 ] || { echo "::error title=Bump sites::no site matches '$SELECTED'"; exit 1; }
           echo "sites=$sites" >> "$GITHUB_OUTPUT"
@@ -120,7 +121,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       DRY_RUN: ${{ inputs.dry-run }}
-      SITE: Data-Advantage/${{ matrix.repo }}
+      SITE: ${{ matrix.owner }}/${{ matrix.repo }}
       BASE: ${{ matrix.branch }}
     steps:
       # The App's installation token for this one site repository (contents and pull requests: write; owner step O8 installs the
@@ -132,7 +133,7 @@ jobs:
         with:
           app-id: ${{ vars.ECOSYSTEM_APP_ID }}
           private-key: ${{ secrets.ECOSYSTEM_APP_PRIVATE_KEY }}
-          owner: Data-Advantage
+          owner: ${{ matrix.owner }}
           repositories: ${{ matrix.repo }}
           permission-contents: write
           permission-pull-requests: write
@@ -150,7 +151,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ steps.app.outcome == 'success' }}
         with:
-          repository: Data-Advantage/${{ matrix.repo }}
+          repository: ${{ matrix.owner }}/${{ matrix.repo }}
           ref: ${{ matrix.branch }}
           token: ${{ steps.app.outputs.token }}
           persist-credentials: false
