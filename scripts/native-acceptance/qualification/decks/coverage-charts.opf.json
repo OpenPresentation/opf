@@ -2496,12 +2496,12 @@
           },
           {
             "value": 20,
-            "label": "Floor",
             "stroke": {
               "color": "accent2",
               "width": 2,
               "dash": "solid"
-            }
+            },
+            "span": "categories"
           }
         ]
       }
