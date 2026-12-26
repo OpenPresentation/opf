@@ -56,13 +56,13 @@ test("the view's checks report a deck's icons as the server's validate_deck does
 		if (result.isError) throw new Error(result.content[0].text);
 		return result.structuredContent;
 	};
-	const catalogs = [gallery, serverIconSets(read, () => ["lucide", "tabler"])];
+	const catalogs = [gallery, serverIconSets(read, () => ["lucide", "tabler", "phosphor", "phosphor-fill"])];
 	await ensureIcons(deck, { catalogs });
-	assert.deepEqual(calls.map(({ set, index }) => [set, index]).sort(), [["lucide", true], ["tabler", true]], "one call per set, with its index");
+	assert.deepEqual(calls.map(({ set, index }) => [set, index]).sort(), [["lucide", true], ["tabler", true]], "one call per set the deck names, with its index");
 	const viewer = iconFindings(validate(deck, { catalogs }).findings);
 	const server = iconFindings((await client.callTool({ name: "validate_deck", arguments: { document: deck } })).structuredContent.findings);
 	assert.deepEqual(viewer, server);
-	assert.deepEqual(viewer.map((finding) => finding.message), ["The icon set lucide has no icon chek.", "No icon set lucid is embedded or registered (sets: lucide, tabler)."]);
+	assert.deepEqual(viewer.map((finding) => finding.message), ["The icon set lucide has no icon chek.", "No icon set lucid is embedded or registered (sets: lucide, phosphor, phosphor-fill, tabler)."]);
 	assert.ok(viewer[0].suggestions.some((suggestion) => suggestion.value === "lucide:check"), "an unknown name keeps its nearest names");
 	assert.match(viewer[0].help, /Did you mean 'lucide:check'\?/);
 
@@ -130,7 +130,7 @@ test("opf-mcp over stdio: read_icons is app-only and returns icons from the inst
 		assert.equal(modelTools.includes("read_icons"), false);
 		assert.ok(modelTools.includes("search_icons") && modelTools.includes("show_deck"));
 		const shown = await client.callTool({ name: "show_deck", arguments: { document: deck } });
-		assert.deepEqual(shown.structuredContent.iconSets, ["lucide", "tabler"]);
+		assert.deepEqual(shown.structuredContent.iconSets, ["lucide", "tabler", "phosphor", "phosphor-fill"]);
 
 		const size = (result) => JSON.stringify({ jsonrpc: "2.0", id: 1, result }).length;
 		const three = await client.callTool({ name: "read_icons", arguments: { set: "lucide", names: ["rocket", "truck", "chek"], index: true } });

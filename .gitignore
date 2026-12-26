@@ -75,6 +75,8 @@ packages/mcp/app-dist
 /examples/showcase/night/photos/*.jpg
 /examples/showcase/studio/photos/*.jpg
 /packages/gallery/catalog/icon-sets/lucide.json
+/packages/gallery/catalog/icon-sets/phosphor-fill.json
+/packages/gallery/catalog/icon-sets/phosphor.json
 /packages/gallery/catalog/icon-sets/tabler.json
 /packages/integration/fixtures/corpus-0.37/**/*.json
 /packages/javascript/test/fixtures/card-inset-kpi.opf.json
