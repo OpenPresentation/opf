@@ -145,3 +145,19 @@ test('RR-105: a label leaves a bar or an area for a free place at the other end,
  const composed=composeSlide({title:'Floor line',chart:chart({type:'column',data:quarters,referenceLines:[{value:6,label:'Floor'}]})},{width:1280,height:720});
  assert.ok(composed.diagnostics.some(d=>d.code==='chart-label-collision'&&d.path.endsWith('.referenceLines.0.label')),JSON.stringify(composed.diagnostics));
 });
+
+test('opf#1915: a reference name stays off the value labels when another of its places is free', () => {
+  const rows = [['Q1', 20], ['Q2', 47], ['Q3', 80], ['Q4', 48]];
+  const line = (type, dataLabels, values = rows) => {
+    const chart = {type, data: {columns: ['Quarter', 'Sales'], rows: values}, referenceLines: [{value: type === 'line' ? 54 : 50, label: 'Target'}], dataLabels};
+    return composeSlide({title: 'Target', chart}, {width: 1280, height: 720}).items.find(item => item.field === 'chart').chart.layer.references.lines[0];
+  };
+  // The last value (48) stands on the line's end, so the name takes the other end; without that label it keeps its own.
+  assert.equal(line('column', 'all').endpoint, 0);
+  assert.equal(line('column', 'none').endpoint, 3);
+  assert.equal(line('line', 'all').endpoint, 0);
+  // Only a label that is drawn counts, and a place that no label leaves free changes nothing.
+  assert.equal(line('column', {marks: {categories: ['Q3']}}).endpoint, 3);
+  assert.equal(line('column', {position: 'inside-end'}).endpoint, 3);
+  assert.equal(line('column', 'all', [['Q1', 49], ...rows.slice(1)]).endpoint, 3);
+});

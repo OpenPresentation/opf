@@ -4971,9 +4971,9 @@ function legendNameLines(name, room, measure) {
 }
 
 // The names cut with "…" to `room`: at their end as the preview does, or at their start where names that begin alike would then look the same.
-function shortenedNames(names, room, measure) {
+function shortenedNames(names, room, measure, whole = room) {
   const cut = (name, keep) => {
-    if (measure(name) <= room) return name;
+    if (measure(name) <= whole) return name;
     const letters = Array.from(name);
     let length = letters.length - 1;
     // A very long name is halved until its half fits, and only then shortened letter by letter.
@@ -4999,13 +4999,15 @@ function categoryNamePlan(chartData, plot, layer, region, {fontPx, pad, context,
   if (every === 1 && angle === 0) return undefined;
   // Names that would look the same once cut stay flat in the preview, one every few columns. PowerPoint breaks and places such names its own way
   // and moves the plot under the legend to make room (measured), so they are written upright too, at up to 40% of the chart's height.
-  const flat = angle === 0, pitch = plot.w * frameW / names.length, longest = flat ? Math.max(...names.map(name => measure(name, fontPx))) + fontPx * 0.25 : 0;
+  const flat = angle === 0, pitch = plot.w * frameW / names.length, widest = Math.max(...names.map(name => measure(name, fontPx))), longest = widest + fontPx * 0.25;
   const room = flat ? Math.max(lineHeight, Math.min(longest, inner * 0.4)) : reserve;
   // Keynote draws an upright name in full, over the text below the chart or past the slide, whatever room the plot leaves it. So a name longer
   // than the room is written shortened (applyChartLayerLayout); the workbook and the data record keep it whole.
   // It ends one text size short of the room: with a wider substitute font PowerPoint cut names again that filled it, and those stood over the axis line.
-  const shown = angle === 90 || flat ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx)) : names;
-  return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
+  // A name the preview shows whole stays whole: PowerPoint, with its substitute font, at most breaks it into two lines (PowerPoint 2026-12-26).
+  const shorten = flat ? widest > room - fontPx : angle === 90 && widest > reserve;
+  const shown = shorten ? shortenedNames(names.map(name => name.replace(/\s+/g, ' ')), room - fontPx, text => measure(text, fontPx), flat ? room - fontPx : reserve) : names;
+  return {shown: shown.some((name, index) => name !== names[index]) ? shown : undefined, every: flat ? Math.max(1, Math.ceil(fontPx * 0.95 / pitch - 1e-9)) : every, angle: flat ? 90 : angle, turned: !flat, height: Number(Math.max(0.1, 1 - plot.y - (pad + room + (edge ? fontPx * 0.2 : 0)) / frameH).toFixed(4))};
 }
 
 // The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
@@ -5533,6 +5535,16 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     }
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
+  // opf#1910: without a side legend too, names the preview turns are written turned. Left to itself under the fixed plot, Keynote drew three of
+  // twelve such names, flat, the first cut off at the slide's edge (Keynote 16.0, 2026-12-26). Names the preview keeps flat stay PowerPoint's own.
+  else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner' && !(chart?.legend === 'none' && !chartOptions.dataLabels)) {
+    const plan = categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
+    if (plan?.turned) {
+      categoryNames = plan;
+      // Charts side by side share the lower edge of their plots: a plot only gets shorter here.
+      layerXml.layout.plot = {...layerXml.layout.plot, h: Math.min(layerXml.layout.plot.h, plan.height)};
+    }
+  }
   // A combo chart, and a chart on an invisible offset, with an authored side legend: the preview's box for its series alone.
   else if (chartData.type === 'bar' && !circular && ['left', 'right'].includes(chart?.legend) && layerXml.layout.plot?.target === 'inner' && context.direction !== 'rtl' && chartData.series.length >= 2) {
     const frameW = region.w * 96, frameH = region.h * 96, fontPx = textSize / 75, pad = 10 * scale, k = fontPx / 20;
@@ -5881,12 +5893,14 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
     options.onDiagnostic?.({code: 'export-lossy', feature: 'border-dot', path, message: 'A dotted table border exports as PowerPoint\'s square dot, one line width on and one off; the preview leaves two widths between dots, so the dots sit closer together in PowerPoint.'});
+  const edges = layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length)) ? tableCellEdges(layout, {scale, ruleHex, context}) : undefined;
+  const cellEdges = tableLineRoom(layout, edges, {scale, measure: style => textWidthMeasurer(style, options.textMeasurement)});
   const narrowTable = Boolean(layout.rows[0]) && layout.rows[0].box.width < region.w * 96 - .01;
   slide.addTable(rows, {
     objectName,
     // Viewers and later imports tell the column labels from the data rows by it.
     firstRow: hasHeaders,
-    ...(layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length)) ? {cellEdges: tableCellEdges(layout, {scale, ruleHex, context})} : {}),
+    ...(cellEdges ? {cellEdges} : {}),
     // FR-25 (0.38): a table of fixed columns (table.columnWidth) is as wide as their total and sits where core placed it.
     // A table that fills its region keeps the region's own numbers, so its bytes are as before.
     x: narrowTable ? layout.rows[0].box.x / 96 : region.x,
@@ -5909,6 +5923,26 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     margin: [TABLE_CELL_PADDING.top * .75 * scale, TABLE_CELL_PADDING.right * .75 * scale, TABLE_CELL_PADDING.bottom * .75 * scale, TABLE_CELL_PADDING.left * .75 * scale],
     valign: "middle"
   });
+}
+
+// opf#1916: PowerPoint breaks a line up to 2.5 px before it fills its cell (measured on bold words at 29 and 32 px, 2026-12-25), and core sizes
+// a column to its longest word: the last letter of a header moved to a line of its own. A cell whose longest line leaves less than this share
+// of its text size takes the rest out of the margin its text does not stand against (both margins of centered text), so the text keeps its place.
+const TABLE_LINE_ROOM = 0.09;
+function tableLineRoom(layout, edges, {scale, measure}) {
+  let result = edges;
+  layout.rows.forEach(({cells}, row) => cells.forEach(cell => {
+    const {fit} = cell, width = measure(cell.textStyle);
+    const widest = Math.max(0, ...(cell.rich ? fit.richLines.map(line => line.width) : fit.lines.map(line => width(line.trimEnd(), fit.fontSize))));
+    const short = widest + fit.fontSize * TABLE_LINE_ROOM - cell.textBox.width;
+    if (!widest || short <= 0.01 || widest > cell.textBox.width + 0.01) return;
+    const own = {...TABLE_CELL_PADDING, ...cell.style?.padding}, side = physicalAlignment(cell.alignment, cell.direction);
+    const take = (edge, amount) => { own[edge] = Math.max(0, own[edge] - amount / scale); };
+    if (side === 'center') { take('left', short / 2); take('right', short / 2); } else take(side === 'right' ? 'left' : 'right', short);
+    result ??= layout.rows.map(() => Array.from({length: layout.columnCount}, () => ({})));
+    result[row][cell.column] = {...result[row][cell.column], margins: ['top', 'right', 'bottom', 'left'].map(edge => Math.round(own[edge] * scale * 9525))};
+  }));
+  return result;
 }
 
 // The margins and lines of a table whose cells have styles of their own, by grid row and column (table-writer.js `cellEdges`).

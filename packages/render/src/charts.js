@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartBoxStatistics, chartAreaLabelSpans, chartComboLabels, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, chartSunburstHole, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
+import { CHART_FILLED_RADAR_OPACITY, chartAreaLabels, chartBoxStatistics, chartAreaLabelSpans, chartComboLabels, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, chartSunburstHole, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelEnd, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawCrossedLabels, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -871,16 +871,23 @@ function planBottomLabels(c, entries, plot, maxReserve, { minX, maxX, rotatedMin
   };
   const upright = rotated(90), options = [plain, rotated(45), upright].filter(Boolean);
   const whole = options.find((option) => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
-  // opf#1874: names too long for all of these stand upright and are cut, which tells more than naming one column in twelve: unless the cut
-  // leaves two of them the same ("Category name num…").
+  // opf#1874: names too long for all of these stand upright and are cut, which tells more than naming one column in twelve: at their end, or
+  // (opf#1910) at their start where that leaves two of them the same ("Category name num…"). Where both do, labels are skipped.
   const topGap = c.fontPx * 0.25, room = maxReserve - topGap, n = Math.max(1, Math.ceil(c.fontPx * CUT_LABEL_PITCH / band - 1e-9));
   if (upright || whole.angle || whole.n <= n || room < c.fontPx * CUT_LABEL_ROOM || plot.x + band / 2 - lineH / 2 < rotatedMinX - 1e-6) return whole;
-  const placed = [];
-  for (let i = 0; i < count; i += n) {
-    const cut = labels[i].width > room, { text, width } = cut ? ellipsize(c, labels[i].text, room) : labels[i];
-    placed.push({ i, text, width, lines: 1, cx: plot.x + (i + 0.5) * band, truncated: cut });
-  }
-  if (new Set(placed.map((label) => label.text)).size < new Set(placed.map((label) => labels[label.i].text)).size) return whole;
+  const shortened = (shorten) => {
+    const placed = [];
+    for (let i = 0; i < count; i += n) {
+      const cut = labels[i].width > room, { text, width } = cut ? shorten(labels[i].text) : labels[i];
+      placed.push({ i, text, width, lines: 1, cx: plot.x + (i + 0.5) * band, truncated: cut });
+    }
+    return new Set(placed.map((label) => label.text)).size < new Set(placed.map((label) => labels[label.i].text)).size ? null : placed;
+  };
+  const placed = shortened((text) => ellipsize(c, text, room)) ?? shortened((text) => {
+    const end = categoryLabelEnd(text, room, (part) => c.width(part));
+    return { text: end, width: c.width(end) };
+  });
+  if (!placed) return whole;
   return { angle: 90, n, reserve: Math.max(c.lineHeight, topGap + Math.max(...placed.map((label) => label.width))), labels: placed, topGap };
 }
 

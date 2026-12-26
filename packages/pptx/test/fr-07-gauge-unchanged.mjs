@@ -54,6 +54,7 @@
 // The visual review's wider gap between columns re-pinned the two catalog exports: five ppt/slideLayouts parts (columns without cards)
 // differ, only in the position and width of their column placeholders (compared part by part with the export of origin/main 2c6d2c097: metrics ece43dcb..., rtl 044c53fb...);
 // the exports without a catalog and the SVGs are unchanged.
+// opf#1593 re-pinned all six: the label and description of a slide's lone metric are drawn larger (label up to 40 px, description up to 28).
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -62,12 +63,12 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'd0d1a8b8f6346a8c1f3cfbca100ea5d485c46c3d96fe3efb15d0e923374ceb95',
-  'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
-  'metrics.svg': 'dd9a3f3ce00241cafad4810b5d313a7039b17b3f74496a3073f93f0567d99570',
-  'rtl.pptx': 'dc97e7539b325b58b7454d1008e804a6fe3d806687fe7230ca5e13d6203dd163',
-  'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
-  'rtl.svg': '533339aee61480b22cecd2b1b651b62a0e63b5b199fa6975fd94d76391602e68',
+  'metrics.pptx': '16d1d485d63cc1b4360de7f68348402167432b288bffed4cf972a929d620bba7',
+  'metrics.pptx-default': '5c7f1c754eca6848defd2264c056658ad2fa4a38f75a2be49a4c844ed26eb361',
+  'metrics.svg': '33df3969425bbb5cda0ffec583c664f97b838909e65ca8cdfa17b0ea4ad3fbf4',
+  'rtl.pptx': '52ce6c963f69bf456170e3c60675f9dd8cad423b71e460b1a9ed6ca90a2cd0be',
+  'rtl.pptx-default': '62a847e97ba0c4bc3f27c1f3a16c60f2c0bea88dd2c360cb91a845000a55e9a4',
+  'rtl.svg': 'c1a0c69f38c3409b0331fc6ed946a7fc3028500a20497f83c162cb7ed28eba6f',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

@@ -3683,14 +3683,14 @@
   "region body 57.6,147.5,1164.8,514.9 grid 1",
   "region aside 57.6,662.4,1164.8,0 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.metric body 57.6,226.6,1164.8,356.6 252px"
+  "item blocks.0.metric body 57.6,219.3,1164.8,371.2 252px"
  ],
  "metrics 2 short": [
   "area title 57.6,57.6,1164.8,65.9",
   "region body 57.6,147.5,1164.8,423.2 grid 1",
   "region aside 57.6,570.6,1164.8,0 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.metric body 57.6,193,1164.8,332.2 232px",
+  "item blocks.0.metric body 57.6,185.6,1164.8,346.8 232px",
   "item blocks.1.text - 81.6,611.4,1116.8,34.2 28px"
  ],
  "metrics 3 short": [
@@ -3799,7 +3799,7 @@
   "area title 57.6,57.6,427.8,604.8",
   "region body 509.4,57.6,713,604.8 column 1",
   "item title - 57.6,327.1,427.8,65.9 54px",
-  "item blocks.0.metric body 509.4,181.7,713,356.6 252px"
+  "item blocks.0.metric body 509.4,174.4,713,371.2 252px"
  ],
  "metrics-beside 2 short": [
   "area title 57.6,57.6,427.8,604.8",
@@ -3901,7 +3901,7 @@
   "area title 57.6,57.6,1164.8,82.9",
   "region body 57.6,164.5,1164.8,497.9 row 1",
   "item title - 57.6,74.6,1164.8,65.9 54px",
-  "item blocks.0.metric body 57.6,235.1,1164.8,356.6 252px"
+  "item blocks.0.metric body 57.6,227.8,1164.8,371.2 252px"
  ],
  "numbers 2 short": [
   "area title 57.6,57.6,1164.8,82.9",
@@ -4015,7 +4015,7 @@
   "area title 57.6,57.6,1164.8,65.9",
   "region body 57.6,147.5,1164.8,514.9 grid 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.metric body 81.6,226.6,1116.8,356.6 252px"
+  "item blocks.0.metric body 81.6,219.3,1116.8,371.2 252px"
  ],
  "scorecard 2 short": [
   "area title 57.6,57.6,1164.8,65.9",

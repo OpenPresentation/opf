@@ -116,3 +116,19 @@ for (const scale of [1,.5]) {
   assert.deepEqual(source,before,'Shared-edge normalization must not mutate the source');
 }
 console.log('Native merge perimeter regression passed: continuation and neighbor edges, transparent dashes, dotted top, hidden bottom and scaling.');
+
+// opf#1916: PowerPoint breaks a line up to 2.5 px before it fills its cell. A header whose word fills its column gets that room out of the
+// margin its text does not stand against, so the text keeps its place; a cell with room to spare keeps the table's margins.
+{
+  const source={slides:[{title:'Results',layout:'table-beside',blocks:[
+    {table:{columns:['Team','Participants','Completion','Median time (min)'],rows:[['A',28,'89%',5.8],['B',24,'79%',6.7]]}},
+    {text:'Test with two teams for six weeks. Measure task completion and time before deciding what to scale.'}
+  ]}]};
+  const native=find(parser.parse(new TextDecoder().decode(unzipSync(await toPptx(source))['ppt/slides/slide1.xml'])),'a:tbl')[0];
+  const [header,first]=array(native['a:tr']).map(row=>array(row['a:tc']).map(cell=>cell['a:tcPr']));
+  const margin=(cell,side)=>Number(cell['mar'+side])/9525;
+  assert.ok(margin(header[0],'R')<8.5&&margin(header[0],'R')>6.5&&margin(header[0],'L')===10,'"Team" stands at the left: its right margin gives the room');
+  assert.ok(margin(header[1],'L')<8.5&&margin(header[1],'L')>6.5&&margin(header[1],'R')===10,'"Participants" stands at the right: its left margin gives the room');
+  for(const cell of first)assert.deepEqual([margin(cell,'L'),margin(cell,'R')],[10,10],'A cell with room to spare keeps its margins');
+}
+console.log('Table line room passed: a header that fills its column keeps its last letter on its line in PowerPoint.');

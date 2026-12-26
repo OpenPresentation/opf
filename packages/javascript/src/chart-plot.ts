@@ -81,8 +81,22 @@ const CUT_LABEL_PITCH = 0.95;
 const MANY_WORDS = 64;
 
 /**
+ * opf#1910: a category label cut to `limit` at its start ("…number 7"), for names that begin alike and would look the same cut at their end.
+ * It starts at a whole word where one is left.
+ */
+export function categoryLabelEnd(text: string, limit: number, width: (text: string) => number): string {
+  if (width(text) <= limit) return text;
+  const chars = Array.from(text);
+  let low = 0, high = chars.length - 1;
+  while (low < high) { const middle = Math.ceil((low + high) / 2); if (width(ELLIPSIS + chars.slice(-middle).join('').trimStart()) <= limit) low = middle; else high = middle - 1; }
+  if (!low) return ELLIPSIS;
+  const kept = chars.slice(-low).join('');
+  return ELLIPSIS + (/\s/.test(chars[chars.length - low - 1]!) ? kept.trimStart() : kept.replace(/^\S*\s+(?=\S)/, ''));
+}
+
+/**
  * The room the category labels take under a plot (the preview's planBottomLabels): one line, or two when a label with spaces only fits
- * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else labels turned 90 degrees and cut at `cap`; else,
+ * its band on two; else labels turned 45 or 90 degrees, as long as they fit `cap`; else labels turned 90 degrees and cut at `cap`, at their end or, where that leaves two the same, at their start; else,
  * where that leaves too little of them or two the same, every n-th label on one line. `every` is that n and `angle` the turn, which the
  * PowerPoint export writes where its plot has a fixed box.
  */
@@ -158,12 +172,15 @@ export function categoryLabelPlan(labels: readonly string[], plot: {x: number; w
   };
   const turned = rotated(90), options = [plain, rotated(45), turned].filter((option): option is Option => option !== undefined);
   const whole = options.find(option => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
-  // opf#1874: names too long for all of these stand upright and are cut at `cap`, unless the cut leaves two of them the same.
+  // opf#1874: names too long for all of these stand upright and are cut at `cap`: at their end, or (opf#1910) at their start where that would
+  // leave two of them the same. Where both do, labels are skipped.
   const upright = Math.max(1, Math.ceil(m.fontPx * CUT_LABEL_PITCH / band - 1e-9)), room = cap - m.fontPx * 0.25;
   const kept = {reserve: whole.reserve, every: whole.n, angle: whole.angle};
   if (turned || whole.angle || whole.n <= upright || room < m.fontPx * CUT_LABEL_ROOM || plot.x + band / 2 - lineH / 2 < leftLimit - 1e-6) return kept;
-  const names = flat.filter((_, index) => index % upright === 0), cut = names.map(text => m.width(text) > room ? ellipsized(text, room) : text);
-  if (new Set(cut).size < new Set(names).size) return kept;
+  const names = flat.filter((_, index) => index % upright === 0), distinct = new Set(names).size;
+  let cut = names.map(text => m.width(text) > room ? ellipsized(text, room) : text);
+  if (new Set(cut).size < distinct) cut = names.map(text => categoryLabelEnd(text, room, m.width));
+  if (new Set(cut).size < distinct) return kept;
   return {reserve: Math.max(m.lineHeight, m.fontPx * 0.25 + Math.max(...cut.map(text => m.width(text)))), every: upright, angle: 90};
 }
 

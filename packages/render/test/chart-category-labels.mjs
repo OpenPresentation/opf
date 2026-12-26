@@ -91,8 +91,8 @@ function check(label, { diagnostics, labels }, names, { valueLabels = false } = 
     const full = names[entry.row];
     assert.notEqual(full, undefined, `${label}: label belongs to a category`);
     if (entry.text === full) continue;
-    // Two-line labels keep every word whole; otherwise the label is ellipsized and reported.
-    assert.ok(entry.text.endsWith('…') && full.startsWith(entry.text.slice(0, -1).trimEnd()), `${label}: "${entry.text}" is neither "${full}" nor an ellipsized prefix (mid-word break)`);
+    // Two-line labels keep every word whole; otherwise the label is ellipsized (opf#1910: at its start among names that begin alike) and reported.
+    assert.ok(entry.text.endsWith('…') && full.startsWith(entry.text.slice(0, -1).trimEnd()) || entry.text.startsWith('…') && full.endsWith(entry.text.slice(1)), `${label}: "${entry.text}" is neither "${full}" nor an ellipsized part of it (mid-word break)`);
     assert.ok(shortened.has(`${PATH}.data.rows.${entry.row}.0`), `${label}: ellipsized label "${entry.text}" is reported`);
   }
   for (const entry of labels) if (entry.lines.length > 1) assert.ok(entry.lines.every((line) => !/^\s|\s$/.test(line)) && entry.lines.length === 2 && entry.text === names[entry.row], `${label}: two-line labels split at spaces`);
@@ -150,7 +150,8 @@ for (const count of [3, 12, 49, 120]) {
       const textHeight = rendered.labels[0].size * 1.22;
       if (angle) {
         const sin = angle === -90 ? 1 : Math.SQRT1_2;
-        assert.equal(step, Math.max(1, Math.ceil(textHeight / sin / band - 1e-9)), `${label}: rotated skip interval is the smallest that avoids overlap`);
+        const cut = rendered.labels.some((entry) => entry.text !== names[entry.row]);
+        assert.equal(step, Math.max(1, Math.ceil((cut ? rendered.labels[0].size * 0.95 : textHeight) / sin / band - 1e-9)), `${label}: rotated skip interval is the smallest that avoids overlap`);
       } else if (step > 1) {
         // One label fewer per skip would collide: the interval is minimal.
         const smaller = drawn.length ? Array.from({ length: Math.ceil(count / (step - 1)) }, (_, k) => k * (step - 1)) : [];
@@ -193,16 +194,17 @@ for (const count of [3, 12, 49, 120]) {
   assert.equal(short3.labels.length, 3, 'three categories: every label horizontal');
   const horizontal12 = at('column', 12, 'short', { angle: 0, step: 1 });
   assert.equal(horizontal12.labels.length, 12, 'twelve short labels stay horizontal');
-  // RR-90: at the 20 px chart text a rotated label that long no longer fits the 40% of the chart height the labels may take, so the
-  // arrangement that shows the most labels is the horizontal one with a skip interval (the first label is always drawn).
-  const long12 = at('column', 12, 'long', { angle: 0, step: 2 });
-  assert.equal(long12.labels.length, 6, 'twelve long labels are too long to rotate, so every second one is drawn horizontally');
+  // RR-90: at the 20 px chart text a rotated label that long no longer fits the 40% of the chart height the labels may take. opf#1910: cut at
+  // their end these would all read "Category name num…", so all twelve are cut at their start and drawn upright, as the PowerPoint export writes them.
+  const long12 = at('column', 12, 'long', { angle: -90, step: 1 });
+  assert.equal(long12.labels.length, 12, 'twelve long labels that begin alike are cut at their start and all drawn');
+  assert.ok(long12.labels.every((entry, i) => /^…\S/.test(entry.text) && entry.text.endsWith(` ${i + 1}`)), 'each cut label starts at a whole word and keeps its own end');
   const short16 = at('column', 16, 'short', { angle: -90, step: 1 });
   assert.equal(short16.labels.length, 16, 'sixteen short labels rotate instead of skipping');
   at('column', 49, 'short', { angle: -90, step: 2 });
-  at('column', 49, 'long', { angle: 0, step: 9 });
+  at('column', 49, 'long', { angle: -90, step: 1 });
   at('column', 120, 'short', { angle: -90, step: 3 });
-  at('column', 120, 'long', { angle: 0, step: 21 });
+  at('column', 120, 'long', { angle: -90, step: 3 });
   // opf#1874: long labels that stay apart when they are cut stand upright, every one of them; the labels above would all read "Category name num…".
   {
     const names = ['January: northern hubs', 'February: coastal hubs', 'March: inland waterways', 'April: cross-docking', 'May: regional returns', 'June: seasonal staff', 'July: partner fulfilment', 'August: peak preparation', 'September: cold chain', 'October: last-mile vans', 'November: holiday volume', 'December: year-end stock'].map((name) => `${name}, all regions together`);
