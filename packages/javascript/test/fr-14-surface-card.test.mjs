@@ -109,13 +109,19 @@ describe('what the review found (FR-14 round 3)', () => {
     assert.ok(box.height > 0.8 * 515, `full height inside a group: ${round(box)}`);
   });
 
-  test('a keyed block beside an unkeyed one in a deck with cards lines up as it did before (M2, M4)', () => {
-    // These boxes and sizes are those of the base (codex/fr-14-card-style), where the word drew the design's card.
+  test('a keyed block beside an unkeyed one in a deck with cards lines up with it (M2, M4)', () => {
+    // Both texts stand at the card's one inset and in the middle of their cards, at the size two unkeyed blocks have.
+    const plain = composeSlide(slide([{ text: first }, { text: second }], { surface: 'card' })).items.filter((item) => item.field === 'text');
     for (const surface of ['card', { preset: 'card' }]) {
       const result = composeSlide(slide([{ surface, text: first }, { text: second }], { surface: 'card' }));
       const texts = result.items.filter((item) => item.field === 'text');
-      assert.deepEqual(texts.map((item) => round(item.box)), ['100,278,486,254', '676,314,522,182'], JSON.stringify(surface));
-      assert.deepEqual(texts.map((item) => item.text.fontSize), [49, 49]);
+      texts.forEach((item, index) => {
+        assert.equal(Math.round(item.box.x), Math.round(plain[index].box.x), JSON.stringify(surface));
+        assert.equal(Math.round(item.box.width), Math.round(plain[index].box.width));
+        assert.equal(item.text.lines.length, plain[index].text.lines.length);
+        assert.ok(Math.abs(item.box.y - plain[index].box.y) < 6, `${item.box.y} against ${plain[index].box.y}`);
+      });
+      assert.deepEqual(texts.map((item) => item.text.fontSize), plain.map((item) => item.text.fontSize));
       assert.deepEqual(texts.map((item) => round(item.frameBox)), ['58,147,570,515', '652,147,570,515']);
     }
   });

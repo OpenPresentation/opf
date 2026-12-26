@@ -6497,6 +6497,8 @@ const PLACED_TILE_ITEMS = new WeakSet<ComposedItem>();
  * block sits never changes how far the body grows (a block's place moves it, never its type size).
  */
 const PLACED_CELLS = new WeakMap<ComposedItem, { cell: LayoutBox; block: readonly ComposedItem[] }>();
+/** The items a row of cards sets in the middle of their cells (placeSplitBlock): their tops follow their heights and are no rows of the body. */
+const CENTERED_CELLS = new WeakSet<ComposedItem>();
 /**
  * FR-15: how far a nested column's composition.anchor or distribute moved each of its items down from where the column stacks them
  * without the key (packed at its top), in px. bodyFill measures those items there, so the spread never changes how far the body grows.
@@ -6729,7 +6731,7 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
     const arranged = isLayoutTemplate(options.layout) && layoutTemplate(options.layout).regions.some(region => region.arrangement !== undefined);
     if (!reached || reached.fill >= LONE_FILL || drawn || arranged || (options as Record<symbol, unknown>)[NO_STEPS] === true || (options as Record<symbol, unknown>)[GROW_ON_HELD] === true) return done(grown);
     // FR-15: a block an explicit place set up or down in its cell keeps its row whatever its place; its top is not a row of the body.
-    const shapeOf = (composed: SlideComposition) => { const body = composed.items.filter(item => !headings.has(item.field) && !item.eyebrow); return `${new Set(body.map(item => Math.round(item.box.x / 4))).size}:${new Set(body.filter(item => !PLACED_CELLS.has(item) && !SPREAD_LIFT.get(item)).map(item => Math.round(item.box.y / 4))).size}`; };
+    const shapeOf = (composed: SlideComposition) => { const body = composed.items.filter(item => !headings.has(item.field) && !item.eyebrow); return `${new Set(body.map(item => Math.round(item.box.x / 4))).size}:${new Set(body.filter(item => !PLACED_CELLS.has(item) && !CENTERED_CELLS.has(item) && !SPREAD_LIFT.get(item)).map(item => Math.round(item.box.y / 4))).size}`; };
     // On a layout, paragraphs that share one size keep one size (LH-43), and so do lists; a paragraph beside a list may part from it, as a
     // paragraph held by its reading measure stops before a short list does.
     const proseSizes = (composed: SlideComposition) => Math.max(0, ...[['text'], ['items', 'bullets']].map(kinds => new Set(composed.items.filter(item => !headings.has(item.field) && !item.eyebrow && kinds.includes(item.field) && item.text).map(item => item.text!.fontSize)).size));
@@ -11097,17 +11099,30 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const placeSplitBlock = (node: Pending, cell: LayoutBox, settings: Composition): void => {
     const first = items.length;
     // A card fills its cell; what it holds is centered inside the card's own insets (those of the whole card, not of a card as short
-    // as the payload), so it is placed without a card of its own and given the cell as its frame. FR-14: a block with a surface of its own
-    // is placed on it (placeNode); one of `surface: none` (or in such a group) takes no card.
-    if (node.surface !== undefined) { placeNode(node, cell, settings); return; }
-    // #1921: the block on the emphasis surface among carded blocks: the surface is its card and fills the cell, its content in the middle.
-    if (hasCards && node.emphasis !== undefined && node.emphasis === chosenEmphasis) {
-      if (!stackShare.has(node)) stackShare.set(node, cell);
-      const need = MEASURED_FIELDS.has(node.field) ? naturalHeight(node, cell.width, true, undefined, settings) + 2 * rasterPadding + scale : Infinity;
+    // as the payload), so it is placed without a card of its own and given the cell as its frame. FR-14: one of `surface: none` (or in such
+    // a group) takes no card.
+    // A block on a card or surface of its own (FR-14), and #1921's on the emphasis surface among carded blocks, is placed on it (placeNode):
+    // the surface fills the cell and its content sits in the middle, as on the design's cards beside it.
+    const emphasis = hasCards && node.emphasis !== undefined && node.emphasis === chosenEmphasis;
+    // A picture on the surface is what the card shows, so its content stays at the top, clear of the picture's middle.
+    if (!emphasis && node.surface?.style.image !== undefined) { placeNode(node, cell, settings); return; }
+    if (emphasis || node.surface !== undefined || (hasCards && node.cardCell)) {
+      // A lone card that hugs its text places itself (fillLone). A text or list keeps the size it has in its whole card and is moved to the
+      // card's middle at the end (centerCardText); any other payload is measured and placed there.
+      const lone = node.fills === true && !emphasis, prose = !emphasis && !node.children && (node.field === 'text' || node.field === 'items' || node.field === 'bullets');
+      if (lone || prose) {
+        placeNode(node, cell, settings);
+        if (!lone) for (const index of range(first, items.length)) { centeredCardText.push(index); CENTERED_CELLS.add(items[index]!); }
+        return;
+      }
+      stackShare.set(node, cell);
+      const need = !node.children && MEASURED_FIELDS.has(node.field) ? naturalHeight(node, cell.width, true, undefined, settings) + 2 * rasterPadding + scale : Infinity;
       if (need >= cell.height) { placeNode(node, cell, settings); return; }
       contentSized.add(node);
       placeNode(node, { ...cell, y: cell.y + (cell.height - need) / 2, height: need }, settings);
-      if (surface?.path === node.emphasis) { const box = acceptedBox(cell); surface = { ...surface, box, radius: emphasisRadius(box) }; }
+      const box = acceptedBox(cell);
+      if (emphasis) { if (surface && surface.path === node.emphasis) surface = { ...surface, box, radius: emphasisRadius(box) }; }
+      else for (const item of items.slice(first)) item.frameBox = box;
       return;
     }
     const carded = hasCards && !node.bare && !insideBare, inner = carded ? payloadBox(cell) : cell;
@@ -11132,7 +11147,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (item && node.field === 'code' && item.codeLayout && !item.codeLayout.overflow) item.box = acceptedBox(inner);
     } else { placeNode(node, cell, settings); return; }
     const item = items[first];
-    if (item && carded) item.frameBox = acceptedBox(cell);
+    if (item && carded) { item.frameBox = acceptedBox(cell); CENTERED_CELLS.add(item); }
   };
   // OPF 0.35.1: when the middle row of the cell grid gives its space away (cellTracks), the bottom row moves up to meet the top one. A block
   // of the bottom row with no top-row block above it (in none of its columns: a diagonal, a corner) then sits at the foot of its cell, so a
@@ -14761,7 +14776,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const dy = (item.box.height - used) / 2;
       if (dy < scale) continue;
       item.box = { ...item.box, y: item.box.y + dy, height: item.box.height - dy };
-      item.text = translateTextFit(fit, dy);
+      item.text = 'listEntries' in fit ? translateListFit(fit as ListFit, dy) : translateTextFit(fit, dy);
     }
   };
   // LH-18: sibling heading lists (pillars, the cells of a grid of questions, cards of a heading over its description: one entry with a

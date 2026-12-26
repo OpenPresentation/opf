@@ -7,7 +7,7 @@ import { gallery } from '@openpresentation/gallery';
 import { galleryIconSets as gallerySets } from '@openpresentation/gallery/icon-sets';
 // RR-63: the gallery icon sets, read from the installed package one icon at a time.
 const galleryIconSets = gallerySets();
-import { composeSlide, embedIcons, ensureIcons, iconColors, iconFromSvg, iconPathCommands, iconPathData, parseIconReference, resolveIcon } from '../dist/composition.js';
+import { composeSlide, embedIcons, ensureIcons, iconColors, iconFromSvg, iconPathCommands, iconPathData, iconsPending, parseIconReference, resolveIcon } from '../dist/composition.js';
 import { resolveSlideContext, validate } from '../dist/index.js';
 
 const SET = { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'stroke', strokeWidth: 2, icons: { star: 'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z', dot: 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0' } };
@@ -154,4 +154,29 @@ test('icon colors: a tint of the primary with the glyph in the primary, the inve
   const dark = iconColors({ primary: '#2874A6', text: '#FFFFFF', background: '#000000' }, true);
   assert.equal(dark.chip.hex, '#2874A6');
   assert.equal(dark.glyph.hex, '#FFFFFF');
+});
+
+test('two catalogs that use one set id keep their own icons (issue 1307)', async () => {
+  const set = (d) => ({ name: 'House', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'fill', icons: { mark: d } });
+  const calls = [], catalog = (source, d) => ({ source, iconSets: { house: async () => { calls.push(source); return set(d); } } });
+  const one = [catalog('https://one.example/catalog', 'M0 0h10v10H0z')], two = [catalog('https://two.example/catalog', 'M4 4h20v20H4z')];
+  const deck = () => ({ name: 'Icons', slides: [{ title: 'A', items: [{ text: 'First', icon: 'house:mark' }] }] });
+  const drawn = () => JSON.stringify(resolveIcon(deck(), 'house:mark').icon.parts);
+  await ensureIcons(deck(), { catalogs: one });
+  const first = drawn();
+  assert.deepEqual(iconsPending(deck(), { catalogs: one }).sets, []);
+  assert.deepEqual(iconsPending(deck(), { catalogs: two }).sets, ['house']);
+  assert.equal(resolveIcon(deck(), 'house:mark', { catalogs: two }).code, 'icon-unloaded');
+  await ensureIcons(deck(), { catalogs: two });
+  const second = drawn();
+  assert.notEqual(second, first, 'the second catalog draws its own icon');
+  assert.equal(JSON.stringify(resolveIcon(deck(), 'house:mark', { catalogs: one }).icon.parts), first);
+  // Back to the first catalog: its set is current again, and nothing is loaded twice.
+  assert.deepEqual(iconsPending(deck(), { catalogs: one }).sets, ['house']);
+  await ensureIcons(deck(), { catalogs: one });
+  assert.equal(drawn(), first);
+  assert.deepEqual(calls, ['https://one.example/catalog', 'https://two.example/catalog']);
+  const embedded = embedIcons(deck(), { catalogs: two }).document;
+  assert.equal(embedded.catalogs.default.source, 'https://two.example/catalog');
+  assert.equal(JSON.stringify(resolveIcon(embedded, 'house:mark').icon.parts), second);
 });

@@ -405,29 +405,40 @@ export function iconFromSvg(text: string): { ok: true; parts?: IconPart[]; pictu
  * external has two copies, its own (which loads) and the one opf-render and opf-pptx import (which draws), so the registry lives on
  * `globalThis` under a registered symbol. Made on first use, so a bundle that never touches icons keeps none.
  *
- * - `loadedSets`: sets loaded by ensureIcons (or registered as records), by id: what the synchronous code resolves a set's icon in. A
- *   set loaded one icon at a time has `names` (every icon of the set) and the icons loaded so far, merged over the calls.
- * - `failedIcons`: the icons whose load failed, by set id and then name, each with its finding's message. A failed icon is settled: it
+ * - `loadedSets`: sets loaded by ensureIcons (or registered as records), by the source of their catalog and their id (`setKey`), so two
+ *   catalogs that use one set id keep their own icons. A set loaded one icon at a time has `names` (every icon of the set) and the
+ *   icons loaded so far, merged over the calls.
+ * - `currentSets`: by set id, the key of the set that the synchronous code resolves the id in when it is given no catalogs
+ *   (composition): the one of the last ensureIcons call for a document that names the set.
+ * - `failedIcons`: the icons whose load failed, by set key and then name, each with its finding's message. A failed icon is settled: it
  *   is not pending (nothing waits on it, so a preview draws without it) and resolves to `icon-unknown` with that message. Only an
  *   explicit `ensureIcons(deck, { retry: true })` asks the loader for it again.
  * - `sourceTexts`: the SVG text of the icon sources ensureIcons read, by source.
  */
 interface IconRegistry {
   loadedSets: Map<string, IconSetRecord & { names?: readonly string[] }>;
+  currentSets: Map<string, string>;
   failedIcons: Map<string, Map<string, string>>;
   sourceTexts: Map<string, string>;
 }
-const ICON_REGISTRY = Symbol.for('@openpresentation/opf/icon-registry/v1');
+const ICON_REGISTRY = Symbol.for('@openpresentation/opf/icon-registry/v2');
 const registry = (): IconRegistry => {
   const shared = globalThis as Record<symbol, IconRegistry | undefined>;
   let found = shared[ICON_REGISTRY];
   if (!found) {
-    found = { loadedSets: new Map(), failedIcons: new Map(), sourceTexts: new Map() };
+    found = { loadedSets: new Map(), currentSets: new Map(), failedIcons: new Map(), sourceTexts: new Map() };
     shared[ICON_REGISTRY] = found;
   }
   return found;
 };
 const loadedSets = () => registry().loadedSets;
+const currentSets = () => registry().currentSets;
+const setKey = (source: string, id: string): string => JSON.stringify([source, id]);
+/** A loaded set: the one of the catalog with this source, or, with no source, the current one of that id. */
+const loadedSet = (id: string, source?: string) => {
+  const key = source === undefined ? currentSets().get(id) : setKey(source, id);
+  return key === undefined ? undefined : loadedSets().get(key);
+};
 const failedIcons = () => registry().failedIcons;
 const sourceTexts = () => registry().sourceTexts;
 let reads = 0;
@@ -436,12 +447,12 @@ export const iconReads = (): number => reads;
 /** What the registry answers with, one value after the other: a new set, a failure or a source text makes a list that differs. */
 export const iconRegistryState = (): unknown[] => {
   const state: unknown[] = [];
-  for (const [id, set] of loadedSets()) state.push(id, set);
-  for (const [id, names] of failedIcons()) for (const [name, message] of names) state.push(id, name, message);
+  for (const [id, key] of currentSets()) state.push(id, loadedSets().get(key));
+  for (const [key, names] of failedIcons()) for (const [name, message] of names) state.push(key, name, message);
   for (const [source, text] of sourceTexts()) state.push(source, text);
   return state;
 };
-const failureOf = (set: string, name: string): string | undefined => failedIcons().get(set)?.get(name);
+const failureOf = (source: string, set: string, name: string): string | undefined => failedIcons().get(setKey(source, set))?.get(name);
 /** Every icon name of a set: its `names` when it is loaded one icon at a time, else its icons. */
 const setNames = (set: IconSetRecord & { names?: readonly string[] }): readonly string[] => Array.isArray(set.names) ? set.names : Object.keys(set.icons);
 
@@ -600,13 +611,13 @@ export function resolveIcon(document: unknown, input: unknown, options: IconOpti
   const written = String(value).trim();
   if (reference.kind === 'logo') return resolveLogoIcon(document, written, options.darkBackground === true);
   if (reference.kind === 'set') {
-    const embedded = embeddedSets(document).get(reference.set), registered = registeredSets(options.catalogs).get(reference.set);
-    const set = embedded && Object.hasOwn(embedded.icons, reference.name) ? embedded : isRec(registered) ? registered as IconSetRecord : loadedSets().get(reference.set) ?? embedded;
-    const failed = typeof registered === 'function' ? failureOf(reference.set, reference.name) : undefined;
+    const embedded = embeddedSets(document).get(reference.set), entry = registeredSources(options.catalogs).get(reference.set), registered = entry?.set;
+    const set = embedded && Object.hasOwn(embedded.icons, reference.name) ? embedded : isRec(registered) ? registered as IconSetRecord : loadedSet(reference.set, entry?.source) ?? embedded;
+    const failed = entry && typeof registered === 'function' ? failureOf(entry.source, reference.set, reference.name) : undefined;
     if (!set) {
       if (failed !== undefined) return { ok: false, code: 'icon-unknown', message: failed };
       if (typeof registered === 'function') return { ok: false, code: 'icon-unloaded', message: `The icon set ${reference.set} is registered but not loaded yet (ensureIcons).` };
-      const known = new Set([...embeddedSets(document).keys(), ...registeredSets(options.catalogs).keys(), ...loadedSets().keys()]);
+      const known = new Set([...embeddedSets(document).keys(), ...registeredSets(options.catalogs).keys(), ...currentSets().keys()]);
       const suggestions = nearIconNames(reference.set, known);
       return { ok: false, code: 'icon-unknown', message: `No icon set ${reference.set} is embedded or registered${known.size ? ` (sets: ${[...known].sort().join(', ')})` : ''}.`, ...(suggestions.length ? { suggestions: suggestions.map(set => `${set}:${reference.name}`) } : {}) };
     }
@@ -682,13 +693,16 @@ export function iconsPending(document: unknown, options: IconOptions = {}): { se
 }
 /** The registered sets with the icons of each a document names that are not loaded yet, and the SVG files it has not read. */
 function pendingIcons(document: unknown, options: IconOptions): { sets: Map<string, Set<string>>; sources: string[] } {
-  const sets = new Map<string, Set<string>>(), sources = new Set<string>(), registered = registeredSets(options.catalogs), embedded = embeddedSets(document);
+  const sets = new Map<string, Set<string>>(), sources = new Set<string>(), registered = registeredSources(options.catalogs), embedded = embeddedSets(document);
   const visit = (value: unknown) => {
     const reference = parseIconReference(value);
     if (reference?.kind === 'set') {
-      if (typeof registered.get(reference.set) !== 'function' || (embedded.get(reference.set) && Object.hasOwn(embedded.get(reference.set)!.icons, reference.name))) return;
-      if (failureOf(reference.set, reference.name) !== undefined) return;
-      const loaded = loadedSets().get(reference.set);
+      const entry = registered.get(reference.set);
+      if (!entry || typeof entry.set !== 'function' || (embedded.get(reference.set) && Object.hasOwn(embedded.get(reference.set)!.icons, reference.name))) return;
+      if (failureOf(entry.source, reference.set, reference.name) !== undefined) return;
+      const loaded = loadedSet(reference.set, entry.source);
+      // Loaded, but another catalog's set of this id is the current one: ensureIcons makes this one current, with nothing to load.
+      if (loaded && currentSets().get(reference.set) !== setKey(entry.source, reference.set) && !sets.has(reference.set)) sets.set(reference.set, new Set());
       // A whole set is loaded once; a set loaded one icon at a time loads each icon it has, once.
       if (loaded && (!Array.isArray(loaded.names) || Object.hasOwn(loaded.icons, reference.name) || !loaded.names.includes(reference.name))) return;
       (sets.get(reference.set) ?? sets.set(reference.set, new Set()).get(reference.set)!).add(reference.name);
@@ -717,26 +731,29 @@ function pendingIcons(document: unknown, options: IconOptions): { sets: Map<stri
  * document's failed icons (a host's "try again" after it fixed the files or the connection).
  */
 export async function ensureIcons(document: unknown, options: IconOptions & { readSource?: (source: string) => Promise<string | Uint8Array | undefined>; retry?: boolean } = {}): Promise<{ sets: string[]; sources: string[] }> {
-  if (options.retry) for (const { value } of documentIcons(document)) {
-    const reference = parseIconReference(value);
-    if (reference?.kind === 'set') failedIcons().get(reference.set)?.delete(reference.name);
+  const registered = registeredSources(options.catalogs), named = new Set<string>();
+  for (const { value } of documentIcons(document)) {
+    const reference = parseIconReference(value), entry = reference?.kind === 'set' ? registered.get(reference.set) : undefined;
+    if (reference?.kind !== 'set' || !entry) continue;
+    named.add(reference.set);
+    if (options.retry) failedIcons().get(setKey(entry.source, reference.set))?.delete(reference.name);
   }
-  const pending = pendingIcons(document, options), registered = registeredSets(options.catalogs), loaded: string[] = [], read: string[] = [];
+  const pending = pendingIcons(document, options), loaded: string[] = [], read: string[] = [];
   // A set registered as its record is available to the synchronous code (composition has no catalogs option) as a loaded one is.
-  for (const [id, set] of registered) if (isRec(set) && !loadedSets().has(id) && isRec(set.icons)) loadedSets().set(id, set as unknown as IconSetRecord);
+  for (const [id, { set, source }] of registered) if (isRec(set) && !loadedSets().has(setKey(source, id)) && isRec(set.icons)) loadedSets().set(setKey(source, id), set as unknown as IconSetRecord);
   await Promise.all([...pending.sets].map(async ([id, names]) => {
-    const loader = registered.get(id);
-    if (typeof loader !== 'function') return;
+    const entry = registered.get(id), loader = entry?.set;
+    if (!entry || typeof loader !== 'function' || !names.size) return;
     let module: unknown;
-    const failures = failedIcons().get(id) ?? failedIcons().set(id, new Map()).get(id)!;
+    const key = setKey(entry.source, id), failures = failedIcons().get(key) ?? failedIcons().set(key, new Map()).get(key)!;
     const settle = (why: string) => { for (const name of names) failures.set(name, `The icon ${id}:${name} could not be loaded: ${why}`); };
     // A loader that fails (a host that cannot read the icon files) settles the icons it was asked for with its message, never a rejection.
     try { module = await (loader as IconSetLoader)({ icons: [...names].sort() }); } catch (error) { settle(error instanceof Error ? error.message : String(error)); return; }
     const record = isRec(module) && isRec(module.default) && !isRec(module.icons) ? module.default : module;
     if (!isRec(record) || !isRec(record.icons) || !Array.isArray(record.viewBox)) { settle(`the loader of the registered set ${id} resolved with no icon-set record.`); return; }
-    const previous = loadedSets().get(id);
+    const previous = loadedSets().get(key);
     const { errors, ...set } = record as unknown as IconSetRecord & { names?: readonly string[]; errors?: unknown };
-    loadedSets().set(id, Array.isArray(set.names) && previous && Array.isArray(previous.names) ? { ...set, icons: { ...previous.icons, ...set.icons } } : set);
+    loadedSets().set(key, Array.isArray(set.names) && previous && Array.isArray(previous.names) ? { ...set, icons: { ...previous.icons, ...set.icons } } : set);
     // An icon the set has (in `names`) that the loader did not give could not be read: settled, with the loader's reason when it gave one.
     const listed = Array.isArray(set.names) ? new Set(set.names) : undefined;
     for (const name of names) {
@@ -754,6 +771,11 @@ export async function ensureIcons(document: unknown, options: IconOptions & { re
       read.push(source);
     } catch { /* an unreadable file stays unloaded: resolveIcon reports it */ }
   }));
+  // The sets the document names become the current ones of their ids; any other set is current only while its id has none.
+  for (const [id, { source }] of registered) {
+    const key = setKey(source, id);
+    if (loadedSets().has(key) && (named.has(id) || !currentSets().has(id))) currentSets().set(id, key);
+  }
   return { sets: loaded, sources: read };
 }
 
@@ -788,7 +810,7 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
     return groups.get(name)!.iconSets as Rec;
   };
   for (const [id, names] of wanted) {
-    const own = embedded.get(id), entry = registered.get(id), source = (entry && isRec(entry.set) ? entry.set as IconSetRecord : undefined) ?? (entry ? loadedSets().get(id) : undefined);
+    const own = embedded.get(id), entry = registered.get(id), source = (entry && isRec(entry.set) ? entry.set as IconSetRecord : undefined) ?? (entry ? loadedSet(id, entry.source) : undefined);
     if (!source || !entry) continue;
     const sets = groupFor(entry.source)!;
     const missing = [...names].filter(name => !(own && Object.hasOwn(own.icons, name)) && Object.hasOwn(source.icons, name)).sort();

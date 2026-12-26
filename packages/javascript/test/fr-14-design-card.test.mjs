@@ -119,9 +119,9 @@ describe('composition and drawing', () => {
     assert.equal(frames[2].payload.fill, 'dark2');
     assert.equal(frames[2].payload.shadow, undefined, 'shadow "none" on the block drops the card\'s');
     assert.deepEqual(frames[2].payload.stroke, { color: 'accent1', width: 2 }, 'the preset card keeps the card style\'s border');
-    // The 36 px of room, at 720 reference pixels (scale 1 on a 1280 by 720 slide).
+    // The 36 px of room, at 720 reference pixels (scale 1 on a 1280 by 720 slide); the text sits in the middle of that room.
     const text = result.items.find((item) => item.path === 'slides.0.blocks.0.text'), card = result.blockSurfaces.find((entry) => entry.path === 'slides.0.blocks.0').box;
-    assert.ok(Math.abs(text.box.x - card.x - 36) <= 1 && Math.abs(text.box.y - card.y - 36) <= 1, JSON.stringify([text.box, card]));
+    assert.ok(Math.abs(text.box.x - card.x - 36) <= 1 && Math.abs(card.y + card.height - 36 - text.box.y - text.box.height) <= 1 && text.box.y - card.y > 36, JSON.stringify([text.box, card]));
     // design.surface "card" draws the same card around each body block.
     const automatic = compose(deck({ surface: 'card', card: THEME_CARD }, { blocks: three().map(({ surface: _surface, ...block }) => block) }));
     assert.equal(automatic.blockSurfaces.length, 3);

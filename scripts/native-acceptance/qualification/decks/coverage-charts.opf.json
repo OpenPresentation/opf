@@ -2454,6 +2454,57 @@
           }
         }
       ]
+    },
+    {
+      "title": "Reference lines across the whole plot",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Bookings",
+            "Renewals"
+          ],
+          "rows": [
+            [
+              "Q1",
+              42,
+              30
+            ],
+            [
+              "Q2",
+              55,
+              38
+            ],
+            [
+              "Q3",
+              71,
+              45
+            ],
+            [
+              "Q4",
+              83,
+              52
+            ]
+          ]
+        },
+        "referenceLines": [
+          {
+            "value": 60,
+            "label": "Target",
+            "span": "plot"
+          },
+          {
+            "value": 20,
+            "stroke": {
+              "color": "accent2",
+              "width": 2,
+              "dash": "solid"
+            },
+            "span": "categories"
+          }
+        ]
+      }
     }
   ]
 }
