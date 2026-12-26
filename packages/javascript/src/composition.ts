@@ -10504,7 +10504,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const sizedAnchorOf = (node: Pending, placed: RegionAnchor = 'top'): BlockSizeAnchor => {
     const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node), region = regionAnchors.get(node);
     const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x ?? region?.x ?? (stackStarts.has(node) ? 'start' : undefined);
-    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? region?.y ?? placed;
+    // #1777: the slide's only block has no text to line up with, so a sized picture alone sits in the middle of the body, as a lone chart does.
+    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? region?.y ?? (node.lone && node.field === 'image' && autoComposition() ? 'middle' : placed);
     return { ...(x ? { x } : {}), y };
   };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
@@ -10521,6 +10522,31 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : hints.imageFit ?? 'contain';
     return fit === 'contain' ? intrinsicImageAspect(host.image, assets) : undefined;
   };
+  // #1777 (the owner's review of 2026-12-26), automatic composition only: how pictures shown whole stand together.
+  //  - A row or grid of pictures alone: a picture shorter than its cell sits in the middle of it (centeredPictures), not at the top as
+  //    beside text, whose first line it starts level with. One with a caption keeps the top, its caption right under it.
+  //  - Groups that each set a picture beside its text: pictures of different shapes leave the cells equal (unevenPictures, autoRowWeights),
+  //    so the texts of the groups start at one edge instead of each right after its own picture. Such a text, and the picture where it is
+  //    the shorter one, sits in the middle of the row (besidePictures), so the two are centered on each other.
+  const centeredPictures = new WeakSet<Pending>(), unevenPictures = new WeakSet<Pending>(), besidePictures = new WeakSet<Pending>();
+  const markPictures = (nodes: readonly Pending[]): void => {
+    const whole = (node: Pending) => !node.children && node.caption === undefined ? wholePictureAspect(node) : undefined;
+    if (nodes.length > 1 && nodes.every(node => !node.children && node.field === 'image')) for (const node of nodes) if (whole(node) !== undefined) centeredPictures.add(node);
+    const beside = nodes.flatMap(node => {
+      const pictures = node.children?.filter(child => whole(child) !== undefined) ?? [];
+      return pictures.length === 1 && node.children!.length > 1 ? [{ picture: pictures[0]!, aspect: whole(pictures[0]!)!, others: node.children!.filter(child => child !== pictures[0]) }] : [];
+    });
+    if (beside.length > 1 && beside.length === nodes.length) {
+      const aspects = beside.map(entry => entry.aspect), uneven = Math.max(...aspects) > Math.min(...aspects) * 1.05;
+      for (const { picture, others } of beside) {
+        if (uneven) unevenPictures.add(picture);
+        for (const other of others) if (!other.children) besidePictures.add(other);
+        centeredPictures.add(picture);
+      }
+    }
+    for (const node of nodes) if (node.children) markPictures(node.children);
+  };
+  if (autoComposition()) markPictures(pending);
   const leafScore = (node: Pending, box: LayoutBox, settings: Composition, penalties?: CompositionPenalties): number => {
     box = payloadBox(box);
     const captioned = captionOf(node, box);
@@ -10766,7 +10792,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const inset = node.field === 'shape' ? 0 : tableCardInset(), fixed = fixedBlockWidth(size, Math.max(scale, equal[index]!.height - inset), scale, sizedAspect(node));
         return fixed === undefined ? undefined : Math.min(equal[index]!.width, fixed + inset);
       }
-      const aspect = node.caption === undefined ? wholePictureAspect(node) : undefined;
+      const aspect = node.caption === undefined && !unevenPictures.has(node) ? wholePictureAspect(node) : undefined;
       return aspect === undefined ? undefined : Math.min(equal[index]!.width, equal[index]!.height * aspect);
     });
     const media = wholeWidths.flatMap((width, index) => width !== undefined && width < equal[index]!.width - scale ? [index] : []);
@@ -11665,7 +11691,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         }
       }
       else if (filled) placeSplitBlock(node, box, settings);
-      else if ((centerColumn || gridCells) && !node.children && !node.region) placeInCell(node, box, settings, 'middle');
+      else if ((centerColumn || gridCells || cols === count && count > 1 && besidePictures.has(node)) && !node.children && !node.region) placeInCell(node, box, settings, 'middle');
       else if (anchor !== 'top') { placeInCell(node, box, settings, anchor); for (const item of items.slice(first)) cellOfItem.set(item, box); }
       else placeNode(node, box, settings);
       if (!hasRegions && (cols > 1 || stacks) && !node.children) stack.push(...range(first, items.length));
@@ -12157,7 +12183,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // anchor, its container's or its region's puts it, else where the engine places the cell's other blocks (sizedAnchorOf with this
     // cell's anchor); a picture shown whole sits at the same place in its sized box.
     const ownSize = node.field === 'image' ? sizeOf(node) : undefined;
-    const sizedDown = ownSize ? sizedAnchorOf(node, anchor).y ?? anchor : anchor;
+    const sizedDown = ownSize ? sizedAnchorOf(node, anchor).y ?? anchor : anchor === 'top' && centeredPictures.has(node) && node.anchor?.y === undefined && containerAnchors.get(node)?.y === undefined ? 'middle' : anchor;
     if (ownSize) {
       const room = box;
       box = sizedIn(node, ownSize, box, anchor);
