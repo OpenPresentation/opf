@@ -712,7 +712,7 @@ function bindSlide(presentation, index, context) {
   // FR-13 (Q8, option C): so does a family the font policy names weight faces of (Arial: Arial Black), so a run at an author's weight
   // (Arial at 900) resolves Arial again and finds Arial Black or its stand-in (font-registry.js pickFace); its other runs draw as before.
   design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || (fontPolicyFor(named)?.replacement?.weight !== undefined || hasPolicyWeightFaces(named)) && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
-  const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
+  const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}), ...(typeof context.options.pictureSizes === "function" ? { pictureSizes: context.options.pictureSizes } : {}) });
   reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
     scriptFonts,

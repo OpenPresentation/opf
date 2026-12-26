@@ -243,6 +243,8 @@ const svgs = toSvg(deck, { fonts, imageResolver, pictureLuminance });
 const pptx = await toPptx(deck, { fonts, imageResolver, pictureLuminance });
 ```
 
+A picture at a file path or a web address is placed by its proportions only when the host passes `pictureSizes`, made from the same resolver: `pictureSizesFrom(imageResolver)` of `@openpresentation/opf/composition`, for a resolver that answers at once with a data URI or bytes. Give the same function to `toSvg` and `toPptx`. A contained picture's frame and card then hug it exactly as when it is embedded in the deck; without it such a picture keeps its whole cell. `convert`, the `opf` CLI and the editor do this by themselves.
+
 Header/footer images and watermarks fit their complete artwork within their allocated regions. Image blocks use their own `fit`, else `design.image.fit` (default `cover`), as core resolves it into `item.image.fit`.
 
 An `image/svg+xml` data URI (base64 or text) is drawn as an image wherever a raster is (image block, header/footer, watermark, logo, background, picture bullet), with the raster's box and fit, when it is an `<svg>` in the SVG namespace with an intrinsic size (`width` and `height`, or a `viewBox`); anything else keeps the `Image unavailable` placeholder. opf-pptx exports the same picture as a native SVG picture over a PNG fallback. An SVG used as an image never runs script or loads anything outside its own document, in a browser or in PNG/PDF output; PNG and PDF output draw it with resvg, and its text uses the same bundled fonts.

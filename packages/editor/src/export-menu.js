@@ -15,6 +15,7 @@ import { el, icon, saveBlob } from "./export-dom.js";
 import { convert, exportFileName, slidesToConvert } from "./export.js";
 import { claimPanel, createPanelFrame, panelLabel, placePanel, releasePanel, shown, tabWithin } from "./panel.js";
 import { measureDeck } from "./picture-luminance.js";
+import { withPictureSizes } from "./picture-sizes.js";
 
 const PPTX_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 export const EXPORT_DISABLED_REASON = "Showing the last valid slides. Fix the JSON to resume editing and downloads.";
@@ -271,9 +272,10 @@ export function createExportMenu(container, options = {}) {
     const imageResolver = options.getImageResolver?.();
     const renderOptions = imageResolver ? { ...options.renderOptions, imageResolver } : options.renderOptions;
     if (format === "pptx") {
+      const { pictureSizes } = withPictureSizes(renderOptions);
       // LH-145: the same picture measurements the preview and the other exports use, so the PPTX draws the same scrim (pass it to `toPptx` as `pictureLuminance`).
       const pictureLuminance = await abortable(measureDeck(deck, { ...renderOptions, catalogs: catalogsNow() }), signal);
-      const out = await abortable(Promise.resolve().then(() => options.exportPptx(deck, { signal, onProgress: progress, ...(imageResolver ? { imageResolver } : {}), ...(pictureLuminance ? { pictureLuminance } : {}) })), signal);
+      const out = await abortable(Promise.resolve().then(() => options.exportPptx(deck, { signal, onProgress: progress, ...(imageResolver ? { imageResolver } : {}), ...(pictureLuminance ? { pictureLuminance } : {}), ...(pictureSizes ? { pictureSizes } : {}) })), signal);
       const raw = out instanceof Blob || out instanceof ArrayBuffer || ArrayBuffer.isView(out) ? { bytes: out } : out;
       if (!raw || raw.bytes === undefined) throw new Error("The PowerPoint export returned no data.");
       const blob = raw.bytes instanceof Blob ? raw.bytes : new Blob([raw.bytes], { type: PPTX_TYPE });

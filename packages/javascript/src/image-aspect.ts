@@ -1,8 +1,8 @@
 /**
  * Intrinsic aspect ratio (width / height) of an image source, read without fetching: an embedded
  * `data:` URI (PNG, JPEG, GIF, WebP, SVG), or an `asset:<id>` reference to one in `assets`.
- * Any other source (a URL or file path) has no readable dimensions here and returns undefined;
- * hosts resolve those themselves.
+ * Any other source (a URL or file path) has the size the host read for it (`ComposeSlideOptions.pictureSizes`, opf#1777) while a slide
+ * is composed with one, and is undefined otherwise.
  *
  * Only a bounded prefix of the payload is decoded (never the whole of a multi-megabyte logo): 64 KiB, which
  * holds every PNG, GIF and WebP header and the root `<svg>` tag of any real SVG, then 1 MiB for a JPEG whose
@@ -11,6 +11,21 @@
  * box). Results are memoized per source string, so a deck's repeated header image is read once.
  */
 type Dimensions = {width: number; height: number};
+
+/** opf#1777: the pixel size of a picture core cannot read (a file path or a web address), as shown (EXIF-corrected), or undefined when the host could not read it. */
+export type PictureSizes = (src: string) => { width: number; height: number; /** An SVG picture (its user-unit size), which `auto` never crops. */ svg?: boolean } | undefined;
+
+let hostSizes: PictureSizes | undefined;
+/** Run `compose` with the host's picture sizes: every reading of a picture's proportions inside it asks `sizes` for a source core cannot read. Composition is synchronous, so the reader never outlives the call. */
+export function withPictureSizes<T>(sizes: PictureSizes | undefined, compose: () => T): T {
+  const before = hostSizes;
+  hostSizes = typeof sizes === 'function' ? sizes : undefined;
+  try { return compose(); } finally { hostSizes = before; }
+}
+function hostSize(source: string): (Dimensions & { svg: boolean }) | undefined {
+  const size = hostSizes?.(source);
+  return size && Number.isFinite(size.width) && Number.isFinite(size.height) && size.width > 0 && size.height > 0 ? { width: size.width, height: size.height, svg: size.svg === true } : undefined;
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -131,11 +146,12 @@ function readDimensions(source: string): Dimensions | undefined {
   return dimensions && dimensions.width > 0 && dimensions.height > 0 ? dimensions : undefined;
 }
 
-/** Whether the value is an embedded raster or SVG image whose size is readable, and its pixel size (SVG: its user-unit size). */
+/** The pixel size of a picture whose size is readable (SVG: its user-unit size): an embedded one, or one the host read (`withPictureSizes`). */
 export function intrinsicImageSize(value: unknown, assets?: unknown): (Dimensions & { svg: boolean }) | undefined {
   let source = sourceOf(value);
   for (let hop = 0; source?.startsWith('asset:') && hop < 8; hop++) source = sourceOf(isRecord(assets) ? assets[source.slice(6)] : undefined);
-  if (!source?.startsWith('data:')) return undefined;
+  if (!source || source.startsWith('asset:')) return undefined;
+  if (!source.startsWith('data:')) return hostSize(source);
   if (!cache.has(source)) {
     if (cache.size >= CACHE_ENTRIES) cache.delete(cache.keys().next().value as string);
     cache.set(source, readDimensions(source));
@@ -148,4 +164,31 @@ export function intrinsicImageSize(value: unknown, assets?: unknown): (Dimension
 export function intrinsicImageAspect(value: unknown, assets?: unknown): number | undefined {
   const size = intrinsicImageSize(value, assets);
   return size ? size.width / size.height : undefined;
+}
+
+/** The leading bytes a size is read from: every header, and a photo's frame behind a large EXIF or ICC segment (a multiple of three, so base64 needs no padding inside). */
+const SIZE_BYTES = 3 * 350_000;
+function bytesUri(bytes: Uint8Array, mediaType: unknown): string {
+  const head = bytes.subarray(0, SIZE_BYTES);
+  let binary = '';
+  for (let start = 0; start < head.length; start += 0x8000) binary += String.fromCharCode(...head.subarray(start, start + 0x8000));
+  return `data:${typeof mediaType === 'string' && mediaType ? mediaType : 'application/octet-stream'};base64,${btoa(binary)}`;
+}
+
+/**
+ * opf#1777: `pictureSizes` from a host's image resolver, the function the preview and the PPTX export are given: `resolve` returns a picture as a
+ * data URI, or as bytes with their media type (`{ data, mediaType }`), and its size is read from the header. Any other answer (nothing, an
+ * address, a promise) or a throw leaves the size unknown. Ask again after the host's pictures change: nothing is kept here but what
+ * composition itself keeps for a data URI.
+ */
+export function pictureSizesFrom(resolve: (src: string, context: { asset: { src: string }; path: string }) => unknown): PictureSizes {
+  return src => {
+    let found: unknown;
+    try { found = resolve(src, { asset: { src }, path: '' }); } catch { return undefined; }
+    if (typeof found === 'string') return found.startsWith('data:') ? intrinsicImageSize(found) : undefined;
+    if (!isRecord(found)) return undefined;
+    if (found instanceof Uint8Array) return intrinsicImageSize(bytesUri(found, undefined));
+    if (found.data instanceof Uint8Array) return intrinsicImageSize(bytesUri(found.data, found.mediaType));
+    return typeof found.data === 'string' && found.data.startsWith('data:') ? intrinsicImageSize(found.data) : undefined;
+  };
 }

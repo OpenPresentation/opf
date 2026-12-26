@@ -7,6 +7,7 @@
 // adds a slide (through a layout menu when the host passes `layoutOptions`), and a context menu on each thumbnail (right-click, Shift+F10,
 // the ContextMenu key) duplicates, deletes, hides or shows, and moves it (also Alt+Arrow and Delete on a focused thumbnail). Each action is
 // one undoable session change from slides.js, the same functions the slide manager uses.
+import { withPictureSizes } from "./picture-sizes.js";
 import { mergeCatalogs } from "./index.js";
 import { toSvg } from "@openpresentation/opf-render/svg";
 import { whenFontsReady } from "./font-gate.js";
@@ -90,7 +91,7 @@ export function createThumbnailStrip(container, options = {}) {
   let readOnly = options.readOnly === true;
 
   // The renderer draws with the session's registered catalogs (plus any `renderOptions.catalogs`): the same list the canvas and core resolve with.
-  const resolveOptions = () => ({ variables: false, ...(options.renderOptions ?? {}), catalogs: mergeCatalogs(editor.catalogs, options.renderOptions?.catalogs) });
+  const resolveOptions = () => withPictureSizes({ variables: false, ...(options.renderOptions ?? {}), catalogs: mergeCatalogs(editor.catalogs, options.renderOptions?.catalogs) });
   const cache = options.cache ?? createThumbnailCache({
     toSvg,
     getOptions: () => ({ ...resolveOptions(), fonts: options.fonts, text: "system", trace: false }),
@@ -250,7 +251,7 @@ export function createThumbnailStrip(container, options = {}) {
    * the fonts the thumbnails draw with, after they loaded.
    */
   function paintPages(snapshot) {
-    const continuation = options.continuation === false ? null : continuationOf(snapshot, { fonts: options.fonts, catalogs: resolveOptions().catalogs, date: options.renderOptions?.date });
+    const continuation = options.continuation === false ? null : continuationOf(snapshot, { fonts: options.fonts, catalogs: resolveOptions().catalogs, date: options.renderOptions?.date, pictureSizes: resolveOptions().pictureSizes });
     items.forEach((item, index) => {
       const count = pageCount(continuation, index);
       if (count > 1) item.li.dataset.pages = String(count); else delete item.li.dataset.pages;

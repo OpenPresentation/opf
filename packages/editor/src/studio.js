@@ -257,7 +257,7 @@ export function createStudio(ctx) {
   // The scene's boxes come from the geometry the canvas drew (same fonts, same measurement); a document it has not drawn is composed here.
   const geometry = (presentation, index) => {
     if (lastRender && lastRender.presentation === presentation && lastRender.slideIndex === index) return lastRender.geometry;
-    return composeSlideGeometry(presentation, index, { catalogs: ctx.catalogs(), fonts: ctx.layoutFor(presentation, index).fonts });
+    return composeSlideGeometry(presentation, index, { catalogs: ctx.catalogs(), ...ctx.layoutFor(presentation, index) });
   };
   const adapter = createSlideAdapter(ui, {
     slideIndex: ctx.slideIndex(),

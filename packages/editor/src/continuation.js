@@ -25,7 +25,7 @@ const frozenDeck = (deck) => isSessionSnapshot(deck) || (Object.isFrozen(deck) &
  * can continue are unchanged; `exact: true` asks for one computed from this very deck, for a host that draws every slide from
  * `presentation` (the presenter), not only the pages of a continued slide.
  */
-export function continuationOf(deck, { fonts, catalogs = [], date, exact = false } = {}) {
+export function continuationOf(deck, { fonts, catalogs = [], date, pictureSizes, exact = false } = {}) {
   const slides = Array.isArray(deck?.slides) ? deck.slides : [];
   const frozen = slides.length > 0 && frozenDeck(deck);
   let deckKey = frozen ? frozenKeys.get(deck) : undefined;
@@ -43,16 +43,16 @@ export function continuationOf(deck, { fonts, catalogs = [], date, exact = false
   if (deckKey === null) return null;
   const key = `${deckKey.slice(0, -1)},${JSON.stringify(date ?? null)}]`;
   const measurement = fonts?.textMeasurement;
-  const found = recent.find((entry) => entry.key === key && entry.measurement === measurement && sameList(entry.catalogs, catalogs) && (!exact || entry.deck === deck));
+  const found = recent.find((entry) => entry.key === key && entry.measurement === measurement && entry.pictureSizes === pictureSizes && sameList(entry.catalogs, catalogs) && (!exact || entry.deck === deck));
   if (found) return found.result;
   // The breaks are measured with the faces the slides draw: until they load (the font gate), nothing is split and nothing is kept.
   try { if (fonts?.pending?.(deck, { catalogs })?.length) return null; } catch { return null; }
   let result = null;
   try {
-    const split = continueOverfull(deck, { catalogs, ...(measurement ? { fonts: { textMeasurement: measurement } } : {}), ...(date ? { date } : {}) });
+    const split = continueOverfull(deck, { catalogs, ...(measurement ? { fonts: { textMeasurement: measurement } } : {}), ...(date ? { date } : {}), ...(pictureSizes ? { pictureSizes } : {}) });
     if (split.continued.length) result = { presentation: split.presentation, continued: split.continued, pages: continuationPages(split, slides.length) };
   } catch { /* a deck the split cannot read is drawn as written; the canvas reports why */ }
-  recent.unshift({ key, deck, measurement, catalogs: [...catalogs], result });
+  recent.unshift({ key, deck, measurement, pictureSizes, catalogs: [...catalogs], result });
   recent.length = Math.min(recent.length, RECENT);
   return result;
 }

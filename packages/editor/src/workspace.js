@@ -22,6 +22,7 @@ import { createThemeController } from "./workspace-theme.js";
 import { retainedSlideIndex } from "./slide-retention.js";
 import { createSourceMemory, updateJsonSource } from "./exact-source.js";
 import { continuationOf, pageCount } from "./continuation.js";
+import { withPictureSizes } from "./picture-sizes.js";
 import { openOutside, slideIndexOf } from "./view-links.js";
 
 export { THEME_TOKENS, createThemeController, normalizeTheme, normalizeThemeTokens } from "./workspace-theme.js";
@@ -448,9 +449,12 @@ export function createOpfEditor(element, options = {}) {
     const out = { ...(options.renderOptions ?? {}), catalogs: catalogs() };
     if (options.imageResolver) out.imageResolver = options.imageResolver;
     if (variablesMode === "resolved") out.variables = authoredTemplate ? false : {};
-    return out;
+    return withPictureSizes(out);
   }
-  const layoutFor = (deck, index) => layoutOptionsFor(fonts, deck, index, catalogs());
+  const layoutFor = (deck, index) => {
+    const { pictureSizes } = renderOptions();
+    return { ...layoutOptionsFor(fonts, deck, index, catalogs()), ...(pictureSizes ? { pictureSizes } : {}) };
+  };
 
   // The one slide index on every part that shows it: the slide row's navigator, the toolbar's counter and the strip.
   function showIndex(index) {
@@ -643,7 +647,7 @@ export function createOpfEditor(element, options = {}) {
       autoRender: false,
       contentActions: { splitSlideByBlocks, mergeSlides },
       // LH-99: the pages the export continues an overfull slide on, measured as the thumbnails draw.
-      pagesOf: (deck, index) => options.continuation === false ? 1 : pageCount(continuationOf(deck, { fonts, catalogs: renderOptions().catalogs, date: renderOptions().date }), index),
+      pagesOf: (deck, index) => options.continuation === false ? 1 : pageCount(continuationOf(deck, { fonts, catalogs: renderOptions().catalogs, date: renderOptions().date, pictureSizes: renderOptions().pictureSizes }), index),
     };
   }
   function markView(view) {

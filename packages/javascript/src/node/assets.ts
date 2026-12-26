@@ -4,6 +4,7 @@
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pictureSizesFrom } from "../image-aspect.js";
 import { localAssetSources } from "../stats.js";
 import { fetchRemote, REMOTE_LIMITS, RemoteAssetError, type RemoteOptions } from "./remote-assets.js";
 import type { Reporter } from "./reporter.js";
@@ -56,6 +57,7 @@ export function isForeignShare(base: string, file: string, paths: Pick<typeof pa
 export function createImageResolver(root: string | undefined, reporter: Reporter, passDirectory = "pass --asset-dir") {
 	const base = root === undefined ? undefined : realpathSync(root);
 	const cache = new Map<string, Outcome>();
+	const sizes = new Map<string, { width: number; height: number; svg?: boolean } | undefined>();
 	const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
 	function load(source: string): Outcome {
 		// Schemes (https:, data:, asset:) are never read here: `prefetch` has the pictures at https addresses, the engines handle the rest.
@@ -97,6 +99,10 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 		const mediaType = Object.values(MEDIA).find((type) => looksLike(type, bytes));
 		return mediaType && !/^\s*(?:<!doctype html|<html\b)/i.test(new TextDecoder().decode(bytes.subarray(0, 512))) ? { image: { bytes, mediaType } } : { problem: "blocked", reason: "the address does not lead to a PNG, JPEG, GIF, WebP or SVG picture." };
 	};
+	const sizeOf = pictureSizesFrom((source) => {
+		const outcome = read(source);
+		return "image" in outcome ? { data: outcome.image.bytes, mediaType: outcome.image.mediaType } : null;
+	});
 	return {
 		/**
 		 * opf#1865: download the pictures at web addresses, so the synchronous resolvers below have them. An address that cannot be used is
@@ -168,6 +174,11 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 			if (!source) return null;
 			const outcome = read(source);
 			return "image" in outcome ? `data:${outcome.image.mediaType};base64,${Buffer.from(outcome.image.bytes).toString("base64")}` : null;
+		},
+		/** opf#1777: the pixel size of a picture that was read, for `pictureSizes`: the same number for the preview and the PowerPoint file. */
+		size: (source: string): { width: number; height: number; svg?: boolean } | undefined => {
+			if (!sizes.has(source)) sizes.set(source, sizeOf(source));
+			return sizes.get(source);
 		},
 		/** opf-pptx: bytes and media type; null for URLs and references it handles itself. An unreadable local file throws asset-unresolved: opf-pptx before 0.24.1 stops the export, 0.24.1 and later leave the image out with a warning. */
 		forPptx: (source: string, context: { path: string }) => {

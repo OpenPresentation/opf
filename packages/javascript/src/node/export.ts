@@ -453,7 +453,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 	let continued: ExportContinuedSlide[] | undefined;
 	if (options.paginate === true) {
 		try {
-			const result = paginate(deck, { fonts: handle as Fonts, catalogs });
+			const result = paginate(deck, { fonts: handle as Fonts, catalogs, pictureSizes: resolver.size });
 			deck = result.presentation;
 			pagination = { pages: result.pages };
 		} catch (error) {
@@ -465,7 +465,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		// readable pages instead of overlapping bands. Each continued slide is reported, since the slide count changes.
 		const source = format === "pptx" ? "pptx" : "render";
 		try {
-			const result = continueOverfull(deck, { fonts: handle as Fonts, catalogs, ...(date ? { date } : {}) });
+			const result = continueOverfull(deck, { fonts: handle as Fonts, catalogs, pictureSizes: resolver.size, ...(date ? { date } : {}) });
 			if (result.continued.length) {
 				deck = result.presentation;
 				continued = result.continued.map((entry) => ({ slide: entry.sourceSlideIndex + 1, slides: entry.slideIndices.map((index) => index + 1), kind: entry.kind, blocks: entry.blocks.map((page) => page.length), units: entry.units }));
@@ -526,7 +526,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			const pictures = options.as === "images";
 			// LH-20: a pictures-only PPTX draws each slide as the PNG preview draws it: the same renderer, fonts, image resolver and date.
 			const slideRasterizer = async (picture: unknown, slide: number, size: { scale: number }) => {
-				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), ...(date ? { date } : {}) });
+				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) });
 				return new Uint8Array(await renderer.render.module.toPng(svg, { fonts: handle, scale: size.scale }));
 			};
 			const bytes = await module.toPptx(deck, {
@@ -538,7 +538,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				svgRasterizer: async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS })),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pptx", diagnostic),
 				catalogs,
-				...(pictureLuminance ? { pictureLuminance } : {}),
+				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
 				// opf-pptx still names its option `chartex` and its picture choice `fallback`.
 				...(options.charts ? { chartex: options.charts === "picture" ? "fallback" : options.charts } : {}),
 				...(options.diagrams ? { diagrams: options.diagrams } : {}),
@@ -580,7 +580,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				presentation: options.paginate === true ? deck : presentation, continuation: options.paginate !== true && options.paginate !== false,
 				stem, catalogs, ...(date ? { date } : {}),
 				fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: embeddedFor(handle), subsets: handle.subsets },
-				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
+				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
 				clip: (source: string) => resolver.clip(source, { offline: options.offline === true }),
 				report: (diagnostic: Diagnostic) => reporter.add(format, diagnostic),
 			};
@@ -598,7 +598,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			imageResolver: resolver.forSvg,
 			onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic),
 			catalogs,
-			...(pictureLuminance ? { pictureLuminance } : {}),
+			...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
 			...(date ? { date } : {}),
 		};
 		const svgs: { slide: number; id: string | undefined; svg: string }[] = [];

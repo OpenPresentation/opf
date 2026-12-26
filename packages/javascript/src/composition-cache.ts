@@ -96,8 +96,8 @@ class Copier {
 
 /** One question to the host and its answer. `text` and `size` belong to the measurement's; `subject` is the style, reference or source. */
 interface Question { ask: Ask; subject: unknown; text: string; size: number; answer: unknown }
-type Ask = 'measure' | 'resolveStyle' | 'outlineBounds' | 'resolveColor' | 'resolveRunColor' | 'pictureLuminance';
-const OPTION_CALLS = ['resolveColor', 'resolveRunColor', 'pictureLuminance'] as const;
+type Ask = 'measure' | 'resolveStyle' | 'outlineBounds' | 'resolveColor' | 'resolveRunColor' | 'pictureLuminance' | 'pictureSizes';
+const OPTION_CALLS = ['resolveColor', 'resolveRunColor', 'pictureLuminance', 'pictureSizes'] as const;
 const MEASUREMENT_CALLS = ['resolveStyle', 'outlineBounds'] as const;
 
 function answer(question: Question, options: ComposeSlideOptions): unknown {
@@ -220,7 +220,7 @@ const callsOf = (options: ComposeSlideOptions): string => [
 ].join('|');
 
 export function cachedComposition(input: unknown, options: ComposeSlideOptions, compose: (input: unknown, options: ComposeSlideOptions) => SlideComposition): SlideComposition {
-	const { textMeasurement, presentation, resolveColor, resolveRunColor, pictureLuminance, ...rest } = options;
+	const { textMeasurement, presentation, resolveColor, resolveRunColor, pictureLuminance, pictureSizes, ...rest } = options;
 	const deck = presentation as Record<string, unknown> | undefined;
 	if (Object.getOwnPropertySymbols(options).length || input === null || typeof input !== 'object'
 		|| textMeasurement !== undefined && (textMeasurement === null || typeof textMeasurement.measure !== 'function')

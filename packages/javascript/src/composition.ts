@@ -34,7 +34,7 @@ import {chartBoxLabels} from './chart-box.js';
 import {chartSunburstLabels} from './chart-sunburst-labels.js';
 import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
-import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
+import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
 import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
@@ -49,7 +49,8 @@ import {allocateRows,areaRects,collapseAreas,columnWidths,flowCells,flowShape,gr
 import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} from './metric-trend.js';
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
 /** The pixel size and aspect (width / height) of an embedded picture (a data URI, or an `asset:<id>` that names one), the reading composeSlide uses, for engines that place host-resolved pictures. */
-export {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
+export {intrinsicImageAspect,intrinsicImageSize,pictureSizesFrom} from './image-aspect.js';
+export type {PictureSizes} from './image-aspect.js';
 import {BLOCK_SIZE_KEY,blockSize,fixedBlockHeight,fixedBlockWidth,fixesBlockHeight,sizedBox,sizesBothSides,type BlockSize,type BlockSizeAnchor} from './block-size.js';
 /** FR-21: the key of an image or shape block's own size in its cell, and its reading (schema BlockSize). */
 export {BLOCK_SIZE_KEY,blockSize,sizedBlockOffset,sizedBox,type BlockSize,type BlockSizeAnchor,type BlockSizeClamp} from './block-size.js';
@@ -1488,6 +1489,13 @@ export interface ComposeSlideOptions {
    * given the same function, or none (then every scrim is sized for the worst case, black to white).
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
+  /**
+   * opf#1777: a host that can read a picture core cannot (a file path, a web address) returns its pixel size, and the picture is then
+   * placed exactly as the same picture embedded as a `data:` URI: a contained picture's frame and card hug it, `auto` chooses its fit, and
+   * a portrait keeps its heads. Asked with the source as the deck writes it (after `asset:` references). Engines that draw the same slide
+   * must be given the same function, or none (then such a picture keeps its whole cell). `pictureSizesFrom(resolver)` makes one.
+   */
+  pictureSizes?: PictureSizes;
 }
 export class OPFCompositionError extends Error {
   readonly code = "layout-overflow";
@@ -6884,7 +6892,7 @@ function authoredObjects(value: unknown, into = new WeakSet<object>(), depth = 0
   return into;
 }
 export function composeSlide(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
-  return cachedComposition(input, options, composeSlideAfresh);
+  return cachedComposition(input, options, (slide, given) => withPictureSizes(given.pictureSizes, () => composeSlideAfresh(slide, given)));
 }
 /** OPF 0.38.2: the slide's layout record stacked (stackedLayout), each region judged by the blocks the slide binds to it. */
 function stackedForSlide(input: unknown, options: ComposeSlideOptions): unknown {
@@ -10496,7 +10504,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const sizedAnchorOf = (node: Pending, placed: RegionAnchor = 'top'): BlockSizeAnchor => {
     const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node), region = regionAnchors.get(node);
     const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x ?? region?.x ?? (stackStarts.has(node) ? 'start' : undefined);
-    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? region?.y ?? placed;
+    // #1777: the slide's only block has no text to line up with, so a sized picture alone sits in the middle of the body, as a lone chart does.
+    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? region?.y ?? (node.lone && node.field === 'image' && autoComposition() ? 'middle' : placed);
     return { ...(x ? { x } : {}), y };
   };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
@@ -10513,6 +10522,31 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : hints.imageFit ?? 'contain';
     return fit === 'contain' ? intrinsicImageAspect(host.image, assets) : undefined;
   };
+  // #1777 (the owner's review of 2026-12-26), automatic composition only: how pictures shown whole stand together.
+  //  - A row or grid of pictures alone: a picture shorter than its cell sits in the middle of it (centeredPictures), not at the top as
+  //    beside text, whose first line it starts level with. One with a caption keeps the top, its caption right under it.
+  //  - Groups that each set a picture beside its text: pictures of different shapes leave the cells equal (unevenPictures, autoRowWeights),
+  //    so the texts of the groups start at one edge instead of each right after its own picture. Such a text, and the picture where it is
+  //    the shorter one, sits in the middle of the row (besidePictures), so the two are centered on each other.
+  const centeredPictures = new WeakSet<Pending>(), unevenPictures = new WeakSet<Pending>(), besidePictures = new WeakSet<Pending>();
+  const markPictures = (nodes: readonly Pending[]): void => {
+    const whole = (node: Pending) => !node.children && node.caption === undefined ? wholePictureAspect(node) : undefined;
+    if (nodes.length > 1 && nodes.every(node => !node.children && node.field === 'image')) for (const node of nodes) if (whole(node) !== undefined) centeredPictures.add(node);
+    const beside = nodes.flatMap(node => {
+      const pictures = node.children?.filter(child => whole(child) !== undefined) ?? [];
+      return pictures.length === 1 && node.children!.length > 1 ? [{ picture: pictures[0]!, aspect: whole(pictures[0]!)!, others: node.children!.filter(child => child !== pictures[0]) }] : [];
+    });
+    if (beside.length > 1 && beside.length === nodes.length) {
+      const aspects = beside.map(entry => entry.aspect), uneven = Math.max(...aspects) > Math.min(...aspects) * 1.05;
+      for (const { picture, others } of beside) {
+        if (uneven) unevenPictures.add(picture);
+        for (const other of others) if (!other.children) besidePictures.add(other);
+        centeredPictures.add(picture);
+      }
+    }
+    for (const node of nodes) if (node.children) markPictures(node.children);
+  };
+  if (autoComposition()) markPictures(pending);
   const leafScore = (node: Pending, box: LayoutBox, settings: Composition, penalties?: CompositionPenalties): number => {
     box = payloadBox(box);
     const captioned = captionOf(node, box);
@@ -10758,7 +10792,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const inset = node.field === 'shape' ? 0 : tableCardInset(), fixed = fixedBlockWidth(size, Math.max(scale, equal[index]!.height - inset), scale, sizedAspect(node));
         return fixed === undefined ? undefined : Math.min(equal[index]!.width, fixed + inset);
       }
-      const aspect = node.caption === undefined ? wholePictureAspect(node) : undefined;
+      const aspect = node.caption === undefined && !unevenPictures.has(node) ? wholePictureAspect(node) : undefined;
       return aspect === undefined ? undefined : Math.min(equal[index]!.width, equal[index]!.height * aspect);
     });
     const media = wholeWidths.flatMap((width, index) => width !== undefined && width < equal[index]!.width - scale ? [index] : []);
@@ -11657,7 +11691,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         }
       }
       else if (filled) placeSplitBlock(node, box, settings);
-      else if ((centerColumn || gridCells) && !node.children && !node.region) placeInCell(node, box, settings, 'middle');
+      else if ((centerColumn || gridCells || cols === count && count > 1 && besidePictures.has(node)) && !node.children && !node.region) placeInCell(node, box, settings, 'middle');
       else if (anchor !== 'top') { placeInCell(node, box, settings, anchor); for (const item of items.slice(first)) cellOfItem.set(item, box); }
       else placeNode(node, box, settings);
       if (!hasRegions && (cols > 1 || stacks) && !node.children) stack.push(...range(first, items.length));
@@ -12149,7 +12183,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // anchor, its container's or its region's puts it, else where the engine places the cell's other blocks (sizedAnchorOf with this
     // cell's anchor); a picture shown whole sits at the same place in its sized box.
     const ownSize = node.field === 'image' ? sizeOf(node) : undefined;
-    const sizedDown = ownSize ? sizedAnchorOf(node, anchor).y ?? anchor : anchor;
+    const sizedDown = ownSize ? sizedAnchorOf(node, anchor).y ?? anchor : anchor === 'top' && centeredPictures.has(node) && node.anchor?.y === undefined && containerAnchors.get(node)?.y === undefined ? 'middle' : anchor;
     if (ownSize) {
       const room = box;
       box = sizedIn(node, ownSize, box, anchor);

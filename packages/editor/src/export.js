@@ -16,6 +16,7 @@ import { toSvg } from "@openpresentation/opf-render/svg";
 import { mergeCatalogs, prepareSave } from "./catalogs.js";
 import { fontGate } from "./font-gate.js";
 import { measureDeck } from "./picture-luminance.js";
+import { withPictureSizes } from "./picture-sizes.js";
 import { createZip } from "./zip.js";
 
 export const EXPORT_FORMATS = Object.freeze({
@@ -231,7 +232,7 @@ export async function convert(input, options = {}) {
   const selected = new Set(numbers.map((number) => number - 1));
   const scale = Math.min(MAX_PNG_SCALE, Math.max(1, Number(options.scale) || 2));
   const catalogs = mergeCatalogs(options.catalogs, options.renderOptions?.catalogs);
-  const renderOptions = { ...(options.renderOptions ?? {}), catalogs };
+  const renderOptions = withPictureSizes({ ...(options.renderOptions ?? {}), catalogs });
   const deck = prepareSave(input, { catalogs }).document;
   const record = (source, diagnostic) => {
     const finding = findingOf(source, diagnostic, deck);

@@ -597,7 +597,7 @@ export function toHtml(input, slides, options) {
   if (options.continuation !== false) {
     try {
       const measurement = renderFonts?.textMeasurement;
-      const result = continueOverfull(deck, { catalogs: options.renderOptions?.catalogs ?? [], ...(measurement ? { fonts: { textMeasurement: measurement } } : {}), ...(date ? { date } : {}), ...(options.renderOptions?.strictReferences === true ? { strictReferences: true } : {}) });
+      const result = continueOverfull(deck, { catalogs: options.renderOptions?.catalogs ?? [], ...(options.renderOptions?.pictureSizes ? { pictureSizes: options.renderOptions.pictureSizes } : {}), ...(measurement ? { fonts: { textMeasurement: measurement } } : {}), ...(date ? { date } : {}), ...(options.renderOptions?.strictReferences === true ? { strictReferences: true } : {}) });
       if (result.continued.length) continued = { presentation: result.presentation, pages: continuationPages(result, deck.slides.length) };
     } catch { /* drawn as written; toSvg reports why */ }
   }
