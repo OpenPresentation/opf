@@ -1918,6 +1918,104 @@
           }
         }
       ]
+    },
+    {
+      "id": "card-bars",
+      "title": "Cards with a bar on one edge",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "surface": "card",
+        "card": {
+          "bar": {
+            "edge": "start"
+          }
+        }
+      },
+      "blocks": [
+        {
+          "text": "The bar of the design, at the start."
+        },
+        {
+          "text": "At the end, 10 pixels wide.",
+          "surface": {
+            "preset": "card",
+            "bar": {
+              "edge": "end",
+              "width": 10,
+              "color": "accent2"
+            }
+          }
+        },
+        {
+          "text": "Along the top.",
+          "surface": {
+            "preset": "card",
+            "bar": {
+              "edge": "top",
+              "width": 8,
+              "color": "accent3"
+            }
+          }
+        },
+        {
+          "text": "Along the bottom.",
+          "surface": {
+            "preset": "card",
+            "bar": {
+              "edge": "bottom",
+              "width": 8,
+              "color": "accent4"
+            }
+          }
+        },
+        {
+          "text": "No bar on this one.",
+          "surface": {
+            "preset": "card",
+            "bar": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reference-name-past-values",
+      "title": "A reference name above the value label in its way",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Deliveries"
+          ],
+          "rows": [
+            [
+              "Q1",
+              49
+            ],
+            [
+              "Q2",
+              47
+            ],
+            [
+              "Q3",
+              80
+            ],
+            [
+              "Q4",
+              48
+            ]
+          ]
+        },
+        "dataLabels": "all",
+        "referenceLines": [
+          {
+            "value": 50,
+            "label": "Target"
+          }
+        ]
+      }
     }
   ]
 }

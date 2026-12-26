@@ -157,7 +157,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | slide-studio | `Slide`, `Advance`, `Transition` |
 | social-platform-studio | `Socials` |
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
-| surface-studio | `Surface`, `SurfaceStyle`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow` |
+| surface-studio | `Surface`, `SurfaceStyle`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow`, `SurfaceBar`, `SurfaceBarRule` |
 | table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder` |
 | text-studio | `TextBlockOption`, `TextRun` |
 | theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot`, `ThemeBackground` |

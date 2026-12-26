@@ -104,7 +104,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 2026-12-22 (vetoable): the shaded map's state and country outlines (about 27 KB gzipped), the related tier, dataLabels.marks by tier
 	// and by name and the table's rowHeight and columnWidth measure 8,904,926 / 5,736,484 / 1,499,541 bytes (no MCP source changed). The
 	// unminified and gzip ceilings come back to 3% above, rounded up to 1,000 bytes: 9,173,000 and 1,545,000. The minified ceiling holds.
-	assert.ok(lean.bytes < 9_173_000, `${lean.bytes} unminified bytes`);
+	// The bar of a surface and a card (#1782), the place of linked pictures (#1777) and the other 0.39 fixes, measured on 2026-12-26
+	// (vetoable): 9,180,750 exact bytes (no MCP source changed); back to 3% above, rounded up to 1,000 bytes: 9,457,000. The minified
+	// (5,905,108 against 6,046,000) and gzip (1,543,176 against 1,545,000) ceilings still hold.
+	assert.ok(lean.bytes < 9_457_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
