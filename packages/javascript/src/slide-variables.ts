@@ -167,6 +167,13 @@ function substitute(value: unknown, values: SlideVariableValues, root: boolean, 
   return changed ? out : value;
 }
 
+/** Whether a string of `value` may hold a slide token or (`logos`) be an organization logo reference. The strings are read in place: one can be a picture of many megabytes (#1914). */
+function mayChange(value: unknown, logos: boolean): boolean {
+  if (typeof value === "string") return (value.includes("{{") && quickCheck.test(value)) || (logos && value.startsWith("var:organization."));
+  if (Array.isArray(value)) return value.some(entry => mayChange(entry, logos));
+  return isRecord(value) && Object.values(value).some(entry => mayChange(entry, logos));
+}
+
 /**
  * A copy of `slide` with `{{slide.number}}`, `{{slide.section}}` and `{{deck.slideCount}}` substituted in every
  * string (titles, body text, runs, table cells, chart data, notes, code), with the walk and exclusions of
@@ -191,8 +198,7 @@ export function resolveSlideVariables<T>(slide: T, values: { slideNumber: number
   const full: SlideVariableValues = { slideNumber: values?.slideNumber, ...(values?.slideCount !== undefined ? { slideCount: values.slideCount } : {}), section: slide.section } as SlideVariableValues;
   checkValues(full);
   const logos: LogoContext = values.presentation !== undefined ? { presentation: values.presentation, darkBackground: values.darkBackground === true } : {};
-  const text = JSON.stringify(slide);
-  if (!quickCheck.test(text) && !(logos.presentation !== undefined && text.includes('"var:organization.'))) return slide;
+  if (!mayChange(slide, logos.presentation !== undefined)) return slide;
   return substitute(slide, full, true, logos) as T;
 }
 
