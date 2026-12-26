@@ -76,6 +76,6 @@ assert.equal(editor.composeSlide(0).icons.length, 2);
 assert.deepEqual(validate(editor.presentation, { catalogs: editor.catalogs }).findings.filter((finding) => /icon/.test(finding.ruleId)), []);
 // The picker's search says why instead of "no matches" (the stub reader of a browser with no files served, here as a loader).
 const unserved = createEditorSession({ slides: [{ title: 'x' }] }, { catalogs: [gallery, galleryIconSets(async () => { throw new Error('The gallery icon files cannot be read in this runtime: serve them.'); })] });
-await assert.rejects(searchIcons(unserved, 'truck'), (error) => error.code === 'icon-sets-unavailable' && error.message === 'The icon sets could not be loaded: The gallery icon files cannot be read in this runtime: serve them.' && error.details.unavailable.length === 2);
+await assert.rejects(searchIcons(unserved, 'truck'), (error) => error.code === 'icon-sets-unavailable' && error.message === 'The icon sets could not be loaded: The gallery icon files cannot be read in this runtime: serve them.' && error.details.unavailable.length === 4);
 assert.match(listIconSets(unserved)[0].error, /cannot be read in this runtime/);
 console.log('RR-63 icon load failures: settled, the slide draws without them, the finding names the icon and the reason; a retry draws them.');
