@@ -11642,7 +11642,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (recorded && !decided) decisions?.push({path:containerPath,mode:hasRegions?'regions':mode,
       reason:hasRegions?'promoted-regions':settings === rootSettings && chartSplit ? 'chart-primary' : paragraphs ? 'paragraph-columns' : lead ? 'lead-stack' : textStacked ? 'text-stack' : splitChoice ? 'split-fill' : mode==='auto'?'lowest-score':'configured-mode',
       ...(hasRegions?{}:{selectedColumns:cols}),candidates:candidates ?? []});
-    const grid = gridGeometry(count, area, cols, actualGap, wordWeights ?? (mode === 'auto' && !hasRegions ? autoRowWeights(nodes, count, cols, area, actualGap, settings) : mode === 'row' && !hasRegions ? tableRowWeights(nodes, count, cols, area, actualGap, settings) : undefined) ?? settings.weights ?? [], mode === "column");
+    const grid = gridGeometry(count, area, cols, actualGap, wordWeights ?? (mode === 'auto' && !hasRegions ? autoRowWeights(nodes, count, cols, area, actualGap, settings) : mode === 'row' && !hasRegions ? tableRowWeights(nodes, count, cols, area, actualGap, settings) ?? (autoComposition() && cols === count && !settings.weights?.length ? codeRowWeights(nodes, gridGeometry(count, area, cols, actualGap, [], false).boxes, settings) : undefined) : undefined) ?? settings.weights ?? [], mode === "column");
     // LH-47 widened: the cells of the scored grid's short last row stretch to the full width, as a region's grid does (flowCells'
     // `stretch`), so two pictures and a text draw a row of pictures over a full-width text, not a 2 x 2 grid with an empty cell. A grid
     // of pictures and videos only keeps one cell width, as LH-47 keeps a gallery's. opf#1412 (A7): so does a `grid` whose columns the

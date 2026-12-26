@@ -30,7 +30,7 @@ for (const direction of ['ltr', 'rtl']) {
     const beforePanel = reference.items.find(item => item.field === 'code'), beforeText = reference.items.find(item => item.field === 'text');
     const source = panel.codeLayout.parts.find(part => part.role === 'body');
     assert.equal(beforePanel.codeLayout.parts.find(part => part.role === 'body').fit.fontSize, 22);
-    assert.equal(source.fit.fontSize, 26);
+    assert.equal(source.fit.fontSize, 24);
     assert.deepEqual(panel.box, beforePanel.box, 'the settled panel frame is unchanged');
     assert.deepEqual(text, beforeText, 'the complete note keeps its geometry, font and text');
     assert.equal(source.text, code.code.source);
