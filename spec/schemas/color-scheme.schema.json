@@ -170,22 +170,22 @@
     },
     "positive": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
+      "description": "Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background. On a slide where a value the scheme sets is hard to read (a dark slide, for most schemes), text in it is made lighter or darker, in its own hue, until it has 4.5:1 against the slide or the fill it stands on, and a chart mark until it has 3:1; a panel or shape filled with it is drawn as written.",
       "examples": ["#15803D", "accent2"]
     },
     "negative": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
+      "description": "Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background. On a slide where a value the scheme sets is hard to read (a dark slide, for most schemes), text in it is made lighter or darker, in its own hue, until it has 4.5:1 against the slide or the fill it stands on, and a chart mark until it has 3:1; a panel or shape filled with it is drawn as written.",
       "examples": ["#B91C1C", "accent4"]
     },
     "neutral": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as text and follows the slide. A neutral metric sentiment draws in it, kept at 4.5:1 against the slide background; elsewhere a value the scheme sets is drawn as written. Not a de-emphasis gray: use muted for quiet fills.",
+      "description": "Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as text and follows the slide. A neutral metric sentiment draws in it, kept at 4.5:1 against the slide background. On a slide where a value the scheme sets is hard to read (a dark slide, for most schemes), text in it is made lighter or darker, in its own hue, until it has 4.5:1 against the slide or the fill it stands on, and a chart mark until it has 3:1; a panel or shape filled with it is drawn as written. Not a de-emphasis gray: use muted for quiet fills.",
       "examples": ["textSecondary", "#6B7280"]
     },
     "highlight": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents). chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own.",
+      "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents). chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own. Text in it is made lighter or darker, in its own hue, until it has 4.5:1 against the slide or the fill it stands on.",
       "examples": ["accent1", "#D97706"]
     },
     "related": {

@@ -42,7 +42,7 @@ for (const [author, expected] of [[undefined, 'OPF'], ['Ada Lovelace', 'Ada Love
     assert.match(core, new RegExp(`<dc:creator>${expected}</dc:creator>`), `${path}: creator`);
     assert.match(core, new RegExp(`<cp:lastModifiedBy>${expected}</cp:lastModifiedBy>`), `${path}: last modified by`);
     assert.match(app, /<Application>OPF<\/Application>/, `${path}: neutral application name`);
-    // The deterministic dates stay (normalizeNestedZip).
+    // The deterministic dates stay.
     assert.match(core, /<dcterms:created xsi:type="dcterms:W3CDTF">1980-01-01T00:00:00Z<\/dcterms:created>/, `${path}: created stamp`);
   }
   assert.deepEqual(libraryHits(bytes), [], 'no part of the chart deck names a third-party library');

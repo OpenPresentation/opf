@@ -44,6 +44,11 @@ assert.deepEqual(readChartOptions({ type: "column", data }, undefined, plain).st
 assert.equal(readChartOptions({ type: "mystery", data }).fields.dataLabels.positions.includes("outside-end"), true);
 // The funnel and treemap label their marks by default.
 assert.equal(readChartOptions({ type: "funnel", data }).state.dataLabels.on, true);
+assert.deepEqual(readChartOptions({
+  type: "sunburst",
+  data: { columns: ["Zone", "City", "Sales"], rows: [["West", "LA", 7], ["West", "SF", 12]] },
+  mapping: { levels: ["City"] },
+}).choices, { series: ["Sales"], categories: ["West", "LA", "SF"] });
 assert.equal(readChartOptions({ type: "treemap", data }).state.dataLabels.content[0], "category");
 assert.equal(readChartOptions({ type: "treemap", data, dataLabels: "none" }).state.dataLabels.on, false);
 

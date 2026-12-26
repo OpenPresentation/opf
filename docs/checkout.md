@@ -22,6 +22,7 @@ Ignored local copies use the original paths so existing relative links inside de
 | Font fidelity and release readiness | Historical parity, audits, snapshots, native comparisons and tracker inputs. Authored overrides stay in Git. The fetch step derives both tracker JSON files locally. The checked-in summaries include their digests. Detailed Markdown is under `artifacts/trackers/`. |
 | Renderer fonts and photographs | All 131 original TTFs and 63 JPEGs, plus 24 example copies. The renderer and photo packages keep their manifests, license texts and original bytes. |
 | Integration, package and script fixtures | The frozen 0.37 corpus, selected large measurements, raster images, native saves and regression data. |
+| Published gallery comparison | The 684 gallery snippets from `de1ddff`. Standalone registry checks restore this one input on first use when the workspace install was skipped. |
 | Historical render baselines | Previous example and template hashes. The active example and template sets and review notes remain tracked. |
 | Gallery icon sets | The existing generator recreates Lucide and Tabler from the pinned npm packages. The index, notices and catalog hashes stay tracked. |
 

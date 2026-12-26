@@ -284,11 +284,15 @@ export function drawEffects(shape, id, helpers) {
   return effectsSvg(shape.effects, { ...shape.box, rotate: shape.rotate ?? 0 }, ref => helpers.resolveColorRef(ref, "#000000") ?? "#000000", { id: `${id}-fx`, scale: shape.effectScale ?? 1 });
 }
 
+/** The color a shape's text is read against: the shape's own backdrop, else the slide's background. */
+export function shapeTextGround(shape, helpers) {
+  return shape.textBackdrop === undefined ? paintOf(helpers.colors.background, helpers, "#FFFFFF").color : paintOf(shape.textBackdrop, helpers, helpers.colors.background).color;
+}
+
 /** The text color of a shape: the style's preferred color where it reads at 4.5:1 on the backdrop, else the slide's text or background color (core shapeTextColor). */
 export function shapeTextFill(shape, helpers) {
   const preferred = paintOf(shape.textColor, helpers, helpers.colors.text).color;
-  const backdrop = shape.textBackdrop === undefined ? paintOf(helpers.colors.background, helpers, "#FFFFFF").color : paintOf(shape.textBackdrop, helpers, helpers.colors.background).color;
-  return shapeTextColor(backdrop, preferred, paintOf(helpers.colors.text, helpers, "#000000").color, paintOf(helpers.colors.background, helpers, "#FFFFFF").color);
+  return shapeTextColor(shapeTextGround(shape, helpers), preferred, paintOf(helpers.colors.text, helpers, "#000000").color, paintOf(helpers.colors.background, helpers, "#FFFFFF").color);
 }
 
 /** A shape block (core ComposedItem.shape). `helpers` gives the renderer's tag, colors and text drawing. */
@@ -334,7 +338,7 @@ export function renderShapeBlock(item, helpers) {
   if (item.text && shape.textArea) {
     const area = shape.textArea, tx = area.x + area.width / 2, ty = shape.textBox.y + shape.textBox.height / 2;
     const fill = shapeTextFill(shape, helpers);
-    const drawn = helpers.drawText(item, area, fill);
+    const drawn = helpers.drawText(item, area, fill, shapeTextGround(shape, helpers));
     const textTurn = [turn, shape.flipV ? `rotate(180 ${number(tx)} ${number(shape.textBox.y + shape.textBox.height / 2)})` : "", shape.textDirection === "vertical" ? `rotate(90 ${number(tx)} ${number(ty)})` : shape.textDirection === "vertical270" ? `rotate(-90 ${number(tx)} ${number(ty)})` : ""].filter(Boolean).join(" ");
     text = textTurn ? helpers.tag("g", { transform: textTurn }, drawn) : drawn;
   }

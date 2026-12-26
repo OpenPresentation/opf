@@ -13,7 +13,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "pdf" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "pdf" | "html" | "mp4" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([
@@ -78,6 +78,12 @@ const HELP: Record<string, string> = {
 	"inherited-color-not-kept": "The text is readable in the slide's own text color. The color its PowerPoint layout gives it was made for a picture or shape on that layout, which is not imported: add that picture or color as the slide's background and set the text color again if you want it.",
 	"shape-not-imported": "A filled shape across the whole slide is a background, and an overlay shape is drawn over the content; set the slide's background in OPF instead.",
 	// opf-pptx: export findings.
+	"views-first-only": "Nothing needs to change: the web viewer shows every view. To show another one in PowerPoint, put it first in `views`, or give each view a slide of its own.",
+	"clip-not-embedded": "Save the clip as an MP4 file beside the deck or give its https address, and export without `offline`, so that the output can play it from inside the file.",
+	"clip-speed-dropped": "Nothing needs to change if normal speed is fine; otherwise change the speed of the clip file itself before the export.",
+	"clip-captions-dropped": "In PowerPoint, select the video and choose Playback, Insert Captions, then the deck's captions file.",
+	"slide-timing-dropped": "Embed the clip the slide waits for, or set `design.advance.after` to a number of seconds.",
+	"clip-provenance-changed": "Check the slide: the picture or clip was changed in PowerPoint, so it is imported as it is there. Set the block's `video` again if it should still be a clip.",
 	"native-body-fallback": "Nothing needs to change: this text was exported as measured text boxes, one per line, which look like the preview but do not re-wrap when edited; the reason in the finding says why. A wrapped title falls back in either body-text mode (a tab, a citation marker, lines in two directions). Under --body-text native, a text, list or bullets region falls back when it is in a group, shares its region, has several columns, overflows, has right-to-left text, nested, described, picture-bulleted or restarted list entries, a hard break inside a list entry, step badges, citations or footnotes, tabs or unsupported run properties, or lines PowerPoint could wrap differently; the opf-pptx README (Choosing body text mode) lists the reasons.",
 	"unsupported-pattern": "Only the background color was exported: this pattern has no DrawingML preset. Use one of DrawingML's presets (such as pct20, ltUpDiag or smGrid; see docs/shapes.md) for a native pattern, or accept the plain color.",
 	"numbering-unsupported-core": "The installed @openpresentation/opf is too old to compose numbered lists, so the list was exported with bullets. Install the @openpresentation/opf of the same version as @openpresentation/opf-pptx (they are released together), then export again.",
@@ -99,6 +105,9 @@ const HELP: Record<string, string> = {
 	"table-color-scale-range": "The color scale's pinned range is empty or its center lies outside it. Pin min below max and keep center between them, or leave the range to the data.",
 	"variable-example-used": "The template variable has no value, so its example was exported. Supply a value for it when exporting if the example should not ship.",
 	"variable-builtin-missing": "The token's deck, speaker or organization field is not set, so it exports as a gap (or no logo). Set that field in the deck, or remove the token.",
+	"icon-unknown": "The icon is missing from the file (the message says why). Correct the icon's name, or register the catalog that holds its set (the CLI registers the gallery's sets itself); an import of the file still gives the icon back.",
+	"icon-invalid": "The icon is missing from the file (the message says why). Write a set's icon (\"<set>:<name>\"), a name from the document's icons, or an SVG source; an import of the file still gives the icon back.",
+	"icon-unloaded": "The icon is missing from the file because its set or SVG file was not loaded. Register the set's catalog, or let the exporter read the file; an import of the file still gives the icon back.",
 	"furniture-date-fixed": "The date was exported as fixed text that PowerPoint will not update: its date format is not one of PowerPoint's date field formats for the deck language (or en-US). Use one of those formats for a live date, or accept the fixed text.",
 	"furniture-field-fixed": "The field was exported as fixed text that PowerPoint will not update, because it does not fit on one line of its footer or header text. Shorten the text around it so it sits on one line, or accept the fixed text.",
 	"furniture-on-slide": "Nothing is lost: on the slides the message names, this part is a shape drawn over the slide content, as in the preview, instead of furniture on the slide master, which PowerPoint draws beneath the content. Move the content clear of it to keep it on the master.",
@@ -169,6 +178,7 @@ const HELP: Record<string, string> = {
 	"list-line-role-changed": EDITED,
 	"list-scalar-reference-changed": EDITED,
 	"entry-ids-not-restored": EDITED,
+	"icons-not-restored": EDITED,
 	"slide-reference-changed": EDITED,
 	"content-structure-changed": EDITED,
 	"metadata-reference-changed": EDITED,
@@ -241,7 +251,6 @@ const HELP: Record<string, string> = {
 	"unsupported-image-crop": "The full image was imported without PowerPoint's crop, which OPF cannot express. Crop the image file itself if only part of it should show.",
 	"invalid-svg-image": "The SVG could not be read (the message says why). Replace it with a valid SVG; on import, the picture's PNG fallback stands in for it where the file has one.",
 	"svg-sanitized": "Nothing needs to change unless the SVG needs the removed parts (scripts, external references): redraw it without them.",
-	"mixed-body-paragraphs": "Make every paragraph of the body bulleted, or none, to import it as a list or plain text; the text was kept as list entries.",
 	"math-equation-flattened": "The equation's fallback text was imported as plain text, because OPF has no equation model. Retype it as text, or use a picture of it in an image block.",
 	"numbering-mixed": "The list mixes numbered and other paragraphs, so it imports as bullets. Number every paragraph of the list in PowerPoint to import it as a numbered list.",
 	"numbering-scheme-adapted": "Use an arabic, letter or roman numbering scheme in PowerPoint; the others import as arabic with a period.",

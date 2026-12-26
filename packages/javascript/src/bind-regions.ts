@@ -48,11 +48,15 @@ export interface BindRegionsOptions {
   slideIndex?: number;
 }
 
-const FIELDS = ['text', 'items', 'bullets', 'image', 'video', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
+const FIELDS = ['text', 'items', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
 const FIELD_KINDS: Readonly<Record<string, RegionKind>> = { text: 'text', bullets: 'text', items: 'list', image: 'image', video: 'video', embed: 'embed', chart: 'chart', table: 'table', code: 'code', metric: 'metric', quote: 'quote', shape: 'shape', path: 'shape', timeline: 'timeline', diagram: 'diagram' };
 const IMAGE_EDGES = ['start', 'end', 'top', 'bottom'];
 const record = (value: unknown): Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
 const empty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
+
+/** opf#1865: a block of views is what its first view is, the one that is drawn. */
+const fieldKind = (field: string, value: Record<string, any>): RegionKind =>
+  field !== 'views' ? FIELD_KINDS[field]! : blockKind(Array.isArray(value.views) ? value.views[0] : undefined);
 
 /** The content kind of a block: `group` for a content group, else its `type` or the kind of its first payload field. */
 export function blockKind(block: unknown): RegionKind {
@@ -62,7 +66,7 @@ export function blockKind(block: unknown): RegionKind {
   if (isShapeBlock(value)) return 'shape';
   if (typeof value.type === 'string' && value.type !== 'group' && Object.values(FIELD_KINDS).includes(value.type as RegionKind)) return value.type as RegionKind;
   const field = FIELDS.find(name => value[name] !== undefined);
-  return field ? FIELD_KINDS[field]! : 'text';
+  return field ? fieldKind(field, value) : 'text';
 }
 
 /** The leaf kinds of a content group, recursively. */
@@ -130,7 +134,7 @@ export function rootNodes(slide: unknown, slideIndex = 0): (BoundBlock & { value
   for (const field of FIELDS) {
     if (empty(value[field]) || field === 'bullets' && !empty(value.text)) continue;
     const fields = field === 'text' && !empty(value.bullets) ? ['text', 'bullets'] : [field];
-    nodes.push({ path: `${base}.${field}`, kind: FIELD_KINDS[field]!, fields, value: Object.fromEntries(fields.map(name => [name, value[name]])) });
+    nodes.push({ path: `${base}.${field}`, kind: fieldKind(field, value), fields, value: Object.fromEntries(fields.map(name => [name, value[name]])) });
   }
   return nodes;
 }

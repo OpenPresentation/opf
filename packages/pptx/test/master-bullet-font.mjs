@@ -2,11 +2,7 @@ import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../src/index.js';
 
-// The package writer's master has Arial bullets on all nine bodyStyle levels. Export rewrites them to the theme minor font reference.
-import {MASTER} from '../dist/package-parts.js';
-const MASTER_ARIAL = '<a:buFont typeface="Arial" pitchFamily="34" charset="0"/>';
-assert.equal(MASTER.split(MASTER_ARIAL).length - 1, 9, 'Master shape changed; review themeMasterBulletFonts');
-
+// The master's bullets on all nine bodyStyle levels take the theme minor font (package-parts.js).
 const master = 'ppt/slideMasters/slideMaster1.xml', theme = 'ppt/theme/theme1.xml';
 const parts = bytes => unzipSync(new Uint8Array(bytes));
 const text = (entries, name) => strFromU8(entries[name]);

@@ -164,15 +164,9 @@ export function writeChartWorkbookFormats(entries,chartPart,ranges){
  entries[ref.path]=zipSync(workbook);
 }
 
-// PptxGenJS 4.0.1 wrote broken range metadata into chart workbooks (upstream gitbrent/PptxGenJS#1531). pptxgenjs-plus
-// 4.3.4 fixed the category and scatter tables; its bubble table still takes its last row from the column
-// count (lofcz/pptxgenjs-plus#15). The 4.0.1 shapes: the
-// category-chart branch (bar, line, area, pie, doughnut, radar, and the classic fallback of chartex charts) ends the
-// table ref with a stray apostrophe (ref="A1:C7'"), the bubble branch takes the table's last row from its column
-// count, and the category sheet dimension counts one label column (too narrow for multi-level categories). Keynote
-// drops every chart whose embedded table ref does not parse (opf-pptx#162); Excel repairs the workbook when the chart
-// data is opened. Each worksheet dimension and each table (and table autoFilter) ref that starts at the sheet's first
-// data cell is set to the cell range the sheet actually holds (a correct range is left as it is).
+// Keynote drops every chart whose embedded table ref does not parse (opf-pptx#162), and Excel repairs the workbook when the chart data is
+// opened. Each worksheet dimension and each table (and table autoFilter) ref that starts at the sheet's first data cell is set to the cell
+// range the sheet actually holds: for a workbook whose cells changed after chart-workbook-writer.js wrote it (a split series' columns).
 // `workbook` maps the unzipped workbook part names to bytes and is changed in place.
 const columnNumber=letters=>[...letters].reduce((value,letter)=>value*26+letter.charCodeAt(0)-64,0);
 const columnName=number=>{let name='';for(let n=number;n>0;n=Math.floor((n-1)/26))name=String.fromCharCode(65+(n-1)%26)+name;return name;};

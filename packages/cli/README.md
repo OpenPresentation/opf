@@ -246,9 +246,9 @@ can be drawn and lists the font packages it does not use apart. Doctor exits 0 w
 a PPTX keeps its name.
 
 A conversion that misses a peer exits 2 with `code: "peer-not-installed"` and that one command in `install`. Output is
-deterministic: no network, no system fonts, no clock (`--date` supplies the date for `date: true` fields). Fonts are the renderer's
+deterministic: no system fonts, no clock (`--date` supplies the date for `date: true` fields). Fonts are the renderer's
 bundled open pack plus the `.ttf`/`.otf` files in each `--fonts` folder; relative images are read only from the input's folder
-(`--asset-dir`); URLs are never fetched. Scripts beyond Latin, Greek and Cyrillic need the renderer's optional Noto script packages
+(`--asset-dir`); pictures and clips at https addresses are downloaded into the output unless `--offline`. Scripts beyond Latin, Greek and Cyrillic need the renderer's optional Noto script packages
 (the report names them). The full reference is in [docs/cli.md](https://github.com/OpenPresentation/opf/blob/main/docs/cli.md).
 
 ## Shapes, icons, SmartArt and diagrams

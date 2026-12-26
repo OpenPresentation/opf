@@ -52,8 +52,8 @@ export interface NumberingState {
   value?: NumberingValue;
   /** The markers the list draws, one per entry (empty when not numbered). */
   markers: NumberingMarker[];
-  /** The entry the path selects, with its own `start` and the marker it draws. */
-  entry?: { index: number; start?: number; marker?: string };
+  /** The entry the path selects, with its own `start` and the marker it draws; `plain` when it draws none (`bullet: "none"`). */
+  entry?: { index: number; start?: number; plain?: true; marker?: string };
 }
 export declare function numberingState(presentation: unknown, path: string): NumberingState | undefined;
 
@@ -61,3 +61,5 @@ export declare function numberingState(presentation: unknown, path: string): Num
 export declare function setNumbering(editor: EditorSession, path: string, value: NumberingValue | undefined | null, meta?: Record<string, unknown>): unknown;
 /** Restart the numbering at an entry (`undefined` or `null` removes the restart), as one undoable validated edit. */
 export declare function setEntryStart(editor: EditorSession, itemPath: string, start: number | undefined | null, meta?: Record<string, unknown>): unknown;
+/** Draw an entry with its bullet or number, or without it (`bullet: "none"`), as one undoable validated edit. */
+export declare function setEntryBullet(editor: EditorSession, itemPath: string, shown: boolean, meta?: Record<string, unknown>): unknown;

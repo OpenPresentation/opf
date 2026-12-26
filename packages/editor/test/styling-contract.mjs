@@ -18,6 +18,8 @@ const doc = read('docs/styling.md');
 
 /** The documented parts: the doc section, the root hook, the modules that build the DOM, the stylesheets that read the tokens and the typings. */
 const PARTS = {
+  'Composition and group controls': { root: '.opf-track-weights', js: ['studio-track-weights.js'], css: ['panels.css'], types: 'object-studio.d.ts' },
+  'Studio finder': { root: '.opf-finder', js: ['studio-finder.js'], css: ['studio-finder.css'], types: 'object-studio.d.ts' },
   'Toolbar': { root: '.opf-tb', js: ['toolbar.js', 'workspace-shell.js'], css: ['toolbar.css', 'workspace.css'], types: 'toolbar.d.ts' },
   'Deck title': { root: '.opf-title', js: ['deck-title.js'], css: ['deck-title.css'], types: 'deck-title.d.ts' },
   'Expand': { root: '.opf-expand-button', js: ['editor-expand.js', 'workspace.js'], css: ['expand.css'], types: 'editor-expand.d.ts' },
@@ -29,8 +31,8 @@ const PARTS = {
   'Thumbnail strip': { root: '.opf-thumbs', js: ['thumbnail-strip.js'], css: ['thumbnails.css'], types: 'thumbnail-strip.d.ts' },
   'The element': { root: 'opf-editor', js: ['element.js'], css: ['expand.css'], types: 'element.d.ts' },
 };
-// Stylesheets that are not part of this contract (yet): the source pane, the studio, the panels and the other parts of the playground.
-const NOT_DOCUMENTED = ['tokens.css', 'touch.css', 'panels.css', 'source-pane.css', 'source-navigation.css', 'studio.css', 'layout-editor.css', 'export-menu.css', 'handoff.css', 'presenter.css', 'icon-picker.css', 'shape-picker.css'];
+// Stylesheets that are not part of this contract (yet).
+const NOT_DOCUMENTED = ['tokens.css', 'touch.css', 'source-pane.css', 'source-navigation.css', 'studio.css', 'layout-editor.css', 'export-menu.css', 'handoff.css', 'presenter.css', 'icon-picker.css', 'shape-picker.css'];
 
 // ---- parse the doc -------------------------------------------------------------------------------------------------------------------------
 const sections = new Map();

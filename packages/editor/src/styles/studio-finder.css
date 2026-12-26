@@ -1,0 +1,167 @@
+.opf-finder-open,
+.opf-finder button {
+  padding: 8px 14px;
+  min-height: 44px;
+  border-radius: var(--opf-ui-radius-md);
+  border: 1px solid var(--opf-ui-border-strong);
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  font: 550 14px var(--opf-ui-font);
+  cursor: pointer;
+}
+
+.opf-finder-open:hover,
+.opf-finder button:hover {
+  background: var(--opf-ui-muted);
+}
+
+.opf-finder {
+  margin: auto;
+  padding: 18px;
+  width: min(920px, 94vw);
+  max-width: 94vw;
+  max-height: 85dvh;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: var(--opf-ui-radius-lg);
+  color: var(--opf-ui-fg);
+  background: var(--opf-ui-surface);
+  font: 14px/1.4 var(--opf-ui-font);
+  box-sizing: border-box;
+  box-shadow: var(--opf-ui-shadow-pop);
+}
+
+.opf-finder[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.opf-finder::backdrop {
+  background: color-mix(in srgb, var(--opf-ui-fg) 36%, transparent);
+}
+
+.opf-finder > div:first-child {
+  display: flex;
+  gap: 10px;
+}
+
+.opf-finder input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  background: var(--opf-ui-bg);
+  border-radius: var(--opf-ui-radius-md);
+  border: 1px solid var(--opf-ui-border);
+  color: inherit;
+  font: 16px var(--opf-ui-font);
+}
+
+.opf-finder p {
+  margin: 14px 4px;
+  color: var(--opf-ui-muted-fg);
+}
+
+.opf-finder-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+
+.opf-finder h2 {
+  font: 600 14px var(--opf-ui-font);
+  color: var(--opf-ui-muted-fg);
+  margin: 0 0 4px;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--opf-ui-border);
+}
+
+.opf-finder a {
+  display: grid;
+  padding: 8px;
+  border-radius: var(--opf-ui-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.opf-finder a span {
+  font-size: 13px;
+  color: var(--opf-ui-muted-fg);
+}
+
+.opf-finder a:is(:hover, [aria-current], :focus-visible) {
+  background: var(--opf-ui-muted);
+}
+
+.opf-finder-open:focus-visible,
+.opf-finder :focus-visible {
+  outline: 2px solid var(--opf-ui-ring);
+  outline-offset: 2px;
+}
+
+.opf-example-gallery {
+  width: min(1080px, 94vw);
+}
+
+.opf-example-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  /* Keep room for each slide in a scrollable dialog, even with many rows. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+  padding: 4px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.opf-example-results button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 8px 14px;
+  border-color: var(--opf-ui-border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.opf-example-results button:is(:hover, :focus-visible) {
+  border-color: var(--opf-ui-accent);
+}
+
+.opf-example-results span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--opf-ui-muted);
+  color: var(--opf-ui-muted-fg);
+  font-size: 13px;
+}
+
+.opf-example-results img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.opf-example-results :is(strong, small) {
+  margin-inline: 5px;
+  max-width: 100%;
+}
+
+.opf-example-results small {
+  color: var(--opf-ui-muted-fg);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}

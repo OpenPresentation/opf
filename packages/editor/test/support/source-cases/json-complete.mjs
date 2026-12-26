@@ -46,7 +46,7 @@ const CTRL = [
   ['object-valued key after the colon', '{\n  "slides": [],\n  "design": |\n}', ['{}'], null],
   ['inside an existing {}', '{\n  "slides": [],\n  "design": {|}\n}', ['theme', 'colorScheme', 'fontScheme', 'background'], null],
   ['array item (audience)', '{\n  "slides": [],\n  "audience": ["|"]\n}', ['board', 'customer'], null],
-  ['slide type enum', '{\n  "slides": [{"type": "|"}]\n}', ['chart', 'code', 'diagram', 'embed', 'image', 'list', 'metric', 'quote', 'table', 'text', 'timeline', 'video'], [12, 12]],
+  ['slide type enum', '{\n  "slides": [{"type": "|"}]\n}', ['chart', 'code', 'diagram', 'embed', 'image', 'list', 'metric', 'quote', 'table', 'text', 'timeline', 'video', 'views'], [13, 13]],
   ['chart type enum', '{\n  "slides": [{"chart": {"type": "|"}}]\n}', ['area', 'bar', 'column', 'line', 'pie'], null],
   ['inside slides []', '{\n  "slides": [|]\n}', ['{}', 'slide'], null],
   ['blank document', '|', ['deck', '{}'], null],
@@ -102,7 +102,7 @@ const ENUMS = [
   ['design.image.fit', '{"slides":[],"design":{"image":{"fit":"|"}}}', ['cover', 'contain', 'stretch', 'auto']],
   ['design.surface', '{"slides":[],"design":{"surface":"|"}}', ['card', 'none']],
   ['design.list.bullet', '{"slides":[],"design":{"list":{"bullet":"|"}}}', ['character', 'image', 'none']],
-  ['slide.type', '{"slides":[{"type":"|"}]}', ['text', 'list', 'image', 'chart', 'table', 'video', 'embed', 'code', 'metric', 'quote', 'timeline', 'diagram']],
+  ['slide.type', '{"slides":[{"type":"|"}]}', ['text', 'list', 'image', 'chart', 'table', 'video', 'views', 'embed', 'code', 'metric', 'quote', 'timeline', 'diagram']],
   ['organization.role', '{"slides":[],"organization":{"id":"a","name":"A","role":"|"}}', ['primary', 'partner', 'client', 'sponsor', 'host']],
 ];
 const BOOLS = [
@@ -147,6 +147,8 @@ export const jsonXrefs = [
   ['J-VAL-X27', 'R-CMP-19', 'the columns of a chart with its own data, for a highlighted series', 'json', '{"slides":[{"chart":{"type":"bar","data":{"columns":["Quarter",{"name":"Revenue"}],"rows":[["Q1",1]]},"highlight":{"series":["|"]}}}]}', [K('Control+Space')], { popup: { open: 1, has: ['Quarter', 'Revenue'] } }],
   ['J-VAL-X28', 'R-CMP-19', 'combo series: lineSeries names a column of the dataset', 'json', `{${SALES},"slides":[{"chart":{"type":"combo","data":{"dataset":"sales"},"lineSeries":["|"]}}]}`, [K('Control+Space')], { popup: { open: 1, has: ['Quarter', 'Revenue'] } }],
   ['J-VAL-X29', 'R-CMP-19', 'each option has an accessible name with its kind and its place', 'json', '{"assets":{"logo":"logo.png"},"slides":[{"image":"|"}]}', [K('Control+Space'), ['waitLabels']], { popup: { ariaNames: [/^asset:logo, reference, logo\.png\. 1 of 1$/] } }],
+  ['J-VAL-CHART-01', 'R-CMP-19', 'an error amount completes the column variant', 'json', '{"slides":[{"chart":{"type":"column","data":{"columns":["City","Amount","Margin"],"rows":[["Rome",15,3]]},"errorBars":[{"plus":{"column":"|"}}]}}]}', [K('Control+Space'), T('Marg'), K('Enter')], { deck: { '/slides/0/chart/errorBars/0/plus/column': 'Margin' }, findings: { errors: 0 } }],
+  ['J-VAL-CHART-02', 'R-CMP-19', 'highlight labels come from the mapped category column', 'json', '{"slides":[{"chart":{"type":"column","mapping":{"category":"City"},"data":{"columns":["Amount","City"],"rows":[[15,"Rome"],[17,"Paris"]]},"highlight":{"categories":["|"]}}}]}', [K('Control+Space')], { popup: { open: 1, has: ['Rome','Paris'], not: ['Amount','City','15'] } }],
   ['J-VAL-X30', 'R-CMP-19', 'the documentation panel describes the selected reference', 'json', '{"assets":{"logo":{"src":"logo.png","title":"Logo"}},"slides":[{"image":"|"}]}', [K('Control+Space')], { docs: { shown: true, has: ['asset:logo', 'asset'] } }],
   ['J-VAL-X31', 'R-A11Y-02', 'accepting a reference says what was inserted', 'json', '{"assets":{"logo":"logo.png"},"slides":[{"image":"|"}]}', [K('Control+Space'), K('Enter')], { live: 'Inserted asset:logo' }],
   ['J-VAL-X15', 'R-CMP-19', 'only the asset ids of the document, not the other kinds', 'json', '{"assets":{"logo":"a.png"},"references":[{"id":"r1","text":"R"}],"slides":[{"image":"|"}]}', [K('Control+Space')], { popup: { open: 1, has: ['asset:logo'], not: ['r1'] } }],

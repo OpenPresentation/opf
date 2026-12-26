@@ -137,8 +137,7 @@ export function labelFill(c, position, fill) {
  * A label on a bar or column. `rect` is the mark, `direction` the way the bar grows from its base
  * ("up", "down", "right" or "left"), so inside-end and outside-end follow the sign of the value.
  */
-export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400) {
-  const position = c.dataLabels.position ?? "center";
+export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400, position = c.dataLabels.position ?? "center") {
   const { width, height } = labelSize(c, text);
   let x, y;
   const vertical = direction === "up" || direction === "down";
@@ -197,7 +196,7 @@ function pointLabelRect(c, { width, height }, [px, py], position, gap, markRadiu
 }
 
 /** A label beside a point mark (line and scatter): above, below, left, right or centered on it. `position` overrides the chart's (a combo chart's line series). */
-export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor) {
+export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor, plate = false) {
   if (!text) return;
   let { width, height } = labelSize(c, text);
   // A label wider than the whole chart is set on as many lines as it needs.
@@ -209,6 +208,7 @@ export function drawPointLabel(c, text, point, path, position = c.dataLabels.pos
   }
   // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
   const [x, y] = pointLabelRect(c, { width, height }, point, position, markRadius + c.fontPx * 0.25, markRadius);
+  if (plate) c.mark("rect", { x, y, width, height, fill: c.surface }, path);
   drawLabel(c, text, { x, y, width, height }, path, color, 400, position !== "center");
 }
 

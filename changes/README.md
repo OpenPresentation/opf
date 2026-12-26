@@ -84,6 +84,23 @@ Chart data labels keep their number format in the exported file.
 - The keys never reach a `CHANGELOG.md`. `nativeSlides(root)` in `scripts/changelog-fragments.mjs` returns
   `[{fragment, deck, slide}]` for every unreleased fragment, for the native-app runner.
 
+## Selecting feature tour examples
+
+To demonstrate a feature on openpresentation.org, add an optional line to the fragment’s front matter.
+
+```yaml
+tour: [technical/relationship-charts#1, technical/diagram-families#1]
+```
+
+Each entry selects a slide by its one-based position in a public `examples/<path>.opf.json` file. The first entry
+above selects slide one of `examples/technical/relationship-charts.opf.json`. Check the complete deck before
+choosing a slide. Readers can download the entire example, including speaker notes and hidden slides.
+
+The site uses this list in preference to `native` when it builds the tour after publication. A browser feature
+can have its own examples even when the exported presentation looks the same. Native testing requirements
+stay the same. The list stays out of the changelog. `pnpm check:changes` warns about unavailable or hidden
+selections so authors can fix them before the site reviews coverage.
+
 ## Releasing
 
 The release-prep pull request runs the assembler for each package it releases, then commits the result:

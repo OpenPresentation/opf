@@ -36,7 +36,13 @@ describe('band list (FR-07)', () => {
       const fills = [0, 1, 2, 3].map((neutral) => chartBandFill({ neutral }, colors));
       for (const [k, ratio] of CHART_BAND_NEUTRAL_CONTRASTS.entries()) assert.ok(Math.abs(colorContrast(fills[k], surface) - ratio) < 0.02, `${surface} band ${k}: ${colorContrast(fills[k], surface)}`);
       assert.equal(fills[3], fills[0], 'a fourth band starts again');
-      assert.equal(chartBandFill({ color: 'accent3' }, colors), mixOklab(surface, '#1B9E4B', 0.25));
+      if (surface === '#FFFFFF') assert.equal(chartBandFill({ color: 'accent3' }, colors), mixOklab(surface, '#1B9E4B', 0.25), 'a clear tint is a quarter of the color');
+    }
+  });
+  test('a scheme color keeps 1.5:1 on a dark surface and 1.15:1 on a light one, also when it is the surface color itself (#1527)', () => {
+    for (const [surface, floor] of [['#000000', 1.5], ['#352D2B', 1.5], ['#0B1F3A', 1.5], ['#FFFFFF', 1.15], ['#F2EEE7', 1.15]]) for (const color of ['#8F0F3A', '#1B9E4B', '#D2C829', surface]) {
+      const fill = chartBandFill({ color: 'accent1' }, { surface, text: '#808080', resolve: () => color }), ratio = colorContrast(fill, surface);
+      assert.ok(ratio >= floor - 0.02, `${color} on ${surface}: ${fill} ${ratio.toFixed(3)}:1`);
     }
   });
 });

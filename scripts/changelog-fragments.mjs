@@ -17,6 +17,7 @@
 //   type: added | changed | fixed
 //   packages: [opf]            (only in a repository with several changelogs; see changes/config.json)
 //   drawing: ["layouts:hero"]  (MR-35, gallery fragments only: the existing records that now draw differently or are gone)
+//   tour: [technical/relationship-charts#1]   (optional public example slides for the post-publication feature tour)
 //   native: [coverage-charts#16]   (NT-07, optional: the slides that show the change in the exported file; or `native: none` + `native-reason: ...`)
 //   ---
 //   RR-17 (what and why): the text of one CHANGELOG bullet, without the leading "- ".
@@ -29,7 +30,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const TYPES = ['added', 'changed', 'fixed'];
 const DEFAULT_CONFIG = { default: '', targets: { '': 'CHANGELOG.md' }, codePaths: ['src/'] };
-const KEYS = new Set(['type', 'packages', 'drawing', 'native', 'native-reason']);
+const KEYS = new Set(['type', 'packages', 'drawing', 'native', 'native-reason', 'tour']);
 
 // NT-07: `native: [deck#slide, ...]` names the slides that show the change in the exported file (a qualification deck id or an
 // example path under examples/ without its extension, then a positive whole slide number); `native: none` needs `native-reason`.
@@ -126,10 +127,49 @@ export function parseFragment(name, text, config = DEFAULT_CONFIG) {
       if (new Set(entries).size !== entries.length) fail('duplicate native entry');
     }
   }
+  // Tour selections name public JSON examples directly. They never register native test cases.
+  let tour;
+  if ('tour' in meta) {
+    const entries = flowList(meta.tour);
+    if (!entries?.length) fail('tour must list public example slides such as [technical/relationship-charts#1]');
+    if (new Set(entries).size !== entries.length) fail('duplicate tour entry');
+    tour = entries.map((entry) => {
+      const parts = NATIVE_ENTRY.exec(entry);
+      if (!parts || !Number.isSafeInteger(Number(parts[2])) || parts[1].split('/').some((part) => !part || part === '.' || part === '..') ||
+          parts[1].startsWith('examples/') || parts[1].endsWith('.opf.json')) {
+        fail(`tour entry "${entry}" must be an example path without examples/ or .opf.json followed by #<slide>`);
+      }
+      return { deck: parts[1], slide: Number(parts[2]) };
+    });
+  }
   const body = match[2].replace(/^\s*\n/, '').replace(/\s+$/, '');
   if (!body.trim()) fail('empty entry');
   if (/^\s*[-*]\s/.test(body)) fail('write the entry text without the leading "- "');
-  return { slug: name.replace(/\.md$/, ''), type: meta.type, packages, drawing, native, nativeReason, body };
+  return { slug: name.replace(/\.md$/, ''), type: meta.type, packages, drawing, native, nativeReason, ...(tour && { tour }), body };
+}
+
+// Report stale selections to the author. The site reviews coverage after publication.
+export function tourWarnings(root, fragments) {
+  const warnings = [];
+  const decks = new Map();
+  for (const fragment of fragments) {
+    for (const { deck, slide } of fragment.tour ?? []) {
+      if (!decks.has(deck)) {
+        let slides;
+        try {
+          const base = realpathSync(path.join(root, 'examples'));
+          const file = realpathSync(path.join(base, deck + '.opf.json'));
+          if (file.startsWith(base + path.sep)) slides = JSON.parse(readFileSync(file, 'utf8')).slides;
+        } catch {
+          // A missing or unreadable example cannot supply a public slide.
+        }
+        decks.set(deck, Array.isArray(slides) ? slides : []);
+      }
+      const selected = decks.get(deck)[slide - 1];
+      if (!selected || selected.hidden) warnings.push(`changes/${path.basename(fragment.file)}: tour slide ${deck}#${slide} is unavailable or hidden`);
+    }
+  }
+  return warnings;
 }
 
 // NT-07: the decks a `native` entry may name: the ids of the qualification manifest, or an example path under examples/.
@@ -321,6 +361,7 @@ function main(argv) {
     const fragments = readFragments(root, config);
     const missing = [...missingChangelogs(root, fragments, config), ...unknownNativeDecks(root, fragments)];
     if (missing.length) throw new Error(missing.join('\n'));
+    for (const message of tourWarnings(root, fragments)) console.warn('warning: ' + message);
     console.log(`changes/: ${fragments.length} fragment(s) valid`);
     return 0;
   }

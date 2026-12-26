@@ -2,7 +2,8 @@
 // decides which slides play (hidden ones do not), renders each slide once with the renderer's own SVG output (toSvg:
 // there is no second layout engine) behind a face-level font gate, and synchronizes windows over a BroadcastChannel.
 // Nothing here fetches anything but the font files the host's font root serves.
-import { resolveSlideVariables } from "@openpresentation/opf";
+import { resolveSlideVariables, selectViews, slideAdvance, slideTransition, viewsOf } from "@openpresentation/opf";
+import { playableUrl } from "./live-clips.js";
 import { continuationPages, continueOverfull } from "@openpresentation/opf/pagination";
 import { toSvg } from "./svg.js";
 
@@ -36,6 +37,17 @@ export function parseDeckDocument(input) {
   }
   if (!isObject(value) || !Array.isArray(value.slides)) throw new DeckError("invalid-document", "The deck is not an OPF document: it needs a slides array.");
   return value;
+}
+
+/** The view labels of a slide, those of its blocks included, each once. */
+export function slideViewLabels(slide) {
+  const labels = new Set();
+  const walk = (payload, depth) => {
+    for (const view of viewsOf(payload)) labels.add(view.label);
+    if (depth < 32 && Array.isArray(payload?.blocks)) for (const block of payload.blocks) walk(block, depth + 1);
+  };
+  walk(slide, 0);
+  return [...labels];
 }
 
 /**
@@ -270,7 +282,7 @@ export function createFontGate(fonts) {
  *
  * `fonts` is a browser fonts handle (or nothing: layout then uses estimated widths and the visitor's system sans-serif).
  */
-export function createDeckStore({ document, fonts, renderOptions = {}, date, continuation = true } = {}) {
+export function createDeckStore({ document, fonts, renderOptions = {}, date, continuation = true, baseUrl } = {}) {
   const deck = parseDeckDocument(document);
   const gate = fonts ? createFontGate(fonts) : undefined;
   const cache = new Map();
@@ -294,8 +306,20 @@ export function createDeckStore({ document, fonts, renderOptions = {}, date, con
     } catch { /* a deck the split cannot read draws as written; drawing it reports why */ }
     return plan;
   };
+  // opf#1865: a slide is drawn for a page, so files beside the deck and at https addresses are loaded by the browser. A picture that
+  // did not load (`failed`) is drawn as the placeholder from then on.
+  const failed = new Set();
+  const address = (source, context) => {
+    const own = renderOptions.imageResolver?.(source, context);
+    if (own !== undefined && own !== null) return own;
+    const url = playableUrl(source, baseUrl);
+    return failed.has(url ?? source) ? "" : url;
+  };
+  const catalogs = { catalogs: renderOptions.catalogs ?? [] };
   const options = () => ({
+    live: true,
     ...renderOptions,
+    imageResolver: address,
     // Inline slides use the page's own faces (the registry added them to the document), so only the measurement is passed: nothing is embedded.
     ...(fonts?.textMeasurement ? { fonts: { textMeasurement: fonts.textMeasurement } } : {}),
     ...(renderOptions.date === undefined && date !== undefined ? { date } : {}),
@@ -322,15 +346,16 @@ export function createDeckStore({ document, fonts, renderOptions = {}, date, con
      * The renderer's SVG for the slide at a document index (after `ready()`), on its 0-based `page`. Rendered once. A continued
      * deck draws every slide from the export's deck, so each page, and its slide number, is the page the PDF and the PPTX draw.
      */
-    svg(index, page = 0) {
+    svg(index, page = 0, view) {
       const split = continued();
       const pages = split?.pages[index];
       const at = pages ? Math.min(Math.max(Math.trunc(Number(page) || 0), 0), pages.length - 1) : 0;
-      const key = `${index}:${at}`;
+      const key = view === undefined ? `${index}:${at}` : `${index}:${at}:${view}`;
       let svg = cache.get(key);
       if (svg === undefined) {
         try {
-          svg = split && pages ? toSvg(split.presentation, pages[at] + 1, { ...options(), validate: !validated }) : toSvg(deck, index + 1, { ...options(), validate: !validated });
+          const shown = (presentation) => (view === undefined ? presentation : selectViews(presentation, { view }));
+          svg = split && pages ? toSvg(shown(split.presentation), pages[at] + 1, { ...options(), validate: !validated }) : toSvg(shown(deck), index + 1, { ...options(), validate: !validated });
         } catch (cause) {
           if (cause instanceof DeckError) throw cause;
           // A document the schema rejects says where: the first finding's path and message.
@@ -344,6 +369,18 @@ export function createDeckStore({ document, fonts, renderOptions = {}, date, con
       return svg;
     },
     info(index) { return slideInfo(deck, index); },
+    baseUrl,
+    /** The labels a viewer can switch between on a slide, in source order; empty when it has no `views`. The first is shown first. */
+    views(index) { return slideViewLabels(deck.slides[index]); },
+    /** When the slide moves on and how it arrives (core `slideAdvance`, `slideTransition`), from the slide, its layout record, the deck or the theme. */
+    advance(index) { return slideAdvance(deck, index, catalogs); },
+    transition(index) { return slideTransition(deck, index, catalogs); },
+    /** A picture's address did not load: draw its placeholder instead. Returns whether that is news. */
+    fail(url) {
+      if (!url || /^data:/i.test(url) || failed.has(url)) return false;
+      failed.add(url); cache.clear();
+      return true;
+    },
     /** Forget every drawn slide and the continuation (after the fonts or options change). */
     invalidate() { cache.clear(); plan = undefined; },
   };
@@ -379,24 +416,27 @@ export function stateWins(remote, local) {
 
 /**
  * A BroadcastChannel carrying the one thing windows share: which slide is showing and whether the screen is blanked.
- * Messages are `{ v, type: "state" | "hello", from, rev, index, page, blank, reply? }`. A window ignores its own messages and keeps
+ * Messages are `{ v, type: "state" | "hello" | "tool", from, rev, index, page, blank, view?, reply? }` (`view`: the label a viewer switched to). A window ignores its own messages and keeps
  * a state only when it wins (`stateWins`); a new window says hello and the others answer with their state (`reply`), which
  * the newcomer takes. Malformed or foreign messages are ignored. Without BroadcastChannel it does nothing (`active` is false).
  */
-export function createSync({ name, id, onState, BroadcastChannelImpl = globalThis.BroadcastChannel, getState }) {
-  if (typeof BroadcastChannelImpl !== "function" || !name) return { active: false, post() {}, hello() {}, close() {} };
+export function createSync({ name, id, onState, onTool = () => {}, onHello = () => {}, BroadcastChannelImpl = globalThis.BroadcastChannel, getState }) {
+  if (typeof BroadcastChannelImpl !== "function" || !name) return { active: false, post() {}, tool() {}, hello() {}, close() {} };
   const channel = new BroadcastChannelImpl(name);
   // LH-99: `page` (0-based) is the page of a slide the export continues; a message without one (an older window) means the first.
-  const send = (state, reply) => channel.postMessage({ v: SYNC_VERSION, type: "state", from: id, rev: state.rev, index: state.index, page: state.page ?? 0, blank: state.blank, ...(reply ? { reply: true } : {}) });
+  const send = (state, reply) => channel.postMessage({ v: SYNC_VERSION, type: "state", from: id, rev: state.rev, index: state.index, page: state.page ?? 0, blank: state.blank, ...(state.shown !== undefined ? { view: state.shown } : {}), ...(reply ? { reply: true } : {}) });
   channel.onmessage = (event) => {
     const message = event.data;
     if (!isObject(message) || message.v !== SYNC_VERSION || message.from === id) return;
-    if (message.type === "state" && Number.isInteger(message.index) && Number.isInteger(message.rev) && ["none", "black", "white"].includes(message.blank)) onState({ index: message.index, page: Number.isInteger(message.page) && message.page >= 0 ? message.page : 0, blank: message.blank, rev: message.rev, from: String(message.from), reply: message.reply === true });
-    else if (message.type === "hello") { const state = getState?.(); if (state) send(state, true); }
+    if (message.type === "state" && Number.isInteger(message.index) && Number.isInteger(message.rev) && ["none", "black", "white"].includes(message.blank)) onState({ index: message.index, ...(typeof message.view === "string" ? { shown: message.view } : {}), page: Number.isInteger(message.page) && message.page >= 0 ? message.page : 0, blank: message.blank, rev: message.rev, from: String(message.from), reply: message.reply === true });
+    else if (message.type === "hello") { const state = getState?.(); if (state) send(state, true); onHello(); }
+    // What a presenter draws over the slide (slide-tools.js checks its shape).
+    else if (message.type === "tool" && isObject(message.draw)) onTool(message.draw);
   };
   return {
     active: true,
     post: (state) => send(state, false),
+    tool(draw) { channel.postMessage({ v: SYNC_VERSION, type: "tool", from: id, draw }); },
     hello() { channel.postMessage({ v: SYNC_VERSION, type: "hello", from: id }); },
     close() { channel.onmessage = null; channel.close(); },
   };

@@ -41,10 +41,10 @@ as it is go straight to a pull request ([CONTRIBUTING.md](../CONTRIBUTING.md)).
    it is additive or breaking, and the alternatives, including why `extensions` or a catalog record is not enough. Every
    proposer uses this path, the steward's and the sponsors' products included.
 2. **Review.** Maintainers label the issue `schema-change` and additive or breaking. Anyone may comment. A breaking
-   change stays open for comment for at least 14 days; an additive one for at least 7. A security fix may be shortened
-   (see [Security](#security)).
-3. **Decide.** The format lead approves or declines on the issue, with the reason. Only an approval on the issue counts;
-   a discussion elsewhere is recorded there first.
+   change stays open for comment for at least 14 days; an additive one for at least 7. The format lead may shorten or
+   skip that time. A security fix may be shortened too (see [Security](#security)).
+3. **Decide.** The format lead approves or declines, on the issue or directly to a maintainer. A decision given
+   elsewhere counts, and the pull request or the issue names it, with the reason and any comment time that was skipped.
 4. **Ship.** One pull request carries the schema change, the reference docs, the examples, a `changes/` fragment, a note
    under `docs/migrations/` when it breaks documents, and conformance cases for any new rule. It merges when the
    `verify` check is green and is released with the next release.

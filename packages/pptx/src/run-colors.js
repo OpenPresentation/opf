@@ -15,6 +15,7 @@
 //    theme slot ('accent2', 'dark1', 'hyperlink'), restored when the document's color scheme holds that exact color for
 //    the slot. The exporter writes schemeClr only where the theme holds the color, so this is the same convention.
 
+import {isNamedColor} from '@openpresentation/opf/composition';
 import {ROOT_PAYLOAD_FIELDS} from './content-topology.js';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -129,6 +130,11 @@ function scalarTargets(slide, index, proof, report) {
   return result;
 }
 
+// A named color of the scheme is written lighter or darker where the fill under the text needs it (textColorContext). The file does not say
+// which fill that was, so a stored name is also matched against the values it takes on every shade of gray: only the ground's luminance counts.
+const GROUNDS = Array.from({length: 256}, (_, level) => '#' + level.toString(16).padStart(2, '0').toUpperCase().repeat(3));
+const drawnOnSomeGround = (resolve, slide, name, hex) => isNamedColor(name) && GROUNDS.some(ground => resolve(slide, name, ground)?.toUpperCase() === hex);
+
 export function restoreRunColors(slides, info, resolve, report) {
   slides.forEach((slide, index) => {
     const tag = info[index];
@@ -140,7 +146,7 @@ export function restoreRunColors(slides, info, resolve, report) {
       if(protectedValues.has(run)&&!currentNative)return;
       const current = run.color ?? run._opfInherited;
       const hex = typeof current === 'string' && /^#[0-9a-f]{6}$/i.test(current) ? current.toUpperCase() : undefined;
-      if (hex && resolve(slide, name)?.toUpperCase() === hex) run.color = name;
+      if (hex && (resolve(slide, name)?.toUpperCase() === hex || !currentNative && drawnOnSomeGround(resolve, slide, name, hex))) run.color = name;
     };
     if (tag?.record?.colors) {
       const {n, at} = tag.record.colors;

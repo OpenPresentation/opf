@@ -129,7 +129,7 @@ assert.ok(texts((await imported(appendedBullet)).value).includes('ADDED_ITEM'));
 const mixedBullet = editBody(bullets.bytes, shape => shape.replace('</p:txBody>', '<a:p><a:pPr><a:buNone/></a:pPr><a:r><a:t>PLAIN_AFTER_LIST</a:t></a:r><a:endParaRPr/></a:p></p:txBody>'));
 const mixedImport = await imported(mixedBullet);
 assert.ok(texts(mixedImport.value).includes('PLAIN_AFTER_LIST'));
-assert.ok(mixedImport.diagnostics.some(diagnostic => diagnostic.code === 'mixed-body-paragraphs'));
+assert.equal(mixedImport.value.slides[0].blocks[0].items.at(-1).bullet, 'none');
 
 for (const provenance of ['full', 'references-only', false]) {
   const source = deck({title: 'Anchor title', text: [{text: 'ORIGINAL_BODY', fontSize: 26}]});

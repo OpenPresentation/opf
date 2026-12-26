@@ -227,7 +227,7 @@ describe("convert with an output path", () => {
     await fails(opf.convert(path.join(dir, "notes.txt"), path.join(dir, "x.pdf")), opf.OPFApiError, "invalid-option");
     await fails(opf.convert(path.join(dir, "deck.md"), path.join(dir, "x.pdf")), opf.OPFApiError, "invalid-option");
     const output = await fails(opf.convert(path.join(dir, "deck.opf.json"), path.join(dir, "x.docx")), opf.OPFApiError, "invalid-option");
-    assert.match(output.message, /\.pdf, \.pptx, \.png, \.svg, \.zip, \.opf\.md, \.yaml, \.yml or \.json/);
+    assert.match(output.message, /\.pdf, \.pptx, \.png, \.svg, \.html, \.mp4, \.zip, \.opf\.md, \.yaml, \.yml or \.json/);
     await fails(opf.convert(path.join(dir, "deck.opf.json"), path.join(dir, "x.md")), opf.OPFApiError, "invalid-option");
     const missing = await fails(opf.convert(path.join(dir, "absent.opf.json"), path.join(dir, "x.pdf")), opf.OPFApiError, "input-not-found");
     assert.equal(missing.details.path, path.join(dir, "absent.opf.json"));

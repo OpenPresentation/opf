@@ -1,0 +1,17 @@
+{
+  "deck": "technical/decoration.opf.json",
+  "entries": {
+    "technical/decoration.opf.json#0": {
+      "sha256": "90ecb32edcd99d1ef7ec71ae2b6b88a984a17741c6a49590d43e262f49667266"
+    },
+    "technical/decoration.opf.json#1": {
+      "sha256": "0d3df2e031361d24cdc560ef41ca7ff1efe1385539d7e4087db8abcf4cd89860"
+    },
+    "technical/decoration.opf.json#2": {
+      "sha256": "7dc06fc8a157a0797767b0337c9bd95d9b22ba4a949ebfcd2c5d11db6cbec65f"
+    },
+    "technical/decoration.opf.json#3": {
+      "sha256": "b71495ef3ffd316609957c19cd13973d39e15e1745a095d5af13168b135c0b14"
+    }
+  }
+}

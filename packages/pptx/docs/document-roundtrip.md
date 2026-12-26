@@ -59,6 +59,7 @@ Only values the document states are stored; engine defaults are not. In `'full'`
 | slide `layoutRecord`: `{group, id, source?, record}`, the embedded record for the slide's `layout` (FF-29) | yes | yes, unless the record names an image, file or URL | |
 | slide `content`: the content topology (groups, regions, root form, block ids and extensions, group composition, leaf boxes; below) | yes | no | |
 | slide `entryIds` (OPF 0.37): the ids of list items, bullets, timeline events and table rows, with a fingerprint of each entry (never its words); absent when no entry has an id | yes | no | restored only while the entry is still recognizable, see below |
+| slide `undrawnIcons` (OPF 0.39): the icon references the export could not draw, by block | yes | no | restored only while the block is still recognizable, see below |
 | the whole `assets` registry (referenced or not), one field per asset id | yes | no | |
 | embedded `catalogs` records referenced by the stored values, in their groups, and every group declaration | yes | yes | |
 | native evidence (hashes and theme values, below) | yes | yes | |
@@ -222,6 +223,20 @@ Import restores an id only while the entry it belongs to is still recognizable, 
 Older importers (measured with the released 0.36.0 importer on an export of a deck with ids on items, bullets, events and rows): it ignores `entryIds` (its slide-record validation has no allowlist for unknown top-level keys, and `entryIds` is not in the `supplement` section that throws on one) and restores everything else; the lists, bullets, timeline and table come back as authored, without ids, with no finding. The table needed one thing: the authored table in the table-data record (`OPF_DATA_V1`) is stored with ARRAY rows even where the document wrote `{ id, cells }`, because the 0.36.0 table schema has no row object and rejects the record as `invalid-data-provenance` (the table then falls back to styled native cells). Import puts the row objects back from `entryIds`. `test/fr-02-item-ids.mjs` pins both.
 
 A native PowerPoint save test (the supervisor's pass) edits a saved export: change an item's text (the id stays), delete a row (one id lost, one finding), add a row (no id lost).
+
+### Icons the export does not draw (OPF 0.39)
+
+An icon whose set is not registered, whose name is unknown or whose block has no room for it has no shape in the file. `toPptx` reports an icon that does not resolve through `onDiagnostic` (`icon-unknown`, `icon-invalid` or `icon-unloaded`, at the icon's path), as composition reports one with no room (`icon-dropped`). In `full` mode the slide record stores both kinds as `undrawnIcons`:
+
+```
+undrawnIcons = [[path, field, fingerprints, icons], ...]
+  path          the payload relative to the slide, as in entryIds
+  field         "icon" (the payload's own icon) | "metric" | "items"
+  fingerprints  one hash per list item, as in entryIds; empty for "icon" and "metric"
+  icons         one per list item, in order: the icon as authored, or null; one icon for "icon" and "metric"
+```
+
+Import gives the icons back under the rules of the entry ids; one finding, `icons-not-restored`, counts those whose entry or block is gone. A deck whose icons are all drawn stores nothing.
 
 ### Table color scale (OPF 0.37, FR-07)
 

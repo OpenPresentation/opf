@@ -148,8 +148,8 @@ function combinedPlan(types, options) {
 }
 
 /** The bytes of a plan's chart part and of its workbook; `mtime` dates the workbook's files. */
-export function chartParts(plan, {mtime} = {}) {
-  const sheets = Object.fromEntries(Object.entries(chartWorkbookParts(plan.series, isXY(plan.groups[0].type) ? plan.groups[0].type : 'category')).map(([path, xml]) => [path, strToU8(xml)]));
+export function chartParts(plan, {mtime, author, timestamp} = {}) {
+  const sheets = Object.fromEntries(Object.entries(chartWorkbookParts(plan.series, isXY(plan.groups[0].type) ? plan.groups[0].type : 'category', {author, timestamp})).map(([path, xml]) => [path, strToU8(xml)]));
   return {chart: strToU8(chartXml(plan)), workbook: zipSync(sheets, {level: 0, ...(mtime ? {mtime} : {})})};
 }
 

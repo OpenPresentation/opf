@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { OPFApiError } from "../api-errors.js";
+import type { VideoModule, WebPageModule } from "./web-page.js";
 
 export const RENDER_PACKAGE = "@openpresentation/opf-render";
 export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
@@ -72,6 +73,8 @@ export interface FontsHandle extends RenderFonts {
 	useBundledFonts: false;
 	loadSystemFonts: false;
 	registry: FontRegistry;
+	/** The font subsetter, where its optional package is installed. */
+	subsets?: unknown;
 	/** Present on current handles; prepare newly used faces after document edits or pagination. */
 	ensure?(presentation: unknown, options?: Record<string, unknown>): Promise<unknown>;
 	/** `licenseClass` is the requested family's row in the font policy (`proprietary-standard`, `open`), when it has one. */
@@ -250,6 +253,20 @@ export function missingPeerFrom(error: unknown): OPFApiError | undefined {
 export interface Renderer {
 	render: Peer<RenderModule>;
 	fonts: FontsNodeModule;
+}
+
+/** opf#1865: the web page writer, a file of the renderer that loads only for `html`. */
+export async function loadWebPage(): Promise<WebPageModule> {
+	const page = await loadPeer<WebPageModule>(RENDER_PACKAGE, "/web-page");
+	requireFeature(page, ["toWebPage"]);
+	return page.module;
+}
+
+/** opf#1865: the video recorder, loaded only for `mp4`. */
+export async function loadVideo(): Promise<VideoModule> {
+	const video = await loadPeer<VideoModule>(RENDER_PACKAGE, "/video-node");
+	requireFeature(video, ["toVideo"]);
+	return video.module;
 }
 
 export async function loadRenderer(): Promise<Renderer> {

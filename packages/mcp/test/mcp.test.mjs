@@ -644,7 +644,10 @@ describe("the bundled sources", () => {
 		// 1,686,303 (+2,910), under the limit, which stays.
 		// 2026-12-19 (0.38.0 batch 3, vetoable): the documentation of the cleanup A and B key forms, the placement page, row alignment, the layout
 		// type and the header and footer style measure 1,740,637 exact bytes, over 1,734,000; back to 3% above, rounded up to 1,000 bytes: 1,793,000.
-		assert.ok(bytes < 1_793_000, `${bytes} bytes of documentation`);
+		// Reviewed for playback (#1865) on 2026-12-25 (vetoable), after the merge with origin/main f162a443d: clips, views, slide timing and
+		// transitions, asset downloads and the web page and video exports document new parts of the format and tools, and the tree measures
+		// 1,794,527 exact bytes, over 1,793,000; back to 3% above, rounded up to 1,000 bytes: 1,849,000.
+		assert.ok(bytes < 1_849_000, `${bytes} bytes of documentation`);
 	});
 });
 

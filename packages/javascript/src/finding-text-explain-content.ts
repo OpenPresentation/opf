@@ -103,6 +103,26 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Dashboard", embed: "https://app.example.com/dashboards/revenue?api_key=abc123" },
     { title: "Dashboard", embed: "https://app.example.com/dashboards/revenue" },
   ),
+  "opf/view-label-duplicate": ex(
+    "Give each view a label of its own: it is the name on the view switch, and how an export selects the view.",
+    { title: "Camera", views: [{ label: "View", image: { src: "./camera.png", alt: "The camera" } }, { label: "View", image: { src: "./diagram.png", alt: "Its field of view" } }] },
+    { title: "Camera", views: [{ label: "Photo", image: { src: "./camera.png", alt: "The camera" } }, { label: "Diagram", image: { src: "./diagram.png", alt: "Its field of view" } }] },
+  ),
+  "opf/video-trim-order": ex(
+    "Set `trim.to` after `trim.from` (both are seconds of the original clip), or remove `trim` to play the whole clip.",
+    { title: "Demo", video: { src: "./demo.mp4", title: "Demo", trim: { from: 8, to: 3 } } },
+    { title: "Demo", video: { src: "./demo.mp4", title: "Demo", trim: { from: 3, to: 8 } } },
+  ),
+  "opf/video-data-uri": ex(
+    "Save the clip as a file beside the document, or give its https address. Pictures may stay in the document as data URIs; a clip is not played from one.",
+    { title: "Demo", video: { src: "data:video/mp4;base64,AAAA", title: "Demo" } },
+    { title: "Demo", video: { src: "./demo.mp4", title: "Demo" } },
+  ),
+  "opf/slide-timing": ex(
+    "Set `design.advance.after` to a number of seconds, or to `\"video\"` on a slide whose first clip does not loop. To wait for the presenter instead, set `on` to `\"click\"`.",
+    { slides: [{ title: "Results", text: "Revenue grew.", design: { advance: "time" } }] },
+    { slides: [{ title: "Results", text: "Revenue grew.", design: { advance: { on: "time", after: 6 } } }] },
+  ),
   "opf/chart-highlight-adapted": ex(
     "Name a series the chart plots in `highlight`, or remove the entry. A column that is the category or X column, or that the mapping leaves out, highlights nothing.",
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS }, highlight: { series: ["Quarter"] } } },

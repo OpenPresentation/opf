@@ -107,7 +107,7 @@ const layoutRules: ValidationRule[] = [
 						context.report(unresolvedRule, { path, slide, message: diagnostic.message, help: 'Remove the surface, or move the block out of the emphasis region (its region pin) if it needs a surface of its own.' });
 					// FR-07, part 3: a gauge its region cannot hold, drawn as a plain metric: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'metric-gauge-dropped') continue;
-					// RR-105: a timeline period shorter than its marker (geometry, not overflow).
+					// RR-105: a timeline period too short to draw (geometry, not overflow).
 					else if (diagnostic.code === 'timeline-period-short')
 						context.report(timelinePeriodShortRule, { path, slide, message: diagnostic.message, help: 'Give the timeline more room, or make its shortest period longer relative to the others.' });
 					else if (Object.hasOwn(REGION_RULES, diagnostic.code)) {
@@ -336,7 +336,7 @@ const contentRules: ValidationRule[] = [
 				if (slide.slide.layout === 'blank') continue;
 				const has = (value: unknown) => value !== undefined && value !== null && !(typeof value === 'string' && value.trim() === '') && !(Array.isArray(value) && value.length === 0);
 				const hasText = slide.texts.some((tv) => plainText(tv.value).trim() !== '');
-				const hasObject = slidePayloads(slide.slide, slide.path).some((p) => ['image', 'video', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram'].some((field) => has(p.node[field])));
+				const hasObject = slidePayloads(slide.slide, slide.path).some((p) => ['image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram'].some((field) => has(p.node[field])));
 				const hasBackgroundImage = imageBackground(rec(slide.slide.design).background) !== undefined;
 				if (hasText || hasObject || hasBackgroundImage) continue;
 				context.report(emptySlideRule, { path: slide.path, slide, message: `Slide ${slide.index + 1} has no title and no content.`, help: 'Add content, delete the slide, or give it the blank layout if it is intentionally empty.' });

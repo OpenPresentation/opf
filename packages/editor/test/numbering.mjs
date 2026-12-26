@@ -10,6 +10,7 @@ import {
   listPayloadAt,
   numberingState,
   numberingValue,
+  setEntryBullet,
   setEntryStart,
   setNumbering,
 } from "../dist/numbering.js";
@@ -144,6 +145,22 @@ for (const bad of [[], [{ style: "greek" }], [{ suffix: "colon" }], [{ start: 0 
   assert.throws(() => setNumbering(editor, "slides.0.items", { start: 32766 }), (error) => error.code === "invalid-opf-edit");
   setNumbering(editor, "slides.0.items", { start: 32765 });
   assert.equal(editor.validation.valid, true);
+}
+
+// An entry without its bullet or number.
+{
+  const editor = createEditorSession({ slides: [{ items: ["Lead", { text: "Nested", level: 1, start: 3 }, "Two"], numbering: "arabic" }] });
+  const items = () => editor.presentation.slides[0].items;
+  setEntryBullet(editor, "slides.0.items.0", false);
+  setEntryBullet(editor, "slides.0.items.1", false);
+  assert.deepEqual(items(), [{ text: "Lead", bullet: "none" }, { text: "Nested", level: 1, bullet: "none" }, "Two"]);
+  assert.deepEqual(numberingState(editor.presentation, "slides.0.items.0").entry, { index: 0, start: undefined, plain: true, marker: undefined });
+  assert.deepEqual(numberingState(editor.presentation, "slides.0.items.2").markers.map((marker) => marker.text), ["1."]);
+  assert.deepEqual(setEntryBullet(editor, "slides.0.items.0", false).patches, []);
+  setEntryBullet(editor, "slides.0.items.0", true);
+  setEntryBullet(editor, "slides.0.items.1", true);
+  assert.deepEqual(items(), ["Lead", { text: "Nested", level: 1 }, "Two"]);
+  assert.throws(() => setEntryBullet(editor, "slides.0.items", false), (error) => error.code === "not-an-entry");
 }
 
 console.log("Numbering model passed: lists found in roots, regions, blocks and groups, state and markers, the shortest value, number / change / restart / turn off as one undoable validated edit each.");

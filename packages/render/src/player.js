@@ -1,16 +1,23 @@
 // RR-28: the slideshow player. `present()` takes a deck over the screen (full-screen, keyboard and swipe driven) and can open a
 // speaker view in a second window with the current and next slide, plain-text notes, a timer and the clock. Every window
 // shows the renderer's own SVG; windows of one deck follow each other over a BroadcastChannel (same origin). Hidden
-// slides are skipped. No transitions or builds (deferred, opf#250) and no rich notes (opf#251): notes are plain text.
+// slides are skipped. The audience window plays the slides' clips, timers and transitions (opf#1865); the speaker view only follows.
+// No builds and no rich notes (opf#251): notes are plain text.
 import {
   DeckError, counterText, createCursor, createDeckStore, createSync, createTimer, deckChannelName, formatDuration, localIsoDate, newSurfaceId,
   linkAt, parseDeckDocument, plainText, presentableIndexes, prepareSlideSvg, sanitizeSvgTree, slideIndexById, slideLabel, stateWins, svgDimensions,
 } from "./deck-runtime.js";
 import { loadPreviewFonts } from "./preview-fonts.js";
 import { mountLiveEmbeds } from "./live-embeds.js";
+import { mountLiveClips } from "./live-clips.js";
+import { createSlideClock } from "./slide-clock.js";
+import { mountSlideTools } from "./slide-tools.js";
+import { clipLength } from "@openpresentation/opf";
 
 export { DeckError } from "./deck-runtime.js";
 
+// A touch that moves at most this far (CSS pixels), for at most this long, is a tap; a click this soon after one is the same touch.
+const TAP_SLOP = 10, TAP_MAX_MS = 600, CLICK_GUARD_MS = 450;
 const AUDIENCE_CSS = `
 :host { all: initial; color-scheme: inherit; }
 * { box-sizing: border-box; }
@@ -24,11 +31,32 @@ const AUDIENCE_CSS = `
 .blank[hidden] { display: none; }
 .blank.black { background: #000; }
 .blank.white { background: #fff; }
-.hud { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgb(0 0 0 / 0.7)); }
-.hud button { font: inherit; color: #fff; background: rgb(255 255 255 / 0.16); border: 1px solid rgb(255 255 255 / 0.5); border-radius: 6px; min-width: 40px; min-height: 40px; padding: 4px 12px; cursor: pointer; }
-.hud button:hover { background: rgb(255 255 255 / 0.3); }
-.hud button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hud { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 2px; width: max-content; max-width: calc(100% - 16px); padding: 4px; border-radius: 14px; background: rgb(20 22 26 / 0.88); border: 1px solid rgb(255 255 255 / 0.22); box-shadow: 0 6px 24px rgb(0 0 0 / 0.45); overflow: hidden; }
+.hud button, .overview button.close { display: inline-grid; place-items: center; font: inherit; font-size: 14px; color: #fff; background: transparent; border: 0; border-radius: 10px; min-width: 44px; min-height: 44px; padding: 0 10px; cursor: pointer; flex: none; }
+.hud button[hidden], .hud [hidden] { display: none; }
+.hud button svg, .overview button.close svg { width: 20px; height: 20px; display: block; }
+.hud button:hover, .overview button.close:hover { background: rgb(255 255 255 / 0.16); }
+.hud button:focus-visible, .overview button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .hud button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.hud button[aria-pressed="true"] { background: #fff; color: #14161a; }
+.hud .rule { flex: none; width: 1px; height: 24px; margin: 0 4px; background: rgb(255 255 255 / 0.25); }
+.hud .views { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.hud .views button { white-space: nowrap; padding: 0 12px; }
+.hud .time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #8ab4ff; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); }
+.overview { position: absolute; inset: 0; background: #14161a; display: flex; flex-direction: column; touch-action: auto; }
+.overview[hidden] { display: none; }
+.overview header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; }
+.overview h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.overview .grid { flex: 1; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 42vw), 1fr)); gap: 16px; align-content: start; padding: 8px 20px 24px; touch-action: pan-y; }
+.overview .grid button { font: inherit; text-align: start; color: #e8eaed; background: transparent; border: 0; padding: 6px; border-radius: 10px; cursor: pointer; min-width: 0; }
+.overview .grid button:hover { background: rgb(255 255 255 / 0.1); }
+.overview .grid button[aria-current="true"] { background: #fff; color: #14161a; }
+.overview .thumb { display: block; position: relative; aspect-ratio: var(--ratio, 16 / 9); background: #2a2e34; border-radius: 6px; overflow: hidden; }
+.overview .thumb svg { display: block; width: 100%; height: 100%; }
+.overview .name { display: block; margin-top: 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .hud .wide { display: none !important; } .hud .counter { min-width: 0; padding: 0 6px; } .hud { flex-wrap: wrap; } .hud .views { order: -1; flex: 1 0 100%; justify-content: center; } }
+.leaving { position: absolute; inset: 0; pointer-events: none; }
+.leaving svg.opf-slide { display: block; width: 100%; height: 100%; }
 .hud .counter { min-width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
 .player.idle .hud:not(:focus-within) { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .hud { transition: opacity 200ms; } }
@@ -37,8 +65,13 @@ const AUDIENCE_CSS = `
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
 @media (forced-colors: active) {
-  .hud button { border-color: ButtonText; }
-  .hud button:focus-visible { outline-color: Highlight; }
+  .hud { gap: 10px; padding: 8px; }
+  .hud .views { gap: 10px; padding: 6px; }
+  .hud button, .overview button.close, .overview .grid button { border: 1px solid ButtonText; }
+  .hud button:focus-visible, .overview button:focus-visible { outline-color: Highlight; outline-offset: 2px; }
+  .hud button[aria-pressed="true"], .overview .grid button[aria-current="true"] { background: Highlight; color: HighlightText; }
+  .hud .rule { background: ButtonText; }
+  .hud .time { background: Highlight; }
   .hud button[aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
 }
 `;
@@ -89,6 +122,16 @@ function drawInto(host, svg, doc, { aria } = {}) {
   return svgDimensions(svg);
 }
 
+/** The show's styles for an element of the page, nested under it so they touch nothing else. Once for each document or shadow root. */
+const shellStyles = new WeakSet();
+function adoptShellStyles(win, doc, shell) {
+  const scope = shell.getRootNode();
+  shell.setAttribute("data-opf-show", "");
+  if (shellStyles.has(scope)) return;
+  shellStyles.add(scope);
+  adoptStyles(win, doc, scope, `[data-opf-show] {${AUDIENCE_CSS}\n.player.inside { position: absolute; z-index: auto; }\nbutton { margin: 0; box-shadow: none; text-transform: none; letter-spacing: normal; }\n}`);
+}
+
 /** Adopt a stylesheet (not subject to a page's style-src for inline styles); a <style> element where that is unavailable. */
 function adoptStyles(win, doc, node, css) {
   try {
@@ -111,6 +154,20 @@ function makeElement(doc) {
   };
 }
 
+/** The icons of the controls, drawn on a 24 by 24 grid. */
+const ICONS = {
+  previous: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", play: "M8 5l11 7-11 7z", pause: "M8 5v14M16 5v14", overview: "M4 5h6v6H4zM14 5h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  laser: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21", pen: "M4 20l1-4L16.5 4.5l3 3L8 19z", erase: "M8.5 19L4 14.5 14 4.5l6 6L11.5 19zM8.5 19H20",
+  speaker: "M3 5h18v11H3zM8 20h8M12 16v4", fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", exit: "M6 6l12 12M18 6L6 18",
+};
+function icon(doc, name) {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg"), path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+  for (const [key, value] of [["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]]) svg.setAttribute(key, value);
+  path.setAttribute("d", ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
 /** The keys both windows understand. Returns an action, or undefined when the key is not ours. */
 function keyAction(event, buffer) {
   if (event.ctrlKey || event.altKey || event.metaKey) return undefined;
@@ -131,6 +188,12 @@ function keyAction(event, buffer) {
     case "w": case "W": case ",": return { type: "blank", mode: "white" };
     case "s": case "S": return { type: "speaker" };
     case "f": case "F": return { type: "fullscreen" };
+    case "k": case "K": return { type: "playback" };
+    case "v": case "V": return { type: "view" };
+    case "o": case "O": return { type: "overview" };
+    case "l": case "L": return { type: "tool", tool: "laser" };
+    case "d": case "D": return { type: "tool", tool: "pen" };
+    case "e": case "E": return { type: "erase-ink" };
     default: return undefined;
   }
 }
@@ -143,6 +206,8 @@ class Surface {
   constructor({ role, doc, win, store, cursor, session, view, channelName }) {
     Object.assign(this, { role, doc, win, store, cursor, session, view });
     this.blank = "none";
+    // opf#1865: the label of the view a viewer switched to on this slide; undefined shows the first.
+    this.shown = undefined;
     this.digits = "";
     this.id = newSurfaceId();
     // The revision of the state this window shows (-1: nothing has been agreed yet) and whether it still waits for an answer to its hello.
@@ -152,6 +217,8 @@ class Surface {
     this.sync = createSync({
       name: channelName, id: this.id, BroadcastChannelImpl: session.win.BroadcastChannel,
       onState: (state) => this.receive(state),
+      onTool: (draw) => this.view.tools?.receive(draw),
+      onHello: () => { for (const draw of this.view.tools?.snapshot() ?? []) this.sync.tool(draw); },
       getState: () => this.state(),
     });
     this.keydown = (event) => this.onKey(event);
@@ -159,7 +226,7 @@ class Surface {
   }
 
   // LH-99: the page of a slide the export continues travels with the slide, so every window shows the same step.
-  state() { return { index: this.cursor.index, page: this.cursor.page, blank: this.blank, rev: this.rev }; }
+  state() { return { index: this.cursor.index, page: this.cursor.page, blank: this.blank, shown: this.shown, rev: this.rev }; }
 
   /** Say hello: the other windows of the show answer with where it is, and this window takes the first answer. */
   join() { this.joining = true; this.sync.hello(); }
@@ -173,16 +240,37 @@ class Surface {
     this.apply(state, { broadcast: false });
   }
 
+  /**
+   * The slides this window steps through while the slide at `index` shows. A hidden slide is reached only by a link to it, as in PowerPoint:
+   * it stands in its place among the others while it shows, and leaves again with the next move.
+   */
+  include(index) {
+    this.presented ??= this.cursor.sequence;
+    const { cursor, presented, store } = this;
+    const wanted = presented.includes(index) ? presented : [...presented, index].sort((a, b) => a - b);
+    if (cursor.total === wanted.length && cursor.sequence.every((value, at) => value === wanted[at])) return;
+    const page = cursor.page, at = wanted.indexOf(cursor.index);
+    this.cursor = createCursor(wanted, at < 0 ? Math.max(0, wanted.findIndex((value) => value > cursor.index) - 1) : at, { pagesOf: (value) => store.pages(value) });
+    this.cursor.set(this.cursor.position, page);
+  }
   /** Move to a state. `broadcast` is false for a state that came from another window. */
-  apply({ index, page, blank }, { broadcast = true } = {}) {
-    const moved = index !== undefined ? this.cursor.gotoIndex(index, page ?? 0) : false;
+  apply({ index, page, blank, shown }, { broadcast = true } = {}) {
+    const before = { index: this.cursor.index, page: this.cursor.page };
+    if (index !== undefined && this.store.document.slides[index]) this.include(index);
+    if (index !== undefined) this.cursor.gotoIndex(index, page ?? 0);
+    const moved = this.cursor.index !== before.index || this.cursor.page !== before.page;
     const blankChanged = blank !== undefined && blank !== this.blank;
     if (blankChanged) this.blank = blank;
-    if (!moved && !blankChanged) return false;
+    // A move opens the slide on its first view, unless the window that moved says which one it shows.
+    const wanted = index === undefined && !moved ? (shown ?? this.shown) : shown;
+    const viewChanged = wanted !== this.shown && !(moved && wanted === undefined);
+    this.shown = wanted;
+    if (!moved && !blankChanged && !viewChanged) return false;
     if (broadcast) { this.rev += 1; this.joining = false; }
     if (moved) this.setDigits("");
-    this.view.render(this);
-    this.session.notify(this, { moved, blankChanged });
+    const forward = moved && this.cursor.index > before.index;
+    this.view.render(this, { moved, forward, viewChanged });
+    this.session.notify(this, { moved, blankChanged, viewChanged });
     if (broadcast) {
       this.sync.post(this.state());
       // Without BroadcastChannel the windows of one show still follow each other directly.
@@ -205,14 +293,26 @@ class Surface {
   first() { return this.navigate(0); }
   last() { const position = this.cursor.total - 1; return this.navigate(position, this.store.pages(this.cursor.sequence[position]) - 1); }
   goto(number) { return this.navigate(number - 1); }
+  /** opf#1865: show the view with this label, or the next one. Returns whether the slide has another view to show. */
+  setView(label) {
+    const labels = this.store.views(this.cursor.index);
+    if (labels.length < 2) return false;
+    const next = label ?? labels[(labels.indexOf(this.shown ?? labels[0]) + 1) % labels.length];
+    return labels.includes(next) && next !== (this.shown ?? labels[0]) ? this.apply({ shown: next }) : false;
+  }
+  /** What this window draws over the slide, for the others. */
+  sendTool(draw) {
+    if (this.sync.active) this.sync.tool(draw);
+    else for (const peer of this.session.surfaces) if (peer !== this) peer.view.tools?.receive(draw);
+  }
   setBlank(mode) { return this.apply({ blank: this.blank === mode ? "none" : mode }); }
   /**
    * FR-03: the slide a `slide:<id>` link names, on its first page. A hidden slide is not in the sequence the show plays (`includeHidden`
    * puts it there), so a link to one goes nowhere; an unknown id goes nowhere too. Returns whether the show moved.
    */
   gotoSlideId(id) {
-    const position = this.cursor.sequence.indexOf(slideIndexById(this.store.document, id));
-    return position < 0 ? false : this.navigate(position);
+    const index = slideIndexById(this.store.document, id);
+    return index < 0 || index === undefined ? false : this.apply({ index, page: 0 });
   }
 
   setDigits(value) {
@@ -229,6 +329,9 @@ class Surface {
     if (target?.closest?.("input, textarea, select")) return;
     const action = keyAction(event, this.digits);
     if (!action) return;
+    // The overview has the keys while it is open; Escape puts a tool away before it ends the show.
+    if (this.view.onOverviewKey?.(event, action)) return;
+    if (action.type === "exit" && this.view.tools?.busy) { event.preventDefault(); this.view.tools.set("none"); return; }
     // A focused button handles its own Enter and Space, and a focused link its own Enter (a slide link then jumps, in the click handler).
     if (action.type === "next" && (event.key === "Enter" || event.key === " ") && target?.localName === "button") return;
     if (action.type === "next" && event.key === "Enter" && linkAt(target)) return;
@@ -242,6 +345,11 @@ class Surface {
       case "exit": this.session.exit(this); break;
       case "speaker": this.session.openPresenterView(); break;
       case "fullscreen": this.session.toggleFullscreen(); break;
+      case "playback": this.session.togglePlayback(); break;
+      case "view": this.setView(); break;
+      case "overview": this.session.toggleOverview(); break;
+      case "tool": this.view.tools?.set(action.tool); break;
+      case "erase-ink": this.view.tools?.clear(); break;
       default:
         this.setDigits("");
         if (this.blank !== "none") this.apply({ blank: "none" });
@@ -261,12 +369,17 @@ class Surface {
 
 // --- the audience view: the full-screen overlay ---------------------------------------------------------------------------
 
-function mountAudience({ doc, win, container, session, embeds }) {
+/**
+ * `shell`: an element of the host page that is the dialog itself (the editor's presenter): the show is drawn straight into it, under the class
+ * names in `names`, and the host keeps the focus, the full screen and the rest of its page. `text` replaces the words of the controls.
+ */
+function mountAudience({ doc, win, container, session, embeds, shell, names = {}, text = {} }) {
   const el = makeElement(doc);
-  const host = doc.createElement("div");
-  host.setAttribute("data-opf-player", "");
-  const root = host.attachShadow({ mode: "open" });
-  adoptStyles(win, doc, root, AUDIENCE_CSS);
+  const host = shell ?? doc.createElement("div");
+  if (!shell) host.setAttribute("data-opf-player", "");
+  const root = shell ?? host.attachShadow({ mode: "open" });
+  if (shell) adoptShellStyles(win, doc, shell); else adoptStyles(win, doc, root, AUDIENCE_CSS);
+  const focused = () => (shell ? shell.getRootNode() : root).activeElement;
   const parts = {};
   parts.frame = el("div", { class: "frame" });
   parts.slide = el("section", { role: "group", "aria-roledescription": "slide" });
@@ -276,48 +389,225 @@ function mountAudience({ doc, win, container, session, embeds }) {
   parts.stage = el("div", { class: "stage" }, parts.frame);
   parts.blank = el("div", { class: "blank", "aria-hidden": "true" });
   parts.blank.hidden = true;
-  parts.prev = el("button", { type: "button", "aria-label": "Previous slide" }, "◀");
-  parts.next = el("button", { type: "button", "aria-label": "Next slide" }, "▶");
+  const control = (name, label, extra = {}) => el("button", { type: "button", "aria-label": label, title: label, ...extra }, icon(doc, name));
+  parts.prev = control("previous", "Previous slide");
+  parts.next = control("next", "Next slide");
+  parts.overviewButton = control("overview", "All slides (O)");
+  parts.laser = control("laser", "Laser pointer (L)", { "aria-pressed": "false", class: "wide" });
+  parts.pen = control("pen", "Pen (D)", { "aria-pressed": "false", class: "wide" });
+  parts.erase = control("erase", "Erase drawing (E)", { class: "wide" });
+  parts.erase.hidden = true;
+  parts.fullscreen = control("fullscreen", "Full screen (F)", { class: "wide" });
   parts.counterText = el("span", { "aria-hidden": "true" });
   parts.counter = el("span", { class: "counter" }, parts.counterText);
-  parts.speaker = el("button", { type: "button", "aria-label": "Open speaker view (S)" }, "Speaker view");
-  parts.exit = el("button", { type: "button", "aria-label": "Exit slideshow (Escape)" }, "Exit");
-  parts.hud = el("div", { class: "hud", role: "group", "aria-label": "Slideshow controls" }, parts.prev, parts.counter, parts.next, parts.speaker, parts.exit);
+  parts.speaker = control("speaker", "Open speaker view (S)", { class: "wide" });
+  parts.exit = control("exit", "Exit slideshow (Escape)");
+  parts.playback = control("pause", "Pause (K)");
+  parts.playback.hidden = true;
+  parts.views = el("div", { class: "views", role: "group", "aria-label": "Views" });
+  parts.views.hidden = true;
+  parts.hud = el("div", { class: "hud", role: "group", "aria-label": "Slideshow controls" }, parts.prev, parts.counter, parts.next, parts.playback, parts.views, el("span", { class: "rule wide" }), parts.overviewButton, parts.laser, parts.pen, parts.erase, parts.speaker, parts.fullscreen, parts.exit);
+  // The time left on a slide that moves on by itself.
+  parts.time = el("span", { class: "time", "aria-hidden": "true" });
+  parts.time.hidden = true;
+  parts.hud.append(parts.time);
+  parts.grid = el("div", { class: "grid" });
+  parts.overviewClose = el("button", { type: "button", class: "close", "aria-label": "Close all slides" }, icon(doc, "exit"));
+  parts.overview = el("div", { class: "overview", role: "group", "aria-label": "All slides" }, el("header", {}, el("h2", {}, "All slides"), parts.overviewClose), parts.grid);
+  parts.overview.hidden = true;
   parts.goto = el("div", { class: "goto", role: "status" });
   parts.goto.hidden = true;
   parts.live = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
-  parts.root = el("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Slideshow", tabindex: "-1" }, parts.stage, parts.blank, parts.message, parts.hud, parts.goto, parts.live);
+  parts.root = el("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Slideshow", tabindex: "-1" }, parts.stage, parts.blank, parts.message, parts.hud, parts.goto, parts.overview, parts.live);
+  if (shell) {
+    for (const name of ["role", "aria-modal", "aria-label", "tabindex"]) parts.root.removeAttribute(name);
+    parts.root.classList.add("inside");
+    for (const [part, name] of Object.entries(names)) parts[part].classList.add(name);
+    if (text.exit) { parts.exit.setAttribute("aria-label", text.exit); parts.exit.title = text.exitTitle ?? text.exit; }
+  }
   root.append(parts.root);
+  const dialog = shell ?? parts.root;
 
+  const clock = createSlideClock({ now: () => win.performance.now(), setTimeout: win.setTimeout.bind(win), clearTimeout: win.clearTimeout.bind(win) });
+  const reduced = () => win.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  let motion, drawnKey, thumbs;
+  const tools = mountSlideTools({ host: parts.frame, document: doc, send: (draw) => view.surface?.sendTool(draw), onchange: (tool) => { parts.laser.setAttribute("aria-pressed", String(tool === "laser")); parts.pen.setAttribute("aria-pressed", String(tool === "pen")); parts.erase.hidden = !tools?.drawn; } });
+  const settle = () => { motion?.finish(); motion = undefined; };
   const view = {
-    host, parts, surface: undefined, idleTimer: undefined, swiped: false, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
+    clock, tools, clips: undefined, paused: false,
+    host, parts, surface: undefined, idleTimer: undefined, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
     setName(name) { parts.root.setAttribute("aria-label", `Slideshow: ${name}`); },
     failed(message) { parts.message.setAttribute("role", "alert"); parts.message.hidden = false; parts.message.textContent = message; },
-    render(surface) {
+    render(surface, change = {}) {
       const { cursor, store } = surface;
       const info = store.info(cursor.index);
+      const key = `${cursor.index}:${cursor.page}:${surface.shown ?? ""}`;
+      // A blank screen covers the slide and stops what plays on it; the slide itself stays as it is.
+      if (key === drawnKey && !change.redraw) { view.cover(surface); return; }
       let svg;
-      try { svg = store.svg(cursor.index, cursor.page); } catch (error) { view.failed(error.message); return; }
+      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { settle(); view.live?.destroy(); view.clips?.destroy(); view.clips = undefined; clock.stop(); parts.slide.replaceChildren(); drawnKey = undefined; view.failed(error.message); return; }
       parts.message.hidden = true;
+      settle();
+      const leaving = drawnKey === undefined ? [] : [parts.slide.firstElementChild, view.clips?.freeze()].filter(Boolean);
+      drawnKey = key;
+      tools.show(key);
+      parts.erase.hidden = !tools.drawn;
       view.live?.destroy();
+      view.clips?.destroy();
+      clock.stop();
       const { width, height } = drawInto(parts.slide, svg, doc);
+      view.afterClip = undefined;
+      if (change.moved && view.paused) { view.paused = false; view.holds.delete("paused"); clock.release("paused"); }
+      view.clips = mountLiveClips({
+        host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, ...(store.address ? { resolve: store.address } : {}), document: doc, autoplay: false,
+        onstate: () => view.showPlayback(), onend: (clip) => view.clipEnded(clip), onerror: (clip, message) => session.report("clip-failed", message, clip.path),
+      });
       // FR-08: the pages the host allows (the `embeds` option) are shown live over their static form; none by default.
       view.live = mountLiveEmbeds({ host: parts.slide, svg: parts.slide.firstElementChild, embeds, document: doc });
       parts.frame.style.setProperty("--ratio", `${width} / ${height}`);
       parts.frame.style.setProperty("--ratio-n", String(width / height));
-      const label = slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
+      const label = text.position?.(cursor.number, cursor.total, cursor.page + 1, cursor.pages) ?? slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.slide.setAttribute("aria-label", label);
       parts.counterText.textContent = counterText(cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.prev.setAttribute("aria-disabled", String(cursor.atStart));
       parts.next.setAttribute("aria-disabled", String(cursor.atEnd));
-      parts.blank.hidden = surface.blank === "none";
-      parts.blank.className = `blank ${surface.blank === "white" ? "white" : "black"}`;
-      // Announce a new slide, and a blank screen; not the first draw.
-      if (view.drawn) parts.live.textContent = surface.blank !== "none" ? `${surface.blank === "white" ? "White" : "Black"} screen` : label;
+      const labels = store.views(cursor.index), shown = surface.shown ?? labels[0];
+      parts.views.hidden = labels.length < 2;
+      // The switch keeps its buttons while the slide stays, so the pressed one keeps focus.
+      if (parts.views.dataset.slide !== String(cursor.index)) {
+        parts.views.dataset.slide = String(cursor.index);
+        parts.views.replaceChildren(...(labels.length < 2 ? [] : labels.map((name) => { const button = el("button", { type: "button" }, name); button.addEventListener("click", () => view.surface?.setView(name)); return button; })));
+      }
+      [...parts.views.children].forEach((button, index) => button.setAttribute("aria-pressed", String(labels[index] === shown)));
+      if (view.drawn || shell) parts.live.textContent = change.viewChanged && !change.moved ? `${shown} view` : label;
       view.drawn = true;
+      view.cover(surface);
+      const transition = change.moved && change.forward && leaving.length && surface.blank === "none" && !reduced() ? store.transition(cursor.index) : undefined;
+      // Pages of one continued slide follow each other with a cut.
+      if (transition && transition.type !== "none" && cursor.page === 0) view.arrive(transition, leaving, () => view.begin(surface));
+      else view.begin(surface);
       this.renderDigits(surface);
-      const next = cursor.peek(1);
-      if (next) win.setTimeout(() => { try { store.svg(next.index, next.page); } catch { /* shown (and reported) when reached */ } }, 0);
+      // The slides on both sides are drawn ahead, so a move shows at once.
+      win.setTimeout(() => {
+        if (session.closed || drawnKey !== key || surface.store !== store) return;
+        for (const near of [cursor.peek(1), cursor.peek(-1)]) if (near) try { store.svg(near.index, near.page); } catch { /* shown (and reported) when reached */ }
+      }, 20);
+    },
+    /** Show or remove the blank screen; under one, clips and the slide's clock wait. */
+    cover(surface) {
+      const blank = surface.blank !== "none", was = !parts.blank.hidden;
+      parts.blank.hidden = !blank;
+      parts.blank.className = `blank ${surface.blank === "white" ? "white" : "black"}`;
+      if (blank) parts.live.textContent = `${surface.blank === "white" ? "White" : "Black"} screen`;
+      else if (was) parts.live.textContent = parts.slide.getAttribute("aria-label");
+      view.hold("blank", blank);
+    },
+    /** Stop, or let go on, everything that runs on the slide, for one reason among several. */
+    hold(reason, held) {
+      if (held) { if (!view.holds.size) view.clips?.pause(); view.holds.add(reason); clock.hold(reason); }
+      else if (view.holds.delete(reason)) { clock.release(reason); if (!view.holds.size) view.clips?.resume(); }
+    },
+    holds: new Set(),
+    /** The slide arrives over the one that leaves; its clips and clock start when it is there. */
+    arrive({ type, duration }, leaving, done) {
+      const old = el("div", { class: "leaving", "aria-hidden": "true" });
+      old.append(...leaving);
+      const rtl = /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)(?:-|$)/i.test(String(view.surface?.store.document.language ?? "")) ? -1 : 1, timing = { duration: duration * 1000, easing: "ease-in-out", fill: "both" };
+      // A cover and a push come in over or beside the old slide; the others draw the new slide on top of it.
+      parts.frame.insertBefore(old, parts.slide);
+      const enter = { fade: [{ opacity: 0 }, { opacity: 1 }], wipe: [{ clipPath: rtl > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], push: [{ transform: `translateX(${100 * rtl}%)` }, { transform: "none" }], cover: [{ transform: `translateX(${100 * rtl}%)` }, { transform: "none" }] }[type];
+      const animations = [parts.slide.animate(enter, timing)];
+      if (type === "push") animations.push(old.animate([{ transform: "none" }, { transform: `translateX(${-100 * rtl}%)` }], timing));
+      parts.frame.style.overflow = "hidden";
+      let ended = false;
+      const finish = () => { if (ended) return; ended = true; for (const animation of animations) animation.cancel(); old.remove(); parts.frame.style.overflow = ""; };
+      motion = { finish };
+      animations[0].finished.then(() => { if (ended) return; finish(); motion = undefined; done(); }, () => {});
+    },
+    /** Start the slide: its clips that play by themselves, and its clock. */
+    begin(surface) {
+      const still = reduced();
+      if (!still) for (const entry of view.clips.clips) if (entry.clip.play !== "click") entry.play();
+      if (view.holds.size) view.clips.pause();
+      view.schedule(surface, still);
+      view.showPlayback();
+    },
+    /**
+     * `design.advance`: a slide that moves on by time counts its `after` and `hold`, split evenly between the pages it continues on, as
+     * the recorded timeline does. One that waits for its clip moves on when the clip ends. A viewer who switched the view is exploring:
+     * the slide then waits for them, as does one whose clip does not load.
+     */
+    schedule(surface, still) {
+      const { on, after, hold } = surface.store.advance(surface.cursor.index);
+      if (on === "click" || after === undefined || surface.shown !== undefined || !surface.cursor.peek(1)) return;
+      const step = () => { if (!surface.next()) view.showPlayback(); };
+      if (typeof after === "number") { clock.start(((after + hold) * 1000) / surface.cursor.pages, step); return; }
+      const first = view.clips.clips[0];
+      if (!first) return;
+      view.afterClip = { entry: first, hold: hold * 1000, step };
+      // Reduced motion keeps the schedule without the movement: the clip's length is counted instead of played.
+      if (still) {
+        const count = () => { if (view.afterClip?.entry === first && Number.isFinite(first.video.duration)) { view.afterClip = undefined; clock.start(clipLength(first.clip, first.video.duration) + hold * 1000, step); view.showPlayback(); } };
+        if (first.video.readyState >= 1) count(); else first.video.addEventListener("loadedmetadata", count, { once: true });
+      }
+    },
+    clipEnded(entry) {
+      const waiting = view.afterClip;
+      if (waiting?.entry !== entry) return;
+      view.afterClip = undefined;
+      clock.start(waiting.hold, waiting.step);
+    },
+    /** The Pause button shows while something runs, or is paused, on the slide. */
+    showPlayback() {
+      const running = view.clips?.playing || clock.active;
+      parts.playback.hidden = !running && !view.paused;
+      const label = `${view.paused ? "Play" : "Pause"} (K)`;
+      if (parts.playback.getAttribute("aria-label") !== label) { parts.playback.replaceChildren(icon(doc, view.paused ? "play" : "pause")); parts.playback.setAttribute("aria-label", label); parts.playback.title = label; }
+      parts.time.hidden = !clock.active;
+      win.cancelAnimationFrame(view.timeFrame);
+      const advance = () => { parts.time.style.setProperty("--done", String(clock.progress)); if (clock.running && !parts.root.classList.contains("idle")) view.timeFrame = win.requestAnimationFrame(advance); };
+      if (clock.active) advance();
+    },
+    togglePlayback() {
+      if (view.paused) { view.paused = false; view.hold("paused", false); }
+      else if (view.clips?.playing || clock.active) { view.paused = true; view.hold("paused", true); }
+      else if (!view.clips?.toggle()) return false;
+      view.showPlayback();
+      return true;
+    },
+    /** All slides at a glance; the show waits while they are open. */
+    toggleOverview(open = parts.overview.hidden) {
+      if (open === !parts.overview.hidden) return;
+      parts.overview.hidden = !open;
+      parts.stage.inert = open; parts.hud.inert = open;
+      view.hold("overview", open);
+      if (!open) { thumbs?.disconnect(); thumbs = undefined; dialog.focus({ preventScroll: true }); view.wake(); return; }
+      const { cursor, store } = view.surface;
+      // A slide is drawn when it comes into sight, so a long deck opens at once.
+      thumbs = new win.IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) { thumbs?.unobserve(entry.target); try { drawInto(entry.target, store.svg(Number(entry.target.dataset.index), 0), doc, { aria: "hidden" }); } catch { /* the name stays */ } } }, { root: parts.grid, rootMargin: "200px" });
+      parts.grid.replaceChildren(...cursor.sequence.map((index, position) => {
+        const thumb = el("span", { class: "thumb", "data-index": String(index) }), info = store.info(index);
+        const button = el("button", { type: "button", "aria-label": slideLabel(info, position + 1, cursor.total), "aria-current": index === cursor.index ? "true" : undefined }, thumb, el("span", { class: "name" }, `${position + 1}  ${info.title ?? ""}`));
+        button.addEventListener("click", () => { view.toggleOverview(false); view.surface.goto(position + 1); });
+        thumbs.observe(thumb);
+        return button;
+      }));
+      const current = parts.grid.querySelector("[aria-current]");
+      current?.scrollIntoView({ block: "center" });
+      current?.focus({ preventScroll: true });
+    },
+    redrawThumbs(url) {
+      for (const thumb of parts.grid.querySelectorAll(".thumb")) if ([...thumb.querySelectorAll("image")].some((image) => image.getAttribute("href") === url)) drawInto(thumb, view.surface.store.svg(Number(thumb.dataset.index), 0), doc, { aria: "hidden" });
+    },
+    onOverviewKey(event, action) {
+      if (parts.overview.hidden) return false;
+      const buttons = [...parts.grid.children], at = buttons.indexOf(focused());
+      if (action.type === "overview" || action.type === "exit") { event.preventDefault(); view.toggleOverview(false); return true; }
+      if (event.key === "Enter" || event.key === " ") return true; // the focused slide's own click opens it
+      const columns = Math.max(1, buttons.filter((button) => button.offsetTop === buttons[0]?.offsetTop).length);
+      const target = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + columns, ArrowUp: at - columns, Home: 0, End: buttons.length - 1 }[event.key];
+      if (target !== undefined) { event.preventDefault(); buttons[Math.min(buttons.length - 1, Math.max(0, target))]?.focus(); }
+      return true;
     },
     renderDigits(surface) {
       parts.goto.hidden = !surface.digits;
@@ -325,8 +615,10 @@ function mountAudience({ doc, win, container, session, embeds }) {
     },
     wake() {
       parts.root.classList.remove("idle");
+      if (shell) shell.dataset.chrome = "visible";
       win.clearTimeout(view.idleTimer);
-      view.idleTimer = win.setTimeout(() => parts.root.classList.add("idle"), 2500);
+      if (clock.running) view.showPlayback();
+      view.idleTimer = win.setTimeout(() => { parts.root.classList.add("idle"); if (shell) shell.dataset.chrome = "hidden"; }, 2500);
     },
     attach(returnFocus) {
       view.returnFocus = returnFocus;
@@ -339,51 +631,91 @@ function mountAudience({ doc, win, container, session, embeds }) {
         }
         node = node.parentElement;
       }
-      parts.root.focus({ preventScroll: true });
+      dialog.focus({ preventScroll: true });
       view.wake();
     },
     dispose() {
       win.clearTimeout(view.idleTimer);
+      doc.removeEventListener("visibilitychange", onVisibility);
+      settle();
+      clock.stop();
+      win.cancelAnimationFrame(view.timeFrame);
+      thumbs?.disconnect();
+      tools.destroy();
       view.live?.destroy();
+      view.clips?.destroy();
       for (const node of view.previouslyInert) node.inert = false;
       view.previouslyInert = [];
-      host.remove();
+      if (shell) { root.removeEventListener("error", onImageError, true); shell.removeEventListener("keydown", onTab); parts.root.remove(); } else host.remove();
       const target = view.returnFocus;
       if (target && target.isConnected) target.focus?.({ preventScroll: true });
     },
   };
 
+  // A page in the background shows nobody the slide, so it does not move on by itself.
+  const onVisibility = () => view.hold("hidden", doc.visibilityState === "hidden");
+  doc.addEventListener("visibilitychange", onVisibility);
+  // A picture whose address does not load is drawn as the placeholder.
+  const onImageError = (event) => {
+    if (event.target?.localName !== "image" || !view.surface) return;
+    const url = event.target.getAttribute("href");
+    if (view.surface.store.fail(url)) { session.report("asset-failed", `The picture at ${url} could not be loaded.`); view.render(view.surface, { redraw: true }); view.redrawThumbs(url); }
+  };
+  root.addEventListener("error", onImageError, true);
+  parts.playback.addEventListener("click", () => view.togglePlayback());
+  parts.overviewButton.addEventListener("click", () => view.toggleOverview(true));
+  parts.overviewClose.addEventListener("click", () => view.toggleOverview(false));
+  parts.laser.addEventListener("click", () => tools.set("laser"));
+  parts.pen.addEventListener("click", () => tools.set("pen"));
+  parts.erase.addEventListener("click", () => { tools.clear(); parts.pen.focus(); });
+  parts.fullscreen.addEventListener("click", () => session.toggleFullscreen());
   parts.prev.addEventListener("click", () => view.surface?.previous());
   parts.next.addEventListener("click", () => view.surface?.next());
   parts.speaker.addEventListener("click", () => session.openPresenterView());
   parts.exit.addEventListener("click", () => session.close());
   parts.root.addEventListener("pointermove", () => view.wake());
-  parts.root.addEventListener("pointerdown", (event) => { view.swiped = false; view.start = { x: event.clientX, y: event.clientY, id: event.pointerId }; view.wake(); });
+  // Touch and pen: a swipe and a tap are both read when the finger lifts, because a busy browser can leave out the click it adds after a touch.
+  // When that click does come it must not act again, on this slide or on what the next one has under the finger.
+  let guardUntil = 0;
+  const guard = () => { guardUntil = win.performance.now() + CLICK_GUARD_MS; }; // after the move: drawing a slide takes time too
+  parts.root.addEventListener("pointerdown", (event) => {
+    guardUntil = 0;
+    view.start = tools.busy || !parts.overview.hidden ? undefined : { x: event.clientX, y: event.clientY, id: event.pointerId, at: win.performance.now() };
+    view.wake();
+  });
+  parts.root.addEventListener("pointercancel", () => { view.start = undefined; });
   parts.root.addEventListener("pointerup", (event) => {
     const start = view.start; view.start = undefined;
     if (!start || start.id !== event.pointerId || !view.surface) return;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
-    if (Math.abs(dx) >= 40 && Math.abs(dx) >= Math.abs(dy) * 1.5) { view.swiped = true; if (dx < 0) view.surface.next(); else view.surface.previous(); }
+    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) { if (dx < 0) view.surface.next(); else view.surface.previous(); guard(); }
+    else if (event.pointerType !== "mouse" && Math.max(Math.abs(dx), Math.abs(dy)) <= TAP_SLOP && win.performance.now() - start.at <= TAP_MAX_MS && onSlide(event) && !linkUnder(event)) { press(event); guard(); }
   });
+  parts.root.addEventListener("click", (event) => { if (win.performance.now() < guardUntil) { guardUntil = 0; event.preventDefault(); event.stopPropagation(); } }, true);
   parts.root.addEventListener("click", (event) => {
-    if (view.swiped) { view.swiped = false; return; }
-    if (!view.surface || event.composedPath().includes(parts.hud)) return;
+    if (!onSlide(event)) return;
     // FR-03: a slide link jumps to its slide; any other link is the browser's and does not move the show.
-    const hit = linkAt(event.composedPath?.()[0] ?? event.target);
-    if (hit && view.surface.blank === "none") { if (hit.slide) { event.preventDefault(); view.surface.gotoSlideId(hit.slide); } return; }
+    const hit = linkUnder(event);
+    if (hit) { if (hit.slide) { event.preventDefault(); view.surface.gotoSlideId(hit.slide); } return; }
+    press(event);
+  });
+  // Keep Tab inside the dialog.
+  dialog.addEventListener("keydown", onTab);
+  return view;
+  function onSlide(event) { return view.surface && !tools.busy && !event.composedPath().includes(parts.hud) && !event.composedPath().includes(parts.overview); }
+  function linkUnder(event) { return view.surface.blank === "none" ? linkAt(event.composedPath()[0] ?? event.target) : undefined; }
+  function press(event) {
     if (view.surface.blank !== "none") { view.surface.apply({ blank: "none" }); return; }
     const box = parts.root.getBoundingClientRect();
     if (event.clientX - box.left < box.width / 3) view.surface.previous(); else view.surface.next();
-  });
-  // Keep Tab inside the dialog.
-  parts.root.addEventListener("keydown", (event) => {
+  }
+  function onTab(event) {
     if (event.key !== "Tab") return;
-    const buttons = [...parts.hud.querySelectorAll("button")];
-    const at = buttons.indexOf(root.activeElement);
+    const buttons = [...parts.root.querySelectorAll("button")].filter((button) => (button.checkVisibility?.() ?? button.offsetParent !== null) && !button.closest("[inert]"));
+    const at = buttons.indexOf(focused());
     if (event.shiftKey && at <= 0) { event.preventDefault(); buttons[buttons.length - 1].focus(); }
     else if (!event.shiftKey && at === buttons.length - 1) { event.preventDefault(); buttons[0].focus(); }
-  });
-  return view;
+  }
 }
 
 // --- the speaker view ------------------------------------------------------------------------------------------------
@@ -421,12 +753,15 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
   parts.next = el("button", { type: "button" }, "Next ▶");
   parts.black = el("button", { type: "button", "aria-pressed": "false", title: "Black screen (B)" }, "Black screen");
   parts.white = el("button", { type: "button", "aria-pressed": "false", title: "White screen (W)" }, "White screen");
+  parts.laser = el("button", { type: "button", "aria-pressed": "false", title: "Laser pointer (L)" }, "Laser pointer");
+  parts.pen = el("button", { type: "button", "aria-pressed": "false", title: "Pen (D)" }, "Pen");
+  parts.erase = el("button", { type: "button", title: "Erase drawing (E)" }, "Erase");
   parts.smaller = el("button", { type: "button", "aria-label": "Smaller notes text" }, "A−");
   parts.larger = el("button", { type: "button", "aria-label": "Larger notes text" }, "A+");
   parts.goto = el("span", { class: "muted", role: "status" });
   parts.live = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   parts.grow = el("span", { class: "grow" });
-  parts.footer = el("footer", {}, parts.prev, parts.next, parts.black, parts.white, parts.grow, parts.goto, parts.smaller, parts.larger);
+  parts.footer = el("footer", {}, parts.prev, parts.next, parts.black, parts.white, parts.laser, parts.pen, parts.erase, parts.grow, parts.goto, parts.smaller, parts.larger);
   parts.heading = el("h1", { class: "sr-only" }, `Speaker view: ${name}`);
   parts.header.prepend(parts.heading);
   parts.root = el("div", { class: "pv" }, parts.header, parts.main, parts.footer, parts.live);
@@ -439,8 +774,10 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
   const clockFormat = (() => { try { return new win.Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }); } catch { return undefined; } })();
   let fontSize = 20;
   const synced = new WeakSet();
+  // Pointing and drawing on the current slide here shows on the audience's.
+  const tools = mountSlideTools({ host: parts.currentBox, document: doc, send: (draw) => view.surface?.sendTool(draw), onchange: (tool) => { parts.laser.setAttribute("aria-pressed", String(tool === "laser")); parts.pen.setAttribute("aria-pressed", String(tool === "pen")); } });
   const view = {
-    parts, surface: undefined, drawn: false, interval: undefined, timer,
+    parts, tools, surface: undefined, drawn: false, interval: undefined, timer,
     // Fonts live in the document that loaded them; the speaker view's own document gets the same faces.
     syncFonts() {
       if (doc === parent) return;
@@ -451,8 +788,9 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       const { cursor, store } = surface;
       const info = store.info(cursor.index);
       let svg;
-      try { svg = store.svg(cursor.index, cursor.page); } catch (error) { parts.currentSlide.textContent = error.message; return; }
+      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { parts.currentSlide.textContent = error.message; return; }
       const { width, height } = drawInto(parts.currentSlide, svg, doc);
+      tools.show(`${cursor.index}:${cursor.page}:${surface.shown ?? ""}`);
       parts.root.style.setProperty("--ratio", `${width} / ${height}`);
       const label = slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.currentSlide.setAttribute("aria-label", label);
@@ -486,13 +824,16 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       const date = new Date(now());
       parts.clock.textContent = clockFormat ? clockFormat.format(date) : date.toTimeString().slice(0, 5);
     },
-    dispose() { win.clearInterval(view.interval); },
+    dispose() { win.clearInterval(view.interval); tools.destroy(); },
   };
   view.interval = win.setInterval(() => view.tick(), 1000);
   parts.prev.addEventListener("click", () => view.surface?.previous());
   parts.next.addEventListener("click", () => view.surface?.next());
   parts.black.addEventListener("click", () => view.surface?.setBlank("black"));
   parts.white.addEventListener("click", () => view.surface?.setBlank("white"));
+  parts.laser.addEventListener("click", () => tools.set("laser"));
+  parts.pen.addEventListener("click", () => tools.set("pen"));
+  parts.erase.addEventListener("click", () => tools.clear());
   parts.toggle.addEventListener("click", () => { timer.toggle(); view.tick(); });
   parts.reset.addEventListener("click", () => { timer.reset(); view.tick(); });
   const resize = (delta) => { fontSize = Math.min(48, Math.max(12, fontSize + delta)); parts.notes.style.setProperty("--notes-size", `${fontSize}px`); };
@@ -554,12 +895,26 @@ export class PlayerSession extends EventTarget {
   /** Black or white screen; `"none"` shows the slide again. */
   blank(mode = "black") { return this.primary?.apply({ blank: mode }) ?? false; }
 
-  notify(surface, { moved, blankChanged }) {
+  /** The labels of the showing slide's views (opf#1865), and the one that is shown; an empty list on a slide without `views`. */
+  get views() { return this.primary?.store.views(this.primary.cursor.index) ?? []; }
+  get view() { return this.primary?.shown ?? this.views[0]; }
+  /** Show the view with this label. */
+  setView(label) { return this.primary?.setView(label) ?? false; }
+  /** Pause, or go on with, the clips and the timer of the showing slide. */
+  togglePlayback() { return this.primary?.view.togglePlayback?.() ?? false; }
+
+  /** Show or leave the overview of all slides. */
+  toggleOverview() { this.primary?.view.toggleOverview?.(); }
+
+  report(code, message, path) { if (!this.closed) this.dispatchEvent(new CustomEvent("diagnostic", { detail: { code, message, ...(path ? { path } : {}) } })); }
+
+  notify(surface, { moved, blankChanged, viewChanged }) {
     if (this.closed || surface !== this.primary) return;
     if (moved) {
       const info = surface.store.info(surface.cursor.index);
       this.dispatchEvent(new CustomEvent("slidechange", { detail: { slide: surface.cursor.number, total: surface.cursor.total, index: info.index, page: surface.cursor.page + 1, pages: surface.cursor.pages, id: info.id, title: info.title, notes: info.notes, section: info.section } }));
     }
+    if (viewChanged) this.dispatchEvent(new CustomEvent("viewchange", { detail: { view: this.view } }));
     if (blankChanged) this.dispatchEvent(new CustomEvent("blank", { detail: { mode: surface.blank } }));
   }
 
@@ -570,6 +925,7 @@ export class PlayerSession extends EventTarget {
   }
 
   toggleFullscreen() {
+    if (this.shell) { this.shell.onfullscreen?.(); return; }
     if (!this.audienceHost) return;
     // Leaving full screen with the key keeps the show running; leaving it any other way (Escape) ends it.
     if (this.doc.fullscreenElement) { this.enteredFullscreen = false; this.doc.exitFullscreen?.()?.catch?.(() => {}); }
@@ -602,7 +958,10 @@ export class PlayerSession extends EventTarget {
     cursor.set(this.primary.cursor.position, this.primary.cursor.page);
     const surface = new Surface({ role: "presenter", doc, win, store, cursor, session: this, view, channelName: this.channelName });
     view.surface = surface;
+    surface.presented = this.primary.presented;
     surface.blank = this.primary.blank;
+    surface.shown = this.primary.shown;
+    for (const draw of this.primary.view.tools?.snapshot() ?? []) surface.view.tools?.receive(draw);
     this.surfaces.add(surface);
     this.presenter = surface;
     doc.addEventListener("keydown", surface.keydown, true);
@@ -648,6 +1007,8 @@ export class PlayerSession extends EventTarget {
 const shows = new WeakMap();
 
 const isNodeLike = (value) => value && typeof value === "object" && typeof value.nodeType === "number";
+
+const sourceUrl = (source, doc) => (typeof source === "string" && !/^\s*\{/.test(source) ? new URL(source, doc.baseURI).href : isNodeLike(source) && source.src ? new URL(source.src, doc.baseURI).href : doc.baseURI);
 
 async function readSource(source, signal) {
   if (typeof source === "string") {
@@ -706,11 +1067,11 @@ export async function present(source, options = {}) {
     let fonts = options.fonts;
     if (typeof fonts === "string") { try { fonts = await loadPreviewFonts(fonts, { signal: abort.signal }); } catch { fonts = undefined; } }
     const date = options.renderOptions?.date ?? localIsoDate();
-    const continuation = options.continuation !== false;
-    store = options.store ?? createDeckStore({ document: deck, fonts, renderOptions: options.renderOptions ?? {}, date, continuation });
+    const continuation = options.continuation !== false, baseUrl = options.baseUrl ?? sourceUrl(source, doc);
+    store = options.store ?? createDeckStore({ document: deck, fonts, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
     try { await store.ready(abort.signal); } catch (error) {
       if (!fonts || options.store) throw error;
-      store = createDeckStore({ document: deck, renderOptions: options.renderOptions ?? {}, date, continuation });
+      store = createDeckStore({ document: deck, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
     }
     abort.signal.throwIfAborted?.();
     session.name = plainText(deck.name) || "Presentation";
@@ -743,4 +1104,54 @@ export async function present(source, options = {}) {
   session.markReady(session);
   if (options.presenterView && role === "audience") session.openPresenterView();
   return session;
+}
+
+/**
+ * The show inside an element of the host page: the editor's presenter. The host opens and closes `shell` (its dialog), gives it full screen and
+ * focus, and hands it the key presses (`show.key(event)`); everything on the slide is the slideshow's own. `document` is the deck, `index` the
+ * slide to open, `onclose` and `onfullscreen` the exit and the full screen buttons. Returns `{ session, key, replace, dispose }`.
+ */
+export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, renderOptions = {}, date, continuation = true, baseUrl, includeHidden, embeds, channel = false, names, text, onclose, onfullscreen }) {
+  const doc = shell.ownerDocument, win = doc.defaultView;
+  const session = new PlayerSession({ doc, win, now: () => Date.now(), abort: undefined });
+  session.shell = { onfullscreen };
+  const store = (source) => createDeckStore({ document: source, fonts, renderOptions, date, continuation, baseUrl });
+  const cursorOf = (drawn, at, pageOf) => {
+    const sequence = presentableIndexes(drawn.document, { includeHidden });
+    if (!sequence.length) throw new DeckError("no-slides", "The deck has no slides to present: every slide is hidden.");
+    const cursor = createCursor(sequence, Math.max(0, sequence.findIndex((value) => value >= at)), { pagesOf: (value) => drawn.pages(value) });
+    if (!sequence.some((value) => value >= at)) cursor.set(sequence.length - 1);
+    cursor.set(cursor.position, pageOf);
+    return cursor;
+  };
+  const first = store(deck), cursor = cursorOf(first, index, page);
+  const view = mountAudience({ doc, win, container: shell, session, embeds, shell, names, text });
+  Object.assign(session, { name: plainText(first.document.name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
+  session.channelName = channel === false ? "" : (channel ?? deckChannelName(first.document));
+  const surface = new Surface({ role: "audience", doc, win, store: first, cursor, session, view, channelName: session.channelName });
+  view.surface = surface;
+  session.primary = surface;
+  session.surfaces.add(surface);
+  session.markReady(session);
+  session.addEventListener("close", () => onclose?.());
+  view.render(surface);
+  view.wake();
+  return {
+    session,
+    key: (event) => surface.onKey(event),
+    /** The deck changed under the show: draw from the new one, on the same slide where there still is one. */
+    replace(next) {
+      const drawn = store(next), at = surface.cursor.index, pageOf = surface.cursor.page;
+      // A hidden slide that a link opened stays while it shows.
+      const linked = Boolean(surface.presented && !surface.presented.includes(at) && drawn.document.slides[at]);
+      const cursors = [...session.surfaces].map((window) => [window, cursorOf(drawn, at, pageOf)]);
+      for (const [window, moved] of cursors) {
+        Object.assign(window, { store: drawn, presented: undefined, cursor: moved });
+        if (linked) { window.include(at); window.cursor.gotoIndex(at, pageOf); }
+        if (window.shown !== undefined && !drawn.views(window.cursor.index).includes(window.shown)) window.shown = undefined;
+        window.view.render(window, { redraw: true });
+      }
+    },
+    dispose() { session.close(); },
+  };
 }

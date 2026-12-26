@@ -205,7 +205,7 @@ try {
   const present = page.locator('#present-button .opf-present-button');
   const presenter = page.locator('.opf-presenter');
   const slideTitle = () => page.locator('#slide-title').textContent();
-  const shown = () => page.locator('.opf-presenter-slide svg').getAttribute('aria-label');
+  const shown = () => page.locator('.opf-presenter-slide svg text').first().textContent();
   const requests = [];
   page.on('request', (request) => { if (/^https?:/.test(request.url()) && !request.url().startsWith(page.url().replace(/\/[^/]*$/, '/'))) requests.push(request.url()); });
 

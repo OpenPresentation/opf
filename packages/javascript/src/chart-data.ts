@@ -1124,6 +1124,10 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
   if (record(chart) && chart.colorBy === 'category' && series.length > 1 && chartOptionTarget(chart.type)?.kind === 'bar' && !chartOptionTarget(chart.type)?.stacked) {
     diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(base, 'colorBy'), message: `colorBy "category" colors the bars of a chart with one series; this chart plots ${series.length}, so each series keeps one color` });
   }
+  // opf#1641: the boxes of several series stand side by side, with no room for a value beside each.
+  if (record(chart) && chart.dataLabels !== undefined && chart.dataLabels !== 'none' && series.length > 1 && chartOptionTarget(chart.type)?.kind === 'box') {
+    diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(base, 'dataLabels'), message: `the value labels of a box-and-whisker chart stand beside its boxes, which needs a chart with one series; this chart plots ${series.length}, so no labels are drawn or exported` });
+  }
   return {
     ok: true,
     columns: order.map(index => names[index]!),

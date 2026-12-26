@@ -83,7 +83,7 @@ export function defineOpfDeck(tagName = OPF_DECK_TAG) {
 function createElementClass() {
   const Base = HTMLElement;
   return class OpfDeckElement extends Base {
-    static get observedAttributes() { return ["src", "slide", "fonts", "thumbnails", "controls", "present", "include-hidden", "label", "keyboard", "continuation"]; }
+    static get observedAttributes() { return ["src", "base", "slide", "fonts", "thumbnails", "controls", "present", "include-hidden", "label", "keyboard", "continuation"]; }
 
     #root; #parts = {}; #built = false; #store; #cursor; #deck; #generation = 0; #abort; #documentValue; #fonts; #renderOptions = {};
     #readyPromise = Promise.resolve(); #state = "idle"; #error; #observer; #thumbsBuilt = false; #pointer; #session; #announce = false;
@@ -110,7 +110,7 @@ function createElementClass() {
 
     attributeChangedCallback(name, before, after) {
       if (before === after || !this.#built) return;
-      if (name === "src" || name === "fonts" || name === "include-hidden" || name === "continuation") { if (this.isConnected) this.#start(); return; }
+      if (name === "src" || name === "base" || name === "fonts" || name === "include-hidden" || name === "continuation") { if (this.isConnected) this.#start(); return; }
       if (name === "slide") { this.#applySlideAttribute(); return; }
       this.#sync();
     }
@@ -127,6 +127,13 @@ function createElementClass() {
       this.#documentValue = value === null || value === undefined ? undefined : value;
       if (this.isConnected) this.#start();
     }
+
+    /**
+     * The address files beside the deck are read from: the `base` attribute, else the deck's own address (`src`), else the page's. Pictures
+     * and clips the deck names by a relative path or an https address are loaded by the browser from there.
+     */
+    get base() { const doc = this.ownerDocument; return new URL(this.getAttribute("base") || (this.#documentValue === undefined && this.getAttribute("src")) || doc.baseURI, doc.baseURI).href; }
+    set base(value) { if (value) this.setAttribute("base", String(value)); else this.removeAttribute("base"); }
 
     /** The 1-based number of the showing slide, in the sequence that plays (hidden slides are not counted). */
     get slide() { return this.#cursor?.number ?? (parseSlideNumber(this.getAttribute("slide")) ?? 1); }
@@ -245,13 +252,13 @@ function createElementClass() {
         this.#resolvedFonts = registry;
         const date = this.#renderOptions.date ?? localIsoDate();
         const continuation = this.continuation;
-        let store = createDeckStore({ document: deck, fonts: registry, renderOptions: this.#renderOptions, date, continuation });
+        let store = createDeckStore({ document: deck, fonts: registry, renderOptions: this.#renderOptions, date, continuation, baseUrl: this.base });
         try { await store.ready(signal); } catch (cause) {
           if (stale()) return;
           if (!registry) throw cause;
           this.#report(cause, false);
           this.#resolvedFonts = undefined;
-          store = createDeckStore({ document: deck, renderOptions: this.#renderOptions, date, continuation });
+          store = createDeckStore({ document: deck, renderOptions: this.#renderOptions, date, continuation, baseUrl: this.base });
         }
         if (stale()) return;
         // Draw the first slide before accepting the deck, so an invalid document fails here and not on the first click.
@@ -359,6 +366,13 @@ function createElementClass() {
       parts.viewport.addEventListener("pointerup", (event) => this.#onPointerUp(event));
       parts.viewport.addEventListener("pointercancel", () => { this.#pointer = undefined; });
       parts.thumbs.addEventListener("keydown", (event) => this.#onThumbKey(event));
+      // A picture whose address does not load is drawn as the placeholder, on the slide and in the strip.
+      this.#root.addEventListener("error", (event) => {
+        if (event.target?.localName !== "image" || !this.#store?.fail(event.target.getAttribute("href"))) return;
+        this.#report(new DeckError("asset-failed", `The picture at ${event.target.getAttribute("href")} could not be loaded.`), false);
+        this.#thumbsBuilt = false;
+        this.#show({ announce: false, redraw: true });
+      }, true);
       this.#renderState();
     }
 

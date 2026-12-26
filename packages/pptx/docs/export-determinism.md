@@ -52,7 +52,7 @@ workbook. The parent requires every digest to equal the baseline child's
   `process.env/platform`, Node built-ins and random ids, and fails when a count differs
   from the reviewed one. A new occurrence needs a decision recorded on this page.
 - Negative controls (run by hand when the test was written): making
-  `normalizeCoreProperties` a no-op, and appending `(1234.5).toLocaleString()` to
+  `normalizeCoreProperties` (which set the dates until the writers wrote them) a no-op, and appending `(1234.5).toLocaleString()` to
   `docProps/core.xml`, each fail the test with the differing part named.
 
 `OPF_DETERMINISM_ARTIFACTS=<dir>` writes `manifest.json`: the baseline digest of every
@@ -64,7 +64,7 @@ cannot show it.
 
 | Source | What it does | Disposition |
 | --- | --- | --- |
-| `docProps` timestamps | The package and workbook writers put a fixed timestamp into `docProps/core.xml` of the PPTX and of every embedded workbook, and `normalizeCoreProperties` sets `created` and `modified` to `options.timestamp` when the caller supplies one, else `1980-01-01T00:00:00Z`. | Pinned. Tested with a different clock per child and a scan for any other datetime. Callers who supply `timestamp` own the value (it is written as given). |
+| `docProps` timestamps | The package and workbook writers write `created` and `modified` in `docProps/core.xml` of the PPTX and of every embedded workbook: `options.timestamp` when the caller supplies one, else `1980-01-01T00:00:00Z`. | Pinned. Tested with a different clock per child and a scan for any other datetime. Callers who supply `timestamp` own the value (it is written as given). |
 | ZIP entry dates | Default: fixed local 1980-01-01 00:00:00 (identical in every zone). Explicit `zipDate`: UTC fields stamped after ZIP generation (opf-pptx#86). | Pinned; `test/zip-date.mjs` plus this grid. |
 | Host clock outside 1980-2099 | Two transient `zipSync` calls (`src/chart-workbook.js`, `src/package-fonts.js`) use fflate's default modification time, the current time. A host clock whose local year is before 1980 or after 2099 makes fflate throw. Their output is re-zipped with fixed dates before it reaches the result, so bytes never depend on it. | Documented, excluded: it can only fail an export, never change bytes. Fixtures keep clocks inside the range. |
 | `TZ` | No exporter code path reads local calendar fields except the fixed 1980 default above. | Pinned by the grid (includes +5:30 and +13:45 offsets). |

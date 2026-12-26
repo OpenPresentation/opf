@@ -11,6 +11,7 @@ import {
   findNumberableLists,
   numberingState,
   numberingValue,
+  setEntryBullet,
   setEntryStart,
   setNumbering,
 } from "./numbering.js";
@@ -175,7 +176,23 @@ export function createNumberingPanel(container, options) {
       if (state.markers.some((marker) => marker.adapted === "plain-suffix")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Only arabic numbers can go without a suffix; letters and Roman numerals keep a period." }));
     }
 
-    if (enabled && state.entry) {
+    if (state.entry) {
+      const marked = h(doc, "input", { id: `${id}-entry-bullet`, type: "checkbox" });
+      marked.checked = !state.entry.plain;
+      marked.addEventListener("change", () => {
+        const what = enabled ? "number" : "bullet";
+        try {
+          setEntryBullet(editor, `${state.path}.${state.entry.index}`, marked.checked);
+          say(`Entry ${state.entry.index + 1} now has ${marked.checked ? "a" : "no"} ${what}.`);
+        } catch (error) {
+          say(error?.issues?.[0]?.message ?? error?.message ?? String(error), true);
+          draw(true);
+        }
+      });
+      body.append(h(doc, "div", { class: "opf-numbering-toggle" }, marked, h(doc, "label", { for: marked.id, text: `Entry ${state.entry.index + 1} has a ${enabled ? "number" : "bullet"}` })));
+    }
+
+    if (enabled && state.entry && !state.entry.plain) {
       const start = h(doc, "input", { id: `${id}-entry-start`, type: "number", min: 1, max: MAX_NUMBERING_START, step: 1, value: state.entry.start ?? "", placeholder: state.entry.marker ?? "", title: "Empty continues the count" });
       const apply = () => {
         const text = start.value.trim();

@@ -3,8 +3,8 @@
 //
 // PptxGenJS 4.0.1 wrote category and bubble values as `values[idx] || ''`, so 0 (and -0) became an empty cell; pptxgenjs-plus
 // 4.3.4 (vendored) keeps them (upstream issue #1430). A gap (null, '' or a string that is no number) is a blank cell, never
-// `<v></v>` and never `<v>null</v>`: the engine writes a scatter X value as `<v>${val}</v>`, and opf-pptx blanks the `null`
-// it gives for an X gap (normalizeNestedZip).
+// `<v></v>` and never `<v>null</v>`: the engine wrote a scatter X value as `<v>${val}</v>`, and OPF blanks the `null`
+// it gave for an X gap (chart-workbook-writer.js).
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import PptxGenJS from 'pptxgenjs-plus';

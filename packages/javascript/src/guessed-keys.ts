@@ -27,7 +27,7 @@ const SLIDE_DESIGN_KEYS = new Set(["background", "variant"]);
 /** The fields of a metric, written on the block instead of inside `metric`. */
 const METRIC_KEYS = ["value", "unit", "label", "description", "delta", "trend", "sentiment", "format"];
 /** A slide's own payload: a slide holds one payload or a list of blocks, so with one of these there is no single move into `blocks`. */
-const PAYLOAD_KEYS = ["text", "items", "bullets", "image", "video", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram"];
+const PAYLOAD_KEYS = ["text", "items", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram"];
 
 const fix = (id: string, title: string, operations: JsonPatchOperation[]): FindingFix[] => [{ id, title, kind: "patch", safe: false, patch: operations }];
 const move = (parent: readonly string[], from: string, ...to: string[]): JsonPatchOperation => ({ op: "move", from: pointerOf([...parent, from]), path: pointerOf([...parent, ...to]) });

@@ -91,7 +91,7 @@ assert.equal(entries(cleared.deck), undefined); assert.ok(!currentText(cleared.d
 const deleted = await read(changed(() => ''));
 assert.equal(entries(deleted.deck), undefined); assert.ok(!currentText(deleted.deck).includes('Bold flat item'));
 const mixed = await read(changed(shape => paragraph(shape, '<a:buNone/>', 1)));
-assert.equal(entries(mixed.deck).items.length, 3); assert.ok(mixed.diagnostics.some(d => d.code === 'mixed-body-paragraphs'));
+assert.equal(entries(mixed.deck).items.length, 3); assert.deepEqual(entries(mixed.deck).items.map(item => item.bullet), [undefined, 'none', undefined]);
 const level = await read(changed(shape => shape.replaceAll('<a:pPr marL=', '<a:pPr lvl="1" marL=')));
 assert.ok(entries(level.deck).items.every(item => item.level === 1), 'Current outline level controls inherited membership');
 const numbered = await read(changed(undefined, parts => placeholderStyle(parts, layout, '<a:lvl1pPr><a:buAutoNum type="romanUcPeriod" startAt="3"/></a:lvl1pPr>')));

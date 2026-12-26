@@ -490,6 +490,48 @@
           "icon": "lucide:clock"
         }
       ]
+    },
+    {
+      "id": "list-entry-without-bullet",
+      "title": "Lead lines and subheadings without a bullet",
+      "blocks": [
+        {
+          "type": "list",
+          "numbering": "arabic",
+          "items": [
+            {
+              "text": "Before the move",
+              "bullet": "none"
+            },
+            "Plan the route",
+            "Book the vans",
+            {
+              "text": "On the day",
+              "bullet": "none"
+            },
+            "Label the boxes"
+          ]
+        },
+        {
+          "bullets": [
+            {
+              "text": "What it needs",
+              "bullet": "none"
+            },
+            "Two vans",
+            {
+              "text": "One with a lift",
+              "level": 1
+            },
+            {
+              "text": "Reserve it early",
+              "level": 1,
+              "bullet": "none"
+            },
+            "Four people"
+          ]
+        }
+      ]
     }
   ]
 }

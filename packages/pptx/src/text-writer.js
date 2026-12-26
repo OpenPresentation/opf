@@ -23,6 +23,8 @@ export const RUN_OPTIONS = {
   underline: value => hasOnly(value, 'style', 'color') && ['sng', 'none'].includes(value.style) && (value.color === undefined || isColor(value.color)),
   strike: value => value === 'sngStrike', baseline: Number.isFinite, charSpacing: Number.isFinite, caps: value => value === 'all' || value === 'small' || value === 'none',
   hyperlink: isLink, breakLine: isFlag,
+  // Says b="0" where the text is not bold: for text in a place that PowerPoint makes bold by itself.
+  regular: isFlag,
 };
 
 const ALIGN = {left: 'l', right: 'r', center: 'ctr', justify: 'just'};
@@ -73,7 +75,7 @@ function runPropertiesXml(style, relationshipOf) {
   const attributes = [
     ` lang="${style.lang || 'en-US'}"${style.lang ? ' altLang="en-US"' : ''}`,
     style.fontSize ? ` sz="${Math.round(style.fontSize * 100)}"` : '',
-    style.bold ? ' b="1"' : '', style.italic ? ' i="1"' : '', style.strike ? ` strike="${style.strike}"` : '',
+    style.bold ? ' b="1"' : style.regular ? ' b="0"' : '', style.italic ? ' i="1"' : '', style.strike ? ` strike="${style.strike}"` : '',
     underline ? ` u="${underline.style}"` : hyperlink ? ' u="sng"' : '',
     style.baseline ? ` baseline="${Math.round(style.baseline * 50)}"` : '',
     // Kerning is off with letter spacing, or PowerPoint would not widen the text.

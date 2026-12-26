@@ -140,3 +140,22 @@ test('LH-65 with the wave 3 rule: a column gives way only when no block reads sm
   assert.equal(media.collapsed, true);
   assert.ok(Math.abs(hero.regions.find((entry) => entry.name === 'lead').box.width - hero.contentBox.width) < 1, 'the text takes the width');
 });
+
+test('opf#1593: the label and description of a lone number grow with it', () => {
+  const slide = composeSlide({ title: 'Growth', blocks: [{ metric: { value: '94%', label: 'Renewal rate', description: 'Third quarter' } }] }, { width: 1280, height: 720 });
+  const parts = Object.fromEntries(slide.items.find(item => item.metricLayout).metricLayout.parts.map(part => [part.role, part.fit.fontSize]));
+  assert.ok(parts.label > 28 && parts.label <= 40, String(parts.label));
+  assert.ok(parts.description > 22 && parts.description <= 28, String(parts.description));
+});
+
+test('opf#1402: blocks that each hold a list of one entry stand under each other', () => {
+  const entries = ['Checkout errors rise above 2%', 'On-call engineer rolls back the release', 'Error rate back to normal', 'Review shared with the team'];
+  const bodyOf = (slide) => composeSlide(slide, { width: 1280, height: 720 }).items.filter(item => item.field === 'items');
+  for (const count of [2, 3, 4]) {
+    const body = bodyOf({ title: 'Incident', blocks: entries.slice(0, count).map(entry => ({ items: [entry] })) });
+    assert.equal(new Set(body.map(item => item.box.x)).size, 1, `${count}: one column`);
+    assert.equal(new Set(body.map(item => item.text.fontSize)).size, 1, `${count}: one size`);
+  }
+  const row = bodyOf({ title: 'Incident', composition: { mode: 'row' }, blocks: entries.slice(0, 3).map(entry => ({ items: [entry] })) });
+  assert.equal(new Set(row.map(item => item.box.x)).size, 3, 'an authored composition is kept');
+});

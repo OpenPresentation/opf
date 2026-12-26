@@ -1,7 +1,7 @@
 // Export ColorRef through published core resolveColorRef(). Keep 8-digit hex
 // alpha locally: normalizeHexColor() strips the AA byte, which the package writer needs.
 
-import { resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, isNamedColor } from "@openpresentation/opf/composition";
+import { resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, isNamedColor, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST } from "@openpresentation/opf/composition";
 
 const UNRESOLVED = "";
 
@@ -59,6 +59,9 @@ function coreOptions(ctx, fallback = UNRESOLVED) {
     colorScheme: ctx.colorScheme ?? {},
     roles: coreRoles(ctx),
     variables: ctx.variables ?? {},
+    // 4.5:1 for a named color text is drawn in (textColorContext), 3:1 for a chart's mark (markColorContext); as written otherwise.
+    namedColorContrast: ctx.namedColorContrast,
+    namedColorGround: withHash(ctx.namedColorGround),
     fallback,
   };
 }
@@ -93,6 +96,17 @@ export function colorContext(context, fallback) {
     variables: context.variables ?? {},
     fallback: fallback ?? context.colors?.text ?? "000000",
   };
+}
+
+/** A color context for a chart's mark, band or line: a named color of the scheme keeps 3:1 against the slide or panel, as the preview draws it. */
+export function markColorContext(context) {
+  return {...context, namedColorContrast: NAMED_COLOR_MARK_CONTRAST};
+}
+
+/** {@link colorContext} for text: a named color of the scheme keeps 4.5:1 against the slide or panel, as the preview draws it, or
+ * against `ground`, the fill the text stands on where it has one of its own (a table cell, a chip). */
+export function textColorContext(context, fallback, ground) {
+  return {...colorContext(context, fallback), namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground};
 }
 
 /** The package writer's color: six or eight uppercase hex digits without '#'. */

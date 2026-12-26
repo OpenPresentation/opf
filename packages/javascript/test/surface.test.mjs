@@ -42,6 +42,54 @@ describe('composition', () => {
     }
   });
 
+  test('#1920: a card in the deck\'s own shape keeps its content inside the shape\'s text rectangle', () => {
+    const share = (1 - Math.SQRT1_2) / 2, text = 'We ran the pilot for six weeks with three teams, and each team kept one shared workflow.';
+    const inside = (inner, frame, message) => {
+      const [x, y] = [share * frame.width, share * frame.height];
+      assert.ok(inner.x >= frame.x + x - 1 && inner.y >= frame.y + y - 1 && inner.x + inner.width <= frame.x + frame.width - x + 1 && inner.y + inner.height <= frame.y + frame.height - y + 1, `${message}: ${JSON.stringify([inner, frame])}`);
+    };
+    const design = { card: { shape: 'ellipse' } };
+    const own = composeSlide({ ...pair({ surface: { preset: 'card', shape: 'ellipse' }, text }), design: {} }), deck = composeSlide({ ...pair({ surface: 'card', text }), design });
+    assert.deepEqual(leaf(deck, 'slides.0.blocks.0.text').box, leaf(own, 'slides.0.blocks.0.text').box, 'the same card, whichever place names the shape');
+    inside(leaf(deck, 'slides.0.blocks.0.text').box, deck.blockSurfaces[0].box, 'surface card');
+    const slides = {
+      text: { blocks: [{ text }, { text }] },
+      list: { blocks: [{ items: ['First pilot live', 'Ten teams trained'] }, { items: ['Old tool switched off'] }, { metric: { value: '40%', label: 'Less waiting' } }] },
+      group: { blocks: [{ blocks: [{ text: 'Pilot' }, { items: ['First', 'Second'] }] }, { blocks: [{ text: 'Rollout' }, { items: ['Third', 'Fourth'] }] }] },
+      chart: { chart: { type: 'column', data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 3], ['Q2', 5]] } } },
+      table: { table: { columns: ['Team', 'Start'], rows: [['North', 'March'], ['South', 'June']] } },
+    };
+    for (const [name, slide] of Object.entries(slides)) {
+      const result = composeSlide({ title: 'Cards', ...slide, design: { ...design, surface: 'card' } }), items = result.items.filter((item) => item.path !== 'slides.0.title');
+      assert.ok(items.length > 0);
+      for (const item of items) {
+        const frame = item.frameBox ?? result.blockSurfaces?.[item.blockSurface]?.box;
+        assert.ok(frame, `${name}: on a card`);
+        inside(item.box, frame, name);
+      }
+      assert.deepEqual(result.diagnostics.filter((entry) => entry.code === 'text-overflow'), [], name);
+    }
+    const box = composeSlide({ ...pair({ surface: { preset: 'card', shape: 'roundRect' }, text }), design });
+    assert.ok(near(leaf(box, 'slides.0.blocks.0.text').box.x - box.blockSurfaces[0].box.x, 24), 'a surface that writes a box keeps the box\'s inset');
+  });
+
+  test('#1920: a layout region of surface card takes the deck\'s card shape too', () => {
+    const layout = { name: 'Panel', direction: 'column', regions: [{ name: 'title' }, { name: 'body', surface: 'card' }] };
+    const result = composeSlide({ title: 'Region', blocks: [{ text: 'Start with one team.' }], design: { card: { shape: 'ellipse' } } }, { layout });
+    const [{ box: frame }] = result.blockSurfaces, item = leaf(result, 'slides.0.blocks.0.text'), share = (1 - Math.SQRT1_2) / 2;
+    assert.ok(item.box.x - frame.x >= share * frame.width && item.box.y - frame.y >= share * frame.height, JSON.stringify([item.box, frame]));
+  });
+
+  test('#1921: an emphasized block beside a card is drawn on the emphasis surface, with no card over it', () => {
+    const result = composeSlide({ title: 'Emphasis', design: { surface: 'card' }, blocks: [{ text: 'Ship in March', surface: 'emphasis' }, { text: 'Two teams go live in March and the third in June.' }] });
+    const item = leaf(result, 'slides.0.blocks.0.text'), other = leaf(result, 'slides.0.blocks.1.text'), surface = result.emphasis.box;
+    assert.equal(item.frameBox, undefined);
+    assert.equal(item.emphasis, true);
+    assert.ok(near(surface.y, other.frameBox.y) && near(surface.height, other.frameBox.height), JSON.stringify([surface, other.frameBox]));
+    assert.ok(near(item.box.y + item.box.height / 2, surface.y + surface.height / 2, 2), 'in the middle, as the text beside it');
+    assert.ok(near(item.box.x - surface.x, other.box.x - other.frameBox.x, 4), 'inset as the card beside it');
+  });
+
   test('a surface reserves its padding inside the block\'s cell and is reported behind the block', () => {
     const result = composeSlide(pair({ surface: { fill: 'light2', padding: 30 }, text: 'Start with one team.' }));
     assert.equal(result.blockSurfaces?.length, 1);

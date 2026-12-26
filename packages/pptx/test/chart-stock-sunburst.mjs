@@ -93,8 +93,13 @@ assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'chart-opt
   const accentPoints = xml => [...xml.matchAll(/<cx:dataPt idx="(\d+)"><cx:spPr><a:solidFill><a:schemeClr val="accent1"/g)].map(match => Number(match[1]));
   assert.deepEqual(accentPoints(highlighted), [3, 6, 9], 'Plates in every region, not a parent or a sibling');
   const labels = [...highlighted.matchAll(/<cx:dataLabel idx="(\d+)">[\s\S]*?<a:solidFill><a:srgbClr val="(\w+)"/g)];
-  assert.equal(labels.length, 11);
-  assert.deepEqual(labels.filter(match => match[2] !== labels[0][2]).map(match => Number(match[1])), [3, 6, 9], 'contrasting labels follow the same points');
+  // opf#1733: the labels that fit their segments are written and the others hidden, one of the two for every point.
+  const hidden = [...highlighted.matchAll(/<cx:dataLabelHidden idx="(\d+)"\/>/g)].map(match => Number(match[1]));
+  assert.deepEqual([...labels.map(match => Number(match[1])), ...hidden].sort((a, b) => a - b), Array.from({length: 11}, (_, idx) => idx));
+  assert.deepEqual(hidden, [], 'every label of this chart fits');
+  assert.ok(labels.some(match => [3, 6, 9].includes(Number(match[1]))) && labels.every(match => (match[2] === 'FFFFFF') === [3, 6, 9].includes(Number(match[1]))), 'white on the accent, dark on the muted color');
+
+  assert.match(xml, /<\/cx:dataLabel><cx:dataLabelHidden/, 'in the chart with three rings the labels that do not fit are hidden, after the written ones');
 
   // A short branch, a repeated leaf and an intervening branch all change the point numbering.
   const varied = structuredClone(deck);

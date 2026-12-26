@@ -5,6 +5,7 @@
 //
 // Output is deterministic: no network, no system fonts, no clock unless `date` is given, bundled fonts plus the files the
 // caller names, so the same presentation gives the same bytes on every machine.
+import { localAssetSources, remoteAssetSources } from "../stats.js";
 import { statSync } from "node:fs";
 import path from "node:path";
 import { ensureIcons } from "../icons.js";
@@ -15,12 +16,13 @@ import { OPFApiError } from "../api-errors.js";
 import { embeddedFor, leaseSharedFonts, listFontDirectories, prepareFonts, reportSubstitutions, substitutionRows } from "./fonts.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStem, padNumber } from "./files.js";
-import { type Diagnostic, type FontsHandle, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type Renderer, loadPptx, loadRenderer, missingPeerFrom, requirePptxOptions } from "./peers.js";
+import { type Diagnostic, type FontsHandle, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type Renderer, loadPptx, loadRenderer, loadVideo, loadWebPage, missingPeerFrom, requirePptxOptions } from "./peers.js";
 import { type Reporter, reportThrown } from "./reporter.js";
+import { type VideoModule, type WebPageModule, writeVideo, writeWebPage } from "./web-page.js";
 import { createZip } from "./zip.js";
 
-export type ExportFormat = "svg" | "png" | "pdf" | "pptx";
-export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pptx"];
+export type ExportFormat = "svg" | "png" | "pdf" | "pptx" | "html" | "mp4";
+export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pptx", "html", "mp4"];
 /** How an SVG carries its text (RR-74): the faces the slide uses embedded (`fonts`, the default), none (`system`) or glyph outlines (`paths`). */
 export type ExportText = "fonts" | "system" | "paths";
 export const EXPORT_TEXT: readonly ExportText[] = ["fonts", "system", "paths"];
@@ -29,7 +31,11 @@ export const EXPORT_TEXT: readonly ExportText[] = ["fonts", "system", "paths"];
 const NO_FONTS = { fontFiles: [], useBundledFonts: false, loadSystemFonts: false } as const;
 
 export interface ExportOptions {
-	/** What to write. `svg` and `png` give one file per slide (or one zip), `pdf` and `pptx` one file. */
+	/**
+	 * What to write. `svg` and `png` give one file per slide (or one zip), `pdf` and `pptx` one file. `html` (opf#1865) is one web page that presents
+	 * the deck without a network: its slides, fonts, clips and speaker notes are inside it, and hidden slides stay reachable by a link. `mp4` is a video of the whole
+	 * deck at the times it sets, recorded with a Chrome or Edge that is installed on the computer (`OPF_BROWSER` names another one).
+	 */
 	format: ExportFormat;
 	/**
 	 * The fonts: a prepared handle (`loadFonts()` of `@openpresentation/opf-render/fonts-node`), reused across calls, or a folder or
@@ -119,12 +125,23 @@ export interface ExportOptions {
 	/** The directory a presentation's relative image paths resolve against. Omitted: no local file is read (data URIs and remote references work as the engines handle them). */
 	assetDir?: string;
 	/**
+	 * opf#1865: pictures at https addresses are downloaded and put into the output (at most 32 MB each; no address inside a private
+	 * network, no cookies or credentials). `true` downloads nothing: such a picture is drawn as its placeholder and reported.
+	 */
+	offline?: boolean;
+	/**
 	 * LH-145: read the pixels of the picture backgrounds (data URIs, `asset:` references and local files, each decoded once) so the automatic
 	 * scrim under text on a picture is sized for the picture in every format: none on a dark photo under light text. Default true. `false`
 	 * sizes every scrim for any picture from black to white, which is what a machine without the optional `sharp` peer draws.
 	 */
 	measurePictures?: boolean;
-	/** `svg` and `png`: one zip of the slides instead of one file per slide. */
+	/** `mp4`: seconds for each slide that waits for a click. Default 5. */
+	clickSeconds?: number;
+	/** `mp4`: pictures per second, 1 to 60. Default 30. */
+	fps?: number;
+	/** `mp4`: the height in pixels, 144 to 2160; the width follows the slides. Default 1080. */
+	height?: number;
+	/** `svg` and `png`: one zip of the slides instead of one file per slide. `html`: an offline package, a zip of the page, the deck, its media and an inventory with checksums. */
 	zip?: boolean;
 	/** The base name of the files (`name-1.png` for slide 1, padded to the largest slide number written; `name.pdf`). Omitted: the presentation's `filename`, else its slugified `name`, else `deck`. */
 	name?: string;
@@ -249,12 +266,23 @@ export interface ResolvedExportOptions extends Omit<ExportOptions, "fonts" | "te
 
 const isHandle = (value: unknown): value is FontsHandle => !!value && typeof value === "object" && !Array.isArray(value);
 
+/** Checks the options of a video, and names the first one that is set. */
+export function videoOptions(options: Pick<ExportOptions, "clickSeconds" | "fps" | "height">, name: (key: string) => string = (key) => key): string | undefined {
+	const limits = { clickSeconds: [0.1, 3600], fps: [1, 60], height: [144, 2160] } as const;
+	const set = (Object.keys(limits) as (keyof typeof limits)[]).filter((key) => options[key] !== undefined);
+	for (const key of set) {
+		const value = options[key], [low, high] = limits[key];
+		if (typeof value !== "number" || !(value >= low && value <= high)) throw invalid(`${name(key)} must be a number from ${low} to ${high}.`);
+	}
+	return set[0] && name(set[0]);
+}
+
 /** The options of a call, checked against each other. Throws `invalid-option` (an OPFApiError) for a value out of range or an option that does not apply to the format. */
 export function resolveExportOptions(options: ExportOptions): ResolvedExportOptions {
-	if (!options || typeof options !== "object") throw invalid("An export needs options with a format: svg, png, pdf or pptx.");
+	if (!options || typeof options !== "object") throw invalid("An export needs options with a format: svg, png, pdf, pptx, html or mp4.");
 	checkRenamedOptions(options);
 	const format = oneOf("format", options.format, EXPORT_FORMATS);
-	if (!format) throw invalid("An export needs options.format: svg, png, pdf or pptx.");
+	if (!format) throw invalid("An export needs options.format: svg, png, pdf, pptx, html or mp4.");
 	if (options.raster !== undefined && typeof options.raster !== "boolean") throw invalid("raster must be true or false.");
 	if (options.paginate !== undefined && typeof options.paginate !== "boolean" && options.paginate !== "blocks") throw invalid('paginate must be true, false or "blocks".');
 	const charts = oneOf("charts", options.charts, ["auto", "native", "picture"] as const);
@@ -276,8 +304,12 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	if (options.scale !== undefined && format !== "png" && format !== "pdf" && !(format === "pptx" && as === "images")) throw invalid("scale applies to format png (and raster pdf, and pptx with as: \"images\").");
 	if (options.includeHidden && format === "pptx") throw invalid("includeHidden applies to per-slide image and PDF output; the PPTX keeps a hidden slide as a hidden slide.");
 	if (options.slides !== undefined && format === "pptx") throw invalid("slides is not available for pptx: the whole presentation is exported.");
+	const video = videoOptions(options);
+	if (video && format !== "mp4") throw invalid(`${video} applies to format mp4.`);
+	if (format === "mp4" && (options.includeHidden || options.slides !== undefined)) throw invalid(`${options.includeHidden ? "includeHidden" : "slides"} is not available for mp4: the video has every slide that is not hidden.`);
+	if (format === "html" && (options.includeHidden || options.slides !== undefined)) throw invalid(`${options.includeHidden ? "includeHidden" : "slides"} is not available for html: the page has the whole presentation, and a hidden slide opens only from a link to it.`);
 	if (text !== undefined && format !== "svg") throw invalid("text applies to format svg.");
-	if (options.zip && format !== "svg" && format !== "png") throw invalid("zip applies to format svg and png.");
+	if (options.zip && format !== "svg" && format !== "png" && format !== "html") throw invalid("zip applies to format svg, png and html.");
 	if (options.slides !== undefined && typeof options.slides !== "string" && !(typeof options.slides === "number" && Number.isInteger(options.slides) && options.slides >= 1) && !(Array.isArray(options.slides) && options.slides.every((n) => Number.isInteger(n) && n >= 1))) throw invalid("slides must be a slide number, an array of slide numbers counted from 1, or a selection such as \"1,3-5\".");
 	const scale = checkScale(options.scale);
 	checkDate(options.date);
@@ -306,7 +338,7 @@ const svgSize = (svg: string) => {
 };
 const pngSize = (bytes: Uint8Array) => (bytes.length > 24 ? { width: new DataView(bytes.buffer, bytes.byteOffset).getUint32(16), height: new DataView(bytes.buffer, bytes.byteOffset).getUint32(20) } : {});
 
-const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip" } as const;
+const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip", html: "text/html", mp4: "video/mp4" } as const;
 
 /**
  * Draw a presentation that has already passed the format and references check (`ctx.reporter` holds that check's findings).
@@ -320,22 +352,25 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 	const catalogs = options.catalogs ?? defaultCatalogs();
 	const date = checkDate(options.date);
 	const renderer = ctx.renderer ?? (await loadRenderer());
+	const webPage = format === "html" ? await loadWebPage() : undefined;
+	const video = format === "mp4" ? await loadVideo() : undefined;
 	const pptx = format === "pptx" ? (ctx.pptx ?? (await loadPptx())) : undefined;
 	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await listFontDirectories(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
 
 	const resolver = createImageResolver(assetRoot(options.assetDir, ctx.flags), reporter, ctx.flags ? "pass --asset-dir" : "pass assetDir");
+	await resolver.prefetch(remoteAssetSources(presentation), { offline: options.offline === true });
 	// LH-14: the icon sets the deck names (the gallery loads each set on first use) and its icons' SVG files, read as its images are (the
 	// asset directory only; nothing is fetched), before anything composes the deck.
 	await ensureIcons(presentation, { catalogs, readSource: iconSourceReader(undefined, resolver) });
 	// RR-59: a standalone SVG (text "fonts") carries the installed script faces its text draws; raster, PDF and PPTX read
 	// them from the font files, so they skip the script data URLs. Without `fonts`, a deck the process's shared handle serves
 	// unchanged borrows it (the pack is prepared once per process); any other deck gets a handle of its own.
-	const embedScripts = format === "svg" && options.text === "fonts";
+	const embedScripts = (format === "svg" && options.text === "fonts") || format === "html" || format === "mp4";
 	const lease = options.fonts ? undefined : await leaseSharedFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) });
 	try {
 		const handle: FontsHandle = options.fonts ?? lease?.handle ?? (await prepareFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) })).handle;
 		if(options.fonts && handle.registry?.fontNames)await handle.ensure?.(presentation,{renderOptions:{catalogs,...(date?{date}:{})}});
-		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), userFonts, resolver };
+		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), ...(webPage ? { webPage } : {}), ...(video ? { video } : {}), userFonts, resolver };
 		// RR-105, second line of defense: `ensure` prepares every face the deck's real-metrics composition measures (the font
 		// analysis's fixpoint), but the exporters also compose with what the analysis does not see (the PPTX exporter's own
 		// options, real image sizes, the picture sampler). When drawing fails only because one face was not prepared, that face
@@ -395,6 +430,8 @@ interface DrawEnvironment {
 	date: string | undefined;
 	renderer: Renderer;
 	pptx?: Peer<PptxModule>;
+	webPage?: WebPageModule;
+	video?: VideoModule;
 	userFonts: string[];
 	resolver: ReturnType<typeof createImageResolver>;
 }
@@ -495,6 +532,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			const bytes = await module.toPptx(deck, {
 				fonts: handle,
 				imageResolver: resolver.forPptx,
+				clipResolver: (source: string) => resolver.clip(source, { offline: options.offline }),
 				// The PNG fallback of an SVG picture is drawn by the same renderer the preview uses, with the same fonts handle,
 				// so SVG pictures export whichever way opf-pptx would find opf-render. A picture without text needs no faces.
 				svgRasterizer: async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS })),
@@ -534,6 +572,20 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 					"info",
 				);
 			return run({ files: [{ name: `${stem}.pptx`, type: MEDIA.pptx, bytes }], skippedHidden: [] });
+		}
+
+		if (format === "html" || format === "mp4") {
+			const shared = {
+				// The page splits an overfull slide itself, into steps of that slide; a deck that was paginated is drawn as it is.
+				presentation: options.paginate === true ? deck : presentation, continuation: options.paginate !== true && options.paginate !== false,
+				stem, catalogs, ...(date ? { date } : {}),
+				fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: embeddedFor(handle), subsets: handle.subsets },
+				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
+				clip: (source: string) => resolver.clip(source, { offline: options.offline === true }),
+				report: (diagnostic: Diagnostic) => reporter.add(format, diagnostic),
+			};
+			if (format === "mp4") return run({ files: [await writeVideo({ ...shared, module: environment.video as VideoModule, clickSeconds: options.clickSeconds ?? 5, ...(options.fps === undefined ? {} : { fps: options.fps }), ...(options.height === undefined ? {} : { height: options.height }) })] });
+			return run({ files: [await writeWebPage({ ...shared, zip: options.zip === true, module: environment.webPage as WebPageModule, pictures: [...localAssetSources(presentation), ...remoteAssetSources(presentation)], picture: resolver.picture })] });
 		}
 
 		// One fonts handle for every call: layout and SVG read its measurement and the faces to embed, PNG and PDF its font files.

@@ -133,6 +133,12 @@ export interface ToSvgOptions {
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
   strictAssets?: boolean;
   imageResolver?: (src: string | undefined, context: { asset: unknown; path: string }) => string | null | undefined;
+  /**
+   * opf#1865: the SVG is shown inline in a web page that may load files. Pictures at an https address, or at an address `imageResolver`
+   * returned, are linked and not embedded, and clips carry the `data-opf-video*` attributes a presenter plays them from. Default false:
+   * the SVG holds everything it draws, and an address is the unavailable-image placeholder.
+   */
+  live?: boolean;
   onDiagnostic?: (diagnostic: RenderDiagnostic) => void;
   /** When false, skip AJV boundary validation. Default true. */
   validate?: boolean;

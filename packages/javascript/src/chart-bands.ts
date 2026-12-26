@@ -3,7 +3,8 @@
 // and the editor draw the same bands. The gauge (FR-07, part 3) reuses the sorted and clamped list and the band colors on an arc.
 //
 // Browser-safe and synchronous: no fonts, DOM or network. Colors are mixed in OKLab (oklab.ts, the table color scale's mixer).
-import { colorContrast } from './color.js';
+import { colorContrast, isDarkColor } from './color.js';
+import { legible } from './legible-color.js';
 import { mixOklab } from './oklab.js';
 import { SCHEME_COLOR_NAMES, type SchemeColorName } from './table-color-scale-range.js';
 
@@ -17,11 +18,18 @@ export const CHART_BAND_TYPES: ReadonlySet<string> = new Set([
  * The neutral bands' contrast ratio against the chart's surface, lowest band first (the darkest on a light surface, the lightest on a dark one):
  * 1.75, 1.45 and 1.25, then again from the first for a fourth to sixth band (so neighbors always differ). Each neutral is the scheme's `text`
  * mixed into the `surface` in OKLab until it reaches its ratio, so the bands read alike on a light and a dark variant (a fixed share of the text
- * color drew #121212 on black). A band that names a color is that color at {@link CHART_BAND_COLOR_SHARE} over the surface.
+ * color drew #121212 on black). A band that names a color is a tint of it ({@link chartBandFill}).
  */
 export const CHART_BAND_NEUTRAL_CONTRASTS: readonly number[] = Object.freeze([1.75, 1.45, 1.25]);
-/** The share of a band's own scheme color over the surface (a light tint). */
+/** The share of a band's own scheme color over the surface (a light tint), raised where the tint would stay under {@link CHART_BAND_COLOR_CONTRASTS}. */
 export const CHART_BAND_COLOR_SHARE = 0.25;
+/**
+ * The least contrast of a colored band against the chart's surface, on a light and on a dark one. A quarter of a scheme color reads as a clear
+ * pastel on a light slide, but most scheme colors are nearly as dark as a dark slide, and there the same quarter came as low as 1.05:1.
+ */
+export const CHART_BAND_COLOR_CONTRASTS: Readonly<{ light: number; dark: number }> = Object.freeze({ light: 1.15, dark: 1.5 });
+/** The contrast a scheme color is first given against the surface, when its quarter tint falls short, so that the mix has a color to go to. */
+const BAND_SOURCE_CONTRAST = 4.5;
 
 /** One authored band as engines read it: its upper end, its optional label and scheme color, and its index in `chart.bands`. */
 export interface ChartBandSpec {
@@ -108,10 +116,16 @@ export function chartBandRanges(bands: readonly ChartBandSpec[], axis: { min: nu
 
 /**
  * The fill of a band: a neutral (the scheme's text mixed into the surface to {@link CHART_BAND_NEUTRAL_CONTRASTS}, the first neutral band the
- * strongest), or the band's own scheme color at {@link CHART_BAND_COLOR_SHARE} over the surface. Uppercase `#RRGGBB`.
+ * strongest), or the band's own scheme color at {@link CHART_BAND_COLOR_SHARE} over the surface. Where that tint has less than
+ * {@link CHART_BAND_COLOR_CONTRASTS} against the surface, the color (lighter on a dark surface, darker on a light one, in its own hue, when it
+ * is too near the surface itself) is mixed in further, until the tint has it. Uppercase `#RRGGBB`.
  */
 export function chartBandFill(band: Pick<ChartBandRange, 'color' | 'neutral'>, colors: ChartBandColors): string {
-  if (band.color !== undefined) return mixOklab(colors.surface, colors.resolve(band.color), CHART_BAND_COLOR_SHARE);
+  if (band.color !== undefined) {
+    const color = colors.resolve(band.color), tint = mixOklab(colors.surface, color, CHART_BAND_COLOR_SHARE);
+    const floor = CHART_BAND_COLOR_CONTRASTS[isDarkColor(colors.surface) ? 'dark' : 'light'];
+    return (colorContrast(tint, colors.surface) ?? Infinity) >= floor ? tint : neutralFill(colors.surface, legible(color, colors.surface, BAND_SOURCE_CONTRAST), floor);
+  }
   const targets = CHART_BAND_NEUTRAL_CONTRASTS, target = targets[Math.max(0, band.neutral ?? 0) % targets.length]!;
   return neutralFill(colors.surface, colors.text, target);
 }

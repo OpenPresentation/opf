@@ -164,9 +164,11 @@ try {
     window.clear();
     const el = window.mount(`<opf-editor id="live" layout="full"><script type="application/json">${text}</script></opf-editor>`);
     const handle = await el.ready;
-    const out = {};
+    const out = { modes: [] };
+    el.addEventListener('opf-read-only', event => out.modes.push(event.detail.readOnly));
     el.setAttribute('readonly', '');
     out.readOnly = handle.readOnly;
+    handle.setReadOnly(true);
     el.removeAttribute('readonly');
     out.writable = !handle.readOnly;
     el.setAttribute('theme', 'dark');
@@ -184,7 +186,7 @@ try {
     out.sameHandle = el.editor === handle;
     return out;
   }, json(deck(3)));
-  assert.deepEqual(live, { readOnly: true, writable: true, dark: 'dark', light: 'light', density: 'touch', slide: 2, counter: '03 / 03', slideProperty: [0, 0], sameHandle: true });
+  assert.deepEqual(live, { modes: [true, false], readOnly: true, writable: true, dark: 'dark', light: 'light', density: 'touch', slide: 2, counter: '03 / 03', slideProperty: [0, 0], sameHandle: true });
   mark('readonly, theme, density and slide apply to the mounted editor without remounting (same handle); the slide property navigates');
 
   // toolbar: a handle that can set it is called; one that cannot is remounted (the chrome of CE-28 decides which this build has).

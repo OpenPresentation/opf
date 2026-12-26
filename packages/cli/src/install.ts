@@ -12,7 +12,7 @@ export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 export type InstallScope = "global" | "project" | "npx";
 
 /** The formats `opf doctor` reports: the deck forms need nothing; `pdf-raster` is `--raster`, `pptx-import` reading a .pptx. */
-export const FORMATS = ["json", "yaml", "md", "svg", "png", "pdf", "pdf-raster", "pptx", "pptx-import"] as const;
+export const FORMATS = ["json", "yaml", "md", "svg", "html", "mp4", "png", "pdf", "pdf-raster", "pptx", "pptx-import"] as const;
 export type DoctorFormat = (typeof FORMATS)[number];
 
 /** The package manager that runs the CLI: from `npm_config_user_agent` (`pnpm/9.0.0 npm/? node/v24 ...`), npm when it says none. */
@@ -69,6 +69,8 @@ export function packagesFor(format: DoctorFormat, options: { pictures?: boolean 
 		case "md":
 			return [];
 		case "svg":
+		case "html":
+		case "mp4":
 			return drawing;
 		case "png":
 			return [...drawing, ...RENDER_EXTRAS.png];

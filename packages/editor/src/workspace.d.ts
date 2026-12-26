@@ -508,6 +508,8 @@ export interface OpfEditorEvents {
   expand: { expanded: boolean };
   /** CE-28 wave 2: the document, or a source draft, now differs from what was last loaded or saved (`true`), or no longer does. */
   dirty: { dirty: boolean };
+  /** The host switched editing permissions. */
+  readOnly: { readOnly: boolean };
   /** CE-28 wave 2: Ctrl/Cmd+S inside the editor (or `editor.save()`): save this. `text` is the source pane's text, a draft too (`draft`). Call `markSaved()` once saved. */
   save: { document: unknown; text: string; format: SourceFormat; draft: boolean };
   /** CE-28 wave 2: the review pill was pressed in a layout without a Review panel (the embed): show the findings your own way. */

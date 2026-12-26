@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { SCRIPT, assemble, assembleChangelog, missingNative, nativeSlides, needsFragment, parseFragment, touchesExport, unknownNativeDecks, readFragments, withoutPackage } from './changelog-fragments.mjs';
+import { SCRIPT, assemble, assembleChangelog, missingNative, nativeSlides, needsFragment, parseFragment, touchesExport, tourWarnings, unknownNativeDecks, readFragments, withoutPackage } from './changelog-fragments.mjs';
 
 const single = { default: '', targets: { '': 'CHANGELOG.md' }, codePaths: ['src/'] };
 const mono = { default: 'opf', targets: { opf: 'CHANGELOG.md', cli: 'packages/cli/CHANGELOG.md' }, codePaths: ['packages/javascript/src/'] };
@@ -255,13 +255,30 @@ test('parseFragment rejects malformed native values', () => {
   }
 });
 
-test('assembling a fragment with native keys gives the same text and never prints the keys', () => {
+test('tour selections point directly to public JSON slides and preserve the native runner contract', (t) => {
+  const root = repo(monoNt, { 'a.md': withKeys('tour: ["technical/sales#1", technical/sales#2, missing#1, technical/sales#3]\nnative: [native-case#4]', '[opf]') });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(path.join(root, 'examples', 'technical'), { recursive: true });
+  writeFileSync(path.join(root, 'examples', 'technical', 'sales.opf.json'), JSON.stringify({ slides: [{ title: 'Q1' }, { hidden: true }] }));
+  const fragments = readFragments(root);
+  assert.deepEqual(fragments[0].tour[0], { deck: 'technical/sales', slide: 1 });
+  assert.deepEqual(nativeSlides(root), [{ fragment: 'a', deck: 'native-case', slide: 4 }]);
+  assert.deepEqual(tourWarnings(root, fragments), ['technical/sales#2', 'missing#1', 'technical/sales#3'].map((pin) =>
+    `changes/a.md: tour slide ${pin} is unavailable or hidden`));
+  const browser = parseFragment('b.md', withKeys('tour: [technical/sales#1]'), monoNt);
+  assert.deepEqual(missingNative([browser]), [browser]);
+  for (const value of ['[]', 'none', '[a#1,a#1]', '[a#0]', '[a#9007199254740992]', '[a/../b#1]', '[a//b#1]', '[examples/a#1]', '[a.opf.json#1]']) {
+    assert.throws(() => parseFragment('a.md', withKeys('tour: ' + value), monoNt), /tour/, value);
+  }
+});
+
+test('assembling a fragment with native and tour keys gives the same text and never prints the keys', () => {
   const plain = repo(monoNt, { 'a.md': withKeys('', '[opf]').replace('\n\n', '\n') }, { 'CHANGELOG.md': CHANGELOG });
-  const keyed = repo(monoNt, { 'a.md': withKeys('native: [m-charts#1]', '[opf]') }, { 'CHANGELOG.md': CHANGELOG });
+  const keyed = repo(monoNt, { 'a.md': withKeys('native: [m-charts#1]\ntour: [technical/shapes#2]', '[opf]') }, { 'CHANGELOG.md': CHANGELOG });
   const a = assemble(plain, { version: '0.13.0', date: '2026-10-09' }, false).text;
   const b = assemble(keyed, { version: '0.13.0', date: '2026-10-09' }, false).text;
   assert.equal(a, b);
-  assert.doesNotMatch(b, /native/);
+  assert.doesNotMatch(b, /native|tour/);
 });
 
 test('touchesExport and missingNative apply the warning rule', () => {

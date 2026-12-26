@@ -10,7 +10,7 @@
 import { catalogKinds, catalogReferenceSites, resolveReference, schemas } from "@openpresentation/opf";
 import { mergeCatalogs } from "./catalogs.js";
 import { childOf, nodeAtPath, plainOf, propOf, readDocument, readDocumentInPieces, yieldToBrowser } from "./source-navigation-read.js";
-import { columnSourceFor, flatRegions, beatsOf, referenceSiteAt, valueAt } from "./source-references.js";
+import { REFERENCE_RULES, columnSourceFor, flatRegions, beatsOf, referenceSiteAt, valueAt } from "./source-references.js";
 
 export const NOUNS = Object.freeze({
   asset: "asset", variable: "variable", dataset: "dataset", column: "dataset column", cite: "reference", slide: "slide", beat: "narrative beat", region: "layout region",
@@ -24,7 +24,7 @@ const BUILT_IN = /^(?:speakers$|(?:deck|speaker|organization|slide)\.)/;
 const TOKEN = /(?<![\w.:/-])(asset|var):([A-Za-z0-9][A-Za-z0-9._-]*)(?![A-Za-z0-9_\\-])/g;
 const MUSTACHE = /\\?\{\{\s*([A-Za-z][A-Za-z0-9._-]*)\s*(?:\|[^{}\n]*)?\}\}/dg;
 // Keys that name a column of a dataset (REFERENCE_RULES says which field takes which, and the schema decides: these are only the keys worth asking about).
-const COLUMN_KEYS = new Set(["category", "x", "series", "lineSeries", "secondaryAxis", "fields"]);
+const COLUMN_KEYS = new Set(["fields", ...REFERENCE_RULES.find(rule => rule.kind === "datasetColumn").keys]);
 // Subtrees whose strings are declarations or data, not uses.
 const SKIP_WALK = new Set(["assets", "datasets", "variables", "catalogs", "extensions"]);
 

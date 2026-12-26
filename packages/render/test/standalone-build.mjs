@@ -18,7 +18,8 @@ assert.equal(pkg.exports[`./${STANDALONE_FILE.replace(/^dist\//, "")}`], `./${ST
 assert.ok(source.startsWith(`/*! ${pkg.name} ${pkg.version} | MIT`), "the file opens with the package name, version and license");
 
 // A page loads it whole before the first slide draws: keep it under the ceiling, and raise the ceiling only on purpose.
-const CEILING = 5_000_000;
+// opf#1865 raised it from 5,000,000: the validators and layout of views, clips and slide timing took the file to 5,004,269 bytes, and 3% is headroom.
+const CEILING = 5_155_000;
 assert.ok(bytes < CEILING, `${STANDALONE_FILE} is ${bytes} bytes, over the ${CEILING} byte ceiling`);
 
 // No ES module syntax at the top level and no Node built-in: it is a classic script for a <script src> tag.

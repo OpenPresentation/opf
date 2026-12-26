@@ -179,6 +179,9 @@ export { collectSlideLinks, rewriteSlideLinks, slideLink, slideLinkId } from './
 // FR-08: the embed content kind's shared readings, and the one test for a credential in a web address.
 export { EMBED_DEFAULT_ASPECT, embedAspect, embedSite, embedTitle, embedValue } from './embed.js';
 export type { EmbedValue } from './embed.js';
+// opf#1865: views, clips and slide timing, read the same way by every engine.
+export { ADVANCE_TRIGGERS, assetSource, clipLength, clipValue, presentationTimeline, selectViews, slideAdvance, slideClips, slideLength, slideTransition, TRANSITION_DURATION, TRANSITION_TYPES, VIEW_KINDS, viewsOf } from './playback.js';
+export type { ClipValue, SelectViewsOptions, SlideAdvance, SlideLengthOptions, SlideTransition, Timeline, TimelineOptions, TimelineSlide, ViewEntry, ViewKind } from './playback.js';
 export { embedArrowPoints, embedCardLayout } from './embed-card.js';
 export type { EmbedCardInput, EmbedCardLayout, EmbedCardText } from './embed-card.js';
 export { diff, merge } from './diff.js';

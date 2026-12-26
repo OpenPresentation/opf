@@ -14,7 +14,8 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 | `bullets` | `text` | Prose bullets: plain talking points, usually `string[]`. |
 | `items` | `list` | Structured list: entries that share a shape or carry a `description`; `string[]` or `ListItem[]`. See [items versus bullets](#items-versus-bullets). |
 | `image` | `image` | Asset string shorthand or an image object with `src`, optional metadata and `callouts` (plain text panels over the picture). |
-| `video` | `video` | Asset reference shown as a media placeholder; an HTTP(S) source links from the PPTX. No embedded playback. See [Video references](#video-references). |
+| `video` | `video` | A recorded clip: an asset string or an object with `src`, `preview`, `captions`, `play`, `trim`, `speed`, `loop` and `muted`. See [Video](#video-references). |
+| `views` | `views` | Two or more labelled pictures, clips or diagrams that share one frame; the viewer switches between them. See [Views](#views). |
 | `embed` | `embed` | A live web page: an https string or `{ src, title, aspectRatio, preview }`. A web presenter whose host allows the page shows it live; every other output shows a picture of it (the `preview`, else a card) linked to the page. See [Embed](#embed). |
 | `chart` | `chart` | Chart object with `type` and tabular `data`. |
 | `table` | `table` | Table object with optional `columns` and required `rows`. |
@@ -26,7 +27,48 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 
 ## Video references
 
-A `video` accepts an asset string or an `Asset` object with `src` and optional metadata. The preview draws a media placeholder with a play badge and a caption, not a player. The caption is the video's title, else its source, else "Media"; an `asset:` reference is followed to the registry entry first (a title written on the value wins), so the caption is never the asset id (RR-105). PPTX export writes the same editable shapes and caption, with a hyperlink when the resolved source is HTTP(S); local references remain captions. It does not fetch or embed a video file or create a YouTube/Vimeo player. MP4/WebM sources are references, not playable media inside the exported deck. Keep that limitation beside any video example.
+A `video` is a recorded clip. It is an asset string, or an object:
+
+```json
+{
+  "title": "The new hinge",
+  "video": {
+    "src": "./media/hinge.mp4",
+    "preview": "./media/hinge.png",
+    "trim": { "from": 1, "to": 8.5 },
+    "muted": true
+  }
+}
+```
+
+`src` is a path relative to the OPF file, an https address of the file itself, or an `asset:` reference. The address of a YouTube or Vimeo page is not a file: it stays a linked picture. A clip written into the document as a data URI is not played (`opf/video-data-uri`). MP4 (H.264) plays in every output below.
+
+| Output | A clip |
+| --- | --- |
+| Web viewer, the editor's Present, `deck.html` | Plays, with its captions. `play: "click"` waits for the viewer. |
+| Video export (`deck.mp4`) | Plays, with its sound and captions. |
+| PowerPoint | A native video inside the file, from `opf convert`, `convert` or a `clipResolver`. `speed` and `captions` are not written, and each is reported. |
+| PDF, PNG, SVG and thumbnails | The `preview`, or the placeholder. |
+
+**The placeholder** stands where a clip is not played and has no `preview`: a play badge and a caption. The caption is the video's title, else its source, else "Media"; an `asset:` reference is followed to the registry entry first (a title written on the value wins), so the caption is never the asset id (RR-105). In PowerPoint, a clip that is not embedded exports as the same editable shapes, linked when the source is HTTP(S).
+
+A slide can move on when its clip ends: see `advance` and `transition` in the [schema reference](schema-reference.md).
+
+## Views
+
+`views` puts two or more pictures, clips or diagrams in one frame, such as a moving 3D view and a diagram of the same part. Each has a `label` and one `image`, `video` or `diagram`; labels are unique within the list.
+
+```json
+{
+  "title": "One hinge, two views",
+  "views": [
+    { "label": "3D", "video": { "src": "asset:orbit", "preview": "asset:orbit-still" } },
+    { "label": "Diagram", "image": "asset:orbit-diagram" }
+  ]
+}
+```
+
+The web viewer and `deck.html` show a switch (key V). Every other output shows the first view.
 
 ## Embed
 
@@ -63,7 +105,7 @@ An embed takes a `caption` like an image or a video, and sits in a layout region
 
 **For a host that presents decks.** Nothing is live by default. The editor's presenter (the workspace option `embeds`, or `createPresenter(container, { embeds })`) and the web player (`present(source, { embeds })`) take `embeds(src) => boolean`: return true for the pages you allow, by address, and each such page is shown in an iframe with `sandbox="allow-scripts allow-same-origin allow-popups allow-forms"`, `referrerpolicy="no-referrer"`, `loading="eager"`, the embed's title as its `title` and no `allow` features (camera, microphone and location stay off). A page whose address has the presenting page's own origin is never shown live, whatever `embeds` returns: a sandbox that allows scripts and its own origin does not contain a page of the host's own origin, so it is drawn in the static form. A click on a live frame never changes the slide, the slide keys keep working while the frame does not have focus, and Tab enters a frame only after a click on it. The MCP viewer never shows a live frame, and the deck holds no sandbox policy: which pages are shown live is the host's list, not the author's.
 
-**Choosing one.** Use `embed` for a page people will use during the talk and a picture of it everywhere else; a `video` for a recording (it draws a play badge, never a page); a link in a text run for a page you only point to. Put the address in `src` and keep secrets out of it: `opf/embed-credentials` warns when it carries a user name and password or a query parameter named like a secret (`key`, `token`, `secret`, `password`, `sig`, `signature`, `auth`), because anyone with the deck can read it.
+**Choosing one.** Use `embed` for a page people will use during the talk and a picture of it everywhere else; a `video` for a recording (it plays a file, never a page); a link in a text run for a page you only point to. Put the address in `src` and keep secrets out of it: `opf/embed-credentials` warns when it carries a user name and password or a query parameter named like a secret (`key`, `token`, `secret`, `password`, `sig`, `signature`, `auth`), because anyone with the deck can read it.
 
 ## Items versus bullets
 
@@ -143,7 +185,7 @@ A surface is the box a block, a group or a layout region is drawn on (OPF 0.38).
 
 **An object** is a box you describe, in the words of a shape block: `fill`, `stroke`, `shape`, `adjust`, `radius` (the corner of the rounded box in reference pixels, the same on every size; not with `adjust` or another `shape`), `opacity`, `shadow` (or `"none"`), `padding` (the room inside, in reference pixels, a number or `{ top, bottom, start, end }`), a color `variant` (a scheme slot such as `"accent1"`, so the text and the contrast check follow the surface as they follow a slide variant), or a picture (`image`, `fit`, `focus`, `overlay`). It starts from nothing: `{ "stroke": { "color": "accent1" } }` draws only a border; its room and its corner are the card's (`design.card`'s padding and its radius, else its adjust, else the engine's). `"preset": "card"` starts it from the card, `design.card` included, so `{ "preset": "card", "fill": "accent1" }` is the deck's card in the accent color and `{ "preset": "card", "shadow": "none" }` the card without its shadow. With a `variant` and no `fill`, `preset: "card"` is filled with the variant's background, so `{ "preset": "card", "variant": "accent1" }` is the card in the accent color with text that reads on it; a `fill` you write wins. Text on a surface takes a color that reads on its fill, and `validate` measures it. A fill you write is drawn as written. A surface with no fill draws only its stroke or shadow.
 
-**`design.card`** says once, on a theme, the deck, a layout record or a slide, what a card looks like: the object's frame fields (`shape`, `adjust`, `radius`, `fill`, `stroke`, `opacity`, `shadow`, `padding`, `variant`), without `preset` and without a picture. Each field is resolved on its own, nearest first: the slide's design, the slide's layout record's, the deck's, the theme's, then the engine's card; `padding` side by side; a `stroke` or `shadow` object merges with a farther object field by field (`{ "width": 4 }` on a slide keeps the deck's border color), while `"none"`, a shadow preset name or a change of kind replaces it whole, and a nearer `fill` replaces a farther one whole. A `padding` written there is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left. It styles every `"card"` (and the automatic card of `design.surface: "card"`) and every object with `preset: "card"`; an object without the preset and the emphasis surface take only its room and corner from it. It does not turn cards on: `design.surface` does. A fixed fill such as `"#FFFFFF"` is drawn as written on dark slides too, with text that reads on it; leave `fill` out (the card neutral follows the slide) or name a scheme role to follow the slide.
+**`design.card`** says once, on a theme, the deck, a layout record or a slide, what a card looks like: the object's frame fields (`shape`, `adjust`, `radius`, `fill`, `stroke`, `opacity`, `shadow`, `padding`, `variant`), without `preset` and without a picture. Each field is resolved on its own, nearest first: the slide's design, the slide's layout record's, the deck's, the theme's, then the engine's card; `padding` side by side; a `stroke` or `shadow` object merges with a farther object field by field (`{ "width": 4 }` on a slide keeps the deck's border color), while `"none"`, a shadow preset name or a change of kind replaces it whole, and a nearer `fill` replaces a farther one whole. A `padding` written there is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left. On a card whose `shape` is not a box (an ellipse), it is measured from the shape's text rectangle, so the content stays inside the outline. It styles every `"card"` (and the automatic card of `design.surface: "card"`) and every object with `preset: "card"`; an object without the preset and the emphasis surface take only its room and corner from it. It does not turn cards on: `design.surface` does. A fixed fill such as `"#FFFFFF"` is drawn as written on dark slides too, with text that reads on it; leave `fill` out (the card neutral follows the slide) or name a scheme role to follow the slide.
 
 | To get | Write |
 | --- | --- |

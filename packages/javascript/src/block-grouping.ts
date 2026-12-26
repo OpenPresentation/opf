@@ -101,6 +101,10 @@ const plainOf = (value: unknown): string | undefined => typeof value === 'string
 export function isLabelText(value: unknown): boolean {
   return labelWithin(value, EYEBROW_LABEL_WORDS, EYEBROW_LABEL_CHARS);
 }
+/** #1594: a text with a run the author sets as not bold (`bold: false`) is written to look that way: it is no eyebrow. A run `fontSize` keeps the treatment, so a large figure over its sentence stays in the accent color. */
+export function ownLabelLook(value: unknown): boolean {
+  return Array.isArray(value) && value.some(run => run && typeof run === 'object' && (run as { bold?: unknown }).bold === false);
+}
 /**
  * A label that heads the content after it: as isLabelText, with up to HEADING_LABEL_WORDS words ("One bake a day"). A longer one whose colon
  * has text after it ("Item 1: Persian number") says something of its own and stays text.
@@ -130,7 +134,7 @@ export function rowLabel(value: unknown): boolean {
  */
 export function eyebrowLabel(label: unknown, text: unknown): boolean {
   const name = plainOf(label)?.trim(), body = plainOf(text)?.trim();
-  return !!name && !!body && isHeadingLabel(name) && !isLabelText(body) && [...body].length >= PAIR_LENGTH_RATIO * [...name].length;
+  return !!name && !!body && !ownLabelLook(label) && isHeadingLabel(name) && !isLabelText(body) && [...body].length >= PAIR_LENGTH_RATIO * [...name].length;
 }
 
 /** A grouping node of a root node of the binding. */

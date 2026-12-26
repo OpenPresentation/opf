@@ -45,6 +45,8 @@ export interface PresenterOptions {
   continuation?: boolean;
   /** `"touch"` makes the exit button 40px. Default `"comfortable"` (32px). */
   density?: "comfortable" | "touch";
+  /** opf#1865: what the relative addresses of pictures and clips are resolved against (default: the page's address). */
+  baseUrl?: string;
   /** Show hidden slides too (default false: they are skipped, as the exports skip them). */
   includeHidden?: boolean;
   /**
@@ -83,9 +85,11 @@ export interface Presenter {
 }
 
 /**
- * The presenter: full screen (or a fixed overlay), one slide at a time on black, drawn by the renderer, catalogs and fonts handle the canvas
- * uses. Right, Space, PageDown and Enter go forward; Left, PageUp and Backspace go back; Home and End jump; Esc exits. A click goes forward,
- * a click on the left third goes back, and a swipe on touch moves. A "03 / 12" counter shows on pointer move for 2 seconds.
+ * The presenter: full screen (or a fixed overlay), with the slideshow of the web viewer (`@openpresentation/opf-render/player`): clips, views,
+ * slide timing and transitions, an overview of all slides, a laser pointer, a pen and the speaker view. Right, Space, PageDown and Enter go
+ * forward; Left, PageUp and Backspace go back; Home and End jump; Esc exits; K pauses, V switches the view, O shows all slides, L is the
+ * pointer, D the pen, E erases, S opens the speaker view and F toggles full screen. A click goes forward, a click on the left third goes back,
+ * and a swipe on touch moves. The controls show at the start and on pointer move, and `data-chrome` says whether they do.
  * CSS: `src/styles/presenter.css`, classes `opf-presenter-*`.
  */
 export declare function createPresenter(container: HTMLElement, options: PresenterOptions): Presenter;

@@ -203,7 +203,7 @@ A file ending `.yaml` or `.yml` (or stdin with `--from yaml`) is read as YAML th
 `opf/text-contrast` reasons about the colors the preview draws, because a check against a different color than the one on screen is worse than none.
 
 1. **Background.** Design resolves per field: slide design, deck design, theme, engine default. The background is a theme slot or color (`solid`), the card surface for content on a card (`design.surface: card`), the fill of a block's own `surface`, a table cell's fill, a gradient or a pattern. Solid, gradient-stop and pattern colors are read as literal hex colors, as the preview reads them (anything else falls back as it does there). Translucent backgrounds are composited over white.
-2. **Text color.** Titles, body, lists and tags use the scheme's `dark1`, or `light1` when the background is dark (luminance below 0.179). Furniture and quote attributions use the muted color, metric values (and a unit on the value's line) the color the engines draw them in, `metricValueColor` of the primary on the card or slide under them (on a dark surface a primary under 4.5:1 becomes the light text color, LH-57, LH-151), and explicit run and table colors the author's `ColorRef` resolved the same way the renderer resolves it. As the preview does, a gradient background has no single color and counts as light, so a dark gradient behind default text is reported.
+2. **Text color.** Titles, body, lists and tags use the scheme's `dark1`, or `light1` when the background is dark (luminance below 0.179); a title, subtitle or tag with a color of its own (`design.title.color`) is judged in that color. Furniture and quote attributions use the muted color, metric values (and a unit on the value's line) the color the engines draw them in, `metricValueColor` of the primary on the card or slide under them (on a dark surface a primary under 4.5:1 becomes the light text color, LH-57, LH-151), and explicit run and table colors the author's `ColorRef` resolved the same way the renderer resolves it. As the preview does, a gradient background has no single color: it takes the appearance its stops imply, and counts as light when they run from light to dark, so default text over the dark end is reported.
 3. **Gradients.** The gradient is sampled on a 5 by 5 grid over the area the text covers (the lines' measured ink, aligned as the text is), using the preview's gradient geometry, and the worst color decides. A pattern contributes both of its colors.
 4. **Pictures.** Pixels are never read. A background picture is bounded by a gray ramp from black to white, composited through the picture opacity and any full-frame overlay of the image background (`design.background.overlay`), or, over the text it covers, core's [automatic scrim](image-treatments.md#automatic-scrim) (bounded by the grays a host measured, when it did). A duotone recolor bounds the ramp to its own two colors, and an overlay limited to an edge band counts over the text it reaches, beside the uncovered picture. Text passes only if every step passes; otherwise `opf/text-on-image` says the result cannot be guaranteed, and warns when the text fails over every step (it is too faint whatever the picture). With the scrim, `opf/text-on-image` is a note that names it.
 5. **Ratio and size.** The WCAG 2.x relative-luminance contrast ratio is compared with 4.5:1, or 3:1 for large text: at least 18 pt, or 14 pt and bold. Sizes are the fitted sizes, expressed at the 13.33 by 7.5 in reference slide (96 px per inch). The default body size, 18.75 pt, is large text under WCAG, so default body text passes at 3:1; set `contrastLarge` to 4.5 for a stricter policy.
@@ -240,6 +240,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/reference-id-duplicate`](#opfreference-id-duplicate) | Format | error | structure | Two references share an id. |
 | [`opf/cite-unknown-reference`](#opfcite-unknown-reference) | Format | error | structure | A citation names a reference that does not exist. |
 | [`opf/cite-unsupported-location`](#opfcite-unsupported-location) | Format | error | structure | A citation or footnote sits where no engine draws it. |
+| [`opf/view-label-duplicate`](#opfview-label-duplicate) | Format | error | structure | Two views of one frame share a label. |
+| [`opf/video-trim-order`](#opfvideo-trim-order) | Format | error | structure | A clip's trim stops before it starts. |
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
@@ -348,6 +350,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/background-monotony`](#opfbackground-monotony) | Layout | info | composition | 8 or more slides in a row are drawn on one background tone. |
 | [`opf/variable-overflow`](#opfvariable-overflow) | Layout | warning | composition | A variable's value is longer than the room its declaration allows. |
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
+| [`opf/video-data-uri`](#opfvideo-data-uri) | Content | warning | structure | A clip is written into the document as a data URI. |
 | [`opf/run-weight-bold`](#opfrun-weight-bold) | Content | warning | structure | A run's bold and fontWeight disagree. |
 | [`opf/text-option-ignored`](#opftext-option-ignored) | Content | warning | structure | A text option has nothing to act on. |
 | [`opf/header-footer-size-raised`](#opfheader-footer-size-raised) | Content | warning | structure | The header's or footer's size is under the readability floor. |
@@ -385,6 +388,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-beat`](#opfunused-beat) | Content | info | structure | A beat of the narrative has no slide that references it. |
 | [`opf/empty-slide`](#opfempty-slide) | Content | warning | structure | A slide has no content at all. |
 | [`opf/language-tag`](#opflanguage-tag) | Content | warning | structure | A language tag is malformed, uses an unassigned region, is not in canonical case or names a numbering system OPF does not draw. |
+| [`opf/slide-timing`](#opfslide-timing) | Content | error | structure | A slide that moves on by time has no length. |
 | [`opf/many-words`](#opfmany-words) | Content | info | structure | A slide carries more than 40 words. |
 | [`opf/chart-dual-axis`](#opfchart-dual-axis) | Content | info | structure | A combo chart plots a series on a secondary value axis. |
 | [`opf/chart-pie-many-slices`](#opfchart-pie-many-slices) | Content | info | structure | A pie or doughnut chart has more than 5 slices. |
@@ -442,6 +446,22 @@ Default severity: **error**. Cost: structure. A citation names a reference that 
 Default severity: **error**. Cost: structure. A citation or footnote sits where no engine draws it.
 
 **Why.** `cite` and `footnote` apply to runs in text, bullets and list items; table cells, captions, and reference and footnote texts have no marker.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/view-label-duplicate`
+
+Default severity: **error**. Cost: structure. Two views of one frame share a label.
+
+**Why.** The label is the name on the view switch and how an export selects a view, so two views with one label cannot be told apart.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/video-trim-order`
+
+Default severity: **error**. Cost: structure. A clip's trim stops before it starts.
+
+**Why.** A trim plays the clip from `from` to `to`; when `to` is not after `from`, nothing is left to play.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1223,7 +1243,7 @@ Default severity: **warning**. Cost: composition. A reference label meets anothe
 
 Default severity: **warning**. Cost: composition. A timeline period is too short to read.
 
-**Why.** A timeline period keeps the proportion its `duration` gives it, whatever the size. A period shorter than its marker is drawn as it is and reported; it is not text overflow, so a strict composition (`overflow: "error"`) does not refuse the slide.
+**Why.** A timeline period keeps the proportion its `duration` gives it, whatever the size. A period shorter than two pixels is drawn as it is and reported; it is not text overflow, so a strict composition (`overflow: "error"`) does not refuse the slide.
 
 ### `opf/shape-off-slide`
 
@@ -1373,6 +1393,14 @@ Default severity: **warning**. Cost: structure. An embed address carries what lo
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 **Approximations.** Matches the parameter names by word, not by letters: `api_key` and `accessToken` match, `monkey` does not. The value is never read, and nothing is fetched.
+
+### `opf/video-data-uri`
+
+Default severity: **warning**. Cost: structure. A clip is written into the document as a data URI.
+
+**Why.** A clip in the document makes it large and slow to open, compare and send, so no engine plays it: the slide shows its `preview`. Keep the clip as a file beside the document or at an https address.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
 ### `opf/run-weight-bold`
 
@@ -1675,6 +1703,16 @@ Default severity: **warning**. Cost: structure. A language tag is malformed, use
 **Basis.** BCP 47 (RFC 5646, section 2.1) and the platform locale data (Intl.getCanonicalLocales, Intl.DisplayNames)
 
 **Approximations.** Checks the root and slide `language` (a tag string, or the `bcp47` of an inline Language object) and `language` on the TextRun objects of titles, subtitles, tags, text, lists, tables, quotes, metrics and timelines. A region is assigned when the runtime's CLDR data names it (ISO 3166-1 codes and UN M.49 areas such as 419); private-use regions (`AA`, `QM`-`QZ`, `XA`-`XZ`) and `ZZ` are accepted, as are private-use (`x-...`) tags. Only the spelling of a tag is checked, not whether the language subtag is assigned or whether the language suits the text. The schema rejects tags with characters other than letters, digits and hyphens (`en_US` is a schema error, with no suggestion), and `en-UK` as the deck language is already an error of the schema rule, so those are not reported twice.
+
+### `opf/slide-timing`
+
+Default severity: **error**. Cost: structure. A slide that moves on by time has no length.
+
+**Why.** `design.advance` with `on: "time"` or `"click-or-time"` moves on after `after`: a number of seconds, or `"video"` for the length of the slide's first clip. Without a length, or waiting for a clip the slide does not have or one that loops, no engine can say when the slide ends, and none makes a length up.
+
+**Basis.** opf#1865: the slide's effective design.advance (slide, layout record, deck, theme), its clips in source order.
+
+**Approximations.** The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.
 
 ### `opf/many-words`
 

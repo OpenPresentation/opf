@@ -129,7 +129,10 @@ for (const [id, {source, importSha256, identity}] of Object.entries(fixture.deck
   };
   const withPaths = restorePaths(imported, deck);
   if (id === 'layout-harvest') assert.equal(restored, 6, `${id}: the two backgrounds and four portraits import as their bytes`);
-  assert.equal(sha256(JSON.stringify(withPaths)), importSha256, `${id}: all other imported content matches the recorded document`);
+  // opf#1307: the icons this export cannot draw (the deck's lucide references, without a loaded set) come back as the deck names them. Without
+  // them the import is the recorded one.
+  const icons = {'layout-harvest': 'a513197b7cdc1a08e30cb969c6223109cfb8145d8f3f04437f2b716e4243a38c'};
+  assert.equal(sha256(JSON.stringify(withPaths)), icons[id] ?? importSha256, `${id}: all other imported content matches the recorded document`);
   assert.equal(assertPictureFallbacks(entries, id), identity.length, `${id}: every chartex chart has its picture`);
   checks += 3;
 }

@@ -144,6 +144,17 @@ try {
   await waitDoc(current => current.slides[0].items[3]?.start === undefined, 'entry start removed');
   mark('restart at an entry');
 
+  // The same entry without its number: the count passes over it, and it has no start of its own to set.
+  const marked = dialog.getByLabel('Entry 4 has a number');
+  await marked.uncheck();
+  await waitDoc(current => JSON.stringify(current.slides[0].items[3]) === '{"text":"Switch traffic","bullet":"none"}', 'entry without a number');
+  await settle();
+  await waitDrawn(['(iv)', '(A)', '(B)', '(v)'], 'no number on the entry');
+  assert.equal(await entry.count(), 0);
+  await marked.check();
+  await waitDoc(current => current.slides[0].items[3] === 'Switch traffic', 'the entry has its number again');
+  mark('an entry without its number');
+
   // The second slide has two lists: the dialog offers both.
   await dialog.locator('#numbering-close').click();
   await page.locator('#slide-list > *').nth(1).click();

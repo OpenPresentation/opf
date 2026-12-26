@@ -34,6 +34,8 @@ test("names alone cannot bypass checks and broken/oversized compressed text fail
 test("existing recognized binary evidence remains distinct from text", () => {
   assert.equal(inspectTextBytes("image.png", Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])).kind, "binaryImages");
   assert.equal(inspectTextBytes("deck.pptx", Buffer.from([80, 75, 3, 4])).kind, "binaryDocuments");
+  assert.equal(inspectTextBytes("clip.mp4", Buffer.from("\0\0\0\x20ftypisom", "latin1")).kind, "binaryVideos");
+  assert.equal(inspectTextBytes("clip.mp4", Buffer.from("Only a name.")).kind, "text");
   assert.equal(inspectTextBytes("font.ttf", Buffer.from([0, 1, 0, 0])).kind, "binaryFonts");
 });
 

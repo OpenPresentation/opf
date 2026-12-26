@@ -25,6 +25,8 @@ import type {ChartLayerFocus} from './chart-focus.js';
 import type {ChartLayerRows} from './chart-rows.js';
 import type {ChartLayerDoughnut, ChartLayerReferences, ChartLayerStack, ChartLayerValueList, ChartLayerWaterfall} from './chart-marks.js';
 import type {ChartLayerHistogram} from './chart-histogram.js';
+import type {ChartLayerBoxLabels} from './chart-box.js';
+import type {ChartLayerSunburst} from './chart-sunburst-labels.js';
 import type {ChartNumericAxes} from './chart-numeric-axes.js';
 import {chartRadarLayout, type ChartLayerRadar} from './chart-radar.js';
 
@@ -132,6 +134,10 @@ export interface ChartLayer {
   references?: ChartLayerReferences;
   /** LH-160: a histogram's bin count and edge decimals, and whether its data labels fit (chart-histogram.ts). */
   histogram?: ChartLayerHistogram;
+  /** opf#1733: a sunburst's label size and the labels that fit their segments (chart-sunburst-labels.ts). */
+  sunburst?: ChartLayerSunburst;
+  /** opf#1641: the value labels of a box-and-whisker chart (chart-box.ts). */
+  boxLabels?: ChartLayerBoxLabels;
   /** RR-105: a radar's legend placement and value axis (chart-radar.ts). */
   radar?: ChartLayerRadar;
 }
@@ -321,7 +327,7 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
  * row wraps its entries onto a second row (CHART_HEADER_LEGEND_ROWS), so the legend stands on top and the plot keeps the chart's whole
  * width whichever font an engine measures it in (a legend that fit one row in one font and not in another moved to the side in one engine
  * only); only an entry wider than the row, or a legend of more than two rows, keeps the side legend. Each entry is its key (a swatch 0.6 text sizes square, or a line key
- * 1.4 wide), 0.4 text sizes of space and its name, entries 0.8 text sizes apart, the metrics of the preview's legends.
+ * 1.4 wide, as is every key of a combo chart), 0.4 text sizes of space and its name, entries 0.8 text sizes apart, the metrics of the preview's legends.
  */
 export function chartHeader(chart: unknown, data: ResolvedChartData, geometry: ChartLayerGeometry, options: {legend?: boolean; bands?: boolean} = {}): ChartLayerHeader | undefined {
   if (!record(chart) || !data.ok) return undefined;
@@ -348,7 +354,8 @@ export function chartHeader(chart: unknown, data: ResolvedChartData, geometry: C
     // FR-07: only when the band labels do not fit inside their bands (composition's fallback, `bands`).
     const bandEntries = (options.bands ? chartBands(chart) : []).flatMap(band => band.label === undefined ? [] : [{series: -1, band: band.index, name: label(band.label), key: undefined, width: fontPx * 0.6 + fontPx * 0.4 + geometry.measure(label(band.label), fontPx, 400)}]);
     const sized = [...bandEntries, ...(bandsOnly ? [] : names).map((name, series) => ({series, band: undefined as number | undefined, name, key: lineKey(series) ? 'line' as const : undefined,
-      width: (lineKey(series) ? fontPx * 1.4 : fontPx * 0.6) + fontPx * 0.4 + geometry.measure(name, fontPx, 400)}))];
+      // opf#1559: a combo chart's column keys are as wide as its line keys, as PowerPoint draws them.
+      width: (lineKey(series) || spec.kind === 'combo' ? fontPx * 1.4 : fontPx * 0.6) + fontPx * 0.4 + geometry.measure(name, fontPx, 400)}))];
     const legendWidth = sized.reduce((sum, entry) => sum + entry.width, 0) + spacing * (sized.length - 1);
     // LH-143: the entries in rows of at most the available width; undefined when one entry is wider or the rows exceed the limit.
     const wrapped = (() => {

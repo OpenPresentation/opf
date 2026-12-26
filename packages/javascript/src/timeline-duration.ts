@@ -18,3 +18,24 @@ export function timelineDurationFractions(values: readonly (number | undefined)[
     return interval;
   });
 }
+
+/**
+ * #1304: the row under a bar of consecutive blocks each block's label stands in. A label starts at its block's start; one that would run
+ * into a later label stands in a lower row and is tied to its block by a straight line, which passes no label nearer than `clear`. `starts`
+ * and `widths` are distances along a bar of `length`; the result has the start of every label (moved back at the bar's end) and its row,
+ * or is undefined when a label finds no row.
+ */
+export function timelineLabelRows(starts: readonly number[], widths: readonly number[], length: number, gap: number, clear: number): {start: number; row: number}[] | undefined {
+  const placed: ({start: number; end: number; row: number} | undefined)[] = starts.map(() => undefined);
+  for (let index = starts.length - 1; index >= 0; index--) {
+    const at = starts[index]!, start = Math.max(0, Math.min(at, length - widths[index]!)), end = start + widths[index]!;
+    const free = (row: number) => placed.every((other, from) => other === undefined || (
+      other.row === row ? start >= other.end + gap || other.start >= end + gap
+        : other.row > row ? starts[from]! >= end + clear || starts[from]! <= start - clear
+          : at >= other.end + clear || at <= other.start - clear));
+    const row = starts.findIndex((_, candidate) => free(candidate));
+    if (row < 0) return undefined;
+    placed[index] = {start, end, row};
+  }
+  return placed.map(entry => ({start: entry!.start, row: entry!.row}));
+}

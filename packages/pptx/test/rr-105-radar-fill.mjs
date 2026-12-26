@@ -11,14 +11,14 @@ const skills = {columns: ['Skill', 'Team A', 'Team B'], rows: [['Design', 4, 3],
 const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(xml)?.[1];
 const valAx = (xml) => /<c:valAx>[\s\S]*?<\/c:valAx>/.exec(xml)[0];
 
-test('three radars in a row: bottom legend at a manual position, plot above it, axis 0 to 6 by 2; import keeps no legend option', async () => {
+test("three radars in a row: bottom legend at a manual position, the preview's plot above it (opf#1904), axis 0 to 6 by 2; import keeps no legend option", async () => {
   const doc = {design: {fontScheme: 'roboto', background: 'light1'}, slides: [{title: 'Two teams, five skills', blocks: ['radar', 'radar-with-markers', 'filled-radar'].map((type) => ({chart: {type, data: structuredClone(skills)}}))}]};
   const bytes = await toPptx(doc), entries = unzipSync(bytes);
   for (const part of ['ppt/charts/chart1.xml', 'ppt/charts/chart2.xml', 'ppt/charts/chart3.xml']) {
     const xml = decoder.decode(entries[part]);
     assert.deepEqual(chartOrderProblems(xml), [], part);
     assert.match(xml, /<c:legend>\s*<c:legendPos val="b"\/><c:layout><c:manualLayout>/, part);
-    assert.match(xml, /<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="outer"\/>/, part);
+    assert.match(xml, /<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="inner"\/>/, part);
     const axis = valAx(xml);
     assert.equal(attr(axis, 'max'), '6', part);
     assert.equal(attr(axis, 'min'), '0', part);

@@ -1,7 +1,7 @@
 // OPF's writer for tables (a:tbl). src/package-writer.js writes the table's frame and numbers its links. `tableWriterPlan` checks every
 // option and value and names what the writer does not know. The XML, white space included, is that of PptxGenJS (pptxgenjs-plus 4.3.4,
-// MIT; see DEPENDENCY-NOTES.md), which wrote tables before: the later rewrites in index.js find the text they expect. One difference is a
-// correction: PptxGenJS read cell margins under a point as inches, which filled a very small slide's table with empty space.
+// MIT; see DEPENDENCY-NOTES.md), which wrote tables before. One difference is a correction: PptxGenJS read cell margins under a
+// point as inches, which filled a very small slide's table with empty space.
 import {PARAGRAPH_OPTIONS, RUN_OPTIONS, endXml, hasOnly, isColor, isPercent, isSize, isText, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
 import {escapeXmlText as escape} from './xml-text.js';
 
@@ -22,9 +22,15 @@ const TABLE_OPTIONS = {
   fontFace: isText, fontSize: isSize, color: isColor, valign: CELL_OPTIONS.valign,
   // Top, right, bottom, left.
   border: value => Array.isArray(value) && value.length === 4 && value.every(side => side?.type === 'none' ? hasOnly(side, 'type') : side?.type === 'solid' && hasOnly(side, 'type', 'color', 'pt') && isColor(side.color) && isSize(side.pt)),
+  // Whether the first row is a header.
+  firstRow: value => typeof value === 'boolean',
+  // The margins and lines of single cells, by grid row and column, over the table's own: `{margins, lines}` in EMU, `margins` as `margin` and
+  // `lines` by edge (left, right, top, bottom) as `{width, fill, dash}` with the fill's XML. Only these reach a cell that another one covers.
+  cellEdges: value => value.every(row => row.every(cell => hasOnly(cell, 'margins', 'lines'))),
   // In points.
   margin: value => Array.isArray(value) && value.length === 4 && value.every(side => Number.isFinite(side) && side >= 0),
 };
+const OPTIONAL = new Set(['firstRow', 'cellEdges']);
 
 // Each row's cells by grid column: a cell, `{across}` or `{down}` where one from the left or from above spans over it. Undefined where
 // the cells do not fill the grid exactly.
@@ -60,7 +66,7 @@ function gridOf(rows, columnCount) {
 export function tableWriterPlan(rows, options) {
   const unknown = unknownOption(options, TABLE_OPTIONS);
   if (unknown) return {reason: unknown};
-  const missing = Object.keys(TABLE_OPTIONS).find(key => options[key] === undefined);
+  const missing = Object.keys(TABLE_OPTIONS).find(key => options[key] === undefined && !OPTIONAL.has(key));
   if (missing) return {reason: `no option ${missing}`};
   if (!rows.length || rows.length !== options.rowH.length) return {reason: 'row heights of another table'};
   for (const {text, options: cell, ...rest} of rows.flat()) {
@@ -79,22 +85,28 @@ function borderXml(name, {type, color, pt}) {
   return type === 'none' ? `${head}<a:noFill/></a:${name}>` : `${head}${solidFillXml(color)}<a:prstDash val="solid"/><a:round/><a:headEnd type="none" w="med" len="med"/><a:tailEnd type="none" w="med" len="med"/></a:${name}>`;
 }
 
+const EDGES = {left: 'lnL', right: 'lnR', top: 'lnT', bottom: 'lnB'};
+const edgeXml = (edge, {width, fill, dash}) => `<a:${EDGES[edge]} w="${width}" cap="flat" cmpd="sng" algn="ctr">${fill}<a:prstDash val="${dash}"/></a:${EDGES[edge]}>`;
+
 /** The table of a plan. `relationshipOf(hyperlink)` gives the slide's relationship number of a link. */
 export function tableXml({grid, options}, relationshipOf) {
   const [top, right, bottom, left] = options.margin, [lineTop, lineRight, lineBottom, lineLeft] = options.border;
   const margins = ` marL="${points(left)}" marR="${points(right)}" marT="${points(top)}" marB="${points(bottom)}"`;
-  const borders = borderXml('lnL', lineLeft) + borderXml('lnR', lineRight) + borderXml('lnT', lineTop) + borderXml('lnB', lineBottom);
+  const borders = {left: borderXml('lnL', lineLeft), right: borderXml('lnR', lineRight), top: borderXml('lnT', lineTop), bottom: borderXml('lnB', lineBottom)};
   const spans = ({rowspan} = {}, {colspan} = {}) => (rowspan > 1 ? ` rowSpan="${rowspan}"` : '') + (colspan > 1 ? ` gridSpan="${colspan}"` : '');
-  const covered = attributes => `<a:tc${attributes}><a:tcPr/></a:tc>`;
-  const cellXml = entry => {
-    if (entry.beside) return covered(`${spans(entry.beside.options)} hMerge="1"`);
-    if (!entry.cell) return covered(`${spans(undefined, entry.down?.options)} vMerge="1"${entry.across ? ' hMerge="1"' : ''}`);
+  const covered = (attributes, lines) => `<a:tc${attributes}><a:tcPr${lines ? `>${Object.keys(EDGES).map(edge => lines[edge] ? edgeXml(edge, lines[edge]) : '').join('')}</a:tcPr>` : '/>'}</a:tc>`;
+  const cellXml = (entry, {margins: ownMargins, lines} = {}) => {
+    if (entry.beside) return covered(`${spans(entry.beside.options)} hMerge="1"`, lines);
+    if (!entry.cell) return covered(`${spans(undefined, entry.down?.options)} vMerge="1"${entry.across ? ' hMerge="1"' : ''}`, lines);
     const {text, options: own = {}} = entry.cell, style = {...own};
     for (const key of ['color', 'fontFace', 'fontSize', 'valign']) style[key] ||= options[key];
     const {fill} = style, face = escape(style.fontFace);
     const end = endXml({...style, lang: own.lang}, ['latin', 'ea', 'cs'].map(tag => `<a:${tag} typeface="${face}" charset="0"/>`).join(''));
     const fillXml = !fill ? '' : fill.type === 'none' ? '<a:noFill/>' : solidFillXml(fill.color, fill.transparency);
-    return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf, end)}</a:txBody><a:tcPr${margins} anchor="${ANCHOR[style.valign]}">${borders}${fillXml}  </a:tcPr> </a:tc>`;
+    const anchor = ` anchor="${ANCHOR[style.valign]}"`, [marT, marR, marB, marL] = ownMargins ?? [];
+    const properties = ownMargins ? `${anchor} marT="${marT}" marR="${marR}" marB="${marB}" marL="${marL}"` : margins + anchor;
+    const lineXml = Object.keys(EDGES).map(edge => lines?.[edge] ? edgeXml(edge, lines[edge]) : borders[edge]).join('');
+    return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf, end)}</a:txBody><a:tcPr${properties}>${lineXml}${fillXml}  </a:tcPr> </a:tc>`;
   };
-  return `<a:tbl><a:tblPr/><a:tblGrid>${options.colW.map(width => `<a:gridCol w="${emu(width)}"/>`).join('')}</a:tblGrid>${grid.map((row, index) => `<a:tr h="${emu(options.rowH[index])}">${row.map(cellXml).join('')}</a:tr>`).join('')}      </a:tbl>`;
+  return `<a:tbl><a:tblPr${options.firstRow === undefined ? '' : ` firstRow="${options.firstRow ? 1 : 0}"`}/><a:tblGrid>${options.colW.map(width => `<a:gridCol w="${emu(width)}"/>`).join('')}</a:tblGrid>${grid.map((row, index) => `<a:tr h="${emu(options.rowH[index])}">${row.map((entry, column) => cellXml(entry, options.cellEdges?.[index]?.[column])).join('')}</a:tr>`).join('')}      </a:tbl>`;
 }

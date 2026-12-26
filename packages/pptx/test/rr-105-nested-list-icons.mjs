@@ -32,14 +32,11 @@ test('the chips of the first-level entries are native ellipses at core\'s geomet
   assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'icon-dropped').map(diagnostic => diagnostic.path), ['slides.0.items.1.icon']);
 });
 
-test('the nested icon list comes back from the import with the icons it draws', async () => {
+test('the nested icon list comes back from the import with all its icons', async () => {
   const source = deck();
   const imported = await fromPptx(await toPptx(source));
-  // The list, its levels and its drawn icons come back. An icon that is not drawn (icon-dropped: here the nested entry's) has no native
-  // shape to come back from, as before this change (known gap, every dropped icon).
-  const expected = structuredClone(source.slides[0].items);
-  delete expected[1].icon;
-  assert.deepEqual(imported.slides[0].items, expected);
+  // opf#1307: the nested entry's icon, which the export does not draw (icon-dropped), comes back from the slide's record.
+  assert.deepEqual(imported.slides[0].items, source.slides[0].items);
   assert.deepEqual(imported.icons, source.icons);
 });
 

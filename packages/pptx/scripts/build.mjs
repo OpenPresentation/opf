@@ -14,6 +14,7 @@ await copyFile(new URL('src/numeral-shapes.js', root), new URL('numeral-shapes.j
 await copyFile(new URL('src/card-provenance.js', root), new URL('card-provenance.js', dist));
 await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-provenance.js', dist));
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
+await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
 await copyFile(new URL('src/text-provenance.js', root), new URL('text-provenance.js', dist));
@@ -69,6 +70,7 @@ await copyFile(new URL('src/slide-links.js', root), new URL('slide-links.js', di
 await copyFile(new URL('src/shape-import.js', root), new URL('shape-import.js', dist));
 await copyFile(new URL('src/shape-restore.js', root), new URL('shape-restore.js', dist));
 await copyFile(new URL('src/entry-ids.js', root), new URL('entry-ids.js', dist));
+await copyFile(new URL('src/undrawn-icons.js', root), new URL('undrawn-icons.js', dist));
 await copyFile(new URL('src/connectors.js', root), new URL('connectors.js', dist));
 await copyFile(new URL('src/chart-scheme-colors.js', root), new URL('chart-scheme-colors.js', dist));
 await copyFile(new URL('src/chart-order.js', root), new URL('chart-order.js', dist));

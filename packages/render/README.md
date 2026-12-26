@@ -148,6 +148,9 @@ A call without `fonts` is not an error. It uses core's deterministic estimate in
 | PDF in Node, `raster: true` | `/pdf` (or the root) | `pdf-lib`, `resvg-napi`, `sharp` and the fonts of the pack |
 | PNG and PDF in a browser | `/export-browser` | nothing (`raster: true` needs `pdf-lib`, see below) |
 | Slideshow, `<opf-deck>`, server markup | `/player`, `/element`, `/element/define` | nothing |
+| One HTML page that presents itself | `/web-page` | nothing (the fonts of the pack in Node) |
+| MP4 in a browser | `/video` | nothing |
+| MP4 in Node | `/video-node` | an installed Chrome, Edge or Chromium, and the fonts of the pack |
 
 The font packages are pinned exactly (`@expo-google-fonts/*`, each a pinned optional peer; what each pack holds is described under `pack` above and in [Script fonts](#script-fonts-lang-and-right-to-left-text-ff-19)). `loadFonts()` (pack `base`) needs `@expo-google-fonts/roboto@0.4.3` and `roboto-mono@0.4.2`; `loadFonts({ pack: 'office' })` also needs `arimo`, `caladea`, `cousine`, `gelasio`, `tinos` and `noto-sans`. A script face (`scripts: ['Jpan']`, `scripts: 'auto'`) needs its own `@expo-google-fonts/noto-*` package. The `fonts/` directory (the vendored Carlito, Intos and open families, about 28 MB) ships inside the package.
 
@@ -162,6 +165,9 @@ Converter ranges: `resvg-napi@0.15.2`, `sharp@^0.35.5`, `pdf-lib@^1.17.1`.
 | `@openpresentation/opf-render/pdf` | `toPdf` | Node |
 | `@openpresentation/opf-render/export-browser` | `toPng` and `toPdf` for a page (canvas) | browser |
 | `@openpresentation/opf-render/element`, `/element/define`, `/player` | `toHtml`, `<opf-deck>`, `present` (the HTML output) | browser (`toHtml` also on a server) |
+| `@openpresentation/opf-render/web-page` | `toWebPage` | browser and Node |
+| `@openpresentation/opf-render/video` | `planVideo`, `recordVideo` | `planVideo` in both, `recordVideo` in a browser |
+| `@openpresentation/opf-render/video-node` | `toVideo`, `findBrowser` | Node |
 | `@openpresentation/opf-render` | all of `/svg`, plus `toPng` and `toPdf` | Node (a browser bundler picks `/svg`) |
 
 There is no `/html` entry: it would only repeat `/element` (`toHtml`, `defineOpfDeck`) and `/player` (`present`) under a second name. A bundler that bundles Node code (a server framework) sees the converters' dynamic `import()` in the root and in `/png` and `/pdf`; an app that only draws SVG should import `/svg`, which has none, and an app that exports should list the converters as installed (or external) in its bundler.
@@ -302,6 +308,14 @@ The default changed from raster to vector in the release that added this section
 
 Verified in Chromium by `test/export-browser.mjs` (`npm run test:export-browser`), which also checks the text pdf.js extracts, the eight JPEG orientations, offline operation and determinism. Safari and Firefox are not exercised by this repository's CI.
 Complex scripts in raster output: resvg draws a HarfBuzz cluster with the advance of its widest glyph, so Indic, Thai, Lao, Khmer and Myanmar text lost the advance of vowel signs and ran together, and it ignores the SVG `lang` (Korean spacing). The raster path therefore rewrites its private copy of such text cluster by cluster at HarfBuzz's positions when the fonts handle has its shaper (`fonts.outlines.shape`; the Node handle and the bundled faces always do), fontkit's otherwise (`src/raster-text.js`): Devanagari, Gujarati, Oriya, Tamil, Kannada and Sinhala as fontkit glyph outlines, the other scripts and Korean as single clusters resvg shapes in isolation. The emitted SVG is unchanged, text in other scripts is rasterized exactly as before, and `test/script-corpora-raster.mjs` holds every script to a HarfBuzz outline reference (the fixture's `rasterLimits` records what still differs: the KOR punctuation forms).
+
+## One HTML page, and MP4
+
+`toWebPage(deck, { fonts, mediaResolver })` from `/web-page` returns one HTML document that holds the drawn slides, the characters they use, and the slideshow of `/player`. It needs no network and opens from a disk. `mediaResolver(source, { path, kind })` answers with a data URI, or with a path beside the page for a clip; without an answer the slide shows the clip's picture. The page's own script is the only one its content security policy allows.
+
+`toVideo(deck, { fonts, mediaResolver, clickSeconds })` from `/video-node` returns the bytes of an MP4 (H.264, with AAC or Opus sound), recorded without a window in a Chrome, Edge or Chromium on the computer (`OPF_BROWSER`, or `browser`, names one). Slides, clips, captions and transitions follow the times the deck sets. A slide that waits for a click needs `clickSeconds`; without it the recording rejects with `slide-length`. In a page, `planVideo(deck)` and `recordVideo(plan)` from `/video` do the same with that browser's own encoders.
+
+`opf convert deck.opf.json deck.html`, `deck.mp4` and `deck.zip --to html` use these functions and supply the files.
 
 ## Browser preview and fonts
 
@@ -477,7 +491,7 @@ Keys: Right, Down, Page Down, Space, Enter and `N` are next; Left, Up, Page Up, 
 
 The speaker view opens in a second window (`S`, the button, or `presenterView: true`): the current and next slide (the last slide says so), the speaker notes, the section, a timer (against the deck's `duration` in minutes, with pause and reset) and the clock, previous, next and blank buttons, the same keys, and a notes size control. Notes are the OPF `notes` string and are shown as plain text only (rich notes are deferred, opf#251). The windows follow each other over a `BroadcastChannel` named from the deck, so any number of windows of one deck on one origin stay in step (a logical clock settles two changes that cross), and `present(deck, { role: 'presenter' })` makes a second tab or window the speaker view. Pass `channel` to name the channel yourself or `false` for none. The audience window and the popup are driven by this page, so closing or navigating the page ends both.
 
-Not in v1: transitions and builds, links between slides, rich notes, translated interface strings (the controls are English) and a Window Management (multi-screen) placement of the two windows.
+Not in the slideshow: builds inside a slide, rich notes, translated interface strings (the controls are English) and a Window Management (multi-screen) placement of the two windows.
 
 ## Open font-scheme families (FF-31)
 

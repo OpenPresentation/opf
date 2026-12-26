@@ -24,6 +24,85 @@ The editor owns the content of the element you give it (it replaces it, and `des
 
 **Before the parts mount.** The handle is returned at once and every method works from then on. Settings (`setDensity`, `setExportMode`, `setView`, `setSlide`, `setReadOnly`, `setTheme`, `setName`) are kept and used when the parts mount, over the options; calls that act on a part (`select`, `goTo`, `showPanel`, `focus`, `openFind`, `present`, and the Studio's `setLayout`, `setZoom`, `fit`, `openLayout` and `commands.register`) are queued and run, in order, just before `mounted` is emitted, a later call to the same method replacing an earlier one. A React host can therefore pass a `density` that settles in its first effects. Only `setDocument` and `setSourceText` throw before `ready`: their result depends on the document.
 
+## Add Studio controls to an existing editor
+
+Use `mountStudioPanel` to follow a selection in a sidebar or dialog. A panel borrows the editor, including its data grid, catalog context, validation and undo history. Import the editor stylesheet once. Each panel needs a container outside the editor's own canvas.
+
+```js
+import { mountStudioPanel } from "@openpresentation/opf-editor/object-studio";
+
+await editor.ready;
+const panel = mountStudioPanel(sidebar, editor, "chart");
+// Optional. Otherwise select on the canvas or from the panel's Object menu.
+panel.selectObject("slides.0.blocks.1.chart");
+// On close, leave the host editor and its draft in place.
+panel.destroy();
+```
+
+Pass any kind from `studioKinds` in `@openpresentation/opf-editor/studio-catalog`. Multiple panels can share one editor. For map keys, pass the exact path from `contentStudios[kind].objects(editor.getDocument(), editor.slideIndex)`. The adapter preserves dots in names. A Layout panel can open the region editor when the host includes the layouts view. The host provides file import and export.
+
+Stable slide and block IDs let a panel track objects through reordering. Without IDs paths are positional. When no target matches, the panel asks for a selection. An invalid source draft suspends controls. Setting the editor read-only closes editing tools. Destroying the editor detaches its panels.
+
+**Edit fields** holds a local draft until **Apply fields** commits it. Refreshing images or finishing a font load preserves that draft and the text selection. Apply changes before switching objects or replacing the document. A submit from an outdated form cannot overwrite newer source. With a coarse pointer the toolbar and inspector use 44px minimum touch targets, including when the panel is inside a host dialog.
+
+## Transfer a Studio draft between hosts
+
+Use the Studio's action snapshot to download the current valid edit. A draft includes the entire OPF document with its embedded catalog records, notes, hidden slides and authored references. Treat it as private. A download leaves the editor's dirty state and save destination unchanged.
+
+```js
+import { createStudioDraft, readStudioDraft } from "@openpresentation/opf-editor/object-studio";
+
+// Use this action with a Chart Studio. download is the host's file-saving function.
+const downloadChart = {
+  label: "Download Studio draft",
+  async run({ deck, target, editor }) {
+    const file = await createStudioDraft("chart", deck, editor.slideIndex, target, editor.session.catalogs);
+    download(file, "chart-studio.opf.json");
+  },
+};
+
+// A file picker can open the same file in another Chart Studio.
+const { document: deck, slideIndex, initialObject } = await readStudioDraft(file, "chart");
+```
+
+The 50 MiB OPF JSON file uses the `org.openpresentation.studio` extension for a versioned selection. The reader removes that marker, checks dependencies without external catalogs, and accepts only an exact adapter target. It returns the deck and selection without applying them. A file carries no account authority or proof of origin.
+
+Show a preview of the selected slide and ask before replacing the user's work. Check for invalid source, a changed draft or an outstanding save again after review. For one undoable replacement, call `editor.setDocument(deck, { rebase: false })`. Only on success clear the prior save destination, call `editor.setSlide(slideIndex)`, then `handle.selectObject(initialObject)`. Handle a failed selection explicitly. Never use a file to choose a save destination.
+
+## Embed an object Studio with React
+
+Use React 18 or later. Import the stylesheet once. The components load their browser code on mount. Both accept a React ref to a `StudioHandle`. The ref is null until the component mounts. Await `handle.editor.ready` before inspecting the rendered slide.
+
+```jsx
+import "@openpresentation/opf/precompiled";
+import "@openpresentation/opf-editor/styles.css";
+import { useState } from "react";
+import { OpfEditor } from "@openpresentation/opf-editor/react";
+import { OpfStudioPanel, OpfObjectStudio } from "@openpresentation/opf-editor/object-studio/react";
+
+// Change kind to switch inspectors while keeping the same selection and undo stack.
+export function Report({ document, fonts, catalogs, kind = "chart" }) {
+  const [editor, setEditor] = useState(null);
+  return <>
+    <OpfEditor document={document} fonts={fonts} catalogs={catalogs}
+      style={{ height: 640 }} onEditor={setEditor} />
+    <OpfStudioPanel kind={kind} editor={editor} />
+  </>;
+}
+
+// Start a separate draft from the built-in examples.
+export function ChartLesson({ fonts, catalogs, onEdit }) {
+  return <OpfObjectStudio kind="chart" fonts={fonts} catalogs={catalogs}
+    onChange={({ document }) => onEdit(document)} />;
+}
+```
+
+The panel waits for its host and follows the selected object. Unmount the panel to hide it. Its host owns read-only access, exports and document lifetime.
+
+The standalone component owns its editor. Pass `examples={[{ label, document, slideIndex, initialObject }]}` to open a complete OPF deck. Each entry can name a zero-based slide and an adapter path such as `slides.1.blocks.2.chart`. The dropdown and gallery restore that selection whenever the example opens. The top-level `initialObject` overrides the first entry. A missing or ambiguous selection stops the switch before the host's `beforeImport` callback runs.
+
+Read-only state and event callbacks follow React updates. Other options initialize the draft once. Changing `kind` or the React `key` discards that draft and starts another. Use the same host and panel for a draft that must survive switching tools.
+
 ## Layouts and parts
 
 `layout: "full"` (default) builds a toolbar (the deck title, Undo, Redo, Find, the view switch, autosave, Export, Present, expand and ⋯; see [Toolbar and presets](#toolbar-and-presets)), the source pane, the slide, the slide row (previous, counter, next and thumbnails), a status line and a side panel (Review, and Design when on). `"canvas"` builds the slide and its slide row. `"embed"` (CE-28) builds the slide alone under a compact toolbar, for a page that shows a deck (a homepage hero): no source, no slide row, no side panel. `"viewer"` is a deck to look at: read-only (unless you pass `readOnly: false`), the slide with its title, counter, Present and expand, no source, no strip and no Undo keys; Export when the `toolbar` lists it. `"source"` builds only the source pane (its own bar, problems and status; no slide stage, no status line, no slide chunk), which fills the element. `"studio"` is the Presentation and Slide Studio and `"playground"` its first-contact preset, which `editor.setLayout()` switches between in place ([studio.md](studio.md)). `panels` turns any part on or off:

@@ -810,7 +810,7 @@
             { "$ref": "#/$defs/BackgroundShortcut" },
             { "$ref": "#/$defs/Background" }
           ],
-          "description": "Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A background is the only canvas fill and never moves content. String shorthand accepts theme slots ('light1', 'light2', 'dark1', 'dark2'), hex colors, or an image source starting with 'asset:', 'https://', 'data:', './' or '../' (a cover image); object forms support theme, solid, gradient, image, or pattern fills.",
+          "description": "Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A slide that holds only a message draws on the accent surface instead when this is a light theme slot (set the slide's own background to keep it). A background is the only canvas fill and never moves content. String shorthand accepts theme slots ('light1', 'light2', 'dark1', 'dark2'), hex colors, or an image source starting with 'asset:', 'https://', 'data:', './' or '../' (a cover image); object forms support theme, solid, gradient, image, or pattern fills.",
           "examples": ["dark1", "#ffff00", { "type": "theme", "slot": "light1" }]
         },
         "variant": {
@@ -925,6 +925,8 @@
           "description": "How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "fit": "contain" }]
         },
+        "advance": { "$ref": "#/$defs/Advance" },
+        "transition": { "$ref": "#/$defs/Transition" },
         "list": {
           "$ref": "#/$defs/DesignList",
           "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
@@ -1902,6 +1904,136 @@
         { "src": "https://app.example.com/dashboards/revenue", "title": "Revenue dashboard", "aspectRatio": 1.6, "preview": "asset:revenue-dashboard" }
       ]
     },
+    "VideoPayload": {
+      "description": "A recorded clip. A string is shorthand for { \"src\": value }. A web presenter plays it; PDF, PNG and thumbnails draw 'preview', or the media placeholder without one. 'src' is a file: a path relative to the OPF file, an https address or an 'asset:<id>' reference. The address of a video page (YouTube, Vimeo) is not a file and stays a linked picture. Times are in seconds.",
+      "oneOf": [
+        { "type": "string", "examples": ["asset:demo-video", "./media/demo.mp4"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {
+            "src": {
+              "type": "string",
+              "description": "The clip's file: an 'asset:<id>' reference, a relative path resolved against the OPF file location, or an https address. A data URI is valid but is not played (opf/video-data-uri)."
+            },
+            "alt": {
+              "type": "string",
+              "description": "Text alternative: what the clip shows."
+            },
+            "title": {
+              "type": "string",
+              "description": "Human-readable title: the caption of the placeholder, and the accessible name of the player."
+            },
+            "description": {
+              "type": "string",
+              "description": "Optional notes about the clip's contents, provenance or intended use."
+            },
+            "mediaType": {
+              "type": "string",
+              "description": "Optional MIME media type when it cannot be inferred from src.",
+              "examples": ["video/mp4", "video/webm"]
+            },
+            "preview": {
+              "$ref": "#/$defs/ImageSource",
+              "description": "A picture shown before playback, for reduced motion, and wherever the clip is not played: PDF, PNG and thumbnails. Absent: the media placeholder."
+            },
+            "captions": {
+              "$ref": "#/$defs/Asset",
+              "description": "A WebVTT caption file for the clip.",
+              "examples": ["./media/demo.vtt"]
+            },
+            "play": {
+              "type": "string",
+              "enum": ["auto", "click"],
+              "description": "When playback starts: 'auto' with the slide, 'click' when the viewer starts it. Absent: 'auto'."
+            },
+            "trim": { "$ref": "#/$defs/VideoTrim" },
+            "speed": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 4,
+              "description": "Playback rate: 2 plays twice as fast. Absent: 1."
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "Whether the clip starts again at its end. A slide whose design.advance waits for this clip ('after': 'video') cannot loop it. Absent: false."
+            },
+            "muted": {
+              "type": "boolean",
+              "description": "Whether the clip plays without sound. Absent: false."
+            }
+          }
+        }
+      ],
+      "examples": [
+        "./media/demo.mp4",
+        {
+          "src": "asset:orbit",
+          "preview": "asset:orbit-still",
+          "trim": { "from": 1, "to": 8.5 },
+          "muted": true
+        }
+      ]
+    },
+    "VideoTrim": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The part of the clip that plays, in seconds of the original clip, before 'speed' applies. 'to' is after 'from'.",
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Where playback starts. Absent: the start of the clip."
+        },
+        "to": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Where playback stops. Absent: the end of the clip."
+        }
+      },
+      "examples": [{ "from": 1, "to": 8.5 }]
+    },
+    "Views": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/View" },
+      "description": "Two or more views that share one frame: a viewer switches between them while the slide's title and text stay where they are. The first view is the default: it opens first and is the one PDF, PNG and PowerPoint show. Labels are unique within the list.",
+      "examples": [
+        [
+          { "label": "3D", "video": { "src": "asset:orbit", "preview": "asset:orbit-still" } },
+          { "label": "Diagram", "image": "asset:orbit-diagram" }
+        ]
+      ]
+    },
+    "View": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "oneOf": [{ "required": ["image"] }, { "required": ["video"] }, { "required": ["diagram"] }],
+      "description": "One view of 'views': a label and one image, video or diagram.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name on the view switch, and how an export selects this view.",
+          "examples": ["3D", "Diagram", "Before"]
+        },
+        "image": {
+          "$ref": "#/$defs/ImagePayload",
+          "description": "A still picture."
+        },
+        "video": {
+          "$ref": "#/$defs/VideoPayload",
+          "description": "A recorded clip: a moving 3D or 2D view."
+        },
+        "diagram": {
+          "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Diagram" }],
+          "description": "A diagram, as a block's 'diagram'."
+        }
+      }
+    },
     "ColorVariant": {
       "type": "object",
       "additionalProperties": false,
@@ -1989,7 +2121,7 @@
         "appearance": {
           "type": "string",
           "enum": ["dark", "light"],
-          "description": "Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a picture or gradient takes the deck's variant, else counts as light."
+          "description": "Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a gradient takes the one its colors imply (dark when light text reads better over every stop), else the deck's variant, else counts as light."
         },
         "type": {
           "type": "string",
@@ -2646,7 +2778,7 @@
         },
         "padding": {
           "$ref": "#/$defs/Padding",
-          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter side of the card's cell, at least 12 px. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
+          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter side of the card's cell, at least 12 px; cards of different heights that fill one column by weights or a layout's regions take the widest of theirs across, so their text starts on one edge. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
         },
         "variant": {
           "oneOf": [
@@ -3490,8 +3622,8 @@
       "additionalProperties": false,
       "dependentSchemas": {
         "caption": {
-          "anyOf": [{ "required": ["image"] }, { "required": ["chart"] }, { "required": ["table"] }, { "required": ["video"] }, { "required": ["embed"] }, { "required": ["diagram"] }],
-          "description": "A slide's caption belongs to its root image, chart, table, video, embed or diagram."
+          "anyOf": [{ "required": ["image"] }, { "required": ["chart"] }, { "required": ["table"] }, { "required": ["video"] }, { "required": ["views"] }, { "required": ["embed"] }, { "required": ["diagram"] }],
+          "description": "A slide's caption belongs to its root image, chart, table, video, views, embed or diagram."
         }
       },
       "properties": {
@@ -3507,7 +3639,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "embed", "code", "metric", "quote", "timeline", "diagram"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram"],
           "description": "Optional full-slide content kind. When omitted, engines infer the kind from root payload fields."
         },
         "beat": {
@@ -3593,8 +3725,12 @@
           "description": "Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed setting may extend its outer edges to the slide edge. For fit, focus, treatments or an explicit placement use an image block in blocks; for a full-slide picture behind the content use design.background. Presence of this field infers type 'image'."
         },
         "video": {
-          "$ref": "#/$defs/Asset",
-          "description": "Full-slide video source. Presence of this field infers type 'video'. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the same placeholder as native shapes linked to an http(s) source, with no embedded media. Native playback is out of scope (docs/programs/release-readiness)."
+          "$ref": "#/$defs/VideoPayload",
+          "description": "Full-slide clip. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPayload."
+        },
+        "views": {
+          "$ref": "#/$defs/Views",
+          "description": "Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views."
         },
         "embed": {
           "$ref": "#/$defs/EmbedPayload",
@@ -3643,7 +3779,7 @@
         },
         "caption": {
           "$ref": "#/$defs/Caption",
-          "description": "Caption for the slide's root image, chart, table, video, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads."
+          "description": "Caption for the slide's root image, chart, table, video, views, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads."
         },
         "blocks": {
           "type": "array",
@@ -3899,6 +4035,11 @@
             },
             {
               "required": [
+                "views"
+              ]
+            },
+            {
+              "required": [
                 "embed"
               ]
             },
@@ -3908,7 +4049,7 @@
               ]
             }
           ],
-          "description": "A caption belongs to an image, chart, table, video, embed or diagram."
+          "description": "A caption belongs to an image, chart, table, video, views, embed or diagram."
         }
       },
       "properties": {
@@ -3929,7 +4070,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "embed", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
           "description": "Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' and no 'image', or with 'path', is a shape block."
         },
         "text": {
@@ -4159,12 +4300,13 @@
           "examples": ["top", "side", "avatar"]
         },
         "video": {
-          "$ref": "#/$defs/Asset",
-          "description": "Source for a video item. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the same placeholder as native shapes linked to an http(s) source, with no embedded media. Native playback is out of scope (docs/programs/release-readiness).",
-          "examples": [
-            "asset:demo-video",
-            "./media/demo.mp4"
-          ]
+          "$ref": "#/$defs/VideoPayload",
+          "description": "Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPayload.",
+          "examples": ["asset:demo-video", "./media/demo.mp4"]
+        },
+        "views": {
+          "$ref": "#/$defs/Views",
+          "description": "Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views."
         },
         "embed": {
           "$ref": "#/$defs/EmbedPayload",
@@ -4261,7 +4403,7 @@
         },
         "caption": {
           "$ref": "#/$defs/Caption",
-          "description": "Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups."
+          "description": "Caption for an image, chart, table, video, views, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups."
         },
         "blocks": {
           "type": "array",
@@ -4381,6 +4523,19 @@
           },
           "then": {
             "required": ["video"]
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "views"
+              }
+            }
+          },
+          "then": {
+            "required": ["views"]
           }
         },
         {
@@ -4528,6 +4683,9 @@
                 },
                 {
                   "required": ["video"]
+                },
+                {
+                  "required": ["views"]
                 },
                 {
                   "required": ["embed"]
@@ -4861,7 +5019,7 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1.7976931348623157e308,
-          "description": "Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2–5). Omitted means one unit. When any event supplies duration, both engines draw proportional ranges. The 'when' field stays the authored display label and is never parsed to guess a duration.",
+          "description": "Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2–5). Omitted means one unit. When any event supplies duration, both engines draw the timeline as one bar of proportional blocks with each event's name on its block, instead of dots on a line. The 'when' field stays the authored display label and is never parsed to guess a duration.",
           "examples": [1, 4, 0.5]
         },
         "what": {
@@ -4941,6 +5099,12 @@
               "minimum": 0,
               "description": "Zero-based nesting level for the list item."
             },
+            "bullet": {
+              "type": "string",
+              "const": "none",
+              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it. PowerPoint: a:buNone.",
+              "examples": ["none"]
+            },
             "assistant": {
               "type": "boolean",
               "description": "org-chart only: the entry is its manager's assistant, written among the reports and drawn beside the line below the manager. See docs/smartart.md."
@@ -5003,6 +5167,12 @@
               "type": "integer",
               "minimum": 0,
               "description": "Zero-based nesting level for the bullet."
+            },
+            "bullet": {
+              "type": "string",
+              "const": "none",
+              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it. PowerPoint: a:buNone.",
+              "examples": ["none"]
             },
             "start": {
               "type": "integer",
@@ -5510,7 +5680,7 @@
       ]
     },
     "Caption": {
-      "description": "A caption for an image, chart, table, video, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.",
+      "description": "A caption for an image, chart, table, video, views, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.",
       "oneOf": [
         { "type": "string" },
         { "type": "array", "items": { "$ref": "#/$defs/TextRun" } },
@@ -5593,7 +5763,7 @@
       ],
       "examples": ["none", { "width": 2 }, { "color": "accent2", "width": 2, "dash": "dash" }]
     },
-    "ReferenceLineStroke": {
+    "ChartLineStroke": {
       "description": "The stroke of a chart line (a reference line, error bars): its color, width and dash, or 'none' for no line. The dash takes the preset names a shape outline's Stroke.dash takes (a:prstDash); a custom dash array is not available on a chart line. Every part is optional and falls back to the default of the place the stroke is used (ChartReferenceLine.stroke, ChartErrorBars.stroke).",
       "anyOf": [
         { "const": "none", "description": "No line." },
@@ -5633,7 +5803,7 @@
           "description": "Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label.",
           "examples": ["Target", { "text": "Target", "position": "start" }]
         },
-        "stroke": { "$ref": "#/$defs/ReferenceLineStroke", "description": "The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn." }
+        "stroke": { "$ref": "#/$defs/ChartLineStroke", "description": "The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn." }
       }
     },
     "ChartBand": {
@@ -5644,7 +5814,7 @@
       "properties": {
         "to": { "$ref": "#/$defs/FiniteNumber", "description": "The band's upper end, in the value axis's units (with format 0%, 0.8 is 80%). Bands expand automatic axis bounds to the last 'to', as reference lines do." },
         "label": { "type": "string", "minLength": 1, "pattern": "\\S", "description": "The band's name, such as 'Poor' or 'On target': its legend entry and its text alternative. Absent: the band has no legend entry." },
-        "color": { "$ref": "#/$defs/SchemeColorName", "description": "A scheme color instead of the neutral, for ranges that mean good or bad. Drawn as a light tint of that color (25% of it over the chart's surface). Absent: the next neutral." }
+        "color": { "$ref": "#/$defs/SchemeColorName", "description": "A scheme color instead of the neutral, for ranges that mean good or bad. Drawn as a tint of that color (25% of it over the chart's surface, more where that would be under 1.5:1 against a dark surface or 1.15:1 against a light one). Absent: the next neutral." }
       },
       "examples": [{ "to": 0.6, "label": "Poor" }, { "to": 10, "label": "Within target", "color": "accent3" }]
     },
@@ -5787,7 +5957,7 @@
           "description": "True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick). Both engines draw either, so it is never adapted (no warning)."
         },
         "stroke": {
-          "$ref": "#/$defs/ReferenceLineStroke",
+          "$ref": "#/$defs/ChartLineStroke",
           "description": "The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width; the PowerPoint export converts it to EMU at the slide's scale, as it does a reference line's) and its dash, or 'none' to draw no bars. Defaults: the color is the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one, and a color that cannot be resolved draws that default too; the width is 2 (1.5 points); the dash is 'solid'. Both engines draw every stroke, so it is never adapted (no warning).",
           "examples": [{ "width": 3 }, { "color": "accent2", "width": 2, "dash": "dot" }]
         }
@@ -7011,6 +7181,57 @@
         }
       },
       "examples": [{ "fit": "contain" }, { "fit": "auto" }]
+    },
+    "Advance": {
+      "description": "When a slide moves on. A string is shorthand for { \"on\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+      "oneOf": [
+        { "type": "string", "enum": ["click", "time", "click-or-time"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "on": {
+              "type": "string",
+              "enum": ["click", "time", "click-or-time"],
+              "description": "'click' waits for the presenter, 'time' moves on by itself, 'click-or-time' does whichever comes first. Absent: 'click'."
+            },
+            "after": {
+              "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "string", "const": "video" }],
+              "description": "How long the slide lasts, in seconds, or 'video' for the length of the first clip on the slide after its trim and speed. Required for a slide that moves on by time."
+            },
+            "hold": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Extra seconds after 'after'. Absent: 0."
+            }
+          }
+        }
+      ],
+      "examples": ["click", { "on": "click-or-time", "after": "video", "hold": 0.5 }]
+    },
+    "Transition": {
+      "description": "How a slide arrives. A string is shorthand for { \"type\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. A viewer who asks for reduced motion sees a cut on the same schedule.",
+      "oneOf": [
+        { "type": "string", "enum": ["none", "fade", "push", "wipe", "cover"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["none", "fade", "push", "wipe", "cover"],
+              "description": "Absent: 'none'."
+            },
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "description": "Seconds. Absent: 0.5."
+            }
+          }
+        }
+      ],
+      "examples": ["fade", { "type": "push", "duration": 0.8 }]
     },
     "ListBulletStyle": {
       "description": "The character bullet of every level: its character, color and size.",

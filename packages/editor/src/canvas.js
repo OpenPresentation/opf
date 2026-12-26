@@ -435,9 +435,10 @@ export function createCanvasEditor(container, options = {}) {
       // WCAG 2.5.3 (label in name): the name carries every word the target draws, in drawing order, after "Edit <field>:", so the visible
       // text is always part of the name. Content with no drawn text (a picture) falls back to the source text or "content properties".
       const drawn = [node, ...splitParts(node, path)].map(targetText).filter(Boolean).join(" ");
+      const embedTitle = node.getAttribute("data-opf-embed-title");
       node.setAttribute(
         "aria-label",
-        `Edit ${path.split(".").at(-1)}: ${drawn || (["string", "number"].includes(typeof value) ? String(value) : "content properties")}`,
+        `Edit ${path.split(".").at(-1)}: ${drawn || embedTitle || (["string", "number"].includes(typeof value) ? String(value) : "content properties")}`,
       );
       if (node.matches("g")) {
         const bounds = splitBox(geometry, path) ?? allocatedSelectionBox(node, item);
@@ -486,6 +487,8 @@ export function createCanvasEditor(container, options = {}) {
         startEdit(path, kind === "text" || kind === "rich-text" ? { point: event } : undefined);
       });
       node.addEventListener("keydown", (event) => {
+        // A focused SVG link has its own Enter action, separate from the edit handle.
+        if (event.key === "Enter" && event.target.matches("a[href]")) return;
         // Keyboard entry replaces: all text is selected.
         if (event.key === "Enter" || event.key === " " || event.key === "F2") {
           event.preventDefault();
@@ -526,17 +529,22 @@ export function createCanvasEditor(container, options = {}) {
     // WCAG 4.1.2 / axe nested-interactive: an interactive element must not contain interactive descendants. A target that holds
     // other targets is a named group; the button and the tab stop move to its selection handle (the transparent rect that already
     // covers it and takes its pointer presses), so the container stays selectable by click, Tab and Enter, and its children stay buttons.
+    // Keep diagram descriptions on the group. Its edit handle names each drawn label
+    // separately, so adjacent SVG nodes don't collapse into a single word.
     for (const node of svg.querySelectorAll("g[data-canvas-target]")) {
-      if (!node.querySelector("[data-canvas-target]")) continue;
+      const diagram = node.hasAttribute("data-opf-diagram");
+      if (!diagram && !node.querySelector("[data-canvas-target], a[href]")) continue;
       const handle = node.querySelector(":scope > .opf-selection");
       if (!handle) continue;
-      const field = node.getAttribute("data-opf-path").split(".").at(-1);
+      const path = node.getAttribute("data-opf-path");
+      const field = path.split(".").at(-1);
+      const description = diagram && getValueAtPath(presentation, path)?.alt;
       handle.setAttribute("role", "button");
       handle.setAttribute("tabindex", "0");
       handle.setAttribute("aria-label", node.getAttribute("aria-label"));
       node.setAttribute("role", "group");
       node.removeAttribute("tabindex");
-      node.setAttribute("aria-label", `${field.charAt(0).toUpperCase()}${field.slice(1)}`);
+      node.setAttribute("aria-label", description || `${field.charAt(0).toUpperCase()}${field.slice(1)}`);
     }
     if (targetMode === "passive")
       for (const node of svg.querySelectorAll("[tabindex]")) node.setAttribute("tabindex", "-1");
@@ -1320,14 +1328,16 @@ export function createCanvasEditor(container, options = {}) {
   win.visualViewport?.addEventListener("resize", keepEditVisible);
   root.addEventListener("pointerdown", () => { pointerTaken = null; }, true);
   // FR-03: a link in the slide. A read-only canvas follows it on a click or Enter (a slide link shows its slide, any other link goes to the host's
-  // `onLink`); the frame never navigates. An editable canvas keeps a click for editing and follows a link only on Ctrl or Cmd with the click.
+  // `onLink`); the frame never navigates. An editable canvas keeps plain pointer clicks for editing.
   const followsLink = (event) => readOnly || event.ctrlKey || event.metaKey;
   root.addEventListener("pointerdown", (event) => {
     if (!readOnly && followsLink(event) && linkAt(event.target, root)) { event.stopPropagation(); }
   }, true);
   root.addEventListener("click", (event) => {
     const hit = linkAt(event.target, root);
-    if (!hit || !followsLink(event)) return;
+    if (!hit) return;
+    const focusedLink = event.detail === 0 && event.target === hit.anchor && hit.anchor.matches(":focus");
+    if (!focusedLink && !followsLink(event)) return;
     event.preventDefault();
     event.stopPropagation();
     // Only a slide link or an http, https, mailto or tel address is handed on; any other address (javascript:, data:, file:) is ignored.
