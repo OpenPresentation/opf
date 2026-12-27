@@ -74,7 +74,11 @@ packages/mcp/app-dist
 /examples/showcase/gazette/photos/*.jpg
 /examples/showcase/night/photos/*.jpg
 /examples/showcase/studio/photos/*.jpg
+/packages/gallery/catalog/icon-sets/health-icons-fill.json
+/packages/gallery/catalog/icon-sets/health-icons.json
 /packages/gallery/catalog/icon-sets/lucide.json
+/packages/gallery/catalog/icon-sets/material-symbols-fill.json
+/packages/gallery/catalog/icon-sets/material-symbols.json
 /packages/gallery/catalog/icon-sets/phosphor-fill.json
 /packages/gallery/catalog/icon-sets/phosphor.json
 /packages/gallery/catalog/icon-sets/tabler.json

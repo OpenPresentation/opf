@@ -910,7 +910,7 @@ Default severity: **warning**. Cost: structure. A dataset is never used.
 
 Default severity: **warning**. Cost: structure. An icon names a set or an icon that does not exist.
 
-**Why.** An `icon` is "<set>:<name>" (a set the document embeds or a registered catalog defines, such as lucide, tabler and phosphor of the gallery), a name of the `icons` of the deck, or an SVG source. One that resolves nowhere is not drawn: the entry, metric or group keeps its text and has no chip.
+**Why.** An `icon` is "<set>:<name>" (a set the document embeds or a registered catalog defines, such as lucide, tabler and material-symbols of the gallery), a name of the `icons` of the deck, or an SVG source. One that resolves nowhere is not drawn: the entry, metric or group keeps its text and has no chip.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
