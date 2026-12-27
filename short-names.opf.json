@@ -1,0 +1,41 @@
+{
+ "name": "Names",
+ "slides": [
+  {
+   "title": "Our markets",
+   "items": [
+    {
+     "text": "Japan",
+     "icon": "circle-flags:jp"
+    },
+    {
+     "text": "Brazil",
+     "icon": "circle-flags:br"
+    },
+    {
+     "text": "Norway",
+     "icon": "circle-flags:no"
+    }
+   ]
+  },
+  {
+   "title": "What customers say",
+   "quote": {
+    "text": "We cut our reporting time in half.",
+    "attribution": "Head of Operations",
+    "photo": "opf-photos:cherries"
+   }
+  },
+  {
+   "title": "The far north",
+   "text": "A season of field work",
+   "design": {
+    "background": "opf-photos:arctic-plain"
+   }
+  },
+  {
+   "title": "A wrong name",
+   "image": "opf-photos:cherry"
+  }
+ ]
+}
