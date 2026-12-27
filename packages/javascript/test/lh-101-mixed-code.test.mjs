@@ -17,7 +17,7 @@ function sourceIntegrity(part){
 }
 for(const fixture of fixtures)for(const direction of['ltr','rtl'])test('short mixed code grows in its settled row '+fixture.id+'/'+direction,()=>{
  const slide=structuredClone(fixture.slide),original=JSON.stringify(slide),before=composeSlide(slide,{...options(direction),fill:false}),after=composeSlide(slide,options(direction));
- assert.deepEqual(after.diagnostics,[]);assert.equal(JSON.stringify(slide),original);assert.equal(body(after).fit.fontSize,fixture.id==='overview-dynamic'?56:26);assert.ok(body(after).fit.fontSize>body(before).fit.fontSize);
+ assert.deepEqual(after.diagnostics,[]);assert.equal(JSON.stringify(slide),original);assert.equal(body(after).fit.fontSize,fixture.id==='overview-dynamic'?32:24);assert.ok(body(after).fit.fontSize>body(before).fit.fontSize);
  assert.deepEqual(panel(after).box,panel(before).box,'the code frame and authored row weights stay exact');assert.deepEqual(panel(after).value,panel(before).value);
  assert.deepEqual(after.items.filter(i=>!i.codeLayout),before.items.filter(i=>!i.codeLayout),'notes, all headings and their complete geometry/styles are unchanged');
  for(const key of['composition','contentBox','flows','titleRule','design'])assert.deepEqual(after[key],before[key],key);
@@ -36,7 +36,7 @@ test('author minimum, maximum and fill:false keep the existing code size',()=>{
 // C07: a snippet and its aside in the code layout grow together as a body (code to its 32 px display size); the panel still hugs its code.
 test('pinned layout-code and vertical rows do not acquire the mixed-panel treatment',()=>{
  const slide=structuredClone(fixtures[0].slide);slide.layout='code';slide.blocks[0].region='body';slide.blocks[1].region='aside';const pinned=composeSlide(slide,{...options('ltr'),layout:gallery.layouts.code});assert.ok(pinned.regions);assert.equal(body(pinned).fit.fontSize,32);assert.ok(panel(pinned).box.height<300);
- const column=structuredClone(fixtures[0].slide);column.composition={mode:'column'};const r=composeSlide(column,options('ltr'));assert.ok(body(r).fit.fontSize<=22);
+ const column=structuredClone(fixtures[0].slide);column.composition={mode:'column'};const r=composeSlide(column,options('ltr'));assert.ok(body(r).fit.fontSize>22&&body(r).fit.fontSize<=32,'a short snippet over its text grows to the display size of code, not past it');
 });
 test('over-capacity code remains explicit and retains its complete source',()=>{
  const slide=structuredClone(fixtures[1].slide);slide.blocks[0].code.source='  run(workstream);\n'.repeat(50);const r=composeSlide(slide,options('ltr'));assert.ok(r.diagnostics.some(d=>d.code==='text-overflow'));assert.equal(panel(r).value.source,slide.blocks[0].code.source);assert.ok(body(r).fit.fontSize>=16);
@@ -50,6 +50,6 @@ test('a measurement failure during a growth trial propagates instead of hiding t
 
 test('recompose:false keeps plain-row geometry while fill:false independently disables code growth',()=>{
  const o=options('ltr'),plain=composeSlide(fixtures[0].slide,o),fixed=composeSlide(fixtures[0].slide,{...o,recompose:false}),off=composeSlide(fixtures[0].slide,{...o,recompose:false,fill:false});
- assert.equal(body(fixed).fit.fontSize,56);assert.equal(body(off).fit.fontSize,22);
+ assert.equal(body(fixed).fit.fontSize,32);assert.equal(body(off).fit.fontSize,22);
  for(const key of['items','flows','composition','contentBox','titleRule'])assert.deepEqual(fixed[key],plain[key],key+' is not recomposed');
 });
