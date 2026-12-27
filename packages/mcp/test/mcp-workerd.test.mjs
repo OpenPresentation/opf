@@ -325,7 +325,7 @@ describe("a site that hosts the deck view (deckApp with siteFontFiles)", () => {
 		// (the Worker without icon sets above does not list it). Only Lucide's set-level files are served here.
 		const readIcons = tools.find((tool) => tool.name === "read_icons");
 		assert.deepEqual(readIcons?._meta?.ui, { visibility: ["app"] }, "read_icons is offered to the view only");
-		assert.deepEqual(shown.structuredContent.iconSets, ["lucide", "tabler", "phosphor", "phosphor-fill"], "show_deck names the sets the view can read");
+		assert.deepEqual(shown.structuredContent.iconSets, ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"], "show_deck names the sets the view can read");
 		const icons = await post("tools/call", { name: "read_icons", arguments: { set: "lucide", names: ["rocket", "chek"], index: true } });
 		assert.equal(icons.isError, undefined, JSON.stringify(icons.content));
 		assert.deepEqual(Object.keys(icons.structuredContent.icons), ["rocket"], "an icon the set has, from the whole-set file; a name it lacks is left out");

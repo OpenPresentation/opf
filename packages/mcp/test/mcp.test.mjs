@@ -210,7 +210,7 @@ describe("opf-mcp", () => {
 			const found = (await client.callTool({ name: "search_icons", arguments: { query: "truck" } })).structuredContent;
 			assert.equal(found.icons[0].icon, "lucide:truck");
 			assert.ok(found.icons.some((icon) => icon.set === "tabler"));
-			assert.deepEqual(found.sets.map((set) => [set.id, set.license]), [["lucide", "ISC"], ["tabler", "MIT"], ["phosphor", "MIT"], ["phosphor-fill", "MIT"]]);
+			assert.deepEqual(found.sets.map((set) => [set.id, set.license]), [["lucide", "ISC"], ["tabler", "MIT"], ["phosphor", "MIT"], ["phosphor-fill", "MIT"], ["material-symbols", "Apache-2.0"], ["material-symbols-fill", "Apache-2.0"], ["health-icons", "CC0-1.0"], ["health-icons-fill", "CC0-1.0"]]);
 			const keyword = (await client.callTool({ name: "search_icons", arguments: { query: "delivery", set: "lucide", limit: 5 } })).structuredContent;
 			assert.ok(keyword.returned > 0 && keyword.icons.every((icon) => icon.set === "lucide"));
 			const set = failure(await client.callTool({ name: "search_icons", arguments: { query: "x", set: "lucid" } }));

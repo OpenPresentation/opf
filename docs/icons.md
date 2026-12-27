@@ -74,9 +74,13 @@ Short paragraphs without icons draw as tiles (LH-162, see [Dynamic composition](
 
 - **`<set>:<name>`**, an icon of a set: `lucide:truck`, `tabler:rocket`. The gallery (`@openpresentation/gallery`) bundles
   [Lucide](https://lucide.dev) (ISC, `lucide-static` 1.72.0, about 2,000 icons, the default set),
-  [Tabler outline](https://tabler.io/icons) (MIT, `@tabler/icons` 3.60.0, about 5,700 icons) and
-  [Phosphor](https://phosphoricons.com) (MIT, `@phosphor-icons/core` 2.1.1, about 1,500 icons) in two sets with the same names:
-  `phosphor:rocket` is the outline and `phosphor-fill:rocket` the solid shape. The MCP's `search_icons` tool
+  [Tabler outline](https://tabler.io/icons) (MIT, `@tabler/icons` 3.60.0, about 5,700 icons),
+  [Phosphor](https://phosphoricons.com) (MIT, `@phosphor-icons/core` 2.1.1, about 1,500 icons),
+  [Material Symbols](https://fonts.google.com/icons) (Apache-2.0, `@material-symbols/svg-400` 0.51.0, about 3,900 icons, the outlined style)
+  and [Health Icons](https://healthicons.org) (CC0, `healthicons` 3.1.0, 775 icons for medicine and public health). The last three
+  come in two sets with the same names: `phosphor:rocket` is the outline and `phosphor-fill:rocket` the solid shape, and so for
+  `material-symbols` and `health-icons`. Names have hyphens where a source writes underscores (`material-symbols:rocket-launch`).
+  Material Symbols ships no keywords, so a search finds its icons by name only. The MCP's `search_icons` tool
   finds names by keyword (and by a former name: see below); never guess one.
   **Renamed icons.** A set renames icons between versions. OPF has one name for each icon, so an old name does not draw; the set lists its former names (`renamed`, from the aliases the pinned `lucide-static` and `@phosphor-icons/core` ship; Tabler's package ships none), so `opf/icon-unknown` for one says it was renamed and gives the new name with a fix, and `search_icons` finds the icon by it.
 - **a bare name**, an icon of the deck's own `icons` map: an author's or an LLM's SVG, written once and named anywhere in the deck.
@@ -177,17 +181,17 @@ The gallery's sets are code only. Their data is plain static files in the galler
 
 | File | What it holds | Size (gzip) |
 | --- | --- | --- |
-| `<set>.json` | The index: the set's name, license, copyright, license text, version, viewBox, style and every icon name | Lucide 44 KB (12 KB), Tabler 90 KB (23 KB), each Phosphor set 24 KB (8 KB) |
-| `<set>/<name>.json` | One icon's path data | about 150 bytes in Lucide and Tabler, 400 bytes in Phosphor (at most 2 KB) |
-| `<set>.icons.json` | The whole set: the index and every icon's path data | Lucide 378 KB (103 KB), Tabler 1.1 MB (260 KB), Phosphor 662 KB (196 KB), Phosphor fill 583 KB (168 KB) |
-| `<set>.tags.json` | Every icon's search keywords, read only by a search | Lucide 372 KB (62 KB), Tabler 697 KB (122 KB), each Phosphor set 139 KB (25 KB) |
+| `<set>.json` | The index: the set's name, license, copyright, license text, version, viewBox, style and every icon name | Lucide 44 KB (12 KB), Tabler 90 KB (23 KB), each Phosphor set 24 KB (8 KB), Material Symbols 72 KB (22 KB), Health Icons 21 KB (8 KB) |
+| `<set>/<name>.json` | One icon's path data | about 150 bytes in Lucide and Tabler, 400 bytes in Phosphor and Material Symbols, 2 KB in Health Icons (at most 12 KB) |
+| `<set>.icons.json` | The whole set: the index and every icon's path data | Lucide 378 KB (103 KB), Tabler 1.1 MB (260 KB), Phosphor 662 KB (196 KB), Phosphor fill 583 KB (168 KB), Material Symbols 1.8 MB (620 KB), its fill set 1.5 MB (513 KB), Health Icons 1.6 MB (489 KB), its fill set 1.2 MB (352 KB) |
+| `<set>.tags.json` | Every icon's search keywords, read only by a search | Lucide 372 KB (62 KB), Tabler 697 KB (122 KB), each Phosphor set 139 KB (25 KB), each Health Icons set 72 KB (18 KB), Material Symbols none |
 
-`<set>` is `lucide`, `tabler`, `phosphor` or `phosphor-fill`.
+`<set>` is `lucide`, `tabler`, `phosphor`, `phosphor-fill`, `material-symbols`, `material-symbols-fill`, `health-icons` or `health-icons-fill`. The sizes of Material Symbols and Health Icons are for each of their two sets unless the row names both.
 
-`galleryIconSets(load)` of `@openpresentation/gallery/icon-sets` registers the four sets over those files: drawing a deck reads each
+`galleryIconSets(load)` of `@openpresentation/gallery/icon-sets` registers the eight sets over those files: drawing a deck reads each
 set's index once and one file per icon the deck names, so three icons cost three small files, and no bundler can pull a set in. A
 batch of more than 40 icons of one set (an icon browser's page) reads the whole-set file instead, and so does a batch whose per-icon
-file is missing (a 404, or the page a single-page host answers with): a host may serve only the twelve set-level files. `load(path)`
+file is missing (a 404, or the page a single-page host answers with): a host may serve only the 24 set-level files. `load(path)`
 reads a file by its path under `dist/icons/`; leave it out where the package is installed.
 
 ### What each host does
