@@ -93,7 +93,7 @@ To save the PowerPoint file from a terminal, also install the [command-line tool
 >
 > [Michael](https://github.com/michaeljgrimm), creator of Open Presentation
 
-**Version 1 is next.** 0.39 is the current release, and the work now is settling the format for 1.0. [What that means for you](#version-1-is-next).
+**Version 1 is on the way.** 0.39 is the current release. A few more 0.x releases come first, to finish the format and add the last features. [What that means for you](#on-the-way-to-version-1).
 
 Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
@@ -175,7 +175,7 @@ Asking a model for slides goes wrong in three ways:
 
 All three come from making the model do layout. Here the model only says what is on the slide. The engine sizes and places it, and the validator names anything that doesn't fit.
 
-## Version 1 is next
+## On the way to version 1
 
 **Today, on 0.x.** A minor release, such as 0.38 to 0.39, can rename or remove part of the format. A patch release, such as 0.39.0 to 0.39.1, never breaks a deck. When you update, `opf fix` rewrites the old names it knows, and the [migration notes](docs/migrations) list what changed:
 
@@ -183,7 +183,11 @@ All three come from making the model do layout. Here the model only says what is
 opf fix deck.opf.json -i
 ```
 
-**From 1.0.** A deck that is valid in version 1 stays valid in every 1.x release. New features get added around it. See [schema versioning](docs/schema-versioning.md).
+**From 1.0.** This is what version 1 will promise. The last two are still being built:
+
+- **Your decks stay valid.** A deck that is valid in version 1 stays valid in every 1.x release. See [schema versioning](docs/schema-versioning.md).
+- **Your decks keep their look.** A theme you name keeps its colors, fonts and layouts, and so does the default theme. Fixes may still move things slightly. New looks arrive as new themes.
+- **Older tools open newer decks.** A 1.0 tool given a deck written for a later 1.x release draws what it knows and warns about the rest.
 
 **Should you wait?** No. Pin the version you build on and update when it suits you; `opf fix` helps bring older decks along. If a name confuses you or something is missing, [open an issue](https://github.com/OpenPresentation/opf/issues) before 1.0, while it is still easy to change.
 
