@@ -9,7 +9,7 @@
 // The report is JSON: `{ command, ok, input, outputs: [{ file, sha256, bytes, mediaType }], findings, counts, ... }`, on stdout,
 // or on stderr when stdout carries the document. Errors carry `code`.
 import path from "node:path";
-import { type Finding, type FindingSeverity, validate } from "@openpresentation/opf";
+import { type Finding, type FindingSeverity, keepAssetsLast, validate } from "@openpresentation/opf";
 import { FAIL_ON_MESSAGE, WRITE_CHECK, parseFailOn, reaches } from "./check.js";
 import { DECK_MEDIA, type DeckFormat, type DeckSource, commentWarning, decode, fenceWarning, inputFormatOf, namedFormatOf, outputFormatOf, serialize } from "./deck.js";
 import { CliError, usage } from "./errors.js";
@@ -193,7 +193,9 @@ export interface WriteDeckOptions {
  * Check a deck (format and references, --fail-on), then write it where `destination` says, in the form `--to`, the output name
  * or the source names, and print the report. An existing output is refused before anything is printed.
  */
-export async function writeDeck(command: string, document: unknown, destination: Destination, options: WriteDeckOptions): Promise<void> {
+export async function writeDeck(command: string, changed: unknown, destination: Destination, options: WriteDeckOptions): Promise<void> {
+	// A key the command added at the root goes before `assets` when the source keeps its files last.
+	const document = keepAssetsLast(options.source?.value, changed);
 	const findings = options.validated ? options.validated.findings : [...(options.findings ?? []), ...checked(command, document, options.failOn).findings];
 	const format = outputFormatOf(destination.file, options.to, options.source);
 	if (destination.file !== "-") await checkOutput(destination.file, destination.overwrite);

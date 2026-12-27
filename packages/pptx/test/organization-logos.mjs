@@ -4,7 +4,9 @@ import {strFromU8, unzipSync, zipSync} from 'fflate';
 import {crc32, deflateSync} from 'node:zlib';
 import {FURNITURE_GAP, FURNITURE_IMAGE_SHARE, composeSlide} from '@openpresentation/opf/composition';
 import {resolveSlideContext} from '@openpresentation/opf';
-import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
+import {fromPptx as importPptx, toPptx} from './helpers/default-catalog.mjs';
+import {inlinePictures} from './helpers/inline-pictures.mjs';
+const fromPptx = inlinePictures(importPptx);
 import {relationshipPath, shownFurnitureParts} from './helpers/master-furniture.mjs';
 
 // RR-71 (OPF 0.18): logos live on the organization; a header or footer zone image can be a logo reference

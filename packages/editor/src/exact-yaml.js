@@ -18,6 +18,9 @@ export function equal(a, b) {
   return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && equal(a[key], b[key]));
 }
 
+/** Whether `after` keeps `assets` last where `before` does not: the one order of keys that is an edit (`opf/assets-not-last`). */
+export const movesAssetsLast = (before, after) => isObject(before) && isObject(after) && Object.hasOwn(before, "assets") && Object.keys(before).at(-1) !== "assets" && Object.keys(after).at(-1) === "assets";
+
 function read(text) {
   const doc = parseDocument(text, { schema: "core", keepSourceTokens: true, uniqueKeys: true });
   if (doc.errors.length || !isMap(doc.contents)) return null;
@@ -223,7 +226,8 @@ function createWriter(source, canonical, canonicalDoc) {
 
   /** Change `node`, which holds `before`, so that it holds `after`. `replace` writes the whole entry anew where the value cannot be changed in place. */
   function edit(node, before, after, path, inFlow, replace) {
-    if (equal(before, after)) return;
+    const assetsMove = !path.length && movesAssetsLast(before, after);
+    if (equal(before, after) && !assetsMove) return;
     if (!isContainer(before) && !isContainer(after)) {
       if (!isScalar(node) || node.range[0] === node.range[1]) return replace();
       return scalar(node, after, path, inFlow);
@@ -247,7 +251,7 @@ function createWriter(source, canonical, canonicalDoc) {
     }
     const names = node.items.map((pair) => pair.key.value);
     const kept = names.filter((name) => Object.hasOwn(after, name)), added = Object.keys(after).filter((name) => !Object.hasOwn(before, name));
-    const stays = kept.length === names.length && !added.length;
+    const stays = kept.length === names.length && !added.length && !assetsMove;
     for (const name of kept) {
       const pair = node.items[names.indexOf(name)], pairPath = [...path, name];
       edit(pair.value, before[name], after[name], pairPath, flowing, () => {
@@ -271,6 +275,7 @@ function createWriter(source, canonical, canonicalDoc) {
       const previous = canonicalNames.slice(0, index).findLast((other) => order.includes(other));
       order.splice(previous === undefined ? 0 : order.indexOf(previous) + 1, 0, name);
     });
+    if (assetsMove) order.push(...order.splice(order.indexOf("assets"), 1));
     rebuild(node, order.map((name) => names.indexOf(name)), (index) => [...path, order[index]], !path.length);
   }
   return { edit, splices };
@@ -288,7 +293,7 @@ export function updateYamlSource(source, document, canonical) {
     const doc = read(text), canonicalDoc = doc && read(canonical);
     if (!doc || !canonicalDoc) return null;
     const before = doc.toJS(), after = JSON.parse(JSON.stringify(document));
-    if (equal(before, after)) return source;
+    if (equal(before, after) && !movesAssetsLast(before, after)) return source;
     const writer = createWriter(text, canonical, canonicalDoc);
     writer.edit(doc.contents, before, after, [], false, () => { throw new Error("The document has another root."); });
     const result = applySplices(text, writer.splices, 0, text.length), back = read(result);

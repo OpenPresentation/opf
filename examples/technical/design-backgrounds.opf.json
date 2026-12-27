@@ -101,13 +101,6 @@
       "text": "Pattern backgrounds carry a preset plus foreground and background colors."
     }
   ],
-  "assets": {
-    "cover-image": {
-      "src": "./assets/cover-image.png",
-      "alt": "Abstract cover image",
-      "mediaType": "image/png"
-    }
-  },
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
@@ -252,6 +245,13 @@
           ]
         }
       }
+    }
+  },
+  "assets": {
+    "cover-image": {
+      "src": "./assets/cover-image.png",
+      "alt": "Abstract cover image",
+      "mediaType": "image/png"
     }
   }
 }

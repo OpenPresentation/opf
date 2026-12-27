@@ -405,6 +405,22 @@
       "basis": "opf.schema.json#/$defs/Speaker/properties/organization"
     },
     {
+      "id": "core.valid.key-speaker-role",
+      "file": "core/valid/key-speaker-role.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A speaker's job title is `role`, and a text reads it with `{{speaker.role}}`.",
+      "basis": "opf.schema.json#/$defs/Speaker/properties/role"
+    },
+    {
+      "id": "core.valid.key-keywords",
+      "file": "core/valid/key-keywords.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A deck lists its search words with `keywords`.",
+      "basis": "opf.schema.json#/properties/keywords"
+    },
+    {
       "id": "core.valid.key-composition-min-font-size-px",
       "file": "core/valid/key-composition-min-font-size-px.opf.json",
       "levels": ["reader", "writer"],
@@ -1179,6 +1195,22 @@
       "expect": { "valid": false, "errorAt": "/speaker/organizationId" },
       "description": "0.36 spelling: a speaker names its organization with `organization`, the id of an entry of the root `organization`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
       "basis": "opf.schema.json#/$defs/Speaker/properties/organization"
+    },
+    {
+      "id": "core.invalid.key-speaker-role-old",
+      "file": "core/invalid/key-speaker-role-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/speaker/title" },
+      "description": "0.38 spelling: a speaker's job title is `role`. OPF 0.39 renamed the key; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Speaker/properties/role"
+    },
+    {
+      "id": "core.invalid.key-keywords-old",
+      "file": "core/invalid/key-keywords-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/tags" },
+      "description": "0.38 spelling: a deck lists its search words with `keywords`. OPF 0.39 renamed the key; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/properties/keywords"
     },
     {
       "id": "core.invalid.key-composition-min-font-size-px-old",

@@ -10,20 +10,6 @@
     },
     "transition": "fade"
   },
-  "assets": {
-    "arrival": {
-      "src": "./assets/arrival.mp4",
-      "alt": "A ship enters the harbor"
-    },
-    "still": {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgdmlld0JveD0iMCAwIDEyODAgNzIwIj48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiMwYjM5NTQiLz48cGF0aCBkPSJNMCA1MjBoMTI4MHYyMDBIMHoiIGZpbGw9IiMwODdlOGIiLz48cGF0aCBkPSJNMzYwIDQzMGg1NjBsLTcwIDExMEg0MzB6IiBmaWxsPSIjZmY1YTVmIi8+PHBhdGggZD0iTTU2MCAyNTBoMTYwdjE4MEg1NjB6IiBmaWxsPSIjZjRmMWRlIi8+PC9zdmc+",
-      "alt": "A ship in the harbor"
-    },
-    "tides": {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgdmlld0JveD0iMCAwIDEyODAgNzIwIj48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiNmNGYxZGUiLz48cGF0aCBkPSJNMTYwIDU2MGg5NjBNMTYwIDU2MFYxNjAiIHN0cm9rZT0iIzBiMzk1NCIgc3Ryb2tlLXdpZHRoPSI4IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTIwMCA1MDBsMjIwLTkwIDIyMCAzMCAyMjAtMTYwIDIyMC00MCIgc3Ryb2tlPSIjZmY1YTVmIiBzdHJva2Utd2lkdGg9IjEyIiBmaWxsPSJub25lIi8+PC9zdmc+",
-      "alt": "The tide over one day"
-    }
-  },
   "slides": [
     {
       "title": "The arrival, filmed and drawn",
@@ -187,5 +173,19 @@
         }
       }
     }
-  ]
+  ],
+  "assets": {
+    "arrival": {
+      "src": "./assets/arrival.mp4",
+      "alt": "A ship enters the harbor"
+    },
+    "still": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgdmlld0JveD0iMCAwIDEyODAgNzIwIj48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiMwYjM5NTQiLz48cGF0aCBkPSJNMCA1MjBoMTI4MHYyMDBIMHoiIGZpbGw9IiMwODdlOGIiLz48cGF0aCBkPSJNMzYwIDQzMGg1NjBsLTcwIDExMEg0MzB6IiBmaWxsPSIjZmY1YTVmIi8+PHBhdGggZD0iTTU2MCAyNTBoMTYwdjE4MEg1NjB6IiBmaWxsPSIjZjRmMWRlIi8+PC9zdmc+",
+      "alt": "A ship in the harbor"
+    },
+    "tides": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjcyMCIgdmlld0JveD0iMCAwIDEyODAgNzIwIj48cmVjdCB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiNmNGYxZGUiLz48cGF0aCBkPSJNMTYwIDU2MGg5NjBNMTYwIDU2MFYxNjAiIHN0cm9rZT0iIzBiMzk1NCIgc3Ryb2tlLXdpZHRoPSI4IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTIwMCA1MDBsMjIwLTkwIDIyMCAzMCAyMjAtMTYwIDIyMC00MCIgc3Ryb2tlPSIjZmY1YTVmIiBzdHJva2Utd2lkdGg9IjEyIiBmaWxsPSJub25lIi8+PC9zdmc+",
+      "alt": "The tide over one day"
+    }
+  }
 }

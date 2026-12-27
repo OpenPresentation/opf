@@ -3,7 +3,7 @@
 // read to OPF in the shapes fromPptx gives an imported deck: a title and subtitle per slide, list and text blocks,
 // tables, pictures, charts with their data, decorative shapes as overlay shapes, speaker notes, solid backgrounds and
 // hidden slides. Pure JS on a Uint8Array: no file system, network, LibreOffice or Node-only API.
-import { schemas } from '@openpresentation/opf';
+import { readableDocument, schemas } from '@openpresentation/opf';
 import { OPFPptxError } from './errors.js';
 import { checkFormat } from './format-check.js';
 import { readOdp } from './odp-read.js';
@@ -392,9 +392,11 @@ export async function fromOdp(input, options = {}) {
   if (read.size.width && read.size.height) {
     doc.design = { dimensions: { widthInches: round(read.size.width / 72), heightInches: round(read.size.height / 72) } };
   }
-  const validation = checkFormat(doc);
+  // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
+  const document = readableDocument(doc);
+  const validation = checkFormat(document);
   if (!validation.valid) {
     throw new OPFPptxError('invalid-import-opf', 'Imported ODP did not produce valid OPF.', { findings: validation.findings.filter((finding) => finding.severity === 'error'), report: validation });
   }
-  return doc;
+  return document;
 }

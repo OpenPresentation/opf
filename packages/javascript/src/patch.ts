@@ -12,6 +12,7 @@
 //   `/slides/@intro/blocks/@kpi/text` keeps pointing at the same block when slides and blocks move. See `resolveIdPointer`.
 // - Preconditions (CE-04): `expectHash` applies a patch only to the document it was made for.
 import { documentHash, normalizeDocumentHash } from "./document-hash.js";
+import { keepAssetsLast } from "./format.js";
 import type { Finding, FindingReport, JsonPatchOperation } from "./generated/types/finding.js";
 import { validate } from "./validator.js";
 
@@ -518,7 +519,8 @@ function assertExpectedHash(document: unknown, expectHash: unknown): void {
  */
 export function applyPatchWithInverse(document: unknown, patch: unknown, options: ApplyPatchOptions = {}): PatchResult {
   if (options.expectHash !== undefined) assertExpectedHash(document, options.expectHash);
-  const { document: working, operations, inverse } = walkPatch(document, patch);
+  const { document: walked, operations, inverse } = walkPatch(document, patch);
+  const working = keepAssetsLast(document, walked);
   const result: PatchResult = { presentation: working, inverse, patch: operations };
   if (options.validate) {
     const validator = typeof options.validate === "function" ? options.validate : (value: unknown) => validate(value, { only: options.strict ? ["format", "references"] : ["format"] });

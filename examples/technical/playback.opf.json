@@ -13,24 +13,6 @@
       "duration": 0.6
     }
   },
-  "assets": {
-    "orbit": {
-      "src": "./assets/orbit.mp4",
-      "alt": "A satellite passes over Earth and follows one patch of ground"
-    },
-    "orbit-still": {
-      "src": "./assets/orbit.jpg",
-      "alt": "A satellite above Earth"
-    },
-    "sensor": {
-      "src": "./assets/sensor.mp4",
-      "alt": "Red, green and blue pixels rise and fall with the light"
-    },
-    "sensor-still": {
-      "src": "./assets/sensor.jpg",
-      "alt": "A grid of red, green and blue pixels"
-    }
-  },
   "slides": [
     {
       "id": "title",
@@ -205,6 +187,24 @@
           "type": "title"
         }
       }
+    }
+  },
+  "assets": {
+    "orbit": {
+      "src": "./assets/orbit.mp4",
+      "alt": "A satellite passes over Earth and follows one patch of ground"
+    },
+    "orbit-still": {
+      "src": "./assets/orbit.jpg",
+      "alt": "A satellite above Earth"
+    },
+    "sensor": {
+      "src": "./assets/sensor.mp4",
+      "alt": "Red, green and blue pixels rise and fall with the light"
+    },
+    "sensor-still": {
+      "src": "./assets/sensor.jpg",
+      "alt": "A grid of red, green and blue pixels"
     }
   }
 }

@@ -33,7 +33,7 @@ describe("format over the example decks", () => {
 describe("canonical key order", () => {
   test("root keys follow the schema", () => {
     const messy = { slides: [{ title: "T", id: "a" }], extensions: { b: 1, a: 2 }, name: "N", design: { theme: "studio" }, $schema: "https://openpresentation.org/schema/opf/v1", assets: [], custom: 1 };
-    assert.deepEqual(Object.keys(sortPresentationKeys(messy)), ["$schema", "name", "design", "slides", "assets", "extensions", "custom"]);
+    assert.deepEqual(Object.keys(sortPresentationKeys(messy)), ["$schema", "name", "design", "slides", "extensions", "custom", "assets"]);
   });
 
   test("nested keys follow the schema at every depth, through $ref and oneOf", () => {

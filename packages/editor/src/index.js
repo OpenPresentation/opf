@@ -5,7 +5,7 @@ import { OPFPatchError, applyPatch as applyCorePatch, applyPatchWithInverse, for
 import { OPFIdError, assignIds, documentHash, toIdPatch } from "@openpresentation/opf/ids";
 import { collectReservedPresentationIds } from "./presentation-ids.js";
 import { composeSlide } from "@openpresentation/opf/composition";
-import { catalogKinds, resolveSlideContext, stats } from "@openpresentation/opf";
+import { EMBEDDED_DATA_LIMIT, catalogKinds, embeddedData, moveToAssetsPatch, resolveSlideContext, stats } from "@openpresentation/opf";
 import { checkFormat, errorFindings } from "./checks.js";
 import { forkEditedRecords, forkNotice, listCatalogRecords, mergeCatalogs } from "./catalogs.js";
 import { recordSessionSnapshot } from "./session-snapshots.js";
@@ -152,6 +152,15 @@ export function deckStats(editor, options) {
   return stats(editor.presentation, options);
 }
 
+// The places of files the patches wrote as data and the document did not hold before. The document is searched only when a patch carries data.
+function newEmbeddedData(before, next, patches) {
+  const carries = (value) => typeof value === "string" ? value.length > EMBEDDED_DATA_LIMIT && value.startsWith("data:") : value !== null && typeof value === "object" && Object.values(value).some(carries);
+  if (!patches.some((patch) => patch.op !== "test" && carries(patch.value) && !patch.path.startsWith("/assets"))) return [];
+  const at = (document, path) => readPointer(document, parsePointer(path)).value;
+  const known = new Set(embeddedData(before).map(({ path }) => at(before, path)));
+  return embeddedData(next).map(({ path }) => path).filter((path) => !known.has(at(next, path)));
+}
+
 export function createEditorSession(input, options = {}) {
   let presentation = parseInput(input);
   // The host's registered catalogs (FA-23): one list, handed to every core call, the renderer and the exporter.
@@ -236,6 +245,17 @@ export function createEditorSession(input, options = {}) {
           patches.push(rename);
           inversePatches.unshift(...renamed.inverse);
         }
+      }
+    }
+    // OPF 0.39: a file this edit writes into the document goes to `assets`, once, whichever control brought it. Typed source is the author's.
+    if (!replaced && meta.source !== "source-pane") {
+      const paths = newEmbeddedData(before, next, patches);
+      if (paths.length) {
+        const move = moveToAssetsPatch(next, { only: paths, keepOrder: true });
+        const moved = applyPatchWithInverse(next, move);
+        next = moved.presentation;
+        patches = [...patches, ...move];
+        inversePatches = [...moved.inverse, ...inversePatches];
       }
     }
     const nextValidation = validationFor(applyOptions?.validated, next);

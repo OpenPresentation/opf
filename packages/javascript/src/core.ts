@@ -197,8 +197,11 @@ export { DEFAULT_FIX_ROUNDS, FIX_REPAIR_CATEGORIES, fix, isSafePatch } from './f
 export type { AppliedFix, FixOptions, FixResult, ManualStep } from './fix.js';
 export { fill, fillRecords } from './fill.js';
 export type { FillOptions, FillRecord, FillResult, FilledDeck } from './fill.js';
-export { format, OPFFormatError } from './format.js';
+export { assetsLast, format, keepAssetsLast, OPFFormatError } from './format.js';
 export type { FormatOptions } from './format.js';
+// OPF 0.39: embedded files belong in `assets`, and `assets` closes the file (the checks, `opf fix`, the importers and the editor).
+export { EMBEDDED_DATA_LIMIT, embeddedData, moveToAssetsPatch, readableDocument } from './embedded-assets.js';
+export type { EmbeddedData, MoveToAssetsOptions } from './embedded-assets.js';
 export { fromMarkdown, toMarkdown, OPFMarkdownError } from './markdown.js';
 export type { FromMarkdownOptions, FromMarkdownResult, ToMarkdownOptions, ToMarkdownResult } from './markdown.js';
 // RR-60: one reader and one writer for a deck in JSON, YAML or Markdown, chosen by option or file name.

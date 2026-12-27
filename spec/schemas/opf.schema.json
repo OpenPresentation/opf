@@ -212,10 +212,6 @@
       "$ref": "#/$defs/DataSources",
       "description": "Optional data sources, keyed by id: the places data comes from (a warehouse, a workbook, an API), described once. A dataset or inline chart data names one with 'datasource': \"<id>\" and records what it took, when and by whom beside its own columns and rows. A data source never holds credentials. Engines never read, fetch or refresh a data source; they keep the entries through editing, export and re-import. An unknown id is the error opf/datasource-unknown. See docs/data-sources.md."
     },
-    "assets": {
-      "$ref": "#/$defs/Assets",
-      "description": "Optional reusable asset registry for images, data files, videos, documents, fonts, and other resources referenced elsewhere in the deck via 'asset:<id>' strings."
-    },
     "icons": {
       "$ref": "#/$defs/Icons",
       "description": "Optional deck-local icons, keyed by name: an author's or an LLM's own SVG, written once and named by any `icon` of the deck. See docs/icons.md."
@@ -227,6 +223,10 @@
     "extensions": {
       "type": "object",
       "description": "Custom data passthrough for agent workflows; ignored by the engine but preserved across read/write round-trips."
+    },
+    "assets": {
+      "$ref": "#/$defs/Assets",
+      "description": "Optional reusable asset registry for images, data files, videos, documents, fonts, and other resources referenced elsewhere in the deck via 'asset:<id>' strings. Write it as the last key of the file, so the slides stay readable at the top. Prefer an HTTPS URL or a relative path; when the file must stand alone, put the data URI here once and reference it from the slides."
     }
   },
   "$defs": {

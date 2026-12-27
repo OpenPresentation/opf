@@ -22,8 +22,8 @@ Presentation
 │                                           or each in a cell of a 3x3 grid: "region")
 ├── design ........ theme, colorScheme, fontScheme, background, logo, header, footer
 ├── variables ..... named colors, referenced from content as "var:<id>"
-├── assets ........ named media sources, referenced as "asset:<id>"
-└── catalogs ...... the records the document embeds, grouped by catalog: default, custom, named
+├── catalogs ...... the records the document embeds, grouped by catalog: default, custom, named
+└── assets ........ named media sources, referenced as "asset:<id>"; the last key of the file
 ```
 
 Only `slides` is required. The smallest valid document:
@@ -311,6 +311,21 @@ A document can carry its own records, and take records from a company catalog by
 
 Binary content lives in the top-level `assets` registry, keyed by id. Content payloads and design fields reference entries with `asset:<id>` strings; asset `src` values accept HTTPS URLs, data URIs, paths resolved against the OPF file location, and pictures of a library (`opf-maps:us-states`; see [Pictures](pictures.md)).
 
+**Slides first, files last.** People and tools read an OPF file from the top, so keep the top readable:
+
+1. Prefer a link or a relative path (`"./images/team.jpg"`). It is one short line.
+2. When the file must stand alone, put the picture's data URI in `assets` once and name it `asset:<id>` wherever it is used, never inside a slide.
+3. Write `assets` as the last key of the document.
+
+```json
+{
+  "slides": [{ "title": "The team", "image": { "src": "asset:team", "alt": "The team at work" } }],
+  "assets": { "team": { "src": "data:image/jpeg;base64,..." } }
+}
+```
+
+`opf format`, the PowerPoint and ODP import and the editor's uploads write files this way. `opf validate` reports embedded data over 1,000 characters outside `assets` (`opf/embedded-data-inline`, a warning) and an `assets` that is not last (`opf/assets-not-last`, a note); `opf fix` corrects both, and no slide draws differently. Commands that change an existing file keep its key order. In code, `readableDocument(deck)` returns the tidied document and `moveToAssetsPatch(deck)` the JSON Patch.
+
 ## Engines and icon sets that load on demand
 
 Three parts of a deck draw from code or data that a browser bundle or an edge Worker (Cloudflare Workers, Vercel Edge) loads only when a deck needs it: diagram types ([diagrams](diagrams.md#the-engine), the `#diagram-engine` import map), the preset shape geometry ([shapes](shapes.md#loading-in-browsers-and-edge-runtimes), `#shape-engine`) and icon sets ([icons](icons.md), the static files of `@openpresentation/gallery/icon-sets` that a host registers with its catalogs, read one icon at a time). Node, Bun and Deno load the engines with core; icons always load on demand. One preload covers all three, and a host awaits it before synchronous code (`validate`, `composeSlide`, `toSvg`) reads the deck:
@@ -350,9 +365,6 @@ Everything above, together — intent metadata, a catalog-backed narrative with 
     "colorScheme": "forest-green",
     "footer": { "start": { "text": "{{organization.name}}" }, "end": { "text": "{{slide.number}}" } }
   },
-  "assets": {
-    "adoption-csv": { "src": "./data/adoption.csv", "alt": "Monthly adoption data" }
-  },
   "slides": [
     {
       "layout": "cover",
@@ -389,7 +401,10 @@ Everything above, together — intent metadata, a catalog-backed narrative with 
       "title": "The Ask",
       "text": "Approve $1.2M to expand the rollout to all regions in Q4."
     }
-  ]
+  ],
+  "assets": {
+    "adoption-csv": { "src": "./data/adoption.csv", "alt": "Monthly adoption data" }
+  }
 }
 ```
 

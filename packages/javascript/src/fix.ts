@@ -10,6 +10,7 @@
 // is never changed.
 import { designPrecedence, keepOperations, keepsLegacyOrder, LEGACY_PRECEDENCE_KEYS, precedenceJson, type UnresolvedDesign } from "./design-precedence.js";
 import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/finding.js";
+import { assetsAreLast } from "./format.js";
 import { OPFPatchError, applyPatch, documentHash, parsePointer } from "./patch.js";
 import type { Presentation } from "./types.js";
 import type { ValidateOptions, ValidationCategory, ValidationReport } from "./validation-types.js";
@@ -190,7 +191,9 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 	const validator = createValidator();
 	let working = structuredClone(document);
 	const applied: AppliedFix[] = [];
-	const seen = new Set([documentHash(working)]);
+	// The hash ignores the order of keys, which is what `assets-last` repairs, so the state says where `assets` stands too.
+	const state = (value: unknown): string => `${documentHash(value)} ${assetsAreLast(value)}`;
+	const seen = new Set([state(working)]);
 	let rounds = 0;
 	let manual: ManualStep[] = [];
 	// OPF 0.38: a deck written for 0.37 keeps its deck and theme design values where a layout record now sets the key (design-precedence.ts),
@@ -208,7 +211,7 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 		}
 		if (overrides.length) {
 			rounds = 1;
-			seen.add(documentHash(working));
+			seen.add(state(working));
 		}
 	}
 	for (;;) {
@@ -242,7 +245,7 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 		}
 		if (!changed) return result("no-progress");
 		rounds += 1;
-		const hash = documentHash(working);
+		const hash = state(working);
 		if (seen.has(hash)) {
 			const last = validator.validate(working, validateOptions);
 			return { document: working as Presentation, applied, findings: last.findings, report: last, rounds, stopped: "no-progress", manual };

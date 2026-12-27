@@ -13,7 +13,7 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 | `text` | `text` | Plain string or `TextRun[]`. |
 | `bullets` | `text` | Prose bullets: plain talking points, usually `string[]`. |
 | `items` | `list` | Structured list: entries that share a shape or carry a `description`; `string[]` or `ListItem[]`. See [items versus bullets](#items-versus-bullets). |
-| `image` | `image` | Asset string shorthand (see [Pictures](pictures.md) for what it accepts) or an image object with `src`, optional metadata and `callouts` (plain text panels over the picture). |
+| `image` | `image` | Asset string shorthand (see [Pictures](pictures.md) for what it accepts; embedded data goes in `assets`) or an image object with `src`, optional metadata and `callouts` (plain text panels over the picture). |
 | `video` | `video` | A recorded clip: an asset string or an object with `src`, `preview`, `captions`, `play`, `trim`, `speed`, `loop` and `muted`. See [Video](#video-references). |
 | `views` | `views` | Two or more labelled pictures, clips or diagrams that share one frame; the viewer switches between them. See [Views](#views). |
 | `embed` | `embed` | A live web page: an https string or `{ src, title, aspectRatio, preview }`. A web presenter whose host allows the page shows it live; every other output shows a picture of it (the `preview`, else a card) linked to the page. See [Embed](#embed). |

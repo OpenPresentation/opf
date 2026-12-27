@@ -66,7 +66,7 @@ Keep numbers numeric where the schema permits them. Tables use `columns` and `ro
 
 The presentation root accepts identity, organizations, speakers, author, audience, purpose, language, tone, takeaway, duration, keywords, design, variables, template, narrative, slides, references, datasets, datasources, assets, catalogs, and extensions. Query the schema for object alternatives and required fields. An `organization` and a `speaker` each need an `id` as well as a `name` (`"organization": { "id": "acme", "name": "Acme Corp" }`). Do not put old `version`/`meta` wrappers into the current canonical document.
 
-Assets may be source strings or asset metadata objects. Reusable references use `asset:<id>`. Embedded catalog records live in `catalogs.<group>.<kind>.<id>` (groups `default`, `custom` and named catalogs with a `source`) without `$schema` or `id`. Asset and catalog sources are declarations, not evidence that a renderer fetched them; engines never fetch a catalog.
+Assets may be source strings or asset metadata objects. Reusable references use `asset:<id>`. Prefer a link or a relative path; when the file must stand alone, write each base64 data URI once in `assets`, never inside a slide, and make `assets` the last key of the document so the slides stay readable. Embedded catalog records live in `catalogs.<group>.<kind>.<id>` (groups `default`, `custom` and named catalogs with a `source`) without `$schema` or `id`. Asset and catalog sources are declarations, not evidence that a renderer fetched them; engines never fetch a catalog.
 
 Validation in a project with the package installed:
 

@@ -9,22 +9,6 @@
       "fit": "contain"
     }
   },
-  "assets": {
-    "photo": {
-      "src": "./assets/cover-image.png",
-      "alt": "Harbor at dusk with cranes and containers",
-      "title": "Harbor",
-      "description": "Stock photo used across the deck",
-      "mediaType": "image/png"
-    },
-    "product": "./assets/product-shot.png",
-    "walkthrough": {
-      "src": "https://example.com/media/walkthrough.mp4",
-      "alt": "Product walkthrough video",
-      "title": "Product walkthrough",
-      "mediaType": "video/mp4"
-    }
-  },
   "slides": [
     {
       "id": "image-object",
@@ -697,5 +681,21 @@
         }
       ]
     }
-  ]
+  ],
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers",
+      "title": "Harbor",
+      "description": "Stock photo used across the deck",
+      "mediaType": "image/png"
+    },
+    "product": "./assets/product-shot.png",
+    "walkthrough": {
+      "src": "https://example.com/media/walkthrough.mp4",
+      "alt": "Product walkthrough video",
+      "title": "Product walkthrough",
+      "mediaType": "video/mp4"
+    }
+  }
 }

@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {strFromU8, unzipSync, zipSync} from 'fflate';
 import { toSvg, resolvePresentation } from '@openpresentation/opf-render';
-import {checkTypefaces, fromPptx, toPptx} from '../dist/index.js';
+import {checkTypefaces, fromPptx as importPptx, toPptx} from '../dist/index.js';
+import {inlinePictures} from './helpers/inline-pictures.mjs';
 import {relationshipPath, shownFurnitureParts} from './helpers/master-furniture.mjs';
 import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 import {gallery} from '@openpresentation/gallery';
+const fromPptx = inlinePictures(importPptx);
 
 // Spec-gap closure A (P2): the design fields that used to change nothing export natively.
 // - the primary organization's logo on cover and section slides: one native picture `OPF logo` at core's geometry.logo box

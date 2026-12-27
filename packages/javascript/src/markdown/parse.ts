@@ -112,6 +112,55 @@ export function splitSegments(lines: Line[], split: "rules" | "headings"): Line[
   return segments;
 }
 
+/** The `opf-assets` fence of a deck: its opening line, its YAML lines and its closing line (missing when it is not closed). */
+export interface AssetsFence {
+  open: Line;
+  marker: string;
+  yaml: Line[];
+  close?: Line;
+}
+
+/**
+ * OPF 0.39: take the `opf-assets` fences out of the body, together with a `---` line that only sets one off from the last slide. They hold
+ * the document's `assets`, not slide content, wherever they stand; inside another fence, a comment or speaker notes the line is text.
+ */
+export function takeAssets(lines: Line[]): { body: Line[]; fences: AssetsFence[]; separators: Line[] } {
+  const body: Line[] = [];
+  const fences: AssetsFence[] = [];
+  const separators: Line[] = [];
+  let fence: string | undefined;
+  let comment = false;
+  let notes = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const text = line.text;
+    if (fence !== undefined) {
+      if (fenceClose(fence).test(text)) fence = undefined;
+    } else if (comment) {
+      if (text.includes("-->")) comment = false;
+    } else if (SEPARATOR.test(text)) notes = false;
+    else if (!notes) {
+      const open = fenceStart(text);
+      if (open && /^opf-assets(?![^\s{])/.test(open.info)) {
+        const close = fenceClose(open.fence);
+        let end = i + 1;
+        while (end < lines.length && !close.test(lines[end]!.text)) end++;
+        fences.push({ open: line, marker: open.fence, yaml: lines.slice(i + 1, end), ...(lines[end] ? { close: lines[end]! } : {}) });
+        let last = body.length - 1;
+        while (last >= 0 && BLANK.test(body[last]!.text)) last--;
+        if (last >= 0 && SEPARATOR.test(body[last]!.text)) separators.push(...body.splice(last).filter((entry) => SEPARATOR.test(entry.text)));
+        i = end;
+        continue;
+      }
+      if (open) fence = open.fence;
+      else if (COMMENT.test(text) && !text.includes("-->", text.indexOf("<!--") + 4)) comment = true;
+      else if (NOTES.test(text)) notes = true;
+    }
+    body.push(line);
+  }
+  return { body, fences, separators };
+}
+
 /**
  * RR-75 (`split: "auto"`): true when the lines read as an outline: no `---` line between slides, and at least two level-1
  * headings outside fences, comments and speaker notes. Such a deck is cut at its headings; any other is cut at `---` lines.

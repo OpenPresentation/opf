@@ -10,12 +10,6 @@
   "icons": {
     "anchor": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"5\" r=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M12 7v14M5 13a7 7 0 0 0 14 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>"
   },
-  "assets": {
-    "mark": {
-      "src": "./assets/icon.svg",
-      "alt": "Harbor mark"
-    }
-  },
   "design": {
     "theme": "harbor-theme",
     "colorScheme": "harbor-colors",
@@ -652,5 +646,11 @@
         "colorScheme": "forest-green"
       }
     }
-  ]
+  ],
+  "assets": {
+    "mark": {
+      "src": "./assets/icon.svg",
+      "alt": "Harbor mark"
+    }
+  }
 }

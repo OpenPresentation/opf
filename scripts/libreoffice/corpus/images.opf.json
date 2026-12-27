@@ -1,11 +1,5 @@
 {
   "name": "LibreOffice corpus: images and crops",
-  "assets": {
-    "photo": "./assets/context-photo.png",
-    "product": "./assets/product-shot.png",
-    "cover": "./assets/cover.png",
-    "diagram": "./assets/diagram.svg"
-  },
   "slides": [
     {
       "title": "A picture beside its text",
@@ -36,5 +30,11 @@
         { "region": "end", "image": { "src": "asset:diagram", "alt": "An architecture diagram" }, "fit": "contain" }
       ]
     }
-  ]
+  ],
+  "assets": {
+    "photo": "./assets/context-photo.png",
+    "product": "./assets/product-shot.png",
+    "cover": "./assets/cover.png",
+    "diagram": "./assets/diagram.svg"
+  }
 }

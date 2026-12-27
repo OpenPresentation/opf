@@ -11,6 +11,7 @@
 // content, then similarity. Insertions from both sides are kept (ours first at
 // the same position), a deletion beats an untouched element, and a move on
 // one side is applied unless the other side moved the same element elsewhere.
+import { keepAssetsLast } from "./format.js";
 import { annotationText } from "./annotations.js";
 import { jsonEqual, formatPointer } from "./patch.js";
 import { matchArrays, idOf, DEFAULT_MATCH_THRESHOLD, type MatchOptions } from "./diff-match.js";
@@ -241,5 +242,5 @@ export function merge(base: unknown, ours: unknown, theirs: unknown, options: Me
     conflicts: [], applied: { ours: 0, theirs: 0, both: 0 },
   };
   const merged = mergeValue(structuredClone(base), structuredClone(ours), structuredClone(theirs), [], ctx);
-  return { merged: merged === ABSENT ? undefined : merged, conflicts: ctx.conflicts, clean: ctx.conflicts.length === 0, applied: ctx.applied };
+  return { merged: merged === ABSENT ? undefined : keepAssetsLast(ours, merged), conflicts: ctx.conflicts, clean: ctx.conflicts.length === 0, applied: ctx.applied };
 }

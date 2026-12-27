@@ -204,7 +204,7 @@ function fenceContext(text, position, where, explicit) {
     if (wordIndex === 0) return { format: "md", region: "fence-info", mode: "kind", word: first || "", token, document: {}, path: [] };
     const kind = first;
     if (kind === "chart" && wordIndex === 1 && !/=/.test(typed)) return { format: "md", region: "fence-info", mode: "type", word: kind, token, document: skeletonFor(text, scan, fence.slide), path: [] };
-    if (!/=/.test(typed) && (kind === "chart" || kind === "timeline" || !["opf-slide", "opf-block", "metric"].includes(kind))) {
+    if (!/=/.test(typed) && (kind === "chart" || kind === "timeline" || !["opf-slide", "opf-block", "opf-assets", "metric"].includes(kind))) {
       const have = new Set(optionTokens(text, open, line.end).map((item) => item.key));
       return { format: "md", region: "fence-info", mode: "attribute", word: kind, existing: have, token, document: {}, path: [] };
     }
@@ -213,9 +213,9 @@ function fenceContext(text, position, where, explicit) {
   // The body.
   if (fence.kind === "metric") return metricContext(text, position, fence);
   if (fence.kind === "timeline") return timelineContext(text, position);
-  if (fence.kind === "opf-slide" || fence.kind === "opf-block") {
+  if (fence.kind === "opf-slide" || fence.kind === "opf-block" || fence.kind === "opf-assets") {
     const base = fence.bodyFrom;
-    const prefix = fence.kind === "opf-slide" ? ["slides", fence.slide] : ["slides", fence.slide, "blocks", 0];
+    const prefix = fence.kind === "opf-assets" ? ["assets"] : fence.kind === "opf-slide" ? ["slides", fence.slide] : ["slides", fence.slide, "blocks", 0];
     const context = yamlContextAt(text.slice(base, fence.bodyTo), position - base, { explicit, prefix });
     if (!context) return null;
     const catalogs = frontCatalogs(text, scan);
@@ -332,7 +332,7 @@ export function markdownOptions(context, { catalogs, text, explicit, makers, sco
   if (context.region === "fence-info") {
     if (context.mode === "kind") {
       let order = 0;
-      for (const kind of ["chart", "mermaid", "dot", "plantuml", "metric", "timeline", "opf-block", "opf-slide"]) {
+      for (const kind of ["chart", "mermaid", "dot", "plantuml", "metric", "timeline", "opf-block", "opf-slide", "opf-assets"]) {
         const doc = { chart: "A chart: the type, then CSV with a header row", mermaid: "A diagram: Mermaid source, starting with its type (flowchart LR, sequenceDiagram, ...)", dot: "A diagram: one Graphviz DOT graph (digraph { a -> b }), laid out in layers", plantuml: "A diagram: PlantUML from @startuml to @enduml (sequence, class, state, activity, use case, component, mind map, gantt)", metric: "One big number: value, label, unit, delta", timeline: "Events, one per line", "opf-block": "A content block written as YAML", "opf-slide": "Slide fields written as YAML" }[kind];
         options.push(kindOption(kind, "keyword", "fence", doc, boostAt(order++), "fence", { word: kind }));
       }
@@ -346,7 +346,7 @@ export function markdownOptions(context, { catalogs, text, explicit, makers, sco
       return { options, validFor: /^[A-Za-z0-9_-]*$/ };
     }
     if (context.mode === "attribute") {
-      const attributes = FENCE_ATTRIBUTES[context.word] ?? (["opf-slide", "opf-block", "metric"].includes(context.word) ? [] : FENCE_ATTRIBUTES.code);
+      const attributes = FENCE_ATTRIBUTES[context.word] ?? (["opf-slide", "opf-block", "opf-assets", "metric"].includes(context.word) ? [] : FENCE_ATTRIBUTES.code);
       attributes.filter((name) => !context.existing.has(name)).forEach((name, index) => options.push(kindOption(name, "property", "attribute", `The ${name} of the ${context.word} fence`, boostAt(index), "fenceAttribute", { name })));
       return { options, validFor: /^[A-Za-z]*$/ };
     }
@@ -531,6 +531,7 @@ function syntaxHoverAt(text, position, where, document) {
     if (position < wordFrom || position > wordTo || !fence.word) return null;
     if (fence.kind === "opf-slide") return { from: wordFrom, to: wordTo, model: { title: "opf-slide", type: "fence", description: "Slide fields the Markdown has no syntax for (`composition`, `design`, `extensions`, ...), written as YAML. A field set here and in Markdown is an error." } };
     if (fence.kind === "opf-block") return { from: wordFrom, to: wordTo, model: { title: "opf-block", type: "fence", description: "A content block written as YAML: any content field, `id`, `type` and nested `blocks`." } };
+    if (fence.kind === "opf-assets") return { from: wordFrom, to: wordTo, model: { title: "opf-assets", type: "fence", description: "The deck's `assets` written as YAML, after the last slide: one `id: source` per file, named as `asset:<id>` where it is used. Embedded files belong here, so the slides stay readable." } };
     return card(fence.kind === "code" ? "code" : fence.kind, wordFrom, wordTo);
   }
   if (where.region === "comment") {

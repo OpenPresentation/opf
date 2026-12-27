@@ -2,13 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Image treatments reference",
   "description": "One slide per pptx.gallery image treatment, expressed with 0.15 image backgrounds and image blocks (fit, treatments and placement). See docs/image-treatments.md for support status and gaps.",
-  "assets": {
-    "hero": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABkBAMAAADzmCa8AAAAMFBMVEU2hqFVaY82aKFyZ35ThpAhWFfwvjw3WEqTZmpMWD1uiYBfWDGseFuwZFiXjGeyi1fEUblAAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABR0lEQVRYw+3QwU3EMBCF4W1hRQXQAhLiipQTd0QHFieuiA72EAqggRzmQAO04NVWQAeRKcFskjXJjAcF24PwYf4CPs2bzQXpfIu7JF3vcC8fuE0puFNQQQUlwK2CCip4zO5lwdZaWz+4JFNBM/aweOHUPhM0hoo2lAUaE4nf4OnIJPBqBo0EuPSC2FqLyVXwjBs8j0bg8MgEEB94OtHS/hMk3rS5AKQHjie20qBdB5umQSDAD4vHzQxIa0I3ARz6AzBePGxOAacg1DGgc/WDvTRITzz46sCeeLKg9+WgI1452GOvZtALgQ57vwch9h7dfKKXBQ8+A+z4xYng7TroFnuTQOAXH0/0mWDHH+g+qwGBX1wAduyBBSASnQQIzOAyEBivDITYSwMh6s3RFFRQwQzwjuv+ien5Ne49SkEFFVRQQQUVrAf8AtnA+Gh85eJ6AAAAAElFTkSuQmCC",
-      "alt": "Project-authored posterized landscape with a sun",
-      "mediaType": "image/png"
-    }
-  },
   "design": {
     "theme": "studio"
   },
@@ -369,6 +362,13 @@
           ]
         }
       }
+    }
+  },
+  "assets": {
+    "hero": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABkBAMAAADzmCa8AAAAMFBMVEU2hqFVaY82aKFyZ35ThpAhWFfwvjw3WEqTZmpMWD1uiYBfWDGseFuwZFiXjGeyi1fEUblAAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABR0lEQVRYw+3QwU3EMBCF4W1hRQXQAhLiipQTd0QHFieuiA72EAqggRzmQAO04NVWQAeRKcFskjXJjAcF24PwYf4CPs2bzQXpfIu7JF3vcC8fuE0puFNQQQUlwK2CCip4zO5lwdZaWz+4JFNBM/aweOHUPhM0hoo2lAUaE4nf4OnIJPBqBo0EuPSC2FqLyVXwjBs8j0bg8MgEEB94OtHS/hMk3rS5AKQHjie20qBdB5umQSDAD4vHzQxIa0I3ARz6AzBePGxOAacg1DGgc/WDvTRITzz46sCeeLKg9+WgI1452GOvZtALgQ57vwch9h7dfKKXBQ8+A+z4xYng7TroFnuTQOAXH0/0mWDHH+g+qwGBX1wAduyBBSASnQQIzOAyEBivDITYSwMh6s3RFFRQwQzwjuv+ien5Ne49SkEFFVRQQQUVrAf8AtnA+Gh85eJ6AAAAAElFTkSuQmCC",
+      "alt": "Project-authored posterized landscape with a sun",
+      "mediaType": "image/png"
     }
   }
 }

@@ -3,12 +3,14 @@
 // FA-23: the 0.15 image background ({type: 'image', src, fit, focus, opacity}) without alt text; test/background-images.mjs
 // covers alt text, overlays and the round trip.
 import assert from 'node:assert/strict';
+import {inlinePictures, withInlinePictures} from './helpers/inline-pictures.mjs';
 import {deflateSync, crc32} from 'node:zlib';
 import {readFile} from 'node:fs/promises';
 import {unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
 import {validate} from '@openpresentation/opf';
-const {toPptx, fromPptx} = await import(process.env.OPF_TEST_PPTX_MODULE ?? '../dist/index.js');
+const {toPptx, fromPptx: importPptx} = await import(process.env.OPF_TEST_PPTX_MODULE ?? '../dist/index.js');
+const fromPptx = inlinePictures(importPptx);
 const utf8 = new TextDecoder(), encode = new TextEncoder();
 const slideXml = bytes => utf8.decode(unzipSync(bytes)['ppt/slides/slide1.xml']);
 const bg = bytes => slideXml(bytes).match(/<p:bg>[\s\S]*?<\/p:bg>/)[0];
@@ -31,7 +33,7 @@ async function roundTrip(document) {
   assert.equal(validate(back, {only: ['format']}).valid, true);
   const taggedExport = [], taggedReports = [];
   const tagged = await fromPptx(await toPptx(document, {onDiagnostic: d => taggedExport.push(d)}), {onDiagnostic: d => taggedReports.push(d)});
-  const authored = document.slides[0].design?.background ?? document.design?.background;
+  const written = withInlinePictures(document), authored = written.slides[0].design?.background ?? written.design?.background;
   const effective = tagged.slides[0].design?.background ?? tagged.design?.background;
   const dangling = JSON.stringify(authored ?? null).match(/"asset:([^"]+)"/)?.[1];
   if (dangling && !document.assets?.[dangling]) assert.ok(taggedReports.some(d => d.code === 'unresolved-asset-reference'), 'A background whose asset is missing is not restored');

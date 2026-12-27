@@ -51,7 +51,7 @@ OPF documents usually reference these records with string ids such as `design.th
 
 - Type: `object`
 - Required fields: `id`, `name`, `file`
-- Purpose: Lightweight summary of one catalog record. Additional per-kind fields (e.g. `summary`, `tags`, `bcp47`, `duration`, `group`, `label`) are allowed and vary by catalog kind.
+- Purpose: Lightweight summary of one catalog record. Additional per-kind fields (e.g. `summary`, `keywords`, `bcp47`, `duration`, `group`, `label`) are allowed and vary by catalog kind.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |

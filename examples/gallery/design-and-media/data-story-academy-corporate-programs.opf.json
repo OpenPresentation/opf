@@ -4176,6 +4176,144 @@
       }
     }
   ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "tones": {
+        "formal": {
+          "name": "Formal",
+          "summary": "Polished, restrained voice for board, investor, and regulator audiences.",
+          "description": "Authoritative without being cold. Use third-person constructions, full sentences, and concrete numbers. Avoid hedges and humor that depend on shared in-jokes; rely on clarity and precision to land.",
+          "voiceCues": [
+            "Use third person and the corporate 'we' sparingly.",
+            "Lead with the recommendation, then evidence.",
+            "Quote concrete numbers; avoid round-tripping ranges.",
+            "Prefer full sentences to bullet fragments on key claims."
+          ],
+          "avoid": [
+            "Slang, idioms, or in-jokes.",
+            "Hedging language ('maybe', 'sort of', 'I think').",
+            "Marketing superlatives ('world-class', 'best-in-class').",
+            "Excessive emoji or exclamation points."
+          ],
+          "samplePhrases": [
+            "Q4 revenue grew 18% year over year, led by enterprise expansion.",
+            "We recommend approving the Series B raise at $30M.",
+            "Net retention was 124%; gross retention was 96%."
+          ],
+          "recommendedNarratives": [
+            "board-meeting",
+            "qbr",
+            "scqa",
+            "strategic-narrative"
+          ],
+          "keywords": [
+            "business",
+            "executive",
+            "formal"
+          ]
+        }
+      }
+    }
+  },
   "assets": {
     "bg-cover": {
       "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1280 720%22 width=%221280%22 height=%22720%22%3E%3Crect width=%221280%22 height=%22720%22 fill=%22%23F6EEE3%22/%3E%3Cg data-name=%22Charcoal panel%22%3E%3Crect x=%2222%22 y=%2222%22 width=%221236%22 height=%22498.1%22 rx=%2230%22 fill=%22%231E1E1E%22/%3E%3C/g%3E%3Cg data-name=%22Orange squiggle%22%3E%3Cpath d=%22M600 472.1C630 466.5 725 437.1 780 438.1C835 439.1 880 486.5 930 478.1C980 469.8 1049.5 405.6 1080 388.1C1110.5 370.6 1106.9 372.3 1113.2 373.2C1119.5 374.1 1119.2 387.4 1117.8 393.5C1116.4 399.6 1110.4 407 1104.8 409.8C1099.2 412.5 1089.6 412.5 1084 409.8C1078.4 407 1072.4 399.6 1071 393.5C1069.6 387.4 1071.7 378.1 1075.6 373.2C1079.5 368.3 1077 355 1094.4 364.1C1111.8 373.3 1145.7 432.5 1180 428.1C1214.3 423.8 1280 353.1 1300 338.1%22 fill=%22none%22 stroke=%22%23E4521B%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg data-name=%22Page number%22%3E%3Cpath data-text=%2201 / 16%22 data-x=%221188%22 data-y=%2264%22 data-w=%2237.5%22 data-size=%2212%22 data-bold=%220%22 data-anchor=%22start%22 data-font=%22Work Sans%22 fill=%22%239C948A%22 d=%22M1191.7 64.1Q1190.4 64.1 1189.6 63.1Q1188.8 62 1188.8 60Q1188.8 58 1189.6 57Q1190.4 56 1191.7 56Q1193.1 56 1193.9 57Q1194.7 58 1194.7 60Q1194.7 62 1193.9 63.1Q1193.1 64.1 1191.7 64.1ZM1191.7 63.3Q1192.4 63.3 1192.8 62.9Q1193.2 62.5 1193.5 61.8Q1193.7 61.1 1193.7 60Q1193.7 59 1193.5 58.3Q1193.2 57.6 1192.8 57.2Q1192.4 56.8 1191.7 56.8Q1191.1 56.8 1190.7 57.2Q1190.2 57.6 1190 58.3Q1189.8 59 1189.8 60Q1189.8 61.1 1190 61.8Q1190.2 62.5 1190.7 62.9Q1191.1 63.3 1191.7 63.3ZM1198 64V58.2Q1198 58 1198 57.8Q1198 57.5 1198 57.3Q1197.6 57.7 1197 58Q1196.5 58.3 1195.9 58.4L1195.7 57.5Q1195.9 57.5 1196.2 57.3Q1196.6 57.2 1196.9 57Q1197.3 56.8 1197.6 56.5Q1197.9 56.3 1198.1 56.1H1198.9V64ZM1209.1 55.2 1205.5 64.8H1204.6L1208.2 55.2ZM1216.1 64V58.2Q1216.1 58 1216.1 57.8Q1216.1 57.5 1216.1 57.3Q1215.7 57.7 1215.1 58Q1214.6 58.3 1214 58.4L1213.8 57.5Q1214 57.5 1214.3 57.3Q1214.7 57.2 1215 57Q1215.4 56.8 1215.7 56.5Q1216 56.3 1216.2 56.1H1217V64ZM1222.1 56Q1222.8 56 1223.2 56.1Q1223.7 56.3 1224.1 56.7Q1224.4 57 1224.6 57.6L1223.8 58Q1223.6 57.5 1223.2 57.2Q1222.8 56.9 1222.1 56.9Q1221.6 56.9 1221.2 57.1Q1220.8 57.4 1220.5 57.8Q1220.2 58.3 1220.1 58.9Q1219.9 59.5 1219.9 60.2Q1219.9 60.2 1219.9 60.3Q1219.9 60.3 1219.9 60.4H1220Q1220.1 59.9 1220.5 59.6Q1220.8 59.3 1221.3 59.1Q1221.7 59 1222.2 59Q1223 59 1223.6 59.3Q1224.2 59.6 1224.5 60.2Q1224.8 60.8 1224.8 61.6Q1224.8 62.3 1224.5 62.9Q1224.1 63.5 1223.5 63.8Q1222.9 64.1 1222.1 64.1Q1221.1 64.1 1220.4 63.6Q1219.7 63.1 1219.4 62.1Q1219 61.2 1219 60Q1219 58.7 1219.4 57.8Q1219.8 56.9 1220.6 56.4Q1221.3 56 1222.1 56ZM1222.1 59.9Q1221.6 59.9 1221.2 60.1Q1220.8 60.3 1220.6 60.7Q1220.4 61.1 1220.4 61.5Q1220.4 62 1220.6 62.4Q1220.8 62.8 1221.2 63Q1221.6 63.2 1222.1 63.2Q1222.9 63.2 1223.4 62.8Q1223.8 62.3 1223.8 61.5Q1223.8 61 1223.6 60.7Q1223.4 60.3 1223 60.1Q1222.6 59.9 1222.1 59.9Z%22/%3E%3C/g%3E%3Cg data-name=%22Orange contact bar%22%3E%3Crect x=%22453.9%22 y=%22538.1%22 width=%22804.1%22 height=%2260%22 rx=%2230%22 fill=%22%23E4521B%22/%3E%3C/g%3E%3Cg data-name=%22Hand-drawn circle around the call to action%22%3E%3Cpath d=%22M1086.7 558.7C1090.1 557.4 1098.3 552.4 1107.3 550.6C1116.4 548.8 1130 547.9 1140.9 548C1151.9 548.2 1163.5 549.8 1173.2 551.5C1183 553.2 1193.2 555.3 1199.5 558.1C1205.7 560.8 1209.6 564.6 1210.9 568C1212.2 571.4 1211.3 575.3 1207.4 578.6C1203.5 581.8 1196.1 585.4 1187.4 587.4C1178.7 589.5 1165.7 590.2 1154.9 590.7C1144.2 591.1 1133.3 590.8 1122.7 590.1C1112.2 589.3 1099.1 588.3 1091.6 586.1C1084 583.9 1080.1 580 1077.4 576.7C1074.6 573.5 1072 569.6 1075 566.5C1078 563.4 1087.6 560.8 1095.3 558.4C1102.9 556.1 1116.8 553.4 1121.2 552.4%22 fill=%22none%22 stroke=%22%23FFFFFF%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg data-name=%22Data Story Academy lockup%22%3E%3Cg data-name=%22DSA mark%22%3E%3Ccircle cx=%2271%22 cy=%22568.1%22 r=%2213%22 fill=%22%23E4521B%22/%3E%3Cpath d=%22M65.5 573.1v-4M71 573.1v-8M76.5 573.1v-12%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath data-text=%22Data Story Academy%22 data-x=%2294%22 data-y=%22575.1%22 data-w=%22204.5%22 data-size=%2219%22 data-bold=%221%22 data-anchor=%22start%22 data-font=%22Montserrat%22 fill=%22%231E1E1E%22 d=%22M95.6 575.1V561.8H101.6Q103.8 561.8 105.4 562.7Q107.1 563.5 108 565Q109 566.5 109 568.5Q109 570.5 108 572Q107.1 573.5 105.4 574.3Q103.8 575.1 101.6 575.1ZM98.7 572.6H101.5Q102.8 572.6 103.8 572.1Q104.8 571.6 105.3 570.7Q105.8 569.7 105.8 568.5Q105.8 567.2 105.3 566.3Q104.8 565.4 103.8 564.9Q102.8 564.4 101.5 564.4H98.7ZM117.3 575.1V573.1L117.1 572.7V569.1Q117.1 568.2 116.6 567.6Q116 567.1 114.8 567.1Q114 567.1 113.2 567.4Q112.4 567.6 111.8 568.1L110.8 566Q111.6 565.4 112.8 565.1Q114 564.8 115.2 564.8Q117.5 564.8 118.8 565.9Q120.1 567 120.1 569.3V575.1ZM114.2 575.3Q113 575.3 112.2 574.9Q111.3 574.5 110.9 573.8Q110.4 573.1 110.4 572.2Q110.4 571.3 110.8 570.6Q111.3 569.9 112.3 569.5Q113.2 569.1 114.8 569.1H117.5V570.9H115.1Q114.1 570.9 113.7 571.2Q113.3 571.5 113.3 572.1Q113.3 572.6 113.7 573Q114.2 573.3 115 573.3Q115.7 573.3 116.3 572.9Q116.9 572.6 117.1 571.9L117.6 573.3Q117.3 574.3 116.4 574.8Q115.6 575.3 114.2 575.3ZM127 575.3Q125.2 575.3 124.2 574.4Q123.1 573.4 123.1 571.6V562.7H126.1V571.6Q126.1 572.2 126.5 572.6Q126.8 572.9 127.4 572.9Q128.1 572.9 128.6 572.5L129.4 574.6Q128.9 575 128.3 575.1Q127.6 575.3 127 575.3ZM121.6 567.2V564.9H128.7V567.2ZM137.3 575.1V573.1L137.1 572.7V569.1Q137.1 568.2 136.6 567.6Q136 567.1 134.8 567.1Q134 567.1 133.2 567.4Q132.4 567.6 131.8 568.1L130.8 566Q131.6 565.4 132.8 565.1Q134 564.8 135.2 564.8Q137.5 564.8 138.8 565.9Q140.1 567 140.1 569.3V575.1ZM134.2 575.3Q133 575.3 132.2 574.9Q131.3 574.5 130.8 573.8Q130.4 573.1 130.4 572.2Q130.4 571.3 130.8 570.6Q131.3 569.9 132.2 569.5Q133.2 569.1 134.8 569.1H137.5V570.9H135.1Q134.1 570.9 133.7 571.2Q133.3 571.5 133.3 572.1Q133.3 572.6 133.7 573Q134.2 573.3 134.9 573.3Q135.7 573.3 136.3 572.9Q136.9 572.6 137.1 571.9L137.6 573.3Q137.3 574.3 136.4 574.8Q135.6 575.3 134.2 575.3ZM152.7 575.4Q151.1 575.4 149.7 574.9Q148.2 574.5 147.3 573.8L148.4 571.5Q149.2 572.1 150.4 572.5Q151.6 572.9 152.7 572.9Q153.7 572.9 154.2 572.7Q154.8 572.5 155 572.2Q155.3 571.9 155.3 571.5Q155.3 570.9 154.9 570.6Q154.5 570.3 153.8 570.1Q153.1 569.9 152.3 569.7Q151.5 569.5 150.6 569.3Q149.8 569 149.1 568.6Q148.4 568.2 148 567.5Q147.6 566.8 147.6 565.7Q147.6 564.6 148.2 563.7Q148.8 562.7 150.1 562.2Q151.3 561.6 153.2 561.6Q154.4 561.6 155.7 561.9Q156.9 562.2 157.8 562.8L156.9 565.1Q155.9 564.6 155 564.3Q154.1 564.1 153.2 564.1Q152.3 564.1 151.7 564.3Q151.1 564.5 150.9 564.8Q150.6 565.2 150.6 565.6Q150.6 566.1 151.1 566.4Q151.5 566.7 152.2 566.9Q152.8 567.1 153.7 567.3Q154.5 567.5 155.3 567.7Q156.1 568 156.8 568.4Q157.5 568.8 157.9 569.5Q158.4 570.2 158.4 571.2Q158.4 572.4 157.7 573.3Q157.1 574.2 155.9 574.8Q154.6 575.4 152.7 575.4ZM164.5 575.3Q162.6 575.3 161.6 574.4Q160.6 573.4 160.6 571.6V562.7H163.6V571.6Q163.6 572.2 163.9 572.6Q164.3 572.9 164.9 572.9Q165.6 572.9 166.1 572.5L166.9 574.6Q166.4 575 165.8 575.1Q165.1 575.3 164.5 575.3ZM159.1 567.2V564.9H166.1V567.2ZM173.4 575.3Q171.8 575.3 170.5 574.6Q169.2 573.9 168.5 572.7Q167.8 571.5 167.8 570Q167.8 568.5 168.5 567.3Q169.2 566.1 170.5 565.4Q171.8 564.8 173.4 564.8Q175 564.8 176.3 565.4Q177.6 566.1 178.3 567.3Q179 568.5 179 570Q179 571.5 178.3 572.7Q177.6 573.9 176.3 574.6Q175 575.3 173.4 575.3ZM173.4 572.9Q174.1 572.9 174.7 572.5Q175.3 572.2 175.7 571.5Q176 570.9 176 570Q176 569.1 175.7 568.5Q175.3 567.9 174.7 567.5Q174.1 567.2 173.4 567.2Q172.7 567.2 172.1 567.5Q171.5 567.9 171.1 568.5Q170.8 569.1 170.8 570Q170.8 570.9 171.1 571.5Q171.5 572.2 172.1 572.5Q172.7 572.9 173.4 572.9ZM181 575.1V564.9H183.8V567.8L183.4 567Q183.9 565.9 184.9 565.3Q185.9 564.8 187.3 564.8V567.5Q187.1 567.5 187 567.5Q186.8 567.5 186.7 567.5Q185.4 567.5 184.7 568.2Q183.9 568.8 183.9 570.3V575.1ZM190.5 579Q189.7 579 188.9 578.7Q188.1 578.5 187.6 578L188.7 575.9Q189 576.2 189.5 576.4Q189.9 576.6 190.4 576.6Q191 576.6 191.4 576.3Q191.7 576 192 575.3L192.6 574.1L192.8 573.7L196.5 564.9H199.3L194.7 575.8Q194.2 577 193.6 577.7Q192.9 578.4 192.2 578.7Q191.4 579 190.5 579ZM192.2 575.5 187.7 564.9H190.7L194.2 573.5ZM204.4 575.1 210.3 561.8H213.3L219.3 575.1H216.1L211.2 563.4H212.4L207.5 575.1ZM207.3 572.3 208.2 569.9H215L215.8 572.3ZM225.4 575.3Q223.8 575.3 222.5 574.6Q221.2 573.9 220.4 572.7Q219.7 571.5 219.7 570Q219.7 568.5 220.4 567.3Q221.2 566.1 222.5 565.4Q223.8 564.8 225.4 564.8Q227 564.8 228.2 565.4Q229.4 566.1 230 567.4L227.7 568.6Q227.3 567.9 226.7 567.5Q226.1 567.2 225.4 567.2Q224.6 567.2 224 567.5Q223.4 567.9 223.1 568.5Q222.7 569.1 222.7 570Q222.7 570.9 223.1 571.5Q223.4 572.2 224 572.5Q224.6 572.9 225.4 572.9Q226.1 572.9 226.7 572.5Q227.3 572.2 227.7 571.4L230 572.7Q229.4 573.9 228.2 574.6Q227 575.3 225.4 575.3ZM238 575.1V573.1L237.8 572.7V569.1Q237.8 568.2 237.2 567.6Q236.6 567.1 235.4 567.1Q234.6 567.1 233.8 567.4Q233 567.6 232.5 568.1L231.4 566Q232.2 565.4 233.4 565.1Q234.6 564.8 235.8 564.8Q238.2 564.8 239.4 565.9Q240.7 567 240.7 569.3V575.1ZM234.8 575.3Q233.7 575.3 232.8 574.9Q231.9 574.5 231.5 573.8Q231 573.1 231 572.2Q231 571.3 231.5 570.6Q231.9 569.9 232.9 569.5Q233.9 569.1 235.4 569.1H238.1V570.9H235.7Q234.7 570.9 234.3 571.2Q233.9 571.5 233.9 572.1Q233.9 572.6 234.4 573Q234.8 573.3 235.6 573.3Q236.3 573.3 236.9 572.9Q237.5 572.6 237.8 571.9L238.2 573.3Q237.9 574.3 237.1 574.8Q236.2 575.3 234.8 575.3ZM247.8 575.3Q246.4 575.3 245.2 574.6Q244 574 243.4 572.8Q242.7 571.6 242.7 570Q242.7 568.4 243.4 567.2Q244 566.1 245.2 565.4Q246.4 564.8 247.8 564.8Q249.1 564.8 250.1 565.3Q251 565.9 251.6 567.1Q252.1 568.2 252.1 570Q252.1 571.8 251.6 573Q251.1 574.1 250.1 574.7Q249.2 575.3 247.8 575.3ZM248.3 572.9Q249 572.9 249.6 572.5Q250.2 572.2 250.6 571.5Q250.9 570.9 250.9 570Q250.9 569.1 250.6 568.5Q250.2 567.9 249.6 567.5Q249 567.2 248.3 567.2Q247.6 567.2 247 567.5Q246.4 567.9 246 568.5Q245.7 569.1 245.7 570Q245.7 570.9 246 571.5Q246.4 572.2 247 572.5Q247.6 572.9 248.3 572.9ZM251 575.1V573L251.1 570L250.9 567V561H253.8V575.1ZM261.6 575.3Q259.9 575.3 258.6 574.6Q257.2 573.9 256.5 572.7Q255.8 571.5 255.8 570Q255.8 568.5 256.5 567.3Q257.2 566.1 258.5 565.4Q259.7 564.8 261.3 564.8Q262.8 564.8 264 565.4Q265.2 566 265.9 567.2Q266.6 568.4 266.6 570.1Q266.6 570.2 266.6 570.4Q266.5 570.7 266.5 570.9H258.2V569.1H265L263.8 569.6Q263.8 568.8 263.5 568.3Q263.2 567.7 262.6 567.3Q262 567 261.3 567Q260.5 567 259.9 567.3Q259.4 567.7 259 568.3Q258.7 568.9 258.7 569.7V570.1Q258.7 571 259.1 571.6Q259.5 572.2 260.1 572.6Q260.8 572.9 261.7 572.9Q262.5 572.9 263.1 572.7Q263.8 572.4 264.3 571.9L265.9 573.6Q265.2 574.4 264.1 574.9Q263 575.3 261.6 575.3ZM268.6 575.1V564.9H271.4V567.7L270.9 566.9Q271.4 565.8 272.4 565.3Q273.3 564.8 274.6 564.8Q276 564.8 277.1 565.5Q278.1 566.2 278.5 567.6L277.4 567.4Q277.9 566.2 279.1 565.5Q280.2 564.8 281.6 564.8Q282.9 564.8 283.8 565.2Q284.7 565.7 285.3 566.7Q285.8 567.7 285.8 569.3V575.1H282.9V569.7Q282.9 568.5 282.3 567.9Q281.8 567.3 280.9 567.3Q280.3 567.3 279.7 567.6Q279.2 567.9 278.9 568.5Q278.7 569.1 278.7 570V575.1H275.7V569.7Q275.7 568.5 275.2 567.9Q274.7 567.3 273.8 567.3Q273.1 567.3 272.6 567.6Q272.1 567.9 271.8 568.5Q271.5 569.1 271.5 570V575.1ZM289.8 579Q289 579 288.2 578.7Q287.4 578.5 286.9 578L288 575.9Q288.4 576.2 288.8 576.4Q289.2 576.6 289.7 576.6Q290.3 576.6 290.7 576.3Q291 576 291.4 575.3L291.9 574.1L292.1 573.7L295.8 564.9H298.6L294 575.8Q293.5 577 292.9 577.7Q292.2 578.4 291.5 578.7Q290.7 579 289.8 579ZM291.5 575.5 287 564.9H290L293.6 573.5Z%22/%3E%3C/g%3E%3C/svg%3E",
@@ -5136,144 +5274,6 @@
       "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2256 553.1 30 30%22 width=%2230%22 height=%2230%22%3E%3Ctitle%3EData Story Academy lockup%3C/title%3E%3Cg data-name=%22DSA mark%22%3E%3Ccircle cx=%2271%22 cy=%22568.1%22 r=%2213%22 fill=%22%23E4521B%22 /%3E%3Cpath d=%22M65.5 573.1v-4M71 573.1v-8M76.5 573.1v-12%22 stroke=%22%23fff%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 /%3E%3C/g%3E%3C/svg%3E",
       "title": "Data Story Academy lockup",
       "mediaType": "image/svg+xml"
-    }
-  },
-  "catalogs": {
-    "default": {
-      "source": "https://www.pptx.gallery",
-      "themes": {
-        "studio": {
-          "name": "Studio",
-          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
-          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
-          "colorScheme": "studio",
-          "fontScheme": "figtree",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
-          "dimensions": "widescreen",
-          "variants": [
-            {
-              "id": "light",
-              "name": "Off-white",
-              "variant": "light1"
-            },
-            {
-              "id": "sand",
-              "name": "Sand",
-              "variant": "light2"
-            },
-            {
-              "id": "accent",
-              "name": "Sea green",
-              "variant": "accent1"
-            },
-            {
-              "id": "ink",
-              "name": "Ink",
-              "variant": {
-                "background": "dark2",
-                "accents": [
-                  "accent2",
-                  "accent1",
-                  "accent6",
-                  "accent4",
-                  "accent5",
-                  "accent3"
-                ]
-              }
-            }
-          ],
-          "keywords": [
-            "default",
-            "modern",
-            "calm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "keywords": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "keywords": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
-          ]
-        }
-      },
-      "tones": {
-        "formal": {
-          "name": "Formal",
-          "summary": "Polished, restrained voice for board, investor, and regulator audiences.",
-          "description": "Authoritative without being cold. Use third-person constructions, full sentences, and concrete numbers. Avoid hedges and humor that depend on shared in-jokes; rely on clarity and precision to land.",
-          "voiceCues": [
-            "Use third person and the corporate 'we' sparingly.",
-            "Lead with the recommendation, then evidence.",
-            "Quote concrete numbers; avoid round-tripping ranges.",
-            "Prefer full sentences to bullet fragments on key claims."
-          ],
-          "avoid": [
-            "Slang, idioms, or in-jokes.",
-            "Hedging language ('maybe', 'sort of', 'I think').",
-            "Marketing superlatives ('world-class', 'best-in-class').",
-            "Excessive emoji or exclamation points."
-          ],
-          "samplePhrases": [
-            "Q4 revenue grew 18% year over year, led by enterprise expansion.",
-            "We recommend approving the Series B raise at $30M.",
-            "Net retention was 124%; gross retention was 96%."
-          ],
-          "recommendedNarratives": [
-            "board-meeting",
-            "qbr",
-            "scqa",
-            "strategic-narrative"
-          ],
-          "keywords": [
-            "business",
-            "executive",
-            "formal"
-          ]
-        }
-      }
     }
   }
 }
