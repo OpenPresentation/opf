@@ -20,7 +20,7 @@ test("the default catalogs are the gallery package's catalog and its icon sets (
   const icons = defaultCatalogs()[1], fresh = galleryIconSets();
   assert.deepEqual(Object.keys(icons), ["source", "iconSets"]);
   assert.equal(icons.source, gallery.source);
-  assert.deepEqual(Object.keys(icons.iconSets), ["lucide", "tabler"]);
+  assert.deepEqual(Object.keys(icons.iconSets), ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"]);
   assert.ok(Object.isFrozen(icons) && Object.isFrozen(icons.iconSets));
   for (const id of Object.keys(icons.iconSets)) assert.deepEqual(await icons.iconSets[id]({ icons: ["check"] }), await fresh.iconSets[id]({ icons: ["check"] }), id);
   const deck = { name: "t", design: { theme: "night" }, slides: [{ layout: "two-column", title: "A" }] };

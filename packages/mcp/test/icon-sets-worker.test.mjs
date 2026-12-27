@@ -28,7 +28,7 @@ const deck = { name: "Icons", language: "en", slides: [{ title: "Why", items: [{
 const iconFindings = (result) => result.structuredContent.findings.filter((finding) => /icon/.test(finding.ruleId));
 
 test("in Node, defaultSources() registers the gallery icon sets over the installed files", () => {
-	assert.deepEqual(Object.keys(defaultSources().iconSets.iconSets), ["lucide", "tabler"]);
+	assert.deepEqual(Object.keys(defaultSources().iconSets.iconSets), ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"]);
 });
 
 test("in a Worker bundle, defaultSources() leaves the icon sets out, and a host that serves the files passes its own", async () => {

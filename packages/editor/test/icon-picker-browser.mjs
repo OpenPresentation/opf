@@ -113,7 +113,7 @@ try {
   await selection.locator('.opf-ip-tile').first().waitFor();
   const first = await selection.locator('[data-role="icon-count"]').textContent();
   assert.match(first, /^60 of \d{4,5} icons$/, 'an empty search browses every registered set');
-  assert.deepEqual(await selection.getByLabel('Icon set', { exact: true }).locator('option').allTextContents(), ['All sets', 'Lucide (ISC)', 'Tabler outline (MIT)'].map(text => text), 'the host registered Lucide and Tabler');
+  assert.deepEqual(await selection.getByLabel('Icon set', { exact: true }).locator('option').allTextContents(), ['All sets', 'Lucide (ISC)', 'Tabler outline (MIT)', 'Phosphor (MIT)', 'Phosphor fill (MIT)', 'Material Symbols (Apache-2.0)', 'Material Symbols fill (Apache-2.0)', 'Health Icons (CC0-1.0)', 'Health Icons fill (CC0-1.0)'], 'the host registered the gallery sets');
   mark('Choose icon opens a search over the registered sets');
 
   await search.fill('truck');
