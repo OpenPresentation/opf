@@ -10,6 +10,7 @@
  */
 
 import type { IconSetLoader } from './icons.js';
+import type { RegisteredPictureLibrary } from './pictures.js';
 
 /** The content kinds a catalog group holds, keyed by id. */
 export const catalogKinds = ['layouts', 'themes', 'colorSchemes', 'fontSchemes', 'narratives', 'audiences', 'purposes', 'tones'] as const;
@@ -34,6 +35,11 @@ export interface Catalog extends CatalogRecords {
    * `{ icons: [names] }`, the icons a deck draws, and the gallery reads only those; a search asks `{ keywords: true }`). See icons.ts.
    */
   readonly iconSets?: Readonly<Record<string, Readonly<Record<string, unknown>> | IconSetLoader>>;
+  /**
+   * The picture libraries a deck names as `<library>:<picture>`, by library id: each its record, or a function that loads it with
+   * `{ pictures: [names] }`. `expandPictures` gives a deck the pictures it names. See pictures.ts.
+   */
+  readonly pictureLibraries?: Readonly<Record<string, RegisteredPictureLibrary>>;
 }
 /** The one option every entry point that resolves references accepts. */
 export interface CatalogOptions {
@@ -113,6 +119,10 @@ export function checkCatalogsOption(catalogs: unknown, entry: string): readonly 
       // LH-14: a registered icon set is its record or a function that loads it.
       if (kind === 'iconSets') {
         if (!isRec(records) || Object.values(records).some((set) => typeof set !== 'function' && !isRec(set))) throw new OPFCatalogsOptionError(entry, `catalogs[${index}].iconSets is not an object of icon-set records or loaders keyed by id`);
+        continue;
+      }
+      if (kind === 'pictureLibraries') {
+        if (!isRec(records) || Object.values(records).some((library) => typeof library !== 'function' && !isRec(library))) throw new OPFCatalogsOptionError(entry, `catalogs[${index}].pictureLibraries is not an object of picture-library records or loaders keyed by id`);
         continue;
       }
       if (!(catalogKinds as readonly string[]).includes(kind)) throw new OPFCatalogsOptionError(entry, `catalogs[${index}].${kind} is not a catalog kind`);

@@ -143,9 +143,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
 	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
 	// The title keys (#1690) set it to 1,492,000 on 2026-12-17 (see the unminified ceiling above).
+	// Picture libraries (`<library>:<picture>`, src/pictures.ts and its documentation), measured on 2026-12-27 with main c11ef62b2: the
+	// branch measures 1,545,514 gzip bytes, 514 over 1,545,000. No MCP source changed. The gzip ceiling comes back to the 3% headroom over
+	// the branch's bytes, rounded up to 1,000 bytes: 1,592,000. The unminified and minified ceilings still hold.
 	// The key renames of 0.39 (`tags` to `keywords`, a speaker's `title` to `role`) with their findings, fixes and hints, measured on
-	// 2026-12-27 (vetoable): 1,545,606 gzip bytes, 966 more than main c11ef62b, which was already within 0.03% of the ceiling. Back to the 3%
-	// headroom over the branch, rounded up to 1,000 bytes: 1,592,000. The unminified and minified ceilings still hold.
+	// 2026-12-27: they add 966 gzip bytes to main c11ef62b, which fits under the ceiling set for the picture libraries.
 	assert.ok(compressed < 1_592_000, `${compressed} gzip bytes`);
 });
 
@@ -333,5 +335,12 @@ describe("a site that hosts the deck view (deckApp with siteFontFiles)", () => {
 		assert.ok(icons.structuredContent.index.names.includes("check"));
 		const tabler = await post("tools/call", { name: "read_icons", arguments: { set: "tabler", names: ["rocket"] } });
 		assert.equal(tabler.isError, true, "a set whose files the site does not serve is an error the view settles");
+
+		// Picture libraries: read_picture runs in the Worker, with its own fetch for a library's https address (here one that has no host).
+		assert.deepEqual(shown.structuredContent.pictureLibraries, ["test-maps"]);
+		const square = await post("tools/call", { name: "read_picture", arguments: { name: "test-maps:square" } });
+		assert.deepEqual([square.structuredContent.mediaType, square.structuredContent.picture], ["image/svg+xml", { alt: "A square", license: "CC0-1.0" }]);
+		const web = await post("tools/call", { name: "read_picture", arguments: { name: "test-maps:web" } });
+		assert.equal(JSON.parse(web.content[0].text).code, "picture-unloaded");
 	});
 });

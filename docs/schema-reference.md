@@ -55,7 +55,7 @@ _No named properties._
 
 - Type: `oneOf:string / object`
 - Required fields: none
-- Purpose: Reusable or inline resource. A string is shorthand for { "src": value }. Source strings accept 'asset:<id>' references, HTTPS URLs, data URIs, relative paths resolved against the OPF file location, or local filesystem paths. Use object form when metadata such as alt text, title or mediaType matters.
+- Purpose: Reusable or inline resource. A string is shorthand for { "src": value }. Source strings accept 'asset:<id>' references, pictures of a library ('<library>:<picture>', such as 'opf-maps:us-states'), HTTPS URLs, data URIs, relative paths resolved against the OPF file location, or local filesystem paths. Use object form when metadata such as alt text, title or mediaType matters.
 
 _No named properties._
 
@@ -567,7 +567,7 @@ _No named properties._
 
 - Type: `oneOf:ref:ThemeBackgroundSlot / ref:HexColor / ref:ImageSource`
 - Required fields: none
-- Purpose: String shorthand for a background. Theme slots ('light1', 'light2', 'dark1', 'dark2') are equivalent to { type: 'theme', slot: value }; hex colors are equivalent to { type: 'solid', color: value }; an image source (starting with 'asset:', 'https://', 'data:', './' or '../') is equivalent to { type: 'image', src: value }, a cover image. Any other string is invalid.
+- Purpose: String shorthand for a background. Theme slots ('light1', 'light2', 'dark1', 'dark2') are equivalent to { type: 'theme', slot: value }; hex colors are equivalent to { type: 'solid', color: value }; an image source (an 'asset:' reference, an HTTPS URL, a data URI, a file path or a library's picture) is equivalent to { type: 'image', src: value }, a cover image. Any other string is invalid.
 
 _No named properties._
 
@@ -576,7 +576,7 @@ _No named properties._
 
 - Type: `string`
 - Required fields: none
-- Purpose: An image source in a string shorthand: an 'asset:<id>' reference, an HTTPS URL, a data URI, or a relative path starting with './' or '../' (resolved against the OPF file location).
+- Purpose: An image source in a string shorthand: an 'asset:<id>' reference, an HTTPS URL, a data URI, a file path (relative to the OPF file, or absolute), or a picture of a library, '<library>:<picture>' ('opf-backgrounds:dune').
 
 _No named properties._
 
@@ -2374,7 +2374,7 @@ _No named properties._
 
 - Type: `string`
 - Required fields: none
-- Purpose: An icon: "<set>:<name>" names an icon of a set ("lucide:truck", "tabler:rocket"; the gallery bundles Lucide, Tabler outline, Phosphor, Material Symbols and Health Icons), a bare name names one of the deck's `icons`, and an SVG source ("asset:<id>", "./icon.svg", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own col...
+- Purpose: An icon: "<set>:<name>" names an icon of a set ("lucide:truck", "tabler:rocket"; the gallery bundles Lucide, Tabler outline, Phosphor, Material Symbols and Health Icons), a bare name names one of the deck's `icons`, and an SVG source ("asset:<id>", "./icon.svg", an HTTPS URL, a data:image/svg+xml URI or a file path) names an SVG file, as pictures accept; a picture of a registered library ("<library>:<picture>") works here too when its file is an SVG. A one-color icon draws in the primary colo...
 
 _No named properties._
 

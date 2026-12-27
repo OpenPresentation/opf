@@ -27,6 +27,7 @@ export {
 	type OpfMcpOptions,
 	type OpfMcpSources,
 	type ReadFontFile,
+	type ReadPictureFile,
 	type ResolvedSchema,
 	type SiteFontsOptions,
 	createOpfMcpServer,

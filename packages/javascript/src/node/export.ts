@@ -8,7 +8,7 @@
 import { localAssetSources, remoteAssetSources } from "../stats.js";
 import { statSync } from "node:fs";
 import path from "node:path";
-import { ensureIcons } from "../icons.js";
+import { documentIcons, ensureIcons, iconsPending, resolveIcon } from "../icons.js";
 import { type Catalog, type Fonts, continueOverfull, paginate, validate } from "../core.js";
 import { createImageResolver, iconSourceReader } from "./assets.js";
 import { defaultCatalogs } from "./catalogs.js";
@@ -358,10 +358,19 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await listFontDirectories(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
 
 	const resolver = createImageResolver(assetRoot(options.assetDir, ctx.flags), reporter, ctx.flags ? "pass --asset-dir" : "pass assetDir");
-	await resolver.prefetch(remoteAssetSources(presentation), { offline: options.offline === true });
-	// LH-14: the icon sets the deck names (the gallery loads each set on first use) and its icons' SVG files, read as its images are (the
-	// asset directory only; nothing is fetched), before anything composes the deck.
+	const iconFiles = iconsPending(presentation, { catalogs }).sources;
+	await resolver.prefetch([...remoteAssetSources(presentation), ...iconFiles.filter((source) => /^https:/i.test(source))], { offline: options.offline === true });
+	// LH-14: the icon sets the deck names (the gallery loads each set on first use) and its icons' SVG files, read as its images are (from the
+	// asset directory or downloaded above), before anything composes the deck.
 	await ensureIcons(presentation, { catalogs, readSource: iconSourceReader(undefined, resolver) });
+	// An icon whose file could not be read is drawn as if it were not there, so the export says so. opf-pptx reports its own.
+	if (format !== "pptx")
+		for (const { path: at, value } of documentIcons(presentation)) {
+			const icon = resolveIcon(presentation, value);
+			if (icon.ok || icon.code !== "icon-unloaded") continue;
+			const file = iconFiles.includes(String(value)) ? resolver.check(String(value))?.reason : undefined;
+			reporter.add("render", { code: "icon-unloaded", path: `/${at.replaceAll(".", "/")}`, message: `The icon ${String(value)} is not drawn: its file could not be read${file ? `: ${file}` : "."}` });
+		}
 	// RR-59: a standalone SVG (text "fonts") carries the installed script faces its text draws; raster, PDF and PPTX read
 	// them from the font files, so they skip the script data URLs. Without `fonts`, a deck the process's shared handle serves
 	// unchanged borrows it (the pack is prepared once per process); any other deck gets a handle of its own.

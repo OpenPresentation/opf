@@ -246,7 +246,7 @@
       ]
     },
     "Asset": {
-      "description": "Reusable or inline resource. A string is shorthand for { \"src\": value }. Source strings accept 'asset:<id>' references, HTTPS URLs, data URIs, relative paths resolved against the OPF file location, or local filesystem paths. Use object form when metadata such as alt text, title or mediaType matters.",
+      "description": "Reusable or inline resource. A string is shorthand for { \"src\": value }. Source strings accept 'asset:<id>' references, pictures of a library ('<library>:<picture>', such as 'opf-maps:us-states'), HTTPS URLs, data URIs, relative paths resolved against the OPF file location, or local filesystem paths. Use object form when metadata such as alt text, title or mediaType matters.",
       "oneOf": [
         {
           "type": "string",
@@ -304,7 +304,7 @@
           "properties": {
             "src": {
               "type": "string",
-              "description": "Image source. Accepts an 'asset:<id>' reference, HTTPS URL, data URI, relative path resolved against the OPF file location, or local filesystem path.",
+              "description": "Image source. Accepts an 'asset:<id>' reference, a picture of a library ('<library>:<picture>', such as 'opf-maps:us-states'), HTTPS URL, data URI, relative path resolved against the OPF file location, or local filesystem path.",
               "examples": [
                 "asset:acme-logo",
                 "./assets/logo.svg",
@@ -1852,13 +1852,13 @@
         { "$ref": "#/$defs/HexColor" },
         { "$ref": "#/$defs/ImageSource" }
       ],
-      "description": "String shorthand for a background. Theme slots ('light1', 'light2', 'dark1', 'dark2') are equivalent to { type: 'theme', slot: value }; hex colors are equivalent to { type: 'solid', color: value }; an image source (starting with 'asset:', 'https://', 'data:', './' or '../') is equivalent to { type: 'image', src: value }, a cover image. Any other string is invalid.",
+      "description": "String shorthand for a background. Theme slots ('light1', 'light2', 'dark1', 'dark2') are equivalent to { type: 'theme', slot: value }; hex colors are equivalent to { type: 'solid', color: value }; an image source (an 'asset:' reference, an HTTPS URL, a data URI, a file path or a library's picture) is equivalent to { type: 'image', src: value }, a cover image. Any other string is invalid.",
       "examples": ["dark1", "light2", "#ffff00", "asset:cover-photo", "./images/harbour.jpg"]
     },
     "ImageSource": {
       "type": "string",
-      "pattern": "^(asset:|https://|data:|\\./|\\.\\./)",
-      "description": "An image source in a string shorthand: an 'asset:<id>' reference, an HTTPS URL, a data URI, or a relative path starting with './' or '../' (resolved against the OPF file location).",
+      "pattern": "^(?:asset:|https://|data:|\\.{1,2}/|/(?!/)|file:|[A-Za-z]:[\\\\/]|(?!(?:var|slide|pkg|blob|http):)[a-z][a-z0-9-]+:[a-z0-9][a-z0-9-]*$|(?!//)[^:#]+\\.[A-Za-z0-9]{2,5}$)",
+      "description": "An image source in a string shorthand: an 'asset:<id>' reference, an HTTPS URL, a data URI, a file path (relative to the OPF file, or absolute), or a picture of a library, '<library>:<picture>' ('opf-backgrounds:dune').",
       "examples": ["asset:cover-photo", "https://cdn.acme.com/backgrounds/cover.jpg", "./images/harbour.jpg"]
     },
     "EmbedUrl": {
@@ -7064,8 +7064,8 @@
     },
     "IconReference": {
       "type": "string",
-      "pattern": "^(?:(?!(?:var|asset):)[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\./|\\.\\./)\\S+)$",
-      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide, Tabler outline, Phosphor, Material Symbols and Health Icons), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid. The set ids `var` and `asset` are reserved.",
+      "pattern": "^(?:(?!(?:var|asset):)[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\.{1,2}/|/(?!/)|file:|[A-Za-z]:[\\\\/])\\S+|(?!//)[^:#\\s]+\\.[sS][vV][gG])$",
+      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide, Tabler outline, Phosphor, Material Symbols and Health Icons), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL, a data:image/svg+xml URI or a file path) names an SVG file, as pictures accept; a picture of a registered library (\"<library>:<picture>\") works here too when its file is an SVG. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid. The set ids `var` and `asset` are reserved.",
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
     "IconStyle": {
