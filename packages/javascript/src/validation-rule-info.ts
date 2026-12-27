@@ -619,8 +619,8 @@ export const languageTagRule = rule(
 
 // rules-layout-findings.ts (LH-19, LH-31): info findings that read the composed geometry and the slide sequence.
 
-/** `opf/text-shrunk`: a fitted size below this fraction of its role's starting size. */
-export const SHRUNK_RATIO = 0.7;
+/** `opf/text-shrunk`: a fitted size at or below this fraction of its role's starting size. A list at 32 px that is drawn at 24 px (75%) is reported. */
+export const SHRUNK_RATIO = 0.85;
 /** `opf/centered-body`: a centered paragraph or list is reported past this many lines or characters. */
 export const CENTERED_BODY_LINES = 2, CENTERED_BODY_CHARACTERS = 120;
 /** `opf/centered-body`: a text of at most this many characters is a short note, whatever it wraps to in a narrow cell. */
@@ -636,8 +636,8 @@ export const textShrunkRule = rule(
 	'text-shrunk',
 	'layout',
 	'info',
-	`Text is fitted far below its role's starting size (under ${SHRUNK_RATIO * 100}%).`,
-	'Composition starts each type role at a size meant to be read across a room (prose 28 px, a list 32 px, a table 25 px, a quote 40 px, code 22 px on the 720 px reference slide) and shrinks text that does not fit. Text that ends far below that size still fits, but the slide carries more than it can show at a comfortable size; it is usually two slides.',
+	`Text is fitted well below its role's starting size (${SHRUNK_RATIO * 100}% or less).`,
+	'Composition starts each type role at a size meant to be read across a room (prose 28 px, a list 32 px, a table 25 px, a quote 40 px, code 22 px on the 720 px reference slide) and shrinks text that does not fit. Text that ends well below that size still fits, but the slide carries more than it can show at a comfortable size; it is usually two slides.',
 	{
 		cost: 'composition',
 		standard: `The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with ${SHRUNK_RATIO} of the role size.`,

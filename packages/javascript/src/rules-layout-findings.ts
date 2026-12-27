@@ -112,13 +112,13 @@ const textShrunk: ValidationRule = {
 				const size = fittedSize(item, slide, context.document);
 				if (size === undefined) continue;
 				const ratio = size / (role * scale);
-				if (ratio >= SHRUNK_RATIO - 1e-6) continue;
+				if (ratio > SHRUNK_RATIO + 1e-6) continue;
 				count++;
 				if (!worst || ratio < worst.ratio) worst = { item, size, role, ratio };
 			}
 			if (!worst) continue;
 			const sizePx = round(worst.size / scale);
-			const others = count > 1 ? ` ${count - 1} more block${count === 2 ? '' : 's'} on this slide ${count === 2 ? 'is' : 'are'} also below ${SHRUNK_RATIO * 100}% of the role size.` : '';
+			const others = count > 1 ? ` ${count - 1} more block${count === 2 ? '' : 's'} on this slide ${count === 2 ? 'is' : 'are'} also at ${SHRUNK_RATIO * 100}% of the role size or less.` : '';
 			context.report(textShrunkRule, {
 				path: pointerOfDotted(worst.item.path),
 				slide,

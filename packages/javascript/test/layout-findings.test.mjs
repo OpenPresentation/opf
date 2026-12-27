@@ -27,6 +27,10 @@ test('opf/text-shrunk: one finding per slide at the block shrunk the most, with 
 	assert.ok(finding.measured.ratio < 0.7);
 	assert.equal(finding.measured.blocks, 3);
 	assert.match(finding.help, /opf paginate/);
+	assert.equal(finding.measured.minimumRatio, 0.85);
+	// A smaller step down is reported too (opf#1967): 32 px to about 26 px.
+	const [step] = findings(deck([{ title: 'Findings', blocks: [{ list: LONG.slice(0, 5) }, { list: LONG.slice(0, 5) }] }]), 'opf/text-shrunk');
+	assert.ok(step.measured.ratio >= 0.7 && step.measured.ratio <= 0.85, `${step.measured.ratio}`);
 	// The same content split over two slides is drawn near its role size.
 	assert.deepEqual(findings(deck([{ title: 'Findings', list: LONG.slice(0, 3) }, { title: 'More', list: LONG.slice(3) }]), 'opf/text-shrunk'), []);
 	// A size the author set on a run is a choice, not a shrink; text that overflows is opf/text-overflow's.
