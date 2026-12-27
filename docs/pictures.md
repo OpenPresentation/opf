@@ -9,7 +9,7 @@ A picture is written the same way wherever a deck shows one: `image`, `backgroun
 | A web address | `"https://cdn.acme.com/team.jpg"` | On the web, at an https address |
 | A file path | `"photos/team.jpg"`, `"./team.jpg"`, `"/srv/team.jpg"`, `"C:/Pictures/team.jpg"` | On the computer that draws the deck; a relative path starts at the deck's folder |
 | A deck asset | `"asset:team"` | Under `assets` in the deck: any form of this table, or the picture itself as a data URI |
-| A data URI | `"data:image/png;base64,..."` | In the deck, at the place that shows it |
+| A data URI | `"data:image/png;base64,..."` | In the deck, at the place that shows it. For a small one only: put a longer one in `assets`, the last key of the file, so that the slides stay readable |
 
 The object form holds the same source in `src`, with its own `alt`: `{ "src": "opf-maps:us-states", "alt": "Where we sell" }`.
 

@@ -19,6 +19,7 @@ import {
   type ResolvedReference,
   type UnresolvedReferenceDiagnostic,
 } from './catalog-refs.js';
+import { keepAssetsLast } from './format.js';
 import { refreshStaleLayouts, type RefreshedRecord } from './stale-records.js';
 import type { Presentation } from './types.js';
 
@@ -129,7 +130,7 @@ export function embed(document: unknown, options: CatalogOptions = {}): EmbedRes
     added.push({ group: found.group, kind: site.kind, id: found.id, ...(found.source !== undefined ? { source: found.source } : {}) });
     queue.push(...recordReferenceSites(site.kind, copy, ['catalogs', found.group, site.kind, found.id], found.group));
   }
-  return { document: out as unknown as Presentation, added, refreshed, unresolved };
+  return { document: keepAssetsLast(document, out) as unknown as Presentation, added, refreshed, unresolved };
 }
 
 // ------------------------------------------------------------------------------------------------------- copySlides
@@ -307,7 +308,7 @@ export function copySlides(from: unknown, to: unknown, indexes: readonly number[
   targetSlides.splice(at, 0, ...copied);
   target.slides = targetSlides;
   if (!hadCatalogs && isRec(target.catalogs) && Object.keys(target.catalogs).length === 0) delete target.catalogs;
-  return { document: target as unknown as Presentation, slides: copied.map((_, offset) => at + offset), renamed, addedGroups, added, unresolved };
+  return { document: keepAssetsLast(to, target) as unknown as Presentation, slides: copied.map((_, offset) => at + offset), renamed, addedGroups, added, unresolved };
 }
 
 // ------------------------------------------------------------------------------------------------ updateFromCatalog

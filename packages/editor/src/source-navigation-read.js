@@ -6,7 +6,7 @@
 //   string  { t: "string", from, to, cFrom, cTo, value, quoted, block }               (a quoted or plain scalar that reads as text)
 //   scalar  { t: "scalar", from, to, value }                                         (a number, a boolean or null)
 // JSON reads with jsonc-parser, YAML with the `yaml` library's tolerant parse, Markdown as a deck whose root is the front matter's mapping with a `slides`
-// array built from the `<!-- slide: ... -->` and `<!-- block: ... -->` comments and the `opf-slide` and `opf-block` fences, so the code that looks for ids
+// array built from the `<!-- slide: ... -->` and `<!-- block: ... -->` comments and the `opf-slide` and `opf-block` fences, with `assets` from the `opf-assets` fence, so the code that looks for ids
 // is written once. Plain functions, no DOM.
 import { parseTree } from "jsonc-parser";
 import { isAlias, isMap, isScalar, isSeq, parseDocument } from "yaml";
@@ -204,6 +204,11 @@ export function readMarkdown(text) {
     else slide.blocks.push({ t: "object", from: comment.from, to: comment.to, props });
   }
   for (const fence of scan.fences) {
+    if (fence.kind === "opf-assets") {
+      const tree = readYaml(text.slice(fence.bodyFrom, fence.bodyTo), fence.bodyFrom);
+      if (tree?.t === "object" && !root.props.some((prop) => prop.key === "assets")) root.props.push({ key: "assets", from: fence.bodyFrom, to: fence.bodyTo, cFrom: fence.bodyFrom, cTo: fence.bodyFrom, value: tree });
+      continue;
+    }
     if (fence.kind !== "opf-slide" && fence.kind !== "opf-block") continue;
     const slide = slideOf(fence.slide);
     if (!slide) continue;

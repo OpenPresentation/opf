@@ -28,7 +28,7 @@ function fenceFor(body: string[], char = "`"): string {
   return char.repeat(longest + 1);
 }
 
-const fenced = (info: string, body: string[]): string[] => {
+export const fenced = (info: string, body: string[]): string[] => {
   const fence = fenceFor(body);
   return [`${fence}${info}`, ...body, fence];
 };
@@ -214,7 +214,7 @@ function nativeLines(key: string, canon: unknown, marker: string): string[] | un
     case "code": {
       const code = typeof canon === "string" ? { source: canon } : (canon as Obj);
       const language = code.language as string | undefined;
-      if (language !== undefined && (!/^[A-Za-z0-9_+#.-]+$/.test(language) || ["chart", "metric", "timeline", "mermaid", "dot", "plantuml", "opf-slide", "opf-block"].includes(language))) return undefined;
+      if (language !== undefined && (!/^[A-Za-z0-9_+#.-]+$/.test(language) || ["chart", "metric", "timeline", "mermaid", "dot", "plantuml", "opf-slide", "opf-block", "opf-assets"].includes(language))) return undefined;
       return fenceCode(code.source as string, language, code.filename as string | undefined);
     }
     case "metric":

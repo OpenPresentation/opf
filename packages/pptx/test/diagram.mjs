@@ -4,7 +4,9 @@
 // full provenance OPF_DIAGRAM_V1 gives the diagram back on import; an edited picture, or an export without the tag, is an image. SH-07: shapes are the default (sh-07-native-diagrams.mjs); this file tests the picture path, diagrams: 'picture'.
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
-import {fromPptx, toPptx, toSvg} from './helpers/default-catalog.mjs';
+import {fromPptx as importPptx, toPptx, toSvg} from './helpers/default-catalog.mjs';
+import {inlinePictures} from './helpers/inline-pictures.mjs';
+const fromPptx = inlinePictures(importPptx);
 
 const FIXED = {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'};
 const SVG_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}';

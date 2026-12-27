@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { unzipSync } from 'fflate';
-import { toPptx, fromPptx } from '../dist/index.js';
+import { toPptx, fromPptx as importPptx } from '../dist/index.js';
+import { inlinePictures } from './helpers/inline-pictures.mjs';
+const fromPptx = inlinePictures(importPptx);
 
 const decode = bytes => new TextDecoder().decode(bytes);
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

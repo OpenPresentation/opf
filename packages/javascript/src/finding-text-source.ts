@@ -91,6 +91,9 @@ const markdown: Record<string, RuleText> = {
   "markdown/opf-slide-not-mapping": wholeHelp,
   "markdown/opf-block": wholeHelp,
   "markdown/opf-block-not-mapping": wholeHelp,
+  "markdown/opf-assets": wholeHelp,
+  "markdown/opf-assets-not-mapping": wholeHelp,
+  "markdown/opf-assets-duplicate": (finding) => keep(finding, "keep one `opf-assets` block after the last slide, with every asset in it."),
 };
 
 const yaml: Record<string, RuleText> = Object.fromEntries(
@@ -156,6 +159,9 @@ export const SOURCE_EXPLAIN: Readonly<Record<string, ExplainEntry>> = {
   "markdown/opf-slide-not-mapping": entry("format", "error", "An `opf-slide` fence is not a mapping.", "The fence holds the slide's fields as `key: value` lines.", "Write `key: value` lines."),
   "markdown/opf-block": entry("format", "error", "The YAML of an `opf-block` fence is not valid.", YAML_WHY, "Fix the line the message names."),
   "markdown/opf-block-not-mapping": entry("format", "error", "An `opf-block` fence is not a mapping.", "The fence holds the block's fields as `key: value` lines.", "Write `key: value` lines."),
+  "markdown/opf-assets": entry("format", "error", "The YAML of the `opf-assets` fence is not valid.", YAML_WHY, "Fix the line the message names."),
+  "markdown/opf-assets-not-mapping": entry("format", "error", "The `opf-assets` fence is not a mapping.", "The fence holds the deck's assets, one id per file.", "Write `id: source` lines, or `id:` with `src:` below it.", "```opf-assets\n- ./logo.png\n```", "```opf-assets\nlogo: ./logo.png\n```"),
+  "markdown/opf-assets-duplicate": entry("format", "error", "The deck's assets are written in more than one place.", "A deck has one `assets`: the `opf-assets` fence after the last slide, or the `assets` key of the front matter.", "Keep one `opf-assets` fence after the last slide and put every asset in it."),
   "markdown/slide-property-conflict": entry("format", "error", "A slide field is set in the Markdown and in the `opf-slide` fence.", "Two values for one field leave it unclear which wins.", "Keep it in one place."),
   "markdown/duplicate-title": entry("format", "error", "A slide has more than one `#` title.", "A slide has one title; a second `#` is the start of the next slide.", "Use `---` to start a new slide, or `##` for the subtitle."),
   "markdown/duplicate-subtitle": entry("format", "error", "A slide has more than one `##` subtitle.", "A slide has one subtitle.", "Write further lines as paragraphs."),

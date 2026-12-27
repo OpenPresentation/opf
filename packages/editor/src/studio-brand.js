@@ -7,19 +7,23 @@ export function sampleMark(name, shape = "full", dark = false) {
   const mark = market
     ? '<circle cx="42" cy="55" r="31" fill="#f38435"/><path d="M42 25Q7 29 8 4Q38 0 42 25M44 25Q49 0 77 4Q77 28 44 25" fill="' + ink + '"/>'
     : '<path d="M38 5V60H6ZM44 17L77 60H44Z" fill="' + ink + '"/><path d="M6 66H78L61 83H23Z" fill="#269fc4"/>';
+  // One path for the word: each letter starts at its own place and is relative from there, which keeps the file under the length
+  // the check asks to move to `assets`.
   const letters = {
-    O: "M12 0Q0 0 0 16T12 32T24 16T12 0Z",
-    R: "M0 32V0H12C26 0 26 17 12 17H0M11 17L23 32",
-    C: "M22 4Q20 0 12 0Q0 0 0 16T12 32Q20 32 22 28",
-    H: "M0 0V32M22 0V32M0 16H22",
-    A: "M0 32L12 0L24 32M5 21H19",
-    D: "M0 0V32H9Q23 32 23 16T9 0Z",
-    B: "M0 0V32H12C27 32 27 16 12 16H0H12C25 16 25 0 12 0Z",
+    O: [12, 0, "q-12 0-12 16t12 16 12-16-12-16z"],
+    R: [0, 32, "v-32h12c14 0 14 17 0 17h-12m11 0l12 15"],
+    C: [22, 4, "q-2-4-10-4-12 0-12 16t12 16q8 0 10-4"],
+    H: [0, 0, "v32m22-32v32m-22-16h22"],
+    A: [0, 32, "l12-32 12 32m-19-11h14"],
+    D: [0, 0, "v32h9q14 0 14-16t-14-16z"],
+    B: [0, 0, "v32h12c15 0 15-16 0-16h-12 12c13 0 13-16 0-16z"],
   };
-  const word = [...name.toUpperCase()].map((char, i) =>
-    '<path transform="translate(' + (i * 35) + ' 0)" d="' + letters[char] + '"/>').join("");
+  const word = [...name.toUpperCase()].map((char, i) => {
+    const [x, y, path] = letters[char];
+    return "M" + (i * 35 + x) + " " + y + path;
+  }).join("");
   const width = shape === "icon" ? 88 : 102 + name.length * 35;
-  const label = shape === "icon" ? "" : '<g transform="translate(98 30)" stroke="' + ink + '" fill="none" stroke-width="5" stroke-linejoin="round">' + word + '</g>';
+  const label = shape === "icon" ? "" : '<g transform="translate(98 30)" stroke="' + ink + '" fill="none" stroke-width="5" stroke-linejoin="round"><path d="' + word + '"/></g>';
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="92" viewBox="0 0 ' + width + ' 92">' + mark + label + '</svg>';
   return { src: "data:image/svg+xml;base64," + btoa(svg), mediaType: "image/svg+xml", alt: name + " " + shape };
 }

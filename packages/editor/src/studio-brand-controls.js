@@ -1,3 +1,4 @@
+import { assetSource } from "@openpresentation/opf";
 import { brandObjects, sampleMark } from "./studio-brand.js";
 import { imageDataUri, readImageFile } from "./assets.js";
 import {
@@ -68,7 +69,8 @@ function logo(target, editor, select, _fields, choose, upload) {
   const background = shape === "all" ? "both" : backgrounds[choose?.("Background", 3, backgrounds) ?? 0];
   const replace = (source) => setOrganizationLogo(editor.session, shape, source, { organization, background });
   const selected = split?.[background] ?? state.all;
-  const current = ["Orchard", "Harbor"].find(name => sampleMark(name, shape, background === "onDark").src === selected?.src) ?? "Custom";
+  const source = selected?.src && assetSource(deck, selected.src);
+  const current = ["Orchard", "Harbor"].find(name => sampleMark(name, shape, background === "onDark").src === source) ?? "Custom";
   select("Artwork", current === "Custom" ? ["Custom", "Orchard", "Harbor"] : ["Orchard", "Harbor"], current, (name) => {
     if (name !== "Custom") replace(sampleMark(name, shape, background === "onDark"));
   });

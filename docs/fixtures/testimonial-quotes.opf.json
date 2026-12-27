@@ -3,18 +3,6 @@
   "name": "Testimonial quotes reference",
   "description": "A quote can credit a person with a title and a face: quote.role and quote.photo (FA-12). One slide each for a testimonial with a headshot, a role without a photo, a long testimonial, and the plain attribution-and-source quote, which is unchanged. See docs/content-payloads.md.",
   "language": "en-US",
-  "assets": {
-    "priya-raman": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAIAAAB7vvvtAAABgUlEQVR42u3aUXHEMAwEUKEplMIpkkIpjkK4706RFEFzycV2IunNLIL345F34/vxKxsJBIAAAQIECBAgQAIIECBAgAABAiSAAAECBAgQIEACCBAgQO2Bfr4+/0troA2X+0jF/WmuZYosNFcxRTqdxUaRUWelUSTVWWYUeXXWGAG6GmiqzgKjyK4z2wjQdUDLdKYaAQIEKCXQYp15RoAAAQIEqCGQZx4QIEC+OwBlB/LlCkiroThUPRsvmL90mb8MMeoywUsxL7vFiPO260QzYECAAAECBAjQtLy9f+xPF6BDKHfAikQul0hFUpplTJGaZgFTFKCZyhRlaCYxRT2dsUZRUmegUZSkGcgUtXXOG0V5nZNG0UHnjFE00XnZCNAEoKQ6rxlFK50XjKKbzlEjQOOAyugcMoqeOvuNAI0AKqmz0wjQaaDCOnuMAAGaClRe56kRIEDzgJrobBsBAgQIEKCMQK10NowAAQIECBAgQIAAAXJquMUAAQJUCUirAeg50B9iPvCTQ4ub0gAAAABJRU5ErkJggg==",
-      "alt": "Priya Raman, Head of Platform at Acme",
-      "mediaType": "image/png"
-    },
-    "marcus-oyelaran": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAIAAAB7vvvtAAABgklEQVR42u3aUXHEMAwEUMEpgOIojkIokkI6CAVQJEXQXHKxnUh6M4vg/Xjk3fj9echGAgEgQIAAAQIECJAAAgQIECBAgAAJIECAAAECBAiQAAIECFB7oO/Pj//SGmjD5T5ScX+aa5kiC81VTJFOZ7FRZNRZaRRJdZYZRV6dNUaArgaaqrPAKLLrzDYCdB3QMp2pRoAAAUoJtFhnnhEgQIAAAWoI5JkHBAiQ7w5A2YF8uQLSaigOVc/GC+YvXeYvQ4y6TPBSzMtuMeK87TrRDBgQIECAAAECNC1f72/70wXoEModsCKRyyVSkZRmGVOkplnAFAVopjJFGZpJTFFPZ6xRlNQZaBQlaQYyRW2d80ZRXuekUXTQOWMUTXReNgI0ASipzmtG0UrnBaPopnPUCNA4oDI6h4yip85+I0AjgErq7DQCdBqosM4eI0CApgKV13lqBAjQPKAmOttGgAABAgQoI1ArnQ0jQIAAAQIECBAgQICcGm4xQIAAVQLSagB6DvQHA4/+oeQpgVUAAAAASUVORK5CYII=",
-      "alt": "Marcus Oyelaran, Director of Support at Northwind",
-      "mediaType": "image/png"
-    }
-  },
   "design": {
     "theme": "studio"
   },
@@ -163,6 +151,18 @@
           ]
         }
       }
+    }
+  },
+  "assets": {
+    "priya-raman": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAIAAAB7vvvtAAABgUlEQVR42u3aUXHEMAwEUKEplMIpkkIpjkK4706RFEFzycV2IunNLIL345F34/vxKxsJBIAAAQIECBAgQAIIECBAgAABAiSAAAECBAgQIEACCBAgQO2Bfr4+/0troA2X+0jF/WmuZYosNFcxRTqdxUaRUWelUSTVWWYUeXXWGAG6GmiqzgKjyK4z2wjQdUDLdKYaAQIEKCXQYp15RoAAAQIEqCGQZx4QIEC+OwBlB/LlCkiroThUPRsvmL90mb8MMeoywUsxL7vFiPO260QzYECAAAECBAjQtLy9f+xPF6BDKHfAikQul0hFUpplTJGaZgFTFKCZyhRlaCYxRT2dsUZRUmegUZSkGcgUtXXOG0V5nZNG0UHnjFE00XnZCNAEoKQ6rxlFK50XjKKbzlEjQOOAyugcMoqeOvuNAI0AKqmz0wjQaaDCOnuMAAGaClRe56kRIEDzgJrobBsBAgQIEKCMQK10NowAAQIECBAgQIAAAXJquMUAAQJUCUirAeg50B9iPvCTQ4ub0gAAAABJRU5ErkJggg==",
+      "alt": "Priya Raman, Head of Platform at Acme",
+      "mediaType": "image/png"
+    },
+    "marcus-oyelaran": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAIAAAB7vvvtAAABgklEQVR42u3aUXHEMAwEUMEpgOIojkIokkI6CAVQJEXQXHKxnUh6M4vg/Xjk3fj9echGAgEgQIAAAQIECJAAAgQIECBAgAAJIECAAAECBAiQAAIECFB7oO/Pj//SGmjD5T5ScX+aa5kiC81VTJFOZ7FRZNRZaRRJdZYZRV6dNUaArgaaqrPAKLLrzDYCdB3QMp2pRoAAAUoJtFhnnhEgQIAAAWoI5JkHBAiQ7w5A2YF8uQLSaigOVc/GC+YvXeYvQ4y6TPBSzMtuMeK87TrRDBgQIECAAAECNC1f72/70wXoEModsCKRyyVSkZRmGVOkplnAFAVopjJFGZpJTFFPZ6xRlNQZaBQlaQYyRW2d80ZRXuekUXTQOWMUTXReNgI0ASipzmtG0UrnBaPopnPUCNA4oDI6h4yip85+I0AjgErq7DQCdBqosM4eI0CApgKV13lqBAjQPKAmOttGgAABAgQoI1ArnQ0jQIAAAQIECBAgQICcGm4xQIAAVQLSagB6DvQHA4/+oeQpgVUAAAAASUVORK5CYII=",
+      "alt": "Marcus Oyelaran, Director of Support at Northwind",
+      "mediaType": "image/png"
     }
   }
 }

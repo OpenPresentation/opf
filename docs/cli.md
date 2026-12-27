@@ -294,6 +294,8 @@ as glyph outlines (the real text kept invisible beside it for selection and sear
 
 ## Images and assets
 
+Prefer a relative path or an https address in a deck. When the file must stand alone, keep each picture's data URI in `assets`, the last key of the file, and name it `asset:<id>` in the slides: `opf validate` warns about embedded data inside slides, and `opf fix` moves it there. `opf convert talk.pptx talk.opf.json` writes the deck this way.
+
 Relative image paths and `file:` paths resolve against the input's folder (or `--asset-dir`). Only `.png`, `.jpg`, `.jpeg`,
 `.gif`, `.webp` and `.svg` files whose content matches are read, and only inside that folder (symlinks are resolved first). URLs
 at https addresses are downloaded and put into the output, for clips too (at most 32 MB for a picture and 512 MB for a clip, never from

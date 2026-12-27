@@ -3,7 +3,8 @@
  * matter for deck metadata, `---` between slides, `#` title, `##` subtitle, paragraphs, lists, block quotes with
  * a dash attribution, fenced code, pipe tables, images, `chart`, `metric` and `timeline` fences, `Note:` speaker
  * notes and HTML comments for slide and block options. Anything the dialect has no syntax for is embedded as YAML
- * (`opf-slide`, `opf-block`) so a round trip loses nothing, or dropped and reported on request.
+ * (`opf-slide`, `opf-block`) so a round trip loses nothing, or dropped and reported on request. The document's `assets` follow the last slide
+ * in an `opf-assets` fence, so embedded files never stand above the slides.
  *
  * No renderer, fonts, DOM, network or model calls. The same input always gives the same output.
  */
@@ -13,7 +14,7 @@ import type { Presentation } from "./types.js";
 import type { Finding, FindingLocation, FindingReport } from "./generated/types/finding.js";
 import { NOT_CHECKED } from "./not-checked.js";
 import { type ValidateOptions, type ValidationReport, validate } from "./validator.js";
-import { type EmbeddedPart, emitSlide } from "./markdown/emit.js";
+import { type EmbeddedPart, emitSlide, fenced } from "./markdown/emit.js";
 import type { ParseOptions } from "./markdown/parse.js";
 import { readMarkdown } from "./markdown/read.js";
 import { Ctx, OPFMarkdownError, writeYaml } from "./markdown/support.js";
@@ -108,7 +109,7 @@ export function toMarkdown(document: unknown, options: ToMarkdownOptions = {}): 
     throw new OPFMarkdownError("invalid-document", `The document is not valid OPF: ${first?.message ?? "unknown error"}${first?.path ? ` (${first.path})` : ""}.`, { issues: errors });
   }
   const mode = options.unsupported === "drop" ? "drop" : "embed";
-  const { slides, ...rest } = document as Obj;
+  const { slides, assets, ...rest } = document as Obj;
   const parts: string[] = [];
   if (Object.keys(rest).length) {
     const yaml = writeYaml(rest);
@@ -125,7 +126,13 @@ export function toMarkdown(document: unknown, options: ToMarkdownOptions = {}): 
     loss.push(...out.loss.map((part) => `${part.path}: ${part.message}`));
     bodies.push(out.lines.join("\n"));
   });
-  const markdown = `${parts.length ? `${parts[0]}\n` : ""}${bodies.join("\n\n---\n\n")}\n`;
+  let files = "";
+  if (assets !== undefined) {
+    const yaml = writeYaml(assets as Obj);
+    if (yaml === undefined || !same(readBack(yaml), assets)) throw new OPFMarkdownError("not-representable", "The assets hold a value that YAML cannot carry exactly.");
+    files = `\n---\n\n${fenced("opf-assets", yaml.trimEnd().split("\n")).join("\n")}\n`;
+  }
+  const markdown = `${parts.length ? `${parts[0]}\n` : ""}${bodies.join("\n\n---\n\n")}\n${files}`;
   return { markdown, report: { lossless: loss.length === 0, native: loss.length === 0 && embedded.length === 0, embedded, loss } };
 }
 

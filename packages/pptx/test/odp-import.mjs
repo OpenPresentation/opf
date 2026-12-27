@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {strToU8, zipSync} from 'fflate';
 import {fromOdp} from '../src/index.js';
+import {pictureData} from './helpers/inline-pictures.mjs';
 import {validate} from '@openpresentation/opf';
 
 const NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0"';
@@ -222,7 +223,10 @@ assert.deepEqual(chartBlock.chart.data, {columns: ['Category', 'Median days'], r
 assert.equal(chartBlock.chart.type, 'column');
 const table = saved.slides[3].blocks.find((block) => block.type === 'table').table;
 assert.deepEqual(table.rows.at(-1), ['Two import engineers', 'Engineering', '2 days']);
-assert.match(saved.slides[4].blocks.find((block) => block.type === 'image').image.src, /^data:image\/png;base64,/);
+const picture = saved.slides[4].blocks.find((block) => block.type === 'image').image.src;
+assert.equal(picture, 'asset:onboarding-dashboard-four', 'a picture is stored in assets');
+assert.match(pictureData(saved, picture), /^data:image\/png;base64,/);
+assert.equal(Object.keys(saved).at(-1), 'assets');
 
 function round(value) { return Math.round(value * 10000) / 10000; }
 console.log('odp-import: ok');

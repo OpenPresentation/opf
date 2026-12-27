@@ -3,16 +3,6 @@
   "name": "Decoration and free pictures",
   "description": "Technical fixture for shapes behind every slide (design.decoration, FR-26) and pictures placed on a slide (image in shapes, FR-24): a band, a rule and a logo written once for the deck, a slide with a decoration of its own, a slide with none, and pictures that overlap.",
   "language": "en-US",
-  "assets": {
-    "logo": {
-      "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2240%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2216%22 fill=%22%230F766E%22/%3E%3Cpath d=%22M48 12h64v6H48zM48 24h44v6H48z%22 fill=%22%230F172A%22/%3E%3C/svg%3E",
-      "alt": "Northwind logo"
-    },
-    "portrait": {
-      "src": "assets/alice.png",
-      "alt": "Portrait of the harbor manager"
-    }
-  },
   "design": {
     "decoration": [
       {
@@ -122,5 +112,15 @@
         }
       ]
     }
-  ]
+  ],
+  "assets": {
+    "logo": {
+      "src": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2240%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2216%22 fill=%22%230F766E%22/%3E%3Cpath d=%22M48 12h64v6H48zM48 24h44v6H48z%22 fill=%22%230F172A%22/%3E%3C/svg%3E",
+      "alt": "Northwind logo"
+    },
+    "portrait": {
+      "src": "assets/alice.png",
+      "alt": "Portrait of the harbor manager"
+    }
+  }
 }

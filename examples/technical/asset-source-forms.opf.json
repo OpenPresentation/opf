@@ -23,40 +23,6 @@
       "fit": "contain"
     }
   },
-  "assets": {
-    "logo": {
-      "src": "./assets/logo.svg",
-      "alt": "Asset Source Forms logo",
-      "mediaType": "image/svg+xml"
-    },
-    "logo-light": {
-      "src": "./assets/logo-light.svg",
-      "alt": "Light logo",
-      "mediaType": "image/svg+xml"
-    },
-    "icon": {
-      "src": "./assets/icon.svg",
-      "alt": "Icon mark",
-      "mediaType": "image/svg+xml"
-    },
-    "watermark": "./assets/watermark.png",
-    "cover-photo": {
-      "src": "./assets/cover.png",
-      "alt": "Cover photo",
-      "mediaType": "image/png"
-    },
-    "remote-image": "https://cdn.example.com/image.png",
-    "data-uri-image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9IiNEQTM3NDUiLz48cmVjdCB4PSI0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMjQ2M0VCIi8+PHJlY3QgeT0iNDAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzE2QTM2QSIvPjxyZWN0IHg9IjQwIiB5PSI0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRjVCQjI5Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMjAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+",
-    "demo-video": {
-      "src": "./media/demo.mp4",
-      "mediaType": "video/mp4",
-      "title": "Demo"
-    },
-    "pipeline-data": {
-      "src": "./data/pipeline.csv",
-      "mediaType": "text/csv"
-    }
-  },
   "slides": [
     {
       "title": "Asset Reference Image",
@@ -112,5 +78,39 @@
         }
       }
     }
-  ]
+  ],
+  "assets": {
+    "logo": {
+      "src": "./assets/logo.svg",
+      "alt": "Asset Source Forms logo",
+      "mediaType": "image/svg+xml"
+    },
+    "logo-light": {
+      "src": "./assets/logo-light.svg",
+      "alt": "Light logo",
+      "mediaType": "image/svg+xml"
+    },
+    "icon": {
+      "src": "./assets/icon.svg",
+      "alt": "Icon mark",
+      "mediaType": "image/svg+xml"
+    },
+    "watermark": "./assets/watermark.png",
+    "cover-photo": {
+      "src": "./assets/cover.png",
+      "alt": "Cover photo",
+      "mediaType": "image/png"
+    },
+    "remote-image": "https://cdn.example.com/image.png",
+    "data-uri-image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgdmlld0JveD0iMCAwIDgwIDgwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9IiNEQTM3NDUiLz48cmVjdCB4PSI0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMjQ2M0VCIi8+PHJlY3QgeT0iNDAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzE2QTM2QSIvPjxyZWN0IHg9IjQwIiB5PSI0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRjVCQjI5Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMjAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+",
+    "demo-video": {
+      "src": "./media/demo.mp4",
+      "mediaType": "video/mp4",
+      "title": "Demo"
+    },
+    "pipeline-data": {
+      "src": "./data/pipeline.csv",
+      "mediaType": "text/csv"
+    }
+  }
 }
