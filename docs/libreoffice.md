@@ -187,7 +187,22 @@ What each verb means for LibreOffice
 | `probe` | `not-run` | the runner does not read LibreOffice's object model; LibreOffice's PowerPoint copy is there for the round-trip step |
 | `resave` | `done`, or `failed` when LibreOffice wrote no copy | the PPTX re-export; `import` is OPF's import of that copy |
 
-### How the slides look
+### Edits
+
+`node scripts/libreoffice/edits.mjs --run <output folder>` checks that a deck can be edited in LibreOffice and come back. It takes the
+qualification decks of a finished run (`opf` profile) and makes eight edits, each on a freshly opened file: retype a table cell, refill
+it, add a row, delete a row, change a web link, add a paragraph, move a shape, and double the first number of every chart. LibreOffice
+writes a PowerPoint copy after each, OPF reads the copy, and `edit-checks.mjs` looks for the edit: the first seven are the PowerPoint
+driver's cases, so the results compare. A moved shape is measured in the copy itself, against LibreOffice's unedited copy.
+
+The edits run through LibreOffice's own Python (`scripts/native-acceptance/apps/impress/impress-edits.py`), one headless LibreOffice
+per process (`--processes`). LibreOffice crashes now and then under this remote control, on different edits each time; the script starts
+it again and the report counts the crashes. Results: `edits.md`, `edits.json` and `verbs.edits` in each `result.json`.
+
+A chart's own labels follow its numbers. A few charts also have numbers that OPF draws as text boxes over the chart (stack totals); those keep
+the old value, and the report counts the charts that have them (opf#1295).
+
+## How the slides look
 
 After the runner, the nightly compares every slide of the qualification decks with OPF's preview and classifies it with the same step
 as the Keynote and PowerPoint runs:
