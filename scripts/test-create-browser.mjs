@@ -54,7 +54,7 @@ try{
  canvas.openBlockMenu('slides.0.blocks.0');button('Duplicate').click();
  check(editor.get('slides.0.blocks.1.blocks.0.text')==='Only child','duplicate preserves an entire nested group');editor.undo();
  canvas.openBlockMenu('slides.0.blocks.0');button('Add inside').click();change('Content type','list');button('Add').click();
- check(editor.get('slides.0.blocks.0.blocks.1.items').length===2,'Add inside targets the selected group');editor.undo();
+ check(editor.get('slides.0.blocks.0.blocks.1.list').length===2,'Add inside targets the selected group');editor.undo();
  canvas.openBlockMenu('slides.0.blocks.0');button('Add after').click();button('Add').click();
  check(editor.get('slides.0.blocks.1.text')==='Add your text'&&editor.get('slides.0.blocks.2.text')==='Keep this','Add after honors the selected position');editor.undo();
  canvas.openBlockMenu('slides.0.blocks.0.blocks.0');button('Delete').click();

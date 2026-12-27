@@ -20,7 +20,7 @@ const deck = {
     {
       title: "Editable Text",
       subtitle: "Title and list payloads become PowerPoint text boxes.",
-      items: [
+      list: [
         "Deterministic ZIP entries",
         { text: "Structured OPF validation errors", level: 1 },
         "No network or LibreOffice runtime dependency"
@@ -83,7 +83,7 @@ assert.equal(imported.slides.length, deck.slides.length);
 assert.equal(imported.slides[0].title, deck.slides[0].title);
 assert.equal(imported.slides[0].subtitle, deck.slides[0].subtitle);
 // opf-pptx#212: the list's own size, family and colour stay inherited (OPF_SLIDE_V1 listRuns), so the items return as authored.
-assert.deepEqual((imported.slides[0].items ?? imported.slides[0].blocks?.[0]?.items), [
+assert.deepEqual((imported.slides[0].list ?? imported.slides[0].blocks?.[0]?.list), [
   "Deterministic ZIP entries",
   {text:"Structured OPF validation errors",level:1},
   "No network or LibreOffice runtime dependency"

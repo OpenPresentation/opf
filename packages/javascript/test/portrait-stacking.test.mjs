@@ -21,12 +21,12 @@ const noOverlap = result => {
 
 for (const [name, size] of [['9:16', TALL], ['4:5', POST]]) {
   test(`${name}: a chart is above its text and both take the width of the slide; 16:9 keeps them side by side`, () => {
-    const slide = { layout: 'chart-beside', title: 'Sales', blocks: [chart, { items: ['Friday sells the most', 'Wednesday is quiet', 'Rain halves a day'] }] };
+    const slide = { layout: 'chart-beside', title: 'Sales', blocks: [chart, { list: ['Friday sells the most', 'Wednesday is quiet', 'Rain halves a day'] }] };
     const tall = compose(slide, size), wide = compose(slide, WIDE);
     under(box(tall, 'title'), box(tall, 'chart'));
-    under(box(tall, 'chart'), box(tall, 'items'));
-    assert.ok(box(tall, 'items').width > size.width * 0.75);
-    assert.ok(box(wide, 'items').x > box(wide, 'chart').x + box(wide, 'chart').width - 1);
+    under(box(tall, 'chart'), box(tall, 'list'));
+    assert.ok(box(tall, 'list').width > size.width * 0.75);
+    assert.ok(box(wide, 'list').x > box(wide, 'chart').x + box(wide, 'chart').width - 1);
     noOverlap(tall);
   });
   test(`${name}: a cover's picture is across the top, over the title`, () => {
@@ -56,7 +56,7 @@ test('9:16: every built-in layout keeps its regions, and none is left beside ano
 });
 
 test('9:16: the steps of a process run down the slide in one column, in both directions of reading', () => {
-  const step = (text, start) => ({ items: [{ text, description: 'What happens in this step.', start }], numbering: 'arabic' });
+  const step = (text, start) => ({ list: [{ text, description: 'What happens in this step.', start }], numbering: 'numbers' });
   const slide = { layout: 'process', title: 'Steps', blocks: ['Pick', 'Cool', 'Sort', 'Sell'].map((text, i) => step(text, i + 1)) };
   for (const direction of ['ltr', 'rtl']) {
     const items = composeSlide(slide, { layout: gallery.layouts.process, ...TALL, catalogs, direction }).items.filter(item => item.field !== 'title');
@@ -66,7 +66,7 @@ test('9:16: the steps of a process run down the slide in one column, in both dir
 });
 
 test('steps keep their numbers on every tall slide: one column at 9:16, rows where six do not fit under one another', () => {
-  const step = text => ({ items: [{ text, description: 'What the team does in this step before the next one starts.' }] });
+  const step = text => ({ list: [{ text, description: 'What the team does in this step before the next one starts.' }] });
   for (const count of [3, 4, 5, 6]) for (const size of [TALL, POST]) {
     const slide = { layout: 'process', title: 'Steps', blocks: ['Survey', 'Order', 'Fit', 'Train', 'Start', 'Review'].slice(0, count).map(step) };
     const result = compose(slide, size);
@@ -79,7 +79,7 @@ test('9:16: figures stack, and a lone timeline and pyramid stand in the middle o
   const figures = compose({ layout: 'metrics', title: 'Numbers', blocks: ['18', '26', '9'].map(value => ({ region: 'body', metric: { value, label: 'Label' } })) }, TALL).items.filter(item => item.field === 'metric');
   under(figures[0].box, figures[1].box); under(figures[1].box, figures[2].box);
   const events = ['Jan', 'Apr', 'Jun', 'Aug'].map(when => ({ when, what: 'Work' }));
-  for (const [layout, block] of [['timeline', { timeline: { events } }], ['pyramid', { region: 'body', items: ['One', 'Two', 'Three', 'Four'] }]]) {
+  for (const [layout, block] of [['timeline', { timeline: { events } }], ['pyramid', { region: 'body', list: ['One', 'Two', 'Three', 'Four'] }]]) {
     const result = compose({ layout, title: 'Title', blocks: [block] }, TALL);
     noOverlap(result);
     assert.ok(!result.warnings?.some(warning => warning.code === 'arrangement-adapted'), layout);

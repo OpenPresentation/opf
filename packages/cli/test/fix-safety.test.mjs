@@ -73,8 +73,8 @@ test("each fix applied says whether it changes the drawing, in JSON and in --for
     name: "Layouts",
     language: "en-US",
     slides: [
-      { title: "Agenda", layout: "agenda-split", items: ["Intro", "Plan", "Close"] },
-      { title: "Down", layout: "vertical-flow", items: ["One", "Two", "Three"] },
+      { title: "Agenda", layout: "agenda-split", list: ["Intro", "Plan", "Close"] },
+      { title: "Down", layout: "vertical-flow", list: ["One", "Two", "Three"] },
     ],
   });
   const report = run(["fix", deck, "--check"], 1);

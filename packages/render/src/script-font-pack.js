@@ -239,7 +239,7 @@ function generatedNumeralScripts(presentation) {
 
 // Payload keys whose content the engines number: a chart's labels and ticks, a table's cells, a metric, list numerals and step badges
 // (a list or a layout's sequence), and a slide that names a layout (whose regions may badge its blocks).
-const NUMBERED_KEYS = new Set(["chart", "table", "metric", "numbering", "items", "bullets", "blocks", "layout"]);
+const NUMBERED_KEYS = new Set(["chart", "table", "metric", "numbering", "list", "bullets", "blocks", "layout"]);
 /** True when a slide (or a header or footer) may draw a number the engines generate: a JSON number, a numbered payload or a `{{token}}`. */
 function generatesNumbers(value, depth = 0) {
   if (typeof value === "number") return Number.isFinite(value);

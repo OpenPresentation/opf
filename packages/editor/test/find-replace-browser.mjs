@@ -14,7 +14,7 @@ const source = {
   design: { theme: 'studio', fontScheme: 'roboto', footer: { end: { text: 'Page {{slide.number}} of {{deck.slideCount}}' } } },
   slides: [
     { id: 'one', title: 'Acme grows', subtitle: 'The Acme story', notes: 'Mention Acme first.', text: [{ text: 'Acme ', bold: true }, { text: 'is the best', italic: true }, ' place to work'] },
-    { id: 'two', title: 'Numbers', items: ['Acme revenue', 'Cost of acme', 'Profit'] },
+    { id: 'two', title: 'Numbers', list: ['Acme revenue', 'Cost of acme', 'Profit'] },
     { id: 'three', title: 'Table', blocks: [{ table: { columns: ['Region', 'Acme units'], rows: [['north', 'a'], ['Acme south', 'b']] } }, { quote: { text: 'Acme is great', attribution: 'A fan' } }] },
     { id: 'four', title: 'Words', text: 'cat concatenate cat. Q1 and Q22.' },
   ],
@@ -128,7 +128,7 @@ try {
   await page.waitForFunction(() => [...document.querySelector('#slide-list').children].findIndex((node) => node.getAttribute('aria-current') === 'true') === 1);
   await app.settle();
   await page.waitForFunction(() => document.querySelector('#preview [data-canvas-selected]'));
-  assert.match(await selectedPath(), /^slides\.1\.items(\.1)?$/, `the list is selected on the canvas: ${await selectedPath()}`);
+  assert.match(await selectedPath(), /^slides\.1\.list(\.1)?$/, `the list is selected on the canvas: ${await selectedPath()}`);
   assert.equal(await resultAt('Slide 2 · List item 2').getAttribute('aria-current'), 'true');
   // A table cell on slide 3.
   await resultAt('Slide 3 · Block 1 · Table header 2').click();
@@ -174,8 +174,8 @@ try {
   const replaced = await app.waitDoc((deck) => deck.name === 'Globex review', 'replaced everywhere');
   assert.equal(replaced.slides[0].title, 'Globex grows');
   assert.equal(replaced.slides[0].notes, 'Mention Globex first.');
-  assert.equal(replaced.slides[1].items[0], 'Globex revenue');
-  assert.equal(replaced.slides[1].items[1], 'Cost of acme', 'match case left lower case alone');
+  assert.equal(replaced.slides[1].list[0], 'Globex revenue');
+  assert.equal(replaced.slides[1].list[1], 'Cost of acme', 'match case left lower case alone');
   assert.equal(replaced.slides[2].blocks[0].table.columns[1], 'Globex units');
   assert.equal(replaced.slides[2].blocks[0].table.rows[1][0], 'Globex south');
   assert.equal(replaced.slides[2].blocks[1].quote.text, 'Globex is great');

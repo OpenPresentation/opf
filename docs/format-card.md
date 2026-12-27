@@ -23,7 +23,7 @@ Optional top-level fields, grouped:
 
 A slide carries `title` / `subtitle` / `tag` / `notes` / `section` / `beat` / `layout` / `id` / `language` (when it differs from the deck's) / `hidden` / `extensions` plus content in one of three shapes — pick the loosest that says what you mean:
 
-1. **Root payload** — content-kind fields directly on the slide. The kind is inferred from the field: `text`, `items` (list), `bullets`, `image`, `video`, `chart`, `table`, `code`, `metric`, `quote`, `timeline`, `diagram` (Mermaid, Graphviz DOT or PlantUML source). Several kinds at the root are shorthand for `blocks`.
+1. **Root payload** — content-kind fields directly on the slide. The kind is inferred from the field: `text`, `list` (list), `bullets`, `image`, `video`, `chart`, `table`, `code`, `metric`, `quote`, `timeline`, `diagram` (Mermaid, Graphviz DOT or PlantUML source). Several kinds at the root are shorthand for `blocks`.
 2. **`blocks`** — an ordered array of payloads when placement should stay engine-inferred. A block is a leaf payload or a **group**: `{ "type": "group", "blocks": [...], "composition": { ... } }`. Groups nest (hard cap 32; stay ≤ 3 in practice) and cannot mix `blocks` with leaf fields.
 3. **Blocks in cells** — on a slide without a layout, each block names a cell of a 3×3 grid with `region` when position matters. Rows `top|middle|bottom`, columns `start|center|end`, spans with `+`, intersections with `:` — `"start"`, `"center+end"`, `"top:start"`, `"middle+bottom:center+end"`. Every block of the slide names a cell or none; blocks that name the same cell stack in it; different cells must not overlap. (OPF 0.35 removed the 0.34 slide keys `"top:start": { ... }`; `opf validate` moves them into blocks.)
 
@@ -62,7 +62,7 @@ Reusable records live in catalogs; a reference is a bare id or `name:id`: `narra
 
 ## Prefer / never
 
-Prefer: string shorthands; bare ids for default-catalog records; inference over explicit `type`; cells only when position matters; groups only when `blocks` ordering is not enough; names/`var:` over hex in color fields; `items` for lists and `bullets` only for plain talking points (never both in one block; see [content payloads](content-payloads.md#items-versus-bullets)).
+Prefer: string shorthands; bare ids for default-catalog records; inference over explicit `type`; cells only when position matters; groups only when `blocks` ordering is not enough; names/`var:` over hex in color fields; `list` for lists and `bullets` only for plain talking points (never both in one block; see [content payloads](content-payloads.md#list-versus-bullets)).
 
 Never: loose chart or table fields directly on a slide; a block in a cell beside one in none; overlapping cells; a slide key such as `"start"` or `"top:start"` (a block's `region` names the cell); `blocks` mixed with leaf fields on one payload; duplicate ids; x/y or pixel geometry on a block (only overlay `shapes` and image `callouts` are positioned, by fractions); a percent or a pixel where a fraction belongs (`"x": 20`).
 
@@ -85,7 +85,7 @@ Never: loose chart or table fields directly on a slide; a block in a cell beside
   "title": "What Could Go Wrong",
   "composition": { "mode": "column" },
   "blocks": [
-    { "items": [["Two regions at ", { "text": "85% utilization", "color": "var:risk", "bold": true }]] },
+    { "list": [["Two regions at ", { "text": "85% utilization", "color": "var:risk", "bold": true }]] },
     { "quote": { "text": "Exceptions became visible before they became escalations.", "attribution": "VP Operations" } }
   ],
   "extensions": { "authoring": { "locked": true } }

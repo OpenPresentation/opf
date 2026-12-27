@@ -137,7 +137,7 @@ export function importStepShapes(shapes, relationships, entries) {
           const list = record.list, number = list?.number;
           if (typeof list?.path === 'string' && Number.isInteger(list.index) && list.index >= 0 && Number.isInteger(number?.value) && number.value >= 1 && typeof number.style === 'string' && typeof number.suffix === 'string') {
             if (!numbers.has(list.path)) numbers.set(list.path, new Map());
-            numbers.get(list.path).set(list.index, number);
+            numbers.get(list.path).set(list.index, number.style === 'arabic' ? {...number, style: 'numbers'} : number); // 'arabic' before OPF 0.39
           }
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }

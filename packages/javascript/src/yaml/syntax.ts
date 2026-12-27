@@ -282,7 +282,7 @@ function readImplicit(text: string, error: YAMLError): Reading {
       start: error.pos[0],
       end: Math.max(end, error.pos[0] + 1),
       message: "This list item sits under a value that isn't a list.",
-      next: "put the item under a key such as `items:`, or indent it under the key above.",
+      next: "put the item under a key such as `list:`, or indent it under the key above.",
     };
   }
   return {
@@ -585,7 +585,7 @@ export interface AnalyzeYamlOptions {
   rootKind?: "mapping" | "any";
 }
 
-const SLIDE_KEYS = new Set(["title", "subtitle", "items", "text", "layout", "blocks", "image", "chart", "table", "quote", "code", "metric", "timeline", "diagram", "notes"]);
+const SLIDE_KEYS = new Set(["title", "subtitle", "list", "text", "layout", "blocks", "image", "chart", "table", "quote", "code", "metric", "timeline", "diagram", "notes"]);
 
 /**
  * The syntax problems of a YAML text, one per root cause, in position order: the `yaml` library's errors in plain words (a tab for indentation, a quote

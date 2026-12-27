@@ -22,12 +22,12 @@ const focusOf = (chart, slide) => chartSlideFocus(chart, resolveChartData(chart)
 
 describe("focus sources (LH-113)", () => {
   test("the title and subtitle, then every text, list entry, quote and chart alt of the blocks", () => {
-    const sources = slideFocusSources({ title: "T", subtitle: "S", blocks: [{ text: "A" }, { items: ["one", { text: "two", description: "more" }] }, { blocks: [{ quote: { text: "Q", attribution: "X" } }] }, { chart: { ...energy, alt: "Alt" } }] });
+    const sources = slideFocusSources({ title: "T", subtitle: "S", blocks: [{ text: "A" }, { list: ["one", { text: "two", description: "more" }] }, { blocks: [{ quote: { text: "Q", attribution: "X" } }] }, { chart: { ...energy, alt: "Alt" } }] });
     assert.deepEqual(sources.map((source) => [source.kind, source.text]), [["title", "T. S"], ["text", "A"], ["entry", "one"], ["entry", "two. more"], ["quote", "Q"], ["alt", "Alt"]]);
   });
 
   test("a list entry, a quote and a percent a sentence prints name table rows", () => {
-    assert.deepEqual(rowsFocus(hiring, { title: "Hiring plan", blocks: [{ items: ["Engineering and support carry 70% of the new roles", "All offers close by September 15"] }, { table: hiring }] }), [0, 1], "coordinated keys");
+    assert.deepEqual(rowsFocus(hiring, { title: "Hiring plan", blocks: [{ list: ["Engineering and support carry 70% of the new roles", "All offers close by September 15"] }, { table: hiring }] }), [0, 1], "coordinated keys");
     assert.deepEqual(rowsFocus(vendors, { title: "Vendor scorecard", blocks: [{ table: vendors }, { quote: { text: "We re-sourced the three top Corvid parts right after this review." } }] }), [2], "a proper name by its first word");
     assert.deepEqual(rowsFocus(pricing, { title: "Regional pricing review", blocks: [{ text: "Prices rise 3% in the two regions where we trail competitors by more than 10%." }, { table: pricing }] }), [1, 2], "a printed percent");
     assert.deepEqual(rowsFocus(hiring, { title: "Support is the bottleneck", blocks: [{ table: hiring }] }), [1], "the title alone");
@@ -35,7 +35,7 @@ describe("focus sources (LH-113)", () => {
 
   test("conservative: ranges, enumerating lists, long paragraphs naming several keys, stop words and decimals name nothing", () => {
     assert.equal(rowsFocus(hiring, { title: "Plan", blocks: [{ text: "Open roles range from 4 in Product to 14 in Engineering." }, { table: hiring }] }), undefined, "a range");
-    assert.equal(rowsFocus(hiring, { title: "Plan", blocks: [{ items: ["Engineering hires first", "Support follows", "Sales last"] }, { table: hiring }] }), undefined, "a list enumerating the rows");
+    assert.equal(rowsFocus(hiring, { title: "Plan", blocks: [{ list: ["Engineering hires first", "Support follows", "Sales last"] }, { table: hiring }] }), undefined, "a list enumerating the rows");
     const long = "Engineering carries most of the plan this quarter, and the recruiting team has agreed to staff it first, ahead of every other function we hire for.";
     assert.ok(long.length > 140);
     assert.deepEqual(rowsFocus(hiring, { title: "Plan", blocks: [{ text: long }, { table: hiring }] }), [0], "a long paragraph naming one key");

@@ -929,7 +929,7 @@
         "transition": { "$ref": "#/$defs/Transition" },
         "list": {
           "$ref": "#/$defs/DesignList",
-          "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+          "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "bullet": "none" }, { "style": "rows" }]
         },
         "icon": {
@@ -3754,20 +3754,20 @@
           ],
           "description": "Full-slide text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects."
         },
-        "items": {
+        "list": {
           "type": "array",
           "items": { "$ref": "#/$defs/ListItem" },
-          "description": "Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Use `items` when entries share a shape (features, steps, options, risks) or any entry needs a `description`; use `bullets` for plain talking points. Both draw the same marker, nesting and numbering; they differ in the inferred kind and in `description`, which only `items` accepts. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as shorthand for layout-agnostic blocks, so `items` next to `text` or `bullets` composes as separate blocks side by side."
+          "description": "Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Use `list` when entries share a shape (features, steps, options, risks) or any entry needs a `description`; use `bullets` for plain talking points. Both draw the same marker, nesting and numbering; they differ in the inferred kind and in `description`, which only `list` accepts. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as shorthand for layout-agnostic blocks, so `list` next to `text` or `bullets` composes as separate blocks side by side."
         },
         "bullets": {
           "type": "array",
           "items": { "$ref": "#/$defs/BulletItem" },
-          "description": "Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`, `level` and `start`; there is no `description` (use `items` for entries with supporting detail)."
+          "description": "Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`, `level` and `start`; there is no `description` (use `list` for entries with supporting detail)."
         },
         "numbering": {
           "$ref": "#/$defs/NumberingSpec",
-          "description": "Number the full-slide `items` or `bullets` instead of bulleting them. A style name (arabic, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `items` or `bullets`. Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
-          "examples": ["arabic", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["arabic", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
+          "description": "Number the full-slide `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `list` or `bullets`. Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
+          "examples": ["numbers", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["numbers", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
         },
         "image": {
           "$ref": "#/$defs/ImagePayload",
@@ -3880,8 +3880,8 @@
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
     },
     "TextBlockOption": {
-      "description": "A typography default of blocks that hold text (fontWeight, letterSpacing, caps): the block must hold 'text', 'bullets' or 'items' (a text block, a list or a shape block with text).",
-      "anyOf": [{ "required": ["text"] }, { "required": ["bullets"] }, { "required": ["items"] }]
+      "description": "A typography default of blocks that hold text (fontWeight, letterSpacing, caps): the block must hold 'text', 'bullets' or 'list' (a text block, a list or a shape block with text).",
+      "anyOf": [{ "required": ["text"] }, { "required": ["bullets"] }, { "required": ["list"] }]
     },
     "TextSpacingOption": {
       "description": "A paragraph spacing of blocks that hold 'text' (lineHeight, paragraphSpacing): a text block or a shape block with text. A list keeps its own spacing.",
@@ -3896,8 +3896,8 @@
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
     },
     "IconLookBlockOption": {
-      "description": "An icon with no name (the look of the icons inside the block) belongs to a block with icons: the block holds `items`, `bullets`, a `metric` or `blocks` (a group).",
-      "anyOf": [{ "required": ["items"] }, { "required": ["bullets"] }, { "required": ["metric"] }, { "required": ["blocks"] }]
+      "description": "An icon with no name (the look of the icons inside the block) belongs to a block with icons: the block holds `list`, `bullets`, a `metric` or `blocks` (a group).",
+      "anyOf": [{ "required": ["list"] }, { "required": ["bullets"] }, { "required": ["metric"] }, { "required": ["blocks"] }]
     },
     "BlockSize": {
       "type": "object",
@@ -4140,10 +4140,10 @@
             ]
           ]
         },
-        "items": {
+        "list": {
           "type": "array",
           "items": { "$ref": "#/$defs/ListItem" },
-          "description": "Structured list payload (type 'list'). Each item is either a plain string, a TextRun[] rich text sequence, or a ListItem object with optional `description`. List nesting uses item.level rather than nested content payloads. Use `items` when entries share a shape or any entry needs a `description`; use `bullets` for plain talking points. Both draw the same marker, nesting and numbering. A block or region holds `items` or `bullets`, never both, and `items` cannot sit beside `text`.",
+          "description": "Structured list payload (type 'list'). Each item is either a plain string, a TextRun[] rich text sequence, or a ListItem object with optional `description`. List nesting uses item.level rather than nested content payloads. Use `list` when entries share a shape or any entry needs a `description`; use `bullets` for plain talking points. Both draw the same marker, nesting and numbering. A block or region holds `list` or `bullets`, never both, and `list` cannot sit beside `text`.",
           "examples": [[
             "Sub-second agent latency",
             ["Drop-in compatible with ", { "text": "OpenAI tool-calling", "bold": true }],
@@ -4156,13 +4156,13 @@
         "bullets": {
           "type": "array",
           "items": { "$ref": "#/$defs/BulletItem" },
-          "description": "Prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries have no `description`; use `items` for entries with supporting detail.",
+          "description": "Prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries have no `description`; use `list` for entries with supporting detail.",
           "examples": [["Sub-second agent latency", "Drop-in compatible with OpenAI tool-calling", "SOC 2 Type II"]]
         },
         "numbering": {
           "$ref": "#/$defs/NumberingSpec",
-          "description": "Number the payload's `items` or `bullets` instead of bulleting them. A style name (arabic, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `items` or `bullets`. Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
-          "examples": ["arabic", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["arabic", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
+          "description": "Number the payload's `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `list` or `bullets`. Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
+          "examples": ["numbers", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["numbers", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
         },
         "columns": {
           "oneOf": [
@@ -4175,7 +4175,7 @@
               "maximum": 3
             }
           ],
-          "description": "Lay the payload's `items` or `bullets` out in columns. 'auto' tries 1, 2 then 3 equal columns at the starting text size and uses the first count at which the list fits, as long as a column stays at least a quarter of the slide wide; when none fits, 'auto' takes the count (1, 2 or 3) whose fitted size is largest, preferring fewer columns on a tie, and sets the list in one column only when its lines stay within the prose measure (or it is a type-scale step larger). A list of 6 or fewer entries is never split by 'auto'; it shrinks in one column. 1, 2 or 3 fixes the count. Column breaks fall between items (a nested item stays with its parent) and keep the columns as even as possible; numbering continues and reading order runs column by column. Without it, a list of more than 6 entries in a layout region without an arrangement (or with the numbered one) flows into columns as 'auto' does, kept only when they set it at least as large as one column.",
+          "description": "Lay the payload's `list` or `bullets` out in columns. 'auto' tries 1, 2 then 3 equal columns at the starting text size and uses the first count at which the list fits, as long as a column stays at least a quarter of the slide wide; when none fits, 'auto' takes the count (1, 2 or 3) whose fitted size is largest, preferring fewer columns on a tie, and sets the list in one column only when its lines stay within the prose measure (or it is a type-scale step larger). A list of 6 or fewer entries is never split by 'auto'; it shrinks in one column. 1, 2 or 3 fixes the count. Column breaks fall between items (a nested item stays with its parent) and keep the columns as even as possible; numbering continues and reading order runs column by column. Without it, a list of more than 6 entries in a layout region without an arrangement (or with the numbered one) flows into columns as 'auto' does, kept only when they set it at least as large as one column.",
           "examples": ["auto", 2]
         },
         "image": {
@@ -4468,7 +4468,7 @@
         },
         "fontWeight": {
           "$ref": "#/$defs/FontWeight",
-          "description": "Blocks that hold text (text, bullets, items, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the block's role applies (400 for body text, 700 for a heading it draws)."
+          "description": "Blocks that hold text (text, bullets, list, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the block's role applies (400 for body text, 700 for a heading it draws)."
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
@@ -4519,7 +4519,7 @@
             }
           },
           "then": {
-            "required": ["items"]
+            "required": ["list"]
           }
         },
         {
@@ -4722,7 +4722,7 @@
                   "required": ["text"]
                 },
                 {
-                  "required": ["items"]
+                  "required": ["list"]
                 },
                 {
                   "required": ["bullets"]
@@ -4771,7 +4771,7 @@
           "then": {
             "anyOf": [
               {
-                "required": ["items"]
+                "required": ["list"]
               },
               {
                 "required": ["bullets"]
@@ -5235,8 +5235,8 @@
     },
     "NumberingStyle": {
       "type": "string",
-      "enum": ["arabic", "roman-upper", "roman-lower", "alpha-upper", "alpha-lower"],
-      "description": "A list number style: 1, 2, 3; I, II, III; i, ii, iii; A, B, C; a, b, c. Alphabetic numbering past 26 repeats the letter as PowerPoint does (aa, bb, cc). Roman numerals stop at 3999; larger values are drawn in arabic with a numbering-adapted diagnostic."
+      "enum": ["numbers", "roman-upper", "roman-lower", "alpha-upper", "alpha-lower"],
+      "description": "A list number style: 1, 2, 3; I, II, III; i, ii, iii; A, B, C; a, b, c. Alphabetic numbering past 26 repeats the letter as PowerPoint does (aa, bb, cc). Roman numerals stop at 3999; larger values are drawn as numbers with a numbering-adapted diagnostic."
     },
     "Numbering": {
       "type": "object",
@@ -5245,7 +5245,7 @@
       "properties": {
         "style": {
           "$ref": "#/$defs/NumberingStyle",
-          "description": "Number style. Default arabic."
+          "description": "Number style. Default numbers."
         },
         "start": {
           "type": "integer",
@@ -5256,7 +5256,7 @@
         "suffix": {
           "type": "string",
           "enum": ["period", "paren", "paren-both", "none"],
-          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period, or none for arabic numbers on a `chip`. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
+          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period, or none for `numbers` on a `chip`. PowerPoint has a plain scheme for `numbers` only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
@@ -7214,7 +7214,7 @@
       "properties": {
         "bullet": {
           "$ref": "#/$defs/ListBullet",
-          "description": "Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.list.bullet, then 'character'; the object form field by field, a farther object filling the fields a nearer one leaves out down to the first level that writes a type. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
+          "description": "Marker style for list and bullets entries: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.list.bullet, then 'character'; the object form field by field, a farther object filling the fields a nearer one leaves out down to the first level that writes a type. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
         },
         "style": {
           "type": "string",

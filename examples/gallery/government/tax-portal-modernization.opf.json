@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Where we stand",
               "description": "Three numbers and one chart."
@@ -138,7 +138,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Reports nobody reads",
             "Approvals with three signatures",
             "Meetings without a decision",
@@ -159,7 +159,7 @@
       "title": "What each team commits to",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Commit time",
               "description": "A lead and one hour a week.",
@@ -168,7 +168,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Share numbers",
               "description": "Report them, even when they dip.",
@@ -177,7 +177,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Improve weekly",
               "description": "Change one thing after every review.",
@@ -193,44 +193,44 @@
       "title": "Four steps to the first result",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Baseline",
               "description": "Two weeks of numbers.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "description": "Two sites, one routine.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Review",
               "description": "Compare with the baseline.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide",
               "description": "Scale, adjust or stop.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -242,7 +242,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "One place to look",
               "description": "Status lives in five tools."

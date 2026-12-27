@@ -410,7 +410,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			const written = `${context.path}/design/${item.field}/color`, onSlide = !chip && rec(rec(rec(context.slide).design)[item.field]).color !== undefined;
 			if (color) samples.push({ path: itemPath, color, sizePx: baseSize, bold, backdrop: fill ? { colors: [fill], unknown: false } : backdrop, source: 'override', ...(onSlide ? { colorPath: written } : {}), label });
 		}
-		else parts.push({ path: itemPath, sizePx: baseSize, color: itemDesign.colors.text, label: heading || item.field === 'text' ? label : item.field === 'items' || item.field === 'bullets' ? 'List text' : label });
+		else parts.push({ path: itemPath, sizePx: baseSize, color: itemDesign.colors.text, label: heading || item.field === 'text' ? label : item.field === 'list' || item.field === 'bullets' ? 'List text' : label });
 		// Explicit run colors in rich text, list entries and similar.
 		const owners = textValues({ [item.field]: item.value }, '').map((owner) => ({ ...owner, path: pointer(...splitPointer(itemPath), ...splitPointer(owner.path).slice(1)) }));
 		// #1595: a text whose every run names its own color draws nothing in the theme's color, so only those runs are judged.
@@ -1123,7 +1123,7 @@ const chartRules: ValidationRule[] = [
 				const payloads = slidePayloads(slide.slide, slide.path).filter((p) => !p.node.blocks && !p.node.composition || p.root);
 				const charts = payloads.filter((p) => p.node.chart !== undefined);
 				if (!charts.length) continue;
-				const textual = (p: { node: Rec }) => ['text', 'items', 'bullets', 'table', 'quote', 'metric', 'timeline'].some((field) => p.node[field] !== undefined && p.node[field] !== '' && !(Array.isArray(p.node[field]) && p.node[field].length === 0));
+				const textual = (p: { node: Rec }) => ['text', 'list', 'bullets', 'table', 'quote', 'metric', 'timeline'].some((field) => p.node[field] !== undefined && p.node[field] !== '' && !(Array.isArray(p.node[field]) && p.node[field].length === 0));
 				const textBeside = payloads.some(textual) || ((typeof slide.slide.subtitle === 'string' || Array.isArray(slide.slide.subtitle)) && plainText(slide.slide.subtitle).trim() !== '');
 				const where = (chart: (typeof charts)[number]) => (charts.length > 1 ? `chart ${charts.indexOf(chart) + 1} on slide ${slide.index + 1}` : `chart on slide ${slide.index + 1}`);
 				const focusAlt = (chart: (typeof charts)[number]): FindingFix => ({ id: 'focus-alt', title: 'Write alt text', kind: 'focus', safe: true, focus: { path: `${chart.path}/chart`, field: 'alt', value: rec(chart.node.chart).alt } });

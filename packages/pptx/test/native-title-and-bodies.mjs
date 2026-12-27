@@ -23,7 +23,7 @@ const plain = value => typeof value === 'string' ? value : Array.isArray(value) 
 
 // 1. A wrapped title: one bound Title in both modes (RR-105, opf#1291: before it, the default wrote one box per measured line).
 {
-  const deck = {design: {fontScheme: 'roboto'}, slides: [{title: longTitle, items: ['One', 'Two']}]};
+  const deck = {design: {fontScheme: 'roboto'}, slides: [{title: longTitle, list: ['One', 'Two']}]};
   const measured = await exported(deck);
   assert.equal(named(measured.entries, 'OPF heading slides.0.title line ').length, 1, 'default: the whole title is one shape');
   assert.match(decode(measured.entries, 'ppt/slides/slide1.xml'), /<p:ph type="title"\/>/, 'default: a wrapped title is the Title placeholder');
@@ -80,17 +80,17 @@ const plain = value => typeof value === 'string' ? value : Array.isArray(value) 
 // 4. A numbered list: one native auto-numbered sequence. Entries that do not count up from one start stay measured.
 {
   const items = ['Confirm owners for open exceptions', 'Review aging thresholds with operations leads', 'Schedule the next readout'];
-  const native = await exported({design: {fontScheme: 'roboto'}, slides: [{title: 'Steps', items, numbering: 'arabic'}]}, {bodyText: 'native'});
+  const native = await exported({design: {fontScheme: 'roboto'}, slides: [{title: 'Steps', list: items, numbering: 'numbers'}]}, {bodyText: 'native'});
   const [body] = named(native.entries, 'OPF native body ');
   const paragraphsOf = shape => (shape.match(/<a:p>[\s\S]*?<\/a:p>/g) ?? []);
   assert.equal(paragraphsOf(body).length, 3);
   assert.ok(paragraphsOf(body).every(paragraph => /<a:buAutoNum type="arabicPeriod" startAt="1"\/>/.test(paragraph)), 'every paragraph is numbered, PowerPoint counts them');
   assert.equal(native.diagnostics.filter(item => item.code === 'native-body-fallback').length, 0);
-  assert.equal((await imported(native.bytes)).value.slides[0].numbering, 'arabic');
-  const lettered = await exported({design: {fontScheme: 'roboto'}, slides: [{title: 'Steps', items, numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}}]}, {bodyText: 'native'});
+  assert.equal((await imported(native.bytes)).value.slides[0].numbering, 'numbers');
+  const lettered = await exported({design: {fontScheme: 'roboto'}, slides: [{title: 'Steps', list: items, numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}}]}, {bodyText: 'native'});
   assert.ok(paragraphsOf(named(lettered.entries, 'OPF native body ')[0]).every(paragraph => /<a:buAutoNum type="alphaUcParenR" startAt="3"\/>/.test(paragraph)));
   assert.deepEqual((await imported(lettered.bytes)).value.slides[0].numbering, {style: 'alpha-upper', start: 3, suffix: 'paren'});
-  const restarted = await exported({design: {fontScheme: 'roboto'}, slides: [{title: 'Steps', items: [{text: items[0]}, {text: items[1], start: 7}, {text: items[2]}], numbering: 'arabic'}]}, {bodyText: 'native'});
+  const restarted = await exported({design: {fontScheme: 'roboto'}, slides: [{title: 'Steps', list: [{text: items[0]}, {text: items[1], start: 7}, {text: items[2]}], numbering: 'numbers'}]}, {bodyText: 'native'});
   assert.equal(named(restarted.entries, 'OPF native body ').length, 0, 'a restarted entry is not one native sequence');
   assert.ok(restarted.diagnostics.some(item => item.code === 'native-body-fallback' && item.reason === 'unsupported-list'));
 }

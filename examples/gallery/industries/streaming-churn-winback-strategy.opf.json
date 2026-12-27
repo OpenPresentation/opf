@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The situation",
               "description": "The figures so far."
@@ -148,7 +148,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Urgent and simple",
             "Urgent and complex",
             "Routine and simple",
@@ -169,7 +169,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -178,7 +178,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -187,7 +187,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",
@@ -218,7 +218,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The site proposes",
             "The owner decides",
             "The group reviews"

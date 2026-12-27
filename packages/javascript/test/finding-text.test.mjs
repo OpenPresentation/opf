@@ -37,8 +37,8 @@ describe("schema keywords in plain words", () => {
     assert.equal(organization.message, "`organization` is missing `name`.");
   });
   test("type: what it is and what to write", () => {
-    const list = said({ slides: [{ items: "One" }] }, "type");
-    assert.equal(list.message, "`items` should be a list, but it is text (`One`).");
+    const list = said({ slides: [{ list: "One" }] }, "type");
+    assert.equal(list.message, "`list` should be a list, but it is text (`One`).");
     assert.equal(list.next, 'write ["One"].');
     const union = said({ slides: [{ title: 42 }] }, "oneOf");
     assert.match(union.message, /^`title` should be text or a list, but it is a number \(`42`\)\.$/);
@@ -247,7 +247,7 @@ describe("patch fixes of schema findings", () => {
     assert.deepEqual(move.patch.map((operation) => operation.op), ["add", "move"]);
   });
   test("type: wrap a string in a list, write a number as text", () => {
-    assert.deepEqual(fixes({ slides: [{ items: "One" }] }, "type")[0].patch, [{ op: "replace", path: "/slides/0/items", value: ["One"] }]);
+    assert.deepEqual(fixes({ slides: [{ list: "One" }] }, "type")[0].patch, [{ op: "replace", path: "/slides/0/list", value: ["One"] }]);
     const number = schemaFindings({ slides: [{ title: "a", id: 42 }] }).find((found) => found.validation.keyword === "type");
     assert.equal(schemaFindings({ slides: [{ title: 42 }] })[0].fixes[0].title, "Convert to string");
     assert.equal(number.fixes[0].title, "Convert to string");

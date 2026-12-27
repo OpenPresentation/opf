@@ -175,7 +175,7 @@ const textOptionUnsupportedPayload: RuleText = (finding) => {
   const spacing = field === "lineHeight" || field === "paragraphSpacing";
   return {
     message: `${code(field)} only applies to ${spacing ? "text" : "text and lists"}; this block is ${type ? kindPhrase(type) : "not text"}.`,
-    next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `items`"}.`,
+    next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `list`"}.`,
   };
 };
 

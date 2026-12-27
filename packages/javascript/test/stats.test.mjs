@@ -139,7 +139,7 @@ describe("stats: structure", () => {
 
   test("counts payload kinds across roots, blocks, cells and groups", () => {
     assert.deepEqual(result.payloads, {
-      text: 2, items: 0, bullets: 1, quote: 1, metric: 1, code: 1, timeline: 1, diagram: 0, chart: 2, table: 2, image: 4, video: 1, views: 0, embed: 0,
+      text: 2, list: 0, bullets: 1, quote: 1, metric: 1, code: 1, timeline: 1, diagram: 0, chart: 2, table: 2, image: 4, video: 1, views: 0, embed: 0,
       blocks: 9, cells: 0, groups: 1, maxDepth: 2,
     });
     // OPF 0.35: the root blocks of a slide placed in the cells of its grid.
@@ -173,7 +173,7 @@ describe("stats: words, notes, speaking time", () => {
   });
 
   test("a table counts its cells, a timeline its events, a list item its description", () => {
-    const result = stats({ slides: [{ table: { columns: ["A b", "C"], rows: [["d e", 5]] }, timeline: [{ when: "Q1", what: "Start now", description: "More text" }], items: [{ text: "List item", description: "its detail" }] }] });
+    const result = stats({ slides: [{ table: { columns: ["A b", "C"], rows: [["d e", 5]] }, timeline: [{ when: "Q1", what: "Start now", description: "More text" }], list: [{ text: "List item", description: "its detail" }] }] });
     // columns 3 ("A b", "C" is one) + row 3 ("d e", 5) + timeline 5 (Q1, Start now, More text) + item 4 (List item, its detail)
     assert.equal(result.words.content, 3 + 3 + 5 + 4);
   });

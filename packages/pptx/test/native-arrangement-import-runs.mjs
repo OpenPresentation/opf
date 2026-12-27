@@ -6,9 +6,9 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 
 const words = ['Plan work', 'Build well', 'Test parts', 'Ship users', 'Learn use', 'Improve next', 'Review cycle', 'Start again'];
 const roundTrip = async (layout, items) => {
-  const bytes = await toPptx({design: {background: 'light1'}, slides: [{layout, title: 'Steps', items}]}, {smartArt: 'shapes'});
+  const bytes = await toPptx({design: {background: 'light1'}, slides: [{layout, title: 'Steps', list: items}]}, {smartArt: 'shapes'});
   const imported = await fromPptx(bytes);
-  return imported.slides[0].items ?? imported.slides[0].blocks?.find(block => block.items)?.items;
+  return imported.slides[0].list ?? imported.slides[0].blocks?.find(block => block.list)?.list;
 };
 for (const layout of ['process', 'chevrons']) {
   for (const count of [6, 8]) {

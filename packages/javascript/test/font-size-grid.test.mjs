@@ -174,7 +174,7 @@ test('composed slides: every font size in the example corpus is on the grid, at 
 });
 
 test('composed slides: the floor survives snapping at an odd scale',()=>{
-  const slide={title:'A title '.repeat(9),subtitle:'Subtitle '.repeat(12),blocks:[{text:sentence(random(5),80)},{items:[sentence(random(6),9),sentence(random(7),9)]}]};
+  const slide={title:'A title '.repeat(9),subtitle:'Subtitle '.repeat(12),blocks:[{text:sentence(random(5),80)},{list:[sentence(random(6),9),sentence(random(7),9)]}]};
   const canvas={width:1280,height:700},scale=700/720,floor=18*scale;
   const composed=composeSlide({...slide,composition:{minFontSizePx:18}},canvas);
   const sizes=composed.items.flatMap(item=>item.text?fontSizes(item.text):[]);

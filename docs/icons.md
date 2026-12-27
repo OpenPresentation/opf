@@ -7,7 +7,7 @@ author gave one. OPF never invents an icon.
 ```json
 {
   "title": "What is new in the 5.0 release",
-  "items": [
+  "list": [
     { "text": "Offline mode", "description": "Keep working without a connection.", "icon": "lucide:wifi-off" },
     { "text": "Shared workspaces", "description": "One place for a team's files.", "icon": "lucide:users" }
   ]
@@ -18,7 +18,7 @@ author gave one. OPF never invents an icon.
 
 | Field | Drawn |
 | --- | --- |
-| `items[].icon` (a `ListItem` object) | On a chip in the marker column, in place of the bullet, centered on the entry's first line. Every entry of the list keeps the column, so the texts start at one edge; an entry without an icon keeps its bullet there, centered in the column (LH-174), unless `design.list.bullet` is `none`. First-level entries of an unnumbered list only; in a nested list (RR-105) the first-level entries draw their chips and a nested entry keeps its bullet, under its entry's text, with a nested list's 1.1 em hanging indent. A ruled list (`listStyle: "rows"`) sets the chips at the start of its labels. A short list that is the whole body draws as icon cards (below), numbered or not. |
+| `list[].icon` (a `ListItem` object) | On a chip in the marker column, in place of the bullet, centered on the entry's first line. Every entry of the list keeps the column, so the texts start at one edge; an entry without an icon keeps its bullet there, centered in the column (LH-174), unless `design.list.bullet` is `none`. First-level entries of an unnumbered list only; in a nested list (RR-105) the first-level entries draw their chips and a nested entry keeps its bullet, under its entry's text, with a nested list's 1.1 em hanging indent. A ruled list (`listStyle: "rows"`) sets the chips at the start of its labels. A short list that is the whole body draws as icon cards (below), numbered or not. |
 | `metric.icon` | On a chip above the metric, at its alignment (centered, or at the start of a start-aligned metric). |
 | `icon` on a group (a block with `blocks`) | On a chip at the top start edge of the group, above its heading (its eyebrow), inside a group drawn on a card. A person drawn as a portrait card (LH-132) draws no chip; the icon is reported `icon-dropped`. |
 | `icon` on a slide (FR-16) | The slide's mark, **without a chip** unless its icon's `chip` sets a `shape` (FR-12: then a one-color mark sits on that chip as a group's icon does, the fields its look leaves out from `design.icon`; without a `shape`, only the mark's own look applies: `icon: { "name": "lucide:compass", "color": "accent2", "size": 64 }` colors and sizes the glyph, and its `color` wins over its chip's), at the top of its heading group (above the tag, the title or the subtitle, whichever comes first), at the side the title is aligned to, in a box 48 reference px high (`HEADING_MARK_SIZE`, scaled with the slide; the mark's `icon.size` sets it). Its foot stands three quarters of a gap (18 reference px at the default gap) above the cap height of the next heading, so a large title stands as far under it as a tag. A one-color mark is drawn in the primary color (the text color where the primary is under 3:1 on the background); a multicolor SVG in its own colors, as wide as its aspect ratio gives (at most 4 times its height). It can be the organization's logo: `var:organization.logo.icon` (or another shape, or `var:organization.<id>.logo.icon`) draws that logo's SVG, its `onLight` or `onDark` file chosen for the slide's background, and the PowerPoint export tags the mark with the reference; a raster logo is not a mark (`opf/icon-invalid`). The mark moves with the heading group (a cover's centered headings, a title beside the body) and takes its room from the body; it is not a guarded rule, so it is always drawn. A slide with no tag, title or subtitle draws none and reports `icon-dropped`. A slide split onto continuation slides repeats it, as it repeats the title. |
@@ -94,7 +94,7 @@ Short paragraphs without icons draw as tiles (LH-162, see [Dynamic composition](
     "brand-mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\"><path d=\"M24 6 40 15v18L24 42 8 33V15z\"/><path d=\"M16 24l6 6 11-12\"/></svg>",
     "partner": "asset:partner-badge"
   },
-  "slides": [{ "title": "Our commitments", "items": [{ "text": "Certified partners", "icon": "brand-mark" }] }]
+  "slides": [{ "title": "Our commitments", "list": [{ "text": "Certified partners", "icon": "brand-mark" }] }]
 }
 ```
 
@@ -138,7 +138,7 @@ draws one again only by setting `shape`. At one level the icon's `color` wins ov
 
 ```json
 { "design": { "icon": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
-  "items": [{ "text": "Tool library", "icon": "lucide:wrench" }, { "text": "Seed swap", "icon": { "name": "lucide:sprout", "chip": { "fill": "accent2" } } }] }
+  "list": [{ "text": "Tool library", "icon": "lucide:wrench" }, { "text": "Seed swap", "icon": { "name": "lucide:sprout", "chip": { "fill": "accent2" } } }] }
 ```
 
 `design.icon` (on the slide, the layout record, the deck or the theme, field by field in that order) is the default look of every icon

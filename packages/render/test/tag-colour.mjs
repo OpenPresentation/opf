@@ -9,7 +9,7 @@ const fills = (svg, path) => [...svg.matchAll(/<text\b([^>]*)>/g)]
   .map(attrs => /(?:^|\s)fill="([^"]*)"/.exec(attrs)?.[1]);
 const one = set => { assert.equal(new Set(set).size, 1, `one fill: ${set}`); return set[0]; };
 
-const slide = {id: 'intro', layout: 'title-slide', tag: 'Pitch Intro', title: 'New category, clear wedge', subtitle: 'Why now', items: ['Problem worth solving']};
+const slide = {id: 'intro', layout: 'title-slide', tag: 'Pitch Intro', title: 'New category, clear wedge', subtitle: 'Why now', list: ['Problem worth solving']};
 const white = {type: 'solid', color: '#FFFFFF'};
 const cases = [
   // Catalog scheme: accent1 is 36567E, text is dark1 (293038) on a white background (DD-01 values).

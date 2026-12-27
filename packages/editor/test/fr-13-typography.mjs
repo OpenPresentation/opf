@@ -10,7 +10,7 @@ for (const patch of [{fontWeight: 450}, {fontWeight: 1000}, {letterSpacing: 0.6}
 const deck = {
   design: {tag: {fontSize: 15, fontWeight: 500, color: 'textSecondary', letterSpacing: 0, caps: 'none'}},
   slides: [{tag: 'Quarterly review', title: [{text: 'A quiet title', fontWeight: 300}],
-    blocks: [{text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300}, {items: ['North', 'South'], caps: 'small', letterSpacing: 0.08}],
+    blocks: [{text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300}, {list: ['North', 'South'], caps: 'small', letterSpacing: 0.08}],
     shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', fontWeight: 500, caps: 'all', lineHeight: 1.1}]}],
 };
 const editor = createEditorSession(structuredClone(deck), {rejectInvalid: true});

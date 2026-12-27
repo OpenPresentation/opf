@@ -1,5 +1,5 @@
 export function primaryDecks(image,chartFixture,base){
-const listDescription={slides:[{title:'Descriptions remain descriptions',items:[{text:'With a description',description:'about it'},'Unchanged second entry']}]};
+const listDescription={slides:[{title:'Descriptions remain descriptions',list:[{text:'With a description',description:'about it'},'Unchanged second entry']}]};
 const decks={
  'layout-title-auto':{slides:[{title:'Implicit automatic',text:'Untouched implicit body.'},{title:'Explicit automatic',text:'Untouched explicit body.'},{layout:'text',title:[{text:'Rich ',bold:false},'title'],text:'Rich titles remain authored line shapes.'}]},
  'layout-media-regions':{slides:[{layout:'image-beside',title:'Picture region',blocks:[{text:'Native picture notes.'},{image}]},{layout:'chart-beside',title:'Chart region',blocks:[{chart:{type:'bar',data:{columns:['Quarter','Value'],rows:[['Q1',1],['Q2',2]]}}},{text:'Native chart notes.'}]},{layout:'table',title:'Table region',table:{columns:['A','B'],rows:[[1,2],[3,4]]}}]},

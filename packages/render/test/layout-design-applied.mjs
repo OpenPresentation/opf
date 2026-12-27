@@ -71,7 +71,7 @@ assert.equal(aspect(imageDeck({ image: { fit: 'contain' } }, { design: { image: 
 assert.equal(aspect(imageDeck({})), 'xMidYMid slice', 'engine default cover');
 
 // listBullet: the layout's picture bullets draw the organization's icon logo (RR-71); since OPF 0.38 they beat the deck's character.
-const listDeck = (design, deckDesign = {}) => ({ ...deckOf(layout(design, [{ type: 'title' }, { type: 'list' }]), { text: undefined, items: ['One', 'Two'] }, deckDesign), organization: { id: 'acme', name: 'Acme', logo: { icon: wide } } });
+const listDeck = (design, deckDesign = {}) => ({ ...deckOf(layout(design, [{ type: 'title' }, { type: 'list' }]), { text: undefined, list: ['One', 'Two'] }, deckDesign), organization: { id: 'acme', name: 'Acme', logo: { icon: wide } } });
 const bullets = (deck) => [...toSvg(deck, 1, { trace: true }).matchAll(/<image\b[^>]*>/g)].length;
 assert.equal(bullets(listDeck({ list: { bullet: 'image' } })), 2, 'layout picture bullets');
 assert.equal(bullets(listDeck({ list: { bullet: 'image' } }, { list: { bullet: 'character' } })), 2, 'layout image over deck character');

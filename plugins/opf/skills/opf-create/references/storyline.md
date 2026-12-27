@@ -34,7 +34,7 @@ A slide carries one message. Pick the structure from the content, not from habit
 
 | The content is | Use |
 | --- | --- |
-| Parallel entries with details (principles, workstreams, risks) | layout `pillars`, or labeled `items` (`text` plus `description`) |
+| Parallel entries with details (principles, workstreams, risks) | layout `pillars`, or a labeled `list` (`text` plus `description`) |
 | Figures that sit in a sentence | layout `metrics`, one `metric` block per figure |
 | Options compared on the same criteria | layout `comparison` (two options) or a `table` (more, or more criteria) |
 | A sequence of steps or dates | layout `process` or `timeline`, with a `timeline` payload |
@@ -42,16 +42,16 @@ A slide carries one message. Pick the structure from the content, not from habit
 | One message that should stand alone | layout `statement` |
 | Someone else's words | layout `quote`, with `attribution` |
 
-A figure in a paragraph is a missed `metric`; three parallel sentences with a bold lead-in are `items` with a `description`; a sentence with "first, second, third" is a numbered list or a `process`. If a slide needs two of these, it is two slides.
+A figure in a paragraph is a missed `metric`; three parallel sentences with a bold lead-in are a `list` with a `description`; a sentence with "first, second, third" is a numbered list or a `process`. If a slide needs two of these, it is two slides.
 
 ```json
 {
   "slides": [
     {"id": "pillars", "layout": "pillars", "title": "Three workstreams carry the rollout",
      "blocks": [
-       {"items": [{"text": "People", "description": "One champion per region."}]},
-       {"items": [{"text": "Process", "description": "Setup moves into the product."}]},
-       {"items": [{"text": "Platform", "description": "Two legacy tools retire."}]}
+       {"list": [{"text": "People", "description": "One champion per region."}]},
+       {"list": [{"text": "Process", "description": "Setup moves into the product."}]},
+       {"list": [{"text": "Platform", "description": "Two legacy tools retire."}]}
      ]},
     {"id": "metrics", "layout": "metrics", "title": "The pilot shortened onboarding",
      "blocks": [
@@ -60,8 +60,8 @@ A figure in a paragraph is a missed `metric`; three parallel sentences with a bo
      ]},
     {"id": "comparison", "layout": "comparison", "title": "Build fits our process; buy ships sooner",
      "blocks": [
-       {"items": [{"text": "Build", "description": "Fits our process; takes longer."}]},
-       {"items": [{"text": "Buy", "description": "Ships sooner; fits less well."}]}
+       {"list": [{"text": "Build", "description": "Fits our process; takes longer."}]},
+       {"list": [{"text": "Buy", "description": "Ships sooner; fits less well."}]}
      ]},
     {"id": "process", "layout": "process", "title": "A new customer reaches value in three steps",
      "timeline": [{"when": "1", "what": "Sign up"}, {"when": "2", "what": "Connect data"}, {"when": "3", "what": "First report"}]},

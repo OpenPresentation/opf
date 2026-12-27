@@ -14,7 +14,7 @@ const deck = {
     composition: { mode: 'row' },
     blocks: [
       { id: `s${index + 1}-a`, text: `First block on slide ${index + 1}` },
-      { id: `s${index + 1}-b`, items: ['One point', 'Another point'] },
+      { id: `s${index + 1}-b`, list: ['One point', 'Another point'] },
       { id: `s${index + 1}-c`, metric: { value: index + 1, label: 'Slide number' } },
     ],
   })),

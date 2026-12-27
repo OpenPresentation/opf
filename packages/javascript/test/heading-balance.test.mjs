@@ -82,7 +82,7 @@ test('a title that does not fit keeps its greedy wrap at the floor', () => {
 
 test('the three-line heading of auto 19 never shrinks to balance', () => {
   const title = 'The next rollout should preserve clear ownership while giving support time to resolve the remaining access dependencies';
-  const result = composeSlide({ title, subtitle: 'A measured expansion creates enough variation to test the process.', items: ['Close the remaining access blockers'] }, { layout: layouts.list });
+  const result = composeSlide({ title, subtitle: 'A measured expansion creates enough variation to test the process.', list: ['Close the remaining access blockers'] }, { layout: layouts.list });
   const item = result.items.find((entry) => entry.field === 'title');
   // The greedy fit of the same box and the same estimate: the balanced title keeps its size and its three lines.
   const plain = fitText(title, { ...item.box, height: 720 * 0.26 }, 54, 16, measureText);

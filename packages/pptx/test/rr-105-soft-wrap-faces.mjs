@@ -10,7 +10,7 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
 const title = 'Quarterly results show steady growth in every region we serve';
 async function tier(face) {
-  const deck = {design: {fontScheme: {major: face, minor: face}}, slides: [{title, items: ['One', 'Two']}]};
+  const deck = {design: {fontScheme: {major: face, minor: face}}, slides: [{title, list: ['One', 'Two']}]};
   await fonts.ensure(deck);
   const bytes = new Uint8Array(await toPptx(deck, {fonts}));
   const shapes = [...strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']).matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape)

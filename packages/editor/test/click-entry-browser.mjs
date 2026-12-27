@@ -85,7 +85,7 @@ const deck = {design, slides: [
   {title: 'Quarterly review of everything', subtitle: wrapped},
   {title: 'Centered heading here', subtitle: 'Short', design: {title: { align: 'center' }}},
   {title: 'Right aligned heading', design: {title: { align: 'end' }}},
-  {title: 'Bullets', items: [bullet, 'Second bullet']},
+  {title: 'Bullets', list: [bullet, 'Second bullet']},
   {title: 'Rich', text: [{text: 'Hello ', bold: true}, {text: 'world again', underline: true}]},
   {title: 'CRLF', text: 'line one\r\nline two\r\n\r\nline four  spaced'},
   {title: 'Media', composition: {mode: 'grid', columns: 2}, blocks: [
@@ -191,7 +191,7 @@ try {
   await slide(3);
   for (const [needle, k] of [['This', 1], ['across', 2], ['reach', 0], ['third', 2]]) {
     for (const side of ['left', 'right']) {
-      await pressAt('slides.3.items.0', needle, k, side);
+      await pressAt('slides.3.list.0', needle, k, side);
       await discard();
     }
   }
@@ -453,8 +453,8 @@ try {
   await mount();
   await slide(0);
   {
-    const selected = await page.evaluate(() => cv.reveal('slides.3.items.1'));
-    assert.match(selected, /^slides.3.items/, 'a list item selects its list');
+    const selected = await page.evaluate(() => cv.reveal('slides.3.list.1'));
+    assert.match(selected, /^slides.3.list/, 'a list item selects its list');
     assert.equal(await page.evaluate(() => cv.slideIndex), 3, 'reveal shows the slide');
     assert.ok(await target(selected).evaluate((node) => node.hasAttribute('data-canvas-selected')));
     assert.equal(await page.evaluate(() => cv.reveal('slides.0.notes')), null, 'notes are not on the canvas');

@@ -208,7 +208,7 @@ export function slideFocusSources(slide: unknown): FocusSource[] {
   const visit = (payload: unknown, depth: number): void => {
     if (!record(payload) || depth > 8) return;
     if (payload.text !== undefined) push(plainText(payload.text), 'text');
-    for (const key of ['items', 'bullets']) if (payload[key] !== undefined) entries(payload[key], lists++, 0);
+    for (const key of ['list', 'bullets']) if (payload[key] !== undefined) entries(payload[key], lists++, 0);
     if (payload.quote !== undefined) push(plainText(record(payload.quote) ? payload.quote.text : payload.quote), 'quote');
     if (record(payload.chart) && typeof payload.chart.alt === 'string') push(payload.chart.alt, 'alt');
     if (Array.isArray(payload.blocks)) for (const block of payload.blocks) visit(block, depth + 1);

@@ -15,7 +15,7 @@ export const CAPTION_POSITIONS = Object.freeze(["below", "above"]);
 export const CAPTION_ALIGNMENTS = Object.freeze(["start", "center", "end"]);
 export const CAPTIONABLE_FIELDS = Object.freeze(["image", "chart", "table", "video", "views", "embed", "diagram"]);
 // Fields whose runs can carry a marker: the slide heading group (FA-10) plus text, quote text, bullets and items.
-const TEXT_FIELDS = ["title", "subtitle", "tag", "text", "bullets", "items"];
+const TEXT_FIELDS = ["title", "subtitle", "tag", "text", "bullets", "list"];
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const clone = (value) => structuredClone(value);
@@ -189,7 +189,7 @@ function withoutCite(run, id) {
 }
 const simplifyRun = (run) => Object.keys(run).length === 1 && typeof run.text === "string" ? run.text : run;
 
-/** The run at `runPath` (`slides.0.text.2`, `slides.0.blocks.1.items.0.text.1`): its run array path, index and value. */
+/** The run at `runPath` (`slides.0.text.2`, `slides.0.blocks.1.list.0.text.1`): its run array path, index and value. */
 export function runAt(presentation, runPath) {
   let parts;
   try { parts = splitOpfPath(runPath); } catch { throw fail("invalid-path", `Invalid run path ${JSON.stringify(runPath)}.`); }

@@ -147,7 +147,7 @@
       "title": "Three workstreams",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Simpler process",
               "description": "Fewer handoffs between request and answer.",
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Fewer tools",
               "description": "One queue replaces five trackers.",
@@ -165,7 +165,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Coached teams",
               "description": "Help on site for six weeks.",

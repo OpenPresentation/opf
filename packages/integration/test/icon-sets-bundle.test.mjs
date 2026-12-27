@@ -29,7 +29,7 @@ const partOf = async (set, name) => {
 	assert.ok(at >= 0, `${set}:${name}`);
 	return `${set}/part-${Math.floor(at / 32)}.json`;
 };
-const deck = () => ({ name: "Icons", slides: [{ title: "Checks", items: [{ text: "Shipped", icon: "lucide:check" }, { text: "Launched", icon: "tabler:rocket" }] }] });
+const deck = () => ({ name: "Icons", slides: [{ title: "Checks", list: [{ text: "Shipped", icon: "lucide:check" }, { text: "Launched", icon: "tabler:rocket" }] }] });
 const svg = (result) => result.files.map((file) => new TextDecoder().decode(file.bytes));
 // The drawing without the embedded faces, which a fresh process may list in another order.
 const drawing = (svgs) => svgs.map((text) => text.replace(/<style>[\s\S]*?<\/style>/g, ""));
@@ -110,12 +110,12 @@ test("the Node API draws gallery icons with no setup, as a deck that embeds them
 	assert.deepEqual(Object.keys(embedded.catalogs.default.iconSets.lucide.icons), ["check"]);
 	assert.deepEqual(svg(await opf.convert(embedded, { format: "svg", catalogs: [gallery] })), svg(defaults), "the same drawing as the embedded icons");
 	const plain = deck();
-	for (const item of plain.slides[0].items) delete item.icon;
+	for (const item of plain.slides[0].list) delete item.icon;
 	assert.notDeepEqual(svg(defaults), svg(await opf.convert(plain, { format: "svg" })), "the icons are drawn");
 	// The core registry already holds both icons, so a second catalog reads at most each set's index and nothing else.
 	const allowed = ["lucide.json", "tabler.json", await partOf("lucide", "check"), await partOf("tabler", "rocket")];
 	assert.ok(read.every((file) => allowed.includes(file)), read.join(", "));
-	const typo = { slides: [{ title: "x", items: [{ text: "a", icon: "lucide:chek" }] }] };
+	const typo = { slides: [{ title: "x", list: [{ text: "a", icon: "lucide:chek" }] }] };
 	const unknown = opf.validate(typo).findings.filter((finding) => finding.ruleId === "opf/icon-unknown");
 	assert.equal(unknown.length, 1);
 	assert.equal(unknown[0].message, "The icon set lucide has no icon chek.", "the finding text of 0.33");
@@ -161,7 +161,7 @@ for (const format of ["esm", "cjs"])
 		// The unbundled Node API in a fresh process too: the same faces load in the same order.
 		const unbundled = (await runServer(path.resolve(packageRoot, "..", "javascript", "dist", "index.js"), packageRoot)).svg;
 		const plain = deck();
-		for (const item of plain.slides[0].items) delete item.icon;
+		for (const item of plain.slides[0].list) delete item.icon;
 		const server = await bundle(
 			`import { gallery } from "@openpresentation/gallery";\nimport { galleryIconSets } from "@openpresentation/gallery/icon-sets";\nimport { convert, ensureIcons, validate } from "@openpresentation/opf";\nexport const catalogs = [gallery, galleryIconSets()];\nexport { convert, ensureIcons, validate };`,
 			{ format },
@@ -257,7 +257,7 @@ export { ensureIcons, iconsPending, resolveIcon, validate };`);
 	const files = host();
 	const catalogs = bundled.sets(files.fetcher);
 	// Icons no earlier test loaded: every copy of core in a process shares what ensureIcons loaded.
-	const fresh = { slides: [{ title: "x", items: [{ text: "a", icon: "lucide:badge-check" }, { text: "b", icon: "tabler:bolt" }] }] };
+	const fresh = { slides: [{ title: "x", list: [{ text: "a", icon: "lucide:badge-check" }, { text: "b", icon: "tabler:bolt" }] }] };
 	await bundled.ensureIcons(fresh, { catalogs });
 	assert.deepEqual(files.fetched.sort(), ["lucide.json", await partOf("lucide", "badge-check"), "tabler.json", await partOf("tabler", "bolt")].sort());
 	assert.equal(bundled.resolveIcon(fresh, "lucide:badge-check", { catalogs }).ok, true);
@@ -267,7 +267,7 @@ export { ensureIcons, iconsPending, resolveIcon, validate };`);
 	// Where nothing can be read the set icon is a finding that says why, and it is settled: nothing is pending, nothing is asked again.
 	const nothing = host({ serve: () => false });
 	const lost = bundled.sets(nothing.fetcher);
-	const other = { slides: [{ title: "x", items: [{ text: "a", icon: "lucide:anchor" }, { text: "b", icon: "tabler:bell" }] }] };
+	const other = { slides: [{ title: "x", list: [{ text: "a", icon: "lucide:anchor" }, { text: "b", icon: "tabler:bell" }] }] };
 	assert.deepEqual(await bundled.ensureIcons(other, { catalogs: lost }), { sets: [], sources: [] }, "nothing loaded, and no rejection");
 	assert.deepEqual(bundled.iconsPending(other, { catalogs: lost }), { sets: [], sources: [] });
 	const findings = bundled.validate(other, { catalogs: lost }).findings.filter((finding) => finding.ruleId === "opf/icon-unknown");
@@ -303,7 +303,7 @@ export { ensureIcons, resolveIcon };`);
 	assert.ok(server.iconInputs.some((input) => input.endsWith("lucide.icons.json")) && server.iconInputs.length === 1, server.iconInputs.join(", "));
 	const host = await load(server.files, path.join(tmpdir(), "opf-icon-bundle-whole"));
 	assert.deepEqual(Object.keys(host.catalogs[1].iconSets), ["lucide"]);
-	const one = { slides: [{ title: "x", items: [{ text: "a", icon: "lucide:sailboat" }] }] };
+	const one = { slides: [{ title: "x", list: [{ text: "a", icon: "lucide:sailboat" }] }] };
 	await host.ensureIcons(one, { catalogs: host.catalogs });
 	assert.equal(host.resolveIcon(one, "lucide:sailboat", { catalogs: host.catalogs }).ok, true);
 	assert.throws(() => galleryIconSets({ lucide: {} }), /pass the whole-set file @openpresentation\/gallery\/icons\/lucide\.icons\.json/);

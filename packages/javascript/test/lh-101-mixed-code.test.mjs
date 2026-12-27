@@ -51,5 +51,5 @@ test('a measurement failure during a growth trial propagates instead of hiding t
 test('recompose:false keeps plain-row geometry while fill:false independently disables code growth',()=>{
  const o=options('ltr'),plain=composeSlide(fixtures[0].slide,o),fixed=composeSlide(fixtures[0].slide,{...o,recompose:false}),off=composeSlide(fixtures[0].slide,{...o,recompose:false,fill:false});
  assert.equal(body(fixed).fit.fontSize,32);assert.equal(body(off).fit.fontSize,22);
- for(const key of['items','flows','composition','contentBox','titleRule'])assert.deepEqual(fixed[key],plain[key],key+' is not recomposed');
+ for(const key of['list','flows','composition','contentBox','titleRule'])assert.deepEqual(fixed[key],plain[key],key+' is not recomposed');
 });

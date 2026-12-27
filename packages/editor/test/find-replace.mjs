@@ -26,7 +26,7 @@ const deck = () => ({
     {
       id: "two", title: "Numbers",
       blocks: [
-        { items: ["Acme revenue", { text: "Cost of Acme", level: 1 }, [{ text: "Acme ", bold: true }, "profit"]] },
+        { list: ["Acme revenue", { text: "Cost of Acme", level: 1 }, [{ text: "Acme ", bold: true }, "profit"]] },
         { quote: { text: "Acme is great", attribution: "A fan of Acme", source: "Acme Weekly" } },
         { metric: { value: 98, label: "Acme retention", unit: "%", delta: "+2" } },
         { timeline: [{ when: "2025", what: "Acme founded" }, { when: "2026", what: "Series A" }] },
@@ -36,7 +36,7 @@ const deck = () => ({
         { code: { source: "const acme = 1;", language: "javascript" } },
       ],
     },
-    { id: "three", title: "Left and right", blocks: [{ region: 'start', text: "Acme left" }, { region: 'end', items: ["Acme right"] }], design: { header: { start: { text: "Acme header" } } } },
+    { id: "three", title: "Left and right", blocks: [{ region: 'start', text: "Acme left" }, { region: 'end', list: ["Acme right"] }], design: { header: { start: { text: "Acme header" } } } },
   ],
 });
 const session = () => createEditorSession(deck(), { rejectInvalid: true });
@@ -59,7 +59,7 @@ const session = () => createEditorSession(deck(), { rejectInvalid: true });
   for (const field of fields) assert.equal(typeof field.pointer, "string");
   // Paths are the dotted paths the canvas traces.
   assert.ok(fields.some((field) => field.path === "slides.2.blocks.0.text"));
-  assert.ok(fields.some((field) => field.path === "slides.1.blocks.0.items.1.text"));
+  assert.ok(fields.some((field) => field.path === "slides.1.blocks.0.list.1.text"));
   assert.ok(fields.some((field) => field.path === "slides.1.blocks.4.table.rows.1.0.value"));
 }
 
@@ -144,8 +144,8 @@ const session = () => createEditorSession(deck(), { rejectInvalid: true });
   assert.deepEqual(after.slides[0].text, [{ text: "Globex ", bold: true }, { text: "is the best", italic: true }, " place to work"], "formatting survives");
   assert.equal(after.design.footer.center.text, "Globex confidential");
   assert.equal(after.slides[1].blocks[1].quote.attribution, "A fan of Globex");
-  assert.equal(after.slides[1].blocks[0].items[1].level, 1, "list levels survive");
-  assert.equal(after.slides[1].blocks[0].items[1].text, "Cost of Globex");
+  assert.equal(after.slides[1].blocks[0].list[1].level, 1, "list levels survive");
+  assert.equal(after.slides[1].blocks[0].list[1].text, "Cost of Globex");
   assert.equal(after.slides[1].blocks[4].table.rows[1][0].value, "Globex south");
   assert.equal(after.slides[1].blocks[4].table.rows[1][0].colSpan, 1);
   assert.equal(after.slides[1].blocks[5].chart.data.columns[1], "Globex revenue");

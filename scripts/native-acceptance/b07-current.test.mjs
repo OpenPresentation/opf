@@ -17,25 +17,27 @@ const validate=ajv.compile(JSON.parse(fs.readFileSync(new URL('../../spec/schema
 const json=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const owned=fn=>{const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'opf-b07-current-')));try{return fn(root);}finally{assert.ok(path.basename(root).startsWith('opf-b07-current-'));fs.rmSync(root,{recursive:true,force:true});}};
 
-test('five closed sources retain historical pins, typed three-path projection and case10 exact bytes',()=>{
+// The original documents' names (before OPF 0.39: `items`, and `arabic` numbering), to compare a projection with its source.
+const historicalNames=document=>JSON.parse(JSON.stringify(document).replaceAll('"list":[','"items":[').replaceAll('"numbering":"numbers"','"numbering":"arabic"'));
+test('five closed sources retain historical pins, typed three-path projection and case10 list names',()=>{
   const sources=readB07Sources();assert.equal(sources.length,5);assert.deepEqual(sources.map(source=>source.id),[...B07_CASES.map(pin=>pin.id),B07_NATIVE_BODY_ID]);
   assert.deepEqual(B07_CASES.map(pin=>pin.projection),['/slides/0/items/0/1/lang','/slides/0/items/0/0/lang','/slides/0/items/0/0/lang',null]);
   for(const source of sources.slice(0,4)){
     assert.equal(digest(source.originalBytes),source.pin.sha256);assert.equal(digest(source.currentBytes),source.pin.currentSha256);
     assert.equal(source.original.language,'ar-SA');assert.equal(source.document.language,'ar-SA');assert.equal(source.document.slides.length,1);
-    if(source.pin.run===null){assert.deepEqual(source.currentBytes,source.originalBytes);assert.deepEqual(source.document,source.original);}
+    if(source.pin.run===null)assert.deepEqual(historicalNames(source.document),source.original);
     else{
-      const inverse=structuredClone(source.document),run=inverse.slides[0].items[0][source.pin.run];
+      const inverse=historicalNames(source.document),run=inverse.slides[0].items[0][source.pin.run];
       assert.equal(run.language,'ar-SA');assert.equal(Object.hasOwn(run,'lang'),false);const tag=run.language;delete run.language;run.lang=tag;
       assert.deepEqual(inverse,source.original,'Every field except the one typed key stays identical');
-      assert.equal(source.document.slides[0].numbering,'arabic','Original marker carrier remains');
+      assert.equal(source.document.slides[0].numbering,'numbers','Original marker carrier remains');
       const originalRun=source.original.slides[0].items[0][source.pin.run];
       assert.deepEqual(Buffer.from(run.text,'utf16le'),Buffer.from(originalRun.text,'utf16le'));
     }
   }
-  assert.equal(sources[0].document.slides[0].items[0][0],'البند: ');
-  assert.equal(sources[2].document.slides[0].items[0][0].text,'Item 1: Customers told us onboarding took too long, so we rebuilt it around the customer journey.');
-  assert.deepEqual(sources[3].document.slides[0].blocks[2].items,['Item ١: Arabic-Indic number','Item ۱: Persian number']);
+  assert.equal(sources[0].document.slides[0].list[0][0],'البند: ');
+  assert.equal(sources[2].document.slides[0].list[0][0].text,'Item 1: Customers told us onboarding took too long, so we rebuilt it around the customer journey.');
+  assert.deepEqual(sources[3].document.slides[0].blocks[2].list,['Item ١: Arabic-Indic number','Item ۱: Persian number']);
   assert.ok(b07SourceSummary().every(row=>row.nativeAcceptance===false&&row.registryAcceptance===false));
 });
 
@@ -53,12 +55,12 @@ test('source hash, unknown IDs, proofing overrides, hidden characters and foreig
   assert.deepEqual(readB07Sources()[0].originalBytes,source.originalBytes,'No failed projection rewrites the immutable snapshot');
 });
 
-test('current closed schema refuses original05/06/09 lang, accepts typed projection and already-current10',()=>{
+test('current closed schema refuses the original list names and original05/06/09 lang, accepts the typed projection',()=>{
   for(const source of readB07Sources()){
     const current={valid:validate(source.document),findings:structuredClone(validate.errors??[])};assert.equal(current.valid,true,JSON.stringify(current.findings));
     if(!source.pin){assertB07Validation(source,current);continue;}
-    const original={valid:validate(source.original),findings:[]};
-    if(source.pin.run!==null){assert.equal(original.valid,false);assert.ok(validate.errors.some(error=>error.keyword==='additionalProperties'&&error.params.additionalProperty==='lang'));original.findings=[{path:source.pin.projection,message:'legacy authored lang'}];}
+    const original={valid:validate(source.original),findings:[]};assert.equal(original.valid,false);assert.ok(validate.errors.some(error=>error.keyword==='additionalProperties'&&error.params.additionalProperty==='items'));
+    if(source.pin.run!==null){const typed=structuredClone(source.document),run=typed.slides[0].list[0][source.pin.run];run.lang=run.language;delete run.language;assert.equal(validate(typed),false);assert.ok(validate.errors.some(error=>error.keyword==='additionalProperties'&&error.params.additionalProperty==='lang'));original.findings=[{path:source.pin.projection,message:'legacy authored lang'}];}
     assertB07Validation(source,current,original);
     assert.throws(()=>assertB07Validation(source,{valid:false,findings:[]},original),/current authored/u);
     if(source.pin.run!==null){assert.throws(()=>assertB07Validation(source,current,{valid:true,findings:[]}),/historical-schema/u);assert.throws(()=>assertB07Validation(source,current,{valid:false,findings:[{path:'/unrelated'}]}),/typed legacy run/u);}

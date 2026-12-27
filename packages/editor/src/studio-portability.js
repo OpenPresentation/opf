@@ -27,7 +27,7 @@ export function exportStudy(settings, name = "PowerPoint settings") {
     name, language: "en-US", design: { fontScheme: "figtree", footer: { end: { text: "Page {{slide.number}}" } } },
     slides: [
       { title: "Three new farms joined the market", text: "On Saturday we ran the northern route for the first time. The new van delivered 125 boxes before noon." },
-      { title: "The morning route", items: ["Load the van", "Collect from each farm", "Deliver to the market"] },
+      { title: "The morning route", list: ["Load the van", "Collect from each farm", "Deliver to the market"] },
     ],
   }, settings);
 }

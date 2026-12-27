@@ -34,7 +34,7 @@ function slideText(slide: Record<string, unknown>): string {
   const parts: string[] = [plain(slide.title), plain(slide.subtitle), plain(slide.tag)];
   const payload = (node: Record<string, unknown>) => {
     parts.push(plain(node.text));
-    for (const field of ["items", "bullets"] as const) {
+    for (const field of ["list", "bullets"] as const) {
       const list = node[field];
       if (!Array.isArray(list)) continue;
       for (const entry of list) {

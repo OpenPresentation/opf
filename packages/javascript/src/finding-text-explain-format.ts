@@ -20,8 +20,8 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/schema": ex(
     "Change the value to the form the message names (its type, one of the allowed values, or the missing field). The message says which field and what it should be.",
-    { title: "Revenue", items: "Grew 12%" },
-    { title: "Revenue", items: ["Grew 12%"] },
+    { title: "Revenue", list: "Grew 12%" },
+    { title: "Revenue", list: ["Grew 12%"] },
   ),
   "opf/reference-id-duplicate": ex(
     "Give each reference its own id. Runs cite a reference by its id, so two with the same id cannot be told apart.",
@@ -56,16 +56,16 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   "opf/chip-unsupported-payload": ex(
     "Put the icon look on the list, metric or group whose icons it styles, or remove it. A shape's icon has no chip; its color is `icon.color`.",
     { title: "Plan", blocks: [{ text: "Launch in March", icon: { chip: { shape: "roundRect" } } }] },
-    { title: "Plan", blocks: [{ items: ["Launch in March", "Grow in April"], icon: { chip: { shape: "roundRect" } } }] },
+    { title: "Plan", blocks: [{ list: ["Launch in March", "Grow in April"], icon: { chip: { shape: "roundRect" } } }] },
   ),
   "opf/align-unsupported-payload": ex(
     "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
-    { title: "Plan", blocks: [{ items: ["Scope", "Budget"], align: "center" }] },
+    { title: "Plan", blocks: [{ list: ["Scope", "Budget"], align: "center" }] },
     { title: "Plan", blocks: [{ align: "center", blocks: [{ text: "Scope" }, { text: "Budget" }] }] },
   ),
   "opf/run-align-ignored": ex(
     "A run's `align` only aligns its paragraph in the text of a text block, a shape block or an overlay shape. Remove it, or align a table cell with `style.align`.",
-    { title: "Plan", items: [[{ text: "Scope", align: "center" }]] },
+    { title: "Plan", list: [[{ text: "Scope", align: "center" }]] },
     { title: "Plan", blocks: [{ text: [{ text: "Scope", align: "center" }] }] },
   ),
   "opf/run-align-conflict": ex(

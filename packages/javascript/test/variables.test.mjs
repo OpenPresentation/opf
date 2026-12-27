@@ -282,12 +282,12 @@ test('number formats', () => {
 test('image variables supply a string or an Asset object, and list variables splice', () => {
   const doc = {
     variables: {hero: {type: 'image', value: {src: 'https://example.com/a.png', alt: 'A chart'}}, pts: {type: 'list', value: ['x', 'y']}, none: {type: 'list', value: []}},
-    slides: [{id: 's', image: 'var:hero', bullets: ['first', 'var:pts', 'var:none', 'last'], items: 'var:pts', subtitle: '{{hero}}'}],
+    slides: [{id: 's', image: 'var:hero', bullets: ['first', 'var:pts', 'var:none', 'last'], list: 'var:pts', subtitle: '{{hero}}'}],
   };
   const slide = resolveVariables(doc).presentation.slides[0];
   assert.deepEqual(slide.image, {src: 'https://example.com/a.png', alt: 'A chart'});
   assert.deepEqual(slide.bullets, ['first', 'x', 'y', 'last']);
-  assert.deepEqual(slide.items, ['x', 'y']);
+  assert.deepEqual(slide.list, ['x', 'y']);
   assert.equal(slide.subtitle, 'https://example.com/a.png');
   assert.equal(checked(resolveVariables(doc).presentation).valid, true);
 });

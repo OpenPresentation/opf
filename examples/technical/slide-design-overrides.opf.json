@@ -24,7 +24,7 @@
   "slides": [
     {
       "title": "Deck Defaults",
-      "items": [
+      "list": [
         "Classic theme",
         "Corporate blue color scheme",
         "Left-aligned content"
@@ -39,7 +39,7 @@
           "align": "center"
         }
       },
-      "items": [
+      "list": [
         "Content can opt into card rendering.",
         "Alignment can change per slide."
       ]
@@ -92,7 +92,7 @@
           "bullet": "none"
         }
       },
-      "items": [
+      "list": [
         {
           "text": "Clear scope",
           "description": "Two teams and one workflow keep the pilot focused."

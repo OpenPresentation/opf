@@ -16,7 +16,7 @@ Terms: a **flat key** holds one plain value. An **object** holds sub-keys. A **p
 
 1.5 A part of a part nests: `design.tag.chip`, `numbering.chip`, `icon.chip`.
 
-1.6 Content is never given settings. `text`, `title` and `items` hold content; their settings are keys beside them, with the names a run uses.
+1.6 Content is never given settings. `text`, `title` and `list` hold content; their settings are keys beside them, with the names a run uses.
 
 1.7 A second value of the same kind in one object is named by its role: `color` and `mutedColor`, `gap` and `headingGap`. This is not a prefix in the sense of 1.3.
 

@@ -12,7 +12,7 @@ function words(slide) {
 	const texts = [slide.title, slide.subtitle];
 	for (const block of slide.blocks ?? []) {
 		if (block.text) texts.push(block.text);
-		for (const item of block.items ?? []) texts.push(...(typeof item === "string" ? [item] : [item.text, item.description]));
+		for (const item of block.list ?? []) texts.push(...(typeof item === "string" ? [item] : [item.text, item.description]));
 		if (block.metric) texts.push(String(block.metric.value), block.metric.label, block.metric.description);
 	}
 	return texts.filter(Boolean).join(" ").split(/\s+/u).filter(Boolean).length;

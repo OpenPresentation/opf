@@ -1,6 +1,6 @@
 import type { EditorSession } from "./index.js";
 
-export type NumberingStyleName = "arabic" | "roman-upper" | "roman-lower" | "alpha-upper" | "alpha-lower";
+export type NumberingStyleName = "numbers" | "roman-upper" | "roman-lower" | "alpha-upper" | "alpha-lower";
 export type NumberingSuffixName = "period" | "paren" | "paren-both" | "none";
 /**
  * One list level's numbering with every default applied. FR-12: `color` (a ColorRef) and `chip` (the chip behind the number) as written;
@@ -19,17 +19,17 @@ export declare const MAX_NUMBERING_START: 32767;
 export interface ListPayloadLocation {
   /** The payload that owns the list ("" for a document-level path is not possible; a slide, region or block). */
   payloadPath: string;
-  field: "items" | "bullets";
+  field: "list" | "bullets";
   /** Path of the list array itself. */
   path: string;
   payload: Record<string, unknown>;
   /** The entry index when the path points at or into an entry. */
   entry?: number;
 }
-/** Where a list lives for a path that points at it or into it (`slides.0.items`, `slides.0.items.2`, `slides.0.left.items.1.text`). */
+/** Where a list lives for a path that points at it or into it (`slides.0.list`, `slides.0.list.2`, `slides.0.left.list.1.text`). */
 export declare function listPayloadAt(presentation: unknown, path: string): ListPayloadLocation | undefined;
 
-export interface NumberableList { path: string; payloadPath: string; field: "items" | "bullets"; label: string; count: number; numbered: boolean }
+export interface NumberableList { path: string; payloadPath: string; field: "list" | "bullets"; label: string; count: number; numbered: boolean }
 /** Every list of a slide: path, label, entry count and whether it is numbered. */
 export declare function findNumberableLists(presentation: unknown, slideIndex: number): NumberableList[];
 
@@ -40,7 +40,7 @@ export interface NumberingMarker { index: number; level: number; text: string; v
 export interface NumberingState {
   path: string;
   payloadPath: string;
-  field: "items" | "bullets";
+  field: "list" | "bullets";
   count: number;
   numbered: boolean;
   /** True when the levels differ (an array in the document). */

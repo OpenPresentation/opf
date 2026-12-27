@@ -24,7 +24,7 @@ try {
   // attempt of several (the eight completion rounds; three bursts of typing, each followed by a pause), with 200 ms on CI: one run against 100 ms is a runner's stall
   // away from failing (test/support/task-budget.mjs).
   if (!only || only.test('P-')) {
-    const slides = Array.from({ length: 300 }, (_, index) => ({ title: `Slide ${index + 1} headline`, items: ['One point', 'Another point', 'A third point'], notes: `Speaker notes for slide ${index + 1}.` }));
+    const slides = Array.from({ length: 300 }, (_, index) => ({ title: `Slide ${index + 1} headline`, list: ['One point', 'Another point', 'A third point'], notes: `Speaker notes for slide ${index + 1}.` }));
     const text = JSON.stringify({ name: 'Perf', slides }, null, 2);
     const page = await suite.openPage();
     const kb = suite.driver(page);

@@ -127,7 +127,7 @@
       "title": "Where the gains come from",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Faster answers",
               "description": "Requests answered in days, not weeks.",
@@ -136,7 +136,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Lower cost",
               "description": "Less rework and fewer repeat visits.",
@@ -145,7 +145,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "More trust",
               "description": "People see what happens to their request.",
@@ -161,44 +161,44 @@
       "title": "Four steps to the first result",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Baseline",
               "description": "Two weeks of numbers.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "description": "Two sites, one routine.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Review",
               "description": "Compare with the baseline.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide",
               "description": "Scale, adjust or stop.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

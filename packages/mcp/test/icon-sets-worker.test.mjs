@@ -24,7 +24,7 @@ async function connect(createOpfServer, options) {
 	await client.connect(a);
 	return client;
 }
-const deck = { name: "Icons", language: "en", slides: [{ title: "Why", items: [{ text: "Fast", icon: "lucide:truck" }] }] };
+const deck = { name: "Icons", language: "en", slides: [{ title: "Why", list: [{ text: "Fast", icon: "lucide:truck" }] }] };
 const iconFindings = (result) => result.structuredContent.findings.filter((finding) => /icon/.test(finding.ruleId));
 
 test("in Node, defaultSources() registers the gallery icon sets over the installed files", () => {

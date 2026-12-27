@@ -47,44 +47,44 @@
       "title": "From tree to market stall",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Pick",
               "description": "Stem on, before nine in the morning.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Cool",
               "description": "Into cold water within the hour.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "By hand, into three sizes.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sell",
               "description": "On the stall the same day.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ],
       "notes": "process: the steps read down the slide, each number beside its step."
@@ -216,7 +216,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The cherry",
             "The picking",
             "The tree",
@@ -261,7 +261,7 @@
           }
         },
         {
-          "items": [
+          "list": [
             "Rain in June splits ripe fruit",
             "Covers go up from the first week",
             "Picking stops for a wet morning"

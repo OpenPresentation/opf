@@ -15,7 +15,7 @@
    "title": "M16 Hebrew list, start-aligned (right): wrapped entries reach the right edge",
    "notes": "M16 slide 2. Hebrew list, right to left, wrapped entries. Look at the right edge of the text beside the bullets and the left ends of the wrapped lines.",
    "language": "he",
-   "items": [
+   "list": [
     "צוותי התפעול במרכזים הצפוניים עובדים על קיצור זמני ההמתנה בשערים לפני עונת השיא",
     "אנו מצפים שהזמן הממוצע ירד אל מתחת לעשרים דקות עד סוף הרבעון השלישי של השנה",
     "סקירה שבועית של זמני ההמתנה תקבע אם המסופים הדרומי והמערבי יצטרפו בפברואר"
@@ -24,7 +24,7 @@
   {
    "title": "M16 Arabic list, start-aligned (right)",
    "notes": "M16 slide 3. Arabic list, right to left, wrapped entries. Look at the right edge of the entries.",
-   "items": [
+   "list": [
     "يبدأ تشغيل نظام جدولة الأرصفة في المحطتين الشمالية والشرقية في الأسبوع الثاني من يناير",
     "تتبع جداول موظفي البوابات توقعات النظام بدلا من الخطة الأسبوعية الثابتة"
    ],

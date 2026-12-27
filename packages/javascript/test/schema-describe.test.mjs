@@ -98,7 +98,7 @@ describe("slides", () => {
   test("common slide keys come first in the curated order", () => {
     const common = info.children.slice(0, COMMON_KEYS.slide.length).map((entry) => entry.key);
     assert.deepEqual(common, COMMON_KEYS.slide.filter((key) => key in slideSchema.properties));
-    assert.deepEqual(common.slice(0, 4), ["title", "subtitle", "layout", "items"]);
+    assert.deepEqual(common.slice(0, 4), ["title", "subtitle", "layout", "list"]);
   });
   test("every priority list key exists in its schema, so none is skipped silently by mistake", () => {
     for (const key of COMMON_KEYS.slide) assert.ok(key in slideSchema.properties, `slide.${key}`);
@@ -132,7 +132,7 @@ describe("slides", () => {
     assert.equal(layout.freeText, false);
     assert.equal(child(info, "layout").catalogKind, "layouts");
     assert.equal(child(info, "layout").typeLabel, "string");
-    assert.equal(child(info, "items").typeLabel, "array of ListItem");
+    assert.equal(child(info, "list").typeLabel, "array of ListItem");
   });
   test("a cell key is no slide property (OPF 0.35); a block's region is a string", () => {
     assert.equal(describeField(["slides", 0, "top+middle:start+center"]).known, false);

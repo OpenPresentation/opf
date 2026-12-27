@@ -14,7 +14,7 @@ const read = async (name, descr) => {
   const deck = await fromPptx(zipSync({...files, [slide]: strToU8(next)}), {onDiagnostic: ({code}) => codes.push(code)});
   return [deck.slides[0].blocks.find(block => block.image).image.alt, codes.includes('generated-alt-dropped')];
 };
-for (const name of ['OPF image 1', 'HarborOPF image 1', 'OPF smartart slides.15.blocks.0.items', 'OPF smartart fallback slides.0.blocks.0.items']) assert.deepEqual(await read(name, name), [undefined, true], name);
+for (const name of ['OPF image 1', 'HarborOPF image 1', 'OPF smartart slides.15.blocks.0.list', 'OPF smartart fallback slides.0.blocks.0.list']) assert.deepEqual(await read(name, name), [undefined, true], name);
 // Written descriptions stay: the authored one, one that mentions the name, and one that equals a name OPF did not give.
 assert.deepEqual(await read('OPF image 1', 'Harbor at dusk'), ['Harbor at dusk', false]);
 assert.deepEqual(await read('Picture 4', 'OPF image 1'), ['OPF image 1', false]);

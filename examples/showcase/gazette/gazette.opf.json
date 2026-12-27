@@ -166,44 +166,44 @@
       "title": "Four steps, all inside the valley",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Cut",
               "description": "In late July, when the straw turns gold.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Clean",
               "description": "At the shared barn in Cold Ash.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Mill",
               "description": "On stone, at Wetherby Mill.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Bake",
               "description": "By four bakeries, twice a week.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -282,7 +282,7 @@
       "title": "Three things we got wrong",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Sown thick",
               "description": "Crowded plants fell over in the June rain.",
@@ -291,7 +291,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Cut late",
               "description": "A week of waiting cost a tenth of the grain.",
@@ -300,7 +300,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One buyer",
               "description": "A single mill sets a single price.",
@@ -322,7 +322,7 @@
           }
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Twenty hectares more",
               "description": "Old pasture offered by three farms."

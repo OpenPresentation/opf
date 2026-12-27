@@ -14,7 +14,7 @@ const overflow = (document, options = {}) => validate(document, { only: ['variab
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 test('the schema takes the limits on the kind they belong to and rejects them elsewhere', () => {
-  const ok = deck({ headline: { type: 'text', value: 'Hi', maxLength: 10, maxLines: 2 }, agenda: { type: 'list', value: ['a'], maxItems: 3 } }, [{ title: '{{headline}}', items: 'var:agenda' }]);
+  const ok = deck({ headline: { type: 'text', value: 'Hi', maxLength: 10, maxLines: 2 }, agenda: { type: 'list', value: ['a'], maxItems: 3 } }, [{ title: '{{headline}}', list: 'var:agenda' }]);
   assert.equal(validate(ok, { only: ['format'] }).valid, true);
   for (const bad of [
     { type: 'number', value: 1, maxLength: 3 },
@@ -52,7 +52,7 @@ test('maxLength counts characters as a reader sees them, not code units', () => 
 });
 
 test('maxLength and maxItems are checked on the declared value and on a value given to the check', () => {
-  const template = deck({ headline: { type: 'text', maxLength: 10, example: 'Short' }, agenda: { type: 'list', maxItems: 2, value: ['a', 'b'] } }, [{ title: '{{headline}}', items: 'var:agenda' }]);
+  const template = deck({ headline: { type: 'text', maxLength: 10, example: 'Short' }, agenda: { type: 'list', maxItems: 2, value: ['a', 'b'] } }, [{ title: '{{headline}}', list: 'var:agenda' }]);
   assert.deepEqual(overflow(template), []);
   const given = overflow(template, { values: { headline: 'Eleven char', agenda: ['a', 'b', 'c'] } });
   assert.deepEqual(given.map((finding) => [finding.path, finding.measured]), [['/variables/headline', { characters: 11, maxLength: 10 }], ['/variables/agenda', { items: 3, maxItems: 2 }]]);
@@ -67,10 +67,10 @@ test('maxLength and maxItems are checked on the declared value and on a value gi
 test('maxLines is checked by composition at each place the variable is drawn, naming the slide', () => {
   const document = deck(
     { headline: { type: 'text', value: LONG, maxLines: 1 } },
-    [{ id: 'one', title: '{{headline}}' }, { id: 'two', title: 'Two', items: ['{{headline}}', 'short'] }, { id: 'three', title: 'Three', text: 'Intro: {{headline}} and more' }, { id: 'four', title: 'No variable' }],
+    [{ id: 'one', title: '{{headline}}' }, { id: 'two', title: 'Two', list: ['{{headline}}', 'short'] }, { id: 'three', title: 'Three', text: 'Intro: {{headline}} and more' }, { id: 'four', title: 'No variable' }],
   );
   const findings = overflow(document);
-  assert.deepEqual(findings.map((finding) => [finding.slide, finding.slideId, finding.path]), [[0, 'one', '/slides/0/title'], [1, 'two', '/slides/1/items/0'], [2, 'three', '/slides/2/text']]);
+  assert.deepEqual(findings.map((finding) => [finding.slide, finding.slideId, finding.path]), [[0, 'one', '/slides/0/title'], [1, 'two', '/slides/1/list/0'], [2, 'three', '/slides/2/text']]);
   for (const finding of findings) {
     assert.equal(finding.severity, 'warning');
     assert.equal(finding.measured.maxLines, 1);
@@ -96,7 +96,7 @@ test('maxLines is read from the value given to the check, per variable', () => {
 });
 
 test('fill and resolveVariables report maxLength and maxItems as a variable-overflow diagnostic', () => {
-  const template = deck({ headline: { type: 'text', maxLength: 10 }, agenda: { type: 'list', maxItems: 2 } }, [{ title: '{{headline}}', items: 'var:agenda' }]);
+  const template = deck({ headline: { type: 'text', maxLength: 10 }, agenda: { type: 'list', maxItems: 2 } }, [{ title: '{{headline}}', list: 'var:agenda' }]);
   const result = fill(template, [{ headline: 'Short', agenda: ['a'] }, { headline: 'Far too long a headline', agenda: ['a', 'b', 'c'] }]);
   assert.deepEqual(result.diagnostics.map((entry) => [entry.code, entry.severity, entry.id, entry.records]), [['variable-overflow', 'warning', 'headline', [2]], ['variable-overflow', 'warning', 'agenda', [2]]]);
   assert.equal(result.complete, true);
@@ -106,7 +106,7 @@ test('fill and resolveVariables report maxLength and maxItems as a variable-over
 });
 
 test('limits change nothing about what a deck resolves to', () => {
-  const limited = deck({ headline: { type: 'text', maxLength: 5, maxLines: 1 }, agenda: { type: 'list', maxItems: 1 } }, [{ title: '{{headline}}', items: 'var:agenda' }]);
+  const limited = deck({ headline: { type: 'text', maxLength: 5, maxLines: 1 }, agenda: { type: 'list', maxItems: 1 } }, [{ title: '{{headline}}', list: 'var:agenda' }]);
   const plain = clone(limited);
   for (const variable of Object.values(plain.variables)) for (const key of ['maxLength', 'maxLines', 'maxItems']) delete variable[key];
   const values = { headline: 'A much longer headline', agenda: ['a', 'b'] };
@@ -115,7 +115,7 @@ test('limits change nothing about what a deck resolves to', () => {
 });
 
 test('listVariables carries the limits for fill forms and agents', () => {
-  const template = deck({ headline: { type: 'text', maxLength: 48, maxLines: 2 }, agenda: { type: 'list', maxItems: 5 }, plain: { type: 'text' } }, [{ title: '{{headline}}', items: 'var:agenda', text: '{{plain}}' }]);
+  const template = deck({ headline: { type: 'text', maxLength: 48, maxLines: 2 }, agenda: { type: 'list', maxItems: 5 }, plain: { type: 'text' } }, [{ title: '{{headline}}', list: 'var:agenda', text: '{{plain}}' }]);
   const [headline, agenda, plain] = listVariables(template);
   assert.equal(headline.maxLength, 48);
   assert.equal(headline.maxLines, 2);
@@ -124,7 +124,7 @@ test('listVariables carries the limits for fill forms and agents', () => {
 });
 
 test('the keys survive a YAML and a Markdown round trip', () => {
-  const document = deck({ headline: { type: 'text', value: 'Hi', maxLength: 48, maxLines: 2 }, agenda: { type: 'list', value: ['a', 'b'], maxItems: 5 } }, [{ title: '{{headline}}', items: 'var:agenda' }]);
+  const document = deck({ headline: { type: 'text', value: 'Hi', maxLength: 48, maxLines: 2 }, agenda: { type: 'list', value: ['a', 'b'], maxItems: 5 } }, [{ title: '{{headline}}', list: 'var:agenda' }]);
   const yaml = fromYaml(toYaml(document).yaml, { validate: false });
   assert.deepEqual(yaml.presentation.variables, document.variables);
   const markdown = fromMarkdown(toMarkdown(document).markdown, { validate: false });

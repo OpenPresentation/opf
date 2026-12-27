@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Last quarter",
               "description": "What the numbers say."
@@ -136,7 +136,7 @@
       "title": "What the plan rests on",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Shared data",
               "description": "One definition for every measure.",
@@ -145,7 +145,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Trained teams",
               "description": "Two people per role, everywhere.",
@@ -154,7 +154,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Clear guardrails",
               "description": "Limits agreed before the rollout starts.",
@@ -184,34 +184,34 @@
       "title": "Three steps for every site",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Prepare",
               "description": "Name a lead, gather baseline data.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Launch",
               "description": "Run the routine for six weeks.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Hand over",
               "description": "The site owns its review.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

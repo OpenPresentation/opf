@@ -25,7 +25,7 @@ import { fromPptx } from '@openpresentation/opf-pptx';
 const original = JSON.parse(fs.readFileSync(new URL('./fixtures/lone-icon-list.opf.json', import.meta.url), 'utf8'));
 const catalogs = [gallery, galleryIconSets()];
 const fonts = await loadFonts({ pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: original, renderOptions: { catalogs } });
-const withoutIcons = (document) => ({ ...document, slides: document.slides.map((slide) => ({ ...slide, items: slide.items.map(({ icon: _icon, ...entry }) => entry) })) });
+const withoutIcons = (document) => ({ ...document, slides: document.slides.map((slide) => ({ ...slide, list: slide.list.map(({ icon: _icon, ...entry }) => entry) })) });
 // The retest deck with its slide given `extra` (a direction setting, a layout).
 const directed = (extra) => ({ ...structuredClone(original), slides: original.slides.map((slide) => ({ ...structuredClone(slide), ...extra })) });
 const compose = async (document, measured = true) => {
@@ -33,7 +33,7 @@ const compose = async (document, measured = true) => {
   const context = resolveSlideContext(document, 0, measured ? { catalogs, fonts } : { catalogs });
   return composeSlide(context.slide, context.options);
 };
-const listOf = (composed) => composed.items.find((item) => item.field === 'items');
+const listOf = (composed) => composed.items.find((item) => item.field === 'list');
 const listSize = (composed) => listOf(composed).text.fontSize;
 const cardsOf = (composed) => composed.steps?.find((steps) => steps.form === 'tiles');
 const dropped = (composed) => composed.diagnostics.filter((entry) => ['icon-dropped', 'text-overflow'].includes(entry.code));
@@ -91,7 +91,7 @@ test('a column draws ruled rows with each chip at the start of its row, at the s
 });
 
 test('right to left: a column puts each chip at the end of its row, a row draws the cards from the right', async () => {
-  const arabic = (extra) => ({ name: 'Arabic', language: 'ar', design: { dimensions: '16:9' }, slides: [{ title: 'مشكلة الساعة الخامسة', items: [
+  const arabic = (extra) => ({ name: 'Arabic', language: 'ar', design: { dimensions: '16:9' }, slides: [{ title: 'مشكلة الساعة الخامسة', list: [
     { text: 'إرهاق القرار', description: 'تقضي الأسر أكثر من أربع ساعات أسبوعيًا في تقرير ما تطبخه وتتسوقه.', icon: 'lucide:calendar' },
     { text: 'هدر الطعام', description: 'ترمي الأسرة المتوسطة طعامًا بقيمة 1500 دولار سنويًا تقريبًا.', icon: 'lucide:trash' },
     { text: 'تسوق مكرر', description: 'يعيد الناس شراء ما هو موجود في الثلاجة لأنهم لا يرونه.', icon: 'lucide:shopping-cart' },
@@ -131,7 +131,7 @@ test('both engines draw the three chips', async () => {
   const pptx = await convert(document, { format: 'pptx', fonts, catalogs, date: '2026-11-18' });
   const imported = await fromPptx(pptx.files[0].bytes, { signals: true, catalogs });
   const names = imported.signals.slides[0].shapes.map((shape) => shape.name ?? '');
-  for (const index of [0, 1, 2]) assert.ok(names.includes(`OPF icon slides.0.items.${index}.icon chip`), names.join(', '));
+  for (const index of [0, 1, 2]) assert.ok(names.includes(`OPF icon slides.0.list.${index}.icon chip`), names.join(', '));
 });
 
 test('both engines draw the ruled rows with their chips where composition places them, and an import gives the icons back', async () => {
@@ -150,9 +150,9 @@ test('both engines draw the ruled rows with their chips where composition places
   assert.ok(!names.some((name) => name.startsWith('OPF steps')), 'no cards');
   assert.equal(names.filter((name) => name.startsWith('OPF list rule')).length, 2, 'the rules between the rows');
   for (const [index, icon] of composed.icons.entries()) {
-    const chip = shapes.find((shape) => shape.name === `OPF icon slides.0.items.${index}.icon chip`);
+    const chip = shapes.find((shape) => shape.name === `OPF icon slides.0.list.${index}.icon chip`);
     assert.ok(chip, names.join(', '));
     assert.ok(Math.abs(chip.box.px.x + chip.box.px.w / 2 - icon.chip.cx) < 1 && Math.abs(chip.box.px.y + chip.box.px.h / 2 - icon.chip.cy) < 1, `chip ${index} where composition puts it`);
   }
-  assert.deepEqual(imported.presentation.slides[0].items.map((entry) => entry.icon), ['lucide:calendar', 'lucide:trash', 'lucide:shopping-cart']);
+  assert.deepEqual(imported.presentation.slides[0].list.map((entry) => entry.icon), ['lucide:calendar', 'lucide:trash', 'lucide:shopping-cart']);
 });

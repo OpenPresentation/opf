@@ -194,7 +194,7 @@ const pilotRegionSlides = {
       "text": "The pilot shows a clear gain in completion with modest effort."
     },
     "center+right": {
-      "items": [
+      "list": [
         "Two teams must release a lead at 20%",
         "Weekly reviews need a fixed slot",
         "Analytics needs read access to both workflows"

@@ -127,7 +127,7 @@ export interface PresentationStats {
   /** Content payloads by kind, counted across slide roots and blocks. */
   payloads: {
     text: number;
-    items: number;
+    list: number;
     bullets: number;
     quote: number;
     metric: number;
@@ -240,7 +240,7 @@ export interface StatsOptions extends CatalogOptions {
 }
 
 const DEFAULT_WORDS_PER_MINUTE = 130;
-const KIND_ORDER = ['text', 'items', 'bullets', 'quote', 'metric', 'code', 'timeline', 'diagram', 'chart', 'table', 'image', 'video', 'views', 'embed'] as const;
+const KIND_ORDER = ['text', 'list', 'bullets', 'quote', 'metric', 'code', 'timeline', 'diagram', 'chart', 'table', 'image', 'video', 'views', 'embed'] as const;
 const FURNITURE_FIELDS = ['image', 'text', 'socials', 'date'] as const;
 const ZONES = ['start', 'center', 'end'] as const;
 
@@ -503,7 +503,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
   const datasetUse = new Map<string, number>();
 
   // ---- slides --------------------------------------------------------------------------------
-  const payloadCounts = { text: 0, items: 0, bullets: 0, quote: 0, metric: 0, code: 0, timeline: 0, diagram: 0, chart: 0, table: 0, image: 0, video: 0, views: 0, embed: 0, blocks: 0, cells: 0, groups: 0, maxDepth: 0 };
+  const payloadCounts = { text: 0, list: 0, bullets: 0, quote: 0, metric: 0, code: 0, timeline: 0, diagram: 0, chart: 0, table: 0, image: 0, video: 0, views: 0, embed: 0, blocks: 0, cells: 0, groups: 0, maxDepth: 0 };
   const layouts = new Map<string, number>(), chartTypes = new Map<string, number>(), extensions = new Set<string>();
   const chartData = { inline: 0, dataset: 0, withDatasource: 0 };
   const tableItems: TableFact[] = [];
@@ -544,7 +544,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
       if (depth > payloadCounts.maxDepth) payloadCounts.maxDepth = depth;
       for (const key of KIND_ORDER) if (node[key] !== undefined) { payloadCounts[key]++; kinds.add(key); }
       if (isRecord(node.extensions)) for (const key of Object.keys(node.extensions)) extensions.add(key);
-      run(node.text); run(node.items); run(node.bullets);
+      run(node.text); run(node.list); run(node.bullets);
       caption(node);
       if (node.quote !== undefined) { const quote = node.quote; if (isRecord(quote)) { run(quote.text); run(quote.attribution); run(quote.source); } else run(quote); }
       if (isRecord(node.metric)) { run(node.metric.value); run(node.metric.label); run(node.metric.description); run(node.metric.unit); run(node.metric.delta); }

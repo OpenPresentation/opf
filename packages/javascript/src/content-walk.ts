@@ -72,7 +72,7 @@ export type ItemKind = "item" | "bullet" | "event" | "row";
 export type ItemVisitor = (kind: ItemKind, value: unknown, pointer: string) => void;
 
 /**
- * Visit the id-bearing entries of ONE payload (a slide, which is its own root payload, or a block): `items`, `bullets`, the events of
+ * Visit the id-bearing entries of ONE payload (a slide, which is its own root payload, or a block): `list`, `bullets`, the events of
  * `timeline` (array or object form) and the rows of an inline `table`. Nested blocks are not entered (walk them with
  * `visitContentPayloads`); dataset and chart data rows are data and never visited. A dataset-backed table has no rows.
  */
@@ -80,7 +80,7 @@ export function visitPayloadItems(payload: Record<string, unknown>, path: string
   const each = (kind: ItemKind, list: unknown, listPath: string): void => {
     if (Array.isArray(list)) list.forEach((entry, index) => { visit(kind, entry, `${listPath}/${index}`); });
   };
-  each("item", payload.items, pathFor(path, "items"));
+  each("item", payload.list, pathFor(path, "list"));
   each("bullet", payload.bullets, pathFor(path, "bullets"));
   const timeline = payload.timeline;
   if (Array.isArray(timeline)) each("event", timeline, pathFor(path, "timeline"));

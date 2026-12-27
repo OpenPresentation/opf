@@ -11,7 +11,7 @@ if(process.platform==='win32'){
  try{
   const script=fileURLToPath(new URL('../../../tools/shapes/sh-21/verify-product.ps1',import.meta.url)),helpers=path.join(root,'helpers.ps1'),manifest=path.join(root,'manifest.json'),out=path.join(root,'attempt');
   writeFileSync(helpers,"function Get-OpfFileSha256([string]$Path){[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($Path))).Replace('-','').ToLowerInvariant()}\nfunction New-OpfNativeLatch{throw 'Plan crossed Office boundary'}\n");
-  const ids=['org-chart-3','org-chart-5','hierarchy-3','hierarchy-5',...Array.from({length:7},(_,i)=>'venn-'+(i+1))],cases=ids.map(id=>({id,kind:id.startsWith('org-chart')?'org-chart':id.startsWith('hierarchy')?'hierarchy':'venn',count:1,items:['Sentinel']}));
+  const ids=['org-chart-3','org-chart-5','hierarchy-3','hierarchy-5',...Array.from({length:7},(_,i)=>'venn-'+(i+1))],cases=ids.map(id=>({id,kind:id.startsWith('org-chart')?'org-chart':id.startsWith('hierarchy')?'hierarchy':'venn',count:1,list:['Sentinel']}));
   for(const directory of ['pptx','pptx-shapes'])mkdirSync(path.join(root,directory));
   for(const c of cases)for(const mode of ['live','native']){const file=(mode==='live'?'pptx':'pptx-shapes')+'/'+c.id+'.pptx',content=mode+' '+c.id;writeFileSync(path.join(root,file),content);c[mode]={file,sha256:createHash('sha256').update(content).digest('hex')};}
   const save=()=>writeFileSync(manifest,JSON.stringify({cases}));save();

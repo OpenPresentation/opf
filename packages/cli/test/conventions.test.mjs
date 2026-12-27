@@ -98,7 +98,7 @@ describe("one output convention", () => {
     assert.equal(needs.report.ok, false);
     assert.ok(needs.report.embed.added.length > 0);
     assert.equal(await read("self-contained.opf.json"), before);
-    await write("long.opf.json", { name: "Long", slides: [{ id: "long", title: "Many items", items: Array.from({ length: 60 }, (_, index) => `Item ${index + 1} with enough words to take a line`) }] });
+    await write("long.opf.json", { name: "Long", slides: [{ id: "long", title: "Many items", list: Array.from({ length: 60 }, (_, index) => `Item ${index + 1} with enough words to take a line`) }] });
     const overflow = run(["paginate", "long.opf.json", "--check"], { status: 1 });
     assertEnvelope(overflow.report, "paginate");
     assert.equal(overflow.report.ok, false);

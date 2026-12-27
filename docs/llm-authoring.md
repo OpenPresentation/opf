@@ -1,6 +1,6 @@
 # Authoring OPF with an LLM
 
-Write a complete JSON document with `name` and `slides`. Put visible words in slide fields, not presentation metadata. Use `*.opf.json` filenames and stable, unique slide `id` values when a deck will be revised repeatedly. Do not add `id` to list items, bullets, timeline events or table rows unless the user or the host asks for it (a host that co-edits asks for it with `assignIds(doc, { items: true })`): the short forms (`items: ["One", "Two"]`, rows as arrays) are the normal shape, and an id there must be unique across the whole document.
+Write a complete JSON document with `name` and `slides`. Put visible words in slide fields, not presentation metadata. Use `*.opf.json` filenames and stable, unique slide `id` values when a deck will be revised repeatedly. Do not add `id` to list items, bullets, timeline events or table rows unless the user or the host asks for it (a host that co-edits asks for it with `assignIds(doc, { items: true })`): the short forms (`list: ["One", "Two"]`, rows as arrays) are the normal shape, and an id there must be unique across the whole document.
 
 ```json
 {
@@ -10,7 +10,7 @@ Write a complete JSON document with `name` and `slides`. Put visible words in sl
     "title": "Launch to the pilot group first",
     "composition": { "mode": "row", "weights": [2, 1] },
     "blocks": [
-      { "items": ["Validate onboarding", "Measure activation", "Fix the largest drop-off"] },
+      { "list": ["Validate onboarding", "Measure activation", "Fix the largest drop-off"] },
       { "metric": { "value": 200, "label": "Pilot customers" } }
     ],
     "notes": "Confirm the rollout owner and checkpoint date."
@@ -20,7 +20,7 @@ Write a complete JSON document with `name` and `slides`. Put visible words in sl
 
 Choose one content structure per slide:
 
-- Root payloads for a simple slide: `text`, `items`, `image`, `chart`, `table`, `code`, `metric`, `quote`, `timeline`, or `diagram` (Mermaid, Graphviz DOT or PlantUML source for a flow, sequence, mind map or other structure; give it an `alt` and set `syntax` for DOT or PlantUML). Mark a roadmap's progress with `status` on the timeline events (`done`, `current`, `planned`); the engines draw it, so do not add color or schedule-health words to fake it.
+- Root payloads for a simple slide: `text`, `list`, `image`, `chart`, `table`, `code`, `metric`, `quote`, `timeline`, or `diagram` (Mermaid, Graphviz DOT or PlantUML source for a flow, sequence, mind map or other structure; give it an `alt` and set `syntax` for DOT or PlantUML). Mark a roadmap's progress with `status` on the timeline events (`done`, `current`, `planned`); the engines draw it, so do not add color or schedule-health words to fake it.
 - `blocks` for a sequence that should reflow. Omit `composition` to let the engine choose; set `composition.mode` (`auto`, `grid`, `row`, `column`), `columns` and `weights` only when an arrangement matters, and nest a group (`blocks` with its own `composition`) to keep related blocks together.
 - A layout (`layout: "chart-beside"`) for a slide whose shape has a name: its regions (`body`, `aside`, `media`, `first`, ...) take the blocks by kind, and a block's `region` pins it to one.
 - On a slide without a layout, blocks that name cells of the slide's 3 x 3 grid with `region` (`start`, `center+end`, `top`, `bottom:end`) for spatially meaningful content. Every block names a cell or none, and different cells must not overlap.
@@ -29,7 +29,7 @@ Reference records by id from the pptx.gallery catalog (`gallery` of `@openpresen
 
 A testimonial quote is `{ "quote": { "text": "...", "attribution": "Priya Raman", "role": "VP Operations, Acme", "photo": { "src": "asset:priya", "alt": "Priya Raman" } } }`: the attribution holds the name, `role` the title and organization, and `photo` a circular headshot that needs alt text.
 
-Pick `bullets` for plain talking points and `items` for a list whose entries have the same shape or a supporting `description` (see [content payloads](content-payloads.md#items-versus-bullets)). Mark an inline code span with `{ "text": "pnpm install", "code": true }`, a stretch in another language with `language`, lines of a code block with `code.highlight` (`[3, [5, 7]]`), and stamp a deck with `design.watermark` `{ "text": "DRAFT", "opacity": 0.1 }`.
+Pick `bullets` for plain talking points and `list` for a list whose entries have the same shape or a supporting `description` (see [content payloads](content-payloads.md#list-versus-bullets)). Mark an inline code span with `{ "text": "pnpm install", "code": true }`, a stretch in another language with `language`, lines of a code block with `code.highlight` (`[3, [5, 7]]`), and stamp a deck with `design.watermark` `{ "text": "DRAFT", "opacity": 0.1 }`.
 
 A headline or quote may carry inline formatting: `title`, `subtitle`, `tag` and `quote.text` accept a string or `TextRun[]`, for example `"title": ["Revenue grew ", { "text": "28%", "color": "accent1" }]` to color the word that carries the claim, or a `cite` marker on the claim. Use a plain string unless a run needs its own style.
 

@@ -22,7 +22,7 @@ const deck = {
     {id: 'paragraph', title: 'ملخص الإصدار PowerPoint 365',
       text: ['تم تصدير هذا العرض إلى ', {text: 'PowerPoint 365', bold: true}, ' بنجاح. زر الموقع ', {text: 'https://openpresentation.org/docs', underline: true}, ' وراجع الملف ', {text: 'report-2026.pptx', bold: true}, ' المرفق.']},
     {id: 'list', title: 'قائمة المهام',
-      items: ['فتح الملف في PowerPoint 365 والتحقق من الخطوط', 'إطلاق الإصدار v2.0 في الربع الثالث', 'نشر الدليل على https://openpresentation.org', 'التحقق من اتجاه النص (RTL) في كل شريحة']},
+      list: ['فتح الملف في PowerPoint 365 والتحقق من الخطوط', 'إطلاق الإصدار v2.0 في الربع الثالث', 'نشر الدليل على https://openpresentation.org', 'التحقق من اتجاه النص (RTL) في كل شريحة']},
     // WI-4: the paragraph's body is 28 px and wraps; the file name sits in a paragraph of its own so its run boundary stays on one line.
     // LH-09: a lone text of 25 words or fewer is a display message whose balanced lines may break at the boundary, so both texts run longer.
     {id: 'tail', title: 'الملف', text: ['وراجع الملف ', {text: 'report-2026.pptx', bold: true}, ' المرفق قبل الاجتماع القادم، ثم أرسل ملاحظاتك إلى فريق المنتج حتى نتمكن من تحديث الخطة ومشاركة النسخة النهائية مع جميع الفرق المعنية في نهاية الأسبوع.']},
@@ -106,10 +106,10 @@ function chunks(svg) {
   const markers = chunks(listSvg).filter(chunk => chunk.visible === '•');
   assert.equal(markers.length, 4, 'four bullets');
   const markerTexts = [...listSvg.matchAll(/<text\b([^>]*)>•<\/text>/g)].map(([, attrs]) => ({x: Number(attribute(attrs, 'x')), y: Number(attribute(attrs, 'y')), size: Number(attribute(attrs, 'font-size')), anchor: attribute(attrs, 'text-anchor')}));
-  const items = chunks(listSvg).filter(chunk => chunk.path?.includes('.items.') && chunk.visible.trim() && chunk.visible !== '•');
+  const items = chunks(listSvg).filter(chunk => chunk.path?.includes('.list.') && chunk.visible.trim() && chunk.visible !== '•');
   markerTexts.forEach((marker, index) => {
     assert.equal(marker.anchor, 'end', `item ${index + 1}: the marker sits at the right edge`);
-    const own = items.filter(chunk => chunk.path.endsWith(`.items.${index}`));
+    const own = items.filter(chunk => chunk.path.endsWith(`.list.${index}`));
     assert.ok(own.length >= 2, `item ${index + 1}: drawn as its script runs`);
     for (const chunk of own) {
       assert.ok(Number.isFinite(chunk.x) && chunk.textLength > 0, `item ${index + 1}: "${chunk.visible}" is pinned to its measured advance`);
@@ -117,7 +117,7 @@ function chunks(svg) {
     }
     // The first glyph run (the rightmost one) ends on the item's text edge, the same for every item.
     const right = Math.max(...own.map(chunk => chunk.right));
-    assert.ok(Math.abs(right - Math.max(...items.filter(chunk => chunk.path.endsWith('.items.1')).map(chunk => chunk.right))) < 0.01, `item ${index + 1}: starts on the common right edge`);
+    assert.ok(Math.abs(right - Math.max(...items.filter(chunk => chunk.path.endsWith('.list.1')).map(chunk => chunk.right))) < 0.01, `item ${index + 1}: starts on the common right edge`);
   });
 }
 
@@ -127,12 +127,12 @@ function chunks(svg) {
   const bodyLatin = chunks(paragraphSvg).filter(chunk => chunk.path?.endsWith('.text') && LATIN.test(chunk.visible) && !ARABIC.test(chunk.visible));
   assert.ok(bodyLatin.length >= 3, 'the body paragraph has Latin runs');
   const regular = bodyLatin.flatMap(chunk => chunk.faces).find(face => face.text.includes('openpresentation'));
-  const listLatin = chunks(listSvg).filter(chunk => chunk.path?.includes('.items.') && LATIN.test(chunk.visible));
-  const listEntries = resolvePresentation(deck, {catalogs, fonts}).slides[1].geometry.items.find(item => item.path === 'slides.1.items').text.listEntries;
+  const listLatin = chunks(listSvg).filter(chunk => chunk.path?.includes('.list.') && LATIN.test(chunk.visible));
+  const listEntries = resolvePresentation(deck, {catalogs, fonts}).slides[1].geometry.items.find(item => item.path === 'slides.1.list').text.listEntries;
   assert.equal(listLatin.length, 4, 'each list item has one Latin run');
   for (const chunk of listLatin) {
     assert.doesNotMatch(chunk.visible, ARABIC, `"${chunk.visible.trim()}" shares its text chunk with no Arabic text`);
-    const index = Number(/\.items\.(\d+)/.exec(chunk.path)?.[1]);
+    const index = Number(/\.list\.(\d+)/.exec(chunk.path)?.[1]);
     assert.ok(Number.isInteger(index) && listEntries[index], `"${chunk.visible.trim()}" belongs to a composed list entry`);
     for (const face of chunk.faces) {
       assert.equal(face.family, regular.family, `"${face.text.trim()}" is drawn in the body's Latin family`);

@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The problem",
               "description": "What the data shows."
@@ -143,7 +143,7 @@
       "title": "What the plan rests on",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Shared data",
               "description": "One definition for every measure.",
@@ -152,7 +152,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Trained teams",
               "description": "Two people per role, everywhere.",
@@ -161,7 +161,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Clear guardrails",
               "description": "Limits agreed before the rollout starts.",
@@ -191,44 +191,44 @@
       "title": "Four steps to the first result",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Baseline",
               "description": "Two weeks of numbers.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "description": "Two sites, one routine.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Review",
               "description": "Compare with the baseline.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide",
               "description": "Scale, adjust or stop.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

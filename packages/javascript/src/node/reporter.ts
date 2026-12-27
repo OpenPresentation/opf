@@ -256,7 +256,7 @@ const HELP: Record<string, string> = {
 	"svg-sanitized": "Nothing needs to change unless the SVG needs the removed parts (scripts, external references): redraw it without them.",
 	"math-equation-flattened": "The equation's fallback text was imported as plain text, because OPF has no equation model. Retype it as text, or use a picture of it in an image block.",
 	"numbering-mixed": "The list mixes numbered and other paragraphs, so it imports as bullets. Number every paragraph of the list in PowerPoint to import it as a numbered list.",
-	"numbering-scheme-adapted": "Use an arabic, letter or roman numbering scheme in PowerPoint; the others import as arabic with a period.",
+	"numbering-scheme-adapted": "Use a number, letter or roman numbering scheme in PowerPoint; the others import as 1, 2, 3 with a period.",
 	"numbering-style-adapted": "Use one numbering scheme per list level in PowerPoint; the level imports in its first entry's style.",
 	"mixed-run-languages": "Nothing needs to change: runs keep their own language. Set a slide's language in OPF if one language should lead it.",
 	"rtl-language-mismatch": "Right-to-left paragraphs carry no language, or one that does not match the presentation language, so their direction was not imported. Set a right-to-left language on them in PowerPoint (Review, Language), or as the presentation or slide language in OPF.",

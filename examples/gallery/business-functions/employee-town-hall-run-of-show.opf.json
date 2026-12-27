@@ -38,7 +38,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "What we measured",
               "description": "The pilot in numbers."
@@ -151,7 +151,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -160,7 +160,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -169,7 +169,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",
@@ -186,7 +186,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Nominate a lead",
             "Train the team",
             "Start the routine"
@@ -201,7 +201,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Small and fast",
             "Small and slow",
             "Broad and fast",

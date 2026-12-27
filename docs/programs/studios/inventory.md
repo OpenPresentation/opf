@@ -60,7 +60,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | image-studio | `image` |
 | language-studio | `language` |
 | layout-studio | `layout` |
-| list-studio | `items`, `bullets`, `numbering` |
+| list-studio | `list`, `bullets`, `numbering` |
 | metric-studio | `metric` |
 | narrative-studio | `beat` |
 | quote-studio | `quote` |
@@ -108,7 +108,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | group-studio | `id`, `extensions`, `type`, `blocks` |
 | icon-studio | `icon` |
 | image-studio | `image`, `fit`, `focus`, `aspectRatio`, `recolor`, `overlay`, `placement`, `portrait` |
-| list-studio | `items`, `bullets`, `numbering`, `columns` |
+| list-studio | `list`, `bullets`, `numbering`, `columns` |
 | metric-studio | `metric` |
 | quote-studio | `quote` |
 | shape-studio | `shape`, `path`, `style`, `rotate`, `flip`, `adjust`, `verticalAlign`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` |

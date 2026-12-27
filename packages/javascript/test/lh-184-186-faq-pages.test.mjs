@@ -13,7 +13,7 @@ test('the pages of a long four-block FAQ keep their list columns', () => {
   assert.ok(presentation.slides.length > 1, 'the slide is paginated');
   for (const [index, page] of presentation.slides.entries()) {
     const result = composeSlide(page, { layout: record });
-    const list = result.items.find((item) => item.field === 'items' || item.field === 'bullets');
+    const list = result.items.find((item) => item.field === 'list' || item.field === 'bullets');
     assert.ok(list, `page ${index + 1} has its list`);
     const oneColumn = !list.listColumns && list.text.fontSize * 70 * 0.5 < list.box.width - 0.5;
     assert.ok(!oneColumn, `page ${index + 1} sets no single column past the prose measure`);

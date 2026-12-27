@@ -75,7 +75,7 @@ import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFa
 import {arrangeSlide} from './source-arrangement.js';
 import {floatText, placeholderFrames, keepShapeSizes, mayFloat, pictureBackground, sizedShapeText, textRoom} from './floating-text.js';
 import {applyInherited, listSize, takeInherited, withoutInherited} from './source-formatting.js';
-import {currentTags} from './legacy-tags.js';
+import {currentListPath, currentTags} from './legacy-tags.js';
 import {OVERLAY_PICTURE_KEYS, recordableImageSource, importDecorationPictures, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
 import {dedupeMedia, mediaKey} from './media-dedupe.js';
 import {placeWatermarks, importWatermark, importTextWatermark, tagTextWatermarks, watermarkName, watermarkTextName, watermarkBox, watermarkOpacity} from './watermark-provenance.js';
@@ -219,7 +219,7 @@ const coreTextParser = new XMLParser({
 
 const ROOT_PAYLOAD_FIELDS = [
   "text",
-  "items",
+  "list",
   "bullets",
   "image",
   "video",
@@ -949,7 +949,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
       if (result.regions[position]) block.region = result.regions[position];
       // A long list would flow into columns of its own accord; it keeps the columns its text box has.
       const columns = Math.min(3, result.columns[position] ?? 1);
-      if (block.type === 'list' && block.columns === undefined && (columns > 1 || block.items?.length > LIST_ONE_COLUMN)) block.columns = columns;
+      if (block.type === 'list' && block.columns === undefined && (columns > 1 || block.list?.length > LIST_ONE_COLUMN)) block.columns = columns;
     });
     kept.push(index);
   }
@@ -1520,9 +1520,9 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     }
   }
   const listRecord = slideListRecord(entries, slidePath, slideRoot, relationships, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
-  nativeContext.listScalars = listRecord.scalars&&new Map([...listRecord.scalars].map(([path,roles])=>[path,roles.filter(([index,role])=>!nativeContext.v2ProtectedPaths?.has(path+'.'+index+(role==='description'?'.description':'')))]).filter(([,roles])=>roles.length));
+  nativeContext.listScalars = listRecord.scalars&&new Map([...listRecord.scalars].map(([path,roles])=>[path,roles.filter(([index,role])=>!nativeContext.v2ProtectedPaths?.has(currentListPath(path+'.'+index+(role==='description'?'.description':''))))]).filter(([,roles])=>roles.length));
   const content = mergeAdjacentBulletShapes(restoreStepNumbers(mergeOpfListShapes(items, listRecord.breaks, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}`}), listRecord.runs, listRecord.roles), nativeContext.stepNumbers))
-    .map((item) => {const payload=payloadFromSlideItem(item,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})),protectedFields=[];if(payload?.type==='text'&&item.paragraphs?.some(paragraph=>paragraph[V2_CURRENT_RICH]))protectedFields.push('text');if(payload?.type==='list'&&Array.isArray(item.paragraphs))for(const [index,paragraph]of item.paragraphs.entries())if(paragraph[V2_CURRENT_RICH]){protectedFields.push('items.'+index+(payload.items[index]&&!Array.isArray(payload.items[index])&&typeof payload.items[index]==='object'?'.text':''));if(paragraph.description!==undefined)protectedFields.push('items.'+index+'.description');}return {payload,protectedFields,bounds:item.visualBounds??item.bounds,sources:item.sources??[],inferredStretch:item.inferredStretch};})
+    .map((item) => {const payload=payloadFromSlideItem(item,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})),protectedFields=[];if(payload?.type==='text'&&item.paragraphs?.some(paragraph=>paragraph[V2_CURRENT_RICH]))protectedFields.push('text');if(payload?.type==='list'&&Array.isArray(item.paragraphs))for(const [index,paragraph]of item.paragraphs.entries())if(paragraph[V2_CURRENT_RICH]){protectedFields.push('list.'+index+(payload.list[index]&&!Array.isArray(payload.list[index])&&typeof payload.list[index]==='object'?'.text':''));if(paragraph.description!==undefined)protectedFields.push('list.'+index+'.description');}return {payload,protectedFields,bounds:item.visualBounds??item.bounds,sources:item.sources??[],inferredStretch:item.inferredStretch};})
     .filter((entry) => entry.payload);
   const blocks = content.map((entry) => entry.payload);
   if (titleStyle) {
@@ -1610,7 +1610,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     const bounds=indexes.map(index=>shapeBounds(shapes[index]['p:spPr']?.['a:xfrm'])).filter(Boolean);
     if(bounds.length){const x=Math.min(...bounds.map(box=>box.x)),y=Math.min(...bounds.map(box=>box.y));item.bounds={x,y,w:Math.max(...bounds.map(box=>box.x+box.w))-x,h:Math.max(...bounds.map(box=>box.y+box.h))-y};}
     return {...item,...(group.header.kind==='text'?{sourceText:true}:{}),sources:indexes.map(index=>'sp:'+index)};
-  },(kind,value,item)=>{const payload=item?payloadFromSlideItem(item,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})):kind==='text'?{type:'text',text:value}:{type:'list',items:[value]};return payload&&checkImportedFormat({slides:[{blocks:[payload]}]},value).valid;},diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
+  },(kind,value,item)=>{const payload=item?payloadFromSlideItem(item,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})):kind==='text'?{type:'text',text:value}:{type:'list',list:[value]};return payload&&checkImportedFormat({slides:[{blocks:[payload]}]},value).valid;},diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
   items.push(...adoptedScalars.items);nativeContext.v2ProtectedSources=adoptedScalars.protectedSources;nativeContext.v2ProtectedPaths=adoptedScalars.protectedPaths;
   const fragments=importNativeTextFragments(shapes,paragraphs,relationships,entries,readBody,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}),decodeText(entries[slidePath]));
   const code = importCodeGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.code`}));
@@ -2422,7 +2422,7 @@ function payloadFromSlideItem(item, report) {
       for (const diagnostic of diagnostics) report?.(diagnostic);
       return {
         type: "list",
-        items: entries.map((paragraph, index) => {
+        list: entries.map((paragraph, index) => {
           const text = paragraph.richText ?? paragraph.text, start = starts.get(index);
           const fields = {
             ...(paragraph.level > 0 ? {level: paragraph.level} : {}),
@@ -3804,9 +3804,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
         objectName,
         breakLine: false
       });
-    } else if ((item.field === "items" || item.field === "bullets") && item.text?.listEntries && liveArrangements.has(item.path)) {
+    } else if ((item.field === "list" || item.field === "bullets") && item.text?.listEntries && liveArrangements.has(item.path)) {
       // SH-09: the entries are the live SmartArt's nodes.
-    } else if ((item.field === "items" || item.field === "bullets") && item.text?.listEntries && arranged.has(item.path)) {
+    } else if ((item.field === "list" || item.field === "bullets") && item.text?.listEntries && arranged.has(item.path)) {
       // SH-09: a pyramid's or matrix's entries on its native shapes, as core placed them.
       // On its node in the color that reads on the primary, centered; beside a level or on a card in the slide's text color, at the start edge.
       const arrangement = geometry.arrangements.find(entry => entry.path === item.path), text = exportPaint(itemContext).text.hex.slice(1);
@@ -3817,7 +3817,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
         recordListRuns(context.documentProvenance,slideIndex,item.path,look);
         if(look?.text)recordListScalars(context.documentProvenance,slideIndex,item.path,scriptSplitListScalars(item.text,itemContext));
       }
-    } else if ((item.field === "items" || item.field === "bullets") && item.text?.listEntries) {
+    } else if ((item.field === "list" || item.field === "bullets") && item.text?.listEntries) {
       // LH-168: a list numbered by core's step badges carries its numbers on the badges, not as list markers.
       const badgeNumbered=(geometry.steps??[]).some(step=>step.badges?.some(badge=>badge.list?.path===item.path));
       await addMeasuredList(slide,item.text,itemContext,item.path,item.bulletImage,presentation,slideIndex,options,item.payload?.numbering!==undefined&&!badgeNumbered);
@@ -3996,7 +3996,7 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
 }
 
 function fieldToType(field) {
-  return field === "items" || field === "bullets" ? "list" : field;
+  return field === "list" || field === "bullets" ? "list" : field;
 }
 
 async function addPayload(slide, presentation, payload, region, path, context, options, quoteLayout, codeLayout,metricLayout,timelineLayout,chartLayout) {
@@ -4006,7 +4006,7 @@ async function addPayload(slide, presentation, payload, region, path, context, o
       addTextPayload(slide, payload.text ?? payload.bullets, region, context, path);
       break;
     case "list":
-      addListPayload(slide, payload.items ?? payload.bullets, region, context);
+      addListPayload(slide, payload.list ?? payload.bullets, region, context);
       break;
     case "image":
       await addImagePayload(slide, presentation, payload.image, region, path, context, options);
@@ -4049,7 +4049,7 @@ async function addPayload(slide, presentation, payload, region, path, context, o
 function inferPayloadKind(payload) {
   if (payload?.type === "list") return "list";
   if (payload?.type && ROOT_PAYLOAD_FIELDS.includes(payload.type)) return fieldToType(payload.type);
-  if (payload?.items !== undefined) return "list";
+  if (payload?.list !== undefined) return "list";
   for (const field of ROOT_PAYLOAD_FIELDS) {
     if (payload?.[field] !== undefined) return fieldToType(field);
   }

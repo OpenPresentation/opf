@@ -41,7 +41,7 @@ const timeline = index => ({timeline: {name: `Workstream ${index + 1} execution 
   {when: 'Aug', what: 'Embed', description: 'Move reporting and routines into steady-state operations.'},
 ]}});
 const overfullDeck = {name: 'Plan', slides: [{id: 'intro', title: 'Plan for the next cycle'}, {id: 'plan', title: 'Execution paths for the next cycle', notes: 'Walk through each path.', blocks: Array.from({length: 8}, (_, index) => timeline(index))}, {id: 'backup', title: 'Backup', hidden: true}, {id: 'close', title: 'Next steps'}]};
-const arabicDeck = {name: 'عرض تجريبي', language: 'ar', slides: [{id: 'one', title: 'مرحبا بالعالم', text: 'هذا اختبار للعرض'}, {id: 'two', title: 'الشريحة الثانية', items: ['الأول', 'الثاني']}]};
+const arabicDeck = {name: 'عرض تجريبي', language: 'ar', slides: [{id: 'one', title: 'مرحبا بالعالم', text: 'هذا اختبار للعرض'}, {id: 'two', title: 'الشريحة الثانية', list: ['الأول', 'الثاني']}]};
 
 // --- the bundle: the element (registered), the player, and the renderer, as a page would import them ---------------
 const entry = "import '../dist/element-define.js'; import {present} from '../dist/player.js'; import {toSvg} from '../dist/svg.js'; import {loadPreviewFonts} from '../dist/preview-fonts.js'; import {prepareSlideSvg} from '../dist/deck-runtime.js'; import {defineOpfDeck} from '../dist/element.js'; window.opf = {present, toSvg, loadPreviewFonts, prepareSlideSvg, defineOpfDeck};";

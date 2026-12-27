@@ -12,15 +12,15 @@
       "title": "Styles",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Define the goal",
             "Pick the owner",
             "Ship it"
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             "Define the goal",
             "Pick the owner",
             "Ship it"
@@ -28,7 +28,7 @@
           "numbering": "roman-upper"
         },
         {
-          "items": [
+          "list": [
             "Define the goal",
             "Pick the owner",
             "Ship it"
@@ -40,7 +40,7 @@
     {
       "id": "suffix-and-start",
       "title": "Suffix and start",
-      "items": [
+      "list": [
         "Review the draft",
         "Collect comments",
         "Resolve conflicts",
@@ -55,7 +55,7 @@
     {
       "id": "per-level",
       "title": "Per-level styles",
-      "items": [
+      "list": [
         "Freeze the schema",
         {
           "text": "Migrate the data",
@@ -77,7 +77,7 @@
         "Retire the old service"
       ],
       "numbering": [
-        "arabic",
+        "numbers",
         {
           "style": "alpha-lower",
           "suffix": "paren"
@@ -91,7 +91,7 @@
     {
       "id": "wide-markers",
       "title": "Wide markers",
-      "items": [
+      "list": [
         "Eight",
         "Nine",
         "Ten",
@@ -122,11 +122,11 @@
             },
             "Seventh point"
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
           "region": "end",
-          "items": [
+          "list": [
             "Plain bullet",
             "Plain bullet again"
           ]
@@ -139,7 +139,7 @@
       "blocks": [
         {
           "region": "start",
-          "items": [
+          "list": [
             {
               "text": "Collect the requirements",
               "description": "Interviews and the support backlog."
@@ -153,7 +153,7 @@
               "description": "Owner signs off."
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
           "region": "end",

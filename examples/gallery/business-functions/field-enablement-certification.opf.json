@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The problem",
               "description": "What the data shows."
@@ -138,7 +138,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Does this add work?",
               "description": "Ten minutes a week."
@@ -147,7 +147,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Who sees the numbers?",
               "description": "Everyone, on one page."
@@ -156,7 +156,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Can a site opt out?",
               "description": "Yes, after the first review."
@@ -177,7 +177,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -186,7 +186,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -195,7 +195,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",

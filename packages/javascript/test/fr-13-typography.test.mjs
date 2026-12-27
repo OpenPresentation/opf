@@ -71,11 +71,11 @@ test('letterSpacing widens or tightens the measured text; an explicit 0 keeps it
 });
 
 test('a block weight, letterSpacing and caps reach its text, a list and a shape; an overlay too', () => {
-  const geometry = compose({ title: 'T', blocks: [{ text: 'Body copy', fontWeight: 300, letterSpacing: 0.05, caps: 'small' }, { items: ['One', 'Two'], caps: 'all', fontWeight: 600 }, { shape: 'roundRect', text: 'Shape', caps: 'all', letterSpacing: 0.1 }],
+  const geometry = compose({ title: 'T', blocks: [{ text: 'Body copy', fontWeight: 300, letterSpacing: 0.05, caps: 'small' }, { list: ['One', 'Two'], caps: 'all', fontWeight: 600 }, { shape: 'roundRect', text: 'Shape', caps: 'all', letterSpacing: 0.1 }],
     shapes: [{ shape: 'rect', x: 0.1, y: 0.85, width: 0.3, height: 0.1, text: 'Overlay', fontWeight: 300, caps: 'small' }] });
   const text = item(geometry, 'slides.0.blocks.0.text');
   assert.deepEqual([text.textStyle.requestedWeight, text.textStyle.letterSpacing, text.textStyle.smallCaps], [300, 0.05, true]);
-  const list = item(geometry, 'slides.0.blocks.1.items');
+  const list = item(geometry, 'slides.0.blocks.1.list');
   assert.equal(list.text.listEntries[0].text.richLines?.[0]?.fragments[0]?.style.caps ?? list.textStyle?.caps, true);
   const overlay = geometry.overlayShapes.find((entry) => entry.kind === 'shape');
   assert.equal(overlay.textStyle.smallCaps, true);
@@ -99,7 +99,7 @@ test('lineHeight sets the pitch and paragraphSpacing adds space before each late
 test('the schema: ranges, the bold and weight warning, and where the keys go', () => {
   assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', fontWeight: 450 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/fontWeight']);
   assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', letterSpacing: 0.6 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/letterSpacing']);
-  assert.deepEqual(rules({ slides: [{ title: 'T', blocks: [{ items: ['a'], lineHeight: 1.3 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/text-option-unsupported-payload /slides/0/blocks/0/lineHeight']);
+  assert.deepEqual(rules({ slides: [{ title: 'T', blocks: [{ list: ['a'], lineHeight: 1.3 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/text-option-unsupported-payload /slides/0/blocks/0/lineHeight']);
   assert.deepEqual(rules({ design: { tag: { fontSize: 15, fontWeight: 500, color: 'textSecondary', letterSpacing: 0, caps: 'none' } }, slides: [{ title: 'T', tag: 'Eyebrow' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), []);
   assert.deepEqual(rules({ design: { tag: { chip: true } }, slides: [{ title: 'T' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /design/tag/chip']);
 });
@@ -110,7 +110,7 @@ test('Markdown and YAML: run, block and overlay typography and design.tag round-
   const deck = { name: 'Typography', language: 'en-US', design: { tag: { fontSize: 15, fontWeight: 500, color: 'textSecondary', letterSpacing: 0, caps: 'none' } },
     slides: [
       { tag: 'Quarterly review', title: [{ text: 'A quiet title', fontWeight: 300 }], text: [{ text: 'Section label', caps: 'all', letterSpacing: 0.12 }, ' and ', { text: 'Small Caps', caps: 'small', fontWeight: 600 }] },
-      { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300 }, { items: ['North', 'South'], caps: 'small' }],
+      { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300 }, { list: ['North', 'South'], caps: 'small' }],
         shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', fontWeight: 500, letterSpacing: 0.1 }] },
     ] };
   const markdown = toMarkdown(deck).markdown;
@@ -169,7 +169,7 @@ test('author letterSpacing is kept on everything but a joining script: line brea
   const geometry = compose({ title: 'T', blocks: kept.map((text) => ({ text, letterSpacing: 0.12 })) });
   for (const [index, text] of kept.entries()) assert.equal(item(geometry, `slides.0.blocks.${index}.text`).textStyle.letterSpacing, 0.12, `${JSON.stringify(text)} keeps its letterSpacing`);
   // A list of several entries keeps its block letterSpacing (its entries are read as lines, which the old display rule dropped).
-  const list = item(compose({ title: 'T', blocks: [{ items: ['Garden wing', 'Courtyard', 'Street side'], letterSpacing: 0.08 }] }), 'slides.0.blocks.0.items');
+  const list = item(compose({ title: 'T', blocks: [{ list: ['Garden wing', 'Courtyard', 'Street side'], letterSpacing: 0.08 }] }), 'slides.0.blocks.0.list');
   assert.equal(list.textStyle.letterSpacing, 0.08, 'a list keeps its letterSpacing');
   const runs = compose({ title: 'T', text: [{ text: 'PLAN → BUILD', letterSpacing: 0.12 }, ' and ', { text: 'OVERVIEW\nSecond', letterSpacing: 0.12 }] });
   const fragments = item(runs, 'slides.0.text').text.richLines.flatMap((line) => line.fragments).filter((fragment) => /PLAN|OVERVIEW|Second/.test(fragment.text));

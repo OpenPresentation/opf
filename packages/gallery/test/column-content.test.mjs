@@ -36,7 +36,7 @@ for (const [id, names] of Object.entries(COLUMNS)) {
       const composed = composeSlide(slide, { layout: record });
       assert.deepEqual(composed.diagnostics, [], `${id}/${kind}: ${JSON.stringify(composed.diagnostics)}`);
       assert.deepEqual(composed.regions.filter((region) => names.includes(region.name)).map((region) => region.content.length), names.map(() => 1));
-      const field = kind === 'group' ? undefined : kind === 'list' ? 'items' : kind;
+      const field = kind === 'group' ? undefined : kind === 'list' ? 'list' : kind;
       if (field) assert.equal(composed.items.filter((item) => item.field === field).length, names.length, 'one drawn payload per column');
     });
   }

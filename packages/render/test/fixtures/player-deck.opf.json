@@ -16,7 +16,7 @@
     {
       "id": "agenda",
       "title": "Agenda",
-      "items": [
+      "list": [
         "Results",
         "Risks",
         "Decisions"
@@ -49,7 +49,7 @@
     {
       "id": "close",
       "title": "Decisions needed",
-      "items": [
+      "list": [
         "Approve the hiring plan",
         "Fund the pilot"
       ],

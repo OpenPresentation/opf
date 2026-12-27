@@ -128,7 +128,7 @@ const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Bund
   design: {theme: 'studio', colorScheme: 'cool-horizon', fontScheme: 'roboto'},
   slides: [
     {title: 'Cover', subtitle: 'Probe'},
-    {layout: 'two-column', title: 'Two columns', blocks: [{region: 'first', text: 'Left'}, {region: 'second', items: ['One', 'Two']}]},
+    {layout: 'two-column', title: 'Two columns', blocks: [{region: 'first', text: 'Left'}, {region: 'second', list: ['One', 'Two']}]},
     {title: 'Chart', chart: {type: 'bar', data: {columns: ['Q', 'A'], rows: [['Q1', 1], ['Q2', 3]]}}},
     {title: 'Picture', design: {background: {type: 'image', src: './a.png', recolor: 'grayscale'}}},
     {title: 'Missing', layout: 'not-a-layout', text: 'Body'},
@@ -227,7 +227,7 @@ assert.ok(repoReadme.length > 100, "repo-readme subpath should ship the upstream
 const validDeck = {
   name: "Packed Package Smoke",
   audience: ["executive"],
-  slides: [{ title: "Smoke Test", items: ["Root import", "Focused import", "Raw JSON import"] }],
+  slides: [{ title: "Smoke Test", list: ["Root import", "Focused import", "Raw JSON import"] }],
 };
 
 assert.equal(validate(validDeck).valid, true);
@@ -308,7 +308,7 @@ console.log('Installed patch, diff, merge and format entrypoints pass offline.')
 import assert from 'node:assert/strict';
 import {convertContent,contentConversionTargets,mergeSlides,OPFConversionError} from '@openpresentation/opf/convert';
 globalThis.fetch=()=>{throw new Error('Offline conversions must not fetch');};
-const converted=convertContent({items:['a',{text:'b',description:'bd'}]},'table');
+const converted=convertContent({list:['a',{text:'b',description:'bd'}]},'table');
 assert.deepEqual(converted.payload,{table:{rows:[['a',null],['b','bd']]}});assert.equal(converted.lossless,true);
 assert.deepEqual(contentConversionTargets({text:'a'}).map(target=>target.kind),['list','quote','metric','code','timeline','table']);
 assert.throws(()=>convertContent({image:'a.png'},'text'),OPFConversionError);
@@ -324,7 +324,7 @@ globalThis.fetch=()=>{throw new Error('Offline Markdown conversion must not fetc
 const source='---\\nname: Installed\\n---\\n\\n<!-- slide: id=a -->\\n# One\\n\\n- x\\n- y\\n\\n---\\n\\n# Two\\n\\nNote: speaking\\n';
 const converted=fromMarkdown(source);
 assert.equal(converted.valid,true);
-assert.deepEqual(converted.presentation,{name:'Installed',slides:[{id:'a',title:'One',items:['x','y']},{title:'Two',notes:'speaking'}]});
+assert.deepEqual(converted.presentation,{name:'Installed',slides:[{id:'a',title:'One',list:['x','y']},{title:'Two',notes:'speaking'}]});
 const written=toMarkdown(converted.presentation);
 assert.equal(written.markdown,source);assert.equal(written.report.native,true);
 const broken=fromMarkdown('# A\\n\\n<!-- slide: nope=1 -->');
@@ -341,7 +341,7 @@ globalThis.fetch=()=>{throw new Error('Offline YAML conversion must not fetch');
 const source='name: Installed\\nslides:\\n  - id: a\\n    title: "2026-10-01"\\n    items:\\n      - x\\n      - "yes"\\n';
 const converted=fromYaml(source);
 assert.equal(converted.valid,true);
-assert.deepEqual(converted.presentation,{name:'Installed',slides:[{id:'a',title:'2026-10-01',items:['x','yes']}]});
+assert.deepEqual(converted.presentation,{name:'Installed',slides:[{id:'a',title:'2026-10-01',list:['x','yes']}]});
 assert.equal(toYaml(converted.presentation).yaml,source);
 const broken=fromYaml('name: x\\nslides:\\n  - title: 5\\n');
 assert.equal(broken.valid,false);assert.deepEqual([broken.findings[0].location.line,broken.findings[0].location.column],[3,12]);

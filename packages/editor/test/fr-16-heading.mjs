@@ -23,7 +23,7 @@ const deck = () => ({
       composition: { padding: { top: 0.05, bottom: 0, start: 0.07, end: 0.07 }, headingGap: 0.04 },
       blocks: [{ text: 'One' }, { text: 'Two' }],
     },
-    { id: 'plain', title: 'No mark yet', items: ['Alpha', 'Beta'] },
+    { id: 'plain', title: 'No mark yet', list: ['Alpha', 'Beta'] },
   ],
 });
 const editor = createEditorSession(deck(), { catalogs: [gallery, galleryIconSets] });

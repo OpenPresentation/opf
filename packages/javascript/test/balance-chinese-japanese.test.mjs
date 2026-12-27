@@ -38,7 +38,7 @@ test('runs of rich text break at the same places, and text without Chinese or Ja
 
 test('a slide title and a message are balanced', () => {
   const title = '新しい価格プランで解約率が大きく下がりましたので報告します';
-  const item = composeSlide({title, items: ['一つ']}).items.find(entry => entry.path.endsWith('title'));
+  const item = composeSlide({title, list: ['一つ']}).items.find(entry => entry.path.endsWith('title'));
   assert.ok(item.text.lines.length > 1);
   assert.ok([...item.text.lines.at(-1)].length > 3, item.text.lines.join('|'));
 });

@@ -64,7 +64,7 @@
           "fontSize": 48
         }
       },
-      "items": [
+      "list": [
         "A weekly demo, whatever the state of the work",
         "One owner for every decision, named in the plan",
         "A written note before any meeting longer than half an hour"
@@ -83,7 +83,7 @@
           "position": "start"
         }
       },
-      "items": [
+      "list": [
         "Status meetings without a decision to make",
         "Estimates longer than a page",
         "Work in progress on more than two projects at once"

@@ -227,7 +227,7 @@ export function canonContent(key: string, value: unknown): unknown {
   switch (key) {
     case "text":
       return canonText(value);
-    case "items":
+    case "list":
     case "bullets":
       return canonItems(value);
     case "quote":

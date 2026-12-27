@@ -10,11 +10,11 @@ const declaredErrors=/export interface AutosaveStatus \{[\s\S]*?error\?:\s*([^;]
 assert.ok(declaredErrors,'AutosaveStatus.error is declared');
 assert.deepEqual([...declaredErrors.matchAll(/"([^"]+)"/g)].map(match=>match[1]).sort(),['draft','quota','write']);
 
-const document = () => ({slides:[{title:'Original',items:['One','Two']}]});
+const document = () => ({slides:[{title:'Original',list:['One','Two']}]});
 {
   const editor=createEditorSession(document(),{rejectInvalid:true,catalogs:[]});
   const before=editor.snapshot();let events=0;editor.subscribe(()=>events++);
-  const slide=editor.get('slides.0');slide.title=123;slide.items.push('Foreign');
+  const slide=editor.get('slides.0');slide.title=123;slide.list.push('Foreign');
   const all=editor.get('');all.slides.length=0;
   assert.deepEqual(editor.presentation,document());assert.strictEqual(editor.snapshot(),before);
   assert.equal(editor.validation.valid,true);assert.equal(editor.canUndo,false);assert.equal(events,0);

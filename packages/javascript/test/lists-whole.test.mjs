@@ -8,7 +8,7 @@ import { LIST_HEADING_SCALE, LIST_MARKERS, LIST_WHOLE_ENTRIES, composeSlide, fit
 // is a heading over its description, and nested markers are glyphs every bundled face has.
 const { layouts } = gallery;
 const compose = (slide, layout, options = {}) => composeSlide(slide, { layout, ...options });
-const lists = (result) => result.items.filter((item) => item.field === 'items' || item.field === 'bullets');
+const lists = (result) => result.items.filter((item) => item.field === 'list' || item.field === 'bullets');
 const bottom = (box) => box.y + box.height;
 const three = (topic) => [`Agree on the owner for ${topic}.`, 'Confirm the reporting cadence.', 'Return with the first progress readout.'];
 const nested = ['Capacity: two regions are at 85% utilization.', { text: 'Churn risk in the legacy tier.', description: 'Mitigation: migration incentives ship in November.' }, { text: 'Vendor SLA renegotiation slips to Q1.', level: 1 }];
@@ -20,16 +20,16 @@ const overlaps = (a, b) => a.x < b.x + b.width - .5 && b.x < a.x + a.width - .5 
 describe('LH-42: a list of 6 or fewer entries is never dealt across columns', () => {
   test('a lone short list that overflows one column shrinks instead of splitting', () => {
     const items = Array.from({ length: LIST_WHOLE_ENTRIES }, (_, index) => `Point ${index + 1} explains what the team will measure, report and decide in the coming quarter, and who owns each of those decisions, when they report back to the steering group and what happens when a measure slips.`);
-    const [list] = lists(compose({ title: 'Six', items }, layouts.list));
+    const [list] = lists(compose({ title: 'Six', list: items }, layouts.list));
     assert.equal(list.listColumns, undefined);
     assert.ok(list.text.fontSize < 32 && !list.text.overflow, 'it does not fit one column at the starting size, so it shrinks');
     // LH-184: columns are used where they keep larger text than one column (14 short entries: 28 px in 3 columns, 24 px in one).
-    const [longer] = lists(compose({ title: 'Fourteen', items: Array.from({ length: 14 }, (_, index) => `Item ${index + 1}: growth revenue customers market`) }, layouts.list));
+    const [longer] = lists(compose({ title: 'Fourteen', list: Array.from({ length: 14 }, (_, index) => `Item ${index + 1}: growth revenue customers market`) }, layouts.list));
     assert.ok(longer.listColumns?.length >= 2, 'a longer list still flows into columns');
   });
 
   test('a fixed column count is used as written', () => {
-    const [list] = lists(compose({ title: 'Fixed', blocks: [{ items: ['Queue', 'Route', 'Resolve'], columns: 3 }] }, layouts.list));
+    const [list] = lists(compose({ title: 'Fixed', blocks: [{ list: ['Queue', 'Route', 'Resolve'], columns: 3 }] }, layouts.list));
     assert.equal(list.listColumns.length, 3);
   });
 });
@@ -46,7 +46,7 @@ describe('LH-42: several lists in a region are one list per cell', () => {
 
   for (const id of ['list', 'agenda', 'faq']) {
     test(`${id}: 7 lists (one nested, one a heading) are 4 + 3 cells at one size, and nothing draws over another list`, () => {
-      const blocks = [...['finance', 'human resources', 'operations', 'food security', 'government'].map((topic) => ({ items: three(topic) })), { items: nested }, { items: [described] }];
+      const blocks = [...['finance', 'human resources', 'operations', 'food security', 'government'].map((topic) => ({ list: three(topic) })), { list: nested }, { list: [described] }];
       // LH-186: recompose: false keeps the layout's grid (the faq layout's lists read larger as the automatic grid).
       const result = compose({ title: 'FY27 Budget Tradeoff', blocks }, layouts[id], { recompose: false });
       const items = lists(result);
@@ -70,7 +70,7 @@ describe('LH-42: several lists in a region are one list per cell', () => {
   }
 
   test('with cards each list is its own card', () => {
-    const blocks = ['finance', 'operations', 'government'].map((topic) => ({ items: three(topic) }));
+    const blocks = ['finance', 'operations', 'government'].map((topic) => ({ list: three(topic) }));
     const items = lists(compose({ title: 'Cards', design: { surface: 'card' }, blocks }, layouts.agenda));
     assert.equal(items.length, 3);
     assert.ok(items.every((item) => item.frameBox), 'every list has a card');
@@ -78,14 +78,14 @@ describe('LH-42: several lists in a region are one list per cell', () => {
   });
 
   test('a region that mixes lists with other blocks keeps its flow', () => {
-    const result = compose({ title: 'Mixed', blocks: [{ items: three('finance') }, { text: 'Owners report every week.' }, { items: three('operations') }] }, layouts.agenda);
+    const result = compose({ title: 'Mixed', blocks: [{ list: three('finance') }, { text: 'Owners report every week.' }, { list: three('operations') }] }, layouts.agenda);
     assert.notEqual(result.regions.find((entry) => entry.name === 'body').arrangement, 'grid');
   });
 });
 
 describe('LH-77: a one-entry described list is a heading over its description', () => {
   test('bold, one step up, no marker, the description at the list size', () => {
-    const [item] = lists(compose({ title: 'Heading', blocks: [{ items: [described] }, { items: three('finance') }] }, layouts.list));
+    const [item] = lists(compose({ title: 'Heading', blocks: [{ list: [described] }, { list: three('finance') }] }, layouts.list));
     const [entry] = item.text.listEntries;
     assert.equal(entry.heading, true);
     assert.equal(entry.marker.none, true);
@@ -102,7 +102,7 @@ describe('LH-77: a one-entry described list is a heading over its description', 
     const box = { x: 0, y: 0, width: 600, height: 400 };
     const style = { style: { fontFamily: 'sans-serif', fontWeight: 400 } };
     assert.equal(fitList([described], box, 32, 16, style).listEntries[0].heading, undefined);
-    assert.equal(fitList([described], box, 32, 16, { ...style, heading: true, numbering: 'arabic' }).listEntries[0].heading, undefined);
+    assert.equal(fitList([described], box, 32, 16, { ...style, heading: true, numbering: 'numbers' }).listEntries[0].heading, undefined);
     assert.ok(fitList([described, described], box, 32, 16, { ...style, heading: true }).listEntries.every((entry) => !entry.heading && entry.marker.text === '•'));
   });
 });

@@ -147,3 +147,28 @@ test('0.39: the importer\'s reader renames the stored metadata, and only there',
   const current = { metadata: { keywords: ['sales'], speaker: { id: 'ada', name: 'Ada', role: 'CTO' } } };
   assert.equal(renameRecordKeys(current), current);
 });
+
+test('0.39: a list\'s items is list and the arabic numbering style is numbers, on slides and blocks', () => {
+  const old = {
+    name: 'Old',
+    slides: [
+      { title: 'Plan', items: ['Define', 'Build'], numbering: 'arabic' },
+      { title: 'Two', blocks: [{ items: [{ text: 'One', description: 'First' }], numbering: { style: 'arabic', suffix: 'paren' } }, { blocks: [{ bullets: ['Kept'], numbering: ['arabic', 'alpha-lower'] }] }] },
+    ],
+  };
+  const findings = validate(old).findings;
+  assert.equal(byPath(findings, '/slides/0/items').message, '"items" was renamed "list" in OPF 0.39.');
+  assert.deepEqual(byPath(findings, '/slides/0/items').fixes.map((entry) => [entry.id, entry.safe]), [['rename-key', true]]);
+  assert.equal(byPath(findings, '/slides/0/numbering').message, '"arabic" is written "numbers" since OPF 0.39.');
+  assert.deepEqual(byPath(findings, '/slides/0/numbering').fixes.map((entry) => [entry.id, entry.safe]), [['rename-value', true]]);
+  const next = fix(old).document;
+  assert.deepEqual(validate(next, { only: ['format'] }).findings.filter((entry) => entry.severity === 'error'), []);
+  assert.deepEqual(next.slides, [
+    { title: 'Plan', list: ['Define', 'Build'], numbering: 'numbers' },
+    { title: 'Two', blocks: [{ list: [{ text: 'One', description: 'First' }], numbering: { style: 'numbers', suffix: 'paren' } }, { blocks: [{ bullets: ['Kept'], numbering: ['numbers', 'alpha-lower'] }] }] },
+  ]);
+  // Two lists under one name cannot both stay: the author picks.
+  const both = { name: 'Both', slides: [{ title: 'Two lists', items: ['Old'], list: ['New'] }] };
+  assert.ok(!(byPath(validate(both).findings, '/slides/0/items').fixes ?? []).some((entry) => entry.safe));
+  assert.deepEqual(fix(both).document.slides, both.slides);
+});

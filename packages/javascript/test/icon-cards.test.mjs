@@ -53,7 +53,7 @@ for (const [language, text] of Object.entries(TEXT)) {
   const rtl = language === 'ar', direction = rtl ? 'rtl' : 'ltr';
 
   test(`LH-165 (${direction}): a lone list with icons draws as equal cards, the chip at the start edge, never smaller than without icons`, () => {
-    const slide = { title: text.title, blocks: [{ items: text.entries.map(([label, description], index) => ({ text: label, description, icon: index % 2 ? 'brand:dot' : 'brand:star' })) }] };
+    const slide = { title: text.title, blocks: [{ list: text.entries.map(([label, description], index) => ({ text: label, description, icon: index % 2 ? 'brand:dot' : 'brand:star' })) }] };
     const result = compose(slide, language), plain = compose(iconless(slide), language), cards = tiles(result), list = body(result)[0];
     assert.ok(cards, 'the list draws as cards');
     assert.equal(cards.chips.length, 4);
@@ -77,7 +77,7 @@ for (const [language, text] of Object.entries(TEXT)) {
   });
 
   test(`LH-165 (${direction}): a row of cards grows its text past the list display size, label over description at 0.82, one size`, () => {
-    const result = compose({ title: text.title, blocks: [{ items: text.row.map(([label, description]) => ({ text: label, description, icon: 'brand:star' })) }] }, language);
+    const result = compose({ title: text.title, blocks: [{ list: text.row.map(([label, description]) => ({ text: label, description, icon: 'brand:star' })) }] }, language);
     const list = body(result)[0], scale = result.height / 720;
     assert.ok(tiles(result), 'cards');
     assert.ok(list.text.fontSize > 37 * scale + 1e-6, `past 37 px (${list.text.fontSize / scale})`);
@@ -90,11 +90,11 @@ for (const [language, text] of Object.entries(TEXT)) {
   });
 
   test(`LH-165 (${direction}): a numbered list and an agenda keep their numbers on the cards; a long label keeps the list`, () => {
-    const numbered = compose({ title: text.agenda, blocks: [{ numbering: 'arabic', items: text.topics.map((topic) => ({ text: topic, icon: 'brand:star' })) }] }, language);
+    const numbered = compose({ title: text.agenda, blocks: [{ numbering: 'numbers', list: text.topics.map((topic) => ({ text: topic, icon: 'brand:star' })) }] }, language);
     const badges = tiles(numbered).badges;
     assert.deepEqual(badges.map((badge) => badge.label), ['01', '02', '03', '04']);
     assert.ok(badges.every((badge, index) => badge.numeral && badge.list?.index === index), 'numerals that give a PPTX import the list numbers back');
-    const agenda = compose({ layout: 'agenda', design: { title: { position: 'start' } }, title: text.agenda, blocks: [{ region: 'body', items: text.topics.map((topic) => ({ text: topic, icon: 'brand:dot' })) }] }, language);
+    const agenda = compose({ layout: 'agenda', design: { title: { position: 'start' } }, title: text.agenda, blocks: [{ region: 'body', list: text.topics.map((topic) => ({ text: topic, icon: 'brand:dot' })) }] }, language);
     const agendaCards = tiles(agenda);
     assert.ok(agendaCards, 'an agenda with icons draws as cards');
     assert.deepEqual(agendaCards.badges.map((badge) => badge.label), ['01', '02', '03', '04'], 'numbered as its badges would number it');
@@ -106,7 +106,7 @@ for (const [language, text] of Object.entries(TEXT)) {
     const title = agenda.items.find((item) => item.field === 'title');
     assert.ok(agendaCards.chips.every((chip) => chip.box.y >= title.box.y + title.box.height), 'under the heading');
     assert.ok(Math.max(...agendaCards.chips.map((chip) => chip.box.x + chip.box.width)) - Math.min(...agendaCards.chips.map((chip) => chip.box.x)) > 0.8 * agenda.contentBox.width, 'across the body');
-    const long = compose({ title: text.title, blocks: [{ items: [{ text: text.long, icon: 'brand:star' }, ...text.entries.slice(1).map(([label]) => ({ text: label, icon: 'brand:dot' }))] }] }, language);
+    const long = compose({ title: text.title, blocks: [{ list: [{ text: text.long, icon: 'brand:star' }, ...text.entries.slice(1).map(([label]) => ({ text: label, icon: 'brand:dot' }))] }] }, language);
     assert.equal(tiles(long), undefined, 'a long label keeps the list');
   });
 

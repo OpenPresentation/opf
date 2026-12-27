@@ -61,43 +61,43 @@ test('four metrics with icons in two rows: no chip meets another metric', async 
 });
 
 test('icons in a block placed in a cell are drawn and walked', async () => {
-  const slide = { title: 'Promoted regions', blocks: [{ region: 'start', items: [{ text: 'Activations up', icon: 'lucide:trending-up' }, { text: 'Five cities live', icon: 'lucide:map-pin' }, { text: 'Support ready', icon: 'lucide:life-buoy' }] }, { region: 'center+end', chart: { type: 'column', data: { columns: ['Month', 'Cards'], rows: [['Jan', 10], ['Feb', 14], ['Mar', 22], ['Apr', 31]] } } }] };
-  assert.deepEqual(documentIcons(slide).map((found) => found.path), ['slide.blocks.0.items.0.icon', 'slide.blocks.0.items.1.icon', 'slide.blocks.0.items.2.icon']);
+  const slide = { title: 'Promoted regions', blocks: [{ region: 'start', list: [{ text: 'Activations up', icon: 'lucide:trending-up' }, { text: 'Five cities live', icon: 'lucide:map-pin' }, { text: 'Support ready', icon: 'lucide:life-buoy' }] }, { region: 'center+end', chart: { type: 'column', data: { columns: ['Month', 'Cards'], rows: [['Jan', 10], ['Feb', 14], ['Mar', 22], ['Apr', 31]] } } }] };
+  assert.deepEqual(documentIcons(slide).map((found) => found.path), ['slide.blocks.0.list.0.icon', 'slide.blocks.0.list.1.icon', 'slide.blocks.0.list.2.icon']);
   const composed = await compose(deck(slide));
-  assert.deepEqual(composed.icons.map((icon) => icon.path), ['slides.0.blocks.0.items.0.icon', 'slides.0.blocks.0.items.1.icon', 'slides.0.blocks.0.items.2.icon']);
+  assert.deepEqual(composed.icons.map((icon) => icon.path), ['slides.0.blocks.0.list.0.icon', 'slides.0.blocks.0.list.1.icon', 'slides.0.blocks.0.list.2.icon']);
   assert.equal(dropped(composed).length, 0);
-  assert.equal(listSize(composed, 'slides.0.blocks.0.items'), listSize(await compose(withoutIcons(deck(slide))), 'slides.0.blocks.0.items'));
+  assert.equal(listSize(composed, 'slides.0.blocks.0.list'), listSize(await compose(withoutIcons(deck(slide))), 'slides.0.blocks.0.list'));
 });
 
 const relay = { diagram: { syntax: 'dot', source: 'digraph relay {\n rankdir=LR\n node [shape=box, style=rounded]\n Gateway -> Queue\n Queue -> Workers\n Workers -> Ledger\n}' } };
 const points = [{ text: 'Fast acknowledgment', icon: 'lucide:zap' }, { text: 'Scale on queue depth', icon: 'lucide:layers' }, { text: 'Append-only ledger', icon: 'lucide:book' }];
 
 test('icons on a list in a weighted column draw on compact chips where they cost no size', async () => {
-  const document = deck({ title: 'Weighted column', composition: { mode: 'column', weights: [2, 1] }, blocks: [relay, { items: points }] });
+  const document = deck({ title: 'Weighted column', composition: { mode: 'column', weights: [2, 1] }, blocks: [relay, { list: points }] });
   const composed = await compose(document);
   assert.equal(composed.icons.length, 3);
   assert.equal(dropped(composed).length, 0);
-  assert.equal(listSize(composed, 'slides.0.blocks.1.items'), listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items'));
+  assert.equal(listSize(composed, 'slides.0.blocks.1.list'), listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.list'));
 });
 
 // FR-12 (E4): a chip shrinks to its floor (0.9 of the compact chip) before its icon is dropped. At 4:1 the floor chips fit: the icons
 // are drawn, and the list is set at 21 px with them where it is 23 px without them: the icons cost the list at most one step of the type
 // scale, never more.
 test('icons in a thin weighted column draw on floor chips before they are dropped', async () => {
-  const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [4, 1] }, blocks: [relay, { items: points }] });
+  const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [4, 1] }, blocks: [relay, { list: points }] });
   const composed = await compose(document);
   assert.equal(composed.icons.length, 3);
   assert.equal(dropped(composed).length, 0);
-  const drawn = listSize(composed, 'slides.0.blocks.1.items'), plain = listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items');
+  const drawn = listSize(composed, 'slides.0.blocks.1.list'), plain = listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.list');
   assert.ok(drawn <= plain && drawn >= stepBelow(plain), `${drawn} px with the icons against ${plain} px without them: at most one step`);
 });
 
 test('icons with no room are reported with what bounds the block, and the text keeps the size it has without them', async () => {
   // FR-12: 6:1, where even the floor chips do not fit (at 4:1 they do, above).
-  const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [6, 1] }, blocks: [relay, { items: points }] });
+  const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [6, 1] }, blocks: [relay, { list: points }] });
   const composed = await compose(document);
   assert.equal((composed.icons ?? []).length, 0);
-  assert.deepEqual(dropped(composed).map((entry) => entry.path), points.map((_, index) => `slides.0.blocks.1.items.${index}.icon`));
+  assert.deepEqual(dropped(composed).map((entry) => entry.path), points.map((_, index) => `slides.0.blocks.1.list.${index}.icon`));
   assert.match(dropped(composed)[0].message, /composition\.weights/);
-  assert.equal(listSize(composed, 'slides.0.blocks.1.items'), listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items'));
+  assert.equal(listSize(composed, 'slides.0.blocks.1.list'), listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.list'));
 });

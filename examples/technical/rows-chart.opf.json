@@ -56,7 +56,7 @@
         },
         {
           "region": "middle+bottom",
-          "items": [
+          "list": [
             "Profile slow tool calls",
             "Cache stable lookups",
             "Batch low-risk writes"

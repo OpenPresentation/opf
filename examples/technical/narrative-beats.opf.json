@@ -16,7 +16,7 @@
         "adoption"
       ],
       "title": "Evidence And Adoption",
-      "items": [
+      "list": [
         "Slides can reference one beat or multiple beats.",
         "Validators accept slides without beat references.",
         "Renderers can use beats for outlines and speaker notes."

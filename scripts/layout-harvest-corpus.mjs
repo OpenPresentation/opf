@@ -22,7 +22,7 @@ const sizeAt = process.argv.indexOf('--batch-size');
 const batchSize = sizeAt > 0 ? Number(process.argv[sizeAt + 1]) : 50;
 // The cells a slide's blocks name (`region`: `top`, `start`, `top:start+center`, ... on a slide without a layout; OPF 0.35).
 const cellsOf = slide => (cellBlocks(slide) ?? []).map(entry => entry.cell);
-const KINDS = ['text', 'items', 'bullets', 'metric', 'chart', 'table', 'quote', 'timeline', 'code'];
+const KINDS = ['text', 'list', 'bullets', 'metric', 'chart', 'table', 'quote', 'timeline', 'code'];
 
 // --- content pools from the examples ---
 const pools = Object.fromEntries(KINDS.map(kind => [kind, []]));
@@ -48,7 +48,7 @@ const harvest = block => {
     if (kind === 'text' && typeof plainText(value) === 'string' && plainText(value).trim()) keep(kind, plainText(value));
     else if (kind === 'chart' && value?.data?.rows) keep(kind, value);
     else if (kind === 'table' && value?.rows) keep(kind, value);
-    else if (['items', 'bullets'].includes(kind) && Array.isArray(value) && value.every(entry => typeof entry === 'string' || typeof entry?.text === 'string')) keep(kind, value);
+    else if (['list', 'bullets'].includes(kind) && Array.isArray(value) && value.every(entry => typeof entry === 'string' || typeof entry?.text === 'string')) keep(kind, value);
     else if (['metric', 'quote', 'timeline', 'code'].includes(kind)) keep(kind, value);
   }
 };
@@ -102,7 +102,7 @@ const picture = () => ({image: structuredClone(PICTURES[pictureCursor++ % PICTUR
 const block = (kind, long) => {
   if (kind === 'image') return picture();
   if (kind === 'video') return picture();
-  if (kind === 'list') return {items: pick('items', long)};
+  if (kind === 'list') return {list: pick('list', long)};
   if (kind === 'group') return {text: pick('text', long)};
   if (!KINDS.includes(kind)) return {text: pick('text', long)};
   return {[kind]: pick(kind, long)};
@@ -145,7 +145,7 @@ for (const [id, record] of Object.entries(gallery.layouts)) {
 }
 
 // 2. Dynamic compositions: each mode with 2 to 6 blocks of mixed kinds.
-const MIXES = [['text', 'chart'], ['chart', 'items'], ['metric', 'metric', 'metric'], ['table', 'text'], ['quote', 'image'], ['chart', 'metric', 'quote'], ['text', 'text', 'text', 'text'], ['image', 'text', 'quote'], ['code', 'text'], ['timeline', 'metric'], ['metric', 'chart', 'table', 'quote'], ['items', 'items', 'items'], ['chart', 'chart'], ['text', 'metric', 'metric', 'image']];
+const MIXES = [['text', 'chart'], ['chart', 'list'], ['metric', 'metric', 'metric'], ['table', 'text'], ['quote', 'image'], ['chart', 'metric', 'quote'], ['text', 'text', 'text', 'text'], ['image', 'text', 'quote'], ['code', 'text'], ['timeline', 'metric'], ['metric', 'chart', 'table', 'quote'], ['list', 'list', 'list'], ['chart', 'chart'], ['text', 'metric', 'metric', 'image']];
 for (const mode of [undefined, 'auto', 'row', 'column', 'grid']) {
   for (const [index, mix] of MIXES.entries()) {
     for (const long of [false, true]) {

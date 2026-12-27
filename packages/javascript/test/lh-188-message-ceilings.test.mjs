@@ -42,7 +42,7 @@ test('LH-188: a one-message slide has one text, quote or metric, no subtitle, an
   assert.equal(oneMessageField({ title: 'Why we moved the ledger this year', text: 'It was slow.' }), undefined, 'a title of more than four words');
   assert.equal(oneMessageField({ title: 'Goal', subtitle: '2027', text: 'Ship in March.' }), undefined, 'a subtitle');
   assert.equal(oneMessageField({ blocks: [{ text: 'Ship.' }, { text: 'Then sell.' }] }), undefined, 'two blocks');
-  assert.equal(oneMessageField({ items: ['One', 'Two'] }), undefined, 'a list');
+  assert.equal(oneMessageField({ list: ['One', 'Two'] }), undefined, 'a list');
   assert.equal(oneMessageField({ title: 'Cover title' }), undefined, 'no body');
 });
 

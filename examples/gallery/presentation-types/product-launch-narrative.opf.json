@@ -138,7 +138,7 @@
       "title": "Where the gains come from",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Faster answers",
               "description": "Requests answered in days, not weeks.",
@@ -147,7 +147,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Lower cost",
               "description": "Less rework and fewer repeat visits.",
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "More trust",
               "description": "People see what happens to their request.",

@@ -43,14 +43,14 @@ test('#1807: text wholly inside an edge band of a picture surface is measured on
 
 test('a chip without a fill on a picture shown bare gets one note; a fill or an overlay removes it', () => {
   const about = /^The chip's color/;
-  const numbered = (chip, overlay = 'none') => ({ title: 'Growth', design: background(overlay), items: ['Collect', 'Draft'], numbering: [{ style: 'arabic', suffix: 'none', chip: { shape: 'roundRect', ...chip } }] });
-  assert.deepEqual(notes(numbered({}), about), [['info', '/slides/0/items/0']]);
+  const numbered = (chip, overlay = 'none') => ({ title: 'Growth', design: background(overlay), list: ['Collect', 'Draft'], numbering: [{ style: 'numbers', suffix: 'none', chip: { shape: 'roundRect', ...chip } }] });
+  assert.deepEqual(notes(numbered({}), about), [['info', '/slides/0/list/0']]);
   assert.deepEqual(notes(numbered({ fill: 'accent2' }), about), []);
   assert.deepEqual(notes(numbered({}, { color: '#FFFFFF', opacity: 0.9 }), about), []);
   const tagged = (chip) => ({ title: 'Growth', tag: 'Update', design: { ...background('none'), tag: { chip } }, text: 'One line.' });
   assert.deepEqual(notes(tagged({ shape: 'roundRect' }), about), [['info', '/slides/0/tag']]);
   assert.deepEqual(notes(tagged({ shape: 'roundRect', fill: 'dark1' }), about), []);
-  const icons = (chip) => ({ title: 'Growth', design: background('none'), items: [{ text: 'Collect', icon: { name: 'brand:star', ...(chip ? { chip } : {}) } }, { text: 'Draft', icon: { name: 'brand:star', ...(chip ? { chip } : {}) } }] });
+  const icons = (chip) => ({ title: 'Growth', design: background('none'), list: [{ text: 'Collect', icon: { name: 'brand:star', ...(chip ? { chip } : {}) } }, { text: 'Draft', icon: { name: 'brand:star', ...(chip ? { chip } : {}) } }] });
   assert.equal(notes(icons(), about).length, 1);
   assert.deepEqual(notes(icons({ fill: 'accent2' }), about), []);
 });

@@ -14,7 +14,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Regulars at the counter",
             "Visitors at the counter",
             "Cafes on standing order",
@@ -31,7 +31,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Order green coffee",
             "Roast on Tuesday",
             "Rest two days",
@@ -48,7 +48,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The cup",
             "The roast",
             "The green coffee",

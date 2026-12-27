@@ -20,7 +20,7 @@
     {
       "id": "workflow",
       "title": "People keep control of the presentation",
-      "items": [
+      "list": [
         "Edit the words directly on the slide.",
         "Undo a change and restore it with redo.",
         "Keep the source as a portable JSON file.",
@@ -119,7 +119,7 @@
       "id": "pilot",
       "title": "A focused customer pilot",
       "subtitle": "Proposal for discussion",
-      "items": [
+      "list": [
         "Choose one recurring presentation, such as a customer update.",
         "Agree on the source content and design choices.",
         "Review the result with its real author and recipient.",

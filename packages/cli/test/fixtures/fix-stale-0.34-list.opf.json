@@ -8,7 +8,7 @@
       "title": "Why Teams Choose Us",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Fast Setup",
               "description": "Get started in under 5 minutes with our API."
@@ -16,7 +16,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Brand Consistent",
               "description": "Every slide matches your color scheme and fonts."

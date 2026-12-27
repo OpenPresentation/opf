@@ -47,7 +47,7 @@ const deck = {
   name: "Node deck",
   slides: [
     { title: "Hello", subtitle: "From the Node build" },
-    { title: "Points", items: ["One", "Two", "Three"] },
+    { title: "Points", list: ["One", "Two", "Three"] },
     { title: "Third", text: "Body" },
     { title: "Hidden", text: "Not shown by default", hidden: true },
   ],

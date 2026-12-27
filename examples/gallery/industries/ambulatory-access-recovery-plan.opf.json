@@ -38,7 +38,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Where we stand",
               "description": "Three numbers and one chart."
@@ -153,7 +153,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -162,7 +162,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -171,7 +171,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",
@@ -187,44 +187,44 @@
       "title": "Four steps to the first result",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Baseline",
               "description": "Two weeks of numbers.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "description": "Two sites, one routine.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Review",
               "description": "Compare with the baseline.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide",
               "description": "Scale, adjust or stop.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

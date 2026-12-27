@@ -1,6 +1,6 @@
 /**
  * OPF 0.37 to 0.39: the keys and values that were renamed, in one table that validation and `fix` both read (0.37 renamed eight keys of 0.36
- * for consistency; 0.39 renamed the search words `tags` to `keywords` and a speaker's `title` to `role`; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values; and renamed `design.contentAlignment` to `align`, FR-17). Before 1.0 OPF
+ * for consistency; 0.39 renamed the list payload `items` to `list`, the search words `tags` to `keywords` and a speaker's `title` to `role`, and the numbering style `arabic` to `numbers`; 0.38 replaced `emphasis` and `design.contentBox` with `surface`, mapping their values; and renamed `design.contentAlignment` to `align`, FR-17). Before 1.0 OPF
  * keeps no alias, so a deck that still writes the old name fails its schema; validation says what the name became and offers the safe
  * fix that renames it (`rename-key`, `rename-value`). Nothing else in core accepts an old name. The PowerPoint importer passes the records
  * it restores through the same table (`renameRecordKeys`), so files written before 0.37 still import.
@@ -9,6 +9,7 @@
  * the importer.
  */
 import { isRecord } from "./finding-text-util.js";
+import { isGridCell } from "./grid-cells.js";
 import { movedDesign, titleKeysMoved } from "./title-keys.js";
 import { resolveReference, type CatalogOptions } from "./catalog-refs.js";
 import { resolveDesignRecords } from "./design-records.js";
@@ -93,6 +94,15 @@ const speakerFieldAt = (segments: readonly string[]): boolean => {
 };
 
 /**
+ * OPF 0.39: where `items` was a list payload: on a slide, on a block (or a block of a group), and in a grid cell of a slide. Any other
+ * `items` is somebody else's word (a JSON Schema, a row of authored data).
+ */
+const listPayloadAt = (segments: readonly string[]): boolean => {
+  const owner = segments.at(-2) ?? "", list = segments.at(-3);
+  return /^\d+$/.test(owner) ? list === "slides" || list === "blocks" : segments.length === 4 && segments[0] === "slides" && isGridCell(owner);
+};
+
+/**
  * The renames of OPF 0.37 (listed in the migration note), less the one 0.38 reversed, and the three of OPF 0.38 (`surface`, FR-14; `align`,
  * FR-17). FR-15 made `verticalAlign` the key for text up and down in a table cell, a shape and an overlay shape again, so a cell's 0.36
  * `verticalAlign` is valid as it is and `opf fix` writes a 0.37 string `anchor` there as `verticalAlign` (schema-fixes.ts anchorRepair).
@@ -110,6 +120,7 @@ export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   // OPF 0.38 (FR-17): one word for horizontal text alignment at every level; the values are unchanged (start, center, end).
   { from: "contentAlignment", to: "align", since: "0.38", at: (segments) => segments.at(-2) === "design", note: "Its values are unchanged. The nearest align wins: a run's, then a block's, then its group's, then design.align." },
   { from: "title", to: "role", since: "0.39", at: speakerFieldAt, note: 'A text that shows it says {{speaker.role}}.' },
+  { from: "items", to: "list", since: "0.39", at: listPayloadAt, note: 'Its entries are unchanged, and "bullets" keeps its name.' },
   { from: "tags", to: "keywords", since: "0.39", at: searchWordsAt, note: 'The search words of a deck or a catalog record; a slide\'s "tag", the words over its title, keeps its name.' },
 ]);
 
@@ -151,16 +162,29 @@ export function renamedScriptGroupValue(value: unknown): string | undefined {
 /** The finding text of a renamed key (the validator's message in place of the generic unknown-key text). */
 export const renamedKeyMessage = (entry: KeyRename, bothPresent: boolean): string => `"${entry.from}" was renamed "${entry.to}" in OPF ${renamedSince(entry)}${bothPresent ? `, and this object has both: remove one` : ""}.`;
 
-/** The finding text of an old short value of `scriptGroup`. */
-export const renamedValueMessage = (from: string, to: string): string => `"${from}" is written "${to}" since OPF 0.37.`;
+/** The finding text of an old value of `scriptGroup` or of a numbering style. */
+export const renamedValueMessage = (from: string, to: string, since = "0.37"): string => `"${from}" is written "${to}" since OPF ${since}.`;
+
+/** The numbering style 1, 2, 3 as OPF 0.38 and earlier wrote it, and since OPF 0.39. */
+export const RENAMED_NUMBERING_STYLE = Object.freeze({ from: "arabic", to: "numbers" });
+
+/** A `numbering` value (a style name, an object with a `style`, or an array of them) with the old style name rewritten; the same value when it has none. */
+export function renamedNumbering(value: unknown): unknown {
+  if (value === RENAMED_NUMBERING_STYLE.from) return RENAMED_NUMBERING_STYLE.to;
+  if (Array.isArray(value)) {
+    const next = value.map(renamedNumbering);
+    return next.some((entry, index) => entry !== value[index]) ? next : value;
+  }
+  return isRecord(value) && value.style === RENAMED_NUMBERING_STYLE.from ? { ...value, style: RENAMED_NUMBERING_STYLE.to } : value;
+}
 
 /** Looks like a host and path without its scheme (`acme.com/report`), so `Add https://` is a sensible offer. */
 export const LOOKS_LIKE_HOST_AND_PATH = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+)?([/?#]\S*)?$/;
 
 /**
  * Applies the safe rewrites of the table to a record the importer restored: every renamed key of a record `value` (a whole record or any
- * part of one) is renamed in place of the old one unless the new key is already there, and a font scheme's short `scriptGroup` values
- * are written long. Returns the same object when nothing needs rewriting (nothing is copied), else a rewritten copy; the input is never
+ * part of one) is renamed in place of the old one unless the new key is already there, a font scheme's short `scriptGroup` values
+ * are written long, and the numbering style "arabic" is written "numbers". Returns the same object when nothing needs rewriting (nothing is copied), else a rewritten copy; the input is never
  * mutated. A text that shows a renamed built-in variable is rewritten with it (`renameBuiltinTokens`). `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit, and `root` the whole
  * record (a deck, or a theme or layout record), whose design a mapped value may depend on (0.38's `emphasis: false`).
  */
@@ -196,6 +220,7 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
       const long = renamedScriptGroupValue(rewritten);
       if (long !== undefined) rewritten = long;
     }
+    if (!dictionary && name === "numbering") rewritten = renamedNumbering(rewritten);
     if (name !== key || rewritten !== child) changed = true;
     entries.push([name, rewritten]);
   }

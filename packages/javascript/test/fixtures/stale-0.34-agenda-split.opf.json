@@ -10,7 +10,7 @@
     {
       "title": "Agenda",
       "layout": "agenda-split",
-      "items": [
+      "list": [
         "Goals",
         "Plan",
         "Next steps"

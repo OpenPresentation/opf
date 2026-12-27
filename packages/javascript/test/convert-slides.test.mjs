@@ -19,7 +19,7 @@ describe("split by blocks", () => {
   const deck = {
     slides: [
       { id: "a", title: "First", text: "A" },
-      { id: "b", title: "Plan", subtitle: "Sub", notes: "Say hello", section: "Intro", layout: "text-1x", design: { theme: "night" }, blocks: [{ id: "x", text: "One" }, { id: "y", items: ["Two"] }, { id: "z", text: "Three" }] },
+      { id: "b", title: "Plan", subtitle: "Sub", notes: "Say hello", section: "Intro", layout: "text-1x", design: { theme: "night" }, blocks: [{ id: "x", text: "One" }, { id: "y", list: ["Two"] }, { id: "z", text: "Three" }] },
       { id: "b--2", text: "Taken" },
     ],
   };
@@ -49,8 +49,8 @@ describe("split by blocks", () => {
   });
 
   test("a slide with inline content or blocks in cells splits by field or by cell", () => {
-    const inline = splitSlide({ slides: [{ title: "T", text: "A", items: ["B"] }] }, 0, { each: true });
-    assert.deepEqual(inline.slides.map((slide) => slide.blocks), [[{ text: "A" }], [{ items: ["B"] }]]);
+    const inline = splitSlide({ slides: [{ title: "T", text: "A", list: ["B"] }] }, 0, { each: true });
+    assert.deepEqual(inline.slides.map((slide) => slide.blocks), [[{ text: "A" }], [{ list: ["B"] }]]);
     const regions = splitSlide({ slides: [{ blocks: [{ region: 'start', text: "L" }, { region: 'end', text: "R" }] }] }, 0, { each: true });
     assert.deepEqual(regions.slides.map((slide) => slide.blocks[0].text), ["L", "R"]);
     assert.deepEqual(regions.slides.map((slide) => slide.blocks[0].region), [undefined, undefined]);
@@ -68,9 +68,9 @@ describe("split by blocks", () => {
 
 describe("merge", () => {
   test("merging concatenates the blocks, joins the notes and keeps the first slide's fields", () => {
-    const deck = { slides: [{ id: "a", title: "T", notes: "one", layout: "text-1x", text: "A" }, { id: "b", title: "T", notes: "two", layout: "text-1x", blocks: [{ items: ["B"] }, { text: "C" }] }, { id: "c", title: "Other", text: "D" }] };
+    const deck = { slides: [{ id: "a", title: "T", notes: "one", layout: "text-1x", text: "A" }, { id: "b", title: "T", notes: "two", layout: "text-1x", blocks: [{ list: ["B"] }, { text: "C" }] }, { id: "c", title: "Other", text: "D" }] };
     const result = mergeSlides(deck, 0, 2);
-    assert.deepEqual(result.slides[0], { id: "a", title: "T", layout: "text-1x", blocks: [{ text: "A" }, { items: ["B"] }, { text: "C" }], notes: "one\n\ntwo" });
+    assert.deepEqual(result.slides[0], { id: "a", title: "T", layout: "text-1x", blocks: [{ text: "A" }, { list: ["B"] }, { text: "C" }], notes: "one\n\ntwo" });
     assert.deepEqual(result.range, { start: 0, deleteCount: 2 });
     assert.equal(result.presentation.slides.length, 2);
     assert.deepEqual(result.loss, ['slide id "b"']);
@@ -79,7 +79,7 @@ describe("merge", () => {
   });
 
   test("merge is the inverse of split by blocks, apart from the new ids", () => {
-    const deck = { slides: [{ id: "s", title: "T", blocks: [{ text: "A" }, { items: ["B"] }, { text: "C" }] }] };
+    const deck = { slides: [{ id: "s", title: "T", blocks: [{ text: "A" }, { list: ["B"] }, { text: "C" }] }] };
     const split = splitSlide(deck, 0, { each: true });
     const merged = mergeSlides(split.presentation, 0, 3);
     assert.deepEqual(merged.slides[0], deck.slides[0]);
@@ -100,7 +100,7 @@ describe("split on overflow and un-paginate", () => {
   const deck = {
     slides: [
       { id: "a", title: "First", text: "Short" },
-      { id: "b", title: "Long", notes: "Notes", blocks: [{ id: "t", text: longText }, { items: list }, { table }] },
+      { id: "b", title: "Long", notes: "Notes", blocks: [{ id: "t", text: longText }, { list: list }, { table }] },
       { id: "c", title: "Last", text: "Short" },
     ],
   };
@@ -123,7 +123,7 @@ describe("split on overflow and un-paginate", () => {
     assert.ok(check(result.presentation).valid);
     const bodies = result.slides.flatMap((slide) => slide.blocks);
     assert.equal(bodies.filter((block) => block.text !== undefined).map((block) => block.text).join(""), longText);
-    assert.deepEqual(bodies.flatMap((block) => block.items ?? []), list);
+    assert.deepEqual(bodies.flatMap((block) => block.list ?? []), list);
     assert.deepEqual(bodies.flatMap((block) => block.table?.rows ?? []), table.rows);
     for (const slide of result.slides) assert.equal(composeSlide(slide).diagnostics.length, 0);
     const ids = result.presentation.slides.flatMap((slide) => [slide.id, ...(slide.blocks ?? []).map((block) => block.id)]).filter(Boolean);
@@ -151,7 +151,7 @@ describe("split on overflow and un-paginate", () => {
     assert.equal(slide.blocks.length, 3);
     assert.equal(slide.blocks[0].text, longText);
     assert.equal(slide.blocks[0].id, "t");
-    assert.deepEqual(slide.blocks[1].items, list);
+    assert.deepEqual(slide.blocks[1].list, list);
     assert.deepEqual(slide.blocks[2].table, table);
     assert.deepEqual(back.presentation.slides[0], deck.slides[0]);
     assert.deepEqual(back.presentation.slides[2], deck.slides[2]);

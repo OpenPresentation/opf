@@ -35,7 +35,7 @@ try {
     for (const [name, deck] of [
       ['cover', {design, slides: [{title: 'Hi', subtitle: 'Short'}]}],
       // LH-09: a lone short text is a display message whose box hugs its lines, so the body text shares the slide with a list.
-      ['content', {design, slides: [{title: 'Hi', text: 'Body text is short.', items: ['First point', 'Second point']}]}],
+      ['content', {design, slides: [{title: 'Hi', text: 'Body text is short.', list: ['First point', 'Second point']}]}],
     ]) {
       await page.evaluate((args) => mountSelection(args), {deck, faces});
       for (const field of ['title', name === 'cover' ? 'subtitle' : 'text']) {

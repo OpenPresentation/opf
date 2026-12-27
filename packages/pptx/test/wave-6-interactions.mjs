@@ -11,10 +11,10 @@ const deck = language => ({
   name: 'Wave 6',
   language,
   slides: [
-    {layout: 'list', title: language === 'ar' ? 'ثلاثة أمور للتذكر' : 'Three things to remember', blocks: [{region: 'body', numbering: 'arabic', items: (language === 'ar'
+    {layout: 'list', title: language === 'ar' ? 'ثلاثة أمور للتذكر' : 'Three things to remember', blocks: [{region: 'body', numbering: 'numbers', list: (language === 'ar'
       ? [['خفض الفرز التراكم بنسبة 41%', 'استفادت الحسابات المميزة أكثر.'], ['الإعداد الموجه قلص وقت القيمة', 'من 21 يومًا إلى 9.'], ['التسعير الإقليمي يضيف 2.1 مليون', 'منطقتان تتأخران عن المنافسين.']]
       : [['Triage cut the backlog by 41%', 'Premium accounts gained the most.'], ['Guided setup halved time to value', 'From 21 days to 9.'], ['Regional pricing adds $2.1M', 'Two regions trail competitors.']]).map(([text, description]) => ({text, description}))}]},
-    {layout: 'agenda', title: language === 'ar' ? 'جدول الأعمال' : 'Today’s agenda', blocks: [{items: (language === 'ar'
+    {layout: 'agenda', title: language === 'ar' ? 'جدول الأعمال' : 'Today’s agenda', blocks: [{list: (language === 'ar'
       ? [['أين نقف', 'نتائج تسعة أشهر'], ['ما الذي تغير', 'العوامل وراء الأرقام'], ['الخطة', 'ثلاث رهانات']]
       : [['Where we stand', 'Results from nine months'], ['What changed', 'The drivers behind the numbers'], ['The plan', 'Three bets']]).map(([text, description]) => ({text, description}))}]},
   ],

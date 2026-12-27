@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The situation",
               "description": "The figures so far."
@@ -153,7 +153,7 @@
       "title": "What the plan rests on",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Shared data",
               "description": "One definition for every measure.",
@@ -162,7 +162,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Trained teams",
               "description": "Two people per role, everywhere.",
@@ -171,7 +171,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Clear guardrails",
               "description": "Limits agreed before the rollout starts.",

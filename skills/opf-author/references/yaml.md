@@ -20,7 +20,7 @@ name: Q3 Business Review
 slides:
   - title: Revenue grew every quarter
     layout: list
-    items:
+    list:
       - Faster onboarding
       - "yes"            # quote text that looks like another type
     notes: |

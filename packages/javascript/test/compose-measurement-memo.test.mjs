@@ -7,7 +7,7 @@ import { composeSlide, layoutTable } from '../dist/composition.js';
 
 const slides = [
   { title: 'Ship it', text: 'Every team owns its numbers.' },
-  { title: 'Quarterly review', items: ['Revenue grew 12 percent', 'Churn fell to 2 percent', 'Hiring stays flat until the second half'] },
+  { title: 'Quarterly review', list: ['Revenue grew 12 percent', 'Churn fell to 2 percent', 'Hiring stays flat until the second half'] },
   { quote: { text: 'Simple things should be simple, complex things should be possible.', attribution: 'Alan Kay' } },
   { metric: { value: '42%', label: 'Share of new users from referrals' } },
 ];

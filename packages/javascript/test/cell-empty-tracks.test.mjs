@@ -20,7 +20,7 @@ const third = (result) => (result.contentBox.height - 2 * gapOf(result)) / 3;
 const gapOf = (result) => Math.min(result.width, result.height) / 30;
 
 test('top and bottom rows share the body: no empty middle band, the chart grows', () => {
-  const mosaic = { title: 'Blocks in cells', blocks: [{ region: 'top:start', text: 'Runs and colors' }, { region: 'top:center', chart }, { region: 'top:end', table }, { region: 'bottom:start', text: paragraph }, { region: 'bottom:center+end', items }] };
+  const mosaic = { title: 'Blocks in cells', blocks: [{ region: 'top:start', text: 'Runs and colors' }, { region: 'top:center', chart }, { region: 'top:end', table }, { region: 'bottom:start', text: paragraph }, { region: 'bottom:center+end', list: items }] };
   const result = composeSlide(mosaic);
   const top = [0, 1, 2].map((index) => item(result, index).box), lower = [3, 4].map((index) => item(result, index).box);
   const band = Math.min(...lower.map((box) => box.y)) - Math.max(...top.map(bottom));
@@ -91,7 +91,7 @@ test('a full row of two or more cells takes the whole body; a lone edge block st
     assert.ok(drawn.height > third(row) + gapOf(row), `a full ${region} row takes more than its third`);
     assert.ok(Math.abs(drawn.y + drawn.height / 2 - (body.y + body.height / 2)) < body.height / 10, 'its blocks sit in the middle of the body');
   }
-  const quarters = composeSlide({ title: 'Two quarters', blocks: [{ region: 'top:start', text: paragraph }, { region: 'top:end', items }] });
+  const quarters = composeSlide({ title: 'Two quarters', blocks: [{ region: 'top:start', text: paragraph }, { region: 'top:end', list: items }] });
   assert.ok(item(quarters, 0).box.y > quarters.contentBox.y + 1, 'top:start and top:end around an empty center take the body');
   for (const [region, edge] of [['bottom:end', 'bottom'], ['top:start', 'top'], ['top', 'top'], ['bottom', 'bottom']]) {
     const lone = composeSlide({ title: 'Lone', blocks: [{ region, text: 'Ship it in March.' }] });

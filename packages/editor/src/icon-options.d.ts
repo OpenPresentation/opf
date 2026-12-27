@@ -7,7 +7,7 @@ export type IconTargetKind = (typeof ICON_TARGETS)[number];
 
 /** The thing an icon goes on, found from a selection: `path` is the entry, the metric's own path (`slides.0.blocks.1.metric`) or the group block. */
 export interface IconTarget { target: IconTargetKind; path: string }
-/** The target of a selection (`slides.0.blocks.1.items.2.text` gives the entry, a metric block or a selection inside it its metric, a selected group block the group, the slide or its tag, title or subtitle the slide), or undefined. */
+/** The target of a selection (`slides.0.blocks.1.list.2.text` gives the entry, a metric block or a selection inside it its metric, a selected group block the group, the slide or its tag, title or subtitle the slide), or undefined. */
 export declare function iconTargetForSelection(presentation: unknown, selectedPath: string): IconTarget | undefined;
 
 export interface IconState extends IconTarget {

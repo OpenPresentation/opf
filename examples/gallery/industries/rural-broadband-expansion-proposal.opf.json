@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "What we measured",
               "description": "The pilot in numbers."
@@ -142,7 +142,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -151,7 +151,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -160,7 +160,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",
@@ -206,7 +206,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Who takes part?",
               "description": "Two sites, about sixty people."
@@ -215,7 +215,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "How long is it?",
               "description": "One quarter, baseline included."
@@ -224,7 +224,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "What happens after?",
               "description": "We review before any rollout."

@@ -69,13 +69,13 @@ describe("deck structure", () => {
   test("outline input starts a slide at every # heading when split is headings", () => {
     const outline = "# One\n- a\n- b\nNote: first notes\n# Two\n## Sub\nText\n";
     assert.deepEqual(slides(outline, { split: "headings" }), [
-      { title: "One", items: ["a", "b"], notes: "first notes" },
+      { title: "One", list: ["a", "b"], notes: "first notes" },
       { title: "Two", subtitle: "Sub", text: "Text" },
     ]);
     // RR-75: the default (`auto`) cuts an outline (no --- line, two or more # headings outside fences, comments and notes) at its
     // headings; with `rules` the second # is a second title. A # inside speaker notes does not make an outline: the notes run on.
-    assert.deepEqual(slides("# One\n- a\n# Two\nText\n"), [{ title: "One", items: ["a"] }, { title: "Two", text: "Text" }]);
-    assert.deepEqual(slides(outline), [{ title: "One", items: ["a", "b"], notes: "first notes\n# Two\n## Sub\nText" }]);
+    assert.deepEqual(slides("# One\n- a\n# Two\nText\n"), [{ title: "One", list: ["a"] }, { title: "Two", text: "Text" }]);
+    assert.deepEqual(slides(outline), [{ title: "One", list: ["a", "b"], notes: "first notes\n# Two\n## Sub\nText" }]);
     assert.ok(rule("# One\n- a\n# Two", "markdown/duplicate-title", { split: "rules" }));
     assert.ok(rule("# One\n- a\n# Two\n\n---\n\n# Three", "markdown/duplicate-title"), "a deck with a --- line is cut by rules only");
   });
@@ -98,15 +98,15 @@ describe("blocks", () => {
 
   test("lists nest by indentation, descriptions follow an item, as=bullets stores bullets", () => {
     assert.deepEqual(one("- one\n  : its description\n- two\n  - nested\n    - deeper\n- three"), {
-      items: [{ text: "one", description: "its description" }, "two", { text: "nested", level: 1 }, { text: "deeper", level: 2 }, "three"],
+      list: [{ text: "one", description: "its description" }, "two", { text: "nested", level: 1 }, { text: "deeper", level: 2 }, "three"],
     });
     assert.deepEqual(one("<!-- block: as=bullets -->\n- a\n- b"), { bullets: ["a", "b"] });
-    assert.deepEqual(one("* a\n+ b\n- c").blocks, [{ items: ["a"] }, { items: ["b"] }, { items: ["c"] }]);
+    assert.deepEqual(one("* a\n+ b\n- c").blocks, [{ list: ["a"] }, { list: ["b"] }, { list: ["c"] }]);
   });
 
   test("numbers in a list are dropped with a warning", () => {
     const result = convert("1. one\n2. two");
-    assert.deepEqual(result.presentation.slides[0], { items: ["one", "two"] });
+    assert.deepEqual(result.presentation.slides[0], { list: ["one", "two"] });
     assert.equal(result.findings[0].ruleId, "markdown/numbered-list");
     assert.equal(result.valid, true);
   });
@@ -346,7 +346,7 @@ describe("OPF to Markdown", () => {
       name: "Deck",
       slides: [
         { id: "a", layout: "title", title: "One", subtitle: "Sub", text: ["Some ", { text: "bold", bold: true }, " and ", { text: "red", color: "#FF0000" }], notes: "n1\nn2" },
-        { title: "Two", items: ["x", { text: "y", level: 1 }], quote: { text: "Q", attribution: "A" } },
+        { title: "Two", list: ["x", { text: "y", level: 1 }], quote: { text: "Q", attribution: "A" } },
       ],
     });
     assert.equal(
@@ -366,7 +366,7 @@ describe("OPF to Markdown", () => {
   });
 
   test("two lists in a row alternate markers so they stay two blocks", () => {
-    const deck = { slides: [{ blocks: [{ items: ["a"] }, { items: ["b"] }, { bullets: ["c"] }] }] };
+    const deck = { slides: [{ blocks: [{ list: ["a"] }, { list: ["b"] }, { bullets: ["c"] }] }] };
     const { markdown } = toMarkdown(deck);
     assert.equal(markdown, "- a\n\n* b\n\n<!-- block: as=bullets -->\n- c\n");
     assert.deepEqual(fromMarkdown(markdown).presentation, deck);
@@ -512,7 +512,7 @@ describe("round trips", () => {
   });
 
   // Every text, number and block kind of a deck, independent of how the content is arranged on the slide.
-  const CONTENT = ["text", "items", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline"];
+  const CONTENT = ["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline"];
   const REGION = /^(?:top|middle|bottom)|^(?:start|center|end)/;
   function facts(deck) {
     const kinds = [];
@@ -647,7 +647,7 @@ describe("robustness", () => {
       const t = make(6);
       const slide = [
         { text: s },
-        { items: [s, { text: t, level: 1 }] },
+        { list: [s, { text: t, level: 1 }] },
         { quote: { text: s, attribution: t } },
         { title: s, subtitle: t },
         { table: { columns: [s, "b"], rows: [[t, s]] } },

@@ -8,11 +8,11 @@ import{composeSlide,measureTextOutline}from'@openpresentation/opf/composition';
 import{gallery}from'@openpresentation/gallery';
 const medium='Planning and operational support for participants across several teams';
 const long=medium+' with regular training reviews and shared measurement of progress during the pilot. ';
-const document=text=>({language:'en-US',catalogs:{custom:{fontSchemes:{'source-sans-3':{name:'Source Sans 3',major:'Source Sans 3',minor:'Source Sans 3',type:'sans-serif'}}}},design:{dimensions:'16:9',fontScheme:'source-sans-3'},slides:[{layout:'venn',title:'Readable Venn fallback',items:Array.from({length:7},(_,i)=>'Set '+(i+1)+': '+text)}]});
+const document=text=>({language:'en-US',catalogs:{custom:{fontSchemes:{'source-sans-3':{name:'Source Sans 3',major:'Source Sans 3',minor:'Source Sans 3',type:'sans-serif'}}}},design:{dimensions:'16:9',fontScheme:'source-sans-3'},slides:[{layout:'venn',title:'Readable Venn fallback',list:Array.from({length:7},(_,i)=>'Set '+(i+1)+': '+text)}]});
 const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:document(medium)});
 const compose=(doc,index=0)=>{const context=resolveSlideContext(doc,index,{catalogs:[gallery],fonts});return composeSlide(context.slide,context.options)};
-const details=g=>{const item=g.items.find(i=>i.field==='items'),texts=item.listColumns?.map(c=>c.text)??[item.text];return{item,size:Math.min(...texts.map(t=>t.fontSize)),texts,lines:texts.flatMap(t=>t.listEntries.flatMap(e=>e.text.richLines.map(l=>l.fragments.map(f=>f.text).join('').trim())))}};
-const fallbackOverflow = diagnostic => diagnostic.code === 'text-overflow' && diagnostic.path === 'slides.0.items';
+const details=g=>{const item=g.items.find(i=>i.field==='list'),texts=item.listColumns?.map(c=>c.text)??[item.text];return{item,size:Math.min(...texts.map(t=>t.fontSize)),texts,lines:texts.flatMap(t=>t.listEntries.flatMap(e=>e.text.richLines.map(l=>l.fragments.map(f=>f.text).join('').trim())))}};
+const fallbackOverflow = diagnostic => diagnostic.code === 'text-overflow' && diagnostic.path === 'slides.0.list';
 const assertFallbackRefusal = diagnostics => {
  assert.ok(Array.isArray(diagnostics), 'composition exposes its public diagnostics');
  const matches = diagnostics.filter(fallbackOverflow);
@@ -25,8 +25,8 @@ const assertFallbackRefusal = diagnostics => {
 const assertCompleteFallback = (doc, geometry) => {
  const before = details(geometry);
  assert.equal(geometry.arrangements?.length ?? 0, 0, 'the whole diagram falls back, with no partial Venn left');
- assert.deepEqual(before.item.value, doc.slides[0].items, 'the complete authored list stays in source order');
- assert.deepEqual(before.texts.flatMap(text => text.listEntries.map(entry => entry.index)), doc.slides[0].items.map((_, index) => index));
+ assert.deepEqual(before.item.value, doc.slides[0].list, 'the complete authored list stays in source order');
+ assert.deepEqual(before.texts.flatMap(text => text.listEntries.map(entry => entry.index)), doc.slides[0].list.map((_, index) => index));
  assert.equal(before.item.text.overflow, true, 'the unfit fallback remains explicitly overflowing');
  assertFallbackRefusal(geometry.diagnostics);
 };
@@ -86,14 +86,14 @@ for(const[name,text,oldSize]of[['medium',medium,104/3],['long',long,80/3]])test(
  const doc=document(text),source=structuredClone(doc),g=compose(doc),before=details(g);assert.ok(Math.abs(before.size-oldSize)<1e-6);assert.ok(before.lines.some(line=>line.length>70));assertCompleteFallback(doc,g);assert.deepEqual(doc,source);
  assertStrictRefusal(doc);
  // Composition/pagination floors are bounded at32 by the existing schema. Check observed sizes as well as that supported floor.
- const paged=paginate(doc,{catalogs:[gallery],fonts,minFontSizePx:Math.min(32,before.size)}).presentation;assert.equal(paged.slides.length,2);assert.deepEqual(paged.slides.flatMap(slide=>slide.items),doc.slides[0].items);
+ const paged=paginate(doc,{catalogs:[gallery],fonts,minFontSizePx:Math.min(32,before.size)}).presentation;assert.equal(paged.slides.length,2);assert.deepEqual(paged.slides.flatMap(slide=>slide.list),doc.slides[0].list);
  let boundedWrap=false;for(let index=0;index<paged.slides.length;index++){
-  const page=compose(paged,index),after=details(page);assert.ok(after.size>=before.size-1e-6);assert.ok(after.lines.every(line=>line.length<=70));assert.ok(after.texts.every(t=>!t.overflow));assert.ok(!page.diagnostics.some(d=>d.code==='text-overflow'));assertWholeWords(after,paged.slides[index].items);const measurement=resolveSlideContext(paged,index,{catalogs:[gallery],fonts}).options.textMeasurement??fonts.textMeasurement;const physicalWrap=boundedPhysicalColumns(after,before,measurement);
+  const page=compose(paged,index),after=details(page);assert.ok(after.size>=before.size-1e-6);assert.ok(after.lines.every(line=>line.length<=70));assert.ok(after.texts.every(t=>!t.overflow));assert.ok(!page.diagnostics.some(d=>d.code==='text-overflow'));assertWholeWords(after,paged.slides[index].list);const measurement=resolveSlideContext(paged,index,{catalogs:[gallery],fonts}).options.textMeasurement??fonts.textMeasurement;const physicalWrap=boundedPhysicalColumns(after,before,measurement);
   if(name==='medium'&&index===0){
    const missing=structuredClone(after),fragment=missing.texts[0].listEntries[0].text.richLines[1].fragments[0];fragment.start++;fragment.text=fragment.text.slice(1);
-   assert.throws(()=>assertWholeWords(missing,paged.slides[index].items),/only original ASCII-space gaps/,'an actual nonspace source gap is refused');
+   assert.throws(()=>assertWholeWords(missing,paged.slides[index].list),/only original ASCII-space gaps/,'an actual nonspace source gap is refused');
    const lost=structuredClone(after);lost.texts[0].listEntries[0].text.richLines[0].fragments[0].text=lost.texts[0].listEntries[0].text.richLines[0].fragments[0].text.replace('Planning','');
-   assert.throws(()=>assertWholeWords(lost,paged.slides[index].items),/exact source slice/,'a lost source token is refused');
+   assert.throws(()=>assertWholeWords(lost,paged.slides[index].list),/exact source slice/,'a lost source token is refused');
   }
   if(name==='long'&&index===0){
    const outside=structuredClone(after);outside.item.listColumns[0].text.listEntries[0].text.richLines[0].fragments[0].text='W'.repeat(90);
@@ -103,7 +103,7 @@ for(const[name,text,oldSize]of[['medium',medium,104/3],['long',long,80/3]])test(
  }
  if(name==='long')assert.ok(boundedWrap,'the full-word bounded-width success path is exercised, not just the refusal');
  const bytes=new Uint8Array(await toPptx(paged,{catalogs:[gallery],fonts})),parts=unzipSync(bytes);assert.ok(!Object.keys(parts).some(file=>file.startsWith('ppt/diagrams/')));for(const[file,part]of Object.entries(parts))if(/^ppt\/slides\/slide\d+\.xml$/.test(file))assert.ok(!/<a:(?:normAutofit|spAutoFit)\b/.test(strFromU8(part)));
- const imported=await fromPptx(bytes);assert.deepEqual(imported.slides.flatMap(slide=>slide.items??slide.blocks?.find(block=>block.items)?.items??[]),doc.slides[0].items);
+ const imported=await fromPptx(bytes);assert.deepEqual(imported.slides.flatMap(slide=>slide.list??slide.blocks?.find(block=>block.list)?.list??[]),doc.slides[0].list);
  const plain=structuredClone(gallery.layouts.venn);for(const region of plain.regions)delete region.arrangement;const generic=structuredClone(doc);generic.catalogs.custom.layouts={plain};generic.slides[0].layout='custom:plain';const genericFit=compose(generic);
  // OPF 0.35: a region without an arrangement lays a long list out in columns by default, so the generic list is in columns or past the measure.
  assert.ok(details(genericFit).item.listColumns?.length>1||details(genericFit).lines.some(line=>line.length>70));assert.ok(!genericFit.diagnostics.some(d=>fallbackOverflow(d)&&/complete diagram fallback/i.test(d.message)),'generic lists retain their existing policy');assert.deepEqual(doc,source);

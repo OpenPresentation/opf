@@ -37,7 +37,7 @@ for (const [index, svg] of svgs.entries()) {
 }
 
 // DD-26: an agenda in cards (design.contentBox) draws its badges after the card, so the numerals stay on the primary circles.
-const agenda = {slides: [{layout: 'agenda', design: {surface: 'card'}, title: 'What this report covers', blocks: [{items: ['The casting year', 'Tuning and tone', 'The apprentices', 'Next year’s ring']}]}]};
+const agenda = {slides: [{layout: 'agenda', design: {surface: 'card'}, title: 'What this report covers', blocks: [{list: ['The casting year', 'Tuning and tone', 'The apprentices', 'Next year’s ring']}]}]};
 const [agendaSvg] = toSvg(agenda, {trace: true}), {geometry} = resolvePresentation(agenda).slides[0];
 const card = geometry.items.find((item) => item.frameBox)?.frameBox;
 assert.ok(card && geometry.steps?.length, 'the agenda has a card and badges');

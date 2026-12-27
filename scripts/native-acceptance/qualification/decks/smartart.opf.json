@@ -8,7 +8,7 @@
       "id": "pyramid-3-short",
       "layout": "pyramid",
       "title": "Our priorities",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build"
@@ -18,7 +18,7 @@
       "id": "pyramid-6-long",
       "layout": "pyramid",
       "title": "What the plan rests on",
-      "items": [
+      "list": [
         "Why we exist and who we serve",
         "The few goals that matter this year",
         "How teams plan, decide and ship",
@@ -31,7 +31,7 @@
       "id": "matrix-4-short",
       "layout": "matrix",
       "title": "Four quadrants",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -42,7 +42,7 @@
       "id": "matrix-3-medium",
       "layout": "matrix",
       "title": "Three operating habits",
-      "items": [
+      "list": [
         "Clear purpose",
         "Shared goals",
         "Team habits"
@@ -52,7 +52,7 @@
       "id": "cycle-5-short",
       "layout": "cycle",
       "title": "The review loop",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -64,7 +64,7 @@
       "id": "cycle-7-long",
       "layout": "cycle",
       "title": "How the year repeats",
-      "items": [
+      "list": [
         "Why we exist and who we serve",
         "The few goals that matter this year",
         "How teams plan, decide and ship",
@@ -78,7 +78,7 @@
       "id": "chevrons-4-short",
       "layout": "chevrons",
       "title": "From idea to release",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -89,7 +89,7 @@
       "id": "chevrons-8-medium",
       "layout": "chevrons",
       "title": "Eight stages of delivery",
-      "items": [
+      "list": [
         "Clear purpose",
         "Shared goals",
         "Team habits",
@@ -104,7 +104,7 @@
       "id": "process-4-short",
       "layout": "process",
       "title": "How a request moves",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -115,7 +115,7 @@
       "id": "process-7-medium",
       "layout": "process",
       "title": "Seven steps to a habit",
-      "items": [
+      "list": [
         "Clear purpose",
         "Shared goals",
         "Team habits",
@@ -129,7 +129,7 @@
       "id": "vertical-process-3-short",
       "layout": "vertical-process",
       "title": "Three steps",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build"
@@ -139,7 +139,7 @@
       "id": "vertical-process-6-medium",
       "layout": "vertical-process",
       "title": "Six steps to steady delivery",
-      "items": [
+      "list": [
         "Clear purpose",
         "Shared goals",
         "Team habits",
@@ -152,7 +152,7 @@
       "id": "pyramid-7-short",
       "layout": "pyramid",
       "title": "Seven layers",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -166,7 +166,7 @@
       "id": "matrix-3-short",
       "layout": "matrix",
       "title": "Three habits",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build"
@@ -176,7 +176,7 @@
       "id": "chevrons-8-short",
       "layout": "chevrons",
       "title": "Eight stages",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -191,7 +191,7 @@
       "id": "process-8-short",
       "layout": "process",
       "title": "Eight steps",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",
@@ -206,7 +206,7 @@
       "id": "vertical-process-6-short",
       "layout": "vertical-process",
       "title": "Six steps",
-      "items": [
+      "list": [
         "Vision",
         "Plan",
         "Build",

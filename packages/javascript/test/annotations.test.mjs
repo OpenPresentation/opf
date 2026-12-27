@@ -21,7 +21,7 @@ const deck = () => ({
   slides: [
     { title: 'Intro', text: [{ text: 'Growth was strong', cite: 'gartner' }, ' and margins held', { text: '.', cite: ['gartner', 'annual'] }, { text: ' Note', footnote: 'An inline note.' }] },
     { title: 'Plain', text: 'No markers here' },
-    { title: 'Again', blocks: [{ bullets: [[{ text: 'Second use', cite: 'annual' }]] }, { items: [{ text: ['Item ', { text: 'cited', cite: 'gartner' }], description: [{ text: 'described', footnote: 'Second note' }] }] }], design: { footer: { center: { text: 'Footer' } } } },
+    { title: 'Again', blocks: [{ bullets: [[{ text: 'Second use', cite: 'annual' }]] }, { list: [{ text: ['Item ', { text: 'cited', cite: 'gartner' }], description: [{ text: 'described', footnote: 'Second note' }] }] }], design: { footer: { center: { text: 'Footer' } } } },
   ],
 });
 const geometry = (slide, presentation, slideIndex = 0, extra = {}) => composeSlide(slide, { presentation, slideIndex, layout: { id: 'blank' }, ...extra });
@@ -103,14 +103,14 @@ describe('numbering', () => {
       [1, 'reference', 'gartner', 'references.0'],
       [2, 'reference', 'annual', 'references.1'],
       [3, 'footnote', 'An inline note.', 'slides.0.text.3'],
-      [4, 'footnote', 'Second note', 'slides.2.blocks.1.items.0.description.0'],
+      [4, 'footnote', 'Second note', 'slides.2.blocks.1.list.0.description.0'],
     ]);
     assert.deepEqual(result.references.map(note => note.id), ['gartner', 'annual']);
     assert.deepEqual(result.unused, ['spare']);
     assert.deepEqual([...result.slides.keys()], [0, 2]);
     assert.deepEqual(result.slides.get(0).marked.map(marker => [marker.path, marker.text]), [['slides.0.text.0', '1'], ['slides.0.text.2', '1,2'], ['slides.0.text.3', '3']]);
     assert.deepEqual(result.slides.get(0).notes.map(note => note.number), [1, 2, 3]);
-    assert.deepEqual(result.slides.get(2).marked.map(marker => [marker.path, marker.text]), [['slides.2.blocks.0.bullets.0.0', '2'], ['slides.2.blocks.1.items.0.text.1', '1'], ['slides.2.blocks.1.items.0.description.0', '4']]);
+    assert.deepEqual(result.slides.get(2).marked.map(marker => [marker.path, marker.text]), [['slides.2.blocks.0.bullets.0.0', '2'], ['slides.2.blocks.1.list.0.text.1', '1'], ['slides.2.blocks.1.list.0.description.0', '4']]);
     assert.deepEqual(result.slides.get(2).notes.map(note => note.number), [1, 2, 4]);
   });
   test('reading order: blocks placed in cells read cell by cell in reading order, then blocks, then the root payload', () => {
@@ -168,7 +168,7 @@ describe('markers in fits', () => {
     assert.ok(markers({ text: marked }).length === 1);
   });
   test('list and bullet runs carry markers through fitList', () => {
-    const fit = fitList([{ text: ['A ', { text: 'cited', cite: 'a' }], description: [{ text: 'desc', footnote: 'n' }] }, [{ text: 'bullet', cite: 'b' }]], { x: 0, y: 0, width: 600, height: 400 }, 25, 16, { style: { fontFamily: 'sans-serif', fontWeight: 400, path: 'slides.0.items' }, citationMarker: path => ({ 'slides.0.items.0.text.1': '1', 'slides.0.items.0.description.0': '2', 'slides.0.items.1.0': '3' })[path] });
+    const fit = fitList([{ text: ['A ', { text: 'cited', cite: 'a' }], description: [{ text: 'desc', footnote: 'n' }] }, [{ text: 'bullet', cite: 'b' }]], { x: 0, y: 0, width: 600, height: 400 }, 25, 16, { style: { fontFamily: 'sans-serif', fontWeight: 400, path: 'slides.0.list' }, citationMarker: path => ({ 'slides.0.list.0.text.1': '1', 'slides.0.list.0.description.0': '2', 'slides.0.list.1.0': '3' })[path] });
     assert.deepEqual(fit.listEntries.map(entry => [markers({ text: entry.text }).map(m => m.text), entry.description ? markers({ text: entry.description }).map(m => m.text) : null]), [[['1'], ['2']], [['3'], null]]);
   });
   test('a run without a path, or an empty run, gets no marker', () => {
@@ -242,7 +242,7 @@ describe('footnote area', () => {
   });
   test('a paginated slide carries the footnote area only on pages that show markers', () => {
     const items = Array.from({ length: 40 }, (_, index) => index === 0 ? [{ text: `Point ${index}`, cite: 'gartner' }] : `Point ${index}`);
-    const document = { references: structuredClone(references), slides: [{ title: 'Long', items }] };
+    const document = { references: structuredClone(references), slides: [{ title: 'Long', list: items }] };
     const result = paginateSlide(document.slides[0], { presentation: document, slideIndex: 0 });
     assert.ok(result.slides.length > 1);
     const pages = result.slides.map((slide, index) => composeSlide(slide, { presentation: { ...document, slides: result.slides }, slideIndex: index }));
@@ -325,12 +325,12 @@ describe('referencesSlide', () => {
   test('lists the cited references in marker order as n. text items with links', () => {
     const document = deck();
     const slide = referencesSlide(document);
-    assert.deepEqual(slide, { title: 'References', items: [
+    assert.deepEqual(slide, { title: 'References', list: [
       ['1. ', 'Gartner, Market Guide, 2026', ' ', { text: 'https://example.com/gartner', link: 'https://example.com/gartner' }],
       ['2. ', 'Annual report ', { text: '2025', bold: true }],
     ] });
     assert.equal(check({ ...document, slides: [...document.slides, slide] }).valid, true);
     assert.deepEqual(referencesSlide({ ...document, slides: [document.slides[1]] }, { title: 'Sources' }), { title: 'Sources' });
-    assert.deepEqual(referencesSlide({ references: [{ id: 'a', text: 'Plain' }], slides: [{ text: [{ text: 'x', cite: 'a' }] }] }).items, ['1. Plain']);
+    assert.deepEqual(referencesSlide({ references: [{ id: 'a', text: 'Plain' }], slides: [{ text: [{ text: 'x', cite: 'a' }] }] }).list, ['1. Plain']);
   });
 });

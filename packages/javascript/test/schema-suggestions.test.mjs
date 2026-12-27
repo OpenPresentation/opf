@@ -27,8 +27,8 @@ describe("unknown property suggestions", () => {
   });
   test("case does not count; at most three, nearest first", () => {
     assert.equal(names(additional({ slides: [{ Title: "a" }] })[0])[0], "title");
-    const many = additional({ slides: [{ title: "a", itemz: ["x"] }] })[0];
-    assert.ok(names(many).length <= 3 && names(many)[0] === "items", names(many).join());
+    const many = additional({ slides: [{ title: "a", lists: ["x"] }] })[0];
+    assert.ok(names(many).length <= 3 && names(many)[0] === "list", names(many).join());
   });
   test("a name of three characters or fewer matches within one edit only", () => {
     assert.deepEqual(names(additional({ slides: [{ title: "a", ids: "x" }] })[0]), ["id"]);

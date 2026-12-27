@@ -9,7 +9,7 @@ const quote = { quote: { text: 'The new workflow cut our review time in half.', 
 const paragraph = 'The pilot cut review time by a third, so we can widen it to two more sites this quarter.';
 const bodyOf = (result) => result.items.filter((item) => item.path.startsWith('slides.0.blocks.'));
 
-for (const [name, blocks] of [['a table and a pull line', [table, quote]], ['a text, a list and a pull line', [{ text: paragraph }, { items: ['Faster reviews', 'Fewer handoffs'] }, quote]]]) {
+for (const [name, blocks] of [['a table and a pull line', [table, quote]], ['a text, a list and a pull line', [{ text: paragraph }, { list: ['Faster reviews', 'Fewer handoffs'] }, quote]]]) {
   test(`${name} stack in the middle of the body`, () => {
     const result = composeSlide({ title: 'Pull line', blocks });
     const pull = result.items.find((item) => item.quoteLayout?.rule);
@@ -25,14 +25,14 @@ for (const [name, blocks] of [['a table and a pull line', [table, quote]], ['a t
 }
 
 test('the stack keeps the sizes it had at the top', () => {
-  const blocks = [{ text: paragraph }, { items: ['Faster reviews', 'Fewer handoffs'] }, quote];
+  const blocks = [{ text: paragraph }, { list: ['Faster reviews', 'Fewer handoffs'] }, quote];
   const result = composeSlide({ title: 'Pull line', blocks });
   const sizes = bodyOf(result).map((item) => item.text?.fontSize ?? 0);
   assert.ok(sizes.every((size) => size >= 28 - 1e-6), `no block is set small (${sizes})`);
 });
 
 test('a sparse stack draws its pull line as a quote: larger than the lead size, on at most two lines, the stack in the body', () => {
-  for (const blocks of [[table, quote], [{ text: paragraph }, { items: ['Faster reviews', 'Fewer handoffs'] }, quote]]) {
+  for (const blocks of [[table, quote], [{ text: paragraph }, { list: ['Faster reviews', 'Fewer handoffs'] }, quote]]) {
     const result = composeSlide({ title: 'Pull line', blocks });
     const pull = result.items.find((item) => item.quoteLayout?.rule);
     const body = pull.quoteLayout.parts.find((part) => part.role === 'body');

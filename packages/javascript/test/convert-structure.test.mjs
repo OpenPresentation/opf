@@ -25,33 +25,33 @@ const refused = (action, pattern) =>
 const valid = (slide) => check({ slides: [slide] }).valid;
 
 describe("list levels", () => {
-  const outline = { items: ["A", { text: "B", level: 1 }, { text: "C", level: 2 }, "D", { text: "E", description: "e", level: 1 }] };
+  const outline = { list: ["A", { text: "B", level: 1 }, { text: "C", level: 2 }, "D", { text: "E", description: "e", level: 1 }] };
 
   test("demote nests an item one level under the item above and moves its children with it", () => {
-    const result = demoteListItems({ items: ["A", "B", { text: "C", level: 1 }, "D"] }, [1]);
-    assert.deepEqual(result.payload.items, ["A", { text: "B", level: 1 }, { text: "C", level: 2 }, "D"]);
+    const result = demoteListItems({ list: ["A", "B", { text: "C", level: 1 }, "D"] }, [1]);
+    assert.deepEqual(result.payload.list, ["A", { text: "B", level: 1 }, { text: "C", level: 2 }, "D"]);
     assert.deepEqual(result.levels, [0, 1, 2, 0]);
     assert.equal(result.lossless, true);
-    const alone = demoteListItems({ items: ["A", "B", { text: "C", level: 1 }, "D"] }, [1], { withChildren: false });
+    const alone = demoteListItems({ list: ["A", "B", { text: "C", level: 1 }, "D"] }, [1], { withChildren: false });
     assert.deepEqual(alone.levels, [0, 1, 1, 0]);
   });
 
   test("a level never exceeds the item above plus one, and the first item cannot be nested", () => {
-    const first = demoteListItems({ items: ["A", "B"] }, [0]);
+    const first = demoteListItems({ list: ["A", "B"] }, [0]);
     assert.equal(first.changed, false);
     assert.match(first.reason, /first item/);
     const deep = demoteListItems(outline, [2]);
     assert.equal(deep.changed, false);
     assert.match(deep.reason, /one level below/);
-    const clamped = demoteListItems({ items: ["A", { text: "B", level: 1 }, "C"] }, [2]);
+    const clamped = demoteListItems({ list: ["A", { text: "B", level: 1 }, "C"] }, [2]);
     assert.deepEqual(clamped.levels, [0, 1, 1]);
   });
 
   test("promote lowers a level, keeps descriptions, collapses level 0 back to the plain form", () => {
     const result = promoteListItems(outline, [4]);
-    assert.deepEqual(result.payload.items.at(-1), { text: "E", description: "e" });
+    assert.deepEqual(result.payload.list.at(-1), { text: "E", description: "e" });
     const top = promoteListItems(outline, [1]);
-    assert.deepEqual(top.payload.items.slice(0, 3), ["A", "B", { text: "C", level: 1 }]);
+    assert.deepEqual(top.payload.list.slice(0, 3), ["A", "B", { text: "C", level: 1 }]);
     const none = promoteListItems(outline, [0, 3]);
     assert.equal(none.changed, false);
     assert.match(none.reason, /top level/);
@@ -61,8 +61,8 @@ describe("list levels", () => {
     const result = demoteListItems({ bullets: ["A", "B", "C", "D"] }, [1, 2, 3]);
     assert.deepEqual(result.levels, [0, 1, 1, 1]);
     assert.deepEqual(result.payload.bullets, ["A", { text: "B", level: 1 }, { text: "C", level: 1 }, { text: "D", level: 1 }]);
-    refused(() => shiftListLevels({ items: ["A"] }, [5], 1), /exist/);
-    refused(() => shiftListLevels({ items: ["A"] }, [0], 0), /level change/);
+    refused(() => shiftListLevels({ list: ["A"] }, [5], 1), /exist/);
+    refused(() => shiftListLevels({ list: ["A"] }, [0], 0), /level change/);
     refused(() => shiftListLevels({ text: "A" }, [0], 1), /one list/);
     const before = structuredClone(outline);
     demoteListItems(outline, [3]);
@@ -70,14 +70,14 @@ describe("list levels", () => {
   });
 
   test("promote then demote restores the list", () => {
-    const list = { items: ["A", { text: "B", level: 1 }, { text: "C", level: 1 }, "D"] };
+    const list = { list: ["A", { text: "B", level: 1 }, { text: "C", level: 1 }, "D"] };
     const promoted = promoteListItems(list, [2]);
     assert.deepEqual(demoteListItems(promoted.payload, [2]).payload, list);
   });
 });
 
 describe("group and ungroup", () => {
-  const slide = { title: "Plan", blocks: [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", items: ["C"] }, { id: "d", text: "D" }] };
+  const slide = { title: "Plan", blocks: [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", list: ["C"] }, { id: "d", text: "D" }] };
 
   test("wrap puts the selected blocks in a group where the first was, with an optional composition", () => {
     const result = wrapBlocks(slide, [1, 2], { composition: { mode: "row" } });
@@ -95,8 +95,8 @@ describe("group and ungroup", () => {
     const nested = wrapBlocks({ blocks: [{ blocks: [{ text: "1" }, { text: "2" }, { text: "3" }] }] }, [0, 1], { container: ["blocks", 0] });
     assert.deepEqual(nested.path, ["blocks", 0, "blocks", 0]);
     assert.equal(nested.slide.blocks[0].blocks.length, 2);
-    const inline = wrapBlocks({ title: "T", text: "A", items: ["B"] }, [0, 1]);
-    assert.deepEqual(inline.slide, { title: "T", blocks: [{ blocks: [{ text: "A" }, { items: ["B"] }] }] });
+    const inline = wrapBlocks({ title: "T", text: "A", list: ["B"] }, [0, 1]);
+    assert.deepEqual(inline.slide, { title: "T", blocks: [{ blocks: [{ text: "A" }, { list: ["B"] }] }] });
     refused(() => wrapBlocks(slide, [], {}), /exist/);
     refused(() => wrapBlocks(slide, [9]), /exist/);
     refused(() => wrapBlocks({ blocks: [{ region: "start", text: "A" }] }, [0], { container: ["blocks", 0] }), /single payload/);
@@ -123,13 +123,13 @@ describe("group and ungroup", () => {
 
 describe("blocks and cells", () => {
   test("blocks to cells names a cell on each block and back, losing only the placement", () => {
-    const slide = { title: "T", blocks: [{ text: "A" }, { items: ["B"] }, { text: "C" }] };
+    const slide = { title: "T", blocks: [{ text: "A" }, { list: ["B"] }, { text: "C" }] };
     const result = blocksToRegions(slide, ["start", "top:end", "bottom:end"]);
-    assert.deepEqual(result.slide, { title: "T", blocks: [{ region: "start", text: "A" }, { region: "top:end", items: ["B"] }, { region: "bottom:end", text: "C" }] });
+    assert.deepEqual(result.slide, { title: "T", blocks: [{ region: "start", text: "A" }, { region: "top:end", list: ["B"] }, { region: "bottom:end", text: "C" }] });
     assert.deepEqual(result.path, ["blocks", 0]);
     assert.equal(result.lossless, true);
     const back = regionsToBlocks(result.slide);
-    assert.deepEqual(back.slide.blocks, [{ text: "A" }, { items: ["B"] }, { text: "C" }]);
+    assert.deepEqual(back.slide.blocks, [{ text: "A" }, { list: ["B"] }, { text: "C" }]);
     assert.deepEqual(back.loss, ["cell placement"]);
     // Back in reading order of the cells (rows from the top, each from its start column), source order within a cell.
     const cells = { blocks: [{ region: "end", text: "R" }, { region: "start", text: "L1" }, { region: "bottom", text: "B" }, { region: "start", text: "L2" }] };

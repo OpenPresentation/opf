@@ -24,7 +24,7 @@ export async function checkLayoutFixtures(enginesPath) {
     assert.deepEqual(diagnostics,[],`${id}: real preview diagnostics`);
     assert.equal(svgs.length,1);
     const visible=svgs[0].replace(/<[^>]+>/gu,' ').replace(/\s+/gu,' ');
-    for(const label of block.items.map(item=>item.text))assert.ok(visible.includes(label),`${id}: retain visible ${label}`);
+    for(const label of block.list.map(item=>item.text))assert.ok(visible.includes(label),`${id}: retain visible ${label}`);
     checked.push(id);
   }
   return {result:'PASS',catalogLayouts:Object.keys(engines.gallery.layouts).length,listLayouts:checked,labels:LABELS,originalControl:oldDiagnostics,consumer:engines.source??{kind:'source-packages'}};

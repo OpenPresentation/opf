@@ -8,7 +8,7 @@ import { layouts } from './support/template-samples.mjs';
 const { process: processLayout, agenda } = layouts;
 // The same record without its steps or numbered arrangement: what the slide draws without LH-07.
 const plain = (record) => ({ ...record, regions: record.regions.map(({ arrangement, ...region }) => arrangement === 'steps' || arrangement === 'numbered' ? region : { ...region, ...(arrangement ? { arrangement } : {}) }) });
-const step = (text, description, start) => ({ region: 'body', items: [{ text, description, start }], numbering: 'arabic' });
+const step = (text, description, start) => ({ region: 'body', list: [{ text, description, start }], numbering: 'numbers' });
 const sampler = { title: 'Three steps from evidence to decision', blocks: [
   step('Establish a baseline', 'Measure the current completion rate and task time.', 1),
   step('Run the pilot', 'Test with two teams and review feedback each week.', 2),
@@ -78,7 +78,7 @@ for (const direction of ['ltr', 'rtl']) {
   test(`LH-07 (${direction}): a numbered agenda draws each entry beside its badge, down one connector`, () => {
     // An entry's badge is on the side its own paragraph starts: Arabic entries in a right-to-left deck start at the right.
     const items = direction === 'rtl' ? ['أين نحن اليوم', 'ما أظهرته التجربة', 'ما نقترح توسيعه', 'القرار المطلوب'] : ['Where we are today', 'What the pilot showed', 'What we propose to scale', 'The decision we need'];
-    const slide = { title: 'Today’s agenda', blocks: [{ numbering: 'arabic', items }] };
+    const slide = { title: 'Today’s agenda', blocks: [{ numbering: 'numbers', list: items }] };
     const result = composeSlide(slide, { layout: agenda, direction }), without = composeSlide(slide, { layout: plain(agenda), direction });
     assert.equal(result.steps?.length, 1);
     const [column] = result.steps, list = body(result)[0];
@@ -102,7 +102,7 @@ for (const direction of ['ltr', 'rtl']) {
 }
 
 test('LH-07: an agenda is ordered by nature: an unnumbered list draws beside badges, as drawing only', () => {
-  const slide = { title: 'Agenda', blocks: [{ items: ['Where we are today', 'What the pilot showed', 'The decision we need'] }] };
+  const slide = { title: 'Agenda', blocks: [{ list: ['Where we are today', 'What the pilot showed', 'The decision we need'] }] };
   const before = structuredClone(slide), result = composeSlide(slide, { layout: agenda }), without = composeSlide(slide, { layout: plain(agenda) });
   assert.deepEqual(result.steps?.map((entry) => entry.form), ['column']);
   assert.deepEqual(result.steps[0].badges.map((badge) => badge.label), ['1', '2', '3']);
@@ -114,12 +114,12 @@ test('LH-07: an agenda is ordered by nature: an unnumbered list draws beside bad
 });
 
 test('LH-07: the unnumbered lists of one agenda count on from one list to the next', () => {
-  const slide = { title: 'Agenda', blocks: [{ items: ['Results', 'Drivers', 'Plan'] }, { items: ['Risks', 'Decisions'] }] };
+  const slide = { title: 'Agenda', blocks: [{ list: ['Results', 'Drivers', 'Plan'] }, { list: ['Risks', 'Decisions'] }] };
   const result = composeSlide(slide, { layout: agenda }), without = composeSlide(slide, { layout: plain(agenda) });
   const labels = (result.steps ?? []).map((entry) => entry.badges.map((badge) => badge.label));
   assert.deepEqual(labels, [['1', '2', '3'], ['4', '5']]);
   // The count runs over the whole agenda: with a list that cannot take badges (one entry), the unnumbered lists keep their markers.
-  const partial = composeSlide({ title: 'Agenda', blocks: [{ items: ['Results', 'Drivers', 'Plan'] }, { items: [{ text: 'Decisions', description: 'What we need today' }] }] }, { layout: agenda });
+  const partial = composeSlide({ title: 'Agenda', blocks: [{ list: ['Results', 'Drivers', 'Plan'] }, { list: [{ text: 'Decisions', description: 'What we need today' }] }] }, { layout: agenda });
   assert.equal(partial.steps, undefined);
   assert.deepEqual(body(result).map((entry) => entry.text.fontSize), body(without).map((entry) => Math.min(entry.text.fontSize, LONE_DISPLAY_SIZES.list)));
 });
@@ -128,9 +128,9 @@ for (const direction of ['ltr', 'rtl']) {
   test(`0.35 (${direction}): a lone list of 2 to 8 one- or two-word steps draws Basic Process, at the size its steps have or larger`, () => {
     const lists = [['Queue', 'Route'], ['Queue', 'Route', 'Resolve', 'Follow up'], ['Plan', 'Scope work', 'Build it', 'Test it', 'Fix bugs', 'Review', 'Release', 'Measure']];
     for (const items of lists) {
-      const result = composeSlide({ title: 'How support works', blocks: [{ items }] }, { layout: processLayout, direction });
+      const result = composeSlide({ title: 'How support works', blocks: [{ list: items }] }, { layout: processLayout, direction });
       // The same entries numbered are no candidate: they draw as they did before 0.35 (steps, or a plain list where badges would cost a size).
-      const stepped = composeSlide({ title: 'How support works', blocks: [{ items, numbering: 'arabic' }] }, { layout: processLayout, direction });
+      const stepped = composeSlide({ title: 'How support works', blocks: [{ list: items, numbering: 'numbers' }] }, { layout: processLayout, direction });
       assert.equal(result.steps, undefined, 'a process draws no badges');
       assert.equal(result.arrangements?.length, 1);
       const [process] = result.arrangements, list = body(result)[0];
@@ -148,9 +148,9 @@ for (const direction of ['ltr', 'rtl']) {
 test('0.35: other lone lists of a steps region draw as before: 9 entries, a three-word entry, a description, numbering', () => {
   const nine = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
   // Nine entries: no process; the badges would set the list smaller, so it is a plain list, as in 0.34.
-  const long = composeSlide({ title: 'Steps', blocks: [{ items: nine }] }, { layout: processLayout });
+  const long = composeSlide({ title: 'Steps', blocks: [{ list: nine }] }, { layout: processLayout });
   assert.deepEqual([long.arrangements, long.steps], [undefined, undefined]);
-  for (const block of [{ items: ['Plan', 'Build the prototype', 'Ship'] }, { items: ['Plan', { text: 'Build', description: 'Two weeks' }, 'Ship'] }, { items: ['Plan', 'Build', 'Ship'], numbering: 'arabic' }]) {
+  for (const block of [{ list: ['Plan', 'Build the prototype', 'Ship'] }, { list: ['Plan', { text: 'Build', description: 'Two weeks' }, 'Ship'] }, { list: ['Plan', 'Build', 'Ship'], numbering: 'numbers' }]) {
     const result = composeSlide({ title: 'Steps', blocks: [block] }, { layout: processLayout });
     assert.equal(result.arrangements, undefined);
     // PR1: a lone list of up to five steps is a row of badged columns.
@@ -158,7 +158,7 @@ test('0.35: other lone lists of a steps region draw as before: 9 entries, a thre
   }
   // A short list beside a paragraph in the region: the blocks are steps side by side. (A short closing line is the foot band instead, LH-06,
   // and leaves the list alone in the region.)
-  const mixed = composeSlide({ title: 'Steps', blocks: [{ items: ['Plan', 'Build', 'Ship'] }, { text: 'Each step ends with a short review before the next one starts.' }] }, { layout: processLayout });
+  const mixed = composeSlide({ title: 'Steps', blocks: [{ list: ['Plan', 'Build', 'Ship'] }, { text: 'Each step ends with a short review before the next one starts.' }] }, { layout: processLayout });
   assert.equal(mixed.arrangements, undefined);
   assert.deepEqual(mixed.steps?.map((entry) => entry.form), ['row']);
 });
@@ -166,16 +166,16 @@ test('0.35: other lone lists of a steps region draw as before: 9 entries, a thre
 test('0.35: a short list that Basic Process does not hold at its size draws as steps (the slide is composed again)', () => {
   const items = ['Internationalizations', 'Telecommunications', 'Interoperabilities', 'Institutionalization', 'Counterrevolutionary', 'Electroencephalogram', 'Characterizations', 'Incomprehensibility'];
   // A portrait slide: no row or column of boxes holds eight long words at the list's size.
-  const result = composeSlide({ title: 'Steps', blocks: [{ items }] }, { layout: processLayout, width: 720, height: 1280 });
+  const result = composeSlide({ title: 'Steps', blocks: [{ list: items }] }, { layout: processLayout, width: 720, height: 1280 });
   assert.equal(result.arrangements, undefined);
   assert.deepEqual(result.steps?.map((entry) => entry.form), ['column']);
   assert.deepEqual(result.diagnostics.filter((entry) => entry.code === 'arrangement-adapted'), [], 'no finding: the steps are the drawing');
   // On a landscape slide the same list draws Basic Process.
-  assert.equal(composeSlide({ title: 'Steps', blocks: [{ items }] }, { layout: processLayout }).arrangements?.[0]?.kind, 'process');
+  assert.equal(composeSlide({ title: 'Steps', blocks: [{ list: items }] }, { layout: processLayout }).arrangements?.[0]?.kind, 'process');
 });
 
 test('LH-07: a list of longer entries in a steps region draws beside badges, numbered in arabic', () => {
-  const slide = { title: 'Five stages of the rollout', blocks: [{ items: ['Agree scope and owners', 'Run two teams for six weeks', 'Measure completion and task time', 'Scale to every regional team'] }] };
+  const slide = { title: 'Five stages of the rollout', blocks: [{ list: ['Agree scope and owners', 'Run two teams for six weeks', 'Measure completion and task time', 'Scale to every regional team'] }] };
   const result = composeSlide(slide, { layout: processLayout });
   // PR1: four entries are a row of badged columns.
   assert.deepEqual(result.steps?.map((entry) => entry.form), ['row']);
@@ -196,6 +196,6 @@ test('LH-07: fitList badges replace the markers with badges in the marker column
   }
   assert.equal(listNumberLabel({ value: 4, style: 'roman-lower' }), 'iv');
   // Nested entries keep their markers.
-  const nested = fitList(['One', { text: 'Inner', level: 1 }], { x: 0, y: 0, width: 800, height: 600 }, 30, 30, { style, numbering: 'arabic', badges: true });
+  const nested = fitList(['One', { text: 'Inner', level: 1 }], { x: 0, y: 0, width: 800, height: 600 }, 30, 30, { style, numbering: 'numbers', badges: true });
   assert.ok(nested.listEntries.every((entry) => entry.badge === undefined && !entry.marker.none));
 });

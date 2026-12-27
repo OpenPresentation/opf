@@ -15,7 +15,7 @@ export interface OutlineRow {
   path: string;
   /** False for formatted text and for content that is not text. */
   editable: boolean;
-  /** item: the list (`slides.0.items`) and the item's index in it. */
+  /** item: the list (`slides.0.list`) and the item's index in it. */
   listPath?: string;
   itemIndex?: number;
   /** other: the content kind ("Chart", "Table", ...). */

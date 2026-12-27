@@ -22,7 +22,7 @@ const deck = (theme, variant) => ({
 	name: "Harbor Lights Guild",
 	language: "en-US",
 	design: { theme },
-	slides: [{ layout: "list", title: "Three changes made the festival work", design: { variant, list: { style: "rows" } }, blocks: [{ items: rows }] }],
+	slides: [{ layout: "list", title: "Three changes made the festival work", design: { variant, list: { style: "rows" } }, blocks: [{ list: rows }] }],
 });
 const themes = { studio: swapped, night: "dark1", gazette: swapped };
 
@@ -70,7 +70,7 @@ for (const [theme, variant] of Object.entries(themes)) {
 		const document = deck(theme, variant);
 		const fonts = await loadFonts({ pack: "office", substitutionPolicy: "visual", scripts: "auto", presentation: document, renderOptions: { catalogs } });
 		const context = resolveSlideContext(document, 0, { catalogs, fonts });
-		const entries = composeSlide(context.slide, context.options).items.find((item) => item.field === "items").text.listEntries;
+		const entries = composeSlide(context.slide, context.options).items.find((item) => item.field === "list").text.listEntries;
 		assert.equal(entries.length, rows.length);
 		const svg = new TextDecoder().decode((await convert(document, { format: "svg", fonts, catalogs, date: "2026-12-05" })).files[0].bytes);
 		const xml = unzip((await convert(document, { format: "pptx", fonts, catalogs, date: "2026-12-05" })).files[0].bytes).get("ppt/slides/slide1.xml");

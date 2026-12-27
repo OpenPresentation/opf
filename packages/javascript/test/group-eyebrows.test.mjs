@@ -20,11 +20,11 @@ test('LH-62: a stacked record (quote) keeps its own whole-group stack, unchanged
 
 test('LH-152: a short label before a list in a group is the list\'s eyebrow, over it in its column, not a cell beside it', () => {
   const slide = { title: 'Keep each owner close to their responsibilities', blocks: [
-    { blocks: [{ text: 'Product team' }, { items: ['Resolve access blockers.', 'Confirm release scope.', 'Prepare the next pilot build.'] }] },
-    { blocks: [{ text: 'Operations team' }, { items: ['Publish the support rotation.', 'Rehearse the exception route.', 'Review response-time trends.'] }] }] };
+    { blocks: [{ text: 'Product team' }, { list: ['Resolve access blockers.', 'Confirm release scope.', 'Prepare the next pilot build.'] }] },
+    { blocks: [{ text: 'Operations team' }, { list: ['Publish the support rotation.', 'Rehearse the exception route.', 'Review response-time trends.'] }] }] };
   for (const direction of ['ltr', 'rtl']) {
     const result = composeSlide(slide, { direction });
-    const eyebrows = result.items.filter((entry) => entry.eyebrow), lists = result.items.filter((entry) => entry.field === 'items');
+    const eyebrows = result.items.filter((entry) => entry.eyebrow), lists = result.items.filter((entry) => entry.field === 'list');
     assert.deepEqual(eyebrows.map((entry) => entry.path), ['slides.0.blocks.0.blocks.0.text', 'slides.0.blocks.1.blocks.0.text'], direction);
     for (const [index, eyebrow] of eyebrows.entries()) {
       const list = lists[index];
@@ -51,18 +51,18 @@ test('LH-152: a label that names a whole group is the group\'s eyebrow, over all
     assert.ok(members.every((entry) => entry.box.y >= eyebrow.box.y + eyebrow.box.height - 1e-6), 'over every block of the group');
   }
   const before = composeSlide({ title: 'Where each team starts', blocks: [
-    { blocks: [{ text: 'Platform' }, { blocks: [{ text: 'Move the build to the shared runners first.' }, { items: ['Cache warm-up', 'Signed artifacts'] }] }] },
-    { blocks: [{ text: 'Mobile' }, { blocks: [{ text: 'Ship the beta to the pilot group next.' }, { items: ['Crash reporting', 'Store listing'] }] }] }] });
+    { blocks: [{ text: 'Platform' }, { blocks: [{ text: 'Move the build to the shared runners first.' }, { list: ['Cache warm-up', 'Signed artifacts'] }] }] },
+    { blocks: [{ text: 'Mobile' }, { blocks: [{ text: 'Ship the beta to the pilot group next.' }, { list: ['Crash reporting', 'Store listing'] }] }] }] });
   assert.deepEqual(before.items.filter((entry) => entry.eyebrow).map((entry) => entry.value), ['Platform', 'Mobile']);
   assert.deepEqual(findings(before), []);
 });
 
 test('LH-152: a root label before a list is its eyebrow, except in a layout whose lists draw step badges', () => {
-  const slide = { title: 'Today', blocks: [{ text: 'Agenda' }, { items: ['Context', 'Options', 'Decision'] }] };
+  const slide = { title: 'Today', blocks: [{ text: 'Agenda' }, { list: ['Context', 'Options', 'Decision'] }] };
   assert.deepEqual(composeSlide(slide).items.filter((entry) => entry.eyebrow).map((entry) => entry.path), ['slides.0.blocks.0.text']);
   for (const id of ['agenda', 'process']) assert.deepEqual(composeSlide(slide, { layout: layouts[id] }).items.filter((entry) => entry.eyebrow), [], id);
   // An explicit arrangement keeps its blocks as authored, and a group of labels alone heads nothing.
-  const authored = { title: 'Shared tracks', composition: { mode: 'row', weights: [2, 1, 1] }, blocks: [{ text: 'One' }, { composition: { mode: 'column' }, blocks: [{ text: 'Two' }, { items: ['Three'] }] }, { text: 'Four' }] };
+  const authored = { title: 'Shared tracks', composition: { mode: 'row', weights: [2, 1, 1] }, blocks: [{ text: 'One' }, { composition: { mode: 'column' }, blocks: [{ text: 'Two' }, { list: ['Three'] }] }, { text: 'Four' }] };
   assert.deepEqual(composeSlide(authored).items.filter((entry) => entry.eyebrow), []);
   assert.deepEqual(composeSlide({ title: 'Labels', blocks: [{ text: 'Region' }, { blocks: [{ text: 'North' }, { text: 'South' }] }] }).items.filter((entry) => entry.eyebrow), []);
   // Two labels in a row, or a label before another label, are no eyebrows.

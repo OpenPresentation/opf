@@ -1,5 +1,6 @@
 // Genuine public producer/importer controls plus synthetic transaction failure
 // injection. No Office/native-paint acceptance is inferred from these tests.
+import {fix} from '@openpresentation/opf';
 import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -20,13 +21,14 @@ import {checkFormat,checkImportedFormat} from '../dist/format-check.js';
 
 // DD-07b: the genuine case 10 names no design and was measured on Aptos; the test exports it with the Aptos scheme named (the fixture's
 // bytes are unchanged), since studio's Figtree breaks its lines differently.
-const genuine=JSON.parse(readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url))),source={...genuine,design:{...genuine.design,fontScheme:APTOS_FONT_SCHEME}},slide='ppt/slides/slide1.xml';
+// OPF 0.39: the pinned file keeps its bytes and is read with the current list names.
+const genuine=fix(JSON.parse(readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url)))).document,source={...genuine,design:{...genuine.design,fontScheme:APTOS_FONT_SCHEME}},slide='ppt/slides/slide1.xml';
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false}),hashNames=new Set([SCALAR_TEXT_TAG,SCALAR_LIST_TAG]);
 const attr=(xml,key)=>new RegExp('\\b'+key+'="([^"]*)"').exec(xml)?.[1],decode=value=>String(parser.parse('<t>'+value+'</t>').t??''),escape=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const runs=xml=>[...xml.matchAll(/<a:r>(<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*>[\s\S]*?<\/a:rPr>)<a:t(?: xml:space="preserve")?>([^<]*)<\/a:t><\/a:r>/g)].map(([xml,properties,text])=>({xml,properties,text:decode(text)}));
 const shapes=xml=>[...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([xml])=>({xml,name:attr(/<p:cNvPr\b[^>]*>/.exec(xml)?.[0]??'','name'),runs:runs(xml)}));
 const valueText=value=>typeof value==='string'?value:Array.isArray(value)?value.map(valueText).join(''):value&&typeof value==='object'?valueText(value.text??''):'';
-const itemText=item=>valueText(item)+valueText(item?.description),bodyText=document=>{const current=document.slides[0];return current.blocks?current.blocks.map(block=>block.type==='list'?(block.items??block.bullets).map(itemText).join(''):valueText(block.text)).join(''):valueText(current.text)+(current.items??current.bullets??[]).map(itemText).join('');};
+const itemText=item=>valueText(item)+valueText(item?.description),bodyText=document=>{const current=document.slides[0];return current.blocks?current.blocks.map(block=>block.type==='list'?(block.list??block.bullets).map(itemText).join(''):valueText(block.text)).join(''):valueText(current.text)+(current.list??current.bullets??[]).map(itemText).join('');};
 const fresh=zip=>Object.fromEntries(Object.entries(zip).map(([path,bytes])=>[path,new Uint8Array(bytes)]));
 let prepared;
 const actual=()=>prepared??=prepare();
@@ -48,7 +50,7 @@ function assertRefusedCurrentInventory(current,result,label){
 
 test('genuine scalar owners cover every original line once and restore exact original source',async()=>{
  const result=await actual(),all=shapes(result.xml);assert.deepEqual(await fromPptx(result.bytes),source);assert.equal(bodyText(source).length,98);assert.equal(all.flatMap(shape=>shape.runs).map(run=>run.text).join('').length,117);
- assert.deepEqual(result.scan.groups.map(group=>group.header.group).sort(),['slides.0.blocks.0.text','slides.0.blocks.1.text','slides.0.blocks.2.items.0','slides.0.blocks.2.items.1']);assert(result.scan.groups.every(group=>group.exact));assert.equal(result.scan.groups.flatMap(group=>group.header.lines).length,7);
+ assert.deepEqual(result.scan.groups.map(group=>group.header.group).sort(),['slides.0.blocks.0.text','slides.0.blocks.1.text','slides.0.blocks.2.list.0','slides.0.blocks.2.list.1']);assert(result.scan.groups.every(group=>group.exact));assert.equal(result.scan.groups.flatMap(group=>group.header.lines).length,7);
  assert.equal(result.scan.groups.reduce((sum,group)=>sum+group.header.members.length,1),all.length,'Actual count comes from complete closed groups plus unchanged heading');
  for(const group of result.scan.groups){assert.equal(group.header.source.kind,'scalar');for(const line of group.header.lines){const text=line.members.map(index=>valueText(all.find(shape=>shape.name===group.header.members[index].name).runs)).join('');assert.equal(text,group.text.slice(line.from,line.to));}for(const member of group.header.members){const part=tagPart(result.zip,member.name);assert(part);const records=[...strFromU8(result.zip[part]).matchAll(/<p:tag name="([^"]+)" val="([^"]*)"\/>/g)];assert.equal(records.filter(([,name])=>name.startsWith('OPF_')).length,1,'No overlapping V1 content/W03 language ownership');assert.equal(records.find(([,name])=>hashNames.has(name))[1],group.header.kind==='text'?SCALAR_TEXT_TAG:SCALAR_LIST_TAG);}}
  for(const digit of ['١','۱'])assert.equal(result.scan.groups.filter(group=>group.text.includes(digit)).length,2);assert(!/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(result.xml));
@@ -67,7 +69,7 @@ test('arbitrary text and colon edits retain current rich styles instead of old s
   const scalar=group.header.group.endsWith('.text'),member=group.header.members.find(member=>member.role==='script'),old=shapes(result.xml).find(shape=>shape.name===member.name),replacement=old.runs.map(run=>run.text).join('').replace(':','')+' NOW-LONGER';
   const changed=await mutateShape(result,member,shape=>shape.xml.replace(/<a:t(?: xml:space="preserve")?>[^<]*<\/a:t>/,'<a:t>'+escape(replacement)+'</a:t>'));
   const current=group.text.slice(0,member.from)+replacement+old.runs.slice(1).map(run=>run.text).join('')+group.text.slice(member.to);assert.equal(bodyText(changed.document).length,98-group.text.length+current.length);assert(bodyText(changed.document).includes(current));assert(changed.diagnostics.some(issue=>issue.code==='native-scalar-fragment-reflow'));
-  const block=scalar?changed.document.slides[0].blocks[Number(group.header.group.split('.')[3])]:changed.document.slides[0].blocks[2],value=scalar?block.text:block.items[Number(group.header.group.split('.').at(-1))];assert(Array.isArray(value),'A text edit cannot silently recover an implicit scalar');assert(value.some(run=>typeof run==='object'&&run.fontSize>0&&run.fontFamily&&run.color),'Current resolved native style remains explicit through list/document cleanup');if(scalar)assert(value.some(run=>run.bold===true),'The current old label remains explicitly bold even after its colon is removed');
+  const block=scalar?changed.document.slides[0].blocks[Number(group.header.group.split('.')[3])]:changed.document.slides[0].blocks[2],value=scalar?block.text:block.list[Number(group.header.group.split('.').at(-1))];assert(Array.isArray(value),'A text edit cannot silently recover an implicit scalar');assert(value.some(run=>typeof run==='object'&&run.fontSize>0&&run.fontFamily&&run.color),'Current resolved native style remains explicit through list/document cleanup');if(scalar)assert(value.some(run=>run.bold===true),'The current old label remains explicitly bold even after its colon is removed');
  }
 });
 
@@ -78,7 +80,7 @@ test('separate current digit/colon/space edits preserve every UTF16 unit and CUR
   const currentMembers=group.header.members.map(member=>({member,shape:shapes(result.xml).find(shape=>shape.name===member.name)})),colon=currentMembers.find(({shape})=>valueText(shape.runs)===':');assert(colon);colons++;
   const digit=currentMembers.find(({shape})=>/^[\u0660-\u0669\u06f0-\u06f9]+$/u.test(valueText(shape.runs)));assert(digit);assert.equal(colon.shape.runs[0].properties,digit.shape.runs[0].properties,'No slot/proofing/style changes are introduced by the physical split');
   const selected=[digit,colon,...currentMembers.filter(({shape})=>/^ +$/.test(valueText(shape.runs)))];
-  const groupValue=document=>{const path=group.header.group.split('.');return group.header.kind==='text'?document.slides[0].blocks[Number(path[3])].text:document.slides[0].blocks[2].items[Number(path.at(-1))];};
+  const groupValue=document=>{const path=group.header.group.split('.');return group.header.kind==='text'?document.slides[0].blocks[Number(path[3])].text:document.slides[0].blocks[2].list[Number(path.at(-1))];};
   for(const {member,shape}of selected){const old=valueText(shape.runs);if(/^ +$/.test(old)){spaces++;assert(shape.xml.includes('<a:t xml:space="preserve">'+old+'</a:t>'));}
    for(const replacement of ['',old+' CURRENT-LONGER',/^ +$/.test(old)?'  spaced  ':';']){
     const changed=await mutateShape(result,member,shape=>shape.xml.replace(/<a:t(?: xml:space="preserve")?>[^<]*<\/a:t>/,'<a:t xml:space="preserve">'+escape(replacement)+'</a:t>')),expected=group.text.slice(0,member.from)+replacement+group.text.slice(member.to),value=groupValue(changed.document);
@@ -159,7 +161,7 @@ test('custom tags remain unrelated; missing/foreign owner or converter refusal c
 });
 
 test('mixed list projects V2 ranges while ordinary neighbor roles remain validated',async()=>{
- const document={language:'ar-SA',slides:[{title:'Mixed roles',items:[source.slides[0].blocks[2].items[0],{text:'Ordinary neighbor',description:'Current description'}],numbering:'arabic'}]},result=await publicArchive(document);assert.equal(result.scan.groups.length,1);assert.deepEqual(await fromPptx(result.bytes),document);
+ const document={language:'ar-SA',slides:[{title:'Mixed roles',list:[source.slides[0].blocks[2].list[0],{text:'Ordinary neighbor',description:'Current description'}],numbering:'numbers'}]},result=await publicArchive(document);assert.equal(result.scan.groups.length,1);assert.deepEqual(await fromPptx(result.bytes),document);
  const all=shapes(result.xml),neighbor=all.find(shape=>valueText(shape.runs)==='Ordinary neighbor'),description=all.find(shape=>valueText(shape.runs)==='Current description');assert(neighbor&&description);assert(!result.scan.names.has(neighbor.name));assert(!result.scan.names.has(description.name));
  for(const [name,member,change]of [
   ['ordinary bullet removed',neighbor,xml=>xml.replace(/<a:buAutoNum\b[^>]*\/>/,'<a:buNone/>')],
@@ -169,7 +171,7 @@ test('mixed list projects V2 ranges while ordinary neighbor roles remain validat
 });
 
 test('ordinary-only named list identity drift explicitly diagnoses refused stored roles',async()=>{
- const document={language:'ar-SA',slides:[{title:'Ordinary roles',items:['Ordinary first entry',{text:'Ordinary neighbor',description:'Current description'}],numbering:'arabic'}]},result=await publicArchive(document);assert.equal(result.scan.groups.length,0);assert.deepEqual(await fromPptx(result.bytes),document);const description=shapes(result.xml).find(shape=>valueText(shape.runs)==='Current description');assert(description);const changed=description.xml.replace(/(name="OPF list [^"]+ line )\d+"/,(_whole,before)=>before+'999"');assert.notEqual(changed,description.xml);const zip=fresh(result.zip);zip[slide]=strToU8(result.xml.replace(description.xml,changed));const diagnostics=[],current=await fromPptx(zipSync(zip),{onDiagnostic:issue=>diagnostics.push(issue)});console.log(JSON.stringify({event:'native-scalar-ordinary-list-current',diagnostics,document:current}));assert(diagnostics.some(issue=>issue.code==='list-line-role-changed'),'The existing identity guard refuses stale roles visibly on an ordinary V1 list too');assert.equal(bodyText(current),bodyText(document));
+ const document={language:'ar-SA',slides:[{title:'Ordinary roles',list:['Ordinary first entry',{text:'Ordinary neighbor',description:'Current description'}],numbering:'numbers'}]},result=await publicArchive(document);assert.equal(result.scan.groups.length,0);assert.deepEqual(await fromPptx(result.bytes),document);const description=shapes(result.xml).find(shape=>valueText(shape.runs)==='Current description');assert(description);const changed=description.xml.replace(/(name="OPF list [^"]+ line )\d+"/,(_whole,before)=>before+'999"');assert.notEqual(changed,description.xml);const zip=fresh(result.zip);zip[slide]=strToU8(result.xml.replace(description.xml,changed));const diagnostics=[],current=await fromPptx(zipSync(zip),{onDiagnostic:issue=>diagnostics.push(issue)});console.log(JSON.stringify({event:'native-scalar-ordinary-list-current',diagnostics,document:current}));assert(diagnostics.some(issue=>issue.code==='list-line-role-changed'),'The existing identity guard refuses stale roles visibly on an ordinary V1 list too');assert.equal(bodyText(current),bodyText(document));
 });
 
 test('malicious headers cannot poison valid V2 buckets or native-language-only ordinary imports',async()=>{

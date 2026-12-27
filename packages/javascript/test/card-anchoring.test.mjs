@@ -18,7 +18,7 @@ const sentence = 'Measure task completion and time against the baseline before d
 for (const anchor of ['bottom', 'middle']) {
   for (const [shape, layout, blocks] of [
     ['a grid', grid(anchor), [{ text: 'Two teams.' }, { bullets: ['Six weeks', 'One workflow'] }, { text: 'A named owner.' }]],
-    ['regions side by side', columns(anchor), [{ text: 'Two teams.' }, { items: ['Six weeks', 'One workflow'] }, { text: 'A named owner.' }]],
+    ['regions side by side', columns(anchor), [{ text: 'Two teams.' }, { list: ['Six weeks', 'One workflow'] }, { text: 'A named owner.' }]],
   ]) {
     test(`${anchor} anchor, ${shape}: short body-text cards hug the tallest text and the row centres`, () => {
       const result = composeSlide({ title: 'Cards', blocks }, { layout, fill: false });
@@ -62,7 +62,7 @@ test('long body text keeps the filled card at its anchor; very unequal texts sta
 
 test('a heading line, a picture or a metric on the row keeps the anchor and the filled cards', () => {
   const picture = { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', alt: 'A square' };
-  for (const odd of [{ items: [{ text: 'Scope', description: 'Two teams.' }] }, { metric: { value: '84%', label: 'Completion' } }, { image: picture }]) {
+  for (const odd of [{ list: [{ text: 'Scope', description: 'Two teams.' }] }, { metric: { value: '84%', label: 'Completion' } }, { image: picture }]) {
     const result = composeSlide({ title: 'Cards', blocks: [{ text: 'Two teams.' }, odd, { text: 'Six weeks.' }] }, { layout: grid('bottom') });
     for (const item of cards(result)) assert.ok(Math.abs(bottomOf(item.frameBox) - bottomOf(body(result))) < 1, `${Object.keys(odd)[0]}: ${item.path} fills its region`);
   }
@@ -107,7 +107,7 @@ test('COL-3 and #1769: hugging cards center their text at bottom and share a top
 });
 
 test('P1: under a middle anchor a row of labeled cards hugs its tallest card and centers; a bottom anchor keeps filled cards', () => {
-  const blocks = [{ items: [{ text: 'Clear scope', description: 'Two teams.' }] }, { items: [{ text: 'Consistent measures', description: 'Track completion and task time against a baseline.' }] }, { items: [{ text: 'A decision', description: 'Agree first.' }] }];
+  const blocks = [{ list: [{ text: 'Clear scope', description: 'Two teams.' }] }, { list: [{ text: 'Consistent measures', description: 'Track completion and task time against a baseline.' }] }, { list: [{ text: 'A decision', description: 'Agree first.' }] }];
   const middle = cards(composeSlide({ title: 'Cards', blocks }, { layout: grid('middle'), fill: false })), area = body(composeSlide({ title: 'Cards', blocks }, { layout: grid('middle'), fill: false }));
   assert.equal(new Set(middle.map((item) => item.frameBox.height)).size, 1, 'one card height');
   assert.ok(middle[0].frameBox.height < area.height * 0.8 && Math.abs(middleOf(middle[0].frameBox) - middleOf(area)) < 1, 'the cards hug and the row centers');

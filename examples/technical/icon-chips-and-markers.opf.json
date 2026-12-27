@@ -13,7 +13,7 @@
       "id": "feature-grid",
       "title": "What members share",
       "design": { "icon": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
-      "items": [
+      "list": [
         { "text": "Tool library", "description": "Borrow a tiller for the weekend.", "icon": "lucide:wrench" },
         { "text": "Seed swap", "description": "Trade the varieties that thrived.", "icon": "lucide:sprout" },
         { "text": "Repair nights", "description": "Sharpen, oil and fix together.", "icon": "lucide:hammer" },
@@ -26,7 +26,7 @@
       "blocks": [
         {
           "icon": { "size": 56, "chip": "none" },
-          "items": [
+          "list": [
             { "text": "Members pay one small yearly fee.", "icon": "lucide:wallet" },
             { "text": "Every tool is checked after each loan.", "icon": "lucide:shield-check" },
             { "text": "Volunteers keep the shed open on weekends.", "icon": "lucide:clock" }
@@ -41,7 +41,7 @@
       "design": {
         "list": { "bullet": { "character": "▪", "color": "accent2", "size": 1.5 } }
       },
-      "items": [
+      "list": [
         "Replace the worn mower blades",
         "Label every shelf in the shed",
         "Post the loan calendar online",
@@ -51,7 +51,7 @@
     {
       "id": "numbered-steps",
       "title": "How a loan works",
-      "items": [
+      "list": [
         "Reserve the tool",
         { "text": "Pick a date on the calendar", "level": 1 },
         { "text": "Add a note for the volunteer", "level": 1 },
@@ -61,7 +61,7 @@
         { "text": "Wipe the blades and log the hours", "level": 1 }
       ],
       "numbering": [
-        { "style": "arabic", "suffix": "none", "chip": { "shape": "ellipse" } },
+        { "style": "numbers", "suffix": "none", "chip": { "shape": "ellipse" } },
         "none"
       ]
     },

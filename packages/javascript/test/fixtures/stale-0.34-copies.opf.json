@@ -38,7 +38,7 @@
     {
       "title": "Steps",
       "layout": "flow",
-      "items": [
+      "list": [
         "Plan",
         "Build",
         "Ship"
@@ -49,7 +49,7 @@
       "layout": "flow",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Draft",
             "Review"
           ],

@@ -82,7 +82,7 @@ None of these fields is drawn on a slide. They are for whoever writes the next v
 
 A slide carries its content in one of three shapes. Pick the loosest shape that says what you mean — engines handle placement.
 
-**1. Root payload** — one content kind directly on the slide. The kind is inferred from the field present (`text`, `items`, `chart`, `table`, `image`, `video`, `code`, `metric`, `quote`, `timeline`, `diagram`); see [`content-payloads.md`](./content-payloads.md) for the full table.
+**1. Root payload** — one content kind directly on the slide. The kind is inferred from the field present (`text`, `list`, `chart`, `table`, `image`, `video`, `code`, `metric`, `quote`, `timeline`, `diagram`); see [`content-payloads.md`](./content-payloads.md) for the full table.
 
 ```json
 {
@@ -97,7 +97,7 @@ Multiple kinds at the slide root (with no explicit `type` or `blocks`) are short
 {
   "title": "Habitat",
   "text": "Jaguars are strongly associated with water and dense cover.",
-  "items": ["Rainforests and flooded wetlands", "Large defended territories"]
+  "list": ["Rainforests and flooded wetlands", "Large defended territories"]
 }
 ```
 
@@ -225,7 +225,7 @@ A narrative the document defines itself is a record in `catalogs.custom.narrativ
   },
   "slides": [
     { "beat": "contract", "title": "The Contract", "text": "Beats describe intent without constraining slides." },
-    { "beat": ["evidence", "adoption"], "title": "Proof And Ask", "items": ["One slide may cover several beats."] }
+    { "beat": ["evidence", "adoption"], "title": "Proof And Ask", "list": ["One slide may cover several beats."] }
   ]
 }
 ```
@@ -388,7 +388,7 @@ Everything above, together — intent metadata, a catalog-backed narrative with 
       "beat": "risks",
       "section": "Decision",
       "title": "What Could Go Wrong",
-      "items": [
+      "list": [
         "Capacity: two regions are at 85% utilization.",
         {
           "text": "Churn risk in the legacy tier.",

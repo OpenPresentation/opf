@@ -215,7 +215,7 @@ describe("opf-mcp", () => {
 			assert.ok(keyword.returned > 0 && keyword.icons.every((icon) => icon.set === "lucide"));
 			const set = failure(await client.callTool({ name: "search_icons", arguments: { query: "x", set: "lucid" } }));
 			assert.equal(set.code, "unknown-id");
-			const deck = { name: "Icons", language: "en", slides: [{ title: "Why", items: [{ text: "Fast", icon: "lucide:truk" }] }] };
+			const deck = { name: "Icons", language: "en", slides: [{ title: "Why", list: [{ text: "Fast", icon: "lucide:truk" }] }] };
 			const report = (await client.callTool({ name: "validate_deck", arguments: { document: deck } })).structuredContent;
 			const unknown = report.findings.find((finding) => finding.ruleId === "opf/icon-unknown");
 			assert.ok(unknown, JSON.stringify(report.findings));

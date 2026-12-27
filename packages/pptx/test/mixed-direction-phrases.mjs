@@ -16,7 +16,7 @@ const paragraphs = xml => xml.match(/<a:p>[\s\S]*?<\/a:p>/g).map(paragraph => ({
 const slide = {
   title: 'Plan תוכנית השערים 12 opens',
   blocks: [
-    {items: ['Haifa says שלום עולם today', 'Rate خطة 25% now', 'Plain English line']},
+    {list: ['Haifa says שלום עולם today', 'Rate خطة 25% now', 'Plain English line']},
     {table: {columns: ['Name', 'Word'], rows: [['Port', 'the שער gate']]}},
   ],
 };
@@ -29,18 +29,18 @@ for (const language of ['en-US', 'fr-FR']) {
   assert.deepEqual(find('Plain English line'), {rtl: undefined, runs: [[language, undefined, 'Plain English line']]});
   const back = await fromPptx(bytes, options);
   assert.equal(back.language, language);
-  assert.deepEqual(back.slides[0].blocks[0].items, slide.blocks[0].items, 'the import joins the phrase again');
+  assert.deepEqual(back.slides[0].blocks[0].list, slide.blocks[0].list, 'the import joins the phrase again');
   assert.equal(back.slides[0].title, slide.title);
   assert.deepEqual(back.slides[0].blocks[1].table.rows, slide.blocks[1].table.rows);
 }
 
 // The phrases never change the language the import reads for the deck, with or without the export's own records.
 for (const [provenance, language] of [['full', 'en-US'], ['full', undefined], [false, 'en-US']]) {
-  const deck = {name: 'phrases', ...(language ? {language} : {}), slides: [{title: 'עמדות החנות', blocks: [{items: ['שלום עולם', 'ערב טוב', 'Two words here']}]}]};
+  const deck = {name: 'phrases', ...(language ? {language} : {}), slides: [{title: 'עמדות החנות', blocks: [{list: ['שלום עולם', 'ערב טוב', 'Two words here']}]}]};
   const back = await fromPptx(await toPptx(deck, {...options, provenance}), options);
   assert.equal(back.language ?? 'en-US', 'en-US', `provenance ${provenance}, language ${language}`);
   const text = value => [value].flat().map(run => run.text ?? run).join('');
-  assert.deepEqual((back.slides[0].items ?? back.slides[0].blocks[0].items).map(text), deck.slides[0].blocks[0].items);
+  assert.deepEqual((back.slides[0].list ?? back.slides[0].blocks[0].list).map(text), deck.slides[0].blocks[0].list);
 }
 
 // Words with a style or a language of their own keep it, and only those.
@@ -66,17 +66,17 @@ for (const [provenance, language] of [['full', 'en-US'], ['full', undefined], [f
 {
   const files = unzipSync(await toPptx({name: 'edit', language: 'en-US', slides: [slide]}, options));
   files['ppt/slides/slide1.xml'] = strToU8(strFromU8(files['ppt/slides/slide1.xml']).replace('<a:t>שלום עולם</a:t>', '<a:t>ערב טוב</a:t>'));
-  assert.equal((await fromPptx(zipSync(files), options)).slides[0].blocks[0].items[0], 'Haifa says ערב טוב today');
+  assert.equal((await fromPptx(zipSync(files), options)).slides[0].blocks[0].list[0], 'Haifa says ערב טוב today');
 }
 
 // Keynote guesses a line's direction from its first letter: a line that starts with a phrase begins with a left-to-right mark, any other
 // line does not. The import drops the exporter's mark and keeps the author's own.
 {
   const mark = '\u200E', texts = ['שה-Dock Scheduler הראה.', '12 خطة, and', 'calls it שלום, and', mark + 'שלום there'];
-  const bytes = await toPptx({name: 'mark', language: 'en-US', slides: [{title: 'Marks', blocks: [{items: texts}]}]}, options), written = paragraphs(xmlOf(bytes)).map(({runs}) => runs.map(run => run[2]).join(''));
+  const bytes = await toPptx({name: 'mark', language: 'en-US', slides: [{title: 'Marks', blocks: [{list: texts}]}]}, options), written = paragraphs(xmlOf(bytes)).map(({runs}) => runs.map(run => run[2]).join(''));
   assert.deepEqual(texts.map(text => written.includes(text)), [false, false, true, true]);
   assert.ok(written.includes(mark + texts[0]) && written.includes('12 ' + mark + 'خطة, and'));
-  assert.deepEqual((await fromPptx(bytes, options)).slides[0].blocks[0].items, texts);
+  assert.deepEqual((await fromPptx(bytes, options)).slides[0].blocks[0].list, texts);
 }
 
 console.log('Mixed-direction phrases: a stated direction, a run for each Hebrew or Arabic phrase, and the same deck back.');

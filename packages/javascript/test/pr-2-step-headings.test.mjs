@@ -6,12 +6,12 @@ import { composeSlide } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
 const compose = (slide) => { const context = resolveSlideContext({ slides: [slide] }, 0, { catalogs: [gallery] }); return composeSlide(context.slide, context.options); };
-const step = (text, start, description) => ({ region: 'body', numbering: 'arabic', items: [{ text, start, ...(description ? { description } : {}) }] });
+const step = (text, start, description) => ({ region: 'body', numbering: 'numbers', list: [{ text, start, ...(description ? { description } : {}) }] });
 const label = (item) => item.text.listEntries[0].text;
 
 test('PR2: the step without a description is a heading at its siblings\' size', () => {
   const result = compose({ layout: 'process', title: 'Three steps', blocks: [step('Baseline', 1, 'Measure the current rate.'), step('Run', 2, 'Test with two teams.'), step('Decide', 3)] });
-  const lists = result.items.filter((item) => item.field === 'items');
+  const lists = result.items.filter((item) => item.field === 'list');
   assert.equal(result.steps[0].form, 'row');
   const sizes = lists.map((item) => label(item).fontSize);
   assert.ok(sizes.every((size) => Math.abs(size - sizes[0]) < 0.01), `sizes ${sizes}`);
@@ -23,5 +23,5 @@ test('PR2: the step without a description is a heading at its siblings\' size', 
 
 test('PR2: steps without any description keep their plain lines', () => {
   const result = compose({ layout: 'process', title: 'Three steps', blocks: [step('Baseline', 1), step('Run', 2), step('Decide', 3)] });
-  for (const item of result.items.filter((entry) => entry.field === 'items')) assert.ok(Math.abs(label(item).fontSize - item.text.fontSize) < 0.01, 'no heading step-up');
+  for (const item of result.items.filter((entry) => entry.field === 'list')) assert.ok(Math.abs(label(item).fontSize - item.text.fontSize) < 0.01, 'no heading step-up');
 });

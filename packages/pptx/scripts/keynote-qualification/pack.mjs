@@ -147,10 +147,10 @@ export function bodyCapability(inspection, source, diagnostics, mode) {
     const [body] = bodies;
     assert.match(body.name, /^OPF native body /, `${marker}: whole-body object identity`);
     assert.equal(body.bodyProperties.wrap, 'square'); assert.ok(Object.hasOwn(body.bodyProperties, 'a:noAutofit'));
-    const value = marker === 'K07' ? authored.blocks[0].text : authored.text ?? authored.items;
+    const value = marker === 'K07' ? authored.blocks[0].text : authored.text ?? authored.list;
     const expected = Array.isArray(value) && marker === 'K17' ? value.map(inlineText).join('') : inlineText(value).replace(/\r\n|\r|\n/g, '');
     assert.equal(body.text.join(''), expected, `${marker}: body must hold all current source characters`);
-    const paragraphs = marker === 'K17' ? authored.items.length : inlineText(value).split(/\r\n|\r|\n/).length;
+    const paragraphs = marker === 'K17' ? authored.list.length : inlineText(value).split(/\r\n|\r|\n/).length;
     assert.equal(body.paragraphs, paragraphs, `${marker}: authored paragraphs only, no per-line bodies`);
     if (marker === 'K17') assert.ok(body.paragraphProperties?.length === paragraphs && body.paragraphProperties.every(properties => properties?.['a:buChar']?.char && Number(properties.lvl ?? 0) === 0 && !properties['a:buNone'] && !properties['a:buAutoNum']), 'K17: every authored item must be a real flat character bullet');
     result.push({marker, placeholder: body.placeholder, paragraphs: body.paragraphs, wholeSourceText: true});
@@ -462,7 +462,7 @@ const currentTables = node => node ? [...(node.table ? [node.table] : []), ...ar
 export function currentSlideText(slide) {
   if (!slide || typeof slide !== 'object') return '';
   const values = ['title', 'subtitle', 'tag', 'text'].map(field => inlineText(slide[field]));
-  values.push(...array(slide.items).map(item => typeof item === 'object' && !Array.isArray(item) ? `${inlineText(item.text)} ${inlineText(item.description)}` : inlineText(item)));
+  values.push(...array(slide.list).map(item => typeof item === 'object' && !Array.isArray(item) ? `${inlineText(item.text)} ${inlineText(item.description)}` : inlineText(item)));
   if (slide.metric !== undefined) values.push(typeof slide.metric === 'object' ? ['value', 'unit', 'label', 'description', 'delta', 'trend'].map(field => inlineText(slide.metric[field])).join(' ') : inlineText(slide.metric));
   if (slide.table) values.push(...[slide.table.columns, ...array(slide.table.rows)].flatMap(row => array(row).map(tableCellText)));
   values.push(...array(slide.blocks).map(currentSlideText));
@@ -521,12 +521,12 @@ export function nativeBodyNoopListFindings(imported, source, {fixture, mode, rou
     return undefined;
   };
   const authored = source.slides.find(slide => slide.title?.startsWith('K17'));
-  const expected = authored?.items?.map(entryText);
+  const expected = authored?.list?.map(entryText);
   assert.ok(expected?.length === 3 && expected.every(value => typeof value === 'string'), 'K17 source must remain exactly three flat authored entries');
   const slide = imported.slides?.find(slide => currentSlideText(slide).match(/\bK\d{2}\b/)?.[0] === 'K17');
-  const lists = slide ? [...(Array.isArray(slide.items) && (slide.type === undefined || slide.type === 'list') ? [slide] : []), ...array(slide.blocks).filter(block => block?.type === 'list' && Array.isArray(block.items))] : [];
+  const lists = slide ? [...(Array.isArray(slide.list) && (slide.type === undefined || slide.type === 'list') ? [slide] : []), ...array(slide.blocks).filter(block => block?.type === 'list' && Array.isArray(block.list))] : [];
   if (lists.length !== 1) return ['K17: native body no-op requires one semantic flat list with three current entries; words in a text block are insufficient'];
-  const [list] = lists, actual = list.items.map(entryText);
+  const [list] = lists, actual = list.list.map(entryText);
   if (list.numbering !== undefined || actual.some(value => typeof value !== 'string') || !isDeepStrictEqual(actual, expected)) return ['K17: native body no-op semantic flat list must retain exactly three flat current entries in source order and words'];
   return [];
 }

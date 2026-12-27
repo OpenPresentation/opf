@@ -3,6 +3,6 @@
   "author": "Test Author",
   "slides": [
     { "title": "Hello", "text": "World" },
-    { "title": "Second Slide", "items": ["First point", "Second point"] }
+    { "title": "Second Slide", "list": ["First point", "Second point"] }
   ]
 }

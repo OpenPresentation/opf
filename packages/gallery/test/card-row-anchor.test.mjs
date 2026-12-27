@@ -9,7 +9,7 @@ import { gallery } from '../dist/index.js';
 const compose = (id, slide) => composeSlide(slide, { width: 1280, height: 720, layout: gallery.layouts[id], fill: false });
 const bottomOf = (box) => box.y + box.height;
 const picture = { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzdhYTdlNiIvPjwvc3ZnPg==', alt: 'A landscape' };
-const labeled = (text, description) => ({ items: [{ text, description }] });
+const labeled = (text, description) => ({ list: [{ text, description }] });
 
 for (const id of ['pillars', 'team']) {
   test(`${id}: the record anchors its cards' content in the middle, not at the foot`, () => {

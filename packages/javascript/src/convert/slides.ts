@@ -213,7 +213,7 @@ function joinSlices(field: string, slices: Json[]): Json {
   switch (field) {
     case "text":
       return slices.slice(1).reduce((joined, slice) => concatText(joined, slice), clone(first));
-    case "items":
+    case "list":
     case "bullets":
       return slices.flatMap((slice) => clone(slice));
     case "code":

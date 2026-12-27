@@ -107,7 +107,7 @@ describe("LH-120: a bar chart in a row of three takes 40%", () => {
     const slide = {
       title: "Why mid-market customers churn",
       blocks: [
-        { items: ["Low usage", "Slow support", "Price increase"] },
+        { list: ["Low usage", "Slow support", "Price increase"] },
         { chart: { type: "bar", data: { columns: ["Driver", "Share (%)"], rows: [["Low usage", 34], ["Support delays", 24], ["Price", 19], ["Integrations", 14], ["Champion left", 9]] } } },
         // An emphasized quote keeps its card in the row (a plain short quote beside a list of 3 is LH-114's pull line, which leaves the
         // list and the chart a row of two: layout-interactions.test.mjs).
@@ -115,7 +115,7 @@ describe("LH-120: a bar chart in a row of three takes 40%", () => {
       ],
     };
     const items = composeSlide(slide, { width: 1280, height: 720 }).items.filter((item) => item.path.startsWith("slides.0.blocks"));
-    const chart = items.find((item) => item.field === "chart"), list = items.find((item) => item.field === "items");
+    const chart = items.find((item) => item.field === "chart"), list = items.find((item) => item.field === "list");
     const total = items.reduce((sum, item) => sum + item.box.width, 0);
     assert.ok(chart.box.width / total > 0.38, `chart share ${chart.box.width / total}`);
     assert.ok(chart.box.width > list.box.width);

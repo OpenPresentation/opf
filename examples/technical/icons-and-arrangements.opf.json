@@ -10,7 +10,7 @@
     {
       "id": "icon-cards",
       "title": "What is new in the launch",
-      "items": [
+      "list": [
         {
           "text": "Offline mode",
           "description": "Keep working without a connection.",
@@ -36,7 +36,7 @@
     {
       "id": "icon-list",
       "title": "Why customers switch",
-      "items": [
+      "list": [
         {
           "text": "Setup takes an afternoon, not a quarter.",
           "icon": "lucide:clock"
@@ -83,7 +83,7 @@
       "id": "pyramid",
       "layout": "pyramid",
       "title": "Our strategy",
-      "items": [
+      "list": [
         "Vision",
         "Goals",
         "Programs",
@@ -94,7 +94,7 @@
       "id": "matrix",
       "layout": "matrix",
       "title": "Four markets",
-      "items": [
+      "list": [
         "Enterprise",
         "Mid-market",
         "Consumer",
@@ -105,7 +105,7 @@
       "id": "cycle",
       "layout": "cycle",
       "title": "How each round feeds the next",
-      "items": [
+      "list": [
         "Plan",
         "Pilot",
         "Measure",
@@ -116,7 +116,7 @@
       "id": "chevrons",
       "layout": "chevrons",
       "title": "How we work",
-      "items": [
+      "list": [
         "Plan",
         "Build",
         "Test",
@@ -127,7 +127,7 @@
       "id": "process",
       "layout": "process",
       "title": "From request to release",
-      "items": [
+      "list": [
         "Request",
         "Review",
         "Build",
@@ -138,7 +138,7 @@
       "id": "vertical-process",
       "layout": "vertical-process",
       "title": "What happens after sign-up",
-      "items": [
+      "list": [
         "Create the workspace",
         "Invite the team",
         "Import the first deck",

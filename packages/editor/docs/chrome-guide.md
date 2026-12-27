@@ -392,7 +392,7 @@ The page links `styles.layered.css` instead of `styles.css`. Colors and shape: [
       "design": { "theme": "studio", "fontScheme": "roboto" },
       "slides": [
         { "id": "why", "title": "Why now", "text": "The category is moving, and we are early." },
-        { "id": "how", "title": "How we get there", "items": ["Ship the beta", "Land three design partners", "Open the waitlist"] }
+        { "id": "how", "title": "How we get there", "list": ["Ship the beta", "Land three design partners", "Open the waitlist"] }
       ]
     }
   </script>

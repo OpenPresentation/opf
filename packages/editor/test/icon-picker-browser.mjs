@@ -34,7 +34,7 @@ const source = {
   design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Why customers choose us' },
-    { id: 'list', title: 'What you get', blocks: [{ items: ['Fast delivery', 'Safe payments', 'Friendly support'] }] },
+    { id: 'list', title: 'What you get', blocks: [{ list: ['Fast delivery', 'Safe payments', 'Friendly support'] }] },
     { id: 'metric', title: 'Growth', blocks: [{ metric: { value: 42, unit: '%', label: 'Retention' } }] },
     { id: 'group', title: 'Pillars', blocks: [{ text: 'Speed: ships in a day' }, { text: 'Trust: audited every year' }] },
   ],
@@ -95,7 +95,7 @@ try {
 
   // --- a list entry
   await slide(1);
-  await page.locator('#preview [data-canvas-target][data-opf-path="slides.1.blocks.0.items.0"]').click();
+  await page.locator('#preview [data-canvas-target][data-opf-path="slides.1.blocks.0.list.0"]').click();
   await page.keyboard.press('Escape');
   const choose = selection.getByRole('button', { name: 'Choose icon…', exact: true });
   await choose.waitFor();
@@ -131,22 +131,22 @@ try {
   mark('the search can be limited to one set');
   await shot('picker-open');
 
-  const set = await step('a list entry gets an icon from a set', () => selection.locator('.opf-ip-tile[data-icon="lucide:truck"]').click(), current => JSON.stringify(current.slides[1].blocks[0].items[0]) === '{"text":"Fast delivery","icon":"lucide:truck"}');
-  assert.deepEqual(set.slides[1].blocks[0].items.slice(1), ['Safe payments', 'Friendly support'], 'the other entries stay as they were');
+  const set = await step('a list entry gets an icon from a set', () => selection.locator('.opf-ip-tile[data-icon="lucide:truck"]').click(), current => JSON.stringify(current.slides[1].blocks[0].list[0]) === '{"text":"Fast delivery","icon":"lucide:truck"}');
+  assert.deepEqual(set.slides[1].blocks[0].list.slice(1), ['Safe payments', 'Friendly support'], 'the other entries stay as they were');
   await page.waitForFunction(() => /lucide:truck/.test(document.querySelector('[data-role="icon-value"]').textContent));
   assert.equal(await selection.locator('.opf-ip-tile[data-icon="lucide:truck"]').getAttribute('aria-pressed'), 'true', 'the chosen icon is marked');
   await settle();
   await page.waitForFunction(() => /data-opf-icon/.test(document.querySelector('#preview svg')?.outerHTML ?? ''), undefined, { timeout: 20000 });
   mark('the preview draws the chip');
   await shot('icon-set');
-  await step('an icon is changed', () => selection.locator('.opf-ip-tile[data-icon="lucide:truck"]').first().evaluate(() => {}).then(async () => { await search.fill('rocket'); await page.waitForFunction(() => document.querySelector('.opf-ip-tile')?.dataset.icon === 'lucide:rocket'); await selection.locator('.opf-ip-tile[data-icon="lucide:rocket"]').click(); }), current => current.slides[1].blocks[0].items[0].icon === 'lucide:rocket');
-  await step('an icon is removed', () => selection.getByRole('button', { name: 'Remove', exact: true }).click(), current => JSON.stringify(current.slides[1].blocks[0].items[0]) === '{"text":"Fast delivery"}');
+  await step('an icon is changed', () => selection.locator('.opf-ip-tile[data-icon="lucide:truck"]').first().evaluate(() => {}).then(async () => { await search.fill('rocket'); await page.waitForFunction(() => document.querySelector('.opf-ip-tile')?.dataset.icon === 'lucide:rocket'); await selection.locator('.opf-ip-tile[data-icon="lucide:rocket"]').click(); }), current => current.slides[1].blocks[0].list[0].icon === 'lucide:rocket');
+  await step('an icon is removed', () => selection.getByRole('button', { name: 'Remove', exact: true }).click(), current => JSON.stringify(current.slides[1].blocks[0].list[0]) === '{"text":"Fast delivery"}');
   await shot('icon-removed');
 
   // --- from the keyboard: Enter in the search takes the first match
   await search.fill('shield');
   await page.waitForFunction(() => document.querySelector('.opf-ip-tile')?.dataset.icon === 'lucide:shield');
-  await step('Enter in the search sets the first match', async () => { await search.focus(); await page.keyboard.press('Enter'); }, current => current.slides[1].blocks[0].items[0].icon === 'lucide:shield');
+  await step('Enter in the search sets the first match', async () => { await search.focus(); await page.keyboard.press('Enter'); }, current => current.slides[1].blocks[0].list[0].icon === 'lucide:shield');
   await search.focus();
   await page.keyboard.press('Escape');
   assert.equal(await choose.getAttribute('aria-expanded'), 'false', 'Escape closes the panel');
@@ -172,7 +172,7 @@ try {
   await shot('svg-refused');
   await svgBox.fill(SVG);
   await selection.getByLabel('Name in this deck', { exact: true }).fill('Check Mark');
-  await step('a pasted SVG is stored in the deck icons and referenced by name', () => button('Use this SVG').click(), current => current.icons?.['check-mark'] === SVG && JSON.stringify(current.slides[1].blocks[0].items[0]) === '{"text":"Fast delivery","icon":"check-mark"}');
+  await step('a pasted SVG is stored in the deck icons and referenced by name', () => button('Use this SVG').click(), current => current.icons?.['check-mark'] === SVG && JSON.stringify(current.slides[1].blocks[0].list[0]) === '{"text":"Fast delivery","icon":"check-mark"}');
   assert.equal(await selection.locator('[data-role="icon-svg-error"]').textContent(), '', 'the error clears');
   assert.equal(await svgBox.inputValue(), '', 'the box is emptied');
   await selection.locator('.opf-ip-deck .opf-ip-tile[data-icon="check-mark"]').waitFor();

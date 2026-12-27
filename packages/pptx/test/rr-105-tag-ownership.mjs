@@ -22,9 +22,9 @@ const renameTags=bytes=>edit(bytes,parts=>{
 });
 const runs=value=>Array.isArray(value)?value.flatMap(runs):value&&typeof value==='object'?[...(typeof value.text==='string'?[value]:[]),...Object.values(value).filter(v=>v&&typeof v==='object').flatMap(runs)]:[];
 const characters=value=>typeof value==='string'?value:Array.isArray(value)?value.map(characters).join(''):value&&typeof value==='object'?characters(value.text):'';
-// The fixture is the deck as it was exported on 2026-11-08, when a run's language was `lang`; it is immutable, like the archives saved from it.
-// 0.34 writes the key as `language`, in new exports and in what the importer returns from the old archives.
-const current=value=>Array.isArray(value)?value.map(current):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,entry])=>[key==='lang'&&typeof value.text==='string'?'language':key,current(entry)])):value;
+// The fixture is the deck as it was exported on 2026-11-08, when a run's language was `lang` and a list's key was `items`; it is immutable, like the archives saved from it.
+// 0.34 writes `language` and 0.39 writes `list` and `numbers`, in new exports and in what the importer returns from the old archives.
+const current=value=>Array.isArray(value)?value.map(current):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,entry])=>[key==='lang'&&typeof value.text==='string'?'language':key==='items'?'list':key,key==='numbering'&&entry==='arabic'?'numbers':current(entry)])):value;
 const source11=current(JSON.parse(await read('11-source.json')));
 
 test('retained Office inputs and saved archives are exact immutable fixtures',async()=>{
@@ -38,12 +38,12 @@ test('actual saved11 retains authored deck base, scalar title and explicit Frenc
  for(const phase of ['input','saved'])assert.deepEqual(await importDeck(await read('11-'+phase+'.pptx')),onFormerGround(source11),phase+' exact source');
 });
 test('actual old07 scalar split remains strict observed import before and after native save',async()=>{
- const expected=JSON.parse(await read('07-source.json'));expected.slides[0].items=[['البند: ','Release 1 remains available']];
+ const expected=current(JSON.parse(await read('07-source.json')));expected.slides[0].list=[['البند: ','Release 1 remains available']];
  for(const phase of ['input','saved'])assert.deepEqual(await importDeck(await read('07-'+phase+'.pptx')),onFormerGround(expected),phase+' old archives have no scalar-intent proof');
 });
 test('renaming every OPF tag part and relationship preserves explicit body and list languages',async()=>{
- const text=source11.slides[0].items[0];
- for(const field of ['items','text']){const source={language:'ar-SA',slides:[{title:'عنوان عربي',...(field==='items'?{items:[text],numbering:'arabic'}:{text})}]};const bytes=await exportDeck(source);assert.deepEqual(await importDeck(bytes),source);assert.deepEqual(await importDeck(renameTags(bytes)),source);}
+ const text=source11.slides[0].list[0];
+ for(const field of ['list','text']){const source={language:'ar-SA',slides:[{title:'عنوان عربي',...(field==='list'?{list:[text],numbering:'numbers'}:{text})}]};const bytes=await exportDeck(source);assert.deepEqual(await importDeck(bytes),source);assert.deepEqual(await importDeck(renameTags(bytes)),source);}
 });
 
 test('unowned foreign and misleading unreferenced tags do not suppress actual override votes',async()=>{
@@ -66,7 +66,7 @@ for(const kind of ['foreign-name','unreferenced','malformed','stale','moved','du
 });
 test('a genuine foreign alternate proofing pair remains current even beside valid OPF structure',async()=>{
  const bytes=await exportDeck(source11),candidate=edit(bytes,parts=>changeSlide(parts,1,xml=>xml.replaceAll('lang="fr-FR" altLang="en-US"','lang="en-US" altLang="ar-SA"'))),diagnostics=[],result=await importDeck(candidate,diagnostics);
- assert.equal(result.language,'en-US');assert.equal(characters(result.slides[0].items),source11.slides[0].items[0][0].text);assert.ok(diagnostics.some(d=>d.code==='native-language-unowned'));
+ assert.equal(result.language,'en-US');assert.equal(characters(result.slides[0].list),source11.slides[0].list[0][0].text);assert.ok(diagnostics.some(d=>d.code==='native-language-unowned'));
  // With sufficient current Arabic base votes, English must stay an explicit override.
  const surrounded=structuredClone(source11);surrounded.slides[0].subtitle='عنوان عربي إضافي';surrounded.slides[0].tag='لغة عربية';
  const mixed=edit(await exportDeck(surrounded),parts=>changeSlide(parts,1,xml=>xml.replaceAll('lang="fr-FR" altLang="en-US"','lang="en-US" altLang="ar-SA"'))),mixedDiagnostics=[],mixedResult=await importDeck(mixed,mixedDiagnostics);

@@ -18,7 +18,7 @@
       },
       "blocks": [
         {
-          "items": [
+          "list": [
             "State the decision to make.",
             "Show the supporting evidence.",
             "Name the next checkpoint."

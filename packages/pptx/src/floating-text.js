@@ -46,7 +46,7 @@ export function textRoom(texts, slide, index, width) {
   // A list's blank entries, and the ones with all their formatting of their own, are not among the texts; a blank one is as tall as the entry before it.
   const own = [...taken];
   let size;
-  for (const [at, item] of (slide.blocks[index].items ?? []).entries()) {
+  for (const [at, item] of (slide.blocks[index].list ?? []).entries()) {
     const runs = taken.find(({path}) => path[1] === at)?.runs ?? (Array.isArray(item) ? item : typeof item === 'string' ? [{text: item, fontSize: size}] : undefined);
     if (runs && !taken.some(({path}) => path[1] === at)) own.push({runs});
     size = runs?.map(run => run.fontSize ?? run[INHERITED]?.style.fontSize).findLast(Boolean) ?? size;
