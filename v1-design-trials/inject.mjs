@@ -14,7 +14,7 @@ const edit=async(z,p,f)=>z.file(p,f(await z.file(p).async('string')));
 const after=(x,add)=>x.replace(/<\/p:clrMapOvr>/,m=>m+add);
 async function reveal(z){
   await edit(z,slide(1),x=>after(x,timing([3,4,5].map(i=>({effect:'fade',targets:t(i)})),bp(3,4,5))));
-  await edit(z,slide(2),x=>after(x,timing([{effect:'fade',targets:t(3,4)},{effect:'fade',targets:t(5,6)},{effect:'fade',targets:t(7,8)}],`<p:bldP spid="3" grpId="0" animBg="1"/>`+bp(4,5,6,7,8))));
+  await edit(z,slide(2),x=>after(x,timing([{effect:'fade',targets:t(3,4,5)},{effect:'fade',targets:t(6,7)},{effect:'fade',targets:t(8,9)}],`<p:bldP spid="3" grpId="0" animBg="1"/>`+bp(4,5,6,7,8,9))));
   const x3=await z.file(slide(3)).async('string');const ch=/<p:cNvPr id="(\d+)" name="OPF chart/.exec(x3)[1];
   const el=(s,c,b)=>`<p:graphicEl><a:chart seriesIdx="${s}" categoryIdx="${c}" bldStep="${b}"/></p:graphicEl>`;
   await edit(z,slide(3),x=>after(x,timing([0,1].map(s=>({effect:'wipe',targets:[{id:ch,sub:el(s,-3,'series')}]})),`<p:bldGraphic spid="${ch}" grpId="0"><p:bldSub><a:bldChart bld="series" animBg="0"/></p:bldSub></p:bldGraphic>`)));
@@ -34,7 +34,7 @@ async function comments(z){
       .replace(new RegExp(`(<p:cNvPr id="${shape}"[^>]*?)/>`),`$1><a:extLst><a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}"><a16:creationId xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" id="${g}"/></a:ext></a:extLst></p:cNvPr>`)
       .replace('</p:sld>',`<p:extLst><p:ext uri="{6950BFC3-D8DA-4A85-94F7-54DA5524770B}"><p188:commentRel xmlns:p188="http://schemas.microsoft.com/office/powerpoint/2018/8/main" r:id="rIdCm"/></p:ext></p:extLst></p:sld>`));};
   await put(1,3,a=>`<p188:cm id="{62A8A96D-E5A8-4BFC-B993-A6EAE3907CA1}" authorId="${B}" status="resolved" created="2026-12-20T09:00:00.000">${a}${body('Is this still true?')}</p188:cm>`);
-  await put(2,5,a=>`<p188:cm id="{62A8A96D-E5A8-4BFC-B993-A6EAE3907CA2}" authorId="${A}" created="2026-12-21T09:00:00.000">${a}<p188:replyLst><p188:reply id="{62A8A96D-E5A8-4BFC-B993-A6EAE3907CA3}" authorId="${B}" created="2026-12-21T10:30:00.000">${body('Friday, from the nightly run.')}</p188:reply></p188:replyLst>${body('Where does 94% come from?')}</p188:cm>`);
+  await put(2,6,a=>`<p188:cm id="{62A8A96D-E5A8-4BFC-B993-A6EAE3907CA2}" authorId="${A}" created="2026-12-21T09:00:00.000">${a}<p188:replyLst><p188:reply id="{62A8A96D-E5A8-4BFC-B993-A6EAE3907CA3}" authorId="${B}" created="2026-12-21T10:30:00.000">${body('Friday, from the nightly run.')}</p188:reply></p188:replyLst>${body('Where does 94% come from?')}</p188:cm>`);
 }
 async function math(z){
   const s='\\text{LTV}=\\sum_{t=0}^{\\infty}\\frac{m\\,(1-c)^{t}}{(1+d)^{t}}',r=await tex(s),o=omml(r.mml);
@@ -44,15 +44,15 @@ async function math(z){
   await edit(z,'[Content_Types].xml',x=>/Extension="png"/.test(x)?x:x.replace('<Default','<Default Extension="png" ContentType="image/png"/><Default'));
   await edit(z,'ppt/slides/_rels/slide5.xml.rels',x=>x.replace('</Relationships>','<Relationship Id="rIdEq" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/eq1.png"/></Relationships>'));
   const big=o.replace(/<a:rPr lang="en-US"/g,'<a:rPr lang="en-US" sz="4000"');
-  const x0=1500000,h=1300000;
+  const x0=1500000,h=1700000;
   await edit(z,slide(5),x=>{const sps=[...x.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(m=>m[0]);
     const f=sps.find(s=>s.includes('LTV =')),off=/<a:off x="(\d+)" y="(\d+)"\/><a:ext cx="(\d+)"/.exec(f);
-    const xf=(cx,cy)=>`<a:off x="${off[1]}" y="${+off[2]-1000000}"/><a:ext cx="${cx}" cy="${cy}"/>`;
+    const xf=(cx,cy)=>`<a:off x="${off[1]}" y="${+off[2]-1700000}"/><a:ext cx="${cx}" cy="${cy}"/>`;
     const alt='LTV equals the sum over t of m times 1 minus c to the t, over 1 plus d to the t';
     const eq=`<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14"><p:sp><p:nvSpPr><p:cNvPr id="50" name="OPF math slides.4.blocks.0" descr="${alt}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm>${xf(off[3],h)}</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/><a:lstStyle/><a:p><a:pPr/><a14:m><m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>${big}</m:oMathPara></a14:m><a:endParaRPr lang="en-US" sz="4000"/></a:p></p:txBody></p:sp></mc:Choice><mc:Fallback><p:pic><p:nvPicPr><p:cNvPr id="50" name="OPF math slides.4.blocks.0" descr="${alt}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rIdEq"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm>${xf(Math.round(h*m.width/m.height),h)}</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></mc:Fallback></mc:AlternateContent>`;
     return x.replace(f,eq);});
   // inline: churn rate c -> c = 2/100 inside a line, with a plain-text fallback
-  const inl=omml((await tex('c=\\frac{1}{50}',false)).mml).replace(/<a:rPr lang="en-US"/g,'<a:rPr lang="en-US" sz="2400"');
+  const inl=omml((await tex('c=\\frac{1}{50}',false)).mml).replace(/<a:rPr lang="en-US"/g,'<a:rPr lang="en-US" sz="4200"');
   await edit(z,slide(5),x=>x.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*churn rate[\s\S]*?<\/p:sp>/,s=>{const run=/<a:r>([\s\S]*?)<a:t>([^<]*)<\/a:t><\/a:r>/.exec(s);const [l,r]=run[2].split(' c of 2%');const R=q=>`<a:r>${run[1]}<a:t>${q}</a:t></a:r>`;
     const wide=s=>s;return `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14">${s.replace(run[0],R(l+' ')+`<a14:m>${inl}</a14:m>`+R(r))}</mc:Choice><mc:Fallback>${s.replace(run[0],R(l+' c = 1/50'+r))}</mc:Fallback></mc:AlternateContent>`}));
 }
