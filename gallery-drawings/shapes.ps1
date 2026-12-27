@@ -16,13 +16,13 @@ try {
     $pic = $s.Shapes.AddPicture($f.FullName, 0, -1, 0, 0)
     $pic.LockAspectRatio = -1; $k = [Math]::Min(960 / $pic.Width, 540 / $pic.Height); $pic.Width = $pic.Width * $k
     $pic.Left = (960 - $pic.Width) / 2; $pic.Top = (540 - $pic.Height) / 2
-    $s.Export((Join-Path $Out "picture\$id.png"), "PNG", 1280, 720)
+    $s.Export((Join-Path $Out "picture\$id.png"), "PNG", 1920, 1080)
     try {
       $app.ActiveWindow.View.GotoSlide($s.SlideIndex); $pic.Select(); $app.CommandBars.ExecuteMso("SVGEdit")
       for ($t = 0; $t -lt 60 -and $s.Shapes.Item(1).Type -eq 28; $t++) { Start-Sleep -Milliseconds 250 }
       if ($s.Shapes.Item(1).Type -eq 28) { $note = "not converted" }
     } catch { $note = $_.Exception.Message }
-    $s.Export((Join-Path $Out "shapes\$id.png"), "PNG", 1280, 720)
+    $s.Export((Join-Path $Out "shapes\$id.png"), "PNG", 1920, 1080)
     $rows += [pscustomobject]@{ id = $id; top = $s.Shapes.Count; note = $note }
   }
   $p.SaveAs((Join-Path $Out "shapes.pptx")); $p.Close()
