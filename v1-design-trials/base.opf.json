@@ -1,0 +1,8 @@
+{"name":"Reveal test","design":{"theme":"studio"},"slides":[
+{"id":"risks","title":"Three risks to the launch","bullets":["Two suppliers are late on parts","The app review takes ten days","Support is hired but not trained"]},
+{"id":"plan","title":"How we get to launch","blocks":[
+ {"id":"a","text":"1. Fix the bugs","surface":"card"},{"id":"b","type":"metric","metric":{"value":"94%","label":"Tests passing"}},{"id":"c","type":"metric","metric":{"value":"12","label":"Open bugs"}}]},
+{"id":"sales","title":"Sales grew in every region","chart":{"type":"column","data":{"columns":["Quarter","North","South"],"rows":[["Q1",12,8],["Q2",15,9],["Q3",18,13],["Q4",24,16]]}}},
+{"id":"mix","title":"Price rises drove the margin","blocks":[{"id":"txt","bullets":["Prices up 4% in March","Freight cost fell","Fewer returns"]},{"id":"ch","chart":{"type":"line","data":{"columns":["Month","Margin"],"rows":[["Jan",21],["Feb",22],["Mar",26],["Apr",29]]}}}]},
+{"id":"math","title":"What a customer is worth","blocks":[{"id":"f","text":"LTV = margin / churn"},{"id":"t","text":"With a churn rate c of 2%, a customer stays 50 months on average."}]}
+]}
