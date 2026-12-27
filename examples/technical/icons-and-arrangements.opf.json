@@ -207,7 +207,7 @@
         "pyramid": {
           "name": "Pyramid",
           "summary": "Levels that build on each other, as a pyramid, the first at the top.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -232,7 +232,7 @@
         "matrix": {
           "name": "Matrix",
           "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -262,7 +262,7 @@
         "cycle": {
           "name": "Cycle",
           "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -292,7 +292,7 @@
         "chevrons": {
           "name": "Chevrons",
           "summary": "Stages in order, as a row of chevrons.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -317,7 +317,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -347,7 +347,7 @@
         "vertical-process": {
           "name": "Vertical process",
           "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {

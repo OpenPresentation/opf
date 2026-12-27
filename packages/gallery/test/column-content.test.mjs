@@ -53,7 +53,7 @@ for (const [id, names] of Object.entries(COLUMNS)) {
 test('three-column is the generic column layout of the Text group, after two-column', () => {
   const ids = Object.keys(gallery.layouts);
   assert.equal(ids.indexOf('three-column'), ids.indexOf('two-column') + 1);
-  assert.equal(gallery.layouts['three-column'].tags[0], 'Text');
+  assert.equal(gallery.layouts['three-column'].keywords[0], 'Text');
   assert.match(gallery.layouts['three-column'].description, /fewer columns when content needs more width/);
 });
 

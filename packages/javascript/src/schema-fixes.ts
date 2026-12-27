@@ -15,7 +15,7 @@ import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOpera
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
-import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
+import { LOOKS_LIKE_HOST_AND_PATH, renameBuiltinTokens, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
 import { resolveSlideDirection } from "./script-fonts.js";
 import { guessedKeyRepair } from "./guessed-keys.js";
 
@@ -441,6 +441,13 @@ function dataLabelsRepair(document: unknown, segments: readonly string[]): KeyRe
 }
 
 export function removedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
+  // OPF 0.39: a text that still shows a speaker's job title by its old name.
+  if (finding.ruleId === "opf/variable-unknown-builtin") {
+    const old = readAt(document, segmentsOf(finding.path));
+    const text = typeof old === "string" ? renameBuiltinTokens(old) : old;
+    if (typeof text !== "string" || text === old || !/^speaker\.(?:[A-Za-z0-9_-]+\.)?title$/.test(finding.message.match(/^'([^']+)'/)?.[1] ?? "")) return undefined;
+    return { help: 'OPF 0.39 renamed a speaker\'s "title" to "role", so a text shows it with {{speaker.role}}. It draws the same; the fix rewrites the text.', fixes: [patch("rename-variable", "Write speaker.role", [{ op: "replace", path: finding.path, value: text }], true)] };
+  }
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const renamed = renamedKeyRepair(finding, document, options);

@@ -3,9 +3,10 @@
 // rewrite is the same object after the read.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {validate} from '@openpresentation/opf';
 import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
+import {gallery} from '@openpresentation/gallery';
 import {upgradeTag} from '../dist/legacy-tags.js';
 
 const decode = xml => [...xml.matchAll(/<p:tag name="([^"]+)" val="([0-9A-Fa-f]*)"/g)].map(match => [match[1], Buffer.from(match[2], 'hex').toString('utf8')]);
@@ -60,5 +61,28 @@ assert.equal(upgradeTag(authoredChart, 'data'), authoredChart);
 const keyedDeck = {slides: [{title: 'Keys'}], assets: {verticalAlign: './picture.png', minFontSize: './another-picture.png'}};
 const keyedRoundTrip = await fromPptx(await toPptx(keyedDeck));
 assert.deepEqual(keyedRoundTrip.assets, keyedDeck.assets);
+
+// 5. OPF 0.39: a file written before `tags` became `keywords` and a speaker's `title` became `role`. The stored records are put back to the
+// old names, then imported: the same deck, an unused embedded layout and its search words included.
+const {id: _id, ...layout} = gallery.layouts.text;
+const deck39 = {
+  name: 'Search words', keywords: ['sales', 'quarterly'], audience: {id: 'board', name: 'Board', keywords: ['execs']}, speaker: [{id: 'ada', name: 'Ada', role: 'CTO'}],
+  catalogs: {house: {source: 'https://example.com/house', layouts: {used: {...layout, name: 'Used', keywords: ['Text', 'house']}, spare: {...layout, name: 'Spare', keywords: ['Text', 'spare']}}}},
+  slides: [{title: 'One', layout: 'house:used', text: 'Body'}],
+};
+const now = await toPptx(deck39);
+const expected39 = await fromPptx(now);
+assert.deepEqual([expected39.keywords, expected39.audience.keywords, expected39.speaker[0].role, expected39.catalogs.house.layouts.used.keywords], [['sales', 'quarterly'], ['execs'], 'CTO', ['Text', 'house']]);
+const parts = unzipSync(now);
+let rewritten = 0;
+for (const [part, data] of Object.entries(parts)) if (/^ppt\/tags\/.*\.xml$/.test(part)) parts[part] = strToU8(strFromU8(data).replace(/(<p:tag name="[^"]+" val=")([0-9A-Fa-f]*)"/g, (_, head, hex) => {
+  const before = Buffer.from(hex, 'hex').toString('utf8'), after = before.replaceAll('"keywords":', '"tags":').replaceAll('"role":"CTO"', '"title":"CTO"');
+  if (after !== before) rewritten++;
+  return `${head}${Buffer.from(after, 'utf8').toString('hex').toUpperCase()}"`;
+}));
+assert.ok(rewritten >= 2, 'the document record and the layout records hold the old names');
+const from38 = await fromPptx(zipSync(parts));
+assert.deepEqual(from38, expected39);
+assert.deepEqual(validate(from38).findings.filter(finding => finding.severity === 'error'), []);
 
 console.log('Renamed keys: a 0.36 PowerPoint file imports as valid 0.37 OPF, records written now use the new spelling, current records are not copied.');

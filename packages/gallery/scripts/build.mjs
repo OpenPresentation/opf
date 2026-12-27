@@ -48,7 +48,7 @@ export const ICON_SETS_DIR = "icon-sets";
  * `<set>.json` (the set's license, copyright, viewBox, style and every icon name), `<set>/part-<n>.json` (`ICONS_PER_PART` icons by name,
  * in the order of the index: a file per icon made some 20,000 files, which took an install on Windows over two minutes),
  * `<set>.icons.json` (the whole set: the index and every icon, for a host that serves only the set-level files or bundles a set) and
- * `<set>.tags.json` (the search keywords). A host reads them from the installed package (Node) or serves them (`fetchIcons`).
+ * `<set>.keywords.json` (the search keywords). A host reads them from the installed package (Node) or serves them (`fetchIcons`).
  */
 export const ICON_FILES_DIR = "icons";
 
@@ -57,9 +57,9 @@ export const ICONS_PER_PART = 32;
 /** An icon name a deck can write after `<set>:`: lowercase letters, digits and hyphens. */
 const ICON_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
-/** The files of one icon set under dist/icons/, by path relative to that folder: the index, the whole set, the tags and the parts. */
+/** The files of one icon set under dist/icons/, by path relative to that folder: the index, the whole set, the search keywords and the parts. */
 export function iconSetFiles(id, record) {
-  const { $schema: _schema, id: _id, icons, tags, ...meta } = record;
+  const { $schema: _schema, id: _id, icons, keywords, ...meta } = record;
   for (const name of Object.keys(icons)) {
     if (!ICON_NAME.test(name)) throw new Error(`The icon ${id}:${name} is not lowercase letters, digits and hyphens: rename it in scripts/build-icon-sets.mjs.`);
   }
@@ -67,7 +67,7 @@ export function iconSetFiles(id, record) {
   const files = {
     [`${id}.json`]: `${JSON.stringify(index)}\n`,
     [`${id}.icons.json`]: `${JSON.stringify({ ...index, icons })}\n`,
-    [`${id}.tags.json`]: `${JSON.stringify(tags ?? {})}\n`,
+    [`${id}.keywords.json`]: `${JSON.stringify(keywords ?? {})}\n`,
   };
   const entries = Object.entries(icons);
   for (let part = 0; part * ICONS_PER_PART < entries.length; part++) files[`${id}/part-${part}.json`] = `${JSON.stringify(Object.fromEntries(entries.slice(part * ICONS_PER_PART, (part + 1) * ICONS_PER_PART)))}\n`;

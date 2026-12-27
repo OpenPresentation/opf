@@ -1,12 +1,14 @@
 // Canonical OPF formatting: one key order and one text layout for every file.
 //
 // Key order follows the declaration order in the bundled OPF schema
-// (`$schema`, `name`, ..., `slides`, `assets`, `catalogs`, `extensions` at the
+// (`$schema`, `name`, ..., `slides`, `datasets`, `catalogs`, `extensions`, `assets` at the
 // root; the same rule at every depth, through `$ref`, `oneOf`, `anyOf`,
 // `allOf` and `then`/`else`). Keys the schema does not declare (extensions,
 // catalog records, custom colors, unknown fields) follow the declared ones
 // in their original relative order, so formatting never reorders user data
-// that has no canonical order. Array order and every value are untouched.
+// that has no canonical order. `assets` is the exception at the root: it closes
+// the file, after undeclared keys too, so embedded files never stand above what
+// a person reads. Array order and every value are untouched.
 // Text layout is two-space indentation, LF line endings, no BOM, one trailing
 // newline. Formatting is idempotent: formatting formatted text changes nothing.
 import { presentation } from "./schemas.js";
@@ -84,9 +86,24 @@ function arrange(value: unknown, schemas: Node[]): unknown {
   return out;
 }
 
+/** Whether `assets` is the last key of the document (true for a document without `assets`). */
+export const assetsAreLast = (document: unknown): boolean =>
+  !document || typeof document !== "object" || Array.isArray(document) || !own(document, "assets") || Object.keys(document).at(-1) === "assets";
+
+/** The document with `assets` as its last key; the same object when it already is. */
+export function assetsLast<T>(document: T): T {
+  if (assetsAreLast(document)) return document;
+  const { assets, ...rest } = document as Record<string, unknown>;
+  return { ...rest, assets } as T;
+}
+
+/** `after`, a changed copy of `before`: `assets` stays the last key when it was, also behind a key the change added at the root. */
+export const keepAssetsLast = <T>(before: unknown, after: T): T =>
+  before && typeof before === "object" && own(before, "assets") && assetsAreLast(before) ? assetsLast(after) : after;
+
 /** A copy of `document` with canonical key order at every depth. Values and array order are unchanged. */
 export function sortPresentationKeys<T>(document: T): T {
-  return arrange(document, flatten(root)) as T;
+  return assetsLast(arrange(document, flatten(root)) as T);
 }
 
 /**

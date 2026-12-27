@@ -229,7 +229,7 @@ export const yamlMultiline = [
   ['Y-FLW-009', 'R-CMP-20', 'the keys after a flow collection that ran over lines are found as usual', 'yaml', 'slides:\n  - title: a\n    items: [x,\n      y]\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout'], not: ['title', 'items'] } }],
   ['Y-FLW-010', 'R-CMP-20', 'the value of a key in a continued flow mapping after a dash', 'yaml', 'slides:\n  - {title: a,\n    layout: |}', [K('Control+Space')], { popup: { open: 1, has: ['pillars'] } }],
   ['Y-FLW-011', 'R-CMP-20', 'a flow list left open still offers the ids in its continuation', 'yaml', 'audience: [board,\n  |\nslides: []', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],
-  ['Y-FLW-012', 'R-CMP-04', 'text in a flow list of free text opens nothing', 'yaml', 'tags: [a,\n  |]', [T('Rev')], { popup: { open: 0 } }],
+  ['Y-FLW-012', 'R-CMP-04', 'text in a flow list of free text opens nothing', 'yaml', 'keywords: [a,\n  |]', [T('Rev')], { popup: { open: 0 } }],
   ['Y-QSC-001', 'R-CMP-19', '{{ inside a quoted scalar that runs over lines lists the variables', 'yaml', 'variables:\n  brand:\n    type: text\n    value: Acme\nslides:\n  - title: "Hello\n      there |"', [T('{{br'), K('Enter')], { has: 'there {{brand}}"' }],
   ['Y-QSC-002', 'R-CMP-19', '{{ in a plain scalar that runs over lines', 'yaml', 'variables:\n  brand:\n    type: text\n    value: Acme\nslides:\n  - title: Hello\n      there |', [T('{{'), K('Tab')], { has: 'there {{brand}}' }],
   ['Y-QSC-003', 'R-CMP-20', 'the keys after a quoted scalar that ran over lines are found as usual', 'yaml', 'slides:\n  - title: "first\n      second"\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout', 'items'], not: ['title'] } }],

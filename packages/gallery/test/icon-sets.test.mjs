@@ -62,7 +62,7 @@ test("Phosphor's two sets are filled drawings under the same names, with its for
     assert.equal(record.style, "fill");
     assert.ok(Object.values(record.icons).every((icon) => typeof icon === "string" && icon.startsWith("M")));
     for (const [former, name] of Object.entries(record.renamed)) assert.ok(record.icons[name] && !record.icons[former], former);
-    assert.ok(Object.values(record.tags).flat().every((word) => !word.includes("*")), "no release marker is a keyword");
+    assert.ok(Object.values(record.keywords).flat().every((word) => !word.includes("*")), "no release marker is a keyword");
   }
   assert.deepEqual(Object.keys(outline.icons), Object.keys(solid.icons));
   assert.notEqual(outline.icons.rocket, solid.icons.rocket);
@@ -82,7 +82,7 @@ test("Material Symbols and Health Icons are filled drawings, each in an outline 
   assert.ok(material.icons["rocket-launch"], "the source's rocket_launch");
   assert.ok(health.icons.exclamation, 'the source\'s "!"');
   assert.equal(health.icons["dhis2-logo"], undefined, "another project's logo is not an icon");
-  assert.ok(Object.values(health.tags).flat().every((word) => !word.includes(":")), "another project's id is not a keyword");
+  assert.ok(Object.values(health.keywords).flat().every((word) => !word.includes(":")), "another project's id is not a keyword");
 });
 
 test("Health Icons keep the holes their source cuts with the even-odd rule", async () => {
@@ -136,9 +136,9 @@ test("the catalog carries no icon data: the icon sets are an entry of their own,
     const record = JSON.parse(read(`catalog/icon-sets/${id}.json`));
     const index = JSON.parse(read(`dist/icons/${id}.json`));
     // The index is the record without its icons and keywords, with every name; the license travels with it.
-    const { $schema: _schema, id: _id, icons: _icons, tags: _tags, ...meta } = record;
+    const { $schema: _schema, id: _id, icons: _icons, keywords: _keywords, ...meta } = record;
     assert.deepEqual(index, { ...meta, names: Object.keys(record.icons) });
-    assert.deepEqual(JSON.parse(read(`dist/icons/${id}.tags.json`)), record.tags);
+    assert.deepEqual(JSON.parse(read(`dist/icons/${id}.keywords.json`)), record.keywords);
     // The whole set is the index with every icon (no keywords).
     assert.deepEqual(JSON.parse(read(`dist/icons/${id}.icons.json`)), { ...meta, names: Object.keys(record.icons), icons: record.icons });
     // Batches small enough to read the parts, so every part is read and checked.
@@ -180,7 +180,7 @@ test("the icons are packed 32 to a file, and an icon name a deck cannot write fa
   const record = { name: "x", license: "MIT", copyright: "c", viewBox: [0, 0, 24, 24], style: "stroke" };
   const icons = Object.fromEntries(Array.from({ length: ICONS_PER_PART + 1 }, (_, at) => [`icon-${at}`, `M${at} 0L1 1`]));
   const files = iconSetFiles("lucide", { ...record, icons });
-  assert.deepEqual(Object.keys(files), ["lucide.json", "lucide.icons.json", "lucide.tags.json", "lucide/part-0.json", "lucide/part-1.json"]);
+  assert.deepEqual(Object.keys(files), ["lucide.json", "lucide.icons.json", "lucide.keywords.json", "lucide/part-0.json", "lucide/part-1.json"]);
   assert.deepEqual(JSON.parse(files["lucide/part-1.json"]), { [`icon-${ICONS_PER_PART}`]: `M${ICONS_PER_PART} 0L1 1` });
   // An install writes every file: one per icon was some 20,000 of them, over two minutes on Windows.
   const count = readdirSync(path.join(root, "dist/icons"), { recursive: true }).length;

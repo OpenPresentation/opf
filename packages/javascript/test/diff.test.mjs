@@ -21,11 +21,11 @@ describe("diff basics", () => {
 
   test("categorises metadata, design, field, block and slide changes", () => {
     const a = deck([slide("a", "A", { blocks: [{ text: "one" }, { text: "two" }] }), slide("b", "B")], { design: { theme: "studio" } });
-    const b = deck([slide("a", "A2", { blocks: [{ text: "one" }, { text: "two" }, { chart: { type: "bar" } }] }), slide("c", "C")], { name: "Renamed", design: { theme: "night" }, tags: ["x"] });
+    const b = deck([slide("a", "A2", { blocks: [{ text: "one" }, { text: "two" }, { chart: { type: "bar" } }] }), slide("c", "C")], { name: "Renamed", design: { theme: "night" }, keywords: ["x"] });
     const result = diff(a, b);
     const find = (type, category) => result.changes.filter(change => change.type === type && change.category === category);
     assert.equal(find("changed", "metadata").length, 1);
-    assert.equal(find("added", "metadata")[0].bPath, "/tags");
+    assert.equal(find("added", "metadata")[0].bPath, "/keywords");
     assert.equal(find("changed", "design")[0].bPath, "/design/theme");
     assert.equal(find("changed", "field")[0].bPath, "/slides/0/title");
     assert.equal(find("added", "block")[0].bPath, "/slides/0/blocks/2");

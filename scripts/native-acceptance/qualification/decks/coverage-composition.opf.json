@@ -639,12 +639,6 @@
       ]
     }
   ],
-  "assets": {
-    "photo": {
-      "src": "./assets/cover-image.png",
-      "alt": "Harbor at dusk with cranes and containers"
-    }
-  },
   "catalogs": {
     "custom": {
       "layouts": {
@@ -686,6 +680,12 @@
           ]
         }
       }
+    }
+  },
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers"
     }
   }
 }

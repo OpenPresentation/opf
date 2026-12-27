@@ -3,7 +3,7 @@
   "id": "statement",
   "name": "Statement",
   "summary": "One message, large and alone.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

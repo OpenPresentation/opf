@@ -3,7 +3,7 @@
   "id": "three-column",
   "name": "Three columns",
   "summary": "Three independent columns of any content.",
-  "tags": [
+  "keywords": [
     "Text"
   ],
   "design": {

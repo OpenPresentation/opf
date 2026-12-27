@@ -11,10 +11,10 @@
     "audiences": {
       "mode": "mirror",
       "records": 16,
-      "contentSha256": "7d09863ea2357493b038341aabeea9aa7648b7062205249a0d6726aa5e362314",
+      "contentSha256": "50733f03e16b5d281c52f98c38f0870544c2757d966391927bf8edff0486a6c7",
       "gallery": {
         "records": 16,
-        "contentSha256": "7d09863ea2357493b038341aabeea9aa7648b7062205249a0d6726aa5e362314"
+        "contentSha256": "50733f03e16b5d281c52f98c38f0870544c2757d966391927bf8edff0486a6c7"
       }
     },
     "chart-types": {
@@ -29,28 +29,28 @@
     "color-schemes": {
       "mode": "mirror",
       "records": 16,
-      "contentSha256": "549ec277e8ffd67622628b21a9134dfdcb281970f6e8e543eeed20f9193f2668",
+      "contentSha256": "10be8b961fe1d4e1821b5919a1762b439df3b3f2192d60e08deab4390d62d5f4",
       "gallery": {
         "records": 16,
-        "contentSha256": "549ec277e8ffd67622628b21a9134dfdcb281970f6e8e543eeed20f9193f2668"
+        "contentSha256": "10be8b961fe1d4e1821b5919a1762b439df3b3f2192d60e08deab4390d62d5f4"
       }
     },
     "font-schemes": {
       "mode": "mirror",
       "records": 106,
-      "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f",
+      "contentSha256": "488da066151e4b36e1d0d61604fee26454fee0b6a898f2ae8ee1f7f81b935e87",
       "gallery": {
         "records": 106,
-        "contentSha256": "eee0abbcf284d703df7427ae6d91348ceda385c555261e9596087421d59cc84f"
+        "contentSha256": "488da066151e4b36e1d0d61604fee26454fee0b6a898f2ae8ee1f7f81b935e87"
       }
     },
     "icon-sets": {
       "mode": "mirror",
       "records": 8,
-      "contentSha256": "152d0fd91a584e3eb4aca7a99553f3a8294dfd480944f278a1fd51c1d9abad76",
+      "contentSha256": "d3c7f331dc7d315b2964d82c48e47d30b18a6ea9e44cb6f8bee598bef2bdb230",
       "gallery": {
         "records": 8,
-        "contentSha256": "152d0fd91a584e3eb4aca7a99553f3a8294dfd480944f278a1fd51c1d9abad76"
+        "contentSha256": "d3c7f331dc7d315b2964d82c48e47d30b18a6ea9e44cb6f8bee598bef2bdb230"
       }
     },
     "languages": {
@@ -65,55 +65,55 @@
     "layouts": {
       "mode": "mirror",
       "records": 48,
-      "contentSha256": "377ae3a96cee10563941baa9ae60ed1b4adad2d432ed2da9dc4201052258ae6d",
+      "contentSha256": "f1e38425611f23ad6ea7bf23631ce6e532f508e58fb3d91c2562d974b0de5929",
       "gallery": {
         "records": 48,
-        "contentSha256": "377ae3a96cee10563941baa9ae60ed1b4adad2d432ed2da9dc4201052258ae6d"
+        "contentSha256": "f1e38425611f23ad6ea7bf23631ce6e532f508e58fb3d91c2562d974b0de5929"
       }
     },
     "narratives": {
       "mode": "mirror",
       "records": 50,
-      "contentSha256": "edcb089c5899ca3e589348d1da693b8933f3933be1653aee0dd129e6bfc80de3",
+      "contentSha256": "104fbbd988bed740157c337fe940abc9d5fd087e6212e942319be37450da5f81",
       "gallery": {
         "records": 50,
-        "contentSha256": "edcb089c5899ca3e589348d1da693b8933f3933be1653aee0dd129e6bfc80de3"
+        "contentSha256": "104fbbd988bed740157c337fe940abc9d5fd087e6212e942319be37450da5f81"
       }
     },
     "purposes": {
       "mode": "mirror",
       "records": 9,
-      "contentSha256": "43d9ba617491fe1d98b527d24032d5da9bc6763a01b0ea41da421c5ec27e649c",
+      "contentSha256": "4834e48c9b47fe834d2aa86e8a36974679b50c56cfe019ed519034ebab16196e",
       "gallery": {
         "records": 9,
-        "contentSha256": "43d9ba617491fe1d98b527d24032d5da9bc6763a01b0ea41da421c5ec27e649c"
+        "contentSha256": "4834e48c9b47fe834d2aa86e8a36974679b50c56cfe019ed519034ebab16196e"
       }
     },
     "social-platforms": {
       "mode": "mirror",
       "records": 10,
-      "contentSha256": "22292ed144ac3caf37a86c9e644f9b648cda51ed670cbc3c0ed64915d251b375",
+      "contentSha256": "c964e5b4112c256488a0da2ed596a1a6be6844665e0065b457c9d3fb9786a237",
       "gallery": {
         "records": 10,
-        "contentSha256": "22292ed144ac3caf37a86c9e644f9b648cda51ed670cbc3c0ed64915d251b375"
+        "contentSha256": "c964e5b4112c256488a0da2ed596a1a6be6844665e0065b457c9d3fb9786a237"
       }
     },
     "themes": {
       "mode": "mirror",
       "records": 6,
-      "contentSha256": "dc24c8d8d9570eaf24221d95192a01999f157d013a055f99466d28cebe632cfa",
+      "contentSha256": "2073af334b3580785e933c2f05a07a02b26307f2d2c35d88427f8f60ff45278a",
       "gallery": {
         "records": 6,
-        "contentSha256": "dc24c8d8d9570eaf24221d95192a01999f157d013a055f99466d28cebe632cfa"
+        "contentSha256": "2073af334b3580785e933c2f05a07a02b26307f2d2c35d88427f8f60ff45278a"
       }
     },
     "tones": {
       "mode": "mirror",
       "records": 7,
-      "contentSha256": "b5a8d0933f494d09cd3b9a399c8de2032c43d253fcf432974135e841fcc9e703",
+      "contentSha256": "4a19c089f0e5f77770def75d2f0990184b5dd975b8ad1e2ad456f713eaa021e6",
       "gallery": {
         "records": 7,
-        "contentSha256": "b5a8d0933f494d09cd3b9a399c8de2032c43d253fcf432974135e841fcc9e703"
+        "contentSha256": "4a19c089f0e5f77770def75d2f0990184b5dd975b8ad1e2ad456f713eaa021e6"
       }
     }
   }

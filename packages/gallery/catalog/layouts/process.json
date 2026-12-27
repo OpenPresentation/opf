@@ -3,7 +3,7 @@
   "id": "process",
   "name": "Process",
   "summary": "Steps in order, in one row.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

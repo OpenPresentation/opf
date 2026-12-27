@@ -473,7 +473,7 @@ const variableInvalidValue: RuleText = (finding) => {
   };
 };
 
-const BUILTINS = ["deck.name", "deck.description", "deck.author", "deck.slideCount", "slide.number", "slide.section", "speakers", "speaker.name", "speaker.title", "speaker.email", "speaker.phone", "speaker.bio", "speaker.photo", "organization.name", "organization.legalName", "organization.tagline", "organization.domain", "organization.email", "organization.phone"];
+const BUILTINS = ["deck.name", "deck.description", "deck.author", "deck.slideCount", "slide.number", "slide.section", "speakers", "speaker.name", "speaker.role", "speaker.email", "speaker.phone", "speaker.bio", "speaker.photo", "organization.name", "organization.legalName", "organization.tagline", "organization.domain", "organization.email", "organization.phone"];
 
 const variableUnknownBuiltin: RuleText = (finding) => {
   const id = text(params(finding).id) ?? match(finding.message, /^'(.+?)' is not a built-in variable/)?.[1];
@@ -687,6 +687,21 @@ const assetCycle: RuleText = (finding) => {
     next: "give one link a real source (an https:// address or embedded data) instead of an `asset:` reference.",
   };
 };
+
+const embeddedDataInline: RuleText = (finding) => {
+  const found = match(finding.message, /^(?:An|(\d+)) embedded files? \((\d+) characters\)/);
+  if (!found) return undefined;
+  const count = Number(found[1] ?? 1), size = Number(found[2]).toLocaleString("en-US");
+  return {
+    message: count === 1 ? `An embedded file (${size} characters) is written in the middle of the deck, where it is used.` : `${count} embedded files (${size} characters) are written in the middle of the deck, where they are used.`,
+    next: `move ${count === 1 ? "it" : "them"} to ${code("assets")} at the end, and write ${code("asset:<id>")} in ${count === 1 ? "its" : "their"} place.`,
+  };
+};
+
+const assetsNotLast: RuleText = () => ({
+  message: `${code("assets")} stands before other parts of the deck.`,
+  next: `move it to the end, so the slides come first.`,
+});
 
 const KIND_SINGULAR = (kind: string): string => KIND_WORDS[kind] ?? kind.replace(/s$/, "");
 
@@ -968,6 +983,8 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
   "opf/asset-cycle": assetCycle,
+  "opf/embedded-data-inline": embeddedDataInline,
+  "opf/assets-not-last": assetsNotLast,
   "opf/catalog-record": catalogRecord,
   "opf/layout-template": layoutTemplate,
   "opf/layout-region": layoutRegion,

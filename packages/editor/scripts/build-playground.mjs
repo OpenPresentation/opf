@@ -105,7 +105,7 @@ for (const name of ['harfbuzz-subset.wasm', 'harfbuzz.wasm']) await copyFile(ren
 const iconFiles = path.join(path.dirname(require.resolve('@openpresentation/gallery/package.json')), 'dist', 'icons');
 const { GALLERY_ICON_SETS } = await import('@openpresentation/gallery/icon-sets');
 await mkdir(new URL('opf-icons/', output), { recursive: true });
-for (const id of GALLERY_ICON_SETS) for (const name of [`${id}.json`, `${id}.icons.json`, `${id}.tags.json`]) await copyFile(path.join(iconFiles, name), new URL(`opf-icons/${name}`, output));
+for (const id of GALLERY_ICON_SETS) for (const name of [`${id}.json`, `${id}.icons.json`, `${id}.keywords.json`]) await copyFile(path.join(iconFiles, name), new URL(`opf-icons/${name}`, output));
 for (const [source, destination] of [['playground.html', 'index.html'], ['playground.css', 'playground.css'], ['galleries.json', 'galleries.json']]) {
   await copyFile(new URL('examples/' + source, root), new URL(destination, output));
 }

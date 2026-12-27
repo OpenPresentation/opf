@@ -108,12 +108,6 @@
       ]
     }
   ],
-  "assets": {
-    "context-photo": {
-      "src": "./assets/context-photo.png",
-      "alt": "Context photo"
-    }
-  },
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
@@ -161,7 +155,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -186,7 +180,7 @@
           "light2": "#E7EBF4",
           "summary": "Deep royal blue and bright azure for conservative business contexts.",
           "description": "A corporate blue scheme led by a deep royal blue that carries text and section grounds, with a bright azure second accent, steel and slate support, pale blue neutrals and a navy ground.",
-          "tags": [
+          "keywords": [
             "corporate",
             "stable",
             "trustworthy",
@@ -210,7 +204,7 @@
           "light2": "#ECE6DA",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -241,7 +235,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",
@@ -250,6 +244,12 @@
           ]
         }
       }
+    }
+  },
+  "assets": {
+    "context-photo": {
+      "src": "./assets/context-photo.png",
+      "alt": "Context photo"
     }
   }
 }

@@ -267,7 +267,8 @@ Array order stacks the shapes within each layer. Connectors are always in front,
   "slides": [
     { "title": "Shows both" },
     { "title": "Shows neither", "design": { "decoration": [] } }
-  ]
+  ],
+  "assets": { "logo": { "src": "./assets/logo.svg", "alt": "Northwind logo" } }
 }
 ```
 

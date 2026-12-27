@@ -17,7 +17,7 @@
     "fontScheme": "noto-sans-arabic",
     "googleFontScheme": "noto-sans-arabic",
     "summary": "Right-to-left Arabic content with explicit font defaults.",
-    "tags": [
+    "keywords": [
       "rtl",
       "arabic"
     ]

@@ -134,7 +134,7 @@
         "org-chart": {
           "name": "Organization chart",
           "summary": "A single-root team structure, with reporting lines and child depths.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -159,7 +159,7 @@
         "hierarchy": {
           "name": "Hierarchy",
           "summary": "A single-root hierarchy drawn as connected pairs of rounded cards.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -184,7 +184,7 @@
         "venn": {
           "name": "Venn",
           "summary": "One to seven overlapping sets, with one short label per set.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",

@@ -55,6 +55,16 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { assets: { a: "asset:b", b: "asset:a" }, slides: [{ title: "Welcome", image: "asset:a" }] },
     { assets: { a: "asset:b", b: { src: "https://example.com/b.png", alt: "Team" } }, slides: [{ title: "Welcome", image: "asset:a" }] },
   ),
+  "opf/embedded-data-inline": ex(
+    "Write the embedded file once in `assets`, as the last key of the document, and name it `asset:<id>` where it is used. `opf fix` does it for the whole deck.",
+    { slides: [{ title: "Welcome", image: { src: "data:image/png;base64,iVBORw0KGgo... (thousands of characters)", alt: "The team at work" } }] },
+    { slides: [{ title: "Welcome", image: { src: "asset:team-work", alt: "The team at work" } }], assets: { "team-work": { src: "data:image/png;base64,iVBORw0KGgo... (thousands of characters)" } } },
+  ),
+  "opf/assets-not-last": ex(
+    "Move `assets` after every other key of the document. `opf fix` and `opf format` do it.",
+    { assets: { logo: "./logo.png" }, slides: [{ title: "Welcome", image: "asset:logo" }] },
+    { slides: [{ title: "Welcome", image: "asset:logo" }], assets: { logo: "./logo.png" } },
+  ),
   "opf/catalog-record": ex(
     "Fix the record the way the message says (it names the field and what it should be). References to an invalid record are reported too until it is valid.",
     { catalogs: { custom: { themes: { mine: { name: "Mine", background: "light1" } } } }, slides: [{ title: "Welcome" }] },

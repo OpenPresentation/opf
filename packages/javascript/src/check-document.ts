@@ -33,7 +33,10 @@ import { isRecord, pathFor, visitContentPayloads } from './content-walk.js';
 import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
 import { splitPointer } from './rule-content.js';
+import { schemaFields } from './schema-fields.js';
 import { designTitleFieldOperations, droppedCopyOperations, staleCopyCause, staleCopyFix, staleCopyUsers, staleLayoutCopy } from './stale-records.js';
+import { assetsLastPatch, embeddedData, moveToAssetsPatch } from './embedded-assets.js';
+import { assetsAreLast } from './format.js';
 import { documentIcons, iconIssue, unusedChips } from './icons.js';
 import type { Finding, FindingSeverity, FindingSuggestion } from './generated/types/finding.js';
 import { OPF_CORE_VERSION } from './generated/version.js';
@@ -291,194 +294,6 @@ function nearestProperties(issue: ValidationIssue, fallbackRoot: JsonSchema, poi
 		}));
 }
 
-interface Cursor {
-	schema: JsonSchema;
-	root: JsonSchema;
-	path: string;
-	baseSchemas?: Cursor[];
-}
-function resolve(cursor: Cursor, seen = new Set<string>()): Cursor {
-	const ref = cursor.schema.$ref;
-	if (typeof ref !== 'string') return cursor;
-	const id = String(cursor.root.$id ?? '') + ref;
-	if (seen.has(id)) return { ...cursor, schema: {} };
-	seen.add(id);
-	const [base, fragment = ''] = ref.split('#'),
-		root = base
-			? schemaEntries.find((entry) => entry.schema.$id === base)?.schema
-			: cursor.root;
-	if (!root) return { ...cursor, schema: {} };
-	const target = at(root, fragment);
-	if (!object(target)) return { ...cursor, schema: {} };
-	const resolved = resolve(
-		{ schema: target as JsonSchema, root, path: fragment },
-		seen,
-	);
-	const { $ref, ...rest } = cursor.schema;
-	return { ...resolved, schema: { ...resolved.schema, ...rest } };
-}
-function score(schema: JsonSchema, value: unknown): number {
-	const type = schema.type;
-	if (
-		typeof type === 'string' &&
-		(type === 'array'
-			? !Array.isArray(value)
-			: type === 'object'
-				? !object(value)
-				: type === 'null'
-					? value !== null
-					: type === 'integer'
-						? !Number.isInteger(value)
-						: typeof value !== type)
-	)
-		return -10000;
-	if (own(schema, 'const')) return schema.const === value ? 100 : -10000;
-	let result = 1;
-	if (object(value) && object(schema.properties))
-		for (const [key, child] of Object.entries(schema.properties))
-			if (own(value, key) && object(child))
-				result += own(child, 'const')
-					? child.const === value[key]
-						? 100
-						: -1000
-					: 1;
-	if (Array.isArray(schema.required))
-		for (const key of schema.required)
-			if (typeof key === 'string' && (!object(value) || !own(value, key)))
-				result -= 2;
-	return result;
-}
-function active(cursor: Cursor, value: unknown): Cursor {
-	const resolved = resolve(cursor),
-		alternatives = resolved.schema.oneOf ?? resolved.schema.anyOf;
-	if (!Array.isArray(alternatives)) return resolved;
-	const keyword = resolved.schema.oneOf ? 'oneOf' : 'anyOf';
-	const candidates = alternatives.filter(object).map((schema, index) =>
-		active(
-			{
-				schema: schema as JsonSchema,
-				root: resolved.root,
-				path: `${resolved.path}/${keyword}/${index}`,
-			},
-			value,
-		),
-	);
-	const selected = candidates.sort((a, b) => score(b.schema, value) - score(a.schema, value))[0];
-	return selected ? { ...selected, baseSchemas: [...(selected.baseSchemas ?? []), resolved] } : resolved;
-}
-function childCursor(cursors: Cursor[], key: string): Cursor | undefined {
-	for (const keyword of [
-		'properties',
-		'patternProperties',
-		'additionalProperties',
-	] as const) {
-		for (const cursor of cursors) {
-			const declarations = cursor.schema[keyword];
-			if (!object(declarations)) continue;
-			const name =
-				keyword === 'properties'
-					? key
-					: keyword === 'patternProperties'
-						? Object.keys(declarations).find((pattern) =>
-								new RegExp(pattern).test(key),
-							)
-						: undefined;
-			const schema =
-				keyword === 'additionalProperties'
-					? declarations
-					: name === undefined
-						? undefined
-						: declarations[name];
-			if (object(schema))
-				return {
-					schema: schema as JsonSchema,
-					root: cursor.root,
-					path: `${cursor.path}/${keyword}${name === undefined ? '' : pointer([name])}`,
-				};
-		}
-	}
-	return undefined;
-}
-interface Field {
-	path: string;
-	value: unknown;
-	cursor: Cursor;
-	assetReference: boolean;
-}
-function fields(document: unknown): Field[] {
-	const result: Field[] = [],
-		stack = [
-			{
-				value: document,
-				path: [] as (string | number)[],
-				cursor: {
-					schema: schemas.presentation,
-					root: schemas.presentation,
-					path: '',
-				} as Cursor,
-				ancestors: [] as unknown[],
-			},
-		];
-	while (stack.length) {
-		const entry = stack.pop();
-		if (!entry) break;
-		if (entry.ancestors.includes(entry.value)) continue;
-		const resolved = resolve(entry.cursor),
-			selected = active(entry.cursor, entry.value);
-		// A sibling description can override Asset's description without changing
-		// its resource semantics. Follow the resolved schema, including union forms.
-		const assetReference = [resolved, selected].some(
-			(cursor) =>
-				(cursor.root.$id === schemas.presentation.$id &&
-					(cursor.path === '/$defs/Asset' ||
-						cursor.path === '/$defs/Asset/oneOf/0' ||
-						cursor.path === '/$defs/Watermark/properties/src')) ||
-				String(cursor.schema.description ?? '').includes('asset:') ||
-				(Array.isArray(cursor.schema.examples) &&
-					cursor.schema.examples.some(
-						(example) =>
-							typeof example === 'string' && example.startsWith('asset:'),
-					)),
-		);
-		result.push({
-			path: pointer(entry.path),
-			value: entry.value,
-			cursor: resolved,
-			assetReference,
-		});
-		const ancestors = [...entry.ancestors, entry.value];
-		const cursors = [selected, ...(selected.baseSchemas ?? []), resolved];
-		const arrayCursor = cursors.find(cursor => object(cursor.schema.items));
-		if (Array.isArray(entry.value) && arrayCursor)
-			entry.value.forEach((value, index) => {
-				stack.push({
-					value,
-					path: [...entry.path, index],
-					cursor: {
-						schema: arrayCursor.schema.items as JsonSchema,
-						root: arrayCursor.root,
-						path: `${arrayCursor.path}/items`,
-					},
-					ancestors,
-				});
-			});
-		else if (object(entry.value))
-			for (const [key, value] of Object.entries(entry.value)) {
-				if (entry.path.length === 0 && key === 'catalogs') continue;
-				// Union branches can add only required fields while the properties
-				// remain on the common schema. Retain their actual definition paths.
-				const cursor = childCursor(cursors, key);
-				if (!cursor) continue;
-				stack.push({
-					value,
-					path: [...entry.path, key],
-					cursor,
-					ancestors,
-				});
-			}
-	}
-	return result;
-}
 /** A record's issue is opf/catalog-record, except the template rules of a layout (opf/layout-template, opf/layout-region). */
 const recordRuleId = (issue: ValidationIssue): string => issue.keyword === 'opf' && (issue.params.code === 'layout-template' || issue.params.code === 'layout-region') ? `opf/${issue.params.code}` : 'opf/catalog-record';
 /** `group/kind/id` of the embedded records that fail their companion schema. */
@@ -1094,6 +909,39 @@ function contentReferenceFindings(document: unknown, options: CatalogOptions, fi
 	}
 }
 
+/** OPF 0.39: where embedded files stand. One finding for the document, whatever their number, with one fix that moves them all. */
+function assetPlacementFindings(document: unknown): Finding[] {
+	const findings: Finding[] = [];
+	const embedded = embeddedData(document);
+	const first = embedded[0];
+	const definition = schemas.presentation.$id + '#/$defs/Assets', lookup = ['opf', 'schema', 'presentation', '/$defs/Assets'];
+	if (first) {
+		const count = embedded.length, length = embedded.reduce((sum, entry) => sum + entry.length, 0);
+		findings.push(
+			finding('opf/embedded-data-inline', {
+				path: first.path,
+				message: `${count === 1 ? 'An embedded file' : `${count} embedded files`} (${length} characters) ${count === 1 ? 'is' : 'are'} written where ${count === 1 ? 'it is' : 'they are'} used, not in assets.`,
+				help: "Put each file in document.assets once, as the last key of the document, and name it 'asset:<id>' where it is used, so the slides stay readable. A link or a relative path is shorter still. Nothing about the drawing changes.",
+				definition,
+				lookup,
+				fixes: [{ id: 'move-to-assets', title: count === 1 ? 'Move the embedded file to assets' : `Move the ${count} embedded files to assets`, kind: 'patch', safe: true, patch: moveToAssetsPatch(document) }],
+			}),
+		);
+	}
+	if (!assetsAreLast(document))
+		findings.push(
+			finding('opf/assets-not-last', {
+				path: '/assets',
+				message: 'assets is not the last key of the document.',
+				help: 'Write assets after every other key, so the slides are what a person or a tool reads first. The order of the keys changes nothing in the drawing.',
+				definition,
+				lookup,
+				fixes: [{ id: 'assets-last', title: 'Move assets to the end of the document', kind: 'patch', safe: true, patch: assetsLastPatch(document) }],
+			}),
+		);
+	return findings;
+}
+
 /** Content references, assets, citations and datasets: everything the document points at, resolved without fetching anything. */
 export function referenceFindings(document: unknown, engine: SchemaCheckResult, options: ValidateOptions): Finding[] {
 	void engine;
@@ -1102,7 +950,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 	contentReferenceFindings(document, catalogs, findings);
 	const assetValues =
 		object(document) && object(document.assets) ? document.assets : {};
-	for (const field of fields(document)) {
+	for (const field of schemaFields(document)) {
 		if (
 			typeof field.value === 'string' &&
 			field.value.startsWith('asset:') &&
@@ -1134,6 +982,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				);
 		}
 	}
+	findings.push(...assetPlacementFindings(document));
 	const reportedCycles = new Set<string>();
 	for (const id of Object.keys(assetValues)) {
 		const chain: string[] = [],

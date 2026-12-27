@@ -2,18 +2,6 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Block anchor and distribution",
   "description": "Where blocks sit in their cells: a composition anchor, a block anchor, composition.distribute and shared tracks (FR-15, from core 0.38.0).",
-  "assets": {
-    "portrait-a": {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0Q5REVFOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM3Qzg3OTkiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjN0M4Nzk5Ii8+PC9zdmc+",
-      "alt": "A placeholder portrait",
-      "mediaType": "image/svg+xml"
-    },
-    "portrait-b": {
-      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0U2RTFEOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM5OThGN0MiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjOTk4RjdDIi8+PC9zdmc+",
-      "alt": "A second placeholder portrait",
-      "mediaType": "image/svg+xml"
-    }
-  },
   "slides": [
     {
       "title": "Set at the foot of the picture",
@@ -192,5 +180,17 @@
         }
       ]
     }
-  ]
+  ],
+  "assets": {
+    "portrait-a": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0Q5REVFOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM3Qzg3OTkiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjN0M4Nzk5Ii8+PC9zdmc+",
+      "alt": "A placeholder portrait",
+      "mediaType": "image/svg+xml"
+    },
+    "portrait-b": {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNTAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI0U2RTFEOCIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE5MCIgcj0iODYiIGZpbGw9IiM5OThGN0MiLz48cGF0aCBkPSJNNjAgNTAwYzAtOTYgNjItMTYwIDE0MC0xNjBzMTQwIDY0IDE0MCAxNjB6IiBmaWxsPSIjOTk4RjdDIi8+PC9zdmc+",
+      "alt": "A second placeholder portrait",
+      "mediaType": "image/svg+xml"
+    }
+  }
 }

@@ -21,12 +21,6 @@
     },
     "fontScheme": "aptos"
   },
-  "assets": {
-    "field": {
-      "src": "./assets/context-photo.png",
-      "alt": "Abstract field of soft color"
-    }
-  },
   "slides": [
     {
       "id": "card-row",
@@ -344,6 +338,12 @@
           ]
         }
       }
+    }
+  },
+  "assets": {
+    "field": {
+      "src": "./assets/context-photo.png",
+      "alt": "Abstract field of soft color"
     }
   }
 }

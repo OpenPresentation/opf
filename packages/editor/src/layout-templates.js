@@ -16,7 +16,7 @@ export const CUSTOM_LAYOUTS_GROUP = "Custom layouts";
  */
 export function layoutGroupName(choice) {
   if (choice?.group === "custom") return CUSTOM_LAYOUTS_GROUP;
-  const tag = Array.isArray(choice?.record?.tags) ? choice.record.tags[0] : undefined;
+  const tag = Array.isArray(choice?.record?.keywords) ? choice.record.keywords[0] : undefined;
   return typeof tag === "string" && tag.trim() ? tag.trim() : CUSTOM_LAYOUTS_GROUP;
 }
 

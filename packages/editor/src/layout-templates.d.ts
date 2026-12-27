@@ -2,7 +2,7 @@ import type { EditorSession, EditorChange, JsonPatchOperation } from "./index.js
 
 /** A layout a picker offers. `group` is the catalog group of a `listCatalogRecords` entry (`custom` is the deck's own layout); `origin` is `document` for a record the deck embeds. */
 export interface LayoutChoice { id: string; label: string; record?: Record<string, unknown>; group?: string; origin?: string }
-/** The group of layouts the catalogs do not group: a deck's or host's own layout, or a record with no tags. */
+/** The group of layouts the catalogs do not group: a deck's or host's own layout, or a record with no keywords. */
 export declare const CUSTOM_LAYOUTS_GROUP: "Custom layouts";
 /** The picker group of a layout: the first tag of its catalog record (the Gallery's index group), else `CUSTOM_LAYOUTS_GROUP`. */
 export declare function layoutGroupName(choice: LayoutChoice): string;

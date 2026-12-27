@@ -3,7 +3,7 @@
   "id": "cover-middle",
   "name": "Cover middle",
   "summary": "The opening slide with its title and subtitle in the middle, and an optional picture.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

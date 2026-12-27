@@ -5,7 +5,7 @@ import {validate} from '@openpresentation/opf';
 import {editEverywhere, shownXml} from './helpers/master-furniture.mjs';
 
 // FA-04: built-in variables resolve before export. FA-31: in a header or footer `text` they are ordinary words
-// (`{{organization.name}}`, `{{speaker.name}}, {{speaker.title}}`), and the stored document record returns the metadata.
+// (`{{organization.name}}`, `{{speaker.name}}, {{speaker.role}}`), and the stored document record returns the metadata.
 const dec = new TextDecoder(), enc = new TextEncoder();
 const slideXml = (entries, index = 1) => dec.decode(entries[`ppt/slides/slide${index}.xml`]);
 const modify = (bytes, mutate) => { const entries = unzipSync(bytes); mutate(entries); return zipSync(entries); };
@@ -13,10 +13,10 @@ const read = async (bytes) => { const issues = []; const deck = await fromPptx(b
 
 const source = {
   name: 'Q4 Review',
-  speaker: [{id: 'ada', name: 'Ada Lovelace', title: 'CTO'}, {id: 'grace', name: 'Grace Hopper'}],
+  speaker: [{id: 'ada', name: 'Ada Lovelace', role: 'CTO'}, {id: 'grace', name: 'Grace Hopper'}],
   organization: {id: 'acme', name: 'Acme Corp', tagline: 'Build the future'},
-  design: {footer: {start: {text: '{{organization.name}}\n{{speaker.name}}, {{speaker.title}}'}, end: {text: '{{organization.tagline}}'}}},
-  slides: [{id: 'cover', title: '{{deck.name}}', subtitle: '{{speaker.name}}, {{speaker.title}} · {{organization.name}}'}, {id: 'next', title: 'By {{speakers}}', text: 'Body'}]
+  design: {footer: {start: {text: '{{organization.name}}\n{{speaker.name}}, {{speaker.role}}'}, end: {text: '{{organization.tagline}}'}}},
+  slides: [{id: 'cover', title: '{{deck.name}}', subtitle: '{{speaker.name}}, {{speaker.role}} · {{organization.name}}'}, {id: 'next', title: 'By {{speakers}}', text: 'Body'}]
 };
 const before = structuredClone(source);
 const bytes = await toPptx(source);

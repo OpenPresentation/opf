@@ -104,7 +104,7 @@ export const COMPOSITION_HINTS = Object.freeze(['title', 'subtitle', 'titleSlide
 // not know would lose the whole record.
 // `references` (RR-34): the deck's cited sources. Like `author`, stored as a top-level key of OPF_DOCUMENT_V1 (importers up to
 // 0.11.9 drop a tag with an unknown `supplement` field but ignore an unknown top-level key) and read back into metadata.
-export const METADATA = Object.freeze(['narrative', 'tone', 'audience', 'purpose', 'language', 'organization', 'speaker', 'takeaway', 'duration', 'tags', 'variables', 'filename', 'extensions', 'author', 'references', 'icons', 'id']);
+export const METADATA = Object.freeze(['narrative', 'tone', 'audience', 'purpose', 'language', 'organization', 'speaker', 'takeaway', 'duration', 'keywords', 'variables', 'filename', 'extensions', 'author', 'references', 'icons', 'id']);
 
 // `author` is native (docProps/core.xml dc:creator), where several authors share one field joined by "; " (the join the
 // schema documents). Import splits a creator on exactly that separator, and only when every part is a non-empty name
@@ -120,8 +120,8 @@ export function splitAuthors(creator) {
 }
 // The creator the package gets when the document names no author. An imported default is not an authored value.
 export const DEFAULT_AUTHOR = 'OpenPresentation';
-// RR-105 (#1290): the tags as the export writes them into cp:keywords and import splits them back (empty and blank tags dropped, trimmed).
-const nativeTags = tags => Array.isArray(tags) ? tags.filter(tag => typeof tag === 'string' && tag.trim()).join('; ').split(';').map(tag => tag.trim()).filter(Boolean) : [];
+// RR-105 (#1290): the keywords as the export writes them into cp:keywords and import splits them back (empty and blank ones dropped, trimmed).
+const nativeKeywords = keywords => Array.isArray(keywords) ? keywords.filter(word => typeof word === 'string' && word.trim()).join('; ').split(';').map(word => word.trim()).filter(Boolean) : [];
 // Stored only when the native creator cannot carry the authored form by itself (or would read as the default).
 const authorNeedsRecord = author => Array.isArray(author) || (typeof author === 'string' && (author === DEFAULT_AUTHOR || Array.isArray(splitAuthors(author))));
 // `design.logo` (RR-71: a logo reference such as `var:organization.beta.logo`, or `"none"`) has no native gate: it returns
@@ -1515,10 +1515,10 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       else report({code: 'metadata-reference-changed', path: 'author', message: 'The PowerPoint author field no longer matches the stored author, so the stored author was not restored; the current field is kept.'});
       continue;
     }
-    // RR-105 (#1290): tags are native (docProps/core.xml cp:keywords, joined with "; "). The stored array returns while the keywords
-    // still equal it; tags edited in File > Info > Tags win. A package written before keywords existed has none and restores as before.
-    if (key === 'tags' && imported.tags !== undefined && JSON.stringify(imported.tags) !== JSON.stringify(nativeTags(metadata.tags))) {
-      report({code: 'metadata-reference-changed', path: 'tags', message: 'The PowerPoint tags (keywords) no longer match the stored tags, so the stored tags were not restored; the current keywords are kept.'});
+    // RR-105 (#1290): keywords are native (docProps/core.xml cp:keywords, joined with "; "). The stored array returns while the keywords
+    // still equal it; keywords edited in PowerPoint (File > Info > Tags) win. A package written before keywords existed has none and restores as before.
+    if (key === 'keywords' && imported.keywords !== undefined && JSON.stringify(imported.keywords) !== JSON.stringify(nativeKeywords(metadata.keywords))) {
+      report({code: 'metadata-reference-changed', path: 'keywords', message: 'The PowerPoint keywords (File > Info > Tags) no longer match the stored keywords, so the stored keywords were not restored; the current ones are kept.'});
       continue;
     }
     // CR 7: the id is an opaque string, restored as stored (it is a claim; hosts check ownership).

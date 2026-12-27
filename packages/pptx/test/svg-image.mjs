@@ -15,7 +15,9 @@ import {strFromU8, unzipSync, zipSync} from 'fflate';
 import sharp from 'sharp';
 import {toPng} from '@openpresentation/opf-render';
 import {validate} from '@openpresentation/opf';
-import {catalogs, toSvg, resolvePresentation, fromPptx, toPptx} from './helpers/default-catalog.mjs';
+import {catalogs, toSvg, resolvePresentation, fromPptx as importPptx, toPptx} from './helpers/default-catalog.mjs';
+import {inlinePictures} from './helpers/inline-pictures.mjs';
+const fromPptx = inlinePictures(importPptx);
 import {prepareSvg, svgDataUriBytes, svgIntrinsicSize, svgRasterScale} from '../dist/svg-image.js';
 import {shownFurnitureParts} from './helpers/master-furniture.mjs';
 

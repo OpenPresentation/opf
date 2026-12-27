@@ -42,7 +42,7 @@ import {attachCardTags,importCardFrames} from './card-provenance.js';
 import {attachSurfaceTags,importSurfaceShapes,surfaceName} from './surface-provenance.js';
 import {attachMediaTags,importMediaGroups,mediaCaption,mediaFrameRecord,mediaTextFingerprint} from './media-provenance.js';
 import {embedName, groupEmbedCards, importEmbeds, isEmbedCardGroup, tagEmbeds} from './embed-provenance.js';
-import {embedCardLayout, embedSite, embedTitle, embedValue} from '@openpresentation/opf';
+import {embedCardLayout, embedSite, embedTitle, embedValue, readableDocument} from '@openpresentation/opf';
 // RR-34: captions and footnote areas as tagged text boxes; citation markers round-trip through the tags and the marker runs.
 import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, withoutTrailingCharacters} from './annotation-export.js';
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
@@ -636,10 +636,10 @@ async function readDeck(input, options) {
     catalogs: options.catalogs
   });
   if (observedLanguage.language !== undefined) imported.language = observedLanguage.language;
-  // RR-105 (#1290): cp:keywords are the deck's tags (File > Info > Tags), split on ";".
+  // RR-105 (#1290): cp:keywords are the deck's keywords (File > Info > Tags in PowerPoint), split on ";".
   if (core.keywords) {
-    const tags = core.keywords.split(";").map(tag => tag.trim()).filter(Boolean);
-    if (tags.length) imported.tags = tags;
+    const keywords = core.keywords.split(";").map(word => word.trim()).filter(Boolean);
+    if (keywords.length) imported.keywords = keywords;
   }
   if (core.description) imported.description = core.description;
   if (core.author) imported.author = splitAuthors(core.author);
@@ -839,7 +839,9 @@ async function readDeck(input, options) {
   if (imported.design?.theme === undefined) for (const diagnostic of themeDesign.diagnostics) if (diagnostic.code === "theme-unverified") report(diagnostic);
   languageDiagnostics(imported, observedLanguage, options.onDiagnostic && report);
 
-  const validation = checkFormat(imported);
+  // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
+  const presentation = readableDocument(imported);
+  const validation = checkFormat(presentation);
   if (!validation.valid) {
     throw new OPFPptxError("invalid-import-opf", "Imported PPTX did not produce valid OPF.", {
       findings: validation.findings.filter(finding => finding.severity === "error"),
@@ -847,14 +849,14 @@ async function readDeck(input, options) {
     });
   }
 
-  if (!signalLimits) return imported;
+  if (!signalLimits) return presentation;
   // Where document provenance rebuilt the authored structure, flat block indexes map to their rebuilt paths.
   const contentPaths = slidePaths.map(() => null);
   for (const group of restoredGroups) if (group.applied && group.contentPaths?.paths) contentPaths[group.contentPaths.slide] = group.contentPaths.paths;
   const archive = {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]};
   const signals = extractSignals({archive, presentationRoot, slidePaths, themeFacts: themeFactsFor(slidePaths[0], archive), limits: signalLimits,
     recorded: furnitureContexts.map(context => context.signalSources), slideProvenance, contentPaths});
-  return {presentation: imported, signals};
+  return {presentation, signals};
 }
 
 // What master-decoration.js reads a layout or master with: the readers of a slide, on a package that holds the part as one.
@@ -3475,7 +3477,7 @@ function packageProperties(presentation, context) {
     title: presentation.name ?? presentation.filename ?? "OPF Presentation",
     // RR-105 (#1290): File > Info > Tags and Language. Tags join with "; " (import splits on ";"); the language is the BCP-47 tag
     // of an authored language only, so an unstated language stays the engine's default and is not written.
-    keywords: Array.isArray(presentation.tags) ? presentation.tags.filter(tag => typeof tag === "string" && tag.trim()).join("; ") : "",
+    keywords: Array.isArray(presentation.keywords) ? presentation.keywords.filter(word => typeof word === "string" && word.trim()).join("; ") : "",
     language: typeof presentation.language === "string" ? presentation.language : typeof presentation.language?.bcp47 === "string" ? presentation.language.bcp47 : "",
     headingFont: context.fonts.heading,
     bodyFont: context.fonts.body
@@ -7825,8 +7827,8 @@ function dereferenceAsset(asset, presentation, path, seen = new Set()) {
 // given no alt text. The package writes only what the document authored: the alt text as `descr`, and a distinct asset
 // `title` as the native `title` attribute (a picture's tooltip and Alt Text title).
 function pictureText(alt, asset, presentation) {
-  const resolved = dereferenceAsset(asset, presentation, "asset-title");
-  const title = isPlainObject(resolved) && typeof resolved.title === "string" && resolved.title && resolved.title !== alt ? resolved.title : undefined;
+  const named = assetDescriptions(asset, presentation).find(item => typeof item.title === "string" && item.title)?.title;
+  const title = named !== alt ? named : undefined;
   return { alt: typeof alt === "string" && alt ? alt : undefined, title: alt ? title : undefined };
 }
 
@@ -7847,10 +7849,25 @@ function organizationNameAt(presentation, path) {
   return typeof organization?.name === "string" ? organization.name : undefined;
 }
 
+// The objects that describe a picture, nearest first: the object where it is used, then the `assets` entries its `asset:` references
+// lead to. The text written where the picture is used wins, as in the preview: `{ src: "asset:photo", alt: "..." }`.
+function assetDescriptions(asset, presentation) {
+  const found = [], seen = new Set();
+  for (let current = asset; current !== undefined;) {
+    if (isPlainObject(current)) found.push(current);
+    const source = isPlainObject(current) ? current.src : current;
+    if (typeof source !== "string" || !source.startsWith("asset:") || seen.has(source)) break;
+    seen.add(source);
+    current = presentation.assets?.[source.slice("asset:".length)];
+  }
+  return found;
+}
+
 function assetAlt(asset, presentation) {
-  const resolved = dereferenceAsset(asset, presentation, "asset-alt");
-  if (resolved && typeof resolved === "object" && !Array.isArray(resolved)) {
-    return resolved.alt ?? resolved.title ?? resolved.description;
+  const found = assetDescriptions(asset, presentation);
+  for (const key of ["alt", "title", "description"]) {
+    const holder = found.find(item => item[key] !== undefined && item[key] !== null);
+    if (holder) return holder[key];
   }
   return undefined;
 }

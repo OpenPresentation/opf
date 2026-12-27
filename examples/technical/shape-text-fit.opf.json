@@ -501,7 +501,7 @@
         "timeline": {
           "name": "Timeline",
           "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",

@@ -79,11 +79,26 @@ converts to
 
 | Part | Syntax | OPF |
 | --- | --- | --- |
-| Deck | YAML between a first line `---` and a closing `---` (or `...`) | Every deck property except `slides`: `name`, `description`, `language`, `design`, `variables`, `assets`, `extensions`, ... in the order written. JSON-compatible YAML only: no anchors, tags or duplicate keys. `slides` is not allowed |
+| Deck | YAML between a first line `---` and a closing `---` (or `...`) | Every deck property except `slides`: `name`, `description`, `language`, `design`, `variables`, `extensions`, ... in the order written. JSON-compatible YAML only: no anchors, tags or duplicate keys. `slides` is not allowed |
+| Assets | A fenced `opf-assets` block of YAML after the last slide, set off by its own `---` | The deck's `assets`, one `id: source` (or `id:` with `src`, `alt`, ...) per file. Embedded pictures belong here, so the slides stay readable. `assets` in the front matter is still read; the writer always uses the block. Both at once is an error |
 | Slides | Lines of three or more hyphens, outside fences, HTML comments and speaker notes' fences | One slide per segment. Empty segments are skipped (a warning when between two slides); `<!-- slide -->` keeps an empty slide |
 | Outline | `split: "auto"` (the default) or `"headings"` (`--split headings`) | With no `---` line and two or more `# ` headings outside fences, comments and notes, each `# ` heading starts a slide, so a bare outline needs no `---`. `"headings"` cuts at every `# ` heading, even inside speaker notes; `"rules"` (`--split rules`) cuts only at `---`, so a second `# ` is a second title |
 
 A deck without front matter starts with its first slide, so a file never begins with `---` unless it opens the front matter. Line endings may be LF, CRLF or CR and a leading BOM is ignored. The converter adds nothing the Markdown does not say: no `$schema`, no `name` (pass `defaults: { name }` or `--title` for a fallback that the front matter overrides).
+
+Pictures that travel inside the file go after the slides:
+
+````markdown
+# The team
+
+![The team at work](asset:team)
+
+---
+
+```opf-assets
+team: data:image/jpeg;base64,...
+```
+````
 
 ### Slide
 
@@ -150,7 +165,7 @@ Flanking follows CommonMark, so `2*(3+4)*5` and `a * b` are text. A backtick tha
 
 The report is `{ lossless, native, embedded, loss }`: `native` is true when the whole document is plain dialect syntax, `embedded` lists the JSON Pointer and reason of each YAML part, `loss` is empty unless `unsupported` is `drop`. The 126 example decks need YAML for fewer than 5% of their slides (36 of 805): table cells that are numbers, booleans or styled, video assets with a `description`, nested groups, `href` runs.
 
-The writer's canonical form: front matter, then slides joined by a blank line, `---` and a blank line; the options comment directly above what follows it; one blank line between blocks; two lists in a row alternate `-` and `*` so they stay two blocks. A round trip may collapse equivalent forms:
+The writer's canonical form: front matter, then slides joined by a blank line, `---` and a blank line, then the `assets` in an `opf-assets` fence after one more `---`; the options comment directly above what follows it; one blank line between blocks; two lists in a row alternate `-` and `*` so they stay two blocks. A round trip may collapse equivalent forms:
 
 - `blocks` with one plain block becomes the root field; a root with several content fields becomes `blocks` in key order.
 - Shorthand and object forms collapse to the shorter one: a metric with only `value`, a code object with only `source`, a diagram object with only `source`, an image with only `src`, a quote with only `text`, a timeline array with no name, a list item with level 0 and no description.
@@ -160,9 +175,9 @@ The writer's canonical form: front matter, then slides joined by a blank line, `
 
 `fromMarkdown(markdown, options)` never throws for malformed content. It returns the deck with the [validate](validate.md) report of it, `{ presentation, valid, findings, counts, schemaValid, checks }` (plus `template` and `unfilledVariables` for a deck with content variables), as `fromYaml` does; `presentation` is a best effort when `valid` is false and `schemaValid` is `null` when the check did not run (`validate: false`, or no slides). Each finding is a [Finding](finding-schema-reference.md) (`ruleId`, `severity`, `category` `format`, `path`, `scope`, `message`, `help`) plus `location` (`offset`, `length` in UTF-16 units, one-based `line` and `column`). Rule ids starting `markdown/` come from the Markdown; ids starting `opf/` are the [`validate`](validate.md) findings of the converted deck, located by the Markdown of the field they name. Options: `split` (`"rules"` or `"headings"`), `defaults`, `validate` (`true`, the default, checks `format` and `references`; a `ValidateOptions` object such as `{ only: ["content"] }` picks other rules; `false` skips the check).
 
-Errors: `front-matter`, `front-matter-not-mapping`, `front-matter-unterminated`, `front-matter-slides`, `no-slides`, `options-syntax`, `options-unknown-key`, `options-value`, `options-duplicate`, `options-orphan`, `options-trailing`, `options-embedded`, `comment-unterminated`, `duplicate-title`, `duplicate-subtitle`, `empty-heading`, `empty-quote`, `image-source`, `fence-unterminated`, `code-fence`, `chart-type`, `chart-attributes`, `chart-data`, `metric-block`, `diagram-attributes`, `diagram-source`, `timeline-attributes`, `timeline-description`, `timeline-events`, `opf-slide`, `opf-slide-not-mapping`, `opf-block`, `opf-block-not-mapping`, `slide-property-conflict`, `span-attributes`. Warnings: `front-matter-comments`, `empty-slide`, `heading-demoted`, `numbered-list`, `table-ragged`, `chart-ragged`, `formatting-dropped`.
+Errors: `front-matter`, `front-matter-not-mapping`, `front-matter-unterminated`, `front-matter-slides`, `no-slides`, `options-syntax`, `options-unknown-key`, `options-value`, `options-duplicate`, `options-orphan`, `options-trailing`, `options-embedded`, `comment-unterminated`, `duplicate-title`, `duplicate-subtitle`, `empty-heading`, `empty-quote`, `image-source`, `fence-unterminated`, `code-fence`, `chart-type`, `chart-attributes`, `chart-data`, `metric-block`, `diagram-attributes`, `diagram-source`, `timeline-attributes`, `timeline-description`, `timeline-events`, `opf-slide`, `opf-slide-not-mapping`, `opf-block`, `opf-block-not-mapping`, `opf-assets`, `opf-assets-not-mapping`, `opf-assets-duplicate`, `slide-property-conflict`, `span-attributes`. Warnings: `front-matter-comments`, `empty-slide`, `heading-demoted`, `numbered-list`, `table-ragged`, `chart-ragged`, `formatting-dropped`.
 
-The YAML of the front matter and of `opf-slide` and `opf-block` fences is read as `yaml/syntax` is (a tab, a quote or bracket never closed and the like are named in plain words, at the place that matters). `markdown/options-unknown-key` and `markdown/chart-type` carry `suggestions` (the near-miss option names, the chart types), which an editor offers as `Rename to layout` or `Insert column`. `describeFinding(finding)` (`@openpresentation/opf/source`) turns every finding into `{ message, next }`, and `explain(ruleId)` says what a rule checks and why.
+The YAML of the front matter and of `opf-slide`, `opf-block` and `opf-assets` fences is read as `yaml/syntax` is (a tab, a quote or bracket never closed and the like are named in plain words, at the place that matters). `markdown/options-unknown-key` and `markdown/chart-type` carry `suggestions` (the near-miss option names, the chart types), which an editor offers as `Rename to layout` or `Insert column`. `describeFinding(finding)` (`@openpresentation/opf/source`) turns every finding into `{ message, next }`, and `explain(ruleId)` says what a rule checks and why.
 
 ## Command line
 
@@ -201,7 +216,7 @@ In code, `parse(text, { format, filename, catalogs })` and `stringify(presentati
 These choices are the defaults of the module and can be changed.
 
 - **A dialect, not all of Markdown.** The block and inline syntax is the subset above with CommonMark's rules where they overlap. Setext headings, indented code, nested block quotes, raw HTML, reference links, footnotes and task lists are not part of it. Text the writer produces is escaped so it reads back as text.
-- **One YAML reader.** Front matter and the `opf-slide` and `opf-block` fences follow the same rules as a whole deck written as YAML ([OPF as YAML](yaml.md)) and use the `yaml` package (ISC, no dependencies, YAML 1.2 core schema: `2026-10-01` and `yes` stay strings). Metric blocks, timelines and chart CSV have small readers of their own because hand-written values such as `unit: %` are not valid YAML.
+- **One YAML reader.** Front matter and the `opf-slide`, `opf-block` and `opf-assets` fences follow the same rules as a whole deck written as YAML ([OPF as YAML](yaml.md)) and use the `yaml` package (ISC, no dependencies, YAML 1.2 core schema: `2026-10-01` and `yes` stay strings). Metric blocks, timelines and chart CSV have small readers of their own because hand-written values such as `unit: %` are not valid YAML.
 - **Slide options live in HTML comments**, so any other Markdown viewer shows the slide content and ignores them.
 - **The pptx.dev Markdown view** targets the pre-v1 `elements` model: it starts a slide at each `##` heading and writes `{id=...}` attribute lines. This module keeps its front matter and its escape-hatch fences (`opf-slide`, `opf-block`) and replaces the rest, because the v1 slide is a title, a subtitle and content that maps one-to-one onto `#`, `##` and blocks.
 - **Templates.** A [template](templates-and-variables.md) is an ordinary deck here: `template: true` and `variables` are front matter, and placeholders such as `{{client}}` and `var:logo` fields are plain text. Convert, then fill with `opf fill`.

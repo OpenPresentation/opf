@@ -33,9 +33,9 @@ for(const [field,value] of Object.entries({title:drawn.title[0],subtitle:drawn.s
 }
 for(const [index,block] of drawn.blocks.entries())assert.deepEqual(detectPresentationScripts({slides:[{title:"T",blocks:[block]}]}),["Jpan"],`block ${index}`);
 assert.deepEqual(detectPresentationScripts({design:drawn.design,slides:[{title:'T'}]}),['Jpan']);
-// Deck metadata is not drawn: description, filename, speaker, audience, purpose, tone, takeaway, duration, tags, narrative,
+// Deck metadata is not drawn: description, filename, speaker, audience, purpose, tone, takeaway, duration, keywords, narrative,
 // extensions, and a slide's beat. Organization, speaker and section are drawn only through the built-in variables that read them (FA-31).
-assert.deepEqual(detectPresentationScripts({description:'説明です',filename:'ファイル',speaker:{name:'山田さん'},audience:'顧客です',purpose:'目的です',tone:'丁寧です',takeaway:'要点です',duration:'三十分',tags:['タグです'],narrative:'物語です',extensions:{x:'拡張です'},
+assert.deepEqual(detectPresentationScripts({description:'説明です',filename:'ファイル',speaker:{name:'山田さん'},audience:'顧客です',purpose:'目的です',tone:'丁寧です',takeaway:'要点です',duration:'三十分',keywords:['タグです'],narrative:'物語です',extensions:{x:'拡張です'},
   organization:{name:'株式会社です'},slides:[{title:'T',beat:'導入です',section:'第一章です',extensions:{y:'値です'}}]}),[]);
 assert.deepEqual(detectPresentationScripts({organization:{name:'株式会社です'},design:{footer:{start:{text:'{{organization.name}}'}}},slides:[{title:'T'}]}),['Jpan']);
 assert.deepEqual(detectPresentationScripts({design:{footer:{start:{text:'{{slide.section}}'}}},slides:[{title:'T',section:'第一章です'}]}),['Jpan']);
