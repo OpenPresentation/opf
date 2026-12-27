@@ -1,5 +1,6 @@
 import { NAMED_COLOR_TEXT_CONTRAST, type ColorMap, type ColorVariant, type SchemeNeutrals, applyColorTransform, colorTransform, deckBackgroundIsChosen, deckBackgroundIsFixed, defaultSlideBackground, layoutColorVariant, normalizeColorVariant, normalizeHexColor, resolveColorRef, resolveColorRoles } from './color.js';
 import { imageBackground, type FontFamilies } from './composition.js';
+import { rememberedPicture } from './picture-names.js';
 import type { UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import type { SlideContext, SlideContextDiagnostic } from './slide-context.js';
 
@@ -347,7 +348,7 @@ export function colorChoice(levels: readonly Rec[], scheme: Rec, variables: Rec 
 		if (themeSlot) return { variant: { background: themeSlot } };
 		if (isPicture) {
 			// RR-105, #1305: a picture or gradient that names no appearance takes the one its colors imply (pictureTone), when they imply one.
-			const tone = rec(definition).appearance ?? pictureTone(definition, scheme, variables);
+			const tone = rec(definition).appearance ?? rememberedPicture(typeof definition === 'string' ? definition : rec(definition).src)?.appearance ?? pictureTone(definition, scheme, variables);
 			if (tone === 'dark' || tone === 'light') return { variant: { background: tone === 'dark' ? 'dark1' : 'light1' } };
 			variantOnly = true;
 			picture = { definition };

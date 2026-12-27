@@ -76,9 +76,14 @@ A loader that returns only the pictures it was asked for lists every name in `na
 | Function | What it does |
 |---|---|
 | `resolvePicture(name, { catalogs })` | Looks up one name: address, PNG copy, description, credit and license. It does not read the picture. |
-| `expandPictures(deck, { catalogs, raster? })` | Returns a copy of the deck in which each name is an entry of `assets`, with the pictures `used` and the names `missing`. `raster: true` takes the PNG copies. |
+| `expandPictures(deck, { catalogs, raster?, remember? })` | Returns a copy of the deck in which each name is an entry of `assets`, with the pictures `used` and the names `missing`. `raster: true` takes the PNG copies. |
 
-The Node file API, the CLI and `toPptx` call `expandPictures` themselves. A host that draws with `toSvg` calls it first, or answers a
-library's name in its `imageResolver`, which gets the source as the deck writes it.
+The Node file API, the CLI and `toPptx` call `expandPictures` themselves. A host that draws with `toSvg` calls it first and draws the
+`document` it returns.
+
+An editor that draws the deck as written answers a library's name in its `imageResolver`, and awaits
+`expandPictures(deck, { catalogs, remember: true })` before it draws. The slides then take the library's `appearance` and `focus` for a
+background, and draw an icon that names a library's SVG, as the export does. What is remembered is kept by name for the whole process,
+so a server that draws the decks of several customers leaves `remember` out and draws the `document`.
 
 A PowerPoint file holds the picture itself, so an imported deck has the picture and not its library name.

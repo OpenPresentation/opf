@@ -6,6 +6,9 @@
 // (`asset:opf-maps.us-states`), so previews, exports and rules follow it as they follow any asset, and what the deck writes wins.
 import { nearIconNames } from './icons.js';
 import { LOGO_SHAPES } from './logos.js';
+import { type PictureName, parsePictureName, rememberPictures } from './picture-names.js';
+
+export { type PictureName, parsePictureName } from './picture-names.js';
 
 /** One picture of a library. */
 export interface LibraryPicture {
@@ -35,7 +38,6 @@ export interface PictureLibraryRequest { pictures?: readonly string[] }
 export type PictureLibraryLoader = (request?: PictureLibraryRequest) => Promise<unknown>;
 export type RegisteredPictureLibrary = PictureLibraryRecord | PictureLibraryLoader;
 
-export interface PictureName { library: string; picture: string }
 export interface ResolvedPicture extends LibraryPicture { reference: string; library: string; picture: string; license: string }
 export type PictureResolution =
   | { ok: true; picture: ResolvedPicture }
@@ -47,17 +49,6 @@ export interface PictureOptions {
 
 type Rec = Record<string, unknown>;
 const isRec = (value: unknown): value is Rec => typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** Two characters at least, so a Windows drive (`C:pictures`) is a path. */
-const NAME = /^([a-z][a-z0-9-]+):([a-z0-9][a-z0-9-]*)$/;
-/** Words that already mean something before a colon. No library can take them. */
-const RESERVED: ReadonlySet<string> = new Set(['asset', 'blob', 'data', 'file', 'http', 'https', 'pkg', 'slide', 'var']);
-
-/** A `<library>:<picture>` name, or undefined for any other source (an address, a path, a data URI, an `asset:` reference). */
-export function parsePictureName(value: unknown): PictureName | undefined {
-  const match = typeof value === 'string' ? NAME.exec(value.trim()) : null;
-  return match && !RESERVED.has(match[1]!) ? { library: match[1]!, picture: match[2]! } : undefined;
-}
 
 /** What a key of a deck holds that is not drawn as a picture: data, records other keys name, and a chart's or table's cells. */
 const NOT_PICTURES: ReadonlySet<string> = new Set(['assets', 'icons', 'catalogs', 'datasets', 'datasources', 'extensions', 'chart', 'table', 'variables']);
@@ -176,8 +167,12 @@ export interface ExpandedPictures<T> {
  * Give a deck the pictures it names. Each name becomes an entry of `assets` with the library's address and description, and the place
  * that names it refers to the entry. A background also takes the library's `appearance` and `focus`. What the deck writes wins. An
  * `icon` may name a library's picture too, when no icon set has that id. `raster` uses an SVG's PNG copy where the library has one.
+ *
+ * `remember` is for a host that draws the deck as written (`toSvg`) and answers the names in its `imageResolver`: the drawing then knows
+ * the tone and focus of a background and the file of an icon. It is kept by name for the whole process, so a server that draws the
+ * decks of several customers draws the `document` returned here instead.
  */
-export async function expandPictures<T>(document: T, options: PictureOptions & { raster?: boolean } = {}): Promise<ExpandedPictures<T>> {
+export async function expandPictures<T>(document: T, options: PictureOptions & { raster?: boolean; remember?: boolean } = {}): Promise<ExpandedPictures<T>> {
   if (!isRec(document)) return { document, used: [], missing: [] };
   const copy = structuredClone(document) as Rec;
   const iconSets = new Set<string>();
@@ -204,6 +199,9 @@ export async function expandPictures<T>(document: T, options: PictureOptions & {
   if (!wanted.length) return { document, used: [], missing: [] };
 
   const resolved = await resolveAll(wanted.map(({ name }) => name), options);
+  if (options.remember) rememberPictures([...resolved].map(([reference, answer]) => [reference, answer.ok
+    ? { src: answer.picture.src, ...(answer.picture.appearance ? { appearance: answer.picture.appearance } : {}), ...(answer.picture.focus ? { focus: answer.picture.focus } : {}) }
+    : undefined] as const));
   const used = new Map<string, ResolvedPicture>(), missing: ExpandedPictures<T>['missing'] = [], entries = new Map<string, string>();
   const assets: Rec = isRec(copy.assets) ? copy.assets : {};
   const entryOf = (picture: ResolvedPicture): Rec => ({
