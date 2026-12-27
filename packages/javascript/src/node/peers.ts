@@ -8,111 +8,13 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { OPFApiError } from "../api-errors.js";
+import { type Drawing, type FontProfileModule, type FontsNodeModule, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type RenderModule } from "../engine/peers.js";
 import type { VideoModule, WebPageModule } from "./web-page.js";
 
-export const RENDER_PACKAGE = "@openpresentation/opf-render";
-export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
+export * from "../engine/peers.js";
+
 /** Peer ranges. The CLI checks the features it calls rather than the version, so a newer release in range keeps working. */
 export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.39.0", [PPTX_PACKAGE]: "^0.39.0" } as const;
-
-/** The first opf-pptx that reads `bodyText` and `slideNumberFields`. An older one would ignore them silently. */
-export const PPTX_TEXT_OPTIONS_FROM = "0.22.0";
-
-const numbers = (version: string) => version.replace(/[-+].*$/, "").split(".").map((part) => Number.parseInt(part, 10) || 0);
-/** True when `version` is `minimum` or later (release numbers only; a prerelease counts as its release). */
-export function atLeast(version: string, minimum: string): boolean {
-	const [a, b] = [numbers(version), numbers(minimum)];
-	for (let i = 0; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
-	return true;
-}
-
-/** Refuse `bodyText: "native"` and `slideNumbers` on an opf-pptx that predates them: it would write the default and say nothing. */
-export function requirePptxOptions(pptx: Peer<unknown>, options: { bodyText?: string; slideNumbers?: string; typefaces?: string; reader?: string; as?: string }, flags = false) {
-	const asked = [options.bodyText === "native" ? (flags ? "--body-text native" : "bodyText: \"native\"") : undefined, options.slideNumbers ? (flags ? "--slide-numbers" : "slideNumbers") : undefined].filter(Boolean);
-	if (asked.length && pptx.version !== "unknown" && !atLeast(pptx.version, PPTX_TEXT_OPTIONS_FROM))
-		throw new OPFApiError(`${asked.join(" and ")} needs ${pptx.name}@${PPTX_TEXT_OPTIONS_FROM} or later; ${pptx.version} is installed and would ignore it.`, "peer-too-old", { details: { package: pptx.name } });
-	// LH-28 and LH-20: the opf-pptx that reads `typefaces` and `as` is the one that exports typefacesNotOfficeSafe.
-	const newer = [options.typefaces === "safe" ? (flags ? "--typefaces safe" : "typefaces: \"safe\"") : undefined, options.as === "images" ? (flags ? "--as images" : "as: \"images\"") : undefined].filter(Boolean);
-	if (newer.length && typeof (pptx.module as Partial<PptxModule> | undefined)?.typefacesNotOfficeSafe !== "function")
-		throw new OPFApiError(`${newer.join(" and ")} needs a newer ${pptx.name}; ${pptx.version} is installed and would ignore it.`, "peer-too-old", { details: { package: pptx.name } });
-	// NT-09: the opf-pptx that reads `reader` is the one that exports readerOptions.
-	if (options.reader !== undefined && typeof (pptx.module as Partial<PptxModule> | undefined)?.readerOptions !== "function")
-		throw new OPFApiError(`${flags ? `--reader ${options.reader}` : `reader: "${options.reader}"`} needs a newer ${pptx.name}; ${pptx.version} is installed and would ignore it.`, "peer-too-old", { details: { package: pptx.name } });
-}
-
-export interface Diagnostic {
-	code: string;
-	path?: string;
-	message: string;
-	[detail: string]: unknown;
-}
-export interface EmbeddedFace {
-	family: string;
-	weight: number;
-	italic?: boolean;
-	dataUrl: string;
-}
-/** What the renderer's deck-level functions read from `{ fonts }` (opf-render `RenderFonts`). */
-export interface RenderFonts {
-	textMeasurement?: unknown;
-	embeddedFonts?: readonly EmbeddedFace[];
-	fontFiles?: readonly string[];
-	useBundledFonts?: boolean;
-	loadSystemFonts?: boolean;
-}
-export interface FontRegistry {
-	/** Private demand-loader metadata capability; role names require no font bytes. */
-	fontNames?: object;
-	scriptSelection?: { detected: string[]; scripts: string[]; unavailable: string[]; packages?: string[]; notInstalled?: string[]; uncovered?: string[] };
-}
-/** The handle `loadFonts()` of opf-render `/fonts-node` returns: pass it as `{ fonts }` to every deck-level call. */
-export interface FontsHandle extends RenderFonts {
-	textMeasurement: unknown;
-	embeddedFonts: EmbeddedFace[];
-	fontFiles: string[];
-	useBundledFonts: false;
-	loadSystemFonts: false;
-	registry: FontRegistry;
-	/** The font subsetter, where its optional package is installed. */
-	subsets?: unknown;
-	/** Present on current handles; prepare newly used faces after document edits or pagination. */
-	ensure?(presentation: unknown, options?: Record<string, unknown>): Promise<unknown>;
-	/** `licenseClass` is the requested family's row in the font policy (`proprietary-standard`, `open`), when it has one. */
-	substitutions: { requestedFamily: string; resolvedFamily: string; compatibility: string; substitute: boolean; licenseClass?: string }[];
-}
-/** The engines of opf-render 0.18 (RR-73). Slides count from 1; a number gives one SVG, a selection a list. */
-export interface RenderModule {
-	/** Optional on older renderers; recognize only their actual structured validation exception. */
-	OPFRenderError?: new (code: string, message: string, details?: Record<string, unknown>) => Error & { code: string; details: Record<string, unknown> };
-	/** One slide of the deck as SVG; slides count from 1. */
-	toSvg(presentation: unknown, slide: number, options?: Record<string, unknown>): string;
-	/** One SVG slide as PNG. */
-	toPng(svg: string, options?: Record<string, unknown>): Promise<Uint8Array>;
-	toPng(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array[]>;
-	/** SVG slides as one PDF, a page each. */
-	toPdf(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array>;
-	/** LH-145: the luminance sampler of the deck's picture backgrounds (`pictureLuminance`). Absent from releases before LH-145. */
-	measurePictures?(presentation: unknown, options?: Record<string, unknown>): Promise<(src: string) => unknown>;
-}
-export interface FontsNodeModule {
-	loadFonts(options?: Record<string, unknown>): Promise<FontsHandle>;
-}
-export interface PptxModule {
-	toPptx(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
-	/** Without `signals` the presentation itself; with `signals: true`, `{ presentation, signals }`. */
-	fromPptx(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
-	/** LH-28: the Latin text typefaces of a PPTX that are not Office-safe. Absent from releases before LH-28. */
-	typefacesNotOfficeSafe?(input: Uint8Array): string[];
-	/** The note's sentence for those families; shared with the MCP viewer. Absent from releases before it. */
-	typefacesNotOfficeSafeMessage?(families: readonly string[]): string | undefined;
-	/** NT-09: the opf-pptx options a `reader` stands for. Absent from releases before NT-09. */
-	readerOptions?(reader: string): { typefaces?: string; slideNumberFields?: string; smartArt?: string; bodyText?: string };
-}
-export interface Peer<T> {
-	module: T;
-	version: string;
-	name: string;
-}
 
 /**
  * What the renderer needs besides itself (RR-63): its converters and every font package are optional peers of opf-render, so a host
@@ -232,26 +134,7 @@ function requireFeature(peer: Peer<unknown>, names: string[]) {
 		throw new OPFApiError(`${peer.name}@${peer.version} does not provide ${missing.join(", ")}. Install ${peer.name}@${PEER_RANGES[peer.name as keyof typeof PEER_RANGES]}.`, "peer-too-old", { details: { package: peer.name } });
 }
 
-/**
- * The missing-peer error for a renderer failure that says a package it loads lazily is absent (RR-63): `converter-missing` (pdf-lib,
- * resvg-napi, sharp) or `font-resource-unavailable` naming font packages. The renderer's message, with its install command, is kept;
- * `details` has `package` (or `packages`), `range`, `install` and `purpose` where the renderer gave them. A converter that is installed but
- * did not load is `peer-load-failed`. Undefined for any other error.
- */
-export function missingPeerFrom(error: unknown): OPFApiError | undefined {
-	let current = error as { code?: unknown; message?: string; details?: Record<string, unknown>; cause?: unknown } | undefined;
-	for (let depth = 0; current && typeof current === "object" && depth < 4; depth++, current = current.cause as typeof current) {
-		const details = current.details ?? {};
-		const fontPackages = current.code === "font-resource-unavailable" && (Array.isArray(details.packages) || typeof details.package === "string");
-		if (current.code !== "converter-missing" && !fontPackages) continue;
-		const kept = Object.fromEntries(["package", "packages", "faces", "range", "install", "purpose"].filter((key) => details[key] !== undefined).map((key) => [key, details[key]]));
-		return new OPFApiError(current.message ?? String(current.code), details.installed === true ? "peer-load-failed" : "peer-not-installed", { details: kept, cause: error });
-	}
-	return undefined;
-}
-
-export interface Renderer {
-	render: Peer<RenderModule>;
+export interface Renderer extends Drawing {
 	fonts: FontsNodeModule;
 }
 
@@ -275,6 +158,13 @@ export async function loadRenderer(): Promise<Renderer> {
 	const fonts = await loadPeer<FontsNodeModule>(RENDER_PACKAGE, "/fonts-node");
 	requireFeature(fonts, ["loadFonts"]);
 	return { render, fonts: fonts.module };
+}
+
+/** opf#1971: font profiles and the font report, loaded only when a profile is given or a report is asked for. */
+export async function loadFontProfile(): Promise<FontProfileModule> {
+	const profile = await loadPeer<FontProfileModule>(RENDER_PACKAGE, "/font-profile");
+	requireFeature(profile, ["readFontProfile", "fontProfileOptions", "fontReport"]);
+	return profile.module;
 }
 
 export async function loadPptx(): Promise<Peer<PptxModule>> {

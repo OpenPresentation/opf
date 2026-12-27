@@ -6,6 +6,7 @@ import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { textOutlines } from "./text-paths.js";
 import { createSubsetter, fontSubsets } from "./font-subset.js";
 import { instantiateShaper } from "./hb-shape.js";
+import { fontNameProbe } from "./script-fonts.js";
 import { analyzePresentationScripts, createScriptAnalysis, nextFallbackPackage, scriptFontPackages, scriptPackageEntries, scriptSelectionOf, uncoveredCjkCharacters } from "./script-font-pack.js";
 export { autoScriptSelection, detectPresentationScripts, scriptFontEntries, scriptFontPackages } from "./script-font-pack.js";
 export { lazyFontEntries, lazyFontList, splitStartupFaces } from "./lazy-font-list.js";
@@ -108,7 +109,8 @@ async function loadRegistry(entries, options = {}, startup = {}) {
   const fontAnalysis = createFontAnalysis(), scriptMemory = createScriptAnalysis({ fonts: fontAnalysis });
   Object.defineProperty(registry, "analysisStats", { get: () => ({ ...fontAnalysis.stats, ...scriptMemory.stats }), enumerable: false });
   // Script faces (FF-19) are loaded lazily, once a document needs them, and only for the scripts it uses.
-  const scriptPackages = new Set();
+  // A package whose faces the host gave as bytes is here already.
+  const scriptPackages = new Set(scriptFontPackages("all").filter(item => item.faces.every(face => described.some(held => held.family === face.family && held.weight === face.weight && held.italic === face.italic))).map(item => item.name));
   let queue = Promise.resolve();
   // FF-41: the `toSvg` options a document resolves with (`catalogs`, ...). `options.renderOptions` are the defaults; a call's own
   // options (everything but `signal`) are added over them, so a host that passes its canvas options gets the same resolution here.
@@ -211,6 +213,7 @@ async function loadRegistry(entries, options = {}, startup = {}) {
   const neededLazy = (presentation, callOptions) => lazyFacesNeeded(presentation, renderOptionsFor(callOptions), { lazy, held: registry.describeFaces(callOptions?.preserveChosenFamilies||callOptions?.measurementRequests?.length?{selection:true}:undefined), loaded: lazyLoaded, policy, aliases: aliasTargets, fallbackFamily: options.fallbackFamily, analysis: fontAnalysis,
     metrics: { ...registry.textMeasurement, resolveStyle: registry.previewStyle },
     mapFamily:callOptions?.mapFamily,preserveChosenFamilies:callOptions?.preserveChosenFamilies,measurementRequests:callOptions?.measurementRequests });
+  registry.textMeasurement[fontNameProbe] = registry.previewStyle;
   Object.defineProperty(registry,'fontNames',{value:lazyFontNames({lazy,describeFaces:registry.describeFaces,generation:()=>registry.facesGeneration,policy,aliases:aliasTargets,fallbackFamily:options.fallbackFamily})});
   const lazyBaseUrl = () => {
     if (typeof options.lazyFontsBaseUrl !== "string" || !options.lazyFontsBaseUrl)

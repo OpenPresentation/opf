@@ -6,19 +6,16 @@
 // Output is deterministic: no network, no system fonts, no clock unless `date` is given, bundled fonts plus the files the
 // caller names, so the same presentation gives the same bytes on every machine.
 import { localAssetSources, remoteAssetSources } from "../stats.js";
-import { statSync } from "node:fs";
-import path from "node:path";
 import { documentIcons, ensureIcons, iconsPending, resolveIcon } from "../icons.js";
 import { type Catalog, type Fonts, continueOverfull, paginate, validate } from "../core.js";
-import { createImageResolver, iconSourceReader } from "./assets.js";
-import { defaultCatalogs } from "./catalogs.js";
 import { OPFApiError } from "../api-errors.js";
-import { embeddedFor, leaseSharedFonts, listFontDirectories, prepareFonts, reportSubstitutions, substitutionRows } from "./fonts.js";
+import { embeddedFor, reportSubstitutions, substitutionRows } from "./fonts.js";
+import type { EngineHost, Presenters } from "./host.js";
+import type { ImageResolver } from "./images.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
-import { deckStem, padNumber } from "./files.js";
-import { type Diagnostic, type FontsHandle, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type Renderer, loadPptx, loadRenderer, loadVideo, loadWebPage, missingPeerFrom, requirePptxOptions } from "./peers.js";
+import { deckStemOr, padNumber } from "./names.js";
+import { type Diagnostic, type Drawing, type FontsHandle, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, missingPeerFrom, requirePptxOptions } from "./peers.js";
 import { type Reporter, reportThrown } from "./reporter.js";
-import { type VideoModule, type WebPageModule, writeVideo, writeWebPage } from "./web-page.js";
 import { createZip } from "./zip.js";
 
 export type ExportFormat = "svg" | "png" | "pdf" | "pptx" | "html" | "mp4";
@@ -39,7 +36,8 @@ export interface ExportOptions {
 	format: ExportFormat;
 	/**
 	 * The fonts: a prepared handle (`loadFonts()` of `@openpresentation/opf-render/fonts-node`), reused across calls, or a folder or
-	 * folders of `.ttf` and `.otf` files to load before the bundled pack (not recursive). Omitted: the bundled open font pack.
+	 * folders of `.ttf` and `.otf` files to load before the bundled pack (not recursive), or a font profile (`brand.opf-fonts.json`):
+	 * the font files an app may load and what to draw when a family is missing. Omitted: the bundled open font pack.
 	 */
 	fonts?: FontsHandle | string | readonly string[];
 	/** The catalogs the presentation's references resolve in. Omitted: core's default catalog. */
@@ -203,8 +201,9 @@ export interface ExportRun {
 
 /** What a caller that has already done some of the work passes in, so the engine does not repeat it. */
 export interface ExportContext {
+	host: EngineHost;
 	reporter: Reporter;
-	renderer?: Renderer;
+	renderer?: Drawing;
 	pptx?: Peer<PptxModule>;
 	/** Absolute font file paths already listed from the `fonts` folders. */
 	userFonts?: string[];
@@ -319,17 +318,6 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	return { ...rest, format, text: text ?? "fonts", scale, ...(as === "images" ? { pictureScale: options.scale === undefined ? 2 : scale } : {}), ...(isHandle(fonts) ? { fonts } : {}), fontFolders: folders };
 }
 
-export function assetRoot(directory: string | undefined, flags = false): string | undefined {
-	if (directory === undefined) return undefined;
-	const resolved = path.resolve(directory);
-	try {
-		if (!statSync(resolved).isDirectory()) throw new Error("not a directory");
-	} catch (error) {
-		throw invalid(`${flags ? "--asset-dir" : "assetDir"} ${directory} is not a readable directory (${(error as NodeJS.ErrnoException).code ?? (error as Error).message}).`);
-	}
-	return resolved;
-}
-
 const svgSize = (svg: string) => {
 	const tag = /<svg\b[^>]*>/.exec(svg)?.[0] ?? "";
 	const width = Number(/\bwidth="([\d.]+)"/.exec(tag)?.[1]);
@@ -347,22 +335,22 @@ const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", 
  * `failure` after the reporter has the error finding.
  */
 export async function runExport(presentation: unknown, options: ResolvedExportOptions, ctx: ExportContext): Promise<ExportRun> {
-	const { format, scale } = options;
-	const reporter = ctx.reporter;
-	const catalogs = options.catalogs ?? defaultCatalogs();
+	const { format } = options;
+	const { host, reporter } = ctx;
+	const catalogs = options.catalogs ?? host.catalogs();
 	const date = checkDate(options.date);
-	const renderer = ctx.renderer ?? (await loadRenderer());
-	const webPage = format === "html" ? await loadWebPage() : undefined;
-	const video = format === "mp4" ? await loadVideo() : undefined;
-	const pptx = format === "pptx" ? (ctx.pptx ?? (await loadPptx())) : undefined;
-	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await listFontDirectories(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
+	const renderer = ctx.renderer ?? (await host.loadRenderer());
+	const webPage = format === "html" ? await host.presenters.html() : undefined;
+	const video = format === "mp4" ? await host.presenters.mp4() : undefined;
+	const pptx = format === "pptx" ? (ctx.pptx ?? (await host.loadPptx())) : undefined;
+	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await host.listFonts(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
 
-	const resolver = createImageResolver(assetRoot(options.assetDir, ctx.flags), reporter, ctx.flags ? "pass --asset-dir" : "pass assetDir");
+	const resolver = host.images(options.assetDir, reporter, ctx.flags === true);
 	const iconFiles = iconsPending(presentation, { catalogs }).sources;
-	await resolver.prefetch([...remoteAssetSources(presentation), ...iconFiles.filter((source) => /^https:/i.test(source))], { offline: options.offline === true });
+	await resolver.prefetch([...remoteAssetSources(presentation), ...iconFiles.filter((source) => /^https:/i.test(source))], { offline: options.offline === true, files: [...localAssetSources(presentation), ...iconFiles.filter((source) => !/^https:/i.test(source))] });
 	// LH-14: the icon sets the deck names (the gallery loads each set on first use) and its icons' SVG files, read as its images are (from the
 	// asset directory or downloaded above), before anything composes the deck.
-	await ensureIcons(presentation, { catalogs, readSource: iconSourceReader(undefined, resolver) });
+	await ensureIcons(presentation, { catalogs, readSource: resolver.icon });
 	// An icon whose file could not be read is drawn as if it were not there, so the export says so. opf-pptx reports its own.
 	if (format !== "pptx")
 		for (const { path: at, value } of documentIcons(presentation)) {
@@ -372,13 +360,16 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 			reporter.add("render", { code: "icon-unloaded", path: `/${at.replaceAll(".", "/")}`, message: `The icon ${String(value)} is not drawn: its file could not be read${file ? `: ${file}` : "."}` });
 		}
 	// RR-59: a standalone SVG (text "fonts") carries the installed script faces its text draws; raster, PDF and PPTX read
-	// them from the font files, so they skip the script data URLs. Without `fonts`, a deck the process's shared handle serves
-	// unchanged borrows it (the pack is prepared once per process); any other deck gets a handle of its own.
+	// them from the font files, so they skip the script data URLs. Without `fonts`, the host prepares a handle.
 	const embedScripts = (format === "svg" && options.text === "fonts") || format === "html" || format === "mp4";
-	const lease = options.fonts ? undefined : await leaseSharedFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) });
+	const prepared = options.fonts ? undefined : await host.prepareFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) });
 	try {
-		const handle: FontsHandle = options.fonts ?? lease?.handle ?? (await prepareFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) })).handle;
-		if(options.fonts && handle.registry?.fontNames)await handle.ensure?.(presentation,{renderOptions:{catalogs,...(date?{date}:{})}});
+		const handle: FontsHandle = options.fonts ?? (prepared as NonNullable<typeof prepared>).handle;
+		if (options.fonts) {
+			if (handle.registry?.fontNames) await handle.ensure?.(presentation, { renderOptions: { catalogs, ...(date ? { date } : {}) } });
+			// What the handle noted for earlier decks, and while it was choosing this deck's faces, is not what this export draws.
+			handle.registry?.clearSubstitutions?.();
+		}
 		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), ...(webPage ? { webPage } : {}), ...(video ? { video } : {}), userFonts, resolver };
 		// RR-105, second line of defense: `ensure` prepares every face the deck's real-metrics composition measures (the font
 		// analysis's fixpoint), but the exporters also compose with what the analysis does not see (the PPTX exporter's own
@@ -405,7 +396,7 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 			);
 		}
 	} finally {
-		lease?.release();
+		prepared?.release?.();
 	}
 }
 
@@ -437,12 +428,12 @@ interface DrawEnvironment {
 	reporter: Reporter;
 	catalogs: readonly Catalog[];
 	date: string | undefined;
-	renderer: Renderer;
+	renderer: Drawing;
 	pptx?: Peer<PptxModule>;
-	webPage?: WebPageModule;
-	video?: VideoModule;
+	webPage?: Presenters["html"];
+	video?: Presenters["mp4"];
 	userFonts: string[];
-	resolver: ReturnType<typeof createImageResolver>;
+	resolver: ImageResolver;
 }
 
 async function drawWith(presentation: unknown, handle: FontsHandle, options: ResolvedExportOptions, ctx: ExportContext, environment: DrawEnvironment): Promise<ExportRun> {
@@ -526,7 +517,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 	if (format !== "pptx" && !selected.length)
 		throw new OPFApiError(skippedHidden.length ? (ctx.flags ? "Every slide is hidden. Use --include-hidden to write them, or --slides to name slides." : "Every slide is hidden. Use includeHidden to write them, or slides to name slides.") : "The presentation has no slides.", skippedHidden.length ? "all-slides-hidden" : "no-slides");
 
-	const stem = deckStem(options.name === undefined ? deck : { filename: options.name }, "-");
+	const stem = deckStemOr(options.name === undefined ? deck : { filename: options.name }, "deck");
 	const run = (extra: Partial<ExportRun> & { files: ExportFile[] }): ExportRun => ({ fonts: fontSummary(), ...(pagination ? { pagination } : {}), ...(continued ? { continued } : {}), skippedHidden, ...extra });
 	try {
 		if (format === "pptx") {
@@ -544,7 +535,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				clipResolver: (source: string) => resolver.clip(source, { offline: options.offline }),
 				// The PNG fallback of an SVG picture is drawn by the same renderer the preview uses, with the same fonts handle,
 				// so SVG pictures export whichever way opf-pptx would find opf-render. A picture without text needs no faces.
-				svgRasterizer: async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS })),
+				svgRasterizer: Object.assign(async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS })), renderer.render.module.webpToPng ? { webpToPng: renderer.render.module.webpToPng } : {}),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pptx", diagnostic),
 				catalogs,
 				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
@@ -593,8 +584,8 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				clip: (source: string) => resolver.clip(source, { offline: options.offline === true }),
 				report: (diagnostic: Diagnostic) => reporter.add(format, diagnostic),
 			};
-			if (format === "mp4") return run({ files: [await writeVideo({ ...shared, module: environment.video as VideoModule, clickSeconds: options.clickSeconds ?? 5, ...(options.fps === undefined ? {} : { fps: options.fps }), ...(options.height === undefined ? {} : { height: options.height }) })] });
-			return run({ files: [await writeWebPage({ ...shared, zip: options.zip === true, module: environment.webPage as WebPageModule, pictures: [...localAssetSources(presentation), ...remoteAssetSources(presentation)], picture: resolver.picture })] });
+			if (format === "mp4") return run({ files: [await (environment.video as Presenters["mp4"])({ ...shared, clickSeconds: options.clickSeconds ?? 5, ...(options.fps === undefined ? {} : { fps: options.fps }), ...(options.height === undefined ? {} : { height: options.height }) })] });
+			return run({ files: [await (environment.webPage as Presenters["html"])({ ...shared, zip: options.zip === true, pictures: [...localAssetSources(presentation), ...remoteAssetSources(presentation)], picture: resolver.picture })] });
 		}
 
 		// One fonts handle for every call: layout and SVG read its measurement and the faces to embed, PNG and PDF its font files.
@@ -661,7 +652,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
  * LH-145: the sampler of the deck's picture backgrounds, or undefined when the renderer predates it or nothing could be measured (every
  * scrim is then sized for any picture). A picture it cannot decode is reported once, as a note.
  */
-async function measurePictureBackgrounds(renderer: Renderer, deck: unknown, resolver: DrawEnvironment["resolver"], catalogs: readonly Catalog[], reporter: Reporter): Promise<((src: string) => unknown) | undefined> {
+async function measurePictureBackgrounds(renderer: Drawing, deck: unknown, resolver: DrawEnvironment["resolver"], catalogs: readonly Catalog[], reporter: Reporter): Promise<((src: string) => unknown) | undefined> {
 	const measure = renderer.render.module.measurePictures;
 	if (typeof measure !== "function") return undefined;
 	try {
@@ -678,7 +669,7 @@ const failureOf = (error: unknown) => {
 	return { code: typeof failure?.code === "string" ? failure.code : "failed", message: failure?.message ?? String(error) };
 };
 
-export const VERSIONS = (renderer: Renderer, pptx?: Peer<PptxModule>) => ({
+export const VERSIONS = (renderer: Drawing, pptx?: Peer<PptxModule>) => ({
 	renderer: { package: RENDER_PACKAGE, version: renderer.render.version },
 	...(pptx ? { pptx: { package: PPTX_PACKAGE, version: pptx.version } } : {}),
 });

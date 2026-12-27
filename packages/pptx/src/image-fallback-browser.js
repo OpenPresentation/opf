@@ -1,13 +1,17 @@
 // Decode only the supplied local bytes. No URL is fetched and no canvas is
 // attached to the document. Animated WebP becomes its first decoded frame.
-export async function webpToPng(bytes) {
+// CE-02: an edge server has no picture decoder of its own; `decode` is options.svgRasterizer.webpToPng, the host's.
+export async function webpToPng(bytes, decode) {
+  if (typeof createImageBitmap !== 'function' && typeof Image === 'undefined') {
+    if (typeof decode !== 'function') throw new Error('This host has no image decoder: pass options.svgRasterizer from @openpresentation/opf-render/export-edge, or keep WebP pictures (imageFormat: "preserve").');
+    return decode(bytes);
+  }
   const blob = new Blob([bytes], {type:'image/webp'});
   let picture, objectUrl;
   try {
     if (typeof createImageBitmap === 'function') {
       picture = await createImageBitmap(blob);
     } else {
-      if (typeof Image === 'undefined') throw new Error('This browser has no image decoder.');
       objectUrl = URL.createObjectURL(blob);
       picture = new Image();
       picture.src = objectUrl;

@@ -312,8 +312,10 @@ export interface ToPptxOptions {
    * background. It must be deterministic for the export to be. Default in Node: opf-render's `toPng` (resvg with the bundled fonts), loaded only when an
    * SVG is exported (optional peer `@openpresentation/opf-render`). Without it, and without opf-render, an SVG picture exports as the "Image unavailable"
    * placeholder with an `unresolved-asset` diagnostic (`reason: "svg-rasterizer-unavailable"`); a browser build has no default.
+   * On an edge server (Cloudflare Workers) pass `svgRasterizer({ rasterizer, fonts })` of `@openpresentation/opf-render/export-edge`: its
+   * `webpToPng` also makes the compatible PNG of a WebP picture, for which such a host has no decoder.
    */
-  svgRasterizer?: (svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>;
+  svgRasterizer?: ((svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>) & { webpToPng?(bytes: Uint8Array): Uint8Array | Promise<Uint8Array> };
   /** Has no effect: the export uses no random values. */
   seed?: number;
   strictAssets?: boolean;

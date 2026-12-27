@@ -6,6 +6,7 @@
 // the Noto script packages its text needs, and sharp when a PDF of it has pictures. Font packages the deck does not use are listed
 // apart and never make a format "missing".
 import { RENDER_EXTRAS, Reporter, measuringFonts, missingFontPackages } from "@openpresentation/opf/internal/engine";
+import type { FontReportRow } from "@openpresentation/opf/internal/engine";
 import type { Finding } from "@openpresentation/opf";
 import { type CommandSpec, oneOf, parseArgs, printHelp } from "./args.js";
 import { cliCatalogs } from "./catalogs.js";
@@ -36,6 +37,10 @@ interface DeckFonts {
 	missing: string[];
 	/** The faces that need the missing packages. */
 	faces: string[];
+	/** Per font and style, what the deck asks for and what is drawn. */
+	drawn?: FontReportRow[];
+	/** Why there is no such report. */
+	notDrawn?: string;
 	reason?: string;
 }
 
@@ -47,17 +52,25 @@ const packageOfFile = (file: string) => {
 
 /**
  * The check `opf convert` runs: prepare the fonts the deck draws with (opf-render's `loadFonts`, as validate and paginate do), so the
- * faces its fonts use are loaded, and read the `fonts/` findings it reports. Nothing is drawn. Without opf-render, or when the fonts
+ * faces its fonts use are loaded, and read the `fonts/` findings it reports; then lay the deck out once for the font report. Nothing is written. Without opf-render, or when the fonts
  * cannot be prepared, the check did not run and the report says why instead of claiming the deck is fine.
  */
-async function checkDeckFonts(deck: unknown): Promise<{ deck: DeckFonts; scripts: ScriptFonts; findings: Finding[] }> {
+async function checkDeckFonts(deck: unknown, fontFolders: readonly string[]): Promise<{ deck: DeckFonts; scripts: ScriptFonts; findings: Finding[] }> {
 	const reporter = new Reporter();
 	const notChecked = (reason: string) => ({ deck: { checked: false, uses: [], missing: [], faces: [], reason }, scripts: { checked: false, missing: [], reason }, findings: [] });
 	let uses: string[] = [];
+	let drawn: FontReportRow[] | undefined;
+	let notDrawn: string | undefined;
 	try {
-		const measuring = await measuringFonts(deck, { reporter, flags: true, catalogs: cliCatalogs(), reportInvalidDocument: true });
+		const measuring = await measuringFonts(deck, { reporter, flags: true, catalogs: cliCatalogs(), reportInvalidDocument: true, fontFolders });
 		try {
 			const files = (measuring.fonts as { fontFiles?: string[] } | undefined)?.fontFiles ?? [];
+			// The report draws the deck: a glyph no installed font has stops it, and the other checks say which package to install.
+			try {
+				drawn = await measuring.report?.();
+			} catch (error) {
+				notDrawn = (error as Error).message;
+			}
 			uses = [...new Set(files.map(packageOfFile).filter((name): name is string => !!name))].sort();
 		} finally {
 			measuring.release();
@@ -75,15 +88,25 @@ async function checkDeckFonts(deck: unknown): Promise<{ deck: DeckFonts; scripts
 	}
 	const findings = reporter.findings.filter((finding) => finding.ruleId === "fonts/script-font-not-installed");
 	const missing = [...new Set(findings.map((finding) => (typeof finding.package === "string" ? `${finding.package}${typeof finding.version === "string" ? `@${finding.version}` : ""}` : undefined)).filter((name): name is string => !!name))];
-	return { deck: { checked: true, uses, missing: [], faces: [] }, scripts: { checked: true, missing }, findings };
+	return { deck: { checked: true, uses, missing: [], faces: [], ...(drawn ? { drawn } : {}), ...(notDrawn ? { notDrawn } : {}) }, scripts: { checked: true, missing }, findings };
+}
+
+const HOW: Record<FontReportRow["how"], string> = { own: "itself", nearest: "its nearest style", alias: "your alias", replacement: "replacement", fallback: "fallback" };
+const styleOf = (family: string, weight: number, italic: boolean) => `${family} ${weight}${italic ? " italic" : ""}`;
+/** The font report as aligned lines: chosen, drawn, why, slides. */
+function fontLines(rows: readonly FontReportRow[]): string[] {
+	const cells = rows.map((row) => [styleOf(row.chosen, row.weight, row.italic), styleOf(row.drawn, row.drawnWeight, row.drawnItalic), `${HOW[row.how]}${row.how === "replacement" ? ` (${row.compatibility === "metric" ? "same widths" : "looks alike"})` : ""}`, `slide${row.slides.length === 1 ? "" : "s"} ${row.slides.join(", ")}`]);
+	const width = (index: number) => Math.max(...cells.map((cell) => cell[index]?.length ?? 0));
+	return cells.map(([chosen = "", drawn = "", how = "", slides = ""]) => `  ${chosen.padEnd(width(0))}  ${drawn.padEnd(width(1))}  ${how.padEnd(width(2))}  ${slides}`);
 }
 
 export const spec: CommandSpec = {
 	name: "doctor",
-	usage: ["opf doctor [deck|-] [--from <format>] [--format <json|text>]"],
+	usage: ["opf doctor [deck|-] [--fonts <dir|profile.json>]... [--from <format>] [--format <json|text>]"],
 	summary: "Report which formats this install can write, and the one command that installs what is missing.",
 	positional: [0, 1],
 	values: ["from", "format"],
+	repeated: ["fonts"],
 	help: `For each format (json, yaml, md, svg, png, pdf, pdf-raster, pptx, pptx-import) doctor says whether it is ready and which
 packages it is missing. The packages are found where opf convert finds them. Font packages are per deck: opf-render loads only
 the faces a deck's fonts use. Without a deck, ready covers the renderer and the converters, and the font packages are listed apart
@@ -91,7 +114,9 @@ under fontPackages (a deck needs only the ones its fonts use). With a deck, doct
 (it needs opf-render; nothing is drawn) and answers for this deck: the font packages its faces need that are not installed
 (deckFonts, and a fonts/font-package-not-installed finding naming the faces), the Noto script packages its text needs
 (scriptFonts; an Arabic slide needs two) and sharp when a PDF of it has pictures are added to the drawn formats' missing, to
-missing and to install. The other font packages are listed apart under fontPackages.others (unusedByDeck is true when the deck's
+missing and to install. deckFonts.drawn says, per font and style, what the deck asks for, what is drawn and why (own, nearest,
+alias, replacement or fallback) and on which slides; --fonts adds your font folders or a font profile, as opf convert takes them.
+The other font packages are listed apart under fontPackages.others (unusedByDeck is true when the deck's
 faces were all prepared, so it needs none of them) and never make a format missing. The install command matches the package manager that runs the CLI (npm, pnpm, yarn or bun) and the way the CLI is
 installed (global, a project, or npx). --format json (the default) is the report { command, ok, input, outputs, findings, counts,
 formats, packages, deckFonts, scriptFonts, fontPackages, missing, install }; ok is true when every format is ready. text is for
@@ -99,13 +124,14 @@ people. The exit status is 0 unless the arguments are wrong, in both formats: do
 
 Examples:
   opf doctor
-  opf doctor deck.opf.md --format text`,
+  opf doctor deck.opf.md --format text
+  opf doctor deck.opf.md --fonts brand.opf-fonts.json --format text`,
 };
 
 export async function run(args: string[], host: Host): Promise<void> {
 	const parsed = parseArgs(spec, args);
 	if (parsed === "help") return printHelp(spec);
-	const { positional, options } = parsed;
+	const { positional, options, repeated } = parsed;
 	const format = oneOf("--format", options.format, ["json", "text"] as const) ?? "json";
 	const file = positional[0];
 	const source = file === undefined ? undefined : await readDeck(file, { from: deckFormatFlag("--from", options.from) });
@@ -121,7 +147,7 @@ export async function run(args: string[], host: Host): Promise<void> {
 			return [name, { ready: missing.length === 0, missing, ...(optional.length ? { forPictures: optional } : {}) }];
 		}),
 	) as Record<DoctorFormat, { ready: boolean; missing: string[]; forPictures?: string[] }>;
-	const fonts = source ? await checkDeckFonts(source.value) : undefined;
+	const fonts = source ? await checkDeckFonts(source.value, repeated.fonts ?? []) : undefined;
 	const deckNeeds = fonts ? [...fonts.deck.missing, ...fonts.scripts.missing] : [];
 	if (deckNeeds.length) {
 		for (const name of DRAWN) {
@@ -178,6 +204,8 @@ export async function run(args: string[], host: Host): Promise<void> {
 					? `Font packages this deck uses: ${deck.missing.join(", ")} (not installed)${deck.faces.length ? ` for ${deck.faces.join(", ")}` : ""}`
 					: `Font packages this deck uses: ${deck.uses.length ? `${deck.uses.join(", ")} (installed)` : "none (its faces ship inside opf-render)"}`,
 		);
+		if (deck.drawn?.length) lines.push("", "Fonts this deck asks for, and what is drawn:", ...fontLines(deck.drawn), "");
+		if (deck.notDrawn) lines.push(`What is drawn for each font: not checked (${deck.notDrawn})`);
 		lines.push(fonts.scripts.checked ? (fonts.scripts.missing.length ? `Script fonts this deck needs: ${fonts.scripts.missing.join(", ")} (not installed)` : "Script fonts this deck needs: all installed.") : `Script fonts this deck needs: not checked (${fonts.scripts.reason})`);
 	}
 	if (otherFonts.length) {

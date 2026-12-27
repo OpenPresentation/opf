@@ -1,6 +1,6 @@
 // RR-70: one import for every runtime. `@openpresentation/opf` resolves to the Node build under the `node`, `bun` and `deno`
 // conditions and to the browser-safe build under `browser`, `worker`, `workerd` and `default`. Both export the same names; the
-// browser build's `open`, `save` and `convert` reject with `OPFApiError` `node-only`. `/node` and `/node/engine` are gone, and the
+// browser build's `open` and `convert` work on what is in memory and reject a file name, as `save` does, with `OPFApiError` `node-only`. `/node` and `/node/engine` are gone, and the
 // CLI's engine is `./internal/engine`, resolvable under the `node` condition only. The bundles for the browser and worker conditions
 // are checked by scripts/check-browser-safe.mjs; `parseSlideSelection` (browser-safe, at the root of both builds) is tested here.
 import assert from "node:assert/strict";
@@ -72,10 +72,25 @@ describe("the two builds", () => {
   test("the browser build's file functions reject with node-only and name the browser-safe alternative", async () => {
     const deck = { slides: [{ title: "Browser" }] };
     await rejectsNodeOnly(browserBuild.open("deck.opf.md"), "open", /parse\(text, \{ filename \}\)/);
-    await rejectsNodeOnly(browserBuild.open(new Uint8Array(4)), "open", /needs Node/);
     await rejectsNodeOnly(browserBuild.save(deck, "deck.opf.md"), "save", /stringify\(deck, \{ filename \}\)/);
     await rejectsNodeOnly(browserBuild.convert("deck.opf.md", "deck.pdf"), "convert", /reads and writes files/);
-    await rejectsNodeOnly(browserBuild.convert(deck, { format: "svg" }), "convert", /in-memory convert\(deck, \{ format \}\).*\/export-browser/);
+  });
+
+  test("open and convert take and give bytes in both builds, and never guess what bytes hold", async () => {
+    const deck = { name: "Memory", slides: [{ title: "One" }, { title: "Two" }] };
+    for (const build of [browserBuild, nodeBuild]) {
+      const { files: [yaml] } = await build.convert(deck, { format: "yaml" });
+      assert.deepEqual((await build.open(yaml.bytes, { from: "yaml" })).slides, deck.slides);
+      const { files: [markdown] } = await build.convert(yaml.bytes, { format: "markdown", from: "yaml" });
+      assert.match(new TextDecoder().decode(markdown.bytes), /# Two/);
+      await assert.rejects(build.open(yaml.bytes, { from: "word" }), { code: "invalid-option" });
+    }
+  });
+
+  test("the browser build names the engine or the fonts a conversion needs", async () => {
+    const deck = { slides: [{ title: "Browser" }] };
+    await assert.rejects(browserBuild.convert(deck, { format: "svg" }), (error) => error instanceof browserBuild.OPFApiError && error.code === "engine-missing" && /engines/.test(error.message));
+    await assert.rejects(browserBuild.open(new Uint8Array(4)), { code: "engine-missing" });
   });
 });
 

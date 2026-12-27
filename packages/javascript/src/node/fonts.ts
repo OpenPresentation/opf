@@ -2,27 +2,39 @@
 // the caller names with --fonts (`fonts` of the API). System fonts are never loaded: rasterizing and PDF output get explicit font
 // files, so the same deck gives the same bytes on every machine. The pack is loaded once per process for the decks it
 // serves unchanged (leaseSharedFonts), so a library caller that converts many decks does not reload it every time.
-import { readdir, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { OPFApiError } from "../api-errors.js";
 import { fontPolicyFor } from "../font-policy.js";
-import { type Diagnostic, type EmbeddedFace, type FontsHandle, type Renderer, missingPeerFrom } from "./peers.js";
-import type { Reporter } from "./reporter.js";
+import type { Reporter } from "../engine/reporter.js";
+import { type Diagnostic, type FontsHandle, type Renderer, loadFontProfile, missingPeerFrom } from "./peers.js";
+
+export { embeddedFor, reportSubstitutions, substitutionRows } from "../engine/fonts.js";
 
 export interface PreparedFonts {
 	/** The fonts handle of opf-render `loadFonts()`: passed as `{ fonts }` to every deck-level call. */
 	handle: FontsHandle;
 	/** Absolute paths of the --fonts files, in load order. */
 	userFonts: string[];
+	/** The aliases of the font profile among them. */
+	aliases: Record<string, string>;
 }
 
 const FONT_FILE = /\.(ttf|otf)$/i;
 
-/** Font files directly inside each directory (no recursion), sorted by name so the load order is the same everywhere. */
+/** opf#1971: a font profile among the `--fonts` entries: a file, where the others are folders. */
+const PROFILE_FILE = /\.json$/i;
+
+/** Font files directly inside each directory (no recursion), sorted by name so the load order is the same everywhere; a font profile file is kept as it is. */
 export async function listFontDirectories(directories: string[], label = "--fonts"): Promise<string[]> {
 	const files: string[] = [];
 	for (const directory of directories) {
 		const resolved = path.resolve(directory);
+		if (PROFILE_FILE.test(directory)) {
+			if (files.some((file) => PROFILE_FILE.test(file))) throw new OPFApiError(`${label} takes one font profile; ${directory} is a second one.`, "invalid-option");
+			files.push(resolved);
+			continue;
+		}
 		let names: string[];
 		try {
 			if (!(await stat(resolved)).isDirectory()) throw new OPFApiError(`${label} ${directory} is not a directory.`, "invalid-option");
@@ -60,26 +72,51 @@ function unknownFamilies(presentation: unknown): string[] {
 	return [...found].sort();
 }
 
+/** The font profile of the `--fonts` entries, checked, with its faces as files below its folder. */
+async function loadProfile(userFonts: string[]) {
+	const file = userFonts.find((entry) => PROFILE_FILE.test(entry));
+	if (file === undefined) return undefined;
+	const { readFontProfile, fontProfileOptions } = await loadFontProfile();
+	try {
+		const profile = readFontProfile(await readFile(file, "utf8"));
+		const inFolder = (name: string) => path.join(path.dirname(file), name);
+		const read = (name: string) => readFile(inFolder(name)).catch((error: NodeJS.ErrnoException) => {
+			if (error.code === "ENOENT") return null;
+			throw error;
+		});
+		const { faces, ...options } = await fontProfileOptions(profile, { read });
+		// By path rather than by bytes: PNG and PDF draw with font files.
+		return { options, families: new Set(Object.keys(options.aliases).map((family) => family.toLowerCase())), faces: faces.map(({ data: _data, ...face }, index) => ({ ...face, path: inFolder(profile.faces[index]?.file ?? "") })) };
+	} catch (error) {
+		const failure = error as { code?: string; message?: string; details?: Record<string, unknown> };
+		const reading = typeof failure.code === "string" && /^E[A-Z]+$/.test(failure.code);
+		throw new OPFApiError(`${file}: ${reading ? `the font profile cannot be read (${failure.code}).` : (failure.message ?? String(error))}`, reading ? "invalid-option" : (failure.code ?? "invalid-font-profile"), { details: failure.details ?? {}, cause: error });
+	}
+}
+
 /**
  * The office pack (Carlito, Intos, the open families font schemes select and the open replacements the font policy
  * routes to, with lazy faces loaded on demand), visual substitution, and Noto script packages for the scripts the
  * deck's text draws when they are installed. `faces` are the --fonts files, loaded first.
  */
 export async function prepareFonts(renderer: Renderer, presentation: unknown, userFonts: string[], reporter: Reporter, embedScriptFonts = false, renderOptions?: Record<string, unknown>): Promise<PreparedFonts> {
-	const unknown = unknownFamilies(presentation);
+	const profile = await loadProfile(userFonts);
+	// A profile that says what a missing family is drawn with, or that nothing may stand in, is taken at its word.
+	const unknown = profile && (profile.options.fallbackFamily || profile.options.substitutionPolicy === "none") ? [] : unknownFamilies(presentation);
 	try {
 		const handle = await renderer.fonts.loadFonts({
 			pack: "office",
 			substitutionPolicy: "visual",
-			...(unknown.length ? { aliases: Object.fromEntries(unknown.map((family) => [family, UNKNOWN_FAMILY_FACE])) } : {}),
+			...profile?.options,
+			aliases: { ...Object.fromEntries(unknown.filter((family) => !profile?.families.has(family.toLowerCase())).map((family) => [family, UNKNOWN_FAMILY_FACE])), ...profile?.options.aliases },
 			scripts: "auto",
 			embedScriptFonts,
 			presentation,
 			...(renderOptions ? { renderOptions } : {}),
-			faces: userFonts.map((file) => ({ path: file })),
+			faces: [...(profile?.faces ?? []), ...userFonts.filter((file) => !PROFILE_FILE.test(file)).map((file) => ({ path: file }))],
 			onDiagnostic: (diagnostic: Diagnostic) => reporter.add("fonts", diagnostic),
 		});
-		return { handle, userFonts };
+		return { handle, userFonts, aliases: profile?.options.aliases ?? {} };
 	} catch (error) {
 		const missing = missingPeerFrom(error);
 		if (missing) throw missing;
@@ -116,7 +153,7 @@ const shared = new Map<string, SharedEntry>();
  */
 export async function leaseSharedFonts(renderer: Renderer, presentation: unknown, userFonts: string[], reporter: Reporter, embedScriptFonts = false, renderOptions?: Record<string, unknown>): Promise<FontsLease | undefined> {
 	const select = (renderer.fonts as { autoScriptSelection?: (presentation: unknown, options?: Record<string, unknown>) => { detected?: unknown[]; scripts?: unknown[]; unavailable?: unknown[] } }).autoScriptSelection;
-	if (typeof select !== "function" || unknownFamilies(presentation).length) return undefined;
+	if (typeof select !== "function" || unknownFamilies(presentation).length || userFonts.some((file) => PROFILE_FILE.test(file))) return undefined;
 	const selection = select(presentation, renderOptions);
 	if (selection.detected?.length || selection.scripts?.length || selection.unavailable?.length) return undefined;
 	const key = JSON.stringify([userFonts, embedScriptFonts]);
@@ -151,70 +188,4 @@ export async function leaseSharedFonts(renderer: Renderer, presentation: unknown
 		for (const diagnostic of diagnostics) reporter.add("fonts", diagnostic);
 		return { handle, release };
 	} catch (error) { release(); throw error; }
-}
-
-/**
- * Faces an SVG should carry for `text`. `"fonts"` (the default) marks every face `embed: "used"`, so the renderer embeds a face only
- * when the slide's text names its family and a slide in one family ships kilobytes of font rather than the whole pack. `"system"`
- * embeds none, and `"paths"` draws the text as outlines from the fonts handle itself, so it has no faces to list.
- */
-export function embeddedFor(handle: FontsHandle, text: "fonts" | "system" | "paths" = "fonts"): (EmbeddedFace & { embed?: "used" })[] {
-	return text === "fonts" ? handle.embeddedFonts.map((face) => Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(face), embed: { value: "used", enumerable: true, configurable: true, writable: true } }) as EmbeddedFace & { embed: "used" }) : [];
-}
-
-/** The substitutions made while rendering, one row per requested family and the face that stood in for it. */
-export function substitutionRows(handle: FontsHandle) {
-	const rows = new Map<string, { requested: string; resolved: string; compatibility: string }>();
-	for (const item of handle.substitutions) {
-		if (!item.substitute) continue;
-		rows.set(`${item.requestedFamily}\u0000${item.resolvedFamily}`, { requested: item.requestedFamily, resolved: item.resolvedFamily, compatibility: item.compatibility });
-	}
-	return [...rows.values()].sort((a, b) => (a.requested + a.resolved < b.requested + b.resolved ? -1 : 1));
-}
-
-const SUBSTITUTE_KIND: Record<string, string> = {
-	metric: "a metric-compatible substitute, so lines break as they would with the requested font",
-	visual: "a visual substitute, so lines can break differently than with the requested font",
-	generic: "the fallback face",
-};
-
-/**
- * One `fonts/font-substituted` info finding per requested family that was drawn with another face (Aptos with Intos): which face
- * stood in, how close it is, and why when the font policy says (a proprietary font OPF does not bundle). Not one per slide or weight.
- */
-export function reportSubstitutions(reporter: Reporter, handle: FontsHandle) {
-	const byFamily = new Map<string, { resolved: Set<string>; compatibility: Set<string>; licenseClass?: string }>();
-	for (const item of handle.substitutions ?? []) {
-		if (!item.substitute || item.requestedFamily === item.resolvedFamily) continue;
-		const entry = byFamily.get(item.requestedFamily) ?? { resolved: new Set<string>(), compatibility: new Set<string>() };
-		entry.resolved.add(item.resolvedFamily);
-		entry.compatibility.add(item.compatibility);
-		if (item.licenseClass) entry.licenseClass = item.licenseClass;
-		byFamily.set(item.requestedFamily, entry);
-	}
-	for (const [requested, entry] of [...byFamily].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-		const resolved = [...entry.resolved].sort();
-		// The weakest tier any weight was drawn with describes the family.
-		const compatibility = ["generic", "visual", "metric"].find((tier) => entry.compatibility.has(tier)) ?? [...entry.compatibility][0] ?? "visual";
-		const reason =
-			entry.licenseClass === "proprietary-standard"
-				? `${requested} is a proprietary font that OPF does not bundle`
-				: entry.licenseClass === "open"
-					? `${requested} is openly licensed, but no font package OPF bundles serves it`
-					: compatibility === "generic"
-						? `no bundled face or declared replacement serves ${requested}`
-						: !fontPolicyFor(requested)
-							? `OPF does not know the font ${requested}`
-							: undefined;
-		const kind = SUBSTITUTE_KIND[compatibility] ?? `a ${compatibility} substitute`;
-		reporter.add("fonts", {
-			code: "font-substituted",
-			path: "",
-			message: `${requested} is drawn with ${resolved.join(" and ")}, ${kind}${reason ? `: ${reason}` : ""}.`,
-			requested,
-			resolved,
-			compatibility,
-			...(entry.licenseClass ? { licenseClass: entry.licenseClass } : {}),
-		});
-	}
 }

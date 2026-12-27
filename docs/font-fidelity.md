@@ -1,5 +1,7 @@
 # Measured fonts and reproducible previews
 
+To load your own font files and choose what a missing font is drawn with, see [your own fonts](custom-fonts.md).
+
 ## Start with the installed package
 
 Use the coordinated versions in the [quickstart](quickstart.md). Load fonts once per worker with
