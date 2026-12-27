@@ -309,7 +309,7 @@ A document can carry its own records, and take records from a company catalog by
 
 ## Assets
 
-Binary content lives in the top-level `assets` registry, keyed by id. Content payloads and design fields reference entries with `asset:<id>` strings; asset `src` values accept HTTPS URLs, data URIs, and paths resolved against the OPF file location.
+Binary content lives in the top-level `assets` registry, keyed by id. Content payloads and design fields reference entries with `asset:<id>` strings; asset `src` values accept HTTPS URLs, data URIs, paths resolved against the OPF file location, and pictures of a library (`opf-maps:us-states`; see [Pictures](pictures.md)).
 
 ## Engines and icon sets that load on demand
 

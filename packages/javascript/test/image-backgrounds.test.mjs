@@ -124,7 +124,7 @@ test('an overlay covers the whole picture, or a band along one edge', () => {
 
 test('the string shorthand: image sources are cover images, theme slots and hex colours keep their meaning, other strings are invalid', () => {
   for (const [shorthand, valid, picture] of [['asset:x', true, true], ['./x.jpg', true, true], ['../x.jpg', true, true], ['https://cdn.acme.com/x.jpg', true, true], ['data:image/png;base64,AAAA', true, true],
-    ['light1', true, false], ['#ffffff', true, false], ['x.jpg', false, false], ['http://cdn.acme.com/x.jpg', false, false], ['/abs/x.jpg', false, false]]) {
+    ['light1', true, false], ['#ffffff', true, false], ['x.jpg', true, true], ['/abs/x.jpg', true, true], ['opf-backgrounds:dune', true, true], ['blue', false, false], ['http://cdn.acme.com/x.jpg', false, false]]) {
     const document = deck({ title: 'T', design: { background: shorthand } }, { theme: 'night' });
     const report = check(document);
     assert.equal(report.valid, valid, `${shorthand}: ${JSON.stringify(errorsOf(report).map((e) => e.message))}`);

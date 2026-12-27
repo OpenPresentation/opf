@@ -101,9 +101,11 @@ for (const form of forms) {
   fails({ type: "solid", color: "#000", opacity: 3 }, /opacity is a number from 0 to 1/);
   fails({ type: "image", src: "  " }, /needs an image/);
   fails({ type: "image", src: "asset:photo", fit: "crop" }, /Image fit is one of cover, contain, stretch, tile/);
-  fails({ type: "image", src: "photo.jpg" }, /starts with asset:/);
+  fails({ type: "image", src: "http://example.com/photo.jpg" }, /image source is/);
   fails({ type: "image", image: { src: "asset:photo" } }, /needs an image/);
-  fails("photo.jpg", /image source/);
+  fails("photo", /image source/);
+  assert.equal(normalizeBackground("photo.jpg"), "photo.jpg");
+  assert.equal(normalizeBackground("opf-backgrounds:dune"), "opf-backgrounds:dune");
   fails({ type: "pattern", pattern: { preset: "" } }, /needs a preset/);
   fails({ type: "pattern", pattern: { preset: "pct5", foregroundColor: "blue" } }, /pattern foreground color/);
   fails({ type: "theme", slot: "mid" }, /names a slot/);
