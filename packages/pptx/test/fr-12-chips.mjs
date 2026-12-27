@@ -12,20 +12,20 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}}, items: [
+    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}}, list: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
       {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: {name: 'lucide:sprout', chip: {fill: 'accent2', color: 'light1'}}},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.', icon: 'lucide:hammer'},
     ]},
-    {title: 'Why it works', blocks: [{icon: {size: 56, chip: 'none'}, items: [
+    {title: 'Why it works', blocks: [{icon: {size: 56, chip: 'none'}, list: [
       {text: 'Members pay one small yearly fee.', icon: 'lucide:wallet'},
       {text: 'Every tool is checked after each loan.', icon: 'lucide:shield-check'},
       {text: 'Volunteers keep the shed open on weekends.', icon: 'lucide:clock'},
     ]}]},
-    {title: 'Before spring', design: {list: { bullet: {character: '▪', color: 'accent2', size: 1.5} }}, items: ['Replace the mower blades', 'Label every shelf', 'Post the loan calendar']},
-    {title: 'How a loan works', items: ['Reserve the tool', {text: 'Pick a date', level: 1}, 'Collect it', 'Return it clean'],
-      numbering: [{style: 'arabic', suffix: 'none', chip: {shape: 'ellipse'}}, 'none']},
-    {title: 'Order of work', items: ['Measure', 'Cut', 'Sand'], numbering: {color: 'accent2'}},
+    {title: 'Before spring', design: {list: { bullet: {character: '▪', color: 'accent2', size: 1.5} }}, list: ['Replace the mower blades', 'Label every shelf', 'Post the loan calendar']},
+    {title: 'How a loan works', list: ['Reserve the tool', {text: 'Pick a date', level: 1}, 'Collect it', 'Return it clean'],
+      numbering: [{style: 'numbers', suffix: 'none', chip: {shape: 'ellipse'}}, 'none']},
+    {title: 'Order of work', list: ['Measure', 'Cut', 'Sand'], numbering: {color: 'accent2'}},
     {title: 'Open every Saturday', text: 'The shed opens at nine and closes at one.', shapes: [
       {shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
       {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
@@ -58,7 +58,7 @@ checks += 1;
 const steps = slide(4);
 assert.equal([...steps.matchAll(/<a:buAutoNum type="arabicPlain"/g)].length, 3);
 assert.match(steps, /<a:buChar char="&#x2013;"\/>/, 'the unnumbered level keeps its bullet');
-assert.equal(named(steps, /name="OPF number chip slides\.3\.items \d+"/).length, 3);
+assert.equal(named(steps, /name="OPF number chip slides\.3\.list \d+"/).length, 3);
 assert.ok(named(steps, /name="OPF number chip/).every(chip => /<a:prstGeom prst="ellipse">/.test(chip)));
 checks += 4;
 // A level's color on its numbers.
@@ -84,7 +84,7 @@ const imported = await fromPptx(bytes, {catalogs: [gallery]});
 const presentation = imported.presentation ?? imported;
 const [features, glyphs, accent, loan, order, open] = presentation.slides;
 assert.deepEqual(features.design.icon, deck.slides[0].design.icon);
-assert.deepEqual(features.items[1].icon, deck.slides[0].items[1].icon);
+assert.deepEqual(features.list[1].icon, deck.slides[0].list[1].icon);
 assert.deepEqual(glyphs.blocks[0].icon, {size: 56, chip: 'none'});
 assert.deepEqual(accent.design.list?.bullet, {character: '▪', color: 'accent2', size: 1.5});
 assert.deepEqual(loan.numbering, [{chip: {shape: 'ellipse'}}, 'none']);
@@ -98,7 +98,7 @@ checks += 10;
 // #1698: a number badge's soft default (core numberBadgeColors) is the primary's theme slot with its luminance and saturation transforms,
 // never a literal, and its number has no period. The import gives the chip back as written: no default color and no default suffix; a
 // period the author asked for stays.
-const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2', 'light1', 'dark1'].map((color, index) => ({title: `On ${color}`, design: {background: {type: 'solid', color}}, items: ['Plan', 'Write'], numbering: {...(index === 3 ? {suffix: 'period'} : {}), chip: {shape: 'roundRect'}}}))};
+const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2', 'light1', 'dark1'].map((color, index) => ({title: `On ${color}`, design: {background: {type: 'solid', color}}, list: ['Plan', 'Write'], numbering: {...(index === 3 ? {suffix: 'period'} : {}), chip: {shape: 'roundRect'}}}))};
 const groundBytes = await toPptx(grounds, {catalogs: [gallery]});
 const groundFiles = unzipSync(groundBytes), groundSlide = index => strFromU8(groundFiles[`ppt/slides/slide${index}.xml`]);
 for (const index of [1, 2, 3, 4]) {

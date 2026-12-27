@@ -15,7 +15,7 @@ import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOpera
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
-import { LOOKS_LIKE_HOST_AND_PATH, renameBuiltinTokens, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
+import { LOOKS_LIKE_HOST_AND_PATH, renameBuiltinTokens, renamedKeyAt, renamedKeyMessage, renamedNumbering, RENAMED_NUMBERING_STYLE, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
 import { resolveSlideDirection } from "./script-fonts.js";
 import { guessedKeyRepair } from "./guessed-keys.js";
 
@@ -325,7 +325,7 @@ export interface KeyRepair {
  * OPF 0.37 and 0.38: a key or value that was renamed (renamed-keys.ts). An old key fails the closed schema as an unknown property: the finding
  * says what it became, and the safe fix `rename-key` moves it (none when the new key is already there: the author removes one), writing the
  * new value where the rename maps values (0.38's `emphasis` and `design.contentBox` to `surface`; none for a value with no new form). An old short
- * `scriptGroup` value (`ea`, `cs`) fails the enum: the safe fix `rename-value` writes the long name. A reference `link` that lacks its
+ * `scriptGroup` value (`ea`, `cs`) fails the enum: the safe fix `rename-value` writes the long name; so does 0.39's numbering style `arabic` (`numbers`). A reference `link` that lacks its
  * scheme gets the fix `add-https`, which is not safe. `undefined` for any other finding.
  */
 export function renamedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
@@ -386,6 +386,20 @@ export function renamedKeyRepair(finding: Finding, document: unknown, options?: 
       message: renamedValueMessage(String(old), long),
       exclusive: true,
       fixes: [patch("rename-value", `Write ${long}`, [{ op: "replace", path: finding.path, value: long }], true)],
+    };
+  }
+  const numbered = segments.lastIndexOf("numbering");
+  if (["enum", "anyOf", "oneOf"].includes(validation.keyword) && numbered !== -1 && numbered >= segments.length - 3) {
+    // The style may sit in the numbering itself, in its object, or in one entry of an array; the finding's own place is rewritten, else the whole value.
+    const { from, to } = RENAMED_NUMBERING_STYLE;
+    const at = readAt(document, segments) === from ? segments : segments.slice(0, numbered + 1);
+    const old = readAt(document, at), value = at.at(-1) === "style" ? to : renamedNumbering(old);
+    if (value !== old) return {
+      help: `OPF 0.39 writes the numbering style 1, 2, 3 as "${to}"; it was "${from}". It draws the same.`,
+      message: renamedValueMessage(from, to, "0.39"),
+      dropSuggestions: true,
+      exclusive: true,
+      fixes: [patch("rename-value", `Write ${to}`, [{ op: "replace", path: pointerOf(at), value }], true)],
     };
   }
   if (validation.keyword === "pattern" && segments.at(-1) === "link" && segments.at(-3) === "references") {
@@ -589,7 +603,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
 }
 
 /** The fields that make a slide hold root content: with any of them, a slide had no promoted regions to move. */
-const ROOT_CONTENT = ["type", "text", "items", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path", "blocks"];
+const ROOT_CONTENT = ["type", "text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path", "blocks"];
 
 /**
  * OPF 0.35: the slide keys of `slide` that named a cell of its 3 x 3 grid through 0.34 (the promoted regions `start`, `top:start`, ...,

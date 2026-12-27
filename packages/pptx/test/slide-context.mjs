@@ -16,7 +16,7 @@ const toPptx = (presentation, options = {}) => exportPptx(presentation, {catalog
 // A composeSlide option the engine does not know is ignored without an error, so the failure this test guards is silent:
 // composition falling back to the default families while the package names the chosen ones.
 
-const textSlide = {title: 'Heading text', subtitle: 'Subtitle text', text: 'Body copy of the slide.', items: ['One', 'Two']};
+const textSlide = {title: 'Heading text', subtitle: 'Subtitle text', text: 'Body copy of the slide.', list: ['One', 'Two']};
 const deck = {
   name: 'Slide context',
   design: {fontScheme: 'roboto'},

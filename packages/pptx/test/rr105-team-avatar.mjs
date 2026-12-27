@@ -7,7 +7,7 @@ import { resolveSlideContext } from '@openpresentation/opf';
 import { fromPptx, toPptx } from '../dist/index.js';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const person = (name) => ({ type: 'group', blocks: [{ image: { src: PIXEL, alt: `Portrait of ${name}` }, portrait: 'avatar' }, { items: [{ text: name, description: 'Operations' }] }] });
+const person = (name) => ({ type: 'group', blocks: [{ image: { src: PIXEL, alt: `Portrait of ${name}` }, portrait: 'avatar' }, { list: [{ text: name, description: 'Operations' }] }] });
 const deck = { name: 'Avatar', language: 'en-US', slides: [{ title: 'Avatar', blocks: ['Alice Moreno', 'Ben Okafor', 'Chen Wei'].map(person) }] };
 const context = resolveSlideContext(deck, 0);
 const boxes = composeSlide(context.slide, context.options).items.filter((item) => item.field === 'image').map((item) => item.image.box);

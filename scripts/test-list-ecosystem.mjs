@@ -10,7 +10,7 @@ const require=createRequire(new URL('../packages/pptx/package.json',import.meta.
 const {unzipSync}=require('fflate'),{XMLParser}=require('fast-xml-parser');
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',trimValues:false,parseTagValue:false}),array=value=>Array.isArray(value)?value:value?[value]:[];
 // OPF 0.15: the deck embeds the font scheme it names (core registers no catalog).
-const document=embed({name:'Measured lists',design:{fontScheme:'roboto'},slides:[{title:'Lists keep their structure',composition:{mode:'row',weights:[3,2]},blocks:[{items:[
+const document=embed({name:'Measured lists',design:{fontScheme:'roboto'},slides:[{title:'Lists keep their structure',composition:{mode:'row',weights:[3,2]},blocks:[{list:[
  {text:['A ',{text:'bold recommendation',bold:true},' that wraps with a hanging indent when space is limited.'],description:['With ',{text:'an italic explanation',italic:true},' and a ',{text:'source link',link:'https://openpresentation.org',underline:true}]},
  {text:'Supporting evidence',level:1},
  {text:[{text:'Color and emphasis',color:'#2563EB',fontSize:22}],description:'A smaller description shares the text indent.',level:2},
@@ -19,7 +19,7 @@ const document=embed({name:'Measured lists',design:{fontScheme:'roboto'},slides:
 const fonts=await loadFonts({pack:'office'}),options={fonts};
 const bound=resolvePresentation(document,options).slides[0],svg=toSvg(document,1,{...options,trace:true});
 assert.equal(bound.geometry.diagnostics.length,0);
-for(const pattern of [/font-weight="700"/,/font-style="italic"/,/#2563EB/,/href="https:\/\/openpresentation.org"/,/data-opf-path="slides.0.blocks.0.items.0.description"/,/data-opf-path="slides.0.blocks.1.bullets.1.text"/])assert.match(svg,pattern);
+for(const pattern of [/font-weight="700"/,/font-style="italic"/,/#2563EB/,/href="https:\/\/openpresentation.org"/,/data-opf-path="slides.0.blocks.0.list.0.description"/,/data-opf-path="slides.0.blocks.1.bullets.1.text"/])assert.match(svg,pattern);
 const bytes=await toPptx(document,options),files=unzipSync(bytes),raw=new TextDecoder().decode(files['ppt/slides/slide1.xml']),xml=parser.parse(raw);
 for(const pattern of [/b="1"/,/i="1"/,/baseline="-/,/hlinkClick/,/lvl="4"/])assert.match(raw,pattern);
 const shapes=array(xml['p:sld']['p:cSld']['p:spTree']['p:sp']).slice(1);

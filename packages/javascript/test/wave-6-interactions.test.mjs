@@ -74,8 +74,8 @@ for (const direction of ['ltr', 'rtl']) {
       { text: 'Can we keep our data?', description: 'Yes, export it at any time.' },
       { text: 'Who supports us?', description: 'A named engineer for the first quarter.' },
     ];
-    const rows = composeSlide({ title: 'Questions', composition: { maxFontSizePx: 24 }, blocks: [{ items: questions }] }, { direction });
-    const list = rows.items.find((item) => item.field === 'items');
+    const rows = composeSlide({ title: 'Questions', composition: { maxFontSizePx: 24 }, blocks: [{ list: questions }] }, { direction });
+    const list = rows.items.find((item) => item.field === 'list');
     assert.equal(list.text.fontSize, 24, 'the rows are set at the cap');
     assert.equal(list.text.rules?.length, questions.length - 1, 'still ruled rows');
   });

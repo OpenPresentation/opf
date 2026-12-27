@@ -35,7 +35,7 @@ const slides = [
   {title: 'One semibold run', text: ['Orders rose ', {text: 'twelve percent', fontWeight: 600}, ' on the year while the coastal stores led the growth and the online desk that opened in March now takes one order in five.']},
   {title: 'One spaced word', text: ['Orders rose ', {text: 'sharply', letterSpacing: 0.05}, ' on the year. The coastal stores led the growth.']},
   {title: 'One word in capitals', text: ['Orders rose sharply ', {text: 'this year', caps: 'all'}, ' while the coastal stores led the growth and the online desk that opened in March now takes one order in five.']},
-  {title: 'A list with two settings', blocks: [{items: ['North grew twelve percent', 'South grew nine percent', 'Online grew by a fifth'], caps: 'small', fontWeight: 600}]},
+  {title: 'A list with two settings', blocks: [{list: ['North grew twelve percent', 'South grew nine percent', 'Online grew by a fifth'], caps: 'small', fontWeight: 600}]},
   ...cases.map(spec => ({title: `${spec.name}, tight`, blocks: [block(spec, spec.tight)]})),
 ];
 const deck = {name: 'Native body type settings', language: 'en-US', design: {theme: 'studio', background: 'light1'}, slides};
@@ -44,7 +44,7 @@ const tightAt = cases.length + 4;
 const shapesOf = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape);
 const slideXml = (entries, index) => strFromU8(entries[`ppt/slides/slide${index + 1}.xml`]);
 const nativeBodies = (entries, index) => shapesOf(slideXml(entries, index)).filter(shape => /name="OPF native body /.test(shape));
-const lineBoxes = (entries, index) => shapesOf(slideXml(entries, index)).filter(shape => /name="OPF (?:text|list) slides\.\d+\.(?:blocks\.\d+\.)?(?:text|items)/.test(shape));
+const lineBoxes = (entries, index) => shapesOf(slideXml(entries, index)).filter(shape => /name="OPF (?:text|list) slides\.\d+\.(?:blocks\.\d+\.)?(?:text|list)/.test(shape));
 const runProps = shape => [...shape.matchAll(/<a:r>\s*<a:rPr\b([^>]*)>([\s\S]*?)<\/a:rPr>\s*<a:t>([^<]*)<\/a:t>/g)].map(([, attributes, inner, text]) =>
   ({attributes, text, size: Number(/\bsz="(\d+)"/.exec(attributes)?.[1]), face: /<a:latin typeface="([^"]*)"/.exec(inner)?.[1],
     bold: /\bb="1"/.test(attributes), cap: /\bcap="(\w+)"/.exec(attributes)?.[1], spc: /\bspc="(-?\d+)"/.exec(attributes)?.[1]}));

@@ -478,7 +478,7 @@ components:
         OPF v1 document. See https://openpresentation.org/schema/opf/v1 for the canonical schema.
         This is a loose property sketch for API tooling, not a full mirror of the schema — deck identity
         lives in `name` (there is no `meta` wrapper and no root `title`); slide content is authored via
-        content-kind fields (`text`, `items`, `bullets`, `image`, `chart`, `table`, `code`, `metric`,
+        content-kind fields (`text`, `list`, `bullets`, `image`, `chart`, `table`, `code`, `metric`,
         `quote`, `timeline`, `blocks`) or promoted region keys, not a generic `elements` array.
       additionalProperties: true
       required: [slides]

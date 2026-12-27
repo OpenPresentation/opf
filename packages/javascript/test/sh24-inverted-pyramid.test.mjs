@@ -37,7 +37,7 @@ test('the inverted pyramid is one arrangement value; 0.34 pyramidDirection fails
 test('composition preserves top-to-bottom source paths without shrinking or enabling unmeasured SmartArt',()=>{
   const items=['Possibilities','Qualified options','Shortlist','Decision'];
   for(const blocks of [false,true]){
-    const slide={title:'From options to a decision',...(blocks?{blocks:items.map(text=>({items:[text]}))}:{items})};
+    const slide={title:'From options to a decision',...(blocks?{blocks:items.map(text=>({list:[text]}))}:{list: items})};
     const result=composeSlide(slide,{layout:record});
     const a=result.arrangements?.[0];assert.ok(a);assert.equal(a.kind,'inverted-pyramid');assert.equal('pyramidDirection' in a,false);
     assert.deepEqual(a.nodes.map(n=>n.index),[0,1,2,3]);

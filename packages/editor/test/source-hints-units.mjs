@@ -17,22 +17,22 @@ const states = (shape) => Object.fromEntries(shape.rows.map((row) => [row.key, r
   assert.equal(shape.kind, 'slide');
   assert.equal(shape.title, 'slide · layout "pillars"');
   assert.equal(shape.aside, 'slide 1 of 1');
-  assert.deepEqual(shape.rows.map((row) => row.key), ['title', 'items', 'notes']);
-  assert.deepEqual(states(shape), { title: 'set', items: 'next', notes: 'optional' });
-  assert.equal(shape.next, 'items');
-  assert.equal(shape.sentence, 'Slide with layout pillars: title set, items next, notes optional');
+  assert.deepEqual(shape.rows.map((row) => row.key), ['title', 'list', 'notes']);
+  assert.deepEqual(states(shape), { title: 'set', list: 'next', notes: 'optional' });
+  assert.equal(shape.next, 'list');
+  assert.equal(shape.sentence, 'Slide with layout pillars: title set, list next, notes optional');
   assert.equal(shape.rows[0].description, 'Slide title');
   assert.match(shape.rows[1].description, /^The body \(text, list, metric, image, group\)$|^The body \(text, list, metric, image or group\)$/);
   assert.deepEqual(shape.path, ['slides', 0]);
   assert.equal(shape.atMember, true);
 }
 // Everything the layout wants is there: nothing is next.
-assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a","items":["x"],|}]}').next, undefined);
-assert.deepEqual(states(at('json', '{"slides":[{"layout":"pillars","title":"a","items":["x"],|}]}')), { title: 'set', items: 'set', notes: 'optional' });
+assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a","list":["x"],|}]}').next, undefined);
+assert.deepEqual(states(at('json', '{"slides":[{"layout":"pillars","title":"a","list":["x"],|}]}')), { title: 'set', list: 'set', notes: 'optional' });
 // A block pinned to a region counts as that region being set.
 {
   const shape = at('json', '{"slides":[{"layout":"two-column","title":"a","blocks":[{"region":"first","type":"text","text":"x"}],|}]}');
-  assert.deepEqual(shape.rows.map((row) => [row.key, row.state]), [['title', 'set'], ['items', 'set'], ['text', 'next'], ['notes', 'optional']]);
+  assert.deepEqual(shape.rows.map((row) => [row.key, row.state]), [['title', 'set'], ['list', 'set'], ['text', 'next'], ['notes', 'optional']]);
   assert.match(shape.rows[1].description, /^The first \(text, list, quote/);
   assert.match(shape.rows[2].description, /^The second \(/);
 }
@@ -41,8 +41,8 @@ assert.deepEqual(at('json', '{"slides":[{"layout":"cover",|}]}').rows.map((row) 
 // The second slide of three.
 assert.equal(at('json', '{"slides":[{"title":"a"},{"layout":"agenda",|},{"title":"c"}]}').aside, 'slide 2 of 3');
 // Nothing needs the text to be valid: an object that is not closed, a comma after the last member.
-assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a",|').next, 'items');
-assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a",|},]}').next, 'items');
+assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a",|').next, 'list');
+assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a",|},]}').next, 'list');
 
 // A slide without a layout: its common fields; an unknown layout is named.
 {
@@ -75,12 +75,12 @@ assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a",|},]}').next
   assert.deepEqual(deck.rows[0] && [deck.rows[0].key, deck.rows[0].state], ['slides', 'set'], 'the deck: slides is its one required field');
 }
 // The innermost object decides, a list or a value does not: the slide for a caret in its list; no hint where the schema has no shape.
-assert.equal(at('json', '{"slides":[{"layout":"pillars","items":["a",|]}]}').title, 'slide · layout "pillars"');
+assert.equal(at('json', '{"slides":[{"layout":"pillars","list":["a",|]}]}').title, 'slide · layout "pillars"');
 assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a|"}]}').kind, 'slide');
 assert.equal(at('json', '{"slides":[{"title":"a","extensions":{|}}]}'), null, 'extensions has no shape');
 assert.equal(at('json', '{"slides":[{"title":"a","extensions":{"x":1,|}}]}'), null);
 assert.equal(shapeAt('json', '', 0, { catalogs }), null, 'an empty text');
-assert.equal(at('json', '{"slides":[{"layout":"pillars","items":["a",|]}]}').atMember, false, 'inside a list: not between the members of the slide');
+assert.equal(at('json', '{"slides":[{"layout":"pillars","list":["a",|]}]}').atMember, false, 'inside a list: not between the members of the slide');
 assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a|"}]}').atMember, false, 'inside a value');
 assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a"|}]}').atMember, false, 'right after a value is still the value');
 
@@ -88,11 +88,11 @@ assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a"|}]}').atMemb
 {
   const shape = at('yaml', 'slides:\n  - layout: pillars\n    title: a\n    |\n');
   assert.equal(shape.title, 'slide · layout "pillars"');
-  assert.deepEqual(states(shape), { title: 'set', items: 'next', notes: 'optional' });
+  assert.deepEqual(states(shape), { title: 'set', list: 'next', notes: 'optional' });
   assert.equal(shape.atMember, true);
   assert.deepEqual(states(at('yaml', 'organization:\n  id: acme\n  |\n')).name, 'next');
   assert.equal(at('yaml', 'slides:\n  - |\n').kind, 'slide', 'a dash with nothing yet is a new slide');
-  assert.equal(at('yaml', 'slides:\n  - {layout: pillars, title: a|}\n').next, 'items');
+  assert.equal(at('yaml', 'slides:\n  - {layout: pillars, title: a|}\n').next, 'list');
   assert.equal(at('yaml', 'slides:\n  - title: Hello|\n').atMember, false);
 }
 
@@ -102,17 +102,17 @@ assert.equal(at('json', '{"slides":[{"layout":"pillars","title":"a"|}]}').atMemb
   const shape = at('md', md);
   assert.equal(shape.title, 'slide · layout "pillars"');
   assert.equal(shape.aside, 'slide 2 of 2');
-  assert.deepEqual(states(shape), { title: 'set', items: 'next', notes: 'optional' });
+  assert.deepEqual(states(shape), { title: 'set', list: 'next', notes: 'optional' });
   assert.equal(shape.where, 'body');
   assert.equal(shape.atMember, false, 'the prose of a slide: no automatic hint');
   assert.match(shape.rows[0].description, /# Title/, 'Markdown rows say how the field is written');
-  assert.equal(states(at('md', '# A\n\n<!-- slide: layout=pillars -->\n\n- one\n|')).items, 'set');
+  assert.equal(states(at('md', '# A\n\n<!-- slide: layout=pillars -->\n\n- one\n|')).list, 'set');
   assert.equal(at('md', '# A\n\n---\n\n|# B').aside, 'slide 2 of 2', 'after a separator: the next slide');
   assert.equal(at('md', '# A\n|\n\n---\n\n# B').aside, 'slide 1 of 2');
   assert.deepEqual(states(at('md', '---\norganization:\n  id: a\n  |\n---\n# A')).name, 'next');
   const fence = at('md', '<!-- slide: layout=agenda -->\n# A\n\n```opf-slide\nnotes: n\n|\n```\n');
   assert.equal(fence.title, 'slide · layout "agenda"');
-  assert.deepEqual(states(fence), { title: 'set', 'items / text': 'next', notes: 'set' });
+  assert.deepEqual(states(fence), { title: 'set', 'list / text': 'next', notes: 'set' });
   assert.equal(fence.atMember, true);
   assert.equal(shapeAt('md', '---\nname: x\n---\n# A', 3, { catalogs }), null, 'the line of the front matter fence has no shape');
 }

@@ -10,7 +10,7 @@
     {
       "section": "Market",
       "title": "Market Context",
-      "items": [
+      "list": [
         "Demand moved upmarket",
         "Procurement cycles shortened",
         "Governance became a purchase requirement"
@@ -33,7 +33,7 @@
     {
       "section": "Plan",
       "title": "Next Steps",
-      "items": [
+      "list": [
         "Standardize intake",
         "Publish escalation rules",
         "Review adoption weekly"

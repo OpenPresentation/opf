@@ -32,8 +32,8 @@ function photo(id, cut = 'landscape') {
   return { image: { src: dataUris.get(id), alt: record.alt }, focus: record.focal[cut] };
 }
 
-// One list entry with its explanation as the two roles of one entry (`items: [{ text, description }]`), not two lines of one string.
-const entry = (text, description, extra = {}) => ({ items: [{ text, description, ...extra }] });
+// One list entry with its explanation as the two roles of one entry (`list: [{ text, description }]`), not two lines of one string.
+const entry = (text, description, extra = {}) => ({ list: [{ text, description, ...extra }] });
 // A heading over a sentence under an icon, as one group.
 const group = (icon, heading, body) => ({ icon, blocks: [{ text: heading }, { text: body }] });
 const metric = (value, label, description, extra = {}) => ({ metric: { value, label, ...(description ? { description } : {}), ...extra } });
@@ -83,12 +83,12 @@ const SLIDES = {
   }),
   agenda: () => ({
     title: 'This evening at the boat shed',
-    blocks: [{ region: 'body', items: ['The season in numbers', 'What the January storms cost', 'Three repairs for 2027', 'How to adopt a kilometer'] }],
+    blocks: [{ region: 'body', list: ['The season in numbers', 'What the January storms cost', 'Three repairs for 2027', 'How to adopt a kilometer'] }],
   }),
   'agenda-beside': () => ({
     title: 'This evening',
     blocks: [
-      { region: 'body', items: ['The season in numbers', 'What the January storms cost', 'Three repairs for 2027', 'How to adopt a kilometer'] },
+      { region: 'body', list: ['The season in numbers', 'What the January storms cost', 'Three repairs for 2027', 'How to adopt a kilometer'] },
       { region: 'media', ...photo('wharf-shed', 'portrait') },
     ],
   }),
@@ -109,7 +109,7 @@ const SLIDES = {
   }),
   list: () => ({
     title: 'What a warden checks each month',
-    blocks: [{ region: 'body', items: [
+    blocks: [{ region: 'body', list: [
       { text: 'Waymarks', description: 'Posts standing, arrows readable.', icon: 'lucide:signpost' },
       { text: 'Gates and stiles', description: 'Latches close; steps hold.', icon: 'lucide:fence' },
       { text: 'The tread', description: 'Water runs off, not down.', icon: 'lucide:footprints' },
@@ -119,7 +119,7 @@ const SLIDES = {
   'list-beside': () => ({
     title: 'What walkers told us',
     subtitle: 'From 618 cards left at the gates.',
-    blocks: [{ region: 'body', items: [
+    blocks: [{ region: 'body', list: [
       { text: 'Mark the tide times', description: 'Two fords close at high water.' },
       { text: 'Keep the old stiles', description: 'Make them safe, not new.' },
       { text: 'More benches facing the sea', description: 'Above all on the Tern Head climb.' },
@@ -167,9 +167,9 @@ const SLIDES = {
   process: () => ({
     title: 'How a repair gets done',
     blocks: [
-      { region: 'body', ...entry('Report', 'A warden files what they saw, with a photograph.', { start: 1 }), numbering: 'arabic' },
-      { region: 'body', ...entry('Survey', 'The path manager walks out and costs the job.', { start: 2 }), numbering: 'arabic' },
-      { region: 'body', ...entry('Working party', 'Six volunteers and a dry Saturday.', { start: 3 }), numbering: 'arabic' },
+      { region: 'body', ...entry('Report', 'A warden files what they saw, with a photograph.', { start: 1 }), numbering: 'numbers' },
+      { region: 'body', ...entry('Survey', 'The path manager walks out and costs the job.', { start: 2 }), numbering: 'numbers' },
+      { region: 'body', ...entry('Working party', 'Six volunteers and a dry Saturday.', { start: 3 }), numbering: 'numbers' },
     ],
   }),
   timeline: () => ({
@@ -194,39 +194,39 @@ const SLIDES = {
   }),
   pyramid: () => ({
     title: 'What an open path rests on',
-    blocks: [{ region: 'body', items: ['An open path', 'Seven repairs', '212 reports', 'A warden on every section'] }],
+    blocks: [{ region: 'body', list: ['An open path', 'Seven repairs', '212 reports', 'A warden on every section'] }],
   }),
   'inverted-pyramid': () => ({
     title: 'From every report to this year\'s repairs',
-    blocks: [{ region: 'body', items: ['212 reports', '64 surveyed', '19 costed', '7 repaired'] }],
+    blocks: [{ region: 'body', list: ['212 reports', '64 surveyed', '19 costed', '7 repaired'] }],
   }),
   matrix: () => ({
     title: 'Which repairs come first',
-    blocks: [{ region: 'body', items: ['Unsafe and busy', 'Unsafe and quiet', 'Worn and busy', 'Worn and quiet'] }],
+    blocks: [{ region: 'body', list: ['Unsafe and busy', 'Unsafe and quiet', 'Worn and busy', 'Worn and quiet'] }],
   }),
   cycle: () => ({
     title: 'A warden\'s month',
-    blocks: [{ region: 'body', items: ['Walk', 'Report', 'Repair', 'Check'] }],
+    blocks: [{ region: 'body', list: ['Walk', 'Report', 'Repair', 'Check'] }],
   }),
   chevrons: () => ({
     title: 'From a report to a reopened path',
-    blocks: [{ region: 'body', items: ['Report', 'Survey', 'Repair', 'Reopen'] }],
+    blocks: [{ region: 'body', list: ['Report', 'Survey', 'Repair', 'Reopen'] }],
   }),
   'vertical-process': () => ({
     title: 'How a new warden starts',
-    blocks: [{ region: 'body', items: ['Walk it twice with a guide', 'Take on the section', 'File a first report'] }],
+    blocks: [{ region: 'body', list: ['Walk it twice with a guide', 'Take on the section', 'File a first report'] }],
   }),
   'org-chart': () => ({
     title: 'Who looks after what',
-    blocks: [{ region: 'body', items: [{ text: 'Path manager', level: 0 }, { text: 'North wardens', level: 1 }, { text: 'South wardens', level: 1 }, { text: 'Working parties', level: 1 }] }],
+    blocks: [{ region: 'body', list: [{ text: 'Path manager', level: 0 }, { text: 'North wardens', level: 1 }, { text: 'South wardens', level: 1 }, { text: 'Working parties', level: 1 }] }],
   }),
   hierarchy: () => ({
     title: 'The path in sections',
-    blocks: [{ region: 'body', items: [{ text: 'Brindle Coast Path', level: 0 }, { text: 'North', level: 1 }, { text: 'Harl dunes', level: 2 }, { text: 'Scar Cove', level: 2 }, { text: 'South', level: 1 }] }],
+    blocks: [{ region: 'body', list: [{ text: 'Brindle Coast Path', level: 0 }, { text: 'North', level: 1 }, { text: 'Harl dunes', level: 2 }, { text: 'Scar Cove', level: 2 }, { text: 'South', level: 1 }] }],
   }),
   venn: () => ({
     title: 'Where a repair is worth a Saturday',
-    blocks: [{ region: 'body', items: ['Busy', 'Unsafe', 'Fixable by hand'] }],
+    blocks: [{ region: 'body', list: ['Busy', 'Unsafe', 'Fixable by hand'] }],
   }),
   metrics: () => ({
     title: 'The 2026 season in three measures',
@@ -345,7 +345,7 @@ const SLIDES = {
     title: 'One storm closed four sections',
     blocks: [
       { region: 'lead', ...metric('11', 'to reopen all four', undefined, { unit: 'days' }) },
-      { region: 'body', items: [
+      { region: 'body', list: [
         { text: 'Sixty fallen trees cleared', icon: 'lucide:axe' },
         { text: 'Two stiles rebuilt', icon: 'lucide:hammer' },
         { text: 'Forty volunteers, three weekends', icon: 'lucide:users' },

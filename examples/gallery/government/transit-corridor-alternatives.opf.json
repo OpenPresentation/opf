@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Last quarter",
               "description": "What the numbers say."
@@ -135,7 +135,7 @@
       "title": "What the plan rests on",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Shared data",
               "description": "One definition for every measure.",
@@ -144,7 +144,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Trained teams",
               "description": "Two people per role, everywhere.",
@@ -153,7 +153,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Clear guardrails",
               "description": "Limits agreed before the rollout starts.",
@@ -184,7 +184,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Collect the number",
             "Review it together",
             "Agree one change",

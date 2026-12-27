@@ -14,7 +14,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The year in the roastery",
             "What customers asked for",
             "The new shop on Mill Lane"
@@ -30,7 +30,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The year in the roastery",
             "What customers asked for",
             "The new shop on Mill Lane"
@@ -56,7 +56,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The year in the roastery",
             "What customers asked for",
             "Prices and costs",

@@ -166,8 +166,8 @@ async function withSmartArt(frames) {
   ]);
   assert.equal(validate(imported).valid, true, JSON.stringify(validate(imported).errors?.slice(0, 3)));
   const [pyramid, list, process, hierarchy, venn, radial, chevrons, empty] = imported.slides;
-  const blocks = slide => slide.blocks ?? (slide.items ? [{items: slide.items}] : []);
-  const listOf = slide => blocks(slide).find(block => block.items)?.items;
+  const blocks = slide => slide.blocks ?? (slide.list ? [{list: slide.list}] : []);
+  const listOf = slide => blocks(slide).find(block => block.list)?.list;
   assert.equal(pyramid.layout, 'default:pyramid');
   assert.deepEqual(listOf(pyramid), ['Leads', 'Prospects', 'Customers']);
   assert.equal(list.layout, 'default:list');
@@ -220,12 +220,12 @@ async function withSmartArt(frames) {
   }
   const form = slide => {
     const blocks = slide.blocks ?? [];
-    return blocks.find(block => block.diagram) ? `diagram:${blocks.find(block => block.diagram).diagram.source.split('\n')[0]}` : blocks.find(block => block.items) ? `list:${slide.layout}` : slide.shapes ? `shapes:${slide.shapes.length}` : 'none';
+    return blocks.find(block => block.diagram) ? `diagram:${blocks.find(block => block.diagram).diagram.source.split('\n')[0]}` : blocks.find(block => block.list) ? `list:${slide.layout}` : slide.shapes ? `shapes:${slide.shapes.length}` : 'none';
   };
   assert.deepEqual(imported.slides.map(form), ['list:default:pyramid', 'list:default:inverted-pyramid', 'list:default:matrix', 'list:default:cycle', 'list:default:cycle', 'list:default:chevrons',
     'list:default:process', 'list:default:vertical-process', 'list:default:process', 'list:default:list', 'list:default:list', 'list:default:venn', `shapes:${imported.slides[12].shapes.length}`,
     'diagram:flowchart TD', 'list:default:hierarchy', 'diagram:flowchart LR', 'diagram:flowchart TD']);
-  const items = index => imported.slides[index].blocks.find(block => block.items).items;
+  const items = index => imported.slides[index].blocks.find(block => block.list).list;
   assert.deepEqual(items(0)[0], [{text: 'Vision', bold: true}], 'a bold run');
   assert.deepEqual(items(1), ['Leads', 'Prospects', 'Customers'], 'an inverted pyramid retains its widest-first authored order on the downward layout');
   assert.match(diagnostics.find(item => item.layout === 'pyramid3').message, /inverted pyramid/);

@@ -136,10 +136,10 @@ describe("LH-106 numerals: what the engines generate", () => {
     assert.deepEqual(cells(undefined), ["7", "1,000.00", "1234567.891", "2.50"]);
     // A list marker is PowerPoint's auto-number, whose digits PowerPoint picks from the paragraph: Latin in every language. A step badge
     // or numeral drawn as text takes the language's digits.
-    assert.deepEqual(listNumbers(["a", "b"], "arabic").map((number) => number.text), ["1.", "2."]);
-    for (const suffix of ["period", "paren", "paren-both"]) assert.equal(formatListNumber(12, "arabic", suffix), suffix === "period" ? "12." : suffix === "paren" ? "12)" : "(12)");
-    assert.equal(listNumberLabel({ value: 12, style: "arabic" }, "ar-SA"), "١٢");
-    assert.equal(listNumberLabel({ value: 12, style: "arabic" }, "fa-IR"), "۱۲");
+    assert.deepEqual(listNumbers(["a", "b"], "numbers").map((number) => number.text), ["1.", "2."]);
+    for (const suffix of ["period", "paren", "paren-both"]) assert.equal(formatListNumber(12, "numbers", suffix), suffix === "period" ? "12." : suffix === "paren" ? "12)" : "(12)");
+    assert.equal(listNumberLabel({ value: 12, style: "numbers" }, "ar-SA"), "١٢");
+    assert.equal(listNumberLabel({ value: 12, style: "numbers" }, "fa-IR"), "۱۲");
     // Slide tokens export as (or beside) PowerPoint's live slide-number field, which PowerPoint draws in Latin digits.
     assert.equal(resolveSlideVariables({ title: "{{slide.number}} / {{deck.slideCount}}", language: "ar-SA" }, { slideNumber: 3, slideCount: 12 }).title, "3 / 12");
     assert.equal(resolveSlideVariables({ title: "{{slide.number}}" }, { slideNumber: 3, presentation: { language: "fa-IR" } }).title, "3");

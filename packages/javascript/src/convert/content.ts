@@ -91,13 +91,13 @@ export interface ConvertOptions extends TableOptions {
 }
 
 export interface ContentInfo {
-  /** The content field (`items` and `bullets` are both "list"; a group holds `blocks`). */
+  /** The content field (`list` and `bullets` are both "list"; a group holds `blocks`). */
   key: string;
   kind: ContentKind;
   content: Json;
 }
 
-const KIND_OF_KEY: Record<string, ContentKind> = { items: "list", bullets: "list", blocks: "group" };
+const KIND_OF_KEY: Record<string, ContentKind> = { list: "list", bullets: "list", blocks: "group" };
 const TYPE_OF_KIND: Partial<Record<ContentKind, string>> = { text: "text", list: "list", quote: "quote", metric: "metric", code: "code", timeline: "timeline", chart: "chart", table: "table", metrics: "group" };
 
 /**
@@ -214,7 +214,7 @@ function fromLines(kind: ContentKind, lines: Run[][], options: ConvertOptions, l
       if (parsed.some((entry) => entry.numbered)) loss.note("list numbering");
       const levels = levelsFromIndents(parsed.map((entry) => entry.indent));
       return {
-        key: "items",
+        key: "list",
         value: parsed.map((entry, index) => {
           const value = lineValue(entry.line);
           return levels[index] ? { text: value, level: levels[index] } : value;
@@ -294,7 +294,7 @@ function timelineToList(timeline: Json, loss: Loss): Field {
   if (events.some((event) => event.status)) loss.note("timeline event status");
   if (events.some((event) => event.duration !== undefined)) loss.note("timeline event duration");
   return {
-    key: "items",
+    key: "list",
     value: events.map((event) => {
       const text = event.when ? `${event.when}: ${event.what}` : event.what;
       return event.description ? { text, description: event.description } : text;
@@ -366,7 +366,7 @@ function convertField(from: ContentKind, to: ContentKind, content: Json, options
       case "chart":
         return tableToChart(content);
       case "list":
-        return { key: "items", value: tableToList(content, loss) };
+        return { key: "list", value: tableToList(content, loss) };
       case "timeline":
         return { key: "timeline", value: tableToTimeline(content, options, loss) };
       case "text":

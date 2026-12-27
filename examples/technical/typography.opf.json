@@ -27,7 +27,7 @@
           "paragraphSpacing": 0.6
         },
         {
-          "items": ["Garden wing", "Courtyard", "Street side"],
+          "list": ["Garden wing", "Courtyard", "Street side"],
           "caps": "small",
           "letterSpacing": 0.08,
           "fontWeight": 600

@@ -13,7 +13,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Close the audit gaps",
             "Pilot with two teams",
             "Report every week"
@@ -21,7 +21,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             "Hire two engineers",
             "Ship the mobile beta",
             "Retire the old portal"
@@ -29,7 +29,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             "Agree the budget",
             "Name the owners",
             "Review in March"

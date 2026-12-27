@@ -1,6 +1,6 @@
 /**
  * Keys an author or an assistant writes because they sound right, and where OPF keeps that content instead: `list` on a slide is
- * `items`, a metric's `value` goes inside `metric`, a layout region's name is a block's `region`. They were never OPF keys, so they are
+ * `list`, a metric's `value` goes inside `metric`, a layout region's name is a block's `region`. They were never OPF keys, so they are
  * neither renames (renamed-keys.ts) nor typos (a near name): without this the finding could only say "review it".
  *
  * The finding says where the content goes and, where the move is unambiguous, offers a fix that keeps every authored value. The fixes
@@ -14,8 +14,8 @@ export interface GuessedKeyRepair {
   fixes: FindingFix[];
 }
 
-/** Names of a slide's list, all of them `items`. */
-const LIST_KEYS = new Set(["list", "listItems", "bulletPoints", "bulletList", "points"]);
+/** Names of a slide's list, all of them `list`. */
+const LIST_KEYS = new Set(["listItems", "bulletPoints", "bulletList", "points"]);
 /** Names of the speaker notes. */
 const NOTES_KEYS = new Set(["speakerNotes", "speaker_notes", "presenterNotes"]);
 /** Names of a slide's body: those that are region names of the default layouts keep the name as the block's `region`. */
@@ -27,7 +27,7 @@ const SLIDE_DESIGN_KEYS = new Set(["background", "variant"]);
 /** The fields of a metric, written on the block instead of inside `metric`. */
 const METRIC_KEYS = ["value", "unit", "label", "description", "delta", "trend", "sentiment", "format"];
 /** A slide's own payload: a slide holds one payload or a list of blocks, so with one of these there is no single move into `blocks`. */
-const PAYLOAD_KEYS = ["text", "items", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram"];
+const PAYLOAD_KEYS = ["text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram"];
 
 const fix = (id: string, title: string, operations: JsonPatchOperation[]): FindingFix[] => [{ id, title, kind: "patch", safe: false, patch: operations }];
 const move = (parent: readonly string[], from: string, ...to: string[]): JsonPatchOperation => ({ op: "move", from: pointerOf([...parent, from]), path: pointerOf([...parent, ...to]) });
@@ -42,7 +42,7 @@ function blocksOf(value: unknown, region: string | undefined): Record<string, un
   if (typeof value === "string") return [{ ...pin, text: value }];
   if (isRecord(value)) return [{ ...pin, ...value }];
   if (!Array.isArray(value) || value.length === 0) return undefined;
-  if (value.every((entry) => typeof entry === "string")) return [{ ...pin, items: value }];
+  if (value.every((entry) => typeof entry === "string")) return [{ ...pin, list: value }];
   return value.every(isRecord) ? value.map((entry) => ({ ...pin, ...(entry as Record<string, unknown>) })) : undefined;
 }
 
@@ -52,7 +52,7 @@ function contentRepair(slide: Record<string, unknown>, at: readonly string[], ke
   const region = regionOf(key);
   const help = region
     ? `Put this content in the slide's "blocks" and name the region on the block: "blocks": [{ "region": ${JSON.stringify(region)}, ... }].`
-    : `Put this content in the slide's "blocks", a list with one entry for each text, list, chart, picture or metric. A slide with one thing on it can hold it directly, as "text", "items", "chart", "table", "image" or "metric".`;
+    : `Put this content in the slide's "blocks", a list with one entry for each text, list, chart, picture or metric. A slide with one thing on it can hold it directly, as "text", "list", "chart", "table", "image" or "metric".`;
   // Every guessed content key of the slide moves together, in source order: one move alone would leave the others as errors.
   const keys = Object.keys(slide).filter((name) => CONTENT_KEYS.has(name));
   const moved = keys.map((name) => blocksOf(slide[name], regionOf(name)));
@@ -121,7 +121,7 @@ export function guessedKeyRepair(finding: Finding, document: unknown): GuessedKe
     return DECK_DESIGN_KEYS.has(key) ? designRepair(owner, at, key) : undefined;
   }
   if (at.length === 2 && at[0] === "slides") {
-    if (LIST_KEYS.has(key)) return renameRepair(owner, at, key, "items", `Write "items" for a list on a slide: "items": ["First point", "Second point"].`, Array.isArray(owner[key]));
+    if (LIST_KEYS.has(key)) return renameRepair(owner, at, key, "list", `Write "list" for a list on a slide: "list": ["First point", "Second point"].`, Array.isArray(owner[key]));
     if (NOTES_KEYS.has(key)) return renameRepair(owner, at, key, "notes", `Write "notes" for a slide's speaker notes.`, typeof owner[key] === "string");
     if (SLIDE_DESIGN_KEYS.has(key)) return designRepair(owner, at, key);
     if (key === "arrange") return arrangeRepair(owner, at);
@@ -129,7 +129,7 @@ export function guessedKeyRepair(finding: Finding, document: unknown): GuessedKe
     return CONTENT_KEYS.has(key) ? contentRepair(owner, at, key) : undefined;
   }
   if (!isBlock(at)) return undefined;
-  if (LIST_KEYS.has(key)) return renameRepair(owner, at, key, "items", `Write "items" for a block's list: "items": ["First point", "Second point"].`, Array.isArray(owner[key]));
+  if (LIST_KEYS.has(key)) return renameRepair(owner, at, key, "list", `Write "list" for a block's list: "list": ["First point", "Second point"].`, Array.isArray(owner[key]));
   if (key === "arrange") return arrangeRepair(owner, at);
   // Only a block of the slide itself goes in a region; a block inside a group takes its place there.
   if (key === "position" && at.length === 4) return renameRepair(owner, at, key, "region", `Write "region" for where a block goes on the slide: a cell such as "end" or "top:start", or a region of the slide's layout.`, typeof owner[key] === "string");

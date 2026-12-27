@@ -39,7 +39,7 @@
       "id": "decision",
       "section": "Start",
       "title": "What this deck must prove",
-      "items": [
+      "list": [
         "JSON authoring in a fresh Node 24 project",
         "validate and lint without a model call",
         "offline Roboto faces from the renderer font pack",
@@ -53,7 +53,7 @@
       "id": "overflow",
       "section": "Pagination",
       "title": "Pagination keeps authored items",
-      "items": [
+      "list": [
         "Pin the coordinated published versions from the compatibility matrix.",
         "Do not import sibling checkouts or unpublished dist folders.",
         "Preserve authored text, whitespace, formatting and reading order.",

@@ -14,7 +14,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Sort",
             "Roast",
             "Rest",
@@ -30,44 +30,44 @@
       "title": "From green coffee to the shelf",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "Pick out stones and broken beans.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Roast",
               "description": "Twelve minutes, by ear and by eye.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Rest",
               "description": "Two days, so the gas escapes.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Bag",
               "description": "Dated by hand, sold within a month.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ],
       "notes": "Treatment 2 of 3: numbered steps on a line, each with one line of detail (process)."
@@ -79,7 +79,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Sort the green coffee",
             "Roast for twelve minutes",
             "Rest for two days",

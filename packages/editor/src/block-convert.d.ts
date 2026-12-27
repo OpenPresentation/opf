@@ -16,7 +16,7 @@ export interface BlockContent {
   owner: Record<string, unknown>;
   /** The content field: text, items, bullets, chart, table, and so on. */
   key: string;
-  /** The content kind (`items` and `bullets` are both "list"). */
+  /** The content kind (`list` and `bullets` are both "list"). */
   kind: BlockKind;
   content: unknown;
 }

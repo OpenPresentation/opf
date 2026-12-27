@@ -83,8 +83,8 @@ export const jsonInsert = [
   ['J-INS-017e', 'R-CMP-14', 'Escape on the value list leaves the key accept as its own step', 'json', '{\n  "slides": [],\n  "design": {\n    |\n  }\n}', [T('"alig'), K('Tab'), K('Escape'), T('x')], { undo: [2, '{\n  "slides": [],\n  "design": {\n    "alig|"\n  }\n}'] }],
   ['J-INS-018', 'R-CMP-13', 'a key in the middle of the document replaces the token only', 'json', '{\n  "slides": [],\n  "te|": 1\n}', [K('Control+Space'), T('mpl'), K('Enter')], { has: '"template": 1' }],
   ['J-INS-019', 'R-CMP-12', 'accepting works with a following property on the line', 'json', '{\n  "slides": [], |"name": "x"\n}', [T('"desi'), K('Tab')], { has: '"design": ' }],
-  ['J-INS-020', 'R-CMP-12', 'Enter after a string in a list adds an item (kept behavior)', 'json', '{\n  "slides": [{"items": [\n    "One|"\n  ]}]\n}', [K('Enter')], { text: '{\n  "slides": [{"items": [\n    "One",\n    "|"\n  ]}]\n}' }],
-  ['J-INS-021', 'R-CMP-12', 'the new item is filled by typing', 'json', '{\n  "slides": [{"items": [\n    "One|"\n  ]}]\n}', [K('Enter'), T('Two')], { deck: { '/slides/0/items/1': 'Two' } }],
+  ['J-INS-020', 'R-CMP-12', 'Enter after a string in a list adds an item (kept behavior)', 'json', '{\n  "slides": [{"list": [\n    "One|"\n  ]}]\n}', [K('Enter')], { text: '{\n  "slides": [{"list": [\n    "One",\n    "|"\n  ]}]\n}' }],
+  ['J-INS-021', 'R-CMP-12', 'the new item is filled by typing', 'json', '{\n  "slides": [{"list": [\n    "One|"\n  ]}]\n}', [K('Enter'), T('Two')], { deck: { '/slides/0/list/1': 'Two' } }],
   ['J-INS-022', 'R-CMP-12', 'a key into an empty object has no comma', 'json', '{\n  "slides": [{|}]\n}', [T('"tit'), K('Tab')], { text: '{\n  "slides": [{"title": "|"}]\n}' }],
   ['J-INS-023', 'R-CMP-12', 'an object value after the colon writes {} with the caret inside', 'json', '{\n  "slides": [],\n  "design": |\n}', [K('Control+Space'), K('Enter')], { text: '{\n  "slides": [],\n  "design": {|}\n}' }],
   ['J-INS-024', 'R-CMP-12', 'a value template with required members after the colon', 'json', '{\n  "slides": [],\n  "organization": |\n}', [K('Control+Space'), K('Enter')], { text: '{\n  "slides": [],\n  "organization": {\n    "id": "|",\n    "name": ""\n  }\n}' }],
@@ -174,7 +174,7 @@ export const jsonValues = [
 // ---- 4.5 ranking, documentation -----------------------------------------------------------------------------------------------------------------
 export const jsonRank = [
   ['J-RNK-001', 'R-CMP-18', 'required members come first', 'json', '{\n  "slides": [],\n  "organization": {\n    |\n  }\n}', [T('"')], { popup: { first: 'id', has: ['name', 'legalName'] } }],
-  ['J-RNK-002', 'R-CMP-18', 'common slide keys precede the others', 'json', '{\n  "slides": [{\n    |\n  }]\n}', [T('"')], { popup: { first: 'title', has: ['subtitle', 'layout', 'items', 'text', 'notes'] } }],
+  ['J-RNK-002', 'R-CMP-18', 'common slide keys precede the others', 'json', '{\n  "slides": [{\n    |\n  }]\n}', [T('"')], { popup: { first: 'title', has: ['subtitle', 'layout', 'list', 'text', 'notes'] } }],
   ['J-RNK-003', 'R-CMP-18', 'a slide offers no cell keys (OPF 0.35: a block names its cell with region)', 'json', '{\n  "slides": [{\n    |\n  }]\n}', [T('"')], { popup: { not: ['top+middle:start+center', 'middle:center+end', 'start'], count: [10, 40] } }],
   ['J-RNK-005', 'R-CMP-18', 'title is first for a slide with a layout', 'json', '{\n  "slides": [{\n    "layout": "pillars",\n    |\n  }]\n}', [T('"')], { popup: { first: 'title' } }],
   ['J-RNK-006', 'R-CMP-18', 'keys already present are not offered', 'json', '{\n  "slides": [{\n    "title": "a",\n    |\n  }]\n}', [T('"')], { popup: { not: ['title'] } }],
@@ -184,13 +184,13 @@ export const jsonRank = [
 ];
 // Layout regions rank the slide keys (SPEC 4.4 item 2): the keys the layout's regions call for that are not set yet come first, after the required ones.
 export const jsonRegionRank = [
-  ['J-RNK-010', 'R-CMP-18', 'agenda: title and the keys of its body (items, text) come before the subtitle', 'json', '{\n  "slides": [{\n    "layout": "agenda",\n    |\n  }]\n}', [T('"')], { popup: { first: 'title', order: ['title', 'items', 'text', 'subtitle'] } }],
+  ['J-RNK-010', 'R-CMP-18', 'agenda: title and the keys of its body (list, text) come before the subtitle', 'json', '{\n  "slides": [{\n    "layout": "agenda",\n    |\n  }]\n}', [T('"')], { popup: { first: 'title', order: ['title', 'list', 'text', 'subtitle'] } }],
   ['J-RNK-011', 'R-CMP-18', 'cover: the media region calls for image and video', 'json', '{\n  "slides": [{\n    "layout": "cover",\n    |\n  }]\n}', [T('"')], { popup: { order: ['title', 'image', 'video', 'subtitle'] } }],
-  ['J-RNK-012', 'R-CMP-18', 'keys the layout calls for that are already set are not offered again', 'json', '{\n  "slides": [{\n    "layout": "agenda",\n    "title": "a",\n    |\n  }]\n}', [T('"')], { popup: { first: 'items', not: ['title', 'layout'] } }],
-  ['J-RNK-013', 'R-CMP-18', 'an unknown layout leaves the common order', 'json', '{\n  "slides": [{\n    "layout": "no-such-layout",\n    |\n  }]\n}', [T('"')], { popup: { order: ['title', 'subtitle', 'items'] } }],
+  ['J-RNK-012', 'R-CMP-18', 'keys the layout calls for that are already set are not offered again', 'json', '{\n  "slides": [{\n    "layout": "agenda",\n    "title": "a",\n    |\n  }]\n}', [T('"')], { popup: { first: 'list', not: ['title', 'layout'] } }],
+  ['J-RNK-013', 'R-CMP-18', 'an unknown layout leaves the common order', 'json', '{\n  "slides": [{\n    "layout": "no-such-layout",\n    |\n  }]\n}', [T('"')], { popup: { order: ['title', 'subtitle', 'list'] } }],
   ['J-RNK-014', 'R-CMP-18', 'a layout embedded in the document ranks its regions too', 'json', '{\n  "catalogs": {"custom": {"layouts": {"mine": {"name": "Mine", "regions": [{"name": "title"}, {"name": "quote", "accepts": ["quote"]}]}}}},\n  "slides": [{\n    "layout": "mine",\n    |\n  }]\n}', [T('"')], { popup: { order: ['title', 'quote', 'subtitle'] } }],
   ['J-RNK-015', 'R-CMP-18', 'the ranking is the same twice with a layout', 'json', '{\n  "slides": [{\n    "layout": "agenda",\n    |\n  }]\n}', [T('"'), ['snapshotPopup', 'a'], K('Escape'), K('Control+Space'), ['expectSamePopup', 'a']], {}],
-  ['J-RNK-016', 'R-CMP-18', 'no layout: the common order holds', 'json', '{\n  "slides": [{\n    |\n  }]\n}', [T('"')], { popup: { order: ['title', 'subtitle', 'layout', 'items'] } }],
+  ['J-RNK-016', 'R-CMP-18', 'no layout: the common order holds', 'json', '{\n  "slides": [{\n    |\n  }]\n}', [T('"')], { popup: { order: ['title', 'subtitle', 'layout', 'list'] } }],
   ['J-RNK-017', 'R-CMP-18', 'a prefix that matches ranks by the match, not by the layout', 'json', '{\n  "slides": [{\n    "layout": "agenda",\n    |\n  }]\n}', [T('"sub')], { popup: { first: 'subtitle' } }],
 ];
 
@@ -218,8 +218,8 @@ export const jsonDocs = [
 // ---- snippets ----------------------------------------------------------------------------------------------------------------------------------------
 const SLIDES = '{\n  "slides": [|]\n}';
 export const jsonSnippets = [
-  ['J-SNP-001', 'R-CMP-16', 'the slide snippet in slides', 'json', SLIDES, [T('slide'), K('Tab')], { text: '{\n  "slides": [{\n    "title": "⟦Slide title⟧",\n    "items": [\n      "First point"\n    ]\n  }]\n}' }],
-  ['J-SNP-002', 'R-CMP-16', 'Tab walks title then item, Tab again exits', 'json', SLIDES, [T('slide'), K('Tab'), T('Hello'), K('Tab'), T('A'), K('Tab')], { deck: { '/slides/0/title': 'Hello', '/slides/0/items/0': 'A' }, text: '{\n  "slides": [{\n    "title": "Hello",\n    "items": [\n      "A"\n    ]\n  }|]\n}' }],
+  ['J-SNP-001', 'R-CMP-16', 'the slide snippet in slides', 'json', SLIDES, [T('slide'), K('Tab')], { text: '{\n  "slides": [{\n    "title": "⟦Slide title⟧",\n    "list": [\n      "First point"\n    ]\n  }]\n}' }],
+  ['J-SNP-002', 'R-CMP-16', 'Tab walks title then item, Tab again exits', 'json', SLIDES, [T('slide'), K('Tab'), T('Hello'), K('Tab'), T('A'), K('Tab')], { deck: { '/slides/0/title': 'Hello', '/slides/0/list/0': 'A' }, text: '{\n  "slides": [{\n    "title": "Hello",\n    "list": [\n      "A"\n    ]\n  }|]\n}' }],
   ['J-SNP-003', 'R-CMP-16', 'Shift+Tab goes back a stop', 'json', SLIDES, [T('slide'), K('Tab'), K('Shift+Tab'), T('X')], { deck: { '/slides/0/title': 'X' } }],
   ['J-SNP-004', 'R-CMP-16', 'Escape leaves snippet mode', 'json', SLIDES, [T('slide'), K('Tab'), K('Escape'), K('Tab')], { popup: { open: 0 }, findings: { errors: 0 } }],
   ['J-SNP-005', 'R-CMP-16', 'the chart snippet opens the chart type list at its choice stop', 'json', SLIDES, [T('slide-chart'), K('Tab'), T('My chart'), K('Tab')], { popup: { open: 1, has: ['column', 'bar', 'line', 'pie'] } }],

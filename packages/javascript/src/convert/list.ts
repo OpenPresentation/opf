@@ -1,9 +1,9 @@
 // List editing that is not a content-type change: promote and demote items (nesting levels) and switch
-// between the `items` and `bullets` forms. Pure; the result is validated as OPF. Internal module.
+// between the `list` and `bullets` forms. Pure; the result is validated as OPF. Internal module.
 import { type ConversionReport, type Json, Loss, type Obj, assertValidOwner, clone, isRecord, plainOf, refuse, report } from "./shared.js";
 
-const listKey = (payload: Obj): "items" | "bullets" => {
-  const keys = (["items", "bullets"] as const).filter((key) => Array.isArray(payload?.[key]));
+const listKey = (payload: Obj): "list" | "bullets" => {
+  const keys = (["list", "bullets"] as const).filter((key) => Array.isArray(payload?.[key]));
   if (!isRecord(payload) || keys.length !== 1) throw refuse("Choose a payload that holds one list (items or bullets).");
   return keys[0]!;
 };
@@ -84,11 +84,11 @@ export interface ListFormChange extends ConversionReport {
   changed: boolean;
 }
 /**
- * Switch a list between the `items` form (ListItem: text, description, level) and the `bullets` form
+ * Switch a list between the `list` form (ListItem: text, description, level) and the `bullets` form
  * (BulletItem: text and level, which infers a text slide). Item descriptions have no place in bullets and are
  * reported as lost.
  */
-export function convertListForm(payload: unknown, to: "items" | "bullets"): ListFormChange {
+export function convertListForm(payload: unknown, to: "list" | "bullets"): ListFormChange {
   const key = listKey(payload as Obj);
   if (key === to) return { payload: clone(payload as Obj), changed: false, ...report([]) };
   const loss = new Loss();

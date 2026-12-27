@@ -20,7 +20,7 @@ const entry = `
   import { createAgentHandoffDialog } from './src/agent-handoff-dialog.js';
   const deck = { name: 'Selection deck', slides: [
     { id: 'one', title: 'Revenue grew 34% in every region', text: 'The enterprise segment led the quarter.', notes: 'Say it slowly.' },
-    { id: 'two', title: 'Next steps', items: ['Hire two engineers', 'Ship the beta', 'Revenue review'], hidden: false },
+    { id: 'two', title: 'Next steps', list: ['Hire two engineers', 'Ship the beta', 'Revenue review'], hidden: false },
   ] };
   window.deck = deck;
   window.mountPane = (format) => {

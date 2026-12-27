@@ -116,7 +116,7 @@
       "title": "Three workstreams",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Simpler process",
               "description": "Fewer handoffs between request and answer.",
@@ -125,7 +125,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Fewer tools",
               "description": "One queue replaces five trackers.",
@@ -134,7 +134,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Coached teams",
               "description": "Help on site for six weeks.",
@@ -164,44 +164,44 @@
       "title": "Four steps to the first result",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Baseline",
               "description": "Two weeks of numbers.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "description": "Two sites, one routine.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Review",
               "description": "Compare with the baseline.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide",
               "description": "Scale, adjust or stop.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

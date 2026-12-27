@@ -19,7 +19,7 @@ const deck = () => ({
   name: 'Ids',
   slides: [
     {id: 'one', title: 'One', blocks: [
-      {id: 'wins', items: [{id: 'it-1', text: 'Signed the pilot'}, {id: 'it-2', text: 'Expanded to EMEA'}, {id: 'it-3', text: 'Hired a lead'}]},
+      {id: 'wins', list: [{id: 'it-1', text: 'Signed the pilot'}, {id: 'it-2', text: 'Expanded to EMEA'}, {id: 'it-3', text: 'Hired a lead'}]},
       {id: 'regions', table: {columns: ['Region', 'Revenue'], rows: [{id: 'r-1', cells: ['EMEA', 8.2]}, {id: 'r-2', cells: ['APAC', 5.1]}, {id: 'r-3', cells: ['AMER', 12.4]}]}},
       {id: 'plan', timeline: [{id: 'e-1', when: 'Q1', what: 'Pilot'}, {id: 'e-2', when: 'Q2', what: 'Rollout'}]},
     ]},
@@ -38,10 +38,10 @@ const valid = (presentation) => assert.deepEqual(validate(presentation, {catalog
 {
   const editor = createEditorSession(deck(), {catalogs});
   editor.set('slides.0.blocks.1.table.rows.1.cells.1', 99);
-  editor.set('slides.0.blocks.0.items.1.text', 'Expanded to EMEA and APAC');
+  editor.set('slides.0.blocks.0.list.1.text', 'Expanded to EMEA and APAC');
   editor.set('slides.0.blocks.2.timeline.0.what', 'Pilot, done');
   assert.deepEqual(rowIds(editor.presentation), ['r-1', 'r-2', 'r-3']);
-  assert.equal(editor.presentation.slides[0].blocks[0].items[1].id, 'it-2');
+  assert.equal(editor.presentation.slides[0].blocks[0].list[1].id, 'it-2');
   assert.equal(editor.presentation.slides[0].blocks[2].timeline[0].id, 'e-1');
   valid(editor.presentation);
   editor.undo(); editor.undo(); editor.undo();
@@ -91,14 +91,14 @@ const valid = (presentation) => assert.deepEqual(validate(presentation, {catalog
 
 // Move and reorder in the outline keep the item ids; nesting and removal keep the others.
 {
-  const rows = readOutline(deck()).rows.filter((row) => row.kind === 'item' && row.listPath === 'slides.0.blocks.0.items');
+  const rows = readOutline(deck()).rows.filter((row) => row.kind === 'item' && row.listPath === 'slides.0.blocks.0.list');
   assert.equal(rows.length, 3);
   const moved = prepareMoveOutlineItem(deck(), rows[0], 1);
-  assert.deepEqual(moved.presentation.slides[0].blocks[0].items.map((item) => item.id), ['it-2', 'it-1', 'it-3']);
+  assert.deepEqual(moved.presentation.slides[0].blocks[0].list.map((item) => item.id), ['it-2', 'it-1', 'it-3']);
   const nested = prepareShiftOutlineItem(deck(), rows[1], 1);
-  assert.deepEqual(nested.presentation.slides[0].blocks[0].items[1], {id: 'it-2', text: 'Expanded to EMEA', level: 1});
+  assert.deepEqual(nested.presentation.slides[0].blocks[0].list[1], {id: 'it-2', text: 'Expanded to EMEA', level: 1});
   const removed = prepareRemoveOutlineItem(deck(), rows[1]);
-  assert.deepEqual(removed.presentation.slides[0].blocks[0].items.map((item) => item.id), ['it-1', 'it-3']);
+  assert.deepEqual(removed.presentation.slides[0].blocks[0].list.map((item) => item.id), ['it-1', 'it-3']);
   for (const result of [moved, nested, removed]) valid(result.presentation);
 }
 
@@ -120,10 +120,10 @@ const valid = (presentation) => assert.deepEqual(validate(presentation, {catalog
 // Paste from another document: an id that is free stays, one that is taken is replaced.
 {
   const target = deck();
-  const incoming = {name: 'Other', slides: [{id: 'pasted', title: 'Pasted', items: [{id: 'it-1', text: 'taken'}, {id: 'fresh', text: 'free'}], table: {rows: [{id: 'r-9', cells: ['x']}, {id: 'r-1', cells: ['y']}]}}]};
+  const incoming = {name: 'Other', slides: [{id: 'pasted', title: 'Pasted', list: [{id: 'it-1', text: 'taken'}, {id: 'fresh', text: 'free'}], table: {rows: [{id: 'r-9', cells: ['x']}, {id: 'r-1', cells: ['y']}]}}]};
   const result = prepareOpfImport(target, {presentation: incoming}, {mode: 'insert', slideIndex: 0, catalogs});
   const pasted = result.presentation.slides[result.slideIndex];
-  assert.deepEqual(pasted.items.map((item) => item.id), ['it-1-2', 'fresh']);
+  assert.deepEqual(pasted.list.map((item) => item.id), ['it-1-2', 'fresh']);
   assert.deepEqual(pasted.table.rows.map((row) => row.id), ['r-9', 'r-1-2']);
   const ids = allIds(result.presentation);
   assert.equal(new Set(ids).size, ids.length);
@@ -140,7 +140,7 @@ const valid = (presentation) => assert.deepEqual(validate(presentation, {catalog
   const split = prepareSplitSlide(deck(), 0, {each: true});
   const parts = split.presentation.slides.slice(0, 3);
   assert.deepEqual(parts.map((slide) => slide.id), ['one', 'one--2', 'one--3']);
-  assert.deepEqual(parts[0].blocks[0].items.map((item) => item.id), ['it-1', 'it-2', 'it-3']);
+  assert.deepEqual(parts[0].blocks[0].list.map((item) => item.id), ['it-1', 'it-2', 'it-3']);
   assert.deepEqual(parts[1].blocks[0].table.rows.map((row) => row.id), ['r-1', 'r-2', 'r-3']);
   assert.deepEqual(parts[2].blocks[0].timeline.map((event) => event.id), ['e-1', 'e-2']);
   const rejoined = prepareMergeSlides(split.presentation, 0, 3);
@@ -152,14 +152,14 @@ const valid = (presentation) => assert.deepEqual(validate(presentation, {catalog
 
 // assignIds as one undoable edit, with entries on request.
 {
-  const editor = createEditorSession({name: 'D', slides: [{title: 'T', items: ['a', 'b'], table: {rows: [['x']]}}]}, {catalogs});
+  const editor = createEditorSession({name: 'D', slides: [{title: 'T', list: ['a', 'b'], table: {rows: [['x']]}}]}, {catalogs});
   const before = JSON.stringify(editor.presentation);
   const plain = editor.assignIds({});
-  assert.deepEqual(editor.presentation.slides[0].items, ['a', 'b'], 'strings stay strings by default');
+  assert.deepEqual(editor.presentation.slides[0].list, ['a', 'b'], 'strings stay strings by default');
   assert.ok(plain === null || plain.changed !== false);
   editor.undo?.();
   const change = editor.assignIds({items: true});
-  assert.deepEqual(editor.presentation.slides[0].items, [{id: 'item-1', text: 'a'}, {id: 'item-2', text: 'b'}]);
+  assert.deepEqual(editor.presentation.slides[0].list, [{id: 'item-1', text: 'a'}, {id: 'item-2', text: 'b'}]);
   assert.deepEqual(editor.presentation.slides[0].table.rows, [{id: 'row-1', cells: ['x']}]);
   assert.ok(change);
   editor.undo();

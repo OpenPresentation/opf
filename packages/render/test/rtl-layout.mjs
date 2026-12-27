@@ -10,8 +10,8 @@ const texts = svg => [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map
 }));
 const arabic = 'العنصر الأول مع رقم 2026';
 const slides = [
-  {title: 'عنوان العرض', items: [arabic, 'English item', 'العنصر الثاني: PowerPoint 365']},
-  {title: 'مناطق', blocks: [{region: 'start',text: 'النص الأيسر'}, {region: 'end',items: ['عنصر ١', 'عنصر ٢']}]},
+  {title: 'عنوان العرض', list: [arabic, 'English item', 'العنصر الثاني: PowerPoint 365']},
+  {title: 'مناطق', blocks: [{region: 'start',text: 'النص الأيسر'}, {region: 'end',list: ['عنصر ١', 'عنصر ٢']}]},
   {title: 'جدول', table: {columns: ['المؤشر', 'القيمة', 'الحالة'], rows: [['الإيرادات', '12', 'جيد']]}},
   // LH-03: `dataLabels: 'none'` keeps the value axis of a small chart, whose side this checks.
   {title: 'مخطط', chart: {type: 'column', dataLabels: 'none', data: {columns: ['شهر', 'قيمة'], rows: [['يناير', 12], ['فبراير', 15], ['مارس', 18]]}}},

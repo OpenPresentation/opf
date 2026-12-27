@@ -47,7 +47,7 @@
       "title": "From the problem to the next decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Define the problem",
             "Review the pilot evidence",
             "Agree the next decision"
@@ -65,7 +65,7 @@
       "title": "Three parts, one decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Define the problem",
             "Review the pilot evidence",
             "Agree the next decision"
@@ -117,21 +117,21 @@
       "title": "Make the next step explicit",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Close the audit gaps",
             "Pilot with two teams",
             "Report every week"
           ]
         },
         {
-          "items": [
+          "list": [
             "Hire two engineers",
             "Ship the mobile beta",
             "Retire the old portal"
           ]
         },
         {
-          "items": [
+          "list": [
             "Agree the budget",
             "Name the owners",
             "Review in March"
@@ -188,7 +188,7 @@
       "title": "Three conditions for a useful pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Clear scope",
               "description": "Two teams and one workflow keep the pilot focused."
@@ -196,7 +196,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Consistent measures",
               "description": "Track completion and task time against a baseline."
@@ -204,7 +204,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "An explicit decision",
               "description": "Agree the evidence needed before expanding."
@@ -235,34 +235,34 @@
       "title": "Three steps from evidence to decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Establish a baseline",
               "description": "Measure the current completion rate and task time.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Run the pilot",
               "description": "Test with two teams and review feedback each week.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide what to scale",
               "description": "Compare outcomes with the baseline and agree the next step.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -300,7 +300,7 @@
       "title": "What the pilot involves",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Who takes part?",
               "description": "Two field teams, with 52 participants in total."
@@ -308,7 +308,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "How long does it run?",
               "description": "Six weeks, including a baseline measurement."
@@ -316,7 +316,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "What happens next?",
               "description": "Review completion and task time before expanding."
@@ -764,7 +764,7 @@
       "title": "Give each workstream a clear owner",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Ana Ruiz",
               "description": "Pilot lead\nCoordinates the two teams and weekly reviews."
@@ -772,7 +772,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sam Lee",
               "description": "Product lead\nTurns participant feedback into product changes."
@@ -780,7 +780,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Kai Moreau",
               "description": "Analytics lead\nMeasures completion and task time consistently."
@@ -820,7 +820,7 @@
       "title": "What the pilot builds on",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Goal",
             "Evidence",
             "Pilot teams",
@@ -835,7 +835,7 @@
       "title": "Four ways to run the pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Small, fast",
             "Small, slow",
             "Broad, fast",
@@ -850,7 +850,7 @@
       "title": "How each pilot round feeds the next",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Plan",
             "Pilot",
             "Measure",
@@ -865,7 +865,7 @@
       "title": "Four stages of the pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Baseline",
             "Pilot",
             "Review",
@@ -880,7 +880,7 @@
       "title": "How a team joins the pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Nominate",
             "Train",
             "Start"
@@ -916,7 +916,7 @@
       },
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Clear scope",
               "description": "Two teams and one workflow keep the pilot focused."
@@ -924,7 +924,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Consistent measures",
               "description": "Track completion and task time against a baseline."
@@ -932,7 +932,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "An explicit decision",
               "description": "Agree the evidence needed before expanding."
@@ -1150,7 +1150,7 @@
         },
         {
           "region": "center+end",
-          "items": [
+          "list": [
             "Two teams must release a lead at 20%",
             "Weekly reviews need a fixed slot",
             "Analytics needs read access to both workflows"
@@ -1372,7 +1372,7 @@
       "title": "From possibilities to a decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Possibilities",
             "Qualified options",
             "Shortlist",
@@ -1387,7 +1387,7 @@
       "title": "Give the pilot a clear reporting structure",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot lead",
               "level": 0
@@ -1410,7 +1410,7 @@
       "title": "Break the pilot into focused workstreams",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "level": 0
@@ -1441,7 +1441,7 @@
       "title": "Three conditions for a useful pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Clear scope",
             "Evidence",
             "Shared goal"
@@ -1486,7 +1486,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Define the problem",
             "Review the pilot evidence",
             "Agree the next decision"
@@ -1509,7 +1509,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Start with a baseline",
               "description": "One week of measurement made every later result comparable."

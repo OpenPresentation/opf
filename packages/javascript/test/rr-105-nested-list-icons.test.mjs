@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { composeSlide, fitList } from '../dist/composition.js';
 
 const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const style = { fontFamily: 'sans-serif', fontWeight: 400, path: 'slides.0.items' };
+const style = { fontFamily: 'sans-serif', fontWeight: 400, path: 'slides.0.list' };
 const items = [
   { text: 'A', icon: 'mark' },
   { text: 'B', level: 1, icon: 'mark' },
@@ -42,9 +42,9 @@ test('a flat icon list is laid out as before (one level, no nested rule applies)
 });
 
 test('composeSlide draws the first-level icons of a nested list and reports the nested ones', () => {
-  const deck = { icons: { mark: MARK }, slides: [{ title: 'Icons', items }] };
+  const deck = { icons: { mark: MARK }, slides: [{ title: 'Icons', list: items }] };
   const composed = composeSlide(deck.slides[0], { presentation: deck, slideIndex: 0 });
-  assert.deepEqual(composed.icons.map(icon => icon.path), ['slides.0.items.0.icon', 'slides.0.items.3.icon']);
+  assert.deepEqual(composed.icons.map(icon => icon.path), ['slides.0.list.0.icon', 'slides.0.list.3.icon']);
   const dropped = composed.diagnostics.filter(diagnostic => diagnostic.code === 'icon-dropped').map(diagnostic => diagnostic.path);
-  assert.deepEqual(dropped, ['slides.0.items.1.icon']);
+  assert.deepEqual(dropped, ['slides.0.list.1.icon']);
 });

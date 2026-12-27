@@ -52,7 +52,7 @@ assert.deepEqual(familiesOf({ design: { fontScheme: "roboto" }, slides: [slide] 
 // The editor composes what the renderer draws: same geometry through the same context.
 {
   const { fonts } = recorder();
-  const presentation = { design: { theme: "studio", fontScheme: "roboto" }, slides: [slide, { id: "two", title: "Two", items: ["a", "b", "c"] }] };
+  const presentation = { design: { theme: "studio", fontScheme: "roboto" }, slides: [slide, { id: "two", title: "Two", list: ["a", "b", "c"] }] };
   const editor = createEditorSession(presentation, { catalogs: gallery });
   for (const index of [0, 1]) {
     assert.deepEqual(editor.composeSlide(index, { fonts }).items, resolvePresentation(presentation, { fonts, catalogs: gallery }).slides[index].geometry.items, `slide ${index}: editor and renderer geometry agree`);

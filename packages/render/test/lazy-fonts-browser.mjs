@@ -54,7 +54,7 @@ const decks = {
   ...Object.fromEntries(REPLACEMENT_PAIRS.map(pair => [pair.name, pairDeck(pair)])),
   aptos: {name: 'Aptos deck', design: APTOS, slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'}]},
   aptosItalic: {name: 'Aptos italic deck', design: APTOS, slides: [{id: 'a', title: 'Quarterly operating review', text: ['Revenue grew in ', {text: 'every', italic: true}, ' region, led by the enterprise segment.']}]},
-  hostLayout: {name: 'Host layout deck', design: APTOS, slides: [{id: 'a', layout: 'host-bullets', title: 'Quarterly operating review', items: ['Revenue grew in every region.']}]},
+  hostLayout: {name: 'Host layout deck', design: APTOS, slides: [{id: 'a', layout: 'host-bullets', title: 'Quarterly operating review', list: ['Revenue grew in every region.']}]},
   roboto: {name: 'Roboto deck', design: {fontScheme: 'roboto'}, slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region.'}]},
 };
 

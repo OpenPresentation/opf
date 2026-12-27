@@ -38,7 +38,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Where we stand",
               "description": "Three numbers and one chart."
@@ -192,7 +192,7 @@
       "title": "What each team commits to",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Commit time",
               "description": "A lead and one hour a week.",
@@ -201,7 +201,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Share numbers",
               "description": "Report them, even when they dip.",
@@ -210,7 +210,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Improve weekly",
               "description": "Change one thing after every review.",
@@ -227,7 +227,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Baseline",
             "Pilot",
             "Scale"
@@ -243,7 +243,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "One place to look",
               "description": "Status lives in five tools."

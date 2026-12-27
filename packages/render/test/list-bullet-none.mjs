@@ -8,7 +8,7 @@ const ITEMS = [
   { text: 'Consistent measures', description: 'Track completion and task time against a baseline.' },
 ];
 // Stacked (`listStyle: stack`): a list of short labels with descriptions is otherwise drawn as ruled rows (LH-08), with no bullet either way.
-const deck = (design, extra = {}) => ({ design: { background: { type: 'solid', color: '#FFFFFF' }, ...design, list: { style: 'stack', ...design.list } }, slides: [{ title: 'Pillars', items: ITEMS, ...extra }] });
+const deck = (design, extra = {}) => ({ design: { background: { type: 'solid', color: '#FFFFFF' }, ...design, list: { style: 'stack', ...design.list } }, slides: [{ title: 'Pillars', list: ITEMS, ...extra }] });
 // A list marker is the aria-hidden text the renderer draws before an entry (picture bullets are aria-hidden images).
 const markers = svg => [...svg.matchAll(/<text\b[^>]*\baria-hidden="true"[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
 const textX = (svg, word) => +svg.match(new RegExp(`<text\\b[^>]*\\bx="([\\d.]+)"[^>]*>(?:<tspan[^>]*>)?${word}`))[1];
@@ -27,11 +27,11 @@ const fromSlide = toSvg(deck({}, { design: { list: { bullet: 'none' } } }), 1);
 assert.deepEqual(markers(fromSlide), []);
 
 // A blank entry keeps its room and has no bullet, as in PowerPoint.
-const blank = { design: { list: { style: 'stack' } }, slides: [{ title: 'Pillars', items: ['Clear scope', '', 'Consistent measures'] }] };
+const blank = { design: { list: { style: 'stack' } }, slides: [{ title: 'Pillars', list: ['Clear scope', '', 'Consistent measures'] }] };
 assert.deepEqual(markers(toSvg(blank, 1)), ['•', '•']);
 
 // Numbers are not bullets: numbering wins over none.
-const numbered = toSvg(deck({ list: { bullet: 'none' } }, { numbering: 'arabic' }), 1);
+const numbered = toSvg(deck({ list: { bullet: 'none' } }, { numbering: 'numbers' }), 1);
 assert.deepEqual(markers(numbered), ['1.', '2.']);
 
 // PNG and PDF follow the same composition.

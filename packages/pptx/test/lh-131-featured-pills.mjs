@@ -50,7 +50,7 @@ for (const direction of ['ltr', 'rtl']) {
   const back = JSON.stringify(imported.slides);
   for (const text of ['-8 days', 'Approve the expansion budget', 'Review progress in June']) assert.ok(back.includes(text), text);
   assert.ok(!/OPF steps|OPF metric \d+ pill/.test(back));
-  const blocks = imported.slides[1].blocks.flatMap(block => block.bullets ?? block.items ?? []);
+  const blocks = imported.slides[1].blocks.flatMap(block => block.bullets ?? block.list ?? []);
   assert.equal(blocks.length, 4, `${direction}: the list comes back whole`);
 }
 // A tile's citation marker stays on its own entry (each entry is fitted alone).

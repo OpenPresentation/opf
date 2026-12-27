@@ -62,14 +62,14 @@ function previewMarkers(svg) {
 // ---- the deck: every style, suffix, start, nesting, wide marker, restart and a neighbour block ---------------------------
 const lines = ['Define the goal', 'Pick the owner', 'Ship it'];
 const deck = {design: {theme: 'studio', fontScheme: 'roboto'}, slides: [
-  {title: 'Styles', blocks: [{items: lines, numbering: 'arabic'}, {items: lines, numbering: 'roman-upper'}, {items: lines, numbering: 'alpha-lower'}]},
-  {title: 'Suffix and start', items: ['Review', 'Collect', 'Resolve', 'Publish'], numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}},
-  {title: 'Per level', items: ['Freeze', {text: 'Migrate', level: 1}, {text: 'Verify', level: 1}, {text: 'Sample', level: 2}, 'Switch', {text: 'Watch', level: 1}, 'Retire'],
-    numbering: ['arabic', {style: 'alpha-lower', suffix: 'paren'}, {style: 'roman-lower', suffix: 'paren-both'}]},
-  {title: 'Wide markers', items: ['Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'], numbering: {style: 'roman-lower', start: 8, suffix: 'paren-both'}},
-  {title: 'Bullets and restart', blocks: [{region: 'start',bullets: ['First', 'Second', {text: 'Resumed', start: 6}, 'Seventh'], numbering: 'arabic'}, {region: 'end',items: ['Plain', 'Plain again']}]},
-  {title: 'Beside a block', blocks: [{region: 'start',items: [{text: 'Collect', description: 'Interviews and the backlog.'}, {text: 'Draft', description: 'One page.'}, 'Decide'], numbering: 'arabic'}, {region: 'end',metric: {value: '3', label: 'steps'}}]},
-  {title: 'Bold lead', items: [[{text: 'Bold', bold: true}, ' lead'], 'Plain lead'], numbering: 'arabic'},
+  {title: 'Styles', blocks: [{list: lines, numbering: 'numbers'}, {list: lines, numbering: 'roman-upper'}, {list: lines, numbering: 'alpha-lower'}]},
+  {title: 'Suffix and start', list: ['Review', 'Collect', 'Resolve', 'Publish'], numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}},
+  {title: 'Per level', list: ['Freeze', {text: 'Migrate', level: 1}, {text: 'Verify', level: 1}, {text: 'Sample', level: 2}, 'Switch', {text: 'Watch', level: 1}, 'Retire'],
+    numbering: ['numbers', {style: 'alpha-lower', suffix: 'paren'}, {style: 'roman-lower', suffix: 'paren-both'}]},
+  {title: 'Wide markers', list: ['Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'], numbering: {style: 'roman-lower', start: 8, suffix: 'paren-both'}},
+  {title: 'Bullets and restart', blocks: [{region: 'start',bullets: ['First', 'Second', {text: 'Resumed', start: 6}, 'Seventh'], numbering: 'numbers'}, {region: 'end',list: ['Plain', 'Plain again']}]},
+  {title: 'Beside a block', blocks: [{region: 'start',list: [{text: 'Collect', description: 'Interviews and the backlog.'}, {text: 'Draft', description: 'One page.'}, 'Decide'], numbering: 'numbers'}, {region: 'end',metric: {value: '3', label: 'steps'}}]},
+  {title: 'Bold lead', list: [[{text: 'Bold', bold: true}, ' lead'], 'Plain lead'], numbering: 'numbers'},
 ]};
 
 for (const [label, options] of [['estimated', {}], ['measured', {fonts}]]) {
@@ -117,33 +117,33 @@ for (const [label, options] of [['estimated', {}], ['measured', {fonts}]]) {
 {
   const imported = await fromPptx(await toPptx(deck, {seed: 1}), {});
   // Every list payload of a slide in authoring order, wherever the importer put it (root, blocks or a region).
-  const listsIn = value => value === null || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(listsIn) : [...(Array.isArray(value.items) || Array.isArray(value.bullets) ? [value] : []), ...Object.values(value).flatMap(listsIn)];
+  const listsIn = value => value === null || typeof value !== 'object' ? [] : Array.isArray(value) ? value.flatMap(listsIn) : [...(Array.isArray(value.list) || Array.isArray(value.bullets) ? [value] : []), ...Object.values(value).flatMap(listsIn)];
   const textOf = item => typeof item === 'string' ? item : Array.isArray(item) ? item.map(run => run.text ?? run).join('') : textOf(item.text);
-  const expected = deck.slides.flatMap(slide => [slide.blocks, [slide.start, slide.end, slide].filter(Boolean)].flat().filter(Boolean).filter(block => (block.items || block.bullets) && block.numbering));
+  const expected = deck.slides.flatMap(slide => [slide.blocks, [slide.start, slide.end, slide].filter(Boolean)].flat().filter(Boolean).filter(block => (block.list || block.bullets) && block.numbering));
   const found = imported.slides.flatMap(slide => listsIn(Object.fromEntries(Object.entries(slide).filter(([key]) => !['title', 'notes'].includes(key))))).filter(block => block.numbering !== undefined);
   assert.equal(found.length, expected.length, 'every numbered list imports with numbering');
   for (const [index, block] of expected.entries()) {
-    const original = block.items ?? block.bullets;
+    const original = block.list ?? block.bullets;
     const back = found[index];
-    const backItems = back.items ?? back.bullets;
+    const backItems = back.list ?? back.bullets;
     assert.deepEqual(listNumbers(backItems, back.numbering).map(n => n.text), listNumbers(original, block.numbering).map(n => n.text), `list ${index}: same numbers after the round trip`);
     assert.deepEqual(backItems.map(textOf), original.map(textOf), `list ${index}: same text`);
   }
   // Canonical authored forms come back unchanged.
-  assert.equal(found[0].numbering, 'arabic');
+  assert.equal(found[0].numbering, 'numbers');
   assert.equal(found[1].numbering, 'roman-upper');
   assert.equal(found[2].numbering, 'alpha-lower');
   assert.deepEqual(found[3].numbering, {style: 'alpha-upper', start: 3, suffix: 'paren'});
-  assert.deepEqual(found[4].numbering, ['arabic', {style: 'alpha-lower', suffix: 'paren'}, {style: 'roman-lower', suffix: 'paren-both'}]);
+  assert.deepEqual(found[4].numbering, ['numbers', {style: 'alpha-lower', suffix: 'paren'}, {style: 'roman-lower', suffix: 'paren-both'}]);
   assert.deepEqual(found[5].numbering, {style: 'roman-lower', start: 8, suffix: 'paren-both'});
   // The entry start that restarts the count returns as an entry start.
-  assert.deepEqual((found[6].items ?? found[6].bullets).map(item => item.start), [undefined, undefined, 6, undefined]);
+  assert.deepEqual((found[6].list ?? found[6].bullets).map(item => item.start), [undefined, undefined, 6, undefined]);
   assert.equal(canonicalNumbering(found[3].numbering), canonicalNumbering(deck.slides[1].numbering));
 }
 
 // ---- decks that do not use numbering export exactly as before: bullets, no auto-numbers -------------------------------
 {
-  const plain = {design: {fontScheme: 'roboto'}, slides: [{title: 'Plain', items: ['One', {text: 'Two', level: 1}, 'Three']}]};
+  const plain = {design: {fontScheme: 'roboto'}, slides: [{title: 'Plain', list: ['One', {text: 'Two', level: 1}, 'Three']}]};
   const xml = slideXml(unzipSync(await toPptx(plain, {seed: 1})), 0);
   assert.ok(!/buAutoNum/.test(xml));
   assert.deepEqual([...xml.matchAll(/<a:buChar char="(&#x[0-9a-f]+;)"\/>/g)].map(match => match[1]), ['&#x2022;', '&#x2013;', '&#x2022;']);
@@ -152,7 +152,7 @@ for (const [label, options] of [['estimated', {}], ['measured', {fonts}]]) {
 }
 
 // ---- the schemes ---------------------------------------------------------------------------------------------------
-for (const style of ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower']) for (const suffix of ['period', 'paren', 'paren-both']) {
+for (const style of ['numbers', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower']) for (const suffix of ['period', 'paren', 'paren-both']) {
   const type = autoNumScheme(style, suffix);
   assert.deepEqual(schemeNumbering(type), {style, suffix});
   for (const value of [1, 4, 9, 26, 27, 28, 52, 53, 3999]) {
@@ -160,18 +160,18 @@ for (const style of ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alp
   }
 }
 // FR-12: DrawingML's plain arabic scheme (no period) is OPF's `suffix: 'none'`; the other plain schemes have no OPF style.
-assert.deepEqual(schemeNumbering('arabicPlain'), {style: 'arabic', suffix: 'none'});
+assert.deepEqual(schemeNumbering('arabicPlain'), {style: 'numbers', suffix: 'none'});
 assert.equal(schemeNumbering('hebrew2Minus'), undefined);
 
 // ---- importing a native list (no OPF tags): PowerPoint's own counting, unknown schemes, mixed lists -------------------
 const nativeDeck = async (paragraphsXml) => {
-  const base = unzipSync(await toPptx({design: {fontScheme: 'roboto'}, slides: [{title: 'Native', items: ['placeholder']}]}, {seed: 1, provenance: false}));
+  const base = unzipSync(await toPptx({design: {fontScheme: 'roboto'}, slides: [{title: 'Native', list: ['placeholder']}]}, {seed: 1, provenance: false}));
   const xml = slideXml(base, 0).replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF list [\s\S]*?<\/p:sp>/g, '');
   const shape = `<p:sp><p:nvSpPr><p:cNvPr id="90" name="Content 2"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="914400" y="1828800"/><a:ext cx="7315200" cy="3200400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml}</p:txBody></p:sp>`;
   base['ppt/slides/slide1.xml'] = encoder.encode(xml.replace('</p:spTree>', `${shape}</p:spTree>`));
   const diagnostics = [];
   const result = await fromPptx(zipSync(base), {onDiagnostic: d => diagnostics.push(d)});
-  const block = (result.slides[0].blocks ?? [result.slides[0]]).find(b => b.items);
+  const block = (result.slides[0].blocks ?? [result.slides[0]]).find(b => b.list);
   return {block, diagnostics, text: item => typeof item === 'string' ? item : Array.isArray(item) ? item.map(r => r.text ?? r).join('') : Array.isArray(item.text) ? item.text.map(r => r.text ?? r).join('') : item.text};
 };
 const para = (text, {level = 0, auto, bullet = 'char'} = {}) => `<a:p><a:pPr marL="342900" indent="-342900"${level ? ` lvl="${level}"` : ''}>${auto ? `<a:buFont typeface="+mj-lt"/><a:buAutoNum type="${auto.type}"${auto.startAt ? ` startAt="${auto.startAt}"` : ''}/>` : bullet === 'char' ? '<a:buChar char="&#8226;"/>' : '<a:buNone/>'}</a:pPr><a:r><a:rPr lang="en-US"/><a:t>${text}</a:t></a:r></a:p>`;
@@ -183,19 +183,19 @@ const para = (text, {level = 0, auto, bullet = 'char'} = {}) => `<a:p><a:pPr mar
     para('c', {auto: {type: 'arabicPeriod', startAt: 3}}),
     para('z', {level: 1, auto: {type: 'alphaLcParenR'}}),
   ].join(''));
-  assert.deepEqual(block.items.map(text), ['a', 'b', 'x', 'y', 'c', 'z']);
+  assert.deepEqual(block.list.map(text), ['a', 'b', 'x', 'y', 'c', 'z']);
   assert.deepEqual(block.numbering, [{start: 3}, {style: 'alpha-lower', suffix: 'paren'}]);
-  assert.deepEqual(listNumbers(block.items, block.numbering).map(n => n.text), ['3.', '4.', 'a)', 'b)', '5.', 'a)'], 'numbers as PowerPoint draws them (nested entries do not interrupt, a new parent restarts the child)');
+  assert.deepEqual(listNumbers(block.list, block.numbering).map(n => n.text), ['3.', '4.', 'a)', 'b)', '5.', 'a)'], 'numbers as PowerPoint draws them (nested entries do not interrupt, a new parent restarts the child)');
   assert.deepEqual(diagnostics.filter(d => /numbering/.test(d.code)), []);
-  assert.ok(block.items.every(item => item.start === undefined), 'no entry needs an explicit start');
+  assert.ok(block.list.every(item => item.start === undefined), 'no entry needs an explicit start');
 }
 {
   // A different startAt begins a new sequence: the restart is an entry start.
   const {block, text} = await nativeDeck([para('a', {auto: {type: 'romanUcPeriod'}}), para('b', {auto: {type: 'romanUcPeriod'}}), para('c', {auto: {type: 'romanUcPeriod', startAt: 10}}), para('d', {auto: {type: 'romanUcPeriod', startAt: 10}})].join(''));
   assert.equal(block.numbering, 'roman-upper');
-  assert.deepEqual(listNumbers(block.items, block.numbering).map(n => n.text), ['I.', 'II.', 'X.', 'XI.']);
-  assert.equal(block.items[2].start, 10);
-  assert.deepEqual(block.items.map(text), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(listNumbers(block.list, block.numbering).map(n => n.text), ['I.', 'II.', 'X.', 'XI.']);
+  assert.equal(block.list[2].start, 10);
+  assert.deepEqual(block.list.map(text), ['a', 'b', 'c', 'd']);
 }
 {
   // Unknown schemes and mixed lists say so instead of guessing.
@@ -204,7 +204,7 @@ const para = (text, {level = 0, auto, bullet = 'char'} = {}) => `<a:p><a:pPr mar
   assert.deepEqual(plain.block.numbering, {suffix: 'none'});
   assert.deepEqual(plain.diagnostics.filter(d => /numbering/.test(d.code)), []);
   const unknown = await nativeDeck([para('a', {auto: {type: 'hebrew2Minus'}}), para('b', {auto: {type: 'hebrew2Minus'}})].join(''));
-  assert.equal(unknown.block.numbering, 'arabic');
+  assert.equal(unknown.block.numbering, 'numbers');
   assert.deepEqual(unknown.diagnostics.filter(d => /numbering/.test(d.code)).map(d => d.code), ['numbering-scheme-adapted']);
   const mixed = await nativeDeck([para('a', {auto: {type: 'arabicPeriod'}}), para('b'), para('c', {auto: {type: 'arabicPeriod'}})].join(''));
   assert.equal(mixed.block.numbering, undefined);
@@ -217,7 +217,7 @@ const para = (text, {level = 0, auto, bullet = 'char'} = {}) => `<a:p><a:pPr mar
 {
   const numbered = (level, type, value) => ({level, number: {type, value}});
   const derived = deriveListNumbering([numbered(0, 'arabicPeriod', 1), numbered(1, 'alphaLcParenR', 1), numbered(1, 'alphaLcParenR', 2), numbered(0, 'arabicPeriod', 2), numbered(1, 'alphaLcParenR', 1)]);
-  assert.deepEqual(derived.numbering, ['arabic', {style: 'alpha-lower', suffix: 'paren'}]);
+  assert.deepEqual(derived.numbering, ['numbers', {style: 'alpha-lower', suffix: 'paren'}]);
   assert.equal(derived.starts.size, 0);
   assert.deepEqual(displayedNumbers([{level: 0, autoNum: {type: 'arabicPeriod'}}, {level: 0, autoNum: {type: 'arabicPeriod'}}, {level: 0}, {level: 0, autoNum: {type: 'arabicPeriod'}}]), [1, 2, undefined, 1], 'an unnumbered paragraph ends the sequence');
   assert.equal(deriveListNumbering([{level: 0}]).numbering, undefined);

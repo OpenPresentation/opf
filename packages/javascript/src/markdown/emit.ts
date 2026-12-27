@@ -17,7 +17,7 @@ export interface LostPart {
   message: string;
 }
 
-const CONTENT = ["text", "items", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"] as const;
+const CONTENT = ["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"] as const;
 const isContent = (key: string): boolean => (CONTENT as readonly string[]).includes(key);
 const NATIVE_SLIDE = new Set(["id", "type", "layout", "section", "tag", "hidden", "beat", "language", "title", "subtitle", "notes", "blocks", ...CONTENT]);
 
@@ -206,7 +206,7 @@ function nativeLines(key: string, canon: unknown, marker: string): string[] | un
       if (canon === "") return undefined;
       return serializeRuns(canon);
     }
-    case "items":
+    case "list":
     case "bullets":
       return listLines(canon as unknown[], marker);
     case "quote":
@@ -265,7 +265,7 @@ function nativeBlock(spec: BlockSpec, marker: string): string[] | undefined {
   const canon = canonContent(spec.key, spec.value);
   if (canon === undefined) return undefined;
   const as = spec.key === "bullets" ? "bullets" : spec.key === "video" ? "video" : undefined;
-  const logical = spec.key === "bullets" ? "items" : spec.key === "video" ? "image" : spec.key;
+  const logical = spec.key === "bullets" ? "list" : spec.key === "video" ? "image" : spec.key;
   const options = blockOptionsLine(spec, as);
   if (options === undefined) return undefined;
   for (const lines of nativeCandidates(logical, canon, marker)) {
@@ -380,7 +380,7 @@ export function emitSlide(slide: Obj, index: number, mode: "embed" | "drop"): { 
       sections.push({ lines });
       const written = { ...(spec.id !== undefined ? { id: spec.id } : {}), ...(spec.type !== undefined ? { type: spec.type } : {}), ...(spec.pin !== undefined ? { region: spec.pin } : {}), [spec.key]: canonContent(spec.key, spec.value) };
       expBlocks.push(written);
-      const list = spec.key === "items" || spec.key === "bullets";
+      const list = spec.key === "list" || spec.key === "bullets";
       marker = list ? (marker === "-" ? "*" : "-") : "-";
       continue;
     }

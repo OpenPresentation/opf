@@ -27,7 +27,7 @@ slides:
     notes: |
       line one
       line two
-    items:
+    list:
     - one
     # about two
     - two
@@ -76,8 +76,8 @@ changes(deck => { deck.slides[0].title = [{text: 'Hello ', bold: true}, {text: '
 changes(deck => { deck.slides[0].tag = 'new'; }, [], ['    tag: new']);
 changes(deck => { delete deck.slides[0].subtitle; }, ['    subtitle: plain words # why'], []);
 // Lists: an item goes with the comment right above it; the others keep theirs, wherever they move.
-changes(deck => { deck.slides[1].items.splice(1, 1); }, ['    # about two', '    - two'], []);
-changes(deck => { deck.slides[1].items.splice(1, 0, 'new'); }, [], ['    - new']);
+changes(deck => { deck.slides[1].list.splice(1, 1); }, ['    # about two', '    - two'], []);
+changes(deck => { deck.slides[1].list.splice(1, 0, 'new'); }, [], ['    - new']);
 changes(deck => { deck.slides.splice(1, 1); }, lines(source).slice(13, 26), []);
 {
   const moved = change(deck => { deck.slides.push(deck.slides.shift()); });

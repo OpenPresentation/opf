@@ -17,7 +17,7 @@ import { boxesAt } from "./studio-kit/overlay.js";
 import { clickTarget } from "./studio-kit/selection.js";
 
 /** The content fields a slide or a block can hold, in the order implicit content becomes blocks. */
-export const CONTENT_FIELDS = Object.freeze(["text", "items", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "diagram", "metric", "quote", "timeline"]);
+export const CONTENT_FIELDS = Object.freeze(["text", "list", "bullets", "image", "video", "views", "embed", "chart", "table", "code", "diagram", "metric", "quote", "timeline"]);
 const HEADINGS = ["tag", "title", "subtitle"];
 const HEADING_LABELS = { tag: "Tag", title: "Title", subtitle: "Subtitle" };
 const MODE_LABELS = { auto: "Group", grid: "Grid", row: "Row", column: "Column" };
@@ -87,7 +87,7 @@ export function describeBlock(block) {
   const text = snippet(contentSnippet(info.kind, info.content));
   return text ? `${label}: ${text}` : label;
 }
-const kindOfField = (field) => (field === "items" || field === "bullets" ? "list" : field);
+const kindOfField = (field) => (field === "list" || field === "bullets" ? "list" : field);
 
 // --- containers --------------------------------------------------------------------------------------------------------------------
 

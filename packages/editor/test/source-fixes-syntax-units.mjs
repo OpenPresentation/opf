@@ -60,11 +60,11 @@ assert.equal(apply('md', '# A\n<!-- slide: layout=a layout=b -->\n', 'Remove the
 assert.equal(apply('md', '# A\n\n```chart\n```\n', 'Insert column'), '# A\n\n```chart column\n```\n');
 assert.equal(apply('md', '---\nname: x\nslides: []\n---\n# A\n', 'Remove the slides key'), '---\nname: x\n---\n# A\n');
 assert.equal(apply('md', '', 'Insert # Title'), '# Title\n');
-assert.equal(apply('md', '# A\n\n1. one\n2. two\n', 'Add `numbering`'), '# A\n\n1. one\n2. two\n\n```opf-slide\nnumbering: arabic\n```\n');
+assert.equal(apply('md', '# A\n\n1. one\n2. two\n', 'Add `numbering`'), '# A\n\n1. one\n2. two\n\n```opf-slide\nnumbering: numbers\n```\n');
 assert.equal(apply('md', '# A\n\n---\n\n# B\n\n# C\n', 'Start a new slide here', 'markdown/duplicate-title'), '# A\n\n---\n\n# B\n\n---\n\n# C\n');
 assert.equal(apply('md', '# A\n\n---\n\n# B\n\n# C\n', 'Remove the extra heading', 'markdown/duplicate-title'), '# A\n\n---\n\n# B\n\n');
 assert.equal(apply('md', '---\nname: x\n\tbad: 1\n---\n# A\n', 'Convert tabs to spaces'), '---\nname: x\n  bad: 1\n---\n# A\n', 'the YAML of the front matter has the YAML fixes');
-assert.equal(apply('md', '# A\n\n```opf-slide\nitems: [a, b\n```\n', 'Insert ]'), '# A\n\n```opf-slide\nitems: [a, b]\n```\n');
+assert.equal(apply('md', '# A\n\n```opf-slide\nlist: [a, b\n```\n', 'Insert ]'), '# A\n\n```opf-slide\nlist: [a, b]\n```\n');
 for (const [text, rule] of [
   ['---\nname: x\n\n# A\n', 'markdown/front-matter-unterminated'],
   ['# A\n\n<!-- note\n', 'markdown/comment-unterminated'],
@@ -94,8 +94,8 @@ const yamlFix = (text, keyword, title, draft) => {
   assert.ok(fix, `${title} for ${JSON.stringify(text)}`);
   return applySourceEdits(text, fix.edits);
 };
-assert.equal(yamlFix('slides:\n  - title: a\n    items: One # first\n', 'type', 'Wrap in a list', { slides: [{ title: 'a', items: 'One' }] }), 'slides:\n  - title: a\n    items: [One] # first\n');
-assert.equal(yamlFix('slides:\n  - title: a\n    items: "One, two"\n', 'type', 'Wrap in a list', { slides: [{ title: 'a', items: 'One, two' }] }), 'slides:\n  - title: a\n    items: ["One, two"]\n');
+assert.equal(yamlFix('slides:\n  - title: a\n    list: One # first\n', 'type', 'Wrap in a list', { slides: [{ title: 'a', list: 'One' }] }), 'slides:\n  - title: a\n    list: [One] # first\n');
+assert.equal(yamlFix('slides:\n  - title: a\n    list: "One, two"\n', 'type', 'Wrap in a list', { slides: [{ title: 'a', list: 'One, two' }] }), 'slides:\n  - title: a\n    list: ["One, two"]\n');
 assert.equal(yamlFix('slides:\n  - title: 42\n', 'oneOf', 'Convert to string', { slides: [{ title: 42 }] }), 'slides:\n  - title: "42"\n');
 assert.equal(yamlFix('slides: []\nname: x\n', 'minItems', 'Add a slide', { slides: [] }), 'slides:\n  - title: Slide title\nname: x\n');
 assert.equal(yamlFix('name: x\nslides: []', 'minItems', 'Add a slide', { slides: [] }), 'name: x\nslides:\n  - title: Slide title');

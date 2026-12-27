@@ -17,7 +17,7 @@ export const PICTURE = `data:image/svg+xml;base64,${Buffer.from(PICTURE_SVG).toS
 /** One representative payload per body placeholder kind. */
 export const SAMPLE_BLOCKS = Object.freeze({
   text: { text: "Revenue grew 18% on new accounts while churn held flat across every region." },
-  list: { items: ["Close the audit evidence gaps", "Pilot with two field teams", "Report progress every week"] },
+  list: { list: ["Close the audit evidence gaps", "Pilot with two field teams", "Report progress every week"] },
   chart: { chart: { type: "column", data: { columns: ["Quarter", "Current", "Baseline"], rows: [["Q1", 26, 23], ["Q2", 30, 25], ["Q3", 33, 27], ["Q4", 37, 29]] } } },
   table: { table: { columns: ["Workstream", "Owner", "Status"], rows: [["Compliance", "Program lead", "On track"], ["Reporting", "Analytics", "Watch"], ["Adoption", "Operations", "At risk"]] } },
   code: { code: { language: "javascript", source: "const total = items.reduce((sum, item) => sum + item.value, 0);" } },
@@ -34,7 +34,7 @@ export function sampleBlock(kind, index = 0) {
     case "text":
       return { text: pick(["Revenue grew 18% on new accounts while churn held flat.", "Two field teams piloted the new workflow for six weeks.", "Support tickets fell by a third after the redesign.", "Every region now reports on one weekly cadence."], index) };
     case "list":
-      return { items: pick([["Close the audit gaps", "Pilot with two teams", "Report every week"], ["Hire two engineers", "Ship the mobile beta", "Retire the old portal"], ["Agree the budget", "Name the owners", "Review in March"]], index) };
+      return { list: pick([["Close the audit gaps", "Pilot with two teams", "Report every week"], ["Hire two engineers", "Ship the mobile beta", "Retire the old portal"], ["Agree the budget", "Name the owners", "Review in March"]], index) };
     case "image":
       return { image: { src: PICTURE, alt: pick(["Field team at work", "The new office", "Product in use"], index) } };
     case "video":
@@ -110,7 +110,7 @@ export function templateDeck(id, record) {
       const index = used[kind] ?? 0;
       used[kind] = index + 1;
       const sample = kind === "list" && ["org-chart", "hierarchy"].includes(region.arrangement)
-        ? { items: [{text:"Plan",level:0},{text:"Build",level:1},{text:"Review",level:1}] } : sampleBlock(kind, index);
+        ? { list: [{text:"Plan",level:0},{text:"Build",level:1},{text:"Review",level:1}] } : sampleBlock(kind, index);
       blocks.push({ region: name, ...sample });
     }
   }

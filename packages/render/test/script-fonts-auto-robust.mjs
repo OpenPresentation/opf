@@ -23,12 +23,12 @@ const deck=(title,text='Body',extra={})=>({$schema:'https://openpresentation.org
 assert.deepEqual(detectPresentationScripts({name:'日本語のデッキ',author:'山田',language:'en',slides:[{id:'スライド',title:'Plain',alt:'画像の説明',image:{src:'https://例え.jp/日本語.png',alt:'代替'},notes:'メモ'}],assets:{a:{name:'ロゴ'}},catalogs:{custom:{fontSchemes:{'x-jp':{name:'日本語'}}}},metadata:{k:'値'}}),[]);
 // Drawn fields all count: titles, subtitle, list items, quotes, metrics, code, timelines, table cells, chart labels, footers.
 const drawn={
-  title:['タイトルです'],subtitle:['サブタイトルです'],items:['項目です','Item'],
+  title:['タイトルです'],subtitle:['サブタイトルです'],list:['項目です','Item'],
   blocks:[{quote:{text:'引用です',attribution:'著者です'}},{metric:{value:98,label:'指標です',unit:'%'}},{code:{source:'// コメントです\nconst a = 1;',language:'javascript'}},
     {timeline:[{when:'今です',what:'試作です'}]},{table:{columns:['名前です','Owner'],rows:[['はい','B']]}},{chart:{type:'column',data:{columns:['四半期です','値です'],rows:[['Q1',1]]}}}],
   design:{footer:{center:{text:'フッターです'}}},
 };
-for(const [field,value] of Object.entries({title:drawn.title[0],subtitle:drawn.subtitle[0],items:drawn.items})){
+for(const [field,value] of Object.entries({title:drawn.title[0],subtitle:drawn.subtitle[0],list:drawn.list})){
   assert.deepEqual(detectPresentationScripts({slides:[{[field]:value}]}),['Jpan'],field);
 }
 for(const [index,block] of drawn.blocks.entries())assert.deepEqual(detectPresentationScripts({slides:[{title:"T",blocks:[block]}]}),["Jpan"],`block ${index}`);
@@ -68,7 +68,7 @@ const drawnScripts=(presentation,svgs)=>{
 };
 const mixed={$schema:'https://openpresentation.org/schema/opf/v1',name:'Parity',language:'ja',design:{footer:{center:{text:'フッターです “x”'}}},
   slides:[{title:'四半期レビューです',subtitle:'مرحبا',blocks:[{quote:{text:'引用です — x',attribution:'שלום'}},{metric:{value:98,label:'指標です',unit:'%'}},{table:{columns:['名前です','Owner'],rows:[['はい','B']]}},{timeline:[{when:'今です',what:'試作です'}]}]},
-    {title:'Chart',chart:{type:'column',data:{columns:['四半期です','値です'],rows:[['Q1',1],['Q2',2]]}}},{title:'Items',items:['項目です','한국어','ไทย']},{title:'Code',code:{source:'// コメントです',language:'javascript'}}]};
+    {title:'Chart',chart:{type:'column',data:{columns:['四半期です','値です'],rows:[['Q1',1],['Q2',2]]}}},{title:'Items',list:['項目です','한국어','ไทย']},{title:'Code',code:{source:'// コメントです',language:'javascript'}}]};
 const rendered=toSvg(mixed);
 const found=drawnScripts(mixed,rendered);
 assert.ok(found.length>=4,`the parity deck draws several scripts: ${found}`);

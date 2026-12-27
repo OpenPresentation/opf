@@ -40,7 +40,7 @@ const exported = makePptx({
         heading(1, 'Numbers', 'ctrTitle'),
         table(3, 'OPF table 1', [40, 120, 400, 100], [['Plan', 'Price'], [{ text: 'Go back', link: 'rSlide1' }, '$4']]),
         chartFrame(4, 'OPF chart 1', [500, 120, 400, 200]),
-        diagramFrame(5, 'OPF smartart slides.1.blocks.0.items', [40, 260, 400, 200]),
+        diagramFrame(5, 'OPF smartart slides.1.blocks.0.list', [40, 260, 400, 200]),
         grpSp(6, 'OPF diagram 1', [500, 340, 200, 100], [0, 0, 400, 200], [sp(7, 'OPF diagram 1 node 0', { box: [0, 0, 200, 200], prst: 'ellipse', fill: 'solid' })]),
         alternate(sp(8, 'OPF text slides.1.blocks.9.text line 0', { box: [720, 340, 100, 30], paragraphs: ['alt'] }), sp(8, 'fallback', { box: [720, 340, 100, 30], paragraphs: ['fallback'] })),
       ],
@@ -81,7 +81,7 @@ const copy = makePptx({
         heading(1, 'Numbers', 'title'),
         table(3, 'OPF table 1', [40, 120, 400, 100], [['Plan', 'Price'], [{ text: 'Go back', link: 'rSlide1' }, '$4']]),
         chartFrame(4, 'OPF chart 1', [500, 120, 400, 200]),
-        pic(5, 'OPF smartart slides.1.blocks.0.items', { box: [40, 260, 400, 200] }),
+        pic(5, 'OPF smartart slides.1.blocks.0.list', { box: [40, 260, 400, 200] }),
         grpSp(6, 'OPF diagram 1', [500, 340, 200, 100], [0, 0, 400, 200], [sp(7, 'OPF diagram 1 node 0', { box: [0, 0, 200, 200], prst: 'ellipse', fill: 'solid' })]),
         sp(8, 'OPF text slides.1.blocks.9.text line 0', { box: [720, 340, 100, 30], paragraphs: ['alt'] }),
       ],
@@ -204,8 +204,8 @@ test('objectOutcomes: native, changed, picture and dropped, matched by name', ()
   assert.deepEqual(outcomeOf('OPF table 1', 'table'), ['native', null]);
   assert.deepEqual(outcomeOf('OPF chart 1'), ['changed', 'chart type lineChart stacked -> lineChart standard']);
   // A picture replacing a diagram.
-  assert.deepEqual(outcomeOf('OPF smartart slides.1.blocks.0.items'), ['picture', null]);
-  assert.equal(find(objects, 'OPF smartart slides.1.blocks.0.items').why, 'became a picture');
+  assert.deepEqual(outcomeOf('OPF smartart slides.1.blocks.0.list'), ['picture', null]);
+  assert.equal(find(objects, 'OPF smartart slides.1.blocks.0.list').why, 'became a picture');
   assert.deepEqual(outcomeOf('OPF diagram 1'), ['native', null]);
   assert.deepEqual(outcomeOf('OPF text slides.1.blocks.9.text line 0'), ['native', null]);
   assert.deepEqual(outcomeOf('OPF native body slides.2.body', 'body'), ['native', null]);
@@ -342,7 +342,7 @@ test('mergeOutcomes writes outcomes into the probe objects, says how sure each p
     ['title', 'changed', 'OPF heading slides.1.title line 0', 'box'],
     ['table', 'native', 'OPF table 1', 'box'],
     // The exported SmartArt takes its kind over the probe's picture: the diagram became a picture.
-    ['diagram', 'picture', 'OPF smartart slides.1.blocks.0.items', 'box'],
+    ['diagram', 'picture', 'OPF smartart slides.1.blocks.0.list', 'box'],
     ['group', 'native', 'OPF diagram 1', 'box'],
     ['text', null, null, 'none'],
   ]);
@@ -434,7 +434,7 @@ function liveDeck({ texts = ['Goal', 'Evidence', 'Pilot'], layoutPart = true, di
         diagrams: { rDm: { type: 'diagramData', xml: diagramDataXml(texts, PYRAMID) }, ...(layoutPart ? { rLo: { type: 'diagramLayout', xml: diagramLayoutXml(PYRAMID, 'Basic Pyramid') } } : {}) },
         shapes: [
           heading(0, 'Live'),
-          diagramFrame(3, 'OPF smartart slides.0.blocks.0.items', [40, 120, 400, 300], { lo: layoutPart ? 'rLo' : '', descr: diagramAlt }),
+          diagramFrame(3, 'OPF smartart slides.0.blocks.0.list', [40, 120, 400, 300], { lo: layoutPart ? 'rLo' : '', descr: diagramAlt }),
           pic(4, 'OPF video 1', { box: [500, 120, 320, 180], media: 'video' }),
           pic(5, 'OPF audio 1', { box: [500, 320, 40, 40], media: 'audio' }),
           pic(6, 'OPF image 1', { box: [600, 320, 200, 120], descr: pictureAlt }),
@@ -469,19 +469,19 @@ test('inspectPptx: a live SmartArt frame is a diagram with its layout and node c
 });
 
 test('objectOutcomes: a diagram stays live, loses nodes, becomes a group or a picture; media becomes a picture or is dropped', () => {
-  const kept = find(objectOutcomes(liveDeck(), liveDeck()).objects, 'OPF smartart slides.0.blocks.0.items');
+  const kept = find(objectOutcomes(liveDeck(), liveDeck()).objects, 'OPF smartart slides.0.blocks.0.list');
   assert.deepEqual([kept.kind, kept.outcome, kept.diagram], ['diagram', 'native', { layoutId: PYRAMID, layout: 'Basic Pyramid', nodes: 3 }]);
-  const fewer = find(objectOutcomes(liveDeck(), liveDeck({ texts: ['Goal', 'Evidence'] })).objects, 'OPF smartart slides.0.blocks.0.items');
+  const fewer = find(objectOutcomes(liveDeck(), liveDeck({ texts: ['Goal', 'Evidence'] })).objects, 'OPF smartart slides.0.blocks.0.list');
   assert.deepEqual([fewer.outcome, fewer.how], ['changed', 'nodes 3 -> 2']);
   const relaid = makePptx({
     slides: [
       {
         diagrams: { rDm: { type: 'diagramData', xml: diagramDataXml(['Goal', 'Evidence', 'Pilot']) }, rLo: { type: 'diagramLayout', xml: diagramLayoutXml('urn:microsoft.com/office/officeart/2005/8/layout/default', 'Basic Block List') } },
-        shapes: [heading(0, 'Live'), diagramFrame(3, 'OPF smartart slides.0.blocks.0.items', [40, 120, 400, 300], { lo: 'rLo' })],
+        shapes: [heading(0, 'Live'), diagramFrame(3, 'OPF smartart slides.0.blocks.0.list', [40, 120, 400, 300], { lo: 'rLo' })],
       },
     ],
   });
-  const other = find(objectOutcomes(liveDeck(), relaid).objects, 'OPF smartart slides.0.blocks.0.items');
+  const other = find(objectOutcomes(liveDeck(), relaid).objects, 'OPF smartart slides.0.blocks.0.list');
   assert.deepEqual([other.outcome, other.how], ['changed', 'layout Basic Pyramid -> Basic Block List']);
 
   const shown = makePptx({
@@ -489,7 +489,7 @@ test('objectOutcomes: a diagram stays live, loses nodes, becomes a group or a pi
       {
         shapes: [
           heading(0, 'Live'),
-          grpSp(3, 'OPF smartart slides.0.blocks.0.items', [40, 120, 400, 300], null, [sp(20, 'Node 1', { box: [40, 120, 400, 100], paragraphs: ['Goal'] }), sp(21, 'Node 2', { box: [40, 220, 400, 100], paragraphs: ['Evidence'] })]),
+          grpSp(3, 'OPF smartart slides.0.blocks.0.list', [40, 120, 400, 300], null, [sp(20, 'Node 1', { box: [40, 120, 400, 100], paragraphs: ['Goal'] }), sp(21, 'Node 2', { box: [40, 220, 400, 100], paragraphs: ['Evidence'] })]),
           pic(4, 'OPF video 1', { box: [500, 120, 320, 180] }),
           pic(6, 'OPF image 1', { box: [600, 320, 200, 120], descr: 'OPF image 1' }),
           described(7, 'OPF shape slides.0.blocks.1.shape', 'A blue square', { box: [40, 440, 60, 60] }),
@@ -502,7 +502,7 @@ test('objectOutcomes: a diagram stays live, loses nodes, becomes a group or a pi
     const entry = find(objects, name);
     return [entry.kind, entry.outcome, entry.how ?? entry.why ?? null];
   };
-  assert.deepEqual(view('OPF smartart slides.0.blocks.0.items'), ['diagram', 'changed', 'drawn as a group of 2 parts: no longer a live diagram']);
+  assert.deepEqual(view('OPF smartart slides.0.blocks.0.list'), ['diagram', 'changed', 'drawn as a group of 2 parts: no longer a live diagram']);
   assert.deepEqual(view('OPF video 1'), ['media', 'picture', 'the video became a still picture']);
   assert.deepEqual(view('OPF audio 1'), ['media', 'dropped', 'not in the copy']);
 });
@@ -514,7 +514,7 @@ test('objectOutcomes records alt text kept, changed, lost or added without chang
         diagrams: { rDm: { type: 'diagramData', xml: diagramDataXml(['Goal', 'Evidence', 'Pilot'], PYRAMID) } },
         shapes: [
           heading(0, 'Live'),
-          diagramFrame(3, 'OPF smartart slides.0.blocks.0.items', [40, 120, 400, 300], { descr: 'Pyramid of 3 levels' }),
+          diagramFrame(3, 'OPF smartart slides.0.blocks.0.list', [40, 120, 400, 300], { descr: 'Pyramid of 3 levels' }),
           // As Keynote writes it back: the description is the picture's name (opf#1479).
           pic(6, 'OPF image 1', { box: [600, 320, 200, 120], descr: 'OPF image 1' }),
           sp(7, 'OPF shape slides.0.blocks.1.shape', { box: [40, 440, 60, 60], fill: 'solid' }),
@@ -528,7 +528,7 @@ test('objectOutcomes records alt text kept, changed, lost or added without chang
     const entry = find(objects, name);
     return [entry.outcome, entry.alt ?? null, entry.copyAlt ?? null, entry.altChange ?? null];
   };
-  assert.deepEqual(alt('OPF smartart slides.0.blocks.0.items'), ['native', 'Pyramid of 3 levels', 'Pyramid of 3 levels', 'kept']);
+  assert.deepEqual(alt('OPF smartart slides.0.blocks.0.list'), ['native', 'Pyramid of 3 levels', 'Pyramid of 3 levels', 'kept']);
   assert.deepEqual(alt('OPF image 1'), ['native', 'Harbor at dusk', 'OPF image 1', 'changed']);
   assert.deepEqual(alt('OPF shape slides.0.blocks.1.shape'), ['native', 'A blue square', null, 'lost']);
   assert.deepEqual(alt('OPF heading slides.0.title line 0'), ['native', null, null, null]);
@@ -558,7 +558,7 @@ test('mergeOutcomes: a probe that cannot read alt text gets the copy\'s descript
       notes: null,
       objects: [
         o('title', 'shape', TITLE, { text: 'Live' }),
-        o('picture', 'image', [40, 120, 400, 300], { name: 'OPF smartart slides.0.blocks.0.items' }),
+        o('picture', 'image', [40, 120, 400, 300], { name: 'OPF smartart slides.0.blocks.0.list' }),
         o('picture', 'image', [500, 120, 320, 180]),
         o('picture', 'image', [600, 320, 200, 120], { name: 'OPF image 1', alt: 'Harbor at dusk' }),
         o('shape', 'shape', [40, 440, 60, 60]),
@@ -570,7 +570,7 @@ test('mergeOutcomes: a probe that cannot read alt text gets the copy\'s descript
       {
         shapes: [
           heading(0, 'Live'),
-          pic(3, 'OPF smartart slides.0.blocks.0.items', { box: [40, 120, 400, 300], descr: 'OPF smartart slides.0.blocks.0.items' }),
+          pic(3, 'OPF smartart slides.0.blocks.0.list', { box: [40, 120, 400, 300], descr: 'OPF smartart slides.0.blocks.0.list' }),
           pic(4, 'OPF video 1', { box: [500, 120, 320, 180], descr: 'OPF video 1' }),
           pic(6, 'OPF image 1', { box: [600, 320, 200, 120], descr: 'OPF image 1' }),
           sp(7, 'OPF shape slides.0.blocks.1.shape', { box: [40, 440, 60, 60], fill: 'solid' }),
@@ -584,7 +584,7 @@ test('mergeOutcomes: a probe that cannot read alt text gets the copy\'s descript
   const view = (object) => [object.kind, object.outcome, object.alt ?? null, object.details.altFrom ?? null];
   assert.deepEqual(objects.slice(0, 5).map(view), [
     ['title', 'native', null, null],
-    ['diagram', 'picture', 'OPF smartart slides.0.blocks.0.items', 'copy'],
+    ['diagram', 'picture', 'OPF smartart slides.0.blocks.0.list', 'copy'],
     ['media', 'picture', 'OPF video 1', 'copy'],
     // The probe's own alt stays: it is what the application shows.
     ['picture', 'native', 'Harbor at dusk', null],
@@ -597,7 +597,7 @@ test('mergeOutcomes: a probe that cannot read alt text gets the copy\'s descript
 test('editOutcomes and roundTripRun: an edit case is compared and imported on its own, the slides untouched', () => {
   const edited = liveDeck({ texts: ['Goal', 'Evidence', 'Pilot', 'Scale'] });
   const outcomes = editOutcomes(liveDeck(), edited);
-  assert.deepEqual(outcomes.objects, [{ slide: 1, kind: 'diagram', name: 'OPF smartart slides.0.blocks.0.items', outcome: 'changed', how: 'nodes 3 -> 4' }]);
+  assert.deepEqual(outcomes.objects, [{ slide: 1, kind: 'diagram', name: 'OPF smartart slides.0.blocks.0.list', outcome: 'changed', how: 'nodes 3 -> 4' }]);
   assert.deepEqual(outcomes.counts, { 'diagram.changed': 1, 'media.native': 2, 'picture.native': 1, 'shape.native': 1, 'title.native': 1 });
 
   const folder = mkdtempSync(path.join(tmpdir(), 'nt-edits-'));
@@ -709,7 +709,7 @@ test('mergeOutcomes: a diagram still live in the copy carries its layout and nod
       notes: null,
       objects: [
         { kind: 'title', outcome: null, name: 'OPF heading slides.0.title line 0', box: TITLE },
-        { kind: 'diagram', outcome: null, appClass: 'msoSmartArt', name: 'OPF smartart slides.0.blocks.0.items', box: [40, 120, 400, 300], details: { nodes: 3 } },
+        { kind: 'diagram', outcome: null, appClass: 'msoSmartArt', name: 'OPF smartart slides.0.blocks.0.list', box: [40, 120, 400, 300], details: { nodes: 3 } },
       ],
     },
   ];

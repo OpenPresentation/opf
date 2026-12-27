@@ -38,7 +38,7 @@ function publicSlideText(document, index) {
   const payload = node => {if (typeof node === 'string' || Array.isArray(node)) {rich(node); return;} if (!node || typeof node !== 'object') return;
     for (const field of ['title', 'subtitle', 'tag', 'text', 'description', 'attribution']) rich(node[field]);
     if (node.quote) {payload(node.quote); rich(node.quote.source);}
-    for (const field of ['blocks', 'items']) for (const child of node[field] ?? []) payload(child);
+    for (const field of ['blocks', 'list']) for (const child of node[field] ?? []) payload(child);
   };
   const slide = document.slides[index]; payload(slide);
   for (const kind of ['header', 'footer']) {const furniture = slide.design?.[kind] ?? document.design?.[kind]; for (const zone of ['left', 'center', 'right', 'start', 'end']) {rich(furniture?.[zone]?.text); rich(furniture?.[zone]?.date);}}
@@ -151,7 +151,7 @@ try {
         header: {end: {image: 'var:organization.logo.icon'}}, footer: {start: {image: 'var:organization.logo.icon'}, center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}},
       slides: [{tag: 'Eyebrow', title: 'Cover', subtitle: 'Subtitle', layout: 'cover'},
         {title: 'Section', layout: 'section', section: 'Part one'},
-        {title: 'Items', items: ['Alpha', 'Beta', 'Gamma']},
+        {title: 'Items', list: ['Alpha', 'Beta', 'Gamma']},
         {title: 'Quote', quote: {text: 'Design is how it works.', attribution: 'Someone'}}]};
     const exported = await toPptx(p2, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
     const parts = unzipSync(exported);
@@ -184,7 +184,7 @@ try {
       // shapes only: its unsupported-record fallback does not restore the master logo.
       assert.ok(!JSON.stringify(older.slides[0].design?.footer ?? {}).includes('data:image/png'), 'an older importer does not see the master logo');
       assert.ok(!newer.slides[0].image && !newer.slides[0].blocks, 'the cover logo is not content');
-      assert.equal(Array.isArray(newer.slides[2].items) ? newer.slides[2].items.length : newer.slides[2].blocks?.[0]?.items?.length, 3, 'picture-bullet entries import as a list');
+      assert.equal(Array.isArray(newer.slides[2].list) ? newer.slides[2].list.length : newer.slides[2].blocks?.[0]?.list?.length, 3, 'picture-bullet entries import as a list');
     }
   }
   // RR-11: footer text, date and slide number are native placeholders that keep their furniture tags and the manifest's

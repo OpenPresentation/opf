@@ -10,9 +10,9 @@ const compose = (slide) => { const context = resolveSlideContext({ slides: [slid
 const findings = (result) => result.diagnostics.filter((entry) => ['text-overflow', 'small-cell', 'layout-unplaced'].includes(entry.code));
 
 test('IP1: the inverted pyramid and its labels are centered in the region', () => {
-  const result = compose({ layout: 'inverted-pyramid', title: 'From possibilities to a decision', blocks: [{ region: 'body', items: ['Possibilities', 'Qualified options', 'Shortlist', 'Decision'] }] });
+  const result = compose({ layout: 'inverted-pyramid', title: 'From possibilities to a decision', blocks: [{ region: 'body', list: ['Possibilities', 'Qualified options', 'Shortlist', 'Decision'] }] });
   assert.deepEqual(findings(result), []);
-  const [arrangement] = result.arrangements, list = result.items.find((item) => item.field === 'items');
+  const [arrangement] = result.arrangements, list = result.items.find((item) => item.field === 'list');
   assert.equal(arrangement.design, 'opf');
   const left = Math.min(...arrangement.nodes.map((node) => node.box.x)) - arrangement.frame.x;
   const right = arrangement.frame.x + arrangement.frame.width - Math.max(...list.listColumns.map((column) => column.box.x + Math.max(...column.text.listEntries[0].text.richLines.map((line) => line.width))));

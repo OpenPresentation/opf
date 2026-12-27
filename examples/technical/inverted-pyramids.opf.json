@@ -11,7 +11,7 @@
       "id": "shortlist",
       "layout": "inverted-pyramid",
       "title": "From possibilities to a decision",
-      "items": [
+      "list": [
         "Possibilities",
         "Qualified options",
         "Shortlist",
@@ -22,7 +22,7 @@
       "id": "evidence",
       "layout": "inverted-pyramid",
       "title": "Narrow the next investment",
-      "items": [
+      "list": [
         "Gather proposals from every team",
         "Check the evidence and delivery capacity",
         "Compare the qualified options",
@@ -35,25 +35,25 @@
       "title": "Keep the work behind each decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Gather proposals",
             "Keep every team in the starting pool"
           ]
         },
         {
-          "items": [
+          "list": [
             "Test the assumptions",
             "Check delivery capacity"
           ]
         },
         {
-          "items": [
+          "list": [
             "Compare the shortlist",
             "Record the tradeoffs"
           ]
         },
         {
-          "items": [
+          "list": [
             "Choose the pilot",
             "Name the owner"
           ]

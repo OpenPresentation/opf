@@ -46,7 +46,7 @@ test('the gallery layouts at their sample content: a slide the layout fits above
         assert.ok(result.recomposed.size > result.recomposed.layoutSize || (result.recomposed.size >= result.recomposed.layoutSize && overflows(result) < overflows(kept)), `${key}: the recomposition is larger or fits more`);
       } else {
         // LH-186: recomposed from more than one step of the type scale under a role size: no text or list is smaller, and one is larger.
-        const sizes = (composed) => new Map(composed.items.filter((item) => !HEADINGS.has(item.field) && item.text && ['text', 'items', 'bullets'].includes(item.field)).map((item) => [item.path, item.text.fontSize]));
+        const sizes = (composed) => new Map(composed.items.filter((item) => !HEADINGS.has(item.field) && item.text && ['text', 'list', 'bullets'].includes(item.field)).map((item) => [item.path, item.text.fontSize]));
         const was = sizes(kept), now = sizes(result);
         assert.ok([...now].every(([path, size]) => size >= (was.get(path) ?? 0) - 1e-6), `${key}: no text smaller`);
         assert.ok(result.recomposed.size >= result.recomposed.layoutSize - 1e-6, `${key}: no smaller body (${JSON.stringify(result.recomposed)})`);
@@ -81,7 +81,7 @@ test('the layout sampler deck: no gallery layout at its sample content is recomp
 const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, title: { position: 'start' } } };
 const agenda = (count) => ({
   title: 'Six workstreams to align before the next budget cycle',
-  blocks: Array.from({ length: count }, (_, index) => ({ items: Array.from({ length: 6 }, (_, item) => `Workstream ${index + 1}, step ${item + 1}: agree the owner, the reporting cadence and the first readout`) })),
+  blocks: Array.from({ length: count }, (_, index) => ({ list: Array.from({ length: 6 }, (_, item) => `Workstream ${index + 1}, step ${item + 1}: agree the owner, the reporting cadence and the first readout`) })),
 });
 
 test('a long agenda beside its title is composed as the automatic grid, larger and without overflow', () => {
@@ -116,7 +116,7 @@ test('a pinned block, recompose: false and a slide at its role sizes keep the la
   pinned.blocks[0].region = 'body';
   assert.equal(composeSlide(pinned, { layout: record }).recomposed, undefined, 'a block pinned to a region');
   assert.equal(composeSlide(agenda(3), { layout: record, recompose: false }).recomposed, undefined, 'recompose: false');
-  const short = composeSlide({ title: 'Three parts, one decision', blocks: [{ items: ['Define the problem', 'Review the pilot evidence', 'Agree the next decision'] }] }, { layout: record });
+  const short = composeSlide({ title: 'Three parts, one decision', blocks: [{ list: ['Define the problem', 'Review the pilot evidence', 'Agree the next decision'] }] }, { layout: record });
   assert.equal(short.recomposed, undefined, 'a short agenda fits at its role size');
   assert.ok(short.regions);
   // LH-186: one long agenda fits above the floor but more than one step under its role size, so it is composed as the automatic grid.

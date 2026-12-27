@@ -14,7 +14,7 @@
     {
       "id": "risks",
       "title": "Risks",
-      "items": [["Two regions at ", { "text": "85% utilization", "color": "var:risk", "bold": true }]]
+      "list": [["Two regions at ", { "text": "85% utilization", "color": "var:risk", "bold": true }]]
     }
   ]
 }

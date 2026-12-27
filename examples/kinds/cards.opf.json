@@ -13,7 +13,7 @@
       "title": "Three ways to buy",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "By the bag",
               "description": "At the counter, roasted this week.",
@@ -22,7 +22,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "By subscription",
               "description": "A bag at your door every second Friday.",
@@ -31,7 +31,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Wholesale",
               "description": "Cafes and offices, from five kilos.",
@@ -49,7 +49,7 @@
       "blocks": [
         {
           "region": "first",
-          "items": [
+          "list": [
             {
               "text": "By the bag",
               "description": "At the counter, roasted this week."
@@ -58,7 +58,7 @@
         },
         {
           "region": "second",
-          "items": [
+          "list": [
             {
               "text": "By subscription",
               "description": "A bag at your door every second Friday."
@@ -67,7 +67,7 @@
         },
         {
           "region": "third",
-          "items": [
+          "list": [
             {
               "text": "Wholesale",
               "description": "Cafes and offices, from five kilos."

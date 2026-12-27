@@ -194,7 +194,7 @@ try {
 		design: { fontScheme: "roboto" },
 		slides: [
 			{ id: "intro", title: "Revenue grew 18% in Q3", blocks: [{ text: "Driven by the enterprise plan and lower churn." }] },
-			{ id: "next", title: "What we do next", blocks: [{ items: ["Hire two account executives", "Ship the usage dashboard"] }] },
+			{ id: "next", title: "What we do next", blocks: [{ list: ["Hire two account executives", "Ship the usage dashboard"] }] },
 		],
 	});
 	const deck = deckNamed("Quarterly update");
@@ -318,14 +318,14 @@ try {
 	await run("edit_deck and read_deck check the icons an edit adds as the server does", async () => {
 		const { revision } = await call("a", "read_deck");
 		const items = [{ text: "Hire two account executives", icon: "lucide:rocket" }, { text: "Ship the usage dashboard", icon: "lucide:chek" }];
-		const edit = await call("a", "edit_deck", { expectedRevision: revision, operations: [{ op: "replace", path: "/slides/@next/blocks/0/items", value: items }] });
+		const edit = await call("a", "edit_deck", { expectedRevision: revision, operations: [{ op: "replace", path: "/slides/@next/blocks/0/list", value: items }] });
 		assert.equal(edit.ok, true, edit.text);
 		const icons = (checks) => checks.findings.filter((finding) => finding.ruleId.startsWith("opf/icon-"));
-		assert.deepEqual(icons(edit.checks), [{ severity: "warning", ruleId: "opf/icon-unknown", path: "/slides/1/blocks/0/items/1/icon", message: "The icon set lucide has no icon chek." }]);
+		assert.deepEqual(icons(edit.checks), [{ severity: "warning", ruleId: "opf/icon-unknown", path: "/slides/1/blocks/0/list/1/icon", message: "The icon set lucide has no icon chek." }]);
 		assert.deepEqual(icons((await call("a", "read_deck")).checks), icons(edit.checks));
-		const server = (await client.callTool({ name: "validate_deck", arguments: { document: { ...deck, name: "x", slides: [deck.slides[0], { ...deck.slides[1], blocks: [{ items }] }] } } })).structuredContent;
+		const server = (await client.callTool({ name: "validate_deck", arguments: { document: { ...deck, name: "x", slides: [deck.slides[0], { ...deck.slides[1], blocks: [{ list: items }] }] } } })).structuredContent;
 		assert.deepEqual(server.findings.filter((finding) => finding.ruleId.startsWith("opf/icon-")).map((finding) => finding.message), ["The icon set lucide has no icon chek."]);
-		const back = await call("a", "edit_deck", { expectedRevision: edit.revision, operations: [{ op: "replace", path: "/slides/@next/blocks/0/items", value: deck.slides[1].blocks[0].items }] });
+		const back = await call("a", "edit_deck", { expectedRevision: edit.revision, operations: [{ op: "replace", path: "/slides/@next/blocks/0/list", value: deck.slides[1].blocks[0].list }] });
 		assert.equal(back.ok, true, back.text);
 		assert.deepEqual(icons(back.checks), []);
 	});
@@ -607,7 +607,7 @@ try {
 			const result = await read();
 			const slide = JSON.parse(result.source.text).slides[result.selected.index];
 			assert.ok(slide.id);
-			if (choice === "Bullets") assert.deepEqual(slide.items, ["First point"]);
+			if (choice === "Bullets") assert.deepEqual(slide.list, ["First point"]);
 			if (choice === "Blank") assert.equal(slide.title, undefined);
 		}
 		const actions = frame.getByRole("button", { name: "Slide actions", exact: true });

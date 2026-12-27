@@ -69,7 +69,7 @@
           }
         },
         {
-          "items": [
+          "list": [
             "Half of the pixels see green",
             "A quarter see red, and a quarter see blue",
             "The brighter the light, the higher the count"

@@ -37,7 +37,7 @@ assert.equal(createHash('sha256').update(await readFile(new URL(manifest.file, d
 assert.equal(historical.design?.variant, undefined);
 assert.equal(createHash('sha256').update(JSON.stringify(historical)).digest('hex'), '097542c6d53cc3726e506f6ea773bca9af140f39fb5759031614e51cc4621ec6', 'Exact reviewed whole import through fourteen closed vocabulary slots; no style normalization (RR-96: table fills equal to a package theme color import as the slot; opf#1431: the two unlabeled charts import as dataLabels none)');
 for (const slide of [1,2,4,6,8,13,14,15,16]) {
-  const block = deck.slides[slide].blocks[0], values = slide === 16 ? block.items : [block.text];
+  const block = deck.slides[slide].blocks[0], values = slide === 16 ? block.list : [block.text];
   for (const value of values) for (const run of Array.isArray(value) ? value : [value]) if (typeof run !== 'string') {
     assert.equal(run.fontFamily, 'Arial'); assert.equal(run.fontSize, slide === 16 ? 24 : 18); assert.equal(run.color, '#FFFFFF');
     for (const key of ['underline','strikethrough','superscript','subscript']) assert.equal(run[key], false);
@@ -52,7 +52,7 @@ assert.equal(at(deck, 'bold italic words').bold, true); assert.equal(at(deck, 'b
 assert.equal(at(deck, 'A second rich paragraph.').bold, false); assert.equal(at(deck, 'A second rich paragraph.').italic, false);
 assert.equal(deck.design.fontScheme, undefined, 'No global font scheme is invented');
 assert.equal(typeof deck.slides[2].title, 'string', 'Heading typography is outside this Body-only change');
-assert.equal(deck.slides[16].blocks.find(block => block.type === 'list').items[0][0].fontSize, 24, 'K17 current paragraph point size overrides its layout size');
+assert.equal(deck.slides[16].blocks.find(block => block.type === 'list').list[0][0].fontSize, 24, 'K17 current paragraph point size overrides its layout size');
 assert.ok(!diagnostics.some(value => value.code.startsWith('unsupported-body-')), 'Equivalent resolved Arial script slots need no false unsupported warning');
 const svg = toSvg(deck, 3, {catalogs: [gallery]});
 for (const text of ['Bold words', 'A second rich paragraph.']) {

@@ -13,7 +13,7 @@ const entry = (text, level) => ({ text, level });
 
 test('HI1: a three-level org chart spans its region', () => {
   const items = [entry('Pilot lead', 0), entry('Delivery', 1), entry('Design', 2), entry('Build', 2), entry('Evidence', 1), entry('Survey', 2)];
-  const result = compose({ layout: 'org-chart', title: 'Give the pilot a clear reporting structure', blocks: [{ region: 'body', items }] });
+  const result = compose({ layout: 'org-chart', title: 'Give the pilot a clear reporting structure', blocks: [{ region: 'body', list: items }] });
   assert.deepEqual(findings(result), []);
   const [arrangement] = result.arrangements;
   assert.equal(arrangement.design, 'opf');
@@ -24,7 +24,7 @@ test('HI1: a three-level org chart spans its region', () => {
 test('H2: a fourth level keeps the hierarchy, not a list', () => {
   const deep = [entry('Pilot', 0), entry('Delivery', 1), entry('Design', 2), entry('Build', 2), entry('Test', 3), entry('Evidence', 1), entry('Survey', 2), entry('Report', 2)];
   for (const items of [deep]) {
-    const result = compose({ layout: 'hierarchy', title: 'Break the pilot into focused workstreams', blocks: [{ region: 'body', items }] });
+    const result = compose({ layout: 'hierarchy', title: 'Break the pilot into focused workstreams', blocks: [{ region: 'body', list: items }] });
     assert.deepEqual(findings(result), []);
     assert.equal(result.arrangements?.length, 1, 'drawn as a tree');
     assert.equal(result.arrangements[0].nodes.length, items.length);

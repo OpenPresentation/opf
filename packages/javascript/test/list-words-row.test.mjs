@@ -29,7 +29,7 @@ for (const [name, index, label, before] of [
   ['noroom', 0, 'a narrow row of an icon list', { size: 23, width: 190, text: 28 }],
 ]) {
   test(`${label}: every word of the list holds, at the size the list had or larger`, () => {
-    const composed = compose(deck(name), index), list = of(composed, 'items');
+    const composed = compose(deck(name), index), list = of(composed, 'list');
     assert.ok(!entries(list).some(cutsWord), 'no word breaks');
     assert.ok(list.text.fontSize >= before.size - 0.01, `the list is not set smaller (${before.size} -> ${list.text.fontSize})`);
     assert.ok(list.box.width > before.width, `the list cell widened (${before.width} -> ${list.box.width})`);
@@ -39,15 +39,15 @@ for (const [name, index, label, before] of [
 }
 
 test('a list that holds its words keeps the weighted row as authored', () => {
-  const document = { slides: [{ title: 'Room enough', composition: { mode: 'row', weights: [3, 2] }, blocks: [{ text: 'The gateway only validates and enqueues.' }, { items: ['Ack fast', 'Scale out', 'Replay'] }] }] };
-  const composed = compose(document, 0), text = of(composed, 'text'), list = of(composed, 'items');
+  const document = { slides: [{ title: 'Room enough', composition: { mode: 'row', weights: [3, 2] }, blocks: [{ text: 'The gateway only validates and enqueues.' }, { list: ['Ack fast', 'Scale out', 'Replay'] }] }] };
+  const composed = compose(document, 0), text = of(composed, 'text'), list = of(composed, 'list');
   assert.ok(Math.abs(text.box.width / list.box.width - 1.5) < 0.05, `3 : 2 kept (${text.box.width} : ${list.box.width})`);
 });
 
 test('a row whose neighbors cannot give the width up never sets the list smaller', () => {
   const long = 'A paragraph long enough to fill its cell at its size, so it has no width to give up to its neighbor without wrapping onto more lines than its cell holds at this size, and then some more words to be sure of it.';
-  const document = { slides: [{ title: 'Crowded row', composition: { mode: 'row', weights: [3, 3, 1] }, blocks: [{ text: long }, { text: long }, { items: ['Internationalization', 'Localization', 'Accessibility'] }] }] };
-  const composed = compose(document, 0), list = of(composed, 'items');
+  const document = { slides: [{ title: 'Crowded row', composition: { mode: 'row', weights: [3, 3, 1] }, blocks: [{ text: long }, { text: long }, { list: ['Internationalization', 'Localization', 'Accessibility'] }] }] };
+  const composed = compose(document, 0), list = of(composed, 'list');
   assert.ok(list.text.fontSize >= 23 - 0.01, `the list keeps a readable size (${list.text.fontSize})`);
   assert.ok(composed.items.filter((item) => item.field === 'text').every((item) => item.text.fontSize >= 20), 'the paragraphs are not set smaller to make room');
 });

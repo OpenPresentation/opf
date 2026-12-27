@@ -115,7 +115,7 @@ for (const { keys, deck } of decks) {
           // Every traced path resolves against the source: a plain-string item is traced at its own index.
           if (typeof item.value[entry.index] === 'string') assert.equal(entry.textPath, `${item.path}.${entry.index}`, `${key}: ${entry.textPath} is a source path`);
         }
-        if (item.payload.numbering === 'arabic') {
+        if (item.payload.numbering === 'numbers') {
           const markers = [...svg.matchAll(/<text\b[^>]*aria-hidden="true"[^>]*>(\d+)\.<\/text>/g)].map((match) => Number(match[1]));
           assert.deepEqual(markers, Array.from({ length: count }, (_, index) => index + 1), `${key}: numbering continues across columns`);
         }
@@ -220,9 +220,9 @@ assert.ok(checkedElements > 1000, `paginated elements checked: ${checkedElements
 
 // 0.18 slides (opf-layout/v1 records from the gallery snapshot) carry no template metadata and draw as before.
 const v1 = { design: { surface: 'card' }, slides: [
-  { layout: 'list-2x', title: 'Two lists', blocks: [{ items: ['One', 'Two', 'Three'] }, { items: ['Four', 'Five'] }] },
+  { layout: 'list-2x', title: 'Two lists', blocks: [{ list: ['One', 'Two', 'Three'] }, { list: ['Four', 'Five'] }] },
   { layout: 'image-1x', title: 'Picture', image: { src: 'https://example.com/picture.png', alt: 'Picture' } },
-  { title: 'Automatic', blocks: [{ items: Array.from({ length: 16 }, (_, index) => `Item ${index + 1}`) }] },
+  { title: 'Automatic', blocks: [{ list: Array.from({ length: 16 }, (_, index) => `Item ${index + 1}`) }] },
 ] };
 const v1Resolved = harness.resolvePresentation(v1);
 for (const bound of v1Resolved.slides) {

@@ -65,8 +65,8 @@ function textBlock(paragraphs) {
     const text = textValue(runs);
     return paragraph.list.level > 0 ? { text, level: Math.min(paragraph.list.level, 8) } : text;
   });
-  const block = { type: 'list', items };
-  if (kept[0].list.kind === 'ordered') block.numbering = 'arabic';
+  const block = { type: 'list', list: items };
+  if (kept[0].list.kind === 'ordered') block.numbering = 'numbers';
   return block;
 }
 
@@ -358,7 +358,7 @@ function slideOf(read, size, diagnose, slideNumber) {
   const joined = [];
   for (const block of blocks) {
     const last = joined[joined.length - 1];
-    if (block.type === 'list' && last?.type === 'list' && last.numbering === block.numbering) last.items.push(...block.items);
+    if (block.type === 'list' && last?.type === 'list' && last.numbering === block.numbering) last.list.push(...block.list);
     else joined.push(block);
   }
   if (joined.length) slide.blocks = joined;

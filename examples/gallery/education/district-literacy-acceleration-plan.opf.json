@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The evidence",
               "description": "Numbers from the first phase."
@@ -164,7 +164,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -173,7 +173,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -182,7 +182,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",
@@ -198,44 +198,44 @@
       "title": "How a request moves now",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Log",
               "description": "Every request enters one queue.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "Urgent items surface first.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Answer",
               "description": "An owner replies in two days.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Close",
               "description": "The requester confirms.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -246,7 +246,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Reports nobody reads",
             "Approvals with three signatures",
             "Meetings without a decision",

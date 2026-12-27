@@ -494,7 +494,7 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
     if (!isRec(value) || depth > 40) return;
     add(value.icon, `${path}.icon`);
     if (isRec(value.metric)) add(value.metric.icon, `${path}.metric.icon`);
-    if (Array.isArray(value.items)) value.items.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.items.${index}.icon`); });
+    if (Array.isArray(value.list)) value.list.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.list.${index}.icon`); });
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
   };
   // A slide holds root payload fields (items, metric) or blocks, as a group does; a block placed in a cell of its grid is one of them.
@@ -522,12 +522,12 @@ export function unusedChips(input: unknown): string[] {
   const hasIcon = (value: unknown, depth: number): boolean => {
     if (!isRec(value) || depth > 40) return false;
     if ((iconName(value.icon) !== undefined && !shapeBlock(value)) || (isRec(value.metric) && iconName(value.metric.icon) !== undefined)) return true;
-    for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && iconName(entry.icon) !== undefined)) return true; }
+    for (const key of ['list', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && iconName(entry.icon) !== undefined)) return true; }
     return Array.isArray(value.blocks) && value.blocks.some(block => hasIcon(block, depth + 1));
   };
   const payload = (value: unknown, path: string, depth: number) => {
     if (!isRec(value) || depth > 40) return;
-    const holds = ['items', 'bullets', 'metric', 'blocks'].some(key => value[key] !== undefined);
+    const holds = ['list', 'bullets', 'metric', 'blocks'].some(key => value[key] !== undefined);
     if (depth > 0 && isRec(value.icon) && value.icon.name === undefined && holds && !hasIcon(value, depth)) found.push(`${path}.icon`);
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
   };

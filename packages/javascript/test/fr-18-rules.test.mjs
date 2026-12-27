@@ -116,8 +116,8 @@ describe('opf/rule-not-drawn', () => {
       assert.ok((result.blockRules ?? []).length > 0, `page ${index + 1} has its rules`);
     }
     assert.ok(pagesDeck.slides.length > 1, 'the notes paginate');
-    // An empty list composes to nothing, so its rule has nowhere to stand. A hidden shape keeps its room, so its rule draws.
-    const empty = compose({ slides: [{ title: 'Notes', blocks: [{ text: 'Shown.', rule: 'below' }, { list: [], rule: 'below' }] }] });
+    // An empty block composes to nothing, so its rule has nowhere to stand. A hidden shape keeps its room, so its rule draws.
+    const empty = compose({ slides: [{ title: 'Notes', blocks: [{ text: 'Shown.', rule: 'below' }, { rule: 'below' }] }] });
     assert.deepEqual(empty.diagnostics.filter((entry) => entry.code === 'rule-not-drawn').map((entry) => entry.path), ['slides.0.blocks.1.rule']);
     assert.deepEqual(empty.blockRules.map((rule) => rule.path), ['slides.0.blocks.0']);
     const shape = compose({ slides: [{ title: 'Notes', blocks: [{ text: 'Shown.' }, { shape: 'rect', hidden: true, rule: 'below' }] }] });

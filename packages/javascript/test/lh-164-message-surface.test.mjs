@@ -49,7 +49,7 @@ for (const [direction, text, language] of [['ltr', words.en, 'en-US'], ['rtl', w
     const cases = {
       'a long text': { title: text.title, text: text.long },
       'two blocks': { title: text.title, blocks: [{ text: text.message }, { text: text.message }] },
-      'a text and a list': { title: text.title, text: text.message, items: ['One', 'Two'] },
+      'a text and a list': { title: text.title, text: text.message, list: ['One', 'Two'] },
       'a metric': { title: text.title, metric: { value: '14', label: text.title } },
       'a subtitle': { title: text.title, subtitle: text.title, text: text.message },
       'a cited text': { title: text.title, text: [{ text: text.message, cite: 'source' }] },
@@ -74,7 +74,7 @@ for (const [direction, text, language] of [['ltr', words.en, 'en-US'], ['rtl', w
   });
 
   test(`LH-164 (${direction}): never two accent surfaces on consecutive slides`, () => {
-    const content = { title: text.title, items: ['One', 'Two'] };
+    const content = { title: text.title, list: ['One', 'Two'] };
     const deck = deckOf([message, message, message, content, message, { layout: 'section', title: text.title }, message, message], undefined, language);
     assert.deepEqual(deck.slides.map((_, index) => surface(deck, index) !== undefined), [true, false, true, false, true, false, false, true],
       'a run alternates; a message after a content slide starts one; after a section (the accent its layout names) the message keeps the plain surface');

@@ -18,7 +18,7 @@ const minimalDeck = {
     { title: "Minimal OPF Deck" },
     {
       title: "What This Shows",
-      items: ["A title slide", "A simple list slide", "A closing slide"]
+      list: ["A title slide", "A simple list slide", "A closing slide"]
     },
     {
       title: "Next Steps",

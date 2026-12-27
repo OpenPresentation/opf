@@ -26,7 +26,7 @@ export function payload(kind, index, size) {
   const big = size === 'long';
   switch (kind) {
     case 'text': return { text: big ? `${index + 1}. ${long}` : `Point ${index + 1}` };
-    case 'list': return { items: Array.from({ length: big ? 7 : 3 }, (_, item) => (big ? `Item ${item + 1}: ${long.slice(0, 70)}` : `Item ${item + 1}`)) };
+    case 'list': return { list: Array.from({ length: big ? 7 : 3 }, (_, item) => (big ? `Item ${item + 1}: ${long.slice(0, 70)}` : `Item ${item + 1}`)) };
     case 'image': return { image: { src: picture(index), alt: `Picture ${index + 1}` } };
     case 'chart': return { chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 4.1 + index], ['Q2', 4.5], ['Q3', 5.2]] } } };
     case 'table': return { table: { columns: ['Plan', 'Seats', 'Price'], rows: Array.from({ length: big ? 9 : 3 }, (_, row) => [`Plan ${row + 1}`, String(10 * (row + 1)), `$${row + 5}`]) } };
@@ -79,11 +79,11 @@ export function featureDecks() {
   const questions = Array.from({ length: 10 }, (_, index) => ({ text: `Question ${index + 1}?`, description: `The answer to question ${index + 1}, in one sentence.` }));
   const decks = [
     { design: {}, cases: [
-      ['agenda numbered-16', { layout: 'agenda', title: 'Agenda', blocks: [{ items: items(16), numbering: 'arabic' }] }],
-      ['agenda bulleted-30', { layout: 'agenda', title: 'Agenda', blocks: [{ items: items(30) }] }],
-      ['list carded-roman-18', { layout: 'list', title: 'List', design: { surface: 'card' }, blocks: [{ items: items(18), numbering: 'roman-lower' }] }],
-      ['faq described-10', { layout: 'faq', title: 'Questions', blocks: [{ items: questions }] }],
-      ['text fixed-columns-3', { layout: 'text', title: 'Text', blocks: [{ items: items(9), columns: 3, numbering: 'arabic' }] }],
+      ['agenda numbered-16', { layout: 'agenda', title: 'Agenda', blocks: [{ list: items(16), numbering: 'numbers' }] }],
+      ['agenda bulleted-30', { layout: 'agenda', title: 'Agenda', blocks: [{ list: items(30) }] }],
+      ['list carded-roman-18', { layout: 'list', title: 'List', design: { surface: 'card' }, blocks: [{ list: items(18), numbering: 'roman-lower' }] }],
+      ['faq described-10', { layout: 'faq', title: 'Questions', blocks: [{ list: questions }] }],
+      ['text fixed-columns-3', { layout: 'text', title: 'Text', blocks: [{ list: items(9), columns: 3, numbering: 'numbers' }] }],
       ['cover carded', { layout: 'cover', title: 'Cover', subtitle: 'A bled picture never draws a card', design: { surface: 'card' }, blocks: [{ image: { src: picture(0), alt: 'Picture' } }] }],
       ['image carded', { layout: 'image', title: 'Image', design: { surface: 'card' }, blocks: [{ image: { src: picture(1), alt: 'Picture' } }] }],
     ] },

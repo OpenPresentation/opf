@@ -6,14 +6,14 @@ import {XMLParser} from 'fast-xml-parser';
 import {toPptx, fromPptx, resolvePresentation} from './helpers/default-catalog.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
-const qa = (text, description) => ({region: 'body', items: [{text, description}]});
+const qa = (text, description) => ({region: 'body', list: [{text, description}]});
 const deck = {
   design: {background: 'light1'},
   slides: [
-    {layout: 'faq', title: 'Terms used in this review', blocks: [{region: 'body', items: [{text: 'ARR', description: 'Annual recurring revenue.'}, {text: 'Churn', description: 'The share of customers who cancel.'}, {text: 'SLA', description: 'Service level agreement.'}]}]},
+    {layout: 'faq', title: 'Terms used in this review', blocks: [{region: 'body', list: [{text: 'ARR', description: 'Annual recurring revenue.'}, {text: 'Churn', description: 'The share of customers who cancel.'}, {text: 'SLA', description: 'Service level agreement.'}]}]},
     {layout: 'faq', title: 'Questions we hear about returns', blocks: [qa('How long do I have?', '45 days from delivery.'), qa('Is shipping free?', 'Yes, in the United States.'), qa('When is my refund?', 'Two business days later.'), qa('Can I exchange?', 'Yes, in the app.'), qa('What if it is damaged?', 'Send a photo.'), qa('Do gift returns work?', 'As store credit.')]},
-    {layout: 'list', title: 'Three things to remember', blocks: [{region: 'body', numbering: 'arabic', items: [{text: 'Triage cut the backlog by 41%', description: 'Premium accounts gained the most.'}, {text: 'Guided setup halved time to value', description: 'From 21 days to 9.'}, {text: 'Regional pricing adds $2.1M', description: 'Two regions trail competitors.'}]}]},
-    {layout: 'agenda', title: 'Today’s agenda', blocks: [{items: [{text: 'Where we stand', description: 'Results from nine months'}, {text: 'What changed', description: 'The drivers behind the numbers'}]}]},
+    {layout: 'list', title: 'Three things to remember', blocks: [{region: 'body', numbering: 'numbers', list: [{text: 'Triage cut the backlog by 41%', description: 'Premium accounts gained the most.'}, {text: 'Guided setup halved time to value', description: 'From 21 days to 9.'}, {text: 'Regional pricing adds $2.1M', description: 'Two regions trail competitors.'}]}]},
+    {layout: 'agenda', title: 'Today’s agenda', blocks: [{list: [{text: 'Where we stand', description: 'Results from nine months'}, {text: 'What changed', description: 'The drivers behind the numbers'}]}]},
     {layout: 'faq', title: 'About the pilot', blocks: [qa('How long does the pilot last?', 'Twelve weeks.'), qa('What does it cost?', 'Nothing during the pilot.'), qa('Who owns our data?', 'You do.')]},
   ],
 };
@@ -30,7 +30,7 @@ const colorOf = node => node?.['a:solidFill']?.['a:srgbClr']?.val ?? (node?.['a:
 const emu = value => Number(value) / 9525, near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < .02, `${label}: ${actual} vs ${expected}`);
 
 // The glossary: each term's run in the accent, each definition's not.
-const glossary = shapesOf(0).filter(shape => /^OPF list slides\.0\.blocks\.0\.items line \d+$/.test(nameOf(shape)));
+const glossary = shapesOf(0).filter(shape => /^OPF list slides\.0\.blocks\.0\.list line \d+$/.test(nameOf(shape)));
 const runs = glossary.map(shape => list(list(shape['p:txBody']['a:p'])[0]['a:r'])[0]);
 const terms = runs.filter(run => ['ARR', 'Churn', 'SLA'].includes(run['a:t']));
 assert.equal(terms.length, 3);

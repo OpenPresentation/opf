@@ -14,7 +14,7 @@ const checked = (document, options = {}) => {
 
 const deck = (overrides = {}) => ({ name: "Reference Layer", slides: [{ title: "Base" }], ...overrides });
 
-const run = (color) => ({ title: "Run", items: [["Lead ", { text: "emphasis", color }]] });
+const run = (color) => ({ title: "Run", list: [["Lead ", { text: "emphasis", color }]] });
 
 describe("content color references", () => {
   test("TextRun.color accepts hex, slot names, role names, and var references", () => {
@@ -129,7 +129,7 @@ const colorRefSlide = {
   blocks: [
     { text: ["Lead ", { text: "run", color: "var:text-run" }] },
     {
-      items: [
+      list: [
         ["Lead ", { text: "run", color: "var:item-run" }],
         {
           text: [{ text: "wrapped", color: "var:item-text" }],
@@ -167,9 +167,9 @@ const colorRefSlide = {
 // Every ColorRef position the schema defines, in traversal order.
 const colorRefPositions = [
   ["/slides/0/blocks/0/text/1/color", "text-run"],
-  ["/slides/0/blocks/1/items/0/1/color", "item-run"],
-  ["/slides/0/blocks/1/items/1/text/0/color", "item-text"],
-  ["/slides/0/blocks/1/items/1/description/0/color", "item-description"],
+  ["/slides/0/blocks/1/list/0/1/color", "item-run"],
+  ["/slides/0/blocks/1/list/1/text/0/color", "item-text"],
+  ["/slides/0/blocks/1/list/1/description/0/color", "item-description"],
   ["/slides/0/blocks/2/bullets/0/1/color", "bullet-run"],
   ["/slides/0/blocks/2/bullets/1/text/0/color", "bullet-text"],
   ["/slides/0/blocks/3/table/columns/0/1/color", "column-run"],

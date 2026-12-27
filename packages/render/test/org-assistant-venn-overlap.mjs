@@ -8,7 +8,7 @@ const geometryOf = deck => resolvePresentation(deck, {catalogs: [gallery]}).slid
 const n = value => String(Math.round(value * 100) / 100);
 
 test('an assistant is a node of the org chart with its elbow from the line below its manager', () => {
-  const deck = {language: 'en-US', slides: [{layout: 'org-chart', title: 'Give the pilot lead a chief of staff', items: [
+  const deck = {language: 'en-US', slides: [{layout: 'org-chart', title: 'Give the pilot lead a chief of staff', list: [
     {text: 'Pilot lead', level: 0}, {text: 'Chief of staff', level: 1, assistant: true}, {text: 'Delivery', level: 1}, {text: 'Evidence', level: 1}]}]};
   const arrangement = geometryOf(deck).arrangements[0], svg = toSvg(deck, {catalogs: [gallery], trace: true})[0];
   assert.equal(arrangement.nodes.length, 4);
@@ -21,7 +21,7 @@ test('an assistant is a node of the org chart with its elbow from the line below
 });
 
 test('the overlap label is a pill in the background color with the primary outline, drawn after the circles', () => {
-  const deck = {language: 'en-US', slides: [{layout: 'venn', title: 'Where the pilot earns its keep', items: ['Clear scope', 'Evidence', 'Shared goal', {text: 'Ready to scale', overlap: true}]}]};
+  const deck = {language: 'en-US', slides: [{layout: 'venn', title: 'Where the pilot earns its keep', list: ['Clear scope', 'Evidence', 'Shared goal', {text: 'Ready to scale', overlap: true}]}]};
   const arrangement = geometryOf(deck).arrangements[0], svg = toSvg(deck, {catalogs: [gallery], trace: true})[0];
   const pill = arrangement.nodes.at(-1);
   assert.equal(pill.overlap, true);

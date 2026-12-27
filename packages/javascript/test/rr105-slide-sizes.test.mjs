@@ -10,7 +10,7 @@ import { resolveSlideContext } from '../dist/index.js';
 const SIZES = ['16:9', '4:3', '1:1', '4:5', '9:16', 'a4', 'letter'];
 const slides = [
   { title: 'One short paragraph', text: 'Cranes at the north berth cut waiting time by a third this year.' },
-  { title: 'Three changes made the difference', items: ['Two new cranes at the north berth', 'Night shifts on weekends', 'One booking system for every carrier'] },
+  { title: 'Three changes made the difference', list: ['Two new cranes at the north berth', 'Night shifts on weekends', 'One booking system for every carrier'] },
   { title: 'Volume by terminal', table: { columns: ['Terminal', 'Q1', 'Q2'], rows: [['North', '210', '236'], ['South', '180', '201'], ['East', '95', '120']] } },
   { title: 'Waiting time', metric: { value: '-34%', label: 'Average wait at the north berth' } },
 ];

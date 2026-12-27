@@ -29,7 +29,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The year on the shelves",
             "The workshop on Tanner Row",
             "What we ask of you"
@@ -149,7 +149,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Open one weekday evening",
               "description": "Shift workers miss Saturday mornings."
@@ -172,7 +172,7 @@
       "title": "Three ways to borrow",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Counter loans",
               "description": "One tool for a week, renewed once if nobody waits.",
@@ -181,7 +181,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Project kits",
               "description": "A crate per job: tiling, fencing, shelving.",
@@ -190,7 +190,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Repair nights",
               "description": "Mend what is broken with a volunteer beside you.",

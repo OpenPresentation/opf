@@ -42,7 +42,7 @@ export function starterDeck(options: StarterDeckOptions = {}): Presentation {
         blocks: [
           {
             region: "body",
-            items: [
+            list: [
               { text: "Where things stand", description: "The situation, in one line" },
               { text: "What you found", description: "The evidence, in a few numbers" },
               { text: "What comes next", description: "The decision you ask for" },
@@ -56,7 +56,7 @@ export function starterDeck(options: StarterDeckOptions = {}): Presentation {
         title: "State one idea as a sentence",
         blocks: [
           { region: "lead", text: "Explain it in one or two short sentences, reason first." },
-          { region: "body", items: ["An example the audience already knows", "A fact that supports it", "What changes if it is true"] },
+          { region: "body", list: ["An example the audience already knows", "A fact that supports it", "What changes if it is true"] },
         ],
       },
       {

@@ -7,7 +7,7 @@ import { layouts } from './support/template-samples.mjs';
 
 const face = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140"><rect width="100" height="140" fill="#eee"/><circle cx="50" cy="56" r="22" fill="#a76"/></svg>').toString('base64')}`;
 const names = [['Amara Okafor', 'Chief executive', 'Founded the company in 2016.'], ['Daniel Reyes', 'Chief technology officer', 'Leads the platform team.'], ['Mei Tanaka', 'Chief financial officer', 'Joined in 2023.'], ['Samuel Adeyemi', 'Chief operating officer', 'Runs fulfillment.'], ['Lena Fischer', 'Head of customer success', 'Built onboarding.'], ['Tomas Herrera', 'Support operations lead', 'Owns staffing.'], ['Priya Nair', 'Onboarding manager', 'Launched 60 customers.'], ['Jonas Berg', 'Solutions engineer', 'Integrations.']];
-const person = ([name, role, line], portrait) => ({ region: 'body', composition: { mode: 'column' }, blocks: [{ image: { src: face, alt: name }, shape: 'ellipse', ...(portrait ? { portrait } : {}) }, { items: [{ text: name, description: `${role}\n${line}` }] }] });
+const person = ([name, role, line], portrait) => ({ region: 'body', composition: { mode: 'column' }, blocks: [{ image: { src: face, alt: name }, shape: 'ellipse', ...(portrait ? { portrait } : {}) }, { list: [{ text: name, description: `${role}\n${line}` }] }] });
 const team = (count, direction) => composeSlide({ title: 'The team', blocks: names.slice(0, count).map((entry) => person(entry)) }, { layout: layouts.team, direction });
 const findings = (result) => result.diagnostics.filter((entry) => entry.code === 'text-overflow' || entry.code === 'small-cell');
 

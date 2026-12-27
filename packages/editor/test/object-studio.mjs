@@ -126,10 +126,10 @@ const catalogs = [gallery];
 }
 {
   const source = { slides: [{ icon: "lucide:truck", title: "Routes", blocks: [{ blocks: [
-    { items: [{ text: "Waypoints", icon: "tabler:map" }] }, { metric: { value: "4", icon: "lucide:truck" } },
+    { list: [{ text: "Waypoints", icon: "tabler:map" }] }, { metric: { value: "4", icon: "lucide:truck" } },
   ] }] }] };
   assert.deepEqual(contentStudios.icon.objects(source, 0).map(item => item.path), [
-    "slides.0.icon", "slides.0.blocks.0.blocks.0.items.0.icon", "slides.0.blocks.0.blocks.1.metric.icon",
+    "slides.0.icon", "slides.0.blocks.0.blocks.0.list.0.icon", "slides.0.blocks.0.blocks.1.metric.icon",
   ]);
   const portable = await portableIcons(source, [galleryIconSets()]);
   const sets = contentStudios["icon-set"].objects(portable, 0);
@@ -332,7 +332,7 @@ for (const kind of studioKinds) {
       else assert.equal(target.path, "slides.0.blocks.0." + kind);
     } else if (kind === "icon" || kind === "icon-set") {
       assert.equal(target.family, kind);
-      assert.match(target.path, kind === "icon" ? /^slides\.0\.(items\.0\.)?icon$/ : /^catalogs\.custom\.iconSets\.[a-z]+$/);
+      assert.match(target.path, kind === "icon" ? /^slides\.0\.(list\.0\.)?icon$/ : /^catalogs\.custom\.iconSets\.[a-z]+$/);
     } else if (["logo", "furniture", "watermark"].includes(kind)) {
       assert.equal(target.family, kind);
       assert.match(target.path, /^(organization\.logo|design\.(header|footer|watermark))$/);
@@ -352,7 +352,7 @@ for (const kind of studioKinds) {
     } else if (target.kind) {
       assert.equal(target.kind, kind);
       assert.equal(validate(drawingStudy(kind, target.value), { catalogs }).valid, true);
-    } else if (kind === "list") assert.match(target.path, /^slides\.0\.blocks\.0\.(bullets|items)$/);
+    } else if (kind === "list") assert.match(target.path, /^slides\.0\.blocks\.0\.(bullets|list)$/);
     else assert.equal(target.path, "slides.0.blocks.0." + kind);
     const edits = [];
     const session = createEditorSession(document, { catalogs, rejectInvalid: true });
@@ -411,7 +411,7 @@ for (const wrapped of [true, false]) {
 const mixed = { name: "Market", slides: [{ blocks: [{ blocks: [{
   text: [{ text: "Intro", italic: true }, { text: " link", link: "https://example.com/" }],
   bullets: ["Pack", { text: ["Check ", { text: "dates", bold: true }], level: 1 }],
-  numbering: ["arabic", "none"],
+  numbering: ["numbers", "none"],
 }] }, { shape: "rect", text: "Shape label" }] }] };
 const mixedSession = createEditorSession(mixed, { catalogs, rejectInvalid: true });
 const mixedEditor = { session: mixedSession, getDocument: () => mixedSession.presentation };
@@ -437,7 +437,7 @@ for (const kind of ["text", "list"]) {
     assert.deepEqual(block().text, before.text);
     mixedSession.undo();
     changes.Numbering("alpha-upper");
-    assert.deepEqual(block().numbering, ["arabic", "alpha-upper"]);
+    assert.deepEqual(block().numbering, ["numbers", "alpha-upper"]);
   }
   mixedSession.undo();
   assert.deepEqual(mixedSession.presentation, mixed);

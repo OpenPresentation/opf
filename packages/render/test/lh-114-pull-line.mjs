@@ -15,7 +15,7 @@ assert.equal(timelineStatusWordsFor('af'), undefined, 'the public language looku
 let checked = 0;
 for (const [language, expectedWords] of cases) {
   const deck = {name: 'Pull line', language, design: {theme: 'studio'}, slides: [
-    {title: 'Why customers churn', blocks: [{items: ['Low usage', 'Slow support', 'Price increase']}, {quote}]},
+    {title: 'Why customers churn', blocks: [{list: ['Low usage', 'Slow support', 'Price increase']}, {quote}]},
     {title: 'Roadmap', blocks: [{timeline: events}]},
   ]};
   const svgs = toSvg(deck, {trace: true, catalogs: [defaultCatalog]});

@@ -150,12 +150,12 @@ test('opf#1593: the label and description of a lone number grow with it', () => 
 
 test('opf#1402: blocks that each hold a list of one entry stand under each other', () => {
   const entries = ['Checkout errors rise above 2%', 'On-call engineer rolls back the release', 'Error rate back to normal', 'Review shared with the team'];
-  const bodyOf = (slide) => composeSlide(slide, { width: 1280, height: 720 }).items.filter(item => item.field === 'items');
+  const bodyOf = (slide) => composeSlide(slide, { width: 1280, height: 720 }).items.filter(item => item.field === 'list');
   for (const count of [2, 3, 4]) {
-    const body = bodyOf({ title: 'Incident', blocks: entries.slice(0, count).map(entry => ({ items: [entry] })) });
+    const body = bodyOf({ title: 'Incident', blocks: entries.slice(0, count).map(entry => ({ list: [entry] })) });
     assert.equal(new Set(body.map(item => item.box.x)).size, 1, `${count}: one column`);
     assert.equal(new Set(body.map(item => item.text.fontSize)).size, 1, `${count}: one size`);
   }
-  const row = bodyOf({ title: 'Incident', composition: { mode: 'row' }, blocks: entries.slice(0, 3).map(entry => ({ items: [entry] })) });
+  const row = bodyOf({ title: 'Incident', composition: { mode: 'row' }, blocks: entries.slice(0, 3).map(entry => ({ list: [entry] })) });
   assert.equal(new Set(row.map(item => item.box.x)).size, 3, 'an authored composition is kept');
 });

@@ -54,7 +54,7 @@ try{
   await source.press('{');await source.press('x');const paired=await read();assert.ok(paired.includes('{x}'));await source.press(`${mod}+z`);assert.notEqual(await read(),paired);await source.press(`${mod}+Shift+z`);assert.equal(await read(),paired);
   checks.push('Paired delimiters, nested indentation, Tab/outdent and keyboard undo/redo');
 
-  const original='{\r\n\t"slides": [{\r\t\t"title": "Keep  spacing",\n\t\t"items": [\r\n\t\t\t"First",\r\t\t\t"Final"\n\t\t]\r\n\t}]\n}';
+  const original='{\r\n\t"slides": [{\r\t\t"title": "Keep  spacing",\n\t\t"list": [\r\n\t\t\t"First",\r\t\t\t"Final"\n\t\t]\r\n\t}]\n}';
   await page.evaluate(code=>mount(code),original);assert.equal(await read(),original);assert.deepEqual(await page.evaluate(()=>changes),[]);
   await at('"First",','"First",'.length);await source.press('Enter');await page.keyboard.insertText('Next');await source.press('"');await source.press(',');
   assert.equal(await read(),original.replace('"First",','"First",\r\n\t\t\t"Next",'));

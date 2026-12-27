@@ -18,6 +18,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {formerListNames} from './helpers/keynote-vocabulary.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {fromPptx as importPptx, toPptx} from '../dist/index.js';
 import {inlinePictures} from './helpers/inline-pictures.mjs';
@@ -134,7 +135,8 @@ for (const [id, {source, importSha256, identity}] of Object.entries(fixture.deck
   // opf#1307: the icons this export cannot draw (the deck's lucide references, without a loaded set) come back as the deck names them. Without
   // them the import is the recorded one.
   const icons = {'layout-harvest': 'a513197b7cdc1a08e30cb969c6223109cfb8145d8f3f04437f2b716e4243a38c'};
-  assert.equal(sha256(JSON.stringify(withPaths)), icons[id] ?? importSha256, `${id}: all other imported content matches the recorded document`);
+  // OPF 0.39: a list's entries are `list` and the 1, 2, 3 style is `numbers`; the recorded documents hold `items` and `arabic`, in the same places.
+  assert.equal(sha256(JSON.stringify(formerListNames(withPaths))), icons[id] ?? importSha256, `${id}: all other imported content matches the recorded document`);
   assert.equal(assertPictureFallbacks(entries, id), identity.length, `${id}: every chartex chart has its picture`);
   checks += 3;
 }

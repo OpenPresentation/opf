@@ -35,8 +35,8 @@ function targetAt(presentation, parts, length) {
   const at = parts.slice(0, length), value = getValueAtPath(presentation, at);
   if (value === undefined || value === null || typeof value === "number" || typeof value === "boolean") return undefined;
   const last = at.at(-1), before = at.at(-2);
-  // A list entry: `items.<n>` of any list (a slide's own, a block's). It is a string, a run array or an object.
-  if (before === "items" && INDEX.test(last ?? "")) return { target: "item", path: at.join(".") };
+  // A list entry: `list.<n>` of any list (a slide's own, a block's). It is a string, a run array or an object.
+  if (before === "list" && INDEX.test(last ?? "")) return { target: "item", path: at.join(".") };
   if (!isObject(value)) return undefined;
   const explicit = before === "blocks" && INDEX.test(last ?? "");
   if (value.metric !== undefined && !Array.isArray(value.blocks) && (explicit || parts[length] === "metric")) return { target: "metric", path: [...at, "metric"].join(".") };
@@ -47,7 +47,7 @@ function targetAt(presentation, parts, length) {
 }
 
 /**
- * The target an icon would go on for a selection: the list entry (`slides.0.blocks.1.items.2.text` gives `slides.0.blocks.1.items.2`), the
+ * The target an icon would go on for a selection: the list entry (`slides.0.blocks.1.list.2.text` gives `slides.0.blocks.1.list.2`), the
  * metric (the block `slides.0.blocks.1`, or a selection inside it, gives `slides.0.blocks.1.metric`) or the group block when it is the
  * selection itself. Returns `{ target, path }`, or undefined for a selection with no icon of its own.
  */
@@ -401,7 +401,7 @@ export async function loadIconSets(source, ids, request = {}) {
     return [id, loading.get(set)?.record];
   }));
   const loaded = new Map(records.filter(([, record]) => isRecord(record)));
-  if (loaded.size) await ensureIcons({ slides: [{ items: [...loaded.keys()].flatMap((id) => (icons.length ? icons : ["probe"]).map((name) => ({ text: id, icon: `${id}:${name}` }))) }] }, { catalogs: context.catalogs });
+  if (loaded.size) await ensureIcons({ slides: [{ list: [...loaded.keys()].flatMap((id) => (icons.length ? icons : ["probe"]).map((name) => ({ text: id, icon: `${id}:${name}` }))) }] }, { catalogs: context.catalogs });
   // The deck's own icons, so it draws them (each is read once; an icon that cannot be read is settled with its finding).
   if (context.presentation && !icons.length) await ensureIcons(context.presentation, { catalogs: context.catalogs });
   return loaded;

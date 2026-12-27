@@ -14,7 +14,7 @@ const body = (result) => result.items.filter((item) => !HEADINGS.has(item.field)
 const fragments = (item) => item.text.richLines.map((line) => line.fragments.map((fragment) => fragment.fontSize));
 const lines = (item) => (item.text.richLines ?? item.text.lines).length;
 const near = (a, b, tolerance = 0.02) => Math.abs(a - b) <= tolerance;
-const list = { items: ['North up twelve percent', 'South up nine percent', 'East up four percent', 'West flat on the year'] };
+const list = { list: ['North up twelve percent', 'South up nine percent', 'East up four percent', 'West flat on the year'] };
 const deck = (slides, extra = {}) => ({ name: 'Display titles', language: 'en-US', ...extra, slides });
 const findings = (document, rule) => validate(document, { catalogs: [gallery], only: [rule] }).findings;
 
@@ -157,7 +157,7 @@ test('Markdown and YAML keep design.title, design.titleSlide and a sized title r
   const { fromYaml, toYaml } = await import('../dist/yaml.js');
   const source = deck([
     { layout: 'cover', title: [{ text: 'Annual\nReview', fontSize: 96 }], subtitle: 'What we shipped' },
-    { title: 'Revenue grew in every region', design: { title: { fontSize: 40 } }, items: ['North', 'South'] },
+    { title: 'Revenue grew in every region', design: { title: { fontSize: 40 } }, list: ['North', 'South'] },
     { layout: 'statement', title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } },
   ], { design: { titleSlide: { title: { fontSize: 56.25 } } } });
   const markdown = fromMarkdown(toMarkdown(source).markdown).presentation;
@@ -173,7 +173,7 @@ test('Markdown and YAML keep design.title, design.titleSlide and a sized title r
 });
 
 test('opf/title-slide-style-ignored: design.titleSlide on a slide that is no title slide is reported at the slide key only', () => {
-  const body = { title: 'Revenue grew in every region', items: ['North', 'South'] };
+  const body = { title: 'Revenue grew in every region', list: ['North', 'South'] };
   const [finding, ...rest] = findings(deck([{ ...body, design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored');
   assert.equal(rest.length, 0);
   assert.equal(finding.path, '/slides/0/design/titleSlide');
@@ -188,7 +188,7 @@ test('opf/title-slide-style-ignored: design.titleSlide on a slide that is no tit
 
 test('a heading with sizes on its runs and a design size: the design size is what a run without a size draws at, and the least height of a line', () => {
   const runs = [{ text: 'Annual ', fontSize: 30 }, 'review'];
-  const sizes = design => title(composeSlide({ title: runs, items: ['North', 'South'], ...(design ? { design } : {}) })).text.richLines[0].fragments.map(fragment => fragment.fontSize);
+  const sizes = design => title(composeSlide({ title: runs, list: ['North', 'South'], ...(design ? { design } : {}) })).text.richLines[0].fragments.map(fragment => fragment.fontSize);
   assert.deepEqual(sizes({ title: { fontSize: 24 } }), [40, 32]);
   assert.equal(sizes()[0], 40);
   assert.ok(sizes()[1] > 40, 'without a design size, the role size');

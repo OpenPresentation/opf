@@ -28,7 +28,7 @@ export function proseObjects(deck, index, kind) {
   const targets = [];
   function visit(node, path) {
     if (!node || typeof node !== "object") return;
-    for (const key of ["text", "items", "bullets"]) {
+    for (const key of ["text", "list", "bullets"]) {
       const family = key === "text" ? "text" : "list";
       if ((kind && kind !== family) || node[key] == null || node.shape != null || node.path != null) continue;
       const value = { [key]: node[key] };
@@ -96,9 +96,9 @@ const samples = {
     ["Linked text", "Where the slides come from", { text: ["See the ", { text: "OpenPresentation guide", link: "https://www.openpresentation.org/", underline: true }, " for examples."] }],
   ],
   list: [
-    ["Packing order", "Pack the boxes", { items: ["Check the order", "Weigh the produce", "Label each box"], numbering: "arabic" }],
+    ["Packing order", "Pack the boxes", { list: ["Check the order", "Weigh the produce", "Label each box"], numbering: "numbers" }],
     ["Nested bullets", "At the farm stand", { bullets: ["Before opening", { text: "Set out the signs", level: 1 }, { text: "Check the scale", level: 1 }, "Meet the first customers"] }],
-    ["Mixed markers", "The Saturday route", { items: [["Load ", { text: "chilled boxes", italic: true }], { text: "Keep them upright", level: 1 }, "Deliver to the market"], numbering: [{ style: "roman-upper", start: 3 }, "none"] }],
+    ["Mixed markers", "The Saturday route", { list: [["Load ", { text: "chilled boxes", italic: true }], { text: "Keep them upright", level: 1 }, "Deliver to the market"], numbering: [{ style: "roman-upper", start: 3 }, "none"] }],
   ],
   background: [
     ["Paper", "background", { type: "solid", color: "#F5F0E9" }],

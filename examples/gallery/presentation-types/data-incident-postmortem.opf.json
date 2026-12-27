@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Last quarter",
               "description": "What the numbers say."
@@ -133,7 +133,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "A named owner at every site",
             "Two weeks of baseline data",
             "Training done before the start date",
@@ -154,7 +154,7 @@
       "title": "Three changes we propose",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "One measure",
               "description": "Every team tracks the same number.",
@@ -163,7 +163,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One owner",
               "description": "Each decision has one accountable lead.",
@@ -172,7 +172,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "One rhythm",
               "description": "A short review, every week.",
@@ -202,34 +202,34 @@
       "title": "Three steps for every site",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Prepare",
               "description": "Name a lead, gather baseline data.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Launch",
               "description": "Run the routine for six weeks.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Hand over",
               "description": "The site owns its review.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

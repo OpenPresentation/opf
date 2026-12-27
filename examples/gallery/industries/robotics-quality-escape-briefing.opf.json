@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The problem",
               "description": "What the data shows."
@@ -135,7 +135,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Does this add work?",
               "description": "Ten minutes a week."
@@ -144,7 +144,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Who sees the numbers?",
               "description": "Everyone, on one page."
@@ -153,7 +153,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Can a site opt out?",
               "description": "Yes, after the first review."
@@ -174,7 +174,7 @@
       "title": "What each team commits to",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Commit time",
               "description": "A lead and one hour a week.",
@@ -183,7 +183,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Share numbers",
               "description": "Report them, even when they dip.",
@@ -192,7 +192,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Improve weekly",
               "description": "Change one thing after every review.",

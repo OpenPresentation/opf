@@ -20,7 +20,7 @@ const sentence = 'a long value that has to wrap onto several rows at phone width
 function deck(salt) {
   const lines = ['{', '  "name": "Hanging indent perf",', '  "slides": ['];
   for (let slide = 0; lines.length < LINES; slide++) {
-    lines.push('    {', `      "title": "Slide ${slide} ${salt} ${sentence}",`, '      "items": [');
+    lines.push('    {', `      "title": "Slide ${slide} ${salt} ${sentence}",`, '      "list": [');
     for (let item = 0; item < 3; item++) lines.push(`        "Point ${item} ${salt} ${sentence}",`);
     lines.push(`${' '.repeat(40)}"deep": "Nested ${slide} ${salt} ${sentence}",`, '      ]', '    },');
   }

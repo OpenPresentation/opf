@@ -10,7 +10,7 @@ const text = 'Orders rose 12% on the year. The coastal stores led the growth, an
 const deck = {name: 'Spaced body', language: 'en-US', design: {theme: 'studio'}, slides: [
   {title: 'Spaced', blocks: [{text, letterSpacing: 0.02}], design: {background: 'light1'}},
   {title: 'Plain', blocks: [{text}], design: {background: 'light1'}},
-  {title: 'Spaced list', blocks: [{items: ['North grew twelve percent', 'South grew nine percent'], letterSpacing: 0.05}]},
+  {title: 'Spaced list', blocks: [{list: ['North grew twelve percent', 'South grew nine percent'], letterSpacing: 0.05}]},
 ]};
 const fonts = await loadFonts({pack: 'office'});
 const shapes = (entries, index) => [...strFromU8(entries[`ppt/slides/slide${index + 1}.xml`]).matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape);

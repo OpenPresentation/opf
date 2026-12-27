@@ -98,7 +98,7 @@ const colorDeck = {
   slides: [
     {title: 'Runs', subtitle: 'Runs', text: [{text: 'var ', color: 'var:brand'}, {text: 'slot ', color: 'accent2'}, {text: 'role ', color: 'primary'}, {text: 'text ', color: 'text'}, {text: 'hex ', color: '#FF0000'}, {text: 'plain'}]},
     {title: 'Lists', blocks: [
-      {type: 'group', blocks: [{type: 'text', text: [{text: 'in a group ', color: 'accent2'}, 'then plain']}, {items: [[{text: 'x', color: 'accent2'}, 'y'], {text: [{text: 'z', color: 'var:brand'}], description: [{text: 'details', color: 'accent1'}]}]}]},
+      {type: 'group', blocks: [{type: 'text', text: [{text: 'in a group ', color: 'accent2'}, 'then plain']}, {list: [[{text: 'x', color: 'accent2'}, 'y'], {text: [{text: 'z', color: 'var:brand'}], description: [{text: 'details', color: 'accent1'}]}]}]},
       {bullets: ['p', [{text: 'q', color: 'primary'}]]}]},
     {title: 'Regions', blocks: [{region: 'start',text: [{text: 'L', color: 'accent2'}]}, {region: 'end',text: [{text: 'R', color: 'var:brand'}]}]}
   ]
@@ -222,18 +222,18 @@ const colors = (deck, slide) => {
 {
   const items = [{text: 'Alpha', description: 'About alpha'}, 'Beta', {text: [{text: 'Gam', bold: true}, 'ma'], description: [{text: 'rich ', italic: true}, 'detail'], level: 1}];
   const forms = {
-    root: {items},
-    group: {blocks: [{type: 'group', blocks: [{items}, {type: 'text', text: 'beside'}]}]},
-    region: {blocks: [{region: 'start', items}, {region: 'end', text: 'R'}]},
-    blocks: {blocks: [{items}, {items: ['p', 'q']}]}
+    root: {list: items},
+    group: {blocks: [{type: 'group', blocks: [{list: items}, {type: 'text', text: 'beside'}]}]},
+    region: {blocks: [{region: 'start', list: items}, {region: 'end', text: 'R'}]},
+    blocks: {blocks: [{list: items}, {list: ['p', 'q']}]}
   };
-  const dig = slide => slide.items ?? slide.blocks[0].items ?? slide.blocks[0].blocks[0].items;
+  const dig = slide => slide.list ?? slide.blocks[0].list ?? slide.blocks[0].blocks[0].list;
   for (const strip of [false, true]) for (const save of [false, true]) for (const [name, slide] of Object.entries(forms)) {
     let bytes = await exportDeck({slides: [{title: 'T', ...slide}]});
     if (save) bytes = resave(bytes);
     if (strip) bytes = stripTags(bytes);
     const {deck} = await read(bytes);
-    const back = strip ? deck.slides[0].blocks.find(block => block.type === 'list' && JSON.stringify(block).includes('Alpha')).items : dig(deck.slides[0]);
+    const back = strip ? deck.slides[0].blocks.find(block => block.type === 'list' && JSON.stringify(block).includes('Alpha')).list : dig(deck.slides[0]);
     // opf-pptx#212: with the slide record the items return as authored; without tags the runs carry their native look.
     if (!strip) assert.deepEqual(back, items, `${name} save ${save}: authored items`);
     else assert.deepEqual(noFont(withoutColors(back)).map(item => Array.isArray(item) ? item : item), [
@@ -252,16 +252,16 @@ const colors = (deck, slide) => {
   const bullets = ['one', [{text: 'two ', bold: true}, 'b'], {text: 'three', level: 1}];
   const cases = {
     'root bullets': {bullets},
-    'block bullets': {blocks: [{bullets}, {items: ['i', 'j']}]},
+    'block bullets': {blocks: [{bullets}, {list: ['i', 'j']}]},
     'group bullets': {blocks: [{type: 'group', id: 'g', blocks: [{bullets}, {type: 'text', text: 'beside'}]}, {bullets: ['p', 'q']}]},
-    'region bullets': {blocks: [{region: 'start', bullets}, {region: 'end', items: ['z']}]},
+    'region bullets': {blocks: [{region: 'start', bullets}, {region: 'end', list: ['z']}]},
     'region group bullets': {blocks: [{region: 'start', type: 'group', blocks: [{bullets}, {bullets: ['y']}]}, {region: 'end', text: 'R'}]},
-    'typed text bullets': {blocks: [{type: 'text', bullets}, {type: 'list', items: ['a']}]},
-    'items stay items': {blocks: [{items: ['a', 'b']}, {type: 'list', items: ['c']}]}
+    'typed text bullets': {blocks: [{type: 'text', bullets}, {type: 'list', list: ['a']}]},
+    'items stay items': {blocks: [{list: ['a', 'b']}, {type: 'list', list: ['c']}]}
   };
   const keys = (value, found = []) => {
     if (Array.isArray(value)) value.forEach(item => keys(item, found));
-    else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) { if (key === 'bullets' || key === 'items') found.push(key); keys(item, found); }
+    else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) { if (key === 'bullets' || key === 'list') found.push(key); keys(item, found); }
     return found;
   };
   const authoredKeys = value => keys({...value});
@@ -277,18 +277,18 @@ const colors = (deck, slide) => {
     checked++;
   }
   // `bullets` is only valid beside type 'text', so a typed block comes back as text.
-  const typed = (await read(await exportDeck({slides: [{title: 'T', blocks: [{type: 'text', bullets}, {type: 'list', items: ['a']}]}]}))).deck.slides[0].blocks;
-  assert.deepEqual([typed[0].type, typed[1].type, Object.keys(typed[0]).sort(), Object.keys(typed[1]).sort()], ['text', 'list', ['bullets', 'type'], ['items', 'type']]);
-  // Plain PPTX carries no record: a list is a list with `items` (a typed `list` block cannot hold `bullets`).
+  const typed = (await read(await exportDeck({slides: [{title: 'T', blocks: [{type: 'text', bullets}, {type: 'list', list: ['a']}]}]}))).deck.slides[0].blocks;
+  assert.deepEqual([typed[0].type, typed[1].type, Object.keys(typed[0]).sort(), Object.keys(typed[1]).sort()], ['text', 'list', ['bullets', 'type'], ['list', 'type']]);
+  // Plain PPTX carries no record: a list is a list with `list` (a typed `list` block cannot hold `bullets`).
   const plain = (await read(stripTags(await exportDeck({slides: [{title: 'T', blocks: [{bullets}, {bullets: ['p']}]}]})))).deck.slides[0];
-  assert.deepEqual(plain.blocks.map(block => [block.type, Object.keys(block).filter(key => key === 'items' || key === 'bullets')]), [['list', ['items']], ['list', ['items']]]);
-  // A deck exported before this record (no flag) still imports with `items`.
-  const bytes = await exportDeck({slides: [{title: 'T', blocks: [{bullets}, {items: ['x']}]}]});
+  assert.deepEqual(plain.blocks.map(block => [block.type, Object.keys(block).filter(key => key === 'list' || key === 'bullets')]), [['list', ['list']], ['list', ['list']]]);
+  // A deck exported before this record (no flag) still imports with `list`.
+  const bytes = await exportDeck({slides: [{title: 'T', blocks: [{bullets}, {list: ['x']}]}]});
   const record = slideRecord(bytes).content;
   assert.equal(record.blocks[0].bullets, true);
   assert.equal(record.blocks[1].bullets, undefined);
   const old = await read(modify(bytes, entries => text(entries, 'ppt/tags/opfSlide1.xml', xml => retag(xml, value => { delete value.content.blocks[0].bullets; }))));
-  assert.deepEqual(old.deck.slides[0].blocks.map(block => Object.keys(block).filter(key => key === 'items' || key === 'bullets')), [['items'], ['items']]);
+  assert.deepEqual(old.deck.slides[0].blocks.map(block => Object.keys(block).filter(key => key === 'list' || key === 'bullets')), [['list'], ['list']]);
   // Damaged flags reject the slide tag.
   for (const [name, mutate] of Object.entries({
     'false flag': value => { value.content.blocks[0].bullets = false; },

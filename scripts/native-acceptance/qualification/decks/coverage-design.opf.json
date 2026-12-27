@@ -894,7 +894,7 @@
       },
       "blocks": [
         {
-          "items": [
+          "list": [
             "Plan",
             "Build",
             "Measure",
@@ -1374,7 +1374,7 @@
           "fontSize": 40
         }
       },
-      "items": [
+      "list": [
         "The title keeps 40 pt",
         "The list composes below it"
       ]
@@ -1417,7 +1417,7 @@
           "rule": "above"
         }
       },
-      "items": [
+      "list": [
         "Riverside loop up eighteen percent",
         "Hill climb held steady all season",
         "Coastal ride doubled its weekend riders"
@@ -1443,7 +1443,7 @@
           "align": "end"
         }
       },
-      "items": [
+      "list": [
         "A new gravel route in the north",
         "Two coached rides every week",
         "A winter indoor league"

@@ -683,7 +683,7 @@
         },
         {
           "region": "middle+bottom:start+center+end",
-          "items": [
+          "list": [
             "Two new cranes at the north berth",
             "Weekend night shifts",
             "One booking system for every carrier"
@@ -745,7 +745,7 @@
         },
         {
           "region": "center+end",
-          "items": [
+          "list": [
             "The band takes the start edge, top to bottom",
             "Its column of the grid gives its space away",
             "The list takes the rest of the slide"

@@ -39,7 +39,7 @@ const part = (out, path) => strFromU8(out.entries[path]);
 // names the body slot too (FF-08 writes the deck's body face into every chart text element; a name kept the old face after a theme font
 // change), with its East Asian and complex-script copies of that face naming their slots.
 const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, slides: [
-  {title: 'Quarterly results show steady growth in every region', items: ['First point', 'Second point'], notes: 'Speaker notes'},
+  {title: 'Quarterly results show steady growth in every region', list: ['First point', 'Second point'], notes: 'Speaker notes'},
   {title: 'A table', table: {columns: ['Metric', 'Value'], rows: [['Growth', '24%'], ['Margin', '31%']]}},
   {title: 'A chart', chart: {type: 'column', data: {columns: ['Quarter', 'Sales'], rows: [['Q1', 10], ['Q2', 14], ['Q3', 18]]}}},
   {title: ['Rich ', {text: 'title', italic: true}], text: 'Body text under a rich title.'}
@@ -81,7 +81,7 @@ const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, s
 // included). A deck whose slides name no theme font (an export before references) draws its literal faces and keeps the earlier
 // behavior; an unchanged theme still returns the authored font scheme.
 {
-  const themed = {...deck, slides: [...deck.slides, {title: 'Plans', items: ['First', {text: 'Second', description: 'Details'}]}]};
+  const themed = {...deck, slides: [...deck.slides, {title: 'Plans', list: ['First', {text: 'Second', description: 'Details'}]}]};
   const out = await exported(themed);
   const rewrite = (entries, edit) => zipSync(Object.fromEntries(Object.entries(entries).map(([path, bytes]) => [path, /^ppt\/(theme\/theme\d+|slides\/slide\d+)\.xml$/.test(path) ? strToU8(edit(path, strFromU8(bytes))) : bytes])));
   const fontsChanged = (path, xml) => path.includes('/theme/') ? xml.replace(/(<a:majorFont><a:latin typeface=")[^"]*"/, '$1Georgia"').replace(/(<a:minorFont><a:latin typeface=")[^"]*"/, '$1Courier New"') : xml;

@@ -59,9 +59,9 @@ describe("example decks", () => {
 
 describe("YAML to OPF", () => {
   test("a small deck converts and the result carries only what the YAML says", () => {
-    const result = convert("name: Q3 Review\nslides:\n  - title: Hello\n    items:\n      - one\n      - two\n");
+    const result = convert("name: Q3 Review\nslides:\n  - title: Hello\n    list:\n      - one\n      - two\n");
     assert.equal(result.valid, true);
-    assert.deepEqual(result.presentation, { name: "Q3 Review", slides: [{ title: "Hello", items: ["one", "two"] }] });
+    assert.deepEqual(result.presentation, { name: "Q3 Review", slides: [{ title: "Hello", list: ["one", "two"] }] });
     assert.deepEqual(result.counts, { error: 0, warning: 0, info: 0 });
   });
 
@@ -264,7 +264,7 @@ describe("OPF findings are located in the YAML", () => {
 slides:
   - title: Fine
   - title: 5
-    items:
+    list:
       - one
     foo: bar
   - blocks:
@@ -339,7 +339,7 @@ describe("OPF to YAML", () => {
 
   test("strings that would read as another type are quoted, and read back as the same text", () => {
     const strings = ["yes", "No", "on", "OFF", "y", "n", "2026-10-01", "2026-10-01T10:00:00Z", "123", "-1.5", "1e3", "0x1F", "0o17", "010", "1_000", "12:30", "null", "~", "true", "False", ".inf", ".nan", "=", "<<", "  leading", "trailing  ", "a #b", "# c", "a: b", "- dash", "'single'", '"double"', "", "multi\nline\n", "tab\there", "ünïcode ✓ 日本語", "emoji 🎉"];
-    const deck = { name: "Deck", slides: [{ title: "T", items: strings }] };
+    const deck = { name: "Deck", slides: [{ title: "T", list: strings }] };
     const { yaml } = toYaml(deck);
     assert.deepEqual(fromYaml(yaml).presentation, deck);
     for (const text of ["yes", "2026-10-01", "123", "null", "  leading", "trailing  "]) {
@@ -416,7 +416,7 @@ slides:
     text: |-
       Line one
       Line two
-    items: [a, b, "c: d"]
+    list: [a, b, "c: d"]
 `;
     const first = fromYaml(handwritten);
     assert.equal(first.valid, true);

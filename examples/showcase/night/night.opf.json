@@ -29,7 +29,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "What we measured",
             "Where the light comes from",
             "What three councils agreed"
@@ -220,7 +220,7 @@
       "title": "Three fixes that cost little",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Shield",
               "description": "A hood sends the light down to the pavement.",
@@ -229,7 +229,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Warm",
               "description": "Amber light scatters far less than blue-white.",
@@ -238,7 +238,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Dim",
               "description": "Half power once the streets are empty.",
@@ -281,7 +281,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Audit every public lamp",
               "description": "All 1,860, by March."

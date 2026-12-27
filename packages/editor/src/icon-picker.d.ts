@@ -5,7 +5,7 @@ import type { IconChange, IconGlyph, IconPicture } from "./icon-options.js";
 export interface IconPickerOptions {
   /** The editor session whose document the picker edits. */
   editor: EditorSession;
-  /** The host's current selection (an OPF path such as `slides.0.blocks.1.items.2.text`); call `refresh()` when it changes. */
+  /** The host's current selection (an OPF path such as `slides.0.blocks.1.list.2.text`); call `refresh()` when it changes. */
   getSelectedPath?: () => string | undefined;
   /** Host catalogs, merged after the session's registered ones. Their `iconSets` are what the search reads; the editor bundles none. */
   catalogs?: readonly Catalog[];

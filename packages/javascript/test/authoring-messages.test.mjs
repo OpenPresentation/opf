@@ -31,10 +31,10 @@ test('a background no form accepts names the forms and the types, not schema def
 test('type list beside bullets is one finding that says what to write',()=>{
  for(const [slide,path] of [[{blocks:[{type:'list',bullets:['Ship v2','Hire two engineers']}]},'/slides/0/blocks/0'],[{type:'list',bullets:['Ship v2']},'/slides/0']]){
   const found=errors(deck(slide));assert.equal(found.length,1,JSON.stringify(found.map(f=>f.message)));
-  assert.equal(found[0].path,path);assert.match(found[0].message,/'bullets' belongs to a text payload.*'items'.*remove 'type'/);assert.match(found[0].help,/"items"/);
+  assert.equal(found[0].path,path);assert.match(found[0].message,/'bullets' belongs to a text payload.*'list'.*remove 'type'/);assert.match(found[0].help,/"list"/);
  }
  // A list type with nothing at all still says what it requires.
- assert.ok(errors(deck({blocks:[{type:'list'}]})).some(f=>/requires 'items'/.test(f.message)));
+ assert.ok(errors(deck({blocks:[{type:'list'}]})).some(f=>/requires 'list'/.test(f.message)));
 });
 
 test('a failed if/then reports its then-error once; a dependent key says both ways out; a short enum lists its values',()=>{

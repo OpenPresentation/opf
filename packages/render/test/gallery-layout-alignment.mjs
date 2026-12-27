@@ -20,6 +20,8 @@ for (const {document} of fixture.layouts) {
   for (const design of [document.design, document.slides[0].design]) if (design?.titleAlignment !== undefined) { design.title = {align: design.titleAlignment}; delete design.titleAlignment; }
   // OPF 0.39 renamed a deck's tags to keywords.
   if (document.tags !== undefined) { document.keywords = document.tags; delete document.tags; }
+  // OPF 0.39 renamed a list's items to list.
+  for (const owner of [document.slides[0], ...(document.slides[0].blocks ?? [])]) if (owner.items !== undefined) { owner.list = owner.items; delete owner.items; }
   // OPF 0.35 removed design.contentDirection and design.chartPrimary: the historical documents drop them.
   for (const design of [document.design, document.slides[0].design]) if (design) { delete design.contentDirection; delete design.chartPrimary; }
 }

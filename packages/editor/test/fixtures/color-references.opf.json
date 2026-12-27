@@ -23,7 +23,7 @@
     {
       "id": "variable-runs",
       "title": "Variables In Runs",
-      "items": [
+      "list": [
         ["Two regions at ", { "text": "85% utilization", "color": "var:risk", "bold": true }],
         ["Mitigation ships in ", { "text": "November", "color": "var:highlight" }],
         ["Literal hex still works: ", { "text": "#0F172A ink", "color": "#0F172A" }]

@@ -32,7 +32,7 @@ assert.throws(() => outcomeTemplate('../escape'), /Unknown qualification route/)
 const paired = bodyDeck('data:image/png;base64,AA==');
 assert.equal(paired.slides.length, 17);
 assert.deepEqual(paired.slides.filter((_, index) => index !== 5 && index < 16), deck.slides.filter((_, index) => index !== 5));
-assert.equal(paired.slides[5].layout, 'list'); assert.equal(paired.slides[5].items.length, 14);
+assert.equal(paired.slides[5].layout, 'list'); assert.equal(paired.slides[5].list.length, 14);
 assert.ok(paired.slides[16].title.startsWith('K17'));
 assert.ok(qualificationRoutes(true)['content-edits'].actions.some(action => action.id === 'flat-list' && action.secondMarker));
 assert.equal(qualificationRoutes(true)['layout-structure'].expectedSlides, 18);
@@ -41,13 +41,13 @@ assert.equal(sourceDeck('data:image/png;base64,AA==').slides.length, 16, 'Paired
 const inline = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(inline).join('') : value?.text !== undefined ? inline(value.text) : '';
 const bodyControls = new Set(['K02', 'K03', 'K05', 'K07', 'K17']);
 const capabilityInspection = {slides: paired.slides.map(slide => {
-  const marker = slide.title.slice(0, 3), value = marker === 'K07' ? slide.blocks[0].text : slide.text ?? slide.items;
+  const marker = slide.title.slice(0, 3), value = marker === 'K07' ? slide.blocks[0].text : slide.text ?? slide.list;
   return {marker, shapes: bodyControls.has(marker) ? [{name: 'OPF native body control', placeholder: {type: 'body', idx: '300'},
-    text: [inline(value).replace(/\r\n|\r|\n/g, '')], paragraphs: marker === 'K17' ? slide.items.length : inline(value).split(/\r\n|\r|\n/).length,
-    paragraphProperties: marker === 'K17' ? slide.items.map(() => ({'a:buChar': {char: '•'}})) : [],
+    text: [inline(value).replace(/\r\n|\r|\n/g, '')], paragraphs: marker === 'K17' ? slide.list.length : inline(value).split(/\r\n|\r|\n/).length,
+    paragraphProperties: marker === 'K17' ? slide.list.map(() => ({'a:buChar': {char: '•'}})) : [],
     bodyProperties: {wrap: 'square', 'a:noAutofit': ''}}] : []};
 })};
-const fallbackDiagnostics = [{code: 'native-body-fallback', path: 'slides.3.items', reason: 'unsupported-list'}, {code: 'native-body-fallback', path: 'slides.5.items', reason: 'multi-column'}];
+const fallbackDiagnostics = [{code: 'native-body-fallback', path: 'slides.3.list', reason: 'unsupported-list'}, {code: 'native-body-fallback', path: 'slides.5.list', reason: 'multi-column'}];
 assert.equal(bodyCapability(capabilityInspection, paired, fallbackDiagnostics, 'native').controls.length, 5);
 const ignored = structuredClone(capabilityInspection); ignored.slides.forEach(slide => {slide.shapes = [];});
 assert.throws(() => bodyCapability(ignored, paired, [], 'native'), /one actual Body placeholder/, 'An old exporter ignoring bodyText fails closed');

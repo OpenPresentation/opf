@@ -10,7 +10,7 @@ import { validate } from '../dist/index.js';
 const title = (result) => result.items.find((item) => item.field === 'title');
 const compose = (slide, options = {}) => composeSlide(slide, { slideIndex: 0, ...(slide.layout ? { layout: gallery.layouts[slide.layout] } : {}), ...options });
 const deck = (slides, extra = {}) => ({ name: 'Layout type', language: 'en-US', ...extra, slides });
-const list = { items: ['North grew twelve percent', 'South grew nine percent', 'East held its share'] };
+const list = { list: ['North grew twelve percent', 'South grew nine percent', 'East held its share'] };
 
 test('the gallery records say their type: covers and closing title, sections section, statement titleOnly, the rest nothing', () => {
   assert.deepEqual([...LAYOUT_TYPES], ['title', 'section', 'titleOnly', 'content']);

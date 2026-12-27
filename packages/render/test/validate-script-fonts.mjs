@@ -12,7 +12,7 @@ import { catalogs, toSvg } from './catalog-harness.mjs';
 const TITLE = 'مراجعة ربع سنوية للمنتج';
 const BODY = 'بدأ العمل على المنصة الجديدة في مطلع العام، وقد شمل ذلك إعادة تصميم تجربة المستخدم بالكامل، وتوحيد الخطوط والألوان عبر جميع الشرائح.';
 // The decks name the aptos font scheme (the default until DD-07b; studio's Figtree is the engine default now), whose faces this test measures.
-const arabicDeck = { name: 'Arabic deck', language: 'ar-SA', design: { fontScheme: 'aptos' }, slides: [{ title: TITLE, text: BODY }, { title: 'الخطوات التالية', items: ['إطلاق النسخة الثانية', 'مراجعة القوالب'] }] };
+const arabicDeck = { name: 'Arabic deck', language: 'ar-SA', design: { fontScheme: 'aptos' }, slides: [{ title: TITLE, text: BODY }, { title: 'الخطوات التالية', list: ['إطلاق النسخة الثانية', 'مراجعة القوالب'] }] };
 const runInEnglish = {
   name: 'Arabic run in an English deck',
   language: 'en-US',

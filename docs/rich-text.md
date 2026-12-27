@@ -105,7 +105,7 @@ Five keys (FR-13) set the weight, letter spacing, capitals and spacing of text. 
       "title": [{ "text": "A quieter quarter", "fontWeight": 300 }],
       "blocks": [
         { "text": "Orders held steady.\nMargins rose by two points.", "lineHeight": 1.3, "paragraphSpacing": 0.6 },
-        { "items": ["North", "South"], "caps": "small", "letterSpacing": 0.08 }
+        { "list": ["North", "South"], "caps": "small", "letterSpacing": 0.08 }
       ]
     }
   ]
@@ -136,7 +136,7 @@ Browser verification: `pnpm demo:editor`, then open `/rich-text-tests.html` on t
 
 ## Lists and descriptions
 
-`items` and `bullets` use the shared `fitList` API, including payloads explicitly marked `type: "text"` with a `bullets` field. Entries accept strings, run arrays, or objects with `text` and `level`; `items` objects also accept `description`. Rich text is measured without flattening styles. Descriptions default to 82% of the body size. Explicit run point sizes stay absolute until fitting shrinks the whole list uniformly.
+`list` and `bullets` use the shared `fitList` API, including payloads explicitly marked `type: "text"` with a `bullets` field. Entries accept strings, run arrays, or objects with `text` and `level`; `list` objects also accept `description`. Rich text is measured without flattening styles. Descriptions default to 82% of the body size. Explicit run point sizes stay absolute until fitting shrinks the whole list uniformly.
 
 ```js
 import {fitList} from '@openpresentation/opf/composition';
@@ -144,7 +144,7 @@ const fit = fitList([
   {text: ['A ', {text: 'recommendation', bold: true}],
    description: [{text: 'Supporting evidence', italic: true}], level: 1},
 ], {x: 0, y: 0, width: 500, height: 300}, 25, 16,
-{style: {fontFamily: 'Roboto', fontWeight: 400, path: 'slides.0.items'}, textMeasurement});
+{style: {fontFamily: 'Roboto', fontWeight: 400, path: 'slides.0.list'}, textMeasurement});
 // listEntries contains text/description boxes, rich lines, markers and source paths.
 ```
 

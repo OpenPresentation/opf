@@ -12,7 +12,7 @@ const deck = {
   name: 'Pictures',
   slides: [
     {title: 'Quarterly results', subtitle: 'Fiscal 2026', notes: 'Open with the headline number.', section: 'Intro'},
-    {title: 'Highlights', items: ['Revenue up 12 %', {text: 'Margin', description: 'four points higher'}], hidden: true},
+    {title: 'Highlights', list: ['Revenue up 12 %', {text: 'Margin', description: 'four points higher'}], hidden: true},
     {title: 'By region', table: {columns: ['Region', 'Revenue'], rows: [['North', 120], [{value: 'South'}, 95]]}, notes: 'Pause for questions.'},
     {},
   ],

@@ -38,7 +38,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Where we stand",
               "description": "Three numbers and one chart."
@@ -151,7 +151,7 @@
       "title": "What the plan rests on",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Shared data",
               "description": "One definition for every measure.",
@@ -160,7 +160,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Trained teams",
               "description": "Two people per role, everywhere.",
@@ -169,7 +169,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Clear guardrails",
               "description": "Limits agreed before the rollout starts.",
@@ -186,7 +186,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Nominate a lead",
             "Train the team",
             "Start the routine"

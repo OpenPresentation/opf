@@ -98,7 +98,7 @@ The blocks name their regions (`get_catalog_record` shows each layout's):
 ```json
 { "slides": [
   { "layout": "list-beside", "title": "What crews asked for", "subtitle": "From 60 logbook notes.",
-    "blocks": [{ "region": "body", "items": [
+    "blocks": [{ "region": "body", "list": [
       { "text": "Night moorings", "description": "Two more lit berths below the weir." },
       { "text": "One radio channel", "description": "Locks and depots still use three." },
       { "text": "Earlier tide tables", "description": "A week ahead, not a day." }
@@ -117,7 +117,7 @@ The blocks name their regions (`get_catalog_record` shows each layout's):
 ] }
 ```
 
-A metric's `value` is the figure alone, with at most a symbol (`64`, `91%`, `$2`, `1,284`): a unit word belongs in the `label` (`"value": "71", "label": "Minutes to reach the casualty"`), so the figure draws as a numeral. `metrics-beside` takes the same metric blocks with a `subtitle`; `agenda-beside` takes one `items` list of plain strings in `body` and an image in `media`; `section-picture` takes a `subtitle` and an image in `media`.
+A metric's `value` is the figure alone, with at most a symbol (`64`, `91%`, `$2`, `1,284`): a unit word belongs in the `label` (`"value": "71", "label": "Minutes to reach the casualty"`), so the figure draws as a numeral. `metrics-beside` takes the same metric blocks with a `subtitle`; `agenda-beside` takes one `list` list of plain strings in `body` and an image in `media`; `section-picture` takes a `subtitle` and an image in `media`.
 
 ## One accent per slide
 

@@ -17,7 +17,7 @@ export function sampleBlock(kind, index = 0) {
     case "text":
       return { text: pick(["Revenue grew 18% on new accounts while churn held flat.", "Two field teams piloted the new workflow for six weeks.", "Support tickets fell by a third after the redesign."], index) };
     case "list":
-      return { items: pick([["Close the audit gaps", "Pilot with two teams", "Report every week"], ["Hire two engineers", "Ship the mobile beta", "Retire the old portal"], ["Agree the budget", "Name the owners", "Review in March"]], index) };
+      return { list: pick([["Close the audit gaps", "Pilot with two teams", "Report every week"], ["Hire two engineers", "Ship the mobile beta", "Retire the old portal"], ["Agree the budget", "Name the owners", "Review in March"]], index) };
     case "image":
       return { image: { src: SAMPLE_PICTURE, alt: pick(["Field team at work", "The new office", "Product in use"], index) } };
     case "video":

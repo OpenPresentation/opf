@@ -8,7 +8,7 @@ import {smartArtColorsXml} from '../src/smart-art.js';
 const textFill = (xml, name) => new RegExp(`<dgm:styleLbl name="${name}">[\\s\\S]*?<dgm:txFillClrLst[^>]*>([\\s\\S]*?)</dgm:txFillClrLst>`).exec(xml)?.[1];
 for (const background of ['light1', 'dark1']) {
   const deck = {design: {background}, slides: [
-    {layout:'pyramid', title:'What the pilot builds on', items:['Goal','Evidence','Pilot teams','Shared baseline']},
+    {layout:'pyramid', title:'What the pilot builds on', list:['Goal','Evidence','Pilot teams','Shared baseline']},
   ]};
   const parts=unzipSync(new Uint8Array(await toPptx(deck)));
   const first=strFromU8(parts['ppt/diagrams/colors1.xml']);

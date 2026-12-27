@@ -68,7 +68,7 @@ const startDeck = {
     ] },
     { id: 'nested', title: 'Give related content its own layout', composition: {mode:'row',weights:[2,1]}, blocks: [{composition:{mode:'column'},blocks:[{text:'This column keeps related ideas together.'},{text:'Change this group to a row using the group controls.'}]},{text:'This supporting point keeps its own space.'}] },
     { id: 'overflow', title: 'Turn a long draft into readable slides', text: 'This draft preserves its words while the layout finds natural places to continue on another slide. '.repeat(65) },
-    { id: 'evidence', title: 'Support the decision with evidence', items: ['Describe the situation.', 'Show what changed.', 'Make the next step specific.'] },
+    { id: 'evidence', title: 'Support the decision with evidence', list: ['Describe the situation.', 'Show what changed.', 'Make the next step specific.'] },
     {id:'data',title:'Edit the data behind the story',composition:{mode:'row'},blocks:[
       {table:{columns:['Quarter','Revenue'],rows:[['Q1',12],['Q2',18],['Q3',24]]}},
       {chart:{type:'column',data:{columns:['Quarter','Revenue'],rows:[['Q1',12],['Q2',18],['Q3',24]]}}}
@@ -257,7 +257,7 @@ function select(path) {
   selectedValue = editor.get(path);
   element('path').textContent = path;
   const field = path.split('.').at(-1);
-  const labels = {title:'Title',subtitle:'Subtitle',text:'Text',items:'List',bullets:'List',tag:'Tag'};
+  const labels = {title:'Title',subtitle:'Subtitle',text:'Text',list:'List',bullets:'List',tag:'Tag'};
   element('selection-kind').textContent = labels[field] ?? 'Content';
   element('value-label').textContent = typeof selectedValue === 'string' ? 'Text content' : 'Content JSON';
   element('preview').querySelectorAll('g[data-opf-path]').forEach(node => node.classList.toggle('is-selected', node.getAttribute('data-opf-path') === path));

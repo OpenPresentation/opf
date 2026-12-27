@@ -16,7 +16,7 @@ import {withThemeFamilies} from './helpers/theme-fonts.mjs';
 
 const options = {seed: 1616, timestamp: '2026-11-06T00:00:00Z', zipDate: '2026-11-06T00:00:00Z'};
 const pyramid = ['Vision', 'Goals', 'Programs', 'Teams'], matrix = ['North', 'South', 'East', 'West'];
-const deck = {slides: [{layout: 'pyramid', title: 'Our strategy', items: pyramid}, {layout: 'matrix', title: 'Four markets', items: matrix}]};
+const deck = {slides: [{layout: 'pyramid', title: 'Our strategy', list: pyramid}, {layout: 'matrix', title: 'Four markets', list: matrix}]};
 const exported = async (document, extra = {}) => {
   const diagnostics = [], bytes = new Uint8Array(await toPptx(document, {...options, ...extra, onDiagnostic: diagnostic => diagnostics.push(diagnostic)}));
   const entries = unzipSync(bytes);
@@ -105,7 +105,7 @@ const plainParser = new XMLParser({ignoreAttributes: false, attributeNamePrefix:
     const picture = plainParser.parse(alternate)['mc:AlternateContent']['mc:Fallback']['p:pic'];
     assert.equal(choice['a:graphic']['a:graphicData'].uri, 'http://schemas.openxmlformats.org/drawingml/2006/diagram');
     const frameName = choice['p:nvGraphicFramePr']['p:cNvPr'], pictureName = picture['p:nvPicPr']['p:cNvPr'];
-    assert.equal(pictureName.name, `OPF smartart slides.${index}.items`);
+    assert.equal(pictureName.name, `OPF smartart slides.${index}.list`);
     assert.equal(pictureName.name, frameName.name, 'the same name');
     assert.equal(pictureName.id, frameName.id, 'the same id: one object');
     // The frame grown by its bleed (the outlines and miter joins outside it, and a pixel of antialiasing) on every side.
@@ -187,7 +187,7 @@ const fallbackOnly = {};
     assert.deepEqual(other.choices, ['fallback'], `slide ${index}: the fallback is taken`);
     assert.doesNotMatch(other.xml, /drawingml\/2006\/diagram"|dgm:relIds/, 'no SmartArt frame is left');
     const picture = other.xml.match(/<p:pic>[\s\S]*?<\/p:pic>/)?.[0];
-    assert.ok(picture && picture.includes(`name="OPF smartart slides.${index - 1}.items"`), 'the fallback picture is on the slide');
+    assert.ok(picture && picture.includes(`name="OPF smartart slides.${index - 1}.list"`), 'the fallback picture is on the slide');
     const office = compatibility(xml, new Set([...READER, 'http://schemas.microsoft.com/office/drawing/2016/12/diagram', 'http://schemas.microsoft.com/office/drawing/2016/SVG/main']));
     assert.deepEqual(office.choices, ['choice'], `slide ${index}: a SmartArt reader takes the choice`);
     assert.match(office.xml, /<dgm:relIds /);
@@ -198,7 +198,7 @@ const fallbackOnly = {};
 // 4. The round trip from the mc:Choice: each SmartArt is its list again, on its layout.
 {
   const back = await fromPptx(live.bytes);
-  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.items]), [['pyramid', pyramid], ['matrix', matrix]]);
+  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.list]), [['pyramid', pyramid], ['matrix', matrix]]);
 }
 
 // 5. Only the fallback survived (an app without SmartArt saved the file: the processed slides, the diagram parts gone): the tagged
@@ -213,7 +213,7 @@ const withoutDiagrams = (entries, slides) => {
 };
 {
   const diagnostics = [], back = await fromPptx(withoutDiagrams(live.entries, fallbackOnly), {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
-  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.items]), [['pyramid', pyramid], ['matrix', matrix]]);
+  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.list]), [['pyramid', pyramid], ['matrix', matrix]]);
   assert.equal(diagnostics.filter(item => /reference-changed|smartart/.test(item.code)).length, 0, JSON.stringify(diagnostics));
 }
 
@@ -226,9 +226,9 @@ const withoutDiagrams = (entries, slides) => {
   entries[svg] = strToU8('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32"><rect width="64" height="32" fill="#808080"/></svg>');
   const diagnostics = [], back = await fromPptx(zipSync(entries), {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
   assert.ok(diagnostics.some(item => item.code === 'invalid-smartart-provenance'), 'the replaced picture is reported');
-  assert.equal(back.slides[0].items, undefined);
+  assert.equal(back.slides[0].list, undefined);
   assert.ok(JSON.stringify(back.slides[0]).includes('"type":"image"'), 'and imported as a picture');
-  assert.deepEqual(back.slides[1].items, matrix, 'the untouched matrix is still its list');
+  assert.deepEqual(back.slides[1].list, matrix, 'the untouched matrix is still its list');
 }
 
 // 7. Without full provenance the fallback carries no record: the mc:Choice still reads back (its data model), the fallback alone is a picture.
@@ -237,7 +237,7 @@ const withoutDiagrams = (entries, slides) => {
   assert.equal(Object.keys(bare.entries).some(path => /opfSmartArtFallback/.test(path)), false, 'no fallback record');
   assert.match(bare.text('ppt/slides/slide1.xml'), /<mc:Fallback><p:pic>/);
   const back = await fromPptx(bare.bytes);
-  assert.deepEqual(back.slides.map(slide => slide.items ?? slide.blocks?.[0]?.items), [pyramid, matrix]);
+  assert.deepEqual(back.slides.map(slide => slide.list ?? slide.blocks?.[0]?.list), [pyramid, matrix]);
   const slides = Object.fromEntries([1, 2].map(index => [`ppt/slides/slide${index}.xml`, compatibility(bare.text(`ppt/slides/slide${index}.xml`), READER).xml]));
   const alone = await fromPptx(withoutDiagrams(bare.entries, slides));
   assert.ok(JSON.stringify(alone.slides[0]).includes('"type":"image"'), 'the untagged fallback is a picture');
@@ -250,7 +250,7 @@ const withoutDiagrams = (entries, slides) => {
   assert.equal(reported.length, 2);
   assert.match(reported[0].reason, /^no fallback picture can be drawn for apps without SmartArt \(/);
   assert.doesNotMatch(unavailable.text('ppt/slides/slide1.xml'), /mc:AlternateContent|drawingml\/2006\/diagram/);
-  assert.match(unavailable.text('ppt/slides/slide1.xml'), /name="OPF arrangement slides\.0\.items node 0"/);
+  assert.match(unavailable.text('ppt/slides/slide1.xml'), /name="OPF arrangement slides\.0\.list node 0"/);
   assert.equal(Object.keys(unavailable.entries).some(path => path.startsWith('ppt/diagrams/')), false);
 }
 

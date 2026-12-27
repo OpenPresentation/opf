@@ -17,11 +17,11 @@ const fixed = (document, path) => {
 };
 
 describe("guessed keys", () => {
-  test("a slide's list is items", () => {
-    const deck = { slides: [{ title: "a", list: ["x", "y"] }] };
-    assert.match(at(deck, "/slides/0/list").help, /^Write "items" for a list on a slide/);
-    assert.deepEqual(fixed(deck, "/slides/0/list").slides[0], { title: "a", items: ["x", "y"] });
-    assert.equal(at({ slides: [{ list: ["x"], items: ["y"] }] }, "/slides/0/list").fixes?.some((fix) => fix.id === "rename-to:items") ?? false, false);
+  test("a slide's points are list", () => {
+    const deck = { slides: [{ title: "a", points: ["x", "y"] }] };
+    assert.match(at(deck, "/slides/0/points").help, /^Write "list" for a list on a slide/);
+    assert.deepEqual(fixed(deck, "/slides/0/points").slides[0], { title: "a", list: ["x", "y"] });
+    assert.equal(at({ slides: [{ list: ["x"], points: ["y"] }] }, "/slides/0/points").fixes?.some((fix) => fix.id === "rename-to:list") ?? false, false);
   });
   test("a metric's fields on the block move into metric, from every finding of the mistake", () => {
     const deck = { slides: [{ title: "a", blocks: [{ type: "metric", value: "48,200", label: "Orders" }, { type: "text", text: "b" }] }] };
@@ -46,7 +46,7 @@ describe("guessed keys", () => {
     assert.deepEqual(fixed(deck, "/slides/0/lead").slides[0], { title: "a", layout: "dashboard", blocks: [{ region: "lead", type: "metric", metric: { value: 1 } }, { region: "body", text: "b" }] });
   });
   test("content without a layout becomes plain blocks; beside a payload there is no single fix", () => {
-    assert.deepEqual(fixed({ slides: [{ title: "a", content: ["x", "y"] }] }, "/slides/0/content").slides[0], { title: "a", blocks: [{ items: ["x", "y"] }] });
+    assert.deepEqual(fixed({ slides: [{ title: "a", content: ["x", "y"] }] }, "/slides/0/content").slides[0], { title: "a", blocks: [{ list: ["x", "y"] }] });
     const found = at({ slides: [{ title: "a", text: "t", content: "x" }] }, "/slides/0/content");
     assert.match(found.help, /"blocks"/);
     assert.ok(!found.fixes?.some((fix) => fix.id === "move-to-blocks"));

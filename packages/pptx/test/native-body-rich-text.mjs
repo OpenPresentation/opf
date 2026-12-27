@@ -143,7 +143,7 @@ try {
   });
   await check(`${mode}/current-rich-list`,async()=>{
     const {deck}=await current(base,`${mode}-bullets`,body('<a:p><a:pPr lvl="1"><a:buChar char="•"/><a:defRPr b="1"/></a:pPr>'+r(' Item ','i="1"')+'</a:p>'));
-    const list=deck.slides[0].blocks.find(block=>block.type==='list');assert.equal(list.items[0].level,1);assert.equal(at(list.items[0].text,' Item ').bold,true);assert.equal(at(list.items[0].text,' Item ').italic,true);
+    const list=deck.slides[0].blocks.find(block=>block.type==='list');assert.equal(list.list[0].level,1);assert.equal(at(list.list[0].text,' Item ').bold,true);assert.equal(at(list.list[0].text,' Item ').italic,true);
   });
  }
 } finally {

@@ -26,7 +26,7 @@ test('#1592: an unreadable title, subtitle or tag color is reported', () => {
   assert.equal(own.fixes[0].patch[0].path, '/slides/0/design/title/color');
 });
 
-const columns = (heading) => ['March 2026', 'June 2026', 'October 2026'].map((text) => ({ blocks: [{ text: heading(text) }, { items: ['First pilot live', 'Ten teams trained'] }] }));
+const columns = (heading) => ['March 2026', 'June 2026', 'October 2026'].map((text) => ({ blocks: [{ text: heading(text) }, { list: ['First pilot live', 'Ten teams trained'] }] }));
 
 test('#1594: a heading the author styled is no eyebrow', () => {
   const eyebrows = (heading) => composeSlide({ title: 'Milestones', blocks: columns(heading) }).items.filter((item) => item.eyebrow).length;
@@ -39,13 +39,13 @@ test('#1594: a heading the author styled is no eyebrow', () => {
 test('#1412: a row of short headed columns sits in the middle, all at one top', () => {
   for (const slide of [{}, { composition: { mode: 'row' } }]) {
     const composed = composeSlide({ title: 'Milestones', blocks: columns((text) => text), ...slide });
-    const lists = composed.items.filter((item) => item.field === 'items'), title = composed.items.find((item) => item.field === 'title');
+    const lists = composed.items.filter((item) => item.field === 'list'), title = composed.items.find((item) => item.field === 'title');
     assert.equal(new Set(lists.map((item) => Math.round(item.box.y))).size, 1);
     const above = lists[0].box.y - title.box.y - title.box.height, below = composed.contentBox.y + composed.contentBox.height - lists[0].box.y - lists[0].text.lines.length * lists[0].text.lineHeight;
     assert.ok(above > below * 0.5 && above < below * 2, `${above} above, ${below} below`);
   }
   const top = composeSlide({ title: 'Milestones', composition: { mode: 'row', anchor: { y: 'top' } }, blocks: columns((text) => text) });
   const middle = composeSlide({ title: 'Milestones', composition: { mode: 'row' }, blocks: columns((text) => text) });
-  const y = (composed) => composed.items.find((item) => item.field === 'items').box.y;
+  const y = (composed) => composed.items.find((item) => item.field === 'list').box.y;
   assert.ok(y(top) < y(middle) - 50, 'an anchor places the row instead');
 });

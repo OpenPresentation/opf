@@ -220,7 +220,7 @@ describe('no migration path from the 0.18 ids (owner decision, 2026-10-10)', () 
 
   test('a former id such as list-2x is an unknown layout: opf/unresolved-reference, automatic composition', async () => {
     const { findValidationRule, resolveSlideContext } = await import('../dist/index.js');
-    const deck = { slides: [{ layout: 'list-2x', title: 'Points', items: ['a', 'b'] }] };
+    const deck = { slides: [{ layout: 'list-2x', title: 'Points', list: ['a', 'b'] }] };
     const report = validate(deck, { catalogs: [gallery2] });
     const found = report.findings.filter((entry) => entry.path === '/slides/0/layout');
     assert.deepEqual(found.map((entry) => [entry.ruleId, entry.severity]), [['opf/unresolved-reference', 'warning']]);

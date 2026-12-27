@@ -155,7 +155,7 @@ assert.equal(fieldChoices({ path: "/slides/3/blocks/0/metric/label" }), undefine
   assert.deepEqual(readEffectiveImageFit(geometry, "slides.0.blocks.0.image"), readEffectiveImageFit(geometry, "slides.0.blocks.0"));
   assert.equal(readEffectiveImageFit(geometry, "slides.0.blocks.1"), undefined, "a text block has no picture");
   assert.equal(readEffectiveImageFit(undefined, "slides.0.blocks.0"), undefined);
-  assert.equal(readEffectiveImageFit({ items: [] }, "slides.0.blocks.0"), undefined);
+  assert.equal(readEffectiveImageFit({ list: [] }, "slides.0.blocks.0"), undefined);
 }
 
 console.log("lh-97 variant, trend and fit ok");

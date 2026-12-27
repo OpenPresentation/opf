@@ -114,7 +114,7 @@
       "title": "Three workstreams",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Simpler process",
               "description": "Fewer handoffs between request and answer.",
@@ -123,7 +123,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Fewer tools",
               "description": "One queue replaces five trackers.",
@@ -132,7 +132,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Coached teams",
               "description": "Help on site for six weeks.",
@@ -162,34 +162,34 @@
       "title": "Three steps for every site",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Prepare",
               "description": "Name a lead, gather baseline data.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Launch",
               "description": "Run the routine for six weeks.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Hand over",
               "description": "The site owns its review.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

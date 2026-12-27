@@ -32,7 +32,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "The evidence",
               "description": "Numbers from the first phase."
@@ -198,7 +198,7 @@
       "title": "What each team commits to",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Commit time",
               "description": "A lead and one hour a week.",
@@ -207,7 +207,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Share numbers",
               "description": "Report them, even when they dip.",
@@ -216,7 +216,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Improve weekly",
               "description": "Change one thing after every review.",
@@ -232,44 +232,44 @@
       "title": "How a request moves now",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Log",
               "description": "Every request enters one queue.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "Urgent items surface first.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Answer",
               "description": "An owner replies in two days.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Close",
               "description": "The requester confirms.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -281,7 +281,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Service hours",
               "description": "No site closes earlier."

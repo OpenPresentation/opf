@@ -147,7 +147,7 @@
       "title": "Where the gains come from",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Faster answers",
               "description": "Requests answered in days, not weeks.",
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Lower cost",
               "description": "Less rework and fewer repeat visits.",
@@ -165,7 +165,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "More trust",
               "description": "People see what happens to their request.",
@@ -181,44 +181,44 @@
       "title": "How a request moves now",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Log",
               "description": "Every request enters one queue.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "Urgent items surface first.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Answer",
               "description": "An owner replies in two days.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Close",
               "description": "The requester confirms.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },

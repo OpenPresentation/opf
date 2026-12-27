@@ -48,7 +48,7 @@ export function dataStudy(kind, id, value, name) {
   if (kind !== "variable") throw new Error("Choose a dataset, data source or variable.");
   const type = typeof value === "string" ? "color" : value.type;
   const token = "var:" + id;
-  const block = type === "list" ? { items: [token] }
+  const block = type === "list" ? { list: [token] }
     : type === "image" ? { image: token, alt: "Image variable" }
     : type === "color" ? { text: "Color sample", surface: { fill: token } }
     : type === "url" ? { text: [{ text: "Open link", link: token }] }
@@ -84,6 +84,6 @@ export const dataStarters = {
     ["Produce box", { name: "Produce box", language: "en-US", template: true, variables: {
       count: { type: "number", label: "Number of farms", example: 3 },
       produce: { type: "list", label: "Produce", example: ["Peas", "Lettuce", "Chard"] },
-    }, slides: [{ title: "This week’s box comes from {{count}} farms", blocks: [{ items: ["var:produce"] }] }] }],
+    }, slides: [{ title: "This week’s box comes from {{count}} farms", blocks: [{ list: ["var:produce"] }] }] }],
   ],
 };

@@ -11,14 +11,14 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 
 const options = {seed: 1818, timestamp: '2026-11-06T00:00:00Z', zipDate: '2026-11-06T00:00:00Z'};
 const short = ['Plan', 'Build', 'Ship', 'Learn'], long = ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap'];
-const deck = {slides: [{layout: 'cycle', title: 'The loop', items: short}, {layout: 'cycle', title: 'Two', items: ['Plan', 'Do']}]};
+const deck = {slides: [{layout: 'cycle', title: 'The loop', list: short}, {layout: 'cycle', title: 'Two', list: ['Plan', 'Do']}]};
 const exported = async (document, extra = {}) => {
   const diagnostics = [], bytes = new Uint8Array(await toPptx(document, {...options, ...extra, onDiagnostic: diagnostic => diagnostics.push(diagnostic)}));
   const entries = unzipSync(bytes);
   for (const [path, data] of Object.entries(entries)) if (/\.(xml|rels)$/.test(path)) assert.equal(XMLValidator.validate(strFromU8(data)), true, path);
   return {bytes, entries, diagnostics, text: path => strFromU8(entries[path])};
 };
-const itemsOf = slide => slide.items ?? slide.blocks?.[0]?.items;
+const itemsOf = slide => slide.list ?? slide.blocks?.[0]?.list;
 
 // 1. Live SmartArt: Basic Cycle's data model, OPF's parts, the drawing with circles and arrows, the fallback picture, no layout part.
 const live = await exported(deck);
@@ -85,13 +85,13 @@ const live = await exported(deck);
   const shapes = await exported(deck, {smartArt: 'shapes'});
   assert.equal(Object.keys(shapes.entries).some(path => path.startsWith('ppt/diagrams/')), false);
   const slide = shapes.text('ppt/slides/slide1.xml');
-  const named = role => [...slide.matchAll(new RegExp(`<p:sp>(?:(?!<\\/p:sp>)[\\s\\S])*?name="OPF arrangement slides\\.0\\.items ${role} \\d"[\\s\\S]*?<\\/p:sp>`, 'g'))].map(match => match[0]);
+  const named = role => [...slide.matchAll(new RegExp(`<p:sp>(?:(?!<\\/p:sp>)[\\s\\S])*?name="OPF arrangement slides\\.0\\.list ${role} \\d"[\\s\\S]*?<\\/p:sp>`, 'g'))].map(match => match[0]);
   assert.equal(named('node').length, 4);
   for (const node of named('node')) assert.match(node, /<a:prstGeom prst="ellipse">/);
   const arrows = named('arrow');
   assert.equal(arrows.length, 4);
   for (const arrow of arrows) assert.match(arrow, /<a:xfrm rot="\d+">[\s\S]*<a:prstGeom prst="rightArrow"><a:avLst><a:gd name="adj1" fmla="val 60000"\/><a:gd name="adj2" fmla="val 50000"\/><\/a:avLst><\/a:prstGeom>/);
-  assert.ok(slide.indexOf('items node 0"') < slide.indexOf('items arrow 0"') && slide.indexOf('items arrow 0"') < slide.indexOf('items node 1"'), 'each arrow after its circle');
+  assert.ok(slide.indexOf('list node 0"') < slide.indexOf('list arrow 0"') && slide.indexOf('list arrow 0"') < slide.indexOf('list node 1"'), 'each arrow after its circle');
   const back = await fromPptx(shapes.bytes);
   assert.deepEqual(back.slides.map(slide => [slide.layout, itemsOf(slide)]), [['cycle', short], ['cycle', ['Plan', 'Do']]]);
 }
@@ -99,16 +99,16 @@ const live = await exported(deck);
 // 5. Outside the domain: entries PowerPoint's circles do not hold are OPF's own cycle, native shapes, with smartart-unavailable; so is a
 //    right-to-left deck (its cycle runs counterclockwise).
 {
-  const own = await exported({slides: [{layout: 'cycle', title: 'The loop', items: long}]});
+  const own = await exported({slides: [{layout: 'cycle', title: 'The loop', list: long}]});
   const [unavailable] = own.diagnostics.filter(item => item.code === 'smartart-unavailable');
   assert.match(unavailable.reason, /Basic Cycle[\s\S]*so OPF's own cycle is drawn/);
   assert.equal(Object.keys(own.entries).some(path => path.startsWith('ppt/diagrams/')), false);
   const slide = own.text('ppt/slides/slide1.xml');
-  assert.equal((slide.match(/name="OPF arrangement slides\.0\.items node \d"/g) ?? []).length, 5);
-  assert.equal((slide.match(/name="OPF arrangement slides\.0\.items arrow \d"/g) ?? []).length, 5);
+  assert.equal((slide.match(/name="OPF arrangement slides\.0\.list node \d"/g) ?? []).length, 5);
+  assert.equal((slide.match(/name="OPF arrangement slides\.0\.list arrow \d"/g) ?? []).length, 5);
   const back = await fromPptx(own.bytes);
   assert.deepEqual([back.slides[0].layout, itemsOf(back.slides[0])], ['cycle', long]);
-  const rtl = await exported({language: {bcp47: 'ar', name: 'Arabic', direction: 'rtl', script: 'Arab'}, slides: [{layout: 'cycle', title: 'الدورة', items: ['خطة', 'بناء', 'إطلاق']}]});
+  const rtl = await exported({language: {bcp47: 'ar', name: 'Arabic', direction: 'rtl', script: 'Arab'}, slides: [{layout: 'cycle', title: 'الدورة', list: ['خطة', 'بناء', 'إطلاق']}]});
   assert.match(rtl.diagnostics.find(item => item.code === 'smartart-unavailable').reason, /right-to-left/);
 }
 

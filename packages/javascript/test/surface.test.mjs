@@ -54,8 +54,8 @@ describe('composition', () => {
     inside(leaf(deck, 'slides.0.blocks.0.text').box, deck.blockSurfaces[0].box, 'surface card');
     const slides = {
       text: { blocks: [{ text }, { text }] },
-      list: { blocks: [{ items: ['First pilot live', 'Ten teams trained'] }, { items: ['Old tool switched off'] }, { metric: { value: '40%', label: 'Less waiting' } }] },
-      group: { blocks: [{ blocks: [{ text: 'Pilot' }, { items: ['First', 'Second'] }] }, { blocks: [{ text: 'Rollout' }, { items: ['Third', 'Fourth'] }] }] },
+      list: { blocks: [{ list: ['First pilot live', 'Ten teams trained'] }, { list: ['Old tool switched off'] }, { metric: { value: '40%', label: 'Less waiting' } }] },
+      group: { blocks: [{ blocks: [{ text: 'Pilot' }, { list: ['First', 'Second'] }] }, { blocks: [{ text: 'Rollout' }, { list: ['Third', 'Fourth'] }] }] },
       chart: { chart: { type: 'column', data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 3], ['Q2', 5]] } } },
       table: { table: { columns: ['Team', 'Start'], rows: [['North', 'March'], ['South', 'June']] } },
     };

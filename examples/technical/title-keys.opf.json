@@ -277,7 +277,7 @@
       "id": "routes",
       "tag": "Season review",
       "title": "Ridership grew on every route",
-      "items": [
+      "list": [
         "Saturday loops doubled their regular riders",
         "The river path drew forty new members",
         "Night rides kept a steady group of twelve"
@@ -300,7 +300,7 @@
           "letterSpacing": 0.04
         }
       },
-      "items": [
+      "list": [
         "A beginners' loop every second Sunday",
         "Shared repair evenings at the boathouse",
         "One long ride to the coast in June"

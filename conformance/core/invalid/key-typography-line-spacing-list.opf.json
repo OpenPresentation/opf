@@ -4,7 +4,7 @@
       "title": "Spacing",
       "blocks": [
         {
-          "items": [
+          "list": [
             "One",
             "Two"
           ],

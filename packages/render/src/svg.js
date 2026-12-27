@@ -84,7 +84,7 @@ export class OPFRenderError extends Error {
 
 const ROOT_PAYLOAD_FIELDS = [
   "text",
-  "items",
+  "list",
   "bullets",
   "image",
   "video",
@@ -99,7 +99,7 @@ const ROOT_PAYLOAD_FIELDS = [
 
 const FIELD_TYPE = Object.freeze({
   text: "text",
-  items: "list",
+  list: "list",
   bullets: "list",
   image: "image",
   video: "video",
@@ -1400,7 +1400,7 @@ function altText(drawn, alt, role) {
 
 function renderPayload(item, box, bound, options) {
   if (!box) return "";
-  if (item.field === "items" || item.field === "bullets") return renderList(item, box, bound, options);
+  if (item.field === "list" || item.field === "bullets") return renderList(item, box, bound, options);
   switch (item.type) {
     case "chart":
       return altText(renderChart(item, box, bound, options), item.value?.alt, "img");

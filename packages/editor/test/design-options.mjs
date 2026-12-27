@@ -44,7 +44,7 @@ const deck = () => ({
   assets: { logo: PIXEL, mark: PIXEL, photo: PIXEL },
   slides: [
     { id: "cover", layout: "cover", title: "Quarterly review", subtitle: "Design options" },
-    { id: "list", title: "List", items: ["First point", "Second point", "Third point"] },
+    { id: "list", title: "List", list: ["First point", "Second point", "Third point"] },
     { id: "data", title: "Data", blocks: [{ chart: { type: "column", data: { columns: ["Q", "V"], rows: [["Q1", 12], ["Q2", 18]] } } }, { text: "Supporting text" }] },
   ],
 });

@@ -4,7 +4,7 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpr
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
 //
 // PowerPoint has no native counterpart for OPF's content structure: nested
-// groups, a root payload (`text`, `items` ...) versus `blocks`, a block's
+// groups, a root payload (`text`, `list` ...) versus `blocks`, a block's
 // `region` (a layout region, or a cell of the slide grid such as `top:start`),
 // block ids, block extensions and group composition. Import rebuilds flat blocks from the native shapes in reading
 // order. The topology record stores the structure and the reference-pixel box
@@ -36,7 +36,7 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpr
 //   size = a shape leaf's authored size (FR-21, the payload key BLOCK_SIZE_KEY), restored onto it; a picture's size is in its OPF_IMAGE_V1 tag
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
-//   bullets = true when the authored list block used the `bullets` key (import names every list `items`), also under `type: 'text'`
+//   bullets = true when the authored list block used the `bullets` key (import names every list `list`), also under `type: 'text'`
 //   lines = N (>= 2) when a rich-text `text` payload exported as N native line
 //           shapes that are soft wraps of one paragraph (no hard break between
 //           them); import joins those N imported lines back into the one payload
@@ -62,7 +62,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 
 export const CONTENT_KINDS = Object.freeze(['text', 'list', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape']);
-export const ROOT_PAYLOAD_FIELDS = Object.freeze(['text', 'items', 'bullets', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram']);
+export const ROOT_PAYLOAD_FIELDS = Object.freeze(['text', 'list', 'bullets', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram']);
 // FR-08: an embed is stored as an `image` leaf, the kind a 0.36.0 importer reads back from its native parts (a picture, or a card of shapes); an
 // `embed` kind would make that importer drop the whole slide record. Import reads an embed block into an `image` leaf (`compatible`).
 const EMBED = 'embed';
@@ -84,7 +84,7 @@ const pinOf = value => typeof value === 'string' && (REGION_NAME.test(value) || 
 
 // FR-17: the values of a block's or group's `align`.
 const ALIGNS = Object.freeze(['start', 'center', 'end']);
-const kindOfField = field => field === 'items' || field === 'bullets' ? 'list' : field;
+const kindOfField = field => field === 'list' || field === 'bullets' ? 'list' : field;
 const isGroup = block => object(block) && (block.type === 'group' || (block.type === undefined && Array.isArray(block.blocks)));
 const round1 = value => Math.round(value * 10) / 10;
 export const MAX_WRAPPED_LINES = 1000;
@@ -331,7 +331,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     const leaf = identity(block, {t: 'leaf', k: kind === EMBED ? 'image' : kind}, path);
     const box = leafBox(path);
     if (box) leaf.box = box;
-    if (block.bullets !== undefined && block.items === undefined && ['list', 'text'].includes(kind)) leaf.bullets = true;
+    if (block.bullets !== undefined && block.list === undefined && ['list', 'text'].includes(kind)) leaf.bullets = true;
     if ((kind === 'list' || leaf.bullets) && block.columns !== undefined) leaf.columns = block.columns;
     if (kind === 'shape' && validSize(block[BLOCK_SIZE_KEY])) leaf.size = clone(block[BLOCK_SIZE_KEY]);
     if (kind === 'text') { const styles = sourceRunStyles(block.text); if (styles) leaf.sourceStyles = styles; }
@@ -391,7 +391,7 @@ export function listLineBreaks(items, omit = () => {}) {
   const lists = [];
   for (const item of items ?? []) {
     const entries = item?.text?.listEntries;
-    if ((item?.field !== 'items' && item?.field !== 'bullets') || !Array.isArray(entries) || typeof item.path !== 'string') continue;
+    if ((item?.field !== 'list' && item?.field !== 'bullets') || !Array.isArray(entries) || typeof item.path !== 'string') continue;
     const recorded = [];
     let line = 0, failed = false;
     for (const entry of entries) {
@@ -423,7 +423,7 @@ export function listLineBreaks(items, omit = () => {}) {
 export function listLineRoles(items, omit = () => {}) {
   const lists = [];
   for (const item of items ?? []) {
-    if (!['items', 'bullets'].includes(item?.field) || !Array.isArray(item?.text?.listEntries)) continue;
+    if (!['list', 'bullets'].includes(item?.field) || !Array.isArray(item?.text?.listEntries)) continue;
     // A list without markers (design.list.bullet: none) records its roles too: without a bullet, the first line of an entry is
     // only known from this record.
     if (!item.text.listEntries.some(entry => entry.description?.richLines?.length || entry.marker?.none)) continue;
@@ -583,7 +583,7 @@ export function restoreTypography(payload, typo) {
   if (payload.text !== undefined) payload.text = strip(payload.text);
   // A list's items and bullets carry the block's caps, letterSpacing and weight on every run once read back: an entry is a string, runs, or
   // an object whose `text` is one of those.
-  for (const key of ['items', 'bullets']) {
+  for (const key of ['list', 'bullets']) {
     if (!Array.isArray(payload[key])) continue;
     payload[key] = payload[key].map(entry => Array.isArray(entry) ? strip(entry) : object(entry) && entry.text !== undefined ? {...entry, text: strip(entry.text)} : entry);
   }
@@ -667,13 +667,13 @@ const containsOrigin = (box, bounds) => bounds.x >= box[0] - BOX_TOLERANCE && bo
 const contains = (box, bounds) => containsOrigin(box, bounds)
   && bounds.x + bounds.width <= box[0] + box[2] + BOX_TOLERANCE && bounds.y + bounds.height <= box[1] + box[3] + BOX_TOLERANCE;
 
-// Rename an imported list payload's `items` to `bullets`, unless an item holds a description (only list items may).
+// Rename an imported list payload's `list` to `bullets`, unless an item holds a description (only list items may).
 // `bullets` is valid beside type 'text' only, so an authored `type` comes back as 'text'.
 function bulletsKey(payload, typed) {
-  if (payload.items === undefined || payload.bullets !== undefined || !Array.isArray(payload.items)) return;
-  if (payload.items.some(item => object(item) && !Array.isArray(item) && item.description !== undefined)) return;
-  payload.bullets = payload.items;
-  delete payload.items;
+  if (payload.list === undefined || payload.bullets !== undefined || !Array.isArray(payload.list)) return;
+  if (payload.list.some(item => object(item) && !Array.isArray(item) && item.description !== undefined)) return;
+  payload.bullets = payload.list;
+  delete payload.list;
   if (typed) payload.type = 'text';
 }
 const textRuns = value => typeof value === 'string' || (Array.isArray(value) && value.length > 0 && value.every(run => object(run) && typeof run.text === 'string'));
@@ -721,8 +721,8 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     leaf.rejoined = leaf.matches;
     // A list's native lines can arrive as several bullet blocks when another
     // object interleaves with them in reading order; they rejoin their list.
-    if (leaf.kind === 'list' && leaf.matches.every(index => blocks[index]?.type === 'list' && Array.isArray(blocks[index].items))) {
-      const merged = {...blocks[leaf.matches[0]], items: leaf.matches.flatMap(index => blocks[index].items)};
+    if (leaf.kind === 'list' && leaf.matches.every(index => blocks[index]?.type === 'list' && Array.isArray(blocks[index].list))) {
+      const merged = {...blocks[leaf.matches[0]], list: leaf.matches.flatMap(index => blocks[index].list)};
       leaf.matches = [leaf.matches[0]];
       leaf.payload = merged;
       continue;
@@ -749,7 +749,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.kind === 'text' && leaf.node.sourceStyles&&!leaf.matches.some(index=>protectedBlocks.has(index))) payload.text = restoreSourceRunStyles(payload.text, leaf.node.sourceStyles, intactStyles);
     // The imported block always names its type; the authored one may have left it implicit.
     if (!leaf.node.typed) delete payload.type;
-    // The imported block names every list `items`; a payload authored as `bullets` takes its key back (a bullet has no description).
+    // The imported block names every list `list`; a payload authored as `bullets` takes its key back (a bullet has no description).
     if (leaf.node.bullets === true) bulletsKey(payload, leaf.node.typed);
     if (leaf.node.id !== undefined) { payload.id = leaf.node.id; ids.push(leaf.node.id); }
     if (leaf.node.ext !== undefined) payload.extensions = clone(leaf.node.ext);
@@ -759,7 +759,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.typo !== undefined) restoreTypography(payload, leaf.node.typo);
     if (leaf.node.al !== undefined && (payload.text !== undefined || payload.quote !== undefined || payload.metric !== undefined)) payload.align = leaf.node.al;
     if (leaf.node.rule !== undefined) payload.rule = clone(leaf.node.rule);
-    if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
+    if (leaf.node.columns !== undefined && (payload.list || payload.bullets)) payload.columns = leaf.node.columns;
     if (leaf.node.size !== undefined && (typeof payload.shape === 'string' || payload.path !== undefined) && payload.image === undefined) payload[BLOCK_SIZE_KEY] = clone(leaf.node.size);
     return payload;
   };
@@ -804,7 +804,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
       const payload = payloadOf(leaf);
       if (payload === undefined) continue;
       // The slide `type` is restored separately; the imported block names any
-      // list by `items`, so an authored `bullets` payload takes its key back.
+      // list by `list`, so an authored `bullets` payload takes its key back.
       const {type: _type, ...rest} = payload;
       if (leaf.field === 'bullets') bulletsKey(rest);
       Object.assign(fields, rest);

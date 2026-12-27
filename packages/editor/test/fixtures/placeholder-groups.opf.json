@@ -443,7 +443,7 @@
             },
             {
               "type": "list",
-              "items": [
+              "list": [
                 "Churn down",
                 "Pipeline up"
               ]
@@ -471,7 +471,7 @@
             },
             {
               "type": "list",
-              "items": [
+              "list": [
                 "Churn down",
                 "Pipeline up"
               ]
@@ -553,7 +553,7 @@
             },
             {
               "type": "list",
-              "items": [
+              "list": [
                 "Churn down",
                 "Pipeline up"
               ]
@@ -581,7 +581,7 @@
             },
             {
               "type": "list",
-              "items": [
+              "list": [
                 "Churn down",
                 "Pipeline up"
               ]

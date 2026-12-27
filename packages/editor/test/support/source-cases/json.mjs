@@ -138,9 +138,9 @@ export const jsonDialog = [
 ];
 
 // ---- format ------------------------------------------------------------------------------------------------------------------------------
-const DECKDOC = '{"name":"Q3","slides":[{"title":"a","items":["c","d"]},{"title":"b"}]}';
+const DECKDOC = '{"name":"Q3","slides":[{"title":"a","list":["c","d"]},{"title":"b"}]}';
 export const jsonFormat = [
-  ['J-FMT-001', 'R-FMT-01', 'Shift+Alt+F formats a compact deck', 'json', '{"name":"x","slides":[{"title":"a","items":["c","d"]}]}|', [K('Alt+Shift+f')], { has: '  "name": "x",\n  "slides": [' }],
+  ['J-FMT-001', 'R-FMT-01', 'Shift+Alt+F formats a compact deck', 'json', '{"name":"x","slides":[{"title":"a","list":["c","d"]}]}|', [K('Alt+Shift+f')], { has: '  "name": "x",\n  "slides": [' }],
   ['J-FMT-002', 'R-FMT-01', 'Mod+Shift+F also formats (kept alias)', 'json', '{"name":"x","slides":[]}|', [MS('f')], { has: '\n  "name"' }],
   ['J-FMT-003', 'R-FMT-01', 'Format works on invalid JSON (F23)', 'json', '{"name":"x" "slides":[]}|', [K('Alt+Shift+f')], { has: '\n  "name"' }],
   ['J-FMT-004', 'R-FMT-01', 'the Format button gives the same result as the key', 'json', '{"name":"x","slides":[]}|', [['clickFormat']], { has: '\n  "name"' }],
@@ -148,7 +148,7 @@ export const jsonFormat = [
   ['J-FMT-006', 'R-FMT-01', 'Format is one undo step', 'json', '{"a":1,"b":2}|', [K('Alt+Shift+f')], { undo: [1, '{"a":1,"b":2}|'] }],
   ['J-FMT-007', 'R-FMT-01', 'Format keeps the caret on the same token', 'json', '{"a":1,"b":|2}', [K('Alt+Shift+f')], { text: '{\n  "a": 1,\n  "b": |2\n}' }],
   ['J-FMT-008', 'R-FMT-01', 'Format is idempotent', 'json', DECKDOC, [K('Alt+Shift+f'), ['snapshot', '1'], K('Alt+Shift+f'), ['expectSame', '1']], {}],
-  ['J-FMT-009', 'R-FMT-01', 'Format keeps the deck', 'json', DECKDOC, [K('Alt+Shift+f')], { deck: { '/slides/0/items/1': 'd', '/name': 'Q3' } }],
+  ['J-FMT-009', 'R-FMT-01', 'Format keeps the deck', 'json', DECKDOC, [K('Alt+Shift+f')], { deck: { '/slides/0/list/1': 'd', '/name': 'Q3' } }],
   ['J-FMT-010', 'R-FMT-01', 'Format keeps a final newline', 'json', '{"a":1}\n|', [K('Alt+Shift+f')], { text: '{\n  "a": 1\n}\n|' }],
   ['J-FMT-011', 'R-FMT-01', 'Format keeps 4-space indentation', 'json', '{\n    "a": [1,2]|\n}', [K('Alt+Shift+f')], { has: '    "a": [\n        1,\n        2\n    ]' }],
   ['J-FMT-012', 'R-FMT-01', 'Shift+Alt+F is not typed into the text', 'json', '{"a":1}|', [K('Alt+Shift+f')], { not: 'F' }],

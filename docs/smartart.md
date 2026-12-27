@@ -8,11 +8,11 @@ own designs on [OPF's own layout definitions](#opfs-own-layouts-sh-19)), and as 
 PowerPoint's does not hold the entries.
 
 ```json
-{ "layout": "pyramid", "title": "Our strategy", "items": ["Vision", "Goals", "Programs", "Teams"] }
+{ "layout": "pyramid", "title": "Our strategy", "list": ["Vision", "Goals", "Programs", "Teams"] }
 ```
 
 ```json
-{ "layout": "matrix", "title": "Four markets", "items": ["Enterprise", "Mid-market", "Consumer", "Public sector"] }
+{ "layout": "matrix", "title": "Four markets", "list": ["Enterprise", "Mid-market", "Consumer", "Public sector"] }
 ```
 
 ## The arrangement of a region
@@ -69,7 +69,7 @@ Use `org-chart` for reporting lines, `hierarchy` for a classification or work br
 A tree is one list of up to eight short entries in preorder. The first entry has level zero (explicitly or by default); each child supplies its zero-based `level`. A node may return to any earlier parent depth, but may not skip a depth or introduce another level-zero root. For example:
 
 ```json
-{ "layout": "org-chart", "title": "Give each team a clear owner", "items": [
+{ "layout": "org-chart", "title": "Give each team a clear owner", "list": [
   { "text": "Lead", "level": 0 },
   { "text": "Build", "level": 1 },
   { "text": "Web", "level": 2 },
@@ -81,7 +81,7 @@ A tree is one list of up to eight short entries in preorder. The first entry has
 An org chart's assistant (a chief of staff, an executive assistant) is an entry with `"assistant": true`, written among its manager's reports at their level. As in PowerPoint's organization chart, it hangs off the line below its manager, one row down and to the right of that line, joined to it by a short elbow; the reports start a row lower, so an assistant costs the height of one more level. A manager may have several assistants, one a row. An assistant has no reports of its own, the root is never one, and it counts toward the eight nodes. `hierarchy` has no assistant position: a hierarchy, or any other arrangement, with an assistant keeps the complete list with `opf/arrangement-adapted`.
 
 ```json
-{ "layout": "org-chart", "title": "Give the pilot lead a chief of staff", "items": [
+{ "layout": "org-chart", "title": "Give the pilot lead a chief of staff", "list": [
   { "text": "Pilot lead", "level": 0 },
   { "text": "Chief of staff", "level": 1, "assistant": true },
   { "text": "Delivery", "level": 1 },
@@ -99,13 +99,13 @@ A root with many children is still limited by the region's width: its row of nod
 Use `venn` with one flat list of one to seven set labels. One to four circles hold their labels inside. Five to seven sets use enlarged editable circles with outside labels fitted from the actual font measurements, and so do four sets whose labels the circles do not hold (VEN-1: one label of eight letters), before cards and the list. This OPF adaptation preserves circle overlaps and set order while filling more of the body at the previous type size or larger. Basic Venn native measurements remain a separate, unqualified live reference. When the overlap cannot keep every label readable, the complete set labels use opaque cards or a list with `opf/arrangement-adapted`. Venn fallback lists try a bounded whole-word reading measure of70characters at the retained type size. If the complete list cannot fit that measure in the body, `opf/text-overflow` reports the refusal; strict composition rejects it. Explicit pagination or shorter labels resolves that limit. Entry order identifies the sets; the diagram implies no numeric overlap values.
 
 ```json
-{ "layout": "venn", "title": "Three conditions for a useful pilot", "items": ["Clear scope", "Evidence", "Shared goal"] }
+{ "layout": "venn", "title": "Three conditions for a useful pilot", "list": ["Clear scope", "Evidence", "Shared goal"] }
 ```
 
 To name where all the sets meet, which is usually the point of the slide, add one last entry with `"overlap": true`. It labels the common overlap of two to seven sets and is not a set itself: it is drawn on an opaque pill in the slide's background color with the primary outline, over the circles, at the size of the set labels. The pill sits on the center of the common overlap; where a set label is in the way, it moves up or down the shortest distance that clears every set label while it still reaches into the overlap, and its text wraps onto more lines if that is what keeps it clear. When no position holds it at the list's size or larger, the complete list is kept with `opf/arrangement-adapted`; a Venn of five to seven sets with an overlap label never falls back to cards, since a card holds a set, not their overlap. More than one overlap label, one that is not last, one with fewer than two sets, or one in another arrangement keeps the complete list with `opf/arrangement-adapted` too.
 
 ```json
-{ "layout": "venn", "title": "Where the pilot earns its keep", "items": [
+{ "layout": "venn", "title": "Where the pilot earns its keep", "list": [
   "Clear scope", "Evidence", "Shared goal",
   { "text": "Ready to scale", "overlap": true }
 ] }
@@ -123,7 +123,7 @@ Three more layouts draw a list of stages or steps in order (SH-17): `chevrons` (
 list's role size.
 
 ```json
-{ "layout": "chevrons", "title": "How we work", "items": ["Plan", "Build", "Test", "Ship"] }
+{ "layout": "chevrons", "title": "How we work", "list": ["Plan", "Build", "Test", "Ship"] }
 ```
 
 | | Chevrons (Basic Chevron Process, `chevron1`) | Flow (Basic Process, `process1`) | Vertical flow (Vertical Process, `process2`) |
@@ -356,7 +356,7 @@ ring, the first at the top and the rest clockwise, with an arrow from each to th
 1 to 8 entries (two make a pair with an arrow each way; more than 8 stay a list, with `opf/arrangement-adapted`).
 
 ```json
-{ "layout": "cycle", "title": "How each round feeds the next", "items": ["Plan", "Pilot", "Measure", "Adjust"] }
+{ "layout": "cycle", "title": "How each round feeds the next", "list": ["Plan", "Pilot", "Measure", "Adjust"] }
 ```
 
 The designs are tried in order, each at one text size for every node, from 1.5 times the list's role size down to the role size, never
