@@ -55,7 +55,7 @@ async function iconRoot() {
 	);
 }
 
-/** Read `file` (a path under dist/icons/, such as `lucide/truck.json`) and resolve with its JSON value. */
+/** Read `file` (a path under dist/icons/, such as `lucide/part-0.json`) and resolve with its JSON value. */
 export async function readIcons(file) {
 	if (typeof file !== "string" || !ICON_FILE.test(file)) throw new Error(`${JSON.stringify(file)} is not an icon file.`);
 	const dir = await iconRoot();

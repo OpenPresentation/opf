@@ -50,7 +50,7 @@ const HELP: Record<string, string> = {
 	"text-overflow": "Shorten the text, or split the slide: add --paginate (measured with the same fonts) or run opf paginate.",
 	"small-cell": "Give the table more room or fewer columns, or run opf paginate.",
 	"slide-continued": "To keep one slide, shorten or remove blocks or choose a layout with more room. opf paginate writes the split into the deck; --keep-slides (paginate: false) draws the slide as written, overlapping.",
-	"unresolved-asset": "Embed the image as a data URI, or keep the file inside the deck folder (see --asset-dir). URLs are never fetched.",
+	"unresolved-asset": "Embed the image as a data URI, or keep the file inside the deck folder (see --asset-dir). A picture on the web needs a public https address, and none is read with --offline.",
 	"picture-not-measured": "Check that the picture is a PNG, JPEG, GIF, WebP or SVG, and that the optional sharp peer is installed (npm install sharp). Until then the scrim under text on it is sized for any picture from black to white, which always reads.",
 	"asset-blocked": "Move the file under the deck folder or pass --asset-dir <directory> that contains it.",
 	"script-font-not-installed": "Install the Noto script package named in the message, at the version it names, where the CLI runs (the message gives the global, project and npx forms), then run the command again.",

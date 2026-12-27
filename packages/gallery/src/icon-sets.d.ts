@@ -5,9 +5,9 @@
 //   const catalogs = [gallery, galleryIconSets()];                            // Node, Bun, Deno: the installed files
 //   const catalogs = [gallery, galleryIconSets(fetchIcons("/opf-icons/"))];   // a browser page: the files a host serves
 //
-// The icon data is plain static files under the package's dist/icons/ (`<set>.json`, `<set>/<name>.json`, `<set>.icons.json`,
-// `<set>.tags.json`, exported as `@openpresentation/gallery/icons/*`), read one icon at a time, so a host pays for the icons its decks
-// draw and a bundle carries none of the data.
+// The icon data is plain static files under the package's dist/icons/ (`<set>.json`, `<set>/part-<n>.json`, `<set>.icons.json`,
+// `<set>.tags.json`, exported as `@openpresentation/gallery/icons/*`), read a few icons at a time, so a host pays for little more than the
+// icons its decks draw and a bundle carries none of the data.
 
 /** One icon: its path data (drawn as the set's style), or the parts the set strokes and fills. */
 export type GalleryIcon = string | { readonly stroke?: string; readonly fill?: string };
@@ -58,7 +58,7 @@ export interface GalleryIconSets {
   readonly iconSets: Readonly<Record<string, (request?: GalleryIconRequest) => Promise<GalleryIconSet>>>;
 }
 
-/** Reads one file of dist/icons/ by its path there (`lucide.json`, `lucide/truck.json`, `lucide.icons.json`, `lucide.tags.json`): its parsed JSON value. */
+/** Reads one file of dist/icons/ by its path there (`lucide.json`, `lucide/part-0.json`, `lucide.icons.json`, `lucide.tags.json`): its parsed JSON value. */
 export type GalleryIconLoad = (file: string) => Promise<unknown>;
 
 /** Whole sets a server imported into its bundle (`@openpresentation/gallery/icons/<set>.icons.json`), by set id. */

@@ -72,7 +72,7 @@ const served = [gallery, galleryIconSets(fetchIcons("/opf-icons/"))]; // a brows
 // A server that bundles a set: galleryIconSets({ lucide }), with lucide imported from "@openpresentation/gallery/icons/lucide.icons.json".
 ```
 
-A bundled Node server deployed with its `node_modules` needs nothing: the files are found as the installed package. A host may serve all of `dist/icons/` or only its six set-level `*.json` files (a set is then read whole, once). An icon that cannot be read is an `opf/icon-unknown` finding that says why, and the slide draws without it.
+A bundled Node server deployed with its `node_modules` needs nothing: the files are found as the installed package. A host may serve all of `dist/icons/` or only its 24 set-level `*.json` files (a set is then read whole, once). An icon that cannot be read is an `opf/icon-unknown` finding that says why, and the slide draws without it.
 
 The licenses are in `THIRD-PARTY-NOTICES.md`. See [icons](https://github.com/OpenPresentation/opf/blob/main/docs/icons.md).
 

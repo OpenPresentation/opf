@@ -2,7 +2,7 @@
 // each carries its license and copyright (as THIRD-PARTY-NOTICES.md does), the catalog reads an icon only when asked, and every icon's
 // path data reads in core.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,8 @@ import { GALLERY_ICON_SETS, WHOLE_SET_BATCH, galleryIconSets } from "../dist/ico
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFileSync(path.join(root, file), "utf8");
+/** The file under dist/icons/ that holds an icon. */
+const partOf = (set, name) => `${set}/part-${Math.floor(JSON.parse(read(`dist/icons/${set}.json`)).names.indexOf(name) / 32)}.json`;
 
 test("the icon-set records are what the pinned packages give", async () => {
   const files = await buildIconSets();
@@ -121,7 +123,7 @@ test("the catalog carries no icon data: the icon sets are an entry of their own,
   assert.equal(gallery.iconSets, undefined, "the catalog names no icon set: a host that does not register galleryIconSets carries none");
   assert.ok(!read("dist/index.js").includes("import("), "the catalog module imports nothing");
   assert.ok(read("dist/index.js").length < 400_000, "the catalog module stays small");
-  // RR-63: the icon-set entry is code only; the data is dist/icons/, one file per icon, read through load.
+  // RR-63: the icon-set entry is code only; the data is dist/icons/, 32 icons to a file, read through load.
   // (12 KB: the loader with its whole-set fallback and fetchIcons; one icon set is 0.3 to 0.8 MB of path data.)
   for (const file of ["icon-sets.js", "icon-set-ids.js", "icon-files.js", "icon-files-node.js"]) assert.ok(read(`dist/${file}`).length < 12_000, `dist/${file} holds no icon data`);
   const sets = galleryIconSets();
@@ -139,11 +141,11 @@ test("the catalog carries no icon data: the icon sets are an entry of their own,
     assert.deepEqual(JSON.parse(read(`dist/icons/${id}.tags.json`)), record.tags);
     // The whole set is the index with every icon (no keywords).
     assert.deepEqual(JSON.parse(read(`dist/icons/${id}.icons.json`)), { ...meta, names: Object.keys(record.icons), icons: record.icons });
-    // Batches small enough to read one file per icon, so every per-icon file is read and checked.
+    // Batches small enough to read the parts, so every part is read and checked.
     const names = Object.keys(record.icons), icons = {};
     for (let at = 0; at < names.length; at += WHOLE_SET_BATCH) Object.assign(icons, (await sets.iconSets[id]({ icons: names.slice(at, at + WHOLE_SET_BATCH) })).icons);
     const set = { icons };
-    assert.deepEqual(set.icons, record.icons, `${id}: one file per icon gives back every icon`);
+    assert.deepEqual(set.icons, record.icons, `${id}: the parts give back every icon`);
     assert.deepEqual((await galleryIconSets().iconSets[id]({ icons: names })).icons, record.icons, `${id}: a batch of every icon reads the whole set`);
     let parts = 0;
     for (const [name, icon] of Object.entries(set.icons)) {
@@ -158,24 +160,30 @@ test("the catalog carries no icon data: the icon sets are an entry of their own,
   assert.throws(() => galleryIconSets("nope"), TypeError);
 });
 
-test("RR-63: one unreadable icon file costs that icon only, with its reason; the whole set stands in for a missing one", async () => {
+test("RR-63: one unreadable icon file costs its icons only, with the reason; the whole set stands in for a missing one", async () => {
   const files = (skip) => async (file) => {
     if (skip(file)) throw new Error(`${file} answered 404.`);
     return JSON.parse(read(`dist/icons/${file}`));
   };
-  // The per-icon file of rocket and the whole set are missing: truck loads, rocket says why.
-  const partial = await galleryIconSets(files((file) => file === "tabler/rocket.json" || file === "tabler.icons.json")).iconSets.tabler({ icons: ["rocket", "truck"] });
+  // The part that holds rocket and the whole set are missing: truck loads, rocket says why.
+  const partial = await galleryIconSets(files((file) => file === partOf("tabler", "rocket") || file === "tabler.icons.json")).iconSets.tabler({ icons: ["rocket", "truck"] });
   assert.deepEqual(Object.keys(partial.icons), ["truck"]);
-  assert.deepEqual(partial.errors, { rocket: "tabler/rocket.json answered 404. (and tabler.icons.json answered 404.)" });
-  // Only the per-icon file is missing: the whole set gives it.
-  const fallback = await galleryIconSets(files((file) => file === "tabler/rocket.json")).iconSets.tabler({ icons: ["rocket", "truck"] });
+  assert.deepEqual(partial.errors, { rocket: `${partOf("tabler", "rocket")} answered 404. (and tabler.icons.json answered 404.)` });
+  // Only that part is missing: the whole set gives it.
+  const fallback = await galleryIconSets(files((file) => file === partOf("tabler", "rocket"))).iconSets.tabler({ icons: ["rocket", "truck"] });
   assert.deepEqual(Object.keys(fallback.icons).sort(), ["rocket", "truck"]);
   assert.equal(fallback.errors, undefined);
 });
 
-test("RR-63: an icon name that cannot be a file on every OS fails the build", async () => {
-  const { iconSetFiles } = await import("../scripts/build.mjs");
+test("the icons are packed 32 to a file, and an icon name a deck cannot write fails the build", async () => {
+  const { iconSetFiles, ICONS_PER_PART } = await import("../scripts/build.mjs");
   const record = { name: "x", license: "MIT", copyright: "c", viewBox: [0, 0, 24, 24], style: "stroke" };
-  assert.ok(iconSetFiles("lucide", { ...record, icons: { truck: "M0 0L1 1" } })["lucide/truck.json"]);
-  for (const name of ["con", "nul", "com1", "LPT9", "a.b", "Truck"]) assert.throws(() => iconSetFiles("lucide", { ...record, icons: { [name]: "M0 0L1 1" } }), /cannot be a file name on every OS/, name);
+  const icons = Object.fromEntries(Array.from({ length: ICONS_PER_PART + 1 }, (_, at) => [`icon-${at}`, `M${at} 0L1 1`]));
+  const files = iconSetFiles("lucide", { ...record, icons });
+  assert.deepEqual(Object.keys(files), ["lucide.json", "lucide.icons.json", "lucide.tags.json", "lucide/part-0.json", "lucide/part-1.json"]);
+  assert.deepEqual(JSON.parse(files["lucide/part-1.json"]), { [`icon-${ICONS_PER_PART}`]: `M${ICONS_PER_PART} 0L1 1` });
+  // An install writes every file: one per icon was some 20,000 of them, over two minutes on Windows.
+  const count = readdirSync(path.join(root, "dist/icons"), { recursive: true }).length;
+  assert.ok(count < 1000, `dist/icons holds ${count} files`);
+  for (const name of ["a.b", "Truck", "-x"]) assert.throws(() => iconSetFiles("lucide", { ...record, icons: { [name]: "M0 0L1 1" } }), /is not lowercase letters, digits and hyphens/, name);
 });

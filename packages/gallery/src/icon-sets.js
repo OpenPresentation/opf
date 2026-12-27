@@ -1,14 +1,14 @@
 // @openpresentation/gallery/icon-sets (LH-14, RR-63): the gallery's icon sets as a catalog to register beside `gallery`. Copied to
 // dist/ by scripts/build.mjs. The icon data is not in this module: it is plain static files under dist/icons/ (written by the build from
-// catalog/icon-sets/), read one icon at a time through `load`, so a host pays for the icons its decks draw and for nothing else.
+// catalog/icon-sets/), read a few icons at a time through `load`, so a host pays for little more than the icons its decks draw.
 //
 //   <set>.json        the set's name, license, copyright, license text, version, viewBox, style and every icon name (the index)
-//   <set>/<name>.json one icon's path data (a string, or { stroke, fill })
-//   <set>.icons.json  the whole set: the index and every icon's path data, read when a batch asks for many icons or a per-icon file is
+//   <set>/part-<n>.json  the path data (a string, or { stroke, fill }) of 32 icons by name, in the order of the index
+//   <set>.icons.json  the whole set: the index and every icon's path data, read when a batch asks for many icons or a part is
 //                     missing (a host that serves only the set-level files), or imported by a server that bundles a set
 //   <set>.tags.json   the search keywords of every icon (only a search reads them)
 import { INSTALLED_ICON_FILES, readIcons } from "#icon-files";
-import { GALLERY_ICON_SETS } from "./icon-set-ids.js";
+import { GALLERY_ICON_SETS, ICONS_PER_PART } from "./icon-set-ids.js";
 
 export { GALLERY_ICON_SETS };
 
@@ -26,14 +26,14 @@ const both = (first, fallback) => (fallback === first ? first : `${first} (and $
  *
  * - `galleryIconSets()`: the files of the installed package, in Node, Bun and Deno (found next to this module, else as the
  *   `@openpresentation/gallery` package installed for the working directory). Elsewhere a set icon is a finding that says to serve them.
- * - `galleryIconSets(load)`: `load(path)` reads one file of dist/icons/ by its path there (`lucide.json`, `lucide/truck.json`,
+ * - `galleryIconSets(load)`: `load(path)` reads one file of dist/icons/ by its path there (`lucide.json`, `lucide/part-0.json`,
  *   `lucide.icons.json`, `lucide.tags.json`) and resolves with its JSON value; `fetchIcons(baseUrl)` is the `load` for served files.
  * - `galleryIconSets({ lucide })`: sets a server imported into its bundle, each a whole-set file (`<set>.icons.json`); only those
  *   sets are registered, and nothing is read.
  *
  * Each set is a loader core calls with `{ icons: [names] }` (and a search with `{ tags: true }`): it resolves with the set's record
  * holding `names` (every icon name), the requested icons it could read in `icons`, the reason for each one it could not in `errors`,
- * and `tags` when asked. A batch of more than `WHOLE_SET_BATCH` icons of a set, or one whose per-icon file is missing, reads the
+ * and `tags` when asked. A batch of more than `WHOLE_SET_BATCH` icons of a set, or one whose part is missing, reads the
  * whole-set file once instead. Files are read once and kept; a failed read is not kept, so a later request tries again.
  */
 export function galleryIconSets(load = readIcons) {
@@ -77,14 +77,20 @@ export function galleryIconSets(load = readIcons) {
 			}
 			if (!isIndex(index)) throw new Error(`${id}.json is not an icon-set index.`);
 			const { icons: _icons, ...meta } = index;
-			const known = new Set(index.names);
+			const known = new Map(index.names.map((name, at) => [name, at]));
 			const wanted = asked.filter((name) => known.has(name));
 			const icons = {};
 			const errors = {};
 			const missing = [];
 			if (whole) missing.push(...wanted);
 			else {
-				const settled = await Promise.allSettled(wanted.map((name) => read(`${id}/${name}.json`)));
+				const readOne = async (name) => {
+					const file = `${id}/part-${Math.floor(known.get(name) / ICONS_PER_PART)}.json`;
+					const part = await read(file);
+					if (!isObject(part) || !Object.hasOwn(part, name)) throw new Error(`${file} has no icon ${name}.`);
+					return part[name];
+				};
+				const settled = await Promise.allSettled(wanted.map(readOne));
 				settled.forEach((result, at) => {
 					if (result.status === "fulfilled") icons[wanted[at]] = result.value;
 					else {
@@ -94,7 +100,7 @@ export function galleryIconSets(load = readIcons) {
 				});
 			}
 			if (missing.length) {
-				// A missing per-icon file (a 404, or a page served in its place): the whole set, once, before an icon is reported.
+				// A missing part (a 404, or a page served in its place): the whole set, once, before an icon is reported.
 				try {
 					const set = await readWhole();
 					for (const name of missing) {
