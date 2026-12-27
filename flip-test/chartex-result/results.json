@@ -1,0 +1,1809 @@
+﻿{
+    "seconds":  13,
+    "errors":  [
+                   "g-no-color-no-style: The file or directory is corrupted and unreadable. (Exception from HRESULT: 0x80070570)",
+                   "i-tx1-no-style: The file or directory is corrupted and unreadable. (Exception from HRESULT: 0x80070570)"
+               ],
+    "rows":  [
+                 {
+                     "deck":  "0-original",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "0-original-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "0-original-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "0-original-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "0-original-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "0-original-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "0-original-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "0-original-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "0-original-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "0-original-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "0-original-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "0-original-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "0-original-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "0-original-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "0-original-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "0-original-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "0-original-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "0-original-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "0-original",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "0-original-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "a-no-color-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "a-no-color-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "a-no-color-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "a-no-color-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "a-no-color-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "a-no-color-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "a-no-color-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "a-no-color-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "a-no-color-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "a-no-color-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "a-no-color-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "a-no-color-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "a-no-color-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "a-no-color-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "a-no-color-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "a-no-color-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "a-no-color-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "a-no-color",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "a-no-color-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "b-tx1-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "b-tx1-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "b-tx1-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "b-tx1-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "b-tx1-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "b-tx1-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "b-tx1-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "b-tx1-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "b-tx1-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "b-tx1-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "b-tx1-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "b-tx1-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "b-tx1-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "b-tx1-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "b-tx1-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "b-tx1-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "b-tx1-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "b-tx1",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "b-tx1-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "c-tx1-with-map-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "c-tx1-with-map-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "c-tx1-with-map-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "c-tx1-with-map-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "c-tx1-with-map-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "c-tx1-with-map-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "c-tx1-with-map-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "c-tx1-with-map-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "c-tx1-with-map-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "c-tx1-with-map-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "c-tx1-with-map-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "c-tx1-with-map-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "c-tx1-with-map-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "c-tx1-with-map-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "c-tx1-with-map-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "c-tx1-with-map-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "c-tx1-with-map-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "c-tx1-with-map",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "c-tx1-with-map-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "d-no-color-style-tx1-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "d-no-color-style-tx1-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "d-no-color-style-tx1-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "d-no-color-style-tx1-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "d-no-color-style-tx1-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "d-no-color-style-tx1-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "d-no-color-style-tx1-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "d-no-color-style-tx1-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "d-no-color-style-tx1-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "d-no-color-style-tx1-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "d-no-color-style-tx1-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "d-no-color-style-tx1-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "d-no-color-style-tx1-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "d-no-color-style-tx1-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "d-no-color-style-tx1-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "d-no-color-style-tx1-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "d-no-color-style-tx1-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "d-no-color-style-tx1",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "d-no-color-style-tx1-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "e-tx1-style-tx1-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "e-tx1-style-tx1-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "e-tx1-style-tx1-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "e-tx1-style-tx1-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "e-tx1-style-tx1-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "e-tx1-style-tx1-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "e-tx1-style-tx1-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "e-tx1-style-tx1-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "e-tx1-style-tx1-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "e-tx1-style-tx1-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "e-tx1-style-tx1-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "e-tx1-style-tx1-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "e-tx1-style-tx1-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "e-tx1-style-tx1-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "e-tx1-style-tx1-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "e-tx1-style-tx1-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "e-tx1-style-tx1-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "e-tx1-style-tx1",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "e-tx1-style-tx1-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "f-no-txpr-style-tx1-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "f-no-txpr-style-tx1-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "f-no-txpr-style-tx1-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "f-no-txpr-style-tx1-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "f-no-txpr-style-tx1-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "f-no-txpr-style-tx1-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "f-no-txpr-style-tx1-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "f-no-txpr-style-tx1-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "f-no-txpr-style-tx1-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "f-no-txpr-style-tx1-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "f-no-txpr-style-tx1-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "f-no-txpr-style-tx1-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "f-no-txpr-style-tx1-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "f-no-txpr-style-tx1-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "f-no-txpr-style-tx1-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "f-no-txpr-style-tx1-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "f-no-txpr-style-tx1-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "f-no-txpr-style-tx1",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "f-no-txpr-style-tx1-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "h-no-color-style-no-color-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "h-no-color-style-no-color-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "h-no-color-style-no-color-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "h-no-color-style-no-color-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "h-no-color-style-no-color-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "h-no-color-style-no-color-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "h-no-color-style-no-color-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "h-no-color-style-no-color-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "h-no-color-style-no-color-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "h-no-color-style-no-color-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "h-no-color-style-no-color-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "h-no-color-style-no-color-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "h-no-color-style-no-color-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "h-no-color-style-no-color-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "h-no-color-style-no-color-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "h-no-color-style-no-color-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "h-no-color-style-no-color-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "h-no-color-style-no-color",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "h-no-color-style-no-color-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "j-tx1-style-tx1-with-map-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "j-tx1-style-tx1-with-map-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "j-tx1-style-tx1-with-map-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "j-tx1-style-tx1-with-map-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "j-tx1-style-tx1-with-map-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "j-tx1-style-tx1-with-map-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "j-tx1-style-tx1-with-map-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "j-tx1-style-tx1-with-map-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "j-tx1-style-tx1-with-map-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "j-tx1-style-tx1-with-map-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "j-tx1-style-tx1-with-map-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "j-tx1-style-tx1-with-map-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "j-tx1-style-tx1-with-map-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "j-tx1-style-tx1-with-map-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "j-tx1-style-tx1-with-map-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "j-tx1-style-tx1-with-map-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "j-tx1-style-tx1-with-map-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "j-tx1-style-tx1-with-map",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "j-tx1-style-tx1-with-map-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "k-e-plus-lines-fills-s01-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "k-e-plus-lines-fills-s02-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "k-e-plus-lines-fills-s03-0.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "k-e-plus-lines-fills-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "k-e-plus-lines-fills-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "k-e-plus-lines-fills-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "k-e-plus-lines-fills-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "k-e-plus-lines-fills-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "k-e-plus-lines-fills-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "k-e-plus-lines-fills-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "k-e-plus-lines-fills-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "k-e-plus-lines-fills-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "k-e-plus-lines-fills-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "k-e-plus-lines-fills-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "k-e-plus-lines-fills-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  1,
+                     "state":  "other",
+                     "png":  "k-e-plus-lines-fills-s01-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  2,
+                     "state":  "other",
+                     "png":  "k-e-plus-lines-fills-s02-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 },
+                 {
+                     "deck":  "k-e-plus-lines-fills",
+                     "slide":  3,
+                     "state":  "other",
+                     "png":  "k-e-plus-lines-fills-s03-other.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "FFFFFF"
+                 }
+             ]
+}
