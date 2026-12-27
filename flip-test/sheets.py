@@ -39,6 +39,9 @@ def sheet(job):
     out.save(os.path.join(OUT, file), quality=88)
     return file
 
+def single(name, out):
+    Image.open(os.path.join(RUN, 'png', name)).convert('RGB').save(os.path.join(out, 'single', name[:-4] + '.jpg'), quality=85)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     raw = json.load(open(os.path.join(RUN, 'raw.json'), encoding='utf-8-sig'))
