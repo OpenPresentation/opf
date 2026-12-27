@@ -97,7 +97,7 @@ const deck = () => ({
   assert.equal(normalizeBackground("./images/harbour.jpg"), "./images/harbour.jpg");
   assert.equal(normalizeBackground("light1"), "light1");
   assert.equal(normalizeBackground("#ffffff"), "#FFFFFF");
-  assert.throws(() => normalizeBackground("x.jpg"), (error) => error.code === "invalid-background");
+  assert.throws(() => normalizeBackground("x"), (error) => error.code === "invalid-background");
   assert.equal(normalizeBackground({ type: "image", src: "asset:photo" }), "asset:photo");
   const spec = { type: "image", src: "asset:photo", alt: "Ships at dawn", fit: "cover", focus: { x: 0.5, y: 0.7 }, opacity: 0.9, recolor: "grayscale", overlay: { color: "dark1", opacity: 0.4 } };
   assert.deepEqual(normalizeBackground(spec), spec);

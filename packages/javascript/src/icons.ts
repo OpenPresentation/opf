@@ -13,8 +13,10 @@
 // 24 x 24 viewBox, which the preview draws as SVG paths and the PPTX export as a native custom geometry. An SVG that is not one
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
 import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, softTint, type ResolvedColorRoles } from './color.js';
+import { ICON_SOURCE } from './image-source.js';
 import { gridCells } from './grid-cells.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
+import { pictureReads, rememberedPicture, rememberedPictures } from './picture-names.js';
 
 /** The viewBox every resolved icon is drawn in (its larger side is scaled to fit, centered). */
 export const ICON_VIEWBOX = 24;
@@ -24,7 +26,6 @@ export const ICON_SVG_LIMIT = 200_000;
 export const ICON_SET_PATTERN = /^[a-z][a-z0-9-]*$/, ICON_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** Set ids the schema reserves: `var:` is a variable (an organization logo) and `asset:` an SVG source, never a set. */
 const RESERVED_ICON_SETS: ReadonlySet<string> = new Set(['var', 'asset']);
-const SOURCE_PATTERN = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 /** FR-16: an organization logo reference (`var:organization.logo.icon`, `var:organization.beta.logo`), which a slide's heading mark accepts. */
 const LOGO_PATTERN = /^var:organization(?:\.[A-Za-z0-9_-]+)?\.logo(?:\.(?:full|stacked|icon|wordmark))?$/;
 /** A raster file or data URI: an icon draws SVG only. */
@@ -45,7 +46,7 @@ export function iconName(value: unknown): unknown {
 export function parseIconReference(value: unknown): IconReference | undefined {
   if (typeof value !== 'string') return undefined;
   const text = value.trim();
-  if (SOURCE_PATTERN.test(text)) return { kind: 'source', src: text };
+  if (ICON_SOURCE.test(text)) return { kind: 'source', src: text };
   if (LOGO_PATTERN.test(text)) return { kind: 'logo', name: text };
   const colon = text.indexOf(':');
   if (colon > 0) {
@@ -442,11 +443,11 @@ const loadedSet = (id: string, source?: string) => {
 const failedIcons = () => registry().failedIcons;
 const sourceTexts = () => registry().sourceTexts;
 let reads = 0;
-/** How many icons this copy of core has resolved: whether a composition drew any (composition-cache.ts). */
-export const iconReads = (): number => reads;
+/** How many icons and library pictures this copy of core has looked up: whether a composition drew any (composition-cache.ts). */
+export const iconReads = (): number => reads + pictureReads();
 /** What the registry answers with, one value after the other: a new set, a failure or a source text makes a list that differs. */
 export const iconRegistryState = (): unknown[] => {
-  const state: unknown[] = [];
+  const state: unknown[] = [rememberedPictures()];
   for (const [id, key] of currentSets()) state.push(id, loadedSets().get(key));
   for (const [key, names] of failedIcons()) for (const [name, message] of names) state.push(key, name, message);
   for (const [source, text] of sourceTexts()) state.push(source, text);
@@ -614,6 +615,9 @@ export function resolveIcon(document: unknown, input: unknown, options: IconOpti
     const embedded = embeddedSets(document).get(reference.set), entry = registeredSources(options.catalogs).get(reference.set), registered = entry?.set;
     const set = embedded && Object.hasOwn(embedded.icons, reference.name) ? embedded : isRec(registered) ? registered as IconSetRecord : loadedSet(reference.set, entry?.source) ?? embedded;
     const failed = entry && typeof registered === 'function' ? failureOf(entry.source, reference.set, reference.name) : undefined;
+    // A library's picture (expandPictures with `remember`): an icon set of the same id comes first.
+    const picture = set || registered ? undefined : rememberedPicture(written);
+    if (picture) return resolveSource(document, picture.src, written, written);
     if (!set) {
       if (failed !== undefined) return { ok: false, code: 'icon-unknown', message: failed };
       if (typeof registered === 'function') return { ok: false, code: 'icon-unloaded', message: `The icon set ${reference.set} is registered but not loaded yet (ensureIcons).` };
@@ -698,6 +702,8 @@ function pendingIcons(document: unknown, options: IconOptions): { sets: Map<stri
     const reference = parseIconReference(value);
     if (reference?.kind === 'set') {
       const entry = registered.get(reference.set);
+      const picture = entry || embedded.has(reference.set) || loadedSet(reference.set) ? undefined : rememberedPicture(`${reference.set}:${reference.name}`);
+      if (picture && !picture.src.startsWith('data:') && !sourceTexts().has(picture.src)) sources.add(picture.src);
       if (!entry || typeof entry.set !== 'function' || (embedded.get(reference.set) && Object.hasOwn(embedded.get(reference.set)!.icons, reference.name))) return;
       if (failureOf(entry.source, reference.set, reference.name) !== undefined) return;
       const loaded = loadedSet(reference.set, entry.source);
@@ -781,7 +787,9 @@ export async function ensureIcons(document: unknown, options: IconOptions & { re
 
 /** The finding an icon value gets in validation, or undefined when it resolves (or waits on a load the host has not made). */
 export function iconIssue(document: unknown, value: unknown, options: IconOptions = {}): Extract<IconResolution, { ok: false }> | undefined {
-  const resolution = resolveIcon(document, value, options);
+  const resolution = resolveIcon(document, value, options), named = parseIconReference(value);
+  // A picture of a registered library: expandPictures resolves it, and reports a name the library has not.
+  if (!resolution.ok && named?.kind === 'set' && !registeredSources(options.catalogs).has(named.set) && (options.catalogs ?? []).some(catalog => isRec(catalog) && isRec(catalog.pictureLibraries) && Object.hasOwn(catalog.pictureLibraries, named.set))) return undefined;
   if (!resolution.ok && resolution.code === 'icon-unknown' && parseIconReference(value)?.kind === 'logo') return undefined;
   return resolution.ok || resolution.code === 'icon-unloaded' ? undefined : resolution;
 }

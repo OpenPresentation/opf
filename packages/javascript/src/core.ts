@@ -119,6 +119,9 @@ export { ensureShapes, shapesPending } from "./shape-block.js";
 // LH-14: a host registers icon sets as loaders (the gallery's sets load on first use): it awaits ensureIcons before validating or drawing.
 export { embedIcons, ensureIcons, iconsPending, parseIconReference, resolveIcon, nearIconNames, type IconOptions, type IconReference, type IconResolution, type IconSetRecord, type ResolvedIcon } from "./icons.js";
 
+// Picture libraries: a host registers them on its catalogs and awaits expandPictures before validating or drawing a deck that names their pictures.
+export { expandPictures, parsePictureName, resolvePicture, type ExpandedPictures, type LibraryPicture, type PictureLibraryLoader, type PictureLibraryRecord, type PictureLibraryRequest, type PictureName, type PictureOptions, type PictureResolution, type ResolvedPicture } from "./pictures.js";
+
 // OPF 0.15 catalogs: references, the one resolution rule, and the authoring helpers (FA-20).
 export {
   CATALOG_GROUP_PATTERN,

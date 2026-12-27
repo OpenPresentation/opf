@@ -4,6 +4,7 @@ import { embedValue } from './embed.js';
 import { catalogKinds, checkCatalogsOption, type CatalogOptions } from './catalog-refs.js';
 import { imageBackground, resolveCanvasDimensions, resolveFontFamilies } from './composition.js';
 import { resolveDesignRecords } from './design-records.js';
+import { parsePictureName, picturePlaces } from './pictures.js';
 import { LOGO_SHAPES } from './logos.js';
 import { isRecord, visitContentPayloads } from './content-walk.js';
 import { cellBlocks } from './grid-cells.js';
@@ -347,13 +348,39 @@ export function remoteAssetSources(presentation: unknown): string[] {
   return drawnSources(presentation, 'remote');
 }
 
+/**
+ * The pictures the deck draws, wherever one can stand: a block, a view, a card's surface, a shape, a quote's or a speaker's photo, a
+ * header or footer, a watermark, a background, a logo, an image variable and a clip's or a web page's preview. Each `asset:` reference is
+ * followed to its file. An icon's file is `iconsPending`'s.
+ */
 function drawnSources(presentation: unknown, form: 'file' | 'remote'): string[] {
   const found = new Set<string>();
-  compute(presentation, {}, (src) => { if (assetForm(src) === form) found.add(src); });
+  if (!isRecord(presentation)) return [];
+  const registry: Rec = isRecord(presentation.assets) ? presentation.assets : {};
+  for (const { key, holder, name } of picturePlaces(presentation)) {
+    const asset = holder[name];
+    // A background string can be a color, and a watermark string can turn the deck's off.
+    if ((key === 'background' && !imageBackground(asset)) || (key === 'watermark' && asset === 'none')) continue;
+    let source = srcOf(asset);
+    for (let hop = 0; source !== undefined && assetForm(source) === 'reference' && hop < 8; hop++) source = srcOf(registry[source.slice('asset:'.length)]);
+    // The name of a library's picture is not a file: expandPictures gives it one.
+    if (source !== undefined && !source.includes('{{') && !source.startsWith('var:') && !parsePictureName(source) && assetForm(source) === form) found.add(source);
+  }
   return [...found];
 }
 
-function compute(presentation: unknown, options: StatsOptions, onFile?: (src: string) => void): PresentationStats {
+/** The assets of an Organization.logo: one, or one per shape and background. */
+function logoFiles(value: unknown): unknown[] {
+  if (srcOf(value) !== undefined) return [value];
+  if (!isRecord(value)) return [];
+  return LOGO_SHAPES.flatMap((shape) => {
+    const entry = value[shape];
+    if (srcOf(entry) !== undefined) return [entry];
+    return isRecord(entry) ? [entry.onLight, entry.onDark].filter((tone) => srcOf(tone) !== undefined) : [];
+  });
+}
+
+function compute(presentation: unknown, options: StatsOptions): PresentationStats {
   const catalogs = { catalogs: checkCatalogsOption(options.catalogs, 'stats') };
   if (!isRecord(presentation)) throw new TypeError('stats needs a presentation object.');
   const deck = presentation as Rec;
@@ -366,14 +393,9 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
   // ---- assets ------------------------------------------------------------------------------
   const uses = { total: 0, references: 0, embedded: 0, files: 0, remote: 0 };
   let embeddedTotal = 0;
-  const useAsset = (asset: unknown, video = false): void => {
+  const useAsset = (asset: unknown): void => {
     const src = srcOf(asset);
     if (src === undefined) return;
-    if (onFile && !video) {
-      let source: string | undefined = src;
-      for (let hop = 0; source !== undefined && assetForm(source) === 'reference' && hop < 8; hop++) source = srcOf(registry[source.slice('asset:'.length)]);
-      if (source !== undefined && !source.includes('{{')) onFile(source);
-    }
     const form = assetForm(src);
     uses.total++;
     uses[form === 'reference' ? 'references' : form === 'embedded' ? 'embedded' : form === 'remote' ? 'remote' : 'files']++;
@@ -412,16 +434,6 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
     else images.content.withAlt++;
     return 1;
   };
-  /** The assets of an Organization.logo: one, or one per shape and background. */
-  const logoAssets = (value: unknown): unknown[] => {
-    if (srcOf(value) !== undefined) return [value];
-    if (!isRecord(value)) return [];
-    return LOGO_SHAPES.flatMap((shape) => {
-      const entry = value[shape];
-      if (srcOf(entry) !== undefined) return [entry];
-      return isRecord(entry) ? [entry.onLight, entry.onDark].filter((tone) => srcOf(tone) !== undefined) : [];
-    });
-  };
   const watermarkOf = (value: unknown): boolean => {
     if (value === undefined || value === "none") return false;
     if (srcOf(value) !== undefined) useAsset(value);
@@ -454,7 +466,7 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
 
   // ---- deck metadata -------------------------------------------------------------------------
   const organizations = list(deck.organization).filter(isRecord).map((entry) => {
-    const logos = logoAssets(entry.logo);
+    const logos = logoFiles(entry.logo);
     for (const logo of logos) { useAsset(logo); images.logos++; }
     const hasLogo = logos.length > 0;
     return { id: str(entry.id) ?? '', name: str(entry.name) ?? '', role: str(entry.role), hasLogo };
@@ -542,10 +554,10 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
         for (const event of events) if (isRecord(event)) { run(event.when); run(event.what); run(event.description); }
       }
       if (node.image !== undefined) slideImages += contentImage(node.image);
-      if (node.video !== undefined) { useAsset(node.video, true); images.videos++; clipPreview(node.video); }
+      if (node.video !== undefined) { useAsset(node.video); images.videos++; clipPreview(node.video); }
       for (const view of viewsOf(node)) {
         if (view.kind === 'image') slideImages += contentImage(view.value);
-        if (view.kind === 'video') { useAsset(view.value, true); images.videos++; clipPreview(view.value); }
+        if (view.kind === 'video') { useAsset(view.value); images.videos++; clipPreview(view.value); }
       }
       if (node.embed !== undefined) { const preview = embedValue(node.embed)?.preview; if (preview !== undefined) useAsset(preview); }
       if (isRecord(node.chart)) {

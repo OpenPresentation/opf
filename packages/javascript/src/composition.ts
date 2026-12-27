@@ -130,8 +130,11 @@ import {shapeGeometry} from '#shape-engine';
 import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,resolveDecoration,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
+import {IMAGE_SOURCE} from './image-source.js';
+import {rememberedPicture} from './picture-names.js';
 import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
+export {expandPictures,parsePictureName,resolvePicture} from './pictures.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,numberBadgeColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
@@ -1521,8 +1524,6 @@ const PLACEMENT_BAND = 0.5;
 const logicalEdge = (edge: unknown): ImageEdge | undefined => edge === 'start' ? 'left' : edge === 'end' ? 'right' : edge === 'top' || edge === 'bottom' ? edge : undefined;
 const IMAGE_FITS = ['cover', 'contain', 'stretch', 'auto'] as const;
 const BACKGROUND_FITS = ['cover', 'contain', 'stretch', 'tile'] as const;
-/** Image sources the background string shorthand accepts (opf.schema.json ImageSource). */
-const IMAGE_SOURCE = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 /** Image block keys a composed image item reports in its payload, beside `type` and `image`. */
 const IMAGE_OPTION_KEYS = ['fit', 'focus', 'aspectRatio', 'shape', 'adjust', 'stroke', 'opacity', 'recolor', 'overlay', 'placement', 'portrait', BLOCK_SIZE_KEY] as const;
 const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
@@ -1618,15 +1619,18 @@ export function fitImage(frame: LayoutBox, requested: ImageFitOption, aspect: nu
   return { image: roundBox(image), crop };
 }
 
+/** A picture background's `focus`: the author's, else what its library says (expandPictures with `remember`). */
+const backgroundFocus = (value: unknown): unknown => typeof value === 'string' ? rememberedPicture(value)?.focus : record(value).focus ?? rememberedPicture(record(value).src)?.focus;
+
 /** The background a value describes when it is an image: the object form, or an image-source string (a cover image). */
 export function imageBackground(value: unknown): { src: string; alt?: string; fit: BackgroundImageFit; focus: ImageFocus; opacity?: number; recolor?: unknown; overlay?: unknown; textPlacement?: PictureTextPlacement } | undefined {
-  if (typeof value === 'string') return IMAGE_SOURCE.test(value) ? { src: value, fit: 'cover', focus: { x: 0.5, y: 0.5 } } : undefined;
+  if (typeof value === 'string') return IMAGE_SOURCE.test(value) ? { src: value, fit: 'cover', focus: imageFocus(backgroundFocus(value)) } : undefined;
   const background = record(value);
   if (background.type !== 'image' || typeof background.src !== 'string' || !background.src) return undefined;
   const opacity = finite(background.opacity, 0, 1);
   return {
     src: background.src, ...(typeof background.alt === 'string' ? { alt: background.alt } : {}),
-    fit: (BACKGROUND_FITS as readonly unknown[]).includes(background.fit) ? background.fit : 'cover', focus: imageFocus(background.focus),
+    fit: (BACKGROUND_FITS as readonly unknown[]).includes(background.fit) ? background.fit : 'cover', focus: imageFocus(backgroundFocus(background)),
     ...(opacity !== undefined ? { opacity } : {}), ...(background.recolor !== undefined ? { recolor: background.recolor } : {}), ...(background.overlay !== undefined ? { overlay: background.overlay } : {}),
     ...((PICTURE_TEXT_PLACEMENTS as readonly unknown[]).includes(background.textPlacement) ? { textPlacement: background.textPlacement as PictureTextPlacement } : {}),
   };
@@ -1831,7 +1835,7 @@ function resolveBackgroundImage(slide: Record<string, any>, presentation: unknow
   const aspect = background.fit === 'tile' ? undefined : intrinsicImageAspect(background.src, record(presentation).assets);
   if (aspect) {
     // LH-84: a portrait picture the author gave no focus keeps its heads (defaultImageFocus).
-    if (authoredFocus(record(value).focus) === undefined) result.focus = defaultImageFocus(box, background.fit as ImageFit, aspect);
+    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, background.fit as ImageFit, aspect);
     result.picture = fitImage(box, background.fit as ImageFit, aspect, result.focus);
   }
   return result;
@@ -6564,7 +6568,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
         || noteItem.field === 'metric'))
     && (asides.length === 1 || asides.every(item => !!item.frameBox) || asides.every(item => item.field === 'metric'));
   // C07: a code snippet and the one text or list beside it grow together (growBodyUnits), as a snippet alone does.
-  const codeAside = !!result.regions && body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
+  const codeAside = body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
   // #1412 (A8): on an automatic slide, a short text or list beside one bare metric, table or quote card grows with it. The note of a table is one line; a
   // longer one is LH-75's (tableNote).
   const pairPartner = !result.regions && body.length === 2 && body.every(item => !item.emphasis && (!item.frameBox || item.field === 'quote') && inBody(item)) ? body.find(item => (item.field === 'metric' && item.metricLayout && !item.metricTile) || item.field === 'table' || item.field === 'quote') : undefined;
@@ -6689,6 +6693,8 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
   if (used) { try { composeLayout(input, { ...options, ...avatar, ...used.seeds, ...{ [RULES]: used.rules, [FIRED]: fires } as Record<symbol, unknown> } as ComposeSlideOptions); } catch (error) { if (!(error instanceof OPFCompositionError)) throw error; fires.clear(); } }
   for (const rule of [...fires]) if (PLACEMENT_RULES.has(rule)) fires.delete(rule);
   const held = fires.size ? fires : undefined, headed = runInLines(result);
+  // C07: nor does a step break lines of code that were whole.
+  const brokenCode = (composed: SlideComposition) => composed.items.reduce((sum, item) => sum + (item.codeLayout?.parts.find(part => part.role === 'body')?.fit?.sourceLines.filter(line => line.boundary === 'soft').length ?? 0), 0);
   const runInIntact = (grown: SlideComposition) => { const now = runInLines(grown); return [...headed].every(([path, lines]) => (now.get(path) ?? lines) <= lines); };
   const attempt = (extra: Record<symbol, unknown>) => composeVariant(input, { ...options, ...avatar, ...extra } as ComposeSlideOptions, before, floor, held);
   // LH-114: a body with a pull line is one stack with it at the top of the body, so it grows but is not centered.
@@ -6704,7 +6710,7 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
     for (let next = 1; next <= limit; next++) {
       const grown = attempt({ [GROW]: next, ...extra }), fill = grown && bodyFill(grown, options);
       // LH-173: a step that breaks more words than the body had (a label or description of a list included) is no growth.
-      if (!grown || !fill || overflowCount(grown) > 0 || fill.fill > (fill.target ?? LONE_TARGET) || smallest(grown) <= smallest(best) + FONT_GRID_EPSILON || shrinks(grown, best, options) || dropsWrappedSteps(from, grown) || !accept(grown) || !runInIntact(grown) || bodyReadability(grown, options).splitWords + listSplitWords(grown) > bodyReadability(best, options).splitWords + listSplitWords(best)) break;
+      if (!grown || !fill || overflowCount(grown) > 0 || fill.fill > (fill.target ?? LONE_TARGET) || smallest(grown) <= smallest(best) + FONT_GRID_EPSILON || shrinks(grown, best, options) || dropsWrappedSteps(from, grown) || !accept(grown) || !runInIntact(grown) || brokenCode(grown) > brokenCode(best) || bodyReadability(grown, options).splitWords + listSplitWords(grown) > bodyReadability(best, options).splitWords + listSplitWords(best)) break;
       best = grown; steps = next;
     }
     const centered = pulled || (past && !steps && !figures(result)) ? undefined : attempt({ [GROW]: steps, [CENTER]: true, ...extra }), fill = centered && bodyFill(centered, options);
@@ -6829,22 +6835,22 @@ function growMixedCode(input: unknown, options: ComposeSlideOptions, result: Sli
   const slide = record(input), own = record(slide.composition), blocks = slide.blocks;
   if (options.fill === false || result.composition.maxFontSizePx !== undefined || result.composition.minFontSizePx !== undefined || result.regions || slide.layout !== undefined || Object.keys(record(options.layout)).length > 0 || overflowCount(result) || !Array.isArray(blocks) || blocks.length !== 2 || own.minFontSizePx !== undefined || own.maxFontSizePx !== undefined) return result;
   if (blocks.some(block => ['region', 'placement', 'blocks', 'composition', 'fontSize', 'fill'].some(key => record(block)[key] !== undefined))) return result;
-  const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), panel = body.find(item => item.codeLayout), note = body.find(item => item.field === 'text');
+  const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), panel = body.find(item => item.codeLayout), note = body.find(item => item.field === 'text' || item.field === 'items' || item.field === 'bullets');
   if (body.length !== 2 || !panel?.codeLayout || !note?.text || panel.caption || note.caption || panel.codeLayout.overflow || ownRunSizes(panel.value)) return result;
   if (!(panel.box.x + panel.box.width <= note.box.x + .01 || note.box.x + note.box.width <= panel.box.x + .01)) return result;
   const code = panel.codeLayout.parts.find(part => part.role === 'body');
   if (!code?.fit || code.fit.lines.length * code.fit.lineHeight >= LONE_FILL * panel.box.height) return result;
   const scale = Math.min(result.width, result.height) / 720, floor = result.composition.minFontSizePx ?? 16;
   // Keep the public 32px code ceiling. This otherwise unfilled mixed panel can use the existing 56px body-display policy,
-  // only at an observed fitting size and without introducing even punctuation-only splits inside a whitespace-delimited token.
+  // only at an observed fitting size and, C07, without breaking a line that was whole.
   const sizes: number[] = [], cap = LONE_DISPLAY_SIZES.quote * scale;
   for (let size = code.fit.fontSize, step = 0; step < 64; step++) {
     const next = typeScaleAbove(size, floor, scale);
     if (next > cap + FONT_GRID_EPSILON || next <= size + FONT_GRID_EPSILON) break;
     sizes.push(next); size = next;
   }
-  const cuts = (part: CodeTextPart) => new Set(part.fit!.sourceLines.filter(line => line.boundary === 'soft' && /\S/u.test(part.text[line.end - 1] ?? '') && /\S/u.test(part.text[line.end] ?? '')).map(line => line.end));
-  const beforeCuts = new Map(panel.codeLayout.parts.map(part => [part.path, cuts(part)]));
+  const cuts = (part: CodeTextPart) => new Set(part.fit!.sourceLines.filter(line => line.boundary === 'soft').map(line => line.end));
+  const beforeCuts = new Map(panel.codeLayout.parts.map(part => [part.path, cuts(part).size]));
   for (const size of sizes.reverse()) {
     const settings = {scale, minFontSizePx: floor, fontFamilies: {code: code.requestedStyle.fontFamily}, textMeasurement: options.textMeasurement, path: panel.path, [MIXED_CODE_SIZE]: size / scale} as CodeLayoutOptions;
     const natural = layoutCode(panel.value as string | CodeContent, {...panel.box, height: 1e6}, settings);
@@ -6854,7 +6860,7 @@ function growMixedCode(input: unknown, options: ComposeSlideOptions, result: Sli
     if (placed.overflow || !source?.fit || source.fit.fontSize < size - FONT_GRID_EPSILON) continue;
     if (!panel.codeLayout.parts.every(was => {
       const now = placed.parts.find(part => part.path === was.path);
-      return !!now?.fit && now.text === was.text && JSON.stringify(now.sources) === JSON.stringify(was.sources) && JSON.stringify(now.style) === JSON.stringify(was.style) && now.fit.fontSize >= was.fit!.fontSize - FONT_GRID_EPSILON && [...cuts(now)].every(cut => beforeCuts.get(was.path)!.has(cut));
+      return !!now?.fit && now.text === was.text && JSON.stringify(now.sources) === JSON.stringify(was.sources) && JSON.stringify(now.style) === JSON.stringify(was.style) && now.fit.fontSize >= was.fit!.fontSize - FONT_GRID_EPSILON && cuts(now).size <= beforeCuts.get(was.path)!;
     })) continue;
     const next = {...result, items: result.items.map(item => item === panel ? {...panel, codeLayout: placed, text: source.fit, textStyle: source.style} : item)};
     if (!shrinks(next, result, options)) return next;
@@ -10753,6 +10759,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const BAR_CHART_MIN_SHARE = .4, HORIZONTAL_BAR_CHARTS = new Set(['bar', 'stacked-bar', '100pct-stacked-bar']);
   // LH-44: the widest share of a row or area a table asks for, and the type its neighbors may give up for it (reference px, summed).
   const TABLE_MAX_SHARE = .65, TABLE_NEIGHBOR_REDUCTION = 4;
+  // #1412 (C07): the widest share of a row a code panel asks for beside a text or list.
+  const CODE_MAX_SHARE = .65, CODE_ROW_MIN_FILL = .4;
   const tableCardInset = () => hasCards ? 2 * cardInsetPx : 0;
   // LH-44: in one row of blocks a table asks for its natural width (every cell on one line, plus a card's insets), up to
   // TABLE_MAX_SHARE of the row; the blocks beside it share the rest. A table its equal cell holds keeps that cell. The table widens
@@ -10845,6 +10853,25 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     return best ? (long === 0 ? [best.share, 1 - best.share] : [1 - best.share, best.share]) : undefined;
   };
+  // #1412 (C07): a code panel beside one text or list takes the width its longest line needs at the panel's own size, up to
+  // CODE_MAX_SHARE of the row, so its lines stay whole and are not set small; the text beside it keeps its fit. Code that its equal cell holds keeps that cell.
+  const codeRowWeights = (nodes: Pending[], equal: readonly LayoutBox[], settings: Composition): number[] | undefined => {
+    const index = nodes.findIndex(node => !node.children && node.field === 'code'), beside = nodes[1 - index];
+    if (nodes.length !== 2 || index < 0 || !beside || beside.children || beside.caption !== undefined || !['text', 'items', 'bullets'].includes(beside.field)) return undefined;
+    const total = equal.reduce((sum, box) => sum + box.width, 0), cell = equal[index]!, inset = tableCardInset();
+    const open = measureCode(nodes[index]!, { ...cell, width: 4 * total }, settings), lines = open.parts.find(part => part.role === 'body')?.fit?.sourceLines ?? [];
+    // A panel of a few lines reads better across the slide, over or under the text, than stretched beside it.
+    if (open.bounds.height < CODE_ROW_MIN_FILL * cell.height) return undefined;
+    const want = Math.min(CODE_MAX_SHARE * total, Math.max(0, ...lines.map(line => line.width)) + 36 + inset + 2 * scale);
+    if (want <= cell.width + scale) return undefined;
+    const cost = (width: number) => rowTextCost(beside, { ...equal[1 - index]!, width }, settings);
+    const base = cost(equal[1 - index]!.width);
+    for (let step = 0; step < 4; step++) {
+      const width = want - (want - cell.width) * step / 4;
+      if (cost(total - width) <= base + FONT_GRID_EPSILON) return index === 0 ? [width, total - width] : [total - width, width];
+    }
+    return undefined;
+  };
   const autoRowWeights = (nodes: Pending[], count: number, cols: number, area: LayoutBox, rowGap: number, settings: Composition): number[] | undefined => {
     if (!autoComposition() || settings.weights?.length || count < 2 || count > 3 || cols !== count || nodes.length !== count) return undefined;
     const equal = gridGeometry(count, area, cols, rowGap, [], false).boxes;
@@ -10866,6 +10893,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const table = tableRowWeights(nodes, count, cols, area, rowGap, settings);
     if (table) return table;
+    const code = codeRowWeights(nodes, equal, settings);
+    if (code) return code;
     // LH-120: a bar chart's category labels sit beside its bars and take their width from it, so a bar chart in a row of three takes
     // BAR_CHART_MIN_SHARE of the row (its labels fit or wrap instead of being cut) and the other two share the rest (guarded rule
     // 'bar-chart-share': kept only when no block reads smaller).
@@ -11617,7 +11646,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (recorded && !decided) decisions?.push({path:containerPath,mode:hasRegions?'regions':mode,
       reason:hasRegions?'promoted-regions':settings === rootSettings && chartSplit ? 'chart-primary' : paragraphs ? 'paragraph-columns' : lead ? 'lead-stack' : textStacked ? 'text-stack' : splitChoice ? 'split-fill' : mode==='auto'?'lowest-score':'configured-mode',
       ...(hasRegions?{}:{selectedColumns:cols}),candidates:candidates ?? []});
-    const grid = gridGeometry(count, area, cols, actualGap, wordWeights ?? (mode === 'auto' && !hasRegions ? autoRowWeights(nodes, count, cols, area, actualGap, settings) : mode === 'row' && !hasRegions ? tableRowWeights(nodes, count, cols, area, actualGap, settings) : undefined) ?? settings.weights ?? [], mode === "column");
+    const grid = gridGeometry(count, area, cols, actualGap, wordWeights ?? (mode === 'auto' && !hasRegions ? autoRowWeights(nodes, count, cols, area, actualGap, settings) : mode === 'row' && !hasRegions ? tableRowWeights(nodes, count, cols, area, actualGap, settings) ?? (autoComposition() && cols === count && !settings.weights?.length ? codeRowWeights(nodes, gridGeometry(count, area, cols, actualGap, [], false).boxes, settings) : undefined) : undefined) ?? settings.weights ?? [], mode === "column");
     // LH-47 widened: the cells of the scored grid's short last row stretch to the full width, as a region's grid does (flowCells'
     // `stretch`), so two pictures and a text draw a row of pictures over a full-width text, not a 2 x 2 grid with an empty cell. A grid
     // of pictures and videos only keeps one cell width, as LH-47 keeps a gallery's. opf#1412 (A7): so does a `grid` whose columns the

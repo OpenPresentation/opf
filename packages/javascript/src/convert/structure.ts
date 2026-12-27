@@ -2,11 +2,11 @@
 // grid and back, and move an image between the content and the slide's design (background or
 // watermark). They work on one slide object with paths relative to it and return the new slide; the host
 // turns the difference into a patch. Pure; every result is validated as OPF. Internal module.
+import { IMAGE_SOURCE } from "../image-source.js";
 import { cellBlocks, cellsInReadingOrder, gridCellSpan, isGridCell } from "../grid-cells.js";
 import { BLOCK_SIZE_KEY } from "../block-size.js";
 import { CONTENT_KEYS, type ConversionReport, type Json, Loss, type Obj, assertValidOutput, clone, contentKeysOf, isRecord, refuse, report } from "./shared.js";
 /** Image sources the background string shorthand accepts (opf.schema.json ImageSource). */
-const IMAGE_SOURCE = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 
 /** A path inside one slide: `["blocks", 1]` is its second block, `["blocks", 1, "blocks", 0]` the first block of that group, `[]` the slide itself. */
 export type SlidePath = (string | number)[];

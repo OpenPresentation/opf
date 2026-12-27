@@ -753,6 +753,10 @@ Short content steps up instead of sitting small at the top of an empty body, as 
 - **A lone code panel (LH-101)** grows its code in type-scale steps up to the code display size (32 px) while it covers at most
   60% of the body, and its panel hugs it in the middle of the body. Only code that covers at least 60% of the body takes the whole
   body, its lines in the middle of the panel (`layoutCode`'s `fill`).
+- **Code beside one text or list (LH-101, C07).** On a slide without a layout, code that needs at least 40% of the row's height takes
+  the width its longest line needs at its own size, up to 65% of the row, as long as the block beside it keeps its size
+  (`composition.weights` keeps the slide's own widths). It then grows in its panel only while no line that was whole breaks. A shorter
+  snippet stands across the slide over or under the text or list, and the two grow together (code to 32 px).
 - **A body of other kinds (LH-102).** A body of text, lists, quotes, metrics, code, tables or timelines (a picture only in a bled
   region, such as hero's media) that covers under 60% of the body height after its regions take their need sits in the middle
   of the space under the headings (or where the layout's written anchor says), as a body of paragraphs does, when it moves as one (a region the layout holds at the foot keeps

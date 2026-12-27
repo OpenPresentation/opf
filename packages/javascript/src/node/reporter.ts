@@ -4,6 +4,7 @@
 // Renderer, exporter and importer findings are appended with a `render/`, `pptx/`, `pdf/`, `fonts/` or `import/`
 // rule prefix and the same word as their category. Exit status follows --fail-on: an error always fails, a warning
 // fails under --fail-on warning.
+import type { ExpandedPictures } from "../pictures.js";
 import type { Finding, FindingSeverity, ValidationReport } from "../core.js";
 import { pointerOf } from "./files.js";
 import type { Diagnostic } from "./peers.js";
@@ -107,7 +108,9 @@ const HELP: Record<string, string> = {
 	"variable-builtin-missing": "The token's deck, speaker or organization field is not set, so it exports as a gap (or no logo). Set that field in the deck, or remove the token.",
 	"icon-unknown": "The icon is missing from the file (the message says why). Correct the icon's name, or register the catalog that holds its set (the CLI registers the gallery's sets itself); an import of the file still gives the icon back.",
 	"icon-invalid": "The icon is missing from the file (the message says why). Write a set's icon (\"<set>:<name>\"), a name from the document's icons, or an SVG source; an import of the file still gives the icon back.",
-	"icon-unloaded": "The icon is missing from the file because its set or SVG file was not loaded. Register the set's catalog, or let the exporter read the file; an import of the file still gives the icon back.",
+	"picture-unknown": "No registered library has the picture, so the unavailable-image placeholder is drawn (the message says why). Correct the name, register the catalog that holds its library, or write the picture's address or file path.",
+	"picture-unloaded": "The library could not give the picture, so the unavailable-image placeholder is drawn (the message says why). Check the connection and export again, or write the picture's address or file path.",
+	"icon-unloaded": "The icon is not drawn because its set or SVG file was not loaded (the message says why). Register the set's catalog, or let the exporter read the file; importing a PowerPoint file still gives the icon back.",
 	"furniture-date-fixed": "The date was exported as fixed text that PowerPoint will not update: its date format is not one of PowerPoint's date field formats for the deck language (or en-US). Use one of those formats for a live date, or accept the fixed text.",
 	"furniture-field-fixed": "The field was exported as fixed text that PowerPoint will not update, because it does not fit on one line of its footer or header text. Shorten the text around it so it sits on one line, or accept the fixed text.",
 	"furniture-on-slide": "Nothing is lost: on the slides the message names, this part is a shape drawn over the slide content, as in the preview, instead of furniture on the slide master, which PowerPoint draws beneath the content. Move the content clear of it to keep it on the master.",
@@ -284,6 +287,11 @@ export class Reporter {
 			this.findings.push(item as ReportFinding);
 			this.keys.push("");
 		}
+	}
+
+	/** Report the picture names expandPictures could not resolve. */
+	missingPictures(missing: ExpandedPictures<unknown>["missing"]) {
+		for (const { path, code, message, suggestions } of missing) this.add("render", { code, path, message: `${message}${suggestions ? ` Did you mean ${suggestions.slice(0, 3).join(", ")}?` : ""}` });
 	}
 
 	/** The point `withdrawErrors` looks back to: the number of findings so far. */
