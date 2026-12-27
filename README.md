@@ -183,7 +183,7 @@ All three come from making the model do layout. Here the model only says what is
 opf fix deck.opf.json -i
 ```
 
-**From 1.0.** This is what version 1 will promise. The last two are still being built:
+**From 1.0.** This is what version 1 will promise. The last two still have to be built:
 
 - **Your decks stay valid.** A deck that is valid in version 1 stays valid in every 1.x release. See [schema versioning](docs/schema-versioning.md).
 - **Your decks keep their look.** A theme you name keeps its colors, fonts and layouts, and so does the default theme. Fixes may still move things slightly. New looks arrive as new themes.
