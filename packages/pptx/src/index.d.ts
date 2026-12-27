@@ -1,5 +1,5 @@
 import type { Catalog, Finding, Fonts, LayoutDiagnostic, UnresolvedReferenceDiagnostic } from "@openpresentation/opf";
-import type { PictureLuminance } from "@openpresentation/opf/composition";
+import type { ComposeSlideOptions, PictureLuminance } from "@openpresentation/opf/composition";
 export declare const packageName = "@openpresentation/opf-pptx";
 
 export declare const releaseLane: Readonly<{

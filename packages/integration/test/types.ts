@@ -5,6 +5,9 @@ import { resolveScriptFonts, type ScriptMeasurementProfile, type TextMeasurement
 import { gallery } from "@openpresentation/gallery";
 import { createScriptFonts, createScriptTextMeasurement, detectScripts, glyphFallbackFamilies, itemizeScripts, type ScriptFontProfile } from "@openpresentation/opf-render/fonts";
 import { autoScriptSelection, detectPresentationScripts } from "@openpresentation/opf-render/fonts-node";
+// Imported for its declarations: they are written by hand, and a name they do not import fails here, not first in a release's packed install.
+import type { ToPptxOptions } from "@openpresentation/opf-pptx";
+import type { ComposeSlideOptions } from "@openpresentation/opf/composition";
 
 declare const measurement: TextMeasurement;
 declare const slideProfile: ScriptMeasurementProfile;
@@ -41,3 +44,8 @@ const live: LiveEmbeds = mountLiveEmbeds({ host: slideHost, svg: slideSvg, embed
 // @ts-expect-error The host's list answers with a boolean.
 const badList: PresentOptions = { embeds: (src: string) => src };
 export { badList, embedCard, embedSrc, live };
+
+// The exporter takes the picture sizes core composes with, as they are.
+declare const pictureSizes: NonNullable<ComposeSlideOptions["pictureSizes"]>;
+const exportOptions: ToPptxOptions = { pictureSizes };
+void exportOptions;

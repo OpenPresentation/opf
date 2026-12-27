@@ -1,6 +1,6 @@
 // RR-63: a host pays for the icons its decks draw and for nothing else. The gallery's icon sets are code only: the data is plain static
-// files in the gallery package (dist/icons/<set>.json with every name, dist/icons/<set>/<name>.json per icon, dist/icons/<set>.icons.json
-// the whole set), read one icon at a time, from the installed package in Node (core's defaults, the CLI, the stdio MCP) or from the files
+// files in the gallery package (dist/icons/<set>.json with every name, dist/icons/<set>/part-<n>.json 32 icons to a file, dist/icons/<set>.icons.json
+// the whole set), read a few icons at a time, from the installed package in Node (core's defaults, the CLI, the stdio MCP) or from the files
 // a host serves (`fetchIcons`). So a server bundle carries no icon data whether or not it registers the sets, with or without code
 // splitting; the unbundled Node API and a bundled Node server (ESM or CommonJS) draw `lucide:` and `tabler:` icons with no setup and read
 // only the icons a deck names; and where the files cannot be read the deck gets a finding that says what to do, never a crash.
@@ -23,6 +23,12 @@ const opf = await import(pathToFileURL(path.resolve(packageRoot, "..", "javascri
 const ICON_DATA = /(?:gallery[\\/]dist[\\/]icons[\\/]|icon-sets[\\/](?:lucide|tabler)\.js$)/;
 // The engines are optional peers core loads on the first drawing call; a server keeps them external like any native dependency.
 const external = ["node:*", "@openpresentation/opf-render", "@openpresentation/opf-render/*", "@openpresentation/opf-pptx", "@openpresentation/opf-pptx/*"];
+/** The file under dist/icons/ that holds an icon. */
+const partOf = async (set, name) => {
+	const at = JSON.parse(await readFile(path.join(iconRoot, `${set}.json`), "utf8")).names.indexOf(name);
+	assert.ok(at >= 0, `${set}:${name}`);
+	return `${set}/part-${Math.floor(at / 32)}.json`;
+};
 const deck = () => ({ name: "Icons", slides: [{ title: "Checks", items: [{ text: "Shipped", icon: "lucide:check" }, { text: "Launched", icon: "tabler:rocket" }] }] });
 const svg = (result) => result.files.map((file) => new TextDecoder().decode(file.bytes));
 // The drawing without the embedded faces, which a fresh process may list in another order.
@@ -107,21 +113,22 @@ test("the Node API draws gallery icons with no setup, as a deck that embeds them
 	for (const item of plain.slides[0].items) delete item.icon;
 	assert.notDeepEqual(svg(defaults), svg(await opf.convert(plain, { format: "svg" })), "the icons are drawn");
 	// The core registry already holds both icons, so a second catalog reads at most each set's index and nothing else.
-	assert.ok(read.every((file) => /^(lucide|tabler)\.json$/.test(file) || file === "lucide/check.json" || file === "tabler/rocket.json"), read.join(", "));
+	const allowed = ["lucide.json", "tabler.json", await partOf("lucide", "check"), await partOf("tabler", "rocket")];
+	assert.ok(read.every((file) => allowed.includes(file)), read.join(", "));
 	const typo = { slides: [{ title: "x", items: [{ text: "a", icon: "lucide:chek" }] }] };
 	const unknown = opf.validate(typo).findings.filter((finding) => finding.ruleId === "opf/icon-unknown");
 	assert.equal(unknown.length, 1);
 	assert.equal(unknown[0].message, "The icon set lucide has no icon chek.", "the finding text of 0.33");
 });
 
-test("the gallery's sets read the index, then one file per icon asked for, and the keywords only for a search", async () => {
+test("the gallery's sets read the index, then the files that hold the icons asked for, and the keywords only for a search", async () => {
 	const read = [];
 	const sets = galleryIconSets(async (file) => {
 		read.push(file);
 		return JSON.parse(await readFile(path.join(iconRoot, ...file.split("/")), "utf8"));
 	});
 	const lucide = await sets.iconSets.lucide({ icons: ["truck", "nope", "truck"] });
-	assert.deepEqual(read, ["lucide.json", "lucide/truck.json"]);
+	assert.deepEqual(read, ["lucide.json", await partOf("lucide", "truck")]);
 	assert.deepEqual(Object.keys(lucide.icons), ["truck"]);
 	assert.ok(lucide.names.length > 1000 && lucide.names.includes("truck"));
 	assert.equal(lucide.license, "ISC");
@@ -129,7 +136,7 @@ test("the gallery's sets read the index, then one file per icon asked for, and t
 	assert.equal(lucide.errors, undefined);
 	const searched = await sets.iconSets.lucide({ keywords: true });
 	assert.ok(Array.isArray(searched.keywords.truck));
-	assert.deepEqual(read, ["lucide.json", "lucide/truck.json", "lucide.keywords.json"], "each file is read once");
+	assert.deepEqual(read, ["lucide.json", await partOf("lucide", "truck"), "lucide.keywords.json"], "each file is read once");
 });
 
 test("a server bundle carries no icon data, whether or not it registers the sets, for Node and for Workers, with or without splitting", async () => {
@@ -191,11 +198,11 @@ function host({ serve = () => true, missing = "404" } = {}) {
 }
 const setLevel = (file) => !file.includes("/");
 
-test("fetchIcons picks the cheap path: one file per icon for a few, the whole set for a page of them, and the whole set when per-icon files are missing", async () => {
+test("fetchIcons picks the cheap path: the files that hold a few icons, the whole set for a page of them, and the whole set when those files are missing", async () => {
 	const few = host();
 	const lucide = await galleryIconSets(fetchIcons("https://example.test/opf-icons/", few.fetcher)).iconSets.lucide({ icons: ["truck", "anchor"] });
 	assert.deepEqual(Object.keys(lucide.icons).sort(), ["anchor", "truck"]);
-	assert.deepEqual(few.fetched.sort(), ["lucide.json", "lucide/anchor.json", "lucide/truck.json"]);
+	assert.deepEqual(few.fetched.sort(), ["lucide.json", await partOf("lucide", "anchor"), await partOf("lucide", "truck")].sort());
 
 	const page = host();
 	const names = JSON.parse(await readFile(path.join(iconRoot, "tabler.json"), "utf8")).names.slice(0, 60);
@@ -213,14 +220,14 @@ test("fetchIcons picks the cheap path: one file per icon for a few, the whole se
 		const second = await sets.iconSets.lucide({ icons: ["bell"] });
 		assert.deepEqual(Object.keys(second.icons), ["bell"]);
 		assert.deepEqual(only.fetched.filter((file) => file.endsWith(".icons.json")), ["lucide.icons.json"], `${missing}: the whole set is read once`);
-		assert.ok(!only.fetched.includes("lucide/bell.json"), `${missing}: after the whole set, no per-icon request`);
+		assert.ok(!only.fetched.includes(await partOf("lucide", "bell")), `${missing}: after the whole set, no request for a part`);
 	}
 
 	// Nothing served: every icon asked for has the reason, naming the URLs.
 	const none = host({ serve: (file) => file === "lucide.json" });
 	const failed = await galleryIconSets(fetchIcons("https://example.test/opf-icons/", none.fetcher)).iconSets.lucide({ icons: ["truck"] });
 	assert.deepEqual(failed.icons, {});
-	assert.equal(failed.errors.truck, "https://example.test/opf-icons/lucide/truck.json answered 404. (and https://example.test/opf-icons/lucide.icons.json answered 404.)");
+	assert.equal(failed.errors.truck, `https://example.test/opf-icons/${await partOf("lucide", "truck")} answered 404. (and https://example.test/opf-icons/lucide.icons.json answered 404.)`);
 });
 
 test("fetchIcons takes a fetch binding without relying on this, refuses a relative base outside a page, and names the URL of a page served in place of a file", async () => {
@@ -252,7 +259,7 @@ export { ensureIcons, iconsPending, resolveIcon, validate };`);
 	// Icons no earlier test loaded: every copy of core in a process shares what ensureIcons loaded.
 	const fresh = { slides: [{ title: "x", items: [{ text: "a", icon: "lucide:badge-check" }, { text: "b", icon: "tabler:bolt" }] }] };
 	await bundled.ensureIcons(fresh, { catalogs });
-	assert.deepEqual(files.fetched.sort(), ["lucide.json", "lucide/badge-check.json", "tabler.json", "tabler/bolt.json"]);
+	assert.deepEqual(files.fetched.sort(), ["lucide.json", await partOf("lucide", "badge-check"), "tabler.json", await partOf("tabler", "bolt")].sort());
 	assert.equal(bundled.resolveIcon(fresh, "lucide:badge-check", { catalogs }).ok, true);
 	assert.equal(opf.resolveIcon(fresh, "tabler:bolt").ok, true, "the unbundled copy of core (the one the engines import) sees what the bundled copy loaded");
 	assert.deepEqual(bundled.validate(fresh, { catalogs }).findings.filter((finding) => /icon/.test(finding.ruleId)), []);
