@@ -19,7 +19,7 @@
 import { App, type McpUiDisplayMode, type McpUiHostContext, applyDocumentTheme, applyHostStyleVariables } from "@modelcontextprotocol/ext-apps";
 import { gallery } from "@openpresentation/gallery";
 import { resolveIdPatch } from "@openpresentation/opf/patch";
-import { type Finding, embed, ensureIcons, iconsPending, validate } from "@openpresentation/opf";
+import { type Finding, embed, ensureIcons, iconsPending, parsePictureName, validate } from "@openpresentation/opf";
 import { DECK_FILE_ACCEPT, readDeckFile } from "@openpresentation/opf-editor/read-deck-file";
 import { createEditorSession } from "@openpresentation/opf-editor";
 import { createOpfEditor, layoutOptionsFor, type OpfEditor } from "@openpresentation/opf-editor/workspace";
@@ -30,6 +30,8 @@ import { type ExampleImages, exampleImageHistory, exampleImages } from "./exampl
 import { hostAbilities, hostProduct, hostReport } from "./hosts.js";
 import { type IconBatch, serverIconSets } from "./icons.js";
 import { mountNavigation } from "./navigation.js";
+import { PictureError, type ServerPicture, serverPictures } from "./pictures.js";
+import { pictureFindings } from "../src/pictures.js";
 
 declare const MCP_VERSION: string;
 
@@ -88,8 +90,40 @@ const readIcons = async (set: string, names: readonly string[], index: boolean):
 	}
 	return data;
 };
+/** One picture of a library, by name (read_picture), whole. A failure rejects with the server's reason. */
+const readPicture = async (name: string): Promise<ServerPicture> => {
+	if (!app.getHostCapabilities()?.serverTools) throw new PictureError(`The picture ${name} could not be read: this host does not let the viewer ask its server for pictures.`);
+	const pieces: string[] = [];
+	for (let offset = 0; ; ) {
+		let result: Awaited<ReturnType<typeof app.callServerTool>>;
+		try {
+			result = await app.callServerTool({ name: "read_picture", arguments: { name, offset } });
+		} catch (error) {
+			throw new PictureError(`The picture ${name} could not be read: the server did not send it (${error instanceof Error ? error.message : String(error)}).`);
+		}
+		const piece = result.structuredContent as { bytes?: unknown; total?: unknown; mediaType?: unknown; picture?: Partial<ServerPicture> } | undefined;
+		if (result.isError || typeof piece?.bytes !== "string" || typeof piece.total !== "number") {
+			const text = result.content?.find((part) => part.type === "text");
+			let report: { code?: string; error?: string; suggestions?: string[] } = {};
+			try {
+				report = JSON.parse(text && "text" in text ? String(text.text) : "");
+			} catch {
+				// not this server's error report: the general message stands
+			}
+			throw new PictureError(report.error ?? `The picture ${name} could not be read: the server did not send it.`, report.code === "picture-unknown", report.suggestions);
+		}
+		// Every piece but the last is a whole number of 3-byte groups only by chance, so the pieces are joined as bytes.
+		const bytes = atob(piece.bytes);
+		if (!bytes && offset < piece.total) throw new PictureError(`The picture ${name} could not be read: the server sent an empty piece.`);
+		pieces.push(bytes);
+		offset += bytes.length;
+		if (offset >= piece.total) return { ...piece.picture, src: `data:${String(piece.mediaType)};base64,${btoa(pieces.join(""))}` };
+	}
+};
+const libraryPictures = serverPictures(readPicture);
 // The gallery's catalog and its icon sets, read from the server: a deck's "lucide:truck" draws, and the checks know every icon name.
-const catalogs = [gallery, serverIconSets(readIcons, () => offeredIconSets)];
+// And the picture libraries the server offers ("opf-maps:us-states").
+const catalogs = [gallery, serverIconSets(readIcons, () => offeredIconSets), libraryPictures.catalog];
 /**
  * The images the bundled example decks name (./assets/logo.svg), read through the app-only read_example_files: only the files the
  * examples ship, as data URIs, so the preview and every export draw them; any other path keeps the placeholder (./example-files.ts).
@@ -107,6 +141,25 @@ let stopExampleHistory: (() => void) | undefined;
 const loadExamplePictures = async (deck: unknown): Promise<void> => {
 	const images = exampleHistory.current();
 	if ((await images?.load(deck)) && images === exampleHistory.current() && editor) await editor.refresh({ images: true });
+};
+/** The picture a deck names, as the preview and every export draw it: a library's, or the example's own image. */
+const imageResolver = (src: string | undefined): string | undefined => libraryPictures.resolve(src) ?? exampleHistory.current()?.resolve(src);
+/** The picture names of the deck that no library could give, as findings. */
+let missingPictures: Finding[] = [];
+let pictureLoad = 0;
+/** Reads the library pictures the deck names, redraws the slides when it got one, and reports the names that have none. */
+const loadLibraryPictures = async (deck: unknown): Promise<void> => {
+	const load = ++pictureLoad;
+	const { added, missing } = await libraryPictures.load(deck, catalogs);
+	if (added) await editor?.refresh({ images: true });
+	if (load !== pictureLoad) return;
+	const before = JSON.stringify(missingPictures);
+	missingPictures = pictureFindings(missing);
+	if (JSON.stringify(missingPictures) === before || !mounted) return;
+	if (missingPictures[0]) status(missingPictures[0].message);
+	// A check that is still waiting takes them along; otherwise the deck is checked again and the model hears of it.
+	if (!checkTimer) runChecks(deck);
+	scheduleContext();
 };
 
 const root = document.documentElement;
@@ -262,6 +315,7 @@ function runChecks(deck: unknown): void {
 		// A measurement that cannot run yet (a face still loading): the estimate is close enough until the next edit.
 		findings = validate(deck as never, { catalogs }).findings;
 	}
+	findings = [...findings, ...missingPictures];
 	counts = { error: 0, warning: 0, info: 0 };
 	for (const finding of findings) counts[finding.severity] += 1;
 }
@@ -1011,7 +1065,8 @@ async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageRe
 		// to read it (in a browser that is a request to the view's own origin): it exports the placeholder and notes why.
 		imageResolver: (src: string) => request.imageResolver?.(src) ?? refuseFilePath(src),
 		onDiagnostic: (item: { code: string; message: string }) => {
-			if (PPTX_NOTES.has(item.code)) notes.add(item.message);
+			// A library's picture that is missing has its own note (picture-unknown, picture-unloaded), with the reason.
+			if (PPTX_NOTES.has(item.code) && !item.message.startsWith(NO_PICTURE)) notes.add(item.message);
 		},
 		// The PNG fallback of an SVG picture: at the SVG's own size, then larger when the exporter asks for more pixels.
 		svgRasterizer: async (svg: string, size: { width: number }) => {
@@ -1025,13 +1080,15 @@ async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageRe
 	const fontNote = typefacesNotOfficeSafeMessage(typefacesNotOfficeSafe(bytes as Uint8Array));
 	return { bytes: bytes as Uint8Array, warnings: [...notes, ...(fontNote ? [fontNote] : [])] };
 }
+const NO_PICTURE = "No library gave this picture.";
 /** A deck's file path (not a data URI, an asset: reference or a URL, which the exporter handles itself) is never read by the view. */
 function refuseFilePath(src: string): undefined {
 	if (/^(?:data|asset):|^https?:\/\//i.test(src)) return undefined;
+	if (parsePictureName(src)) throw new Error(NO_PICTURE);
 	throw new Error(`The viewer reads no file a deck names (${src.length > 80 ? `${src.slice(0, 79)}…` : src}); only images in the deck itself and the bundled examples' own images are exported`);
 }
 /** The exporter's notes worth showing to a person; the rest are layout bookkeeping. */
-const PPTX_NOTES = new Set(["unresolved-asset", "content-placeholder", "chart-data-unplottable", "chart-data-adapted", "chart-map-geodata", "chart-map-shapes-unavailable", "svg-sanitized", "svg-image-rasterized", "watermark-not-exported", "unresolved-reference", "media-provenance-omitted", "variable-example-used"]);
+const PPTX_NOTES = new Set(["unresolved-asset", "picture-unknown", "picture-unloaded", "content-placeholder", "chart-data-unplottable", "chart-data-adapted", "chart-map-geodata", "chart-map-shapes-unavailable", "svg-sanitized", "svg-image-rasterized", "watermark-not-exported", "unresolved-reference", "media-provenance-omitted", "variable-example-used"]);
 
 /** PNG and the raster parts of a PDF, with the slide handed to the image decoder as a data: URL (the sandbox allows no blob: image). */
 const converters = {
@@ -1165,8 +1222,8 @@ async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 		fit: "contain",
 		// A link in a slide: a slide link shows that slide; Ctrl or Cmd with a click (or a click once a newer viewer replaced this one) opens the others.
 		onOpenLink: openHostLink,
-		// The example images read through read_example_files, for the slides and the PNG, PDF and SVG exports.
-		imageResolver: (src) => exampleHistory.current()?.resolve(src),
+		// The library pictures and the example images read from the server, for the slides and the PNG, PDF and SVG exports.
+		imageResolver,
 		slideActions: "starters",
 		canvas: {
 			titleEnterCommits: true,
@@ -1193,7 +1250,7 @@ async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 			onDownload: (file) => saveFile(file.filename, file.mime, file.text),
 		},
 		// The agent handoff is left out of the menu: the deck is already in a conversation with one.
-		...(canSave ? { export: { exportPptx, getImageResolver: () => exampleHistory.current()?.resolve ?? (() => undefined), onDownload: (file: { blob: Blob; fileName: string }) => saveFile(file.fileName, file.blob.type || "application/octet-stream", file.blob), convertOptions: { converters }, items: { agent: false } } as never } : {}),
+		...(canSave ? { export: { exportPptx, getImageResolver: () => imageResolver, onDownload: (file: { blob: Blob; fileName: string }) => saveFile(file.fileName, file.blob.type || "application/octet-stream", file.blob), convertOptions: { converters }, items: { agent: false } } as never } : {}),
 		// The editor's own parts, each in the viewer's element: the deck's name, the review pill (the footer's verdict) and the Review
 		// panel (in a drawer the verdict opens), the Design quick menu (theme, colors, fonts and this slide's layout) and Find and
 		// replace (Ctrl/Cmd F). Undo and Redo are the viewer's icon buttons over the editor's undo() and redo(). The slide navigator
@@ -1240,6 +1297,7 @@ async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 		scheduleContext();
 		// A failed read or redraw leaves the placeholders; the editor reports its own errors.
 		void loadExamplePictures(event.document).catch(() => {});
+		void loadLibraryPictures(event.document).catch(() => {});
 	});
 	editor.on("slide", () => { updateQuestion(); scheduleContext(); });
 	// Where the source pane stands: edit_deck waits for typing the pane has not taken in, rather than commit it for the person.
@@ -1273,6 +1331,8 @@ async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 	if (typeof args.slide === "number" && args.slide >= 1) editor.setSlide(args.slide - 1);
 	setView(VIEWS.includes(args.view as View) ? (args.view as View) : "preview");
 	showDeck();
+	// Not awaited: a slow library must not hold back the checks.
+	void loadLibraryPictures(editor.getDocument()).catch(() => {});
 	await loadExamplePictures(editor.getDocument());
 	await checkWithIcons(editor.getDocument());
 	await sendContext();
@@ -1460,10 +1520,14 @@ app.addEventListener("toolinput", (params) => {
 	else inputWithoutDeck = true;
 });
 app.addEventListener("toolresult", (result) => {
-	const data = result.structuredContent as { viewer?: unknown; document?: unknown; editor?: unknown; nameFromOpeningTitle?: unknown; example?: unknown; name?: unknown; examples?: unknown; iconSets?: unknown } | undefined;
+	const data = result.structuredContent as { viewer?: unknown; document?: unknown; editor?: unknown; nameFromOpeningTitle?: unknown; example?: unknown; name?: unknown; examples?: unknown; iconSets?: unknown; pictureLibraries?: unknown } | undefined;
 	joinSession(data?.viewer);
 	// The icon sets the server reads for the view (RR-111): from now on a set it does not offer fails without a call.
 	if (Array.isArray(data?.iconSets)) offeredIconSets = data.iconSets.filter((set): set is string => typeof set === "string");
+	if (Array.isArray(data?.pictureLibraries)) {
+		libraryPictures.offer(data.pictureLibraries.filter((library): library is string => typeof library === "string"));
+		if (mounted && editor) void loadLibraryPictures(editor.getDocument()).catch(() => {});
+	}
 	if (started) return;
 	if (result.isError) {
 		const text = result.content?.find((part) => part.type === "text");

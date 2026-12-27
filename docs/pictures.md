@@ -86,4 +86,7 @@ An editor that draws the deck as written answers a library's name in its `imageR
 background, and draw an icon that names a library's SVG, as the export does. What is remembered is kept by name for the whole process,
 so a server that draws the decks of several customers leaves `remember` out and draws the `document`.
 
+An MCP server passes its libraries as `sources.pictureLibraries`; the viewer, which may load nothing from the web, then gets each picture
+from the server ([Picture libraries for a hosted viewer](mcp.md#host-it)).
+
 A PowerPoint file holds the picture itself, so an imported deck has the picture and not its library name.

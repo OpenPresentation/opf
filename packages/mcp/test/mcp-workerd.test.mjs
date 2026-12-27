@@ -333,5 +333,12 @@ describe("a site that hosts the deck view (deckApp with siteFontFiles)", () => {
 		assert.ok(icons.structuredContent.index.names.includes("check"));
 		const tabler = await post("tools/call", { name: "read_icons", arguments: { set: "tabler", names: ["rocket"] } });
 		assert.equal(tabler.isError, true, "a set whose files the site does not serve is an error the view settles");
+
+		// Picture libraries: read_picture runs in the Worker, with its own fetch for a library's https address (here one that has no host).
+		assert.deepEqual(shown.structuredContent.pictureLibraries, ["test-maps"]);
+		const square = await post("tools/call", { name: "read_picture", arguments: { name: "test-maps:square" } });
+		assert.deepEqual([square.structuredContent.mediaType, square.structuredContent.picture], ["image/svg+xml", { alt: "A square", license: "CC0-1.0" }]);
+		const web = await post("tools/call", { name: "read_picture", arguments: { name: "test-maps:web" } });
+		assert.equal(JSON.parse(web.content[0].text).code, "picture-unloaded");
 	});
 });

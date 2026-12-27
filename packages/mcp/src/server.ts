@@ -7,7 +7,7 @@ import "@openpresentation/opf/precompiled";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { GetPromptResult, ReadResourceResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { catalogDisplay, gallery } from "@openpresentation/gallery";
-import { type Catalog, type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, catalogDisplayKinds, catalogKinds, ensureDiagrams, ensureIcons, ensureShapes, schemaEntries, starterDeck, stringify, validate } from "@openpresentation/opf";
+import { type Catalog, type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, catalogDisplayKinds, catalogKinds, ensureDiagrams, ensureIcons, ensureShapes, expandPictures, resolvePicture, schemaEntries, starterDeck, stringify, validate } from "@openpresentation/opf";
 import { fromMarkdown, toMarkdown } from "@openpresentation/opf/markdown";
 import { presetAspect } from "@openpresentation/opf/composition";
 import { getAtPointer } from "@openpresentation/opf/patch";
@@ -16,6 +16,7 @@ import { presetAdjustments, presetGeometry } from "@openpresentation/opf/shape-g
 import { fromYaml } from "@openpresentation/opf/yaml";
 import { z } from "zod";
 import { EXAMPLE_FILE_BATCH, isExampleImageData, isLocalImage } from "./example-image-path.js";
+import { type ReadPictureFile, fetchPicture, pictureFile, pictureFindings } from "./pictures.js";
 import { createSearch, termsOf } from "./search.js";
 
 export type DeckFormat = "json" | "yaml" | "markdown";
@@ -54,6 +55,11 @@ export interface OpfMcpSources {
 	 * `@openpresentation/gallery/icon-sets` (static files read one icon at a time). Left out of the lean server, which then names no icon set.
 	 */
 	iconSets?: Catalog;
+	/**
+	 * The picture libraries a deck may name (`opf-maps:us-states`): a catalog with `pictureLibraries` (docs/pictures.md). With them the
+	 * checks report a name no library has, and the viewer draws the pictures through the app-only tool `read_picture`.
+	 */
+	pictureLibraries?: Catalog;
 }
 
 /** Checks deck text as `opf validate` does and returns the report. The default is edge-safe (layout estimated); `opf mcp` supplies the measured one. */
@@ -74,6 +80,11 @@ export interface OpfDeckApp {
 	 * draws faces it cannot get with Roboto and names the substitution. `opf-mcp` serves the installed `@openpresentation/opf-render`'s.
 	 */
 	readFontFile?: ReadFontFile;
+	/**
+	 * Reads the file of a library's picture (`sources.pictureLibraries`) from the https address its library gives. Default: `fetch`,
+	 * without following a redirect. A Worker can read its own storage or cache instead. At most 8 MB.
+	 */
+	readPicture?: ReadPictureFile;
 }
 
 /** What `send_feedback` hands the host to store: only the caller's description, after redaction. No user, client or network data. */
@@ -400,6 +411,7 @@ Call start_here (with your goal) for a path through the docs, skills, examples a
 To author a deck: write JSON (or YAML or Markdown) and open it with show_deck. The viewer checks it on the user's machine and sends you its findings (each has a rule id, a JSON Pointer path and a message) as context; fix them and call show_deck again. The user can edit the deck in the viewer; their edits come back to you as context. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI makes them on the user's machine.`;
 
 export { type SiteFontsOptions, deckFontFile, siteFontFiles } from "./site-fonts.js";
+export type { ReadPictureFile } from "./pictures.js";
 
 /**
  * The server's icon (MCP `Implementation.icons`, a standard field since the 2025-11-25 revision): the OPF mark of docs/brand/opf-icon.svg as
@@ -511,9 +523,23 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 	const processDecks = options.processDecks !== false;
 	if (!processDecks && !deckApp) throw new TypeError("processDecks: false needs deckApp: without the deck view nothing would check a deck.");
 	// LH-14: a deck's icons resolve in the icon sets the server was given, besides the gallery.
-	const checkCatalogs: readonly Catalog[] = sources.iconSets ? [...CATALOGS, sources.iconSets] : CATALOGS;
+	const checkCatalogs: readonly Catalog[] = [...CATALOGS, ...(sources.iconSets ? [sources.iconSets] : []), ...(sources.pictureLibraries ? [sources.pictureLibraries] : [])];
+	const libraryNames = Object.keys(sources.pictureLibraries?.pictureLibraries ?? {});
 	const opfVersion = options.opfVersion;
-	const check: CheckText = options.checkText ?? readReport;
+	const checkDeck: CheckText = options.checkText ?? readReport;
+	/** The checks, and the picture names no registered library has: `validate` reads no library, so it cannot know them. */
+	const check: CheckText = async (raw, format, settings) => {
+		const report = await checkDeck(raw, format, settings);
+		if (!libraryNames.length) return report;
+		let deck: unknown;
+		try {
+			deck = format === "json" ? JSON.parse(raw.replace(/^\uFEFF/, "")) : readText(raw, format, WRITE_CHECK).presentation;
+		} catch {
+			return report; // the report has the syntax error
+		}
+		const missing = pictureFindings((await expandPictures(deck, { catalogs: checkCatalogs })).missing);
+		return missing.length ? { ...report, findings: [...report.findings, ...missing], counts: { ...report.counts, warning: report.counts.warning + missing.length } } : report;
+	};
 	const instructions = processDecks ? (deckApp ? `${INSTRUCTIONS}\n${INSTRUCTIONS_SHOW}\n${INSTRUCTIONS_IN_PLACE}` : INSTRUCTIONS) : `${INSTRUCTIONS_VIEWER}\n${INSTRUCTIONS_IN_PLACE}`;
 	const server = new McpServer({ name: "opf", title: "OpenPresentation (OPF)", version, websiteUrl: "https://www.openpresentation.org", icons: [SERVER_ICON] }, { instructions });
 	// The tool that checks a deck: validate_deck, or the viewer when the server does no deck work.
@@ -970,6 +996,9 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		const viewerSchema = z.object({ session: z.string(), createdAt: z.number(), tie: z.number() });
 		// RR-111: the icon sets the viewer can read through read_icons (empty: the tool is not offered), so it asks only for those.
 		const iconSetsSchema = z.array(z.string()).optional().describe("The icon sets the viewer reads icons from (read_icons).");
+		// Left out by a server with no picture library.
+		const librariesSchema = z.array(z.string()).optional().describe("The picture libraries the viewer reads pictures from (read_picture): a deck names one as <library>:<picture>.");
+		const offered = { iconSets: setNames, ...(libraryNames.length ? { pictureLibraries: libraryNames } : {}) };
 		// A server result requests the view. Only the mounted editor can report the open deck.
 		const display = "The editor may take a few seconds to appear. Report it as open only after this viewer sends deck context or its own tools confirm the deck.";
 		const sessionLine = (key: { session: string }) => `Viewer session: ${key.session}. A later show_deck or open_editor call for the same deck (or with this session) replaces this viewer.`;
@@ -1028,6 +1057,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					findings: z.array(findingSchema).optional(),
 					viewer: viewerSchema,
 					iconSets: iconSetsSchema,
+					pictureLibraries: librariesSchema,
 				},
 				annotations: { ...READ_ONLY, title: "Show a deck in the OPF viewer" },
 				// SEP-1865: the view that renders this tool's results; the flat key is the older spelling some hosts still read.
@@ -1037,7 +1067,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				const viewer = await viewerKey(session, fieldOf(document, "id"), fieldOf(document, "name"));
 				const sourceFormat = typeof document === "string" ? format : "json";
 				const source = () => typeof document === "string" ? document : `${JSON.stringify(document, null, 2)}\n`;
-				const opened = { opened: true, display: "unconfirmed" as const, view: first ?? "preview", ...(slide ? { slide } : {}), viewer, iconSets: setNames };
+				const opened = { opened: true, display: "unconfirmed" as const, view: first ?? "preview", ...(slide ? { slide } : {}), viewer, ...offered };
 				if (!processDecks) {
 					// No deck work here: the view reads and checks the deck. Only the shape of the arguments is looked at.
 					const result = { ...opened, checked: false, ...(sourceFormat ? { format: sourceFormat } : {}) };
@@ -1083,6 +1113,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					examples: z.array(z.object({ slug: z.string(), name: z.string().nullable() })),
 					viewer: viewerSchema,
 					iconSets: iconSetsSchema,
+					pictureLibraries: librariesSchema,
 				},
 				annotations: { ...READ_ONLY, title: "OPF editor" },
 				// SEP-1865's view, and Claude's entry point: the tool a user opens the app with, without asking the model.
@@ -1099,7 +1130,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				const viewer = await viewerKey(session, deck.id, deck.name);
 				const slides = Array.isArray(deck.slides) ? deck.slides.length : 0;
 				const deckName = typeof deck.name === "string" ? deck.name : null;
-				const result = { opened: true, display: "unconfirmed" as const, editor: true as const, ...(!found && !named ? { nameFromOpeningTitle: true } : {}), example: found ? found.slug : null, name: deckName, slides, document: deck, examples: exampleList(), viewer, iconSets: setNames };
+				const result = { opened: true, display: "unconfirmed" as const, editor: true as const, ...(!found && !named ? { nameFromOpeningTitle: true } : {}), example: found ? found.slug : null, name: deckName, slides, document: deck, examples: exampleList(), viewer, ...offered };
 				const what = found ? `the example deck ${found.slug}${named ? `, named "${named}"` : deckName ? ` ("${deckName}")` : ""}` : `a starter deck "${name}"`;
 				const missed = example !== undefined && !found ? ` There is no bundled example ${example}.${didYouMean(example, sources.examples.map((item) => item.slug))} Prepared the starter deck instead (list_examples lists the slugs).` : "";
 				const summary = `Prepared ${what} (${slides} slide${slides === 1 ? "" : "s"}).${missed}`;
@@ -1210,6 +1241,50 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					const data = answer.structuredContent as { icons: Record<string, unknown>; errors?: Record<string, string>; index?: unknown };
 					const text = `Icon set ${set}: ${Object.keys(data.icons).length} of ${names.length} icons${data.errors ? `, ${Object.keys(data.errors).length} not read` : ""}${data.index ? ", with the set's index" : ""}.`;
 					return { content: [{ type: "text" as const, text }], structuredContent: answer.structuredContent };
+				},
+			);
+		}
+
+		// The viewer draws the pictures of libraries ("opf-maps:us-states") the same way: by name, a piece at a time (./pictures.ts).
+		if (libraryNames.length) {
+			const readFile = deckApp.readPicture ?? ((url: string) => fetchPicture(url));
+			const recent = new Map<string, Awaited<ReturnType<typeof pictureFile>>>();
+			server.registerTool(
+				"read_picture",
+				{
+					title: "Read a library's picture for the OPF viewer",
+					description: `Used by the OPF viewer only (it cannot fetch): a piece of one picture of a picture library (${libraryNames.join(", ")}), at most ${FONT_CHUNK / 1024} KiB, base64, and what the library says of it. It takes a picture's name, never an address. Do not call it yourself.`,
+					inputSchema: {
+						name: z.string().min(3).max(200).describe("The picture's name: <library>:<picture>, such as opf-maps:us-states."),
+						offset: z.number().int().min(0).optional().describe("Where the piece starts, in bytes. Default 0."),
+					},
+					outputSchema: { name: z.string(), offset: z.number(), total: z.number(), bytes: z.string(), mediaType: z.string(), picture: z.record(z.string(), z.unknown()) },
+					annotations: { ...READ_ONLY, title: "Read a library's picture for the OPF viewer" },
+					// SEP-1865: callable by the view, hidden from the model.
+					_meta: { ui: { visibility: ["app"] } },
+				},
+				async ({ name, offset }) => {
+					const answer = await respond(async () => {
+						const found = await resolvePicture(name, { catalogs: [sources.pictureLibraries] });
+						if (!found.ok) throw fail(found.message, found.code, found.suggestions ? { suggestions: found.suggestions } : {});
+						const { reference, src, png: _png, library: _library, picture: _picture, mediaType: _type, ...picture } = found.picture;
+						let file = recent.get(src);
+						if (!file) {
+							try {
+								file = await pictureFile({ src }, readFile);
+							} catch (error) {
+								throw fail(`The picture ${reference} could not be read: ${error instanceof Error ? error.message : String(error)}`, "picture-unloaded");
+							}
+							recent.set(src, file);
+							if (recent.size > 2) recent.delete(recent.keys().next().value as string);
+						}
+						const from = Math.min(offset ?? 0, file.bytes.length);
+						return { name: reference, offset: from, total: file.bytes.length, bytes: base64Of(file.bytes.subarray(from, from + FONT_CHUNK)), mediaType: file.mediaType, picture };
+					});
+					if (!("structuredContent" in answer)) return answer;
+					// The bytes go to the view only: the text says what the piece is.
+					const piece = answer.structuredContent as { offset: number; total: number };
+					return { content: [{ type: "text" as const, text: `Picture ${name}: from byte ${piece.offset} of ${piece.total}.` }], structuredContent: answer.structuredContent };
 				},
 			);
 		}
