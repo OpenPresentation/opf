@@ -274,11 +274,14 @@ function chartInfo(pkg, part) {
     for (const ser of kids(child, 'ser')) {
       const name = descendants(kid(ser, 'tx'), 'v')[0]?.text ?? '';
       const points = descendants(kid(ser, 'val'), 'pt').length || descendants(kid(ser, 'yVal'), 'pt').length;
-      series.push({ name, points });
+      const order = Number(kid(ser, 'order')?.attributes.val ?? series.length);
+      series.push({ order, name, points });
     }
   }
   const legend = descendants(doc, 'legend')[0];
-  return { types, series, legend: legend ? (kid(legend, 'legendPos')?.attributes.val ?? 'present') : null };
+  // series is in file order, one chart group after the other; byOrder names them in c:order, where that is another sequence.
+  const byOrder = [...series].sort((a, b) => a.order - b.order).map((entry) => entry.name);
+  return { types, series: series.map(({ name, points }) => ({ name, points })), ...(byOrder.some((name, index) => name !== series[index].name) ? { byOrder } : {}), legend: legend ? (kid(legend, 'legendPos')?.attributes.val ?? 'present') : null };
 }
 
 // ---- diagrams and media

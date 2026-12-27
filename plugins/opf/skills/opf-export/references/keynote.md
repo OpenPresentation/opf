@@ -44,6 +44,10 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | Picture alt text | Not shown: the image Description is the object name ("OPF image 1"), and Keynote's PowerPoint export writes that name back as the alt | Check the alt text after a round trip through Keynote (not yet tried in Keynote) |
 | Value labels on an area chart | The first and last values are cut off at the plot's edges. Keynote draws the area out to the edges and centers the end labels there | Use a line chart, or put the first and last values in the text (not yet tried in Keynote) |
 | Value labels on a 100% stacked area chart | The labels show each value's share (63%) instead of the value (1,200) | None |
+| Doughnut chart with two series | Only one ring; the second series is not drawn, though Keynote keeps its numbers | Use one doughnut for each series, or a bar chart (not yet tried in Keynote) |
+| Background picture with an opacity | The picture at full strength, over which text can be hard to read | Use a picture that is already pale (not yet tried in Keynote) |
+| Pattern background with see-through colors | The pattern at full strength, behind all text | Use pale colors without transparency (not yet tried in Keynote) |
+| Picture bullet from a wide picture, such as a logo | The bullet as wide as the picture, which pushes the text to the right and can push it off the slide | Use a square picture (not yet tried in Keynote) |
 <!-- native-known:keynote:end -->
 
 Pattern fills are not a difference in Keynote 16.0, and it applies the tight letter spacing of the large display text (`spc` -63 to -283). Its navigator, outline and notes page size were not run, and PowerPoint for Mac was not tested.
