@@ -17,6 +17,7 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { strFromU8, unzipSync } from "fflate";
 import { chromium } from "playwright";
 import { typefacesNotOfficeSafe, typefacesNotOfficeSafeMessage } from "@openpresentation/opf-pptx";
 import { createOpfServer } from "../dist/index.js";
@@ -278,6 +279,64 @@ try {
 		const fromServer = server?.findings?.filter((finding) => finding.ruleId === "opf/icon-unknown").map((finding) => finding.message);
 		if (fromServer) assert.deepEqual(state.context[0].structuredContent.findings.filter((finding) => finding.ruleId === "opf/icon-unknown").map((finding) => finding.message), fromServer);
 		await shoot("icons-light");
+		await open({ document: deck });
+	});
+
+	// Pictures of libraries come from the server through the app-only read_picture, by name: the sandbox blocks their addresses.
+	if (!remote) await run("draws a library's pictures read through read_picture, exports them, and says which name has none", async () => {
+		const map = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300"><rect width="480" height="300" fill="#0b5fff"/><circle cx="240" cy="150" r="90" fill="#ffcc00"/></svg>';
+		// A bitmap larger than one piece of read_picture.
+		const photo = await page.evaluate(() => {
+			const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 400 });
+			const context = canvas.getContext("2d");
+			const image = context.createImageData(640, 400);
+			let seed = 1;
+			for (let at = 0; at < image.data.length; at++) image.data[at] = at % 4 === 3 ? 255 : (seed = (seed * 16807) % 2147483647) % 90;
+			context.putImageData(image, 0, 0);
+			return canvas.toDataURL("image/png").split(",")[1];
+		});
+		const files = { "https://media.example/map.svg": Buffer.from(map), "https://media.example/harbor.png": Buffer.from(photo, "base64") };
+		assert.ok(files["https://media.example/harbor.png"].length > 512 * 1024);
+		const pictureLibraries = { source: "https://media.example", pictureLibraries: { "opf-maps": { name: "Maps", license: "CC0-1.0", credit: "opf.gallery", pictures: { "us-states": { src: "https://media.example/map.svg", alt: "Map of the United States by state" } } }, "opf-photos": { name: "Photos", license: "CC0-1.0", pictures: { harbor: { src: "https://media.example/harbor.png", alt: "A harbor at night", appearance: "dark" } } } } };
+		const server = createOpfServer({ version: "0.0.0-test", sources: { pictureLibraries }, deckApp: { readFontFile: installedFontFiles(), readPicture: async (url) => new Uint8Array(files[url]) } });
+		const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+		await server.connect(serverSide);
+		const libraries = new Client({ name: "deck-app-browser-pictures", version: "1.0.0" });
+		await libraries.connect(clientSide);
+		const document = { name: "Library pictures", language: "en-US", slides: [
+			{ id: "map", title: "Where we sell", image: "opf-maps:us-states" },
+			{ id: "night", title: "Open all night", design: { background: "opf-photos:harbor" } },
+			{ id: "typo", title: "A wrong name", image: "opf-maps:us-state" },
+		] };
+		const seen = problems.length;
+		serverClient = libraries;
+		try {
+			const result = await libraries.callTool({ name: "show_deck", arguments: { document } });
+			await page.evaluate((setup) => {
+				window.host = { requests: [], context: [], messages: [], toolCalls: [], displayModes: [], downloads: [] };
+				window.startView(setup);
+			}, { viewUrl, arguments: { document }, result, theme: "light", download: true });
+			await view().locator('#deck-canvas image[href^="data:image/svg+xml"], #deck-canvas image[*|href^="data:image/svg+xml"]').first().waitFor({ state: "attached", timeout: 60000 });
+			await shoot("library-map");
+			await page.waitForFunction(() => window.host.context.at(-1)?.structuredContent.findings.some((finding) => finding.ruleId === "render/picture-unknown"), null, { timeout: 30000 });
+			assert.deepEqual((await hostState()).context.at(-1).structuredContent.findings.filter((finding) => finding.ruleId.startsWith("render/")).map(({ path: at, message }) => [at, message]), [["/slides/2/image", "The picture library opf-maps has no picture us-state. Did you mean opf-maps:us-states?"]]);
+			assert.equal((await hostState()).toolCalls.filter((name) => name === "read_picture").length, 2 + Math.ceil(files["https://media.example/harbor.png"].length / (512 * 1024)), "each picture is read once, the photo in pieces");
+			await view().locator("#deck-nav").getByRole("button", { name: /next/i }).click();
+			await view().locator('#deck-canvas image[href^="data:image/png"], #deck-canvas image[*|href^="data:image/png"]').first().waitFor({ state: "attached", timeout: 30000 });
+			await shoot("library-background");
+			await openExport();
+			await view().locator('.opf-export-item[data-format="pptx"]').click();
+			await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 120000 });
+			const parts = unzipSync(new Uint8Array(Buffer.from((await hostState()).downloads[0].contents[0].resource.blob, "base64")));
+			const media = Object.entries(parts).filter(([name]) => name.startsWith("ppt/media/")).map(([, bytes]) => Buffer.from(bytes));
+			assert.ok(media.some((bytes) => bytes.equals(files["https://media.example/harbor.png"])), "the photo is in the PowerPoint file");
+			assert.ok(media.some((bytes) => bytes.toString().startsWith("<svg")), "and the map, as an SVG with its PNG copy");
+			assert.match(strFromU8(parts["ppt/slides/slide1.xml"]), /descr="Map of the United States by state"/, "with the library's description");
+			assert.deepEqual(await view().locator(".opf-export-notes li").allInnerTexts(), ["The picture library opf-maps has no picture us-state. Did you mean opf-maps:us-states?"]);
+			assert.deepEqual(problems.slice(seen), [], "nothing was requested from the web");
+		} finally {
+			serverClient = client;
+		}
 		await open({ document: deck });
 	});
 

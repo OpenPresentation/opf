@@ -81,4 +81,7 @@ A loader that returns only the pictures it was asked for lists every name in `na
 The Node file API, the CLI and `toPptx` call `expandPictures` themselves. A host that draws with `toSvg` calls it first, or answers a
 library's name in its `imageResolver`, which gets the source as the deck writes it.
 
+An MCP server passes its libraries as `sources.pictureLibraries`; the viewer, which may load nothing from the web, then gets each picture
+from the server ([Picture libraries for a hosted viewer](mcp.md#host-it)).
+
 A PowerPoint file holds the picture itself, so an imported deck has the picture and not its library name.
