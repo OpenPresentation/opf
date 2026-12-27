@@ -24,19 +24,96 @@ test("the icon-set records are what the pinned packages give", async () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.devDependencies["lucide-static"], "1.72.0");
   assert.equal(pkg.devDependencies["@tabler/icons"], "3.60.0");
+  assert.equal(pkg.devDependencies["@phosphor-icons/core"], "2.1.1");
+  assert.equal(pkg.devDependencies["@material-symbols/svg-400"], "0.51.0");
+  assert.equal(pkg.devDependencies.healthicons, "3.1.0");
   assert.ok(pkg.files.includes("THIRD-PARTY-NOTICES.md"));
 });
 
 test("each set records its license and copyright, and the notices carry the full license texts", () => {
   const notices = read("THIRD-PARTY-NOTICES.md");
-  for (const [id, license] of [["lucide", "ISC"], ["tabler", "MIT"]]) {
+  const texts = { ISC: "ISC License", MIT: "MIT License", "Apache-2.0": "Apache License", "CC0-1.0": "CC0 1.0 Universal" };
+  const material = [0, -960, 960, 960], grid = (size) => [0, 0, size, size];
+  for (const [id, license, viewBox, least] of [
+    ["lucide", "ISC", grid(24), 1900],
+    ["tabler", "MIT", grid(24), 5000],
+    ["phosphor", "MIT", grid(256), 1500],
+    ["phosphor-fill", "MIT", grid(256), 1500],
+    ["material-symbols", "Apache-2.0", material, 3900],
+    ["material-symbols-fill", "Apache-2.0", material, 3900],
+    ["health-icons", "CC0-1.0", grid(48), 770],
+    ["health-icons-fill", "CC0-1.0", grid(48), 770],
+  ]) {
     const record = JSON.parse(read(`catalog/icon-sets/${id}.json`));
     assert.equal(record.license, license);
-    assert.match(record.copyright, /^Copyright \(c\)/);
-    assert.ok(record.licenseText.includes(license === "ISC" ? "ISC License" : "MIT License"));
+    assert.match(record.copyright, { "Apache-2.0": /^Copyright Google LLC$/, "CC0-1.0": /public domain/ }[license] ?? /^Copyright \(c\)/);
+    assert.ok(record.licenseText.includes(texts[license]));
     assert.ok(notices.includes(record.licenseText), `${id}: license text in the notices`);
-    assert.deepEqual(record.viewBox, [0, 0, 24, 24]);
-    assert.ok(Object.keys(record.icons).length > (id === "lucide" ? 1900 : 5000));
+    assert.deepEqual(record.viewBox, viewBox);
+    assert.ok(Object.keys(record.icons).length > least);
+  }
+});
+
+test("Phosphor's two sets are filled drawings under the same names, with its former names and subject keywords", () => {
+  const [outline, solid] = ["phosphor", "phosphor-fill"].map((id) => JSON.parse(read(`catalog/icon-sets/${id}.json`)));
+  for (const record of [outline, solid]) {
+    assert.equal(record.style, "fill");
+    assert.ok(Object.values(record.icons).every((icon) => typeof icon === "string" && icon.startsWith("M")));
+    for (const [former, name] of Object.entries(record.renamed)) assert.ok(record.icons[name] && !record.icons[former], former);
+    assert.ok(Object.values(record.tags).flat().every((word) => !word.includes("*")), "no release marker is a keyword");
+  }
+  assert.deepEqual(Object.keys(outline.icons), Object.keys(solid.icons));
+  assert.notEqual(outline.icons.rocket, solid.icons.rocket);
+  assert.equal(outline.renamed.caduceus, "asclepius");
+});
+
+test("Material Symbols and Health Icons are filled drawings, each in an outline and a solid set under the same names", () => {
+  for (const id of ["material-symbols", "health-icons"]) {
+    const [outline, solid] = [id, `${id}-fill`].map((set) => JSON.parse(read(`catalog/icon-sets/${set}.json`)));
+    for (const record of [outline, solid]) {
+      assert.equal(record.style, "fill");
+      assert.ok(Object.values(record.icons).every((icon) => typeof icon === "string" && icon.startsWith("M")));
+    }
+    assert.deepEqual(Object.keys(outline.icons), Object.keys(solid.icons));
+  }
+  const material = JSON.parse(read("catalog/icon-sets/material-symbols.json")), health = JSON.parse(read("catalog/icon-sets/health-icons.json"));
+  assert.ok(material.icons["rocket-launch"], "the source's rocket_launch");
+  assert.ok(health.icons.exclamation, 'the source\'s "!"');
+  assert.equal(health.icons["dhis2-logo"], undefined, "another project's logo is not an icon");
+  assert.ok(Object.values(health.tags).flat().every((word) => !word.includes(":")), "another project's id is not a keyword");
+});
+
+test("Health Icons keep the holes their source cuts with the even-odd rule", async () => {
+  const { fontdb, guard, resvg, svgtypes, tiny_skia: skia, usvg } = await import("resvg-napi");
+  const fonts = new fontdb.Database(), size = 192;
+  const draw = (svg) => {
+    const owned = [];
+    const own = (value) => {
+      owned.push(value);
+      return value;
+    };
+    try {
+      const tree = own(usvg.Tree.fromStr(svg, { dpi: 96, fontdb: fonts, fontFamily: "Arial", imageHrefResolver: own(new guard.ImageHrefResolver()) }));
+      const width = own(tree.size()).width(), pixmap = own(new skia.Pixmap(size, size)), white = own(svgtypes.Color.fromStr("white"));
+      pixmap.fill(own(skia.Color.fromRgba8(white.red, white.green, white.blue, white.alpha)));
+      resvg.render(tree, own(skia.Transform.fromScale(size / width, size / width)), pixmap);
+      return pixmap.takeDemultiplied();
+    } finally {
+      for (const value of owned) value.dispose();
+    }
+  };
+  const source = path.join(root, "node_modules", "healthicons", "public", "icons");
+  const names = JSON.parse(readFileSync(path.join(source, "meta-data.json"), "utf8")).filter((entry) => entry.id !== "dhis2-logo");
+  for (const [set, folder] of [["health-icons", "outline"], ["health-icons-fill", "filled"]]) {
+    const { icons } = JSON.parse(read(`catalog/icon-sets/${set}.json`));
+    for (const entry of names) {
+      const id = entry.id === "!" ? "exclamation" : entry.id.toLowerCase().replaceAll("_", "-");
+      const before = draw(readFileSync(path.join(source, "svg", folder, `${entry.path}.svg`), "utf8"));
+      const after = draw(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="${icons[id]}"/></svg>`);
+      let changed = 0;
+      for (let at = 0; at < before.length; at += 4) if (Math.abs(before[at] - after[at]) > 128) changed++;
+      assert.ok(changed <= 6, `${set}:${id} draws ${changed} pixels unlike its source`);
+    }
   }
 });
 
@@ -49,10 +126,10 @@ test("the catalog carries no icon data: the icon sets are an entry of their own,
   for (const file of ["icon-sets.js", "icon-set-ids.js", "icon-files.js", "icon-files-node.js"]) assert.ok(read(`dist/${file}`).length < 12_000, `dist/${file} holds no icon data`);
   const sets = galleryIconSets();
   assert.equal(sets.source, gallery.source);
-  assert.deepEqual(Object.keys(sets.iconSets), ["lucide", "tabler"]);
-  assert.deepEqual(GALLERY_ICON_SETS, ["lucide", "tabler"]);
+  assert.deepEqual(Object.keys(sets.iconSets), ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"]);
+  assert.deepEqual(GALLERY_ICON_SETS, ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"]);
   assert.ok(Object.values(sets.iconSets).every((loader) => typeof loader === "function"));
-  assert.deepEqual(catalogIndexes.iconSets.records.map((entry) => entry.id), ["lucide", "tabler"]);
+  assert.deepEqual(catalogIndexes.iconSets.records.map((entry) => entry.id), ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"]);
   for (const id of Object.keys(sets.iconSets)) {
     const record = JSON.parse(read(`catalog/icon-sets/${id}.json`));
     const index = JSON.parse(read(`dist/icons/${id}.json`));

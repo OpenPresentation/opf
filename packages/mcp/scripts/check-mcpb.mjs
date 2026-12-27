@@ -34,7 +34,7 @@ try {
 	const japanese = await read("script-fonts/noto-sans-jp/400Regular/NotoSansJP_400Regular.ttf");
 	if (fonts === "script-fonts") assert.ok(japanese, "a script face");
 	else assert.equal(japanese, undefined, "a lite bundle has no script faces");
-	assert.deepEqual(shown.structuredContent.iconSets, ["lucide", "tabler"], "the viewer reads the gallery's icon sets");
+	assert.deepEqual(shown.structuredContent.iconSets, ["lucide", "tabler", "phosphor", "phosphor-fill", "material-symbols", "material-symbols-fill", "health-icons", "health-icons-fill"], "the viewer reads the gallery's icon sets");
 	const icons = await client.callTool({ name: "read_icons", arguments: { set: "lucide", names: ["rocket"], index: true } });
 	assert.ok(!icons.isError && icons.structuredContent.icons.rocket && icons.structuredContent.index.license === "ISC", "an icon from the bundled icon files");
 	console.log(`check-mcpb: ok (${forModel.length} tools for the model, the viewer, show_deck, the fonts and the icons${fonts === "script-fonts" ? ", script faces included" : ""})`);

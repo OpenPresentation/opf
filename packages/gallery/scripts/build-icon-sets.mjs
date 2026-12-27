@@ -11,8 +11,13 @@
 // separates the parts the source fills (`fill="currentColor"`; also stroked unless `stroke="none"`). An invisible element (stroke
 // and fill both none: Tabler's 24 x 24 bounding box) is dropped. `tags` are the source package's search keywords.
 import { readFile, readdir, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+// Turns outlines (nonzeroPath); its core build draws nothing and needs no canvas.
+const paper = createRequire(import.meta.url)("paper/dist/paper-core.js");
+paper.setup([48, 48]);
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outRoot = path.join(packageRoot, "catalog", "icon-sets");
@@ -181,6 +186,122 @@ async function tabler() {
   };
 }
 
+/** An SVG file's path elements as nodes ([name, attributes] pairs); any other shape, or a paint that is not one solid color, fails. */
+function pathNodes(svg, file) {
+  const body = svg.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  const nodes = [...body.matchAll(/<path((?:\s+[a-z-]+="[^"]*")*)\s*\/>/g)].map(([, attributes]) => [
+    "path",
+    Object.fromEntries([...attributes.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value])),
+  ]);
+  const rest = body.replace(/<path(?:\s+[a-z-]+="[^"]*")*\s*\/>/g, "").trim();
+  if (rest || !nodes.length || nodes.some(([, attributes]) => Object.keys(attributes).join() !== "d")) throw new Error(`${file} is not made of plain paths.`);
+  return nodes;
+}
+
+/**
+ * Phosphor draws every weight as filled outlines, so its sets are `fill` sets. Two of its six weights are sets here: `phosphor` (regular)
+ * and `phosphor-fill` (solid), under the same icon names. Thin, light and bold are the same drawings at other line widths. Duotone needs a
+ * second, lighter paint, which an icon record does not have.
+ */
+async function phosphor(weight, head) {
+  const { root, pkg } = await readPackage("@phosphor-icons/core");
+  const { icons: entries } = createRequire(import.meta.url)(path.join(root, "dist", "index.umd.js"));
+  const icons = {}, keywords = {}, renamed = {};
+  for (const entry of entries) {
+    const file = weight === "regular" ? `${entry.name}.svg` : `${entry.name}-${weight}.svg`;
+    const svg = await readFile(path.join(root, "assets", weight, file), "utf8");
+    if (!svg.includes('viewBox="0 0 256 256"')) throw new Error(`${file} is not on Phosphor's 256 grid.`);
+    icons[entry.name] = pathNodes(svg, file).map(([name, attributes]) => elementPath(name, attributes)).join("");
+    // "*new*" and "*updated*" mark a release, not a subject.
+    const words = [...new Set([...entry.categories, ...entry.tags].map((word) => String(word).trim().toLowerCase()))].filter((word) => word && !/^\*.*\*$/.test(word));
+    if (words.length) keywords[entry.name] = words;
+    if (entry.alias) renamed[entry.alias.name] = entry.name;
+  }
+  return {
+    $schema: SCHEMA, ...head,
+    version: pkg.version, package: pkg.name, homepage: "https://phosphoricons.com", license: pkg.license,
+    copyright: copyrightOf(await license(root)),
+    licenseText: await license(root),
+    viewBox: [0, 0, 256, 256], style: "fill",
+    renamed: sortedKeys(renamed),
+    icons: sortedKeys(icons), tags: sortedKeys(keywords),
+  };
+}
+
+/** Google's icons on a 960 grid whose y runs from -960 to 0, one path each. Two sets: outlined, and outlined with the shapes filled in. */
+async function material(suffix, head) {
+  const { root, pkg } = await readPackage("@material-symbols/svg-400");
+  const icons = {};
+  for (const file of (await readdir(path.join(root, "outlined"))).sort()) {
+    if (!file.endsWith(".svg") || file.endsWith("-fill.svg")) continue;
+    const name = file.replace(/\.svg$/, "");
+    const source = `${name}${suffix}.svg`;
+    const svg = await readFile(path.join(root, "outlined", source), "utf8");
+    if (!svg.includes('viewBox="0 -960 960 960"')) throw new Error(`${source} is not on the Material Symbols grid.`);
+    // The source writes names with underscores (`rocket_launch`); an icon name has hyphens.
+    const id = name.replaceAll("_", "-");
+    if (Object.hasOwn(icons, id)) throw new Error(`Two Material Symbols are named ${id}.`);
+    icons[id] = pathNodes(svg, source).map(([element, attributes]) => elementPath(element, attributes)).join("");
+  }
+  return {
+    $schema: SCHEMA, ...head,
+    version: pkg.version, package: pkg.name, homepage: "https://fonts.google.com/icons", license: pkg.license,
+    // The Apache text of the package names no holder: the icons are Google's.
+    copyright: "Copyright Google LLC",
+    licenseText: await license(root),
+    viewBox: [0, -960, 960, 960], style: "fill",
+    // The package ships no keywords: the names are the search text.
+    icons: sortedKeys(icons), tags: {},
+  };
+}
+
+/**
+ * Health Icons cuts holes with the even-odd rule, and a set's icons fill with the nonzero rule: copied as they are, most icons lose their
+ * holes. So the outlines are united and turned the way they have to run (outer clockwise, a hole against it), which draws the same under both rules.
+ */
+function nonzeroPath(d, evenOdd) {
+  const outline = new paper.CompoundPath(d);
+  outline.fillRule = evenOdd ? "evenodd" : "nonzero";
+  // The union first: where outlines of one path cross, turning them alone leaves a gap.
+  const area = outline.unite();
+  area.reorient(false, true);
+  const turned = area.getPathData(null, 3);
+  outline.remove();
+  area.remove();
+  return elementPath("path", { d: turned });
+}
+
+/** Two sets of the 48 grid under the same names; the 24 grid redraws fewer than half of them. Its own logo of another project is left out. */
+async function health(folder, head) {
+  const { root, pkg } = await readPackage("healthicons");
+  const meta = JSON.parse(await readFile(path.join(root, "public", "icons", "meta-data.json"), "utf8"));
+  const icons = {}, keywords = {};
+  for (const entry of meta) {
+    if (entry.id === "dhis2-logo") continue;
+    const file = `${folder}/${entry.path}.svg`;
+    const svg = await readFile(path.join(root, "public", "icons", "svg", `${file}`), "utf8");
+    if (!svg.includes('viewBox="0 0 48 48"')) throw new Error(`${file} is not on the 48 grid.`);
+    // One icon is named "!".
+    const id = entry.id === "!" ? "exclamation" : entry.id.toLowerCase().replaceAll("_", "-");
+    if (Object.hasOwn(icons, id)) throw new Error(`Two Health Icons are named ${id}.`);
+    const paths = [...svg.matchAll(/<path\b([^>]*)>/g)].map(([, text]) => Object.fromEntries([...text.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value])));
+    const shapes = [...svg.matchAll(/<([a-z]+)/gi)].map(([, element]) => element).filter((element) => element !== "svg" && element !== "path");
+    if (shapes.length || !paths.length || paths.some((entry) => !entry.d || entry.stroke || entry.transform || entry.opacity)) throw new Error(`${file} is not made of plain filled paths.`);
+    icons[id] = paths.map((entry) => nonzeroPath(entry.d, entry["fill-rule"] === "evenodd")).join("");
+    // "dhis2:..." is another project's id for the icon, not a subject.
+    const words = [...new Set([entry.title, entry.category, ...entry.tags].map((word) => String(word).trim().toLowerCase()))].filter((word) => word && !word.includes(":"));
+    if (words.length) keywords[id] = words;
+  }
+  return {
+    $schema: SCHEMA, ...head,
+    version: pkg.version, package: pkg.name, homepage: "https://healthicons.org", license: pkg.license,
+    copyright: "No copyright: dedicated to the public domain by the Health Icons authors (CC0 1.0 Universal)",
+    licenseText: await license(root),
+    viewBox: [0, 0, 48, 48], style: "fill",
+    icons: sortedKeys(icons), tags: sortedKeys(keywords),
+  };
+}
+
 /** A record as written: one icon (and one tag list) per line, so a version bump diffs icon by icon. */
 export function serializeIconSet(record) {
   const { icons, tags, ...head } = record;
@@ -190,7 +311,16 @@ export function serializeIconSet(record) {
 }
 
 export async function buildIconSets() {
-  const sets = [await lucide(), await tabler()];
+  const sets = [
+    await lucide(),
+    await tabler(),
+    await phosphor("regular", { id: "phosphor", name: "Phosphor", summary: "Friendly, rounded outline icons with an even line." }),
+    await phosphor("fill", { id: "phosphor-fill", name: "Phosphor fill", summary: "Phosphor's icons as solid shapes, under the same names." }),
+    await material("", { id: "material-symbols", name: "Material Symbols", summary: "Google's outlined icons, with a wide choice for apps, devices and travel." }),
+    await material("-fill", { id: "material-symbols-fill", name: "Material Symbols fill", summary: "Material Symbols as solid shapes, under the same names." }),
+    await health("outline", { id: "health-icons", name: "Health Icons", summary: "Outline icons for medicine, care and public health." }),
+    await health("filled", { id: "health-icons-fill", name: "Health Icons fill", summary: "Health Icons as solid shapes, under the same names." }),
+  ];
   const files = {};
   for (const set of sets) files[`${set.id}.json`] = serializeIconSet(set);
   files[NOTICES] = notices(sets);

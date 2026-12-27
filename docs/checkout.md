@@ -24,6 +24,6 @@ Ignored local copies use the original paths so existing relative links inside de
 | Integration, package and script fixtures | The frozen 0.37 corpus, selected large measurements, raster images, native saves and regression data. |
 | Published gallery comparison | The 684 gallery snippets from `de1ddff`. Standalone registry checks restore this one input on first use when the workspace install was skipped. |
 | Historical render baselines | Previous example and template hashes. The active example and template sets and review notes remain tracked. |
-| Gallery icon sets | The existing generator recreates Lucide and Tabler from the pinned npm packages. The index, notices and catalog hashes stay tracked. |
+| Gallery icon sets | The existing generator recreates Lucide, Tabler, Phosphor, Material Symbols and Health Icons from the pinned npm packages. The index, notices and catalog hashes stay tracked. |
 
 For a new or changed input, remove its old lock entry and ignore rule before tracking the replacement, or pin a reviewed immutable source containing the full set and update the affected hashes. Keep runtime licensing and manifest checks current. Refresh trackers with `pnpm build:font-tracker` then `pnpm build:gallery-tracker`. Commit only the summaries. Preserve the source commit or migrate the data before any future history rewrite.
