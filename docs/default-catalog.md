@@ -265,7 +265,7 @@ format item F6. Until then do not imitate a mark with an overlay or a per-slide 
 
 ## Review checklist for records (design clichés)
 
-LH-37. A reviewer applies this list to every new or changed theme, color scheme, font scheme and layout record (and to its previews) before approving the pull request. Each line is a default that makes a deck look generated; a record that has one needs a stated reason in the pull request, or a change. The list is about what a record sets: a record cannot opt out of what the engine draws, which the [layout-harvest program](programs/layout-harvest/README.md) tracks as engine items.
+LH-37. A reviewer applies this list to every new or changed theme, color scheme, font scheme and layout record (and to its previews) before approving the pull request. Each line is a default that makes a deck look generated; a record that has one needs a stated reason in the pull request, or a change. The list is about what a record sets: a record cannot opt out of what the engine draws, which the [layout-harvest program](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/layout-harvest/README.md) tracks as engine items.
 
 1. **No accent line under titles.** No short rule, bar or underline under a title or tag, whether a layout region, a theme decoration or a preview. Hierarchy comes from size, weight and space.
 2. **No decorative side stripes on cards.** A card or `surface` is a fill or an outline, not a fill with a colored bar down one edge.
@@ -387,4 +387,4 @@ The failing rules guard readability, so they stop a merge; the report rules are 
 ## Reconciliation status
 
 The per-kind divergence between the gallery and this snapshot is in
-[`programs/font-fidelity-everywhere/ff-37-catalog-divergence.md`](programs/font-fidelity-everywhere/ff-37-catalog-divergence.md).
+[`programs/font-fidelity-everywhere/ff-37-catalog-divergence.md`](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/font-fidelity-everywhere/ff-37-catalog-divergence.md).

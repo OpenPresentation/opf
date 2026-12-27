@@ -160,7 +160,7 @@ Still needed for the requested complete editor:
 
 Google Fonts supports browser loading through its CSS API, and its repository permits self-hosting subject to each font's license. The OPF fidelity path uses pinned files for reproducibility instead of depending on whichever variant a hosted stylesheet returns. Keep the font's accompanying license. Sources: [Google Fonts CSS API](https://developers.google.com/fonts/docs/css2), [Google Fonts files and licenses](https://github.com/google/fonts/blob/main/README.md).
 
-The [font roadmap](plans/font-roadmap.md) covers the starter Office substitutes and remaining families.
+The [font roadmap](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/plans/font-roadmap.md) covers the starter Office substitutes and remaining families.
 
 ## Verification
 
@@ -220,7 +220,7 @@ Both gallery functions accept an `AbortSignal` and an injected `fetch` for host 
 
 The `/schema` and `/schema-inspector` npm exports provide the reusable model and DOM inspector. `createSchemaInspector(container, {editor, path, onDraft})` exposes `navigate`, `commit`, `reset`, `destroy`, and read-only `presentation`/`dirty` getters. Use `onDraft` to render valid previews. The companion gallery `/spec` reference indexes the same 604 property definitions, and `/editor` embeds the shared browser build.
 
-See [spec coverage](plans/spec-editor-coverage.md) for the distinction between complete field discovery and the remaining WYSIWYG rendering work.
+See [spec coverage](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/plans/spec-editor-coverage.md) for the distinction between complete field discovery and the remaining WYSIWYG rendering work.
 
 ## Create, duplicate and delete content
 

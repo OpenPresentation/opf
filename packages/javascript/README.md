@@ -178,7 +178,7 @@ gallery slug when applicable.
 `@openpresentation/opf/docs` ships the top-level `docs/*.md` reference pages
 (`schema-reference`, `catalog-schema-reference`, `content-payloads`,
 `content-item-design-overrides`, `examples`). Subdirectories like
-`docs/migrations` and `docs/plans` are intentionally excluded — those move too
+`docs/migrations` are intentionally excluded — those move too
 quickly to ship inside a pinned npm release.
 
 ```ts

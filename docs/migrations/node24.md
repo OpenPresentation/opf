@@ -46,7 +46,7 @@ tab-position, image, PowerPoint or Excel gates. The Windows owner should use
 Node 24 for future generation after the existing Office recovery prerequisite;
 this migration does not authorize retrying the blocked native harness.
 
-The runtime requirement follows the [accepted maintenance objective](../plans/ecosystem-objective-2026-09-09.md#accepted-runtime-simplification--september-10-2026).
+The runtime requirement follows the [accepted maintenance objective](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/plans/ecosystem-objective-2026-09-09.md#accepted-runtime-simplification--september-10-2026).
 Node 20 is end-of-life according to the [Node.js release schedule](https://github.com/nodejs/Release#release-schedule).
 Vercel's [Node version selection](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 uses the package engine range for builds and functions.
