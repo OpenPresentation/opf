@@ -68,6 +68,13 @@ describe("schema keywords in plain words", () => {
     const text = describeFinding({ ruleId: "pptx.dev/narrative-gap", severity: "warning", category: "narrative", path: "", message: "The story has a gap.", help: "Add a slide about the problem. Then move on." });
     assert.deepEqual(text, { message: "The story has a gap.", next: "add a slide about the problem." });
   });
+  test("a renamed key and a guessed one name the right key", () => {
+    const say = (document, path) => { const found = validate(document).findings.find((entry) => entry.path === path); const { message, next } = describeFinding(found, { document, format: "json" }); return [message, next]; };
+    const slides = [{ title: "a" }];
+    assert.deepEqual(say({ tags: ["x"], slides }, "/tags"), ["`tags` was renamed `keywords` in OPF 0.39.", "rename it to `keywords` (the fix does)."]);
+    assert.deepEqual(say({ tags: ["x"], keywords: ["y"], slides }, "/tags"), ["`tags` was renamed `keywords` in OPF 0.39, and both are here.", "keep `keywords` and remove `tags`."]);
+    assert.match(say({ title: "Q3", slides }, "/title")[1], /^did you mean `name`\?/);
+  });
   test("describeFinding never throws on odd input", () => {
     assert.doesNotThrow(() => describeFinding({ ruleId: "opf/schema", severity: "error", category: "format", path: "/x/0/y", message: "m", validation: { keyword: "enum", schemaPath: "#", path: "/x", message: "m", params: {} } }));
     assert.doesNotThrow(() => describeFinding({ ruleId: "markdown/fence-unterminated", severity: "error", category: "format", path: "", message: "m" }));
