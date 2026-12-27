@@ -16,6 +16,7 @@ import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, re
 import { ICON_SOURCE } from './image-source.js';
 import { gridCells } from './grid-cells.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
+import { pictureReads, rememberedPicture, rememberedPictures } from './picture-names.js';
 
 /** The viewBox every resolved icon is drawn in (its larger side is scaled to fit, centered). */
 export const ICON_VIEWBOX = 24;
@@ -442,11 +443,11 @@ const loadedSet = (id: string, source?: string) => {
 const failedIcons = () => registry().failedIcons;
 const sourceTexts = () => registry().sourceTexts;
 let reads = 0;
-/** How many icons this copy of core has resolved: whether a composition drew any (composition-cache.ts). */
-export const iconReads = (): number => reads;
+/** How many icons and library pictures this copy of core has looked up: whether a composition drew any (composition-cache.ts). */
+export const iconReads = (): number => reads + pictureReads();
 /** What the registry answers with, one value after the other: a new set, a failure or a source text makes a list that differs. */
 export const iconRegistryState = (): unknown[] => {
-  const state: unknown[] = [];
+  const state: unknown[] = [rememberedPictures()];
   for (const [id, key] of currentSets()) state.push(id, loadedSets().get(key));
   for (const [key, names] of failedIcons()) for (const [name, message] of names) state.push(key, name, message);
   for (const [source, text] of sourceTexts()) state.push(source, text);
@@ -614,6 +615,9 @@ export function resolveIcon(document: unknown, input: unknown, options: IconOpti
     const embedded = embeddedSets(document).get(reference.set), entry = registeredSources(options.catalogs).get(reference.set), registered = entry?.set;
     const set = embedded && Object.hasOwn(embedded.icons, reference.name) ? embedded : isRec(registered) ? registered as IconSetRecord : loadedSet(reference.set, entry?.source) ?? embedded;
     const failed = entry && typeof registered === 'function' ? failureOf(entry.source, reference.set, reference.name) : undefined;
+    // A library's picture (expandPictures with `remember`): an icon set of the same id comes first.
+    const picture = set || registered ? undefined : rememberedPicture(written);
+    if (picture) return resolveSource(document, picture.src, written, written);
     if (!set) {
       if (failed !== undefined) return { ok: false, code: 'icon-unknown', message: failed };
       if (typeof registered === 'function') return { ok: false, code: 'icon-unloaded', message: `The icon set ${reference.set} is registered but not loaded yet (ensureIcons).` };
@@ -698,6 +702,8 @@ function pendingIcons(document: unknown, options: IconOptions): { sets: Map<stri
     const reference = parseIconReference(value);
     if (reference?.kind === 'set') {
       const entry = registered.get(reference.set);
+      const picture = entry || embedded.has(reference.set) || loadedSet(reference.set) ? undefined : rememberedPicture(`${reference.set}:${reference.name}`);
+      if (picture && !picture.src.startsWith('data:') && !sourceTexts().has(picture.src)) sources.add(picture.src);
       if (!entry || typeof entry.set !== 'function' || (embedded.get(reference.set) && Object.hasOwn(embedded.get(reference.set)!.icons, reference.name))) return;
       if (failureOf(entry.source, reference.set, reference.name) !== undefined) return;
       const loaded = loadedSet(reference.set, entry.source);
