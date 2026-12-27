@@ -2,7 +2,7 @@
 name: Kitchen sink
 # a YAML comment is fine in front matter
 language: en-US
-tags: [alpha, beta]
+keywords: [alpha, beta]
 variables:
   risk: "#B42318"
 ---

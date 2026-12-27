@@ -14,7 +14,7 @@ export const yamlDiagnostics = [
   ['Y-DIA-003', 'R-DIAG-01', 'a repeated key marks both keys', 'yaml', 'name: x\nname: y\nslides: []\n', [['waitProblems', 2]], { findings: { rows: [{ line: 2, text: '`name` appears twice', fixes: ['Remove the first', 'Remove the second'] }] }, squiggles: [{ text: 'name' }, { text: 'name' }] }, N],
   ['Y-DIA-004', 'R-DIAG-02', 'a half-typed key is quiet while the list is open', 'yaml', 'name: x\nslides:\n  - title: a\n|', [T('des'), ['pause', 700]], { findings: { n: 0 } }, N],
   ['Y-DIA-005', 'R-DIAG-02', '... and is reported once the list is closed', 'yaml', 'name: x\nslides:\n  - title: a\n|', [T('des'), K('Escape'), WAIT], { findings: { rows: [{ text: '`des` needs a colon and a value', fixes: ['Add a colon'] }] } }, N],
-  ['Y-DIA-006', 'R-DIAG-01', 'a flow list that is never closed', 'yaml', 'tags: [a, b\nslides: []\n', [WAIT], { findings: { rows: [{ line: 1, text: 'The list that starts with `[` on line 1 is never closed', next: 'add `]`', fixes: ['Insert ]'] }] } }, N],
+  ['Y-DIA-006', 'R-DIAG-01', 'a flow list that is never closed', 'yaml', 'keywords: [a, b\nslides: []\n', [WAIT], { findings: { rows: [{ line: 1, text: 'The list that starts with `[` on line 1 is never closed', next: 'add `]`', fixes: ['Insert ]'] }] } }, N],
   ['Y-DIA-008', 'R-DIAG-03', 'an unknown key says what it could be', 'yaml', 'slids:\n  - title: a\n', [WAIT], { findings: { n: 1, rows: [{ text: '`slids` is not a property of the deck', next: 'did you mean `slides`', fixes: ['Rename to slides', 'Move into extensions'] }] } }, N],
   ['Y-DIA-009', 'R-DIAG-03', 'a missing required key, with the YAML to write', 'yaml', 'name: x\n', [WAIT], { findings: { rows: [{ text: 'The deck is missing `slides`', next: 'add `slides:` with at least one `- title:', fixes: ['Add `slides`'] }] } }, N],
   ['Y-DIA-010', 'R-DIAG-01', 'an empty document', 'yaml', ' ', [WAIT], { findings: { rows: [{ text: 'The document is empty', next: 'slides:', fixes: ['Insert minimal deck'] }] } }, N],
@@ -29,7 +29,7 @@ export const yamlDiagnostics = [
 
 export const yamlFixes = [
   ['Y-FIX-001', 'R-FIX-01', 'convert tabs to spaces', 'yaml', 'a:\n\tb: 1\nslides:\n  - title: a\n', [WAIT, ['placeCaret', '\tb', false], ['quickFix', 'Convert tabs to spaces']], { text: 'a:\n|  b: 1\nslides:\n  - title: a\n' }, N],
-  ['Y-FIX-002', 'R-FIX-01', 'insert the missing ]', 'yaml', 'tags: [a, b\nslides:\n  - title: a\n', [WAIT, ['placeCaret', '[a', false], ['quickFix', 'Insert ]']], { has: 'tags: [a, b]\n', findings: { errors: 0 } }, N],
+  ['Y-FIX-002', 'R-FIX-01', 'insert the missing ]', 'yaml', 'keywords: [a, b\nslides:\n  - title: a\n', [WAIT, ['placeCaret', '[a', false], ['quickFix', 'Insert ]']], { has: 'keywords: [a, b]\n', findings: { errors: 0 } }, N],
   ['Y-FIX-004', 'R-FIX-01', 'remove the second of two equal keys', 'yaml', 'name: x\nname: y\nslides:\n  - title: a\n', [['waitProblems', 2], ['placeCaret', 'name: y', false], ['quickFix', 'Remove the second']], { text: 'name: x\n|slides:\n  - title: a\n', deck: { '/name': 'x' } }, N],
   ['Y-FIX-011', 'R-FIX-01', 'close the quote', 'yaml', 'name: "x\nslides:\n  - title: a\n', [WAIT, ['placeCaret', '"x', false], ['quickFix', 'Insert closing quote']], { has: 'name: "x"\nslides:', deck: { '/name': 'x' } }, N],
   ['Y-FIX-012', 'R-FIX-01', 'add a colon to a half-typed key', 'yaml', 'slides:\n  - title: a\ndesc\n', [WAIT, ['placeCaret', 'desc', false], ['quickFix', 'Add a colon']], { has: 'desc: \n' }, N],

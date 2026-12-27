@@ -3,7 +3,7 @@
   "id": "pillars",
   "name": "Pillars",
   "summary": "Related ideas arranged in equal columns.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "design": {

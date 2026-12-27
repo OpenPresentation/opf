@@ -125,11 +125,11 @@ test("the gallery's sets read the index, then one file per icon asked for, and t
 	assert.deepEqual(Object.keys(lucide.icons), ["truck"]);
 	assert.ok(lucide.names.length > 1000 && lucide.names.includes("truck"));
 	assert.equal(lucide.license, "ISC");
-	assert.equal(lucide.tags, undefined);
+	assert.equal(lucide.keywords, undefined);
 	assert.equal(lucide.errors, undefined);
-	const searched = await sets.iconSets.lucide({ tags: true });
-	assert.ok(Array.isArray(searched.tags.truck));
-	assert.deepEqual(read, ["lucide.json", "lucide/truck.json", "lucide.tags.json"], "each file is read once");
+	const searched = await sets.iconSets.lucide({ keywords: true });
+	assert.ok(Array.isArray(searched.keywords.truck));
+	assert.deepEqual(read, ["lucide.json", "lucide/truck.json", "lucide.keywords.json"], "each file is read once");
 });
 
 test("a server bundle carries no icon data, whether or not it registers the sets, for Node and for Workers, with or without splitting", async () => {

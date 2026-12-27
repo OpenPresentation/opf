@@ -16,14 +16,14 @@ const deck = () => ({
   language: "en-US",
   duration: 10,
   author: ["Ada"],
-  tags: ["a", "b"],
+  keywords: ["a", "b"],
   takeaway: ["One", "Two"],
   audience: ["executive", { id: "custom-audience", name: "Custom" }],
   purpose: "decide",
   tone: { id: "formal" },
   narrative: { id: "story", name: "Story", beats: [{ id: "b1", name: "Open" }, { id: "b2", name: "Close" }] },
   organization: [{ id: "acme", name: "Acme", role: "primary", logo: { full: { onLight: "asset:dark-logo", onDark: "https://cdn.example.com/logo.png" }, icon: "./logo.svg" } }],
-  speaker: { id: "ada", name: "Ada L", title: "CEO", organization: "acme", photo: PNG },
+  speaker: { id: "ada", name: "Ada L", role: "CEO", organization: "acme", photo: PNG },
   design: {
     theme: "night",
     colorScheme: "cool-horizon",
@@ -95,7 +95,7 @@ describe("stats: deck facts", () => {
     assert.deepEqual(result.deck.language, { id: "en-US", inline: false });
     assert.equal(result.deck.template, false);
     assert.deepEqual(result.deck.author, ["Ada"]);
-    assert.deepEqual(result.deck.tags, ["a", "b"]);
+    assert.deepEqual(result.deck.keywords, ["a", "b"]);
     assert.equal(result.deck.takeaways, 2);
     assert.equal(result.deck.declaredMinutes, 10);
     assert.deepEqual(result.deck.design, { theme: { id: "night", inline: false }, colorScheme: { id: "cool-horizon", inline: false }, fontScheme: { id: "roboto", inline: false } });
@@ -104,7 +104,7 @@ describe("stats: deck facts", () => {
     assert.deepEqual(result.deck.tone, { id: "formal", inline: true });
     assert.deepEqual(result.deck.narrative, { id: "story", inline: true, beats: 2 });
     assert.deepEqual(result.people.organizations, [{ id: "acme", name: "Acme", role: "primary", hasLogo: true }]);
-    assert.deepEqual(result.people.speakers, [{ id: "ada", name: "Ada L", title: "CEO", organization: "acme", hasPhoto: true }]);
+    assert.deepEqual(result.people.speakers, [{ id: "ada", name: "Ada L", role: "CEO", organization: "acme", hasPhoto: true }]);
   });
 
   test("slide size comes from the design, the theme or the default, with the preset when named", () => {

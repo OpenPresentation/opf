@@ -5,12 +5,12 @@ import {layouts} from './support/catalog.mjs';
 // FA-16: no bundled layout record is bare. Each states when to reach for it, what it holds and how it is tagged, and
 // points at the SVG the gallery publishes for it.
 describe('bundled layout records are described', () => {
-  test('every record has a summary, a description, tags and a vector preview', () => {
+  test('every record has a summary, a description, keywords and a vector preview', () => {
     assert.equal(layouts.length, 48, 'the full v2 gallery catalog');
     for (const record of layouts) {
       assert.ok(record.summary?.trim(), `${record.id}: summary`);
       assert.ok(record.description?.trim(), `${record.id}: description`);
-      assert.ok(Array.isArray(record.tags) && record.tags.length > 0, `${record.id}: tags`);
+      assert.ok(Array.isArray(record.keywords) && record.keywords.length > 0, `${record.id}: keywords`);
       assert.equal(record.preview?.vectorSrc, `https://www.pptx.gallery/layout-previews/${record.id}.svg`, `${record.id}: preview`);
     }
   });

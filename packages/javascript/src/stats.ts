@@ -96,7 +96,7 @@ export interface PresentationStats {
     language: ReferenceFact | null;
     slideSize: SlideSizeFact;
     template: boolean;
-    tags: string[];
+    keywords: string[];
     takeaways: number;
     declaredMinutes: number | null;
     design: { theme: ReferenceFact | null; colorScheme: ReferenceFact | null; fontScheme: ReferenceFact | null };
@@ -107,7 +107,7 @@ export interface PresentationStats {
   };
   people: {
     organizations: { id: string; name: string; role: string | null; hasLogo: boolean }[];
-    speakers: { id: string; name: string; title: string | null; organization: string | null; hasPhoto: boolean }[];
+    speakers: { id: string; name: string; role: string | null; organization: string | null; hasPhoto: boolean }[];
   };
   slides: {
     total: number;
@@ -474,7 +474,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
   const speakers = list(deck.speaker).filter(isRecord).map((entry) => {
     const hasPhoto = srcOf(entry.photo) !== undefined;
     if (hasPhoto) { useAsset(entry.photo); images.speakerPhotos++; }
-    return { id: str(entry.id) ?? '', name: str(entry.name) ?? '', title: str(entry.title), organization: str(entry.organization), hasPhoto };
+    return { id: str(entry.id) ?? '', name: str(entry.name) ?? '', role: str(entry.role), organization: str(entry.organization), hasPhoto };
   });
   designAssets(design, 'deck');
   for (const variable of Object.values(isRecord(deck.variables) ? deck.variables : {})) if (isRecord(variable) && variable.type === 'image') useAsset(variable.value);
@@ -488,7 +488,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
     language: reference(deck.language),
     slideSize: slideSize(deck, catalogs),
     template: deck.template === true,
-    tags: Array.isArray(deck.tags) ? deck.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+    keywords: Array.isArray(deck.keywords) ? deck.keywords.filter((keyword): keyword is string => typeof keyword === 'string') : [],
     takeaways: list(deck.takeaway).filter((entry) => typeof entry === 'string').length,
     declaredMinutes: typeof deck.duration === 'number' ? deck.duration : null,
     design: { theme: reference(design.theme), colorScheme: reference(design.colorScheme), fontScheme: reference(design.fontScheme) },

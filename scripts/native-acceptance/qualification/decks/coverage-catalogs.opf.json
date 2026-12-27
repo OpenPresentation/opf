@@ -31,7 +31,7 @@
             "min": 5,
             "max": 20
           },
-          "tags": [
+          "keywords": [
             "executive",
             "strategy",
             "consulting",
@@ -94,7 +94,7 @@
             "formal",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "governance",
             "oversight",
             "leadership"
@@ -122,7 +122,7 @@
             "authoritative",
             "persuasive"
           ],
-          "tags": [
+          "keywords": [
             "decision",
             "recommendation",
             "approval"
@@ -201,7 +201,7 @@
           "light2": "#EEF5F0",
           "summary": "Organic green palette for growth, health, and sustainability stories.",
           "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
-          "tags": [
+          "keywords": [
             "organic",
             "healthy",
             "sustainable",
@@ -225,7 +225,7 @@
           "light2": "#F0F0F0",
           "summary": "Cool blue-green palette tuned for professional business decks.",
           "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
-          "tags": [
+          "keywords": [
             "professional",
             "trustworthy",
             "calm",
@@ -262,7 +262,7 @@
         "metrics": {
           "name": "Metrics",
           "summary": "One to six headline numbers, with an optional note.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -308,7 +308,7 @@
         "harbor-metrics": {
           "name": "Harbor metrics",
           "summary": "One to six headline numbers, with an optional note.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -420,7 +420,7 @@
           "light2": "#EEF5F0",
           "summary": "Organic green palette for growth, health, and sustainability stories.",
           "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
-          "tags": [
+          "keywords": [
             "organic",
             "healthy",
             "sustainable",
@@ -455,7 +455,7 @@
             "min": 5,
             "max": 20
           },
-          "tags": [
+          "keywords": [
             "executive",
             "strategy",
             "consulting",
@@ -518,7 +518,7 @@
             "formal",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "governance",
             "oversight",
             "leadership"
@@ -546,7 +546,7 @@
             "authoritative",
             "persuasive"
           ],
-          "tags": [
+          "keywords": [
             "decision",
             "recommendation",
             "approval"

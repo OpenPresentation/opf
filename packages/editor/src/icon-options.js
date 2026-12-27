@@ -326,7 +326,7 @@ export function setSvgIcon(editor, path, svg, options = {}, meta = {}) {
 
 /**
  * A registered set is its record or a function that loads it (a module whose default export is the record also does). RR-63: a loader
- * is asked for the icons a call draws (`{ icons }`) and a search's keywords (`{ tags: true }`), and may resolve with only those: a
+ * is asked for the icons a call draws (`{ icons }`) and a search's keywords (`{ keywords: true }`), and may resolve with only those: a
  * record whose `names` lists every icon (the gallery's sets read one file per icon). The records a loader gave are kept, merged.
  */
 const recordOf = (module) => (isObject(module) && isObject(module.default) && !isObject(module.icons) ? module.default : module);
@@ -335,7 +335,7 @@ const loading = new WeakMap();
 /** Every icon name of a set record: its `names` when it was loaded one icon at a time. */
 const namesOf = (record) => (Array.isArray(record.names) ? record.names : Object.keys(record.icons));
 const merged = (previous, next) =>
-  !Array.isArray(next.names) || !isRecord(previous) ? next : { ...previous, ...next, icons: { ...previous.icons, ...next.icons }, ...(next.tags ?? previous.tags ? { tags: next.tags ?? previous.tags } : {}) };
+  !Array.isArray(next.names) || !isRecord(previous) ? next : { ...previous, ...next, icons: { ...previous.icons, ...next.icons }, ...(next.keywords ?? previous.keywords ? { keywords: next.keywords ?? previous.keywords } : {}) };
 
 /** The catalogs a call reads: an editor session's registered ones, `options.catalogs`, and the deck's embedded sets. */
 function sourceOf(source) {
@@ -370,7 +370,7 @@ export function listIconSets(source) {
 /**
  * Load the registered icon sets and prime core's own registry, so a deck that names a set draws it (`composeSlide`, the renderer and
  * the exporter read what `ensureIcons` loaded). Resolves with the records by id. `ids` limits it to some sets; an id nothing registers
- * is ignored. `request`: `icons` (the names to draw: a set loaded one icon at a time loads only these) and `tags` (the keywords a
+ * is ignored. `request`: `icons` (the names to draw: a set loaded one icon at a time loads only these) and `keywords` (the keywords a
  * search reads). Given an editor session (or `{ catalogs, presentation }`), it also loads every set icon the deck draws, so
  * `await loadIconSets(editor)` is all a headless host needs before `composeSlide`. A set that cannot be read is left out of the result;
  * `listIconSets` gives its `error`.
@@ -389,7 +389,7 @@ export async function loadIconSets(source, ids, request = {}) {
     if (isRecord(set)) return [id, set];
     if (typeof set !== "function") return [id, undefined];
     try {
-      const record = recordOf(await set({ icons: icons.length ? icons : [...(drawn.get(id) ?? [])], ...(request.tags ? { tags: true } : {}) }));
+      const record = recordOf(await set({ icons: icons.length ? icons : [...(drawn.get(id) ?? [])], ...(request.keywords ? { keywords: true } : {}) }));
       if (isRecord(record)) {
         loading.set(set, { record: merged(loading.get(set)?.record, record) });
         failures.delete(set);
@@ -412,16 +412,16 @@ const failures = new WeakMap();
 
 /**
  * Search the registered icon sets by name and keyword (the same ranking as the MCP's `search_icons`): every word of `query` must be in the
- * icon's name or tags; a whole name ranks first, then a word of the name, part of it, then a keyword, and the first registered set breaks
+ * icon's name or keywords; a whole name ranks first, then a word of the name, part of it, then a keyword, and the first registered set breaks
  * ties. An empty query lists the sets' icons by name. `options`: `set` (only this set), `limit` (default 40), `offset` (default 0).
- * Loads the sets it reads. Resolves with `{ query, total, returned, icons: [{ icon, set, name, tags }], sets }`, plus `unavailable:
+ * Loads the sets it reads. Resolves with `{ query, total, returned, icons: [{ icon, set, name, keywords }], sets }`, plus `unavailable:
  * [{ set, message }]` for sets that could not be read; when none could, it rejects (`icon-sets-unavailable`) with their reasons.
  */
 export async function searchIcons(source, query = "", options = {}) {
   const available = listIconSets(source).map((entry) => entry.id);
   if (options.set !== undefined && !available.includes(options.set)) throw fail("unknown-icon-set", `No icon set ${options.set} is registered${available.length ? ` (sets: ${available.join(", ")})` : ""}.`, { set: options.set });
   const ids = options.set === undefined ? available : [options.set];
-  const loaded = await loadIconSets(source, ids, { tags: true });
+  const loaded = await loadIconSets(source, ids, { keywords: true });
   const unavailable = listIconSets(source).filter((entry) => ids.includes(entry.id) && !loaded.has(entry.id)).map((entry) => ({ set: entry.id, message: entry.error ?? `The icon set ${entry.id} could not be loaded.` }));
   if (ids.length && !loaded.size) throw fail("icon-sets-unavailable", `The icon sets could not be loaded: ${[...new Set(unavailable.map((entry) => entry.message))].join(" ")}`, { unavailable });
   const words = String(query).toLowerCase().split(/[\s,]+/).filter(Boolean);
@@ -431,12 +431,12 @@ export async function searchIcons(source, query = "", options = {}) {
     const formerNames = new Map(); // a search for an icon's former name finds it
     for (const [former, current] of Object.entries(record.renamed ?? {})) formerNames.set(current, [...(formerNames.get(current) ?? []), former]);
     for (const name of namesOf(record)) {
-      const tags = [...(record.tags?.[name] ?? [])];
+      const keywords = [...(record.keywords?.[name] ?? [])];
       const former = formerNames.get(name) ?? [];
-      const hay = [name, ...tags, ...former].join(" ").toLowerCase();
+      const hay = [name, ...keywords, ...former].join(" ").toLowerCase();
       if (!words.every((word) => hay.includes(word))) continue;
       const score = words.reduce((sum, word) => sum + (name === word ? 8 : name.split("-").includes(word) ? 4 : name.includes(word) ? 2 : former.includes(word) ? 3 : 1), 0) - name.length / 100 + bonus;
-      found.push({ score, icon: { icon: `${id}:${name}`, set: id, name, tags } });
+      found.push({ score, icon: { icon: `${id}:${name}`, set: id, name, keywords } });
     }
   }
   found.sort((a, b) => b.score - a.score || a.icon.icon.localeCompare(b.icon.icon));

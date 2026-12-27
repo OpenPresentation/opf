@@ -359,7 +359,7 @@ Everything above, together — intent metadata, a catalog-backed narrative with 
     "domain": "acme.com",
     "socials": { "linkedin": "acme" }
   },
-  "speaker": { "id": "alice", "name": "Alice Chen", "title": "VP Operations", "organization": "acme" },
+  "speaker": { "id": "alice", "name": "Alice Chen", "role": "VP Operations", "organization": "acme" },
   "design": {
     "theme": "studio",
     "colorScheme": "forest-green",

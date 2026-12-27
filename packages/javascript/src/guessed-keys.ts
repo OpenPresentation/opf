@@ -77,6 +77,9 @@ function renameRepair(owner: Record<string, unknown>, at: readonly string[], key
   return { help, fixes: fits && !Object.hasOwn(owner, target) ? fix(`rename-to:${target}`, `Rename to ${target}`, [move(at, key, target)]) : [] };
 }
 
+const arrangeRepair = (owner: Record<string, unknown>, at: readonly string[]): GuessedKeyRepair =>
+  renameRepair(owner, at, "arrange", "composition", `Write "composition" for how blocks are arranged: "composition": { "mode": "grid", "columns": 2 }.`, isRecord(owner.arrange));
+
 /** A metric's fields written on its block: `{ "type": "metric", "value": 42, "label": "Orders" }`. */
 function metricRepair(block: Record<string, unknown>, at: readonly string[]): GuessedKeyRepair | undefined {
   const loose = METRIC_KEYS.filter((name) => Object.hasOwn(block, name));
@@ -111,14 +114,24 @@ export function guessedKeyRepair(finding: Finding, document: unknown): GuessedKe
   if (validation.keyword !== "additionalProperties" || segments.length === 0) return undefined;
   const at = segments.slice(0, -1), key = segments.at(-1)!, owner = readAt(document, at);
   if (!isRecord(owner) || !Object.hasOwn(owner, key)) return undefined;
-  if (at.length === 0) return DECK_DESIGN_KEYS.has(key) ? designRepair(owner, at, key) : undefined;
+  if (at.length === 0) {
+    if (key === "title") return renameRepair(owner, at, key, "name", `Write the deck's own title as "name"; "title" belongs to a slide.`, typeof owner[key] === "string");
+    if (key === "sources") return renameRepair(owner, at, key, "references", `List what the texts cite in "references"; where a chart's data comes from is "datasources".`, Array.isArray(owner[key]));
+    if (key === "tag") return renameRepair(owner, at, key, "keywords", `Write the deck's search words as "keywords", a list; "tag" is the words over a slide's title.`, Array.isArray(owner[key]));
+    return DECK_DESIGN_KEYS.has(key) ? designRepair(owner, at, key) : undefined;
+  }
   if (at.length === 2 && at[0] === "slides") {
     if (LIST_KEYS.has(key)) return renameRepair(owner, at, key, "items", `Write "items" for a list on a slide: "items": ["First point", "Second point"].`, Array.isArray(owner[key]));
     if (NOTES_KEYS.has(key)) return renameRepair(owner, at, key, "notes", `Write "notes" for a slide's speaker notes.`, typeof owner[key] === "string");
     if (SLIDE_DESIGN_KEYS.has(key)) return designRepair(owner, at, key);
+    if (key === "arrange") return arrangeRepair(owner, at);
+    if (key === "step") return renameRepair(owner, at, key, "beat", `Write "beat" for the part of the narrative a slide tells.`, typeof owner[key] === "string");
     return CONTENT_KEYS.has(key) ? contentRepair(owner, at, key) : undefined;
   }
   if (!isBlock(at)) return undefined;
   if (LIST_KEYS.has(key)) return renameRepair(owner, at, key, "items", `Write "items" for a block's list: "items": ["First point", "Second point"].`, Array.isArray(owner[key]));
+  if (key === "arrange") return arrangeRepair(owner, at);
+  // Only a block of the slide itself goes in a region; a block inside a group takes its place there.
+  if (key === "position" && at.length === 4) return renameRepair(owner, at, key, "region", `Write "region" for where a block goes on the slide: a cell such as "end" or "top:start", or a region of the slide's layout.`, typeof owner[key] === "string");
   return METRIC_KEYS.includes(key) ? metricRepair(owner, at) : undefined;
 }

@@ -1,7 +1,7 @@
 ---
 name: Kitchen sink
 language: en-US
-tags:
+keywords:
   - alpha
   - beta
 variables:

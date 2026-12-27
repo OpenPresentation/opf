@@ -102,7 +102,7 @@ export const jsonPaste = [
   ['J-PST-001', 'R-PASTE', 'single-line paste at a caret', 'json', PASTE_AT, [P('{"title": "b"}')], { deck: { '/slides/1/title': 'b' } }],
   ['J-PST-002', 'R-PASTE', 'a multi-line object ending in a lone } is inserted (F19)', 'json', PASTE_AT, [P('{\n"title": "b"\n}')], { deck: { '/slides/1/title': 'b' }, has: '{\n"title": "b"\n}' }],
   ['J-PST-002b', 'R-PASTE', 'the same object already at its indent', 'json', PASTE_AT, [P('{\n      "title": "b"\n    }')], { deck: { '/slides/1/title': 'b' } }],
-  ['J-PST-003', 'R-PASTE', 'a multi-line array ending in a lone ]', 'json', '{\n  "tags": |\n}', [P('[\n"a",\n"b"\n]')], { has: '"tags": [\n"a",\n"b"\n]' }],
+  ['J-PST-003', 'R-PASTE', 'a multi-line array ending in a lone ]', 'json', '{\n  "keywords": |\n}', [P('[\n"a",\n"b"\n]')], { has: '"keywords": [\n"a",\n"b"\n]' }],
   ['J-PST-004', 'R-PASTE', 'text is inserted as written (VS Code: editor.autoIndentOnPaste is off)', 'json', PASTE_AT, [P('{\n  "title": "b"\n}')], { text: '{\n  "slides": [\n    {\n      "title": "a"\n    },\n    {\n  "title": "b"\n}|\n  ]\n}' }],
   ['J-PST-005', 'R-PASTE', 'paste over a selection replaces it', 'json', '{\n  "name": "⟦x⟧"\n}', [P('Q3')], { text: '{\n  "name": "Q3|"\n}' }],
   ['J-PST-006', 'R-PASTE', 'a CRLF clipboard keeps the text and one editor line per line', 'json', '{\n  "a": 1,\n  |\n}', [P('"b": 2\r\n')], { has: '"b": 2' }],

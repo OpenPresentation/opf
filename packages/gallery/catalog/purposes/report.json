@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["qbr", "business-review", "status-update", "survey-analysis"],
   "recommendedTones": ["formal", "technical"],
-  "tags": ["performance", "progress", "findings"]
+  "keywords": ["performance", "progress", "findings"]
 }

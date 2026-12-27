@@ -9,6 +9,6 @@
   "handlePrefix": "",
   "handleExample": "alice.bsky.social",
   "brandColor": "#1185FE",
-  "tags": ["microblog", "decentralized", "atproto"]
+  "keywords": ["microblog", "decentralized", "atproto"]
 }
 

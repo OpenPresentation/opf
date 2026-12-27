@@ -3,7 +3,7 @@
   "id": "venn",
   "name": "Venn",
   "summary": "One to seven overlapping sets, with one short label per set.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

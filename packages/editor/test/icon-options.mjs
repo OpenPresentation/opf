@@ -47,7 +47,7 @@ assert.deepEqual(readIcon(presentation, 'slides.0.blocks.0.items.0'), { target: 
 assert.equal(readIcon(presentation, 'slides.0.blocks.0.items.2').nested, true);
 assert.equal(readIcon(presentation, 'slides.0.blocks.2').scalar, true, 'a bare metric value');
 
-// --- sets, searched by name and tags; the editor bundles none
+// --- sets, searched by name and keywords; the editor bundles none
 {
   const bare = createEditorSession(deck());
   assert.deepEqual(listIconSets(bare), []);
@@ -64,7 +64,7 @@ assert.deepEqual(before.map((entry) => [entry.id, entry.loaded]), [['lucide', fa
 const found = await searchIcons(editor, 'truck');
 assert.ok(found.total > 0 && found.icons.some((entry) => entry.icon === 'lucide:truck'));
 assert.equal(found.icons[0].icon, 'lucide:truck', 'the whole name first, the first registered set breaking ties');
-assert.deepEqual(Object.keys(found.icons[0]).sort(), ['icon', 'name', 'set', 'tags']);
+assert.deepEqual(Object.keys(found.icons[0]).sort(), ['icon', 'keywords', 'name', 'set']);
 assert.ok(found.sets.every((entry) => entry.license && entry.icons > 100));
 assert.deepEqual(listIconSets(editor).map((entry) => entry.loaded), before.map(() => true));
 const tabler = await searchIcons(editor, 'truck', { set: 'tabler', limit: 3 });

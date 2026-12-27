@@ -473,7 +473,7 @@ const variableInvalidValue: RuleText = (finding) => {
   };
 };
 
-const BUILTINS = ["deck.name", "deck.description", "deck.author", "deck.slideCount", "slide.number", "slide.section", "speakers", "speaker.name", "speaker.title", "speaker.email", "speaker.phone", "speaker.bio", "speaker.photo", "organization.name", "organization.legalName", "organization.tagline", "organization.domain", "organization.email", "organization.phone"];
+const BUILTINS = ["deck.name", "deck.description", "deck.author", "deck.slideCount", "slide.number", "slide.section", "speakers", "speaker.name", "speaker.role", "speaker.email", "speaker.phone", "speaker.bio", "speaker.photo", "organization.name", "organization.legalName", "organization.tagline", "organization.domain", "organization.email", "organization.phone"];
 
 const variableUnknownBuiltin: RuleText = (finding) => {
   const id = text(params(finding).id) ?? match(finding.message, /^'(.+?)' is not a built-in variable/)?.[1];

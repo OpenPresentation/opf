@@ -3,7 +3,7 @@
   "id": "team",
   "name": "Team",
   "summary": "People: photo, name and role cards.",
-  "tags": [
+  "keywords": [
     "Mixed"
   ],
   "design": {

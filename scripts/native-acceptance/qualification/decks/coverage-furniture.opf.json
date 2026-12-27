@@ -72,7 +72,7 @@
   "speaker": {
     "id": "ana",
     "name": "Ana Ribeiro",
-    "title": "Head of Operations",
+    "role": "Head of Operations",
     "organization": "harbor",
     "socials": {
       "github": "harbor-labs",

@@ -185,7 +185,7 @@ The gallery's sets are code only. Their data is plain static files in the galler
 | `<set>.json` | The index: the set's name, license, copyright, license text, version, viewBox, style and every icon name | Lucide 44 KB (12 KB), Tabler 90 KB (23 KB), each Phosphor set 24 KB (8 KB), Material Symbols 72 KB (22 KB), Health Icons 21 KB (8 KB) |
 | `<set>/<name>.json` | One icon's path data | about 150 bytes in Lucide and Tabler, 400 bytes in Phosphor and Material Symbols, 2 KB in Health Icons (at most 12 KB) |
 | `<set>.icons.json` | The whole set: the index and every icon's path data | Lucide 378 KB (103 KB), Tabler 1.1 MB (260 KB), Phosphor 662 KB (196 KB), Phosphor fill 583 KB (168 KB), Material Symbols 1.8 MB (620 KB), its fill set 1.5 MB (513 KB), Health Icons 1.6 MB (489 KB), its fill set 1.2 MB (352 KB) |
-| `<set>.tags.json` | Every icon's search keywords, read only by a search | Lucide 372 KB (62 KB), Tabler 697 KB (122 KB), each Phosphor set 139 KB (25 KB), each Health Icons set 72 KB (18 KB), Material Symbols none |
+| `<set>.keywords.json` | Every icon's search keywords, read only by a search | Lucide 372 KB (62 KB), Tabler 697 KB (122 KB), each Phosphor set 139 KB (25 KB), each Health Icons set 72 KB (18 KB), Material Symbols none |
 
 `<set>` is `lucide`, `tabler`, `phosphor`, `phosphor-fill`, `material-symbols`, `material-symbols-fill`, `health-icons` or `health-icons-fill`. The sizes of Material Symbols and Health Icons are for each of their two sets unless the row names both.
 

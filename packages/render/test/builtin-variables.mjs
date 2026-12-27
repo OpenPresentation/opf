@@ -7,10 +7,10 @@ import { resolvePresentation, OPFRenderError, toSvg } from '../dist/index.js';
 const logo = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>';
 const deck = () => ({
   name: 'Q4 Review',
-  speaker: [{id: 'ada', name: 'Ada Lovelace', title: 'CTO'}, {id: 'grace', name: 'Grace Hopper'}],
+  speaker: [{id: 'ada', name: 'Ada Lovelace', role: 'CTO'}, {id: 'grace', name: 'Grace Hopper'}],
   organization: {id: 'acme', name: 'Acme Corp', tagline: 'Build the future', logo},
-  design: {footer: {start: {text: '{{organization.name}}\n{{speaker.name}}, {{speaker.title}}'}, end: {text: '{{organization.tagline}}'}}},
-  slides: [{id: 'cover', title: '{{deck.name}}', subtitle: '{{speaker.name}}, {{speaker.title}} · {{organization.name}}', image: 'var:organization.logo'}]
+  design: {footer: {start: {text: '{{organization.name}}\n{{speaker.name}}, {{speaker.role}}'}, end: {text: '{{organization.tagline}}'}}},
+  slides: [{id: 'cover', title: '{{deck.name}}', subtitle: '{{speaker.name}}, {{speaker.role}} · {{organization.name}}', image: 'var:organization.logo'}]
 });
 const text = (svg, value) => svg.includes(`>${value}<`);
 

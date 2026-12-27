@@ -169,7 +169,7 @@
         "two-column": {
           "name": "Two columns",
           "summary": "Two independent columns of any content.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {

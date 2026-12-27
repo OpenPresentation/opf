@@ -3,7 +3,7 @@
   "id": "agenda-beside",
   "name": "Agenda beside",
   "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

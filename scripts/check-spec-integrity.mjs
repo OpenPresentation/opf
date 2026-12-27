@@ -78,12 +78,12 @@ const KNOWN_DEF_DIFFERENCES = {
   Purpose: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
   Tone: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
   ColorScheme: {
-    schemaOnlyProps: ["name", "summary", "description", "tags", "preview"],
+    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview"],
     defOnlyProps: ["primary", "secondary", "accent", "background", "surface", "text", "textSecondary", "custom"],
     schemaOnlyRequired: ["id", "name"],
   },
   FontScheme: {
-    schemaOnlyProps: ["name", "summary", "description", "tags", "preview", "languages", "textSample"],
+    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "languages", "textSample"],
     defOnlyProps: ["heading", "body", "accent"],
     schemaOnlyRequired: ["id", "name", "major", "minor"],
   },

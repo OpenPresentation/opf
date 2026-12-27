@@ -9,6 +9,6 @@
   "handlePrefix": "@",
   "handleExample": "@alice@hachyderm.io",
   "brandColor": "#6364FF",
-  "tags": ["microblog", "decentralized", "fediverse"]
+  "keywords": ["microblog", "decentralized", "fediverse"]
 }
 

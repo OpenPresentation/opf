@@ -3,7 +3,7 @@
   "kind": "themes",
   "version": "1",
   "description": "Catalog of themes available in the openpresentation.org catalog. Each entry is a lightweight summary; full theme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "dc24c8d8d9570eaf24221d95192a01999f157d013a055f99466d28cebe632cfa",
+  "contentSha256": "2073af334b3580785e933c2f05a07a02b26307f2d2c35d88427f8f60ff45278a",
   "records": [
     {
       "id": "studio",

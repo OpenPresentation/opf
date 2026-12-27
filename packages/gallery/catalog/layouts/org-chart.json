@@ -3,7 +3,7 @@
   "id": "org-chart",
   "name": "Organization chart",
   "summary": "A single-root team structure, with reporting lines and child depths.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

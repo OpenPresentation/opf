@@ -212,7 +212,7 @@ value to `design.variant`. There is no separate dark theme: the `dark` theme of 
 ## Contributing a layout
 
 1. Write the record in `catalog/layouts/<id>.json` (`$schema` `https://openpresentation.org/schema/opf-layout/v2`,
-   `id`, `name`, `summary`, `tags` with its group, `direction`, `regions` and any `design`; see [The record](#the-record)) and add its
+   `id`, `name`, `summary`, `keywords` with its group, `direction`, `regions` and any `design`; see [The record](#the-record)) and add its
    entry (`id`, `name`, `summary`, `group`, `file`) to `catalog/layouts/index.json` in picker order. A new layout gets a
    new id; an existing id never changes meaning.
 2. `pnpm rehash` (the index and manifest hashes), write the layout's sample slide in `scripts/editorial-previews.mjs`, then `pnpm previews` (its two SVG previews).

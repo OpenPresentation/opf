@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["project-proposal", "capacity-planning", "strategic-advisory"],
   "recommendedTones": ["authoritative", "technical"],
-  "tags": ["roadmap", "execution", "planning"]
+  "keywords": ["roadmap", "execution", "planning"]
 }

@@ -34,7 +34,7 @@
 // elsewhere; content that document provenance restored is never pinned.
 
 import {anchorY, composeLayoutAreas, composeSlide, HEADING_AREAS, isLayoutTemplate, layoutTemplate, layoutType, bindRegions, regionAccepts, renamedLayout, renamedLayoutTitlePosition} from '@openpresentation/opf/composition';
-import {validateCatalogRecord, catalogRecords, resolveReference} from '@openpresentation/opf';
+import {validateCatalogRecord, catalogRecords, renameRecordKeys, resolveReference} from '@openpresentation/opf';
 import {gallery} from '@openpresentation/gallery';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 
@@ -142,9 +142,16 @@ function canonical(value) {
   if (value !== null && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}`;
   return JSON.stringify(value);
 }
+// OPF 0.39 renamed a record's search words `tags` to `keywords`: they are hashed under the old name, so the same record has the same hash
+// in a file written before the rename and in one written after it.
+const hashed = record => {
+  if (record === null || typeof record !== 'object' || Array.isArray(record) || record.keywords === undefined || record.tags !== undefined) return record;
+  const {keywords, ...rest} = record;
+  return {...rest, tags: keywords};
+};
 export function recordHash(record) {
   let hash = 0xcbf29ce484222325n;
-  for (const byte of enc.encode(canonical(record))) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+  for (const byte of enc.encode(canonical(hashed(record)))) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
   return hash.toString(16).padStart(16, '0');
 }
 
@@ -585,11 +592,13 @@ export function applyTemplateLayouts(imported, slides, recordOf, report = () => 
   for (const tag of layoutTags) {
     if (!tag?.record || !usable(tag) || recordHash(tag.record) !== tag.hash) continue;
     if (imported.catalogs?.[tag.group]?.layouts?.[tag.id] !== undefined) continue;
-    if (!isTemplate(tag.record)) continue;
+    // The hash is of the record as stored; a record of an earlier release takes its current key names here.
+    const record = renameRecordKeys(tag.record);
+    if (!isTemplate(record)) continue;
     let valid = false;
-    try { valid = validateCatalogRecord('layouts', {$schema: 'https://openpresentation.org/schema/opf-layout/v2', id: tag.id, ...tag.record}).valid; } catch { valid = false; }
+    try { valid = validateCatalogRecord('layouts', {$schema: 'https://openpresentation.org/schema/opf-layout/v2', id: tag.id, ...record}).valid; } catch { valid = false; }
     if (!valid) { report({code: 'invalid-layout-provenance', path: `catalogs.${tag.group}.layouts.${tag.id}`, message: `The layout record stored with the PowerPoint layout of ${tag.reference} does not validate; it was not restored.`}); continue; }
-    imported.catalogs = {...imported.catalogs, [tag.group]: {...(tag.source ? {source: tag.source} : {}), ...imported.catalogs?.[tag.group], layouts: {...imported.catalogs?.[tag.group]?.layouts, [tag.id]: structuredClone(tag.record)}}};
+    imported.catalogs = {...imported.catalogs, [tag.group]: {...(tag.source ? {source: tag.source} : {}), ...imported.catalogs?.[tag.group], layouts: {...imported.catalogs?.[tag.group]?.layouts, [tag.id]: structuredClone(record)}}};
   }
   for (const [index, entry] of slides.entries()) {
     const slide = imported.slides[index], tag = entry?.tag;

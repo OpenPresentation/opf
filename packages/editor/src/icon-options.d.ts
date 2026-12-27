@@ -126,13 +126,13 @@ export interface IconSetInfo {
 export declare function listIconSets(source: IconSetSource): IconSetInfo[];
 /**
  * Load the registered sets and prime core's registry so the deck draws them: `request.icons` the names to draw (a set loaded one icon at a time
- * reads only these), `request.tags` the search keywords. Given a session (or a `presentation`) and no `request.icons`, it loads the icons the
+ * reads only these), `request.keywords` the search keywords. Given a session (or a `presentation`) and no `request.icons`, it loads the icons the
  * deck draws: `await loadIconSets(editor)` before `composeSlide`. Resolves with the records by id; a set that could not be read is left out
  * (`listIconSets` gives its `error`).
  */
-export declare function loadIconSets(source: IconSetSource, ids?: readonly string[], request?: { icons?: readonly string[]; tags?: boolean }): Promise<Map<string, IconSetRecord>>;
+export declare function loadIconSets(source: IconSetSource, ids?: readonly string[], request?: { icons?: readonly string[]; keywords?: boolean }): Promise<Map<string, IconSetRecord>>;
 
-export interface IconSearchResult { icon: string; set: string; name: string; tags: string[] }
+export interface IconSearchResult { icon: string; set: string; name: string; keywords: string[] }
 export interface IconSearch {
   query: string;
   total: number;

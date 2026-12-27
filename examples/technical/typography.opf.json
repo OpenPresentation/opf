@@ -60,7 +60,7 @@
           "type": "sans-serif",
           "summary": "An elegant, light-looking sans heading over a humanist sans body.",
           "description": "Raleway headings have a thin, tall, formal look, and Source Sans 3 keeps body text dense and plain.",
-          "tags": [
+          "keywords": [
             "latin",
             "sans-heading",
             "sans-body",
