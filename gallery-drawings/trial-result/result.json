@@ -1,0 +1,117 @@
+[
+    {
+        "id":  "g01-now",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g02-solid-user",
+        "top":  7,
+        "note":  ""
+    },
+    {
+        "id":  "g03-solid-box",
+        "top":  7,
+        "note":  ""
+    },
+    {
+        "id":  "g04-clear-box",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g05-circle-clear-box",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g06-circle-clear-user",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g07-circle-solid",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g08-square-clear",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g09-square-solid",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g10-linear-solid",
+        "top":  7,
+        "note":  ""
+    },
+    {
+        "id":  "g11-linear-clear",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g12-rings",
+        "top":  39,
+        "note":  ""
+    },
+    {
+        "id":  "g13-two-linear",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g14-three-stops-clear",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "g15-circle-solid-center-only",
+        "top":  8,
+        "note":  ""
+    },
+    {
+        "id":  "l01-now",
+        "top":  6,
+        "note":  ""
+    },
+    {
+        "id":  "l02-stroke-opacity",
+        "top":  6,
+        "note":  ""
+    },
+    {
+        "id":  "l03-solid",
+        "top":  6,
+        "note":  ""
+    },
+    {
+        "id":  "l04-wide",
+        "top":  6,
+        "note":  ""
+    },
+    {
+        "id":  "l05-wide-clear",
+        "top":  6,
+        "note":  ""
+    },
+    {
+        "id":  "l06-wide-stroke-opacity",
+        "top":  6,
+        "note":  ""
+    },
+    {
+        "id":  "l07-group-opacity",
+        "top":  1,
+        "note":  ""
+    },
+    {
+        "id":  "l08-group-stroke-opacity",
+        "top":  1,
+        "note":  ""
+    }
+]
