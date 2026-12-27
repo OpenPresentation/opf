@@ -84,7 +84,8 @@ Short paragraphs without icons draw as tiles (LH-162, see [Dynamic composition](
   finds names by keyword (and by a former name: see below); never guess one.
   **Renamed icons.** A set renames icons between versions. OPF has one name for each icon, so an old name does not draw; the set lists its former names (`renamed`, from the aliases the pinned `lucide-static` and `@phosphor-icons/core` ship; Tabler's package ships none), so `opf/icon-unknown` for one says it was renamed and gives the new name with a fix, and `search_icons` finds the icon by it.
 - **a bare name**, an icon of the deck's own `icons` map: an author's or an LLM's SVG, written once and named anywhere in the deck.
-- **an SVG source**: `asset:<id>`, `./icon.svg`, an HTTPS URL or a `data:image/svg+xml` URI, as pictures accept. A file is read by
+- **an SVG source**: `asset:<id>`, a file path (`./icon.svg`, `icons/truck.svg`, `/srv/icon.svg`), an HTTPS URL, a `data:image/svg+xml` URI or an SVG picture
+  of a registered [picture library](pictures.md) (`circle-flags:jp`), as pictures accept. A file is read by
   the host (the CLI and the Node file API read it from the asset directory); nothing is fetched by core.
 
 ```json

@@ -5,7 +5,7 @@
 // `--list-rules` lists what it can report.
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, type ValidationRuleInfo, ensureIcons, findValidationRule, parseInstant, validationCategories, validationRules } from "@openpresentation/opf";
+import { type Finding, type FindingSeverity, type ValidateOptions, type ValidationReport, type ValidationRuleInfo, ensureIcons, expandPictures, findValidationRule, parseInstant, validationCategories, validationRules } from "@openpresentation/opf";
 import { type CommandSpec, oneOf, parseArgs, printHelp } from "./args.js";
 import { Reporter, assetRoot, iconSourceReader, localAssetProblems, measuringFonts, missingFontPackages, readDeckReport } from "@openpresentation/opf/internal/engine";
 import { FONT_PACKAGE_RULE, fontPackageFinding } from "./font-packages.js";
@@ -254,6 +254,8 @@ export async function run(args: string[], host: Host): Promise<void> {
 					iconRoot = undefined; // reported by the asset check below
 				}
 				await ensureIcons(read, { catalogs: settings.catalogs, ...(iconRoot ? { readSource: iconSourceReader(iconRoot) } : {}) });
+				const pictureReporter = new Reporter();
+				pictureReporter.missingPictures((await expandPictures(read, { catalogs: settings.catalogs })).missing);
 				const fontReporter = new Reporter();
 				const measuring = measures(settings.only) ? await measuringFonts(read, { reporter: fontReporter, flags: true, catalogs: settings.catalogs, reportInvalidDocument: true }) : undefined;
 				let checked: ReturnType<typeof checkText>;
@@ -271,6 +273,7 @@ export async function run(args: string[], host: Host): Promise<void> {
 				// the install command, not an internal error. The layout rules then ran on core's estimate, never on another face.
 				const fontPackages = missingFontPackages(measuring?.estimated);
 				if (fontPackages && !only.length && !ignore.includes(FONT_PACKAGE_RULE)) fontFindings.push(fontPackageFinding(fontPackages));
+				if (!only.length) fontFindings.push(...pictureReporter.findings.filter((finding) => !ignore.includes(finding.ruleId)));
 				if (fontFindings.length) {
 					const findings = [...report.findings, ...fontFindings];
 					report = { ...report, findings, counts: countsOf(findings) };

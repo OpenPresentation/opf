@@ -13,6 +13,7 @@
 // 24 x 24 viewBox, which the preview draws as SVG paths and the PPTX export as a native custom geometry. An SVG that is not one
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
 import { applyHslTransforms, colorContrast, hexSaturation, normalizeHexColor, readableSchemeColor, softTint, type ResolvedColorRoles } from './color.js';
+import { ICON_SOURCE } from './image-source.js';
 import { gridCells } from './grid-cells.js';
 import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 
@@ -24,7 +25,6 @@ export const ICON_SVG_LIMIT = 200_000;
 export const ICON_SET_PATTERN = /^[a-z][a-z0-9-]*$/, ICON_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** Set ids the schema reserves: `var:` is a variable (an organization logo) and `asset:` an SVG source, never a set. */
 const RESERVED_ICON_SETS: ReadonlySet<string> = new Set(['var', 'asset']);
-const SOURCE_PATTERN = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 /** FR-16: an organization logo reference (`var:organization.logo.icon`, `var:organization.beta.logo`), which a slide's heading mark accepts. */
 const LOGO_PATTERN = /^var:organization(?:\.[A-Za-z0-9_-]+)?\.logo(?:\.(?:full|stacked|icon|wordmark))?$/;
 /** A raster file or data URI: an icon draws SVG only. */
@@ -45,7 +45,7 @@ export function iconName(value: unknown): unknown {
 export function parseIconReference(value: unknown): IconReference | undefined {
   if (typeof value !== 'string') return undefined;
   const text = value.trim();
-  if (SOURCE_PATTERN.test(text)) return { kind: 'source', src: text };
+  if (ICON_SOURCE.test(text)) return { kind: 'source', src: text };
   if (LOGO_PATTERN.test(text)) return { kind: 'logo', name: text };
   const colon = text.indexOf(':');
   if (colon > 0) {
@@ -781,7 +781,9 @@ export async function ensureIcons(document: unknown, options: IconOptions & { re
 
 /** The finding an icon value gets in validation, or undefined when it resolves (or waits on a load the host has not made). */
 export function iconIssue(document: unknown, value: unknown, options: IconOptions = {}): Extract<IconResolution, { ok: false }> | undefined {
-  const resolution = resolveIcon(document, value, options);
+  const resolution = resolveIcon(document, value, options), named = parseIconReference(value);
+  // A picture of a registered library: expandPictures resolves it, and reports a name the library has not.
+  if (!resolution.ok && named?.kind === 'set' && !registeredSources(options.catalogs).has(named.set) && (options.catalogs ?? []).some(catalog => isRec(catalog) && isRec(catalog.pictureLibraries) && Object.hasOwn(catalog.pictureLibraries, named.set))) return undefined;
   if (!resolution.ok && resolution.code === 'icon-unknown' && parseIconReference(value)?.kind === 'logo') return undefined;
   return resolution.ok || resolution.code === 'icon-unloaded' ? undefined : resolution;
 }

@@ -14,7 +14,7 @@ export const IMAGE_BACKGROUND_FITS = Object.freeze(["cover", "contain", "stretch
 /** LH-158: where a cover's or section's heading group goes on a picture background (the schema's `textPlacement`). */
 export const TEXT_PLACEMENTS = Object.freeze(["top-start", "top-center", "middle-start", "middle-center", "bottom-start", "bottom-center", "panel"]);
 /** Image sources the background string shorthand accepts (the schema's ImageSource). */
-export const IMAGE_SOURCE = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
+export const IMAGE_SOURCE = /^(?:asset:|https:\/\/|data:|\.{1,2}\/|\/(?!\/)|file:|[A-Za-z]:[\\/]|(?!(?:var|slide|pkg|blob|http):)[a-z][a-z0-9-]+:[a-z0-9][a-z0-9-]*$|(?!\/\/)[^:#]+\.[A-Za-z0-9]{2,5}$)/;
 /** Scheme slots, roles and named colors a ColorRef may name (the schema's ColorRef enum), besides hex colors and `var:<id>`. */
 export const COLOR_NAMES = Object.freeze([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
@@ -94,7 +94,7 @@ export function normalizeBackground(spec) {
     case "image": {
       if (typeof spec.src !== "string" || !spec.src.trim()) throw fail("invalid-background", "An image background needs an image: choose a file or enter a source.", { spec });
       const src = spec.src.trim();
-      if (!IMAGE_SOURCE.test(src)) throw fail("invalid-background", "An image source starts with asset:, https://, data:, ./ or ../.", { spec });
+      if (!IMAGE_SOURCE.test(src)) throw fail("invalid-background", "An image source is an asset: reference, an https:// address, a data URI, a file path or a library picture (opf-backgrounds:dune).", { spec });
       const fit = spec.fit === "" || spec.fit === null ? undefined : spec.fit;
       if (fit !== undefined && !IMAGE_BACKGROUND_FITS.includes(fit)) throw fail("invalid-background", `Image fit is one of ${IMAGE_BACKGROUND_FITS.join(", ")}.`, { spec });
       const alt = typeof spec.alt === "string" && spec.alt.trim() ? spec.alt.trim() : undefined;

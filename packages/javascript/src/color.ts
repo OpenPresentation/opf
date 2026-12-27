@@ -1,3 +1,4 @@
+import { IMAGE_SOURCE } from './image-source.js';
 import { ENGINE_DEFAULT_COLOR_SCHEME } from './engine-vocabularies.js';
 import { mergeCardLine } from './design-hints.js';
 import { legible, luminance as relativeLuminance } from './legible-color.js';
@@ -406,8 +407,6 @@ export function layoutVariantKind(layout: unknown): 'surface' | 'brand' | 'varia
 }
 
 const isSetBackground = (value: unknown): boolean => value !== undefined && value !== null && value !== false;
-/** The image sources a background string shorthand can be (composition's IMAGE_SOURCE). */
-const IMAGE_SOURCE_SHORTHAND = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 
 /**
  * LH-103: whether a background definition is fixed, so a gallery layout's variant never replaces it: a hex color (shorthand or a solid's
@@ -418,7 +417,7 @@ const IMAGE_SOURCE_SHORTHAND = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
  */
 export function isFixedBackground(definition: unknown): boolean {
   if (!isSetBackground(definition)) return false;
-  if (typeof definition === 'string') return normalizeHexColor(definition) !== undefined || IMAGE_SOURCE_SHORTHAND.test(definition);
+  if (typeof definition === 'string') return normalizeHexColor(definition) !== undefined || IMAGE_SOURCE.test(definition);
   if (typeof definition !== 'object') return false;
   const background = definition as { type?: unknown; color?: unknown };
   if (background.type === 'solid') return normalizeHexColor(background.color) !== undefined || (typeof background.color === 'string' && background.color.trim().startsWith('var:'));

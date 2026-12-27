@@ -4,6 +4,7 @@ import { embedValue } from './embed.js';
 import { catalogKinds, checkCatalogsOption, type CatalogOptions } from './catalog-refs.js';
 import { imageBackground, resolveCanvasDimensions, resolveFontFamilies } from './composition.js';
 import { resolveDesignRecords } from './design-records.js';
+import { parsePictureName, picturePlaces } from './pictures.js';
 import { LOGO_SHAPES } from './logos.js';
 import { isRecord, visitContentPayloads } from './content-walk.js';
 import { cellBlocks } from './grid-cells.js';
@@ -347,10 +348,6 @@ export function remoteAssetSources(presentation: unknown): string[] {
   return drawnSources(presentation, 'remote');
 }
 
-/** What a key of a deck holds that is not drawn as a picture: data, records other keys name, and a chart's or table's cells. */
-const NOT_PICTURES: ReadonlySet<string> = new Set(['assets', 'icons', 'catalogs', 'datasets', 'datasources', 'extensions', 'chart', 'table', 'variables']);
-const PICTURE_KEYS: ReadonlySet<string> = new Set(['image', 'photo', 'preview', 'watermark']);
-
 /**
  * The pictures the deck draws, wherever one can stand: a block, a view, a card's surface, a shape, a quote's or a speaker's photo, a
  * header or footer, a watermark, a background, a logo, an image variable and a clip's or a web page's preview. Each `asset:` reference is
@@ -360,24 +357,15 @@ function drawnSources(presentation: unknown, form: 'file' | 'remote'): string[] 
   const found = new Set<string>();
   if (!isRecord(presentation)) return [];
   const registry: Rec = isRecord(presentation.assets) ? presentation.assets : {};
-  const add = (asset: unknown): void => {
+  for (const { key, holder, name } of picturePlaces(presentation)) {
+    const asset = holder[name];
+    // A background string can be a color, and a watermark string can turn the deck's off.
+    if ((key === 'background' && !imageBackground(asset)) || (key === 'watermark' && asset === 'none')) continue;
     let source = srcOf(asset);
     for (let hop = 0; source !== undefined && assetForm(source) === 'reference' && hop < 8; hop++) source = srcOf(registry[source.slice('asset:'.length)]);
-    if (source !== undefined && !source.includes('{{') && !source.startsWith('var:') && assetForm(source) === form) found.add(source);
-  };
-  const visit = (value: unknown): void => {
-    if (Array.isArray(value)) { value.forEach(visit); return; }
-    if (!isRecord(value)) return;
-    for (const [key, child] of Object.entries(value)) {
-      if (NOT_PICTURES.has(key)) continue;
-      if (key === 'background') { const picture = imageBackground(child); if (picture) add(picture.src); }
-      else if (key === 'logo') logoFiles(child).forEach(add);
-      else if (PICTURE_KEYS.has(key) && !(key === 'watermark' && child === 'none')) add(child);
-      visit(child);
-    }
-  };
-  visit(presentation);
-  for (const variable of Object.values(isRecord(presentation.variables) ? presentation.variables : {})) if (isRecord(variable) && variable.type === 'image') add(variable.value);
+    // The name of a library's picture is not a file: expandPictures gives it one.
+    if (source !== undefined && !source.includes('{{') && !source.startsWith('var:') && !parsePictureName(source) && assetForm(source) === form) found.add(source);
+  }
   return [...found];
 }
 

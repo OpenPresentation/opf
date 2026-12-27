@@ -54,7 +54,7 @@ The effective background is the slide's `design.background`, then the deck's, th
 
 | Property | Meaning |
 |---|---|
-| `src` | The picture: `asset:<id>`, an HTTPS URL, a data URI or a relative path. |
+| `src` | The picture: `asset:<id>`, a library's picture (`opf-backgrounds:dune`, see [Pictures](pictures.md)), an HTTPS URL, a data URI or a file path. |
 | `alt` | Alternative text. With `alt` the picture is meaningful, and PPTX export draws it as a full-slide picture at the back that carries the text. Without `alt` it is decorative and exports as the native slide background. A referenced asset's alt text does not count. In the preview a picture with `alt` is an image with that name, and one with `alt: ""` is hidden from assistive technology. |
 | `fit` | `cover` (the default) fills the slide and crops around `focus`. `contain` shows the whole picture over the color scheme's default background. `stretch` scales it to the slide. `tile` repeats it at its own size from the top-left corner. |
 | `focus` | `{ x, y }` in 0 to 1: the point of the picture that a `cover` crop keeps in view. The default is the center. |
@@ -66,7 +66,7 @@ The effective background is the slide's `design.background`, then the deck's, th
 
 A picture or gradient background can carry `appearance: "dark"` or `"light"` (from core 0.23.0). The appearance picks the color map (`dark1` or `light1`, see `design.variant` in [design resolution](design-resolution.md#color-variants)) so the slide's text, borders and chart furniture are chosen to read on the picture. Without one a gradient takes the appearance its stops imply, by the same rule as below, and (from core 0.34.0) the picture takes the appearance its recolor, opacity and overlay imply: the colors the picture can show are the ramp of a duotone (else any gray), through its opacity and under an overlay of the author's (a band adds its colors beside the uncovered ones), and the picture is `dark` when the light text of `dark1` reads at least 1.2 times better than the dark text of `light1` over the worst of those colors, `light` the other way round. A duotone in dark colors or a dark overlay strong enough makes the picture dark, so the text turns light. A photograph with nothing over it implies no tone (either text reads through the [automatic scrim](#automatic-scrim)): it takes the deck's variant, else counts as light, as before. Core reads no pixels for this choice, so validate, the preview and the PPTX export always agree on it; an explicit `tone` always wins.
 
-The string shorthand `"asset:hero"` (or any source starting with `asset:`, `https://`, `data:`, `./` or `../`) is a cover picture background. Theme slots (`light1`) and hex colors keep their meaning, and any other string is invalid.
+The string shorthand `"asset:hero"` (or any picture source: an `asset:` reference, a library's picture, an HTTPS URL, a data URI or a file path such as `photos/harbour.jpg`) is a cover picture background. Theme slots (`light1`) and hex colors keep their meaning, and any other string is invalid.
 
 `composeSlide` reports the picture as `SlideComposition.backgroundImage`: the canvas `box`, `fit`, `focus`, `opacity`, `recolor`, the overlay box, the [automatic scrim](#automatic-scrim) (`scrim`), and the fit placement when core can read the picture's proportions. The headings and the body compose exactly as on a slide without the background. A slide with only a title over a picture background is a cover, and its title centers like any cover's.
 

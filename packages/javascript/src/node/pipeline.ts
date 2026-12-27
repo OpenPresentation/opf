@@ -3,6 +3,7 @@
 import { type Catalog, type Finding, type Presentation, type ValidateOptions, type ValidationReport, validate } from "../core.js";
 import { defaultCatalogs } from "./catalogs.js";
 import { ensureIcons } from "../icons.js";
+import { expandPictures } from "../pictures.js";
 import { runImport } from "./pptx-import.js";
 import { OPFApiError } from "../api-errors.js";
 import { type ExportContinuedSlide, type ExportFile, type ExportFontSummary, type ExportOptions, type ResolvedExportOptions, VERSIONS, resolveExportOptions, runExport } from "./export.js";
@@ -81,6 +82,9 @@ export async function prepareExport(options: ExportOptions, flags = false): Prom
  */
 export async function runPreparedExport(prepared: PreparedExport, presentation: Presentation, checked?: readonly Finding[]): Promise<ExportResult> {
 	let initial = checked;
+	// The pictures of libraries the deck names become its assets, so the check and the engines read them as they read any asset.
+	const pictures = await expandPictures(presentation, { catalogs: prepared.options.catalogs ?? defaultCatalogs() });
+	presentation = pictures.document;
 	// LH-14: the icon sets the deck names load before its check, so validate reports an unknown icon name.
 	await ensureIcons(presentation, { catalogs: prepared.options.catalogs ?? defaultCatalogs() });
 	if (!initial) {
@@ -89,6 +93,8 @@ export async function runPreparedExport(prepared: PreparedExport, presentation: 
 		initial = check.findings;
 	}
 	const reporter = new Reporter(initial);
+	// opf-pptx reports its own.
+	if (prepared.options.format !== "pptx") reporter.missingPictures(pictures.missing);
 	const { renderer, pptx, userFonts } = prepared;
 	const run = await runExport(presentation, prepared.options, { reporter, renderer, ...(pptx ? { pptx } : {}), userFonts, flags: prepared.flags });
 	if (run.failure) throw new OPFApiError(run.failure.message, "export-failed", { details: { reason: run.failure.code }, findings: reporter.findings });
