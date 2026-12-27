@@ -354,7 +354,7 @@
         "cover-split": {
           "name": "Cover split",
           "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -395,7 +395,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -433,7 +433,7 @@
         "section-picture": {
           "name": "Section picture",
           "summary": "A divider between parts with a picture beside the section title.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -473,7 +473,7 @@
         "timeline": {
           "name": "Timeline",
           "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -518,7 +518,7 @@
         "numbers": {
           "name": "Numbers",
           "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -552,7 +552,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -599,7 +599,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -629,7 +629,7 @@
         "hero": {
           "name": "Hero",
           "summary": "A lead message and its supporting points beside a full-height picture.",
-          "tags": [
+          "keywords": [
             "Mixed"
           ],
           "direction": "row",
@@ -685,7 +685,7 @@
         "metrics-beside": {
           "name": "Metrics beside",
           "summary": "A heading and one line in a start column, with two to four numbers beside it.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -721,7 +721,7 @@
         "image": {
           "name": "Image",
           "summary": "One picture, filling the slide or shown whole, under an optional title.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -754,7 +754,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -791,7 +791,7 @@
         "image-beside": {
           "name": "Image beside",
           "summary": "A picture or video beside text.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -845,7 +845,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -929,7 +929,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "editorial",
             "serif",
             "warm",
@@ -954,7 +954,7 @@
           "light2": "#EDE0C8",
           "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
           "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
+          "keywords": [
             "editorial",
             "warm",
             "classic",
@@ -974,7 +974,7 @@
           "type": "serif",
           "summary": "A calligraphic serif heading over a friendly geometric sans body.",
           "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
+          "keywords": [
             "latin",
             "serif-heading",
             "sans-body",

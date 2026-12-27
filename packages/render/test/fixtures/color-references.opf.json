@@ -188,7 +188,7 @@
           "light2": "#E3EDE6",
           "summary": "Organic green palette for growth, health, and sustainability stories.",
           "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
-          "tags": [
+          "keywords": [
             "organic",
             "healthy",
             "sustainable",
@@ -212,7 +212,7 @@
           "light2": "#E3EBF0",
           "summary": "Cool blue-green palette tuned for professional business decks.",
           "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
-          "tags": [
+          "keywords": [
             "professional",
             "trustworthy",
             "calm",

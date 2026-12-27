@@ -3,7 +3,7 @@
   "id": "faq",
   "name": "FAQ",
   "summary": "Questions with their answers.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "design": {

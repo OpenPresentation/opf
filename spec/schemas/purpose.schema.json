@@ -61,12 +61,12 @@
       },
       "description": "Soft cross-link: ids of tones in the same catalog that work well for this purpose. Never resolved, embedded or validated as references."
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search."
+      "description": "Search words, for filtering and search."
     },
     "preview": {
       "type": "object",

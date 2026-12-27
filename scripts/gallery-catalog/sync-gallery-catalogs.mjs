@@ -144,7 +144,7 @@ function narrativeRecord(layoutMap, gallery) {
     description: prose.description,
     audienceFit: prose.audienceFit,
     duration: { min: gallery.durationRange.minMinutes, max: gallery.durationRange.maxMinutes },
-    tags: gallery.tags,
+    keywords: gallery.keywords ?? gallery.tags,
     beats: gallery.beats.map((beat) => ({
       id: beat.id,
       name: beat.name,
@@ -179,7 +179,7 @@ function indexEntry(record) {
     `      "summary": ${q(record.summary)},`,
     `      "audienceFit": ${inlineArray(record.audienceFit)},`,
     `      "duration": { "min": ${record.duration.min}, "max": ${record.duration.max} },`,
-    `      "tags": ${inlineArray(record.tags)},`,
+    `      "keywords": ${inlineArray(record.keywords)},`,
     `      "file": ${q(`${record.id}.json`)}`,
     "    },",
   ].join("\n");
@@ -258,7 +258,7 @@ if (check) {
       attentionBudgetMinutes: gallery.attentionBudgetMinutes,
       recommendedNarratives: gallery.recommendedNarratives,
       recommendedTones: gallery.recommendedTones,
-      tags: gallery.tags,
+      keywords: gallery.keywords ?? gallery.tags,
     });
     audienceIndex.records.push({ id: gallery.id, name: gallery.name, summary: gallery.summary, file: `${gallery.id}.json` });
   }

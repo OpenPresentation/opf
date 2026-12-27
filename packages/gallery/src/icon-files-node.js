@@ -4,7 +4,7 @@
 // of the package installed where it runs.
 import { GALLERY_ICON_SETS } from "./icon-set-ids.js";
 
-const ICON_FILE = /^[a-z][a-z0-9-]*(?:\.json|\.icons\.json|\.tags\.json|\/[a-z0-9][a-z0-9-]*\.json)$/;
+const ICON_FILE = /^[a-z][a-z0-9-]*(?:\.json|\.icons\.json|\.keywords\.json|\/[a-z0-9][a-z0-9-]*\.json)$/;
 const PACKAGE = "@openpresentation/gallery";
 
 /** This runtime reads the installed files (`installedIconSets()` registers them). */

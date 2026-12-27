@@ -161,7 +161,7 @@
           "light2": "#EFE8F3",
           "summary": "Purple-led palette for innovation and premium positioning.",
           "description": "A focused purple palette for decks that need to feel creative, distinctive, and premium.",
-          "tags": [
+          "keywords": [
             "innovative",
             "creative",
             "premium",
@@ -185,7 +185,7 @@
           "light2": "#E3EBF0",
           "summary": "Cool blue-green palette tuned for professional business decks.",
           "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
-          "tags": [
+          "keywords": [
             "professional",
             "trustworthy",
             "calm",

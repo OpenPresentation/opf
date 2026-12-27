@@ -151,7 +151,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -189,7 +189,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -227,7 +227,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {

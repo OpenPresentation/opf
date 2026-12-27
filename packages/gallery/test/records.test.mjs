@@ -51,7 +51,7 @@ test("the layouts are the 48 intent templates, in six groups, each passing core'
   assert.deepEqual([...new Set(index.records.map((entry) => entry.group))], ["Openers and closers", "Text", "Groups of items", "Numbers", "Visuals", "Mixed"]);
   for (const record of records) {
     const entry = index.records.find((candidate) => candidate.id === record.id);
-    assert.deepEqual([entry.name, entry.summary, entry.group], [record.name, record.summary, record.tags[0]], `${record.id}: index entry`);
+    assert.deepEqual([entry.name, entry.summary, entry.group], [record.name, record.summary, record.keywords[0]], `${record.id}: index entry`);
     assert.ok(isLayoutTemplate(record), `${record.id} is a grid template`);
     assert.deepEqual(layoutTemplateIssues(record), [], `${record.id}: opf/layout-template and opf/layout-region`);
     assert.ok(Array.isArray(record.regions) && ["row", "column"].includes(record.direction), `${record.id}: direction and an ordered regions list`);

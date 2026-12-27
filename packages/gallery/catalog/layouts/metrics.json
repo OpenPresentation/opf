@@ -3,7 +3,7 @@
   "id": "metrics",
   "name": "Metrics",
   "summary": "One to six headline numbers, with an optional note.",
-  "tags": [
+  "keywords": [
     "Numbers"
   ],
   "design": {

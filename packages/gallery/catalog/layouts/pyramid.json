@@ -3,7 +3,7 @@
   "id": "pyramid",
   "name": "Pyramid",
   "summary": "Levels that build on each other, as a pyramid, the first at the top.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

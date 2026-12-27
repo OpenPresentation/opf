@@ -3,7 +3,7 @@
   "id": "vertical-process",
   "name": "Vertical process",
   "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "design": {

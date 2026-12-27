@@ -3,7 +3,7 @@
   "id": "chart-under-title",
   "name": "Chart under title",
   "summary": "A title over a chart in one column, with the takeaway beside both.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "row",

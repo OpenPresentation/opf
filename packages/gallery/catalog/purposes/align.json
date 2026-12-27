@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["strategic-narrative", "transformation-arc", "business-review"],
   "recommendedTones": ["conversational", "authoritative"],
-  "tags": ["alignment", "strategy", "coordination"]
+  "keywords": ["alignment", "strategy", "coordination"]
 }

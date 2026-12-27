@@ -198,12 +198,12 @@
       "description": "Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a dark one: the slide background mixed 30% of the way towards the slide's text color, and further where needed to stand at least 1.6:1 against the background. That is a fill, too faint for text; secondary text is textSecondary. chart.highlight and diagram.highlight draw the marks they do not highlight in the scheme's own muted when it sets one (as written, like an authored mutedColor), else in this default made from what the chart or diagram stands on. A hex value is the same on every slide; name a role such as 'textSecondary' to keep it following the slide.",
       "examples": ["#C9CED6", "light2"]
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search.",
+      "description": "Search words, for filtering and search.",
       "examples": [
         [
           "corporate",

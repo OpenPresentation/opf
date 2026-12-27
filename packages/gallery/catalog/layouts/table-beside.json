@@ -3,7 +3,7 @@
   "id": "table-beside",
   "name": "Table beside",
   "summary": "A table with commentary beside it.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",

@@ -259,7 +259,7 @@
             "persuasive",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "marketing",
             "brand",
             "go-to-market"
@@ -286,7 +286,7 @@
             "conversational",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "alignment",
             "strategy",
             "coordination"
@@ -321,7 +321,7 @@
             "conference-talk",
             "status-update"
           ],
-          "tags": [
+          "keywords": [
             "technical",
             "engineering",
             "research"
@@ -372,7 +372,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -384,7 +384,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -422,7 +422,7 @@
         "agenda": {
           "name": "Agenda",
           "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "direction": "column",
@@ -451,7 +451,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -489,7 +489,7 @@
         "numbers": {
           "name": "Numbers",
           "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -523,7 +523,7 @@
         "chart": {
           "name": "Chart",
           "summary": "One to six charts, with an optional note.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -558,7 +558,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -587,7 +587,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -624,7 +624,7 @@
         "chevrons": {
           "name": "Chevrons",
           "summary": "Stages in order, as a row of chevrons.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -649,7 +649,7 @@
         "table": {
           "name": "Table",
           "summary": "A table across the slide, with an optional note.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -682,7 +682,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -743,7 +743,7 @@
           "highlight": "primary",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -763,7 +763,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",

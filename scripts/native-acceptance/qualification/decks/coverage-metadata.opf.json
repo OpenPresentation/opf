@@ -13,7 +13,7 @@
     "googleFontScheme": "aptos",
     "summary": "American English.",
     "description": "Spelling and dates in US style.",
-    "tags": [
+    "keywords": [
       "default"
     ]
   },
@@ -31,7 +31,7 @@
     {
       "id": "ana",
       "name": "Ana Ribeiro",
-      "title": "Head of Operations",
+      "role": "Head of Operations",
       "photo": {
         "src": "./assets/alice.png",
         "alt": "Ana Ribeiro"
@@ -47,7 +47,7 @@
     {
       "id": "ben",
       "name": "Ben Okafor",
-      "title": "Finance Lead"
+      "role": "Finance Lead"
     }
   ],
   "audience": [
@@ -67,7 +67,7 @@
       "recommendedTones": [
         "confident"
       ],
-      "tags": [
+      "keywords": [
         "governance"
       ]
     },
@@ -113,7 +113,7 @@
     "recommendedTones": [
       "confident"
     ],
-    "tags": [
+    "keywords": [
       "budget"
     ]
   },
@@ -133,7 +133,7 @@
     "recommendedNarratives": [
       "scqa"
     ],
-    "tags": [
+    "keywords": [
       "board"
     ]
   },
@@ -142,7 +142,7 @@
     "The budget holds flat"
   ],
   "duration": 20,
-  "tags": [
+  "keywords": [
     "board",
     "quarterly"
   ],
@@ -159,7 +159,7 @@
       "id": "cover",
       "layout": "cover",
       "title": "Board update, autumn 2026",
-      "subtitle": "{{speaker.name}}, {{speaker.title}} · {{organization.name}}"
+      "subtitle": "{{speaker.name}}, {{speaker.role}} · {{organization.name}}"
     },
     {
       "id": "speakers",

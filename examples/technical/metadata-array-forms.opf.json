@@ -30,7 +30,7 @@
     {
       "id": "alice",
       "name": "Alice Rivera",
-      "title": "Presenter",
+      "role": "Presenter",
       "photo": "asset:alice-photo",
       "organization": "primary-org",
       "email": "alice@primary.example",
@@ -41,7 +41,7 @@
     {
       "id": "sam",
       "name": "Sam Taylor",
-      "title": "Co-presenter",
+      "role": "Co-presenter",
       "organization": "partner-org",
       "socials": {
         "mastodon": "@sam@social.example"

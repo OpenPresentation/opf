@@ -3,7 +3,7 @@
   "id": "code",
   "name": "Code",
   "summary": "Source code with the explanation beside it.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",

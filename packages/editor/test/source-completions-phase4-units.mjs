@@ -17,12 +17,12 @@ const result = (doc, format = 'json', explicit = false) => {
 const labels = (doc, format, explicit) => result(doc, format, explicit).found?.options.map((option) => option.label) ?? null;
 
 // ---- the built-in names come from core ---------------------------------------------------------------------------------------------------
-const FULL = { name: 'Q3', description: 'Review', author: ['Ada', 'Grace'], speaker: { id: 'ada', name: 'Ada Lovelace', title: 'CTO' }, organization: { id: 'acme', name: 'Acme Corp', tagline: 'Build' }, slides: [] };
+const FULL = { name: 'Q3', description: 'Review', author: ['Ada', 'Grace'], speaker: { id: 'ada', name: 'Ada Lovelace', role: 'CTO' }, organization: { id: 'acme', name: 'Acme Corp', tagline: 'Build' }, slides: [] };
 const inline = listBuiltinVariables(FULL).filter((entry) => !(entry.scope === 'slide' && entry.kind === 'image')).map((entry) => entry.name);
 const listed = builtinVariables(factsOf(FULL)).map((entry) => entry.name);
 assert.deepEqual([...listed].sort(), [...inline].sort(), 'every inline built-in of core, no logo, nothing else');
 assert.ok(!listed.some((name) => /\.logo/.test(name)), 'a logo is a whole-field image, never inside {{ }}');
-for (const name of ['deck.name', 'speaker.name', 'speaker.ada.title', 'speakers', 'organization.name', 'organization.acme.tagline', 'slide.number', 'slide.section', 'deck.slideCount']) assert.ok(listed.includes(name), `${name} is offered`);
+for (const name of ['deck.name', 'speaker.name', 'speaker.ada.role', 'speakers', 'organization.name', 'organization.acme.tagline', 'slide.number', 'slide.section', 'deck.slideCount']) assert.ok(listed.includes(name), `${name} is offered`);
 // Grouped by prefix: deck.*, speaker.* (and speakers), organization.*, then the per-slide ones.
 const group = (name) => (name === 'speakers' ? 'speaker' : name.split('.')[0]);
 const order = listed.map(group);

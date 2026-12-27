@@ -18,7 +18,7 @@ export interface IconBatch {
 }
 /** One read_icons call; it rejects when the call fails (no such tool, a host that cannot call the server, an error result). */
 export type ReadIcons = (set: string, names: readonly string[], index: boolean) => Promise<IconBatch>;
-type IconRequest = { icons?: readonly unknown[]; tags?: boolean };
+type IconRequest = { icons?: readonly unknown[]; keywords?: boolean };
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const isIndex = (value: unknown): value is Record<string, unknown> & { names: string[] } => typeof value === "object" && value !== null && Array.isArray((value as { names?: unknown }).names) && Array.isArray((value as { viewBox?: unknown }).viewBox);
@@ -27,7 +27,7 @@ const isIndex = (value: unknown): value is Record<string, unknown> & { names: st
  * The gallery's icon sets as a catalog whose loaders read through `read`. `offered()` is the list of sets the server announced (its
  * show_deck or open_editor result names them), or undefined while it is not known: a set the server does not offer fails at once,
  * without a call; while it is not known the view asks, and a server without the tool answers with an error, which settles the load.
- * Search keywords (`tags`) are not read: the viewer has no icon picker.
+ * Search keywords (`keywords`) are not read: the viewer has no icon picker.
  */
 export function serverIconSets(read: ReadIcons, offered: () => readonly string[] | undefined) {
 	const iconSets: Record<string, (request?: IconRequest) => Promise<Record<string, unknown>>> = {};

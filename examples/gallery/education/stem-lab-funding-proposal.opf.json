@@ -229,7 +229,7 @@
             "casual",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "external",
             "hiring",
             "recruiting"
@@ -256,7 +256,7 @@
             "authoritative",
             "technical"
           ],
-          "tags": [
+          "keywords": [
             "roadmap",
             "execution",
             "planning"
@@ -291,7 +291,7 @@
             "weekly-progress",
             "performance-review"
           ],
-          "tags": [
+          "keywords": [
             "dialog",
             "podcast",
             "discussion"
@@ -342,7 +342,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -354,7 +354,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -392,7 +392,7 @@
         "metrics": {
           "name": "Metrics",
           "summary": "One to six headline numbers, with an optional note.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -433,7 +433,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -480,7 +480,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -509,7 +509,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -546,7 +546,7 @@
         "quote": {
           "name": "Quote",
           "summary": "One or more quotations with attribution and photo.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -578,7 +578,7 @@
         "timeline": {
           "name": "Timeline",
           "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -623,7 +623,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -684,7 +684,7 @@
           "highlight": "primary",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -704,7 +704,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",

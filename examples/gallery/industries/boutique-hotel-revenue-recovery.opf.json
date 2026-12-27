@@ -385,7 +385,7 @@
             "conversational",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "internal",
             "operations",
             "team"
@@ -412,7 +412,7 @@
             "persuasive",
             "conversational"
           ],
-          "tags": [
+          "keywords": [
             "sales",
             "customer",
             "commercial"
@@ -447,7 +447,7 @@
             "company-intro",
             "focus"
           ],
-          "tags": [
+          "keywords": [
             "internal",
             "warm",
             "conversational"
@@ -498,7 +498,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "editorial",
             "serif",
             "warm",
@@ -510,7 +510,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -548,7 +548,7 @@
         "agenda": {
           "name": "Agenda",
           "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "direction": "column",
@@ -577,7 +577,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -615,7 +615,7 @@
         "numbers": {
           "name": "Numbers",
           "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -649,7 +649,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -696,7 +696,7 @@
         "list": {
           "name": "List",
           "summary": "Bulleted or numbered points; one long list flows into columns.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "direction": "column",
@@ -722,7 +722,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -751,7 +751,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -788,7 +788,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -818,7 +818,7 @@
         "list-beside": {
           "name": "List beside",
           "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -858,7 +858,7 @@
         "chart": {
           "name": "Chart",
           "summary": "One to six charts, with an optional note.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -893,7 +893,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -954,7 +954,7 @@
           "highlight": "primary",
           "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
           "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
+          "keywords": [
             "editorial",
             "warm",
             "classic",
@@ -974,7 +974,7 @@
           "type": "serif",
           "summary": "A calligraphic serif heading over a friendly geometric sans body.",
           "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
+          "keywords": [
             "latin",
             "serif-heading",
             "sans-body",

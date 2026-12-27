@@ -297,10 +297,10 @@ function recordsOf(typed: string): { kind: string; records: Records } {
 
 const text = (value: unknown, max = 280): string | undefined => (typeof value === "string" && value ? (value.length > max ? `${value.slice(0, max - 3)}...` : value) : undefined);
 
-/** The short form of a record that a search returns: its id, name, summary, description and tags. The record has the rest. */
+/** The short form of a record that a search returns: its id, name, summary, description and keywords. The record has the rest. */
 function brief(id: string, record: Record<string, unknown>): Record<string, unknown> {
-	const tags = Array.isArray(record.tags) ? record.tags.filter((tag): tag is string => typeof tag === "string") : undefined;
-	return { id, ...(text(record.name, 120) ? { name: text(record.name, 120) } : {}), ...(text(record.summary) ? { summary: text(record.summary) } : {}), ...(text(record.description) ? { description: text(record.description) } : {}), ...(tags?.length ? { tags } : {}) };
+	const keywords = Array.isArray(record.keywords) ? record.keywords.filter((tag): tag is string => typeof tag === "string") : undefined;
+	return { id, ...(text(record.name, 120) ? { name: text(record.name, 120) } : {}), ...(text(record.summary) ? { summary: text(record.summary) } : {}), ...(text(record.description) ? { description: text(record.description) } : {}), ...(keywords?.length ? { keywords } : {}) };
 }
 
 function matches(query: string | undefined, fields: readonly unknown[]): number {
@@ -595,7 +595,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		}
 		const pick = (kind: string, count: number, fallback: readonly string[]) => {
 			const records = Object.entries(recordsOf(kind).records);
-			const scored = words.length ? records.map(([id, record]) => ({ id, record, score: looseScore(words, [id, record.name, record.summary, record.tags, record.description]) })).filter((item) => item.score > 0).sort((a, b) => b.score - a.score) : [];
+			const scored = words.length ? records.map(([id, record]) => ({ id, record, score: looseScore(words, [id, record.name, record.summary, record.keywords, record.description]) })).filter((item) => item.score > 0).sort((a, b) => b.score - a.score) : [];
 			const chosen = scored.length ? scored.slice(0, count).map((item) => ({ id: item.id, record: item.record })) : fallback.flatMap((id) => (records.find(([key]) => key === id) ? [{ id, record: (records.find(([key]) => key === id) as [string, Record<string, unknown>])[1] }] : []));
 			return chosen.map((item): Record<string, unknown> => ({ ...brief(item.id, item.record), uri: URI.record(kebab(kind), item.id) }));
 		};
@@ -718,7 +718,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		"search_catalog",
 		{
 			title: "Search the default catalog",
-			description: `Search the default design catalog (@openpresentation/gallery) by kind: ${kindsText}. Matches id, name, summary, description and tags (every word must match); with no query it lists the kind. Returns short records; get_catalog_record returns one in full. A deck refers to a record by id (layout: "two-column").`,
+			description: `Search the default design catalog (@openpresentation/gallery) by kind: ${kindsText}. Matches id, name, summary, description and keywords (every word must match); with no query it lists the kind. Returns short records; get_catalog_record returns one in full. A deck refers to a record by id (layout: "two-column").`,
 			inputSchema: { kind: z.string().describe(`One of: ${kindsText}.`), query: z.string().optional(), limit: z.number().int().min(1).max(200).optional().describe("At most this many records. Default 25.") },
 			outputSchema: { kind: z.string(), query: z.string().optional(), total: z.number(), returned: z.number(), records: z.array(z.record(z.string(), z.unknown())) },
 			annotations: { ...READ_ONLY, title: "Search the default catalog" },
@@ -731,7 +731,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 						? sources.examples.map((example) => ({ score: matches(query, [example.slug, (example.deck as { name?: string }).name, example.category, example.gallery]), record: { id: example.slug, name: (example.deck as { name?: string }).name, category: example.category } as Record<string, unknown> }))
 						: (() => {
 								const { records } = recordsOf(kind);
-								return Object.entries(records).map(([id, record]) => ({ score: matches(query, [id, record.name, record.summary, record.tags, record.description]), record: brief(id, record) }));
+								return Object.entries(records).map(([id, record]) => ({ score: matches(query, [id, record.name, record.summary, record.keywords, record.description]), record: brief(id, record) }));
 							})();
 				const found = scored.filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
 				return { kind: camel(kind) === "examples" ? "examples" : kebab(recordsOf(kind).kind), ...(query ? { query } : {}), total: found.length, returned: Math.min(found.length, max), records: found.slice(0, max).map((item) => item.record) };
@@ -761,9 +761,9 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 	);
 
 	// LH-14: the icon sets of the gallery, loaded on the first search that needs them; RR-63: a search reads the names and keywords only
-	// (`{ tags: true }`), never the icons' path data.
-	type IconSet = { name: string; license: string; copyright: string; version?: string; names?: readonly string[]; icons: Record<string, unknown>; tags?: Record<string, readonly string[]>; renamed?: Record<string, string> };
-	const iconSets = (sources.iconSets?.iconSets ?? {}) as Record<string, (request?: { icons?: readonly string[]; tags?: boolean }) => Promise<IconSet>>;
+	// (`{ keywords: true }`), never the icons' path data.
+	type IconSet = { name: string; license: string; copyright: string; version?: string; names?: readonly string[]; icons: Record<string, unknown>; keywords?: Record<string, readonly string[]>; renamed?: Record<string, string> };
+	const iconSets = (sources.iconSets?.iconSets ?? {}) as Record<string, (request?: { icons?: readonly string[]; keywords?: boolean }) => Promise<IconSet>>;
 	const setNames = Object.keys(iconSets);
 	// RR-111: a server with no icon set (the lean server, a Worker that serves no icon files) says so instead of naming an empty list.
 	const searchIconsSets = setNames.length
@@ -783,7 +783,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				query: z.string(),
 				total: z.number(),
 				returned: z.number(),
-				icons: z.array(z.object({ icon: z.string(), set: z.string(), name: z.string(), tags: z.array(z.string()) })),
+				icons: z.array(z.object({ icon: z.string(), set: z.string(), name: z.string(), keywords: z.array(z.string()) })),
 				sets: z.array(z.object({ id: z.string(), name: z.string(), license: z.string(), copyright: z.string(), version: z.string().optional(), icons: z.number() })),
 			},
 			annotations: { ...READ_ONLY, title: "Search the icon sets" },
@@ -793,21 +793,21 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				if (!setNames.length) throw fail("This server bundles no icon sets (the lean @openpresentation/mcp/server): pass sources.iconSets, galleryIconSets(fetchIcons(url)) of @openpresentation/gallery/icon-sets.", "unknown-id");
 				const ids = set === undefined ? setNames : [set];
 				for (const id of ids) if (!Object.hasOwn(iconSets, id)) throw fail(`Unknown icon set ${id}.${didYouMean(id, setNames)} Sets: ${setNames.join(", ")}.`, "unknown-id");
-				const loaded = await Promise.all(ids.map(async (id) => [id, await iconSets[id]!({ tags: true })] as const));
+				const loaded = await Promise.all(ids.map(async (id) => [id, await iconSets[id]!({ keywords: true })] as const));
 				const words = query.toLowerCase().split(/[\s,]+/).filter(Boolean);
-				const found: { score: number; icon: { icon: string; set: string; name: string; tags: string[] } }[] = [];
+				const found: { score: number; icon: { icon: string; set: string; name: string; keywords: string[] } }[] = [];
 				for (const [id, record] of loaded) {
 					// The set's former names for an icon (Lucide renamed `triangle-alert` to `triangle-exclamation-point`): a search for the old name finds the current one.
 					const formerNames = new Map<string, string[]>();
 					for (const [former, current] of Object.entries(record.renamed ?? {})) formerNames.set(current, [...(formerNames.get(current) ?? []), former]);
 					for (const name of record.names ?? Object.keys(record.icons)) {
-						const tags = [...(record.tags?.[name] ?? [])];
+						const keywords = [...(record.keywords?.[name] ?? [])];
 						const former = formerNames.get(name) ?? [];
-						const hay = [name, ...tags, ...former].join(" ").toLowerCase();
+						const hay = [name, ...keywords, ...former].join(" ").toLowerCase();
 						if (!words.every((word) => hay.includes(word))) continue;
 						// A whole name first, then a word of the name, then part of it, then a keyword; the default set breaks ties.
 						const score = words.reduce((sum, word) => sum + (name === word ? 8 : name.split("-").includes(word) ? 4 : name.includes(word) ? 2 : former.includes(word) ? 3 : 1), 0) - name.length / 100 + (id === "lucide" ? 0.5 : 0);
-						found.push({ score, icon: { icon: `${id}:${name}`, set: id, name, tags } });
+						found.push({ score, icon: { icon: `${id}:${name}`, set: id, name, keywords } });
 					}
 				}
 				found.sort((a, b) => b.score - a.score || a.icon.icon.localeCompare(b.icon.icon));
@@ -1199,7 +1199,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 						} catch (error) {
 							throw fail(`The icon set ${set} could not be read: ${error instanceof Error ? error.message : String(error)}`, "icon-set-unreadable", { set });
 						}
-						const { icons, errors: unread, tags: _tags, ...meta } = record;
+						const { icons, errors: unread, keywords: _keywords, ...meta } = record;
 						const kept: Record<string, unknown> = {};
 						for (const name of asked) if (Object.hasOwn(icons, name)) kept[name] = icons[name];
 						Object.assign(errors, unread);

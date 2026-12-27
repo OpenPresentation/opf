@@ -3,7 +3,7 @@
   "id": "cover-split",
   "name": "Cover split",
   "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

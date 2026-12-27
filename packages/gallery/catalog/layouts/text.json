@@ -3,7 +3,7 @@
   "id": "text",
   "name": "Text",
   "summary": "Prose. Several blocks sit side by side when short and stack when long.",
-  "tags": [
+  "keywords": [
     "Text"
   ],
   "direction": "column",

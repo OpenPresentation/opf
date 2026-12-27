@@ -53,7 +53,7 @@ Only values the document states are stored; engine defaults are not. In `'full'`
 | `narrative` (a reference, `id` or `name:id`; FA-02), `tone`, `purpose`, `audience` | yes, any form | only as references (a string, or for `audience` an array of strings, that matches the reference pattern; free text is not stored) | |
 | `language` (a BCP-47 tag, or a language object) | yes | only as a tag string | |
 | `id` (the document id, CR 7: an opaque non-empty string of at most 1024 characters, a top-level key of the record like `author`, stored as written and never read as an asset reference; a longer id is omitted with `document-provenance-omitted`) | yes | yes (it is identity, not content) | no tag, so it is dropped and `toPptx` reports `document-provenance-omitted` at `id` |
-| `organization`, `speaker`, `takeaway`, `duration`, `tags`, `variables`, `filename`, `extensions` | yes | no | |
+| `organization`, `speaker`, `takeaway`, `duration`, `keywords`, `variables`, `filename`, `extensions` | yes | no | |
 | slide `id`, `section`, `extensions`, `language` (each slide's own language, or that it has none, in a deck where a slide has one) | yes | no | |
 | slide `beat` (links to a beat of the narrative record), `layout`, `type`, `composition` (with a padding per side and `headingGap`, FR-16), slide design references and hints | yes | yes (design values without image/file/URL sources) | |
 | slide `layoutRecord`: `{group, id, source?, record}`, the embedded record for the slide's `layout` (FF-29) | yes | yes, unless the record names an image, file or URL | |

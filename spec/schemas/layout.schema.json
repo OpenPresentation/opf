@@ -142,12 +142,12 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "The region where content that no region accepts goes, whatever its 'accepts', while it has room; content beyond every region's room is drawn there too, with the warning opf/layout-unplaced. Omitted: the first primary region (in reading order) that is not a single-block region ('max': 1)."
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search.",
+      "description": "Search words, for filtering and search.",
       "examples": [
         [
           "title",

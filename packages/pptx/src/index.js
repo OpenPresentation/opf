@@ -634,10 +634,10 @@ async function readDeck(input, options) {
     catalogs: options.catalogs
   });
   if (observedLanguage.language !== undefined) imported.language = observedLanguage.language;
-  // RR-105 (#1290): cp:keywords are the deck's tags (File > Info > Tags), split on ";".
+  // RR-105 (#1290): cp:keywords are the deck's keywords (File > Info > Tags in PowerPoint), split on ";".
   if (core.keywords) {
-    const tags = core.keywords.split(";").map(tag => tag.trim()).filter(Boolean);
-    if (tags.length) imported.tags = tags;
+    const keywords = core.keywords.split(";").map(word => word.trim()).filter(Boolean);
+    if (keywords.length) imported.keywords = keywords;
   }
   if (core.description) imported.description = core.description;
   if (core.author) imported.author = splitAuthors(core.author);
@@ -3473,7 +3473,7 @@ function packageProperties(presentation, context) {
     title: presentation.name ?? presentation.filename ?? "OPF Presentation",
     // RR-105 (#1290): File > Info > Tags and Language. Tags join with "; " (import splits on ";"); the language is the BCP-47 tag
     // of an authored language only, so an unstated language stays the engine's default and is not written.
-    keywords: Array.isArray(presentation.tags) ? presentation.tags.filter(tag => typeof tag === "string" && tag.trim()).join("; ") : "",
+    keywords: Array.isArray(presentation.keywords) ? presentation.keywords.filter(word => typeof word === "string" && word.trim()).join("; ") : "",
     language: typeof presentation.language === "string" ? presentation.language : typeof presentation.language?.bcp47 === "string" ? presentation.language.bcp47 : "",
     headingFont: context.fonts.heading,
     bodyFont: context.fonts.body

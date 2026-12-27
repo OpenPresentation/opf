@@ -24,7 +24,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -59,7 +59,7 @@
         "agenda-split": {
           "name": "Agenda beside",
           "summary": "A concise agenda beside its title and introduction.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "direction": "row",

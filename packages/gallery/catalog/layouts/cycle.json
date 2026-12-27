@@ -3,7 +3,7 @@
   "id": "cycle",
   "name": "Cycle",
   "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "design": {

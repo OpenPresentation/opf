@@ -168,10 +168,10 @@
       "minimum": 1,
       "description": "Target presentation duration, as an integer number of minutes. The opf-render presenter view counts the elapsed time against it, and core validate warns when it lies outside the resolved narrative's 'duration' range. Agents can also use it to set pace and depth. Nothing else reads it: the preview and the PPTX export draw no duration."
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "Free-form labels used for categorization, search, and filtering. Lowercase kebab-case is recommended for consistency across a deck library.",
+      "description": "Search words of the deck, for categorization, search and filtering (never drawn; the words over a slide's title are its tag). Lowercase kebab-case is recommended for consistency across a deck library.",
       "examples": [["qbr", "internal", "fy26-q4"], ["pitch", "fundraising", "confidential"]]
     },
     "design": {
@@ -437,10 +437,10 @@
           "items": { "type": "string" },
           "description": "Soft cross-link: tone ids that work well for this audience, for picker UIs. Never resolved, embedded or validated as references."
         },
-        "tags": {
+        "keywords": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Free-form labels for filtering and search."
+          "description": "Search words, for filtering and search."
         }
       }
     },
@@ -489,10 +489,10 @@
           "items": { "type": "string" },
           "description": "Soft cross-link: tone ids that work well for this purpose, for picker UIs. Never resolved, embedded or validated as references."
         },
-        "tags": {
+        "keywords": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Free-form labels for filtering and search."
+          "description": "Search words, for filtering and search."
         }
       }
     },
@@ -549,10 +549,10 @@
           "type": "string",
           "description": "Longer prose describing the language record and any font-pairing rationale."
         },
-        "tags": {
+        "keywords": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Free-form labels for filtering and search."
+          "description": "Search words, for filtering and search."
         }
       }
     },
@@ -602,10 +602,10 @@
           "items": { "type": "string" },
           "description": "Soft cross-link: narrative ids this tone pairs well with, for picker UIs. Never resolved, embedded or validated as references."
         },
-        "tags": {
+        "keywords": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Free-form labels for filtering and search."
+          "description": "Search words, for filtering and search."
         }
       }
     },
@@ -686,7 +686,7 @@
         "id": {
           "type": "string",
           "pattern": "^[a-zA-Z0-9_-]+$",
-          "description": "Stable identifier for the speaker. Must be unique among speakers (a duplicate is a validation error). Addresses this speaker in built-in variables as 'speaker.<id>.<field>', such as '{{speaker.alice.title}}'.",
+          "description": "Stable identifier for the speaker. Must be unique among speakers (a duplicate is a validation error). Addresses this speaker in built-in variables as 'speaker.<id>.<field>', such as '{{speaker.alice.role}}'.",
           "examples": ["alice", "alice-chen", "speaker-1"]
         },
         "name": {
@@ -694,9 +694,9 @@
           "description": "Display name. Built-in variable 'speaker.name' (first speaker) or 'speaker.<id>.name'; every name is listed by 'speakers'.",
           "examples": ["Alice Chen", "Bob Lee", "Dr. Carla Diaz"]
         },
-        "title": {
+        "role": {
           "type": "string",
-          "description": "Role or title. Built-in variable 'speaker.title' (or 'speaker.<id>.title'), for example in a footer text of '{{speaker.name}}, {{speaker.title}}'.",
+          "description": "Job title or role. Built-in variable 'speaker.role' (or 'speaker.<id>.role'), for example in a footer text of '{{speaker.name}}, {{speaker.role}}'.",
           "examples": ["VP of Engineering", "Founder & CEO", "Chief Product Officer", "Senior Staff Engineer"]
         },
         "photo": {
@@ -3222,7 +3222,7 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "Text rendered in this zone. Variables resolve inside it like any string: deck-wide ones ('{{organization.name}}', '{{speaker.name}}, {{speaker.title}}', '{{customer}}') before composition, and the slide-scoped built-ins '{{slide.number}}', '{{slide.section}}' and '{{deck.slideCount}}' for each slide as it is laid out. Each '{{slide.number}}' is a live slide-number field: PPTX export writes it as a native field when its value fits within one accepted text line, and as static text with a diagnostic otherwise. '{{deck.slideCount}}' is fixed text, because PowerPoint has no slide-count field. Write '\\{{' for literal braces.",
+          "description": "Text rendered in this zone. Variables resolve inside it like any string: deck-wide ones ('{{organization.name}}', '{{speaker.name}}, {{speaker.role}}', '{{customer}}') before composition, and the slide-scoped built-ins '{{slide.number}}', '{{slide.section}}' and '{{deck.slideCount}}' for each slide as it is laid out. Each '{{slide.number}}' is a live slide-number field: PPTX export writes it as a native field when its value fits within one accepted text line, and as static text with a diagnostic otherwise. '{{deck.slideCount}}' is fixed text, because PowerPoint has no slide-count field. Write '\\{{' for literal braces.",
           "examples": ["Confidential", "Q4 Business Review", "{{slide.number}} / {{deck.slideCount}}", "{{organization.name}}\n{{slide.section}}"]
         },
         "image": {

@@ -9,7 +9,7 @@
 // style its icons share, and each icon as SVG path data. Every element of an icon (path, circle, ellipse, rect, line, polyline,
 // polygon) becomes path commands here, so engines read one form: a string is the path a stroke icon strokes, `{ stroke, fill }`
 // separates the parts the source fills (`fill="currentColor"`; also stroked unless `stroke="none"`). An invisible element (stroke
-// and fill both none: Tabler's 24 x 24 bounding box) is dropped. `tags` are the source package's search keywords.
+// and fill both none: Tabler's 24 x 24 bounding box) is dropped. `keywords` are the source package's search keywords.
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -161,7 +161,7 @@ async function lucide() {
     licenseText: await license(root),
     viewBox: [0, 0, 24, 24], style: "stroke", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
     renamed: await lucideRenames(root, nodes),
-    icons, tags: keywords,
+    icons, keywords,
   };
 }
 
@@ -182,7 +182,7 @@ async function tabler() {
     copyright: copyrightOf(await license(root)),
     licenseText: await license(root),
     viewBox: [0, 0, 24, 24], style: "stroke", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
-    icons: sortedKeys(icons), tags: sortedKeys(keywords),
+    icons: sortedKeys(icons), keywords: sortedKeys(keywords),
   };
 }
 
@@ -224,7 +224,7 @@ async function phosphor(weight, head) {
     licenseText: await license(root),
     viewBox: [0, 0, 256, 256], style: "fill",
     renamed: sortedKeys(renamed),
-    icons: sortedKeys(icons), tags: sortedKeys(keywords),
+    icons: sortedKeys(icons), keywords: sortedKeys(keywords),
   };
 }
 
@@ -251,7 +251,7 @@ async function material(suffix, head) {
     licenseText: await license(root),
     viewBox: [0, -960, 960, 960], style: "fill",
     // The package ships no keywords: the names are the search text.
-    icons: sortedKeys(icons), tags: {},
+    icons: sortedKeys(icons), keywords: {},
   };
 }
 
@@ -298,16 +298,16 @@ async function health(folder, head) {
     copyright: "No copyright: dedicated to the public domain by the Health Icons authors (CC0 1.0 Universal)",
     licenseText: await license(root),
     viewBox: [0, 0, 48, 48], style: "fill",
-    icons: sortedKeys(icons), tags: sortedKeys(keywords),
+    icons: sortedKeys(icons), keywords: sortedKeys(keywords),
   };
 }
 
 /** A record as written: one icon (and one tag list) per line, so a version bump diffs icon by icon. */
 export function serializeIconSet(record) {
-  const { icons, tags, ...head } = record;
+  const { icons, keywords, ...head } = record;
   const block = (object) => `{\n${Object.entries(object).map(([key, value]) => `    ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(",\n")}\n  }`;
   const lines = Object.entries(head).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
-  return `{\n${lines.join(",\n")},\n  "icons": ${block(icons)},\n  "tags": ${block(tags)}\n}\n`;
+  return `{\n${lines.join(",\n")},\n  "icons": ${block(icons)},\n  "keywords": ${block(keywords)}\n}\n`;
 }
 
 export async function buildIconSets() {
@@ -330,7 +330,7 @@ export async function buildIconSets() {
     $schema: "https://openpresentation.org/schema/opf-catalog-index/v1",
     kind: "icon-sets",
     version: "1",
-    description: "The icon sets an OPF `icon` names as `<set>:<name>` (LH-14). Each record holds a set's license, copyright, version, source, its one viewBox and style, and every icon as SVG path data with its search tags; written by scripts/build-icon-sets.mjs from the pinned npm packages, never by hand. The package build writes them as static files under dist/icons/ (an index, one file per icon, the whole set and the tags per set); a host registers `galleryIconSets()` (`@openpresentation/gallery/icon-sets`), which reads only the icons a deck draws.",
+    description: "The icon sets an OPF `icon` names as `<set>:<name>` (LH-14). Each record holds a set's license, copyright, version, source, its one viewBox and style, and every icon as SVG path data with its search keywords; written by scripts/build-icon-sets.mjs from the pinned npm packages, never by hand. The package build writes them as static files under dist/icons/ (an index, one file per icon, the whole set and the keywords per set); a host registers `galleryIconSets()` (`@openpresentation/gallery/icon-sets`), which reads only the icons a deck draws.",
     // `npm run rehash` writes the hash.
     contentSha256: previous?.contentSha256 ?? "0".repeat(64),
     records: sets.map((set) => ({ id: set.id, name: set.name, summary: set.summary, license: set.license, version: set.version, icons: Object.keys(set.icons).length, file: `${set.id}.json` })),

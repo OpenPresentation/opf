@@ -3,7 +3,7 @@
   "id": "hierarchy",
   "name": "Hierarchy",
   "summary": "A single-root hierarchy drawn as connected pairs of rounded cards.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

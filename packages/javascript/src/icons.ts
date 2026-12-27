@@ -61,19 +61,19 @@ export type IconSetIcon = string | { stroke?: string; fill?: string };
 export interface IconSetRecord {
   name: string; license: string; copyright: string; viewBox: readonly [number, number, number, number]; style: 'stroke' | 'fill';
   strokeWidth?: number; strokeLinecap?: 'butt' | 'round' | 'square'; strokeLinejoin?: 'miter' | 'round' | 'bevel';
-  icons: Readonly<Record<string, IconSetIcon>>; tags?: Readonly<Record<string, readonly string[]>>;
+  icons: Readonly<Record<string, IconSetIcon>>; keywords?: Readonly<Record<string, readonly string[]>>;
   summary?: string; version?: string; package?: string; homepage?: string; licenseText?: string;
   /** The set's former icon names by current name (`{ "triangle-alert": "triangle-exclamation-point" }`), read for the finding of an old name; an old name never resolves. */
   renamed?: Readonly<Record<string, string>>;
 }
 /**
  * A registered catalog's set: its record, or a function that loads it (a module whose default export is the record also does).
- * RR-63: ensureIcons calls a loader with the icons a document draws (`{ icons: [names] }`; a search asks for `{ tags: true }`), and a
+ * RR-63: ensureIcons calls a loader with the icons a document draws (`{ icons: [names] }`; a search asks for `{ keywords: true }`), and a
  * loader may resolve with only those: a record whose `names` lists every icon of the set and whose `icons` holds the ones asked for
  * (the gallery's sets read one file per icon). A loader that ignores the request resolves with the whole record, as before. An icon
  * asked for that `names` lists and `icons` lacks could not be read: `errors` may give the reason by name (`{ truck: "... answered 404." }`).
  */
-export interface IconSetRequest { icons?: readonly string[]; tags?: boolean }
+export interface IconSetRequest { icons?: readonly string[]; keywords?: boolean }
 export type IconSetLoader = (request?: IconSetRequest) => Promise<unknown>;
 export type RegisteredIconSet = IconSetRecord | IconSetLoader;
 
@@ -571,17 +571,17 @@ function distance(a: string, b: string): number {
 }
 /**
  * Up to `limit` names nearest to `name`, best first. A name is read word by word ("triangle-alert" is "triangle" and "alert"), so the
- * candidates are, in order: names that contain what was written (or whose words and tags cover every word written), names that share
- * some of its words, then names a few edits away (a typo). `tags` (the set's keywords by name, when it is loaded with them) let a renamed
+ * candidates are, in order: names that contain what was written (or whose words and keywords cover every word written), names that share
+ * some of its words, then names a few edits away (a typo). `keywords` (the set's search words by name, when it is loaded with them) let a renamed
  * icon find its new name by meaning: "triangle-alert" finds the triangle whose keywords say "alert". A name inside a longer word
  * is not a match ("angle" is not near "triangle").
  */
-export function nearIconNames(name: string, names: Iterable<string>, limit = 5, tags?: Readonly<Record<string, readonly string[]>>): string[] {
+export function nearIconNames(name: string, names: Iterable<string>, limit = 5, keywords?: Readonly<Record<string, readonly string[]>>): string[] {
   const words = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   const wanted = words(name), scored: [string, number][] = [];
   for (const candidate of names) {
-    const own = words(candidate), keywords = new Set((tags?.[candidate] ?? []).flatMap(words)), edits = distance(name, candidate);
-    const named = wanted.filter(word => own.includes(word)).length, meant = wanted.filter(word => own.includes(word) || keywords.has(word)).length;
+    const own = words(candidate), searchWords = new Set((keywords?.[candidate] ?? []).flatMap(words)), edits = distance(name, candidate);
+    const named = wanted.filter(word => own.includes(word)).length, meant = wanted.filter(word => own.includes(word) || searchWords.has(word)).length;
     const contained = name.length >= 3 && candidate.includes(name);
     const tier = contained || (wanted.length > 1 && meant === wanted.length && named > 0) ? 0 : named > 0 || meant > 0 ? 1 : edits <= Math.max(2, Math.floor(name.length / 3)) ? 2 : 3;
     if (tier === 3) continue;
@@ -630,7 +630,7 @@ export function resolveIcon(document: unknown, input: unknown, options: IconOpti
         const now = `${reference.set}:${current}`;
         return { ok: false, code: 'icon-unknown', message: `${written} was renamed ${now}; the old name does not draw.`, suggestions: [now], renamed: now };
       }
-      const suggestions = nearIconNames(reference.name, names, 5, (set as { tags?: Readonly<Record<string, readonly string[]>> }).tags);
+      const suggestions = nearIconNames(reference.name, names, 5, (set as { keywords?: Readonly<Record<string, readonly string[]>> }).keywords);
       return { ok: false, code: 'icon-unknown', message: `The icon set ${reference.set} has no icon ${reference.name}.`, ...(suggestions.length ? { suggestions: suggestions.map(name => `${reference.set}:${name}`) } : {}) };
     }
     const parts = setIconParts(set, icon);
@@ -815,7 +815,7 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
     const sets = groupFor(entry.source)!;
     const missing = [...names].filter(name => !(own && Object.hasOwn(own.icons, name)) && Object.hasOwn(source.icons, name)).sort();
     if (!missing.length) continue;
-    const base = isRec(sets[id]) ? sets[id] as Rec : (({ icons: _icons, tags: _tags, licenseText: _text, names: _names, renamed: _renamed, ...rest }) => Object.fromEntries(Object.entries(rest).filter(([key]) => key !== '$schema' && key !== 'id' && !key.startsWith('x-'))))(source as unknown as Rec & IconSetRecord);
+    const base = isRec(sets[id]) ? sets[id] as Rec : (({ icons: _icons, keywords: _keywords, licenseText: _text, names: _names, renamed: _renamed, ...rest }) => Object.fromEntries(Object.entries(rest).filter(([key]) => key !== '$schema' && key !== 'id' && !key.startsWith('x-'))))(source as unknown as Rec & IconSetRecord);
     sets[id] = { ...base, icons: { ...(isRec(base.icons) ? base.icons : {}), ...Object.fromEntries(missing.map(name => [name, source.icons[name]])) } };
     added.push(...missing.map(name => `${id}:${name}`));
   }

@@ -68,7 +68,7 @@ export const jsonVariables = [
   ['J-VAR-002', 'R-CMP-19', '{{org filters to the organization names', 'json', JVARS, [T('{{org')], { popup: { open: 1, first: 'organization.name', has: ['organization.legalName', 'organization.tagline', 'organization.acme.name'], not: ['brand', 'deck.name', 'speaker.name', 'slide.number'] } }],
   ['J-VAR-003', 'R-CMP-19', 'a built-in the document sets shows its value, one it does not says so', 'json', JVARS, [T('{{')], { popup: { details: { 'organization.name': 'Acme Corp', 'organization.tagline': 'not set', 'speaker.name': 'not set', 'slide.number': 'per slide', brand: 'text variable' } } }],
   ['J-VAR-004', 'R-CMP-19', 'Tab writes the built-in and closes the braces', 'json', JVARS, [T('{{organization.n'), K('Tab')], { has: '"Hello {{organization.name}}"', popup: { open: 0 } }],
-  ['J-VAR-005', 'R-CMP-19', 'the dot is part of the name: {{speaker. lists the speaker names', 'json', JVARS, [T('{{speaker.')], { popup: { open: 1, has: ['speaker.name', 'speaker.title', 'speaker.email'], not: ['organization.name'] } }],
+  ['J-VAR-005', 'R-CMP-19', 'the dot is part of the name: {{speaker. lists the speaker names', 'json', JVARS, [T('{{speaker.')], { popup: { open: 1, has: ['speaker.name', 'speaker.role', 'speaker.email'], not: ['organization.name'] } }],
   ['J-VAR-006', 'R-CMP-19', 'the documentation says it resolves to nothing when the document does not set it', 'json', JVARS, [T('{{speaker.n')], { docs: { shown: true, has: ['resolves to nothing'] } }],
   ['J-VAR-007', 'R-CMP-19', 'with no declared variables the built-ins are still offered', 'json', '{"slides":[{"title":"|"}]}', [T('{{')], { popup: { open: 1, first: 'deck.name' } }],
   ['J-VAR-008', 'R-CMP-19', 'a name that the engine does not know is not offered as a logo', 'json', JVARS, [T('{{organization.')], { popup: { open: 1, not: ['organization.logo', 'organization.logo.icon'] } }],
@@ -90,7 +90,7 @@ export const yamlVariables = [
 const MVARS = '---\nname: Q3\nspeaker:\n  name: Ada\nvariables:\n  brand:\n    type: text\n    value: Acme\n---\n\n';
 export const markdownVariables = [
   ['M-VAR-001', 'R-CMP-19', '{{ in a heading lists the declared variables, then the built-ins', 'md', `${MVARS}# Hello |`, [T('{{')], { popup: { open: 1, first: 'brand', has: ['deck.name', 'speaker.name', 'speakers', 'organization.name', 'slide.number'] } }],
-  ['M-VAR-002', 'R-CMP-19', '{{sp filters to the speaker names and shows the value', 'md', `${MVARS}# Hello |`, [T('{{sp')], { popup: { open: 1, first: 'speaker.name', details: { 'speaker.name': 'Ada', 'speaker.title': 'not set' } } }],
+  ['M-VAR-002', 'R-CMP-19', '{{sp filters to the speaker names and shows the value', 'md', `${MVARS}# Hello |`, [T('{{sp')], { popup: { open: 1, first: 'speaker.name', details: { 'speaker.name': 'Ada', 'speaker.role': 'not set' } } }],
   ['M-VAR-003', 'R-CMP-19', 'in a paragraph, Enter writes the built-in', 'md', `${MVARS}# A\n\nBy |`, [T('{{speaker.n'), K('Enter')], { has: 'By {{speaker.name}}' }],
   ['M-VAR-004', 'R-CMP-04', 'Note: lines are verbatim', 'md', `${MVARS}# A\n\nNote: by |`, [T('{{')], { popup: { open: 0 } }],
   ['M-VAR-005', 'R-CMP-19', 'three cursors in Markdown text', 'md', `${MVARS}# A {{\n\nB {{\n\nC {{\n`, [['addCursors', ['# A {{', 'B {{', 'C {{']], T('deck.n'), K('Tab')], { has: '# A {{deck.name}}\n\nB {{deck.name}}\n\nC {{deck.name}}\n', cursors: 3 }],
