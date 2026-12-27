@@ -324,6 +324,9 @@ try {
 			await view().locator("#deck-nav").getByRole("button", { name: /next/i }).click();
 			await view().locator('#deck-canvas image[href^="data:image/png"], #deck-canvas image[*|href^="data:image/png"]').first().waitFor({ state: "attached", timeout: 30000 });
 			await shoot("library-background");
+			// The library calls the photo dark, so its slide has light text, in the preview as in the file (the deck writes no appearance).
+			const titleFill = await view().locator("#deck-canvas svg text").filter({ hasText: "Open all night" }).first().evaluate((node) => getComputedStyle(node.querySelector("tspan") ?? node).fill);
+			assert.ok(titleFill.match(/\d+/g).slice(0, 3).every((channel) => Number(channel) > 200), `light text on the dark photo (${titleFill})`);
 			await openExport();
 			await view().locator('.opf-export-item[data-format="pptx"]').click();
 			await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 120000 });
@@ -332,6 +335,7 @@ try {
 			assert.ok(media.some((bytes) => bytes.equals(files["https://media.example/harbor.png"])), "the photo is in the PowerPoint file");
 			assert.ok(media.some((bytes) => bytes.toString().startsWith("<svg")), "and the map, as an SVG with its PNG copy");
 			assert.match(strFromU8(parts["ppt/slides/slide1.xml"]), /descr="Map of the United States by state"/, "with the library's description");
+			assert.match(strFromU8(parts["ppt/slides/slide2.xml"]), /<a:overrideClrMapping bg1="dk1" tx1="lt1"/, "and the photo's slide is dark");
 			assert.deepEqual(await view().locator(".opf-export-notes li").allInnerTexts(), ["The picture library opf-maps has no picture us-state. Did you mean opf-maps:us-states?"]);
 			assert.deepEqual(problems.slice(seen), [], "nothing was requested from the web");
 		} finally {

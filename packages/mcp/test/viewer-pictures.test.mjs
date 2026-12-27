@@ -159,7 +159,7 @@ test("the view reads each picture once, a few at a time, and says why one is mis
 	assert.equal(pictures.resolve(names[0]), `data:image/png;base64,${btoa(names[0])}`);
 	assert.equal(pictures.resolve("./team.jpg"), undefined);
 
-	assert.deepEqual((await pictures.catalog.pictureLibraries["opf-photos"]({ pictures: ["p0"] })).pictures, { p0: { src: pictures.resolve(names[0]), alt: names[0] } }, "the export gets no tone the drawn slides do not have");
+	assert.deepEqual((await pictures.catalog.pictureLibraries["opf-photos"]({ pictures: ["p0"] })).pictures, { p0: { src: pictures.resolve(names[0]), alt: names[0], appearance: "dark", focus: { x: 0, y: 0 } } }, "the export gets what the library says of a picture");
 
 	asked.length = 0;
 	down = false;

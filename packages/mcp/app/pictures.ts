@@ -61,9 +61,7 @@ export function serverPictures(read: ReadPicture, now: () => number = Date.now) 
 			const found = kept.get(`${library}:${picture}`);
 			const failure = failed.get(`${library}:${picture}`)?.error;
 			if (found) {
-				// The slides are drawn with the deck as written, so they cannot know the library's tone and focus of a background. They are
-				// left out here too: the PowerPoint file then matches the slides. A deck that writes `appearance` gets it in both.
-				const { license: own, appearance: _appearance, focus: _focus, ...rest } = found;
+				const { license: own, ...rest } = found;
 				license = own ?? license;
 				pictures[picture] = rest;
 			}
@@ -87,7 +85,8 @@ export function serverPictures(read: ReadPicture, now: () => number = Date.now) 
 		async load(deck: unknown, catalogs: readonly unknown[]): Promise<{ added: boolean; missing: Missing }> {
 			if (!Object.keys(pictureLibraries).length) return { added: false, missing: [] };
 			const before = kept.size;
-			const { missing } = await expandPictures(deck, { catalogs });
+			// `remember`: the slides are drawn with the deck as written, and take a background's tone and focus from what the library said.
+			const { missing } = await expandPictures(deck, { catalogs, remember: true });
 			return { added: kept.size > before, missing: missing.map((item) => ({ ...item, message: failed.get(item.reference)?.error.message ?? item.message })) };
 		},
 	};
