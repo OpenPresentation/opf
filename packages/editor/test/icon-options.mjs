@@ -60,13 +60,13 @@ assert.equal(mergeCatalogs([gallery, galleryIconSets], [galleryIconSets, gallery
 assert.equal(mergeCatalogs([gallery], [{ source: gallery.source, themes: {} }]).length, 1, 'a later catalog with the same source and no icon sets is still dropped');
 const editor = session();
 const before = listIconSets(editor);
-assert.deepEqual(before.map((entry) => [entry.id, entry.loaded]), [['lucide', false], ['tabler', false]], 'registered, not loaded until used');
+assert.deepEqual(before.map((entry) => [entry.id, entry.loaded]), [['lucide', false], ['tabler', false], ['phosphor', false], ['phosphor-fill', false]], 'registered, not loaded until used');
 const found = await searchIcons(editor, 'truck');
 assert.ok(found.total > 0 && found.icons.some((entry) => entry.icon === 'lucide:truck'));
 assert.equal(found.icons[0].icon, 'lucide:truck', 'the whole name first, the first registered set breaking ties');
 assert.deepEqual(Object.keys(found.icons[0]).sort(), ['icon', 'name', 'set', 'tags']);
 assert.ok(found.sets.every((entry) => entry.license && entry.icons > 100));
-assert.deepEqual(listIconSets(editor).map((entry) => entry.loaded), [true, true]);
+assert.deepEqual(listIconSets(editor).map((entry) => entry.loaded), [true, true, true, true]);
 const tabler = await searchIcons(editor, 'truck', { set: 'tabler', limit: 3 });
 assert.ok(tabler.returned <= 3 && tabler.icons.every((entry) => entry.set === 'tabler'));
 const tagged = await searchIcons(editor, 'delivery');

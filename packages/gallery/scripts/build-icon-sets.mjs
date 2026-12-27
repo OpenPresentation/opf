@@ -11,6 +11,7 @@
 // separates the parts the source fills (`fill="currentColor"`; also stroked unless `stroke="none"`). An invisible element (stroke
 // and fill both none: Tabler's 24 x 24 bounding box) is dropped. `tags` are the source package's search keywords.
 import { readFile, readdir, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -181,6 +182,48 @@ async function tabler() {
   };
 }
 
+/** An SVG file's path elements as nodes ([name, attributes] pairs); any other shape, or a paint that is not one solid color, fails. */
+function pathNodes(svg, file) {
+  const body = svg.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  const nodes = [...body.matchAll(/<path((?:\s+[a-z-]+="[^"]*")*)\s*\/>/g)].map(([, attributes]) => [
+    "path",
+    Object.fromEntries([...attributes.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value])),
+  ]);
+  const rest = body.replace(/<path(?:\s+[a-z-]+="[^"]*")*\s*\/>/g, "").trim();
+  if (rest || !nodes.length || nodes.some(([, attributes]) => Object.keys(attributes).join() !== "d")) throw new Error(`${file} is not made of plain paths.`);
+  return nodes;
+}
+
+/**
+ * Phosphor draws every weight as filled outlines, so its sets are `fill` sets. Two of its six weights are sets here: `phosphor` (regular)
+ * and `phosphor-fill` (solid), under the same icon names. Thin, light and bold are the same drawings at other line widths. Duotone needs a
+ * second, lighter paint, which an icon record does not have.
+ */
+async function phosphor(weight, head) {
+  const { root, pkg } = await readPackage("@phosphor-icons/core");
+  const { icons: entries } = createRequire(import.meta.url)(path.join(root, "dist", "index.umd.js"));
+  const icons = {}, keywords = {}, renamed = {};
+  for (const entry of entries) {
+    const file = weight === "regular" ? `${entry.name}.svg` : `${entry.name}-${weight}.svg`;
+    const svg = await readFile(path.join(root, "assets", weight, file), "utf8");
+    if (!svg.includes('viewBox="0 0 256 256"')) throw new Error(`${file} is not on Phosphor's 256 grid.`);
+    icons[entry.name] = pathNodes(svg, file).map(([name, attributes]) => elementPath(name, attributes)).join("");
+    // "*new*" and "*updated*" mark a release, not a subject.
+    const words = [...new Set([...entry.categories, ...entry.tags].map((word) => String(word).trim().toLowerCase()))].filter((word) => word && !/^\*.*\*$/.test(word));
+    if (words.length) keywords[entry.name] = words;
+    if (entry.alias) renamed[entry.alias.name] = entry.name;
+  }
+  return {
+    $schema: SCHEMA, ...head,
+    version: pkg.version, package: pkg.name, homepage: "https://phosphoricons.com", license: pkg.license,
+    copyright: copyrightOf(await license(root)),
+    licenseText: await license(root),
+    viewBox: [0, 0, 256, 256], style: "fill",
+    renamed: sortedKeys(renamed),
+    icons: sortedKeys(icons), tags: sortedKeys(keywords),
+  };
+}
+
 /** A record as written: one icon (and one tag list) per line, so a version bump diffs icon by icon. */
 export function serializeIconSet(record) {
   const { icons, tags, ...head } = record;
@@ -190,7 +233,12 @@ export function serializeIconSet(record) {
 }
 
 export async function buildIconSets() {
-  const sets = [await lucide(), await tabler()];
+  const sets = [
+    await lucide(),
+    await tabler(),
+    await phosphor("regular", { id: "phosphor", name: "Phosphor", summary: "Friendly, rounded outline icons with an even line." }),
+    await phosphor("fill", { id: "phosphor-fill", name: "Phosphor fill", summary: "Phosphor's icons as solid shapes, under the same names." }),
+  ];
   const files = {};
   for (const set of sets) files[`${set.id}.json`] = serializeIconSet(set);
   files[NOTICES] = notices(sets);

@@ -46,11 +46,11 @@
     },
     "icon-sets": {
       "mode": "mirror",
-      "records": 2,
-      "contentSha256": "3c22ee376b1eb4540f31ded98cdfff064d84e13156431b66ea4f21b9d31ffdc6",
+      "records": 4,
+      "contentSha256": "ca1f6ef4240c41874d14afd548c3ffe8532a14bd7d22831a517b8240b14d7154",
       "gallery": {
-        "records": 2,
-        "contentSha256": "3c22ee376b1eb4540f31ded98cdfff064d84e13156431b66ea4f21b9d31ffdc6"
+        "records": 4,
+        "contentSha256": "ca1f6ef4240c41874d14afd548c3ffe8532a14bd7d22831a517b8240b14d7154"
       }
     },
     "languages": {
