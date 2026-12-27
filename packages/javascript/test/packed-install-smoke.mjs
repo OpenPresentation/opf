@@ -338,7 +338,7 @@ console.log('Installed Markdown: dialect conversion, round trip and located erro
 import assert from 'node:assert/strict';
 import {fromYaml,toYaml,OPFYamlError} from '@openpresentation/opf/yaml';
 globalThis.fetch=()=>{throw new Error('Offline YAML conversion must not fetch');};
-const source='name: Installed\\nslides:\\n  - id: a\\n    title: "2026-10-01"\\n    items:\\n      - x\\n      - "yes"\\n';
+const source='name: Installed\\nslides:\\n  - id: a\\n    title: "2026-10-01"\\n    list:\\n      - x\\n      - "yes"\\n';
 const converted=fromYaml(source);
 assert.equal(converted.valid,true);
 assert.deepEqual(converted.presentation,{name:'Installed',slides:[{id:'a',title:'2026-10-01',list:['x','yes']}]});
