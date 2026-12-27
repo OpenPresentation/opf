@@ -1,0 +1,525 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Combinations: several features on one slide",
+  "description": "Every other deck shows one feature at a time. Each slide here puts features together that meet in real decks: a right-to-left table with links, a chart on a picture, an arrangement beside a chart, shapes over a table.",
+  "language": "en-US",
+  "design": {
+    "background": "light1",
+    "footer": {
+      "start": {
+        "text": "Harbor plan"
+      },
+      "end": {
+        "text": "{{slide.number}}"
+      }
+    }
+  },
+  "slides": [
+    {
+      "id": "rtl-table-links",
+      "language": "ar-EG",
+      "title": "خطة الميناء مع روابط وتنسيق",
+      "notes": "Right to left, a styled table, links inside cells, live footer.",
+      "blocks": [
+        {
+          "table": {
+            "columns": [
+              "المرحلة",
+              {
+                "value": "الحالة",
+                "style": {
+                  "align": "center",
+                  "bold": true
+                }
+              },
+              {
+                "name": "الميزانية",
+                "format": "#,##0"
+              }
+            ],
+            "rows": [
+              [
+                [
+                  "المرحلة ",
+                  {
+                    "text": "الأولى",
+                    "link": "https://example.com/one"
+                  }
+                ],
+                {
+                  "value": "مكتمل",
+                  "style": {
+                    "fill": {
+                      "color": "accent3",
+                      "darken": 0.35
+                    },
+                    "color": "light1",
+                    "align": "center"
+                  }
+                },
+                120000
+              ],
+              [
+                "المرحلة الثانية",
+                {
+                  "value": "متأخر",
+                  "style": {
+                    "fill": "#B42318",
+                    "color": "#FFFFFF",
+                    "align": "center"
+                  }
+                },
+                86000
+              ]
+            ]
+          }
+        },
+        {
+          "bullets": [
+            "افتتاح رصيفين جديدين",
+            [
+              "تقليل زمن الانتظار إلى ",
+              {
+                "text": "18 دقيقة",
+                "bold": true
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chart-on-picture",
+      "title": "Containers handled, over a photo",
+      "design": {
+        "background": {
+          "type": "image",
+          "src": "asset:photo",
+          "alt": "Harbor at dusk",
+          "overlay": {
+            "color": "dark1",
+            "opacity": 0.7
+          }
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "North",
+                "South"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  42,
+                  31
+                ],
+                [
+                  "Q2",
+                  51,
+                  36
+                ],
+                [
+                  "Q3",
+                  58,
+                  44
+                ],
+                [
+                  "Q4",
+                  63,
+                  52
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Q4"
+              ]
+            },
+            "referenceLines": [
+              {
+                "value": 50,
+                "label": "Target 50"
+              }
+            ],
+            "dataLabels": "all"
+          }
+        },
+        {
+          "surface": "card",
+          "bullets": [
+            "Q4 passed the target in both ports",
+            [
+              "Read the ",
+              {
+                "text": "full report",
+                "link": "https://example.com/report"
+              }
+            ],
+            "Two cranes were out for service"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagram-and-ranges",
+      "title": "How the crews work, and what it saves",
+      "blocks": [
+        {
+          "diagram": {
+            "syntax": "mermaid",
+            "source": "flowchart LR\n  Plan --> Load --> Check --> Report",
+            "alt": "Plan, load, check, report."
+          }
+        },
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Week",
+                "Minutes"
+              ],
+              "rows": [
+                [
+                  "W1",
+                  46
+                ],
+                [
+                  "W2",
+                  41
+                ],
+                [
+                  "W3",
+                  33
+                ],
+                [
+                  "W4",
+                  27
+                ]
+              ]
+            },
+            "bands": [
+              {
+                "to": 30,
+                "label": "Within target"
+              }
+            ],
+            "dataLabels": "all"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shapes-over-table",
+      "title": "Notes and an arrow over a table",
+      "blocks": [
+        {
+          "id": "plan",
+          "table": {
+            "columns": [
+              "Berth",
+              "Crew",
+              {
+                "name": "Hours",
+                "format": "0.0"
+              }
+            ],
+            "rows": [
+              [
+                "North 1",
+                "Ana, Ben",
+                7.5
+              ],
+              [
+                "North 2",
+                "Chen",
+                6
+              ],
+              [
+                "South 1",
+                "Dara, Eli",
+                8.25
+              ]
+            ]
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "id": "ring",
+          "shape": "roundRect",
+          "at": {
+            "block": "plan",
+            "edge": "center",
+            "width": 0.4,
+            "heightPx": 60
+          },
+          "fill": "none",
+          "stroke": {
+            "color": "accent2",
+            "width": 3,
+            "dash": "dash"
+          },
+          "alt": "Ring around the second row"
+        },
+        {
+          "id": "note",
+          "shape": "wedgeRectCallout",
+          "text": [
+            {
+              "text": "One person",
+              "bold": true
+            },
+            " covers this berth"
+          ],
+          "x": 0.7,
+          "y": 0.72,
+          "width": 0.24,
+          "height": 0.12,
+          "fill": "light2",
+          "shadow": "soft"
+        },
+        {
+          "connector": {
+            "from": "note",
+            "to": "ring",
+            "route": "elbow"
+          },
+          "stroke": {
+            "color": "accent2",
+            "width": 2,
+            "end": {
+              "type": "triangle"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dashboard-mix",
+      "title": "One week on one page",
+      "subtitle": "numbers, a chart, a table, a quote and a picture",
+      "blocks": [
+        {
+          "metric": {
+            "value": "84%",
+            "label": "On time",
+            "delta": "+6 points"
+          }
+        },
+        {
+          "metric": {
+            "value": "6.2 min",
+            "label": "Median wait"
+          }
+        },
+        {
+          "chart": {
+            "type": "doughnut",
+            "data": {
+              "columns": [
+                "Port",
+                "Share"
+              ],
+              "rows": [
+                [
+                  "North",
+                  58
+                ],
+                [
+                  "South",
+                  42
+                ]
+              ]
+            },
+            "dataLabels": {
+              "content": [
+                "percent"
+              ],
+              "marks": "all"
+            }
+          }
+        },
+        {
+          "table": {
+            "columns": [
+              "Port",
+              "Calls"
+            ],
+            "rows": [
+              [
+                "North",
+                34
+              ],
+              [
+                "South",
+                25
+              ]
+            ]
+          }
+        },
+        {
+          "quote": {
+            "text": "The new gate plan works.",
+            "attribution": "Shift lead"
+          }
+        },
+        {
+          "image": "asset:photo"
+        }
+      ]
+    },
+    {
+      "id": "diagram-and-code",
+      "title": "The booking flow and its call",
+      "blocks": [
+        {
+          "diagram": "flowchart LR\n  A[Request] --> B{Free slot?}\n  B -->|yes| C[Book]\n  B -->|no| D[Queue]"
+        },
+        {
+          "code": {
+            "source": "const slot = await port.book({\n  berth: 'North 1',\n  hours: 7.5,\n});",
+            "language": "javascript"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cjk-picture-list",
+      "language": "ja-JP",
+      "title": "写真と番号付きリスト",
+      "blocks": [
+        {
+          "image": "asset:photo",
+          "shape": "roundRect",
+          "caption": "夕方の港"
+        },
+        {
+          "items": [
+            "新しい倉庫を三か所開設",
+            [
+              "配送時間を ",
+              {
+                "text": "18%",
+                "bold": true,
+                "color": "accent1"
+              },
+              " 短縮"
+            ],
+            "顧客満足度が過去最高"
+          ],
+          "numbering": "arabic"
+        }
+      ]
+    },
+    {
+      "id": "timeline-over-chart",
+      "title": "Milestones above the trend they explain",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "timeline": [
+            {
+              "when": "January",
+              "what": "Pilot",
+              "status": "done"
+            },
+            {
+              "when": "March",
+              "what": "Rollout",
+              "status": "current"
+            },
+            {
+              "when": "July",
+              "what": "Scale",
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "chart": {
+            "type": "combo",
+            "data": {
+              "columns": [
+                "Month",
+                "Calls",
+                "Wait"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  20,
+                  46
+                ],
+                [
+                  "Mar",
+                  34,
+                  33
+                ],
+                [
+                  "May",
+                  41,
+                  30
+                ],
+                [
+                  "Jul",
+                  59,
+                  24
+                ]
+              ]
+            },
+            "lineSeries": [
+              "Wait"
+            ],
+            "secondaryAxis": [
+              "Wait"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "arrangement-notes-link",
+      "layout": "cycle",
+      "title": "A cycle with a linked note and a badge",
+      "notes": "Live SmartArt with an overlay shape over the slide.",
+      "items": [
+        "Plan",
+        "Load",
+        "Check",
+        "Report"
+      ],
+      "shapes": [
+        {
+          "shape": "roundRect",
+          "text": [
+            {
+              "text": "Checklist",
+              "link": "https://example.com/checklist"
+            }
+          ],
+          "x": 0.05,
+          "y": 0.78,
+          "width": 0.18,
+          "height": 0.1,
+          "fill": "light2",
+          "shadow": "soft"
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "photo": {
+      "src": "./assets/cover-image.png",
+      "alt": "Harbor at dusk with cranes and containers"
+    }
+  }
+}

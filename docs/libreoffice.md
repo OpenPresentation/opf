@@ -187,6 +187,23 @@ What each verb means for LibreOffice
 | `probe` | `not-run` | the runner does not read LibreOffice's object model; LibreOffice's PowerPoint copy is there for the round-trip step |
 | `resave` | `done`, or `failed` when LibreOffice wrote no copy | the PPTX re-export; `import` is OPF's import of that copy |
 
+### How the slides look
+
+After the runner, the nightly compares every slide of the qualification decks with OPF's preview and classifies it with the same step
+as the Keynote and PowerPoint runs:
+
+```sh
+pnpm native impress --from-run <out>/native --inputs <out>/inputs --previews <qualification build>/preview
+```
+
+Only the `opf` font profile is judged, and not the exports written for another reader (`reader-keynote`). A slide whose difference is
+recorded in `scripts/native-acceptance/known/impress.json` counts as known; any other slide over the threshold is **new**, gets a
+side-by-side sheet in `native/sheets/` and is listed in the job summary and `look.txt`. The runner's own `pass` does not cover this: it
+checks text, content and structure, so a chart drawn wrong can pass there. On 2026-12-27 (OPF 0.38.4, commit 943afd12e, LibreOffice
+26.8.2.2) 90 of 857 slides carried a known difference; what readers notice most: shaded ranges and bullet charts, the chart types
+LibreOffice does not support, area charts with gaps or overlapping series, pictures shown whole inside a shape, tiled backgrounds,
+Arabic text, and tables in right-to-left languages.
+
 The runner's defects and differences stay in `results.json`. A case that did not export, and a retained PPTX whose exporter is
 unknown (`issue-925-original`), have no native result; `--profiles none` writes none. The runner validates every file against the
 format's schemas and fails (exit 2) when one does not validate.

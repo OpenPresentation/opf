@@ -8,7 +8,7 @@
   "required": ["schemaVersion", "target", "records"],
   "properties": {
     "schemaVersion": { "const": 1, "description": "The version of this record shape." },
-    "target": { "enum": ["keynote", "powerpoint"], "description": "The application the records describe, by the name its driver uses." },
+    "target": { "enum": ["keynote", "powerpoint", "impress"], "description": "The application the records describe, by the name its driver uses." },
     "records": {
       "type": "array",
       "description": "The known differences, in table order. Empty for an application whose first run has not been reviewed yet (powerpoint.json until the PowerPoint driver's first run).",

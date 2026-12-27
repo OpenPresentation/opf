@@ -115,7 +115,10 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // opf#1672 re-pinned slides 6 and 7 once more: a line that starts with a Hebrew or Arabic phrase and goes on after it begins with a left-to-right mark (U+200E),
 // without which Keynote turned the line around. Neither app shows the mark or moves a line (2026-12-24); every other part is the same
 // bytes. Previous '2b8f144ec4cac3d0', '85501d959661ab0a'.
-const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '1656082cd06ee17e', '4a04fa7870d64ecc'];
+// The left-to-right slides 6 and 7 of this deck, which opens right-to-left, state rtl="0" on every paragraph (test/ltr-slide-after-rtl.mjs):
+// their titles gained that attribute. Compared part by part, only these two slides and their notes pages differ, and the tags are the
+// same bytes. Previous '1656082cd06ee17e', '4a04fa7870d64ecc'.
+const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '708da9b9e9819b72', 'faf18b17cef1a220'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');

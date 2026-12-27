@@ -29,7 +29,21 @@ test('powerpoint.json validates: the records of the first reviewed PowerPoint ru
   }
   const keynote = new Set(records.map((record) => record.id));
   for (const id of ids) assert.ok(!keynote.has(id), `${id} is also a Keynote id`);
-  assert.notDeepEqual(validateKnown({ ...powerpoint, target: 'impress' }), [], 'a target without a driver here is refused');
+  assert.notDeepEqual(validateKnown({ ...powerpoint, target: 'powerpoint-mac' }), [], 'a target without a driver here is refused');
+});
+
+test('impress.json validates: the records of the first reviewed LibreOffice run (NT-06, release tier, 2026-12-27)', () => {
+  const impress = loadKnown('impress');
+  assert.equal(impress.target, 'impress');
+  assert.ok(impress.records.length > 0, 'the reviewed run left records');
+  const ids = impress.records.map((record) => record.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids are unique');
+  for (const record of impress.records) {
+    // LibreOffice's ids have their own prefix, and the export skill has a generated table for Keynote only.
+    assert.match(record.id, /^kn-lo-[a-z0-9-]+$/, record.id);
+    assert.ok(record.where.length > 0 || record.scope, `${record.id} names the slides it was seen on or has a scope`);
+    assert.equal(record.skill, false, `${record.id}: there is no LibreOffice table in the export skill yet`);
+  }
 });
 
 test('ids are unique and stable in form; findings are not recorded twice', () => {

@@ -736,6 +736,17 @@ jobs:
           if [ -f artifacts/qualification/build.json ]; then args+=(--qualification artifacts/qualification); fi
           node scripts/libreoffice/run.mjs "${args[@]}"
 
+      # Judge how each slide looks against OPF's preview (NT-06): what is not in known/impress.json is new and listed in the job summary.
+      # Report-only like the rest of the job: exit 1 (something new) and 2 (not finished) are printed, never raised.
+      - name: Compare every slide with OPF's preview
+        run: |
+          if [ ! -f artifacts/qualification/build.json ]; then exit 0; fi
+          status=0
+          node scripts/native-acceptance/native.mjs impress --from-run artifacts/libreoffice/native --inputs artifacts/libreoffice/inputs \
+            --previews artifacts/qualification/preview > artifacts/libreoffice/look.txt 2>&1 || status=$?
+          cat artifacts/libreoffice/look.txt
+          { echo "## How the slides look (exit $status)"; echo '```'; cat artifacts/libreoffice/look.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Preserve the results
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
