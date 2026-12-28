@@ -86,6 +86,12 @@ function openPlace(regions) {
 }
 const titleTop = regions => { let top = 0; for (const entry of regions) { if (entry.name === 'title' || (entry.regions && splitHolds(entry.regions, entry.regions.find(inner => inner.name === 'title')))) return top; top += entry.size ?? 0; } return 0; };
 
+/** A layout has one alignment for its text: that of its largest text block. */
+function mainAlignment(layout, slide) {
+  const sized = (slide.blocks ?? []).filter(block => !block.image).map(block => ({align: block.align ?? 'start', area: layout.placeholders[sampleOf(block)]?.area ?? 0}));
+  return sized.reduce((largest, block) => (block.area > largest.area ? block : largest), {align: 'start', area: 0}).align;
+}
+
 /** One layout record from a layout's sample slide. */
 function layoutRecord(layout, slide, arrangement) {
   const blocks = new Map((slide.blocks ?? []).filter(block => block.region).map(block => [block.region, layout.placeholders[sampleOf(block)]]));
@@ -192,8 +198,8 @@ export async function readTemplate(entries, options, {readDeck, finish, fail}) {
     const {complete, record} = layoutRecord(layout, slide, custom[String(slide.layout ?? '').replace(/^custom:/, '')]);
     const name = layout.name ?? `Layout ${index + 1}`, id = uniqueId(name, taken);
     if (!complete && !sampleGround(slide.design?.background)) report({code: 'template-layout-simplified', path: `catalogs.custom.layouts.${id}`, message: `The layout "${name}" has placeholders over each other or in places OPF's regions cannot follow; its closest arrangement was imported.`});
-    const {title, subtitle, variant} = slide.design ?? {}, aligns = new Set((slide.blocks ?? []).map(block => block.align ?? 'start'));
-    const look = {...record.design, ...(title ? {title} : {}), ...(subtitle ? {subtitle} : {}), ...(aligns.size === 1 && !aligns.has('start') ? {align: [...aligns][0]} : {})};
+    const {title, subtitle, variant} = slide.design ?? {}, align = mainAlignment(layout, slide);
+    const look = {...record.design, ...(title ? {title} : {}), ...(subtitle ? {subtitle} : {}), ...(align === 'start' ? {} : {align})};
     const {background: ownGround} = slide.design ?? {}, behindText = sampleGround(ownGround);
     const titleHex = hexOf(scheme[title?.color] ?? title?.color);
     // Light words for a picture that is not there yet stand on a dark slide until it is.

@@ -1,6 +1,6 @@
 // The one error type of the commands (RR-75). Every failure the CLI prints carries a `code`, a message that states the fix, and
 // the exit status: 2 for a usage, read, I/O or environment problem, 1 for a document, a finding at --fail-on or a conflict.
-import type { OPFApiError } from "@openpresentation/opf/internal/engine";
+import { OPFApiError } from "@openpresentation/opf/internal/engine";
 
 export class CliError extends Error {
 	constructor(

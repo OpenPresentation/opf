@@ -50,6 +50,8 @@ export function sampleDeck(deck, catalogs) {
   return {deck: {...kept, slides}, layouts};
 }
 
+// A layout's own words start where its logo and title rule do, so its text placeholders have no inner margin at the sides.
+const TEXT_PLACEHOLDER = /<p:ph\b(?![^>]*\btype="(?:pic|ftr|sldNum|dt|hdr)")/;
 const SHAPES = /<p:(sp|pic|cxnSp|grpSp)>[\s\S]*?<\/p:\1>/g;
 const LAYOUT_SHAPE = /^OPF (?:logo|title rule)\b/;
 const nameOf = shape => attribute(/<p:cNvPr\b[^>]*>/.exec(shape)?.[0], 'name') ?? '';
@@ -80,6 +82,7 @@ export function templatePackage(entries, layouts, design = {}) {
   write(root, read(root).replace(/<p:sldId\b[^>]*\/>/g, tag => (dropped.has(attribute(tag, 'r:id')) ? '' : tag)));
   write(relsOf(root), read(relsOf(root)).replace(/<Relationship\b[^>]*>/g, tag => (dropped.has(attribute(tag, 'Id')) ? '' : tag)));
   orderLayouts({read, write}, samples.map(({part}) => part), Object.keys(output));
+  for (const {part} of samples) write(part, read(part).replace(SHAPES, shape => (TEXT_PLACEHOLDER.test(shape) ? shape.replace(/<a:bodyPr\b(?:(?! [lr]Ins=)[^>])*?(?=\/?>)/, '$& lIns="0" rIns="0"') : shape)));
   const app = 'docProps/app.xml';
   if (output[app]) write(app, read(app).replace(/<Slides>\d+/, '<Slides>1').replace(/<Paragraphs>\d+/, '<Paragraphs>0').replace(/<HeadingPairs>[\s\S]*?<\/HeadingPairs>/, '').replace(/<TitlesOfParts>[\s\S]*?<\/TitlesOfParts>/, ''));
 

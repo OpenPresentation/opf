@@ -50,8 +50,8 @@ export function packageLayouts(entries) {
   for (const [number, master] of ordered(root, 'sldMasterId', 'slideMaster').entries()) {
     for (const path of ordered(master, 'sldLayoutId', 'slideLayout')) {
       const xml = read(path);
-      const placeholders = [...xml.matchAll(/<p:(sp|pic|graphicFrame)\b[\s\S]*?<\/p:\1>/g)].map(([shape]) => /<p:ph\b[^>]*>/.exec(shape)?.[0]).filter(Boolean)
-        .map(tag => ({type: attribute(tag, 'type') ?? 'obj', idx: attribute(tag, 'idx') ?? '0', vertical: attribute(tag, 'orient') === 'vert'})).filter(({type}) => !FURNITURE.has(type));
+      const placeholders = [...xml.matchAll(/<p:(sp|pic|graphicFrame)\b[\s\S]*?<\/p:\1>/g)].map(([shape]) => ({tag: /<p:ph\b[^>]*>/.exec(shape)?.[0], size: /<a:ext cx="(\d+)" cy="(\d+)"/.exec(shape)})).filter(({tag}) => tag)
+        .map(({tag, size}) => ({type: attribute(tag, 'type') ?? 'obj', idx: attribute(tag, 'idx') ?? '0', vertical: attribute(tag, 'orient') === 'vert', area: size ? size[1] * size[2] : Infinity})).filter(({type}) => !FURNITURE.has(type));
       result.push({path, master: number, name: attribute(/<p:cSld\b[^>]*>/.exec(xml)?.[0] ?? '', 'name')?.trim() || undefined, type: attribute(/<p:sldLayout\b[^>]*>/.exec(xml)?.[0] ?? '', 'type') ?? 'cust', placeholders});
     }
   }
