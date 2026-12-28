@@ -155,6 +155,7 @@ export function createReviewPanel(container, options) {
   let timer;
   let auditing = false;
   const idleWaiters = new Set();
+  let held = false;
   let currentId;
   let editingAlt;
   let altDraft = "";
@@ -462,7 +463,7 @@ export function createReviewPanel(container, options) {
   }
 
   function settle() {
-    if (timer !== undefined || auditing) return;
+    if (timer !== undefined || held || auditing) return;
     for (const resolve of idleWaiters) resolve();
     idleWaiters.clear();
   }
@@ -471,6 +472,7 @@ export function createReviewPanel(container, options) {
     if (destroyed) return;
     clearTimeout(timer);
     timer = undefined;
+    held = false;
     auditing = true;
     try { validateNow(); renderList(); } finally { auditing = false; settle(); }
     if (options.autoReview && review) void runHook();
@@ -501,6 +503,7 @@ export function createReviewPanel(container, options) {
   function schedule() {
     if (destroyed) return;
     clearTimeout(timer);
+    held = false;
     timer = setTimeout(checkInSteps, delay);
   }
 
@@ -543,9 +546,16 @@ export function createReviewPanel(container, options) {
     /** Clear retained geometry when host resources change; does not start a check. */
     invalidate() { checker.clear(); },
     /** Settles after the pending debounced core check AND list update; excludes the optional hosted hook. */
-    whenIdle() { return timer !== undefined || auditing ? new Promise((resolve) => idleWaiters.add(resolve)) : Promise.resolve(); },
+    whenIdle() { return timer !== undefined || held || auditing ? new Promise((resolve) => idleWaiters.add(resolve)) : Promise.resolve(); },
     /** Check after `delay` milliseconds without another call: a host that drives its own checks (`autoRefresh: false`) calls this after each redraw. */
     schedule,
+    /** Internal: put off a check that waits or is under way until the next `schedule`, while edits made elsewhere keep arriving. */
+    hold() {
+      if (destroyed) return;
+      clearTimeout(timer);
+      timer = undefined;
+      held = true;
+    },
     /** Run the hosted reviewer now (the `review` hook); resolves when its findings are listed. */
     review: runHook,
     /** Re-render after the host's slide changed (the "This slide only" filter). */

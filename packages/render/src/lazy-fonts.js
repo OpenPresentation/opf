@@ -256,7 +256,8 @@ function slideMemory(contexts = 8) {
     else entries = new Map();
     byContext.set(context, entries);
     while (byContext.size > contexts) byContext.delete(byContext.keys().next().value);
-    const limit = 2 * slides + 16;
+    // A question about one slide of a long deck (`pending` with `slide`) must not make room by forgetting the others.
+    const limit = entries.limit = Math.max(entries.limit ?? 0, 2 * slides + 16);
     return {
       get(key) {
         const value = entries.get(key);
@@ -422,7 +423,8 @@ export function createFontAnalysis() {
     return sorted(seen);
   }
 
-  function families(presentation, options = {}) {
+  // `only` as for `faces`: that one slide is worked out, and the answer covers the slides known so far.
+  function families(presentation, options = {}, only) {
     const resolveOptions = resolveOptionsOf(options);
     const familiesOf = design => Object.values(design?.fonts ?? {}).filter(family => typeof family === "string" && family);
     const keys = deckKeys(presentation);
@@ -437,7 +439,7 @@ export function createFontAnalysis() {
       const slides = memory(`families\u0001${optionsToken}\u0001${keys.context}`, keys.slides.length);
       const deck = opener(presentation, resolveOptions, keys, optionsToken);
       entries = keys.slides.map(slides.get);
-      const missing = entries.flatMap((entry, index) => entry === undefined ? [index] : []);
+      const missing = entries.flatMap((entry, index) => entry === undefined && (only === undefined || index === only) ? [index] : []);
       if (missing.length) {
         const opened = deck.open();
         // The design as drawing binds it, without composing the slide (composing every slide with the default measurement made
@@ -446,7 +448,7 @@ export function createFontAnalysis() {
         stats.designs += missing.length;
       } else deck.check();
     }
-    return new Set(entries.flat());
+    return new Set(entries.flatMap((entry) => entry ?? []));
   }
 
   return { faces, families, stats };

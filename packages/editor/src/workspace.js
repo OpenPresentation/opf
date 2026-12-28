@@ -24,7 +24,7 @@ import { retainedSlideIndex } from "./slide-retention.js";
 import { createSourceMemory, updateJsonSource } from "./exact-source.js";
 import { continuationOf, pageCount } from "./continuation.js";
 import { withPictureSizes } from "./picture-sizes.js";
-import { toIdPointer } from "@openpresentation/opf/patch";
+import { jsonEqual, toIdPointer } from "@openpresentation/opf/patch";
 import { collaboratorName, createCollaboratorLayer, normalizeCollaborators, peopleBySlide, peopleInSource } from "./collaborators.js";
 import { openOutside, slideIndexOf } from "./view-links.js";
 
@@ -65,6 +65,8 @@ const needsSlideParts = (parts, slots) => CHROME_PARTS.some((name) => slots[name
 
 // A deck of more slides than this is prepared in steps while it opens, and drawn before its first review, which reads every slide.
 const LONG_DECK = 60;
+// #1966, for edits made elsewhere, in milliseconds: the shown slide draws again after at least this long, and the rest of the editor catches up after this long.
+const MIN_REDRAW = 50, CATCH_UP = 200;
 const VIEWS = Object.freeze(["slide", "sorter", "outline", "layouts"]);
 const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide", "transact", "assignIds"]);
 const STARTER = Object.freeze({ name: "Untitled presentation", slides: [{ id: "slide-1", title: "Untitled slide" }] });
@@ -583,8 +585,72 @@ export function createOpfEditor(element, options = {}) {
     reviewSnapshot = undefined;
     review?.invalidate();
   }
+  // #1966: edits made elsewhere (people, many agents) can arrive faster than the editor draws one, and most are on slides nobody is looking
+  // at. The document changes at once; the shown slide is drawn right away when the edit touched it, at most half of the time while they
+  // keep coming; everything else (the slide list, the panels, the check) follows in one update for all that arrived, whose slides
+  // are worked out in short steps first, so the page answers meanwhile.
+  const incoming = { shown: undefined, rest: undefined, stale: false, drawnAt: -Infinity, cost: 0, running: 0, done: undefined, settle: undefined };
+  function dropIncoming() {
+    clearTimeout(incoming.shown);
+    clearTimeout(incoming.rest);
+    incoming.shown = incoming.rest = undefined;
+    incoming.running += 1;
+  }
+  function drawShown() {
+    clearTimeout(incoming.shown);
+    incoming.shown = undefined;
+    if (destroyed || !canvas) return;
+    const start = performance.now();
+    canvas.showSlide();
+    incoming.drawnAt = performance.now();
+    incoming.cost = incoming.drawnAt - start;
+  }
+  // Whether an edit can have changed how the shown slide looks: the slide itself, or anything that is not a slide.
+  function touchesShown(before, after, patches) {
+    const index = canvas?.slideIndex ?? slideIndex;
+    return !patches || patches.some((patch) => !patch.path.startsWith("/slides/")) || !jsonEqual(before.slides?.[index], after.slides?.[index]);
+  }
+  function followIncoming(before, after, patches) {
+    if (!mounted || destroyed) return;
+    incoming.stale = true;
+    review?.hold();
+    if (canvas && incoming.shown === undefined && touchesShown(before, after, patches)) {
+      const wait = incoming.drawnAt + Math.max(MIN_REDRAW, incoming.cost) - performance.now();
+      if (wait <= 0) drawShown();
+      else incoming.shown = setTimeout(drawShown, wait);
+    }
+    if (!incoming.done) lastRefresh = incoming.done = new Promise((resolve) => { incoming.settle = resolve; });
+    if (incoming.rest === undefined) incoming.rest = setTimeout(catchUp, CATCH_UP);
+  }
+  // The slides that changed are worked out one after the other, with a pause as long as each took, so the page has half of the time for the
+  // person and for the shown slide. Edits that arrive meanwhile are worked out too before the update, which then holds the page up shortly.
+  function catchUp() {
+    const run = ++incoming.running, gate = fonts ? fontGate(fonts) : undefined;
+    let deck, preparation;
+    const next = () => {
+      if (destroyed || run !== incoming.running) return;
+      const start = performance.now(), latest = session.snapshot().presentation;
+      if (deck !== latest && !preparation) {
+        deck = latest;
+        try { preparation = gate?.prepare?.(deck, renderOptions()); } catch { /* the update reports it */ }
+      }
+      if (preparation?.step(() => performance.now() - start >= 16)) preparation = undefined;
+      if (!preparation && deck === latest) refresh();
+      else incoming.rest = setTimeout(next, Math.min(200, performance.now() - start));
+    };
+    next();
+  }
   function refresh(navigation, { images = false } = {}) {
     if (!mounted || destroyed) return Promise.resolve();
+    // Any full update covers the edits that wait for one.
+    dropIncoming();
+    const { settle } = incoming;
+    incoming.done = incoming.settle = undefined;
+    const updated = update(navigation, { images });
+    if (settle) updated.then(settle, settle);
+    return updated;
+  }
+  function update(navigation, { images = false } = {}) {
     const token = ++refreshToken;
     let loaded = false;
     lastRefresh = whenFontsReady(fonts, session.snapshot().presentation, {
@@ -607,7 +673,8 @@ export function createOpfEditor(element, options = {}) {
           if (/Loading fonts/.test(statusText)) say(options.labels?.ready ?? MESSAGES.ready);
         }
         try {
-          if (images && !canvas?.editingPath) canvas?.render();
+          if ((images || incoming.stale) && !canvas?.editingPath) canvas?.render();
+          incoming.stale = false;
           sync(navigation);
         } catch (error) {
           report(error);
@@ -1027,6 +1094,7 @@ export function createOpfEditor(element, options = {}) {
       ...(studioLayout ? { textEntry: layout === "playground" ? "click" : "dblclick", targets: layout === "playground" ? "interactive" : "passive", escape: "commit", cropArea: slots.canvas.closest(".opf-studio-canvasarea") ?? undefined } : {}),
       editor: ui,
       fonts,
+      deferRemote: () => true,
       continuation: options.continuation !== false,
       renderOptions: renderOptions(),
       slideIndex,
@@ -1344,7 +1412,10 @@ export function createOpfEditor(element, options = {}) {
     mountEnvironment();
     if (studioShell && canvas) mountStudio();
     // These come last, so a host hears a change after every part has. The refresh runs for every event, the catalogs' included.
+    let seen = session.snapshot().presentation;
     const changed = (event) => {
+      const before = seen;
+      seen = event.snapshot.presentation;
       if (event.type !== "catalogs") drafting = false;
       const template = event.snapshot.presentation.template === true;
       if (template !== authoredTemplate) {
@@ -1364,7 +1435,8 @@ export function createOpfEditor(element, options = {}) {
         }
         updateDirty();
       }
-      refresh();
+      if (event.meta?.origin === "remote" && event.type !== "catalogs") followIncoming(before, seen, event.patches);
+      else refresh();
     };
     cleanups.push(
       session.subscribe(changed),
@@ -2176,6 +2248,8 @@ export function createOpfEditor(element, options = {}) {
       destroyed = true;
       mounted = false;
       refreshToken++;
+      dropIncoming();
+      incoming.settle?.();
       emit("destroy", {});
       for (const stop of cleanups.splice(0).reverse()) {
         try {

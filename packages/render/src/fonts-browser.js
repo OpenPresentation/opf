@@ -265,8 +265,15 @@ async function loadRegistry(entries, options = {}, startup = {}) {
     },
     /** Synchronous: the vendored faces the presentation draws under the registry's policy that are not loaded yet. Empty means `ensureLazyFonts` fetches nothing. `renderOptions` are the `toSvg` options the document resolves with (`catalogs`, ...). */
     pendingLazyFonts: (presentation, renderOptions) => neededLazy(presentation, renderOptions),
+    /** The faces one slide draws that are not loaded yet; slides analyzed before may add theirs. */
+    pendingLazySlideFonts: (presentation, renderOptions, index) => neededLazy(presentation, renderOptions, index),
     /** Work out one slide's faces ahead of `pendingLazyFonts`, which then has that slide's answer. */
-    analyzeSlide: (presentation, renderOptions, index) => { neededLazy(presentation, renderOptions, index); },
+    analyzeSlide: (presentation, renderOptions, index) => {
+      neededLazy(presentation, renderOptions, index);
+      // `pendingScripts` asks for the families of the slides' designs only where the host has catalogs.
+      const resolved = renderOptionsFor(renderOptions);
+      if (resolved?.catalogs) fontAnalysis.families(presentation, resolved, index);
+    },
   });
   /** Names of the script-pack packages loaded so far. */
   Object.defineProperty(registry, "loadedScriptPackages", { get: () => [...scriptPackages], enumerable: true });
@@ -359,12 +366,18 @@ export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options 
   registry.addFaces = (added) => { const result = addFaces(added); stale = true; return result; };
   // A diagram type the page has not loaded yet (core's browser engine loads each type on demand) is pending as `diagram:<type>`;
   // `ensure` loads it first, since the font analysis measures a diagram's labels only once its type is loaded.
-  const pending = (presentation, renderOptions) => [
+  // With `slide` (an index) only what drawing that slide needs is asked for: the page shows one slide while others change under it.
+  const pending = (presentation, renderOptions, { slide } = {}) => {
+    const one = Number.isInteger(slide) && Array.isArray(presentation?.slides) && presentation.slides[slide];
+    if (!one) return pendingIn(presentation, renderOptions, () => registry.pendingLazyFonts(presentation, renderOptions));
+    return pendingIn({ ...presentation, slides: [one] }, renderOptions, () => registry.pendingLazySlideFonts(presentation, renderOptions, slide));
+  };
+  const pendingIn = (presentation, renderOptions, faces) => [
     ...diagramsPending(presentation).map((type) => `diagram:${type}`),
     ...shapesPending(presentation),
     // LH-14: an icon set the presentation names that is not loaded yet (a registered loader, such as the gallery's) is pending as `icons:<set>`.
     ...iconsPending(presentation, { catalogs: renderOptions?.catalogs ?? options.renderOptions?.catalogs }).sets.map((set) => `icons:${set}`),
-    ...registry.pendingLazyFonts(presentation, renderOptions).map((face) => face.file),
+    ...faces().map((face) => face.file),
     ...registry.pendingScripts(presentation, renderOptions),
   ];
   return {

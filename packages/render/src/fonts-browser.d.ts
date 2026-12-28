@@ -73,7 +73,10 @@ export interface BrowserFontsHandle extends FontsHandle {
    */
   ensure(presentation: unknown, options?: { signal?: AbortSignal } & FontPreparationOptions): Promise<EnsureResult>;
   /** Synchronous: the vendored files and script packages `ensure` would fetch. Empty means a render can start now. Throws what `toSvg` throws for a document that does not resolve. */
-  pending(presentation: unknown, renderOptions?: Partial<ToSvgOptions>): string[];
+  pending(presentation: unknown, renderOptions?: Partial<ToSvgOptions>, options?: {
+    /** Only what drawing this slide (an index) needs, for a page that shows one slide while others change: the rest of the deck is not analyzed. */
+    slide?: number;
+  }): string[];
   /**
    * Work out which faces a long deck needs in steps, so `pending` and `ensure` do not block the page. `step(stop)` works until `stop()`
    * answers true (asked after each slide) and returns whether nothing is left. It loads nothing and never throws.

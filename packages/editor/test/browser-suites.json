@@ -398,6 +398,10 @@
           "command": "node test/no-popups-browser.mjs"
         },
         {
+          "id": "browser:remote-stream",
+          "command": "node test/remote-stream-browser.mjs"
+        },
+        {
           "id": "browser:edit-rule",
           "command": "node test/edit-rule-browser.mjs"
         },

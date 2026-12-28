@@ -90,6 +90,7 @@ socket.on("people", (list) => editor.setCollaborators(list));
 ```
 
 - An edit from elsewhere is no undo step. Undo and redo take back only what this person did; where someone else has changed the same place since, their value stays.
+- Edits may arrive faster than a slide draws. The document has each one at once and the shown slide follows right away; the slide list, the panels and the check follow in one update, the check once no edit has come for a moment. `editor.whenIdle()` resolves after that update. Pass patches on as they come (`applyPatch`) rather than a new document or `restoreState`, which make the editor look at everything again.
 - What this person is typing goes on when an edit arrives, also when their slide moves. On commit, both edits of one text are kept when they are in different words; where they meet, the text typed last stays.
 - `randomIds` keeps two people who add something at the same moment from making the same id. Give a deck its missing ids (`assignIds`) before it is shared.
 - A collaborator is `{ id, name, color, kind, owner, status, at, text, pointer, holds }`; the first three are needed. People (`kind: "person"`) are drawn with a pointer, a caret and an outline. Agents (`"agent"`) get a dashed frame around each slide or block they hold and a line saying what they do (`reading`, `editing`, `waiting`, `stuck` or `done`). Dots on the slide cards and bars beside the source show the same. More than five on one slide fold into "+3".

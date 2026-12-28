@@ -44,12 +44,14 @@ export function fontGate(fonts) {
     }
     return true;
   };
-  const pending = (presentation, renderOptions) => {
+  // `slide` (an index) asks for what that slide alone needs, which the memory of whole documents does not record.
+  const pending = (presentation, renderOptions, { slide } = {}) => {
     const known = presentation && typeof presentation === "object" ? settled.get(presentation) : undefined;
     if (known?.some((options) => sameOptions(options, renderOptions))) return [];
     let found;
-    try { found = fonts.pending?.(presentation, renderOptions) ?? []; } catch { return []; /* the renderer reports the document itself when it renders */ }
-    if (!found.length && presentation && typeof presentation === "object" && Object.isFrozen(presentation)) settled.set(presentation, [...(known ?? []), renderOptions ?? {}].slice(-4));
+    const one = Number.isInteger(slide);
+    try { found = fonts.pending?.(presentation, renderOptions, ...(one ? [{ slide }] : [])) ?? []; } catch { return []; /* the renderer reports the document itself when it renders */ }
+    if (!one && !found.length && presentation && typeof presentation === "object" && Object.isFrozen(presentation)) settled.set(presentation, [...(known ?? []), renderOptions ?? {}].slice(-4));
     return found;
   };
   const gate = {
@@ -94,9 +96,9 @@ export function fontsPendingError(pending) {
  * result for a superseded document is dropped. A load failure, and an exception thrown by `ready`, go to `failed(error)`
  * (they are rethrown when there is no `failed`). `renderOptions` reach the fonts handle. `fonts` is the renderer's fonts
  * handle (anything with `pending(presentation, renderOptions)` and `ensure(presentation, options)`); without one the
- * document is treated as ready. Resolves once `ready` or `failed` has run.
+ * document is treated as ready. With `slide` (an index) only that slide's faces have to be there. Resolves once `ready` or `failed` has run.
  */
-export function whenFontsReady(fonts, presentation, { isCurrent = () => true, loading, ready, failed, renderOptions } = {}) {
+export function whenFontsReady(fonts, presentation, { isCurrent = () => true, loading, ready, failed, renderOptions, slide } = {}) {
   const gate = fontGate(fonts);
   const finish = () => {
     try {
@@ -106,7 +108,7 @@ export function whenFontsReady(fonts, presentation, { isCurrent = () => true, lo
       failed(error);
     }
   };
-  const left = gate?.pending(presentation, renderOptions) ?? [];
+  const left = gate?.pending(presentation, renderOptions, { slide }) ?? [];
   if (!left.length) {
     finish();
     return Promise.resolve();
