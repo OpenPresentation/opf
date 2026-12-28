@@ -23,7 +23,7 @@ const rules = (report, id) => report.findings.filter((finding) => finding.ruleId
 describe('the schema', () => {
   test('a dataset takes the six provenance keys and a data source by id', () => {
     const document = deck({
-      datasources: { warehouse: { title: 'Finance warehouse', description: 'Nightly export', connector: 'postgres', src: 'postgres://warehouse.example.com/finance', license: 'CC-BY-4.0', refreshEvery: 'P1D', extensions: { 'com.example': { pool: 2 } } } },
+      datasources: { warehouse: { title: 'Finance warehouse', description: 'Nightly export', kind: 'postgres', src: 'postgres://warehouse.example.com/finance', license: 'CC-BY-4.0', refreshEvery: 'P1D', extensions: { 'com.example': { pool: 2 } } } },
       datasets: { revenue: dataset({ title: 'Revenue', description: 'By quarter', datasource: 'warehouse', query: 'SELECT quarter, revenue FROM revenue', retrieved: '2026-11-01T09:30:00Z', version: 'r42', sha256: SHA, generator: { type: 'model', name: 'metricgen 2.1' } }) },
     });
     const report = run(document);
@@ -33,7 +33,7 @@ describe('the schema', () => {
 
   test('a dataset takes an inline data source, and retrieved takes a date or a date-time', () => {
     for (const retrieved of ['2026-11-01', '2026-11-01T09:30:00Z']) {
-      const report = run(deck({ datasets: { revenue: dataset({ datasource: { src: './revenue.csv', connector: 'csv' }, retrieved, query: "'Q3 plan'!A1:B9" }) } }));
+      const report = run(deck({ datasets: { revenue: dataset({ datasource: { src: './revenue.csv', kind: 'csv' }, retrieved, query: "'Q3 plan'!A1:B9" }) } }));
       assert.equal(report.valid, true, JSON.stringify(report.findings));
     }
   });
@@ -324,12 +324,12 @@ describe('Markdown and YAML round trip', () => {
     name: 'Round trip',
     language: 'en-US',
     datasources: {
-      warehouse: { title: 'Finance warehouse', connector: 'postgres', src: 'postgres://warehouse.example.com/finance', license: 'Internal use only', refreshEvery: 'P1D', extensions: { 'com.example': { pool: 2 } } },
-      forecast: { connector: 'xlsx', src: 'https://example.com/revenue.xlsx' },
+      warehouse: { title: 'Finance warehouse', kind: 'postgres', src: 'postgres://warehouse.example.com/finance', license: 'Internal use only', refreshEvery: 'P1D', extensions: { 'com.example': { pool: 2 } } },
+      forecast: { kind: 'xlsx', src: 'https://example.com/revenue.xlsx' },
     },
     datasets: {
       revenue: dataset({ title: 'Revenue', datasource: 'warehouse', query: "SELECT quarter, revenue FROM revenue WHERE note = 'a b'", retrieved: '2026-11-01T09:30:00Z', version: 'r42', sha256: SHA, generator: { type: 'model', name: 'metricgen 2.1' } }),
-      costs: dataset({ datasource: { src: './costs.csv', connector: 'csv' }, query: "'Q3 plan'!A1:B9", retrieved: '2026-11-01' }),
+      costs: dataset({ datasource: { src: './costs.csv', kind: 'csv' }, query: "'Q3 plan'!A1:B9", retrieved: '2026-11-01' }),
     },
     slides: [
       { title: 'Chart', chart: { type: 'column', alt: 'Revenue by quarter', data: { dataset: 'revenue' } } },

@@ -90,7 +90,7 @@
     "pipeline-feed": {
       "title": "Pipeline feed",
       "description": "Nightly export of the open pipeline, unaudited.",
-      "connector": "csv",
+      "kind": "csv",
       "src": "https://example.com/data/pipeline.csv",
       "license": "CC-BY-4.0",
       "refreshEvery": "P1D",
@@ -1075,7 +1075,7 @@
           ],
           "datasource": {
             "src": "./data/web.csv",
-            "connector": "csv"
+            "kind": "csv"
           },
           "query": "A1:B13",
           "retrieved": "2026-10-05",

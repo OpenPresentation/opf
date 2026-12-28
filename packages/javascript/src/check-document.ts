@@ -385,7 +385,7 @@ const HELP: Record<string, string> = {
 	'metric-unit-repeated': "Drop the unit, or take the unit's text out of the number format: the unit is printed after the value, and the format already prints it.",
 	'number-format-scale': 'Write the value in the unit you want to show (1.3 with `0.0"M"`), or show the number in a metric with the format `short`. Quote a comma that is text.',
 	'metric-format-unscaled': 'Use `short` in place of the digits ("$short" draws $1.25M), or write the value in the unit the format prints (1.25 with "$0.00M"). A letter in a number format is text and does not scale the number.',
-	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `connector` or `extensions`. A data source never holds credentials.',
+	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `kind` or `extensions`. A data source never holds credentials.',
 	'dataset-stale': "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking.",
 	'chart-mapping-adapted': 'Choose a compatible chart type or mapping for the selected data. The message explains how the mapping or drawing was adapted.',
 	'chart-bands-order': 'Write the bands in increasing order of their to values. Every engine draws them sorted.',

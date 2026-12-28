@@ -16,7 +16,7 @@ A number on a slide is only as good as what stands behind it. OPF lets a documen
   "datasources": {
     "forecast": {
       "title": "FY26 forecast workbook",
-      "connector": "xlsx",
+      "kind": "xlsx",
       "src": "https://example.com/data/revenue.xlsx",
       "license": "CC-BY-4.0",
       "refreshEvery": "P1M"
@@ -59,13 +59,13 @@ The caption names the same source the dataset records. The caption is the author
 | --- | --- |
 | `title` | The data source's name, shown by editors. |
 | `description` | A free-form note. |
-| `connector` | The kind of place it is, in the host's or author's words: `csv`, `xlsx`, `postgres`, `bigquery`, `rest`. Engines do not interpret it. It also says what language a dataset's `query` is written in. |
+| `kind` | The kind of place it is, in the host's or author's words: `csv`, `xlsx`, `postgres`, `bigquery`, `rest`. Engines do not interpret it. It also says what language a dataset's `query` is written in. |
 | `src` | Where it is: an `asset:<id>` reference, a URL or a path. A URL carries no credentials. |
 | `license` | The terms the data is under: an SPDX identifier (`CC-BY-4.0`) or a short statement. It travels with the data. |
 | `refreshEvery` | How often the data is meant to be taken again, as an ISO 8601 duration (`P1D`, `P1W`, `P3M`, `PT6H`). No engine acts on it. |
 | `extensions` | Settings a host owns, such as connection options. Kept, never read. |
 
-A data source never holds credentials: no password, token or key in `src` or in `extensions`. A host keeps secrets in its own store and names the connection in `connector` or `extensions`.
+A data source never holds credentials: no password, token or key in `src` or in `extensions`. A host keeps secrets in its own store and names the connection in `kind` or `extensions`.
 
 ## A dataset, and inline chart data
 
@@ -80,7 +80,7 @@ A dataset (an entry of `datasets`) and the inline data of a chart (`chart.data` 
 | `sha256` | The SHA-256 of the source file's bytes as retrieved, as 64 lowercase hexadecimal digits. It answers "has the file changed since". It is not a hash of the rows (anything can hash the document), and no engine computes or checks it; `opf ingest --dataset` writes it for the file it imports. |
 | `generator` | Who produced the data: `{ "type": "human" | "model", "name": "metricgen 2.1" }`. A reviewer of a generated deck can see that a table came from a model, and which one. |
 
-There is no `queryLanguage` (the `connector` says it) and no hash of a transform (a `query` holds its own text).
+There is no `queryLanguage` (the `kind` says it) and no hash of a transform (a `query` holds its own text).
 
 ## Validation
 

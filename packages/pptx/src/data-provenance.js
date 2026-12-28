@@ -498,7 +498,7 @@ function readTags(entries, container, relationships, name) {
   if (found.length > 1) throw Error(`Multiple ${name} tags.`);
   const value = found[0].val;
   if (typeof value !== 'string' || value.length > MAX_TAG_CHARS) throw Error(`Oversized or empty ${name} tag.`);
-  const decoded = upgradeTag(decodeTextTag(value), name === DATASETS_TAG || name === DATASOURCES_TAG ? 'datasets' : 'data');
+  const decoded = upgradeTag(decodeTextTag(value), name === DATASETS_TAG ? 'datasets' : name === DATASOURCES_TAG ? 'datasources' : 'data');
   if (tooDeep(decoded)) throw Error(`The ${name} tag nests deeper than ${MAX_DEPTH} levels.`);
   return decoded;
 }

@@ -6425,7 +6425,7 @@
     "DataSource": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A place data comes from: what it is and on what terms, not what was taken from it or when (that is the dataset's). Engines never read, fetch or refresh it; they keep it through editing, export and re-import. It never holds credentials: no password, token or key in 'src' or anywhere else (opf/datasource-credentials warns about a user and password in 'src' and a key or token in its query string); a host keeps secrets in its own store and names the connection in 'connector' or 'extensions'.",
+      "description": "A place data comes from: what it is and on what terms, not what was taken from it or when (that is the dataset's). Engines never read, fetch or refresh it; they keep it through editing, export and re-import. It never holds credentials: no password, token or key in 'src' or anywhere else (opf/datasource-credentials warns about a user and password in 'src' and a key or token in its query string); a host keeps secrets in its own store and names the connection in 'kind' or 'extensions'.",
       "properties": {
         "title": {
           "type": "string",
@@ -6437,7 +6437,7 @@
           "description": "Free-form note about the data source.",
           "examples": ["Finance export, unaudited"]
         },
-        "connector": {
+        "kind": {
           "type": "string",
           "description": "The kind of data source, in the host's or the author's words: a name a tool recognizes, such as 'csv', 'xlsx', 'postgres', 'bigquery' or 'rest'. Engines do not interpret it. It also says what language a dataset's 'query' is written in.",
           "examples": ["xlsx", "postgres", "rest"]
@@ -6463,7 +6463,7 @@
           "description": "Custom data passthrough, for example the connection settings a host owns; ignored by the engine but preserved across read/write round-trips. Never credentials."
         }
       },
-      "examples": [{ "title": "Finance warehouse", "connector": "postgres", "src": "postgres://warehouse.acme.com/finance", "license": "Internal use only", "refreshEvery": "P1D" }]
+      "examples": [{ "title": "Finance warehouse", "kind": "postgres", "src": "postgres://warehouse.acme.com/finance", "license": "Internal use only", "refreshEvery": "P1D" }]
     },
     "DataSources": {
       "type": "object",
@@ -6472,8 +6472,8 @@
       "additionalProperties": { "$ref": "#/$defs/DataSource" },
       "examples": [
         {
-          "warehouse": { "title": "Finance warehouse", "connector": "postgres", "src": "postgres://warehouse.acme.com/finance", "refreshEvery": "P1D" },
-          "forecast": { "title": "FY26 forecast workbook", "connector": "xlsx", "src": "https://example.com/revenue.xlsx", "license": "CC-BY-4.0" }
+          "warehouse": { "title": "Finance warehouse", "kind": "postgres", "src": "postgres://warehouse.acme.com/finance", "refreshEvery": "P1D" },
+          "forecast": { "title": "FY26 forecast workbook", "kind": "xlsx", "src": "https://example.com/revenue.xlsx", "license": "CC-BY-4.0" }
         }
       ]
     },

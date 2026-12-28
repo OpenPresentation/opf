@@ -50,7 +50,7 @@
       ],
       "datasource": {
         "src": "./data/bookings.xlsx",
-        "connector": "xlsx",
+        "kind": "xlsx",
         "description": "Finance export, unaudited"
       },
       "query": "Q4!A1:D5",

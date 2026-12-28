@@ -94,7 +94,7 @@ export function factsOf(deck) {
     }
   }
   if (isObject(deck.datasources)) {
-    for (const [id, source] of Object.entries(deck.datasources)) out.datasources.push({ id, title: stringOf(source?.title) ?? "", detail: stringOf(source?.connector) ?? stringOf(source?.src) ?? "" });
+    for (const [id, source] of Object.entries(deck.datasources)) out.datasources.push({ id, title: stringOf(source?.title) ?? "", detail: stringOf(source?.kind) ?? stringOf(source?.src) ?? "" });
   }
   if (isObject(deck.variables)) {
     for (const [id, variable] of Object.entries(deck.variables)) {

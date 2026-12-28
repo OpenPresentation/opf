@@ -165,7 +165,7 @@ const listNames = record => fields(record, {
   entryIds: (rows, at) => list(rows, row => Array.isArray(row) && row[1] === 'items' ? [row[0], 'list', ...row.slice(2)] : row, at),
 });
 const readers = {document: documentRecord, slide: slideRecord, data: dataRecord,
-  datasets: datasets => datasets,
+  datasets: datasets => datasets, datasources: datasources => datasources,
   image: imageRecord, annotation: annotationRecord, furniture: furnitureRecord, code: record => record};
 const regionOrders = new WeakMap();
 /** Legacy color-slot ordering is internal evidence, never an authored property. */
@@ -180,8 +180,8 @@ export const currentTags = records => new Map([...records].map(([name, record]) 
 /** Adapt a decoded record only through the schema family selected by its reader. */
 export function upgradeTag(record, family) {
   if (!own(readers, family) || !object(record)) return record;
-  // DATASETS is a map whose keys are authored ids, including "vocabulary".
-  if (family !== 'datasets') {
+  // DATASETS and DATASOURCES are maps whose keys are authored ids, including "vocabulary".
+  if (family !== 'datasets' && family !== 'datasources') {
     if (record.vocabulary === 2) return renamed(record, family);
     if (record.vocabulary !== undefined) throw Error('Unsupported native provenance vocabulary.');
   }
@@ -197,6 +197,8 @@ const rewrites = {
   slide: record => suppliedDesign(record, listNames(renameRecordKeys(record))),
   document: record => suppliedDesign(record, renameRecordKeys(record)),
   data: record => renameRecordKeys(record),
+  datasets: datasets => renameRecordKeys({datasets}).datasets,
+  datasources: datasources => renameRecordKeys({datasources}).datasources,
   // A code block's own value, stored on its panel.
   code: record => fields(record, {value: value => renameRecordKeys(value, ['code'])}),
 };

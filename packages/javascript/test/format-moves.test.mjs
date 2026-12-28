@@ -56,3 +56,18 @@ test('authored data that spells an old key is left alone', () => {
   const data = { chart: { ...chart, data: [{ dataLabels: true, anchor: 'top', logo: false }] } };
   assert.equal(renameRecordKeys(data), data);
 });
+
+test('0.40: a data source\'s connector is its kind, and a column, a cell or an extension that spells the word is left alone', () => {
+  const old = {
+    datasources: { warehouse: { title: 'Warehouse', connector: 'postgres', extensions: { connector: 'kept' } }, connector: { src: './a.csv' } },
+    datasets: { sales: { columns: ['connector', 'Orders'], rows: [['connector', 1]], datasource: { src: './b.csv', connector: 'csv' } } },
+    slides: [{ title: 'One', chart: { type: 'column', data: { columns: ['Q', 'A'], rows: [['Q1', 1]], datasource: { connector: 'xlsx', src: './c.xlsx' } } } }],
+  };
+  const { document, report } = fix(old);
+  assert.equal(report.valid, true);
+  assert.deepEqual(document.datasources, { warehouse: { title: 'Warehouse', kind: 'postgres', extensions: { connector: 'kept' } }, connector: { src: './a.csv' } });
+  assert.deepEqual(document.datasets.sales, { ...old.datasets.sales, datasource: { src: './b.csv', kind: 'csv' } });
+  assert.deepEqual(document.slides[0].chart.data.datasource, { kind: 'xlsx', src: './c.xlsx' });
+  assert.deepEqual(renameRecordKeys(old), document, 'the importer writes the same');
+  assert.equal(renameRecordKeys(document), document);
+});

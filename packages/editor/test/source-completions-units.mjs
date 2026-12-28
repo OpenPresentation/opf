@@ -168,7 +168,7 @@ assert.deepEqual(facts.references, [{ id: 'smith2020', text: 'Smith, 2020.' }]);
 assert.equal(facts.narrative, 'classic-story');
 assert.deepEqual(factsOf(undefined).assets, []);
 assert.deepEqual(factsOf({ assets: 3, datasets: [], variables: 'x', references: {} }).datasets, [], 'malformed parts are ignored');
-assert.deepEqual(factsOf({ datasources: { warehouse: { title: 'Finance warehouse', connector: 'postgres' }, feed: { src: './a.csv' }, bare: {} } }).datasources, [{ id: 'warehouse', title: 'Finance warehouse', detail: 'postgres' }, { id: 'feed', title: '', detail: './a.csv' }, { id: 'bare', title: '', detail: '' }], 'the data sources of a draft');
+assert.deepEqual(factsOf({ datasources: { warehouse: { title: 'Finance warehouse', kind: 'postgres' }, feed: { src: './a.csv' }, bare: {} } }).datasources, [{ id: 'warehouse', title: 'Finance warehouse', detail: 'postgres' }, { id: 'feed', title: '', detail: './a.csv' }, { id: 'bare', title: '', detail: '' }], 'the data sources of a draft');
 // The same deck as JSON text and as YAML text gives the same facts (the JSON reader skips the rows).
 const jsonText = JSON.stringify(DECK);
 const fromJson = factsOf(jsonDeckParts(parseTree(jsonText), getNodeValue));
@@ -197,7 +197,7 @@ const JSON_LISTS = [
   ['{"slides":[{"chart":{"type":"sunburst","data":{"columns":["Zone","City","Orders"],"rows":[["West","LA",7],["West","SF",12]]},"mapping":{"levels":["City"]},"highlight":{"categories":["|"]}}}]}', ['West','LA','SF'], ['City','Orders','7']],
   ['{"assets":{"logo":"a.png"},"slides":[{"image":"|"}]}', ['asset:logo'], []],
   [`{${SALES},"slides":[{"chart":{"data":{"dataset":"|"}}}]}`, ['sales', 'pipeline'], []],
-  ['{"datasources":{"warehouse":{"connector":"postgres"},"feed":{"src":"./a.csv"}},"datasets":{"sales":{"columns":["Q"],"rows":[],"datasource":"|"}}}', ['warehouse', 'feed'], ['sales']],
+  ['{"datasources":{"warehouse":{"kind":"postgres"},"feed":{"src":"./a.csv"}},"datasets":{"sales":{"columns":["Q"],"rows":[],"datasource":"|"}}}', ['warehouse', 'feed'], ['sales']],
   ['{"datasources":{"warehouse":{}},"slides":[{"chart":{"data":{"columns":["Q"],"rows":[],"datasource":"|"}}}]}', ['warehouse'], []],
   [`{${SALES},"slides":[{"table":{"dataset":"sales","fields":["|"]}}]}`, ['Quarter', 'Revenue'], ['Stage']],
   [`{${SALES},"slides":[{"chart":{"data":{"dataset":"pipeline"},"mapping":{"series":["|"]}}}]}`, ['Stage'], ['Quarter']],

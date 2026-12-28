@@ -63,9 +63,9 @@ export function dataStudy(kind, id, value, name) {
 export const dataStarters = {
   dataset: [["Chart and table", market], ["Selected fields", stops]],
   "data-source": [
-    ["Workbook", { ...market, datasources: { "sales.book": { title: "Weekly orders", connector: "xlsx", src: "orders.xlsx", refreshEvery: "P1W" } },
+    ["Workbook", { ...market, datasources: { "sales.book": { title: "Weekly orders", kind: "xlsx", src: "orders.xlsx", refreshEvery: "P1W" } },
       datasets: { "orders.2026": { ...deliveries, datasource: "sales.book", query: "Orders!A1:B4", version: "May" } } }],
-    ["Survey", { ...stops, datasources: { tally: { title: "Driver survey", connector: "csv", license: "CC0-1.0" } },
+    ["Survey", { ...stops, datasources: { tally: { title: "Driver survey", kind: "csv", license: "CC0-1.0" } },
       datasets: { trips: { ...stops.datasets.trips, datasource: "tally", generator: { type: "human", name: "Dispatch" } } } }],
   ],
   variable: [

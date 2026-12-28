@@ -7,14 +7,14 @@
     "forecast": {
       "title": "FY26 forecast workbook",
       "description": "Finance team's working forecast, unaudited.",
-      "connector": "xlsx",
+      "kind": "xlsx",
       "src": "https://example.com/data/revenue.xlsx",
       "license": "CC-BY-4.0",
       "refreshEvery": "P1M"
     },
     "warehouse": {
       "title": "Finance warehouse",
-      "connector": "postgres",
+      "kind": "postgres",
       "src": "postgres://warehouse.example.com/finance",
       "license": "Internal use only",
       "refreshEvery": "P1D",
@@ -145,7 +145,7 @@
           ],
           "datasource": {
             "src": "./data/adoption.csv",
-            "connector": "csv"
+            "kind": "csv"
           },
           "retrieved": "2026-10-05T09:30:00Z"
         }
