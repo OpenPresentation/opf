@@ -259,7 +259,7 @@ test('asset references diagnose missing registry entries and cycles without fetc
 		organization: { id: 'acme', name: 'Acme', logo: { full: { onLight: 'asset:missing-logo' } } },
 		design: {
 			watermark: { src: 'asset:missing-watermark', opacity: 0.1 },
-			background: { type: 'image', src: 'asset:missing-background' },
+			background: 'asset:missing-background',
 			footer: {
 				end: { image: { src: 'asset:missing-footer', alt: 'Keep' } },
 			},
@@ -273,7 +273,7 @@ test('asset references diagnose missing registry entries and cycles without fetc
 			.sort(),
 		[
 			'/assets/alias/src',
-			'/design/background/src',
+			'/design/background',
 			'/design/footer/end/image/src',
 			'/design/watermark/src',
 			'/organization/logo/full/onLight',
@@ -323,7 +323,7 @@ test('catalog diagnostics locate referenced schema constraints without changing 
 		$schema: 'https://openpresentation.org/schema/opf-theme/v1',
 		id: 'custom',
 		name: 'Custom',
-		background: 'light1',
+		design: 'dark1',
 	};
 	const validation = validateCatalogRecord('themes', record);
 	assert.equal(validation.valid, false);
@@ -335,18 +335,18 @@ test('catalog diagnostics locate referenced schema constraints without changing 
 	const diagnostic = checkAll(source).findings.find(
 		(issue) => issue.ruleId === 'opf/catalog-record',
 	);
-	assert.equal(diagnostic.path, '/catalogs/custom/themes/custom/background');
+	assert.equal(diagnostic.path, '/catalogs/custom/themes/custom/design');
 	assert.equal(
 		diagnostic.definition,
-		'https://openpresentation.org/schema/opf-theme/v1#/$defs/ThemeBackground/type',
+		'https://openpresentation.org/schema/opf-theme/v1#/properties/design/type',
 	);
 	assert.deepEqual(diagnostic.lookup, [
 		'opf',
 		'schema',
 		'theme',
-		'/$defs/ThemeBackground/type',
+		'/properties/design/type',
 	]);
-	assert.equal(diagnostic.location.offset, source.indexOf('"light1"'));
+	assert.equal(diagnostic.location.offset, source.indexOf('"dark1"'));
 	const raw = validation.findings[0].validation;
 	assert.equal(validation.findings[0].ruleId, 'opf/schema');
 	assert.deepEqual(Object.keys(raw).sort(), [

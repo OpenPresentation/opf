@@ -42,7 +42,7 @@ test("combined connectors follow both forms of endpoint in each record", () => {
       title: "Diagram",
       blocks: [{ id: "body", type: "text", text: "Start" }],
       shapes: [
-        { id: "end", shape: "rect", x: 0.65, y: 0.22, width: 0.16, height: 0.08 },
+        { id: "end", shape: "rectangle", x: 0.65, y: 0.22, width: 0.16, height: 0.08 },
         { connector: { from: { id: "body", site: 3 }, to: "end" } },
       ],
     }],

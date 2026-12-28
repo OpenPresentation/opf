@@ -120,7 +120,7 @@ describe('opf/rule-not-drawn', () => {
     const empty = compose({ slides: [{ title: 'Notes', blocks: [{ text: 'Shown.', rule: 'below' }, { rule: 'below' }] }] });
     assert.deepEqual(empty.diagnostics.filter((entry) => entry.code === 'rule-not-drawn').map((entry) => entry.path), ['slides.0.blocks.1.rule']);
     assert.deepEqual(empty.blockRules.map((rule) => rule.path), ['slides.0.blocks.0']);
-    const shape = compose({ slides: [{ title: 'Notes', blocks: [{ text: 'Shown.' }, { shape: 'rect', hidden: true, rule: 'below' }] }] });
+    const shape = compose({ slides: [{ title: 'Notes', blocks: [{ text: 'Shown.' }, { shape: 'rectangle', hidden: true, rule: 'below' }] }] });
     assert.deepEqual([shape.blockRules.map((rule) => rule.path), shape.diagnostics.filter((entry) => entry.code === 'rule-not-drawn')], [['slides.0.blocks.1'], []]);
   });
 

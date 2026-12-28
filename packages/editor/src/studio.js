@@ -15,6 +15,7 @@ import { createSelection } from "./studio-kit/selection.js";
 import { formatKey, isHandled, markHandled, matchKey } from "./studio-kit/commands.js";
 import { createSlideAdapter, composeSlideGeometry } from "./slide-adapter.js";
 import { createStudioCommands, contextMenuGroups, STUDIO_INSERT_HINTS, STUDIO_INSERT_KINDS, STUDIO_INSERT_LABELS } from "./studio-commands.js";
+import { pictureSettings } from "./setting-patches.js";
 import { resolveAssetStore } from "./asset-store.js";
 import { prepareImageAsset } from "./assets.js";
 import { openPictureFinder } from "./picture-finder.js";
@@ -1011,8 +1012,8 @@ export function createStudio(ctx) {
     if (session.get(path) === undefined) return false;
     choosePicture("Replace picture", (image) => {
       if (session.get(path) === undefined || scene().node(node.key)?.id !== id) { announce("That picture is no longer here."); return false; }
-      // The title, description and callouts inside `image` were about the old picture. The block keeps its fit, shape, caption and place.
-      session.set(path, image, { source: "studio" });
+      // The texts and callouts inside `image` were about the old picture. The block keeps its fit, shape, caption and place.
+      session.set(path, { ...image, ...pictureSettings(session.get(path)) }, { source: "studio" });
       announce("Replaced the picture.");
       return true;
     });

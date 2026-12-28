@@ -38,9 +38,9 @@ export const decks = {
   breaks: {name: 'Line breaks', slides: [{title: 'Sources', chart: breaksChart}]},
   tables: {name: 'Shared edges', slides: [{title: 'Costs', table: ruledTable}, {title: 'Costs, mixed lines', table: mixedTable}]},
   backgrounds: {name: 'Crops', slides: [
-    {title: 'A cropped fill', design: {background: {type: 'image', src: 'pictures/wide.png', fit: 'cover'}}, text: 'Text over the picture.'},
-    {title: 'An uncropped fill', design: {background: {type: 'image', src: 'pictures/wide-16x9.png', fit: 'cover'}}, text: 'Text over the picture.'},
-    {title: 'A back picture', design: {background: {type: 'image', src: 'pictures/wide.png', alt: 'A wide gray texture', fit: 'cover'}}, text: 'Text over the picture.'}
+    {title: 'A cropped fill', design: {background: { image: { src: 'pictures/wide.png', fit: 'cover' } }}, text: 'Text over the picture.'},
+    {title: 'An uncropped fill', design: {background: { image: { src: 'pictures/wide-16x9.png', fit: 'cover' } }}, text: 'Text over the picture.'},
+    {title: 'A back picture', design: {background: { image: { src: 'pictures/wide.png', alt: 'A wide gray texture', fit: 'cover' } }}, text: 'Text over the picture.'}
   ]}
 };
 

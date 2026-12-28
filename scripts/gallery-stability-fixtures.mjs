@@ -56,7 +56,7 @@ export function sampleBlock(kind, index = 0) {
     case "diagram":
       return { diagram: pick(["flowchart LR\n  Plan --> Pilot --> Launch", "flowchart LR\n  Brief --> Review --> Build", "flowchart LR\n  Collect --> Analyze --> Report"], index) };
     case "shape":
-      return { shape: pick(["roundRect", "chevron", "ellipse"], index), text: pick(["Plan", "Build", "Launch"], index) };
+      return { shape: pick(["roundedRectangle", "chevron", "ellipse"], index), text: pick(["Plan", "Build", "Launch"], index) };
     case "group":
       return { blocks: [sampleBlock("image", index), { text: pick(["Ana Ruiz, Chief Executive", "Sam Lee, Head of Product", "Kai Moreau, Engineering Lead"], index) }] };
     default:

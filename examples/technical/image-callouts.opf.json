@@ -18,30 +18,30 @@
             "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCAxMjAgNjAiPjxyZWN0IHdpZHRoPSI2MCIgaGVpZ2h0PSIzMCIgZmlsbD0iI0RBMzc0NSIvPjxyZWN0IHg9IjYwIiB3aWR0aD0iNjAiIGhlaWdodD0iMzAiIGZpbGw9IiMyNDYzRUIiLz48cmVjdCB5PSIzMCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMTZBMzZBIi8+PHJlY3QgeD0iNjAiIHk9IjMwIiB3aWR0aD0iNjAiIGhlaWdodD0iMzAiIGZpbGw9IiNGNUJCMjkiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjMwIiByPSIxNSIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=",
             "alt": "Four colored quadrants surround a central white inspection point.",
             "callouts": [
-              {
-                "text": "Red zone",
-                "x": 0.04,
-                "y": 0.06,
-                "width": 0.38,
-                "height": 0.3
-              },
-              {
-                "text": "Blue zone",
-                "x": 0.58,
-                "y": 0.06,
-                "width": 0.38,
-                "height": 0.3
-              },
-              {
-                "text": "Inspection point",
-                "x": 0.2,
-                "y": 0.57,
-                "width": 0.6,
-                "height": 0.34
-              }
-            ]
-          },
-          "fit": "contain"
+                {
+                  "text": "Red zone",
+                  "x": 0.04,
+                  "y": 0.06,
+                  "width": 0.38,
+                  "height": 0.3
+                },
+                {
+                  "text": "Blue zone",
+                  "x": 0.58,
+                  "y": 0.06,
+                  "width": 0.38,
+                  "height": 0.3
+                },
+                {
+                  "text": "Inspection point",
+                  "x": 0.2,
+                  "y": 0.57,
+                  "width": 0.6,
+                  "height": 0.34
+                }
+              ],
+            "fit": "contain"
+          }
         }
       ]
     }
@@ -56,10 +56,7 @@
           "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
           "colorScheme": "studio",
           "fontScheme": "figtree",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "dimensions": "widescreen",
           "variants": [
             {

@@ -190,7 +190,7 @@ describe('slide resolution', () => {
 	});
 
 	test('a theme-slot background is the variant of that slot (the shorthand implies it)', () => {
-		for (const background of ['dark1', { type: 'theme', slot: 'dark1' }]) {
+		for (const background of ['dark1']) {
 			const found = roles(deck({ background }));
 			assert.deepEqual(found.variant, { background: 'dark1' });
 			assert.equal(found.surface, '#2B3A4A');
@@ -206,13 +206,13 @@ describe('slide resolution', () => {
 
 	test('a solid color decides by luminance; a picture or gradient takes its tone, else the one its colors imply, else the deck variant, else light', () => {
 		assert.equal(roles(deck({ background: '#101820' })).dark, true);
-		assert.equal(roles(deck({ background: { type: 'solid', color: '#FFFFFF' } })).dark, false);
-		const gradient = (tone) => ({ type: 'gradient', gradient: { stops: [{ color: '#101820', position: 0 }, { color: '#000000', position: 1 }] }, ...(tone ? { appearance: tone } : {}) });
+		assert.equal(roles(deck({ background: '#FFFFFF' })).dark, false);
+		const gradient = (tone) => ({ gradient: { angle: 0, stops: [{ color: '#101820', position: 0 }, { color: '#000000', position: 1 }] }, ...(tone ? { appearance: tone } : {}) });
 		assert.equal(roles(deck({ background: gradient('dark') })).dark, true);
 		assert.equal(roles(deck({ background: gradient('light') })).dark, false);
 		assert.equal(roles(deck({ background: gradient() })).dark, true, 'no appearance: the one its dark colors imply (#1305)');
 		assert.equal(roles(deck({ variant: { background: 'dark1' } }, { background: gradient() })).dark, true, 'no appearance: the deck variant applies');
-		const image = (tone) => ({ type: 'image', src: 'asset:cover', ...(tone ? { appearance: tone } : {}) });
+		const image = (tone) => ({ image: 'asset:cover', ...(tone ? { appearance: tone } : {}) });
 		assert.equal(roles(deck({ background: image('dark') })).dark, true);
 		assert.equal(roles(deck({ background: image() })).dark, false);
 	});
@@ -254,11 +254,11 @@ describe('schema', () => {
 	});
 
 	test('tone is dark or light on a picture or gradient background', () => {
-		const gradient = { type: 'gradient', gradient: { stops: [{ color: '#000000', position: 0 }, { color: '#111111', position: 1 }] } };
+		const gradient = { gradient: { angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#111111', position: 1 }] } };
 		assert.deepEqual(errors(doc({ background: { ...gradient, appearance: 'dark' } })), []);
-		assert.deepEqual(errors(doc({ background: { type: 'image', src: 'asset:x', appearance: 'light' } })), []);
+		assert.deepEqual(errors(doc({ background: { image: 'asset:x', appearance: 'light' } })), []);
 		assert.ok(errors(doc({ background: { ...gradient, appearance: 'grey' } })).length > 0);
-		assert.ok(errors(doc({ background: { type: 'image', src: 'asset:x', appearance: 'grey' } })).length > 0);
+		assert.ok(errors(doc({ background: { image: 'asset:x', appearance: 'grey' } })).length > 0);
 	});
 });
 

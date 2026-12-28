@@ -105,7 +105,7 @@ const grid = (lower) => {
 for (const direction of ['ltr', 'rtl']) {
   test(`wave 6 (${direction}): a low title over a picture stays low only over a calm measured band`, () => {
     for (const layout of ['cover', 'section']) {
-      const slide = { title: 'Building a faster supply network', subtitle: 'Board strategy review, October 2026', design: { background: { type: 'image', src: PHOTO, appearance: 'dark' } } };
+      const slide = { title: 'Building a faster supply network', subtitle: 'Board strategy review, October 2026', design: { background: { image: PHOTO, appearance: 'dark' } } };
       const compose = (extra) => composeSlide(slide, { layout: layouts[layout], direction, darkBackground: true, ...extra });
       const titleOf = (result) => result.items.find((item) => item.field === 'title');
       const calm = compose({ pictureLuminance: () => grid('calm') }), busy = compose({ pictureLuminance: () => grid('busy') }), estimated = compose({});

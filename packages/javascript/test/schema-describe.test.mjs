@@ -175,9 +175,9 @@ describe("values", () => {
     assert.equal(describeField(["audience", 1, "id"], { audience: ["a", { id: "b" }] }).catalogKind, "audiences");
   });
   test("a document picks the active form of a union", () => {
-    const document = { design: { background: { type: "solid", color: "#112233" } } };
+    const document = { design: { background: { color: "#112233" } } };
     const solid = describeField(["design", "background"], document);
-    assert.ok(child(solid, "type") && child(solid, "color"));
+    assert.ok(child(solid, "color") && child(solid, "opacity"));
     assert.equal(child(solid, "gradient"), undefined, "the gradient's members are not offered for a solid background");
     const merged = describeField(["design", "background"]);
     assert.ok(child(merged, "gradient"), "with no value every object form contributes");

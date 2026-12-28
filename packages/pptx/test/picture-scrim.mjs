@@ -8,7 +8,7 @@ import {composeSlide} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-const deck = (background, design = {}) => ({name: 'Scrims', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'Field context', subtitle: 'Over a photograph', design: {background: {type: 'image', src, ...background}, title: { align: 'end' }, ...design}}]});
+const deck = (background, design = {}) => ({name: 'Scrims', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'Field context', subtitle: 'Over a photograph', design: {background: { image: { src, ...background } }, title: { align: 'end' }, ...design}}]});
 const emu = px => Math.round(px / 96 * 914400);
 const shapes = xml => [...xml.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*<\/p:sp>/g)].map(([shape]) => shape);
 const scrimShapes = xml => shapes(xml).filter(shape => /name="OPF background (scrim|tone (dark|light))/.test(shape));
@@ -31,7 +31,7 @@ const scrimShapes = xml => shapes(xml).filter(shape => /name="OPF background (sc
   });
   assert.ok(xml.indexOf('<p:pic>') < xml.indexOf('OPF background scrim') && xml.indexOf('OPF background scrim') < xml.indexOf('Field context'), 'picture, scrims, then content');
   const imported = await fromPptx(await toPptx(document));
-  assert.deepEqual(imported.slides[0].design.background, {type: 'image', src: imported.slides[0].design.background.src}, 'the background returns without an overlay');
+  assert.deepEqual(imported.slides[0].design.background, {image: {src}}, 'the background returns without an overlay');
   assert.equal(JSON.stringify(imported.slides[0]).includes('OPF background scrim'), false, 'the scrims are no content');
   assert.equal(imported.slides[0].blocks, undefined, 'no shape imports as a block');
 }
@@ -42,14 +42,14 @@ for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: '
   const xml = strFromU8(unzipSync(await toPptx(document))['ppt/slides/slide1.xml']);
   assert.equal(scrimShapes(xml).length, 0, JSON.stringify(background));
   const imported = await fromPptx(await toPptx(document));
-  assert.deepEqual(imported.slides[0].design.background.overlay, background.overlay, JSON.stringify(background));
+  assert.deepEqual(imported.slides[0].design.background.image.overlay, background.overlay, JSON.stringify(background));
 }
 
 // opf#1783: a gradient under a chart no text color reads on gets the same native scrim; it imports back as the gradient alone.
 {
   const document = {name: 'Riders', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'Riders',
     chart: {type: 'column', data: {columns: ['Season', 'Riders'], rows: [['Spring', 420], ['Winter', 300]]}},
-    design: {background: {type: 'gradient', gradient: {angle: 0, stops: [{color: '#FFFFFF', position: 0}, {color: '#0B1B33', position: 1}]}}}}]};
+    design: {background: { gradient: {angle: 0, stops: [{color: '#FFFFFF', position: 0}, {color: '#0B1B33', position: 1}]} }}}]};
   const context = resolveSlideContext(document, 0);
   const [scrim] = composeSlide(context.slide, context.options).backgroundScrims;
   const xml = strFromU8(unzipSync(await toPptx(document))['ppt/slides/slide1.xml']), written = scrimShapes(xml);
@@ -57,7 +57,7 @@ for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: '
   assert.match(written[0], new RegExp(`<a:alpha val="${Math.round(scrim.opacity * 100000)}"/>`));
   assert.ok(xml.indexOf('OPF background scrim') < xml.indexOf('<p:graphicFrame>'), 'beneath the chart');
   const imported = await fromPptx(await toPptx(document));
-  assert.equal(imported.slides[0].design.background.type, 'gradient');
+  assert.ok(imported.slides[0].design.background.gradient);
   assert.equal(JSON.stringify(imported.slides[0]).includes('OPF background scrim'), false);
   assert.equal(imported.slides[0].blocks, undefined, 'no shape imports as a block');
 }

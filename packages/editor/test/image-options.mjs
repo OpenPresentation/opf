@@ -25,13 +25,13 @@ const deck = () => ({
   const fields = {
     fit: "contain",
     focus: { x: 0.25, y: 0.75 },
-    shape: "roundRect",
+    shape: "roundedRectangle",
     adjust: { adj: 0.1 },
+    aspectRatio: 1.5,
     stroke: { color: "dark1", width: 4 },
     opacity: 0.8,
     recolor: { dark: "dark1", light: "accent1" },
     overlay: { color: "dark1", opacity: 0.4, edge: "bottom", size: 0.25 },
-    aspectRatio: 1.5,
     placement: { edge: "end", size: 0.45 },
     // LH-132: how a person's picture is drawn in a team (it changes nothing on a lone picture).
     portrait: "side",
@@ -41,8 +41,10 @@ const deck = () => ({
   const change = setImageTreatment(editor, "slides.0.blocks.0", fields);
   assert.equal(change.changed, true);
   assert.equal(editor.snapshot().undoDepth, 1);
-  const block = editor.get("slides.0.blocks.0");
-  for (const [key, value] of Object.entries(fields)) assert.deepEqual(block[key], value, key);
+  // The fields are one flat record; the picture holds each of them, the mask with its adjust values inside `shape`.
+  const { shape, adjust, ...others } = fields, image0 = editor.get("slides.0.blocks.0.image");
+  assert.deepEqual(image0.shape, { name: shape, adjust });
+  for (const [key, value] of Object.entries(others)) assert.deepEqual(image0[key], value, key);
   const state = readImageTreatments(editor.presentation, "slides.0.blocks.0");
   assert.equal(state.placeable, true);
   assert.deepEqual(state.placement, { edge: "end", size: 0.45 });
@@ -55,8 +57,8 @@ const deck = () => ({
   // Repeating is a no-op; null removes; a selection path (the image field) names the same block.
   assert.equal(setImageTreatment(editor, "slides.0.blocks.0", { fit: "contain" }).changed, false);
   setImageTreatment(editor, "slides.0.blocks.0.image", { placement: null, recolor: null });
-  assert.equal(editor.get("slides.0.blocks.0.placement"), undefined);
-  assert.equal(editor.get("slides.0.blocks.0.recolor"), undefined);
+  assert.equal(editor.get("slides.0.blocks.0.image.placement"), undefined);
+  assert.equal(editor.get("slides.0.blocks.0.image.recolor"), undefined);
   editor.undo();
   editor.undo();
   assert.deepEqual(editor.presentation, deck());
@@ -65,13 +67,13 @@ const deck = () => ({
   // The image-treatments switch takes the same fields for one block.
   const switched = switchDimension(editor, "image-treatments", { shape: "ellipse" }, { path: "slides.0.blocks.0" });
   assert.equal(switched.scope, "block");
-  assert.equal(editor.get("slides.0.blocks.0.shape"), "ellipse");
+  assert.equal(editor.get("slides.0.blocks.0.image.shape"), "ellipse");
 }
 
 // --- placement rules: top-level blocks only, one per edge -----------------------------------------------------------
 {
   const presentation = deck();
-  presentation.slides[0].blocks[1] = { image: "asset:photo", placement: { edge: "start" } };
+  presentation.slides[0].blocks[1] = { image: { src: "asset:photo", placement: { edge: "start" } } };
   assert.throws(() => prepareImageTreatment(presentation, "slides.0.blocks.0", { placement: { edge: "start" } }), (error) => error.code === "placement-edge-taken");
   assert.equal(prepareImageTreatment(presentation, "slides.0.blocks.0", { placement: { edge: "top", size: 0.3 } }).changed, true);
   assert.throws(() => prepareImageTreatment(presentation, "slides.0.blocks.2.blocks.0", { placement: { edge: "end" } }), (error) => error.code === "placement-not-top-level");
@@ -90,7 +92,7 @@ const deck = () => ({
   assert.throws(() => prepareImageTreatment(deck(), "slides.0.blocks.1", { fit: "cover" }), (error) => error.code === "not-an-image-block");
 }
 
-// --- backgrounds: the flat image form and the image-source shorthand -------------------------------------------------
+// --- backgrounds: the picture with its settings and the image-source shorthand -------------------------------------------------
 {
   assert.deepEqual([...IMAGE_BACKGROUND_FITS], ["cover", "contain", "stretch", "tile"]);
   assert.equal(normalizeBackground("asset:photo"), "asset:photo", "an image source is the cover-image shorthand");
@@ -98,19 +100,19 @@ const deck = () => ({
   assert.equal(normalizeBackground("light1"), "light1");
   assert.equal(normalizeBackground("#ffffff"), "#FFFFFF");
   assert.throws(() => normalizeBackground("x"), (error) => error.code === "invalid-background");
-  assert.equal(normalizeBackground({ type: "image", src: "asset:photo" }), "asset:photo");
-  const spec = { type: "image", src: "asset:photo", alt: "Ships at dawn", fit: "cover", focus: { x: 0.5, y: 0.7 }, opacity: 0.9, recolor: "grayscale", overlay: { color: "dark1", opacity: 0.4 } };
+  assert.equal(normalizeBackground({ image: "asset:photo" }), "asset:photo");
+  const spec = { image: { src: "asset:photo", alt: "Ships at dawn", fit: "cover", focus: { x: 0.5, y: 0.7 }, opacity: 0.9, recolor: "grayscale", overlay: { color: "dark1", opacity: 0.4 } } };
   assert.deepEqual(normalizeBackground(spec), spec);
-  assert.throws(() => normalizeBackground({ type: "image", image: { src: "asset:photo" } }), (error) => error.code === "invalid-background", "the 0.14 image wrapper is gone");
-  assert.throws(() => normalizeBackground({ ...spec, overlay: { color: "dark1", opacity: 2 } }), (error) => error.code === "invalid-background");
-  assert.deepEqual(normalizeBackground({ ...spec, recolor: { dark: "dark1", light: "accent1" } }).recolor, { dark: "dark1", light: "accent1" }, "a background takes a duotone recolor (FA-22 draft 3)");
-  assert.throws(() => normalizeBackground({ ...spec, recolor: "sepia" }), (error) => error.code === "invalid-background");
+  assert.throws(() => normalizeBackground({ type: "image", image: { src: "asset:photo" } }), (error) => error.code === "invalid-background", "the kind is its key, not a `type`");
+  assert.throws(() => normalizeBackground({ image: { ...spec.image, overlay: { color: "dark1", opacity: 2 } } }), (error) => error.code === "invalid-background");
+  assert.deepEqual(normalizeBackground({ image: { ...spec.image, recolor: { dark: "dark1", light: "accent1" } } }).image.recolor, { dark: "dark1", light: "accent1" }, "a background takes a duotone recolor (FA-22 draft 3)");
+  assert.throws(() => normalizeBackground({ image: { ...spec.image, recolor: "sepia" } }), (error) => error.code === "invalid-background");
 
   const editor = createEditorSession(deck(), { rejectInvalid: true });
   setBackground(editor, spec);
   assert.deepEqual(editor.get("design.background"), spec);
-  setBackground(editor, { type: "image", src: "asset:photo", fit: "tile" }, { slideIndex: 1 });
-  assert.deepEqual(readBackground(editor.presentation, { slideIndex: 1 }), { type: "image", opacity: undefined, src: "asset:photo", alt: undefined, fit: "tile", focus: undefined, recolor: undefined, overlay: undefined, textPlacement: undefined, scope: "slide", value: { type: "image", src: "asset:photo", fit: "tile" } });
+  setBackground(editor, { image: { src: "asset:photo", fit: "tile" } }, { slideIndex: 1 });
+  assert.deepEqual(readBackground(editor.presentation, { slideIndex: 1 }), { type: "image", src: "asset:photo", fit: "tile", scope: "slide", value: { image: { src: "asset:photo", fit: "tile" } } });
   const deckState = readBackground(editor.presentation);
   assert.equal(deckState.alt, "Ships at dawn");
   assert.deepEqual(deckState.focus, { x: 0.5, y: 0.7 });
@@ -133,4 +135,4 @@ const deck = () => ({
   assert.deepEqual(IMAGE_DESTINATIONS.map((entry) => entry.target), ["background", "watermark"]);
 }
 
-console.log("image options ok: block fit, focus, treatments and placement; flat image backgrounds; the removed design keys are refused");
+console.log("image options ok: block fit, focus, treatments and placement; image backgrounds; the removed design keys are refused");

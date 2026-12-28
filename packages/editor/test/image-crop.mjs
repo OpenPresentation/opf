@@ -107,8 +107,8 @@ const deck = () => ({
     { id: "block", title: "Block", blocks: [{ image: { src: "asset:photo", alt: "Block alt" } }, { text: "Beside the image" }] },
     { id: "string", title: "String", image: "asset:plain", text: "Text" },
     { id: "inline", title: "Inline", image: { src: PNG, alt: "inline" }, text: "Text" },
-    { id: "placed", title: "Placed image", blocks: [{ image: "asset:photo", placement: { edge: "end", size: 0.4 } }, { text: "Text" }] },
-    { id: "fitted", title: "Fitted image", blocks: [{ image: "asset:plain", fit: "contain", focus: { x: 0.2, y: 0.8 } }, { text: "Text" }] },
+    { id: "placed", title: "Placed image", blocks: [{ image: { src: "asset:photo", placement: { edge: "end", size: 0.4 } } }, { text: "Text" }] },
+    { id: "fitted", title: "Fitted image", blocks: [{ image: { src: "asset:plain", fit: "contain", focus: { x: 0.2, y: 0.8 } } }, { text: "Text" }] },
     { id: "svg", title: "Vector", image: "asset:vector", text: "Text" },
     { id: "url", title: "Hosted", image: "https://example.com/p.png", text: "Text" },
   ],
@@ -127,7 +127,7 @@ const session = () => createEditorSession(deck(), { rejectInvalid: true });
   assert.equal(string.form, "string");
   assert.equal(string.srcPointer, "/slides/1/image");
   assert.equal(describeImage(d, "slides.3.blocks.0.image").assetId, "photo");
-  assert.equal(describeImage(d, "slides.4.blocks.0.image").form, "string");
+  assert.equal(describeImage(d, "slides.4.blocks.0.image").form, "object");
   assert.match(describeImage(d, "slides.3.design.slideImage").error, /not a picture/, "OPF 0.15 has no slide image");
   assert.match(describeImage(d, "slides.5.image").error, /vector/i);
   assert.match(describeImage(d, "slides.0.title").error, /not a picture/);
@@ -196,9 +196,9 @@ const session = () => createEditorSession(deck(), { rejectInvalid: true });
   assert.equal(editor.presentation.assets["image-crop"].description, undefined, "no provenance for an inline original");
   assert.equal(prepareRestore(editor.presentation, "slides.2.image"), null);
   editor.applyPatch(prepareCrop(editor.presentation, "slides.3.blocks.0.image", cropped()).patches, { rejectInvalid: true });
-  assert.deepEqual(editor.presentation.slides[3].blocks[0], { image: "asset:photo-crop", placement: { edge: "end", size: 0.4 } }, "the block's placement is kept");
+  assert.deepEqual(editor.presentation.slides[3].blocks[0], { image: { src: "asset:photo-crop", placement: { edge: "end", size: 0.4 } } }, "the block's placement is kept");
   editor.applyPatch(prepareCrop(editor.presentation, "slides.4.blocks.0.image", cropped()).patches, { rejectInvalid: true });
-  assert.deepEqual(editor.presentation.slides[4].blocks[0], { image: "asset:plain-crop-2", fit: "contain", focus: { x: 0.2, y: 0.8 } }, "the block's fit and focus are kept");
+  assert.deepEqual(editor.presentation.slides[4].blocks[0], { image: { src: "asset:plain-crop-2", fit: "contain", focus: { x: 0.2, y: 0.8 } } }, "the block's fit and focus are kept");
   assert.equal(validate(editor.presentation, { only: ["format"] }).valid, true, JSON.stringify(validate(editor.presentation, { only: ["format"] }).findings));
   const bare = createEditorSession({ slides: [{ title: "x", image: { src: PNG } }] }, { rejectInvalid: true });
   bare.applyPatch(prepareCrop(bare.presentation, "slides.0.image", cropped()).patches, { rejectInvalid: true });

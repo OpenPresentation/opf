@@ -30,7 +30,7 @@ const deck = () => ({
     fontScheme: "roboto",
     dimensions: { widthInches: 10, heightInches: 5 },
     watermark: "asset:wm",
-    background: { type: "image", src: "./bg.jpg" },
+    background: "./bg.jpg",
     header: { start: { image: "var:organization.logo.icon" }, end: { text: "Confidential" } },
     footer: { center: { text: "{{slide.number}}", date: true } },
   },

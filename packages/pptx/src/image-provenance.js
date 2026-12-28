@@ -341,7 +341,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
       // RR-94: an unchanged picture (its bytes still hash as exported) gives back the authored relative path or URL.
       const src = restoredSource(manifest, picture) ?? item?.payload?.image?.src;
       const fields = pick(manifest.treatment, BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay'));
-      const overlay = takeOverlay(name, `${path}.overlay`);
+      const overlay = takeOverlay(name, `${path}.image.overlay`);
       const value = {type: 'image', src, ...fields, ...(overlay ? {overlay} : {})};
       if (typeof src !== 'string' || background || !valid('background', value)) { invalid(path, 'A tagged OPF background picture does not form a valid image background; it was imported as an ordinary picture.'); continue; }
       background = value;
@@ -370,7 +370,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     if (source !== undefined && object(item.payload.image)) sources.set(index, source);
   }
   // The overlay of a native slide background fill.
-  backgroundOverlay = takeOverlay('background', `${slide}.design.background.overlay`);
+  backgroundOverlay = takeOverlay('background', `${slide}.design.background.image.overlay`);
   const backgroundOverlayShape = backgroundOverlay ? overlays.get('background').index : undefined;
   for (const [owner, found] of overlays) if (!found.edited && !consumedShapes.has(found.index) && owner !== 'background') {
     invalid(`${slide}`, 'A tagged OPF image overlay no longer has its picture; it was imported as an ordinary shape.');

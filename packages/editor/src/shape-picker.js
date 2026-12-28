@@ -44,7 +44,7 @@ export function shapeThumbnailNode(doc, engine, name, size = 32) {
 /**
  * Mount the picker into `container` and return `{ element, focus, setSelected, refresh, destroy }`.
  *
- * Options: `onPick(name, entry)` (called with the preset's DrawingML name and its catalog entry), `selected` (the preset to mark; `setSelected`
+ * Options: `onPick(name, entry)` (called with the preset's name and its catalog entry), `selected` (the preset to mark; `setSelected`
  * changes it), `idPrefix` (to keep ids unique when there are several), `autofocus` (focus the search on mount), `labels`
  * (`{ search, none }` texts). The tiles appear once the preset geometry has loaded, a few milliseconds the first time.
  */

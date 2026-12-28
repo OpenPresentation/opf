@@ -8,7 +8,7 @@ const deck = (slides, extra = {}) => ({ name: 'Rules fixture', language: 'en-US'
 const ids = (report) => report.findings.map((d) => d.ruleId);
 const only = (document, rule, options = {}) => validate(document, { ...options, only: [rule] }).findings;
 const has = (document, rule, options) => only(document, rule, options).length > 0;
-const white = { background: { type: 'solid', color: '#FFFFFF' } };
+const white = { background: '#FFFFFF' };
 const freeze = (value) => {
 	if (value && typeof value === 'object') {
 		Object.freeze(value);
@@ -157,7 +157,7 @@ test('opf/text-contrast: large text needs 3:1, normal text 4.5:1', () => {
 });
 
 test('opf/text-contrast: a dark gradient that says it is light behind default text, and a gradient that is fine', () => {
-	const gradient = (a, b) => ({ background: { type: 'gradient', appearance: 'light', gradient: { angle: 0, stops: [{ color: a, position: 0 }, { color: b, position: 1 }] } } });
+	const gradient = (a, b) => ({ background: { appearance: 'light', gradient: { angle: 0, stops: [{ color: a, position: 0 }, { color: b, position: 1 }] } } });
 	// Black default text (the engine default's dark1 before DD-07b), so the two elements share one ratio and are reported as one.
 	const bad = only(deck([{ title: 'Gradient', text: 'Body' }], { design: { ...gradient('#000000', '#10103A'), colorScheme: { dark1: '#000000' } } }), 'text-contrast');
 	assert.equal(bad.length, 1);
@@ -168,7 +168,7 @@ test('opf/text-contrast: a dark gradient that says it is light behind default te
 
 test('opf/text-contrast: only the part of a gradient under the text counts', () => {
 	// light on the left, black on the right: the left-aligned title never reaches the dark half
-	const design = { background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#FFFFFF', position: 0.5 }, { color: '#000000', position: 1 }] } } };
+	const design = { background: { gradient: { angle: 0, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#FFFFFF', position: 0.5 }, { color: '#000000', position: 1 }] } } };
 	const found = only(deck([{ title: 'Short', layout: 'title' }], { design }), 'text-contrast');
 	assert.equal(found.length, 0);
 	// ...but text that spans the dark half does fail
@@ -176,7 +176,7 @@ test('opf/text-contrast: only the part of a gradient under the text counts', () 
 });
 
 test('opf/text-contrast: pattern backgrounds are measured against both colours; table cell colours are measured against the cell', () => {
-	const pattern = { background: { type: 'pattern', pattern: { preset: 'ltDnDiag', foregroundColor: '#222222', backgroundColor: '#FFFFFF' } } };
+	const pattern = { background: { pattern: { preset: 'ltDnDiag', foregroundColor: '#222222', backgroundColor: '#FFFFFF' } } };
 	assert.ok(has(deck([{ title: 'Pattern', text: [{ text: 'dark', color: '#2A2A2A' }] }], { design: pattern }), 'text-contrast'));
 	const table = (color, fill) => deck([{ title: 'T', table: { columns: ['A'], rows: [[{ value: 'x', style: { color, fill } }]] } }], { design: white });
 	const bad = only(table('#DDDDDD', '#FFFFFF'), 'text-contrast');
@@ -199,7 +199,7 @@ test('opf/text-contrast: ignores charts, images and code, and honours severity, 
 // ------------------------------------------------------------ text-on-image
 
 test('opf/text-on-image: a picture background cannot be measured; a strong full-frame overlay can', () => {
-	const slide = (overlay) => ({ title: 'On a picture', design: { background: { type: 'image', src: 'https://example.com/hero.jpg', ...(overlay ? { overlay } : {}) } } });
+	const slide = (overlay) => ({ title: 'On a picture', design: { background: { image: { src: 'https://example.com/hero.jpg', ...(overlay ? { overlay } : {}) } } } });
 	const bare = only(deck([slide()], { design: white }), 'text-on-image');
 	assert.equal(bare.length, 1);
 	assert.equal(bare[0].severity, 'info');
@@ -207,7 +207,7 @@ test('opf/text-on-image: a picture background cannot be measured; a strong full-
 	// default text is dark1 on a light deck; an overlay that cannot lighten every pixel enough still fails the ramp
 	assert.ok(has(deck([slide({ color: '#FFFFFF', opacity: 0.3 })], { design: white }), 'text-on-image'));
 	// a background image on the deck
-	assert.ok(has(deck([{ title: 'T', text: 'x' }], { design: { background: { type: 'image', src: 'https://example.com/a.png' } } }), 'text-on-image'));
+	assert.ok(has(deck([{ title: 'T', text: 'x' }], { design: { background: 'https://example.com/a.png' } }), 'text-on-image'));
 	// the shorthand is a cover picture too, and an edge band does not certify the whole slide
 	assert.ok(has(deck([{ title: 'T', text: 'x' }], { design: { background: 'https://example.com/a.png' } }), 'text-on-image'));
 	assert.ok(has(deck([slide({ color: '#FFFFFF', opacity: 1, edge: 'bottom' })], { design: white }), 'text-on-image'));
@@ -245,8 +245,8 @@ test('opf/missing-alt-text: asset registry alt text and placed image blocks coun
 	const registry = { assets: { hero: { src: 'https://example.com/hero.jpg', alt: 'Team at the offsite' }, bare: 'https://example.com/bare.jpg' } };
 	assert.ok(!has(deck([{ title: 'A', image: 'asset:hero' }], registry), 'missing-alt-text'));
 	assert.ok(has(deck([{ title: 'A', image: 'asset:bare' }], registry), 'missing-alt-text'));
-	assert.ok(has(deck([{ title: 'A', blocks: [{ image: 'https://example.com/s.jpg', placement: { edge: 'start' } }, { text: 'x' }] }]), 'missing-alt-text'));
-	assert.ok(!has(deck([{ title: 'A', blocks: [{ image: { src: 'https://example.com/s.jpg', alt: 'Sunrise' }, placement: { edge: 'start' } }, { text: 'x' }] }]), 'missing-alt-text'));
+	assert.ok(has(deck([{ title: 'A', blocks: [{ image: { src: 'https://example.com/s.jpg', placement: { edge: 'start' } } }, { text: 'x' }] }]), 'missing-alt-text'));
+	assert.ok(!has(deck([{ title: 'A', blocks: [{ image: { src: 'https://example.com/s.jpg', alt: 'Sunrise', placement: { edge: 'start' } } }, { text: 'x' }] }]), 'missing-alt-text'));
 	assert.ok(!has(deck([{ title: 'A', text: 'x', design: { background: 'https://example.com/s.jpg' } }]), 'missing-alt-text'));
 });
 
@@ -287,9 +287,9 @@ test('opf/text-contrast: default text uses the same resolved colors as the previ
 	const slides = [{ title: 'T', text: ['Body'] }];
 	assert.ok(has(deck(slides, { design: { ...white, colorScheme: scheme } }), 'text-contrast'), 'a light dark1 on a white slide is measured');
 	// On a dark slide the preview draws light1.
-	assert.ok(!has(deck(slides, { design: { background: { type: 'solid', color: '#000000' }, colorScheme: scheme } }), 'text-contrast'));
+	assert.ok(!has(deck(slides, { design: { background: '#000000', colorScheme: scheme } }), 'text-contrast'));
 	// A background ColorRef resolves like the preview: var: references decide the dark slide too.
-	const variable = { variables: { night: '#000000' }, design: { background: { type: 'solid', color: 'var:night' } } };
+	const variable = { variables: { night: '#000000' }, design: { background: 'var:night' } };
 	assert.ok(!has(deck(slides, variable), 'text-contrast'), 'a dark variable background gets light text');
 });
 
@@ -486,8 +486,8 @@ test('opf/image-resolution: embedded images measured at their displayed size; UR
 	assert.ok(!has(image('https://example.com/huge.png'), 'image-resolution'));
 	assert.ok(!has(image('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'), 'image-resolution'));
 	assert.ok(has(deck([{ title: 'T', image: 'asset:s' }], { assets: { s: { src: small, alt: 'x' } } }), 'image-resolution'));
-	assert.ok(has(deck([{ title: 'T', blocks: [{ image: { src: small, alt: 'x' }, placement: { edge: 'start' } }, { text: 'x' }] }]), 'image-resolution'));
-	assert.ok(has(deck([{ title: 'T', text: 'x' }], { design: { background: { type: 'image', src: small } } }), 'image-resolution'));
+	assert.ok(has(deck([{ title: 'T', blocks: [{ image: { src: small, alt: 'x', placement: { edge: 'start' } } }, { text: 'x' }] }]), 'image-resolution'));
+	assert.ok(has(deck([{ title: 'T', text: 'x' }], { design: { background: small } }), 'image-resolution'));
 	assert.ok(has(deck([{ title: 'T', text: 'x' }], { design: { background: small } }), 'image-resolution'));
 	assert.ok(!has(image(small), 'image-resolution', { thresholds: { minImagePpi: 5 } }));
 });
@@ -507,7 +507,7 @@ test('opf/placeholder-text, opf/empty-text and opf/empty-slide', () => {
 	assert.equal(only(deck([{ title: 'T', text: 'x' }, { id: 'blank-one' }]), 'empty-slide')[0].slideId, 'blank-one');
 	assert.ok(!has(deck([{ layout: 'blank' }]), 'empty-slide'));
 	assert.ok(!has(deck([{ title: 'Only a title' }]), 'empty-slide'));
-	assert.ok(!has(deck([{ design: { background: { type: 'image', src: 'https://e.com/a.jpg' } } }]), 'empty-slide'));
+	assert.ok(!has(deck([{ design: { background: 'https://e.com/a.jpg' } }]), 'empty-slide'));
 	assert.ok(!has(deck([{ design: { background: 'https://e.com/a.jpg' } }]), 'empty-slide'));
 	assert.ok(has(deck([{ title: 'T', text: 'x' }, { design: { background: 'dark1' } }]), 'empty-slide'));
 });

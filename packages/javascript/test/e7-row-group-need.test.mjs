@@ -31,7 +31,7 @@ test('an authored row is as tall as its tallest block, not the stack of its bloc
 });
 
 test('a picture beside a name leaves the quote in the middle of the slide', () => {
-  const {body, byline, item, result} = compose({composition: {mode: 'row', weights: [1, 3]}, blocks: [{image: {src: picture, alt: 'A portrait'}, fit: 'cover', aspectRatio: 1}, {text: 'A workshop note'}]});
+  const {body, byline, item, result} = compose({composition: {mode: 'row', weights: [1, 3]}, blocks: [{image: { src: picture, alt: 'A portrait', fit: 'cover', aspectRatio: 1 }}, {text: 'A workshop note'}]});
   const image = item('blocks.0.image');
   // The row holds the picture as a square as wide as its share, and is no taller than that square or the name (with the raster padding).
   const name = item('blocks.1.text').text, tallest = Math.max(image.box.width, name.lines.length * name.lineHeight);
@@ -45,7 +45,7 @@ test('a picture beside a name leaves the quote in the middle of the slide', () =
 
 test('a picture with an aspectRatio asks for the height of its frame', () => {
   for (const [aspectRatio, shape] of [[2, undefined], [1, 'ellipse'], [1.5, undefined]]) {
-    const {byline} = compose({blocks: [{image: {src: picture, alt: 'A portrait'}, fit: 'cover', ...(shape ? {shape} : {aspectRatio})}]});
+    const {byline} = compose({blocks: [{image: { src: picture, alt: 'A portrait', fit: 'cover', ...(shape ? {shape} : {aspectRatio}) }}]});
     const expected = byline.width / (shape === 'ellipse' ? 1 : aspectRatio);
     assert.ok(Math.abs(byline.height - expected) < 2, `aspect ${shape ?? aspectRatio}: ${byline.height} vs ${expected}`);
   }

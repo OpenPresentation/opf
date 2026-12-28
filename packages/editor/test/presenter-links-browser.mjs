@@ -16,7 +16,7 @@ try {
     name: 'Links', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [
       { id: 'one', title: 'One', text: 'First' },
-      { id: 'text-shape', title: 'Text and shape links', blocks: [{ text: ['See ', { text: 'the site', link: 'https://example.test/text' }, ' now'] }, { text: 'Go', shape: 'roundRect', link: 'https://example.test/shape' }] },
+      { id: 'text-shape', title: 'Text and shape links', blocks: [{ text: ['See ', { text: 'the site', link: 'https://example.test/text' }, ' now'] }, { text: 'Go', shape: { name: 'roundedRectangle', link: 'https://example.test/shape' } }] },
       { id: 'table', title: 'Table link', blocks: [{ table: { columns: ['A', 'B'], rows: [[[{ text: 'cell link', link: 'https://example.test/cell' }], 'plain'], ['x', 'y']] } }] },
       { id: 'four', title: 'Four', text: 'Last' },
     ],
@@ -139,7 +139,7 @@ try {
   }, {
     name: 'Slide links', design: { theme: 'studio', fontScheme: 'roboto' },
     slides: [
-      { id: 'start', title: 'Start', blocks: [{ text: ['Jump to the ', { text: 'last slide', link: 'slide:last' }, ' or the ', { text: 'appendix', link: 'slide:appendix' }] }, { text: 'Go', shape: 'roundRect', link: 'slide:middle' }] },
+      { id: 'start', title: 'Start', blocks: [{ text: ['Jump to the ', { text: 'last slide', link: 'slide:last' }, ' or the ', { text: 'appendix', link: 'slide:appendix' }] }, { text: 'Go', shape: { name: 'roundedRectangle', link: 'slide:middle' } }] },
       { id: 'middle', title: 'Middle', text: 'Second' },
       { id: 'last', title: 'Last', text: [{ text: 'Back to the start', link: 'slide:start' }] },
       { id: 'appendix', title: 'Appendix', hidden: true, text: 'Hidden detail' },

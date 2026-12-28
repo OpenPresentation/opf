@@ -12,7 +12,7 @@ export async function addPictureAsset(editor, file) {
   if (before !== after.text || after.draft) throw new Error("The document changed. Choose the image again.");
   const deck = editor.getDocument();
   const asset = prepareImageAsset(deck, image);
-  const slide = { title: "New picture", blocks: [{ image: asset.reference, fit: "contain" }] };
+  const slide = { title: "New picture", blocks: [{ image: { src: asset.reference, fit: "contain" } }] };
   editor.session.applyPatch([...asset.patches, { op: "add", path: "/slides/-", value: slide }], { rejectInvalid: true });
   editor.setSlide(deck.slides.length);
   return "assets." + asset.id;
@@ -36,7 +36,7 @@ function imageControls(target, editor, select) {
   const current = readImageTreatments(editor.getDocument(), owner);
   const set = (patch) => setImageTreatment(editor.session, owner, patch);
   choice(select, "Picture fit", IMAGE_FITS, current.fit, fit => set({ fit }));
-  choice(select, "Mask", ["rect", "roundRect", "ellipse", "hexagon", "diamond"], current.shape, shape =>
+  choice(select, "Mask", ["rectangle", "roundedRectangle", "ellipse", "hexagon", "diamond"], current.shape, shape =>
     set({ shape, adjust: null }));
   choice(select, "Picture opacity", ["1", "0.8", "0.6", "0.4"], current.opacity ?? 1, value => set({ opacity: Number(value) }));
   const focus = current.focus ?? { x: 0.5, y: 0.5 };

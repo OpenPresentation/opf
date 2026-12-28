@@ -54,8 +54,8 @@ test('chart text, gridlines and axis lines stay visible on every style and quiet
 
 test('text on a fill that stays keeps its color, and text on a fill that follows turns with it', async () => {
   const {text, on} = await open([{title: 'Shapes', shapes: [
-    {shape: 'rect', x: .1, y: .3, width: .3, height: .2, fill: 'accent1', text: 'On accent'},
-    {shape: 'rect', x: .5, y: .3, width: .3, height: .2, fill: '#FDE68A', text: 'On yellow'}]},
+    {shape: { name: 'rectangle', fill: 'accent1' }, x: .1, y: .3, width: .3, height: .2, text: 'On accent'},
+    {shape: { name: 'rectangle', fill: '#FDE68A' }, x: .5, y: .3, width: .3, height: .2, text: 'On yellow'}]},
   {title: 'Cards', design: {surface: 'card'}, blocks: [{text: 'On a card'}, {text: 'Beside it'}]}]);
   const slide = text('ppt/slides/slide1.xml');
   for (const words of ['On accent', 'On yellow']) {
@@ -109,7 +109,7 @@ test('a background that only repeats the deck is left to the master, so a style 
   // The inherited background is part of what the slide's record compares: a new one on the master is an edit of the slide.
   const master = text('ppt/slideMasters/slideMaster1.xml').replace(/<p:bg>[\s\S]*?<\/p:bg>/, '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="ABCDEF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>');
   const edited = await fromPptx(zipSync({...entries, 'ppt/slideMasters/slideMaster1.xml': strToU8(master)}), options);
-  assert.deepEqual(edited.slides[0].design?.background ?? edited.design?.background, {type: 'solid', color: '#ABCDEF'}, 'the new background of the deck is read');
+  assert.deepEqual(edited.slides[0].design?.background ?? edited.design?.background, '#ABCDEF', 'the new background of the deck is read');
 });
 
 test('a slide with its own color scheme gets readable text on every style', async () => {

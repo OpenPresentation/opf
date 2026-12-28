@@ -72,7 +72,7 @@ const slide = n => decoder.decode(entries[`ppt/slides/slide${n}.xml`]);
 // block with a link keeps it as the shape's own link, not its text's.
 {
   const plain = unzipSync(await toPptx({slides: [{title: 'Whole', text: [{text: 'example.com/docs', link: 'https://example.com/docs'}]},
-    {title: 'Block', blocks: [{shape: 'roundRect', fill: 'accent1', text: 'Open the docs', link: 'https://example.com/docs'}]}]}, {provenance: false}));
+    {title: 'Block', blocks: [{shape: { name: 'roundedRectangle', fill: 'accent1', link: 'https://example.com/docs' }, text: 'Open the docs'}]}]}, {provenance: false}));
   const part = 'ppt/slides/slide1.xml';
   const xml = decoder.decode(plain[part]);
   const [shape] = shapes(xml).filter(entry => /example\.com\/docs/.test(entry));
@@ -85,7 +85,7 @@ const slide = n => decoder.decode(entries[`ppt/slides/slide${n}.xml`]);
   const runs = back.slides[0].blocks?.find(block => block.type === 'text')?.text ?? back.slides[0].text;
   assert.ok(Array.isArray(runs) && runs.some(run => run.text === 'example.com/docs' && run.link === 'https://example.com/docs'), JSON.stringify(back.slides[0]));
   const block = back.slides[1].blocks.find(entry => entry.shape);
-  assert.equal(block.link, 'https://example.com/docs');
+  assert.equal(block.shape.link, 'https://example.com/docs');
   assert.ok(typeof block.text === 'string' || !block.text.some(run => run.link), 'the block text carries no link of its own');
 }
 

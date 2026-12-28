@@ -37,27 +37,26 @@
       "blocks": [
         {
           "id": "first",
-          "shape": "roundRect",
+          "shape": "roundedRectangle",
           "text": "First"
         },
         {
           "id": "second",
-          "shape": "roundRect",
+          "shape": "roundedRectangle",
           "text": "Second"
         }
       ],
       "shapes": [
         {
-          "shape": "wedgeRectCallout",
+          "shape": { "name": "rectangleCallout", "style": "subtle" },
           "text": "New",
           "x": 0.06,
           "y": 0.8,
           "width": 0.18,
-          "height": 0.1,
-          "style": "subtle"
+          "height": 0.1
         },
         {
-          "shape": "ellipse",
+          "shape": { "name": "ellipse", "style": "intense" },
           "text": "1",
           "at": {
             "block": "first",
@@ -65,19 +64,18 @@
             "offset": -24,
             "widthPx": 56,
             "heightPx": 56
-          },
-          "style": "intense"
+          }
         },
         {
           "connector": {
             "from": "first",
             "to": "second",
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 3,
-            "end": {
-              "type": "triangle"
+            "route": "elbow",
+            "stroke": {
+              "width": 3,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         }

@@ -9,7 +9,7 @@ import {
   arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES,
-  minFontPx,
+  minFontPx, backgroundSettings,
 } from "@openpresentation/opf/composition";
 // The renderer is a library: it never imports a catalog. Hosts register theirs (`options.catalogs`, core `Catalog[]`, for
 // example `defaultCatalog` from `@openpresentation/gallery`) and core resolves every reference against them.
@@ -34,7 +34,7 @@ import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
 import { renderCaption, renderFootnotes } from "./annotations.js";
-import { linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
+import { gradientBackdrop, linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
 import { drawnFaces } from "./drawn-faces.js";
 import { dataUrlFsType, fsTypeOf, embeddingAllowed } from "./font-fstype.js";
 import { embeddedSource, withFields } from "./embedded-face.js";
@@ -212,19 +212,6 @@ function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function colorFromScheme(scheme, slot, fallback) {
-  if (!slot) return fallback;
-  if (typeof slot === "string") {
-    if (slot.startsWith("#")) return normalizeColor(slot, fallback);
-    return normalizeColor(scheme[slot], fallback);
-  }
-  if (isPlainObject(slot)) {
-    if (slot.type === "theme") return normalizeColor(scheme[slot.slot], fallback);
-    if (slot.type === "solid") return normalizeColor(slot.color, fallback);
-  }
-  return fallback;
-}
-
 function normalizeColor(value, fallback) {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim();
@@ -297,15 +284,11 @@ function resolveBackgroundColor(value, design, fallback) {
   return resolveColorRefIn(value, { colorScheme: design.colorScheme, colors: { primary, secondary, accent }, variables: design.variables }, fallback);
 }
 
-// Image sources the background string shorthand accepts (a cover image); any other string is a theme slot or a hex color.
-const IMAGE_BACKGROUND_SOURCE = /^(asset:|https:\/\/|data:|\.\/|\.\.\/)/;
-
 // The slide's single background color, or null when there is none (a gradient, or no color the engine can read).
 // With no definition, or a picture, the scheme's default slide background (core defaultSlideBackground) is the canvas.
 function resolveBackground(background, colorScheme, design, canvas) {
   if (!background) return canvas;
-  if (typeof background === "string") return IMAGE_BACKGROUND_SOURCE.test(background) ? canvas : colorFromScheme(colorScheme, background, canvas);
-  if (background.type === "theme") return colorFromScheme(colorScheme, background.slot, canvas);
+  if (background.type === "theme") return normalizeColor(colorScheme[background.slot], canvas);
   if (background.type === "solid") return resolveBackgroundColor(background.color, design, canvas);
   if (background.type === "gradient") return null;
   if (background.type === "pattern") return resolveBackgroundColor(background.pattern?.backgroundColor, design, canvas);
@@ -406,12 +389,12 @@ export function isOpenableLink(href) {
 // _FONT_SCHEME; a layout to automatic composition) and reports `unresolved-reference`, which is forwarded as a render diagnostic.
 // A theme-slot background beside a variant at the same level is not drawn (core colorChoice): the slide is the variant's bg1,
 // so `{ background: "light1", variant: "dark1" }` paints dark1 under its light text, as the PPTX export does.
-const THEME_BACKGROUND_SLOTS = new Set(["light1", "light2", "dark1", "dark2"]);
-const isThemeSlotBackground = (value) => THEME_BACKGROUND_SLOTS.has(value) || (value?.type === "theme" && THEME_BACKGROUND_SLOTS.has(value.slot));
+// The background is core's backgroundSettings: what kind it is (`type`), whatever form the deck wrote.
 function drawnBackground(levels) {
   for (const level of levels) {
-    if (level.variant !== undefined) return isThemeSlotBackground(level.background) ? undefined : level.background;
-    if (level.background !== undefined && level.background !== null && level.background !== false) return level.background;
+    const background = backgroundSettings(level.background);
+    if (level.variant !== undefined) return background?.type === "theme" ? undefined : background;
+    if (background) return background;
   }
   return undefined;
 }
@@ -905,8 +888,13 @@ function renderBackground(bound, width, height, options) {
   if (bound.geometry.backgroundImage) return renderBackgroundImage(bound.geometry.backgroundImage, bound, width, height, options);
   if (isPlainObject(background) && background.type === "gradient") {
     const id = `opf-s${bound.index + 1}-background`;
+    if ((background.gradient.type ?? "linear") !== "linear") {
+      // A round or rectangle gradient spreads from the middle of the slide, as in a shape of the slide's size.
+      const { defs, elements } = gradientBackdrop(background.gradient, id, { x: 0, y: 0, width, height }, { tag, resolveColorRef: (value, fallback) => resolveBackgroundColor(value, bound.design, fallback) });
+      return tag("g", { ...HIDDEN, opacity: background.opacity ?? 1, ...traceAttrs(options, `${bound.path}.design.background`) }, tag("defs", {}, defs) + elements);
+    }
     const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
-    const angle=(Number(background.gradient?.angle??0)*Math.PI)/180;
+    const angle=(Number(background.gradient.angle)*Math.PI)/180;
     const dx=Math.cos(angle)*50,dy=Math.sin(angle)*50;
     const stopTags = stops.map((stop, index) => tag("stop", {
       offset: stableNumber((stop.position ?? index / Math.max(1, stops.length - 1)) * 100) + "%",

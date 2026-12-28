@@ -161,10 +161,7 @@
       "themes": {
         "classic": {
           "name": "Classic",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "colorScheme": "cool-horizon",
           "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
           "fontScheme": "tenorite",

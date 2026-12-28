@@ -54,8 +54,8 @@ export const IMAGE_DESTINATIONS = Object.freeze([
 // OPF 0.35: the cells a slide's blocks name (`region` on a slide without a layout), or none.
 const cellsOfSlide = (slide) => cellBlocks(slide)?.map((entry) => entry.cell) ?? [];
 const DESIGN_IMAGE_LABELS = { background: "background image", watermark: "watermark" };
-// An image block's own framing fields (FA-22) do not stop it being "a block that holds only an image".
-const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", "fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
+// The keys beside `image` (FA-22) that do not stop a block being "a block that holds only an image".
+const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", BLOCK_SIZE_KEY]);
 const messageOf = (error) => error?.issues?.[0]?.message ?? error?.message ?? String(error);
 const lossText = (prepared) => (prepared.loss?.length ? `Not carried over: ${prepared.loss.join(", ")}.` : "");
 const SVG = "http://www.w3.org/2000/svg";
@@ -211,7 +211,7 @@ export function createContentControls(ctx) {
   const alignable = (path) => {
     const block = path ? editor.get(path) : undefined;
     if (!block || typeof block !== "object" || Array.isArray(block)) return false;
-    return Array.isArray(block.blocks) || block.quote !== undefined || block.metric !== undefined || (block.text !== undefined && block.shape === undefined && block.path === undefined);
+    return Array.isArray(block.blocks) || block.quote !== undefined || block.metric !== undefined || (block.text !== undefined && block.shape === undefined);
   };
   const alignPath = (state) => [state.blockPath, state.groupPath].find(alignable);
   const blockAlign = selectField("block-align", "Text alignment", {

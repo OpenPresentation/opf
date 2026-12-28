@@ -8,10 +8,10 @@ import {fromPptx, toPptx} from '../dist/index.js';
 
 const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==';
 const decoration = [
-  {shape: 'rect', x: 0, y: 0.9, width: 1, height: 0.1, fill: 'accent2', stroke: 'none'},
-  {image: {src}, x: 0.8, y: 0.05, width: 0.15, height: 0.1, fit: 'contain', path: 'M0 0 L1 0 L1 1 Z'}
+  {shape: { name: 'rectangle', fill: 'accent2', stroke: 'none' }, x: 0, y: 0.9, width: 1, height: 0.1},
+  {image: { src, shape: { path: 'M0 0 L1 0 L1 1 Z' }, fit: 'contain' }, x: 0.8, y: 0.05, width: 0.15, height: 0.1}
 ];
-const own = [{shape: 'ellipse', x: 0.1, y: 0.1, width: 0.2, height: 0.2, fill: 'accent3', stroke: 'none'}];
+const own = [{shape: { name: 'ellipse', fill: 'accent3', stroke: 'none' }, x: 0.1, y: 0.1, width: 0.2, height: 0.2}];
 const deck = {name: 'Bands', language: 'en-US', design: {decoration}, slides: [
   {title: 'One', text: 'Words'}, {title: 'Two', bullets: ['A', 'B']}, {title: 'None', bullets: ['A', 'B'], design: {decoration: []}}, {title: 'Own', bullets: ['A', 'B'], design: {decoration: own}}
 ]};
@@ -44,7 +44,7 @@ edit('ppt/slideMasters/slideMaster1.xml', xml => first(xml, shape(901, 'rect', s
 edit('ppt/slides/slide2.xml', xml => xml.replace('<p:sld ', '<p:sld showMasterSp="0" '));
 edit('ppt/slides/slide3.xml', xml => first(xml, shape(903, 'rect', '', [0, 0, 12192000, 6858000], ' useBgFill="1"')));
 const file = zipSync(foreign), kept = await fromPptx(file);
-assert.deepEqual(kept.design.decoration.map(({shape: preset, x, y, width, height}) => [preset, x, y, width, height]), [['rect', 0, 0.9, 1, 0.1], ['rtTriangle', 0, 0, 0.1, 0.1]]);
+assert.deepEqual(kept.design.decoration.map(({shape: {name: preset}, x, y, width, height}) => [preset, x, y, width, height]), [['rectangle', 0, 0.9, 1, 0.1], ['rightTriangle', 0, 0, 0.1, 0.1]]);
 assert.deepEqual(kept.slides.map(slide => slide.design?.decoration), [undefined, [], [], undefined]);
 assert.equal(kept.slides[2].shapes, undefined, 'the cover is no shape of its own');
 assert.equal((await fromPptx(file, {arrangement: 'restyle'})).design?.decoration, undefined);
@@ -56,7 +56,7 @@ const looks = [['<a:schemeClr val="accent2"/>', 'lt1', 'light1', 'accent2'], ['<
 for (const [line, fill, ...expected] of looks) {
   foreign['ppt/slides/slide1.xml'] = strToU8(first(slide1, box(line, fill)));
   const read = (await fromPptx(zipSync(foreign))).slides[0].shapes[0];
-  assert.deepEqual([read.fill, read.stroke?.color], expected);
+  assert.deepEqual([read.shape.fill, read.shape.stroke?.color], expected);
 }
 
 console.log('Decoration: preview, one native copy, import and the drawings of a slide master passed.');

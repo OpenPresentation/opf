@@ -28,24 +28,24 @@ assert.equal(shadeColor('#2874A6', 'lightenLess'), '#5390B8');
 assert.equal(shadeColor('#2874A6', 'darkenLess'), '#205D85');
 assert.equal(shadeColor('#2874A6', 'norm'), '#2874A6');
 {
-  const svg = svgOf([{ shape: 'can', fill: '#2874A6' }]);
+  const svg = svgOf([{ shape: { name: 'cylinder', fill: '#2874A6' } }]);
   assert.match(svg, /fill="#7EACCA"/, 'the can\'s top is the lighter fill');
 }
 
 // Strokes: preset dashes in line widths, custom dashes, caps and joins; compound and inside lines as masked bands; arrowheads.
 {
-  const svg = svgOf([{ shape: 'rect', style: 'none', stroke: { color: 'accent2', width: 4, dash: 'longDashDot', cap: 'round', join: 'bevel' } }]);
+  const svg = svgOf([{ shape: { name: 'rectangle', stroke: { color: 'accent2', width: 4, dash: 'longDashDot', cap: 'round', join: 'bevel' }, style: 'none' } }]);
   assert.match(svg, /stroke-dasharray="32 12 4 12"/);
   assert.match(svg, /stroke-linecap="round"/);
   assert.match(svg, /stroke-linejoin="bevel"/);
   assert.deepEqual(PRESET_DASHES.sysDashDot, [3, 1, 1, 1]);
-  const custom = svgOf([{ shape: 'rect', style: 'none', stroke: { color: 'accent2', width: 2, dash: [4, 2] } }]);
+  const custom = svgOf([{ shape: { name: 'rectangle', stroke: { color: 'accent2', width: 2, dash: [4, 2] }, style: 'none' } }]);
   assert.match(custom, /stroke-dasharray="8 4"/);
-  const double = svgOf([{ shape: 'rect', style: 'none', stroke: { color: 'accent2', width: 12, compound: 'double' } }]);
+  const double = svgOf([{ shape: { name: 'rectangle', stroke: { color: 'accent2', width: 12, compound: 'double' }, style: 'none' } }]);
   assert.equal((double.match(/<mask /g) ?? []).length >= 2, true, 'one mask per band of a compound line');
-  const inside = svgOf([{ shape: 'rect', style: 'none', stroke: { color: 'accent2', width: 8, align: 'inside' } }]);
+  const inside = svgOf([{ shape: { name: 'rectangle', stroke: { color: 'accent2', width: 8, align: 'inside' }, style: 'none' } }]);
   assert.match(inside, /<clipPath/);
-  const arrows = svgOf([{ shape: 'arc', fill: 'none', stroke: { color: 'accent2', width: 4, start: { type: 'oval' }, end: { type: 'triangle', width: 'large' } } }]);
+  const arrows = svgOf([{ shape: { name: 'arc', fill: 'none', stroke: { color: 'accent2', width: 4, start: { type: 'oval' }, end: { type: 'triangle', width: 'large' } } } }]);
   assert.match(arrows, /<ellipse[^>]*rx="6"[^>]*ry="6"/, 'a medium oval is 3 line widths');
   assert.match(arrows, /M0 0L-12 10L-12 -10Z/, 'a large-width, medium-length triangle');
   assert.match(arrows, /<mask /, 'the line stops under the triangle');
@@ -55,7 +55,7 @@ assert.equal(shadeColor('#2874A6', 'norm'), '#2874A6');
   assert.match(lines.elements, /stroke-dasharray="2 6"/);
   // #1559: each straight side is its own subpath, so the dashes start again at every corner; a curved outline stays one line.
   assert.match(lines.elements, / d="M-1 0L10 0M10 -1L10 10M11 10L0 10M0 11L0 0"/);
-  const ellipse = svgOf([{ shape: 'ellipse', style: 'none', stroke: { color: 'accent2', width: 4, dash: 'dash' } }]);
+  const ellipse = svgOf([{ shape: { name: 'ellipse', stroke: { color: 'accent2', width: 4, dash: 'dash' }, style: 'none' } }]);
   assert.equal(ellipse.match(/<path[^>]* d="([^"]*)"[^>]*stroke-dasharray|<path[^>]*stroke-dasharray[^>]* d="([^"]*)"/).slice(1).find(Boolean).split('M').length - 1, 1, 'one dash pattern around an ellipse');
 }
 
@@ -67,9 +67,9 @@ assert.equal(shadeColor('#2874A6', 'norm'), '#2874A6');
   ];
   const edge = /offset="0\.01" stop-color="#1F5AA6"[^>]*><stop offset="0\.01" stop-color="#E8E4DC"/;
   for (const type of ['linear', 'radial', 'rectangle', 'shape']) {
-    assert.match(svgOf([{ shape: 'rect', fill: { gradient: { type, angle: 0, stops } } }]), edge, type);
+    assert.match(svgOf([{ shape: { name: 'rectangle', fill: { gradient: { type, angle: 0, stops } } } }]), edge, type);
   }
-  const surface = svgOf([{ text: 'Card', surface: { shape: 'rect', fill: { gradient: { angle: 0, stops } } } }]);
+  const surface = svgOf([{ text: 'Card', surface: { shape: 'rectangle', fill: { gradient: { angle: 0, stops } } } }]);
   assert.match(surface, edge);
   const pdf = Buffer.from(await toPdf(surface)).toString('latin1');
   const bounds = /\/Bounds\[([^\]]+)\]/.exec(pdf)?.[1].split(' ');
@@ -78,71 +78,71 @@ assert.equal(shadeColor('#2874A6', 'norm'), '#2874A6');
 
 // Fills: gradients sampled as PowerPoint mixes them, patterns, opacity, and lighter colors.
 {
-  const linear = svgOf([{ shape: 'rect', fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#FFFFFF', position: 1 }] } } }]);
+  const linear = svgOf([{ shape: { name: 'rectangle', fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#FFFFFF', position: 1 }] } } } }]);
   assert.match(linear, /<linearGradient/);
   // Halfway through, smoothstep in linear light is 50% light: sRGB #BCBCBC.
   assert.match(linear, /offset="0.5" stop-color="#BCBCBC"/);
-  const radial = svgOf([{ shape: 'ellipse', fill: { gradient: { type: 'radial', stops: [{ color: 'light1', position: 0 }, { color: 'accent1', position: 1 }] } } }]);
+  const radial = svgOf([{ shape: { name: 'ellipse', fill: { gradient: { type: 'radial', stops: [{ color: 'light1', position: 0 }, { color: 'accent1', position: 1 }] } } } }]);
   assert.match(radial, /<radialGradient/);
-  const pattern = svgOf([{ shape: 'rect', fill: { pattern: { preset: 'smGrid', foregroundColor: 'accent1', backgroundColor: 'light1' } } }]);
+  const pattern = svgOf([{ shape: { name: 'rectangle', fill: { pattern: { preset: 'smGrid', foregroundColor: 'accent1', backgroundColor: 'light1' } } } }]);
   assert.match(pattern, /<pattern [^>]*width="8"/);
   // Any other set of stops mixes straight in sRGB: at 0.5 of a black-to-white gradient that ends at 0.9, #8E8E8E (0.5 / 0.9 of the way).
-  const inner = svgOf([{ shape: 'rect', fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#FFFFFF', position: 0.9 }] } } }]);
+  const inner = svgOf([{ shape: { name: 'rectangle', fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: '#000000', position: 0 }, { color: '#FFFFFF', position: 0.9 }] } } } }]);
   assert.match(inner, /offset="0.5" stop-color="#8E8E8E"/);
   const twoStops = { stops: [{ color: 'light1', position: 0 }, { color: 'accent1', position: 1 }] };
   // A rectangle gradient is a fan of linear gradients from the center of the bounds, clipped to the path and drawn without antialiasing.
-  const rectangle = svgOf([{ shape: 'rect', fill: { gradient: { type: 'rectangle', ...twoStops } } }]);
+  const rectangle = svgOf([{ shape: { name: 'rectangle', fill: { gradient: { type: 'rectangle', ...twoStops } } } }]);
   assert.match(rectangle, /<clipPath id="[^"]+-fill-0-clip"/);
   assert.match(rectangle, /shape-rendering="crispEdges"/);
   assert.equal((rectangle.match(/<linearGradient [^>]*id="[^"]+-fan-\d+"/g) ?? []).length, 4);
   // A shape gradient follows the outline, centered on the filled paths' bounds: an arc's drawn quarter, not its frame.
-  const arc = item([{ shape: 'arc', fill: { gradient: { type: 'shape', ...twoStops } } }]).shape;
+  const arc = item([{ shape: { name: 'arc', fill: { gradient: { type: 'shape', ...twoStops } } } }]).shape;
   assert.equal(arc.shapeGradient, 'outline');
   assert.ok(Math.abs(arc.gradientBox.width - arc.box.width / 2) < 1 && Math.abs(arc.gradientBox.x - (arc.box.x + arc.box.width / 2)) < 1);
   assert.ok(arc.paths[0].gradientOutline[0].length > 3);
   // PowerPoint draws the shape gradient of the arrows (and of a custom path) as its circle gradient.
-  assert.equal(item([{ shape: 'rightArrow', fill: { gradient: { type: 'shape', ...twoStops } } }]).shape.shapeGradient, 'circle');
-  assert.match(svgOf([{ shape: 'rightArrow', fill: { gradient: { type: 'shape', ...twoStops } } }]), /<radialGradient/);
+  assert.equal(item([{ shape: { name: 'rightArrow', fill: { gradient: { type: 'shape', ...twoStops } } } }]).shape.shapeGradient, 'circle');
+  assert.match(svgOf([{ shape: { name: 'rightArrow', fill: { gradient: { type: 'shape', ...twoStops } } } }]), /<radialGradient/);
   // The action buttons, bevel and cube shade every part along the whole outline: each part's contour polygon is the same.
-  const cube = item([{ shape: 'cube', fill: { gradient: { type: 'shape', ...twoStops } } }]).shape;
+  const cube = item([{ shape: { name: 'cube', fill: { gradient: { type: 'shape', ...twoStops } } } }]).shape;
   assert.deepEqual(cube.paths[0].gradientOutline, cube.paths[1].gradientOutline);
-  const faded = svgOf([{ shape: 'rect', fill: { color: 'accent1', lighten: 0.4 }, opacity: 0.5 }]);
+  const faded = svgOf([{ shape: { name: 'rectangle', fill: { color: 'accent1', lighten: 0.4 }, opacity: 0.5 } }]);
   assert.match(faded, /fill-opacity="0.5"/);
   assert.match(faded, /fill="#6199E1"/);
 }
 
 // Rotation and flip turn the outline about the frame's center; the text turns but is not mirrored.
 {
-  const svg = svgOf([{ shape: 'rightArrow', rotate: 30, flip: 'horizontal', text: 'Go' }]);
+  const svg = svgOf([{ shape: { name: 'rightArrow', rotate: 30, flip: 'horizontal' }, text: 'Go' }]);
   assert.match(svg, /transform="rotate\(30 [\d.]+ [\d.]+\) translate\([\d.]+ [\d.]+\) scale\(-1 1\)/);
-  const vertical = svgOf([{ shape: 'rect', aspectRatio: 0.5, textDirection: 'vertical', text: 'Up' }]);
+  const vertical = svgOf([{ shape: { name: 'rectangle', aspectRatio: 0.5, textDirection: 'vertical' }, text: 'Up' }]);
   assert.match(vertical, /rotate\(90 /);
 }
 
 // Accessibility and links: alt names the shape, decorative hides it, a hidden shape is not drawn, a link wraps it.
 {
-  assert.match(svgOf([{ shape: 'rect', alt: 'A box' }]), /role="img"[^>]*aria-label="A box"|aria-label="A box"[^>]*role="img"/);
-  const hidden = svgOf([{ shape: 'star5', hidden: true, fill: '#ABCDEF' }]);
+  assert.match(svgOf([{ shape: { name: 'rectangle', alt: 'A box' } }]), /role="img"[^>]*aria-label="A box"|aria-label="A box"[^>]*role="img"/);
+  const hidden = svgOf([{ shape: { name: 'star5', fill: '#ABCDEF' }, hidden: true }]);
   assert.ok(!hidden.includes('#ABCDEF'));
-  assert.match(svgOf([{ shape: 'rect', link: 'https://example.com', text: 'Go' }]), /<a href="https:\/\/example.com">/);
+  assert.match(svgOf([{ shape: { name: 'rectangle', link: 'https://example.com' }, text: 'Go' }]), /<a href="https:\/\/example.com">/);
 }
 
 // A picture's stroke (renamed from border) draws along its preset mask with every stroke property.
 {
   const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=';
-  const svg = svgOf([{ image: photo, shape: 'hexagon', stroke: { color: 'accent1', width: 3, dash: 'dash' } }]);
+  const svg = svgOf([{ image: { src: photo, shape: 'hexagon', stroke: { color: 'accent1', width: 3, dash: 'dash' } } }]);
   assert.match(svg, /<clipPath[^>]*><path d="M[\d.]+ [\d.]+L/);
   assert.match(svg, /stroke-dasharray="12 9"/);
   assert.match(svg, /stroke="#1F5AA6"/);
   // A sketched picture line clips the picture to its sketched outline and strokes the sketched line.
-  const sketched = svgOf([{ image: photo, shape: 'hexagon', stroke: { color: 'accent1', width: 3, sketch: 'scribble' } }]);
+  const sketched = svgOf([{ image: { src: photo, shape: 'hexagon', stroke: { color: 'accent1', width: 3, sketch: 'scribble' } } }]);
   assert.match(sketched, /<clipPath[^>]*><path d="M[\d.-]+ [\d.-]+C/);
   assert.match(sketched, /<path [^>]*d="M[\d.-]+ [\d.-]+C[^"]*"[^>]*stroke="#1F5AA6"|<path [^>]*stroke="#1F5AA6"[^>]*d="M[\d.-]+ [\d.-]+C/);
 }
 
 // A sketched shape is filled within, and stroked along, the sketched outline core computed (the one the PPTX stores).
 {
-  const blocks = [{ shape: 'rect', fill: 'accent3', stroke: { color: 'accent1', width: 3, sketch: 'freehand' } }];
+  const blocks = [{ shape: { name: 'rectangle', fill: 'accent3', stroke: { color: 'accent1', width: 3, sketch: 'freehand' } } }];
   const { sketched } = item(blocks).shape.stroke;
   const svg = svgOf(blocks);
   assert.ok(svg.includes(`d="${sketched.fills[0]}"`));

@@ -1,10 +1,6 @@
 {
   "design": {
-    "background": {
-      "type": "image",
-      "src": "https://example.com/hero.jpg",
-      "appearance": "dark"
-    }
+    "background": { "image": "https://example.com/hero.jpg", "appearance": "dark" }
   },
   "slides": [
     {

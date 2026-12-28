@@ -46,7 +46,7 @@ for (const direction of ['ltr', 'rtl']) {
 }
 
 test('wave 5: the automatic scrim covers the slide LH-07 keeps, over the grown text', () => {
-  const picture = { background: { type: 'image', src: 'https://example.com/photo.jpg' } };
+  const picture = { background: 'https://example.com/photo.jpg' };
   const slide = { title: 'Today’s agenda', design: picture, blocks: [{ list: labeled }] };
   const result = composeSlide(slide, { layout: agenda });
   const scrims = result.backgroundImage?.scrims ?? [];

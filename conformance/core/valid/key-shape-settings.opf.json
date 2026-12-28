@@ -1,0 +1,44 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Shape settings",
+  "language": "en",
+  "slides": [
+    {
+      "title": "Plan",
+      "blocks": [
+        {
+          "shape": "chevron",
+          "text": "Plan"
+        },
+        {
+          "shape": {
+            "name": "roundedRectangle",
+            "adjust": {
+              "adj": 0.2
+            },
+            "fill": "accent2",
+            "stroke": {
+              "color": "dark1",
+              "width": 2
+            },
+            "rotate": 5
+          },
+          "text": "Build"
+        }
+      ],
+      "shapes": [
+        {
+          "id": "badge",
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent1"
+          },
+          "x": 0.8,
+          "y": 0.1,
+          "width": 0.1,
+          "height": 0.1
+        }
+      ]
+    }
+  ]
+}

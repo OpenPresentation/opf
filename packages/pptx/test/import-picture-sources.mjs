@@ -34,7 +34,7 @@ const sources = value => {
     slides: [
       {title: 'A block', blocks: [{region: 'start', image: {src: './pictures/chart.png', alt: 'A bar chart'}}, {region: 'center+end', text: 'Beside the picture.'}]},
       {title: 'A registry picture', blocks: [{region: 'start', image: 'asset:photo'}, {region: 'center+end', text: 'From the registry.'}]},
-      {title: 'A background', design: {background: {type: 'image', src: 'pictures/texture.png', alt: 'Paper texture'}}, text: 'Over a picture.'}
+      {title: 'A background', design: {background: { image: { src: 'pictures/texture.png', alt: 'Paper texture' } }}, text: 'Over a picture.'}
     ]
   };
   for (const provenance of [undefined, false]) {
@@ -49,7 +49,7 @@ const sources = value => {
       assert.equal(imported.assets.photo.alt, 'A harbor at dawn');
       // The block's `asset:` reference is not restored (it was not before I4 either): it imports as the asset's picture, its bytes.
       assert.deepEqual(imported.slides[1].blocks.find(item => item.image)?.image, {src: embedded, alt: 'A harbor at dawn'}, 'the registry picture is its bytes');
-      assert.equal(imported.slides[2].design?.background?.src, embedded, 'the slide background is its bytes');
+      assert.equal(imported.slides[2].design?.background?.image?.src, embedded, 'the slide background is its bytes');
     }
   }
 }

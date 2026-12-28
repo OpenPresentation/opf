@@ -888,7 +888,7 @@
       "id": "core.invalid.image-placement-cell-off-edge",
       "file": "core/invalid/image-placement-cell-off-edge.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/placement/edge" },
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/image/placement/edge" },
       "description": "A picture placed on the start edge names the end cell, which does not lie along that edge.",
       "basis": "docs/validate.md, rule opf/image-placement-invalid"
     },
@@ -1283,6 +1283,70 @@
       "expect": { "valid": false, "errorAt": "/design/colorScheme" },
       "description": "0.39 spelling: a color scheme sets the roles `primary` and `text`. OPF 0.40 sets the slots `accent1` and `dark1`; `opf fix` rewrites them.",
       "basis": "opf.schema.json#/$defs/ColorScheme"
+    },
+    {
+      "id": "core.valid.key-shape-settings",
+      "file": "core/valid/key-shape-settings.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A shape is a name, or an object that names it and holds its settings, in a block and over the slide.",
+      "basis": "opf.schema.json#/$defs/Shape"
+    },
+    {
+      "id": "core.invalid.key-shape-settings-old",
+      "file": "core/invalid/key-shape-settings-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "0.39 spelling: a shape's `fill` beside `shape`. OPF 0.40 writes `shape: { name, fill }`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload"
+    },
+    {
+      "id": "core.invalid.key-shape-name-old",
+      "file": "core/invalid/key-shape-name-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/shape" },
+      "description": "0.39 spelling: the shape `roundRect`. OPF 0.40 spells it out, `roundedRectangle`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ShapePreset"
+    },
+    {
+      "id": "core.valid.key-picture-settings",
+      "file": "core/valid/key-picture-settings.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A picture holds its own settings, its outline and its place at the slide's edge.",
+      "basis": "opf.schema.json#/$defs/Picture"
+    },
+    {
+      "id": "core.invalid.key-picture-settings-old",
+      "file": "core/invalid/key-picture-settings-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "0.39 spelling: a picture's `fit` beside `image`. OPF 0.40 writes `image: { src, fit }`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload"
+    },
+    {
+      "id": "core.invalid.key-shape-and-picture",
+      "file": "core/invalid/key-shape-and-picture.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "A block holds a shape or a picture. A picture's outline is `image.shape`.",
+      "basis": "opf.schema.json#/$defs/ContentPayload"
+    },
+    {
+      "id": "core.valid.key-background-fill",
+      "file": "core/valid/key-background-fill.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A background is a color, or an object with one of `color`, `gradient`, `pattern` and `image`, as a shape's fill is.",
+      "basis": "opf.schema.json#/$defs/Background"
+    },
+    {
+      "id": "core.invalid.key-background-type-old",
+      "file": "core/invalid/key-background-type-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/background" },
+      "description": "0.39 spelling: a background with a `type`. OPF 0.40 writes the color alone; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Background"
     },
     {
       "id": "core.invalid.key-font-scheme-roles-old",

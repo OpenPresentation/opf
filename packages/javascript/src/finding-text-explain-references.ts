@@ -22,8 +22,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/anchor-ignored": ex(
     "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. A shape block whose box fills its cell has no room to move: give it a `size` or an `aspectRatio`, or place its text up or down inside the shape with `verticalAlign`.",
-    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
-    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" } }, { text: "Ten people, three sites." }] },
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team", placement: { edge: "start" } }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team", placement: { edge: "start" } } }, { text: "Ten people, three sites." }] },
   ),
   "opf/distribute-ignored": ex(
     "Remove `weights` (or use a column or a single row instead of a grid) so `distribute` can place the space the blocks do not need, or remove `distribute`.",
@@ -67,8 +67,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/catalog-record": ex(
     "Fix the record the way the message says (it names the field and what it should be). References to an invalid record are reported too until it is valid.",
-    { catalogs: { custom: { themes: { mine: { name: "Mine", background: "light1" } } } }, slides: [{ title: "Welcome" }] },
-    { catalogs: { custom: { themes: { mine: { name: "Mine", background: { type: "theme", slot: "light1" } } } } }, slides: [{ title: "Welcome" }] },
+    { catalogs: { custom: { themes: { mine: { name: "Mine", background: 12 } } } }, slides: [{ title: "Welcome" }] },
+    { catalogs: { custom: { themes: { mine: { name: "Mine", background: "dark1" } } } }, slides: [{ title: "Welcome" }] },
   ),
   "opf/layout-template": ex(
     "Correct the region list: 1 to 12 entries, a `direction` of `row` or `column`, and numeric sizes above 0 (or `auto` only in a column). Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
@@ -92,8 +92,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/chip-unused": ex(
     "Add an `icon` to the entries, the metric or the group the look should style, or remove it. A look with no icon under it draws nothing.",
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: ["Rated first", "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: ["Rated first", "Ships daily"], icon: { chip: { shape: "roundedRectangle" } } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], icon: { chip: { shape: "roundedRectangle" } } }] }] },
   ),
   "opf/unused-reference": ex(
     "Cite the reference from a text, bullet or list item, or remove it. Nothing is drawn for a reference nobody cites.",

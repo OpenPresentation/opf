@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 
 import { PRESET_SHAPES, presetGeometry } from "../dist/shape-geometry.js";
+import { SHAPE_NAMES } from "../dist/composition.js";
 import { SHAPE_CATALOG, SHAPE_CATEGORIES, searchShapeCatalog, shapeCatalogEntry, shapeThumbnail, shapeThumbnailSvg, shapesInCategory } from "../dist/shape-catalog.js";
 
 // SH-06: the shape catalog groups the 187 presets as PowerPoint's Insert > Shapes gallery does, and
@@ -10,7 +11,10 @@ import { SHAPE_CATALOG, SHAPE_CATEGORIES, searchShapeCatalog, shapeCatalogEntry,
 describe("shape catalog", () => {
   test("lists every preset once, in a gallery group", () => {
     assert.equal(SHAPE_CATALOG.length, 187);
-    assert.deepEqual([...SHAPE_CATALOG.map((entry) => entry.name)].sort(), [...PRESET_SHAPES].sort());
+    assert.deepEqual([...SHAPE_CATALOG.map((entry) => entry.preset)].sort(), [...PRESET_SHAPES].sort());
+    // An entry has the name a deck writes and the one PowerPoint files use.
+    assert.deepEqual([...SHAPE_CATALOG.map((entry) => entry.name)].sort(), [...SHAPE_NAMES].sort());
+    assert.equal(shapeCatalogEntry("roundedRectangle")?.preset, "roundRect");
     const groups = SHAPE_CATEGORIES.map((category) => category.id);
     assert.deepEqual(groups, ["lines", "rectangles", "basic", "blockArrows", "equations", "flowchart", "starsBanners", "callouts", "actionButtons"]);
     assert.deepEqual(SHAPE_CATEGORIES.map((category) => category.title), ["Lines", "Rectangles", "Basic Shapes", "Block Arrows", "Equation Shapes", "Flowchart", "Stars and Banners", "Callouts", "Action Buttons"]);
@@ -25,15 +29,16 @@ describe("shape catalog", () => {
     assert.equal(shapeCatalogEntry("nope"), undefined);
   });
 
-  test("searches by DrawingML name and common words", () => {
+  test("searches by name, by DrawingML name and by common words", () => {
     const names = (query, options) => searchShapeCatalog(query, options).map((result) => result.entry.name);
     assert.equal(names("rightArrow")[0], "rightArrow");
     assert.equal(names("right arrow")[0], "rightArrow");
-    assert.equal(names("wedgeEllipseCallout")[0], "wedgeEllipseCallout");
-    assert.equal(names("round rect callout")[0], "wedgeRoundRectCallout");
+    assert.equal(names("ellipseCallout")[0], "ellipseCallout");
+    assert.equal(names("wedgeEllipseCallout")[0], "ellipseCallout");
+    assert.equal(names("round rect callout")[0], "roundedRectangleCallout");
     assert.equal(names("circle")[0], "ellipse");
-    assert.equal(names("speech bubble").slice(0, 3).join(), "wedgeRectCallout,wedgeRoundRectCallout,wedgeEllipseCallout");
-    assert.equal(names("cylinder")[0], "can");
+    assert.equal(names("speech bubble").slice(0, 3).join(), "rectangleCallout,roundedRectangleCallout,ellipseCallout");
+    assert.equal(names("cylinder")[0], "cylinder");
     assert.ok(names("cylinder").includes("flowChartMagneticDisk"));
     assert.equal(names("star 5")[0], "star5");
     assert.equal(names("five point star")[0], "star5");
@@ -41,7 +46,7 @@ describe("shape catalog", () => {
     assert.equal(names("start end")[0], "flowChartTerminator");
     assert.equal(names("cog").sort().join(), "gear6,gear9");
     // Common words: arrow, callout, star, flowchart.
-    assert.ok(names("arrow").length >= 30 && ["rightArrow", "chevron", "homePlate", "straightConnector1", "circularArrow", "rightArrowCallout"].every((name) => names("arrow").includes(name)));
+    assert.ok(names("arrow").length >= 30 && ["rightArrow", "chevron", "pentagonArrow", "straightConnector", "circularArrow", "rightArrowCallout"].every((name) => names("arrow").includes(name)));
     assert.equal(names("callout").length, 23);
     assert.ok(names("star").length >= 12);
     assert.equal(names("flowchart").length, 29);

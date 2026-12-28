@@ -47,8 +47,8 @@ describe("FR-17 text alignment: composition", () => {
   test("a shape block and an overlay shape align their text; the default stays centered", () => {
     const slide = {
       title: "Plan",
-      blocks: [{ shape: "roundRect", text: "Start", align: "start" }, { shape: "roundRect", text: "Default" }],
-      shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { start: 24 }, text: "Plan the rollout" }, { shape: "rect", x: 0.6, y: 0.55, width: 0.3, height: 0.12, align: "end", text: "At the end" }, { shape: "rect", x: 0.6, y: 0.75, width: 0.3, height: 0.1, text: "Default" }],
+      blocks: [{ shape: "roundedRectangle", text: "Start", align: "start" }, { shape: "roundedRectangle", text: "Default" }],
+      shapes: [{ shape: { name: "rightArrow", padding: { start: 24 } }, x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", text: "Plan the rollout" }, { shape: "rectangle", x: 0.6, y: 0.55, width: 0.3, height: 0.12, align: "end", text: "At the end" }, { shape: "rectangle", x: 0.6, y: 0.75, width: 0.3, height: 0.1, text: "Default" }],
     };
     const composed = compose(slide);
     assert.equal(item(composed, "slides.0.blocks.0.shape").alignment, "left");
@@ -65,14 +65,14 @@ describe("FR-17 text alignment: composition", () => {
 
   test("a run's align sets its paragraph's alignment (the first run in it that sets one); the others follow the block", () => {
     const text = [{ text: "A quote worth keeping\n", align: "center" }, { text: "Ada Lovelace", align: "end" }, "\nUnaligned line"];
-    const slide = { title: "Plan", blocks: [{ shape: "roundRect", text, align: "start" }] };
+    const slide = { title: "Plan", blocks: [{ shape: "roundedRectangle", text, align: "start" }] };
     const entry = item(compose(slide), "slides.0.blocks.0.shape");
     assert.deepEqual(entry.text.alignments, ["center", "right", undefined]);
     assert.equal(entry.alignment, "left");
   });
 
   test("a paragraph takes the first aligned run that has text in it", () => {
-    const slide = { title: "Plan", shapes: [{ shape: "rect", x: 0.1, y: 0.4, width: 0.8, height: 0.3, text: ["Plain ", { text: "bold start", bold: true, align: "end" }, { text: " and centered", align: "center" }] }] };
+    const slide = { title: "Plan", shapes: [{ shape: "rectangle", x: 0.1, y: 0.4, width: 0.8, height: 0.3, text: ["Plain ", { text: "bold start", bold: true, align: "end" }, { text: " and centered", align: "center" }] }] };
     const [entry] = compose(slide).overlayShapes;
     assert.deepEqual(entry.text.alignments, ["right"]);
   });
@@ -84,14 +84,14 @@ describe("FR-17 text alignment: composition", () => {
   });
 
   test("a deck without align carries no alignments on its fits", () => {
-    const slide = { title: "Plan", blocks: [{ shape: "roundRect", text: ["One\n", "Two"] }, { text: ["Three\n", "Four"] }] };
+    const slide = { title: "Plan", blocks: [{ shape: "roundedRectangle", text: ["One\n", "Two"] }, { text: ["Three\n", "Four"] }] };
     const composed = compose(slide);
     assert.equal(item(composed, "slides.0.blocks.0.shape").text.alignments, undefined);
     assert.equal(item(composed, "slides.0.blocks.1.text").text.alignments, undefined);
   });
 
   test("in a right-to-left deck the alignment stays logical and the paragraphs report their direction", () => {
-    const slide = { title: "الخطة", blocks: [{ shape: "roundRect", text: [{ text: "نص عربي قصير\n", align: "start" }, { text: "المؤلف", align: "end" }], align: "end" }] };
+    const slide = { title: "الخطة", blocks: [{ shape: "roundedRectangle", text: [{ text: "نص عربي قصير\n", align: "start" }, { text: "المؤلف", align: "end" }], align: "end" }] };
     const entry = item(compose(slide, "ar-SA"), "slides.0.blocks.0.shape");
     assert.equal(entry.alignment, "right");
     assert.deepEqual(entry.text.alignments, ["left", "right"]);
@@ -145,7 +145,7 @@ describe("FR-17 text alignment: the nearest align wins", () => {
   });
 
   test("a shape block takes no group's or design's align: its text stays centered unless the shape sets one", () => {
-    const slide = { title: "Plan", design: { align: "end" }, blocks: [{ align: "start", blocks: [{ shape: "roundRect", text: "Shape" }, { text: "Text" }] }] };
+    const slide = { title: "Plan", design: { align: "end" }, blocks: [{ align: "start", blocks: [{ shape: "roundedRectangle", text: "Shape" }, { text: "Text" }] }] };
     const found = alignments(compose(slide));
     assert.equal(found["blocks.0.blocks.0.shape"], "center");
     assert.equal(found["blocks.0.blocks.1.text"], "left");
@@ -204,8 +204,8 @@ describe("FR-17 text alignment: validation", () => {
     const slide = {
       title: "Plan",
       design: { align: "center" },
-      blocks: [{ text: "Text", align: "end" }, { metric: { value: "1", label: "One" }, align: "start" }, { shape: "rect", text: [{ text: "Runs", align: "center" }], align: "start" }, { quote: { text: "Quoted" }, align: "end" }, { align: "start", blocks: [{ text: "Grouped" }, { list: ["A list in an aligned group is fine"] }] }],
-      shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align: "end", text: "Shape" }],
+      blocks: [{ text: "Text", align: "end" }, { metric: { value: "1", label: "One" }, align: "start" }, { shape: "rectangle", text: [{ text: "Runs", align: "center" }], align: "start" }, { quote: { text: "Quoted" }, align: "end" }, { align: "start", blocks: [{ text: "Grouped" }, { list: ["A list in an aligned group is fine"] }] }],
+      shapes: [{ shape: "rectangle", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align: "end", text: "Shape" }],
     };
     assert.deepEqual(formatErrors(deckOf(slide)), []);
   });
@@ -234,7 +234,7 @@ describe("FR-17 text alignment: validation", () => {
   test("an unknown align value is a schema error at the key, in a block, an overlay shape and a run", () => {
     for (const [slide, path] of [
       [{ title: "Plan", blocks: [{ text: "Aligned", align: "justify" }] }, "/slides/0/blocks/0/align"],
-      [{ title: "Plan", shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align: "left", text: "Shape" }] }, "/slides/0/shapes/0/align"],
+      [{ title: "Plan", shapes: [{ shape: "rectangle", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align: "left", text: "Shape" }] }, "/slides/0/shapes/0/align"],
       [{ title: "Plan", blocks: [{ text: [{ text: "Run", align: "right" }] }] }, "/slides/0/blocks/0/text/0/align"],
     ]) {
       const errors = formatErrors(deckOf(slide));
@@ -247,8 +247,8 @@ describe("FR-17 text alignment: round trips", () => {
   const document = deckOf({
     title: "Plan",
     design: { align: "center" },
-    blocks: [{ align: "start", blocks: [{ text: "Grouped" }, { quote: { text: "Quoted", attribution: "Ada" }, align: "end" }] }, { text: "Aligned at the end", align: "end" }, { metric: { value: "42%", label: "Margin" }, align: "start" }, { shape: "roundRect", text: [{ text: "A quote\n", align: "center" }, { text: "Ada", align: "end" }], align: "start", padding: { start: 24 } }],
-    shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { start: 24 }, text: "Plan the rollout" }],
+    blocks: [{ align: "start", blocks: [{ text: "Grouped" }, { quote: { text: "Quoted", attribution: "Ada" }, align: "end" }] }, { text: "Aligned at the end", align: "end" }, { metric: { value: "42%", label: "Margin" }, align: "start" }, { shape: { name: "roundedRectangle", padding: { start: 24 } }, text: [{ text: "A quote\n", align: "center" }, { text: "Ada", align: "end" }], align: "start" }],
+    shapes: [{ shape: { name: "rightArrow", padding: { start: 24 } }, x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", text: "Plan the rollout" }],
   });
 
   test("YAML keeps every align", () => {
@@ -289,7 +289,7 @@ describe("FR-17 text alignment: run warnings", () => {
   });
 
   test("no warning where a run's align works", () => {
-    const found = warningsOf({ title: "Plan", blocks: [{ text: [{ text: "A", align: "center" }] }, { shape: "rect", text: [{ text: "B", align: "end" }] }], shapes: [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, text: [{ text: "C", align: "end" }] }, { shape: "rect", x: 0.4, y: 0.1, width: 0.2, height: 0.1, align: "end", text: "D" }] });
+    const found = warningsOf({ title: "Plan", blocks: [{ text: [{ text: "A", align: "center" }] }, { shape: "rectangle", text: [{ text: "B", align: "end" }] }], shapes: [{ shape: "rectangle", x: 0.1, y: 0.1, width: 0.2, height: 0.1, text: [{ text: "C", align: "end" }] }, { shape: "rectangle", x: 0.4, y: 0.1, width: 0.2, height: 0.1, align: "end", text: "D" }] });
     assert.deepEqual(found.filter((finding) => finding.ruleId.startsWith("opf/run-align")), []);
   });
 
@@ -331,7 +331,7 @@ describe("FR-17 text alignment: findings that say where and what", () => {
   });
 
   test("an overlay shape's align gets the same answers as a block's: left and right map, another value names start, center and end", () => {
-    const shape = (align) => ({ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align, text: "Shape" });
+    const shape = (align) => ({ shape: "rectangle", x: 0.1, y: 0.1, width: 0.2, height: 0.1, align, text: "Shape" });
     const deck = deckOf({ title: "Plan", shapes: [shape("left"), shape("right"), shape("middle")] });
     assert.deepEqual(formatErrors(deck).map((error) => [error.path, error.message]), [
       ["/slides/0/shapes/0/align", '"left" is not an align value: use "start" (left in left-to-right text).'],

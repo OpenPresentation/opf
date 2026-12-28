@@ -14,9 +14,9 @@ const deck = () => ({
       title: "Slide",
       blocks: [{ id: "alpha", text: "Alpha" }, { text: "Beta" }],
       shapes: [
-        { id: "note", shape: "wedgeRectCallout", text: "Hi", x: 0.1, y: 0.5, width: 0.2, height: 0.12 },
+        { id: "note", shape: "rectangleCallout", text: "Hi", x: 0.1, y: 0.5, width: 0.2, height: 0.12 },
         { id: "badge", shape: "ellipse", at: { block: "alpha", edge: "top", offset: 8, widthPx: 40, heightPx: 40 } },
-        { connector: { from: "alpha", to: "note" }, stroke: { width: 2 } },
+        { connector: { from: "alpha", to: "note", stroke: { width: 2 } } },
       ],
     },
     { id: "plain", title: "Plain", text: "Only text" },
@@ -51,12 +51,12 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
   editor.undo();
   assert.equal(editor.presentation.slides[0].shapes.length, 3);
   // a slide with no overlays gets the array
-  insertOverlayShape(editor, { slideIndex: 1, shape: "rect", frame: { x: 0.1, y: 0.1, width: 0.3, height: 0.2 }, block: { text: "Note" } });
-  assert.deepEqual(editor.presentation.slides[1].shapes, [{ shape: "rect", x: 0.1, y: 0.1, width: 0.3, height: 0.2, text: "Note" }]);
+  insertOverlayShape(editor, { slideIndex: 1, shape: "rectangle", frame: { x: 0.1, y: 0.1, width: 0.3, height: 0.2 }, block: { text: "Note" } });
+  assert.deepEqual(editor.presentation.slides[1].shapes, [{ shape: "rectangle", x: 0.1, y: 0.1, width: 0.3, height: 0.2, text: "Note" }]);
   editor.undo();
   assert.equal(editor.presentation.slides[1].shapes, undefined);
   fails(() => insertOverlayShape(editor, { slideIndex: 0, shape: "nope" }), "invalid-overlay");
-  fails(() => insertOverlayShape(editor, { slideIndex: 7, shape: "rect" }), "invalid-overlay");
+  fails(() => insertOverlayShape(editor, { slideIndex: 7, shape: "rectangle" }), "invalid-overlay");
 }
 
 // move and resize: signed positions, without pulling an intentional bleed onto the slide
@@ -152,7 +152,7 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
   assert.equal(change.path, "slides.0.shapes.3");
   const slide = editor.presentation.slides[0];
   assert.equal(slide.blocks[1].id, "beta", "the block with no id gets one, from its text");
-  assert.deepEqual(slide.shapes[3], { connector: { from: "beta", to: "badge", route: "elbow" }, stroke: { end: { type: "triangle" } } });
+  assert.deepEqual(slide.shapes[3], { connector: { from: "beta", to: "badge", route: "elbow", stroke: { end: { type: "triangle" } } } });
   editor.undo();
   assert.equal(editor.presentation.slides[0].blocks[1].id, undefined, "one undo takes the ids and the connector back");
   assert.equal(editor.presentation.slides[0].shapes.length, 3);
@@ -180,9 +180,9 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
 {
   const editor = session();
   setConnector(editor, "slides.0.shapes.2", { route: "curved", fromSite: 1, toSite: 3 });
-  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: { id: "alpha", site: 1 }, to: { id: "note", site: 3 }, route: "curved" });
+  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: { id: "alpha", site: 1 }, to: { id: "note", site: 3 }, route: "curved", stroke: { width: 2 } });
   setConnector(editor, "slides.0.shapes.2.stroke", { route: "straight", fromSite: null });
-  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: "alpha", to: { id: "note", site: 3 } });
+  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: "alpha", to: { id: "note", site: 3 }, stroke: { width: 2 } });
   setConnector(editor, "slides.0.shapes.2", { to: "slides.0.shapes.1" });
   assert.deepEqual(editor.presentation.slides[0].shapes[2].connector.to, { id: "badge", site: 3 }, "the site stays with the end it was set on");
   fails(() => setConnector(editor, "slides.0.shapes.2", { route: "wavy" }), "invalid-overlay");
@@ -190,12 +190,12 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
   fails(() => setConnector(editor, "slides.0.shapes.0", { route: "elbow" }), "not-an-overlay");
   // its line and accessibility keys go through setShapeProperties; a shape's keys are refused
   setShapeProperties(editor, "slides.0.shapes.2", { stroke: { width: 3, end: { type: "stealth" } }, alt: "Alpha to the callout" });
-  assert.deepEqual(editor.presentation.slides[0].shapes[2].stroke, { width: 3, end: { type: "stealth" } });
-  assert.equal(editor.presentation.slides[0].shapes[2].alt, "Alpha to the callout");
+  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector.stroke, { width: 3, end: { type: "stealth" } });
+  assert.equal(editor.presentation.slides[0].shapes[2].connector.alt, "Alpha to the callout");
   fails(() => setShapeProperties(editor, "slides.0.shapes.2", { fill: "accent1" }), "not-a-shape-block");
   // a shape's keys go through the same command on an overlay shape
   setShapeProperties(editor, "slides.0.shapes.0.shape", { fill: "accent2", rotate: 10 });
-  assert.deepEqual([editor.presentation.slides[0].shapes[0].fill, editor.presentation.slides[0].shapes[0].rotate], ["accent2", 10]);
+  assert.deepEqual([editor.presentation.slides[0].shapes[0].shape.fill, editor.presentation.slides[0].shapes[0].shape.rotate], ["accent2", 10]);
 }
 
 // Off-slide insertion, detachment and ordinary editing keep the signed origin and remain undoable.
@@ -220,9 +220,9 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
   assert.deepEqual([readShape(editor.presentation, path).picture, readShape(editor.presentation, "slides.0.shapes.0").picture], [true, false]);
   setOverlayFrame(editor, path, {x: 0.3});
   setShapeProperties(editor, path, {fit: "contain", decorative: true, opacity: 0.5});
-  assert.deepEqual([entry().x, entry().fit, entry().decorative, entry().opacity], [0.3, "contain", true, 0.5]);
+  assert.deepEqual([entry().x, entry().image.fit, entry().image.alt, entry().image.opacity], [0.3, "contain", "", 0.5]);
   setShapeProperties(editor, path, {fit: "cover"});
-  assert.equal(entry().fit, undefined, "cover is the default, so it is not written");
+  assert.equal(entry().image.fit, undefined, "cover is the default, so it is not written");
   fails(() => setShapeProperties(editor, path, {fill: "accent1"}), "invalid-opf-edit");
   assert.equal(listConnectionEnds(editor.presentation, 1).at(-1).label, "Logo");
 }

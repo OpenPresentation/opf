@@ -133,18 +133,19 @@ const chipUnused: RuleText = () => ({
 });
 
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
-  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on (?:a|an image or) shape block/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   const kind = type ?? (/a group cannot carry them/.test(finding.message) ? "group" : undefined);
   if (!field) return undefined;
-  // FR-21: an option shape blocks take too (schema-check's shapeImageFields) names both.
-  if (/ is only valid on an image or shape block/.test(finding.message)) return {
-    message: `${code(field)} only applies to pictures and shapes; this block is ${kind ? kindPhrase(kind) : "neither"}.`,
-    next: `remove ${code(field)}, or move it onto an image or shape block.`,
+  if (field === "shape" && kind === "image") return {
+    message: "A block is a picture or a shape, and this block has both `image` and `shape`.",
+    next: "to cut the picture to the shape, write `shape` inside `image`; for a shape, remove `image`.",
   };
+  // FR-21: `size` is an option of pictures and shapes.
+  const both = field !== "shape";
   return {
-    message: `${code(field)} only applies to pictures; this block is ${kind ? kindPhrase(kind) : "not a picture"}.`,
-    next: `remove ${code(field)}, or move it onto an image.`,
+    message: `${code(field)} only applies to ${both ? "pictures and shapes" : "shapes"}; this block is ${kind ? kindPhrase(kind) : both ? "neither" : "not a shape"}.`,
+    next: `remove ${code(field)}, or ${both ? "move it onto an image or shape block" : "write the text of the block inside a shape block"}.`,
   };
 };
 
@@ -164,7 +165,7 @@ const shapeOptionUnsupportedPayload: RuleText = (finding) => {
   if (!field) return undefined;
   return {
     message: `${code(field)} only applies to shapes; this block is ${kind ? kindPhrase(kind) : "not a shape"}.`,
-    next: `remove ${code(field)}, or make the block a shape with \`shape\` (a preset such as roundRect) or \`path\`.`,
+    next: `remove ${code(field)}, or make the block a shape with \`shape\` (such as roundedRectangle).`,
   };
 };
 
@@ -205,8 +206,8 @@ const surfaceIgnored: RuleText = (finding) => {
   if (reason === "radius") {
     const owner = { slide: "the slide's `design.card`", layout: "the slide's layout", deck: "the deck's `design.card`", theme: "the theme" }[text(source) ?? ""];
     return {
-      message: `This ${code("radius")} changes nothing: the card's shape is ${text(shape) ?? "not roundRect"}${owner ? `, set by ${owner}` : ""}, and a radius rounds only a roundRect card.`,
-      next: `remove ${code("radius")}, or add ${code('"shape": "roundRect"')} next to it.`,
+      message: `This ${code("radius")} changes nothing: the card's shape is ${text(shape) ?? "not roundedRectangle"}${owner ? `, set by ${owner}` : ""}, and a radius rounds only a roundedRectangle card.`,
+      next: `remove ${code("radius")}, or add ${code('"shape": "roundedRectangle"')} next to it.`,
     };
   }
   if (reason === "emphasis") return { message: "This surface is inside a block or group on the emphasis surface, so it is not drawn.", next: "remove the surface, or move the block out of the group with `surface: emphasis`." };

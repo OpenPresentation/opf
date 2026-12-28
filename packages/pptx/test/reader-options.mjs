@@ -68,10 +68,10 @@ for (const file of decks) {
 // transparency; the default file keeps the transparency, and both import as the author wrote them.
 {
   const deck = {name: 'Backgrounds', slides: [
-    {title: 'Color', design: {background: {type: 'solid', color: '#1D4E6E', opacity: 0.85}}},
-    {title: 'Theme color', design: {background: {type: 'solid', color: 'accent1', opacity: 0.5}}},
-    {title: 'Gradient', design: {background: {type: 'gradient', opacity: 0.5, gradient: {angle: 0, stops: [{position: 0, color: '#0000FF'}, {position: 1, color: '#FF0000'}]}}}},
-    {title: 'Opaque', design: {background: {type: 'solid', color: 'accent1'}}},
+    {title: 'Color', design: {background: {color: '#1D4E6E', opacity: 0.85}}},
+    {title: 'Theme color', design: {background: {color: 'accent1', opacity: 0.5}}},
+    {title: 'Gradient', design: {background: {opacity: 0.5, gradient: {angle: 0, stops: [{position: 0, color: '#0000FF'}, {position: 1, color: '#FF0000'}]}}}},
+    {title: 'Opaque', design: {background: 'accent1'}},
   ]};
   const background = (bytes, slide) => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(unzipSync(new Uint8Array(bytes))[`ppt/slides/slide${slide}.xml`]))?.[0] ?? '';
   const plain = await toPptx(structuredClone(deck), {fonts}), keynote = await toPptx(structuredClone(deck), {fonts, backgroundOpacity: 'mixed'});

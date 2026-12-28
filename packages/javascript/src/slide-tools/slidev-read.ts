@@ -107,7 +107,7 @@ export function fromSlidev(markdown: string, options: FromSlideToolOptions = {})
 
     const ground = oneLine(front.background) ?? oneLine(front.backgroundImage), picture = isRecord(front.image) ? oneLine(front.image.src) : oneLine(front.image), size = oneLine(front.backgroundSize);
     const placed = /^(image|iframe)-(left|right)$/.exec(layout), url = oneLine(front.url), placement = { edge: placed?.[2] === "left" ? "start" : "end", size: 0.5 };
-    if (placed?.[1] === "image" && picture) slide.blocks = [{ image: size === "contain" ? { src: source(picture), fit: "contain" } : source(picture), placement }];
+    if (placed?.[1] === "image" && picture) slide.blocks = [{ image: { src: source(picture), ...(size === "contain" ? { fit: "contain" } : {}), placement } }];
     else if (url && /^https:/.test(url) && /^iframe/.test(layout)) {
       // A frame has no place at the slide's edge in OPF, as a picture has: it stands in a column beside the words.
       const frame: Item = { kind: "block", payload: { embed: url }, range };
@@ -168,6 +168,6 @@ const LAYOUTS: Record<string, string> = { cover: "cover", intro: "cover", sectio
 function setBackground(slide: Obj, value: string, opener: boolean, size: string | undefined, source: (url: string) => string): void {
   const color = cssColor(value), gradient = cssGradient(value);
   // Slidev darkens the picture behind an opening slide and sets its words in white.
-  const background = color ? { type: "solid", color } : gradient ?? { type: "image", src: source(cssUrl(value) ?? value), ...(size === "contain" ? { fit: "contain" } : {}), ...(opener ? { appearance: "dark", overlay: { color: "#000000", opacity: 0.4 } } : {}) };
+  const background = color ?? gradient ?? { image: { src: source(cssUrl(value) ?? value), ...(size === "contain" ? { fit: "contain" } : {}), ...(opener ? { overlay: { color: "#000000", opacity: 0.4 } } : {}) }, ...(opener ? { appearance: "dark" } : {}) };
   slide.design = { ...slide.design, background };
 }

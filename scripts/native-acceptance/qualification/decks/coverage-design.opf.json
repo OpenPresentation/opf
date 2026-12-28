@@ -1561,10 +1561,9 @@
         "variant": "dark1",
         "card": {
           "fill": "#FFFFFF",
-          "shape": "snip1Rect",
-          "adjust": {
+          "shape": { "name": "snippedOneCorner", "adjust": {
             "adj": 0.12
-          },
+          } },
           "shadow": "none",
           "padding": {
             "top": 20,

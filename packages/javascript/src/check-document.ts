@@ -33,6 +33,8 @@ import { isRecord, pathFor, visitContentPayloads } from './content-walk.js';
 import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
 import { splitPointer } from './rule-content.js';
+import { PICTURE_SETTINGS, SHAPE_SETTINGS } from './format-moves.js';
+import { blockSettings } from './block-settings.js';
 import { schemaFields } from './schema-fields.js';
 import { designTitleFieldOperations, droppedCopyOperations, staleCopyCause, staleCopyFix, staleCopyUsers, staleLayoutCopy } from './stale-records.js';
 import { assetsLastPatch, embeddedData, moveToAssetsPatch } from './embedded-assets.js';
@@ -192,9 +194,6 @@ export function issueFinding(
 			: 'Choose one of this schema branch’s allowed values; inspect the other alternatives if the field uses another form.';
 	} else if (issue.keyword === 'dependentRequired')
 		help = `${JSON.stringify(issue.params.property)} only applies together with ${JSON.stringify(issue.params.missingProperty)}: add ${JSON.stringify(issue.params.missingProperty)}, or remove ${JSON.stringify(issue.params.property)}.`;
-	// FR-14: SurfaceRadiusRule forbids adjust beside radius in one surface or card style (a boolean false subschema at the adjust key).
-	else if (issue.keyword === 'false schema' && /\/adjust$/.test(issue.path))
-		help = 'radius and adjust both set the corner: keep radius (reference pixels, the same corner on every size) or adjust (a fraction of the shorter side), not both.';
 	else if (issue.keyword === 'opf') help = semanticHelp(issue);
 	else if ((issue.keyword === 'oneOf' || issue.keyword === 'anyOf') && Array.isArray(issue.params.properties)) help = foreignObjectHelp(issue);
 	const allowed = Array.isArray(issue.params.allowedValues)
@@ -211,7 +210,9 @@ export function issueFinding(
 		help = `Did you mean ${JSON.stringify(nearest[0].value)}? ${JSON.stringify(typedName)} is not a field of this object. To keep custom metadata, put it in extensions; do not delete authored content to clear this error.`;
 	// No close known key means this is not a typo: a later release may define the key. A released validator cannot know what
 	// a later release adds, so it says only its own version (also as data, validation.params.validatorVersion).
-	const unknownKey = typedName !== undefined && nearest.length === 0 && renamedKeyAt(splitPointer(path)) === undefined;
+	const setting = typedName === undefined ? undefined : settingHelp(typedName, splitPointer(path));
+	if (setting) help = setting;
+	const unknownKey = typedName !== undefined && !setting && nearest.length === 0 && renamedKeyAt(splitPointer(path)) === undefined;
 	if (unknownKey) help = `${help} This validator is OPF ${OPF_CORE_VERSION}; a later OPF release may define ${JSON.stringify(typedName)}.`;
 	return finding(ruleId, {
 		...(severity ? { severity } : {}),
@@ -250,6 +251,17 @@ function foreignObjectHelp(issue: ValidationIssue): string {
 		return `To show these as ${kinds}, give each its own block whose ${kinds} holds these fields; to keep ${many} here, rewrite ${many} in one of the forms this place takes. Keep the authored content.`;
 	}
 	return `Rewrite ${many} in one of the forms this place takes, moving the authored content into the fields that form has; do not delete it to clear this error.`;
+}
+
+/** The help of a shape's or a picture's setting written on a slide, a block or an overlay entry; undefined for any other key. */
+function settingHelp(key: string, segments: readonly string[]): string | undefined {
+	const owner = segments.at(-2) ?? '', list = segments.at(-3);
+	if (!/^\d+$/.test(owner) || (list !== 'blocks' && list !== 'shapes' && list !== 'slides')) return undefined;
+	const shape = SHAPE_SETTINGS.includes(key), picture = PICTURE_SETTINGS.includes(key) && key !== 'decorative';
+	if (!shape && !picture) return undefined;
+	const name = JSON.stringify(key), inShape = `inside "shape", { "shape": { "name": "rectangle", ${name}: ... } }`, inImage = `inside "image", { "image": { "src": "...", ${name}: ... } }`;
+	const [what, where] = shape && picture ? ['a shape or a picture', `${inShape}, or ${inImage}`] : shape ? ['a shape', inShape] : ['a picture', inImage];
+	return `${name} is a setting of ${what}: write it ${where}. It has no meaning on another kind of content.`;
 }
 
 /** The most near-miss names a "did you mean" offers. */
@@ -426,8 +438,8 @@ const HELP: Record<string, string> = {
 /** The fix for a semantic format error, from what it reports; the generic sentence where the message already says it all. */
 function semanticHelp(issue: ValidationIssue): string {
 	const params = issue.params ?? {}, field = typeof params.field === 'string' ? params.field : undefined, quoted = JSON.stringify(field);
+	if (params.code === 'image-option-unsupported-payload' && field === 'shape' && params.type === 'image') return 'Write the outline inside the picture: { "image": { "src": "...", "shape": "ellipse" } }. A block is a shape or a picture, not both.';
 	if (params.code === 'image-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on an image block ({ "image": ... }); it has no meaning on another kind of content.`;
-	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
 	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "list": [...] })'}, or on a run of that text.`;
@@ -441,14 +453,16 @@ function semanticHelp(issue: ValidationIssue): string {
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
 }
 
-const BACKGROUND_TYPES = ['theme', 'solid', 'gradient', 'image', 'pattern'];
-const BACKGROUND_HELP = `A background is a string (a theme slot such as "light1", a hex color, or an image source such as "asset:hero" or "./photo.jpg") or an object with "type": ${BACKGROUND_TYPES.map((type) => JSON.stringify(type)).join(', ')}, for example { "type": "solid", "color": "accent1" }.`;
+/** The color names a background takes, for a did-you-mean. */
+const BACKGROUND_COLORS: string[] = ['SlotOrRoleName', 'NamedColorName'].flatMap((name) => (schemas.presentation.$defs as Record<string, { enum?: string[] }>)[name]?.enum ?? []);
+const BACKGROUND_KEYS = ['color', 'gradient', 'pattern', 'image'];
+const BACKGROUND_HELP = `A background is a string (a color such as "light1", "accent1" or "#1E40AF", or an image source such as "asset:hero" or "./photo.jpg") or an object with one of ${BACKGROUND_KEYS.map((key) => JSON.stringify(key)).join(', ')}, for example { "color": "accent1", "opacity": 0.2 } or { "image": { "src": "./photo.jpg", "overlay": "dark1" } }.`;
 
 /**
  * Mistakes whose schema errors say nothing about the fix, reworded at the value the author wrote:
- *  - a shape `fill` written like a background (`{ "type": "solid", "color": ... }`, or `{ "color": ... }` with nothing else): one finding
+ *  - a shape `fill` written as an object (`{ "type": "solid", "color": ... }`, or `{ "color": ... }` with nothing else): one finding
  *    that says a solid fill is the color itself, with the fix, instead of an error for every branch of the fill union;
- *  - a `background` no form accepts: the forms and the `type` values, instead of the names of schema definitions;
+ *  - a `background` no form accepts: the forms, instead of the names of schema definitions;
  *  - `type: "list"` beside `bullets`: the raw "missing list" goes, the semantic finding says what to write;
  *  - the `if` half of a failed `if`/`then` ("must match \"then\" schema"), which repeats the `then` error beside it.
  */
@@ -477,8 +491,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 			path: at,
 			message: solid ? `A shape's solid fill is the color itself, not an object: write "fill": ${color}.` : `A shape's fill has no "type": write "fill": { ${JSON.stringify(fill.type)}: { ... } }.`,
 			help: solid
-				? `Write "fill": ${color}. A fill is "none", a color ("accent1", "#1E40AF", or { "color": "accent1", "lighten": 0.4 }), { "gradient": { ... } } or { "pattern": { ... } }; only a slide background takes { "type": "solid", ... }.`
-				: `Remove "type": a fill is told apart by its key, { "gradient": { ... } } or { "pattern": { ... } }; only a slide background takes "type".`,
+				? `Write "fill": ${color}. A fill is "none", a color ("accent1", "#1E40AF", or { "color": "accent1", "lighten": 0.4 }), { "gradient": { ... } } or { "pattern": { ... } }.`
+				: `Remove "type": a fill is told apart by its key, { "gradient": { ... } } or { "pattern": { ... } }.`,
 			fixes: [solid && typeof fill.color === 'string'
 				? { id: 'fill-color', title: `Write the fill as ${color}`, kind: 'patch' as const, safe: false, patch: [{ op: 'replace' as const, path: at, value: fill.color }] }
 				: { id: 'fill-remove-type', title: 'Remove "type"', kind: 'patch' as const, safe: false, patch: [{ op: 'remove' as const, path: `${at}/type` }] }],
@@ -496,26 +510,31 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 			findings[index] = fills.get(at)!;
 		}
 	}
-	// 2. A background no form accepts: no `type`, an unknown one, or a value that is neither a string nor an object. Every branch of
-	// the union would report its own missing keys; one finding names the forms.
-	const backgrounds = new Set<string>();
+	// 2. A background no form accepts: an object with none of its keys, or with a `type` of the author's own beside one, a string that is no
+	// color and no image source, or another value. Every branch of the union would report its own errors; one finding names the forms.
+	const backgrounds = new Set<string>(), typedBackground = (background: unknown): background is Record<string, unknown> => isRecord(background) && typeof background.type === 'string' && !['theme', 'solid', 'gradient', 'pattern', 'image'].includes(background.type) && BACKGROUND_KEYS.some((key) => Object.hasOwn(background, key));
 	for (const entry of findings) {
 		if (!schema(entry)) continue;
 		const at = /^((?:.*\/)?design\/background)(?:\/.*)?$/.exec(entry.path)?.[1];
 		if (!at || backgrounds.has(at)) continue;
-		const background = valueAt(at), type = isRecord(background) ? background.type : undefined;
-		if (typeof background === 'string' || (isRecord(background) && typeof type === 'string' && BACKGROUND_TYPES.includes(type))) continue;
+		const background = valueAt(at);
+		if (isRecord(background) && !typedBackground(background) && BACKGROUND_KEYS.some((key) => Object.hasOwn(background, key))) continue;
 		backgrounds.add(at);
 	}
 	for (const at of backgrounds) {
-		const background = valueAt(at), type = isRecord(background) ? background.type : undefined;
+		const background = valueAt(at);
 		const first = findings.findIndex((entry) => schema(entry) && (entry.path === at || entry.path.startsWith(`${at}/`)));
 		const { fixes: _fixes, suggestions: _suggestions, ...kept } = findings[first]!;
+		const typed = typedBackground(background), near = typeof background === 'string' ? respellings(background, BACKGROUND_COLORS).slice(0, NEAREST_PROPERTIES) : [];
 		const one: Finding = {
 			...kept,
-			path: at,
-			message: isRecord(background) ? (type === undefined ? 'A background object needs a "type".' : `${JSON.stringify(type)} is not a background type.`) : 'This is not a background OPF can read.',
-			help: BACKGROUND_HELP,
+			path: typed ? `${at}/type` : at,
+			// It answers for the whole union, so that a background an earlier release wrote gets its rewrite.
+			...(kept.validation ? { validation: { ...kept.validation, path: typed ? `${at}/type` : at, ...(typed ? {} : { keyword: 'anyOf' }) } } : {}),
+			message: typed ? 'A background has no "type": the key it holds (color, gradient, pattern or image) says what it is.' : isRecord(background) ? 'A background object needs a color, gradient, pattern or image.' : typeof background === 'string' ? `${JSON.stringify(background)} is not a color or an image source.` : 'This is not a background OPF can read.',
+			help: near.length ? `Did you mean ${near.map((name) => JSON.stringify(name)).join(' or ')}? ${BACKGROUND_HELP}` : BACKGROUND_HELP,
+			...(typed ? { fixes: [{ id: 'background-remove-type', title: 'Remove "type"', kind: 'patch' as const, safe: false, patch: [{ op: 'remove' as const, path: `${at}/type` }] }] } : {}),
+			...(near.length ? { suggestions: near.map((name) => ({ value: name, label: name, origin: 'schema' as const })) } : {}),
 		};
 		for (let index = findings.length - 1; index >= 0; index--) { const entry = findings[index]; if (schema(entry) && (entry.path === at || entry.path.startsWith(`${at}/`))) findings.splice(index, 1); }
 		findings.splice(first, 0, one);
@@ -526,6 +545,21 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 		if (!schema(entry) || entry.validation?.keyword !== 'if') continue;
 		const stem = entry.validation.schemaPath.replace(/if$/, '');
 		if (findings.some((other) => other !== entry && schema(other) && other.path.startsWith(entry.path) && typeof other.validation?.schemaPath === 'string' && (other.validation.schemaPath.startsWith(`${stem}then`) || other.validation.schemaPath.startsWith(`${stem}else`)))) findings.splice(index, 1);
+	}
+	// A corner radius beside an outline that takes none (SurfaceRadiusRule): the union of the outline's two forms would report both.
+	for (let index = findings.length - 1; index >= 0; index--) {
+		const entry = findings[index];
+		if (!schema(entry) || !/\/(?:card|surface)\/shape(?:\/name)?$/.test(entry.path) || !['const', 'not', 'anyOf'].includes(entry.validation?.keyword ?? '')) continue;
+		const at = entry.path.replace(/\/name$/, ''), style = valueAt(at.slice(0, -'/shape'.length));
+		if (!isRecord(style) || style.radius === undefined) continue;
+		if (findings.some((other, place) => place < index && schema(other) && other.path.startsWith(at))) { findings.splice(index, 1); continue; }
+		const adjusted = isRecord(style.shape) && style.shape.adjust !== undefined;
+		findings[index] = {
+			...entry,
+			path: at,
+			message: adjusted ? 'radius and adjust both set the corner.' : 'radius rounds the corners of a roundedRectangle, and this shape is another.',
+			help: adjusted ? 'Keep radius (reference pixels, the same corner on every size) or the shape\'s adjust (a fraction of the shorter side), not both.' : 'Remove radius, or write "shape": "roundedRectangle" (or no shape).',
+		};
 	}
 	// 4. A 0.33 anchored overlay size in pixels above the schema's maximum of 8 (and up to 1280, the `widthPx` maximum, so the rename stays
 	// valid): the error says what the value most likely is and carries the rename opf/shape-anchor-size-unit offers below 8.
@@ -563,6 +597,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 		if (!schema(entry) || !optionDefinition(entry)) continue;
 		const prefix = `${entry.path}/`;
 		if (findings.some((other) => other !== entry && other.path.startsWith(prefix) && !other.path.slice(prefix.length).includes('/') && OPTION_RULES.includes(other.ruleId))) findings.splice(index, 1);
+		// A shape beside another kind of content is reported at the block as two kinds of content.
+		else if (entry.validation?.keyword === 'not' && findings.some((other) => other !== entry && other.path === entry.path && Array.isArray(other.validation?.params?.inferredTypes))) findings.splice(index, 1);
 	}
 	// A block of a slide's blocks written as a bare string, number or list: the schema reports "must be object" and the raw "must NOT be
 	// valid" of the payload's own rules. One finding says a block holds a content payload, with the text form.
@@ -1245,7 +1281,7 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 }
 
 /** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
-const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
+const OVERLAY_TEXT_KEYS = ['fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 /** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of letterSpacing. */
 function plainText(value: unknown, depth = 0): string {
 	if (typeof value === 'string') return value;
@@ -1276,7 +1312,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		const record = value as Record<string, unknown>;
 		if (typeof record.letterSpacing === 'number' && record.letterSpacing !== 0) {
 			const text = plainText(record.text ?? record.list ?? record.bullets);
-			if (record.textDirection === 'stacked' && !empty(record.text))
+			if (blockSettings(record).textDirection === 'stacked' && !empty(record.text))
 				issues.push({ path: `${path}/letterSpacing`, message: 'Stacked text sets one letter a line, so its letter spacing has nothing to space and is dropped.', help: 'Remove letterSpacing from the stacked text, or set the text horizontal.' });
 			else if (letterSpacingDropped(text))
 				issues.push({ path: `${path}/letterSpacing`, message: 'This text holds a joining script (Arabic and the like), whose joined letters letter spacing would pull apart, so its letterSpacing is dropped.', help: 'Remove letterSpacing from this text; the engines draw it with its own spacing.' });
@@ -1300,9 +1336,10 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 				if (!shape || typeof shape !== 'object' || Array.isArray(shape)) return;
 				const host = shape as Record<string, unknown>;
 				if (host.connector !== undefined || !empty(host.text)) return;
-				const keys = OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined);
+				const outline = isRecord(host.shape) ? host.shape : {};
+				const found = [...OVERLAY_TEXT_KEYS.filter((key) => host[key] !== undefined), ...['padding', 'textDirection'].filter((key) => outline[key] !== undefined).map((key) => `shape/${key}`)], keys = found.map((key) => key.replace('/', '.'));
 				if (keys.length)
-					issues.push({ path: `${at}/shapes/${shapeIndex}/${keys[0]}`, message: `This overlay shape has no text, so ${keys.join(', ')} ${keys.length === 1 ? 'does' : 'do'} nothing.`, help: `Give the shape text, or remove ${keys.join(', ')}.` });
+					issues.push({ path: `${at}/shapes/${shapeIndex}/${found[0]}`, message: `This overlay shape has no text, so ${keys.join(', ')} ${keys.length === 1 ? 'does' : 'do'} nothing.`, help: `Give the shape text, or remove ${keys.join(', ')}.` });
 			});
 		visit(own.blocks, `${at}/blocks`, 0);
 		visit(own.shapes, `${at}/shapes`, 0);

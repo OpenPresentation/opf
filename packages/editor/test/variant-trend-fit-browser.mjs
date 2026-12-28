@@ -37,7 +37,7 @@ const source = {
     { id: 'thanks', title: 'Thank you', layout: 'closing' },
     { id: 'own', title: 'Its own', layout: 'section', design: { variant: 'dark1' } },
     { id: 'kpi', title: 'Numbers', blocks: [{ metric: { value: '42%', label: 'Retention', delta: '+4 pts', trend: 'up' } }, { metric: { value: '7', label: 'Churn' } }] },
-    { id: 'pictures', title: 'Pictures', blocks: [{ image: { src: 'asset:photo', alt: 'Square' }, fit: 'auto', aspectRatio: 1 }, { image: { src: 'asset:photo', alt: 'Wide' }, fit: 'auto', aspectRatio: 3 }, { image: { src: 'asset:photo', alt: 'Cover' }, fit: 'cover' }] },
+    { id: 'pictures', title: 'Pictures', blocks: [{ image: { src: 'asset:photo', alt: 'Square', fit: 'auto', aspectRatio: 1 } }, { image: { src: 'asset:photo', alt: 'Wide', fit: 'auto', aspectRatio: 3 } }, { image: { src: 'asset:photo', alt: 'Cover', fit: 'cover' } }] },
   ],
 };
 
@@ -216,11 +216,11 @@ try {
   assert.equal(state.labels.at(-1)[1], 'Auto', 'a fit that is not auto says no more');
   // The choice still writes the value.
   await fit().selectOption('auto');
-  await waitDoc(current => current.slides[6].blocks[2].fit === 'auto', 'Auto is chosen');
+  await waitDoc(current => current.slides[6].blocks[2].image.fit === 'auto', 'Auto is chosen');
   await settle();
   assert.match((await fitState()).labels.at(-1)[1], /^Auto \((cover|contain)\)$/, 'chosen, it says what it came to');
   await button('Undo').click();
-  await waitDoc(current => current.slides[6].blocks[2].fit === 'cover', 'Auto undone');
+  await waitDoc(current => current.slides[6].blocks[2].image.fit === 'cover', 'Auto undone');
   mark('the image fit select reads "Auto (cover)" and "Auto (contain)"');
 
   assert.deepEqual(errors, []);

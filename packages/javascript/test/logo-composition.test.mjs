@@ -56,7 +56,7 @@ test('the cover logo respects header furniture and placed image bands, and wrapp
   const result = composeSlide({title: 'Cover'}, {layout: titleOnly, presentation});
   assert.ok(result.logo.box.y >= result.furniture.headerBottom, 'below the header band');
   assert.ok(byField(result, 'title').box.y >= result.logo.box.y + result.logo.box.height);
-  const banded = composeSlide({title: 'Cover', blocks: [{image: asset('photo'), placement: {edge: 'start'}}]}, {layout: titleOnly, presentation: withLogo(asset('deck'))});
+  const banded = composeSlide({title: 'Cover', blocks: [{image: { src: asset('photo'), placement: {edge: 'start'} }}]}, {layout: titleOnly, presentation: withLogo(asset('deck'))});
   assert.ok(Math.abs(banded.logo.box.x - (banded.items.find(item => item.field === 'image').image.region.width + 0.08 * 720)) < 1e-6, 'inside the free area beside the band');
   assert.ok(banded.logo.box.width <= banded.contentBox.width + 1e-6);
   const tall = composeSlide({title: 'A very long cover title that wraps onto several lines of text to fill the whole safe area of the slide', subtitle: 'And a subtitle that is also long enough to wrap across the available width more than once on this canvas'}, {width: 400, height: 300, layout: titleSubtitle, presentation: withLogo(asset('deck'))});

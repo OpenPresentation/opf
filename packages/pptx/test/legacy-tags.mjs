@@ -75,6 +75,12 @@ assert.deepEqual(upgradeTag({v: 1, path: literal, treatment: {placement: {edge: 
 assert.deepEqual(upgradeTag({v: 1, definitions: {footer: {value: {left: {text: literal}}}}, templates: {'footer.right': literal}, images: {'footer.left': {reference: literal}}, parts: [{kind: 'footer', zone: 'right', names: [literal]}]}, 'furniture'),
   {v: 1, definitions: {footer: {value: {start: {text: literal}}}}, templates: {'footer.end': literal}, images: {'footer.start': {reference: literal}}, parts: [{kind: 'footer', zone: 'end', names: [literal]}]});
 
+// A content node's `surf` is a surface, not a block: the settings beside its outline stay on it (OPF 0.40 moves a block's into `shape`).
+const nodes = (outline, ...rest) => ({content: {form: 'regions', regions: {main: {blocks: [{t: 'group', surf: {...outline, stroke: {color: 'accent1'}, padding: 20}, blocks: [{t: 'leaf', k: 'text', surf: {fill: 'light2', ...rest[0]}}]}]}}}});
+const named = nodes({shape: {name: 'roundedRectangle', adjust: {adj: 0.25}}}, {image: {src: 'asset:field', fit: 'contain'}});
+assert.deepEqual(upgradeTag(currentTag(nodes({shape: 'roundRect', adjust: {adj: 0.25}}, {image: 'asset:field', fit: 'contain'})), 'slide'), currentTag(named));
+assert.deepEqual(upgradeTag(currentTag(named), 'slide'), currentTag(named));
+
 for (const input of [
   {design: {footer: {left: {text: 'old'}, start: {text: 'new'}}}},
   {content: {form: 'regions', regions: {left: {}, start: {}}}},

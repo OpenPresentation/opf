@@ -91,14 +91,13 @@ There is no ambiguity between "override" and "reference": every scheme value *is
       "title": "Section divider",
       "design": {
         "background": {
-          "type": "gradient",
           "gradient": {
-            "angle": 90,
-            "stops": [
-              { "color": "#0B1B2B", "position": 0 },
-              { "color": "#123A5F", "position": 1 }
-            ]
-          }
+              "angle": 90,
+              "stops": [
+                { "color": "#0B1B2B", "position": 0 },
+                { "color": "#123A5F", "position": 1 }
+              ]
+            }
         },
         "footer": "none"
       }
@@ -243,7 +242,7 @@ An accent variant draws the slide on that accent with the scheme's light family 
 Which variant a slide has, from the most specific to the least (slide design, the slide's layout record's `design.variant` unless the deck or the theme draws a fixed background, deck design, then the theme record), at the first level that says anything:
 
 1. a `variant`;
-2. a theme-slot background (`"dark1"`, `{ "type": "theme", "slot": "dark1" }`), which is the variant of that slot, so `design.background` stays a shorthand;
+2. a theme-slot background (`"dark1"`), which is the variant of that slot, so `design.background` stays a shorthand;
 3. a picture or gradient background with an `appearance` (`"dark"` or `"light"`), which is the `dark1` or `light1` variant. Without one a picture takes the appearance its recolor, opacity and overlay imply ([images](image-treatments.md)), and a gradient the one its stops imply (dark when light text reads better over all of them); when they imply none, only a variant of a less specific level can apply, and with none the slide counts as light, as before;
 4. any other background (a solid or pattern color) decides by luminance (dark below 0.179), as before.
 
@@ -251,7 +250,7 @@ A layout record's `design.variant` (LH-01) is a default a gallery layout gives, 
 
 1. The slide's own `variant` or `background` always wins.
 2. If the background the deck or the theme draws is **fixed**, the layout's variant does not apply: the slide keeps that background, and its text follows that background's `appearance` or luminance, exactly as on a slide whose layout names no variant. Fixed is a hex color (the `"#0B1020"` shorthand or a solid's `color`), a solid whose color is a `var:` reference (whatever the variable holds: the author named a color of the deck's own, not a place in the scheme), a gradient, a pattern or a picture.
-3. If that background is **scheme-based** (none, so the theme's slot or the engine default applies; a theme slot, `"dark1"` or `{ "type": "theme" }`; a solid whose color is a scheme slot or role name, such as `accent2`, `primary` or `background`; or a deck `variant`), the layout's variant applies on top, ranking above the deck and the theme, unlike the layout's other design keys.
+3. If that background is **scheme-based** (none, so the theme's slot or the engine default applies; a theme slot, `"dark1"`; a solid whose color is a scheme slot or role name, such as `accent2`, `primary` or `background`; or a deck `variant`), the layout's variant applies on top, ranking above the deck and the theme, unlike the layout's other design keys.
 4. Otherwise the deck, then the theme, then the engine default, as above.
 
 The background the deck or the theme draws is the deck's own `background`, else the theme's, unless a deck `variant` hides the theme's (the slide is then the variant's bg1, which is scheme-based). A deck that sets both a fixed background and a `variant` keeps the background on every slide, the layout's included; its variant only maps the text and the surfaces. A theme whose own background is fixed counts the same as a deck's (no default theme has one). `deckBackgroundIsFixed(deckDesign, themeBackground)` and `isFixedBackground(definition)` (`/composition`) are the rule.

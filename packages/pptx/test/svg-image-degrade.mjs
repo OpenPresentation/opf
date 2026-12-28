@@ -65,7 +65,7 @@ for (const [name, source, reason] of broken) {
 
 // Image background: the slide keeps its background colour, one diagnostic.
 {
-  const deck = {design: {background: {type: 'image', src: broken[0][1]}}, slides: [{title: 'A'}]};
+  const deck = {design: {background: broken[0][1]}, slides: [{title: 'A'}]};
   const {diagnostics, slide} = await run(deck);
   assert.deepEqual(unresolved(diagnostics).map(({path, reason}) => ({path, reason})), [{path: 'design.background', reason: 'svg-malformed'}]);
   assert.ok(!slide.includes('<a:blip'));
@@ -75,7 +75,7 @@ for (const [name, source, reason] of broken) {
 
 // Placed image block: the placeholder fills the image frame.
 {
-  const deck = {slides: [{title: 'A', blocks: [{type: 'image', image: broken[0][1], placement: {edge: 'end'}}]}]};
+  const deck = {slides: [{title: 'A', blocks: [{type: 'image', image: { src: broken[0][1], placement: {edge: 'end'} }}]}]};
   const {diagnostics, slide} = await run(deck);
   assert.ok(unresolved(diagnostics).length >= 1 && unresolved(diagnostics).every(diagnostic => diagnostic.reason === 'svg-malformed'));
   assert.match(slide, /name="OPF image placeholder 1"/);

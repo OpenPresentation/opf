@@ -11,7 +11,7 @@ const catalogs = (own = pictures) => [{ source: "https://cdn.example", pictureLi
 const imageResolver = (src) => (src?.startsWith("test-pictures:") ? pictures[src.slice(14)]?.src : undefined);
 const deck = { name: "Names", slides: [
   { title: "A dune", text: "Dark sand", design: { background: "test-pictures:dune" } },
-  { title: "A dune", text: "Dark sand", design: { background: { type: "image", src: "test-pictures:dune", appearance: "light", focus: { x: 0.9, y: 0.5 } } } },
+  { title: "A dune", text: "Dark sand", design: { background: { image: { src: "test-pictures:dune", focus: { x: 0.9, y: 0.5 } }, appearance: "light" } } },
   { title: "Marks", list: [{ text: "One", icon: "test-pictures:mark" }, { text: "Two", icon: "test-pictures:mark" }] },
 ] };
 const titleColor = (drawn) => /<text\b[^>]*\bfill="(#[0-9A-Fa-f]{6})"/.exec(drawn)?.[1];

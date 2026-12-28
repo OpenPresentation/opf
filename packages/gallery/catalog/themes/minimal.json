@@ -6,10 +6,7 @@
   "description": "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations.",
   "colorScheme": "cool-horizon",
   "fontScheme": "aptos",
-  "background": {
-    "type": "theme",
-    "slot": "dark2"
-  },
+  "background": "dark2",
   "dimensions": "widescreen",
   "variants": [
     {

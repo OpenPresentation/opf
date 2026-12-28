@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {validate} from '../dist/index.js';
 import {composeSlide} from '../dist/composition.js';
-const shape={id:'glow',shape:'ellipse',x:0.2692,y:-0.1,width:0.42,height:0.75,fill:{color:'accent2',darken:0.2},stroke:'none',layer:'back',decorative:true,opacity:0.45,softEdge:60};
+const shape={id:'glow',shape:{ name: 'ellipse', fill: {color:'accent2',darken:0.2}, stroke: 'none', opacity: 0.45, decorative: true, softEdge: 60 },x:0.2692,y:-0.1,width:0.42,height:0.75,layer:'back'};
 const deck=shapes=>({name:'Bleed',language:'en-US',slides:[{title:'Slide',shapes}]});
 test('signed origins and oversized dimensions are valid, while negative or unrepresentable dimensions refuse',()=>{
  for(const [x,y] of [[0.2692,-0.1],[-0.1,0.2],[1.05,0.2],[0.2,1.05]])assert.equal(validate(deck([{...shape,x,y}])).findings.filter(f=>f.severity==='error').length,0);

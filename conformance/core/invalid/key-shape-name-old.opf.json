@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Shape names",
+  "language": "en",
+  "slides": [
+    {
+      "title": "Plan",
+      "blocks": [
+        {
+          "shape": "roundRect",
+          "text": "Plan"
+        }
+      ]
+    }
+  ]
+}

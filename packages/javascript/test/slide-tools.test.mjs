@@ -16,7 +16,7 @@ test("a Marp deck: theme, footer, page number, background picture, notes, table"
 	assert.deepEqual(hello, { title: "Hello", subtitle: "World" });
 	assert.equal(plan.notes, "Say this.");
 	assert.deepEqual(plan.design, { variant: "dark1" });
-	assert.deepEqual(plan.blocks, [{ image: "./side.png", placement: { edge: "end", size: 0.5 } }, { list: ["One", ["Two ", { text: "bold", bold: true }]] }]);
+	assert.deepEqual(plan.blocks, [{ image: { src: "./side.png", placement: { edge: "end", size: 0.5 } } }, { list: ["One", ["Two ", { text: "bold", bold: true }]] }]);
 	assert.deepEqual(data.table, { columns: ["A", "B"], rows: [["1", "2"]] });
 	assert.deepEqual(findings.map(({ ruleId, path, location }) => [ruleId, path, location.line]), [["marp/left-out", "/slides/2", 32]]);
 });
@@ -49,7 +49,7 @@ test("a reveal.js page: vertical slides in a row, notes, a colored slide, Markdo
 	assert.equal(presentation.language, "fr");
 	assert.deepEqual(presentation.slides.map(({ title }) => title), ["Un", "Deux", "Trois", "Quatre"]);
 	assert.equal(presentation.slides[0].notes, "Note");
-	assert.deepEqual(presentation.slides[1].design, { background: { type: "solid", color: "#102030" }, transition: "fade" });
+	assert.deepEqual(presentation.slides[1].design, { background: "#102030", transition: "fade" });
 	assert.deepEqual(presentation.slides[2].list, ["x", "y"]);
 });
 

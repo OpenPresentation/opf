@@ -72,7 +72,7 @@ console.log(`default light1 slide: ${lowCount} of ${records.colorSchemes.length}
 // primary passes on the white slide, so FF-61 keeps it.)
 {
   const other = records.colorSchemes.find(record => hex(record.accent1) !== hex(records.colorSchemes.find(r => r.id === 'cool-horizon').accent1) && contrast(hex(record.accent1), 'FFFFFF') >= 4.5);
-  const entries = parts(await toPptx({design: {colorScheme: 'cool-horizon'}, slides: [{...slide, design: {colorScheme: other.id, background: {type: 'solid', color: '#FFFFFF'}}}]}));
+  const entries = parts(await toPptx({design: {colorScheme: 'cool-horizon'}, slides: [{...slide, design: {colorScheme: other.id, background: '#FFFFFF'}}]}));
   assert.notEqual(hex(other.accent1), themeAccent1(entries));
   const [run] = tagRuns(slideXml(entries));
   assert.deepEqual(colorOf(run, entries), {hex: hex(other.accent1), role: undefined});
@@ -81,7 +81,7 @@ console.log(`default light1 slide: ${lowCount} of ${records.colorSchemes.length}
 // 3. A tag that wraps writes every line in the tag colour.
 {
   const long = {...slide, tag: 'A long eyebrow label that needs more than one line to fit in the heading width, '.repeat(6)};
-  const entries = parts(await toPptx({design: {colorScheme: 'cool-horizon', background: {type: 'solid', color: '#FFFFFF'}}, slides: [long]}));
+  const entries = parts(await toPptx({design: {colorScheme: 'cool-horizon', background: '#FFFFFF'}, slides: [long]}));
   const xml = slideXml(entries);
   const tagShapes = [...xml.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF heading slides\.0\.tag line \d+"[\s\S]*?<\/p:sp>/g)].map(m => m[0]);
   assert.ok(tagShapes.length >= 1);
@@ -115,26 +115,26 @@ const tagAndTitle = async (design, slides = [slide]) => {
 for (const [primary, background, ratio] of pairs) {
   const dark = wcag(background.slice(1)) < 0.179;
   assert.equal(Number(contrast(primary.slice(1), background.slice(1)).toFixed(2)), ratio, `${primary} on ${background}: ratio`);
-  const [tag, title] = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: primary}, fontScheme: 'aptos', background: {type: 'solid', color: background}});
+  const [tag, title] = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: primary}, fontScheme: 'aptos', background: background});
   assert.deepEqual(title, {hex: dark ? 'FFFFFF' : '111111', role: 'tx1'}, `${primary} on ${background}: title color`);
   assert.deepEqual(tag, ratio < 4.5 ? title : {hex: primary.slice(1), role: 'accent1'}, `${primary} on ${background}: tag color`);
 }
 // The threshold is 4.5 exactly: #767676 on white is 4.54 (kept), #777777 is 4.48 (text color).
 for (const [primary, kept] of [['#767676', true], ['#777777', false]]) {
-  const [tag, title] = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: primary}, fontScheme: 'aptos', background: {type: 'solid', color: '#FFFFFF'}});
+  const [tag, title] = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: primary}, fontScheme: 'aptos', background: '#FFFFFF'});
   assert.deepEqual(tag, kept ? {hex: primary.slice(1), role: 'accent1'} : title);
 }
 // A theme-slot background gives the text a scheme reference, and the fallback tag uses the same one.
 {
-  const light = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#FE938C'}, fontScheme: 'aptos', background: {type: 'theme', slot: 'light1'}});
+  const light = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#FE938C'}, fontScheme: 'aptos', background: 'light1'});
   assert.deepEqual(light, [{hex: '111111', role: 'tx1'}, {hex: '111111', role: 'tx1'}]);
-  const dark = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#000000', accent1: '#6A1B9A'}, fontScheme: 'aptos', background: {type: 'theme', slot: 'dark1'}});
+  const dark = await tagAndTitle({colorScheme: {light1: '#FFFFFF', dark1: '#000000', accent1: '#6A1B9A'}, fontScheme: 'aptos', background: 'dark1'});
   assert.deepEqual(dark, [{hex: 'FFFFFF', role: 'tx1'}, {hex: 'FFFFFF', role: 'tx1'}]);
 }
 // A slide-level background is the one the tag sits on, per slide.
 {
-  const design = {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#6A1B9A'}, fontScheme: 'aptos', background: {type: 'solid', color: '#FFFFFF'}};
-  const entries = parts(await toPptx({design, slides: [slide, {...slide, id: 'dark', design: {background: {type: 'solid', color: '#000000'}}}]}));
+  const design = {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#6A1B9A'}, fontScheme: 'aptos', background: '#FFFFFF'};
+  const entries = parts(await toPptx({design, slides: [slide, {...slide, id: 'dark', design: {background: '#000000'}}]}));
   const [first, second] = [1, 2].map(number => strFromU8(entries[`ppt/slides/slide${number}.xml`]));
   assert.deepEqual(colorOf(tagRuns(first)[0], entries, 1), {hex: '6A1B9A', role: 'accent1'}, 'white slide keeps the primary');
   assert.equal(colorOf(tagRuns(second)[0], entries, 2).hex, 'FFFFFF', 'black slide takes the text color');
@@ -142,7 +142,7 @@ for (const [primary, kept] of [['#767676', true], ['#777777', false]]) {
 // A wrapped low-contrast tag writes every line in the text color.
 {
   const long = {...slide, tag: 'A long eyebrow label that needs more than one line to fit in the heading width, '.repeat(6)};
-  const entries = parts(await toPptx({design: {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#FE938C'}, fontScheme: 'aptos', background: {type: 'solid', color: '#FFFFFF'}}, slides: [long]}));
+  const entries = parts(await toPptx({design: {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#FE938C'}, fontScheme: 'aptos', background: '#FFFFFF'}, slides: [long]}));
   const xml = slideXml(entries);
   const tagShapes = [...xml.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF heading slides\.0\.tag line \d+"[\s\S]*?<\/p:sp>/g)].map(m => m[0]);
   assert.ok(tagShapes.length > 1);

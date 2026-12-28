@@ -5,7 +5,7 @@ import test from 'node:test';
 import { resolveVariables, validate } from '../dist/index.js';
 import { describeFinding } from '../dist/source.js';
 
-const anchored = (at) => ({ name: 'Anchors', slides: [{ title: 'A', blocks: [{ id: 'chart', text: 'hello world' }], shapes: [{ shape: 'rect', text: 'Badge', at: { block: 'chart', edge: 'end', ...at } }] }] });
+const anchored = (at) => ({ name: 'Anchors', slides: [{ title: 'A', blocks: [{ id: 'chart', text: 'hello world' }], shapes: [{ shape: 'rectangle', text: 'Badge', at: { block: 'chart', edge: 'end', ...at } }] }] });
 const unit = (deck) => validate(deck).findings.filter((entry) => entry.ruleId === 'opf/shape-anchor-size-unit');
 
 test('a 0.33 pixel size above the cap of 8 is a schema error that asks for widthPx and renames the key, keeping the value', () => {
@@ -34,7 +34,7 @@ test('a size above 4 and up to 8 is still a valid fraction, with the warning tha
 });
 
 test('shapes cap at 8: a free shape and an anchored fraction above 8 are schema errors; above 1280 there is no pixel reading to offer', () => {
-	const free = (frame) => ({ name: 'Free', slides: [{ title: 'A', text: 'x', shapes: [{ shape: 'rect', x: 0, y: 0, width: 0.2, height: 0.2, ...frame }] }] });
+	const free = (frame) => ({ name: 'Free', slides: [{ title: 'A', text: 'x', shapes: [{ shape: 'rectangle', x: 0, y: 0, width: 0.2, height: 0.2, ...frame }] }] });
 	for (const frame of [{ width: 8 }, { height: 8 }, { width: 7.5, height: 0.1 }]) assert.equal(validate(free(frame)).valid, true, JSON.stringify(frame));
 	for (const frame of [{ width: 8.01 }, { height: 9 }]) {
 		const errors = validate(free(frame)).findings.filter((entry) => entry.severity === 'error');
@@ -79,10 +79,10 @@ test('a table cell style.fill written like a background is not called a shape fi
 	assert.ok(found.length > 0);
 	assert.ok(!found.some((entry) => /shape's/.test(entry.message) || /slide background takes/.test(entry.help)), found.map((entry) => entry.message).join(' | '));
 	// A shape's own fill keeps the dedicated message and patch.
-	const shape = { name: 'N', slides: [{ title: 'A', blocks: [{ shape: 'rect', fill: { type: 'solid', color: 'accent1' } }] }] };
+	const shape = { name: 'N', slides: [{ title: 'A', blocks: [{ shape: { name: 'rectangle', fill: { type: 'solid', color: 'accent1' } } }] }] };
 	const [message] = validate(shape).findings.filter((entry) => entry.ruleId === 'opf/schema');
 	assert.match(message.message, /A shape's solid fill is the color itself/);
-	assert.deepEqual(message.fixes[0].patch, [{ op: 'replace', path: '/slides/0/blocks/0/fill', value: 'accent1' }]);
+	assert.deepEqual(message.fixes[0].patch, [{ op: 'replace', path: '/slides/0/blocks/0/shape/fill', value: 'accent1' }]);
 });
 
 test('image callout text is read by the text rules', () => {
@@ -99,7 +99,7 @@ test('the did-you-mean help reads as a sentence', () => {
 });
 
 test('an omitted template group names the shapes attached to it', () => {
-	const template = { name: 'T', template: true, variables: { q: { type: 'text', required: false }, n: { type: 'text', required: true, example: 'N' } }, slides: [{ title: '{{n}}', blocks: [{ id: 'grp', blocks: [{ text: '{{q}}' }, { text: 'static' }] }, { id: 'other', text: 'always' }], shapes: [{ shape: 'rect', at: { block: 'grp', edge: 'end' } }, { connector: { from: 'grp', to: 'other' } }] }] };
+	const template = { name: 'T', template: true, variables: { q: { type: 'text', required: false }, n: { type: 'text', required: true, example: 'N' } }, slides: [{ title: '{{n}}', blocks: [{ id: 'grp', blocks: [{ text: '{{q}}' }, { text: 'static' }] }, { id: 'other', text: 'always' }], shapes: [{ shape: 'rectangle', at: { block: 'grp', edge: 'end' } }, { connector: { from: 'grp', to: 'other' } }] }] };
 	const diagnostic = resolveVariables(template, { n: 'Name' }).diagnostics.find((entry) => entry.code === 'variable-group-omitted');
 	assert.match(diagnostic.message, /Shapes attached to "grp"/);
 	const plain = structuredClone(template);

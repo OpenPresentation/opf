@@ -1,7 +1,7 @@
 // SH-05: what the importer settles about the shapes it read, once the document's own colors can be resolved and the content form is
 // rebuilt: the values that are only the theme style's (the fill, line, shadow and text color a style gives, which the exporter writes out
 // explicitly) go back to absent, and the overlay shapes and connectors are assembled into `slide.shapes` in the order they were drawn.
-import {overlayIssues, slideBlockIds, isShapeBlock, shapeStyleLook, shapeTextColor} from '@openpresentation/opf/composition';
+import {blockSettings, overlayIssues, slideBlockIds, isShapeBlock, shapeStyleLook, shapeTextColor} from '@openpresentation/opf/composition';
 import {logicalProvenancePath} from './legacy-tags.js';
 import {EFFECT_DEFAULTS} from './effects.js';
 import {ROOT_PAYLOAD_FIELDS, TYPOGRAPHY, blockTypography, restoreTypography} from './content-topology.js';
@@ -125,7 +125,8 @@ export function overlayRecord(slide) {
     // Which of size and face the text states on its runs: the export writes both on every run, so the native text cannot tell.
     const sized = ['fontSize', 'fontFamily'].filter(key => Array.isArray(entry.text) && entry.text.some(run => run?.[key] !== undefined));
     if (sized.length) row.sized = sized;
-    if (object(entry.connector) && object(entry.adjust) && Object.values(entry.adjust).every(Number.isFinite)) row.adjust = clone(entry.adjust);
+    const {adjust} = object(entry.connector) ? blockSettings(entry) : {};
+    if (object(adjust) && Object.values(adjust).every(Number.isFinite)) row.adjust = clone(adjust);
     if (object(entry.at) && typeof entry.at.block === 'string' && entry.at.block.length <= MAX_ID) row.at = clone(entry.at);
     // A connector's sites are the pair that face each other unless it names them: which of the two it named (a row for every connector also says its route is the export's own, not PowerPoint's).
     if (object(entry.connector)) row.sites = [object(entry.connector.from) && entry.connector.from.site !== undefined ? 1 : 0, object(entry.connector.to) && entry.connector.to.site !== undefined ? 1 : 0];

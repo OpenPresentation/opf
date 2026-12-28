@@ -55,7 +55,7 @@ const source = {
       title: 'Shape text',
       blocks: [
         {
-          shape: 'roundRect',
+          shape: 'roundedRectangle',
           text: [
             { text: 'Shape regular ', fontFamily: 'Roboto' },
             { text: 'shape italic', italic: true, fontFamily: 'Roboto' },

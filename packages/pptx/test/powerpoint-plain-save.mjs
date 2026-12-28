@@ -52,7 +52,7 @@ assert.equal(slides[1].design?.title?.align, undefined);
 const image = `data:image/png;base64,${PNG.toString('base64')}`;
 const second = {slides: [
   {title: 'Margin', chart: {type: 'combo', data: {columns: ['Quarter', {name: 'Revenue', format: '$#,##0'}, {name: 'Margin', format: '0%'}], rows: [['Q1', 12, 0.31], ['Q2', 18, 0.34]]}, lineSeries: ['Margin'], secondaryAxis: ['Margin'], referenceLines: [{value: 15, label: 'Plan'}]}},
-  {title: 'Photo', text: 'Harbor', design: {background: {type: 'image', src: image, alt: 'Harbor', overlay: {color: 'dark1', opacity: 0.7}}}},
+  {title: 'Photo', text: 'Harbor', design: {background: {image: {src: image, alt: 'Harbor', overlay: {color: 'dark1', opacity: 0.7}}}}},
 ]};
 const parts = unzipSync(await toPptx(second)), first = await load(parts);
 const combo = Object.keys(parts).find(path => /charts\/chart\d+\.xml$/.test(path)), groups = strFromU8(parts[combo]).match(/<c:lineChart>[\s\S]*?<\/c:lineChart>/g);

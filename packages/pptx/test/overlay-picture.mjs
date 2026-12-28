@@ -8,10 +8,10 @@ import {fromPptx, toPptx} from '../dist/index.js';
 const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==';
 const errors = deck => validate(deck).findings.filter(finding => finding.severity === 'error');
 const shapes = [
-  {id: 'photo', image: {src, alt: 'Harbor'}, x: 0.05, y: 0.1, width: 0.4, height: 0.5, layer: 'back', opacity: 0.4},
-  {image: {src}, x: 0.8, y: 0.05, width: 0.15, height: 0.1, fit: 'contain', alt: 'Acme'},
-  {image: {src}, at: {block: 'plan', edge: 'end', width: 0.1, height: 0.5}, shape: 'ellipse', focus: {x: 0.2, y: 0.5}, stroke: {color: '#112233', width: 2}, recolor: 'grayscale', decorative: true},
-  {id: 'box', shape: 'rect', x: 0.6, y: 0.7, width: 0.2, height: 0.1},
+  {id: 'photo', image: { src, alt: 'Harbor', opacity: 0.4 }, x: 0.05, y: 0.1, width: 0.4, height: 0.5, layer: 'back'},
+  {image: { src, alt: 'Acme', fit: 'contain' }, x: 0.8, y: 0.05, width: 0.15, height: 0.1},
+  {image: { src, shape: 'ellipse', alt: '', focus: {x: 0.2, y: 0.5}, stroke: {color: '#112233', width: 2}, recolor: 'grayscale' }, at: {block: 'plan', edge: 'end', width: 0.1, height: 0.5}},
+  {id: 'box', shape: 'rectangle', x: 0.6, y: 0.7, width: 0.2, height: 0.1},
   {connector: {from: 'photo', to: 'box'}}
 ];
 const deck = {name: 'Pictures', slides: [{title: 'Plan', blocks: [{id: 'plan', type: 'text', text: 'Words'}], shapes}]};
@@ -45,6 +45,6 @@ assert.equal(moved.blocks.length, 1);
 
 // What a picture cannot say is an error at the key, as is a picture's option on a shape.
 const wrong = entry => errors({slides: [{title: 'A', shapes: [{x: 0, y: 0, width: 0.1, height: 0.1, ...entry}]}]}).map(finding => finding.path);
-assert.deepEqual(wrong({image: {src}, text: 'No', fill: 'accent1'}), ['/slides/0/shapes/0/text', '/slides/0/shapes/0/fill']);
-assert.deepEqual(wrong({shape: 'rect', fit: 'cover'}), ['/slides/0/shapes/0/fit']);
+assert.deepEqual(wrong({image: {src}, text: 'No', fill: 'accent1'}), ['/slides/0/shapes/0/fill', '/slides/0/shapes/0/text']);
+assert.deepEqual(wrong({shape: 'rectangle', fit: 'cover'}), ['/slides/0/shapes/0/fit']);
 console.log('Overlay pictures: preview, native pictures, import and validation passed.');

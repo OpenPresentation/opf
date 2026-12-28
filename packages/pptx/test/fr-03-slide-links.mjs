@@ -12,7 +12,7 @@ const source = () => ({
   slides: [
     {id: 'agenda', title: 'Agenda', blocks: [
       {text: [{text: 'Pricing', link: 'slide:pricing'}, ' and the ', {text: 'appendix', link: 'slide:appendix'}, ' or the ', {text: 'site', link: 'https://acme.com'}]},
-      {shape: 'roundRect', text: 'Jump to pricing', link: 'slide:pricing'},
+      {shape: { name: 'roundedRectangle', link: 'slide:pricing' }, text: 'Jump to pricing'},
     ]},
     {id: 'pricing', title: 'Pricing', table: {columns: ['Plan', 'Where'], rows: [['Pro', [{text: 'Back to the agenda', link: 'slide:agenda'}]]]}},
     {id: 'appendix', title: 'Appendix', hidden: true, text: 'Details'},
@@ -128,7 +128,7 @@ for (const kind of ['block', 'overlay', 'item']) {
   const id = 'slide-2';
   const source = {name: 'Mixed deck', slides: [
     {title: 'From', blocks: kind === 'item' ? [{list: [{id, text: 'Keep this item'}]}] : [{...(kind === 'block' ? {id} : {}), text: 'Keep this block'}],
-      shapes: [{id: kind === 'overlay' ? id : 'button', shape: 'roundRect', x: .2, y: .2, width: .2, height: .2, link: 'slide:target'}]},
+      shapes: [{id: kind === 'overlay' ? id : 'button', shape: { name: 'roundedRectangle', link: 'slide:target' }, x: .2, y: .2, width: .2, height: .2}]},
     {id: 'target', title: 'To', text: 'The destination'},
   ]};
   const mixed = unzipSync(await toPptx(source));
@@ -136,7 +136,7 @@ for (const kind of ['block', 'overlay', 'item']) {
   mixed[path] = enc.encode(dec.decode(mixed[path]).replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, ''));
   const result = await fromPptx(zipSync(mixed));
   assert.equal(result.slides[1].id, 'slide-2-2', kind);
-  assert.equal(result.slides[0].shapes[0].link, 'slide:slide-2-2', kind);
+  assert.equal(result.slides[0].shapes[0].shape.link, 'slide:slide-2-2', kind);
   const restored = kind === 'overlay' ? result.slides[0].shapes[0] : kind === 'block' ? result.slides[0].blocks[0] : result.slides[0].blocks[0].list[0];
   assert.equal(restored.id, id, kind);
 }

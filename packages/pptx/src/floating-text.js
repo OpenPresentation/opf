@@ -121,7 +121,7 @@ export function pictureBackground(slide, {sources, boxes, size}) {
   });
   if (index < 0) return undefined;
   const {image} = slide.blocks[index], {src, alt, ...rest} = typeof image === 'string' ? {src: image} : image;
-  return src === undefined || Object.keys(rest).length ? undefined : {index, background: {type: 'image', src, ...(alt ? {alt} : {}), fit: 'stretch', overlay: 'none'}};
+  return src === undefined || Object.keys(rest).length ? undefined : {index, background: {image: {src, ...(alt ? {alt} : {}), fit: 'stretch', overlay: 'none'}}};
 }
 
 /**

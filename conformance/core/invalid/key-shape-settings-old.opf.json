@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Shape settings",
+  "language": "en",
+  "slides": [
+    {
+      "title": "Plan",
+      "blocks": [
+        {
+          "shape": "chevron",
+          "fill": "accent2",
+          "text": "Plan"
+        }
+      ]
+    }
+  ]
+}

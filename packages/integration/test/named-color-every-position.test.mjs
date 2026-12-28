@@ -43,29 +43,30 @@ const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcS
 // The deck, with `c` in every position and `named` in the two that take only a scheme color name (a hex is not allowed there): each slide
 // names the positions it covers.
 function deck(c, colorScheme, named = c, text = () => c) {
+	// A background's gradient and pattern are the ones a shape's fill takes (OPF 0.40), so the shapes' slide names those positions.
 	const slides = [
-		{ covers: ["SolidBackground.color"], slide: { title: "Solid", design: { background: { type: "solid", color: c } } } },
-		{ covers: ["GradientBackground.gradient.stops.color"], slide: { title: "Gradient", design: { background: { type: "gradient", gradient: { stops: [{ color: c, position: 0 }, { color: "light1", position: 1 }] } } } } },
-		{ covers: ["PatternBackground.pattern.foregroundColor", "PatternBackground.pattern.backgroundColor"], slide: { title: "Pattern", design: { background: { type: "pattern", pattern: { preset: "ltUpDiag", foregroundColor: c, backgroundColor: c } } } } },
+		{ covers: ["ColorBackground.color"], slide: { title: "Solid", design: { background: { color: c } } } },
+		{ covers: [], slide: { title: "Gradient", design: { background: { gradient: { angle: 0, stops: [{ color: c, position: 0 }, { color: "light1", position: 1 }] } } } } },
+		{ covers: [], slide: { title: "Pattern", design: { background: { pattern: { preset: "ltUpDiag", foregroundColor: c, backgroundColor: c } } } } },
 		{
 			covers: ["ImageRecolor.dark", "ImageRecolor.light", "Overlay.color"],
-			slide: { title: "Image", design: { background: { type: "image", src: "asset:pixel", recolor: { dark: c, light: c }, overlay: { color: c, opacity: 0.4 } } } },
+			slide: { title: "Image", design: { background: { image: { src: "asset:pixel", recolor: { dark: c, light: c }, overlay: { color: c, opacity: 0.4 } } } } },
 		},
 		{
 			covers: ["ShapeFill", "ColorTransform.color", "Stroke.color", "Shadow.color", "InnerShadow.color", "Glow.color", "IconStyle.color", "Gradient.stops.color", "Pattern.foregroundColor", "Pattern.backgroundColor"],
 			slide: {
 				title: "Shapes",
 				shapes: [
-					{ shape: "rect", x: 0.05, y: 0.3, width: 0.2, height: 0.2, fill: c, stroke: { color: c, width: 3 }, shadow: { color: c }, icon: { name: "lucide:users", color: c } },
-					{ shape: "ellipse", x: 0.3, y: 0.3, width: 0.2, height: 0.2, fill: { color: c, lighten: 0.3 }, innerShadow: { color: c }, glow: { color: c } },
-					{ shape: "rect", x: 0.55, y: 0.3, width: 0.2, height: 0.2, fill: { gradient: { stops: [{ color: c, position: 0 }, { color: "light1", position: 1 }] } } },
-					{ shape: "rect", x: 0.78, y: 0.3, width: 0.17, height: 0.2, fill: { pattern: { preset: "smGrid", foregroundColor: c, backgroundColor: c } } },
+					{ shape: { name: "rectangle", fill: c, stroke: { color: c, width: 3 }, shadow: { color: c } }, x: 0.05, y: 0.3, width: 0.2, height: 0.2, icon: { name: "lucide:users", color: c } },
+					{ shape: { name: "ellipse", fill: { color: c, lighten: 0.3 }, innerShadow: { color: c }, glow: { color: c } }, x: 0.3, y: 0.3, width: 0.2, height: 0.2 },
+					{ shape: { name: "rectangle", fill: { gradient: { stops: [{ color: c, position: 0 }, { color: "light1", position: 1 }] } } }, x: 0.55, y: 0.3, width: 0.2, height: 0.2 },
+					{ shape: { name: "rectangle", fill: { pattern: { preset: "smGrid", foregroundColor: c, backgroundColor: c } } }, x: 0.78, y: 0.3, width: 0.17, height: 0.2 },
 				],
 			},
 		},
 		{
 			covers: ["BlockRule.color", "ChipStyle.fill", "ChipStyle.color"],
-			slide: { title: "Blocks", blocks: [{ shape: "roundRect", text: "Margin held", icon: "lucide:users", rule: { position: "below", color: c } }, { list: [{ text: "Chip", icon: "lucide:users" }], icon: { chip: { shape: "ellipse", fill: c, color: c } } }] },
+			slide: { title: "Blocks", blocks: [{ shape: "roundedRectangle", text: "Margin held", icon: "lucide:users", rule: { position: "below", color: c } }, { list: [{ text: "Chip", icon: "lucide:users" }], icon: { chip: { shape: "ellipse", fill: c, color: c } } }] },
 		},
 		{ covers: ["SurfaceBar.color"], slide: { title: "Bars", design: { surface: "card", card: { bar: { color: c } } }, blocks: [{ text: "A card of the deck" }, { text: "Its own bar", surface: { preset: "card", bar: { edge: "top", color: c } } }] } },
 		{
@@ -146,7 +147,7 @@ async function pptxParts(document) {
 
 test("the deck covers every ColorRef position the schema has", () => {
 	const positions = colorPositions();
-	assert.ok(positions.size >= 39, `the walk found ${positions.size} positions`);
+	assert.ok(positions.size >= 38, `the walk found ${positions.size} positions`);
 	// TextRun.color is an open string (any ColorRef or a name of the scheme), so the walk does not find it; the deck covers it as well.
 	assert.deepEqual([...positions].sort(), deck("negative", { id: "studio" }).covers.filter((position) => position !== "TextRun.color").sort());
 });

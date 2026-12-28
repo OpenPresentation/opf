@@ -8,7 +8,7 @@ import {loadFonts} from '../dist/fonts-node.js';
 const src = 'data:image/png;base64,' + readFileSync(new URL('../../pptx/test/fixtures/images/wide.png', import.meta.url)).toString('base64');
 const fonts = await loadFonts();
 const callouts = [{text: 'Label', x: .1, y: .1, width: .5, height: .2}];
-const gradient = {type: 'gradient', gradient: {stops: [{position: 0, color: '#112233'}, {position: 1, color: '#ccddee'}]}};
+const gradient = {gradient: {angle: 0, stops: [{position: 0, color: '#112233'}, {position: 1, color: '#ccddee'}]}};
 const cases = {
   'no background': {design: {fontScheme: 'roboto'}, slides: [{image: {src, callouts}}]},
   'deck color': {design: {fontScheme: 'roboto', background: '#223344'}, slides: [{image: {src, callouts}}]},

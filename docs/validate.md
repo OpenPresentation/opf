@@ -246,11 +246,11 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/video-trim-order`](#opfvideo-trim-order) | Format | error | structure | A clip's trim stops before it starts. |
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
-| [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
+| [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | A picture or shape option is on a payload that takes none. |
 | [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon look with no icon is on a block that draws no icons. |
 | [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
 | [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
-| [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
+| [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | `hidden` is on a block that is not a shape. |
 | [`opf/shape-adjust-unknown`](#opfshape-adjust-unknown) | Format | warning | structure | An adjust value names a guide the preset does not have. |
 | [`opf/shape-adjust-range`](#opfshape-adjust-range) | Format | warning | structure | An adjust value is outside the range of the preset's handle. |
 | [`opf/surface-ignored`](#opfsurface-ignored) | Format | warning | structure | A surface is written where it cannot be drawn. |
@@ -487,9 +487,9 @@ Default severity: **error**. Cost: structure. A caption is on a payload that can
 
 ### `opf/image-option-unsupported-payload`
 
-Default severity: **error**. Cost: structure. An image option is on a payload that is not an image.
+Default severity: **error**. Cost: structure. A picture or shape option is on a payload that takes none.
 
-**Why.** `fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.
+**Why.** `size` is only valid on an image or shape block, and `shape` makes a block a shape: beside another payload, or on a group, it is a mistake. To cut a picture to an outline, write the outline inside the picture (`image.shape`).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -519,9 +519,9 @@ Default severity: **error**. Cost: structure. An align option is on a block that
 
 ### `opf/shape-option-unsupported-payload`
 
-Default severity: **error**. Cost: structure. A shape option is on a payload that is not a shape block.
+Default severity: **error**. Cost: structure. `hidden` is on a block that is not a shape.
 
-**Why.** `fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.
+**Why.** `hidden` keeps a shape block in the file without drawing it; a text, chart or image block, or a group, has no such switch. Everything else about a shape is written inside `shape`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -529,7 +529,7 @@ Default severity: **error**. Cost: structure. A shape option is on a payload tha
 
 Default severity: **warning**. Cost: structure. An adjust value names a guide the preset does not have.
 
-**Why.** Each preset has its own adjust handles (DrawingML's avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset's default is drawn.
+**Why.** Each preset has its own adjust handles (DrawingML's avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and an outline of your own (`shape.path`) has none. The preset's default is drawn.
 
 **Basis.** ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml
 
@@ -547,7 +547,7 @@ Default severity: **warning**. Cost: structure. An adjust value is outside the r
 
 Default severity: **warning**. Cost: structure. A surface is written where it cannot be drawn.
 
-**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card's corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card's shape, read from the slide, its layout record, the deck or the theme, is not `roundRect`.
+**Why.** The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing. A card's corner `radius` (in `design.card` or on a `preset: "card"` surface) changes nothing where the card's shape, read from the slide, its layout record, the deck or the theme, is not `roundedRectangle`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -563,7 +563,7 @@ Default severity: **warning**. Cost: structure. A hidden shape carries a link.
 
 Default severity: **warning**. Cost: structure. A custom path is written on a grid far larger than the 0 to 1 box.
 
-**Why.** A custom `path` without a `viewBox` is drawn in a 0 to 1 box stretched to the frame. Coordinates from 0 to 100 (or an icon's 0 to 24) put the outline far outside the frame, so it floods the slide or is not seen, with no other sign. Give the path a `viewBox` for its own grid, or write it from 0 to 1.
+**Why.** A custom `shape.path` without a `viewBox` is drawn in a 0 to 1 box stretched to the frame. Coordinates from 0 to 100 (or an icon's 0 to 24) put the outline far outside the frame, so it floods the slide or is not seen, with no other sign. Give the path a `viewBox` for its own grid, or write it from 0 to 1.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

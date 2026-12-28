@@ -1,4 +1,5 @@
 import { NAMED_COLOR_TEXT_CONTRAST, type ColorMap, type ColorVariant, type SchemeNeutrals, applyColorTransform, colorTransform, deckBackgroundIsChosen, deckBackgroundIsFixed, defaultSlideBackground, layoutColorVariant, normalizeColorVariant, normalizeHexColor, resolveColorRef, resolveColorRoles } from './color.js';
+import { backgroundSettings } from './block-settings.js';
 import { imageBackground, type FontFamilies } from './composition.js';
 import { rememberedPicture } from './picture-names.js';
 import type { UnresolvedReferenceDiagnostic } from './catalog-refs.js';
@@ -170,8 +171,7 @@ function backdropOf(definition: unknown, scheme: Rec, text: string, variables: R
 	const canvas = canvasColor ?? defaultSlideBackground(scheme);
 	if (!definition) return { kind: 'solid', color: canvas };
 	if (imageBackground(definition)) return { kind: 'image', opacity: imageBackground(definition)?.opacity ?? 1, base: PAGE };
-	if (typeof definition === 'string') return { kind: 'solid', color: colorFrom(scheme, definition, canvas) };
-	const bg = rec(definition),
+	const bg = rec(backgroundSettings(definition)),
 		opacity = typeof bg.opacity === 'number' ? Math.max(0, Math.min(1, bg.opacity)) : 1;
 	switch (bg.type) {
 		case 'theme':
@@ -182,7 +182,7 @@ function backdropOf(definition: unknown, scheme: Rec, text: string, variables: R
 			const stops = (Array.isArray(rec(bg.gradient).stops) ? rec(bg.gradient).stops : []) as Rec[];
 			return {
 				kind: 'gradient',
-				angle: Number(rec(bg.gradient).angle ?? 0),
+				angle: Number(rec(bg.gradient).angle ?? 90),
 				stops: stops.map((stop, index) => ({
 					color: blend(resolve(stop.color, canvas), PAGE, opacity),
 					position: typeof stop.position === 'number' ? stop.position : index / Math.max(1, stops.length - 1),
@@ -237,8 +237,7 @@ export function decisionColor(definition: unknown, scheme: Rec, variables: Rec =
 	const canvas = defaultSlideBackground(scheme);
 	const reference = (value: unknown) => backgroundColorRef(value, scheme, variables, PAGE);
 	if (imageBackground(definition)) return undefined;
-	if (typeof definition === 'string') return colorFrom(scheme, definition, canvas);
-	const bg = rec(definition);
+	const bg = rec(backgroundSettings(definition));
 	switch (bg.type) {
 		case 'theme':
 			return colorFrom(scheme, bg.slot, canvas);
@@ -250,8 +249,6 @@ export function decisionColor(definition: unknown, scheme: Rec, variables: Rec =
 			return undefined;
 	}
 }
-
-const THEME_SLOTS: ReadonlySet<unknown> = new Set(['light1', 'light2', 'dark1', 'dark2']);
 
 /** The nine grays a picture's pixels are bounded by when nothing is known of them (the ramp `opf/text-on-image` reads). */
 const PICTURE_STEPS = [0, 32, 64, 96, 128, 160, 192, 224, 255];
@@ -282,7 +279,7 @@ export function pictureColors(definition: unknown, scheme: Rec, variables: Rec =
 
 /** #1305: the colors a gradient background shows: its stops in order and the color halfway between each two, over the default slide background by its opacity. */
 function gradientColors(definition: unknown, scheme: Rec, variables: Rec): string[] {
-	const background = rec(definition), stops = rec(background.gradient).stops, base = defaultSlideBackground(scheme);
+	const background = rec(backgroundSettings(definition)), stops = rec(background.gradient).stops, base = defaultSlideBackground(scheme);
 	if (!Array.isArray(stops)) return [];
 	const opacity = typeof background.opacity === 'number' ? background.opacity : 1;
 	const colors = [...stops].sort((a, b) => Number(rec(a).position ?? 0) - Number(rec(b).position ?? 0)).map((stop) => backgroundColorRef(rec(stop).color, scheme, variables, base));
@@ -300,7 +297,7 @@ function gradientColors(definition: unknown, scheme: Rec, variables: Rec): strin
  * lays them over the scheme's default slide background).
  */
 export function pictureTone(definition: unknown, scheme: Rec, variables: Rec = {}, grays?: readonly [number, number]): 'dark' | 'light' | undefined {
-	const picture = imageBackground(definition), gradient = rec(definition).type === 'gradient' ? gradientColors(definition, scheme, variables) : [];
+	const picture = imageBackground(definition), gradient = backgroundSettings(definition)?.type === 'gradient' ? gradientColors(definition, scheme, variables) : [];
 	if (!gradient.length && (!picture || (picture.recolor === undefined && picture.overlay === undefined && picture.opacity === undefined && !grays))) return undefined;
 	const colors = gradient.length ? gradient : pictureColors(definition, scheme, variables, grays);
 	const worst = (text: string) => Math.min(...colors.map((color) => contrastRatio(text, color)));
@@ -322,7 +319,7 @@ export interface ColorChoice {
  * least: the slide's design, the deck's design, then the theme record. At each level, in order:
  *
  * 1. a `variant` wins (a solid or pattern background at the same level still supplies the fill color);
- * 2. a theme-slot background (`"dark1"`, `{ type: "theme", slot }`) is the variant of that slot;
+ * 2. a theme-slot background (`"dark1"`) is the variant of that slot;
  * 3. a picture or gradient background with an `appearance`, or one its colors imply (pictureTone), is the dark1 or light1 variant; without either only a variant of a less specific
  *    level can still apply, and otherwise the default (light) holds, as before;
  * 4. any other background (a solid or pattern color) decides by its luminance, with no variant.
@@ -334,10 +331,9 @@ export function colorChoice(levels: readonly Rec[], scheme: Rec, variables: Rec 
 	let variantOnly = false;
 	let picture: { definition: unknown } | undefined;
 	for (const level of levels) {
-		const definition = level.background;
-		const slot = typeof definition === 'string' ? definition : rec(definition).type === 'theme' ? rec(definition).slot : undefined;
-		const themeSlot = THEME_SLOTS.has(slot) ? (slot as ColorVariant['background']) : undefined;
-		const isPicture = imageBackground(definition) !== undefined || rec(definition).type === 'gradient';
+		const definition = level.background, background = backgroundSettings(definition);
+		const themeSlot = background?.type === 'theme' ? (background.slot as ColorVariant['background']) : undefined;
+		const isPicture = background?.type === 'image' || background?.type === 'gradient';
 		const variant = normalizeColorVariant(level.variant);
 		if (variant) {
 			const fill = definition !== undefined && !variantOnly && !themeSlot && !isPicture ? decisionColor(definition, scheme, variables) : undefined;
@@ -348,7 +344,7 @@ export function colorChoice(levels: readonly Rec[], scheme: Rec, variables: Rec 
 		if (themeSlot) return { variant: { background: themeSlot } };
 		if (isPicture) {
 			// RR-105, #1305: a picture or gradient that names no appearance takes the one its colors imply (pictureTone), when they imply one.
-			const tone = rec(definition).appearance ?? rememberedPicture(typeof definition === 'string' ? definition : rec(definition).src)?.appearance ?? pictureTone(definition, scheme, variables);
+			const tone = rec(background).appearance ?? rememberedPicture(rec(background).src)?.appearance ?? pictureTone(definition, scheme, variables);
 			if (tone === 'dark' || tone === 'light') return { variant: { background: tone === 'dark' ? 'dark1' : 'light1' } };
 			variantOnly = true;
 			picture = { definition };

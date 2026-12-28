@@ -7,7 +7,7 @@
     {
       "id": "title-beside-shape",
       "title": "Preset shapes 49 to 60: notchedRightArrow to leftRightArrowCallout",
-      "blocks": [{ "shape": "rect" }]
+      "blocks": [{ "shape": "rectangle" }]
     }
   ]
 }

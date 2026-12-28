@@ -25,7 +25,7 @@ A list beside a portrait, with the list at the foot of its space.
   "title": "Before the morning bake",
   "composition": { "mode": "row" },
   "blocks": [
-    { "image": { "src": "https://example.com/baker.jpg", "alt": "The baker at the oven" }, "aspectRatio": 0.75 },
+    { "image": { "src": "https://example.com/baker.jpg", "alt": "The baker at the oven", "aspectRatio": 0.75 } },
     { "list": ["Tune the oven", "Bake the test batch"], "anchor": { "y": "bottom" } }
   ]
 }
@@ -157,7 +157,7 @@ New word: **its space**, the room a group gives one block. A block fills its spa
   "title": "Opening hours",
   "composition": { "mode": "row" },
   "blocks": [
-    { "shape": "ellipse", "aspectRatio": 1, "size": { "widthPx": 120 }, "fill": "accent1", "anchor": { "x": "end", "y": "top" } },
+    { "shape": { "name": "ellipse", "aspectRatio": 1, "fill": "accent1" }, "size": { "widthPx": 120 }, "anchor": { "x": "end", "y": "top" } },
     { "text": "Open every day from six until two." }
   ]
 }
@@ -208,7 +208,7 @@ New word: **size**, on pictures and shapes only.
   "title": "A badge beside the text",
   "composition": { "mode": "row" },
   "blocks": [
-    { "shape": "roundRect", "size": { "widthPx": 160, "heightPx": 64 }, "fill": "accent2", "text": "New" },
+    { "shape": { "name": "roundedRectangle", "fill": "accent2" }, "size": { "widthPx": 160, "heightPx": 64 }, "text": "New" },
     { "text": "Sourdough every Saturday from March." }
   ]
 }
@@ -256,7 +256,7 @@ New word: **verticalAlign**. `anchor` moves the box; `verticalAlign` moves the w
   "title": "Words at the foot of a shape",
   "composition": { "mode": "row" },
   "blocks": [
-    { "shape": "rect", "fill": "accent1", "text": "Fresh today", "verticalAlign": "bottom", "align": "center" },
+    { "shape": { "name": "rectangle", "fill": "accent1", "verticalAlign": "bottom" }, "text": "Fresh today", "align": "center" },
     { "text": "The shape keeps its place; its words go to its foot." }
   ]
 }

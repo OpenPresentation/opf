@@ -25,7 +25,7 @@ const app = await startStudioPage();
 const { page, errors } = app;
 const ev = (fn, arg) => page.evaluate(fn, arg);
 page.setDefaultTimeout(8000);
-const deck = { name: "Pictures", language: "en-US", design: { theme: "studio", fontScheme: "roboto" }, slides: [{ id: "one", title: "Our work", blocks: [{ text: "What we make" }] }, { id: "two", title: "One picture", blocks: [{ image: { src: uri("gray"), alt: "Old", title: "Old" }, fit: "cover", caption: "Kept" }, { text: "Beside it" }] }] };
+const deck = { name: "Pictures", language: "en-US", design: { theme: "studio", fontScheme: "roboto" }, slides: [{ id: "one", title: "Our work", blocks: [{ text: "What we make" }] }, { id: "two", title: "One picture", blocks: [{ image: { src: uri("gray"), alt: "Old", title: "Old", fit: "cover" }, caption: "Kept" }, { text: "Beside it" }] }] };
 const names = ["Forest", "Lake", "Desert", "Harbor", "City", "Field", "Snow"], colors = ["#2f6b4f", "#4a7fa5", "#c99a5b", "#33506b", "#8a8f98", "#9db36a", "#dfe7ec"];
 try {
   const mount = (upload) => ev(async ({ deck, pictures, upload }) => {
@@ -92,7 +92,7 @@ try {
   await panel.getByText("new.svg is ready.").waitFor();
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.ed.session.presentation.slides[1].blocks[0].image.alt === "From the app");
-  assert.deepEqual((await plain()).slides[1].blocks[0], { image: { src: uri(colors[0]), alt: "From the app" }, fit: "cover", caption: "Kept" });
+  assert.deepEqual((await plain()).slides[1].blocks[0], { image: { src: uri(colors[0]), alt: "From the app", fit: "cover" }, caption: "Kept" });
   assert.equal((await ev(() => window.stored))[0], "new.svg");
 
   // On a phone's width the finder is the bottom sheet, and it goes with the choice.
@@ -115,7 +115,7 @@ try {
   await panel.getByText("new.svg is ready.").waitFor();
   await panel.getByRole("button", { name: "Use picture" }).click();
   await page.waitForFunction(() => window.ed.session.presentation.assets?.new);
-  assert.deepEqual((await read()).slides[1].blocks[0].image, { src: "asset:new" });
+  assert.deepEqual((await read()).slides[1].blocks[0].image, { src: "asset:new", fit: "cover" });
   await ev(() => window.ed.session.undo());
   assert.deepEqual(await plain(), deck);
   assert.deepEqual(errors, []);

@@ -15,7 +15,7 @@ const compose = (slide) => composeSlide(slide, { width: 1280, height: 720 });
 const item = (composed, path) => composed.items.find((entry) => entry.path === path);
 const near = (actual, expected, label, tolerance = 0.6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: ${actual} is not ${expected}`);
 const deck = (slides) => ({ name: 'Sizes', language: 'en-US', slides });
-const portrait = (extra = {}) => ({ image: { src: png, alt: 'A portrait of the team lead' }, shape: 'ellipse', ...extra });
+const portrait = (extra = {}) => ({ image: { src: png, alt: 'A portrait of the team lead', shape: 'ellipse' }, ...extra });
 const bio = { text: 'Ada Park leads the field team and plans every route.' };
 
 describe('FR-21: the key and its reading', () => {
@@ -100,11 +100,11 @@ describe('FR-21: composition', () => {
 		const oval = shapeOf({ shape: 'ellipse', size: { widthPx: 300, heightPx: 120 } });
 		near(oval.width, 300, 'oval width');
 		near(oval.height, 120, 'oval height');
-		const rect = shapeOf({ shape: 'rect', size: { widthPx: 320, heightPx: 180 } });
+		const rect = shapeOf({ shape: 'rectangle', size: { widthPx: 320, heightPx: 180 } });
 		near(rect.width, 320, 'rectangle width');
 		near(rect.height, 180, 'rectangle height');
 		// The block's own aspectRatio still wins inside the box.
-		const square = shapeOf({ shape: 'ellipse', aspectRatio: 1, size: { widthPx: 300, heightPx: 120 } });
+		const square = shapeOf({ shape: { name: 'ellipse', aspectRatio: 1 }, size: { widthPx: 300, heightPx: 120 } });
 		near(square.width, 120, 'aspectRatio width');
 		near(square.height, 120, 'aspectRatio height');
 	});
@@ -116,7 +116,7 @@ describe('FR-21: composition', () => {
 		assert.equal(picture.image.shape.preset, 'ellipse');
 	});
 	test('without a region anchor a sized block sits at the top of its cell, centered across, whatever its size gives', () => {
-		const top = compose({ title: 'The app', blocks: [{ image: { src: png, alt: 'The app' }, fit: 'contain', aspectRatio: 16 / 9, size: { width: 0.5 } }, { text: 'Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range.' }] });
+		const top = compose({ title: 'The app', blocks: [{ image: { src: png, alt: 'The app', fit: 'contain', aspectRatio: 16 / 9 }, size: { width: 0.5 } }, { text: 'Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range.' }] });
 		const picture = item(top, 'slides.0.blocks.0.image');
 		near(picture.image.box.y, picture.box.y, 'the top of its cell', 1);
 		near(picture.image.box.x + picture.image.box.width / 2, picture.box.x + picture.box.width / 2, 'the center of its cell', 1);
@@ -129,7 +129,7 @@ describe('FR-21: composition', () => {
 		// A layout record of a media region beside a text region; only the media region's anchor changes between the cases.
 		const record = (anchor) => ({ id: 'media-beside', name: 'Media beside text', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? { anchor: { y: anchor } } : {}) }, { name: 'body', accepts: ['text'], max: 1 }] }] });
 		const words = { text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening, and the season report compares each site with the year before.' };
-		const picture = { image: { src: png, alt: 'Survey site' }, aspectRatio: 1.5 };
+		const picture = { image: { src: png, alt: 'Survey site', aspectRatio: 1.5 } };
 		const composeIn = (anchor, block, options = {}) => composeSlide({ title: 'Survey site', blocks: [block, words] }, { width: 1280, height: 720, layout: record(anchor), ...options });
 		const media = (composed) => composed.regions.find((region) => region.name === 'media').box;
 		const cases = { top: (cell, box) => box.y - cell.y, middle: (cell, box) => box.y + box.height / 2 - (cell.y + cell.height / 2), bottom: (cell, box) => box.y + box.height - (cell.y + cell.height) };
@@ -170,7 +170,7 @@ describe('FR-21: composition', () => {
 	});
 	test("a one-sided size on a picture of unknown proportions keeps the cell's height, with its caption at the cell's foot", () => {
 		// A file core cannot read (not a data: URL) and no aspectRatio: the frame is 150 px wide and as tall as the cell.
-		const slide = (extra) => ({ title: 'The app', blocks: [{ image: { src: 'https://example.com/app.png', alt: 'The app' }, fit: 'contain', size: { widthPx: 150 }, caption: 'The site list', ...extra }, { text: 'Surveyors log each count on a phone.' }] });
+		const slide = (extra) => ({ title: 'The app', blocks: [{ image: { src: 'https://example.com/app.png', alt: 'The app', fit: 'contain' }, size: { widthPx: 150 }, caption: 'The site list', ...extra }, { text: 'Surveyors log each count on a phone.' }] });
 		const strip = item(compose(slide({})), 'slides.0.blocks.0.image');
 		near(strip.image.box.width, 150, 'width');
 		assert.ok(strip.image.box.height > 300, `a strip ${strip.image.box.height} px tall`);
@@ -181,7 +181,7 @@ describe('FR-21: composition', () => {
 		assert.ok(known.caption.box.y < known.image.box.y + 100 + 30, `caption at ${known.caption.box.y}`);
 	});
 	test('a pixel size larger than the cell is drawn at the cell and reported, without refusing a strict slide', () => {
-		const slide = { title: 'Big', composition: { overflow: 'error' }, blocks: [{ shape: 'rect', size: { widthPx: 1200 } }, { text: 'Beside' }] };
+		const slide = { title: 'Big', composition: { overflow: 'error' }, blocks: [{ shape: 'rectangle', size: { widthPx: 1200 } }, { text: 'Beside' }] };
 		const composed = compose(slide);
 		const shape = item(composed, 'slides.0.blocks.0.shape');
 		assert.ok(shape.shape.box.width <= composed.contentBox.width + 0.5);
@@ -221,7 +221,7 @@ describe('FR-21: composition', () => {
 });
 
 describe('FR-21 (Q5): a pixel width narrows its track in every row and grid column', () => {
-	const beacon = { shape: 'roundRect', size: { widthPx: 200 }, text: 'Open' };
+	const beacon = { shape: 'roundedRectangle', size: { widthPx: 200 }, text: 'Open' };
 	const tide = { text: 'High water reaches the north quay twice a day; the crew moves the boats an hour before it.' };
 	const boxOf = (entry) => entry.image?.box ?? entry.shape?.box ?? entry.box;
 	test('a row (mode row) of a 200 px shape beside text: the shape claims 200 px and the text takes the rest', () => {
@@ -240,7 +240,7 @@ describe('FR-21 (Q5): a pixel width narrows its track in every row and grid colu
 		near(shape.x + shape.width, body.x + body.width, 'right edge', 1);
 	});
 	test('a 2-column grid whose first column holds 300 px pictures: that column is 300 px wide and the text column takes the rest', () => {
-		const picture = (alt) => ({ image: { src: png, alt }, aspectRatio: 1.5, size: { widthPx: 300 } });
+		const picture = (alt) => ({ image: { src: png, alt, aspectRatio: 1.5 }, size: { widthPx: 300 } });
 		const composed = compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture('The north quay at low water'), tide, picture('The boat shed in the rain'), { text: 'The shed holds four boats over the winter.' }] });
 		const body = composed.contentBox;
 		for (const [image, text] of [[0, 1], [2, 3]]) {
@@ -254,7 +254,7 @@ describe('FR-21 (Q5): a pixel width narrows its track in every row and grid colu
 	// A 3:2 picture file, so a picture shown whole fills its 3:2 frame and its caption is as wide as the frame.
 	const wide = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGOIqpgGQQxwFgBTDAhxh1IBrwAAAABJRU5ErkJggg==';
 	const harbor = (extra = {}, composition = {}) => {
-		const picture = (alt) => ({ image: { src: wide, alt }, aspectRatio: 1.5, size: { widthPx: 300 }, ...extra });
+		const picture = (alt) => ({ image: { src: wide, alt, aspectRatio: 1.5 }, size: { widthPx: 300 }, ...extra });
 		return compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2, ...composition }, blocks: [picture('The north quay'), tide, picture('The boat shed'), { text: 'The shed holds four boats.' }, picture('The slipway'), { text: 'The slip opens in April.' }] });
 	};
 	const columnsOf = (composed) => composed.flows.find((flow) => flow.path === 'slides.0').columns;
@@ -302,7 +302,7 @@ describe('FR-21 (Q5): a pixel width narrows its track in every row and grid colu
 		}
 	});
 	test('a grid of 300 px pictures with no caption still narrows to 300', () => {
-		const picture = (alt) => ({ image: { src: wide, alt }, aspectRatio: 1.5, size: { widthPx: 300 } });
+		const picture = (alt) => ({ image: { src: wide, alt, aspectRatio: 1.5 }, size: { widthPx: 300 } });
 		const composed = compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture('The north quay'), tide, picture('The boat shed'), { text: 'The shed holds four boats.' }] });
 		near(columnsOf(composed)[0].size, 300, 'the picture column');
 		near(item(composed, 'slides.0.blocks.0.image').box.width, 300, 'the picture');
@@ -335,8 +335,8 @@ describe('FR-21: validation', () => {
 	test('a size on an image or shape block is valid', () => {
 		assert.deepEqual(errors(portrait({ size: { widthPx: 150 } })), []);
 		assert.deepEqual(errors({ shape: 'rightArrow', size: { width: 0.6 }, text: 'Go' }), []);
-		assert.deepEqual(errors({ path: 'M0 0 L1 0 L1 1 Z', size: { heightPx: 80 } }), []);
-		assert.deepEqual(errors({ shape: 'rect', size: { widthPx: 320, heightPx: 180 } }), []);
+		assert.deepEqual(errors({ shape: { path: 'M0 0 L1 0 L1 1 Z' }, size: { heightPx: 80 } }), []);
+		assert.deepEqual(errors({ shape: 'rectangle', size: { widthPx: 320, heightPx: 180 } }), []);
 	});
 	test('a size on a text block is an option of image and shape blocks on the wrong payload', () => {
 		const found = errors({ text: 'Body', size: { widthPx: 150 } });
@@ -350,12 +350,12 @@ describe('FR-21: validation', () => {
 		assert.ok(errors(portrait({ size: {} })).some((finding) => finding.path.startsWith('/slides/0/blocks/0/size')));
 	});
 	test('a placed picture takes no size', () => {
-		const found = errors({ image: { src: png, alt: 'Field' }, placement: { edge: 'start' }, size: { widthPx: 150 } });
+		const found = errors({ image: { src: png, alt: 'Field', placement: { edge: 'start' } }, size: { widthPx: 150 } });
 		assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/size']]);
 		assert.match(found[0].message, /band/);
 	});
 	test("a person's portrait takes no size", () => {
-		const found = errors({ blocks: [{ image: { src: png, alt: 'Ada Park' }, portrait: 'top', size: { widthPx: 150 } }, { text: 'Ada Park' }] });
+		const found = errors({ blocks: [{ image: { src: png, alt: 'Ada Park', portrait: 'top' }, size: { widthPx: 150 } }, { text: 'Ada Park' }] });
 		assert.deepEqual(found.map((finding) => [finding.ruleId, finding.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/blocks/0/size']]);
 		assert.match(found[0].message, /portrait/);
 	});

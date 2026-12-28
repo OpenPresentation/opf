@@ -12,7 +12,7 @@ import { check, errorsOf } from './support/validation.mjs';
 const photo = 'data:image/png;base64,iVBORw0KGgo=';
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-5, `${label}: ${actual} vs ${expected}`);
 const imageOf = (geometry) => geometry.items.find((item) => item.field === 'image');
-const compose = (block, options = {}, slide = {}) => composeSlide({ title: 'Heading', blocks: [{ type: 'image', image: photo, ...block }], ...slide }, options);
+const compose = (picture, options = {}, slide = {}) => composeSlide({ title: 'Heading', blocks: [{ type: 'image', image: { src: photo, ...picture } }], ...slide }, options);
 const deck = (slides, design) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Images', ...(design ? { design } : {}), slides });
 
 test('every image item carries its picture geometry; an untreated block draws in its cell', () => {
@@ -26,9 +26,10 @@ test('every image item carries its picture geometry; an untreated block draws in
   // Slide.image is shorthand for one image block, and region payloads carry the same geometry.
   assert.equal(imageOf(composeSlide({ title: 'Heading', image: photo })).image.fit, 'contain');
   assert.equal(imageOf(compose({}, { layout: { name: 'Plain', direction: 'column', regions: [{ name: 'title' }, { name: 'body', accepts: ['image'], role: 'primary', max: 1 }] } })).image.fit, 'cover', 'a layout keeps the engine default');
-  assert.ok(imageOf(composeSlide({ title: 'Heading', blocks: [{ region: 'start', image: photo, shape: 'ellipse' }, { region: 'end', text: 'Body' }] })).image.shape.preset === 'ellipse');
-  // The payload reports the block's own options for editors.
-  assert.deepEqual(imageOf(compose({ fit: 'contain', shape: 'roundRect' })).payload, { type: 'image', image: photo, fit: 'contain', shape: 'roundRect' });
+  assert.ok(imageOf(composeSlide({ title: 'Heading', blocks: [{ region: 'start', image: { src: photo, shape: 'ellipse' } }, { region: 'end', text: 'Body' }] })).image.shape.preset === 'ellipse');
+  // The payload holds every setting of the block beside its image, with the shape as its DrawingML preset.
+  const { payload } = imageOf(compose({ fit: 'contain', shape: 'roundedRectangle' }));
+  assert.deepEqual([payload.type, payload.fit, payload.shape], ['image', 'contain', 'roundRect']);
 });
 
 // The one order (decisions.md, Title keys, row "The design": slide, layout record, deck, theme): a layout record's imageFit beats the deck's.
@@ -79,12 +80,12 @@ test('shape outlines follow the DrawingML preset formulas: the four built-in mas
 });
 
 test('border, opacity, recolor and overlay are normalized for both engines', () => {
-  const image = imageOf(compose({ shape: 'roundRect', adjust: { adj: 0.1 }, stroke: { color: 'dark1', width: 12 }, opacity: 0.4,
+  const image = imageOf(compose({ shape: { name: 'roundedRectangle', adjust: { adj: 0.1 } }, stroke: { color: 'dark1', width: 12 }, opacity: 0.4,
     recolor: { dark: 'accent1', light: '#FFFFFF' }, overlay: { color: '#000000', opacity: 0.55 } }, { width: 1920, height: 1080 })).image;
   assert.deepEqual(image.stroke, { color: 'dark1', width: 18, dash: 'solid', cap: 'flat', join: 'miter', miterLimit: 8, compound: 'single', align: 'center' });
   assert.equal(image.opacity, 0.4);
   assert.deepEqual(image.recolor, { type: 'duotone', dark: 'accent1', light: '#FFFFFF' });
-  assert.deepEqual(image.overlay, { path: 'slides.0.blocks.0.overlay', color: '#000000', opacity: 0.55, box: image.box, shape: image.shape });
+  assert.deepEqual(image.overlay, { path: 'slides.0.blocks.0.image.overlay', color: '#000000', box: image.box, shape: image.shape, opacity: 0.55 });
   assert.deepEqual(imageOf(compose({ recolor: 'grayscale' })).image.recolor, { type: 'grayscale' });
   assert.equal(imageOf(compose({ opacity: 1, stroke: { color: 'dark1', width: 0 } })).image.opacity, undefined);
   assert.equal(imageOf(compose({ stroke: { color: 'dark1', width: 0 } })).image.stroke, undefined);
@@ -96,24 +97,35 @@ test('border, opacity, recolor and overlay are normalized for both engines', () 
 });
 
 test('edge overlays on masked frames are reported, not drawn, and never fail strict layout', () => {
-  const result = composeSlide({ title: 'Heading', composition: { overflow: 'error' }, blocks: [{ image: photo, shape: 'ellipse', overlay: { color: '#000000', opacity: 0.5, edge: 'bottom' } }] });
+  const result = composeSlide({ title: 'Heading', composition: { overflow: 'error' }, blocks: [{ image: { src: photo, shape: 'ellipse', overlay: { color: '#000000', opacity: 0.5, edge: 'bottom' } } }] });
   assert.equal(imageOf(result).image.overlay, undefined);
-  assert.deepEqual(result.diagnostics.map((d) => [d.code, d.path]), [['unsupported-image-treatment', 'slides.0.blocks.0.overlay.edge']]);
+  assert.deepEqual(result.diagnostics.map((d) => [d.code, d.path]), [['unsupported-image-treatment', 'slides.0.blocks.0.image.overlay.edge']]);
 });
 
 test('the treatment vocabulary validates on image payloads and is refused elsewhere', () => {
-  const block = { type: 'image', image: photo, fit: 'contain', focus: { x: 0.2, y: 0.8 }, aspectRatio: 0.5, shape: 'roundRect', adjust: { adj: 0.12 }, stroke: { color: 'dark1', width: 12 }, opacity: 0.8,
-    recolor: { dark: 'accent1', light: 'light1' }, overlay: { color: 'text', opacity: 0.2, edge: 'bottom', size: 0.3 }, placement: { edge: 'end', size: 0.4, inset: true } };
+  const block = { type: 'image', image: {
+    src: photo,
+    shape: { name: 'roundedRectangle', adjust: { adj: 0.12 } },
+    fit: 'contain',
+    focus: { x: 0.2, y: 0.8 },
+    aspectRatio: 0.5,
+    stroke: { color: 'dark1', width: 12 },
+    opacity: 0.8,
+    recolor: { dark: 'accent1', light: 'light1' },
+    overlay: { color: 'text', opacity: 0.2, edge: 'bottom', size: 0.3 },
+    placement: { edge: 'end', size: 0.4, inset: 57.6 }
+  } };
   assert.equal(check(deck([{ title: 'Heading', blocks: [block] }])).valid, true);
   for (const invalid of [{ blur: 8 }, { shadow: true }, { shape: 'star' }, { recolor: 'sepia' }, { fit: 'tile' }, { fit: 'crop' }, { opacity: 2 }, { stroke: { color: 'dark1', width: 70 } }, { border: { color: 'dark1', width: 2 } }, { cornerRadius: 0.1 }, { placement: { edge: 'middle' } }, { placement: { edge: 'start', size: 0.95 } }])
-    assert.equal(check(deck([{ title: 'Heading', blocks: [{ image: photo, ...invalid }] }])).valid, false, JSON.stringify(invalid));
+    assert.equal(check(deck([{ title: 'Heading', blocks: [{ image: { src: photo, ...invalid } }] }])).valid, false, JSON.stringify(invalid));
   // Image options on a text block or a group: opf/image-option-unsupported-payload at the option.
   const text = check(deck([{ title: 'Heading', blocks: [{ text: 'Body', fit: 'cover' }] }]));
-  assert.deepEqual(errorsOf(text).map((f) => [f.ruleId, f.path]), [['opf/image-option-unsupported-payload', '/slides/0/blocks/0/fit']]);
+  assert.deepEqual(errorsOf(text).map((f) => [f.ruleId, f.path]), [['opf/schema', '/slides/0/blocks/0/fit']]);
   const group = check(deck([{ title: 'Heading', blocks: [{ blocks: [{ image: photo }], shape: 'ellipse' }] }]));
   assert.deepEqual(errorsOf(group).map((f) => [f.ruleId, f.path]), [['opf/image-option-unsupported-payload', '/slides/0/blocks/0/shape']]);
-  // The root of a slide has no treatment keys: use a block.
-  assert.equal(check(deck([{ title: 'Heading', image: photo, shape: 'ellipse' }])).valid, false);
+  // The root of a slide takes the same settings, but for the two that place a block (placement, portrait).
+  assert.equal(check(deck([{ title: 'Heading', image: { src: photo, shape: 'ellipse', fit: 'cover' } }])).valid, true);
+  assert.equal(check(deck([{ title: 'Heading', image: { src: photo, placement: { edge: 'start' } } }])).valid, false);
 });
 
 // The 15 pptx.gallery image treatments (docs/fixtures/image-treatments.opf.json) against core 0.14's frozen picture goldens.

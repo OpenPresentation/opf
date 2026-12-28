@@ -16,8 +16,8 @@ const wide = await picture(600, 250), tall = await picture(300, 520);
 const uri = (bytes) => `data:image/png;base64,${bytes.toString("base64")}`;
 const deck = (wideSrc, tallSrc) => ({ name: "Pictures", slides: [
 	{ id: "card", title: "A card hugs its picture", blocks: [{ image: { src: wideSrc, alt: "Wide" }, size: { width: 0.4 }, surface: { preset: "card" } }] },
-	{ id: "whole", title: "A whole picture beside text", blocks: [{ text: "The site opened in May. The rest follow by the end of the year." }, { image: { src: tallSrc, alt: "Tall" }, fit: "contain" }] },
-	{ id: "line", title: "The line is on the picture", blocks: [{ list: ["One", "Two"] }, { image: { src: wideSrc, alt: "Wide" }, fit: "contain", stroke: { width: 4 } }] },
+	{ id: "whole", title: "A whole picture beside text", blocks: [{ text: "The site opened in May. The rest follow by the end of the year." }, { image: { src: tallSrc, alt: "Tall", fit: "contain" } }] },
+	{ id: "line", title: "The line is on the picture", blocks: [{ list: ["One", "Two"] }, { image: { src: wideSrc, alt: "Wide", fit: "contain", stroke: { width: 4 } } }] },
 ] });
 const folder = await mkdtemp(path.join(tmpdir(), "opf-sizes-"));
 await writeFile(path.join(folder, "wide.png"), wide);

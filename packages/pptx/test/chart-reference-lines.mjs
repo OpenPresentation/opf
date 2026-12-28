@@ -628,9 +628,9 @@ test('actual legacy band rectangle retains its native fill and frame as a visibl
     ),
   );
   const out = await imported(zipSync(copy)),
-    shape = out.document.slides[0].shapes.find((s) => s.fill === '#123456');
+    shape = out.document.slides[0].shapes.find((s) => s.shape?.fill === '#123456');
   assert.ok(shape);
-  assert.equal(shape.shape, 'rect');
+  assert.equal(shape.shape.name, 'rectangle');
   assert.equal(shape.width, 0.078125);
   assert.equal(shape.height, 0.069444);
   assert.ok(out.diagnostics.some((d) => d.code === 'legacy-chart-reference-overlay'));

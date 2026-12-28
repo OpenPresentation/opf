@@ -22,10 +22,10 @@
     "schema-engine-ajv": 185317,
     "schema-engine-precompiled": 314791,
     "schemas": 139820,
-    "shape-catalog": 3784,
-    "shape-engine-eager": 39068,
+    "shape-catalog": 4843,
+    "shape-engine-eager": 40312,
     "shape-engine-lazy": 156,
-    "shape-geometry": 36545,
+    "shape-geometry": 37781,
     "slidev": 816489,
     "source": 297765,
     "spec-files": 625,
@@ -132,20 +132,20 @@
       "gzip": 135747
     },
     "shape-catalog": {
-      "minified": 12018,
-      "gzip": 3673
+      "minified": 16033,
+      "gzip": 4701
     },
     "shape-engine-eager": {
-      "minified": 204713,
-      "gzip": 37930
+      "minified": 208511,
+      "gzip": 39137
     },
     "shape-engine-lazy": {
       "minified": 166,
       "gzip": 151
     },
     "shape-geometry": {
-      "minified": 199657,
-      "gzip": 35480
+      "minified": 203455,
+      "gzip": 36680
     },
     "slidev": {
       "minified": 2401119,

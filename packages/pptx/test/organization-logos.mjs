@@ -31,7 +31,7 @@ const flatPng = (width, height) => {
   const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, 0x33)]);
   return uri(Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(Array.from({length: height}, () => row)))), chunk('IEND', Buffer.alloc(0))]));
 };
-const light = {type: 'solid', color: '#FFFFFF'}, dark = {type: 'solid', color: '#0B1220'};
+const light = '#FFFFFF', dark = '#0B1220';
 const FIXED = {seed: 1, timestamp: '2026-01-01T00:00:00Z'};
 
 const decoder = new TextDecoder(), encoder = new TextEncoder();

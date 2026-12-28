@@ -13,7 +13,7 @@ import { presentationFamilies, presentationFaces } from '../dist/lazy-fonts.js';
 
 const png = async (r, g, b, width = 160, height = 40) => `data:image/png;base64,${(await sharp({ create: { width, height, channels: 3, background: { r, g, b } } }).png().toBuffer()).toString('base64')}`;
 const wide = await png(200, 30, 30, 160, 40), tall = await png(30, 30, 200, 40, 160);
-const darkBackground = { type: 'solid', color: '#0B1220' }, lightBackground = { type: 'solid', color: '#FFFFFF' };
+const darkBackground = '#0B1220', lightBackground = '#FFFFFF';
 const attr = (element, name) => element.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 const images = svg => [...svg.matchAll(/<image\b[^>]*>/g)].map(match => match[0]);
 const logos = svg => images(svg).filter(image => attr(image, 'data-opf-generated') === 'true');

@@ -51,7 +51,7 @@ describe('the colour-blind rule follows the deck colour scheme', () => {
 	const chart = (colorScheme, series = 2) => ({
 		name: 'Palette',
 		language: 'en-US',
-		design: { background: { type: 'solid', color: '#FFFFFF' }, ...(colorScheme ? { colorScheme } : {}) },
+		design: { background: '#FFFFFF', ...(colorScheme ? { colorScheme } : {}) },
 		slides: [{ title: 'T', chart: { type: 'line', data: { columns: ['Quarter', ...Array.from({ length: series }, (_, i) => `S${i + 1}`)], rows: [['Q1', ...Array.from({ length: series }, (_, i) => i + 1)]] } } }],
 	});
 	const findings = (document, options = {}) => validate(document, { only: ['chart-color-only'], ...options }).findings;

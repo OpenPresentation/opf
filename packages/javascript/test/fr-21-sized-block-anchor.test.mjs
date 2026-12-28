@@ -13,7 +13,7 @@ const item = (composed, path) => composed.items.find((entry) => entry.path === p
 const boxOf = (entry) => entry.image?.box ?? entry.shape?.box ?? entry.box;
 const middle = (entry) => { const box = boxOf(entry); return box.y + box.height / 2; };
 const near = (actual, expected, label, tolerance = 1) => assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: ${actual} is not ${expected}`);
-const picture = (extra = {}) => ({ image: { src: png, alt: 'Brown hills under a pink sky' }, shape: 'ellipse', size: { widthPx: 200 }, ...extra });
+const picture = (extra = {}) => ({ image: { src: png, alt: 'Brown hills under a pink sky', shape: 'ellipse' }, size: { widthPx: 200 }, ...extra });
 const words = { text: 'Eight counting points on the boardwalk, counted on foot by two people.' };
 const badge = (extra = {}) => ({ shape: 'star5', size: { widthPx: 140 }, text: '42', ...extra });
 const paragraph = { text: "Forty-two sites passed the season's audit, eight more than last year. Each one has a full set of spring and autumn counts." };
@@ -96,7 +96,7 @@ describe('a sized block\'s own anchor still wins', () => {
 });
 
 describe('with no anchor anywhere, a sized block stacked with start-aligned text takes that text\'s start edge (Q3)', () => {
-	const mark = { shape: 'ellipse', size: { widthPx: 120 }, fill: 'accent1' };
+	const mark = { shape: { name: 'ellipse', fill: 'accent1' }, size: { widthPx: 120 } };
 	const log = { text: 'The ferry crew writes down every crossing, the weather and the number of passengers.' };
 	const shapeBox = (composed, path = 'slides.0.blocks.0.shape') => boxOf(item(composed, path));
 	test('a column of a sized mark over a start-aligned paragraph and a list: the mark starts at the text\'s left edge', () => {

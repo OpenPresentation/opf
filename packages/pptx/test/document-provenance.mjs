@@ -33,12 +33,12 @@ const source = {
   narrative: 'problem-solution', takeaway: ['Ship it'], duration: 20, keywords: ['gallery:test'],
   variables: {risk: '#C0392B'},
   assets: {'acme-logo': {src: logo, alt: 'Acme logo'}, unrelated: 'https://example.com/unused.png'},
-  design: {theme: 'studio', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: {type: 'solid', color: '#FAFAFA'},
+  design: {theme: 'studio', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: '#FAFAFA',
     align: 'center'},
   catalogs: {custom: {layouts: {'hero-title': layoutRecord, 'never-used': unused}}},
   slides: [
     {id: 'intro', beat: 'problem', layout: 'hero-title', title: 'Hello', subtitle: 'World', design: {title: { align: 'center' }, surface: 'none'}},
-    {id: 'body', layout: 'cover', title: 'Second', subtitle: 'Slide', design: {background: {type: 'solid', color: '#102030'}}},
+    {id: 'body', layout: 'cover', title: 'Second', subtitle: 'Slide', design: {background: '#102030'}},
     {layout: 'cover', title: 'Third', subtitle: 'Inherits'}
   ]
 };
@@ -96,7 +96,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.deepEqual(deck.assets, source.assets, 'Unreferenced assets return as authored.');
   assert.deepEqual(deck.catalogs, source.catalogs, 'Native layout tags retain all reachable custom layouts');
   assert.deepEqual(deck.slides.map(slide => [slide.id, slide.beat, slide.layout]), [['intro', 'problem', 'hero-title'], ['body', undefined, 'cover'], [undefined, undefined, 'cover']]);
-  assert.deepEqual(deck.slides.map(slide => slide.design), [{title: { align: 'center' }, surface: 'none'}, {background: {type: 'solid', color: '#102030'}}, undefined],
+  assert.deepEqual(deck.slides.map(slide => slide.design), [{title: { align: 'center' }, surface: 'none'}, {background: '#102030'}, undefined],
     'Inherited backgrounds are not repeated as slide overrides; local ones return as authored.');
   // The reimported document exports again and keeps its references.
   const again = await read(await toPptx(deck));
@@ -180,12 +180,12 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const recolor = (entries, index) => text(entries, `ppt/slides/slide${index}.xml`, xml => xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/, '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>'));
   const one = await read(modify(exported, entries => recolor(entries, 1)));
   assert.deepEqual(one.deck.design.background, source.design.background);
-  assert.deepEqual(one.deck.slides[0].design.background, {type: 'solid', color: '#FF0000'});
+  assert.deepEqual(one.deck.slides[0].design.background, '#FF0000');
   assert.equal(one.deck.slides[2].design, undefined);
   assert.deepEqual(one.provenance.map(issue => [issue.code, issue.path]), [['design-reference-changed', 'slides.0.design.background']]);
   const all = await read(modify(exported, entries => { recolor(entries, 1); recolor(entries, 3); recolor(entries, 2); }));
   assert.equal(all.deck.design.background, undefined);
-  assert.deepEqual(all.deck.slides.map(slide => slide.design?.background?.color), ['#FF0000', '#FF0000', '#FF0000']);
+  assert.deepEqual(all.deck.slides.map(slide => slide.design?.background), ['#FF0000', '#FF0000', '#FF0000']);
   assert.deepEqual(all.provenance.map(issue => [issue.code, issue.path]), [['design-reference-changed', 'slides.1.design.background'], ['design-reference-changed', 'design.background']]);
 }
 
@@ -297,7 +297,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
 // Asset-backed backgrounds: the tag references the exported media part instead
 // of copying the bytes, and the restored asset re-exports the same picture.
 {
-  const deck = {name: 'Asset background', assets: {bg: {src: pngUri, alt: 'Backdrop'}}, design: {fontScheme: 'arial', background: {type: 'image', src: 'asset:bg'}},
+  const deck = {name: 'Asset background', assets: {bg: {src: pngUri, alt: 'Backdrop'}}, design: {fontScheme: 'arial', background: 'asset:bg'},
     slides: [{layout: 'cover', title: 'One', subtitle: 'Two'}, {layout: 'cover', title: 'Three', subtitle: 'Four'}]};
   const bytes = await toPptx(deck);
   const entries = unzipSync(bytes);
@@ -324,7 +324,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.deepEqual(broken.provenance.map(issue => [issue.code, issue.path]), [['unresolved-asset-reference', 'design.background']]);
   assert.equal(broken.deck.design.background, undefined);
   assert.equal(broken.deck.assets, undefined);
-  assert.equal(broken.deck.slides[0].design.background.type, 'image', 'The observed native picture stays.');
+  assert.match(broken.deck.slides[0].design.background, /^data:image\//, 'The observed native picture stays.');
   assert.match(dec.decode(unzipSync(await toPptx(broken.deck))['ppt/slides/slide1.xml']), /<p:bg><p:bgPr><a:blipFill/, 'Re-export is not a white slide.');
   // An embedded source that is not an exported media part (an undrawn logo) is
   // stored inline while its field stays under the per-field limit (spec-gap P1).
@@ -385,7 +385,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const slide = tagValue(dec.decode(refs['ppt/tags/opfSlide1.xml']));
   assert.deepEqual({id: slide.id, beat: slide.beat, layout: slide.layout}, {id: undefined, beat: 'problem', layout: 'hero-title'});
   for (const secret of ['Alice', 'Acme', 'Ship it', 'Series B']) assert.ok(!JSON.stringify([document, slide]).includes(secret), secret);
-  const imageOnly = unzipSync(await toPptx({slides: [{title: 'One', layout: 'cover', design: {background: {type: 'image', src: pngUri}}}]}, {provenance: 'references-only'}));
+  const imageOnly = unzipSync(await toPptx({slides: [{title: 'One', layout: 'cover', design: {background: pngUri}}]}, {provenance: 'references-only'}));
   assert.equal(tagValue(dec.decode(imageOnly['ppt/tags/opfSlide1.xml'])).design, undefined, 'references-only stores no image sources');
   await assert.rejects(toPptx(structuredClone(source), {provenance: 'everything'}), {code: 'invalid-provenance-option'});
 }

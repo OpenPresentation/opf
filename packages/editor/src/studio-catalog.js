@@ -30,7 +30,7 @@ export function proseObjects(deck, index, kind) {
     if (!node || typeof node !== "object") return;
     for (const key of ["text", "list", "bullets"]) {
       const family = key === "text" ? "text" : "list";
-      if ((kind && kind !== family) || node[key] == null || node.shape != null || node.path != null) continue;
+      if ((kind && kind !== family) || node[key] == null || node.shape != null) continue;
       const value = { [key]: node[key] };
       if (family === "list" && node.numbering != null) value.numbering = node.numbering;
       for (const style of ["align", "fontWeight", "caps", "letterSpacing", "lineHeight", "paragraphSpacing"]) {
@@ -101,10 +101,10 @@ const samples = {
     ["Mixed markers", "The Saturday route", { list: [["Load ", { text: "chilled boxes", italic: true }], { text: "Keep them upright", level: 1 }, "Deliver to the market"], numbering: [{ style: "roman-upper", start: 3 }, "none"] }],
   ],
   background: [
-    ["Paper", "background", { type: "solid", color: "#F5F0E9" }],
+    ["Paper", "background", "#F5F0E9"],
     ["Theme slot", "background", "light2"],
-    ["Morning sky", "background", { type: "gradient", gradient: { angle: 90, stops: [{ position: 0, color: "#D6EAF6" }, { position: 1, color: "#FFF5DE" }] } }],
-    ["Fine diagonal", "background", { type: "pattern", pattern: { preset: "ltUpDiag", foregroundColor: "#CBD8DD", backgroundColor: "#F8FAFA" } }],
+    ["Morning sky", "background", { gradient: { angle: 90, stops: [{ position: 0, color: "#D6EAF6" }, { position: 1, color: "#FFF5DE" }] } }],
+    ["Fine diagonal", "background", { pattern: { preset: "ltUpDiag", foregroundColor: "#CBD8DD", backgroundColor: "#F8FAFA" } }],
   ],
   surface: [
     ["Rounded card", "A week at the market", { preset: "card", radius: 18, padding: 24 }],

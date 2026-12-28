@@ -14,7 +14,7 @@ const chart = { chart: { type: 'line', data: { columns: ['Month', 'Minutes'], ro
 // LH-80: one picture among other blocks now takes a cover-cropped side track (lh-80-media-tracks.test.mjs); `fit: 'contain'` on the
 // block keeps it whole in the flow, as below.
 test('an image and an explanation: the picture is whole, 16:9, at the cell top; the text keeps its 28 px', () => {
-  const result = composeSlide({ title: 'Keep field context visible during planning', blocks: [{ image: svg(1600, 900), fit: 'contain' }, { text: note }] });
+  const result = composeSlide({ title: 'Keep field context visible during planning', blocks: [{ image: { src: svg(1600, 900), fit: 'contain' } }, { text: note }] });
   const image = result.items.find((item) => item.field === 'image'), text = result.items.find((item) => item.field === 'text' && item.text.fontSize < 54);
   assert.equal(image.image.fit, 'contain');
   near(image.image.box.width / image.image.box.height, 16 / 9);
@@ -38,7 +38,7 @@ test('an image pair and a note: both pictures are whole and frame to the picture
 });
 
 test('an explicit fit on the block or in the slide design is kept', () => {
-  const explicit = composeSlide({ title: 'T', blocks: [{ image: svg(1600, 900), fit: 'cover' }, { text: note }] });
+  const explicit = composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 900), fit: 'cover' } }, { text: note }] });
   const image = explicit.items.find((item) => item.field === 'image');
   assert.equal(image.image.fit, 'cover');
   assert.deepEqual(image.image.box, image.box);
@@ -49,15 +49,15 @@ test('an explicit fit on the block or in the slide design is kept', () => {
 test('a layout keeps the engine default, and a placed picture still bleeds as a cover', () => {
   const inLayout = composeSlide({ title: 'T', blocks: [{ image: svg(1600, 900) }, { image: svg(1600, 900) }, { image: svg(1600, 900) }] }, { layout: gallery.layouts.gallery });
   for (const image of inLayout.items.filter((item) => item.field === 'image')) assert.equal(image.image.fit, 'cover');
-  const placed = composeSlide({ title: 'T', blocks: [{ image: svg(1600, 900), placement: { edge: 'start', size: 0.4 } }, { text: note }] });
+  const placed = composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 900), placement: { edge: 'start', size: 0.4 } } }, { text: note }] });
   assert.equal(placed.items.find((item) => item.field === 'image').image.fit, 'cover');
 });
 
 test('a portrait picture frames to its width and gives the rest of the row to the text', () => {
   // The equal row of a landscape picture and the note (LH-71 would stack these two: the picture fills more above the text). The pictures
   // are shown whole (`contain`), which keeps them in the flow (LH-80 gives a cover picture a track).
-  const equal = composeSlide({ title: 'T', composition: { mode: 'row' }, blocks: [{ image: svg(1600, 900), fit: 'contain' }, { text: note }] }).items.find((item) => item.field === 'text' && item.text.fontSize < 54);
-  const result = composeSlide({ title: 'T', blocks: [{ image: svg(600, 1200), fit: 'contain' }, { text: note }] });
+  const equal = composeSlide({ title: 'T', composition: { mode: 'row' }, blocks: [{ image: { src: svg(1600, 900), fit: 'contain' } }, { text: note }] }).items.find((item) => item.field === 'text' && item.text.fontSize < 54);
+  const result = composeSlide({ title: 'T', blocks: [{ image: { src: svg(600, 1200), fit: 'contain' } }, { text: note }] });
   const image = result.items.find((item) => item.field === 'image'), text = result.items.find((item) => item.field === 'text' && item.text.fontSize < 54);
   near(image.box.width, image.image.box.width, 'the cell is as wide as the frame');
   near(image.image.box.height, image.box.height, 'the frame fills the cell height');
