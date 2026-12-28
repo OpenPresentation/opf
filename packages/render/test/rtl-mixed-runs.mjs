@@ -34,7 +34,7 @@ const fonts = await loadFonts({pack: 'office', scripts: 'auto', presentation: de
 const [paragraphSvg, listSvg, tailSvg, linkSvg] = toSvg(structuredClone(deck), {fonts, trace: true});
 
 const ARABIC = /\p{Script=Arabic}/u, LATIN = /[A-Za-z0-9]/;
-const ISOLATES = /[⁦-⁩]/gu;
+const ISOLATES = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
 const attribute = (attrs, name) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];
 const unescape = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
@@ -82,7 +82,7 @@ function chunks(svg) {
 {
   for (const [label, svg] of [['paragraph', paragraphSvg], ['list', listSvg]]) {
     for (const chunk of chunks(svg)) {
-      assert.doesNotMatch(chunk.text, /\S\s+⁩$/u, `${label}: the chunk "${chunk.visible}" keeps no trailing white space inside its right-to-left isolate`);
+      assert.doesNotMatch(chunk.text, /\S\s+\u202c$/u, `${label}: the chunk "${chunk.visible}" keeps no trailing white space inside its right-to-left embedding`);
     }
   }
   const all = chunks(paragraphSvg);

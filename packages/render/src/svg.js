@@ -2507,9 +2507,9 @@ function fontStack(family, type) {
 // stop of a Hebrew line at its right edge. On a line of its own the two give the same order.
 const RIGHT_TO_LEFT_EMBEDDING = "\u202b", POP_DIRECTIONAL_FORMATTING = "\u202c";
 // The left-to-right isolates of a right-to-left line (its numbers) become embeddings too. The right-to-left marks around each keep what
-// an isolate gives: the text beside it, such as the dash of a range, still follows the line's direction.
+// an isolate gives: the text beside it, such as the dash of a range, still follows the line's direction. An isolate a line break left open ends with the line.
 function embedNumbers(text) {
-  for (let previous; previous !== text;) { previous = text; text = text.replace(/\u2066([^\u2066-\u2069]*)\u2069/g, "\u200f\u202a$1\u202c\u200f"); }
+  for (let previous; previous !== text;) { previous = text; text = text.replace(/\u2066([^\u2066-\u2069]*)(?:\u2069|$)/g, "\u200f\u202a$1\u202c\u200f"); }
   return text;
 }
 // Core owns the rule (paragraphDirection, core #134), so preview and export agree.

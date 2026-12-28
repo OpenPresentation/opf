@@ -79,7 +79,7 @@ for (const [language, script, family, face, adjust, text] of DEFAULTS) {
 // drawn in the open face at the multiplier of the composed size, each line pinned to the width measured at the drawn size, with no
 // glyph fallback note for the script.
 const drawn = (svg, face) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)</g)].filter(match => match[1].includes(`font-family="${face}`))
-  .map(([, tag, content]) => ({size: Number(/font-size="([\d.]+)"/.exec(tag)[1]), length: Number(/textLength="([\d.]+)"/.exec(tag)?.[1]), weight: Number(/font-weight="(\d+)"/.exec(tag)?.[1] ?? 400), text: content.replace(/[⁦-⁩]/g, '')}));
+  .map(([, tag, content]) => ({size: Number(/font-size="([\d.]+)"/.exec(tag)[1]), length: Number(/textLength="([\d.]+)"/.exec(tag)?.[1]), weight: Number(/font-weight="(\d+)"/.exec(tag)?.[1] ?? 400), text: content.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')}));
 for (const [language, script, , face, adjust, text] of DEFAULTS.filter(([language]) => ['bn', 'th', 'am'].includes(language))) {
   const prepared = await loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: [script]});
   const diagnostics = [];
