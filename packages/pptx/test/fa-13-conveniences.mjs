@@ -192,7 +192,7 @@ const runs = xml => [...xml.matchAll(/<a:r>(<a:rPr\b[\s\S]*?<\/a:rPr>)<a:t>([^<]
 }
 {
   // opf#1316: a slide whose own scheme sets headings and body in the code family has plain text there, not code.
-  const {bytes} = await exportDeck({design: {fontScheme: 'roboto'}, slides: [{title: 'A slide in a monospace scheme', text: 'Status: all systems normal.', design: {fontScheme: {major: 'Roboto Mono', minor: 'Roboto Mono', type: 'monospace'}}}]});
+  const {bytes} = await exportDeck({design: {fontScheme: 'roboto'}, slides: [{title: 'A slide in a monospace scheme', text: 'Status: all systems normal.', design: {fontScheme: {heading: 'Roboto Mono', body: 'Roboto Mono', type: 'monospace'}}}]});
   const {document} = await importDeck(bytes);
   assert.equal(document.slides[0].title, 'A slide in a monospace scheme');
   assert.equal(document.slides[0].text, 'Status: all systems normal.');
