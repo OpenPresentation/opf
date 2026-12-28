@@ -53,7 +53,7 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] },
     ...deck.own.map((rules, index) => sheet(rules, `.reveal .slides section.slide${index + 1}`)),
   ].filter(Boolean).join("\n");
   const sections = slides.map(({ page, slide, number, transition, first }, index) => {
-    const furniture = (["header", "footer"] as const).flatMap((kind) => { const words = zones(page[kind], escapeHtml, String(number)); return words ? [`<${kind} class="opf">${words}</${kind}>`] : []; });
+    const furniture = (["header", "footer"] as const).flatMap((kind) => { const words = zones(page[kind].map((part) => ({ ...part, number: false })), escapeHtml); return words ? [`<${kind} class="opf">${words}</${kind}>`] : []; });
     const attrs = [
       ...(typeof slide.id === "string" ? [`id="${attribute(slide.id)}"`] : []), `class="slide${index + 1}"`, `data-background-color="${page.color}"`, `data-transition="${first ? "none" : (TRANSITIONS[transition] ?? "none")}"`, ...(slide.hidden === true ? ['data-visibility="hidden"'] : []),
       ...(kept.slides[index] ? [`data-opf-slide="${attribute(JSON.stringify(kept.slides[index]))}"`] : []),

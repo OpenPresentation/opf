@@ -2,7 +2,8 @@
 // sheet that puts every part where OPF draws it. Internal module of the Marp, Slidev and reveal.js writers.
 import { type Obj, type Run, isRecord, own, plainOf, runText, runsOf } from "../convert/shared.js";
 import { codeSpan, escapeInline, escapeLineStart } from "../markdown/inline.js";
-import { type Box, type DrawnLine, type Panel, around, bottom, boundsOf, cutSvg, drawnRun, linesOf, panelAt, panelOf, pathOf, right, within } from "./drawn.js";
+import { isDark } from "./css.js";
+import { type Box, type DrawnLine, type Panel, around, bottom, boundsOf, cutSvg, drawnRun, linesOf, panelAt, panelOf, pathOf, right, smallCaps, within } from "./drawn.js";
 import { type HtmlElement, elementsOf, isElement } from "./html.js";
 
 export type Css = Record<string, string>;
@@ -22,7 +23,7 @@ export interface Page {
   /** Payloads by the address of the picture that stands for them. */
   pictures: Map<string, Obj>;
 }
-export interface Part { text: string; zone: string; number: boolean }
+export interface Part { text: string; zone: string; number: boolean; /** The words with their placeholders, where a number stands among them. */ pattern?: string }
 export interface PageHost {
   /** Markdown, or HTML for a page that is HTML. */
   markdown: boolean;
@@ -56,7 +57,7 @@ const attribute = (text: string): string => escapeHtml(text).replaceAll('"', "&q
 export const fontStack = (family: string): string => family.split(",").map((name) => name.trim().replace(/["'\\]/g, "")).filter(Boolean).map((name) => (/^(?:sans-serif|serif|monospace|system-ui|cursive)$/.test(name) ? name : `"${name}"`)).join(", ");
 
 interface Cell { box: Box; item?: Item; cells?: Cell[]; way: "item" | "column" | "row" | "free"; panel?: Panel; loose?: boolean }
-interface Item extends PageItem { lines: DrawnLine[]; ink: Box; drawing?: string }
+interface Item extends PageItem { lines: DrawnLine[]; ink: Box; drawing?: string; spill?: Box }
 
 export function pageOf(host: PageHost): Page {
   return new Writer(host).page();
@@ -88,7 +89,7 @@ class Writer {
       const at = { y: inner.y };
       for (const cell of tree.way === "column" ? tree.cells! : [tree]) parts.push(this.cell(cell, inner, at));
     } else this.rule("&", { padding: "0" });
-    const furniture = (kind: string): Part[] => host.furniture.filter((part) => part.kind === kind && part.type === "text" && String(part.text ?? "").trim()).map((part) => ({ text: String(part.text), zone: String(part.zone), number: /slide\.number/.test(String(part.source ?? "")) }));
+    const furniture = (kind: string): Part[] => host.furniture.filter((part) => part.kind === kind && part.type === "text" && String(part.text ?? "").trim()).map((part) => ({ text: String(part.text), zone: String(part.zone), number: /slide\.number/.test(String(part.source ?? "")), ...(/slide\.number/.test(String(part.source ?? "")) && !/\{\{(?!\s*(?:slide\.number|deck\.slideCount)\s*\}\})/.test(String(part.source)) ? { pattern: String(part.source) } : {}) }));
     return { body: parts.join("\n\n"), css: this.css, color, ...(ground ? { ground } : {}), header: furniture("header"), footer: furniture("footer"), order: this.order, pictures: this.pictures };
   }
 
@@ -113,7 +114,7 @@ class Writer {
   }
 
   private measured(item: PageItem): Item | undefined {
-    const nodes = this.nodesOf(item.path), set = ((item.text?.placement as Obj | undefined)?.lines ?? []) as { baseline: number; width: number }[];
+    const nodes = this.nodesOf(item.path), set = this.widthsOf(item, nodes);
     // A drawing says how wide a line is only where it stretches it; the layout knows it for all.
     const lines = nodes.flatMap((node) => linesOf(node)).map((line) => { const width = line.width ?? set.find((other) => Math.abs(other.baseline - line.baseline) < 1)?.width; return width === undefined ? line : { ...line, width }; }), words = lines.filter((line) => !line.marker);
     const ink = words.length ? { x: item.box.x, y: Math.min(...words.map((line) => topOf(line, words))), width: item.box.width, height: 0 } : { ...item.box };
@@ -122,8 +123,9 @@ class Writer {
     const drawn = this.drawnOnly(item, nodes);
     if (drawn) {
       // The shapes of an arranged list and the marks of an icon reach beyond the words.
-      const parts = this.partsOf(item, this.host.root).filter((node) => [node, ...elementsOf(node)].some((inner) => inner.attrs["data-opf-arrangement"] !== undefined || inner.attrs["data-opf-arrangement-path"] !== undefined)).flatMap((node) => boundsOf(node) ?? []), stroke = item.field === "shape" ? (item.payload.stroke as Obj | undefined) : undefined, edge = item.field === "image" ? (Number((item.image?.stroke as Obj | undefined)?.width) || 0) / 2 : isRecord(stroke) ? (Number(stroke.width) || 1) / 2 + (stroke.sketch === undefined ? 0 : 4) : 0, box = item.field === "list" || item.field === "bullets" ? this.onSlide(around([item.box, ...parts])) : edge ? { x: item.box.x - edge, y: item.box.y - edge, width: item.box.width + 2 * edge, height: item.box.height + 2 * edge } : item.box;
-      return { ...item, box, lines, ink: box, drawing: this.picture({ ...item, box }) };
+      const parts = this.partsOf(item, this.host.root).filter((node) => [node, ...elementsOf(node)].some((inner) => inner.attrs["data-opf-arrangement"] !== undefined || inner.attrs["data-opf-arrangement-path"] !== undefined)).flatMap((node) => boundsOf(node) ?? []), stroke = item.field === "shape" ? (item.payload.stroke as Obj | undefined) : undefined, edge = item.field === "image" ? (Number((item.image?.stroke as Obj | undefined)?.width) || 0) / 2 : isRecord(stroke) ? (Number(stroke.width) || 1) / 2 + (stroke.sketch === undefined ? 0 : 4) : 0, box = item.field === "list" || item.field === "bullets" ? this.onSlide(around([item.box, ...parts])) : item.field === "shape" || edge ? this.reach(item, edge) : item.box;
+      const spill = item.field === "shape" ? this.spill(item, box) : box;
+      return { ...item, box, lines, ink: box, drawing: this.picture({ ...item, box: spill }), ...(spill === box ? {} : { spill }) };
     }
     if (shown && !words.length && item.field !== "table") return undefined;
     if (item.field === "image") {
@@ -134,6 +136,14 @@ class Writer {
     return { ...item, lines, ink: box };
   }
 
+  /** How wide each line of the block is, by its baseline. A layout without places lists them in their order. */
+  private widthsOf(item: PageItem, nodes: readonly HtmlElement[]): { baseline: number; width: number }[] {
+    const placed = (item.text?.placement as Obj | undefined)?.lines as { baseline: number; width: number }[] | undefined, listed = item.text?.sourceLines as { width: number }[] | undefined;
+    if (placed || !listed) return placed ?? [];
+    const own = nodes.flatMap((node) => linesOf(node)).filter((line) => line.path === `${item.path}.text` || line.path === item.path), body = own.some((line) => line.path !== item.path) ? own.filter((line) => line.path !== item.path) : own;
+    return [...new Set(body.map((line) => line.baseline))].sort((a, b) => a - b).slice(0, listed.length).map((baseline, index) => ({ baseline, width: listed[index]!.width }));
+  }
+
   /** Blocks whose look only a drawing keeps. */
   private drawnOnly(item: PageItem, nodes: readonly HtmlElement[]): boolean {
     const { field, payload } = item;
@@ -142,7 +152,7 @@ class Writer {
     if (field === "embed") return !this.host.frames;
     if (field === "video") return this.source(payload.video) === undefined;
     if (field === "image") { const value = payload.image; return this.source(value) === undefined || own(isRecord(value) ? value : {}, "callouts") || !["rect", "roundRect", "ellipse", undefined].includes((item.image?.shape as Obj | undefined)?.preset) || item.image?.stroke !== undefined || nodes.some((node) => [node, ...elementsOf(node)].some((inner) => ["filter", "clipPath", "mask"].includes(inner.name) || inner.attrs["clip-path"] || inner.attrs.filter)) || (isRecord(value) && ["crop", "recolor", "effect", "effects"].some((key) => own(value, key))); }
-    if (field === "metric") return (nodes.some((node) => [...elementsOf(node)].some((inner) => inner.attrs["data-opf-metric-role"] === "pill")) && (item.frameBox !== undefined || this.boardOf(item) !== undefined)) || item.metricRecord !== undefined || nodes.some((node) => [node, ...elementsOf(node)].some((inner) => inner.name === "path" && !panelOf(inner) && (inner.attrs.d ?? "").length > 80));
+    if (field === "metric") return nodes.some((node) => [node, ...elementsOf(node)].some((inner) => inner.attrs["data-opf-gauge-part"] !== undefined)) || (nodes.some((node) => [...elementsOf(node)].some((inner) => inner.attrs["data-opf-metric-role"] === "pill")) && (item.frameBox !== undefined || this.boardOf(item) !== undefined)) || item.metricRecord !== undefined || nodes.some((node) => [node, ...elementsOf(node)].some((inner) => inner.name === "path" && !panelOf(inner) && (inner.attrs.d ?? "").length > 80));
     // Rows of a dataset, or cells shaded by value: the page would show neither.
     if (field === "table") return !nodes.flatMap((node) => linesOf(node)).some((line) => line.path.startsWith(`${item.path}.rows`)) || (isRecord(payload.table) && ["colorScale", "dataset"].some((key) => own(payload.table as Obj, key)));
     if (field === "list") {
@@ -157,6 +167,21 @@ class Writer {
   private picture(item: PageItem): string {
     const root = this.host.outlined();
     return this.host.media(cutSvg(root, this.partsOf(item, root), item.box), item.field);
+  }
+
+  /** The room of a shape with its outline, what stands out of its frame (the tail of a callout) and its turn. */
+  private reach(item: PageItem, edge: number): Box {
+    const parts = item.field === "shape" ? this.partsOf(item, this.host.root).filter((node) => node.name !== "text").flatMap((node) => boundsOf(node) ?? []) : [], box = around([item.box, ...parts]);
+    const angle = ((Number(item.payload.rotate) || 0) * Math.PI) / 180, cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle)), width = box.width * cos + box.height * sin + 2 * edge, height = box.width * sin + box.height * cos + 2 * edge;
+    return this.onSlide({ x: box.x + (box.width - width) / 2, y: box.y + (box.height - height) / 2, width, height });
+  }
+
+  /** A shape's room with its shadow, glow and reflection, which do not count when the blocks are arranged. */
+  private spill(item: PageItem, box: Box): Box {
+    const parts = this.partsOf(item, this.host.root).flatMap((node) => [node, ...elementsOf(node)]), used = new Set(parts.flatMap((node) => /url\(#([^)]+)\)/.exec(node.attrs.filter ?? "")?.[1] ?? []));
+    const areas = [...elementsOf(this.host.root)].filter((node) => node.name === "filter" && used.has(node.attrs.id ?? "") && node.attrs.filterunits === "userSpaceOnUse").map((node) => ({ x: Number(node.attrs.x), y: Number(node.attrs.y), width: Number(node.attrs.width), height: Number(node.attrs.height) })).filter((found) => Object.values(found).every(Number.isFinite));
+    if (item.payload.reflection !== undefined && item.payload.reflection !== "none") areas.push({ x: box.x, y: box.y, width: box.width, height: box.height * 2.2 });
+    return areas.length ? this.onSlide(around([box, ...areas])) : box;
   }
 
   private onSlide(box: Box): Box {
@@ -211,7 +236,7 @@ class Writer {
     };
     rest.push(...marks);
     // Shapes drawn over the blocks stay over them.
-    if (over.length) this.rule("&::before", { content: '""', position: "absolute", inset: "0", "z-index": "2", "pointer-events": "none", background: `url("${layer(over, "overlay")}") 0 0 / 100% 100% no-repeat` });
+    if (over.length) this.rule("&::before", { content: '""', display: "block", position: "absolute", inset: "0", "z-index": "2", "pointer-events": "none", background: `url("${layer(over, "overlay")}") 0 0 / 100% 100% no-repeat` });
     // Plain bars become part of the style sheet, so a slide needs no picture for them.
     const bars = rest.map((node) => panelOf(node));
     if (rest.length && rest.length <= 4 && bars.every((panel) => panel?.fill && !panel.radius && !panel.stroke && !panel.opacity)) {
@@ -277,7 +302,10 @@ class Writer {
     return { way: "free", box, cells: [...cells] };
   }
 
-  private name(prefix: string): string { return `${prefix}${(this.names += 1)}`; }
+  private name(prefix: string): string {
+    this.names += 1;
+    return `${prefix}${this.names}`;
+  }
 
   /** Where a cell stands in the one around it. `at.y` is where the flow has come to. */
   private place(box: Box, inside: Box, at: { y: number }, height?: number): Css {
@@ -316,7 +344,7 @@ class Writer {
     const panel = cell.panel, edge = panel?.stroke ? panel.strokeWidth : 0, inner = around(cell.cells!.map((part) => part.box)), top = inner.y - cell.box.y, left = Math.max(0, Math.min(...cell.cells!.map((part) => part.box.x)) - cell.box.x), rest = Math.max(0, Math.min(left, right(cell.box) - right(inner))) || left;
     this.rule(`.${name}`, {
       ...place, "box-sizing": "border-box", ...(panel ? { "min-height": px(cell.box.height), padding: `${px(Math.max(0, top - edge))} ${px(Math.max(0, rest - edge))} 0 ${px(Math.max(0, left - edge))}` } : {}),
-      ...(panel?.fill ? { background: panel.opacity ? `color-mix(in srgb, ${panel.fill} ${Math.round(panel.opacity * 100)}%, transparent)` : panel.fill } : {}), ...(panel?.stroke ? { border: `${px(edge)} solid ${panel.stroke}` } : {}), ...(panel?.radius ? { "border-radius": px(panel.radius) } : {}),
+      ...(panel?.fill ? { background: panel.opacity ? `color-mix(in srgb, ${panel.fill} ${Math.round(panel.opacity * 100)}%, transparent)` : panel.fill } : {}), ...(panel?.stroke ? { border: `${px(edge)} ${panel.dashed ? "dashed" : "solid"} ${panel.stroke}` } : {}), ...(panel?.radius ? { "border-radius": px(panel.radius) } : {}),
     });
     const start = { y: panel ? inner.y : cell.box.y }, room: Box = { x: cell.box.x + left, y: inner.y, width: cell.box.width - left - rest, height: cell.box.height };
     return this.wrap(name, cell.cells!.map((part) => this.cell(part, panel ? room : cell.box, start)).join("\n\n"));
@@ -332,7 +360,7 @@ class Writer {
 
   private type(line: DrawnLine | undefined, item: Item, lines: readonly DrawnLine[] = item.lines): Css {
     if (!line) return {};
-    return { "text-wrap": balanced(lines.filter((other) => !other.marker && other.path === line.path), item.box.width) ? "balance" : "wrap", "font-family": fontStack(line.family), "font-size": px(line.size), "font-weight": String(line.weight), "font-style": line.italic ? "italic" : "normal", "line-height": String(leading(line, lines)), "letter-spacing": line.spacing ? `${Math.round(line.spacing * 100) / 100}px` : "normal", color: line.fill ?? "inherit", "text-align": alignOf(line, item) };
+    return { "text-wrap": balanced(lines.filter((other) => !other.marker && other.path === line.path), item.box.width, sourceOf(item.payload)) ? "balance" : "wrap", "font-family": fontStack(line.family), "font-size": px(line.size), "font-weight": String(line.weight), "font-style": line.italic ? "italic" : "normal", "line-height": String(leading(line, lines)), "letter-spacing": line.spacing ? `${Math.round(line.spacing * 100) / 100}px` : "normal", color: line.fill ?? "inherit", "text-align": alignOf(line, item), ...capsOf(line, item), ...(this.host.rtl && !RTL.test(lines.map((other) => other.text).join("")) ? { "unicode-bidi": "plaintext" } : {}) };
   }
 
   private item(item: Item, scope: string, place: Css): string {
@@ -342,7 +370,7 @@ class Writer {
       return `<div class="tag">${escapeHtml(item.lines.map((line) => line.text).join(" "))}</div>`;
     }
     if (heading) {
-      this.rule(`${scope}${heading}`, { ...HEAD, ...place, ...this.type(item.lines[0], item) });
+      this.rule(`${scope}${heading}`, { ...HEAD, ...place, ...this.type(item.lines[0], item), ...this.inset(item, item.lines) });
       const value = payload.text ?? item.lines.map((line) => line.text).join("");
       return host.markdown ? `${heading === "h1" ? "#" : "##"} ${this.words(value, item, "<br>")}` : `<${heading}>${this.words(value, item, "<br>")}</${heading}>`;
     }
@@ -372,13 +400,35 @@ class Writer {
 
   private text(item: Item, scope: string, place: Css): string {
     const value = trimmed(item.payload.text ?? item.lines.map((line) => line.text).join("\n")), lines = item.lines, body = mostOf(lines);
-    this.rule(`${scope}p:not(blockquote p)`, { ...place, padding: "0", ...this.type(body, item) });
+    this.rule(`${scope}p:not(blockquote p)`, { ...place, padding: "0", ...this.type(body, item), ...this.inset(item, lines) });
     // OPF sets the first of several paragraphs, or the words before a colon, as a lead: it stands out on the page too.
     this.base = body;
     const lead = lines[0]!, own = runsOf(value), first = own.length === 1 && typeof own[0] === "string" ? own[0].indexOf("\n") : -1;
-    const shown = first > 0 && lead.weight >= 600 && body.weight < 600 ? [{ text: own[0]!.slice(0, first), bold: true }, own[0]!.slice(first)] : (leadOf(own, lines, body) ?? value), words = this.words(shown, item, "<br>");
+    const shown = first > 0 && lead.weight >= 600 && body.weight < 600 ? [{ text: own[0]!.slice(0, first), bold: true }, own[0]!.slice(first)] : (leadOf(own, lines, body) ?? value), words = this.words(shown, item, "\ue000").replace(/\ue000+/g, this.gaps(plainOf(value), lines, body));
     this.base = undefined;
     return this.host.markdown ? escapeLineStart(words) : `<p>${words}</p>`;
+  }
+
+  /** Each break of a paragraph, with the room that the drawing leaves there. */
+  private gaps(text: string, lines: readonly DrawnLine[], body: DrawnLine): (breaks: string) => string {
+    const rows = rowsOf(lines), height = leading(body, lines), above = (row: Row) => Math.max(body.size, ...row.lines.map((line) => line.size)) * (height / 2 + 0.35), below = (row: Row) => Math.max(body.size, ...row.lines.map((line) => line.size)) * (height / 2 - 0.35);
+    const steps = rows.slice(1).flatMap((row, index) => (parted(rows[index]!, row) ? [row.y - rows[index]!.y - below(rows[index]!) - above(row)] : [])), known = steps.length === (text.trim().match(/\n+/g)?.length ?? 0);
+    let at = 0;
+    return (breaks) => {
+      const room = (known ? steps[at++]! : 0) - (breaks.length - 1) * height * body.size, name = `gap-${Math.round(room)}`;
+      if (room < 1.5) return "<br>".repeat(breaks.length);
+      this.rule(`.${name}`, { display: "block", height: px(Math.round(room)) });
+      return `${"<br>".repeat(breaks.length)}<span class="${name}"></span>`;
+    };
+  }
+
+  /** Room at the end of the lines that a browser would fill and OPF does not, so that both break at the same words. */
+  private inset(item: Item, lines: readonly DrawnLine[]): Css {
+    const rows = rowsOf(lines), room = item.ink.width, low = Math.max(...rows.map((row) => row.width));
+    const high = Math.min(...rows.slice(1).flatMap((row, index) => { const before = rows[index]!, text = row.lines.map((line) => line.text).join("").trim(), word = /^[^\s-]+-?/.exec(text)?.[0] ?? ""; return parted(before, row) || !before.width || !row.width ? [] : [before.width + (row.width / Math.max(1, text.length)) * (word.length + (/\s$/.test(before.lines.at(-1)!.text) ? 0 : 1))]; }));
+    if (rows.length < 2 || !Number.isFinite(high) || low < room * 0.8 || high > room * 1.02 || high - low < 1.5) return {};
+    const rest = px(room - (low + high) / 2), align = alignOf(lines[0]!, item);
+    return { padding: align === "center" ? `0 ${px((room - (low + high) / 2) / 2)}` : align === "right" ? `0 0 0 ${rest}` : `0 ${rest} 0 0`, "text-wrap": "wrap" };
   }
 
   private rulesIn(node: HtmlElement): HtmlElement[] {
@@ -399,7 +449,7 @@ class Writer {
     this.rule(`${scope}li`, { position: "relative", margin: "0", padding: "0" });
     if (rule) { const y = Number(rule.attrs.y1), top = topOf(starts[1]!, lines) - y, low = y - end; this.rule(`${scope}li + li`, { "margin-top": px(low + top) }); this.rule(`${scope}li + li::after`, { content: '""', position: "absolute", top: px(-top), [host.rtl ? "right" : "left"]: px(-indent), width: px(item.box.width), "border-top": `1px solid ${rule.attrs.stroke}` }); }
     else this.rule(`${scope}li + li`, { "margin-top": px(gap) });
-    const marker = markers[0], ring = marker && region.flatMap((node) => [...elementsOf(node)]).find((inner) => inner.name === "circle" && within(pathOf(inner), item.path));
+    const marker = markers[0], ring = marker && region.flatMap((node) => [...elementsOf(node)]).find((inner) => inner.name === "circle" && (within(pathOf(inner), item.path) || (pathOf(inner) === undefined && Math.abs(Number(inner.attrs.cy) - marker.baseline + marker.size * 0.35) < Number(inner.attrs.r) / 2)));
     if (marker) {
       const drawn = marker.text.trim(), number = /^(0?)(?:\d+|[A-Za-z]+)([.)]?)$/.exec(drawn), style = isRecord(numbering) ? numbering.style : typeof numbering === "string" ? numbering : "numbers", radius = Number(ring?.attrs.r ?? 0);
       this.rule(`${scope}${tag} > li::before`, {
@@ -411,7 +461,12 @@ class Writer {
     const deep = at(1), inner = deep >= 0 ? of(deep)[0] : undefined;
     if (inner) {
       const nested = from(roomOf(deep)?.textBox, inner) - indent, sign = markers.find((line) => Math.abs(line.baseline - inner.baseline) < 1);
-      this.rule(`${scope}li :is(ul, ol)`, { margin: `${px(gap)} 0 0`, padding: host.rtl ? `0 ${px(nested)} 0 0` : `0 0 0 ${px(nested)}`, "list-style": "none", ...this.type(inner, item) });
+      const between = (from: number, to: number): number | undefined => { const index = list.findIndex((_, at) => at > 0 && levels[at - 1] === from && levels[at] === to && of(at).length > 0 && of(at - 1).length > 0); return index < 0 ? undefined : Math.max(0, topOf(of(index)[0]!, lines) - lowOf(of(index - 1).at(-1)!, lines)); };
+      const next = between(0, 0) ?? between(1, 0) ?? gap, after = between(1, 0) ?? next;
+      this.rule(`${scope}li + li`, { "margin-top": px(next) });
+      this.rule(`${scope}li:has(ul, ol) + li`, { "margin-top": px(after) });
+      this.rule(`${scope}li li + li`, { "margin-top": px(between(1, 1) ?? gap) });
+      this.rule(`${scope}li :is(ul, ol)`, { margin: `${px(between(0, 1) ?? gap)} 0 0`, padding: host.rtl ? `0 ${px(nested)} 0 0` : `0 0 0 ${px(nested)}`, "list-style": "none", ...this.type(inner, item) });
       if (sign) this.rule(`${scope}li li::before`, { content: ordered(1) ? 'counter(list-item) "."' : `"${sign.text.trim().replace(/["\\]/g, "")}"`, position: "absolute", [host.rtl ? "right" : "left"]: px(-nested), color: sign.fill ?? "inherit", "font-size": px(sign.size), "font-weight": String(sign.weight) });
     }
     const described = list.findIndex((_, index) => of(index, true).length > 0);
@@ -449,14 +504,14 @@ class Writer {
 
   private table(item: Item, scope: string, place: Css): string {
     const { host } = this, table = item.payload.table as Obj, columns = Array.isArray(table.columns) ? table.columns as unknown[] : undefined, rows = (table.rows ?? []) as unknown[][], drawn = new Map<string, DrawnLine[]>(), nodes = this.nodesOf(item.path).flatMap((node) => [node, ...elementsOf(node)]);
-    for (const line of item.lines) { const key = line.path.slice(item.path.length + 1), list = drawn.get(key) ?? []; list.push(line); drawn.set(key, list); }
+    for (const line of item.lines) { const key = line.path.slice(item.path.length + 1).replace(/\.(?:value|text)$/, ""), list = drawn.get(key) ?? []; list.push(line); drawn.set(key, list); }
     const panels = new Map<string, Panel>();
     for (const node of nodes) { const panel = panelOf(node), key = (pathOf(node) ?? "").slice(item.path.length + 1); if (panel && /^(?:columns|rows)\./.test(key) && panel.box.height > 4 && !panels.has(key)) panels.set(key, panel); }
     const count = Math.max(columns?.length ?? 0, ...rows.map((row) => (Array.isArray(row) ? row.length : 0)));
     if (!Array.isArray(rows) || !rows.every(Array.isArray) || !count) { this.order.pop(); this.order.push(item.path.slice(this.prefix.length).replace(/\.[A-Za-z]+$/, "")); return this.image(item, scope, place, this.picture(item), "Table", item.payload); }
-    const cell = (value: unknown, key: string): string => (typeof value === "string" || Array.isArray(value) ? this.words(value, item, "<br>") : isRecord(value) && (typeof value.text === "string" || Array.isArray(value.text)) ? this.words(value.text, item, "<br>") : escapeInline((drawn.get(key) ?? []).map((line) => line.text.trim()).join(" "))).replace(/\|/g, "\\|");
-    const head = columns?.map((column, index) => cell(isRecord(column) ? (column.name ?? column.text ?? "") : column, `columns.${index}`)), body = rows.map((row, r) => Array.from({ length: count }, (_, c) => cell(row[c] ?? "", `rows.${r}.${c}`)));
-    const sample = drawn.get("rows.0.0") ?? [...drawn].find(([key]) => key.startsWith("rows"))?.[1], top = [...drawn].find(([key]) => key.startsWith("columns"))?.[1], anchors = Array.from({ length: count }, (_, c) => drawn.get(`rows.0.${c}`)?.[0]?.anchor ?? drawn.get(`columns.${c}`)?.[0]?.anchor ?? "start");
+    const cell = (entry: unknown, key: string): string => { const value = isRecord(entry) && own(entry, "value") ? entry.value : entry; return (typeof value === "string" || Array.isArray(value) ? this.words(value, item, "<br>") : isRecord(value) && (typeof value.text === "string" || Array.isArray(value.text)) ? this.words(value.text, item, "<br>") : escapeInline((drawn.get(key) ?? []).map((line) => line.text.trim()).join(" "))).replace(/\|/g, "\\|"); };
+    const head = columns?.map((column, index) => cell(isRecord(column) && !own(column, "value") ? (column.name ?? column.text ?? "") : column, `columns.${index}`)), body = rows.map((row, r) => Array.from({ length: count }, (_, c) => cell(row[c] ?? "", `rows.${r}.${c}`)));
+    const sample = drawn.get("rows.0.0") ?? [...drawn].find(([key]) => key.startsWith("rows"))?.[1], top = [...drawn].find(([key]) => key.startsWith("columns"))?.[1], anchors = Array.from({ length: count }, (_, c) => { const all = ["columns", ...rows.map((_row, r) => `rows.${r}`)].flatMap((row) => drawn.get(`${row}.${c}`)?.[0]?.anchor ?? []); return ["middle", "end"].find((anchor) => all.filter((own) => own === anchor).length * 2 >= all.length && all.length > 0) ?? "start"; });
     const key = columns ? "columns" : "rows.0", widths = Array.from({ length: count }, (_, c) => panels.get(`${key}.${c}`)?.box.width), pad = panels.get("rows.0.0") && sample ? Math.max(0, sample[0]!.x - panels.get("rows.0.0")!.box.x) : 10, heights = rows.map((_, r) => panels.get(`rows.${r}.0`)?.box.height ?? 0);
     const line = nodes.find((node) => node.name === "line" && /rows/.test(pathOf(node) ?? "")) ?? nodes.find((node) => node.name === "line"), border = line ? `${px(Number(line.attrs["stroke-width"] ?? 1))} solid ${line.attrs.stroke}` : "0", across = nodes.some((node) => node.name === "line" && node.attrs.x1 === node.attrs.x2);
     this.rule(`${scope}table`, { ...place, display: "table", width: px(item.ink.width), "table-layout": "fixed", "border-collapse": "collapse", border: "0", background: "transparent", ...this.type(sample?.[0], item), "text-align": "start" });
@@ -467,7 +522,7 @@ class Writer {
     if (rows.length > 2 && banded !== panels.get("rows.0.0")?.fill) this.rule(`${scope}table tbody tr:nth-child(even) td`, { background: banded ?? "transparent" });
     if (columns) this.rule(`${scope}table th`, { ...this.type(top?.[0], item), "text-align": "inherit", height: px(panels.get("columns.0")?.box.height ?? 40), background: panels.get("columns.0")?.fill ?? "transparent" });
     else this.rule(`${scope}table thead`, { display: "none" });
-    if (widths.every((width) => width !== undefined)) widths.forEach((width, c) => this.rule(`${scope}table tr > :nth-child(${c + 1})`, { width: px(width!) }));
+    if (widths.every((width) => width !== undefined)) for (const [c, width] of widths.entries()) this.rule(`${scope}table tr > :nth-child(${c + 1})`, { width: px(width!) });
     // The look of a cell that stands out.
     for (const [r, row] of rows.entries()) for (let c = 0; c < row.length; c++) {
       const own = drawn.get(`rows.${r}.${c}`)?.[0], usual = sample?.[0], fill = panels.get(`rows.${r}.${c}`)?.fill, row0 = panels.get(rows.length > 2 ? `rows.${r % 2}.0` : "rows.0.0")?.fill;
@@ -483,8 +538,14 @@ class Writer {
   private code(item: Item, scope: string, place: Css): string {
     const { host } = this, value = item.payload.code, { source, language, filename, highlight } = (isRecord(value) ? value : { source: value }) as { source: string; language?: string; filename?: string; highlight?: Obj }, body = item.lines.filter((line) => /source$|code$/.test(line.path)), first = body[0] ?? item.lines[0]!;
     const panel = this.nodesOf(item.path).flatMap((node) => [node, ...elementsOf(node)]).map(panelOf).find((found) => found?.fill), pad = first.x - item.ink.x, top = topOf(first, item.lines) - item.ink.y, type = this.type(first, item);
-    this.rule(`${scope}pre`, { ...place, "box-sizing": "border-box", width: px(item.ink.width), "min-height": px(item.ink.height), padding: `${px(Math.max(0, top))} ${px(pad)} 0`, background: panel?.fill ?? "transparent", border: panel?.stroke ? `${px(panel.strokeWidth)} solid ${panel.stroke}` : "0", "border-radius": px(panel?.radius ?? 0), overflow: "hidden", "box-shadow": "none", ...type });
-    this.rule(`${scope}pre code`, { padding: "0", background: "transparent", color: "inherit", font: "inherit", "white-space": "pre", "max-height": "none" });
+    this.rule(`${scope}pre`, { ...place, "box-sizing": "border-box", width: px(item.ink.width), "min-height": px(item.ink.height), padding: `${px(Math.max(0, top))} ${px(pad)} 0`, background: panel?.fill ?? "transparent", border: panel?.stroke ? `${px(panel.strokeWidth)} solid ${panel.stroke}` : "0", "border-radius": px(panel?.radius ?? 0), overflow: "hidden", "box-shadow": "none", ...(panel?.fill ? { "color-scheme": isDark(panel.fill) ? "dark" : "light" } : {}), ...type });
+    // The name of the file and of the language stand above the code.
+    const names = item.lines.filter((line) => !body.includes(line)), head = names[0];
+    if (head) this.rule(`${scope}pre`, { position: "relative" });
+    if (head) this.rule(`${scope}pre::before`, { ...this.type(head, item, names), content: `"${names.map((line) => line.text.trim().replace(/["\\]/g, "\\$&")).join("\\a ")}"`, "white-space": "pre", position: "absolute", left: px(head.x - item.ink.x), top: px(topOf(head, names) - item.ink.y) });
+    // Lines too long for the panel go on in the next line; a tool that shrinks them to one line instead sees that they fit.
+    const wrapped = new Set(body.map((line) => line.baseline)).size > source.trimEnd().split("\n").length;
+    this.rule(`${scope}pre code`, { padding: "0", background: "transparent", color: "inherit", font: "inherit", display: "block", width: wrapped ? px(item.ink.width - 2 * pad) : "auto", "white-space": wrapped ? "pre-wrap" : "pre", "max-height": "none" });
     const lines = (Array.isArray(highlight?.lines) ? (highlight!.lines as (number | number[])[]) : []).map((entry) => (Array.isArray(entry) ? entry.join("-") : entry)).join(",");
     if (host.markdown) {
       const fence = "`".repeat(Math.max(3, ...[...source.matchAll(/`+/g)].map((match) => match[0].length + 1)));
@@ -494,13 +555,13 @@ class Writer {
   }
 
   private quote(item: Item, scope: string, place: Css): string {
-    const value = item.payload.quote, { text, attribution, source } = (isRecord(value) ? value : { text: value }) as Obj, body = item.lines.filter((line) => line.path.endsWith(".text") || !isRecord(value)), big = item.lines.find((line) => !body.includes(line) && QUOTES.test(line.text.trim())), rest = item.lines.filter((line) => !body.includes(line) && line !== big), first = body[0] ?? item.lines[0]!, last = rest[0];
+    const value = item.payload.quote, { text, attribution, source } = (isRecord(value) ? value : { text: value }) as Obj, big = item.lines.length > 1 ? item.lines.find((line) => QUOTES.test(line.text.trim())) : undefined, body = item.lines.filter((line) => line !== big && (line.path.endsWith(".text") || !isRecord(value))), rest = item.lines.filter((line) => !body.includes(line) && line !== big), first = body[0] ?? item.lines[0]!, last = rest[0];
     this.rule(`${scope}blockquote`, { ...place, padding: "0", border: "0", background: "transparent", "box-shadow": "none", width: "auto", "max-width": "none" });
     this.rule(`${scope}blockquote::before, ${scope}blockquote::after`, { display: "none", content: "none" });
     const inset = Math.max(0, Math.min(...body.map((line) => (line.anchor === "start" ? line.x : Infinity)), Infinity) - item.ink.x), plain = plainOf(text).trim(), open = first.text.trim().charAt(0), close = (body.at(-1)?.text ?? "").trim().slice(-1);
     // The large mark above a quotation.
     if (big) this.rule(`${scope}blockquote::before`, { display: "block", content: `"${big.text.trim().replace(/"/g, '\\"')}"`, position: "static", margin: `0 0 ${px(topOf(first, body) - lowOf(big, [big]))} ${Number.isFinite(inset) ? px(inset) : 0}`, ...this.type(big, item, [big]) });
-    this.rule(`${scope}blockquote p`, { margin: "0", padding: Number.isFinite(inset) ? `0 ${px(inset)}` : "0", ...this.type(first, item) });
+    this.rule(`${scope}blockquote p`, { margin: "0", padding: Number.isFinite(inset) ? (this.host.rtl ? `0 ${px(inset)}` : `0 ${px(Math.max(0, Math.min(inset, item.ink.width - inset - 1 - Math.max(...rowsOf(body).map((row) => row.width)))))} 0 ${px(inset)}`) : "0", ...this.type(first, item) });
     if (QUOTES.test(open) && !plain.startsWith(open)) this.rule(`${scope}blockquote p:first-child::before`, { content: `"${open.replace(/"/g, '\\"')}"` });
     if (QUOTES.test(close) && !plain.endsWith(close)) this.rule(`${scope}blockquote p:first-child::after`, { content: `"${close.replace(/"/g, '\\"')}"` });
     const credit = [attribution, source].filter((part) => part !== undefined).map((part) => plainOf(part)).join(last?.text.includes(" – ") ? " – " : ", ");
@@ -515,12 +576,12 @@ class Writer {
     let end: number | undefined;
     this.rule(`${scope}.metric`, { ...place, "text-align": alignOf(lines[0]!, item) });
     for (const role of [...new Set([...lines].sort((a, b) => a.baseline - b.baseline).map((line) => line.path.slice(item.path.length + 1) || "note"))]) {
-      const own = lines.filter((line) => (line.path.slice(item.path.length + 1) || "note") === role), tag = ({ value: "strong", label: "span", description: "small", delta: "em" } as Record<string, string>)[role] ?? "i", top = topOf(own[0]!, own), beside = role === "delta" && lines.some((line) => !own.includes(line) && line.baseline - line.size < own[0]!.baseline && line.baseline > own[0]!.baseline - own[0]!.size);
+      const own = lines.filter((line) => (line.path.slice(item.path.length + 1) || "note") === role), tag = ({ value: "strong", label: "span", description: "small", delta: "em" } as Record<string, string>)[role] ?? "i", top = topOf(own[0]!, own), beside = role !== "value" && lines.some((line) => !own.includes(line) && line.baseline - line.size < own[0]!.baseline && line.baseline > own[0]!.baseline - own[0]!.size);
       if (beside) {
-        const wide = this.nodesOf(item.path).flatMap((node) => [node, ...elementsOf(node)]).find((node) => node.attrs["data-opf-metric-role"] === "delta" && node.attrs["data-opf-box-width"] !== undefined), left = Number(wide?.attrs["data-opf-box-x"] ?? own[0]!.x), first = Math.min(...lines.map((line) => topOf(line, lines)));
+        const wide = this.nodesOf(item.path).flatMap((node) => [node, ...elementsOf(node)]).find((node) => node.attrs["data-opf-metric-role"] === role && node.attrs["data-opf-box-width"] !== undefined), left = Number(wide?.attrs["data-opf-box-x"] ?? own[0]!.x), first = Math.min(...lines.map((line) => topOf(line, lines)));
         this.rule(`${scope}.metric`, { position: "relative" });
-        this.rule(`${scope}.metric em`, { ...this.type(own[0], item), position: "absolute", margin: "0", left: px(left - item.ink.x), top: px(top - first), "white-space": "nowrap", "text-align": "left" });
-        parts.push(`<em>${escapeHtml(own.map((line) => line.text.trim()).join(" "))}</em>`);
+        this.rule(`${scope}.metric ${tag}`, { ...this.type(own[0], item), position: "absolute", margin: "0", left: px(left - item.ink.x), top: px(top - first), "white-space": "nowrap", "text-align": "left" });
+        parts.push(`<${tag}>${own.map((line) => escapeHtml(line.text.trim())).join("<br>")}</${tag}>`);
         continue;
       }
       this.rule(`${scope}.metric ${tag}`, { display: "block", margin: `${px(end === undefined ? 0 : top - end)} 0 0`, ...this.type(own[0], item), ...this.shift(item, role) });
@@ -537,9 +598,14 @@ class Writer {
   }
 
   private image(item: Item, scope: string, place: Css, src: string, alt: string, kept?: Obj): string {
-    const value = item.payload.image, shape = kept ? undefined : (item.image as Obj | undefined), shown = kept ? undefined : this.nodesOf(item.path).flatMap((node) => [node, ...elementsOf(node)]).find((node) => node.name === "image"), ratio = shown?.attrs.preserveaspectratio ?? "xMidYMid meet", box = kept ? item.box : ((shape?.box as Box | undefined) ?? item.box), focus = shape?.focus as { x: number; y: number } | undefined, clip = shape?.shape as Obj | undefined;
+    const value = item.payload.image, shape = kept ? undefined : (item.image as Obj | undefined), shown = kept ? undefined : this.nodesOf(item.path).flatMap((node) => [node, ...elementsOf(node)]).find((node) => node.name === "image"), ratio = shown?.attrs.preserveaspectratio ?? "xMidYMid meet", box = kept ? (item.spill ?? item.box) : ((shape?.box as Box | undefined) ?? item.box), focus = shape?.focus as { x: number; y: number } | undefined, clip = shape?.shape as Obj | undefined;
     const round = clip?.kind === "ellipse" || clip?.preset === "ellipse" ? "50%" : clip?.preset === "roundRect" ? px(Math.min(box.width, box.height) * (Number(clip.adjust?.adj ?? 16667) / 100000)) : "0";
-    const shifted = kept || place.position === "absolute" ? place : { ...place };
+    const shifted = { ...place };
+    if (kept && item.spill) {
+      const [top = 0, end = 0, , start = 0] = (place.margin ?? "0").split(" ").map(Number.parseFloat), { spill, box: room } = item;
+      // One negative margin below: two of them, above and below, would collapse into the larger.
+      Object.assign(shifted, { position: "relative", top: px(spill.y - room.y), margin: [top, end - (right(spill) - right(room)), room.height - spill.height, start - (room.x - spill.x)].map(px).join(" ") });
+    }
     this.rule(`${scope}img`, { display: "block", ...shifted, width: px(box.width), height: px(box.height), "max-width": "none", "max-height": "none", border: "0", "box-shadow": "none", background: "transparent", "object-fit": kept ? "fill" : shape?.fit === "contain" || (!shape?.fit && shown && / meet$/.test(ratio)) ? "contain" : shape?.fit === "stretch" || ratio === "none" ? "fill" : "cover", "object-position": focus ? `${Math.round(focus.x * 100)}% ${Math.round(focus.y * 100)}%` : "50% 50%", "border-radius": round, ...(isRecord(value) && typeof value.opacity === "number" && !kept ? { opacity: String(value.opacity) } : {}) });
     if (kept) this.pictures.set(src, kept);
     const words = alt.replace(/\s+/g, " ").trim(), link = isRecord(value) && typeof value.link === "string" ? this.host.link(value.link) : undefined;
@@ -564,14 +630,19 @@ class Writer {
 
   private run(run: Run, item: Item, lineBreak: string, markdown: boolean, after: string, before: string): string {
     const plain = (text: string) => text.replace(/ {2,}/g, (spaces) => `${"\u00a0".repeat(spaces.length - 1)} `).split("\n").map((line) => (markdown ? escapeInline(line).replace(/\$/g, "\\$").replace(/<(?=[^a-z/!]|$)/gi, "&lt;").replace(/&(?=#?\w+;)/g, "&amp;") : escapeHtml(line))).join(lineBreak);
-    if (typeof run === "string") return plain(run);
+    if (typeof run === "string") {
+      // Words without a look of their own may stand beside words that most of the block looks like.
+      const word = run.trim().split("\n")[0]!, drawn = this.base && word ? drawnRun(item.lines, word) : undefined;
+      if (!drawn || (drawn.weight === this.base!.weight && Math.abs(drawn.size - this.base!.size) < 0.1) || run.trim().includes("\n")) return plain(run);
+      return this.run({ text: run, fontSize: drawn.size } as Run, item, lineBreak, markdown, after, before);
+    }
     const text = runText(run), lead = /^\s*/.exec(text)![0], core = text.slice(lead.length).trimEnd(), trail = text.slice(lead.length + core.length);
     if (!core) return plain(text);
     // Stars next to a letter or inside punctuation do not close in Markdown; a tag always does.
     const stars = markdown && !(trail === "" && /[\p{L}\p{N}]/u.test(after)) && !(lead === "" && /[\p{L}\p{N}]/u.test(before)) && !core.includes("\n") && !/^[^\p{L}\p{N}]|[^\p{L}\p{N}]$/u.test(core);
     const wrap = (words: string, mark: string, tag: string) => (stars ? `${mark}${words}${mark}` : `<${tag}>${words}</${tag}>`);
     let out = run.code === true ? (markdown && !core.includes("\n") ? codeSpan(core) : `<code>${plain(core)}</code>`) : plain(core);
-    const drawn = drawnRun(item.lines, core.split("\n")[0]!), classes = [...((run.color !== undefined || (drawn?.fill !== this.base?.fill && this.base && run.link === undefined && run.code !== true)) && drawn?.fill ? [this.host.ink(drawn.fill)] : []), ...(run.fontSize !== undefined && drawn ? [this.sized(drawn.size)] : [])];
+    const drawn = drawnRun(item.lines, core.split("\n")[0]!), classes = [...((run.color !== undefined || (drawn?.fill !== this.base?.fill && this.base && run.link === undefined && run.code !== true)) && drawn?.fill ? [this.host.ink(drawn.fill)] : []), ...(run.fontSize !== undefined && drawn ? [this.sized(drawn.size)] : []), ...(this.base && drawn && drawn.weight < 600 && this.base.weight >= 600 ? [this.weighted(drawn.weight)] : []), ...this.lettering(run)];
     if (classes.length) out = `<span class="${classes.join(" ")}">${out}</span>`;
     if (run.subscript === true) out = `<sub>${out}</sub>`;
     if (run.superscript === true) out = `<sup>${out}</sup>`;
@@ -580,8 +651,22 @@ class Writer {
     if (run.italic === true) out = wrap(out, "*", "em");
     if (run.bold === true || (run.fontWeight !== undefined && Number(run.fontWeight) >= 600)) out = wrap(out, "**", "strong");
     const link = typeof run.link === "string" ? this.host.link(run.link) : undefined;
+    if (link) this.rule("a", { color: drawn?.fill ?? "inherit", "text-decoration": "underline", border: "0" });
     if (link) out = markdown ? `[${out}](${/[\s()]/.test(link) ? `<${link}>` : link})` : `<a href="${attribute(link)}">${out}</a>`;
     return plain(lead) + out + plain(trail);
+  }
+
+  /** Capitals and letter spacing that a few words have for themselves. */
+  private lettering(run: Exclude<Run, string>): string[] {
+    const { caps, letterSpacing } = run as Obj, names: string[] = [];
+    if (caps === "all" || caps === "small") { names.push(`caps-${caps}`); this.rule(`.caps-${caps}`, CAPS[caps]!); }
+    if (typeof letterSpacing === "number" && letterSpacing) { const name = `spaced-${String(letterSpacing).replace(/[^\d]+/g, "-")}`; names.push(name); this.rule(`.${name}`, { "letter-spacing": `${letterSpacing}em` }); }
+    return names;
+  }
+
+  private weighted(weight: number): string {
+    this.rule(`.weight-${weight}`, { "font-weight": String(weight) });
+    return `weight-${weight}`;
   }
 
   private sized(size: number): string {
@@ -592,6 +677,15 @@ class Writer {
 }
 
 const TEXTS = new Set(["title", "subtitle", "tag", "text", "list", "bullets", "quote", "metric", "code", "table"]);
+const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+const CAPS: Record<string, Css> = { all: { "text-transform": "uppercase" }, small: { "font-variant-caps": "small-caps" } };
+/** Every word of a payload as it is written. */
+const sourceOf = (value: unknown): string => (typeof value === "string" ? value : Array.isArray(value) ? value.map((entry) => (isRecord(entry) && typeof entry.text === "string" ? entry.text : sourceOf(entry))).join(value.every((entry) => typeof entry === "string") && value.length > 1 ? "\u0001" : "") : isRecord(value) ? Object.values(value).map(sourceOf).join("\u0001") : "");
+/** Words that are drawn as capitals and written otherwise. */
+function capsOf(line: DrawnLine, item: Item): Css {
+  const source = sourceOf(item.payload), lower = source.toLowerCase(), raised = line.text.split(/\s+/).some((word) => word !== word.toLowerCase() && word === word.toUpperCase() && !source.includes(word) && lower.includes(word.toLowerCase()));
+  return raised && item.field !== "tag" && item.field !== "metric" ? CAPS[smallCaps(line.text, line.parts) ? "small" : "all"]! : {};
+}
 const HEAD: Css = { padding: "0", border: "0", "text-transform": "none", "text-shadow": "none" };
 const COUNTERS: Record<string, string> = { "roman-upper": "upper-roman", "roman-lower": "lower-roman", "alpha-upper": "upper-alpha", "alpha-lower": "lower-alpha" };
 const tagOf = (item: Item): string => (/^slides\.\d+\.title$/.test(item.path) ? "h1" : /^slides\.\d+\.subtitle$/.test(item.path) ? "h2" : /^slides\.\d+\.tag$/.test(item.path) ? "tag" : item.drawing !== undefined || item.field === "image" ? "img" : (({ list: "list", bullets: "list", table: "table", code: "pre", quote: "blockquote", metric: "metric", video: "video", embed: "iframe" }) as Record<string, string>)[item.field] ?? "p");
@@ -606,21 +700,36 @@ function trimmed(value: unknown): unknown {
   while (runs.length > 1 && !runText(runs.at(-1)!).trim()) runs.pop();
   return runs;
 }
+interface Row { y: number; from?: number; to?: number; width: number; lines: DrawnLine[] }
+/** The drawn lines from top to bottom; the pieces of one line are one row. */
+function rowsOf(lines: readonly DrawnLine[]): Row[] {
+  const rows: Row[] = [];
+  for (const line of [...lines].sort((a, b) => a.baseline - b.baseline)) {
+    const row = rows.at(-1);
+    if (row && line.baseline - row.y < 1) { row.lines.push(line); row.width += line.width ?? 0; if (line.from !== undefined) { row.from = Math.min(row.from ?? line.from, line.from); row.to = Math.max(row.to ?? 0, line.to ?? 0); } }
+    else rows.push({ y: line.baseline, width: line.width ?? 0, lines: [line], ...(line.from === undefined ? {} : { from: line.from, to: line.to }) });
+  }
+  return rows;
+}
+/** Whether the words break between two rows for a new paragraph, and not because the line is full. */
+const parted = (before: Row, after: Row): boolean => before.to !== undefined && after.from !== undefined && after.from > before.to;
 /** The line height of the words a line belongs to, as a share of their size. */
 function leading(line: DrawnLine, lines: readonly DrawnLine[]): number {
-  const alike = lines.filter((other) => !other.marker && other.path === line.path && Math.abs(other.size - line.size) < 0.6), next = alike.find((other) => other.baseline > line.baseline + 1), before = [...alike].reverse().find((other) => other.baseline < line.baseline - 1);
-  const height = next ? (next.baseline - line.baseline) / line.size : before ? (line.baseline - before.baseline) / line.size : 1.22;
+  const alike = lines.filter((other) => !other.marker && other.path === line.path && Math.abs(other.size - line.size) < 0.6), rows = rowsOf(alike), steps = rows.slice(1).flatMap((row, index) => (parted(rows[index]!, row) ? [] : [row.y - rows[index]!.y])).filter((step) => step > line.size / 2);
+  // Only the steps inside a paragraph: a new one may stand lower.
+  const height = steps.length ? Math.min(...steps) / line.size : 1.22;
   return Math.round(Math.min(2.5, Math.max(1, height)) * 100) / 100;
 }
 /** Where a browser starts and ends the line that has its words on this baseline: most typefaces stand 0.35 of their size below the middle. */
 const topOf = (line: DrawnLine, lines: readonly DrawnLine[]): number => line.baseline - line.size * (leading(line, lines) / 2 + 0.35);
 const lowOf = (line: DrawnLine, lines: readonly DrawnLine[]): number => line.baseline + line.size * (leading(line, lines) / 2 - 0.35);
 /** Whether the drawing breaks the lines earlier than it must, to make them even. */
-function balanced(lines: readonly DrawnLine[], room: number): boolean {
+function balanced(lines: readonly DrawnLine[], room: number, source: string): boolean {
   const rows = new Map<number, { width: number; text: string }>();
   for (const line of lines) { const key = Math.round(line.baseline), row = rows.get(key) ?? { width: 0, text: "" }; row.width += line.width ?? 0; row.text += line.text; rows.set(key, row); }
   const list = [...rows].sort((a, b) => a[0] - b[0]).map(([, row]) => row);
-  return list.length > 1 && list.length < 7 && list.slice(1).some((row, index) => { const before = list[index]!, word = /^\S+/.exec(row.text.trim())?.[0] ?? "", each = row.width / Math.max(1, row.text.length); return before.width > 0 && row.width > 0 && (list.length > 2 || !/[.:!?]\s*$/.test(before.text)) && before.width + each * (word.length + 1) < room * 0.96; });
+  const lower = source.toLowerCase(), hard = (before: string, after: string) => lower.split("\n").slice(1).some((next, index) => next.trim().startsWith(after.toLowerCase()) && lower.split("\n")[index]!.trim().endsWith((/\S+$/.exec(before.trim())?.[0] ?? "").toLowerCase()));
+  return list.length > 1 && list.length < 7 && (list.length === 2 || list.at(-1)!.width > 0.55 * Math.max(...list.map((row) => row.width))) && list.slice(1).some((row, index) => { const before = list[index]!, word = /^\S+/.exec(row.text.trim())?.[0] ?? "", each = row.width / Math.max(1, row.text.length); return before.width > 0 && row.width > 0 && !hard(before.text, word) && before.width + each * word.length < room * 0.98; });
 }
 /** The line whose look most of the words have. */
 function mostOf(lines: readonly DrawnLine[]): DrawnLine {
@@ -637,7 +746,15 @@ function leadOf(own: readonly Run[], lines: readonly DrawnLine[], body: DrawnLin
   for (let seen = 0; at < text.length && seen < letters; at++) if (/\S/.test(text[at]!)) seen++;
   return at > 0 && at < text.length ? [{ text: text.slice(0, at), ...(first.weight >= 600 && body.weight < 600 ? { bold: true } : {}), ...(first.fill !== body.fill && first.fill ? { color: first.fill } : {}) } as Run, text.slice(at)] : undefined;
 }
-const alignOf = (line: DrawnLine, item: Item): string => (line.anchor === "middle" ? "center" : line.anchor === "end" ? "right" : item.alignment === "center" ? "center" : "left");
+/** A list whose signs stand at its edge is not centered, whatever the slide's alignment is. */
+const startsAt = (item: Item): boolean => (item.field === "list" || item.field === "bullets") && item.lines.some((line) => line.marker && Math.abs(line.x - item.box.x) < 2);
+const alignOf = (line: DrawnLine, item: Item): string => (line.anchor === "middle" ? "center" : line.anchor === "end" ? "right" : item.alignment === "center" && !startsAt(item) ? "center" : sideOf(item));
+/** The side that lines with places of their own keep to. */
+function sideOf(item: Item): string {
+  if (item.field === "list" || item.field === "bullets" || item.field === "table" || item.field === "metric") return "left";
+  const lines = rowsOf(item.lines.filter((line) => !line.marker && line.width !== undefined && line.anchor === "start")).map((row) => { const x = Math.min(...row.lines.map((line) => line.x)); return { before: x - item.box.x, after: right(item.box) - x - row.width }; }), short = lines.sort((a, b) => b.before - a.before)[0];
+  return !short || short.before < 3 ? "left" : Math.abs(short.after) < 4 ? "right" : Math.abs(short.after - short.before) < 6 ? "center" : "left";
+}
 function altOf(value: unknown, item: Item): string {
   const named = isRecord(value) ? (value.alt ?? value.title ?? value.name) : undefined;
   const text = named === undefined ? item.lines.map((line) => line.text.trim()).filter(Boolean).slice(0, 24).join(", ") : plainOf(named);

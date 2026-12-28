@@ -168,7 +168,7 @@ export function compose(input: Presentation | Record<string, unknown>, options: 
   });
   const { text, files: extra = [] } = tool.write(composed, { deck, slides: kept }), again = tool.read(text).presentation as Obj;
   for (const [index, { slide }] of slides.entries()) if (!same(slide, (again.slides as Obj[])[written[index]!.index])) loss.add(`slides.${sources.indexOf(slide)}`);
-  for (const key of Object.keys(source)) if (key !== "slides" && key !== "$schema" && !same(source[key], again[key])) loss.add(key);
+  for (const key of new Set([...Object.keys(source), ...Object.keys(again)])) if (key !== "slides" && key !== "$schema" && !same(source[key], again[key])) loss.add(key);
   return { text, files: [...files.values(), ...extra], ...report([...loss]) };
 }
 
@@ -221,7 +221,9 @@ function fontFaces(sheets: readonly ReadonlyMap<string, Css>[], fonts: unknown, 
 }
 
 /** Header or footer words by zone, as spans. */
-export const zones = (parts: readonly Part[], escape: (text: string) => string, number?: string): string => parts.flatMap((part) => (part.number && number === undefined ? [] : [`<span class="${part.zone}">${part.number ? number : escape(part.text)}</span>`])).join("");
+export const zones = (parts: readonly Part[], safe: (text: string) => string, counters?: { number: string; total: string }): string => parts.flatMap((part) => (part.number && !counters ? [] : [`<span class="${part.zone}">${part.number ? numbering(part).map((piece) => (piece === "number" || piece === "total" ? counters![piece] : safe(piece.text))).join("") : safe(part.text)}</span>`])).join("");
+/** Words around the slide number and the number of slides. */
+export const numbering = (part: Part): ("number" | "total" | { text: string })[] => (part.pattern ?? "{{slide.number}}").split(/(\{\{\s*(?:slide\.number|deck\.slideCount)\s*\}\})/).filter(Boolean).map((piece) => (/slide\.number/.test(piece) ? "number" : /deck\.slideCount/.test(piece) ? "total" : { text: piece }));
 /** JSON that can stand in a comment, an attribute or a script. */
 export const safeJson = (value: unknown): string => JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e").replaceAll("--", "-\\u002d");
 export const facts = (deck: Obj): { title?: string; description?: string; author?: string; keywords?: string[]; language?: string } => {

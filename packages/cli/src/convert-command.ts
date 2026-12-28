@@ -43,7 +43,7 @@ export const spec: CommandSpec = {
 template: a deck that starts from its design and layouts), .ppsx, their macro forms .pptm, .potm and .ppsm (the macros stay behind), .odp and .otp (LibreOffice Impress), a Marp, Slidev or
 reveal.js deck (.marp.md, .slidev.md, .reveal.html; a plain .md or .html with --from marp|slidev|reveal, and a .md whose front matter says marp: true), or - (stdin: --from json|yaml|md|pptx|potx|odp|marp|slidev|reveal, else text starting with { or [ is JSON). Output: .json, .opf.yaml/.yml, .opf.md, .pdf, .pptx, .potx
 (the design as a PowerPoint template, without the slides), .odp, .marp.md, .slidev.md and .reveal.html (a plain .md or .html
-with --to marp|slidev|reveal; the pictures, clips and fonts the deck names are written beside it, in deck-media/, or public/ for Slidev),
+with --to marp|slidev|reveal; the pictures, clips and fonts the deck names are written beside it, in deck.marp-media/, deck.reveal-media/ or, for Slidev, public/deck.slidev-media/),
 .html (one page that presents the deck without a network, clips and speaker notes inside), .mp4 (a video of the whole deck at the times it sets, recorded with an installed Chrome or Edge), .png and .svg (one file per slide beside the output: slides/deck.png gives slides/deck-1.png, padded to the largest slide
 number written, so deck-01.png from ten slides; one selected slide is written to the output itself; {n} in the output is the
 slide number: slides/slide-{n}.png always numbers its files, even for one slide, and with --slides 2,5 writes slide-2.png and

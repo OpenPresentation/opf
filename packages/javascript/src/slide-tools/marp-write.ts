@@ -3,7 +3,7 @@ import type { Obj } from "../convert/shared.js";
 import type { Presentation } from "../types.js";
 import { fromMarp } from "./marp-read.js";
 import type { Part } from "./page.js";
-import { type Composed, type Tool, type ToSlideToolOptions, type ToSlideToolResult, compose, facts, safeJson, sheet, zones } from "./write.js";
+import { type Composed, type Tool, type ToSlideToolOptions, type ToSlideToolResult, compose, facts, safeJson, sheet, numbering, zones } from "./write.js";
 import { escapeHtml } from "./page.js";
 
 /** Convert an OPF deck to a Marp deck: `text` is the Markdown, `files` the pictures and fonts beside it. */
@@ -40,7 +40,8 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] })
   const local = slides.map(({ page, transition }) => ({ header: furniture(page.header), footer: furniture(page.footer), paginate: [...page.header, ...page.footer].some((part) => part.number), transition: TRANSITIONS[transition] ?? "" }));
   const shared = { header: common(local.map((entry) => entry.header)) ?? "", footer: common(local.map((entry) => entry.footer)) ?? "", paginate: common(local.map((entry) => entry.paginate)) ?? false, transition: common(local.slice(1).map((entry) => entry.transition)) ?? "" };
   const size = near(width / height, 4 / 3) ? "4:3" : undefined, scale = size === "4:3" ? 960 / width : 1;
-  const numbered = slides.flatMap(({ page }) => [...page.header, ...page.footer].filter((part) => part.number).map((part) => ({ page, zone: part.zone, kind: page.header.includes(part) ? "header" : "footer" })))[0], place = numbered?.page.css.get(`${numbered.kind} .${numbered.zone}`);
+  const numbered = slides.flatMap(({ page }) => [...page.header, ...page.footer].filter((part) => part.number).map((part) => ({ page, part, zone: part.zone, kind: page.header.includes(part) ? "header" : "footer" })))[0], place = numbered?.page.css.get(`${numbered.kind} .${numbered.zone}`);
+  const counted = numbered && numbering(numbered.part).map((piece) => (piece === "number" ? "attr(data-marpit-pagination)" : piece === "total" ? "attr(data-marpit-pagination-total)" : `"${piece.text.replace(/["\\]/g, "\\$&")}"`)).join(" ");
   const css = [
     deck.fontFaces,
     `section { display: block; align-content: normal; position: relative; box-sizing: border-box; overflow: hidden; }`,
@@ -48,7 +49,7 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] })
     "section > :first-child, section p { margin: 0; }",
     "section p:has(> img, > a > img) { margin: 0 !important; padding: 0 !important; line-height: 0 !important; }",
     "section header, section footer { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; padding: 0; margin: 0; overflow: visible; white-space: nowrap; }",
-    ...(place ? [`section::after { padding: 0; inset: auto; ${Object.entries(place).map(([key, value]) => `${key}: ${value};`).join(" ")} }`] : []),
+    ...(place ? [`section::after { content: ${counted}; padding: 0; inset: auto; ${Object.entries(place).map(([key, value]) => `${key}: ${value};`).join(" ")} }`] : []),
     sheet(deck.shared, "section"),
   ].filter(Boolean).join("\n");
   const front = [

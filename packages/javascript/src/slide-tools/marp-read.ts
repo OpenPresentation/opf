@@ -50,7 +50,7 @@ function slidesOf(lines: readonly Line[], divider: unknown): Line[][] {
         continue;
       }
     }
-    const level = /^ {0,3}(#{1,6})(?:[ \t]|$)/.exec(text)?.[1]!.length;
+    const level = /^ {0,3}(#{1,6})(?:[ \t]|$)/.exec(text)?.[1]?.length;
     if (level && levels.has(level) && current.some((entry) => entry.text.trim() && !/^\s*<!--.*-->\s*$/.test(entry.text))) {
       // Directives right above the heading belong to its slide.
       let at = current.length;
@@ -188,8 +188,8 @@ export function fromMarp(markdown: string, options: FromSlideToolOptions = {}): 
   }
   const size = /^(\d+(?:\.\d+)?)(?::|x|px\s*x?\s*)(\d+(?:\.\d+)?)/.exec(oneLine(global.size) ?? ""), dimensions = size && !own ? dimensionsOf(Number(size[1]), Number(size[2])) : undefined;
   if (dimensions) document.design = { ...document.design, dimensions };
-  const { slides: ordered, ...rest } = document;
-  return finished(ctx, { ...rest, slides: ordered }, options, "marp");
+  const { slides: ordered, assets, ...rest } = document;
+  return finished(ctx, { ...rest, slides: ordered, ...(assets === undefined ? {} : { assets }) }, options, "marp");
 }
 
 const setDesign = (slide: Obj, key: string, value: unknown): void => { slide.design = { ...slide.design, [key]: value }; };

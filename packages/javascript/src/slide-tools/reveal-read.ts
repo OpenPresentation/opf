@@ -141,7 +141,8 @@ export function fromReveal(html: string, options: FromSlideToolOptions = {}): Fr
   const meta = (name: string) => oneLine(elements.find((element) => element.name === "meta" && element.attrs.name?.toLowerCase() === name)?.attrs.content);
   const heading = elements.find((element) => element.name === "title"), name = heading ? oneLine(textOf(heading)) : undefined, author = meta("author"), description = meta("description"), language = elements.find((element) => element.name === "html")?.attrs.lang;
   const document: Obj = { ...(options.defaults ?? {}), ...(name ? { name } : {}), ...(description ? { description } : {}), ...(author ? { author } : {}), ...(language && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$/.test(language) ? { language } : {}) };
-  if (own) Object.assign(document, own, { slides });
+  // A page that OPF wrote has the deck's own facts in full; the page's language and title may be stand-ins.
+  if (own) { for (const key of ["name", "language", "description", "author"]) if (!(key in own)) delete document[key]; Object.assign(document, own, { slides }); }
   else {
     document.slides = slides;
     const look = lookOf(rules, sheet === undefined ? { centered: true } : (REVEAL_THEMES[sheet] ?? { centered: true }), [".reveal", "body", ".reveal-viewport", ".reveal .slides", ".reveal .slides section", ":root"]);
@@ -160,8 +161,8 @@ export function fromReveal(html: string, options: FromSlideToolOptions = {}): Fr
       if (ground?.type === "image" && !ground.appearance) ground.appearance = dark ? "dark" : "light";
     }
   }
-  const { slides: ordered, ...rest } = document;
-  return finished(ctx, { ...rest, slides: ordered }, options, "reveal");
+  const { slides: ordered, assets, ...rest } = document;
+  return finished(ctx, { ...rest, slides: ordered, ...(assets === undefined ? {} : { assets }) }, options, "reveal");
 }
 
 function backgroundOf(attrs: Record<string, string>, css: Record<string, string>): Obj | undefined {

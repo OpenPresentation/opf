@@ -530,6 +530,8 @@ function elementItems(node: HtmlElement, host: ContentHost, references: Readonly
       host.style?.(textOf(node));
       return [];
     case "script":
+      lost(host, "A <script> element", range);
+      return [];
     case "link":
     case "meta":
     case "title":
@@ -650,7 +652,8 @@ export function placeContent(slide: Obj, items: readonly Item[], ctx: Ctx, path:
     }
     return;
   }
-  const list = (slide.blocks ??= []) as Obj[];
+  if (!Array.isArray(slide.blocks)) slide.blocks = [];
+  const list = slide.blocks as Obj[];
   for (const { payload, range } of blocks) {
     ctx.ranges.set(`${path}/blocks/${list.length}`, range);
     list.push(payload);

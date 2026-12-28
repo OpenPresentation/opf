@@ -18,7 +18,7 @@ export function leavesOf(slide: Obj): { path: string; value: Obj }[] {
   const leaves: { path: string; value: Obj }[] = [];
   const visit = (value: Obj, path: string): void => {
     if (Object.keys(contentOf(value)).length) leaves.push({ path, value });
-    if (Array.isArray(value.blocks)) value.blocks.forEach((block: unknown, index: number) => isRecord(block) && visit(block, `${path}.blocks.${index}`));
+    if (Array.isArray(value.blocks)) for (const [index, block] of (value.blocks as unknown[]).entries()) if (isRecord(block)) visit(block, `${path}.blocks.${index}`);
   };
   visit(slide, "");
   return leaves;

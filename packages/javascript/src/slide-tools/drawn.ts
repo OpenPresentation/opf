@@ -27,10 +27,12 @@ export interface DrawnLine {
   /** How wide the words were drawn, where the drawing says. */
   width?: number;
   spacing: number;
-  caps?: boolean;
+  /** Where its words stand in the source, where the drawing says. */
+  from?: number;
+  to?: number;
   parts: { text: string; fill?: string; size: number; weight: number }[];
 }
-export interface Panel { box: Box; fill?: string; opacity?: number; stroke?: string; strokeWidth: number; radius: number }
+export interface Panel { box: Box; fill?: string; opacity?: number; stroke?: string; strokeWidth: number; dashed?: boolean; radius: number }
 
 const number = (value: string | undefined, or = 0): number => { const found = Number.parseFloat(value ?? ""); return Number.isFinite(found) ? found : or; };
 const paint = (value: string | undefined): string | undefined => (value && value !== "none" ? cssColor(value) : undefined);
@@ -43,6 +45,10 @@ export function readDrawing(svg: string): HtmlElement {
 }
 export const pathOf = (node: HtmlElement): string | undefined => node.attrs["data-opf-path"] ?? node.attrs["data-opf-step-path"] ?? node.attrs["data-opf-arrangement-path"] ?? node.attrs["data-opf-image-callout"] ?? node.attrs["data-opf-surface"];
 export const within = (path: string | undefined, root: string): boolean => path !== undefined && (path === root || path.startsWith(`${root}.`));
+
+const placed = (node: HtmlElement, at: "start" | "end"): number | undefined => { const value = node.attrs[`data-opf-text-${at}`] ?? node.attrs[`data-opf-source-${at}`]; return value === undefined ? undefined : Number(value); };
+/** Small capitals are drawn as capitals of two sizes. */
+export const smallCaps = (text: string, parts: DrawnLine["parts"]): boolean => { const most = Math.max(...parts.map((part) => part.size)); return parts.length > 1 && text === text.toUpperCase() && text !== text.toLowerCase() && parts.some((part) => Math.abs(part.size / most - 0.8) < 0.01) && parts.every((part) => part.size === most || Math.abs(part.size / most - 0.8) < 0.01); };
 
 /** Every line of text under `node`, in the order it is drawn. */
 export function linesOf(node: HtmlElement, inherited: { path: string; attrs: Record<string, string>; step?: boolean } = { path: "", attrs: {} }): DrawnLine[] {
@@ -58,8 +64,8 @@ export function linesOf(node: HtmlElement, inherited: { path: string; attrs: Rec
   for (const child of node.children) visit(child, attrs);
   const lead = parts.reduce((best, part) => (part.text.length > best.text.length ? part : best)), [first] = node.children, inner = isElement(first!) ? { ...attrs, ...first.attrs } : attrs;
   return [{
-    path, marker: step || node.attrs["data-opf-path"] === undefined && node.attrs["text-anchor"] === undefined && /(?:list|bullets)$/.test(path), text, x: number(node.attrs.x ?? inner.x), baseline: number(node.attrs.y), size: lead.size, weight: lead.weight, italic: inner["font-style"] === "italic", family: inner["font-family"] ?? "",
-    ...(lead.fill ? { fill: lead.fill } : {}), anchor: attrs["text-anchor"] ?? "start", ...(node.attrs.textlength || inner.textlength ? { width: [node, ...elementsOf(node)].reduce((sum, part) => sum + number(part.attrs.textlength), 0) } : {}), spacing: number(attrs["letter-spacing"]), parts,
+    path, marker: step || node.attrs["data-opf-path"] === undefined && node.attrs["text-anchor"] === undefined && /(?:list|bullets)$/.test(path), text, x: number(node.attrs.x ?? inner.x), baseline: number(node.attrs.y), size: smallCaps(text, parts) ? Math.max(...parts.map((part) => part.size)) : lead.size, weight: lead.weight, italic: inner["font-style"] === "italic", family: inner["font-family"] ?? "",
+    ...(lead.fill ? { fill: lead.fill } : {}), anchor: attrs["text-anchor"] ?? "start", ...(node.attrs.textlength || inner.textlength ? { width: [node, ...elementsOf(node)].reduce((sum, part) => sum + number(part.attrs.textlength), 0) } : {}), spacing: number(attrs["letter-spacing"]), parts, ...(placed(node, "start") === undefined ? {} : { from: placed(node, "start"), to: placed(node, "end") }),
   }];
 }
 
@@ -71,11 +77,14 @@ export function panelOf(node: HtmlElement): Panel | undefined {
   else if (node.name === "path" && /^[\sMLAHVZ\d.,-]+$/.test(attrs.d ?? "")) {
     const xs: number[] = [], ys: number[] = [];
     for (const [, command, rest] of attrs.d!.matchAll(/([MLA])([^MLAHVZ]*)/g)) { const n = rest!.trim().split(/[\s,]+/).map(Number); if (command === "A") { radius = Math.max(radius, n[0]!); xs.push(n[5]!); ys.push(n[6]!); } else { xs.push(n[0]!); ys.push(n[1]!); } }
+    // Four edges drawn one by one, each a little longer than the side: the sides are where the edges run.
+    const edges = [...attrs.d!.matchAll(/M([\d.-]+) ([\d.-]+)L([\d.-]+) ([\d.-]+)/g)].map((match) => match.slice(1).map(Number));
+    if (edges.length === 4) { const sides = edges.filter((edge) => edge[0] === edge[2]).map((edge) => edge[0]!), levels = edges.filter((edge) => edge[1] === edge[3]).map((edge) => edge[1]!); if (sides.length === 2 && levels.length === 2) { xs.splice(0, xs.length, ...sides, ...sides); ys.splice(0, ys.length, ...levels, ...levels); } }
     if (xs.length > 3 && xs.every(Number.isFinite) && ys.every(Number.isFinite)) box = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
   }
   if (!box) return undefined;
   const fill = paint(attrs.fill), stroke = paint(attrs.stroke), opacity = number(attrs["fill-opacity"], 1) * number(attrs.opacity, 1);
-  return { box, radius, strokeWidth: stroke ? number(attrs["stroke-width"], 1) : 0, ...(fill ? { fill } : {}), ...(stroke ? { stroke } : {}), ...(opacity < 1 ? { opacity } : {}) };
+  return { box, radius, strokeWidth: stroke ? number(attrs["stroke-width"], 1) : 0, ...(fill ? { fill } : {}), ...(stroke ? { stroke } : {}), ...(stroke && attrs["stroke-dasharray"] && attrs["stroke-dasharray"] !== "none" ? { dashed: true } : {}), ...(opacity < 1 ? { opacity } : {}) };
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1.5;
 export const sameBox = (a: Box, b: Box): boolean => near(a.x, b.x) && near(a.y, b.y) && near(a.width, b.width) && near(a.height, b.height);
@@ -85,7 +94,7 @@ export function panelAt(root: HtmlElement, box: Box): Panel | undefined {
   let found: Panel | undefined;
   for (const node of elementsOf(root)) {
     const panel = panelOf(node);
-    if (panel && sameBox(panel.box, box) && (panel.fill || panel.stroke)) found = found ? { ...panel, ...found, ...(found.stroke ? {} : { stroke: panel.stroke, strokeWidth: panel.strokeWidth }) } : panel;
+    if (panel && sameBox(panel.box, box) && (panel.fill || panel.stroke)) found = found ? { ...panel, ...found, ...(found.stroke ? {} : { stroke: panel.stroke, strokeWidth: panel.strokeWidth, dashed: panel.dashed }) } : panel;
   }
   return found;
 }
@@ -108,8 +117,8 @@ export function cutSvg(root: HtmlElement, nodes: readonly HtmlElement[], box: Bo
 
 /** The first type a run of text is drawn in. */
 export function drawnRun(lines: readonly DrawnLine[], text: string): DrawnLine["parts"][number] | undefined {
-  const wanted = text.trim();
-  for (const line of lines) for (const part of line.parts) { const drawn = part.text.trim(); if (drawn && (wanted.startsWith(drawn) || drawn.startsWith(wanted))) return part; }
+  const wanted = text.trim().toLowerCase();
+  for (const line of lines) for (const part of line.parts) { const drawn = part.text.trim().toLowerCase(); if (drawn && (wanted.startsWith(drawn) || drawn.startsWith(wanted))) return part; }
   return undefined;
 }
 

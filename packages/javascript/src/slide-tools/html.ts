@@ -166,10 +166,10 @@ export const textOf = (node: HtmlNode): string => (typeof node === "string" ? no
 
 /** The source of an element written again as XML (an inline SVG drawing). */
 export function outerHtml(node: HtmlNode): string {
-  const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-  if (typeof node === "string") return escape(node);
-  if (isRun(node)) return escape(textOf(node));
-  const attrs = Object.entries(node.attrs).map(([key, value]) => ` ${SVG_CASE[key] ?? key}="${escape(value).replaceAll('"', "&quot;")}"`).join("");
+  const safe = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  if (typeof node === "string") return safe(node);
+  if (isRun(node)) return safe(textOf(node));
+  const attrs = Object.entries(node.attrs).map(([key, value]) => ` ${SVG_CASE[key] ?? key}="${safe(value).replaceAll('"', "&quot;")}"`).join("");
   const name = SVG_CASE[node.name] ?? node.name;
   return node.children.length ? `<${name}${attrs}>${node.children.map(outerHtml).join("")}</${name}>` : `<${name}${attrs}/>`;
 }

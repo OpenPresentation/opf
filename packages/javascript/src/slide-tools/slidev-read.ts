@@ -91,7 +91,7 @@ export function fromSlidev(markdown: string, options: FromSlideToolOptions = {})
     const items = itemsOf(treeOf(lines), host, references), layout = oneLine(front.layout) ?? (index === 0 ? "cover" : "default"), classes = wordsOf(front.class).join(" ").split(/\s+/);
     const slots = new Map<string, Item[]>([["default", []]]);
     let slot = slots.get("default")!;
-    for (const item of items) if (item.kind === "slot") slots.set(item.name, (slot = slots.get(item.name) ?? [])); else slot.push(item);
+    for (const item of items) if (item.kind === "slot") { slot = slots.get(item.name) ?? []; slots.set(item.name, slot); } else slot.push(item);
     const main = slots.get("default")!, columns = layout === "two-cols" ? [main, slots.get("right") ?? []] : layout === "two-cols-header" ? [slots.get("left") ?? [], slots.get("right") ?? []] : undefined;
     // In two columns the title that opens the left one is the slide's.
     const headings = takeHeadings(main);
@@ -127,7 +127,7 @@ export function fromSlidev(markdown: string, options: FromSlideToolOptions = {})
     const opf = LAYOUTS[layout];
     if (opf && !slide.blocks && !(opf === "statement" && Object.keys(slide).some((key) => !["title", "subtitle", "text"].includes(key)))) slide.layout = opf;
     if (layout === "center" || (classes.includes("text-center") && !opf)) { slide.design = { ...slide.design, align: "center", title: { align: "center" } }; if (layout === "center") slide.composition ??= { anchor: { y: "middle" } }; }
-    const transition = oneLine(isRecord(front.transition) ? front.transition.name : front.transition)?.split("|")[0]!.trim();
+    const transition = oneLine(isRecord(front.transition) ? front.transition.name : front.transition)?.replace(/\|.*/, "").trim();
     if (transition && index > 0 && TRANSITIONS[transition]) slide.design = { ...slide.design, transition: TRANSITIONS[transition] };
     if (front.hide === true) slide.hidden = true;
     if (note) slide.notes = note;
@@ -152,11 +152,11 @@ export function fromSlidev(markdown: string, options: FromSlideToolOptions = {})
     document.design = { ...document.design, ...designOf({ ...look, ...(sans ? { font: sans } : {}), ...(code ? { codeFont: code } : {}), ...(primary ? { accent: primary } : {}) }) };
     const ratio = /^(\d+(?:\.\d+)?)(?:\s*[/:x]\s*(\d+(?:\.\d+)?))?$/.exec(oneLine(head.aspectRatio) ?? ""), dimensions = ratio ? dimensionsOf(Number(ratio[1]), Number(ratio[2] ?? 1)) : undefined;
     if (dimensions) document.design.dimensions = dimensions;
-    const deckTransition = TRANSITIONS[oneLine(head.transition)?.split("|")[0]!.trim() ?? ""];
+    const deckTransition = TRANSITIONS[oneLine(head.transition)?.replace(/\|.*/, "").trim() ?? ""];
     if (deckTransition && deckTransition !== "none") document.design.transition = deckTransition;
   }
-  const { slides: ordered, ...rest } = document;
-  return finished(ctx, { ...rest, slides: ordered }, options, "slidev");
+  const { slides: ordered, assets, ...rest } = document;
+  return finished(ctx, { ...rest, slides: ordered, ...(assets === undefined ? {} : { assets }) }, options, "slidev");
 }
 
 const LAYOUTS: Record<string, string> = { cover: "cover", intro: "cover", section: "section", statement: "statement", fact: "statement", quote: "quote", end: "closing" };
