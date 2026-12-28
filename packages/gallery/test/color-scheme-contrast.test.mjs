@@ -11,8 +11,8 @@ const channel = (c) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((
 const luminance = (hex) => { const n = Number.parseInt(hex.slice(1), 16); return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255); };
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 const ACCENTS = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'];
-/** The slot a scheme's theme draws content on: light1, or dark1 for a scheme made for a dark ground (night). */
-const DARK_GROUND = new Set(['night']);
+/** The slot a scheme's theme draws content on: light1, or dark1 for a scheme made for a dark ground (night, midnight). */
+const DARK_GROUND = new Set(['night', 'midnight']);
 
 for (const [id, scheme] of Object.entries(gallery.colorSchemes)) {
   test(`color scheme ${id} passes the contrast checklist`, () => {

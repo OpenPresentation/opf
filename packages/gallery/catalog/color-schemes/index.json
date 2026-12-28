@@ -3,8 +3,13 @@
   "kind": "color-schemes",
   "version": "1",
   "description": "Catalog of color schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full color-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "10be8b961fe1d4e1821b5919a1762b439df3b3f2192d60e08deab4390d62d5f4",
+  "contentSha256": "ff95cf08ea13d778d8edc09876c439c08c1a7d0222f6e8b950e7af814e4195ea",
   "records": [
+    {
+      "id": "aubergine",
+      "name": "Aubergine",
+      "file": "aubergine.json"
+    },
     {
       "id": "bold-red",
       "name": "Bold Red",
@@ -19,6 +24,11 @@
       "id": "burnt-orange",
       "name": "Burnt Orange",
       "file": "burnt-orange.json"
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "file": "cobalt.json"
     },
     {
       "id": "cool-horizon",
@@ -36,6 +46,16 @@
       "file": "deep-purple.json"
     },
     {
+      "id": "espresso",
+      "name": "Espresso",
+      "file": "espresso.json"
+    },
+    {
+      "id": "evergreen",
+      "name": "Evergreen",
+      "file": "evergreen.json"
+    },
+    {
       "id": "forest-green",
       "name": "Forest Green",
       "file": "forest-green.json"
@@ -51,9 +71,24 @@
       "file": "golden-yellow.json"
     },
     {
+      "id": "ink-vermilion",
+      "name": "Ink and Vermilion",
+      "file": "ink-vermilion.json"
+    },
+    {
       "id": "luxury",
       "name": "Luxury",
       "file": "luxury.json"
+    },
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "file": "midnight.json"
+    },
+    {
+      "id": "navy-brass",
+      "name": "Navy and Brass",
+      "file": "navy-brass.json"
     },
     {
       "id": "night",
@@ -61,9 +96,19 @@
       "file": "night.json"
     },
     {
+      "id": "oxblood",
+      "name": "Oxblood",
+      "file": "oxblood.json"
+    },
+    {
       "id": "pastel-red",
       "name": "Pastel Red",
       "file": "pastel-red.json"
+    },
+    {
+      "id": "petrol-amber",
+      "name": "Petrol and Amber",
+      "file": "petrol-amber.json"
     },
     {
       "id": "slate-gray",

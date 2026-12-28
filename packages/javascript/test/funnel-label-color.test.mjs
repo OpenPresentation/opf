@@ -87,8 +87,8 @@ describe('funnelStepColors', () => {
 	};
 	const hueDifference = (a, b) => { const [, a1, b1] = lab(a), [, a2, b2] = lab(b); const d = Math.abs(Math.atan2(b1, a1) - Math.atan2(b2, a2)) * 180 / Math.PI; return d > 180 ? 360 - d : d; };
 
-	test('all 16 gallery color schemes on dark1, dark2, light1 and light2: every default funnel label reads at 4.5:1, every step at 3:1 on its ground, and no note', () => {
-		assert.equal(schemes.length, 16);
+	test('all 25 gallery color schemes on dark1, dark2, light1 and light2: every default funnel label reads at 4.5:1, every step at 3:1 on its ground, and no note', () => {
+		assert.equal(schemes.length, 25);
 		let moved = 0;
 		for (const record of schemes) for (const slot of ['dark1', 'dark2', 'light1', 'light2']) {
 			const ground = record[slot], { legible, placed, drawn } = steps(record, ground);
@@ -104,8 +104,8 @@ describe('funnelStepColors', () => {
 				if (color !== placed[index]) assert.ok(colorContrast(color, ground) > colorContrast(placed[index], ground), `${record.id} ${slot} step ${index + 1}: a moved step stands further from its ground`);
 			});
 		}
-		// 15 schemes on dark1 and dark2, night on dark2, and the three light grounds in the band (night light1, golden-yellow and pastel-red light2).
-		assert.equal(moved, 34);
+		// 24 schemes on dark1 and dark2, night on dark2, and the six light grounds in the band (night and midnight light1; cobalt, golden-yellow, ink-vermilion and pastel-red light2).
+		assert.equal(moved, 55);
 	});
 
 	test('the six flagged default steps move out of the band on the side that raises their ground contrast', () => {

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "evergreen",
+  "name": "Evergreen",
+  "accent1": "#1F5F48",
+  "accent2": "#C08A4E",
+  "accent3": "#7FA08C",
+  "accent4": "#5D7C8A",
+  "accent5": "#6C736B",
+  "accent6": "#C7C29F",
+  "dark1": "#28302B",
+  "dark2": "#08231A",
+  "followedHyperlink": "#7FA08C",
+  "hyperlink": "#1F5F48",
+  "light1": "#F6F7F2",
+  "light2": "#E5E9DD",
+  "positive": "#2E7D4F",
+  "negative": "#B3261E",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Soft white, deep green and copper for sustainability, property and wealth decks.",
+  "description": "A soft white ground with a pale moss tint and a green close to black for covers and closings. Deep green leads; copper is the warm partner; sage, slate blue, gray and dry grass fill out charts.",
+  "keywords": [
+    "sustainability",
+    "real-estate",
+    "wealth",
+    "natural",
+    "calm"
+  ]
+}
