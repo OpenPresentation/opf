@@ -106,6 +106,7 @@ await copyFile(new URL('src/table-border-import.js', root), new URL('table-borde
 await copyFile(new URL('src/color-ref.js', root), new URL('color-ref.js', dist));
 await copyFile(new URL('src/format-check.js', root), new URL('format-check.js', dist));
 await copyFile(new URL('src/theme-colors.js', root), new URL('theme-colors.js', dist));
+await copyFile(new URL('src/color-map-follow.js', root), new URL('color-map-follow.js', dist));
 await copyFile(new URL('src/typeface-inventory.js', root), new URL('typeface-inventory.js', dist));
 await copyFile(new URL('src/package-fonts.js', root), new URL('package-fonts.js', dist));
 await copyFile(new URL('src/safe-typefaces.js', root), new URL('safe-typefaces.js', dist));

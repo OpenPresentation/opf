@@ -30,7 +30,7 @@ assert.equal(runFill(xml, 'positive'), '15803D');
 assert.equal(runFill(xml, 'negative'), 'B91C1C');
 assert.equal(runFill(xml, 'neutral'), 'tx2');
 assert.equal(runFill(xml, 'highlight'), 'accent1');
-assert.match(runFill(xml, 'muted'), /^[0-9A-F]{6}$/, 'muted has no slot of its own: its resolved color is written');
+assert.match(runFill(xml, 'muted'), /^(?:bg1|tx1|lt1|dk1)$/, 'muted has no slot of its own: it is written as a transform of the text or background (color-map-follow.mjs)');
 
 // A scheme's own values: a hex is written as itself, a slot as that slot.
 const own = await toPptx(deck({...scheme, positive: '#2E7D4F', negative: 'accent2', muted: 'dark2'}), EXPORT);

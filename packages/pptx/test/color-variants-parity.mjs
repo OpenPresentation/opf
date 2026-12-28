@@ -1,7 +1,8 @@
 // RR-96: the export follows the preview's roles under every variant: table header text (core readableSchemeColor), pie outlines (the
 // outline neutral, bg1), the slice and series order (the variant's accents) and the play mark of a media block.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toSvg} from '@openpresentation/opf-render';
 import {toPptx} from '../dist/index.js';
 import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';

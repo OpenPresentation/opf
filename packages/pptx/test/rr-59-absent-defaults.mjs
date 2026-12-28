@@ -93,7 +93,7 @@ for (const [label, deck] of Object.entries(decks)) {
   assert.equal(language.deck.language, 'fr-FR', 'a language set in PowerPoint imports');
   const author = await read(edit(bytes, (name, xml) => name === 'docProps/core.xml' ? xml.replace(/<dc:creator>[^<]*<\/dc:creator>/, '<dc:creator>Bo Chan</dc:creator>') : xml));
   assert.equal(author.deck.author, 'Bo Chan', 'an author set in PowerPoint imports');
-  const background = await read(edit(bytes, (name, xml) => name === 'ppt/slides/slide1.xml' ? xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/, '<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>') : xml));
+  const background = await read(edit(bytes, (name, xml) => name === 'ppt/slides/slide1.xml' ? xml.replace(/(<p:cSld\b[^>]*>)(?:<p:bg>[\s\S]*?<\/p:bg>)?/, '$1<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>') : xml));
   assert.deepEqual(background.deck.slides[0].design, {background: {type: 'solid', color: '#FF0000'}}, 'a changed slide background imports');
   assert.equal(background.deck.slides[1].design, undefined, 'an unchanged slide keeps inheriting');
   for (const result of [accent, size, title, language, author, background]) {

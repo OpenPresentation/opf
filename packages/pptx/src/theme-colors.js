@@ -10,6 +10,7 @@
 
 import {readBackgroundColor} from './background.js';
 import {colorTransform, isNamedColor, namedColorReference} from '@openpresentation/opf/composition';
+import {transformXml, followNeutral, followStyles} from './color-map-follow.js';
 
 /** OPF slot -> clrScheme child element, in CT_ColorScheme order. */
 export const THEME_SLOTS = Object.freeze([
@@ -225,7 +226,12 @@ export function schemeColorTable(context) {
   const add = (hex, entry) => { const key = hex6Of(hex); if (key && !table.has(key)) table.set(key, entry); };
   for (const role of ['tx1', 'bg1', 'tx2', 'bg2']) if (slots[map[role]]) add(slots[map[role]], {value: role});
   (map.accents ?? []).forEach((slot, index) => { if (slots[slot]) add(slots[slot], {value: `accent${index + 1}`}); });
-  for (const neutral of Object.values(context.roles.neutrals ?? {})) {
+  const styles = followStyles(context);
+  for (const [name, neutral] of Object.entries(context.roles.neutrals ?? {})) {
+    // A gray between the text and the background is written so that it is the right gray on a light and on a dark background style.
+    const plain = neutral?.lumMod === undefined && neutral?.lumOff === undefined && hex6Of(neutral?.hex) === roleHex(neutral?.slot);
+    const follow = styles && neutral?.slot && !plain && !name.startsWith('code') ? followNeutral(name, styles) : undefined;
+    if (follow) { add(neutral.hex, follow); continue; }
     if (!neutral?.slot || !/^(?:tx[12]|bg[12]|accent[1-6])$/.test(neutral.slot)) continue;
     // A neutral that is a plain role (no luminance transform) is that role only where the scheme's slot has its color: on a slide with a literal
     // background the outline is bg1 by name but the literal's color.
@@ -266,8 +272,8 @@ export function writeSchemeColors(xml, table, keep = new Set()) {
   if (!table.size) return xml;
   return xml.replace(/<a:srgbClr val="([0-9A-Fa-f]{6})"\s*(?:\/>|>([\s\S]*?)<\/a:srgbClr>)/g, (match, hex, inner = '') => {
     const key = hex.toUpperCase(), entry = table.get(key);
-    if (!entry || keep.has(key) || /<a:(?:lumMod|lumOff|tint|shade|satMod)\b/.test(inner)) return match;
-    const transforms = `${entry.lumMod !== undefined ? `<a:lumMod val="${entry.lumMod}"/>` : ''}${entry.lumOff !== undefined ? `<a:lumOff val="${entry.lumOff}"/>` : ''}`;
+    if (!entry || keep.has(key) || /<a:(?:lumMod|lumOff|tint|shade|satMod|sat|hue|hueOff)\b/.test(inner)) return match;
+const transforms = transformXml(entry);
     // SH-02: a lighter or darker color whose base is no scheme color keeps its base literal, with the transform.
     if (entry.literal) return `<a:srgbClr val="${entry.literal}">${transforms}${inner}</a:srgbClr>`;
     return `<a:schemeClr val="${entry.value}">${transforms}${inner}</a:schemeClr>`;
@@ -276,34 +282,35 @@ export function writeSchemeColors(xml, table, keep = new Set()) {
 
 // The text bodies of a chartex part (cx:txPr, a title's cx:rich) and the text entries of its chart style part (cs:fontRef, cs:defRPr).
 const CHARTEX_TEXT = /<cx:txPr>[\s\S]*?<\/cx:txPr>|<cx:rich>[\s\S]*?<\/cx:rich>|<cs:fontRef\b[\s\S]*?<\/cs:fontRef>|<cs:defRPr\b[\s\S]*?<\/cs:defRPr>/g;
-const MAPPED_VALUE = /<a:schemeClr val="(bg1|tx1|bg2|tx2)"/g;
+// The labels of a funnel: in the chart part, and in its style part, whose cs:dataLabel PowerPoint draws them in.
+const FUNNEL_LABELS = /(<cx:dataLabels\b[\s\S]*?<\/cx:dataLabels>|<cs:dataLabel(?:Callout)?>[\s\S]*?<\/cs:dataLabel(?:Callout)?>)/;
 
 /**
- * DD-31 (opf#1628): {@link writeSchemeColors} for a chartex part (`cx:chartSpace`) or its chart style part. A classic chart (`c:` parts) may
- * name the mapped values bg1, tx1, bg2 and tx2, which PowerPoint resolves through the hosting slide's color map like the slide's own shapes;
- * a chartex part may not: PowerPoint 16 drew a funnel's `bg1` value labels yellow on a theme without a yellow (2026-12-05), and picked its
- * own color per stage for `tx1` labels. So a chartex part writes
- * - its text (every cx:txPr and cx:rich, the style part's fontRef and defRPr) in the literal sRGB the preview drew on that slide, and
- * - a fill or line that is a scheme color as the theme slot itself (dk1, lt1, dk2, lt2: the values no color map re-points) after the slide's
- *   color map `map` ({@link clrMapAttributes} of core), so re-theming the deck still recolors it and a variant slide keeps its colors; an
- *   accent stays a scheme accent only where the map leaves it in place (OOXML has no unmapped accent value), else it stays literal.
- * Without a map the part is left as {@link writeSchemeColors} leaves it.
+ * DD-31 (opf#1628): {@link writeSchemeColors} for a chartex part (`cx:chartSpace`) or its chart style part. PowerPoint 16 takes a chartex
+ * chart's text from the style part, and follows the slide's background style only where BOTH parts name the role (measured 2026-12-27): a role
+ * in the chart part alone does not follow, and no color in either draws black. So both are written with the same roles, except
+ * - the background color as text, which is only ever a label on a mark, as the theme slot of the slide's color map `map` (`lt1`), and
+ * - a `funnel`'s labels, which stay the literal white or near-black (PowerPoint drew role labels yellow, or a color per stage, 2026-12-05).
+ * An accent stays a scheme accent only where the map leaves it in place, else it stays literal. Without a map the part is left as
+ * {@link writeSchemeColors} leaves it.
  */
-export function writeChartexSchemeColors(xml, table, keep = new Set(), map) {
+export function writeChartexSchemeColors(xml, table, keep = new Set(), map, {funnel = false} = {}) {
   if (!map) return writeSchemeColors(xml, table, keep);
-  const slots = new Map();
+  const roles = new Map(), text = new Map();
   for (const [hex, entry] of table) {
-    if (/^(?:bg|tx)[12]$/.test(entry.value)) slots.set(hex, {...entry, value: map[entry.value]});
-    else if (!/^accent[1-6]$/.test(entry.value) || map[entry.value] === entry.value) slots.set(hex, entry);
+    if (/^accent[1-6]$/.test(entry.value) && map[entry.value] !== entry.value) continue;
+    roles.set(hex, entry);
+    text.set(hex, entry.value === 'bg1' && entry.lumMod === undefined ? {...entry, value: map.bg1} : entry);
   }
-  let out = '', last = 0;
-  for (const match of xml.matchAll(CHARTEX_TEXT)) {
-    out += writeSchemeColors(xml.slice(last, match.index), slots, keep) + match[0];
-    last = match.index + match[0].length;
-  }
-  out += writeSchemeColors(xml.slice(last), slots, keep);
-  // The chart style part's own scheme values (its chart area) follow the same map.
-  return out.replace(MAPPED_VALUE, (match, value) => map[value] ? `<a:schemeClr val="${map[value]}"` : match);
+  const write = part => {
+    let out = '', last = 0;
+    for (const match of part.matchAll(CHARTEX_TEXT)) {
+      out += writeSchemeColors(part.slice(last, match.index), roles, keep) + writeSchemeColors(match[0], text, keep);
+      last = match.index + match[0].length;
+    }
+    return out + writeSchemeColors(part.slice(last), roles, keep);
+  };
+  return funnel ? xml.split(FUNNEL_LABELS).map((part, index) => index % 2 ? part : write(part)).join('') : write(xml);
 }
 
 /**
