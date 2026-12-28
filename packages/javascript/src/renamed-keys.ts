@@ -13,6 +13,7 @@ import { isGridCell } from "./grid-cells.js";
 import { movedDesign, titleKeysMoved } from "./title-keys.js";
 import { resolveReference, type CatalogOptions } from "./catalog-refs.js";
 import { resolveDesignRecords } from "./design-records.js";
+import { movedOwner } from "./format-moves.js";
 
 /** One renamed key: where it applies is decided by the segments of its path (several old names are also valid keys elsewhere). */
 export interface KeyRename {
@@ -185,7 +186,7 @@ export const LOOKS_LIKE_HOST_AND_PATH = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+)?
  * Applies the safe rewrites of the table to a record the importer restored: every renamed key of a record `value` (a whole record or any
  * part of one) is renamed in place of the old one unless the new key is already there, a font scheme's short `scriptGroup` values
  * are written long, and the numbering style "arabic" is written "numbers". Returns the same object when nothing needs rewriting (nothing is copied), else a rewritten copy; the input is never
- * mutated. A text that shows a renamed built-in variable is rewritten with it (`renameBuiltinTokens`). `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit, and `root` the whole
+ * mutated. A setting that moved to another place or form moves with it (format-moves.ts). A text that shows a renamed built-in variable is rewritten with it (`renameBuiltinTokens`). `segments` is the path of `value` inside its record, for the keys whose rename depends on where they sit, and `root` the whole
  * record (a deck, or a theme or layout record), whose design a mapped value may depend on (0.38's `emphasis: false`).
  */
 export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], root: unknown = value): T {
@@ -200,6 +201,9 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     return (changed ? next : value) as T;
   }
   if (!isRecord(value) || authoredChartRow(segments)) return value;
+  // A layout record's title region and flat title keys, wherever the record is stored (a catalog, or a slide's own copy).
+  const layout = Array.isArray(value.regions) && !segments.includes("regions") ? titleKeysMoved(value) : undefined;
+  if (layout) return renameRecordKeys(layout, segments, root) as T;
   const dictionary = catalogDictionary(segments);
   let changed = false;
   const entries: [string, unknown][] = [];
@@ -210,9 +214,7 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     const name = rename && !Object.hasOwn(value, rename.to) && mapped !== undefined ? rename.to : key;
     // The flat title keys move into design.title, including the title rule for a layout record.
     const layoutDesign = segments.at(-2) === "layouts" || (segments.length === 0 && Array.isArray(value.regions));
-    const moved = !dictionary && key === "design"
-      ? movedDesign(child, layoutDesign)
-      : segments.at(-1) === "layouts" ? titleKeysMoved(child) : undefined;
+    const moved = !dictionary && key === "design" ? movedDesign(child, layoutDesign) : undefined;
     let rewritten = name !== key && rename?.value
       ? mapped
       : !dictionary && OPAQUE_KEYS.has(key) ? child : renameRecordKeys(moved ?? child, path, root);
@@ -224,5 +226,7 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     if (name !== key || rewritten !== child) changed = true;
     entries.push([name, rewritten]);
   }
-  return (changed ? Object.fromEntries(entries) : value) as T;
+  // First what only changed its name, then what moved to another place or form (format-moves.ts), as the releases did it.
+  const renamed = changed ? Object.fromEntries(entries) : value;
+  return (dictionary ? renamed : movedOwner(renamed, segments)) as T;
 }
