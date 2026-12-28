@@ -2031,7 +2031,7 @@ function renderMetric(item, box, bound, options) {
           'data-opf-text-end':line.end,'data-opf-text-next-start':line.nextStart,'data-opf-line-boundary':line.boundary}:{}),
       },line.segments.map(segment=>segmentSpan({
         ...(options.trace?{'data-opf-segment':segment.kind,'data-opf-text-start':segment.start,'data-opf-text-end':segment.end}:{}),
-      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
+      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize,piece:line.segments.length>1})).join(''));
       return tag('text',{x:stableNumber(origin.x),y:stableNumber(origin.baseline),'text-anchor':'start',
         ...(exactStart&&factor?{'data-opf-anchor':factor===1?'end':'middle','data-opf-anchor-x':stableNumber(origin.x+line.width*factor)}:{}),
         'font-family':fontStack(part.style.fontFamily,schemeType(bound,part.style)),'font-size':stableNumber(part.fit.fontSize),
@@ -2042,7 +2042,7 @@ function renderMetric(item, box, bound, options) {
       },line.segments.map(segment=>segmentSpan({x:stableNumber(origin.x+segment.x),
         ...(segment.kind==='tab'?{textLength:stableNumber(segment.width),lengthAdjust:'spacingAndGlyphs'}:{}),
         ...(options.trace?{'data-opf-segment':segment.kind,'data-opf-text-start':segment.start,'data-opf-text-end':segment.end}:{}),
-      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
+      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize,piece:line.segments.length>1})).join(''));
     });
     children.push(tag('g',{...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,
       'data-opf-box-x':part.box.x,'data-opf-box-y':part.box.y,'data-opf-box-width':part.box.width,'data-opf-box-height':part.box.height}:{}),
@@ -2506,6 +2506,9 @@ function fontStack(family, type) {
 // opf#922: an embedding (U+202B, U+202C), not an isolate (U+2067, U+2069): Safari ignores the isolate marks in SVG text and drew the full
 // stop of a Hebrew line at its right edge. On a line of its own the two give the same order.
 const RIGHT_TO_LEFT_EMBEDDING = "\u202b", POP_DIRECTIONAL_FORMATTING = "\u202c";
+// The pieces of one text element that each have an x of their own keep the isolates: Safari puts embedded pieces in the wrong places
+// there, and mirrors some of their letters. It still ignores the isolate marks, so such a line can have a full stop at its wrong end.
+const RIGHT_TO_LEFT_ISOLATE = "\u2067", POP_DIRECTIONAL_ISOLATE = "\u2069";
 // The left-to-right isolates of a right-to-left line (its numbers) become embeddings too. The right-to-left marks around each keep what
 // an isolate gives: the text beside it, such as the dash of a range, still follows the line's direction. An isolate a line break left open ends with the line.
 function embedNumbers(text) {
@@ -2558,16 +2561,17 @@ function rtlTrailingSpace(text) {
  * (RR-59, #175): a list entry's line has no placed origin from core, and drawn as one chunk of nested tspans resvg shapes the whole
  * chunk with the outer face first and, when a fallback face covers every character, replaces every glyph with that face's (the Latin
  * phrase of an Arabic item took a wider fallback face and ran into the bullet).
+ * `piece` says that the text becomes one of several tspans with an x of their own, which keep the isolate marks (opf#922).
  */
-function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, placement, runPlacement, trace, fontSize } = {}) {
+function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, placement, runPlacement, trace, fontSize, piece = false } = {}) {
   const value = String(text ?? "");
   const scripts = (style?.lang && bound.scriptFontsFor?.(style.lang)) || bound.scriptFonts;
   rtl = rtl && value !== "";
-  const isolate = content => rtl ? `${RIGHT_TO_LEFT_EMBEDDING}${content}${POP_DIRECTIONAL_FORMATTING}` : content;
+  const isolate = content => !rtl ? content : piece ? `${RIGHT_TO_LEFT_ISOLATE}${content}${POP_DIRECTIONAL_ISOLATE}` : `${RIGHT_TO_LEFT_EMBEDDING}${content}${POP_DIRECTIONAL_FORMATTING}`;
   // LH-118: inside a right-to-left line each number is a left-to-right unit, so "+16%" keeps its sign before its digits (core
   // isolateNumbers; the PPTX export writes the same numbers as en-US runs).
   // `numbers` asks for it in a fragment of a flowing right-to-left line, which is one embedding across its fragments.
-  const escaped = text => escapeText(numbers && text ? embedNumbers(isolateNumbers(text)) : text);
+  const escaped = text => escapeText(!numbers || !text ? text : piece ? isolateNumbers(text) : embedNumbers(isolateNumbers(text)));
   const runs = value && scripts ? scripts.plan(value, style) : [{ text: value, own: true }];
   // opf#1472: a tracked line (letter-spacing; a single run draws without textLength) of the line's own face and glyphs replaced at their
   // exact advance flows like the single run it replaces: a rasterizer applies the letter-spacing again inside a positioned tspan's textLength.
@@ -2592,6 +2596,7 @@ function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, plac
     return { content: isolate(runs.map(run => run.own ? escaped(run.text)
       : tag("tspan", { "font-family": fontStack(run.stack ?? run.family, type), "font-size": adjusted(run), style: nestedReset(style, run) }, escaped(run.text))).join("")), ...shiftOf(runs) };
   }
+  piece = true;
   const natural = symbols ? scripts.runWidths(runs, placement.fontSize, style, { natural: true }) : undefined;
   const total = widths.reduce((sum, width) => sum + width, 0), factor = total > 0 ? placement.width / total : 1;
   let advance = 0, offset = 0;
@@ -2967,7 +2972,7 @@ function renderTextBox(text, box, bound, config) {
     if(tabs) content=sourceLine.segments.map(segment=>{
       const segmentText=line.slice(segment.start-sourceLine.start,segment.end-sourceLine.start),fixed=segment.kind==='tab'||placed;
       const traced=(start,end)=>config.options.trace?{'data-opf-source-start':sourceOffset+start,'data-opf-source-end':sourceOffset+end,'data-opf-segment':segment.kind}:{};
-      const scripted=segment.kind==='tab'?{content:escapeText(segmentText)}:scriptLine(styledText(segmentText,style),style,bound,type,{rtl,
+      const scripted=segment.kind==='tab'?{content:escapeText(segmentText)}:scriptLine(styledText(segmentText,style),style,bound,type,{rtl,piece:true,
         placement:placed?{x:origin+segment.x,width:segment.width,fontSize:size}:undefined,fontSize:size,
         trace:config.options.trace?(start,end)=>traced(segment.start+start,segment.start+end):undefined});
       if(scripted.positioned)return scripted.content;
