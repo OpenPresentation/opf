@@ -15,13 +15,17 @@ const directory = new URL('./fixtures/keynote-native-bullets/', import.meta.url)
 const manifest = JSON.parse(await readFile(new URL('manifest.json', directory))), bytes = await readFile(new URL(manifest.file, directory));
 assert.equal(bytes.length, manifest.bytes); assert.equal(createHash('sha256').update(bytes).digest('hex'), manifest.sha256);
 const original = unzipSync(bytes), slide = 'ppt/slides/slide3.xml', layout = 'ppt/slideLayouts/slideLayout30.xml', master = 'ppt/slideMasters/slideMaster1.xml', theme = 'ppt/theme/theme1.xml';
+// opf#1480: with every tag part gone, the shape names Keynote kept rebuild the blocks and take the look they share away. This file is
+// about the look each run inherits, so it reads the slides with one unrelated tag part, which leaves the names unread (names-import.mjs).
+original['ppt/tags/other.xml'] = strToU8('<p:tagLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>');
 const slideXml = strFromU8(original[slide]), body = slideXml.match(/<p:sp>[\s\S]*?<\/p:sp>/g).find(shape => shape.includes('OPF native body slides.2.text'));
 const plain = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(plain).join('') : value?.text === undefined ? '' : plain(value.text);
 const bodyValue = deck => deck.slides[2].blocks[0].text;
 const at = (deck, text) => bodyValue(deck).find(run => run?.text === text);
 const expectedWords = 'Bold words and italic words and bold italic words\nA second rich paragraph.';
+const tagged = zipSync(original);
 async function read(parts = original) {
-  const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {arrangement: 'restyle', onDiagnostic: value => diagnostics.push(value)});
+  const diagnostics = [], deck = await fromPptx(parts === original ? tagged : zipSync(parts), {arrangement: 'restyle', onDiagnostic: value => diagnostics.push(value)});
   assert.equal(plain(bodyValue(deck)), expectedWords, 'Only current authored words and paragraph boundary are retained');
   return {deck, diagnostics};
 }

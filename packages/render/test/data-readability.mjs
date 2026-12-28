@@ -24,13 +24,13 @@ const surfaceOf = deck => { const design = resolvePresentation(deck).slides[0].d
   // LH-57: on a dark slide a value whose accent is under 4.5:1 takes the light text color, as its label does, not a lightened accent.
   assert.equal(value[0].fill.toUpperCase(), label.fill.toUpperCase(), 'the value takes the text color');
 }
-// A light surface keeps the palette colour.
+// So does a value on a light surface: the number has the same color as its label on every ground, and in PowerPoint on every background style.
 {
   const deck = {design: {background: '#FFFFFF'}, slides: [{title: 'Task completion', metric: {value: '84%', label: 'Task completion'}}]};
-  const {primary} = surfaceOf(deck);
   const svg = toSvg(deck, 1, {trace: true});
-  const value = [...svg.matchAll(/<text\b([^>]*data-opf-metric-role="value"[^>]*)>/g)].map(match => attrsOf(match[1]));
-  assert.ok(value.every(text => text.fill.toUpperCase() === primary.toUpperCase()));
+  const fills = role => [...svg.matchAll(new RegExp(`<text\\b([^>]*data-opf-metric-role="${role}"[^>]*)>`, 'g'))].map(match => attrsOf(match[1]).fill.toUpperCase());
+  assert.ok(fills('value').length > 0);
+  assert.deepEqual([...new Set([...fills('value'), ...fills('label')])], [`#${resolvePresentation(deck).slides[0].design.colors.text.replace('#', '').toUpperCase()}`]);
 }
 
 // --- Table rules (P20)

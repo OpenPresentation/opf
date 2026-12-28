@@ -33,11 +33,13 @@ const wire=e=>Buffer.from(e.stages.map(row=>JSON.stringify(row)).join('\n')+'\n'
 // the reference export moved from 146424 B (89807fcd...) to 146431 B (bafa90d0...) and differs from the previous input only in 20 ppt/tags/opfLayout*.xml parts, each only in its record hash field (compared part by part with the export of origin/main a1969ceeb, which reproduces the previous input); helper series names unchanged. Stage 21 of the worker admits it; the PowerPoint measurement follows.
 // Visual review (opf#1862, 2026-12-24): wider bars and more space between columns:
 // the reference export moved from 146441 B (301d3de5...) to 146438 B (51e6bb8f...) and differs from the previous input only in chart3's c:gapWidth (150 to 80) and the column places of five slide layouts (Comparison, Image beside, Chart beside, Table beside, Code); helper series names unchanged. Stage 23 of the worker admits it; the PowerPoint measurement follows.
+// Background styles (opf#1981, 2026-12-28): everything follows PowerPoint's background styles:
+// the reference export moved from 146438 B (51e6bb8f...) to 145151 B (6588b2b8...) and differs from the previous input only in the muted grays of chart1 to chart3 (shades of bg1, the same color as before), the plain background of the 40 slide layouts with a plain background and three slides (left to the slide master, which now carries it) and the fingerprint in the three ppt/tags/opfSlide*.xml parts; helper series names unchanged. Stage 24 of the worker admits it; the PowerPoint measurement follows.
 // The current export of the reference deck IS the archive PowerPoint was measured with (REFERENCE_NAME_INPUT, retained as
 // test-fixtures/reference-name/reference-native-lines.pptx; its PowerPoint run is recorded under test-fixtures/reference-name/measurement
 // and checked by reference-name-measurement.test.mjs). Any export change fails here: re-measure in PowerPoint and re-seal with
 // scripts/native-acceptance/reference-name-reseal.mjs (see its header) instead of widening this assertion.
-const CURRENT_EXPORT=Object.freeze({bytes:146438,sha256:'51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c'});
+const CURRENT_EXPORT=Object.freeze({bytes:145151,sha256:'6588b2b812c13e3cfbfa9e2d7375e66945e0e78e5aa8673f58c9fe20f87f9ad3'});
 let current;
 function currentFixture(){current??=(async()=>{
  const deck=structuredClone(source),renderOptions={catalogs:[gallery]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck,renderOptions});await fonts.ensure(deck,{renderOptions});

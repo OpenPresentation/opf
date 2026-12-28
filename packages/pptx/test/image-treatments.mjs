@@ -97,8 +97,8 @@ for (const [shape, extra] of [['roundRect', { adjust: { adj: 0.12 } }], ['ellips
   const bandGeometry = geometryOf(bandDeck).overlay;
   assert.equal(band['p:spPr']['a:prstGeom'].prst, 'rect');
   assert.equal(Number(band['p:spPr']['a:xfrm']['a:off'].y), Math.round(bandGeometry.box.y / 96 * 914400));
-  // dark1 is tx1 in this deck's light map (DD-07b: the default ground is studio's light1), so the overlay is that scheme color.
-  assert.equal(schemeRole(band['p:spPr']['a:solidFill']), 'tx1');
+  // The band stands on a picture, which stays on every background style, so it names the theme slot dark1 and not the role tx1.
+  assert.equal(schemeRole(band['p:spPr']['a:solidFill']), 'dk1');
   assert.equal(bandExport.hexOf(band['p:spPr']['a:solidFill']), '101820');
   assert.equal(geometry.overlay.shape.preset, 'ellipse');
   checked += 2;

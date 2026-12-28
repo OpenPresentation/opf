@@ -44,7 +44,7 @@ export function importCardFrames(shapes,paragraphs,relationships,entries,report)
       if((paragraphs[index]??[]).some(p=>p.text.length)||Object.keys(identity).some(key=>!['id','name'].includes(key)))throw Error('Frame has native content or metadata.');
       if(properties?.['a:prstGeom']?.prst!=='roundRect'||canonical(properties)!==canonical(manifest.properties)||canonical(shape['p:style']??null)!==canonical(manifest.style))throw Error('Frame styling or geometry changed.');
       consumed.add(shape);
-      report({code:'content-card-reflow',message:'An unchanged tagged OPF content card was recognized as decoration. Its native frame styling and placement are not reconstructed in the reflowed document.'});
+      report({code:'content-card-reflow',message:'An unchanged tagged OPF content card was recognized as decoration. The authored content or design of its slide was not restored, so the frame styling and placement are not reconstructed in the reflowed document.'});
     }catch{report({code:'invalid-card-provenance',message:'Edited, ambiguous or invalid card frame passed to ordinary native import, which retains its text or an unsupported-shape description. Inspect the original PPTX for frame appearance and metadata.'});}
   }
   return consumed;

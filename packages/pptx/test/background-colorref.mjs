@@ -3,7 +3,7 @@
 // written as a:schemeClr (FF-24); a variable, or a name the theme does not hold, as the resolved literal. Text contrast
 // follows the resolved colour, so a dark variable gets light text exactly like the same literal colour.
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toPptx, fromPptx} from '../dist/index.js';
 
 const decode = bytes => new TextDecoder().decode(bytes);

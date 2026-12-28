@@ -70,6 +70,18 @@ export function nativeBackgroundFill(background, {width, height}, fallback = 'FF
   return `<a:gradFill rotWithShape="0"><a:gsLst>${nativeStops}</a:gsLst><a:lin ang="${angle}" scaled="0"/></a:gradFill>`;
 }
 
+/**
+ * opf#1418: a background fill without transparency: each see-through color is mixed with white, which the preview and PowerPoint lay the
+ * slide on. Keynote lays it on black, so it draws the same fill much darker. The fill must name its see-through colors by value.
+ */
+export function opaqueBackgroundFill(fill) {
+  return fill?.replace(/<a:srgbClr val="([\dA-F]{6})"><a:alpha val="(\d+)"\/><\/a:srgbClr>/gi, (_, hex, amount) => {
+    const alpha = clamp(Number(amount) / 100000);
+    const mixed = hex.match(/../g).map(channel => Math.round(parseInt(channel, 16) * alpha + 255 * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase();
+    return `<a:srgbClr val="${mixed}"></a:srgbClr>`;
+  });
+}
+
 const rectXml = (name, rect = {}) => `<a:${name}${['l', 't', 'r', 'b'].filter(key => rect[key]).map(key => ` ${key}="${rect[key]}"`).join('')}/>`;
 const percent = value => Math.round(value * 100000) || 0;
 
@@ -112,13 +124,24 @@ export function nativeImageBackgroundFill(relationshipId, image, {fit = 'cover',
 // Internal metadata supplied by the ordered XML reader. A Symbol cannot collide
 // with a document attribute, and repeated transforms keep their original order.
 export const colorTransforms = Symbol('DrawingML color transforms');
-const transformNames = new Set(['a:alpha', 'a:alphaMod', 'a:alphaOff', 'a:lum', 'a:lumMod', 'a:lumOff']);
+const transformNames = new Set(['a:alpha', 'a:alphaMod', 'a:alphaOff', 'a:lum', 'a:lumMod', 'a:lumOff', 'a:hue', 'a:hueOff', 'a:sat', 'a:satMod']);
 function luminanceColor(hex) {
   const rgb = hex.match(/../g).map(value => parseInt(value, 16) / 255);
   const max = Math.max(...rgb), min = Math.min(...rgb), l = (max + min) / 2, delta = max - min;
   // Retain hue/saturation across consecutive luminance changes, even when an
   // intermediate luminance clips to black or white.
   return {l, saturation: delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1)), direction: rgb.map(c => delta ? (c - l) / delta : 0)};
+}
+// Each channel's distance from the lightness for a hue in degrees, as a share of the chroma.
+function hueDirection(degrees) {
+  const hue = ((degrees % 360) + 360) % 360 / 60;
+  // The channel is full within 60 degrees of its own hue (red 0, green 120, blue 240) and falls to nothing over the next 60.
+  return [0, 2, 4].map(own => { const away = Math.abs(((hue - own + 9) % 6) - 3); return clamp(2 - away) - .5; });
+}
+// The hue in degrees of a color's channel directions.
+function directionHue([r, g, b]) {
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  return d === 0 ? 0 : 60 * (max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
 }
 function luminanceHex({l, saturation, direction}) {
   const chroma = (1 - Math.abs(2 * l - 1)) * saturation;
@@ -130,9 +153,9 @@ export function readBackgroundColor(node, context = {}, seen = new Set()) {
   const kind = kinds[0], c = node[kind];
   if (Array.isArray(c) || Object.keys(c).some(k => !['val', 'lastClr'].includes(k) && !transformNames.has(k))) return null;
   const entries = Object.entries(c).filter(([key]) => key.startsWith('a:'));
-  // The legacy object shape is safe for one transform only. Never guess the
-  // order of repeated/interleaved operations after an unordered parser.
-  const transforms = c[colorTransforms] ?? (entries.length <= 1 && entries.every(([,value]) => !Array.isArray(value)) ? entries : null);
+  // A parser without the order symbol still lists different transforms in the order the file has them; it groups a repeated one into an
+  // array, whose place among the others is lost, so that is never guessed.
+  const transforms = c[colorTransforms] ?? (entries.every(([,value]) => !Array.isArray(value)) ? entries : null);
   if (!transforms) return null;
   let resolved;
   if (kind === 'a:schemeClr') {
@@ -156,8 +179,13 @@ export function readBackgroundColor(node, context = {}, seen = new Set()) {
     if (!/^[+-]?\d+$/.test(raw ?? '')) return null;
     const value = Number(raw) / 100000;
     if (!Number.isFinite(value)) return null;
+    // An absolute hue in 60000ths of a degree, and a multiplied saturation, as the exporter writes for a gray (color-map-follow.js).
+    if (name === 'a:hue') luminance.direction = hueDirection(value * 100000 / 60000);
+    if (name === 'a:hueOff') luminance.direction = hueDirection(directionHue(luminance.direction) + value * 100000 / 60000);
+    if (name === 'a:sat') luminance.saturation = clamp(value);
+    if (name === 'a:satMod') luminance.saturation = clamp(luminance.saturation * value);
     if ((name === 'a:alpha' || name === 'a:lum') && (value < 0 || value > 1)) return null;
-    if (name === 'a:alphaMod' && value < 0) return null;
+    if ((name === 'a:alphaMod' || name === 'a:satMod') && value < 0) return null;
     if (name === 'a:alphaOff' && Math.abs(value) > 1) return null;
     if (name === 'a:alpha') alpha = value;
     if (name === 'a:alphaMod') alpha = clamp(alpha * value);

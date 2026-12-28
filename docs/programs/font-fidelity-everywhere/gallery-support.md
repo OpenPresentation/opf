@@ -1,7 +1,7 @@
 # pptx.gallery support by dimension (FF-23)
 
-Presence and parity re-measured 2026-09-30 on the published set with opf-render 0.11.4, and with both presence audits modelling the gallery editor's font host and the owner font policy ([below](#audits-model-the-shipped-font-host-ff-48-2026-09-30)); parity with the harness modelling that host ([below](#gallery-font-host-model-2026-09-30)); the charts measured and three owner defaults applied ([below](#charts-measured-and-owner-defaults-2026-09-30)); the 2026-09-29 measurement stays below as history. Program: [README.md](README.md). Tracker:
-[burndown.md](burndown.md). Audit scripts, raw results and the per-item
+Presence and parity re-measured 2026-09-30 on the published set with opf-render 0.11.4, and with both presence audits modelling the gallery editor's font host and the owner font policy ([below](#audits-model-the-shipped-font-host-ff-48-2026-09-30)); parity with the harness modelling that host ([below](#gallery-font-host-model-2026-09-30)); the charts measured and three owner defaults applied ([below](#charts-measured-and-owner-defaults-2026-09-30)); the 2026-09-29 measurement stays below as history. Program: [README.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/font-fidelity-everywhere/README.md). Tracker:
+[burndown.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/font-fidelity-everywhere/burndown.md). Audit scripts, raw results and the per-item
 machine-readable file: [gallery-support/](gallery-support/README.md).
 
 Internal record (owner decision 2026-09-30): this measurement is not shown on pptx.gallery, and the gallery displays no support or progress status.
@@ -294,7 +294,7 @@ Results: parity-results-2026-09-29-intos-default.json, [scoreboard](gallery-supp
 
 **The problem.** Audits A and B judged preview font availability with strict no-host previews: audit B rendered every value with no registry, with the strict bundled base
 pack and with the office pack, and called a value `partial` when the base pack could not draw it or when the office pack drew a replacement ("preview needs
-office-pack substitution ... export writes <selected>"). No shipped host renders that way, and the owner font policy (2026-09-29; [README](README.md#next-goal-every-gallery-config-works-100))
+office-pack substitution ... export writes <selected>"). No shipped host renders that way, and the owner font policy (2026-09-29; [README](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/font-fidelity-everywhere/README.md#next-goal-every-gallery-config-works-100))
 says a preview that draws the FF-31 policy table's look-alike while the PPTX names the family the user selected is correct. The parity harness already models the
 host (`PARITY_FONT_HOST=gallery`, FF-38); the presence audits did not.
 

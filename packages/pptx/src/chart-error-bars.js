@@ -16,7 +16,8 @@
 //
 // Import reads both back (readNativeErrorBars, readNativeOffset): what it cannot hold (a standard error or deviation amount, a theme color
 // other than an accent or the designer gray) is reported and left out.
-import {CHART_ERROR_BAR_WIDTH} from '@openpresentation/opf/composition';
+import {CHART_ERROR_BAR_WIDTH, chartErrorBarColor} from '@openpresentation/opf/composition';
+import {applyFollowTransform, followTransform, schemeXml} from './color-map-follow.js';
 import {PRESET_DASH_VALUES} from './shape-blocks.js';
 
 /** EMU per slide pixel (96 per inch): a stroke width in reference pixels is written as width x scale x this. */
@@ -72,6 +73,18 @@ export function errorBarsXml(bar, {xy = false, color, scale = 1}) {
 /** The designer gray (the theme's text color with lumMod 33508 and lumOff 66492) as an a:schemeClr of `slot`. */
 export function designerErrorColor(slot) {
   return `<a:schemeClr val="${slot}"><a:lumMod val="${DESIGNER.lumMod}"/><a:lumOff val="${DESIGNER.lumOff}"/></a:schemeClr>`;
+}
+
+/**
+ * A finished chart part whose default error bars follow PowerPoint's background styles (`styles`, color-map-follow.js followStyles): the designer
+ * gray only ever gets lighter than the text, so on a dark style it is nearly white. The same gray is written as a transform that is core's error bar
+ * color there. `xml` unchanged without one.
+ */
+export function withErrorBarGray(xml, styles) {
+  if (!styles?.candidates || !xml.includes('<c:errBars>')) return xml;
+  const text = styles.candidates.find(role => role.value === 'tx1'), background = styles.candidates.find(role => role.value === 'bg1');
+  const entry = followTransform(applyFollowTransform(text.own, DESIGNER), chartErrorBarColor(`#${background.other}`, `#${text.other}`).hex.slice(1), styles.candidates);
+  return entry ? xml.replace(/<c:errBars>[\s\S]*?<\/c:errBars>/g, bars => bars.replace(designerErrorColor('tx1'), schemeXml(entry))) : xml;
 }
 
 /**
@@ -138,6 +151,8 @@ function colorOf(fill) {
     const value = String(scheme.val ?? '');
     const lumMod = Number(scheme['a:lumMod']?.val), lumOff = Number(scheme['a:lumOff']?.val);
     if ((value === 'tx1' || value === 'dk1') && lumMod === DESIGNER.lumMod && lumOff === DESIGNER.lumOff) return 'designer';
+    // The same gray as withErrorBarGray writes it, or a highlight's muted color, which is a chart's default too.
+    if ((value === 'tx1' || value === 'bg1') && scheme['a:satMod'] !== undefined && scheme['a:lumMod'] !== undefined) return 'designer';
     if (ACCENT.test(value) && scheme['a:lumMod'] === undefined && scheme['a:lumOff'] === undefined) return value;
   }
   return undefined;

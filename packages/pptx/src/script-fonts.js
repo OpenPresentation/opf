@@ -417,6 +417,16 @@ function paragraphRtl(xml, deckDirection, {notes = false} = {}) {
   });
 }
 
+/**
+ * A left-to-right slide or notes page of a file whose default levels start right-to-left (levelRtl: an English slide after an Arabic
+ * first one). A paragraph that states no direction would inherit theirs, so it says rtl="0", and algn="l" where it states no alignment.
+ */
+const paragraphLtr = xml => xml.replace(/<a:p>(\s*)(?:<a:pPr\b([^>]*?)(\/?)>)?/g, (match, space, attributes, close) => {
+  if (attributes === undefined) return `<a:p>${space}<a:pPr rtl="0" algn="l"/>`;
+  const direction = /\srtl="/.test(attributes) ? "" : " rtl=\"0\"", alignment = /\salgn="/.test(attributes) ? "" : " algn=\"l\"";
+  return `<a:p>${space}<a:pPr${attributes}${direction}${alignment}${close}>`;
+});
+
 /** Tables of a right-to-left deck run right to left: the first column is the rightmost, as core's layout draws it. */
 const tableRtl = xml => xml.replace(/<a:tblPr\b([^>]*?)(\/?)>/g, (match, attributes, close) => / rtl="/.test(attributes) ? match : `<a:tblPr rtl="1"${attributes}${close}>`);
 
@@ -439,10 +449,14 @@ export function partScriptFonts(path, xml, plan, slideIndex) {
     xml = xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g, shape =>
       runScriptFonts(shape, resolved, /<p:cNvPr\b[^>]*\bname="OPF heading /.test(shape)));
     if (resolved.rtl) xml = protectNativeLatinText(tableRtl(paragraphRtl(xml, resolved.direction)), resolved.lang);
-    else xml = markRightToLeftPhrases(xml);
+    else {
+      xml = markRightToLeftPhrases(xml);
+      if (plan.rtl) xml = paragraphLtr(xml);
+    }
   } else if (/^ppt\/(?:charts\/chart(?:Ex)?|notesSlides\/notesSlide)\d+\.xml$/.test(path)) {
     xml = runScriptFonts(xml, resolved, false);
     if (resolved.rtl && path.startsWith("ppt/notesSlides/")) xml = paragraphRtl(xml, resolved.direction, {notes: true});
+    else if (plan.rtl && path.startsWith("ppt/notesSlides/")) xml = paragraphLtr(xml);
   } else if (plan.rtl && /^ppt\/(?:slideMasters\/slideMaster\d+|slideLayouts\/slideLayout\d+|notesMasters\/notesMaster\d+|presentation)\.xml$/.test(path)) {
     xml = levelRtl(xml);
   }

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
+import {unzipDrawn} from './helpers/drawn-colors.mjs';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {toPptx, OPFPptxError} from '../dist/index.js';
 
@@ -97,11 +98,12 @@ for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
   const without = {slides: [{title: 'Harbour'}]};
   if (base) { withImage.design = {background: base}; without.design = {background: base}; }
   const a = await run(withImage), b = await run(without);
-  const bg = entries => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(entries['ppt/slides/slide1.xml']))?.[0];
-  assert.ok(bg(a.entries), 'the slide has a background');
-  assert.match(bg(a.entries), /<a:solidFill>/, 'the fallback background is a solid fill');
-  assert.doesNotMatch(bg(a.entries), /blip/i, 'no blip in the fallback background');
-  if (base) assert.equal(bg(a.entries), bg(b.entries), 'a missing background image leaves the fill the slide would have had');
+  // What the slide shows: its own background, or the master's where it only repeats that.
+  const bg = result => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(unzipDrawn(new Uint8Array(result.bytes))['ppt/slides/slide1.xml']))?.[0];
+  assert.ok(bg(a), 'the slide has a background');
+  assert.match(bg(a), /<a:solidFill>/, 'the fallback background is a solid fill');
+  assert.doesNotMatch(bg(a), /blip/i, 'no blip in the fallback background');
+  if (base) assert.equal(bg(a), bg(b), 'a missing background image leaves the fill the slide would have had');
   assert.equal(unresolved(a.diagnostics).length, 1);
   checkPackage(a.entries, 'background fallback');
   checks++;
@@ -110,17 +112,18 @@ for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
 // The variant's color is what the slide shows: a dark variant stays dark (the literal canvas color core falls back to for a picture is
 // white, which sat behind the light text), whichever of the slide, the deck or an alt-text picture carries the missing image.
 {
-  const bg = entries => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(entries['ppt/slides/slide1.xml']))?.[0];
+  // What the slide shows: its own background, or the master's where it only repeats that.
+  const bg = result => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(unzipDrawn(new Uint8Array(result.bytes))['ppt/slides/slide1.xml']))?.[0];
   const image = {type: 'image', src: MISSING}, design = {theme: 'studio', variant: 'dark1'};
   const plain = await run({design, slides: [{title: 'Dark'}]});
-  assert.match(bg(plain.entries), /schemeClr val="bg1"/);
+  assert.match(bg(plain), /schemeClr val="bg1"/);
   for (const [label, deck] of [
     ['slide image', {design, slides: [{title: 'Dark', design: {background: image}}]}],
     ['slide image with alt', {design, slides: [{title: 'Dark', design: {background: {...image, alt: 'A harbour'}}}]}],
     ['deck image', {design: {...design, background: image}, slides: [{title: 'Dark'}]}],
   ]) {
     const result = await run(deck);
-    assert.equal(bg(result.entries), bg(plain.entries), `${label}: the dark variant background survives`);
+    assert.equal(bg(result), bg(plain), `${label}: the dark variant background survives`);
     assert.equal(unresolved(result.diagnostics).length, 1);
     checkPackage(result.entries, label);
   }
@@ -128,7 +131,7 @@ for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
   const gradient = {type: 'gradient', gradient: {angle: 0, stops: [{position: 0, color: '#000000'}, {position: 1, color: '#FFFFFF'}]}};
   const over = await run({design: {...design, background: gradient}, slides: [{title: 'Dark', design: {background: image}}]});
   const direct = await run({design: {...design, background: gradient}, slides: [{title: 'Dark'}]});
-  assert.equal(bg(over.entries), bg(direct.entries), 'the deck gradient is the fallback');
+  assert.equal(bg(over), bg(direct), 'the deck gradient is the fallback');
   checks++;
 }
 

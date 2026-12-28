@@ -372,4 +372,4 @@ function Editor() {
 
 ## Not in this release
 
-Transactions, proposals, history, permissions beyond `readOnly`, comment anchors, the asset store and sync are separate items of the cloud-ready editor program (`docs/programs/cloud-editor`). The `readOnly` option is the whole of read-only for now.
+Transactions, proposals, history, permissions beyond `readOnly`, comment anchors, the asset store and sync are separate items of the [cloud-ready editor program](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/cloud-editor/burndown.md). The `readOnly` option is the whole of read-only for now.

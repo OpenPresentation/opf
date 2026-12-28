@@ -3,7 +3,8 @@
 // tagged into the metric's group as generated decoration (role 'mark', with a part name). The metric's OPF_METRIC_V1 manifest stores the
 // metric as authored, with `gauge` inside it, and the evidence of each part; import restores the gauge while that evidence is unchanged.
 import assert from 'node:assert/strict';
-import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {strFromU8, strToU8, zipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const nps = {label: 'Net Promoter Score', value: 41, gauge: {min: -100, max: 100, bands: [{to: 0, label: 'Detractors lead', color: 'accent2'}, {to: 30}, {to: 100, label: 'Strong', color: 'accent3'}], target: 40}};

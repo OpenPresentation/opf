@@ -19,7 +19,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": "OpenPresentation/opf#1556",
       "skill": false,
@@ -70,10 +70,6 @@
         },
         {
           "deck": "coverage-charts",
-          "slide": 11
-        },
-        {
-          "deck": "coverage-charts",
           "slide": 17
         },
         {
@@ -87,12 +83,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": "OpenPresentation/opf#1277",
       "skill": false,
       "status": "open",
-      "note": "The chart parts have an empty c:layout (scatter chart23, Pareto chart29, bar chart32 of coverage-charts; scatter chart3 of chart-type-sampler) or an outer manualLayout (radar chart9; combo chart7 of chart-type-sampler, which also has no c:min, c:max or c:majorUnit). Charts with an inner manualLayout and written scales match. opf#1277 named chart-type-sampler slide 3 in the 0.34.0 pass. In 0.38.2 the plot of chart-type-sampler slide 3 matches the preview, so its place was removed."
+      "note": "The chart parts have an empty c:layout (scatter chart23, Pareto chart29, bar chart32 of coverage-charts; scatter chart3 of chart-type-sampler) or an outer manualLayout (radar chart9; combo chart7 of chart-type-sampler, which also has no c:min, c:max or c:majorUnit). Charts with an inner manualLayout and written scales match. opf#1277 named chart-type-sampler slide 3 in the 0.34.0 pass. In 0.38.2 the plot of chart-type-sampler slide 3 matches the preview, so its place was removed. In 0.39.0 the scatter plot of coverage-charts slide 11 matches the preview, so its place was removed."
     },
     {
       "id": "kn-pp-bar-negative-plot-larger",
@@ -202,7 +198,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": null,
       "skill": false,
@@ -274,7 +270,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": "OpenPresentation/opf#1400",
       "skill": false,
@@ -429,7 +425,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": null,
       "skill": false,
@@ -485,7 +481,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -513,7 +509,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -541,7 +537,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.2"
+        "opf": "0.39.0"
       },
       "issue": null,
       "skill": false,
@@ -581,8 +577,8 @@
       },
       "issue": null,
       "skill": false,
-      "status": "open",
-      "note": "PowerPoint 16.0 build 20625.20232. Check each segment by name. A color or highlight on the wrong category is a separate export defect."
+      "status": "retired",
+      "note": "PowerPoint 16.0 build 20625.20232. Check each segment by name. A color or highlight on the wrong category is a separate export defect. Fixed in 0.39.0 (opf#1733): the preview orders the segments, sizes the hole and turns the names as PowerPoint does, and coverage-charts slide 30 matches. The two example slides were not part of the 0.39.0 run."
     },
     {
       "id": "kn-pp-mixed-direction-order",
@@ -655,8 +651,8 @@
       },
       "issue": "OpenPresentation/opf#1916",
       "skill": false,
-      "status": "open",
-      "note": "The first column heading split in the published 0.37.1 layout sampler with both measured and native body text in PowerPoint 16.0 build 20625.20232. In 0.38.0 the same wrap also occurs in the second heading on slide 45. See #1672 comment 7905725862. In 0.38.2 slide 25 still splits \"Team\", and slide 45 splits \"Team\" and \"Participants\"."
+      "status": "retired",
+      "note": "The first column heading split in the published 0.37.1 layout sampler with both measured and native body text in PowerPoint 16.0 build 20625.20232. In 0.38.0 the same wrap also occurs in the second heading on slide 45. See #1672 comment 7905725862. In 0.38.2 slide 25 still splits \"Team\", and slide 45 splits \"Team\" and \"Participants\". Fixed in 0.39.0: every header on slides 25 and 45 keeps its words whole and breaks as in the preview, in both variants."
     },
     {
       "id": "kn-pp-rtl-english-reversed",
@@ -733,6 +729,42 @@
       "skill": false,
       "status": "retired",
       "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0. Fixed in 0.38.2: PowerPoint shows all five names on layouts-lots slide 36."
+    },
+    {
+      "id": "kn-pp-embedded-font-axis",
+      "title": "Names on a chart's axis in an embedded font",
+      "feature": "charts",
+      "sees": "The names on a chart's axis are in Arial. The title and the numbers of the same chart are in the deck's font.",
+      "workaround": "Install the font on the computer that shows the deck, or use an Office font",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 8
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 12
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 21
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.0"
+      },
+      "issue": "OpenPresentation/opf#1906",
+      "skill": false,
+      "status": "open",
+      "note": "PowerPoint draws axis names in Arial where the font is only embedded in the file. It reports the right font name, and five other ways of writing the font, or setting it in PowerPoint itself, change nothing (measured 2026-12-28, build 20625)."
     }
   ]
 }

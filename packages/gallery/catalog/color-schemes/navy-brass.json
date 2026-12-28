@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "navy-brass",
+  "name": "Navy and Brass",
+  "accent1": "#2A4D80",
+  "accent2": "#B8914A",
+  "accent3": "#6F8FB3",
+  "accent4": "#8A5A3C",
+  "accent5": "#6B7280",
+  "accent6": "#C9B891",
+  "dark1": "#27303D",
+  "dark2": "#12233F",
+  "followedHyperlink": "#6F8FB3",
+  "hyperlink": "#2A4D80",
+  "light1": "#F8F6F1",
+  "light2": "#ECE7DC",
+  "positive": "#2E7D4F",
+  "negative": "#B3261E",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Ivory, deep navy and a brass accent for finance, law and board decks.",
+  "description": "A warm ivory ground with a parchment tint, a near-black navy for covers and closings, and navy as the lead for text, rules and sections. Brass is the one warm partner; steel blue, brown, gray and pale brass fill out charts.",
+  "keywords": [
+    "finance",
+    "legal",
+    "board",
+    "classic",
+    "premium"
+  ]
+}

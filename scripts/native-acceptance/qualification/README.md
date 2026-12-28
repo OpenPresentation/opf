@@ -38,7 +38,7 @@ saved copy (`roundtrip/`). The visual verdict is a reviewer's; the score only sa
 
 ## Keynote, LibreOffice Impress and PowerPoint for Mac
 
-Keynote and Impress runs belong to the native-testing program ([docs/programs/native-testing/README.md](../../../docs/programs/native-testing/README.md)):
+Keynote and Impress runs belong to the native-testing program ([docs/programs/native-testing/README.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/native-testing/README.md)):
 one command per application and tier, one result format for every application, known differences as data
 (`scripts/native-acceptance/known/<target>.json`), and a comparison of each run with the `targets` below. Until that command
 lands, `scripts/libreoffice/run.mjs --qualification <dir> [--tier smoke|release|full]` opens the tier's decks (selected by `tiers.mjs`, as for Keynote) and grades the features in Impress (`docs/libreoffice.md`). PowerPoint for
@@ -109,10 +109,11 @@ target names (`powerpoint`, `keynote`, `impress`; `powerpoint-mac` once it has a
 - `note`: the evidence in one or two sentences.
 
 **No entry means no expectation recorded**, never "expected native": a run reports what the application did and does not
-compare that feature. The entries come from evidence only: Keynote's from the 0.36.0 round (opf#1466, its corpus reports and
-the known records), Impress's from what `scripts/libreoffice/features.mjs` and `docs/libreoffice.md` state, PowerPoint's from
+compare that feature. A feature of the manifest has an entry for PowerPoint, Keynote and Impress (`qualification.test.mjs`);
+`powerpoint-mac` has none yet. The entries come from evidence only: Keynote's from the 0.36.0 round (opf#1466, its corpus reports and
+the known records), Impress's from what `scripts/libreoffice/features.mjs` and `docs/libreoffice.md` state and from the reviewed run of 2026-12-27, PowerPoint's from
 the object checks the Windows runner grades (smartArt, nativeChart, nativeTable, connectors, shapes, footer) and the changelog
-lines that say what PowerPoint does. `expectationsFor(manifest, target)` in `tiers.mjs` lists them per file and slide
+lines that say what PowerPoint does, and for the rest from the reviewed 0.38.2 release run. `expectationsFor(manifest, target)` in `tiers.mjs` lists them per file and slide
 (`slide` null: every slide of the file).
 
 ## Format coverage
