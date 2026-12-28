@@ -95,7 +95,8 @@
     },
     "code": {
       "type": "string",
-      "description": "Optional monospaced font family name for code blocks and for inline code runs (TextRun.code). It has the same shape as the OPF FontScheme 'code' role, so a record and an inline design.fontScheme override are interchangeable. OOXML has no code slot, so exporters write this family on code runs. When neither design.fontScheme nor the resolved record defines 'code', engines fall back to Roboto Mono.",
+      "description": "Optional monospaced font family name for code blocks and for inline code runs (TextRun.code). It has the same shape as the OPF FontScheme 'code' role, so a record and an inline design.fontScheme override are interchangeable. When neither design.fontScheme nor the resolved record defines 'code', engines fall back to Roboto Mono.",
+      "$comment": "OOXML has no code slot, so exporters write this family on code runs.",
       "examples": [
         "Consolas",
         "Courier New"
@@ -105,7 +106,8 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'eastAsian' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for East Asian languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+      "description": "East Asian script fonts. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'eastAsian' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for East Asian languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+      "$comment": "PowerPoint's a:ea fonts, in the theme and on runs.",
       "properties": {
         "heading": {
           "type": "string",
@@ -131,7 +133,8 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'complexScript' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for complex-script languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+      "description": "Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'complexScript' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for complex-script languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+      "$comment": "PowerPoint's a:cs fonts, in the theme and on runs.",
       "properties": {
         "heading": {
           "type": "string",

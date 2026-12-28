@@ -44,6 +44,8 @@ export {
   validationCategories,
   validationRules,
 } from "./validator.js";
+// The version a file names, and a file for a later version read as this one can draw it.
+export { FORMAT_VERSION, deckForThisVersion, documentVersion, withFormatVersion, type DeckForThisVersion, type NewerPart } from "./file-version.js";
 export type {
   Contract,
   ValidateFonts,

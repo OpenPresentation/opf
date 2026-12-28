@@ -13,10 +13,17 @@
       "const": "https://openpresentation.org/schema/opf/v1",
       "description": "Optional OPF schema version. When omitted, validators and engines should assume the latest supported OPF schema."
     },
+    "opf": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Optional hint: the version of the format the file is written for, as 'major.minor' text. No file needs it, and a tool never adds it on its own; a tool that saves a file with it raises an earlier version to its own and never lowers a later one. With it, a tool that knows an earlier version of the same line still opens the file: a setting it does not know is left out, a value it does not know takes the default, content it does not know becomes a labeled box, and each is a warning that names the part. The file keeps every part when that tool saves it. A file of a later line (a higher major version, from 2 on) is refused with the version it needs. Without this key a file is read as the tool's own version: everything works the same, and an unknown key is an error. In YAML and Markdown write it in quotes.",
+      "examples": ["1.0", "1.2"]
+    },
     "id": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional identity of the document: an opaque, non-empty string that says 'this is the same deck' across saves, exports, imports and publishes. Core never makes one (it has no clock and no randomness); 'opf create' and hosts do, and a UUID is recommended. Any string is valid, so a host keeps the deck id it already has (such as 'dk_5e8f1a7b3c909d426b1e7c3a'). Kept on save, export, import and publish; a duplicate, a fork or a deck filled from a template is a new deck and gets a new id. PowerPoint round trip: written to the OPF_DOCUMENT_V1 tag and restored on import, and an export with provenance off drops it. The id is a claim, not a credential: a file can carry any id, so a host must check who owns an id before it selects a stored deck.",
+      "description": "Optional identity of the document: an opaque, non-empty string that says 'this is the same deck' across saves, exports, imports and publishes. Core never makes one (it has no clock and no randomness); 'opf create' and hosts do, and a UUID is recommended. Any string is valid, so a host keeps the deck id it already has (such as 'dk_5e8f1a7b3c909d426b1e7c3a'). Kept on save, export, import and publish; a duplicate, a fork or a deck filled from a template is a new deck and gets a new id. The id is a claim, not a credential: a file can carry any id, so a host must check who owns an id before it selects a stored deck.",
+      "$comment": "PowerPoint round trip: written to the OPF_DOCUMENT_V1 tag and restored on import, and an export with provenance off drops it.",
       "examples": ["0192f4c8-6b1e-7c3a-9d42-5e8f1a7b3c90", "dk_5e8f1a7b3c909d426b1e7c3a"]
     },
     "name": {
@@ -26,7 +33,8 @@
     },
     "description": {
       "type": "string",
-      "description": "Free-form prose describing what this presentation is about. Used by agents and humans as a deck-level summary; complements purpose (the goal) and narrative (the structured storyline). Round-trips to OOXML 'docProps/core.xml' as '<dc:description>' (PowerPoint surfaces this as the 'Comments' field in File → Properties). Also the built-in variable 'deck.description'.",
+      "description": "Free-form prose describing what this presentation is about. Used by agents and humans as a deck-level summary; complements purpose (the goal) and narrative (the structured storyline). Also the built-in variable 'deck.description'.",
+      "$comment": "Round-trips to OOXML 'docProps/core.xml' as '<dc:description>' (PowerPoint surfaces this as the 'Comments' field in File → Properties).",
       "examples": ["Quarterly business review covering revenue, product, and hiring milestones for the executive team."]
     },
     "filename": {
@@ -65,7 +73,8 @@
           "minItems": 1
         }
       ],
-      "description": "Optional credit for the person who authored or contributed to the deck, distinct from speaker. Array form supports multiple contributors. Round-trips to OOXML 'docProps/core.xml' as '<dc:creator>' (semicolon-joined when multiple) and seeds '<cp:lastModifiedBy>' on first write; subsequent edits in PowerPoint overwrite '<cp:lastModifiedBy>' with the editing user. Also the built-in variable 'deck.author' (an array joined with ', ').",
+      "description": "Optional credit for the person who authored or contributed to the deck, distinct from speaker. Array form supports multiple contributors. Also the built-in variable 'deck.author' (an array joined with ', ').",
+      "$comment": "Round-trips to OOXML 'docProps/core.xml' as '<dc:creator>' (semicolon-joined when multiple) and seeds '<cp:lastModifiedBy>' on first write; subsequent edits in PowerPoint overwrite '<cp:lastModifiedBy>' with the editing user.",
       "examples": ["Bob Lee", ["Bob Lee", "Carla Diaz"]]
     },
     "audience": {
@@ -698,7 +707,8 @@
         },
         "photo": {
           "$ref": "#/$defs/Asset",
-          "description": "Source for the speaker's headshot image. Accepts an HTTPS URL, data URI, relative path (resolved against the OPF file location), local path, or 'asset:<id>' reference. Common formats are JPG or PNG; SVG is not appropriate for photographic content. Never drawn automatically: it is the built-in image variable 'speaker.photo' (or 'speaker.<id>.photo'), placed with 'var:speaker.photo' in a slide's image field. It also round-trips through PPTX provenance.",
+          "description": "Source for the speaker's headshot image. Accepts an HTTPS URL, data URI, relative path (resolved against the OPF file location), local path, or 'asset:<id>' reference. Common formats are JPG or PNG; SVG is not appropriate for photographic content. Never drawn automatically: it is the built-in image variable 'speaker.photo' (or 'speaker.<id>.photo'), placed with 'var:speaker.photo' in a slide's image field.",
+          "$comment": "It also round-trips through PPTX provenance.",
           "examples": [
             "https://cdn.acme.com/headshots/alice.jpg",
             "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAr/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJ//2Q==",
@@ -867,7 +877,8 @@
           "items": {
             "$ref": "#/$defs/DecorationShape"
           },
-          "description": "Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content. The slide's list replaces its layout record's, that one the deck's, and that one the theme's; an empty list draws nothing. PPTX export writes them once, on the slide master or a slide layout. See docs/shapes.md.",
+          "description": "Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content. The slide's list replaces its layout record's, that one the deck's, and that one the theme's; an empty list draws nothing. See docs/shapes.md.",
+          "$comment": "PPTX export writes them once, on the slide master or a slide layout.",
           "examples": [
             [
               { "shape": { "name": "rectangle", "fill": "primary" }, "x": 0, "y": 0.93, "width": 1, "height": 0.07 },
@@ -886,7 +897,7 @@
               "$ref": "#/$defs/HeaderFooter"
             }
           ],
-          "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited header. A slide's header that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
+          "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps). Use 'none' to suppress an inherited header. A slide's header that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
           "examples": ["none", { "start": { "text": "{{slide.section}}" }, "end": { "image": "var:organization.logo.icon" } }]
         },
         "footer": {
@@ -899,7 +910,7 @@
               "$ref": "#/$defs/HeaderFooter"
             }
           ],
-          "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited footer. A slide's footer that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
+          "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps). Use 'none' to suppress an inherited footer. A slide's footer that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
           "examples": [
             "none",
             { "start": { "image": "var:organization.logo.icon" }, "center": { "text": "Confidential" }, "end": { "text": "{{slide.number}}" } },
@@ -908,23 +919,23 @@
         },
         "title": {
           "$ref": "#/$defs/TitleStyle",
-          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position, width, whether it is hidden, and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. One exception to the order: a layout record's rule ranks last, after the theme's, so a rule the slide, the deck or the theme writes replaces it ('none' removes it). On a title slide (a slide whose layout record's type is title or section) each level's design.titleSlide.title field comes before its design.title field. Three fields differ, fontSize, color and hidden: there the deck's and the theme's design.title are skipped, so the order is the slide's design.titleSlide.title, the slide's design.title, the layout record's, the deck's design.titleSlide.title, the theme's design.titleSlide.title, then the engine's title slide size or the text color of the title slide's ground. The other fields (fontWeight, letterSpacing, caps, align, rule) reach a title slide from design.title on every level unless design.titleSlide.title sets them on the same level or a nearer one. A slide whose layout record's type is titleOnly (or a slide without a layout and without body content) takes design.title, except the deck's and the theme's fontSize and hidden: its title is shown and keeps the engine's grown size unless the slide or its layout record sets one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "description": "The title of every slide: its size, weight, color, letter spacing, capitals, alignment, position, width, whether it is hidden, and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. One exception to the order: a layout record's rule ranks last, after the theme's, so a rule the slide, the deck or the theme writes replaces it ('none' removes it). On a title slide (a slide whose layout record's type is title or section) each level's design.titleSlide.title field comes before its design.title field. Three fields differ, fontSize, color and hidden: there the deck's and the theme's design.title are skipped, so the order is the slide's design.titleSlide.title, the slide's design.title, the layout record's, the deck's design.titleSlide.title, the theme's design.titleSlide.title, then the engine's title slide size or the text color of the title slide's ground. The other fields (fontWeight, letterSpacing, caps, align, rule) reach a title slide from design.title on every level unless design.titleSlide.title sets them on the same level or a nearer one. A slide whose layout record's type is titleOnly (or a slide without a layout and without body content) takes design.title, except the deck's and the theme's fontSize and hidden: its title is shown and keeps the engine's grown size unless the slide or its layout record sets one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
           "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
         "titleSlide": {
           "$ref": "#/$defs/TitleSlideStyle",
-          "description": "The title and subtitle of a title slide (OPF 0.38): a slide whose title is its message, such as a cover, a section or a closing. A slide is a title slide when its layout record's type is title or section (the gallery's covers and closing say title, its sections say section); a titleOnly slide (the gallery's statement, or a slide without a layout and without body content) and a slide without body content on another layout are not one. Every other slide ignores design.titleSlide. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
+          "description": "The title and subtitle of a title slide: a slide whose title is its message, such as a cover, a section or a closing. A slide is a title slide when its layout record's type is title or section (the gallery's covers and closing say title, its sections say section); a titleOnly slide (the gallery's statement, or a slide without a layout and without body content) and a slide without body content on another layout are not one. Every other slide ignores design.titleSlide. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
           "examples": [{ "title": { "fontSize": 72 }, "subtitle": { "fontSize": 28 } }, { "title": { "align": "center", "rule": "above" } }]
         },
         "subtitle": {
           "$ref": "#/$defs/SubtitleStyle",
-          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position, width and hidden (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. A layout record's rule ranks last, as the title's does. On a title slide design.titleSlide.subtitle comes first, in the order design.title gives for the title: for fontSize and color the deck's and the theme's design.subtitle are skipped, and the slide's own applies.",
+          "description": "The subtitle of every slide: the keys of design.title without position, width and hidden (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. A layout record's rule ranks last, as the title's does. On a title slide design.titleSlide.subtitle comes first, in the order design.title gives for the title: for fontSize and color the deck's and the theme's design.subtitle are skipped, and the slide's own applies.",
           "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
         "align": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group's (the innermost first), then this. Effective value of this key: the slide's design, then the slide's layout record's design.align, then the deck's design, then the theme's design.align, then the engine default: 'start' for text and quotes; a metric is centered, or start-aligned beside other blocks. A list keeps its bullets at the start edge, and a shape's text stays centered unless the shape sets 'align'. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets 'align'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. OPF 0.38 renamed it from contentAlignment.",
+          "description": "Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group's (the innermost first), then this. Effective value of this key: the slide's design, then the slide's layout record's design.align, then the deck's design, then the theme's design.align, then the engine default: 'start' for text and quotes; a metric is centered, or start-aligned beside other blocks. A list keeps its bullets at the start edge, and a shape's text stays centered unless the shape sets 'align'. The tag follows design.title.align (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets 'align'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge.",
           "examples": ["start", "center", "end"]
         },
         "surface": {
@@ -934,34 +945,34 @@
         },
         "card": {
           "$ref": "#/$defs/CardStyle",
-          "description": "What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a block's, group's or region's `surface: \"card\"`, and a surface object that starts from the card (`preset: \"card\"`); a surface object without the preset takes only its room (padding) and its corner (radius, else adjust) from it. The emphasis surface (`surface: \"emphasis\"`) takes the card's corner (radius, else adjust) and its room (padding); its fill and colors stay its own. It does not turn cards on: design.surface does. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine's card; padding side by side. A block's `surface: { \"preset\": \"card\", ... }` then replaces the fields it names for that block.",
+          "description": "What a card looks like: its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a block's, group's or region's `surface: \"card\"`, and a surface object that starts from the card (`preset: \"card\"`); a surface object without the preset takes only its room (padding) and its corner (radius, else adjust) from it. The emphasis surface (`surface: \"emphasis\"`) takes the card's corner (radius, else adjust) and its room (padding); its fill and colors stay its own. It does not turn cards on: design.surface does. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine's card; padding side by side. A block's `surface: { \"preset\": \"card\", ... }` then replaces the fields it names for that block.",
           "examples": [{ "stroke": { "color": "accent1", "width": 2 }, "radius": 16, "shadow": "soft", "padding": 36 }, { "shadow": "none" }, { "fill": "#FFFFFF" }]
         },
         "image": {
           "$ref": "#/$defs/DesignImage",
-          "description": "How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+          "description": "How the pictures of image blocks are drawn: fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "fit": "contain" }]
         },
         "table": {
           "$ref": "#/$defs/TableStyle",
-          "description": "How the tables are drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field resolves on its own: the table's own style, then the slide's design, then the slide's layout record's design, then the deck's design, then the theme's, then 'lines'.",
+          "description": "How the tables are drawn: 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field resolves on its own: the table's own style, then the slide's design, then the slide's layout record's design, then the deck's design, then the theme's, then 'lines'.",
           "examples": ["banded", { "header": { "fill": "accent2" } }]
         },
         "advance": { "$ref": "#/$defs/Advance" },
         "transition": { "$ref": "#/$defs/Transition" },
         "list": {
           "$ref": "#/$defs/DesignList",
-          "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+          "description": "How the lists are drawn: bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "bullet": "none" }, { "style": "rows" }]
         },
         "timeline": {
           "$ref": "#/$defs/DesignTimeline",
-          "description": "How the timelines are drawn (OPF 0.40): style, marker and bleed. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's; a timeline's own field comes first.",
+          "description": "How the timelines are drawn: style, marker and bleed. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's; a timeline's own field comes first.",
           "examples": [{ "style": "stems" }, { "marker": "badge", "bleed": true }]
         },
         "icon": {
           "$ref": "#/$defs/DesignIcon",
-          "description": "The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip (OPF 0.38). Effective value, field by field and the chip's fields one by one: the slide's design, then the layout record's design, then the deck's design, then the theme's design.icon. The `icon` of a list, a group, an entry or a metric then overrides it field by field. A slide's mark takes it only where its own `icon.chip` draws a chip."
+          "description": "The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip. Effective value, field by field and the chip's fields one by one: the slide's design, then the layout record's design, then the deck's design, then the theme's design.icon. The `icon` of a list, a group, an entry or a metric then overrides it field by field. A slide's mark takes it only where its own `icon.chip` draws a chip."
         },
         "mirror": {
           "type": "boolean",
@@ -982,7 +993,8 @@
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "Name of this palette. PPTX export writes it as the name of the theme's color scheme (a:clrScheme name), which PowerPoint lists under Design, Variants, Colors; without it, an object form with 'id' writes that id, and the string form or an object without 'id' writes 'OpenPresentation'. It names the palette only: it is not a reference and resolves nothing.",
+          "description": "Name of this palette. It names the palette only: it is not a reference and resolves nothing.",
+          "$comment": "PPTX export writes it as the name of the theme's color scheme (a:clrScheme name), which PowerPoint lists under Design, Variants, Colors; without it, an object form with 'id' writes that id, and the string form or an object without 'id' writes 'OpenPresentation'.",
           "examples": ["Harbour", "Acme 2026"]
         },
         "id": {
@@ -992,32 +1004,38 @@
         },
         "accent1": {
           "$ref": "#/$defs/HexColor",
-          "description": "Accent 1 color (hex). Mirrors the OOXML accent1 slot.",
+          "description": "Accent 1 color (hex).",
+          "$comment": "Mirrors the OOXML accent1 slot.",
           "examples": ["#2874A6", "#FD3223", "#F77F00"]
         },
         "accent2": {
           "$ref": "#/$defs/HexColor",
-          "description": "Accent 2 color (hex). Mirrors the OOXML accent2 slot.",
+          "description": "Accent 2 color (hex).",
+          "$comment": "Mirrors the OOXML accent2 slot.",
           "examples": ["#1B4F72", "#0308DB", "#D62828"]
         },
         "accent3": {
           "$ref": "#/$defs/HexColor",
-          "description": "Accent 3 color (hex). Mirrors the OOXML accent3 slot.",
+          "description": "Accent 3 color (hex).",
+          "$comment": "Mirrors the OOXML accent3 slot.",
           "examples": ["#5499C7", "#4F4955", "#003049"]
         },
         "accent4": {
           "$ref": "#/$defs/HexColor",
-          "description": "Accent 4 color (hex). Mirrors the OOXML accent4 slot.",
+          "description": "Accent 4 color (hex).",
+          "$comment": "Mirrors the OOXML accent4 slot.",
           "examples": ["#7BDBB2", "#A1DB30", "#FCBF49"]
         },
         "accent5": {
           "$ref": "#/$defs/HexColor",
-          "description": "Accent 5 color (hex). Mirrors the OOXML accent5 slot.",
+          "description": "Accent 5 color (hex).",
+          "$comment": "Mirrors the OOXML accent5 slot.",
           "examples": ["#3AC67A", "#0682FE", "#EAE2B7"]
         },
         "accent6": {
           "$ref": "#/$defs/HexColor",
-          "description": "Accent 6 color (hex). Mirrors the OOXML accent6 slot.",
+          "description": "Accent 6 color (hex).",
+          "$comment": "Mirrors the OOXML accent6 slot.",
           "examples": ["#24A89E", "#FC03BE", "#BFBFBF"]
         },
         "dark1": {
@@ -1042,12 +1060,14 @@
         },
         "hyperlink": {
           "$ref": "#/$defs/HexColor",
-          "description": "Hyperlink color (hex). OOXML hlink. Link runs with no color of their own are drawn underlined in it, in the preview and in PowerPoint, unless it has under 4.5:1 contrast against the slide background, then in the slide text color.",
+          "description": "Hyperlink color (hex). Link runs with no color of their own are drawn underlined in it, in the preview and in PowerPoint, unless it has under 4.5:1 contrast against the slide background, then in the slide text color.",
+          "$comment": "OOXML hlink.",
           "examples": ["#0563C1", "#0066CC"]
         },
         "followedHyperlink": {
           "$ref": "#/$defs/HexColor",
-          "description": "Followed-hyperlink color (hex). OOXML folHlink.",
+          "description": "Followed-hyperlink color (hex).",
+          "$comment": "OOXML folHlink.",
           "examples": ["#954F72", "#551A8B"]
         },
         "positive": {
@@ -1124,7 +1144,8 @@
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "description": "East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'eastAsian' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for East Asian languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+          "description": "East Asian script fonts. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'eastAsian' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for East Asian languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+          "$comment": "PowerPoint's a:ea fonts, in the theme and on runs.",
           "properties": {
             "heading": {
               "type": "string",
@@ -1142,7 +1163,8 @@
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "description": "Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'complexScript' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for complex-script languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+          "description": "Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). When set, they fill the complexScript slot for every language; when omitted, the slot comes from this scheme's own heading and body families when scriptGroup is 'complexScript' and the scheme's languages list is empty or names the presentation language, then from the presentation language's font scheme for complex-script languages, and otherwise from the latin heading and body families. A missing 'heading' or 'body' falls back to the other.",
+          "$comment": "PowerPoint's a:cs fonts, in the theme and on runs.",
           "properties": {
             "heading": {
               "type": "string",
@@ -1173,11 +1195,13 @@
         },
         "accent": {
           "type": "string",
-          "description": "Font family of accent text. When set, the slide tag (eyebrow) and the quote body use this family instead of the body and heading families; nothing else changes. resolveFontFamilies() returns it as accent only when the scheme defines it. A PowerPoint theme has no accent font, so PPTX export writes it on those runs."
+          "description": "Font family of accent text. When set, the slide tag (eyebrow) and the quote body use this family instead of the body and heading families; nothing else changes. resolveFontFamilies() returns it as accent only when the scheme defines it.",
+          "$comment": "A PowerPoint theme has no accent font, so PPTX export writes it on those runs."
         },
         "code": {
           "type": "string",
-          "description": "Monospaced font family of code blocks and inline code runs (TextRun.code). A PowerPoint theme has no code font, so PPTX export writes it on those runs. Resolution: this override, then the resolved font-scheme record's 'code' (for example Consolas for the consolas scheme), then the engine fallback Roboto Mono. Heading and body families are never used as the code fallback."
+          "description": "Monospaced font family of code blocks and inline code runs (TextRun.code). Resolution: this override, then the resolved font-scheme record's 'code' (for example Consolas for the consolas scheme), then the engine fallback Roboto Mono. Heading and body families are never used as the code fallback.",
+          "$comment": "A PowerPoint theme has no code font, so PPTX export writes it on those runs."
         }
       }
     },
@@ -1268,7 +1292,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["color"],
-      "description": "A ColorRef made lighter or darker, as PowerPoint's theme color tints and shades: 'lighten' moves the color's HSL luminance that share of the way to white (lumMod 1 - lighten, lumOff lighten), 'darken' that share of the way to black (lumMod 1 - darken). Exactly one of the two. PPTX export writes a:lumMod and a:lumOff on the base color, a scheme color where the base names one, so re-theming the deck keeps the tint.",
+      "description": "A ColorRef made lighter or darker, as PowerPoint's theme color tints and shades: 'lighten' moves the color's HSL luminance that share of the way to white (lumMod 1 - lighten, lumOff lighten), 'darken' that share of the way to black (lumMod 1 - darken). Exactly one of the two.",
+      "$comment": "PPTX export writes a:lumMod and a:lumOff on the base color, a scheme color where the base names one, so re-theming the deck keeps the tint.",
       "properties": {
         "color": {
           "$ref": "#/$defs/ColorRef",
@@ -1308,7 +1333,8 @@
     },
     "Locked": {
       "enum": [true, "design", false],
-      "description": "What a tool lets people change. true: nothing but the values of the deck's variables. 'design': the words and numbers, but not the look, the kind of content or its place. false: everything, inside a part that is locked. The nearest setting counts: block, group, slide, deck. The editor, the command line and agents refuse a change to a locked part and say why; PowerPoint files carry the lock. Anyone can still take the setting out of the file, so a host that needs real protection checks edits on its own side.",
+      "description": "What a tool lets people change. true: nothing but the values of the deck's variables. 'design': the words and numbers, but not the look, the kind of content or its place. false: everything, inside a part that is locked. The nearest setting counts: block, group, slide, deck. A tool that changes files refuses a change to a locked part and says why. Anyone can still take the setting out of the file, so a host that needs real protection checks edits on its own side.",
+      "$comment": "OPF's editor, command line and agent tools refuse the change. PowerPoint files carry the lock.",
       "examples": [true, "design"]
     },
     "RevealEffect": {
@@ -1408,7 +1434,8 @@
           "examples": [{ "client": "Globex" }]
         }
       },
-      "description": "Where a filled deck came from: its template and its line of the data. 'opf fill' writes it, and 'opf refresh' reads it to bring in new numbers, or a newer version of the template, while every edit of the slides stays. The values themselves are in 'variables'. No tool refreshes a deck by itself.",
+      "description": "Where a filled deck came from: its template and its line of the data. With it a tool can bring in new numbers, or a newer version of the template, while every edit of the slides stays. The values themselves are in 'variables'. No tool refreshes a deck by itself.",
+      "$comment": "'opf fill' writes it, and 'opf refresh' reads it.",
       "examples": [{ "template": "review.opf.json", "templateVersion": 7, "data": "clients.csv", "row": { "client": "Globex" } }]
     },
     "Variables": {
@@ -1684,7 +1711,8 @@
     },
     "NumberFormat": {
       "type": "string",
-      "description": "Number display pattern, shared by NumberVariable.format, data column formats (DataColumn.format) and table cell formats (StyledTableCell.format). An optional literal prefix, a numeric part of '#', '0', ',' and '.', and an optional literal suffix. '0' pads digits, '#' is optional, ',' groups thousands, digits after '.' fix the decimals ('0' required, '#' optional), and a '%' in the prefix or suffix multiplies the value by 100. Literal text may be quoted, as in Excel: text inside double quotes ('$#,##0\"m\"' shows $12m) and one character after a backslash ('0\\k' shows 12k) print as themselves without the quotes or the backslash, and a quoted or escaped '%', '#', '0', ',', '.' or ';' is text (it does not scale, read as a placeholder or start a section). A quote that is not closed or a backslash at the end is a 'number-format-invalid' error. English separators only. A format is one to three ';'-separated sections, positive;negative;zero, each such a pattern: with two, the second formats negative numbers, with three the third formats zero. A negative section formats the absolute value and prints no minus of its own, so '+0%;-0%' shows +12% and -5%. More than three sections, an empty section or a section without a numeric part is a 'number-format-invalid' error; there is no text section, color or condition. A format applies only to number values; strings, booleans, null and rich runs display unchanged. A column or cell format that is not a valid pattern is a 'number-format-invalid' error. The PPTX export writes it as the equivalent Excel number format code.",
+      "description": "Number display pattern, shared by NumberVariable.format, data column formats (DataColumn.format) and table cell formats (StyledTableCell.format). An optional literal prefix, a numeric part of '#', '0', ',' and '.', and an optional literal suffix. '0' pads digits, '#' is optional, ',' groups thousands, digits after '.' fix the decimals ('0' required, '#' optional), and a '%' in the prefix or suffix multiplies the value by 100. Literal text may be quoted, as in Excel: text inside double quotes ('$#,##0\"m\"' shows $12m) and one character after a backslash ('0\\k' shows 12k) print as themselves without the quotes or the backslash, and a quoted or escaped '%', '#', '0', ',', '.' or ';' is text (it does not scale, read as a placeholder or start a section). A quote that is not closed or a backslash at the end is a 'number-format-invalid' error. English separators only. A format is one to three ';'-separated sections, positive;negative;zero, each such a pattern: with two, the second formats negative numbers, with three the third formats zero. A negative section formats the absolute value and prints no minus of its own, so '+0%;-0%' shows +12% and -5%. More than three sections, an empty section or a section without a numeric part is a 'number-format-invalid' error; there is no text section, color or condition. A format applies only to number values; strings, booleans, null and rich runs display unchanged. A column or cell format that is not a valid pattern is a 'number-format-invalid' error.",
+      "$comment": "The PPTX export writes it as the equivalent Excel number format code.",
       "examples": [
         "#,##0",
         "0.0",
@@ -2182,7 +2210,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["background"],
-      "description": "A variant of the deck's single color scheme, as a mapping over its twelve slots (PowerPoint's clrMap): 'background' is the slot the slide background and the role bg1 take, and with it the other roles: light1 maps bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2; dark1 maps bg1 = dark1, tx1 = light1, bg2 = dark2, tx2 = light2; light2 maps bg1 = light2, tx1 = dark1, bg2 = light1, tx2 = dark2, so cards are light1 on the light2 slide; dark2 makes that slot both the background and the alternate surface (bg1 = bg2 = dark2, tx1 = light1, tx2 = light2). An accent background (accent1 to accent6) is both bg1 and bg2, with the text family (light1 and light2, or dark1 and dark2) that reads better on it; see ColorVariantSlot. Text, secondary text, the card surface and every neutral (borders, gridlines, chart axis, code panel) follow the map. The PowerPoint export writes it as the master's clrMap, or a slide's clrMapOvr.",
+      "description": "A variant of the deck's single color scheme, as a mapping over its twelve slots (PowerPoint's clrMap): 'background' is the slot the slide background and the role bg1 take, and with it the other roles: light1 maps bg1 = light1, tx1 = dark1, bg2 = light2, tx2 = dark2; dark1 maps bg1 = dark1, tx1 = light1, bg2 = dark2, tx2 = light2; light2 maps bg1 = light2, tx1 = dark1, bg2 = light1, tx2 = dark2, so cards are light1 on the light2 slide; dark2 makes that slot both the background and the alternate surface (bg1 = bg2 = dark2, tx1 = light1, tx2 = light2). An accent background (accent1 to accent6) is both bg1 and bg2, with the text family (light1 and light2, or dark1 and dark2) that reads better on it; see ColorVariantSlot. Text, secondary text, the card surface and every neutral (borders, gridlines, chart axis, code panel) follow the map.",
+      "$comment": "The PowerPoint export writes it as the master's clrMap, or a slide's clrMapOvr.",
       "properties": {
         "background": {
           "$ref": "#/$defs/ColorVariantSlot",
@@ -2290,7 +2319,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["color", "opacity"],
-      "description": "Solid scrim over a picture: the whole frame in the frame's shape, or a band along one edge. Shared by image backgrounds and image blocks. Drawn directly above its picture and beneath headings and content; PowerPoint export writes one native shape above the picture.",
+      "description": "Solid scrim over a picture: the whole frame in the frame's shape, or a band along one edge. Shared by image backgrounds and image blocks. Drawn directly above its picture and beneath headings and content.",
+      "$comment": "PowerPoint export writes one native shape above the picture.",
       "properties": {
         "color": {
           "$ref": "#/$defs/ColorRef",
@@ -2413,7 +2443,8 @@
             "align": {
               "type": "string",
               "enum": ["center", "inside"],
-              "description": "Where the line sits on the outline (a:ln algn ctr or in). Default center. PowerPoint draws inside-aligned lines only on closed outlines."
+              "description": "Where the line sits on the outline (a:ln algn ctr or in). Default center.",
+              "$comment": "PowerPoint draws inside-aligned lines only on closed outlines."
             },
             "start": {
               "$ref": "#/$defs/Arrowhead",
@@ -2426,12 +2457,14 @@
             "sketch": {
               "type": "string",
               "enum": ["curved", "freehand", "scribble"],
-              "description": "Hand-drawn look (PowerPoint's Sketched line, ask:lineSketchStyleProps): curved, freehand or scribble. OPF computes the sketched outline from a seed and both engines draw it: the preview strokes it and the PPTX stores it, which PowerPoint draws as stored, so the two match. A stroked path's fill follows the sketched outline too. PowerPoint versions before 2021 draw the plain line."
+              "description": "Hand-drawn look (PowerPoint's Sketched line, ask:lineSketchStyleProps): curved, freehand or scribble. OPF computes the sketched outline from a seed and both engines draw it: the preview strokes it and the PPTX stores it, which PowerPoint draws as stored, so the two match. A stroked path's fill follows the sketched outline too.",
+              "$comment": "PowerPoint versions before 2021 draw the plain line."
             }
           }
         }
       ],
-      "description": "A line along an outline: a shape block's outline or a picture's frame (the picture key 'border' was renamed 'stroke' in 0.33, with no alias). DrawingML a:ln. 'none' removes the line.",
+      "description": "A line along an outline: a shape block's outline or a picture's frame. 'none' removes the line.",
+      "$comment": "DrawingML a:ln.",
       "examples": [
         "none",
         {
@@ -2489,7 +2522,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["stops"],
-      "description": "A gradient fill of a shape, a line or a background. DrawingML a:gradFill: a:lin for linear, a:path circle, rectangle or shape for the others. On a shape the gradient rotates with it.",
+      "description": "A gradient fill of a shape, a line or a background. On a shape the gradient rotates with it.",
+      "$comment": "DrawingML a:gradFill: a:lin for linear, a:path circle, rectangle or shape for the others.",
       "properties": {
         "type": {
           "type": "string",
@@ -2855,7 +2889,8 @@
           "description": "SVG path data with its own viewBox, for example an icon outline drawn on a 24 by 24 grid."
         }
       ],
-      "description": "Custom geometry: SVG path data (M, L, H, V, C, S, Q, T, A and Z, absolute or relative) instead of a preset. PPTX export writes a:custGeom with the same path. A subpath that ends without Z is open: arrowheads draw at its ends (its fill closes it, as in PowerPoint).",
+      "description": "Custom geometry: SVG path data (M, L, H, V, C, S, Q, T, A and Z, absolute or relative) instead of a preset. A subpath that ends without Z is open: arrowheads draw at its ends (its fill closes it, as in PowerPoint).",
+      "$comment": "PPTX export writes a:custGeom with the same path.",
       "examples": [
         "M0 0 L1 0 L0.5 1 Z",
         {
@@ -2875,7 +2910,8 @@
           "$ref": "#/$defs/SurfaceStyle"
         }
       ],
-      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, with two exceptions: a lone block that fills under half its cell gets a surface that hugs its grown, centered text (also the one block with a surface beside blocks without one, on a slide without a layout), and a block placed and sized in its cell gets a surface that hugs the block. Cards in a row are equal and full height. The content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
+      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, with two exceptions: a lone block that fills under half its cell gets a surface that hugs its grown, centered text (also the one block with a surface beside blocks without one, on a slide without a layout), and a block placed and sized in its cell gets a surface that hugs the block. Cards in a row are equal and full height. The content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md).",
+      "$comment": "PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
       "examples": [
         "card",
         "emphasis",
@@ -2975,7 +3011,7 @@
           "$ref": "#/$defs/SurfaceRadiusRule"
         }
       },
-      "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or a shape with an adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
+      "description": "What a card looks like (design.card): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or a shape with an adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
       "properties": {
         "shape": {
           "$ref": "#/$defs/FrameShape",
@@ -3091,7 +3127,8 @@
           }
         }
       ],
-      "description": "A colored bar along one edge of a surface or a card. It follows the rounded corners of the box, covers its border on that edge, and the content keeps its padding from the bar. PPTX export writes it as a native shape.",
+      "description": "A colored bar along one edge of a surface or a card. It follows the rounded corners of the box, covers its border on that edge, and the content keeps its padding from the bar.",
+      "$comment": "PPTX export writes it as a native shape.",
       "examples": [{ "color": "accent1" }, { "edge": "top", "width": 8, "color": "accent2" }, "none"]
     },
     "SurfaceBarRule": {
@@ -3146,7 +3183,7 @@
           "description": "The room per side. A side left out keeps the inset it would have without padding: the card's on a surface, the shape's or the table cell's own default, as a side left out of a composition's padding keeps the slide's or the group's."
         }
       ],
-      "description": "The room between a box's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck. A surface, a shape's text insets and a table cell's text insets take it (OPF 0.38; 0.37 wrote a shape's and a cell's sides as left and right).",
+      "description": "The room between a box's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck. A surface, a shape's text insets and a table cell's text insets take it.",
       "examples": [24, { "top": 16, "bottom": 16, "start": 32, "end": 24 }]
     },
     "ShapeAdjust": {
@@ -3390,7 +3427,8 @@
     },
     "Watermark": {
       "type": "object",
-      "description": "Decorative watermark: an image ('src') or a text stamp ('text'), exactly one of the two, with its opacity. An image is drawn once per slide, contained and centered in a fixed frame (the middle 40% of the slide width and height, from 30% to 70% on each axis). A text watermark is one line of text in the heading font and the theme text color at the given opacity, centered on the slide and rotated 30 degrees counterclockwise (rising to the right), sized to span at most 70% of the slide width and at most 30% of the shorter slide edge in height; it is drawn behind the slide content and above the background. There is no option to move, scale, rotate or tile either form. PPTX export writes one native picture (image) or one native text box (text) per slide with the opacity as alpha, and import restores the watermark. A string or Asset (no opacity) is the image watermark at opacity 0.08. A watermark object needs opacity and exactly one of src and text; use a plain string or Asset for an image at the default opacity. Use design.watermark = false to disable an inherited watermark.",
+      "description": "Decorative watermark: an image ('src') or a text stamp ('text'), exactly one of the two, with its opacity. An image is drawn once per slide, contained and centered in a fixed frame (the middle 40% of the slide width and height, from 30% to 70% on each axis). A text watermark is one line of text in the heading font and the theme text color at the given opacity, centered on the slide and rotated 30 degrees counterclockwise (rising to the right), sized to span at most 70% of the slide width and at most 30% of the shorter slide edge in height; it is drawn behind the slide content and above the background. There is no option to move, scale, rotate or tile either form. A string or Asset (no opacity) is the image watermark at opacity 0.08. A watermark object needs opacity and exactly one of src and text; use a plain string or Asset for an image at the default opacity. Use design.watermark = false to disable an inherited watermark.",
+      "$comment": "PPTX export writes one native picture (image) or one native text box (text) per slide with the opacity as alpha, and import restores the watermark.",
       "additionalProperties": false,
       "required": ["opacity"],
       "oneOf": [
@@ -3419,7 +3457,7 @@
     "HeaderFooter": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Repeated header or footer content split into start, center, and end zones, and the look of its text (OPF 0.38). The zones follow the deck's direction: 'start' is at the left of a left-to-right deck and at the right of a right-to-left one; the zones are the alignment, so there is no align. Header/footer content is slide furniture, separate from the main slide content payloads. The text fields (fontSize, fontWeight, color, letterSpacing, caps) are HeaderFooterStyle's: one style for every zone of this header or footer, the slide number and the date inside a zone included. Each is resolved on its own: the slide's design.footer (design.header), then the layout record's, then the deck's, then the theme's, then the engine default.",
+      "description": "Repeated header or footer content split into start, center, and end zones, and the look of its text. The zones follow the deck's direction: 'start' is at the left of a left-to-right deck and at the right of a right-to-left one; the zones are the alignment, so there is no align. Header/footer content is slide furniture, separate from the main slide content payloads. The text fields (fontSize, fontWeight, color, letterSpacing, caps) are HeaderFooterStyle's: one style for every zone of this header or footer, the slide number and the date inside a zone included. Each is resolved on its own: the slide's design.footer (design.header), then the layout record's, then the deck's, then the theme's, then the engine default.",
       "properties": {
         "fontSize": {
           "$ref": "#/$defs/HeaderFooterStyle/properties/fontSize"
@@ -3457,7 +3495,8 @@
       "properties": {
         "text": {
           "type": "string",
-          "description": "Text rendered in this zone. Variables resolve inside it like any string: deck-wide ones ('{{organization.name}}', '{{speaker.name}}, {{speaker.role}}', '{{customer}}') before composition, and the slide-scoped built-ins '{{slide.number}}', '{{slide.section}}' and '{{deck.slideCount}}' for each slide as it is laid out. Each '{{slide.number}}' is a live slide-number field: PPTX export writes it as a native field when its value fits within one accepted text line, and as static text with a diagnostic otherwise. '{{deck.slideCount}}' is fixed text, because PowerPoint has no slide-count field. Write '\\{{' for literal braces.",
+          "description": "Text rendered in this zone. Variables resolve inside it like any string: deck-wide ones ('{{organization.name}}', '{{speaker.name}}, {{speaker.role}}', '{{customer}}') before composition, and the slide-scoped built-ins '{{slide.number}}', '{{slide.section}}' and '{{deck.slideCount}}' for each slide as it is laid out. Each '{{slide.number}}' is a live slide-number field. '{{deck.slideCount}}' is fixed text, because PowerPoint has no slide-count field. Write '\\{{' for literal braces.",
+          "$comment": "PPTX export writes '{{slide.number}}' as a native field when its value fits within one accepted text line, and as static text with a diagnostic otherwise.",
           "examples": ["Confidential", "Q4 Business Review", "{{slide.number}} / {{deck.slideCount}}", "{{organization.name}}\n{{slide.section}}"]
         },
         "image": {
@@ -3481,13 +3520,15 @@
                 "format": {
                   "type": "string",
                   "minLength": 1,
-                  "description": "Date pattern. Tokens: yyyy (2026), yy (26), MMMM (April), MMM (Apr), MM (04), M (4), dd (09), d (9), EEEE (Thursday), EEE (Thu). Text in single quotes and other non-letter characters are literal. Month and weekday names are those of the language of the slide the date is on (its declared language, else the deck's), from OPF's own table and independent of the host's locale; English when no language is declared. Defaults to \"M/d/yyyy\" for a current date. PPTX export writes a native current-date field only when its complete value fits within one accepted text line and the pattern matches a PowerPoint en-US date field ('M/d/yyyy'; 'EEEE, MMMM d, yyyy'; 'd MMMM yyyy'; 'MMMM d, yyyy'; 'd-MMM-yy'; 'MMMM yy'; 'MMM-yy'). Other patterns and wrapped fields export as static text with a diagnostic. Full provenance can recover generated-date intent from unchanged supported wrapped dates on OPF reimport; the existing PPTX text remains static.",
+                  "description": "Date pattern. Tokens: yyyy (2026), yy (26), MMMM (April), MMM (Apr), MM (04), M (4), dd (09), d (9), EEEE (Thursday), EEE (Thu). Text in single quotes and other non-letter characters are literal. Month and weekday names are those of the language of the slide the date is on (its declared language, else the deck's), from OPF's own table and independent of the host's locale; English when no language is declared. Defaults to \"M/d/yyyy\" for a current date. Other patterns and wrapped fields export as static text with a diagnostic. Full provenance can recover generated-date intent from unchanged supported wrapped dates on OPF reimport; the existing PPTX text remains static.",
+                  "$comment": "PPTX export writes a native current-date field only when its complete value fits within one accepted text line and the pattern matches a PowerPoint en-US date field ('M/d/yyyy'; 'EEEE, MMMM d, yyyy'; 'd MMMM yyyy'; 'MMMM d, yyyy'; 'd-MMM-yy'; 'MMMM yy'; 'MMM-yy').",
                   "examples": ["MMM d, yyyy", "yyyy-MM-dd", "MMM yyyy", "MMMM d, yyyy"]
                 }
               }
             }
           ],
-          "description": "true renders the current date: the renderer or exporter must be given an explicit ISO date by its host (core never reads a clock). PPTX export writes a native date field only for a supported format whose complete value fits within one accepted text line; otherwise it writes static text with a diagnostic. Native PowerPoint refresh and save/reopen compatibility require separate verification. A string is a fixed date written as it is shown. { format } is the current date in that pattern, and { value, format } a fixed ISO date in that pattern (OPF 0.38; 0.37 wrote dateFormat beside date).",
+          "description": "true renders the current date: the renderer or exporter must be given an explicit ISO date by its host (core never reads a clock). A string is a fixed date written as it is shown. { format } is the current date in that pattern, and { value, format } a fixed ISO date in that pattern.",
+          "$comment": "PPTX export writes a native date field only for a supported format whose complete value fits within one accepted text line; otherwise it writes static text with a diagnostic. Native PowerPoint refresh and save/reopen compatibility require separate verification.",
           "examples": [true, "2026-04-23", "April 2026", { "format": "MMMM d, yyyy" }, { "value": "2026-04-23", "format": "MMM d, yyyy" }]
         },
         "socials": {
@@ -3541,7 +3582,8 @@
         },
         "image": {
           "$ref": "#/$defs/OverlayImage",
-          "description": "Makes the entry a picture: the image drawn in the placed frame, with its settings inside (OverlayImage). For a picture that belongs to the content use an image block. PPTX export writes a native p:pic.",
+          "description": "Makes the entry a picture: the image drawn in the placed frame, with its settings inside (OverlayImage). For a picture that belongs to the content use an image block.",
+          "$comment": "PPTX export writes a native p:pic.",
           "examples": [{ "src": "asset:acme-logo", "alt": "Acme" }]
         },
         "shape": {
@@ -3574,7 +3616,8 @@
         },
         "icon": {
           "$ref": "#/$defs/ShapeIcon",
-          "description": "An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered text: the group centered). A ShapeIcon: \"<set>:<name>\" (\"lucide:clock\"), a name from the deck's icons or an SVG source, or { name, color }. PowerPoint export groups the shape and the glyph (p:grpSp) so they move together. See docs/icons.md."
+          "description": "An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered text: the group centered). A ShapeIcon: \"<set>:<name>\" (\"lucide:clock\"), a name from the deck's icons or an SVG source, or { name, color }. See docs/icons.md.",
+          "$comment": "PowerPoint export groups the shape and the glyph (p:grpSp) so they move together."
         },
         "align": {
           "type": "string",
@@ -3589,7 +3632,8 @@
         "group": {
           "type": "string",
           "minLength": 1,
-          "description": "The name of a group: the entries of one slide with the same name are drawn together, at the place of the last of them, and PPTX export writes them as one PowerPoint group, so they are selected and moved as one object. Shapes, pictures and connectors can be members. An entry with 'layer' 'back' groups only with others behind the content.",
+          "description": "The name of a group: the entries of one slide with the same name are drawn together, at the place of the last of them. Shapes, pictures and connectors can be members. An entry with 'layer' 'back' groups only with others behind the content.",
+          "$comment": "PPTX export writes a group as one PowerPoint group, so its entries are selected and moved as one object.",
           "examples": ["target"]
         },
         "extensions": {
@@ -3734,7 +3778,8 @@
         },
         "clip": {
           "type": "boolean",
-          "description": "Cut the shape along the edges of the block (of the whole block, also with 'column', 'row' or 'point'), as a ribbon across a picture's corner. The cut edge has no line. PPTX export writes the cut outline, and the shape and its text stay editable. Default false."
+          "description": "Cut the shape along the edges of the block (of the whole block, also with 'column', 'row' or 'point'), as a ribbon across a picture's corner. The cut edge has no line. Default false.",
+          "$comment": "PPTX export writes the cut outline, and the shape and its text stay editable."
         }
       },
       "examples": [
@@ -3847,7 +3892,7 @@
           }
         }
       ],
-      "description": "One end of a connector: the id of what it joins, or { id, site } to attach to a connection site (OPF 0.38; 0.37 wrote fromSite and toSite beside from and to).",
+      "description": "One end of a connector: the id of what it joins, or { id, site } to attach to a connection site.",
       "examples": ["plan", { "id": "a", "site": 3 }]
     },
     "Slide": {
@@ -3921,7 +3966,7 @@
         },
         "layout": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Optional layout: a layouts reference, a bare id ('pillars') or 'name:id' ('acme:hero'). When omitted, the slide is composed with no layout record: engines arrange title, subtitle, tag and content automatically, a slide with no body payload is a cover (vertically centered), and design hints apply; there is no finding. OPF 0.35 removed the value 'auto': it is an ordinary reference now, and one that resolves nowhere is opf/unresolved-reference, which says so and offers the fix that deletes the key. A layout is a grid template (layout.schema.json): the slide's content stays flat and binds to the layout's regions by reading order, role and kind, a block may pin itself to a region with 'region', and an empty region collapses. A reference that resolves nowhere is the warning opf/unresolved-reference (and the 'unresolved-reference' diagnostic of resolveSlideContext), the slide composes automatically, and a strict export fails. A layout id of the 0.18 default catalog that 0.19 no longer has is such a reference: 0.19 has no migration path for layouts. A layout never changes what a slide contains, and engines never substitute a different layout.",
+          "description": "Optional layout: a layouts reference, a bare id ('pillars') or 'name:id' ('acme:hero'). When omitted, the slide is composed with no layout record: engines arrange title, subtitle, tag and content automatically, a slide with no body payload is a cover (vertically centered), and design hints apply; there is no finding. 'auto' is an ordinary reference now, and one that resolves nowhere is opf/unresolved-reference, which says so and offers the fix that deletes the key. A layout is a grid template (layout.schema.json): the slide's content stays flat and binds to the layout's regions by reading order, role and kind, a block may pin itself to a region with 'region', and an empty region collapses. A reference that resolves nowhere is the warning opf/unresolved-reference (and the 'unresolved-reference' diagnostic of resolveSlideContext), the slide composes automatically, and a strict export fails. A layout id of the 0.18 default catalog that 0.19 no longer has is such a reference: 0.19 has no migration path for layouts. A layout never changes what a slide contains, and engines never substitute a different layout.",
           "examples": ["cover", "pillars", "chart-beside", "acme:hero"]
         },
         "title": {
@@ -4010,7 +4055,8 @@
         },
         "numbering": {
           "$ref": "#/$defs/NumberingSpec",
-          "description": "Number the full-slide `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `list` or `bullets`. Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
+          "description": "Number the full-slide `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `list` or `bullets`.",
+          "$comment": "Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
           "examples": ["numbers", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["numbers", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
         },
         "image": {
@@ -4142,7 +4188,8 @@
         },
         "hidden": {
           "type": "boolean",
-          "description": "Whether the slide is hidden from the presented sequence. The player skips it, the PPTX export writes it as a hidden slide, and per-slide image and PDF output skips it unless the caller asks to include hidden slides (opf CLI: --include-hidden; the deck-level toSvg: the opt-in skipHidden). A slide named explicitly (opf convert --slides, toSvg with a slide number) is still rendered."
+          "description": "Whether the slide is hidden from the presented sequence. The player skips it, and per-slide image and PDF output skips it unless the caller asks to include hidden slides. A slide named explicitly (opf convert --slides, toSvg with a slide number) is still rendered.",
+          "$comment": "PPTX export writes a hidden slide. opf CLI: --include-hidden; the deck-level toSvg: the opt-in skipHidden."
         },
         "locked": {
           "$ref": "#/$defs/Locked",
@@ -4429,7 +4476,8 @@
         },
         "numbering": {
           "$ref": "#/$defs/NumberingSpec",
-          "description": "Number the payload's `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `list` or `bullets`. Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
+          "description": "Number the payload's `list` or `bullets` instead of bulleting them. A style name (numbers, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one entry per level (index = level, the last entry repeats for deeper levels). Counting follows PowerPoint: consecutive entries of one level count up from its start, and an entry of a shallower level restarts the deeper levels. Absent = bullets. Valid only with `list` or `bullets`.",
+          "$comment": "Native PowerPoint export writes a:buAutoNum with the matching scheme and startAt; the preview draws the same numbers at the same marker geometry.",
           "examples": ["numbers", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["numbers", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
         },
         "columns": {
@@ -5020,7 +5068,8 @@
         "textCurve": {
           "type": "string",
           "enum": ["circle", "arch-up", "arch-down", "wave"],
-          "description": "Run the text along a curve inside the shape's frame, as one line: around a 'circle' (centered text has its middle at the top), over an arch ('arch-up'), under one ('arch-down') or along a 'wave'. The text takes the largest size that fits along the curve, unless its runs set one; textDirection and verticalAlign do not apply. PPTX export writes PowerPoint's own text effect, so the words stay editable."
+          "description": "Run the text along a curve inside the shape's frame, as one line: around a 'circle' (centered text has its middle at the top), over an arch ('arch-up'), under one ('arch-down') or along a 'wave'. The text takes the largest size that fits along the curve, unless its runs set one; textDirection and verticalAlign do not apply.",
+          "$comment": "PPTX export writes PowerPoint's own text effect, so the words stay editable."
         },
         "alt": {
           "type": "string",
@@ -5448,20 +5497,20 @@
         },
         "logo": {
           "$ref": "#/$defs/Asset",
-          "description": "Logo of the attributed organization (OPF 0.40), drawn whole, never cropped, over the attribution. It is up to twice the attribution's size high and no wider than a third of the quote. Give it alt text (validate's opf/missing-alt-text rule checks it).",
+          "description": "Logo of the attributed organization, drawn whole, never cropped, over the attribution. It is up to twice the attribution's size high and no wider than a third of the quote. Give it alt text (validate's opf/missing-alt-text rule checks it).",
           "examples": ["asset:acme-logo", { "src": "./assets/acme.svg", "alt": "Acme" }]
         },
         "marks": {
           "type": "string",
           "enum": ["inline", "none", "large"],
-          "description": "The quotation marks (OPF 0.40). 'inline' draws the pair of the deck's language around the text, 'none' draws no marks, and 'large' draws one large opening mark in the primary color over the text and no others. Without it the engine draws 'inline', and on a card one mark at the card's top in place of the opening one.",
+          "description": "The quotation marks. 'inline' draws the pair of the deck's language around the text, 'none' draws no marks, and 'large' draws one large opening mark in the primary color over the text and no others. Without it the engine draws 'inline', and on a card one mark at the card's top in place of the opening one.",
           "examples": ["large", "none"]
         },
         "order": {
           "type": "string",
           "enum": ["quote-first", "credit-first"],
           "default": "quote-first",
-          "description": "Whether the quote or its credit (the logo, photo, attribution, role and source) comes first (OPF 0.40). 'credit-first' draws the credit above the quote.",
+          "description": "Whether the quote or its credit (the logo, photo, attribution, role and source) comes first. 'credit-first' draws the credit above the quote.",
           "examples": ["credit-first"]
         }
       }
@@ -5505,7 +5554,8 @@
               "examples": [[3], [3, [5, 7]], [[2, 4]]]
             }
           },
-          "description": "Source lines to emphasize (OPF 0.38; 0.37 wrote the list itself): lines is a list of line numbers and inclusive [start, end] ranges, 1-based, so { lines: [3, [5, 7]] } marks lines 3 and 5 to 7. Lines are counted by line break in 'source', so a line that wraps stays one line. Engines draw a theme-derived band behind the marked lines and dim the other lines slightly, keeping every line at least 4.5:1 against its background; PPTX export draws one native rectangle behind the line text boxes and import restores the list. A line number past the last line, or a range written end before start, gets a validation warning (code-highlight-out-of-range, code-highlight-range-reversed) and is ignored. When a code block is paginated across slides each page keeps the lines that fall on it, renumbered from 1.",
+          "description": "Source lines to emphasize: lines is a list of line numbers and inclusive [start, end] ranges, 1-based, so { lines: [3, [5, 7]] } marks lines 3 and 5 to 7. Lines are counted by line break in 'source', so a line that wraps stays one line. Engines draw a theme-derived band behind the marked lines and dim the other lines slightly, keeping every line at least 4.5:1 against its background. A line number past the last line, or a range written end before start, gets a validation warning (code-highlight-out-of-range, code-highlight-range-reversed) and is ignored. When a code block is paginated across slides each page keeps the lines that fall on it, renumbered from 1.",
+          "$comment": "PPTX export draws one native rectangle behind the line text boxes and import restores the list.",
           "examples": [{ "lines": [3] }, { "lines": [3, [5, 7]] }, { "lines": [[2, 4]] }]
         }
       }
@@ -5582,25 +5632,27 @@
         },
         "gauge": {
           "$ref": "#/$defs/MetricGauge",
-          "description": "Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), or on a ring, a bar or a row of icons ('style', OPF 0.40), over optional bands, with an optional target tick, and the metric's text under it (the value inside an arc or a ring, and over a bar or icons). Only a number value draws a gauge; any other value draws the metric without it ('metric-gauge-value' warning). A value outside the range keeps printing its real number while its gauge stops at the end ('metric-gauge-range' warning). In a region too small for a gauge 96 reference pixels wide the metric is drawn without it. PowerPoint export draws native shapes."
+          "description": "Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), or on a ring, a bar or a row of icons ('style'), over optional bands, with an optional target tick, and the metric's text under it (the value inside an arc or a ring, and over a bar or icons). Only a number value draws a gauge; any other value draws the metric without it ('metric-gauge-value' warning). A value outside the range keeps printing its real number while its gauge stops at the end ('metric-gauge-range' warning). In a region too small for a gauge 96 reference pixels wide the metric is drawn without it.",
+          "$comment": "PowerPoint export draws native shapes."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of the number, its unit beside it and the filled part of its gauge (OPF 0.40). Default: the primary color, or the text color where the primary is too faint on the slide. A named color such as 'negative' follows the theme.",
+          "description": "The color of the number, its unit beside it and the filled part of its gauge. Default: the primary color, or the text color where the primary is too faint on the slide. A named color such as 'negative' follows the theme.",
           "examples": ["negative", "text"]
         },
         "order": {
           "type": "string",
           "enum": ["value-first", "label-first"],
           "default": "value-first",
-          "description": "Whether the value or the label comes first (OPF 0.40). 'label-first' draws the label above the value, or above its gauge. A layout that draws its metrics as tiles puts the label first either way.",
+          "description": "Whether the value or the label comes first. 'label-first' draws the label above the value, or above its gauge. A layout that draws its metrics as tiles puts the label first either way.",
           "examples": ["label-first"]
         }
       }
     },
     "Diagram": {
       "type": "object",
-      "description": "A diagram written as text (Mermaid, Graphviz DOT or PlantUML), laid out with the deck's measured fonts and resolved colors at the largest type size that fits. PPTX export defaults to editable native shapes, connectors and text in one group for qualified families; unsupported families or drawing constructs use an SVG picture with a PNG fallback. The diagrams: \"picture\" option always uses that picture form. A string diagram is shorthand for { \"source\": value }.",
+      "description": "A diagram written as text (Mermaid, Graphviz DOT or PlantUML), laid out with the deck's measured fonts and resolved colors at the largest type size that fits. The diagrams: \"picture\" option always uses that picture form. A string diagram is shorthand for { \"source\": value }.",
+      "$comment": "PPTX export defaults to editable native shapes, connectors and text in one group for qualified families; unsupported families or drawing constructs use an SVG picture with a PNG fallback.",
       "additionalProperties": false,
       "required": ["source"],
       "properties": {
@@ -5623,7 +5675,8 @@
         },
         "highlight": {
           "$ref": "#/$defs/DiagramHighlight",
-          "description": "Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out from its context. Absent keeps today's drawing exactly. Supported on Mermaid flowcharts and graphs (nodes and their connectors), DOT graphs, sankey diagrams (nodes and flow bands; an alluvial flow is written as a sankey), venn diagrams (sets), and OPF's chord (groups and ribbons), circle packing (circles), arc (nodes and arcs) and tile map (tiles) diagrams. Any other family, and a PlantUML diagram, is drawn without it and reports 'diagram-highlight-adapted'. Drawn alike in the preview, the PPTX picture and the native PPTX shapes; PPTX import restores it from OPF provenance."
+          "description": "Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out from its context. Absent keeps today's drawing exactly. Supported on Mermaid flowcharts and graphs (nodes and their connectors), DOT graphs, sankey diagrams (nodes and flow bands; an alluvial flow is written as a sankey), venn diagrams (sets), and OPF's chord (groups and ribbons), circle packing (circles), arc (nodes and arcs) and tile map (tiles) diagrams. Any other family, and a PlantUML diagram, is drawn without it and reports 'diagram-highlight-adapted'. Every output draws it alike.",
+          "$comment": "PPTX import restores it from OPF provenance."
         }
       }
     },
@@ -5804,7 +5857,8 @@
         "status": {
           "type": "string",
           "enum": ["done", "current", "planned"],
-          "description": "Progress of the event, drawn from the deck's own colors by both the SVG renderer and the PPTX exporter. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done' looks. 'done' is a filled marker in the primary color with normal text. 'current' marks 'we are here': the filled marker is surrounded by a ring and the event label (`what`) is bold. 'planned' is an outlined, hollow marker (primary-color outline over the slide background) with muted secondary text. Text colors keep a 4.5:1 contrast against the slide background. In PPTX the markers are native ellipses (the ring is a second ellipse), and PPTX import restores the status the export recorded. Status describes progress only; schedule health such as at risk or blocked belongs in the event text.",
+          "description": "Progress of the event, drawn from the deck's own colors. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done' looks. 'done' is a filled marker in the primary color with normal text. 'current' marks 'we are here': the filled marker is surrounded by a ring and the event label (`what`) is bold. 'planned' is an outlined, hollow marker (primary-color outline over the slide background) with muted secondary text. Text colors keep a 4.5:1 contrast against the slide background. Status describes progress only; schedule health such as at risk or blocked belongs in the event text.",
+          "$comment": "In PPTX the markers are native ellipses (the ring is a second ellipse), and PPTX import restores the status the export recorded.",
           "examples": ["done", "current", "planned"]
         }
       }
@@ -5871,7 +5925,8 @@
             "bullet": {
               "type": "string",
               "const": "none",
-              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it. PowerPoint: a:buNone.",
+              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it.",
+              "$comment": "PowerPoint: a:buNone.",
               "examples": ["none"]
             },
             "assistant": {
@@ -5961,7 +6016,8 @@
             "bullet": {
               "type": "string",
               "const": "none",
-              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it. PowerPoint: a:buNone.",
+              "description": "Draws this entry without a bullet or a number: a lead line above the bullets, a subheading between them or a line after them. It starts at the edge its level's bullets start at, and the numbering of the other entries passes over it.",
+              "$comment": "PowerPoint: a:buNone.",
               "examples": ["none"]
             },
             "start": {
@@ -5997,11 +6053,13 @@
         "suffix": {
           "type": "string",
           "enum": ["period", "paren", "paren-both", "none"],
-          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period, or none for `numbers` on a `chip`. PowerPoint has a plain scheme for `numbers` only (arabicPlain), so 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice."
+          "description": "Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period, or none for `numbers` on a `chip`. Only `numbers` has a form without one: 'none' on a roman or alphabetic level is drawn with a period, with a numbering-adapted notice.",
+          "$comment": "PowerPoint has a plain scheme for `numbers` only (arabicPlain)."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The number's color at this level, and the default color of the number on its `chip`, drawn as written. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
+          "description": "The number's color at this level, and the default color of the number on its `chip`, drawn as written. Default: the entry's text color.",
+          "$comment": "PowerPoint: a:buClr on the auto-number."
         },
         "chip": {
           "$ref": "#/$defs/Chip",
@@ -6115,7 +6173,8 @@
             "link": {
               "type": "string",
               "pattern": "^(https?://|mailto:|tel:|slide:)\\S+$",
-              "description": "Link to put on the run text: an http(s) URL, a 'mailto:' address or a 'tel:' number, or 'slide:<id>', a jump to the slide of this deck with that id (the same kind:id spelling as 'asset:' and 'var:'; the slide needs an 'id', which assignIds can add). The text must not contain whitespace. The preview draws it as a link, PDF export writes a link annotation (a go-to-page link for 'slide:'), and PPTX export writes a native hyperlink (a slide jump for 'slide:'); any other scheme is not valid. A link to an unknown slide id is a validation error (opf/slide-link-unknown).",
+              "description": "Link to put on the run text: an http(s) URL, a 'mailto:' address or a 'tel:' number, or 'slide:<id>', a jump to the slide of this deck with that id (the same kind:id spelling as 'asset:' and 'var:'; the slide needs an 'id', which assignIds can add). The text must not contain whitespace. Any other scheme is not valid. A link to an unknown slide id is a validation error (opf/slide-link-unknown).",
+              "$comment": "PDF export writes a link annotation (a go-to-page link for 'slide:'), and PPTX export a native hyperlink (a slide jump for 'slide:').",
               "examples": ["https://acme.com", "https://acme.com/case-studies/beta", "mailto:hello@acme.com", "tel:+15551234567", "slide:pricing"]
             },
             "superscript": {
@@ -6177,7 +6236,8 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 4000,
-      "description": "An equation in LaTeX, without the $ signs around it: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. Validation names the place of anything else. In JSON each backslash is written twice. A block or slide with it holds the equation alone; { \"math\": \"...\" } among the runs of a text sets it in the line. PowerPoint gets an equation it can edit; other formats draw it.",
+      "description": "An equation in LaTeX, without the $ signs around it: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. Validation names the place of anything else. In JSON each backslash is written twice. A block or slide with it holds the equation alone; { \"math\": \"...\" } among the runs of a text sets it in the line.",
+      "$comment": "PowerPoint gets an equation it can edit; other formats draw it.",
       "examples": ["c = \\frac{1}{50}", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "\\begin{aligned} a &= b + c \\\\ &= d \\end{aligned}"]
     },
     "FontWeight": {
@@ -6185,39 +6245,44 @@
       "minimum": 100,
       "maximum": 900,
       "multipleOf": 100,
-      "description": "A font weight as CSS numbers it: 100 (thin) to 900 (black) in steps of 100; 400 is regular and 700 bold. Engines draw the family's face of that weight where the fonts they have hold one, else the nearest face they have (the preview reports a face it replaced once per family and weight, as the font-weight-substituted diagnostic). PowerPoint has no numeric weight: export writes b=\"1\" from 600 and b=\"0\" under it, and a weight other than 400 and 700 is written as the family's named face (\"Segoe UI Light\", \"Arial Black\") where OPF's font policy knows a face of that name; otherwise as the family with the bold flag, which PowerPoint draws regular (under 600) or bold (from 600), and export reports that once per family and weight (export-lossy). Import reads a named face back as the family and its weight.",
+      "description": "A font weight as CSS numbers it: 100 (thin) to 900 (black) in steps of 100; 400 is regular and 700 bold. Engines draw the family's face of that weight where the fonts they have hold one, else the nearest face they have (the preview reports a face it replaced once per family and weight, as the font-weight-substituted diagnostic). Import reads a named face back as the family and its weight.",
+      "$comment": "PowerPoint has no numeric weight: export writes b=\"1\" from 600 and b=\"0\" under it, and a weight other than 400 and 700 is written as the family's named face (\"Segoe UI Light\", \"Arial Black\") where OPF's font policy knows a face of that name; otherwise as the family with the bold flag, which PowerPoint draws regular (under 600) or bold (from 600), and export reports that once per family and weight (export-lossy).",
       "examples": [300, 500, 600, 800]
     },
     "LetterSpacing": {
       "type": "number",
       "minimum": -0.1,
       "maximum": 0.5,
-      "description": "Letter spacing in em: the space added between every two characters, as a share of the font size (0.08 is the slide tag's default, -0.02 a tight display line). Negative values tighten. Not after the last character, so a centered or end-aligned line ends on its last letter. PowerPoint export writes it as the run's spc in hundredths of a point; import reads it back.",
+      "description": "Letter spacing in em: the space added between every two characters, as a share of the font size (0.08 is the slide tag's default, -0.02 a tight display line). Negative values tighten. Not after the last character, so a centered or end-aligned line ends on its last letter.",
+      "$comment": "PowerPoint export writes it as the run's spc in hundredths of a point; import reads it back.",
       "examples": [0.08, 0.12, -0.02]
     },
     "TextCaps": {
       "type": "string",
       "enum": ["all", "small", "none"],
-      "description": "Capitals: 'all' draws every letter as a capital, 'small' draws lower-case letters as capitals at 0.8 of the size (synthesized small capitals, as PowerPoint draws them; capitals stay full size), 'none' draws the letters as authored. The text itself is never changed, and a letter whose capital is more than one character (the German sharp s) is drawn as authored. PowerPoint export writes cap=\"all\" or cap=\"small\"; import reads them back."
+      "description": "Capitals: 'all' draws every letter as a capital, 'small' draws lower-case letters as capitals at 0.8 of the size (synthesized small capitals, as PowerPoint draws them; capitals stay full size), 'none' draws the letters as authored. The text itself is never changed, and a letter whose capital is more than one character (the German sharp s) is drawn as authored.",
+      "$comment": "PowerPoint export writes cap=\"all\" or cap=\"small\"; import reads them back."
     },
     "LineHeight": {
       "type": "number",
       "minimum": 0.7,
       "maximum": 3,
-      "description": "Line spacing as a multiple of the font size: the distance from one baseline to the next within a paragraph (1.22 is the engine's body text, 1 a display line, 1.3 or 1.5 airy body copy). 1 is not PowerPoint's single spacing, which is about 1.2 of the size: lines at 1 nearly touch. A text fitted to its box measures its height with it. PowerPoint export places the lines where the preview draws them.",
+      "description": "Line spacing as a multiple of the font size: the distance from one baseline to the next within a paragraph (1.22 is the engine's body text, 1 a display line, 1.3 or 1.5 airy body copy). 1 is not PowerPoint's single spacing, which is about 1.2 of the size: lines at 1 nearly touch. A text fitted to its box measures its height with it.",
+      "$comment": "PowerPoint export places the lines where the preview draws them.",
       "examples": [1, 1.3, 1.5]
     },
     "ParagraphSpacing": {
       "type": "number",
       "minimum": 0,
       "maximum": 4,
-      "description": "Extra space before each paragraph after the first, as a multiple of the font size (0.6 adds three fifths of the size between paragraphs). A paragraph is the text after a line break the author wrote. A text fitted to its box measures its height with it. PowerPoint export places the paragraphs where the preview draws them.",
+      "description": "Extra space before each paragraph after the first, as a multiple of the font size (0.6 adds three fifths of the size between paragraphs). A paragraph is the text after a line break the author wrote. A text fitted to its box measures its height with it.",
+      "$comment": "PowerPoint export places the paragraphs where the preview draws them.",
       "examples": [0.5, 0.6, 1]
     },
     "TitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position, width and hidden.",
+      "description": "The look and place of a slide title (design.title). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position, width and hidden.",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -6237,11 +6302,13 @@
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
-          "description": "The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
+          "description": "The title's letter spacing in em (engine default: the engine's own, none for most text).",
+          "$comment": "PowerPoint: spc on the title's runs."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
-          "description": "The title's capitals (engine default 'none'). PowerPoint: cap on the title's runs."
+          "description": "The title's capitals (engine default 'none').",
+          "$comment": "PowerPoint: cap on the title's runs."
         },
         "align": {
           "type": "string",
@@ -6250,20 +6317,22 @@
         },
         "position": {
           "$ref": "#/$defs/TitlePosition",
-          "description": "Arranges the heading group (tag, title and subtitle) beside the body ('start'), under it ('bottom', OPF 0.40) or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor. 'start' sets it beside the body, in a column of two fifths of the content width (or the share width sets; the body takes the rest, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. 'bottom' sets the group at the foot of the slide, over the footer and any footnotes, and the body takes the height above it, on a canvas of any shape; the title is still read first. A slide without body content, and a layout that sets its title in one row with a body region, keep the title where they set it. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
+          "description": "Arranges the heading group (tag, title and subtitle) beside the body ('start'), under it ('bottom') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor. 'start' sets it beside the body, in a column of two fifths of the content width (or the share width sets; the body takes the rest, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. 'bottom' sets the group at the foot of the slide, over the footer and any footnotes, and the body takes the height above it, on a canvas of any shape; the title is still read first. A slide without body content, and a layout that sets its title in one row with a body region, keep the title where they set it.",
+          "$comment": "PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
         },
         "width": {
           "type": "number",
           "minimum": 0.15,
           "maximum": 0.6,
-          "description": "OPF 0.40: the share of the content width a title beside the body takes, from 0.15 to 0.6 (engine default 0.4, two fifths). The body takes the rest, a gap apart. It applies only where position is 'start' and changes nothing where the title stands above or under the body.",
+          "description": "The share of the content width a title beside the body takes, from 0.15 to 0.6 (engine default 0.4, two fifths). The body takes the rest, a gap apart. It applies only where position is 'start' and changes nothing where the title stands above or under the body.",
           "examples": [
             0.28
           ]
         },
         "hidden": {
           "type": "boolean",
-          "description": "OPF 0.40: true draws no heading group (tag, title and subtitle), so the content takes the whole slide. The title still names the slide in the outline, in navigation, in links and for assistive technology, and PPTX export keeps it as the slide's title, off the slide. Set false to show a title a farther level hides. The deck's and the theme's value do not reach a title slide or a slide whose title stands alone: only the slide's own, or its layout record's, hides that title."
+          "description": "True draws no heading group (tag, title and subtitle), so the content takes the whole slide. The title still names the slide in the outline, in navigation, in links and for assistive technology. Set false to show a title a farther level hides. The deck's and the theme's value do not reach a title slide or a slide whose title stands alone: only the slide's own, or its layout record's, hides that title.",
+          "$comment": "PPTX export keeps the title as the slide's title, off the slide."
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
@@ -6278,7 +6347,7 @@
     "TitleSlideTitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.titleSlide).",
+      "description": "The look of a title slide's title (design.titleSlide.title): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.titleSlide).",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -6298,11 +6367,13 @@
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
-          "description": "A title slide title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
+          "description": "A title slide title's letter spacing in em (engine default: the engine's own, none for most text).",
+          "$comment": "PowerPoint: spc on the title's runs."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
-          "description": "A title slide title's capitals (engine default 'none'). PowerPoint: cap on the title's runs."
+          "description": "A title slide title's capitals (engine default 'none').",
+          "$comment": "PowerPoint: cap on the title's runs."
         },
         "align": {
           "type": "string",
@@ -6324,7 +6395,7 @@
     "TitleSlideStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The title and subtitle of a title slide (design.titleSlide; OPF 0.38). Each takes design.title's keys without position, which a title slide does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.titleSlide's field comes before design.title's (design.subtitle's). For fontSize and color the deck and the theme are read from design.titleSlide alone (their design.title and design.subtitle values are skipped); the slide's and the layout record's design.title (design.subtitle) still set them on the title slide. design.title gives the full order.",
+      "description": "The title and subtitle of a title slide (design.titleSlide). Each takes design.title's keys without position, which a title slide does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.titleSlide's field comes before design.title's (design.subtitle's). For fontSize and color the deck and the theme are read from design.titleSlide alone (their design.title and design.subtitle values are skipped); the slide's and the layout record's design.title (design.subtitle) still set them on the title slide. design.title gives the full order.",
       "properties": {
         "title": {
           "$ref": "#/$defs/TitleSlideTitleStyle",
@@ -6340,7 +6411,7 @@
     "SubtitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).",
+      "description": "The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -6360,11 +6431,13 @@
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
-          "description": "The subtitle's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the subtitle's runs."
+          "description": "The subtitle's letter spacing in em (engine default: the engine's own, none for most text).",
+          "$comment": "PowerPoint: spc on the subtitle's runs."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
-          "description": "The subtitle's capitals (engine default 'none'). PowerPoint: cap on the subtitle's runs."
+          "description": "The subtitle's capitals (engine default 'none').",
+          "$comment": "PowerPoint: cap on the subtitle's runs."
         },
         "align": {
           "type": "string",
@@ -6379,7 +6452,8 @@
       "examples": [{ "fontSize": 20, "color": "textSecondary" }, { "caps": "small", "letterSpacing": 0.06 }]
     },
     "TitleRule": {
-      "description": "A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). Each field is resolved on its own, from the nearest level that sets it (OPF 0.38: the short forms 'above' and 'below' are { position }); 'none' switches the rule off, and a nearer level draws one again only by setting `position`. A rule no level gives a position draws nothing. PowerPoint: a line shape beside the placeholder.",
+      "description": "A short bar drawn with a title or subtitle: 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). Each field is resolved on its own, from the nearest level that sets it (the short forms 'above' and 'below' are { position }); 'none' switches the rule off, and a nearer level draws one again only by setting `position`. A rule no level gives a position draws nothing.",
+      "$comment": "PowerPoint: a line shape beside the placeholder.",
       "oneOf": [
         { "type": "string", "enum": ["above", "below", "none"] },
         {
@@ -6408,7 +6482,7 @@
       "examples": ["above", "below", { "position": "below", "length": "full", "width": 1 }]
     },
     "BlockRule": {
-      "description": "A rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. These two are always horizontal: on a block in a row they span that block's column only; set them on the row's group to span the whole row. 'between' (OPF 0.40) goes on a group and draws a rule in each gap between its blocks, upright between blocks side by side and horizontal between stacked ones; a block that is not a group, or a group of one block, draws none ('rule-not-drawn'). There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.list.style 'rows'). The object form sets the position, the width (its thickness: above 0, at most 20 reference pixels) and the color.",
+      "description": "A rule (a 1-pixel hairline by default) drawn with a block: 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. These two are always horizontal: on a block in a row they span that block's column only; set them on the row's group to span the whole row. 'between' goes on a group and draws a rule in each gap between its blocks, upright between blocks side by side and horizontal between stacked ones; a block that is not a group, or a group of one block, draws none ('rule-not-drawn'). There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.list.style 'rows'). The object form sets the position, the width (its thickness: above 0, at most 20 reference pixels) and the color.",
       "oneOf": [
         {
           "type": "string",
@@ -6422,7 +6496,7 @@
             "position": {
               "type": "string",
               "enum": ["above", "below", "between"],
-              "description": "'above' the block (the gap before it), 'below' it (the gap after it) or 'between' the blocks of a group (OPF 0.40)."
+              "description": "'above' the block (the gap before it), 'below' it (the gap after it) or 'between' the blocks of a group."
             },
             "width": {
               "type": "number",
@@ -6442,7 +6516,7 @@
     "HeaderFooterStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of header or footer text (design.header, design.footer; OPF 0.38): one style for every zone of that header or footer, the slide number and the date inside a zone included. Its fields are a run's keys in a run's units, as design.tag's and design.title's, and each is resolved on its own: the slide's design.footer (design.header), then the layout record's, then the deck's, then the theme's, then the engine default. A layout record and a theme set only these fields; the zones are the slide's or the deck's.",
+      "description": "The look of header or footer text (design.header, design.footer): one style for every zone of that header or footer, the slide number and the date inside a zone included. Its fields are a run's keys in a run's units, as design.tag's and design.title's, and each is resolved on its own: the slide's design.footer (design.header), then the layout record's, then the deck's, then the theme's, then the engine default. A layout record and a theme set only these fields; the zones are the slide's or the deck's.",
       "properties": {
         "fontSize": {
           "type": "number",
@@ -6460,11 +6534,13 @@
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
-          "description": "The letter spacing of the header or footer text in em (engine default none). PowerPoint: spc on its runs."
+          "description": "The letter spacing of the header or footer text in em (engine default none).",
+          "$comment": "PowerPoint: spc on its runs."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
-          "description": "The capitals of the header or footer text (engine default 'none'). PowerPoint: cap on its runs."
+          "description": "The capitals of the header or footer text (engine default 'none').",
+          "$comment": "PowerPoint: cap on its runs."
         }
       },
       "examples": [
@@ -6501,7 +6577,7 @@
         },
         "chip": {
           "$ref": "#/$defs/Chip",
-          "description": "A chip behind the tag (OPF 0.38, F5): a filled shape around its text, as wide as the text and its inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title); the tag keeps its size and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary. Resolved field by field from the nearest level that sets each field (slide, layout record, deck, theme); \"none\" switches it off, and a nearer level draws one again only by setting `shape`. Absent: no chip."
+          "description": "A chip behind the tag: a filled shape around its text, as wide as the text and its inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title); the tag keeps its size and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary. Resolved field by field from the nearest level that sets each field (slide, layout record, deck, theme); \"none\" switches it off, and a nearer level draws one again only by setting `shape`. Absent: no chip."
         }
       },
       "examples": [
@@ -6725,7 +6801,7 @@
               }
             }
           ],
-          "description": "Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label.",
+          "description": "Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start. Omission draws no label.",
           "examples": ["Target", { "text": "Target", "position": "start" }]
         },
         "span": {
@@ -6785,19 +6861,20 @@
           "items": { "$ref": "#/$defs/ChartReferenceLine" },
           "description": "Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the stacked and 100% stacked types among them) is the error opf/chart-reference-unsupported-type, located at referenceLines, so a reference is never dropped silently. Absent or [] means none. Authored order, duplicates and values equal to data are preserved. Vertical charts with two or more categories span first-to-last category centers; bars/single-category charts span the full plot. Titles/subtitles never create references or period bands."
         },
-        "quadrants": { "$ref": "#/$defs/ChartQuadrants", "description": "Two lines that divide a scatter or bubble chart into four named fields (OPF 0.40). On any other type it is ignored with a 'chart-option-adapted' warning." },
+        "quadrants": { "$ref": "#/$defs/ChartQuadrants", "description": "Two lines that divide a scatter or bubble chart into four named fields. On any other type it is ignored with a 'chart-option-adapted' warning." },
         "comparisons": {
           "type": "array",
           "items": { "$ref": "#/$defs/ChartComparison" },
           "maxItems": 12,
-          "description": "Brackets above the chart that state how much the value changed from one category to another (OPF 0.40). For column, stacked column, line, area and stacked area charts; on any other type they are ignored with a 'chart-option-adapted' warning."
+          "description": "Brackets above the chart that state how much the value changed from one category to another. For column, stacked column, line, area and stacked area charts; on any other type they are ignored with a 'chart-option-adapted' warning."
         },
         "bands": {
           "type": "array",
           "items": { "$ref": "#/$defs/ChartBand" },
           "minItems": 1,
           "maxItems": 6,
-          "description": "Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest first, unless a band names its own. Bar, column, line and area charts (and their stacked forms) and the bullet chart draw them; other chart types ignore them with a 'chart-bands-unsupported' warning. In PowerPoint a chart with bands has fixed value-axis bounds, so a value typed beyond them in Edit Data does not rescale the chart.",
+          "description": "Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest first, unless a band names its own. Bar, column, line and area charts (and their stacked forms) and the bullet chart draw them; other chart types ignore them with a 'chart-bands-unsupported' warning.",
+          "$comment": "In PowerPoint a chart with bands has fixed value-axis bounds, so a value typed beyond them in Edit Data does not rescale the chart.",
           "examples": [[{ "to": 0.6, "label": "Poor" }, { "to": 0.85, "label": "Fair" }, { "to": 1, "label": "Good" }], [{ "to": 10, "label": "Within target", "color": "accent3" }, { "to": 20, "label": "Over target" }]]
         },
         "axes": {
@@ -6818,7 +6895,8 @@
         },
         "alt": {
           "type": "string",
-          "description": "Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint export writes it as the chart frame's alternative text (descr); import reads it back. An empty string marks the chart decorative, with the same meaning as an empty Asset alt, but it is a reviewed choice that opf/chart-text-alternative still reports as info (a chart almost always carries a message). When absent, validate accepts text beside the chart instead.",
+          "description": "Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. Every output carries it as the chart's accessible name. An empty string marks the chart decorative, with the same meaning as an empty Asset alt, but it is a reviewed choice that opf/chart-text-alternative still reports as info (a chart almost always carries a message). When absent, validate accepts text beside the chart instead.",
+          "$comment": "The preview writes role img with aria-label, the PowerPoint export the chart frame's alternative text (descr); import reads it back.",
           "examples": ["Revenue grew from $12M in Q1 to $18M in Q2, with the steepest rise in the West region."]
         },
         "colors": {
@@ -6829,9 +6907,9 @@
           "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i on a sunburst chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color. On a funnel with two or more entries, bar i takes entry i and the bars past the last entry take the first; with one entry, every bar takes it. An authored color is drawn as written, whatever its contrast (see 'colorContrast'). The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position (opf/chart-color-unresolved). Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
           "examples": [["accent3", "#7B241C"], ["#E3AFA7", "#E3AFA7", "#E3AFA7", "accent2"]]
         },
-        "bars": { "$ref": "#/$defs/ChartBars", "description": "The form of a column or bar chart's bars (OPF 0.40): how wide they are, rounded ends, and a combo's columns stacked. Absent keeps square bars of the default width. A part the type cannot draw is ignored with a 'chart-option-adapted' warning." },
-        "slices": { "$ref": "#/$defs/ChartSlices", "description": "The form of a pie's or doughnut's slices (OPF 0.40): the size of the hole, where the first slice starts, and slices pulled out. On any other type it is ignored with a 'chart-option-adapted' warning." },
-        "pictogram": { "$ref": "#/$defs/ChartPictogram", "description": "The icons of a 'pictogram' chart (OPF 0.40): which icon a row repeats, what one icon stands for, and how many a full row holds. On any other type it is ignored with a 'chart-option-adapted' warning." },
+        "bars": { "$ref": "#/$defs/ChartBars", "description": "The form of a column or bar chart's bars: how wide they are, rounded ends, and a combo's columns stacked. Absent keeps square bars of the default width. A part the type cannot draw is ignored with a 'chart-option-adapted' warning." },
+        "slices": { "$ref": "#/$defs/ChartSlices", "description": "The form of a pie's or doughnut's slices: the size of the hole, where the first slice starts, and slices pulled out. On any other type it is ignored with a 'chart-option-adapted' warning." },
+        "pictogram": { "$ref": "#/$defs/ChartPictogram", "description": "The icons of a 'pictogram' chart: which icon a row repeats, what one icon stands for, and how many a full row holds. On any other type it is ignored with a 'chart-option-adapted' warning." },
         "colorBy": {
           "type": "string",
           "enum": ["series", "category"],
@@ -6854,7 +6932,8 @@
           "items": { "$ref": "#/$defs/ChartErrorBars" },
           "minItems": 1,
           "maxItems": 8,
-          "description": "Optional error bars: a line from each point of a series to an amount above and below it (or, along an XY chart's X axis, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with { \"axis\": \"x\", \"plus\": 0, \"minus\": { \"percent\": 100 }, \"endCap\": false } on a scatter chart, for the stick of a lollipop (dot plot) that runs from each point to zero. Supported on the column, bar, line, line-with-markers, scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble types; on any other type the list is ignored with a 'chart-option-adapted' warning. One entry per series and axis: a second entry for the same series and axis is ignored with a 'chart-option-adapted' warning. The PowerPoint export writes native error bars (c:errBars), which stay editable there.",
+          "description": "Optional error bars: a line from each point of a series to an amount above and below it (or, along an XY chart's X axis, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with { \"axis\": \"x\", \"plus\": 0, \"minus\": { \"percent\": 100 }, \"endCap\": false } on a scatter chart, for the stick of a lollipop (dot plot) that runs from each point to zero. Supported on the column, bar, line, line-with-markers, scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble types; on any other type the list is ignored with a 'chart-option-adapted' warning. One entry per series and axis: a second entry for the same series and axis is ignored with a 'chart-option-adapted' warning.",
+          "$comment": "The PowerPoint export writes native error bars (c:errBars), which stay editable there.",
           "examples": [[{ "plus": { "column": "Margin" } }], [{ "axis": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]]
         }
       }
@@ -6865,8 +6944,8 @@
       "minProperties": 1,
       "description": "How a chart draws its bars and columns (see Chart.bars).",
       "properties": {
-        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The share of a category's space its bars fill together, 1 leaving no gap. Absent: a stacked bar fills two thirds, a lone bar five ninths, two bars side by side five sevenths. PowerPoint's widest gap is five bars, so one lone bar fills at least a sixth, two at least two sevenths. Supported on the column, bar, stacked, 100% stacked and combo types.", "examples": [0.3] },
-        "radius": { "type": "number", "minimum": 0, "maximum": 1000, "description": "Radius of the corners at the bars' value end, in reference pixels; at most half a bar's thickness is drawn. Absent or 0: square. Supported on bars that stand side by side (column, bar, and a combo's unstacked columns). PowerPoint has no rounded bars, so the export fills each bar with a picture of a rounded one: a value edited in PowerPoint stretches its corners.", "examples": [16] },
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The share of a category's space its bars fill together, 1 leaving no gap. Absent: a stacked bar fills two thirds, a lone bar five ninths, two bars side by side five sevenths. Supported on the column, bar, stacked, 100% stacked and combo types.", "$comment": "PowerPoint's widest gap is five bars, so one lone bar fills at least a sixth, two at least two sevenths.", "examples": [0.3] },
+        "radius": { "type": "number", "minimum": 0, "maximum": 1000, "description": "Radius of the corners at the bars' value end, in reference pixels; at most half a bar's thickness is drawn. Absent or 0: square. Supported on bars that stand side by side (column, bar, and a combo's unstacked columns).", "$comment": "PowerPoint has no rounded bars, so the export fills each bar with a picture of a rounded one: a value edited in PowerPoint stretches its corners.", "examples": [16] },
         "arrange": { "type": "string", "enum": ["side-by-side", "stacked"], "default": "side-by-side", "description": "Combo charts only: whether the column series stand side by side or on one another. Every other type says it by its name ('column', 'stacked-column')." }
       },
       "examples": [{ "width": 0.3, "radius": 16 }, { "arrange": "stacked" }]
@@ -6959,7 +7038,7 @@
         },
         "stroke": {
           "$ref": "#/$defs/ChartLineStroke",
-          "description": "The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width; the PowerPoint export converts it to EMU at the slide's scale, as it does a reference line's) and its dash, or 'none' to draw no bars. Defaults: the color is the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one, and a color that cannot be resolved draws that default too; the width is 2 (1.5 points); the dash is 'solid'. Both engines draw every stroke, so it is never adapted (no warning).",
+          "description": "The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width) and its dash, or 'none' to draw no bars. Defaults: the color is the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one, and a color that cannot be resolved draws that default too; the width is 2 (1.5 points); the dash is 'solid'. Both engines draw every stroke, so it is never adapted (no warning).",
           "examples": [{ "width": 3 }, { "color": "accent2", "width": 2, "dash": "dot" }]
         }
       },
@@ -7164,16 +7243,16 @@
         "position": {
           "type": "string",
           "enum": ["auto", "center", "inside-end", "inside-base", "outside-end", "above", "below", "left", "right"],
-          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. A doughnut's labels sit inside its ring ('auto', 'center'), or around it with 'outside-end' (OPF 0.40; one ring), which makes room by drawing a smaller ring. Area and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
+          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. A doughnut's labels sit inside its ring ('auto', 'center'), or around it with 'outside-end' (one ring), which makes room by drawing a smaller ring. Area and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
         },
         "separator": {
           "type": "string",
           "description": "Text between the parts of a label that shows more than one. Defaults to ', '.",
           "examples": [", ", "; "]
         },
-        "fontSize": { "type": "number", "minimum": 1, "maximum": 400, "description": "Size of the labels in points (OPF 0.40). Absent: the chart text size, which follows the chart's size. On the types drawn by PowerPoint's newer chart engine (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker) and on 'world' the labels take no style of their own, with a 'chart-option-adapted' warning; so with 'color' and 'chip'.", "examples": [14] },
-        "color": { "$ref": "#/$defs/ColorRef", "description": "Text color of the labels (OPF 0.40), drawn as written. Absent: the engines choose the color that reads on what each label stands on." },
-        "chip": { "$ref": "#/$defs/ColorRef", "description": "Color of a rounded box behind each label (OPF 0.40). Absent: no box. Without a 'color' the text takes the color that reads on the box.", "examples": ["accent3", "#2D535A"] },
+        "fontSize": { "type": "number", "minimum": 1, "maximum": 400, "description": "Size of the labels in points. Absent: the chart text size, which follows the chart's size. On the types drawn by PowerPoint's newer chart engine (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker) and on 'world' the labels take no style of their own, with a 'chart-option-adapted' warning; so with 'color' and 'chip'.", "examples": [14] },
+        "color": { "$ref": "#/$defs/ColorRef", "description": "Text color of the labels, drawn as written. Absent: the engines choose the color that reads on what each label stands on." },
+        "chip": { "$ref": "#/$defs/ColorRef", "description": "Color of a rounded box behind each label. Absent: no box. Without a 'color' the text takes the color that reads on the box.", "examples": ["accent3", "#2D535A"] },
         "marks": {
           "description": "Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader needs. Supported on column, bar, line, area, pie, doughnut, radar and the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble); on any other chart type every mark is labeled, with a 'chart-option-adapted' warning. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. dataLabels \"all\" is the same as { \"marks\": \"all\" }, and dataLabels \"none\" draws no labels.",
           "default": "all",
@@ -7287,7 +7366,8 @@
         },
         "alt": {
           "type": "string",
-          "description": "Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPoint export writes it as the table frame's alternative text (descr); import reads it back. An empty string hides a purely decorative table, with the same meaning as an empty Asset alt. The alt is a summary read before the cells, which stay readable, so it is most useful for a large or dense table; validate does not require one and does not report a missing one.",
+          "description": "Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. Every output carries it as the table's accessible name; the cells stay readable. An empty string hides a purely decorative table, with the same meaning as an empty Asset alt. The alt is a summary read before the cells, which stay readable, so it is most useful for a large or dense table; validate does not require one and does not report a missing one.",
+          "$comment": "The preview writes role group with aria-label, the PowerPoint export the table frame's alternative text (descr); import reads it back.",
           "examples": ["North America grew 46% to $18.1M in Q4, ahead of EMEA at 40%."]
         },
         "rowHeight": {
@@ -7306,20 +7386,23 @@
         },
         "style": {
           "$ref": "#/$defs/TableStyle",
-          "description": "How this table is drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field it leaves out comes from design.table (slide, layout record, deck, theme), then from 'lines'. PowerPoint export writes every look but 'lines' as a table style of the file, so banding can be switched off in PowerPoint's own menu."
+          "description": "How this table is drawn: 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field it leaves out comes from design.table (slide, layout record, deck, theme), then from 'lines'.",
+          "$comment": "PowerPoint export writes every look but 'lines' as a table style of the file, so banding can be switched off in PowerPoint's own menu."
         },
         "gap": {
           "type": "number",
           "minimum": 0,
           "maximum": 64,
-          "description": "Room between the cells in reference pixels (OPF 0.40): each cell becomes a tile, no lines are drawn, body cells without a fill take a light one, and an empty first header cell stays blank. Columns after the first center their text unless they hold numbers or set an 'align'. Default 0. PowerPoint has no such gap, so the export draws it as thick lines in the color behind the table.",
+          "description": "Room between the cells in reference pixels: each cell becomes a tile, no lines are drawn, body cells without a fill take a light one, and an empty first header cell stays blank. Columns after the first center their text unless they hold numbers or set an 'align'. Default 0.",
+          "$comment": "PowerPoint has no such gap, so the export draws it as thick lines in the color behind the table.",
           "examples": [8]
         },
         "highlight": {
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
-          "description": "Optional emphasis: the body rows, the columns or both that carry the message. A row is named by its first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines draw a highlighted row on an accent tint of the table surface (15% of the color scheme's 'highlight' named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1); a cell with its own 'style.fill' keeps it. Absent, the engines highlight the rows the slide's other texts name (its title, a sentence, a list entry, a quote or a chart's alt) when they agree on some rows but not all; an empty 'rows' list turns that off. A highlighted column (OPF 0.40) is named by its header text: its header cell takes the highlight color itself and its body cells the tint. PPTX export writes the tint as each cell's fill and import restores the lists. A name no row or column has is a 'table-highlight-unknown-name' error.",
+          "description": "Optional emphasis: the body rows, the columns or both that carry the message. A row is named by its first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines draw a highlighted row on an accent tint of the table surface (15% of the color scheme's 'highlight' named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1); a cell with its own 'style.fill' keeps it. Absent, the engines highlight the rows the slide's other texts name (its title, a sentence, a list entry, a quote or a chart's alt) when they agree on some rows but not all; an empty 'rows' list turns that off. A highlighted column is named by its header text: its header cell takes the highlight color itself and its body cells the tint. A name no row or column has is a 'table-highlight-unknown-name' error.",
+          "$comment": "PPTX export writes the tint as each cell's fill and import restores the lists.",
           "properties": {
             "rows": {
               "type": "array",
@@ -7329,7 +7412,7 @@
             "columns": {
               "type": "array",
               "items": { "type": "string" },
-              "description": "Header texts of the columns to highlight (OPF 0.40)."
+              "description": "Header texts of the columns to highlight."
             }
           },
           "examples": [{ "rows": ["Southeast", "Southwest"] }, { "columns": ["Pro"] }]
@@ -7710,12 +7793,12 @@
           "type": "string",
           "enum": ["arc", "ring", "bar", "icons"],
           "default": "arc",
-          "description": "How the gauge is drawn (OPF 0.40). 'arc': a half circle with the value in its bowl. 'ring': a full circle filled clockwise from the top, the value in its middle. 'bar': a straight bar filled from the start, under the value. 'icons': one icon for each unit of the range, the first ones up to the value (rounded) in color and the rest gray; where 'max' less 'min' is over 50 or not a whole number, ten icons each stand for a tenth of the range.",
+          "description": "How the gauge is drawn. 'arc': a half circle with the value in its bowl. 'ring': a full circle filled clockwise from the top, the value in its middle. 'bar': a straight bar filled from the start, under the value. 'icons': one icon for each unit of the range, the first ones up to the value (rounded) in color and the rest gray; where 'max' less 'min' is over 50 or not a whole number, ten icons each stand for a tenth of the range.",
           "examples": ["ring", "icons"]
         },
         "icon": {
           "$ref": "#/$defs/IconReference",
-          "description": "The icon the 'icons' style repeats (OPF 0.40), such as \"lucide:user\". Default: a filled circle. The other styles draw no icon. A multicolor icon cannot be drawn gray, so the icon must have one color; any other is drawn as filled circles.",
+          "description": "The icon the 'icons' style repeats, such as \"lucide:user\". Default: a filled circle. The other styles draw no icon. A multicolor icon cannot be drawn gray, so the icon must have one color; any other is drawn as filled circles.",
           "examples": ["lucide:user"]
         },
         "min": { "$ref": "#/$defs/FiniteNumber", "default": 0, "description": "The value at the gauge's start: the left end of an arc, the top of a ring, the start of a bar." },
@@ -7806,7 +7889,8 @@
         },
         "offset": {
           "type": "string",
-          "description": "Stacked area, stacked column and stacked bar charts: the column that lifts the stack. It is the first layer of the stack and is drawn invisible (no fill, no line, no label, no legend entry, no highlight, and it takes no palette color, so the first visible series keeps the first color), so every other series stands on it: the base of a stream or ridgeline, the gap under a floating bar. The PowerPoint export writes it as a real, unfilled series, so Edit Data shows it. An unknown name is a 'chart-mapping-unknown-column' error. It is left out of the default series. On other chart types (the 100% stacked types among them) it is ignored with a 'chart-mapping-adapted' warning.",
+          "description": "Stacked area, stacked column and stacked bar charts: the column that lifts the stack. It is the first layer of the stack and is drawn invisible (no fill, no line, no label, no legend entry, no highlight, and it takes no palette color, so the first visible series keeps the first color), so every other series stands on it: the base of a stream or ridgeline, the gap under a floating bar. An unknown name is a 'chart-mapping-unknown-column' error. It is left out of the default series. On other chart types (the 100% stacked types among them) it is ignored with a 'chart-mapping-adapted' warning.",
+          "$comment": "The PowerPoint export writes it as a real, unfilled series, so Edit Data shows it.",
           "examples": ["Base"]
         },
         "levels": {
@@ -7905,7 +7989,7 @@
         },
         "icon": {
           "$ref": "#/$defs/TableCellIcon",
-          "description": "An icon in the cell: alone, or before the text of 'value' (OPF 0.40)."
+          "description": "An icon in the cell: alone, or before the text of 'value'."
         },
         "alt": {
           "type": "string",
@@ -7917,7 +8001,7 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/TextRun" },
-          "description": "Several lines, each with its own look, instead of 'value' (OPF 0.40): every entry is a paragraph of its own, a string or a run object with 'fontSize' in points, 'align', 'color' and the other run keys. In a header cell the first paragraph is bold and the ones under it are regular unless they say so.",
+          "description": "Several lines, each with its own look, instead of 'value': every entry is a paragraph of its own, a string or a run object with 'fontSize' in points, 'align', 'color' and the other run keys. In a header cell the first paragraph is bold and the ones under it are regular unless they say so.",
           "examples": [[{ "text": "Pro" }, { "text": "$99 a month", "fontSize": 12 }]]
         },
         "style": {
@@ -7946,7 +8030,7 @@
       ]
     },
     "TableCellIcon": {
-      "description": "The icon of a table cell (OPF 0.40): an IconReference, or { name, color, size }. It has no chip. 'color' is the glyph's color; default: the primary color where it reads on the cell, except that an icon named minus, dash, x, cross or close is drawn in a gray of the text color, so a column of checks and dashes reads at a glance. A multicolor icon keeps its own colors. 'size' is its height in reference pixels; default: a little larger than the table's text.",
+      "description": "The icon of a table cell: an IconReference, or { name, color, size }. It has no chip. 'color' is the glyph's color; default: the primary color where it reads on the cell, except that an icon named minus, dash, x, cross or close is drawn in a gray of the text color, so a column of checks and dashes reads at a glance. A multicolor icon keeps its own colors. 'size' is its height in reference pixels; default: a little larger than the table's text.",
       "anyOf": [
         { "$ref": "#/$defs/IconReference" },
         {
@@ -7963,7 +8047,7 @@
       "examples": ["lucide:check", { "name": "lucide:x", "color": "negative" }]
     },
     "TableStyle": {
-      "description": "How a table is drawn (OPF 0.40): one of four looks, or an object that starts from a look and sets its own header and body colors. The string is short for the object with 'preset': \"banded\" is { \"preset\": \"banded\" }.",
+      "description": "How a table is drawn: one of four looks, or an object that starts from a look and sets its own header and body colors. The string is short for the object with 'preset': \"banded\" is { \"preset\": \"banded\" }.",
       "anyOf": [
         { "$ref": "#/$defs/TableStylePreset" },
         {
@@ -8055,7 +8139,7 @@
               "$ref": "#/$defs/TableCellBorder"
             }
           },
-          "description": "Independent cell edges, with logical sides that mirror in a right-to-left deck (OPF 0.38; 0.37 wrote left and right). An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge."
+          "description": "Independent cell edges, with logical sides that mirror in a right-to-left deck. An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge."
         }
       },
       "description": "Cell appearance. Sizes use reference pixels at a 720-pixel canvas short edge and scale with the slide."
@@ -8220,7 +8304,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "The object form of an icon (OPF 0.38): which icon and how it is drawn, its color, size and chip. The string form \"lucide:truck\" is short for { \"name\": \"lucide:truck\" }. Each field of the look is found on its own, nearest first: the icon's own, then the `icon` of its list or block and of the groups around it, then design.icon (slide, layout record, deck, theme), then the default. At one level the icon's `color` wins over its chip's `color`.",
+      "description": "The object form of an icon: which icon and how it is drawn, its color, size and chip. The string form \"lucide:truck\" is short for { \"name\": \"lucide:truck\" }. Each field of the look is found on its own, nearest first: the icon's own, then the `icon` of its list or block and of the groups around it, then design.icon (slide, layout record, deck, theme), then the default. At one level the icon's `color` wins over its chip's `color`.",
       "properties": {
         "name": {
           "$ref": "#/$defs/IconReference",
@@ -8249,7 +8333,7 @@
       ]
     },
     "Icon": {
-      "description": "An icon on a group, or the look of the icons inside a list, a metric block or a group (OPF 0.38): an IconReference, or an IconStyle. With no `name` it draws nothing itself: it sets the color, size and chip of the icons under it, field by field below their own.",
+      "description": "An icon on a group, or the look of the icons inside a list, a metric block or a group: an IconReference, or an IconStyle. With no `name` it draws nothing itself: it sets the color, size and chip of the icons under it, field by field below their own.",
       "anyOf": [
         { "$ref": "#/$defs/IconReference" },
         { "$ref": "#/$defs/IconStyle" }
@@ -8257,7 +8341,7 @@
       "examples": ["lucide:rocket", { "chip": "none", "size": 56 }]
     },
     "NamedIcon": {
-      "description": "The icon of a list entry or a metric (OPF 0.38): an IconReference, or an IconStyle with its `name`.",
+      "description": "The icon of a list entry or a metric: an IconReference, or an IconStyle with its `name`.",
       "anyOf": [
         { "$ref": "#/$defs/IconReference" },
         { "$ref": "#/$defs/IconStyle", "required": ["name"] }
@@ -8268,7 +8352,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "design.icon (OPF 0.38): the default color, size and chip of the icons of list entries, metrics and groups, an IconStyle without a name. Put a glyph color meant for a chip in `chip.color`: `color` here reaches every icon, the ones drawn without a chip too.",
+      "description": "design.icon: the default color, size and chip of the icons of list entries, metrics and groups, an IconStyle without a name. Put a glyph color meant for a chip in `chip.color`: `color` here reaches every icon, the ones drawn without a chip too.",
       "properties": {
         "color": {
           "$ref": "#/$defs/IconStyle/properties/color"
@@ -8283,7 +8367,7 @@
       "examples": [{ "chip": { "shape": "roundedRectangle", "fill": "light2" } }, { "size": 72, "chip": { "fill": "accent1", "color": "light1" } }]
     },
     "ShapeIcon": {
-      "description": "The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).",
+      "description": "The icon of a shape block or an overlay shape: an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).",
       "anyOf": [
         { "$ref": "#/$defs/IconReference" },
         {
@@ -8311,7 +8395,7 @@
       "examples": ["lucide:compass", "var:organization.logo.icon"]
     },
     "MarkIcon": {
-      "description": "A slide's mark (OPF 0.38): a MarkReference, or { name, color, size, chip }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip. The mark has no chip unless its `chip` sets a `shape`; then a one-color mark draws on that chip and the fields its look leaves out come from design.icon, field by field. Without a chip nothing comes from design.icon. A multicolor mark draws without a chip.",
+      "description": "A slide's mark: a MarkReference, or { name, color, size, chip }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip. The mark has no chip unless its `chip` sets a `shape`; then a one-color mark draws on that chip and the fields its look leaves out come from design.icon, field by field. Without a chip nothing comes from design.icon. A multicolor mark draws without a chip.",
       "anyOf": [
         { "$ref": "#/$defs/MarkReference" },
         {
@@ -8329,7 +8413,8 @@
       "examples": ["lucide:compass", { "name": "lucide:compass", "color": "accent2", "size": 64 }, { "name": "lucide:compass", "chip": { "shape": "ellipse", "fill": "light2" } }]
     },
     "Chip": {
-      "description": "A filled shape behind an icon's glyph (icon.chip), a list number (numbering[].chip) or the slide tag (design.tag.chip) (OPF 0.38, one definition for the three): \"none\" (no chip) or { shape, fill, color }, each field optional ({} is the default chip). Where levels merge (an icon's look, design.tag), each field comes from the nearest level that sets it; \"none\" switches the chip off, and a nearer level draws one again only by setting `shape`. An icon chip's size is its icon's `size`; a number chip is 1.5 times the entry's text size across (wider for a long number), with the hanging indent widened to hold it; a tag chip insets the tag's text by half its size at each side and a fifth of it above and below. Regions with their own step badges (steps, numbered) ignore a number chip (opf/numbering-adapted). A shape's icon has no chip (its `icon.color` colors it). Both engines draw it, the PPTX export as a native preset shape.",
+      "description": "A filled shape behind an icon's glyph (icon.chip), a list number (numbering[].chip) or the slide tag (design.tag.chip): \"none\" (no chip) or { shape, fill, color }, each field optional ({} is the default chip). Where levels merge (an icon's look, design.tag), each field comes from the nearest level that sets it; \"none\" switches the chip off, and a nearer level draws one again only by setting `shape`. An icon chip's size is its icon's `size`; a number chip is 1.5 times the entry's text size across (wider for a long number), with the hanging indent widened to hold it; a tag chip insets the tag's text by half its size at each side and a fifth of it above and below. Regions with their own step badges (steps, numbered) ignore a number chip (opf/numbering-adapted). A shape's icon has no chip (its `icon.color` colors it).",
+      "$comment": "PPTX export writes a native preset shape.",
       "oneOf": [
         {
           "type": "string",
@@ -8373,7 +8458,7 @@
     "DesignList": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet), the arrangement of the entries (style) and the fill of a diagram's nodes (nodeStyle). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "description": "How the lists of a slide are drawn (design.list): the marker (bullet), the arrangement of the entries (style) and the fill of a diagram's nodes (nodeStyle). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
       "properties": {
         "bullet": {
           "$ref": "#/$defs/ListBullet",
@@ -8395,7 +8480,7 @@
     "DesignTimeline": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the timelines of a slide are drawn (design.timeline, OPF 0.40). A field of the timeline itself comes first; then each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "description": "How the timelines of a slide are drawn (design.timeline). A field of the timeline itself comes first; then each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
       "properties": {
         "style": {
           "$ref": "#/$defs/TimelineStyle",
@@ -8415,7 +8500,7 @@
     "DesignImage": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit) and the corner radius (radius). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "description": "How the pictures of a slide's image blocks are drawn (design.image): the default fit (fit) and the corner radius (radius). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
       "properties": {
         "fit": {
           "type": "string",
@@ -8424,7 +8509,8 @@
         },
         "radius": {
           "$ref": "#/$defs/SurfaceRadius",
-          "description": "The corner radius, in reference pixels at a 720-pixel short edge, of the picture of an image block that sets no shape of its own (OPF 0.40). 0 is a square corner, the default. A corner on the slide's edge stays square, and so does an SVG shown whole. A block's own shape wins, 'rectangle' included. PPTX: the picture's roundRect geometry."
+          "description": "The corner radius, in reference pixels at a 720-pixel short edge, of the picture of an image block that sets no shape of its own. 0 is a square corner, the default. A corner on the slide's edge stays square, and so does an SVG shown whole. A block's own shape wins, 'rectangle' included.",
+          "$comment": "PPTX: the picture's roundRect geometry."
         }
       },
       "examples": [{ "fit": "contain" }, { "fit": "cover", "radius": 16 }]
@@ -8496,13 +8582,15 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The bullet's color. Default: the entry's text color. PowerPoint: a:buClr."
+          "description": "The bullet's color. Default: the entry's text color.",
+          "$comment": "PowerPoint: a:buClr."
         },
         "size": {
           "type": "number",
           "minimum": 0.25,
           "maximum": 4,
-          "description": "The bullet's size as a multiple of its entry's text size. Default 1. A character or size widens the hanging indent where the bullet needs it (to the bullet's width plus 0.3 em, 1.1 em at least). PowerPoint writes the size the preview draws (a:buSzPts).",
+          "description": "The bullet's size as a multiple of its entry's text size. Default 1. A character or size widens the hanging indent where the bullet needs it (to the bullet's width plus 0.3 em, 1.1 em at least).",
+          "$comment": "PowerPoint writes the size the preview draws (a:buSzPts).",
           "examples": [0.8, 1.3]
         }
       }
@@ -8539,7 +8627,8 @@
     "LanguageTag": {
       "type": "string",
       "pattern": "^(?:[A-Za-z]{2,3}|[iIxX])(?:-[A-Za-z0-9]{1,8})*$",
-      "description": "A BCP-47 language tag ('en-US', 'ja', 'zh-Hans', 'sr-Latn-ME'), an engine vocabulary. Use 'en-GB' for UK English; 'en-UK' is not a valid region. Numbers the engines generate (metric values, chart labels and ticks, table numbers, list numerals, slide numbers) are drawn in the numbering system of the language, the locale's own (Arabic-Indic digits for 'ar-SA', Latin for 'ar-AE', Persian for 'fa-IR'); the Unicode extension '-u-nu-<system>' chooses another ('ar-SA-u-nu-latn' draws Latin digits). PowerPoint's lang attribute is written without the extension.",
+      "description": "A BCP-47 language tag ('en-US', 'ja', 'zh-Hans', 'sr-Latn-ME'), an engine vocabulary. Use 'en-GB' for UK English; 'en-UK' is not a valid region. Numbers the engines generate (metric values, chart labels and ticks, table numbers, list numerals, slide numbers) are drawn in the numbering system of the language, the locale's own (Arabic-Indic digits for 'ar-SA', Latin for 'ar-AE', Persian for 'fa-IR'); the Unicode extension '-u-nu-<system>' chooses another ('ar-SA-u-nu-latn' draws Latin digits).",
+      "$comment": "PowerPoint's lang attribute is written without the extension.",
       "examples": ["en-US", "en-GB", "ja", "zh-Hans", "ar-SA", "ar-SA-u-nu-latn"]
     },
     "Composition": {

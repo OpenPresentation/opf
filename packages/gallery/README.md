@@ -180,6 +180,10 @@ shared version is 0.x, a breaking change is a minor bump.
   version, never a patch.
 - **Text a drawing never shows** (a name, a summary, a tag), the package code and the declarations change no drawing and
   may ship in a patch.
+- **From 1.0 on, named looks stay as they are.** Within a major version no id is removed, and the colors, fonts and settings of a
+  published theme, color scheme or font scheme do not change, so a file keeps the look it was made with. The default look (`studio`, for
+  a file that names no theme) is one of them. A new look is a new record. A layout changes only to fix a fault, declared in a
+  `type: fixed` fragment.
 
 The stability check enforces the rule (`pnpm check:stability`, `scripts/gallery-stability.mjs` at the repository root). It runs
 on every pull request that touches the records or the engines. The baseline is the `latest` published release. For every

@@ -3,6 +3,7 @@ import {
 	checkDocumentOptions,
 	contractFindings,
 	engineFindings,
+	fileVersionFindings,
 	issueFinding,
 	issueRuleId,
 	referenceFindings,
@@ -15,6 +16,7 @@ import type { Finding, FindingFix, FindingSeverity } from './generated/types/fin
 import type { Rec } from './rule-design.js';
 import { splitPointer } from './rule-content.js';
 import type { FindingInput, ValidationContext } from './rule-context.js';
+import { deckForThisVersion, documentVersion } from './file-version.js';
 import { validateAgainstSchema, type SchemaCheckResult } from './schema-check.js';
 import { removedKeyRepair, schemaFixes } from './schema-fixes.js';
 import { staleCopyCause, staleCopyFix, staleLayoutCopy, type StaleLayoutCopy } from './stale-records.js';
@@ -235,9 +237,12 @@ function syntaxReport(parsed: ParsedSource, run: Resolved): ValidationReport {
 	return { valid: tally.error === 0, schemaValid: null, findings, counts: tally, checks };
 }
 
-function validateDocument(document: unknown, run: Resolved, parsed?: ParsedSource, cache?: ValidationCompositionCache): ValidationReport {
+function validateDocument(authored: unknown, run: Resolved, parsed?: ParsedSource, cache?: ValidationCompositionCache): ValidationReport {
+	// A file written for a later version is checked as this version draws it; what that leaves out is reported below (file-version.ts).
+	const { presentation: document, parts } = deckForThisVersion(authored);
 	const engine = validateAgainstSchema(document, 'presentation', { template: run.options.template, values: run.options.values, ...(run.options.asOf !== undefined ? { asOf: run.options.asOf } : {}), ...(run.options.catalogs ? { catalogs: run.options.catalogs } : {}), ...(run.options.slideLinks !== undefined ? { slideLinks: run.options.slideLinks } : {}) });
-	const schemaValid = engine.errors.length === 0;
+	const unsupported = documentVersion(authored) === 'unsupported';
+	const schemaValid = engine.errors.length === 0 && !unsupported;
 	const slides = isObject(document) && Array.isArray(document.slides) ? document.slides : [];
 	const auditWanted = auditInfos.some((info) => run.enabled(info));
 	// A document the schema rejects is never audited. Say why instead of reporting nothing: its format errors are reported
@@ -247,7 +252,10 @@ function validateDocument(document: unknown, run: Resolved, parsed?: ParsedSourc
 	const findings: Finding[] = [];
 
 	// format: the engine's errors and the coded warnings of every category (cheap; the schema check runs in any case).
-	findings.push(...engineFindings(document, engine, (ruleId) => enabledRule(findValidationRule(ruleId))));
+	// Nothing else is worth saying about a file of a later line: its other faults are only that this version cannot read it.
+	if (unsupported) findings.push(...fileVersionFindings(authored, []).filter((entry) => enabledRule(findValidationRule(entry.ruleId))));
+	else findings.push(...engineFindings(document, engine, (ruleId) => enabledRule(findValidationRule(ruleId))));
+	if (parts.length) findings.push(...fileVersionFindings(authored, parts).filter((entry) => enabledRule(findValidationRule(entry.ruleId))));
 	if (enabledRule(findValidationRule('opf/variable-unfilled'))) findings.push(...variableFindings(document, engine, schemaValid));
 	if (enabledRule(findValidationRule('opf/undeclared-catalog'))) findings.push(...undeclaredCatalogFindings(document));
 	if (parsed) {
@@ -327,6 +335,8 @@ function validateDocument(document: unknown, run: Resolved, parsed?: ParsedSourc
 	// Finish: severity overrides, exceptions by path, slide numbers, source ranges, order.
 	const finished: Finding[] = [];
 	for (const entry of findings) {
+		// What the drawn deck holds in the place of a newer part (an empty cell, a default) is no fault of the file.
+		if (entry.ruleId !== 'opf/newer-version' && parts.some((part) => part.kind !== 'setting' && `${entry.path}/`.startsWith(`${part.path}/`))) continue;
 		const info = findValidationRule(entry.ruleId);
 		const override = info ? run.severity(info) : undefined;
 		let next: Finding = override && override !== entry.severity ? { ...entry, severity: override } : entry;
