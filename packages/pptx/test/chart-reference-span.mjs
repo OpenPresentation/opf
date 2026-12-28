@@ -61,3 +61,18 @@ test('a trendline edited in PowerPoint is not read as the reference: its series 
   assert.equal(back.data.columns.length, 4);
   assert.ok(found.includes('chart-reference-ownership-uncertain'));
 });
+
+test('opf#1944: a value label the full-width line runs through moves above it, because PowerPoint draws a trendline over the labels', async () => {
+  const chart = (span) => ({ type: 'column', dataLabels: 'all', data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 20], ['Q2', 47], ['Q3', 80], ['Q4', 30]] }, referenceLines: [{ value: 50, ...(span ? { span } : {}) }] });
+  const labels = async (span) => {
+    const bytes = await toPptx(deck(chart(span))), ser = /<c:ser>[\s\S]*?<\/c:ser>/.exec(strFromU8(unzipSync(bytes)[part]))[0];
+    return { bytes, own: [...ser.matchAll(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g)].map(([label]) => ({ index: Number(/<c:idx val="(\d+)"/.exec(label)[1]), lift: Number(/<c:manualLayout><c:x val="0"\/><c:y val="([^"]+)"/.exec(label)?.[1] ?? 0), plate: /<c:spPr>\s*<a:solidFill>/.test(label) })) };
+  };
+  const whole = await labels('plot'), moved = whole.own.filter((label) => label.lift);
+  assert.deepEqual(moved.map((label) => label.index), [1]);
+  assert.ok(moved[0].lift < 0 && moved[0].lift > -0.15 && !moved[0].plate, JSON.stringify(moved));
+  assert.deepEqual((await labels()).own.filter((label) => label.lift), [], 'a line under the labels keeps the fill instead');
+  const back = (await fromPptx(whole.bytes)).slides[0].chart;
+  assert.equal(back.dataLabels, 'all');
+  assert.deepEqual(back.referenceLines.map(({ value, span }) => [value, span]), [[50, 'plot']]);
+});

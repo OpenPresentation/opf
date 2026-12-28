@@ -53,7 +53,8 @@ import {attachPlainTextTags,importPlainTextGroups} from './text-provenance.js';
 import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} from './native-language-provenance.js';
 import {attachTimelineTags,timelineManifest,importTimelineGroups} from './timeline-provenance.js';
 import {attachImageCalloutTags,importImageCallouts} from './image-callout-provenance.js';
-import {attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
+import {importNamedGroups, tagsAreGone, themeInks} from './names-import.js';
+import {unwrapQuote,attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
 import {exportedShape, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
@@ -103,12 +104,14 @@ import {
   resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  timelineStatusWordsFor,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, markColorContext, textColorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
-import { strToU8, unzipSync, zipSync, zlibSync } from "fflate";
+import { strToU8, unzipSync, zipSync } from "fflate";
+import { clipPosterPng } from './clip-poster.js';
 import { readPlainCharacters } from './plain-characters-import.js';
 import { XMLParser, keepParsedXml } from "./xml.js";
 import {
@@ -1519,7 +1522,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   if (subtitleItem) slide.subtitle = headingText(subtitleItem, 'subtitle');
   // OPF 0.38: a foreign file's title placeholder (title or ctrTitle) maps back to design.title: its fields other than the size reach an
   // title slide too, so a centered ctrTitle stays centered on any layout.
-  const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
+  const titleStyle = !options.hasOpfTags ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
 
   // Heading inference keeps its existing scalar/native metrics. Only remaining
   // ordinary body shapes gain current rich values; tagged recovery is separate.
@@ -1673,15 +1676,21 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       // The recorded crop is re-derived from the circular frame of the quote photo.
       if(diagnostic.code!=='unsupported-image-crop')options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.quote.photo`});
     }),readBody);
+  // opf#1480: a program that drops every tag part but keeps the shape names (Keynote) leaves the names as the record of the blocks.
+  const named=tagsAreGone(entries)?importNamedGroups({shapes,paragraphs,pictures:nativeContext.pictures,readBody,readPicture:picture=>importPicture(entries,picture,slidePath,relationships,()=>{}),unwrapQuote,
+    statusOf:word=>['en',options.deckLang].flatMap(language=>Object.entries(timelineStatusWordsFor(language)??{})).find(([,text])=>text===word)?.[0],
+    inks:themeInks(entries['ppt/theme/theme1.xml']&&decodeText(entries['ppt/theme/theme1.xml'])),
+    valid:payload=>isValidFormat({slides:[{blocks:[payload]}]}),report:diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`})}):{consumed:new Set(),consumedPictures:new Set(),items:[]};
   // RR-34: tagged caption and footnote lines are not content; captions re-attach to their media block and notes rebuild cite/footnote.
   const annotations=importAnnotations({shapes,paragraphs,relationships,entries,slideIndex,readBody,report:diagnostic=>options.onDiagnostic?.(diagnostic)});
   nativeContext.annotations=annotations;
-  for(const group of [...headings.items,...plainText.items]) {
+  for(const group of [...headings.items,...plainText.items,...named.items.filter(entry=>!entry.payload)]) {
     const item=importShape(group.shapes[0],dimensions,group.paragraphs,true);
     if(item){
+      if(group.list)delete item.name;
       const bounds=group.shapes.map(shape=>shapeBounds(shape['p:spPr']?.['a:xfrm'])).filter(Boolean);
       if(bounds.length){const x=Math.min(...bounds.map(b=>b.x)),y=Math.min(...bounds.map(b=>b.y));item.bounds={x,y,w:Math.max(...bounds.map(b=>b.x+b.w))-x,h:Math.max(...bounds.map(b=>b.y+b.h))-y};}
-      items.push({...item,heading:group.field,sourceText:!group.field,sources:sourcesOf(group.shapes),...(group.richText!==undefined?{richText:group.richText}:{})});
+      items.push({...item,heading:group.field,sourceText:!group.field&&!group.list,sources:sourcesOf(group.shapes),...(group.richText!==undefined?{richText:group.richText}:{})});
     }
   }
   for(const group of timelines.items){
@@ -1689,10 +1698,10 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     let union;for(const bound of bounds){if(!union)union={...bound};else{const x=Math.min(union.x,bound.x),y=Math.min(union.y,bound.y);union={x,y,w:Math.max(union.x+union.w,bound.x+bound.w)-x,h:Math.max(union.y+union.h,bound.y+bound.h)-y};}}
     items.push({kind:'timeline',sourceText:true,bounds:union,payload:group.payload,sources:sourcesOf(group.shapes)});
   }
-  for(const group of quotes.items){
+  for(const group of [...quotes.items,...named.items.filter(entry=>entry.payload)]){
     const bounds=[...group.shapes.map(shape=>shapeBounds(shape['p:spPr']?.['a:xfrm'])),...group.pictures.map(picture=>shapeBounds(picture['p:spPr']?.['a:xfrm']))].filter(Boolean);
     let union;for(const bound of bounds){if(!union)union={...bound};else{const x=Math.min(union.x,bound.x),y=Math.min(union.y,bound.y);union={x,y,w:Math.max(union.x+union.w,bound.x+bound.w)-x,h:Math.max(union.y+union.h,bound.y+bound.h)-y};}}
-    items.push({kind:'quote',bounds:union,payload:group.payload,sources:[...sourcesOf(group.shapes),...group.pictures.map(picture=>`pic:${nativeContext.pictures.indexOf(picture)}`)]});
+    items.push({kind:group.payload.type,bounds:union,payload:group.payload,sources:[...sourcesOf(group.shapes),...group.pictures.map(picture=>`pic:${nativeContext.pictures.indexOf(picture)}`)]});
   }
   for (const item of code.items) items.push({kind:'code',bounds:shapeBounds(item.shape['p:spPr']?.['a:xfrm']),payload:item.payload,sources:sourcesOf([item.shape])});
   for (const item of metric.items) items.push({kind:'metric',bounds:shapeBounds(item.shape['p:spPr']?.['a:xfrm']),payload:item.payload,sources:sourcesOf([item.shape])});
@@ -1751,6 +1760,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (role) roles.set(shapeKeys.get(shape), role);
     if(adoptedScalars.consumed.has(shape)){roles.set(shapeKeys.get(shape),'native-scalar-fragment');continue;}
     if(adoptedFragments.consumed.has(shape)){roles.set(shapeKeys.get(shape),'native-fragment');continue;}
+    if(named.consumed.has(shape)){roles.set(shapeKeys.get(shape),'opf-name');continue;}
     if (furniture.text.has(index) || nativeContext.imageShapes?.has(index) || nativeContext.watermarkShapes?.has(index) || nativeContext.logoPlaceholderShapes?.has(index) || placeholders.consumed.has(index) || diagrams.shapes.has(index) || diagramMembers.has(shape) || embedShapes.has(index)) continue;
     if (annotations.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'annotation'); continue; }
     if (referenceOverlays.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'chart-mark'); continue; }
@@ -1907,7 +1917,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       items.push({kind: 'list', bounds: shapeBounds(found.frame), payload: found.payload, sources: [`pic:${index}`]});
       continue;
     }
-    const pictureRole = furniture.pictures.has(index) ? 'furniture' : nativeContext.imagePictures?.has(index) ? 'background' : nativeContext.watermarkPictures?.has(index) ? 'watermark' : nativeContext.logoPictures?.has(index) ? 'logo' : quotes.consumedPictures.has(picture) ? 'quote' : iconShapes.consumed.has(picture) ? 'icon' : undefined;
+    const pictureRole = furniture.pictures.has(index) ? 'furniture' : nativeContext.imagePictures?.has(index) ? 'background' : nativeContext.watermarkPictures?.has(index) ? 'watermark' : nativeContext.logoPictures?.has(index) ? 'logo' : quotes.consumedPictures.has(picture) || named.consumedPictures.has(picture) ? 'quote' : iconShapes.consumed.has(picture) ? 'icon' : undefined;
     if (pictureRole ?? (decorationName(picture['p:nvPicPr']?.['p:cNvPr']?.name) ? 'decoration' : undefined)) { roles.set(`pic:${index}`, pictureRole ?? 'decoration'); continue; }
     if (diagrams.pictures.has(index)) {
       items.push({kind: 'diagram', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: diagrams.pictures.get(index), sources: [`pic:${index}`]});
@@ -5129,7 +5139,7 @@ function comboLabels(chart, chartData, {content, separator}, plot, region, {valu
 }
 
 // The value labels a native reference line runs through, per series: a function from a label's position (c:dLblPos) to the points whose label
-// needs a plate, by the rectangle the preview gives the label (render drawPointLabel and drawBarLabel).
+// needs a plate (`row`), or a move off the line as a fraction of the chart's height (`lift`), by the rectangle the preview gives the label (render drawPointLabel and drawBarLabel).
 function crossedLabels(chart, chartData, labels, lines, plot, region, axes, textSize, {scale, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok || !axes?.valueAxis || plot?.target !== 'inner') return undefined;
@@ -5144,9 +5154,9 @@ function crossedLabels(chart, chartData, labels, lines, plot, region, axes, text
   return chartData.series.map((entry, j) => position => {
     const axis = chartData.combo?.[j]?.axis === 'secondary' ? axes.secondaryValueAxis : axes.valueAxis;
     if (!axis) return [];
-    return Array.from({length: count}, (_, row) => row).filter(row => {
+    return Array.from({length: count}, (_, row) => row).flatMap(row => {
       const value = entry.values[row];
-      if (typeof value !== 'number') return false;
+      if (typeof value !== 'number') return [];
       const text = chartLabelText({category: String(data.rows[row][0] ?? ''), value: columnValueLabel(data, first + j, value, language)}, labels?.content ?? ['value'], labels?.separator ?? ', ');
       const width = measure(text, fontPx) + fontPx * 0.5, slot = (rtl ? count - 1 - row : row) * band + box.x;
       const at = box.y + (axis.max - Math.min(axis.max, Math.max(axis.min, value))) / (axis.max - axis.min) * box.height;
@@ -5154,7 +5164,16 @@ function crossedLabels(chart, chartData, labels, lines, plot, region, axes, text
       const x = position === 'l' ? center - gap - width : position === 'r' ? center + gap : center - width / 2;
       const y = position === 'outEnd' ? value < 0 ? at : at - height : position === 'b' ? at + gap : position === 't' ? at - gap - height : at - height / 2;
       // Half a pixel of tolerance: a label that stands on the line of its own value is not crossed.
-      return native.some(line => y + 0.5 < line.y1 && line.y1 < y + height - 0.5 && x < line.x2 && line.x1 < x + width);
+      const through = native.filter(line => y + 0.5 < line.y1 && line.y1 < y + height - 0.5 && x < line.x2 && line.x1 < x + width);
+      if (!through.length) return [];
+      // opf#1944: a full-width line is a trendline, which PowerPoint draws over the labels, so a fill would not hold it off. The label goes just
+      // above the topmost line it meets, unless it would leave the chart or cover a reference line's name.
+      const over = through.filter(line => line.span === 'plot');
+      if (!over.length) return [{row}];
+      const top = Math.min(...through.map(line => line.y1 - line.strokeWidth / 2)) - 2 * scale - height;
+      const meets = other => other && x < other.x + other.width && other.x < x + width && top < other.y + other.height && other.y < top + height;
+      const blocked = top < region.y * 96 || lines.some(line => meets(line.labelBox)) || native.some(line => top + 0.5 < line.y1 && line.y1 < top + height - 0.5 && x < line.x2 && line.x1 < x + width);
+      return [{row, ...(blocked ? {} : {lift: (top - y) / (region.h * 96)})}];
     });
   });
 }
@@ -6912,18 +6931,8 @@ function addTimelinePayload(slide, value, layout, context, options, path) {
   }
 }
 
-// A 1 by 1 PNG of a color, for the picture PowerPoint shows of a clip that has no preview.
-function colorPng(hex) {
-  const chunk = (type, data) => {
-    const body = new Uint8Array([...strToU8(type), ...data]);
-    let crc = ~0;
-    for (const byte of body) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1; }
-    const word = value => [value >>> 24, (value >>> 16) & 255, (value >>> 8) & 255, value & 255];
-    return [...word(data.length), ...body, ...word(~crc >>> 0)];
-  };
-  const pixel = [0, ...[0, 2, 4].map(at => Number.parseInt(hex.slice(at, at + 2), 16))];
-  return new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, ...chunk('IHDR', [0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]), ...chunk('IDAT', zlibSync(new Uint8Array(pixel), {level: 0})), ...chunk('IEND', [])]);
-}
+// The color of the play triangle on the accent badge of a clip's placeholder.
+const playColor = context => context.roles ? normalizeHex(readableSchemeColor(`#${context.colors.accent}`, context.roles).hex) : 'FFFFFF';
 
 // opf#1865: a clip whose file the host supplies (`clipResolver`) is a native PowerPoint video: a picture of its preview, in the shape of the
 // clip, that plays the embedded file (src/playback-parts.js). Without the file, or when it is no MP4, the linked placeholder below stands for it.
@@ -6945,8 +6954,9 @@ async function addClipPicture(slide, presentation, value, region, path, context,
   const box = {...region, x: region.x + (region.w - w) / 2, y: region.y + (region.h - h) / 2, w, h};
   const name = `OPF media ${path} frame`, alt = clip.alt ?? mediaCaption(value, presentation.assets ?? {});
   const draw = picture => addImagePicture(slide, presentation, picture, box, path, context, options, {fit: 'cover', shrink: false, objectName: name, alt,
-    unresolved: 'The clip\'s preview could not be read; PowerPoint shows a plain color until the clip plays.'});
-  if (!(clip.preview !== undefined && await draw(clip.preview)) && !await draw({src: `data:image/png;base64,${bytesToBase64(colorPng(normalizeHex(context.colors.surface)))}`})) return false;
+    unresolved: 'The clip\'s preview could not be read; PowerPoint shows a play button until the clip plays.'});
+  const poster = () => clipPosterPng({width: w * 96, height: h * 96, surface: normalizeHex(context.colors.surface), border: normalizeHex(context.colors.border), badge: normalizeHex(context.colors.accent), play: playColor(context)});
+  if (!(clip.preview !== undefined && await draw(clip.preview)) && !await draw({src: `data:image/png;base64,${bytesToBase64(poster())}`})) return false;
   if (clip.speed !== 1) options.onDiagnostic?.({code: 'clip-speed-dropped', path, message: 'PowerPoint plays the clip at its own speed.'});
   if (clip.captions !== undefined) options.onDiagnostic?.({code: 'clip-captions-dropped', path, message: 'The clip\'s captions are not written to PowerPoint; add the file there with Insert Captions.'});
   context.clips.set(name, {...clip, bytes, seconds});
@@ -6986,7 +6996,7 @@ function addMediaPayload(slide, presentation, value, region, path, context, opti
   }
   slide.addShape("rect", {x: region.x, y: region.y, w: region.w, h: region.h, fill: {color: context.colors.surface}, line: {color: context.colors.border, width: 0.75}, hyperlink, objectName: names.frame});
   slide.addShape("ellipse", {x: icon.x / 96, y: icon.y / 96, w: 72 / 96, h: 72 / 96, fill: {color: context.colors.accent}, line: {transparency: 100}, hyperlink: hyperlink && {url: source}, objectName: names.badge});
-  slide.addShape("triangle", {x: (icon.x + 28) / 96, y: (icon.y + 22) / 96, w: 28 / 96, h: 28 / 96, rotate: 90, fill: {color: context.roles ? normalizeHex(readableSchemeColor(`#${context.colors.accent}`, context.roles).hex) : "FFFFFF"}, line: {transparency: 100}, hyperlink: hyperlink && {url: source}, objectName: names.play});
+  slide.addShape("triangle", {x: (icon.x + 28) / 96, y: (icon.y + 22) / 96, w: 28 / 96, h: 28 / 96, rotate: 90, fill: {color: playColor(context)}, line: {transparency: 100}, hyperlink: hyperlink && {url: source}, objectName: names.play});
   addMeasuredPayloadText(slide, mediaCaption(value, presentation.assets ?? {}), {...box, y: icon.y + 72 + 20, height: 50}, context, options,
     {path, fontSize: 18, fontFamily: context.fonts.body, fontWeight: 600, align: "center", color: context.colors.mutedText, objectName: `OPF media ${path} caption`, media: true, keepEmpty: true, hyperlink});
 }

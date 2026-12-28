@@ -118,6 +118,19 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
   for (const slide of expected.slides) for (const [at, block] of (slide.blocks ?? []).entries()) if (block.items) {
     slide.blocks[at] = Object.fromEntries(Object.entries(block).map(([key, value]) => [key === 'items' ? 'list' : key, value]));
   }
+  // opf#1480: the shape names Keynote kept rebuild the blocks; the sealed control has the loose lines, each with its own size and color.
+  assert.deepEqual(current.issues.filter(value => value.code === 'structure-from-names').map(value => value.path), Array.from({length: 16}, (_, slide) => `slides.${slide}`));
+  current.issues = current.issues.filter(value => value.code !== 'structure-from-names');
+  const {subtitle: _none, blocks: [subtitle], ...cover} = expected.slides[0], {notes, layout, ...head} = cover;
+  expected.slides[0] = {...head, subtitle: subtitle.text[0].text, notes, layout};
+  const lines = slide => expected.slides[slide].blocks.map(block => block.text[0].text);
+  expected.slides[1].blocks = [{type: 'text', text: lines(1).join('\n')}];
+  expected.slides[3].blocks[0].list = ['KN_ORIGINAL_LIST', {text: 'Parent item', description: 'Description remains attached.'}, {text: 'Nested child', level: 1}, 'Final item'];
+  expected.slides[4].blocks = [{type: 'text', text: lines(4).join('')}];
+  const [long, second, [third, description]] = expected.slides[5].blocks[0].list;
+  expected.slides[5].blocks[0].list = [long[0].text, second[0].text, {text: third.text, description: description.text}];
+  expected.slides[6].blocks = [{type: 'text', text: lines(6)[0]}, {type: 'metric', metric: {value: '24', label: 'teams in the pilot'}}];
+  for (const slide of [8, 13, 14, 15]) for (const block of expected.slides[slide].blocks) if (block.type === 'text') block.text = block.text[0].text;
   assert.deepEqual(current.document, expected, 'Only literal-block removal and footer addition differ from the same-final-runtime diagnostic control');
   assert.deepEqual(current.issues, before[index].issues, 'All twenty ordered diagnostics remain exact, including the K11 paint finding');
   assert.equal(current.issues.length, 20);
