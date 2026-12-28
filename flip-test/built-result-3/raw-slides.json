@@ -1,0 +1,1139 @@
+﻿{
+    "seconds":  5,
+    "errors":  [
+
+               ],
+    "rows":  [
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s01-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s02-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s03-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  4,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s04-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  5,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s05-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  6,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s06-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  7,
+                     "state":  "0",
+                     "png":  "diagram-shapes-s07-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  4,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s04-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  5,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s05-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  6,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s06-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  7,
+                     "state":  "1",
+                     "png":  "diagram-shapes-s07-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  4,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s04-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  5,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s05-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  6,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s06-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  7,
+                     "state":  "2",
+                     "png":  "diagram-shapes-s07-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  4,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s04-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  5,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s05-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  6,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s06-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  7,
+                     "state":  "3",
+                     "png":  "diagram-shapes-s07-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  4,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s04-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  5,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s05-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  6,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s06-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes",
+                     "slide":  7,
+                     "state":  "4",
+                     "png":  "diagram-shapes-s07-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s01-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s02-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s03-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  4,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s04-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  5,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s05-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  6,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s06-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  7,
+                     "state":  "0",
+                     "png":  "diagram-shapes-default-s07-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  4,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s04-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  5,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s05-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  6,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s06-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  7,
+                     "state":  "1",
+                     "png":  "diagram-shapes-default-s07-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  4,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s04-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  5,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s05-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  6,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s06-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  7,
+                     "state":  "2",
+                     "png":  "diagram-shapes-default-s07-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  4,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s04-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  5,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s05-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  6,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s06-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  7,
+                     "state":  "3",
+                     "png":  "diagram-shapes-default-s07-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  4,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s04-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  5,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s05-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  6,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s06-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "diagram-shapes-default",
+                     "slide":  7,
+                     "state":  "4",
+                     "png":  "diagram-shapes-default-s07-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "gauges-s01-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "gauges-s02-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "gauges-s03-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  4,
+                     "state":  "0",
+                     "png":  "gauges-s04-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "gauges-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "gauges-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "gauges-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  4,
+                     "state":  "1",
+                     "png":  "gauges-s04-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "gauges-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "gauges-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "gauges-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  4,
+                     "state":  "2",
+                     "png":  "gauges-s04-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "gauges-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "gauges-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "gauges-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  4,
+                     "state":  "3",
+                     "png":  "gauges-s04-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "gauges-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "gauges-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "gauges-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "gauges",
+                     "slide":  4,
+                     "state":  "4",
+                     "png":  "gauges-s04-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  1,
+                     "state":  "0",
+                     "png":  "stock-and-sunburst-s01-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  2,
+                     "state":  "0",
+                     "png":  "stock-and-sunburst-s02-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  3,
+                     "state":  "0",
+                     "png":  "stock-and-sunburst-s03-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  4,
+                     "state":  "0",
+                     "png":  "stock-and-sunburst-s04-0.png",
+                     "followsMaster":  -1,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  1,
+                     "state":  "1",
+                     "png":  "stock-and-sunburst-s01-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  2,
+                     "state":  "1",
+                     "png":  "stock-and-sunburst-s02-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  3,
+                     "state":  "1",
+                     "png":  "stock-and-sunburst-s03-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  4,
+                     "state":  "1",
+                     "png":  "stock-and-sunburst-s04-1.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "F8F5EF"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  1,
+                     "state":  "2",
+                     "png":  "stock-and-sunburst-s01-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  2,
+                     "state":  "2",
+                     "png":  "stock-and-sunburst-s02-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  3,
+                     "state":  "2",
+                     "png":  "stock-and-sunburst-s03-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  4,
+                     "state":  "2",
+                     "png":  "stock-and-sunburst-s04-2.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "ECE6DA"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  1,
+                     "state":  "3",
+                     "png":  "stock-and-sunburst-s01-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  2,
+                     "state":  "3",
+                     "png":  "stock-and-sunburst-s02-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  3,
+                     "state":  "3",
+                     "png":  "stock-and-sunburst-s03-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  4,
+                     "state":  "3",
+                     "png":  "stock-and-sunburst-s04-3.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  16,
+                     "ground":  "1B3948"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  1,
+                     "state":  "4",
+                     "png":  "stock-and-sunburst-s01-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  2,
+                     "state":  "4",
+                     "png":  "stock-and-sunburst-s02-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  3,
+                     "state":  "4",
+                     "png":  "stock-and-sunburst-s03-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 },
+                 {
+                     "deck":  "stock-and-sunburst",
+                     "slide":  4,
+                     "state":  "4",
+                     "png":  "stock-and-sunburst-s04-4.png",
+                     "followsMaster":  0,
+                     "fillType":  1,
+                     "themeColor":  14,
+                     "ground":  "29343C"
+                 }
+             ],
+    "opened":  [
+                   {
+                       "deck":  "diagram-shapes",
+                       "copy":  "a",
+                       "slides":  7,
+                       "repaired":  false,
+                       "caption":  "diagram-shapes-a.pptx"
+                   },
+                   {
+                       "deck":  "diagram-shapes-default",
+                       "copy":  "a",
+                       "slides":  7,
+                       "repaired":  false,
+                       "caption":  "diagram-shapes-default-a.pptx"
+                   },
+                   {
+                       "deck":  "gauges",
+                       "copy":  "a",
+                       "slides":  4,
+                       "repaired":  false,
+                       "caption":  "gauges-a.pptx"
+                   },
+                   {
+                       "deck":  "stock-and-sunburst",
+                       "copy":  "a",
+                       "slides":  4,
+                       "repaired":  false,
+                       "caption":  "stock-and-sunburst-a.pptx"
+                   }
+               ],
+    "version":  "16.0"
+}
