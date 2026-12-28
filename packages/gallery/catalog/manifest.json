@@ -28,11 +28,11 @@
     },
     "color-schemes": {
       "mode": "mirror",
-      "records": 16,
-      "contentSha256": "10be8b961fe1d4e1821b5919a1762b439df3b3f2192d60e08deab4390d62d5f4",
+      "records": 25,
+      "contentSha256": "ff95cf08ea13d778d8edc09876c439c08c1a7d0222f6e8b950e7af814e4195ea",
       "gallery": {
-        "records": 16,
-        "contentSha256": "10be8b961fe1d4e1821b5919a1762b439df3b3f2192d60e08deab4390d62d5f4"
+        "records": 25,
+        "contentSha256": "ff95cf08ea13d778d8edc09876c439c08c1a7d0222f6e8b950e7af814e4195ea"
       }
     },
     "font-schemes": {

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "oxblood",
+  "name": "Oxblood",
+  "accent1": "#8A2336",
+  "accent2": "#C0967A",
+  "accent3": "#7A8794",
+  "accent4": "#B0646A",
+  "accent5": "#786C68",
+  "accent6": "#CDB5A2",
+  "dark1": "#332C2C",
+  "dark2": "#3F1019",
+  "followedHyperlink": "#7A8794",
+  "hyperlink": "#8A2336",
+  "light1": "#F8F4F0",
+  "light2": "#EBE3DB",
+  "positive": "#2E7D4F",
+  "negative": "#8E1B4A",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Warm paper, deep burgundy and soft clay for private banking and premium brands.",
+  "description": "A warm paper ground with a rose-gray tint, an oxblood close to black for covers and closings, and burgundy as the lead. Clay is the warm partner; blue-gray, rose, taupe and sand fill out charts.",
+  "keywords": [
+    "banking",
+    "premium",
+    "elegant",
+    "warm",
+    "brand"
+  ]
+}

@@ -4,7 +4,7 @@
 //   1. add a file under docs/evidence/ or packages/*/docs/evidence/;
 //   2. add an archive, saved deck, image, PDF, log or patch under docs/ or packages/*/docs/ (docs/images/ and
 //      docs/brand/, the guides' own pictures, are exempt);
-//   3. add anything but Markdown under docs/handoff/;
+//   3. add a file under docs/plans/, docs/handoff/ or docs/continuation/ (planning notes stay out of the repository);
 //   4. grow docs/ and packages/*/docs/ by more than LIMIT_BYTES (new files plus the growth of changed ones).
 // Files that already exist in the base tree are allowed as they are, also when they move (a new path whose bytes equal a
 // file of a base docs tree): the allowlist is the base tree itself, not a list.
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const LIMIT_BYTES = 5 * 1024 * 1024;
 export const EVIDENCE_TYPES = /\.(zip|gz|tgz|tar|7z|rar|pptx|potx|ppsx|xlsx|docx|key|pdf|png|jpe?g|gif|webp|bmp|tiff?|mp4|mov|webm|log|raw|patch|diff|stderr|stdout|etl|dmp)$/iu;
+const NOTE_DIRECTORIES = ['docs/plans/', 'docs/handoff/', 'docs/continuation/'];
 const IMAGE_DIRECTORIES = ['docs/images/', 'docs/brand/'];
 
 /** The docs tree a path belongs to ("docs/" or "packages/<name>/docs/"), or null. */
@@ -44,7 +45,7 @@ export function evaluate(changes, limit = LIMIT_BYTES) {
     const inside = file.slice(tree.length);
     if (inside.startsWith('evidence/')) problems.push(`${file}: new file under ${tree}evidence/`);
     else if (EVIDENCE_TYPES.test(file) && !IMAGE_DIRECTORIES.some((prefix) => file.startsWith(prefix))) problems.push(`${file}: archive, deck, image or log under ${tree}`);
-    else if (file.startsWith('docs/handoff/') && !/\.md$/iu.test(file)) problems.push(`${file}: only Markdown notes go under docs/handoff/`);
+    else if (NOTE_DIRECTORIES.some((prefix) => file.startsWith(prefix))) problems.push(`${file}: planning notes stay out of the repository (AGENTS.md, "Planning and working notes")`);
   }
   if (added > limit) problems.push(`docs/ grows by ${(added / 1048576).toFixed(2)} MB, more than the ${(limit / 1048576).toFixed(0)} MB limit`);
   return { problems, added };

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "cobalt",
+  "name": "Cobalt",
+  "accent1": "#1B4FD1",
+  "accent2": "#6FB0F2",
+  "accent3": "#0F8B8D",
+  "accent4": "#8C9BB8",
+  "accent5": "#5F6B80",
+  "accent6": "#B5C7E6",
+  "dark1": "#272E3D",
+  "dark2": "#0E1F52",
+  "followedHyperlink": "#0F8B8D",
+  "hyperlink": "#1B4FD1",
+  "light1": "#F6F8FB",
+  "light2": "#E4EAF4",
+  "positive": "#2E7D4F",
+  "negative": "#B3261E",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Cool white, strong cobalt and sky blue for software and product decks.",
+  "description": "A cool white ground with a pale blue tint and a deep ultramarine for covers and closings. Cobalt leads; sky blue is its partner on dark ground; teal and blue-grays fill out charts.",
+  "keywords": [
+    "software",
+    "product",
+    "technology",
+    "telecom",
+    "modern"
+  ]
+}
