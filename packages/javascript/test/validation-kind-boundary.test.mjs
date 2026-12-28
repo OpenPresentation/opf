@@ -25,7 +25,7 @@ for (const { path, deck } of locations) {
 }
 
 test("valid concrete and inferred kinds still return valid reports without changing the presentation", () => {
-  for (const payload of [{ type: "text", text: "Text" }, { type: "list", items: ["One"] }, { text: "Text" }, { type: "group", blocks: [{ type: "text", text: "Text" }] }]) {
+  for (const payload of [{ type: "text", text: "Text" }, { type: "list", list: ["One"] }, { text: "Text" }, { type: "group", blocks: [{ type: "text", text: "Text" }] }]) {
     const deck = { slides: [{ blocks: [payload] }] };
     const original = structuredClone(deck);
     const report = validate(deck, { only: ["format"] });

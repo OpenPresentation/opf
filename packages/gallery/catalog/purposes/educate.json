@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["educate", "focus", "company-intro"],
   "recommendedTones": ["conversational", "technical"],
-  "tags": ["learning", "training", "enablement"]
+  "keywords": ["learning", "training", "enablement"]
 }

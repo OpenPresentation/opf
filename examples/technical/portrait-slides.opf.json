@@ -47,44 +47,44 @@
       "title": "From tree to market stall",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Pick",
               "description": "Stem on, before nine in the morning.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Cool",
               "description": "Into cold water within the hour.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "By hand, into three sizes.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sell",
               "description": "On the stall the same day.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ],
       "notes": "process: the steps read down the slide, each number beside its step."
@@ -216,7 +216,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The cherry",
             "The picking",
             "The tree",
@@ -261,7 +261,7 @@
           }
         },
         {
-          "items": [
+          "list": [
             "Rain in June splits ripe fruit",
             "Covers go up from the first week",
             "Picking stops for a wet morning"
@@ -330,7 +330,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -342,7 +342,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -380,7 +380,7 @@
         "image-beside": {
           "name": "Image beside",
           "summary": "A picture or video beside text.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -434,7 +434,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -464,7 +464,7 @@
         "metrics": {
           "name": "Metrics",
           "summary": "One to six headline numbers, with an optional note.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -505,7 +505,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -552,7 +552,7 @@
         "comparison": {
           "name": "Comparison",
           "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -612,7 +612,7 @@
         "timeline": {
           "name": "Timeline",
           "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -657,7 +657,7 @@
         "pyramid": {
           "name": "Pyramid",
           "summary": "Levels that build on each other, as a pyramid, the first at the top.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -682,7 +682,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -743,7 +743,7 @@
           "highlight": "primary",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -763,7 +763,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",

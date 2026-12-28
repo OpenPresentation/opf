@@ -401,7 +401,8 @@
           "caption": "夕方の港"
         },
         {
-          "items": [
+          "numbering": "numbers",
+          "list": [
             "新しい倉庫を三か所開設",
             [
               "配送時間を ",
@@ -413,8 +414,7 @@
               " 短縮"
             ],
             "顧客満足度が過去最高"
-          ],
-          "numbering": "arabic"
+          ]
         }
       ]
     },
@@ -491,12 +491,6 @@
       "layout": "cycle",
       "title": "A cycle with a linked note and a badge",
       "notes": "Live SmartArt with an overlay shape over the slide.",
-      "items": [
-        "Plan",
-        "Load",
-        "Check",
-        "Report"
-      ],
       "shapes": [
         {
           "shape": "roundRect",
@@ -513,6 +507,12 @@
           "fill": "light2",
           "shadow": "soft"
         }
+      ],
+      "list": [
+        "Plan",
+        "Load",
+        "Check",
+        "Report"
       ]
     }
   ],

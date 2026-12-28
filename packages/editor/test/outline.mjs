@@ -12,8 +12,8 @@ const deck = () => ({
   design: { theme: "studio", fontScheme: "roboto" },
   slides: [
     { id: "intro", title: "Intro", subtitle: "Why now", text: "Welcome everyone." },
-    { id: "plan", title: "Plan", items: ["First", { text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "Second", "Third"] },
-    { id: "mixed", title: "Mixed", blocks: [{ text: "A paragraph" }, { items: ["Block one", "Block two"] }, { chart: { type: "column", data: { columns: ["Q", "V"], rows: [["Q1", 1]] } } }] },
+    { id: "plan", title: "Plan", list: ["First", { text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "Second", "Third"] },
+    { id: "mixed", title: "Mixed", blocks: [{ text: "A paragraph" }, { list: ["Block one", "Block two"] }, { chart: { type: "column", data: { columns: ["Q", "V"], rows: [["Q1", 1]] } } }] },
     { id: "rich", title: "Rich", text: [{ text: "Bold", bold: true }, " and plain"] },
     { id: "tail", title: "Tail", text: "Last words." },
   ],
@@ -53,9 +53,9 @@ function oneStep(editor, run) {
   const rows = readOutline(editor.presentation).rows;
   assert.equal(rows.find((row) => row.text === "Bold and plain").editable, false, "formatted text is read-only");
   assert.equal(rows.find((row) => row.kind === "other").editable, false);
-  assert.equal(rows.find((row) => row.text === "First detail").path, "slides.1.items.1.text");
-  assert.equal(rows.find((row) => row.text === "First").path, "slides.1.items.0");
-  assert.equal(rows.find((row) => row.text === "Block two").listPath, "slides.2.blocks.1.items");
+  assert.equal(rows.find((row) => row.text === "First detail").path, "slides.1.list.1.text");
+  assert.equal(rows.find((row) => row.text === "First").path, "slides.1.list.0");
+  assert.equal(rows.find((row) => row.text === "Block two").listPath, "slides.2.blocks.1.list");
   // A slide with no title still has a row to type into.
   assert.equal(readOutline({ slides: [{ text: "x" }] }).rows[0].kind, "slide");
 }
@@ -65,9 +65,9 @@ function oneStep(editor, run) {
   const editor = session();
   const change = oneStep(editor, () => setOutlineText(editor, rowOf(editor, "slide:slides.1"), "The plan"));
   assert.deepEqual(change.patches, [{ op: "replace", path: "/slides/1/title", value: "The plan" }]);
-  oneStep(editor, () => setOutlineText(editor, rowOf(editor, "item:slides.1.items.1"), "Detail"));
-  assert.deepEqual(editor.presentation.slides[1].items[1], { text: "Detail", level: 1 });
-  oneStep(editor, () => setOutlineText(editor, rowOf(editor, "item:slides.2.blocks.1.items.0"), "Changed"));
+  oneStep(editor, () => setOutlineText(editor, rowOf(editor, "item:slides.1.list.1"), "Detail"));
+  assert.deepEqual(editor.presentation.slides[1].list[1], { text: "Detail", level: 1 });
+  oneStep(editor, () => setOutlineText(editor, rowOf(editor, "item:slides.2.blocks.1.list.0"), "Changed"));
   oneStep(editor, () => setOutlineText(editor, rowOf(editor, "text:slides.0.text"), "Hello."));
   // A new title on a slide without one adds the field; setting the same text commits nothing.
   const untitled = session({ slides: [{ text: "x" }, { title: "y" }] });
@@ -81,60 +81,60 @@ function oneStep(editor, run) {
 {
   const editor = session();
   // Demote carries the nested items with it.
-  const demote = oneStep(editor, () => applyOutlineChange(editor, prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.items.3"), 1)));
-  assert.deepEqual(editor.presentation.slides[1].items[3], { text: "Second", level: 1 });
-  assert.equal(demote.focus, "item:slides.1.items.3");
-  const carried = session({ slides: [{ title: "T", items: ["A", "B", { text: "b1", level: 1 }, "C"] }] });
-  const nested = oneStep(carried, () => applyOutlineChange(carried, prepareShiftOutlineItem(carried.presentation, rowOf(carried, "item:slides.0.items.1"), 1)));
-  assert.deepEqual(carried.presentation.slides[0].items, ["A", { text: "B", level: 1 }, { text: "b1", level: 2 }, "C"], "nested items move with it");
+  const demote = oneStep(editor, () => applyOutlineChange(editor, prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.list.3"), 1)));
+  assert.deepEqual(editor.presentation.slides[1].list[3], { text: "Second", level: 1 });
+  assert.equal(demote.focus, "item:slides.1.list.3");
+  const carried = session({ slides: [{ title: "T", list: ["A", "B", { text: "b1", level: 1 }, "C"] }] });
+  const nested = oneStep(carried, () => applyOutlineChange(carried, prepareShiftOutlineItem(carried.presentation, rowOf(carried, "item:slides.0.list.1"), 1)));
+  assert.deepEqual(carried.presentation.slides[0].list, ["A", { text: "B", level: 1 }, { text: "b1", level: 2 }, "C"], "nested items move with it");
   assert.equal(nested.patches.length, 1, "one replace of the list");
   // The first item and an item already one in from the item above cannot be nested; the top level cannot be un-nested.
-  const none = prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.items.0"), 1);
+  const none = prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.list.0"), 1);
   assert.equal(none.changed, false);
   assert.match(none.reason, /first/);
-  assert.equal(prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.items.2"), 1).changed, false);
-  assert.equal(prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.items.0"), -1).changed, false);
+  assert.equal(prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.list.2"), 1).changed, false);
+  assert.equal(prepareShiftOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.list.0"), -1).changed, false);
   // Promote walks back to the plain string form at level 0.
   const back = session();
-  oneStep(back, () => applyOutlineChange(back, prepareShiftOutlineItem(back.presentation, rowOf(back, "item:slides.1.items.1"), -1)));
-  assert.deepEqual(back.presentation.slides[1].items.slice(0, 3), ["First", "First detail", { text: "Deeper", level: 1 }]);
+  oneStep(back, () => applyOutlineChange(back, prepareShiftOutlineItem(back.presentation, rowOf(back, "item:slides.1.list.1"), -1)));
+  assert.deepEqual(back.presentation.slides[1].list.slice(0, 3), ["First", "First detail", { text: "Deeper", level: 1 }]);
 }
 
 // --- order, insert, delete -------------------------------------------------------------------------
 {
   const editor = session();
   // Moving "First" down swaps it with "Second", and its nested items go with it.
-  const down = oneStep(editor, () => applyOutlineChange(editor, prepareMoveOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.items.0"), 1)));
-  assert.deepEqual(editor.presentation.slides[1].items.map((item) => (typeof item === "string" ? item : item.text)), ["Second", "First", "First detail", "Deeper", "Third"]);
-  assert.equal(down.focus, "item:slides.1.items.1");
+  const down = oneStep(editor, () => applyOutlineChange(editor, prepareMoveOutlineItem(editor.presentation, rowOf(editor, "item:slides.1.list.0"), 1)));
+  assert.deepEqual(editor.presentation.slides[1].list.map((item) => (typeof item === "string" ? item : item.text)), ["Second", "First", "First detail", "Deeper", "Third"]);
+  assert.equal(down.focus, "item:slides.1.list.1");
   const up = session();
-  oneStep(up, () => applyOutlineChange(up, prepareMoveOutlineItem(up.presentation, rowOf(up, "item:slides.1.items.4"), -1)));
-  assert.deepEqual(up.presentation.slides[1].items.map((item) => (typeof item === "string" ? item : item.text)), ["First", "First detail", "Deeper", "Third", "Second"]);
-  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.items.0"), -1).changed, false);
-  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.items.4"), 1).changed, false);
+  oneStep(up, () => applyOutlineChange(up, prepareMoveOutlineItem(up.presentation, rowOf(up, "item:slides.1.list.4"), -1)));
+  assert.deepEqual(up.presentation.slides[1].list.map((item) => (typeof item === "string" ? item : item.text)), ["First", "First detail", "Deeper", "Third", "Second"]);
+  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.list.0"), -1).changed, false);
+  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.list.4"), 1).changed, false);
   // A nested item does not jump out of its parent.
-  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.items.1"), 1).changed, false);
-  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.items.1"), -1).changed, false);
+  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.list.1"), 1).changed, false);
+  assert.equal(prepareMoveOutlineItem(deck(), rowOf(session(), "item:slides.1.list.1"), -1).changed, false);
 
   const insert = session();
-  const inserted = oneStep(insert, () => applyOutlineChange(insert, prepareInsertOutlineItem(insert.presentation, rowOf(insert, "item:slides.1.items.0"))));
-  assert.deepEqual(insert.presentation.slides[1].items.slice(0, 5), ["First", { text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "", "Second"], "after the nested items");
-  assert.equal(inserted.focus, "item:slides.1.items.3");
+  const inserted = oneStep(insert, () => applyOutlineChange(insert, prepareInsertOutlineItem(insert.presentation, rowOf(insert, "item:slides.1.list.0"))));
+  assert.deepEqual(insert.presentation.slides[1].list.slice(0, 5), ["First", { text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "", "Second"], "after the nested items");
+  assert.equal(inserted.focus, "item:slides.1.list.3");
 
   const bullet = session();
   oneStep(bullet, () => applyOutlineChange(bullet, prepareAddOutlineBullet(bullet.presentation, 1)));
-  assert.equal(bullet.presentation.slides[1].items.length, 6);
+  assert.equal(bullet.presentation.slides[1].list.length, 6);
   oneStep(bullet, () => applyOutlineChange(bullet, prepareAddOutlineBullet(bullet.presentation, 4)));
-  assert.deepEqual(bullet.presentation.slides[4].items, [""]);
+  assert.deepEqual(bullet.presentation.slides[4].list, [""]);
   assert.throws(() => prepareAddOutlineBullet(bullet.presentation, 2), { code: "outline-row-not-supported" });
 
   const remove = session();
-  const removed = oneStep(remove, () => applyOutlineChange(remove, prepareRemoveOutlineItem(remove.presentation, rowOf(remove, "item:slides.1.items.0"))));
-  assert.deepEqual(remove.presentation.slides[1].items, ["Second", "Third"], "the item and its nested items go");
-  assert.equal(removed.focus, "item:slides.1.items.0");
-  const last = session({ slides: [{ title: "A", items: ["only"] }, { title: "B" }] });
+  const removed = oneStep(remove, () => applyOutlineChange(remove, prepareRemoveOutlineItem(remove.presentation, rowOf(remove, "item:slides.1.list.0"))));
+  assert.deepEqual(remove.presentation.slides[1].list, ["Second", "Third"], "the item and its nested items go");
+  assert.equal(removed.focus, "item:slides.1.list.0");
+  const last = session({ slides: [{ title: "A", list: ["only"] }, { title: "B" }] });
   oneStep(last, () => applyOutlineChange(last, prepareRemoveOutlineItem(last.presentation, readOutline(last.presentation).rows.find((row) => row.kind === "item"))));
-  assert.equal(Object.hasOwn(last.presentation.slides[0], "items"), false, "an empty list is dropped");
+  assert.equal(Object.hasOwn(last.presentation.slides[0], "list"), false, "an empty list is dropped");
 }
 
 // --- slides ----------------------------------------------------------------------------------------
@@ -152,43 +152,43 @@ function oneStep(editor, run) {
 // Promote: a top-level item becomes a slide title and takes the items after it.
 {
   const editor = session();
-  const change = oneStep(editor, () => applyOutlineChange(editor, prepareOutlinePromote(editor.presentation, rowOf(editor, "item:slides.1.items.3"))));
-  assert.deepEqual(editor.presentation.slides[1].items.map((item) => (typeof item === "string" ? item : item.text)), ["First", "First detail", "Deeper"]);
+  const change = oneStep(editor, () => applyOutlineChange(editor, prepareOutlinePromote(editor.presentation, rowOf(editor, "item:slides.1.list.3"))));
+  assert.deepEqual(editor.presentation.slides[1].list.map((item) => (typeof item === "string" ? item : item.text)), ["First", "First detail", "Deeper"]);
   assert.equal(editor.presentation.slides[2].title, "Second");
-  assert.deepEqual(editor.presentation.slides[2].items, ["Third"]);
+  assert.deepEqual(editor.presentation.slides[2].list, ["Third"]);
   assert.equal(change.focus, "slide:slides.2");
   assert.equal(editor.presentation.slides.length, 6);
   // The first item of a root list: the old list goes away entirely.
   const first = session();
-  oneStep(first, () => applyOutlineChange(first, prepareOutlinePromote(first.presentation, rowOf(first, "item:slides.1.items.0"))));
-  assert.equal(Object.hasOwn(first.presentation.slides[1], "items"), false);
+  oneStep(first, () => applyOutlineChange(first, prepareOutlinePromote(first.presentation, rowOf(first, "item:slides.1.list.0"))));
+  assert.equal(Object.hasOwn(first.presentation.slides[1], "list"), false);
   assert.equal(first.presentation.slides[2].title, "First");
-  assert.deepEqual(first.presentation.slides[2].items, [{ text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "Second", "Third"]);
+  assert.deepEqual(first.presentation.slides[2].list, [{ text: "First detail", level: 1 }, { text: "Deeper", level: 2 }, "Second", "Third"]);
   // A nested item is promoted one level instead; only a top-level item becomes a slide.
-  assert.throws(() => prepareOutlinePromote(editor.presentation, rowOf(editor, "item:slides.1.items.1")), { code: "outline-row-not-supported" });
+  assert.throws(() => prepareOutlinePromote(editor.presentation, rowOf(editor, "item:slides.1.list.1")), { code: "outline-row-not-supported" });
   // A block list works too.
   const block = session();
-  oneStep(block, () => applyOutlineChange(block, prepareOutlinePromote(block.presentation, rowOf(block, "item:slides.2.blocks.1.items.1"))));
-  assert.deepEqual(block.presentation.slides[2].blocks[1].items, ["Block one"]);
+  oneStep(block, () => applyOutlineChange(block, prepareOutlinePromote(block.presentation, rowOf(block, "item:slides.2.blocks.1.list.1"))));
+  assert.deepEqual(block.presentation.slides[2].blocks[1].list, ["Block one"]);
   assert.equal(block.presentation.slides[3].title, "Block two");
 }
 
 // Demote: a plain slide becomes a bullet of the slide before it. Nothing is dropped.
 {
-  const withList = session({ slides: [{ title: "A", items: ["x"] }, { title: "B", text: "detail", items: ["y", { text: "z", level: 1 }] }, { title: "C" }] });
+  const withList = session({ slides: [{ title: "A", list: ["x"] }, { title: "B", text: "detail", list: ["y", { text: "z", level: 1 }] }, { title: "C" }] });
   const change = oneStep(withList, () => applyOutlineChange(withList, prepareOutlineDemoteSlide(withList.presentation, 1)));
-  assert.deepEqual(withList.presentation.slides[0].items, ["x", "B", { text: "detail", level: 1 }, { text: "y", level: 1 }, { text: "z", level: 2 }]);
+  assert.deepEqual(withList.presentation.slides[0].list, ["x", "B", { text: "detail", level: 1 }, { text: "y", level: 1 }, { text: "z", level: 2 }]);
   assert.equal(withList.presentation.slides.length, 2);
-  assert.equal(change.focus, "item:slides.0.items.1");
+  assert.equal(change.focus, "item:slides.0.list.1");
   // The previous slide has no body: it gets a list.
-  const bare = session({ slides: [{ title: "A" }, { title: "B", items: ["y"] }] });
+  const bare = session({ slides: [{ title: "A" }, { title: "B", list: ["y"] }] });
   oneStep(bare, () => applyOutlineChange(bare, prepareOutlineDemoteSlide(bare.presentation, 1)));
-  assert.deepEqual(bare.presentation.slides[0].items, ["B", { text: "y", level: 1 }]);
+  assert.deepEqual(bare.presentation.slides[0].list, ["B", { text: "y", level: 1 }]);
   // Refusals keep every word: no slide before, other content on either slide.
   assert.throws(() => prepareOutlineDemoteSlide(deck(), 0), { code: "outline-row-not-supported" });
   assert.throws(() => prepareOutlineDemoteSlide(deck(), 4), { code: "outline-row-not-supported" }); // "rich" before it has text, not a list
   assert.throws(() => prepareOutlineDemoteSlide(deck(), 2), { code: "outline-row-not-supported" }); // blocks
-  const notes = session({ slides: [{ title: "A", items: ["x"] }, { title: "B", notes: "say this" }] });
+  const notes = session({ slides: [{ title: "A", list: ["x"] }, { title: "B", notes: "say this" }] });
   assert.throws(() => prepareOutlineDemoteSlide(notes.presentation, 1), { code: "outline-row-not-supported" });
   assert.equal(notes.canUndo, false);
 }

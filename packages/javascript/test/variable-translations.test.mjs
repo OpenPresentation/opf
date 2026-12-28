@@ -64,15 +64,15 @@ test('the same selection applies to inline tokens and whole var: fields, notes, 
       shot: { type: 'image', value: 'https://example.com/en.png', translations: { de: { value: { src: 'https://example.com/de.png', alt: 'Bild' } } } },
     },
     slides: [
-      { title: 'var:head', items: 'var:points', notes: 'Say {{head}}: {{points}}', links: [{ text: 'Site', url: 'var:page' }] },
-      { language: 'de', title: 'var:head', items: 'var:points', notes: 'Sage {{head}}: {{points}}', links: [{ text: 'Seite', url: 'var:page' }] },
+      { title: 'var:head', list: 'var:points', notes: 'Say {{head}}: {{points}}', links: [{ text: 'Site', url: 'var:page' }] },
+      { language: 'de', title: 'var:head', list: 'var:points', notes: 'Sage {{head}}: {{points}}', links: [{ text: 'Seite', url: 'var:page' }] },
     ],
   };
   const slides = drawn(deck).slides;
   assert.deepEqual(slides[0].title, [{ text: 'Hello ', bold: true }, { text: 'world' }]);
   assert.deepEqual(slides[1].title, [{ text: 'Hallo ', bold: true }, { text: 'Welt' }]);
-  assert.deepEqual(slides[0].items, ['one', 'two']);
-  assert.deepEqual(slides[1].items, ['eins', 'zwei', 'drei']);
+  assert.deepEqual(slides[0].list, ['one', 'two']);
+  assert.deepEqual(slides[1].list, ['eins', 'zwei', 'drei']);
   assert.equal(slides[0].notes, 'Say Hello world: one, two');
   assert.equal(slides[1].notes, 'Sage Hallo Welt: eins, zwei, drei');
   assert.equal(slides[0].links[0].url, 'https://example.com/en');
@@ -124,7 +124,7 @@ test('the limits of FR-09 apply to every translation and report its path', () =>
     language: 'de',
     template: true,
     variables: { cta: { type: 'text', value: 'Book', maxLength: 10, translations: { de: { value: 'Jetzt eine Demo buchen' }, fr: { value: 'Réserver' } } }, steps: { type: 'list', value: ['a'], maxItems: 2, translations: { fr: { value: ['a', 'b', 'c'] } } } },
-    slides: [{ title: '{{cta}}', items: 'var:steps' }],
+    slides: [{ title: '{{cta}}', list: 'var:steps' }],
   };
   const found = validate(deck, { only: ['variable-overflow'] }).findings.filter((finding) => finding.ruleId === 'opf/variable-overflow');
   assert.deepEqual(found.map((finding) => finding.path).sort(), ['/variables/cta/translations/de/value', '/variables/steps/translations/fr/value']);
@@ -210,7 +210,7 @@ test('translations round-trip through Markdown and YAML, a text, a list and a da
       steps: { type: 'list', value: ['One', 'Two'], translations: { de: { value: ['Eins', 'Zwei'] } } },
       day: { type: 'date', value: '2026-03-05', translations: { de: { format: 'd. MMMM yyyy' } } },
     },
-    slides: [{ title: '{{cta}} am {{day}}', items: 'var:steps' }],
+    slides: [{ title: '{{cta}} am {{day}}', list: 'var:steps' }],
   };
   assert.deepEqual(fromYaml(toYaml(deck).yaml, { validate: false }).presentation, deck);
   assert.deepEqual(fromMarkdown(toMarkdown(deck).markdown, { validate: false }).presentation, deck);

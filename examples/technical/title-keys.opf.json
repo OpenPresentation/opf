@@ -113,7 +113,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -125,7 +125,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -163,7 +163,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -220,7 +220,7 @@
           "light2": "#ECE6DA",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -240,7 +240,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",
@@ -277,7 +277,7 @@
       "id": "routes",
       "tag": "Season review",
       "title": "Ridership grew on every route",
-      "items": [
+      "list": [
         "Saturday loops doubled their regular riders",
         "The river path drew forty new members",
         "Night rides kept a steady group of twelve"
@@ -300,7 +300,7 @@
           "letterSpacing": 0.04
         }
       },
-      "items": [
+      "list": [
         "A beginners' loop every second Sunday",
         "Shared repair evenings at the boathouse",
         "One long ride to the coast in June"

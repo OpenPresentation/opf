@@ -42,7 +42,7 @@
     {
       "title": "List Payload",
       "type": "list",
-      "items": [
+      "list": [
         "String item",
         [
           "Rich ",

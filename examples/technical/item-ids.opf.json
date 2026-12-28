@@ -7,7 +7,7 @@
     {
       "id": "wins",
       "title": "Three wins this quarter",
-      "items": [
+      "list": [
         {
           "id": "win-pilot",
           "text": "Signed the pilot",

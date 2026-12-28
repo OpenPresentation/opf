@@ -65,7 +65,7 @@ export function listBlockContainers(presentation,{slideIndex,includeImplicit=fal
   return result;
 }
 
-const contentFields=['text','items','bullets','image','video','views','embed','chart','table','code','diagram','metric','quote','timeline'];
+const contentFields=['text','list','bullets','image','video','views','embed','chart','table','code','diagram','metric','quote','timeline'];
 function preparedChange(presentation,container,next,path) {
   const pointer=opfPathToJsonPointer(container);
   const patches=[{op:'test',path:pointer,value:structuredClone(getValueAtPath(presentation,container))},
@@ -151,7 +151,7 @@ export function prepareBlockRemove(presentation,path) {
 export function createContentBlock(kind,{source,shape}={}) {
   const presets={
     text:{text:'Add your text'},
-    list:{items:['First point','Second point']},
+    list:{list:['First point','Second point']},
     chart:{chart:{type:'column',data:{columns:['Category','Value'],rows:[['A',12],['B',18],['C',9]]}}},
     table:{table:{columns:['Item','Value'],rows:[['First','12'],['Second','18']]}},
     metric:{metric:{value:42,label:'Metric'}},

@@ -7,7 +7,7 @@ import {SAMPLE_THEMES, editorialDeck, hasSample, samplePhotoRecord, samplePhotos
 import {bodyRegions, templateDeck} from '../../../scripts/gallery-stability-fixtures.mjs';
 
 const {gallery} = await readCatalog();
-const words = value => typeof value === 'string' ? value.split(/\s+/u).filter(Boolean).length : Array.isArray(value) ? value.reduce((sum, entry) => sum + words(entry), 0) : value && typeof value === 'object' ? Object.entries(value).reduce((sum, [key, entry]) => sum + (['text', 'title', 'subtitle', 'description', 'label', 'items', 'blocks', 'caption', 'what', 'when', 'attribution', 'source', 'quote', 'metric', 'timeline', 'events', 'value', 'unit'].includes(key) ? words(entry) : 0), 0) : 0;
+const words = value => typeof value === 'string' ? value.split(/\s+/u).filter(Boolean).length : Array.isArray(value) ? value.reduce((sum, entry) => sum + words(entry), 0) : value && typeof value === 'object' ? Object.entries(value).reduce((sum, [key, entry]) => sum + (['text', 'title', 'subtitle', 'description', 'label', 'list', 'blocks', 'caption', 'what', 'when', 'attribution', 'source', 'quote', 'metric', 'timeline', 'events', 'value', 'unit'].includes(key) ? words(entry) : 0), 0) : 0;
 
 for (const [id, record] of Object.entries(gallery.layouts)) {
   test(`${id}: the sample is authored, names only its layout and validates on both grounds`, () => {
@@ -62,9 +62,9 @@ test('the samples carry the words of a designed slide: the median is 15 to 36, a
 
 test('FAQ and process teach their intent; team does not show portraits', () => {
   const slide = id => editorialDeck(id, gallery.layouts[id]).slides[0];
-  assert.ok(slide('faq').blocks.every(block => /\?$/.test(block.items[0].text) && block.items[0].description));
-  assert.ok(slide('process').blocks.every(block => block.numbering === 'arabic' && !/^\d/.test(block.items[0].text)));
-  assert.ok(slide('team').blocks.every(block => block.items[0].description.split('\n').length === 2 && !block.image));
+  assert.ok(slide('faq').blocks.every(block => /\?$/.test(block.list[0].text) && block.list[0].description));
+  assert.ok(slide('process').blocks.every(block => block.numbering === 'numbers' && !/^\d/.test(block.list[0].text)));
+  assert.ok(slide('team').blocks.every(block => block.list[0].description.split('\n').length === 2 && !block.image));
   assert.equal(slide('chart').blocks.filter(block => block.chart).length, 1);
   assert.equal(slide('table').blocks.filter(block => block.table).length, 1);
   const metrics = slide('metrics').blocks.filter(block => block.metric).map(block => block.metric.label);

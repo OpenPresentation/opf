@@ -13,7 +13,7 @@ test('the reported ellipse retains its off-slide box and never moves content',()
  const doc=deck([shape]);const options={width:1280,height:720,presentation:doc};
  const before=composeSlide({...doc.slides[0],shapes:[]},options),after=composeSlide(doc.slides[0],options);
  assert.deepEqual(after.overlayShapes[0].box,{x:344.576,y:-72,width:537.6,height:540});
- assert.deepEqual(after.items,before.items);
+ assert.deepEqual(after.list,before.list);
 });
 test('RTL mirrors the signed origin without pulling it inside',()=>{
  const doc=deck([{...shape,x:-0.1,width:0.2}]);

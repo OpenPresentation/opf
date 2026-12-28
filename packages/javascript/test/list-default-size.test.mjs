@@ -4,11 +4,11 @@ import {composeSlide,fitList} from '../dist/composition.js';
 const box={x:0,y:0,width:1160,height:500};
 const values=['Discover','Design','Build','Test','Learn','Deliver'];
 test('unspecified short lists start at32, with numbering and nested entries intact',()=>{
-  for(const options of [{},{numbering:'arabic'}]){
+  for(const options of [{},{numbering:'numbers'}]){
     const fit=fitList(values,box,undefined,undefined,{style:{fontFamily:'sans-serif',fontWeight:400},...options});
     assert.equal(fit.fontSize,32);assert.equal(fit.overflow,false);assert.deepEqual(fit.listEntries.map(entry=>entry.text.lines.join('')),values);
   }
-  for(const field of ['items','bullets']){
+  for(const field of ['list','bullets']){
     // The role size (`fill: false`); a lone short list grows from it (LH-48, lone-fill.test.mjs).
     const result=composeSlide({[field]:values},{fill:false});const item=result.items.find(item=>item.field===field);
     assert.equal(item.text.fontSize,32);
@@ -22,8 +22,8 @@ test('authored rich18pt remains18pt (24 referencepixels) under larger default',(
 });
 test('dense list columns fit at an explicit floor without losing entries or numbering',()=>{
   const values=Array.from({length:18},(_,i)=>({text:`Entry ${i+1}: preserve its words`,level:i%3===1?1:0}));
-  const slide={blocks:[{items:values,numbering:'arabic',columns:3}],composition:{minFontSizePx:20}};
-  const result=composeSlide(slide);const item=result.items.find(item=>item.field==='items');
+  const slide={blocks:[{list:values,numbering:'numbers',columns:3}],composition:{minFontSizePx:20}};
+  const result=composeSlide(slide);const item=result.items.find(item=>item.field==='list');
   assert.ok(item.listColumns?.length===3);assert.equal(item.listColumns.flatMap(column=>column.text.listEntries).length,18);
   assert.ok(item.listColumns.every(column=>column.text.fontSize>=20&&!column.text.overflow));
   assert.deepEqual(item.listColumns.flatMap(column=>column.text.listEntries).map(entry=>entry.index),Array.from({length:18},(_,i)=>i));

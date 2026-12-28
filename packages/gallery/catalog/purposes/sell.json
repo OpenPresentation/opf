@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["persuasive-sales", "problem-solution", "challenge-resolution"],
   "recommendedTones": ["persuasive", "conversational"],
-  "tags": ["sales", "customer", "commercial"]
+  "keywords": ["sales", "customer", "commercial"]
 }

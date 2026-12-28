@@ -75,10 +75,10 @@ describe("a layout record's title rule is a default", () => {
 
   test("the deck's design.titleSlide.title.rule wins over the record and over the deck's design.title.rule on a title slide", () => {
     const design = { title: { rule: hairline }, titleSlide: { title: { rule: 'above' } } };
-    const cover = compose({ design, slides: [{ layout: 'cover', title: 'Annual review' }, { title: 'Revenue grew', items: ['North', 'South'] }] });
+    const cover = compose({ design, slides: [{ layout: 'cover', title: 'Annual review' }, { title: 'Revenue grew', list: ['North', 'South'] }] });
     assert.equal(cover.titleRule.position, 'above');
     assert.equal(cover.design.paths['title.rule'], 'design.titleSlide.title.rule');
-    const content = compose({ design, slides: [{ layout: 'cover', title: 'Annual review' }, { title: 'Revenue grew', items: ['North', 'South'] }] }, 1);
+    const content = compose({ design, slides: [{ layout: 'cover', title: 'Annual review' }, { title: 'Revenue grew', list: ['North', 'South'] }] }, 1);
     assert.equal(content.titleRule.position, 'below');
     assert.equal(compose({ design: { titleSlide: { title: { rule: 'none' } } }, slides: [{ layout: 'section', title: 'Part two' }] }).titleRule, undefined);
   });
@@ -109,7 +109,7 @@ describe("a layout record's title rule is a default", () => {
 });
 
 describe('a full title rule below and a subtitle', () => {
-  const content = { title: 'Revenue grew in every region', subtitle: 'Fiscal year 2026, by region', items: ['North up twelve percent', 'South up nine percent'] };
+  const content = { title: 'Revenue grew in every region', subtitle: 'Fiscal year 2026, by region', list: ['North up twelve percent', 'South up nine percent'] };
   const rule = (deckRule, slide = content, extra = {}) => compose({ design: { title: { rule: deckRule }, ...extra }, slides: [slide] });
 
   test('a full hairline stands under the whole heading: after the subtitle, before the body', () => {
@@ -128,7 +128,7 @@ describe('a full title rule below and a subtitle', () => {
   });
 
   test('without a subtitle the full hairline stands under the title, as before', () => {
-    const result = rule(hairline, { title: content.title, items: content.items });
+    const result = rule(hairline, { title: content.title, list: content.list });
     assert.ok(Math.abs(result.titleRule.box.y - bottom(item(result, 'title').box)) < 40, `${result.titleRule.box.y}`);
     assert.equal(item(result, 'subtitle'), undefined);
   });
@@ -160,7 +160,7 @@ describe("the deck's and the theme's design.title.color and fontSize do not reac
 
   test("the deck's design.title.color colors the supporting slides only; design.titleSlide.title.color colors the title slides", () => {
     const design = { theme: 'studio', title: { color: 'primary' }, subtitle: { color: 'accent2' } };
-    const slides = [...TITLE_SLIDES.map((layout) => ({ layout, title: 'Annual review', subtitle: 'What we shipped' })), { title: 'Revenue grew', subtitle: 'By region', items: ['North', 'South'] }];
+    const slides = [...TITLE_SLIDES.map((layout) => ({ layout, title: 'Annual review', subtitle: 'What we shipped' })), { title: 'Revenue grew', subtitle: 'By region', list: ['North', 'South'] }];
     TITLE_SLIDES.forEach((layout, index) => {
       const result = compose({ design, slides }, index);
       assert.equal(result.design.title?.color, undefined, layout);
@@ -203,7 +203,7 @@ describe("the deck's and the theme's design.title.color and fontSize do not reac
       { layout: 'cover', title: 'Annual review', subtitle: 'What we shipped', design: own },
       { layout: 'section', title: 'Part two', subtitle: 'The races', design: own },
       { layout: 'cover', title: 'Annual review', subtitle: 'What we shipped' },
-      { title: 'Revenue grew', subtitle: 'By region', items: ['North', 'South'], design: own },
+      { title: 'Revenue grew', subtitle: 'By region', list: ['North', 'South'], design: own },
     ];
     for (const index of [0, 1]) {
       const { design } = compose({ design: deck, slides }, index);
@@ -220,7 +220,7 @@ describe("the deck's and the theme's design.title.color and fontSize do not reac
     const bare = compose({ design: { theme: 'studio', title: { color: 'primary', fontSize: 30 } }, slides }, 2).design;
     assert.deepEqual([bare.title?.color, bare.title?.fontSize], [undefined, undefined]);
     // Content slides are unchanged: the slide's own value, else the deck's design.title.
-    assert.deepEqual([compose({ design: deck, slides }, 3).design.title.color, compose({ design: deck, slides: [{ title: 'T', items: ['a'] }] }, 0).design.title.color], ['accent3', 'primary']);
+    assert.deepEqual([compose({ design: deck, slides }, 3).design.title.color, compose({ design: deck, slides: [{ title: 'T', list: ['a'] }] }, 0).design.title.color], ['accent3', 'primary']);
     // On the slide's own level design.titleSlide.title still comes before design.title.
     const both = compose({ design: deck, slides: [{ layout: 'cover', title: 'T', design: { ...own, titleSlide: { title: { color: 'accent6' } } } }] }, 0).design;
     assert.deepEqual([both.title.color, both.title.fontSize], ['accent6', 48]);

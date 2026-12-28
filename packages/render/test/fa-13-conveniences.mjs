@@ -91,7 +91,7 @@ for (const [preset, width, height] of [['1:1', 720, 720], ['4:5', 720, 900], ['9
   const own = svg(deck([{text: 'x', code: true, fontFamily: 'Courier New'}]));
   assert.match(own.match(/<(?:text|tspan) [^>]*>x<\/(?:text|tspan)>/)[0], /Courier New/);
   // Lists and tables take the code family too.
-  const list = svg({design: {fontScheme: 'roboto'}, slides: [{title: 'L', items: ['Use ', ].length ? [['Use ', {text: 'git', code: true}]] : []}]});
+  const list = svg({design: {fontScheme: 'roboto'}, slides: [{title: 'L', list: ['Use ', ].length ? [['Use ', {text: 'git', code: true}]] : []}]});
   assert.match(list.match(/<(?:text|tspan) [^>]*>git<\/(?:text|tspan)>/)[0], /Roboto Mono/);
   const table = svg({design: {fontScheme: 'roboto'}, slides: [{title: 'T', table: {columns: ['Command'], rows: [[[{text: 'ls -la', code: true}]]]}}]});
   assert.match(table.match(/<(?:text|tspan) [^>]*>ls -la<\/(?:text|tspan)>/)[0], /Roboto Mono/);

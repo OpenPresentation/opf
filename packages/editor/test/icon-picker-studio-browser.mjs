@@ -18,7 +18,7 @@ const deck = {
     { id: 'pair', composition: { mode: 'row' }, blocks: [{ id: 'left', text: 'Enterprise +38%' }, { id: 'right', text: 'Mid-market +4%' }] },
   ] }],
 };
-const TINY = { name: 'Tiny', license: 'MIT', copyright: 'Test', viewBox: [0, 0, 24, 24], style: 'stroke', icons: { star: 'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z', check: 'M4 12l5 5L20 6' }, tags: { star: ['favorite', 'rating'] } };
+const TINY = { name: 'Tiny', license: 'MIT', copyright: 'Test', viewBox: [0, 0, 24, 24], style: 'stroke', icons: { star: 'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z', check: 'M4 12l5 5L20 6' }, keywords: { star: ['favorite', 'rating'] } };
 const app = await startStudioPage();
 const { page, errors } = app;
 const ev = (fn, arg) => page.evaluate(fn, arg);

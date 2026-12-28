@@ -61,7 +61,7 @@ describe("a reader that closes the pipe early", () => {
 describe("opf paginate --check", () => {
   test("a failing check names every slide that would split, as a finding with a rule id and a path", async () => {
     const items = Array.from({ length: 60 }, (_, index) => `Item ${index + 1} with enough words to take a line`);
-    await writeFile(path.join(temp, "long.opf.json"), JSON.stringify({ name: "Long", slides: [{ id: "short", title: "Short" }, { id: "long", title: "Many items", items }] }));
+    await writeFile(path.join(temp, "long.opf.json"), JSON.stringify({ name: "Long", slides: [{ id: "short", title: "Short" }, { id: "long", title: "Many items", list: items }] }));
     const report = JSON.parse(run(["paginate", "long.opf.json", "--check"], { status: 1 }).stdout);
     assert.equal(report.ok, false);
     assert.equal(report.findings.length, report.overflow.length);

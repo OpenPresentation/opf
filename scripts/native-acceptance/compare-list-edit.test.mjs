@@ -6,10 +6,10 @@ const require=createRequire(new URL('../../package.json',import.meta.url));
 const peer=createRequire(require.resolve('@openpresentation/opf-pptx/package.json'));
 const dependencies={...peer('fflate'),...peer('fast-xml-parser')};
 function fixture(){
- const source={design:{fontScheme:'roboto'},slides:[{title:'Descriptions remain descriptions',items:[{text:'With a description',description:'about it'},'Unchanged second entry']}]};
+ const source={design:{fontScheme:'roboto'},slides:[{title:'Descriptions remain descriptions',list:[{text:'With a description',description:'about it'},'Unchanged second entry']}]};
  const original=structuredClone(source),edited=structuredClone(source);
- edited.slides[0].items[0].description=[{text:'about it',fontSize:36,color:'#FF0000'}];
- const shapes=[{name:'OPF heading slides.0.title line 0',text:source.slides[0].title},{name:'OPF list slides.0.items line 0',text:'With a description'},{name:LIST_EDIT_ACTION.shapeName,text:'about it'},{name:'OPF list slides.0.items line 2',text:'Unchanged second entry'}];
+ edited.slides[0].list[0].description=[{text:'about it',fontSize:36,color:'#FF0000'}];
+ const shapes=[{name:'OPF heading slides.0.title line 0',text:source.slides[0].title},{name:'OPF list slides.0.list line 0',text:'With a description'},{name:LIST_EDIT_ACTION.shapeName,text:'about it'},{name:'OPF list slides.0.list line 2',text:'Unchanged second entry'}];
  const phase=()=>({slideCount:1,slides:[{index:1,shapeCount:4,shapes:shapes.map(shape=>({...shape,hasTextFrame:-1}))}]});
  const report={schemaVersion:1,cleanupConfirmed:true,officeOperationsStopped:false,error:null,lastStage:'worker.complete',lastStatus:'success',actionPlan:{actions:[LIST_EDIT_ACTION],completed:[{index:1,op:'set-text-style',status:'success'}],styleEdits:[{index:1,slideIndex:1,shapeName:LIST_EDIT_ACTION.shapeName,observed:{textBefore:'about it',textAfter:'about it',fontSize:36,color:'FF0000'}}]},phases:{original:phase(),edited:phase(),reopened:phase()}};
  return {source,original,edited,report,actions:[LIST_EDIT_ACTION],expectedText:[{shapes}],nativeStyle:{text:'about it',fontSize:36,color:'#FF0000'}};
@@ -19,13 +19,13 @@ test('exact semantic edit passes without native or visual-fit acceptance',()=>{
 });
 test('source, native/current words, style receipts, lifecycle and unrelated content mutations fail',()=>{
  for(const mutate of [
-  f=>{f.source.slides[0].items[1]='Wrong source';},
-  f=>{f.original.slides[0].items[0].description='Wrong original';},
-  f=>{f.edited.slides[0].items[0].text='Changed native entry';},
-  f=>{f.edited.slides[0].items[0].description[0].fontSize=35;},
-  f=>{f.edited.slides[0].items[0].description[0].fontFamily='Unrequested explicit family';},
-  f=>{f.edited.slides[0].items[1]='Unrelated change';},
-  f=>{f.edited.slides[0].items[0].description[0].text='Stale source replay';},
+  f=>{f.source.slides[0].list[1]='Wrong source';},
+  f=>{f.original.slides[0].list[0].description='Wrong original';},
+  f=>{f.edited.slides[0].list[0].text='Changed native entry';},
+  f=>{f.edited.slides[0].list[0].description[0].fontSize=35;},
+  f=>{f.edited.slides[0].list[0].description[0].fontFamily='Unrequested explicit family';},
+  f=>{f.edited.slides[0].list[1]='Unrelated change';},
+  f=>{f.edited.slides[0].list[0].description[0].text='Stale source replay';},
   f=>{f.actions[0]={...LIST_EDIT_ACTION,color:'00FF00'};},
   f=>{f.report.actionPlan.styleEdits=[];},
   f=>{f.report.actionPlan.styleEdits.push(structuredClone(f.report.actionPlan.styleEdits[0]));},

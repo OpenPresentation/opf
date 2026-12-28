@@ -26,7 +26,7 @@ A list beside a portrait, with the list at the foot of its space.
   "composition": { "mode": "row" },
   "blocks": [
     { "image": { "src": "https://example.com/baker.jpg", "alt": "The baker at the oven" }, "aspectRatio": 0.75 },
-    { "items": ["Tune the oven", "Bake the test batch"], "anchor": { "y": "bottom" } }
+    { "list": ["Tune the oven", "Bake the test batch"], "anchor": { "y": "bottom" } }
   ]
 }
 ```

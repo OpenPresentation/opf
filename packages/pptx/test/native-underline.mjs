@@ -35,8 +35,8 @@ const shapes = [
   ['body-root', {subtitle:'Body', text:rich}],
   ['body-block', {subtitle:'Body', blocks:[{text:rich}]}],
   ['body-region', {blocks:[{region:'center', text:rich}]}],
-  ['list-body', {items:[{text:rich}]}],
-  ['list-description', {items:[{text:'List body', description:rich}]}],
+  ['list-body', {list:[{text:rich}]}],
+  ['list-description', {list:[{text:'List body', description:rich}]}],
   ['table-header', {table:{columns:[rich], rows:[['Table body']]}}],
   ['table-cell', {table:{columns:['Header'], rows:[[rich]]}}]
 ];
@@ -91,7 +91,7 @@ test('linked furniture retains explicit native underline none', {skip:registryLa
 });
 test('ordinary false/absent underline and hyperlink export control', async () => {
   const ordinary = rich.filter(value => typeof value === 'string' || !value.underline);
-  const source = deck({blocks:[{text:ordinary}, {items:[{text:ordinary}]}, {table:{columns:['Plain header'], rows:[[ordinary]]}}]});
+  const source = deck({blocks:[{text:ordinary}, {list:[{text:ordinary}]}, {table:{columns:['Plain header'], rows:[[ordinary]]}}]});
   const {native} = await exportAndRetain('ordinary', source);
   const runs = all(native, 'a:r');
   assert.ok(runs.length > 0);

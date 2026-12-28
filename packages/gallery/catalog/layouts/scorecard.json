@@ -3,7 +3,7 @@
   "id": "scorecard",
   "name": "Scorecard",
   "summary": "Headline measures with their targets and status.",
-  "tags": [
+  "keywords": [
     "Numbers"
   ],
   "design": {

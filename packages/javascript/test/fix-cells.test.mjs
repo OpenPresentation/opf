@@ -60,7 +60,7 @@ describe('fix: cells', () => {
   test('beside a layout: one safe fix keeps the layout and moves the content into blocks that bind to its regions by kind', () => {
     const input = deck(
       { title: 'Revenue by quarter', layout: 'chart', start: { text: 'Every quarter beat the one before.' }, 'center+end': { chart } },
-      { title: 'What changed', layout: 'section', top: { text: 'Three things changed this year.' }, bottom: { items: ['Pricing moved to seats', 'Two new regions'] } },
+      { title: 'What changed', layout: 'section', top: { text: 'Three things changed this year.' }, bottom: { list: ['Pricing moved to seats', 'Two new regions'] } },
       { title: 'In their words', layout: 'quote', start: { text: 'Support answered within the hour.' }, 'center+end': { chart } },
     );
     const finding = validate(input, { catalogs }).findings.find((entry) => entry.path === '/slides/2/start');
@@ -71,7 +71,7 @@ describe('fix: cells', () => {
     assert.deepEqual(applied(result), ['1 /slides/0/start cells-to-layout-blocks (changes the drawing)', '1 /slides/1/top cells-to-layout-blocks (changes the drawing)', '1 /slides/2/start cells-to-layout-blocks (changes the drawing)']);
     assert.deepEqual(result.document.slides, [
       { title: 'Revenue by quarter', layout: 'chart', blocks: [{ text: 'Every quarter beat the one before.' }, { chart }] },
-      { title: 'What changed', layout: 'section', blocks: [{ text: 'Three things changed this year.' }, { items: ['Pricing moved to seats', 'Two new regions'] }] },
+      { title: 'What changed', layout: 'section', blocks: [{ text: 'Three things changed this year.' }, { list: ['Pricing moved to seats', 'Two new regions'] }] },
       { title: 'In their words', layout: 'quote', blocks: [{ text: 'Support answered within the hour.' }, { chart }] },
     ]);
     assert.deepEqual(result.findings.filter((entry) => entry.severity === 'error'), []);

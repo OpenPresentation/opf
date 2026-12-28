@@ -37,7 +37,7 @@ const source = {
   design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Quarterly review', subtitle: 'Design controls' },
-    { id: 'body', title: 'Body', blocks: [{ text: 'First line\nSecond line' }, { items: ['One', 'Two'] }, { metric: { value: 42, label: 'Retention' } }] },
+    { id: 'body', title: 'Body', blocks: [{ text: 'First line\nSecond line' }, { list: ['One', 'Two'] }, { metric: { value: 42, label: 'Retention' } }] },
     { id: 'data', title: 'Data', blocks: [
       { chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 12], ['Q2', 18]] } } },
       { table: { columns: ['Region', 'Q1', 'Q2'], rows: [['north', 'b', 'c'], ['d', '', '']] } },
@@ -45,7 +45,7 @@ const source = {
     // RR-26: a group of metrics, an image block and two blocks that can be placed in regions.
     { id: 'kpis', title: 'KPIs', blocks: [{ metric: { value: 42, label: 'Retention' } }, { metric: { value: '$1.2M', label: 'Revenue' } }] },
     { id: 'media', title: 'Media', blocks: [{ image: { src: 'asset:photo', alt: 'A pixel' } }, { text: 'Caption' }] },
-    { id: 'cols', title: 'Columns', blocks: [{ text: 'Left text' }, { items: ['Right'] }] },
+    { id: 'cols', title: 'Columns', blocks: [{ text: 'Left text' }, { list: ['Right'] }] },
   ],
 };
 
@@ -362,12 +362,12 @@ try {
   assert.deepEqual(targets.map(entry => entry[0]), ['', 'list', 'quote', 'metric', 'code', 'timeline', 'table']);
   assert.deepEqual(targets.at(-1).slice(1), ['Table', true]);
   assert.equal(await selection.getByLabel(label('Content type')).locator('option[value="table"]').getAttribute('title'), 'Table: This text has no table structure.');
-  await step('block conversion text to list', () => selection.getByLabel(label('Content type')).selectOption('list'), current => JSON.stringify(current.slides[1].blocks[0]) === '{"items":["First line","Second line"]}', { preview: true });
+  await step('block conversion text to list', () => selection.getByLabel(label('Content type')).selectOption('list'), current => JSON.stringify(current.slides[1].blocks[0]) === '{"list":["First line","Second line"]}', { preview: true });
   // Keyboard-only conversion: the next option of the focused select (the first target is the list).
   {
     const before = await doc();
     await keyNextOption(selection.getByLabel(label('Content type')));
-    await waitDoc(current => current.slides[1].blocks[0].items !== undefined, 'keyboard conversion');
+    await waitDoc(current => current.slides[1].blocks[0].list !== undefined, 'keyboard conversion');
     await settle();
     await button('Undo').click();
     await waitDoc(current => JSON.stringify(current) === JSON.stringify(before), 'keyboard conversion undone');
@@ -460,7 +460,7 @@ try {
   mark('a list converts to a table in one undo step');
 
   // List levels: select an item, indent it from the keyboard, outdent it; each is one undo step.
-  const second = page.locator('#preview [data-canvas-target][data-opf-path="slides.1.blocks.1.items.1"]');
+  const second = page.locator('#preview [data-canvas-target][data-opf-path="slides.1.blocks.1.list.1"]');
   await second.click();
   await page.keyboard.press('Escape');
   const indent = selection.getByRole('button', { name: 'Indent item', exact: true });
@@ -469,15 +469,15 @@ try {
   assert.equal(await outdent.isDisabled(), true, 'a top level item cannot be outdented');
   assert.match(await outdent.getAttribute('title'), /^Outdent item: .*already at the top level/, 'the reason is the tooltip');
   assert.equal(await indent.getAttribute('title'), 'Indent item', 'an action that loses nothing has its name as its tooltip');
-  await step('list indent from the keyboard', async () => { await indent.focus(); await page.keyboard.press('Enter'); }, current => JSON.stringify(current.slides[1].blocks[1].items) === '["One",{"text":"Two","level":1}]', { preview: true });
+  await step('list indent from the keyboard', async () => { await indent.focus(); await page.keyboard.press('Enter'); }, current => JSON.stringify(current.slides[1].blocks[1].list) === '["One",{"text":"Two","level":1}]', { preview: true });
   await indent.click();
-  await waitDoc(current => current.slides[1].blocks[1].items[1].level === 1, 'indented for the outdent step');
+  await waitDoc(current => current.slides[1].blocks[1].list[1].level === 1, 'indented for the outdent step');
   await settle();
-  await step('list outdent', () => outdent.click(), current => JSON.stringify(current.slides[1].blocks[1].items) === '["One","Two"]');
+  await step('list outdent', () => outdent.click(), current => JSON.stringify(current.slides[1].blocks[1].list) === '["One","Two"]');
   await button('Undo').click();
-  await waitDoc(current => JSON.stringify(current.slides[1].blocks[1].items) === '["One","Two"]', 'indent undone');
+  await waitDoc(current => JSON.stringify(current.slides[1].blocks[1].list) === '["One","Two"]', 'indent undone');
   await settle();
-  await page.locator('#preview [data-canvas-target][data-opf-path="slides.1.blocks.1.items.0"]').click();
+  await page.locator('#preview [data-canvas-target][data-opf-path="slides.1.blocks.1.list.0"]').click();
   await page.keyboard.press('Escape');
   assert.equal(await indent.isDisabled(), true, 'the first item cannot be nested');
   assert.match(await indent.getAttribute('title'), /first item/);
@@ -551,7 +551,7 @@ try {
   const regionLayout = selection.getByLabel(label('Place blocks in cells'));
   await regionLayout.waitFor();
   assert.deepEqual(await regionLayout.locator('option').evaluateAll(options => options.map(option => option.value)), ['', 'left-right', 'top-bottom']);
-  await step('blocks to cells', () => regionLayout.selectOption('left-right'), current => current.slides[5].blocks?.[0]?.region === 'start' && current.slides[5].blocks[0].text === 'Left text' && current.slides[5].blocks[1]?.region === 'end' && current.slides[5].blocks[1].items?.[0] === 'Right', { preview: true });
+  await step('blocks to cells', () => regionLayout.selectOption('left-right'), current => current.slides[5].blocks?.[0]?.region === 'start' && current.slides[5].blocks[0].text === 'Left text' && current.slides[5].blocks[1]?.region === 'end' && current.slides[5].blocks[1].list?.[0] === 'Right', { preview: true });
   await regionLayout.selectOption('left-right');
   await waitDoc(current => current.slides[5].blocks?.[0]?.region === 'start', 'cells for the move back');
   await settle();

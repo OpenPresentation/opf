@@ -134,12 +134,12 @@ const nested = levels => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?
   assert.ok(performance.now() - start < 20000, 'the file imports in bounded time');
   assert.equal(validate(imported).valid, true, JSON.stringify(validate(imported).errors?.slice(0, 3)));
   assert.equal(imported.slides.length, 4, 'every slide imports');
-  const blocks = slide => slide.blocks ?? (slide.items ? [{items: slide.items}] : slide.diagram ? [{diagram: slide.diagram}] : []);
+  const blocks = slide => slide.blocks ?? (slide.list ? [{list: slide.list}] : slide.diagram ? [{diagram: slide.diagram}] : []);
   const [org, deep, radial, garbage] = imported.slides;
   const flowchart = blocks(org).find(block => block.diagram)?.diagram;
   assert.ok(flowchart, 'the shared-point organization chart is a Mermaid flowchart');
   assert.equal(flowchart.source.split('\n').filter(line => line.includes('["')).length, 91, 'one node per point');
-  const items = blocks(deep).find(block => block.items)?.items;
+  const items = blocks(deep).find(block => block.list)?.list;
   assert.equal(items?.length, 3000, 'the 3,000-level chain is a flat list of its entries');
   assert.equal(items[0], 'Level 0');
   assert.equal(deep.layout, 'default:list');

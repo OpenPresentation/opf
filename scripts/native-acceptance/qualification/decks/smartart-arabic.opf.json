@@ -14,7 +14,7 @@
       "id": "pyramid-ar",
       "layout": "pyramid",
       "title": "استراتيجيتنا",
-      "items": [
+      "list": [
         "الرؤية",
         "الأهداف",
         "البرامج",
@@ -25,7 +25,7 @@
       "id": "process-ar",
       "layout": "process",
       "title": "كيف نعمل",
-      "items": [
+      "list": [
         "الرؤية",
         "الأهداف",
         "البرامج",
@@ -36,7 +36,7 @@
       "id": "cycle-ar",
       "layout": "cycle",
       "title": "دورة المراجعة",
-      "items": [
+      "list": [
         "الرؤية",
         "الأهداف",
         "البرامج",

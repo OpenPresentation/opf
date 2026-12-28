@@ -49,12 +49,12 @@ assert.deepEqual(labels, [...labels].sort((a, b) => rank(a) - rank(b)), "complet
 assert.equal(labels.length, index.length);
 
 // A layout the editor has never heard of is grouped by its record; custom stays custom.
-const added = { ...gallery, layouts: { ...gallery.layouts, "brand-new": { ...gallery.layouts.text, name: "Brand new", tags: ["Fresh group"] }, untagged: { ...gallery.layouts.text, name: "Untagged", tags: undefined } } };
-delete added.layouts.untagged.tags;
+const added = { ...gallery, layouts: { ...gallery.layouts, "brand-new": { ...gallery.layouts.text, name: "Brand new", keywords: ["Fresh group"] }, untagged: { ...gallery.layouts.text, name: "Untagged", keywords: undefined } } };
+delete added.layouts.untagged.keywords;
 const extra = groupLayoutChoices(listSwitchOptions({ slides: [], catalogs: { custom: { layouts: { mine: { name: "Mine", regions: [{ name: "title" }] } } } } }, "layouts", { catalogs: [added] }));
 assert.deepEqual(extra.map((group) => group.name), [...indexGroups, "Fresh group", CUSTOM_LAYOUTS_GROUP]);
 assert.deepEqual(extra.at(-1).choices.map((choice) => choice.id).sort(), ["mine", "untagged"], "a record with no group and the deck's own layout are custom");
 assert.equal(layoutGroupName({ id: "x", label: "x" }), CUSTOM_LAYOUTS_GROUP);
-assert.equal(layoutGroupName({ id: "x", label: "x", record: { tags: [""] } }), CUSTOM_LAYOUTS_GROUP);
+assert.equal(layoutGroupName({ id: "x", label: "x", record: { keywords: [""] } }), CUSTOM_LAYOUTS_GROUP);
 
 console.log("Layout pickers group every Gallery layout by its Gallery group; no default layout is Custom.");

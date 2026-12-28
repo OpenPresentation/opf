@@ -9,7 +9,7 @@ import { gallery } from '../dist/index.js';
 
 // The records' own card rules at the role sizes (`fill: false`): LH-48 grows an under-filled body and centers it (core lone-fill.test.mjs).
 const compose = (id, slide, options = {}) => composeSlide(slide, { width: 1280, height: 720, layout: gallery.layouts[id], fill: false, ...options });
-const labelled = (text, description) => ({ items: [{ text, description }] });
+const labelled = (text, description) => ({ list: [{ text, description }] });
 const bottomOf = (box) => box.y + box.height;
 const carded = (result) => result.items.filter((item) => item.frameBox);
 const bodyOf = (result) => result.regions.filter((region) => region.content.length).map((region) => region.box);
@@ -57,7 +57,7 @@ for (const [id, anchor, blocks] of [
 for (const [id, blocks] of [
   ['three-column', [{ text: 'Test with two teams for six weeks.' }, { text: 'Keep the scope narrow and collect feedback weekly.' }, { text: 'Compare the results with the baseline.' }]],
   ['two-column', [{ text: 'Test with two teams for six weeks.' }, { text: 'Keep the scope narrow, collect feedback weekly and give each decision a named owner.' }]],
-  ['pillars', [{ bullets: ['Two teams', 'Six weeks'] }, { text: 'Keep the scope narrow.' }, { items: ['Completion', 'Task time'] }]],
+  ['pillars', [{ bullets: ['Two teams', 'Six weeks'] }, { text: 'Keep the scope narrow.' }, { list: ['Completion', 'Task time'] }]],
 ]) {
   for (const [width, height] of [[1280, 720], [960, 720]]) {
     test(`${id} at ${width} x ${height}: short body-text cards hug their text and the row centres`, () => {

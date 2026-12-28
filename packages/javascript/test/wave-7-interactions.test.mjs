@@ -86,7 +86,7 @@ for (const [language, text] of Object.entries(TEXT)) {
   });
 
   test(`LH-132 with LH-74 and LH-14 (${direction}): a team's pictures are portraits, and its group icons never cost the text`, () => {
-    const person = (name, index, extra = {}) => ({ region: 'body', composition: { mode: 'column' }, ...extra, blocks: [{ image: { src: face, alt: name }, shape: 'ellipse' }, { items: [{ text: name, description: text.role }] }] });
+    const person = (name, index, extra = {}) => ({ region: 'body', composition: { mode: 'column' }, ...extra, blocks: [{ image: { src: face, alt: name }, shape: 'ellipse' }, { list: [{ text: name, description: text.role }] }] });
     const team = (extra, first) => compose(deckOf({ layout: 'team', title: text.label, blocks: text.names.map((name, index) => index === 0 && first ? first(name) : person(name, index, extra)) }, language));
     const portraits = team({});
     assert.ok(portraits.items.filter((item) => item.image).every((item) => item.image.shape.kind === 'roundRect'), 'portraits on the person cards');
@@ -106,20 +106,20 @@ for (const [language, text] of Object.entries(TEXT)) {
   });
 
   test(`LH-69 with LH-14 (${direction}): a lone label with an icon keeps its display word, the rule starts at the word`, () => {
-    const slide = { title: text.label, items: [{ text: text.name, description: text.description, icon: 'brand:star' }] };
+    const slide = { title: text.label, list: [{ text: text.name, description: text.description, icon: 'brand:star' }] };
     const result = compose(deckOf(slide, language)), plain = compose(deckOf(iconless(slide), language));
     assert.deepEqual(sizes(result), sizes(plain), 'the icon costs no size');
-    const list = field(result, 'items'), entry = list.text.listEntries[0], [rule] = list.text.rules;
+    const list = field(result, 'list'), entry = list.text.listEntries[0], [rule] = list.text.rules;
     assert.equal(result.icons.length, 1);
     const start = direction === 'rtl' ? entry.textBox.x + entry.textBox.width - rule.width : entry.textBox.x;
     assert.ok(Math.abs(rule.x - start) < 1, `the rule starts at the word (${rule.x} vs ${start})`);
-    const [plainRule] = field(plain, 'items').text.rules, plainList = field(plain, 'items');
+    const [plainRule] = field(plain, 'list').text.rules, plainList = field(plain, 'list');
     assert.ok(Math.abs((direction === 'rtl' ? plainRule.x + plainRule.width : plainRule.x) - (direction === 'rtl' ? plainList.box.x + plainList.box.width : plainList.box.x)) < 1, 'without a chip the rule starts at the box edge');
   });
 
   test(`LH-14 with LH-05, LH-157, LH-09 and LH-94 (${direction}): icons keep every size; their colors are the theme's`, () => {
     const slides = [
-      { title: text.label, blocks: text.principles.map((entry, index) => ({ items: [{ text: entry, icon: index % 2 ? 'brand:dot' : 'brand:star' }] })) },
+      { title: text.label, blocks: text.principles.map((entry, index) => ({ list: [{ text: entry, icon: index % 2 ? 'brand:dot' : 'brand:star' }] })) },
       { title: text.label, blocks: [{ metric: { value: 54, unit: 'ms', label: text.principles[0], icon: 'brand:star' } }, { metric: { value: 4.8, unit: 'k', label: text.principles[1], icon: 'brand:dot' } }, { metric: { value: 120, unit: 'GB', label: text.principles[2], icon: 'brand:star' } }] },
       { layout: 'statement', title: text.label, blocks: [{ metric: { value: '14', unit: 'months', label: text.description, icon: 'brand:star' } }] },
       { title: text.label, blocks: [{ metric: { value: 98, unit: '%', label: text.principles[0], icon: 'brand:star' } }, { chart: { type: 'column', categories: ['Q1', 'Q2', 'Q3'], series: [{ name: 'A', values: [3, 5, 4] }, { name: 'B', values: [2, 3, 6] }, { name: 'C', values: [4, 1, 2] }] } }] },

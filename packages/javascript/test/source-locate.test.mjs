@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 
 import { locate, pathAt } from "../dist/source.js";
 
-const text = '{\n  "name": "Deck",\n  "design": {"theme": "night"},\n  "slides": [\n    {"title": "One"},\n    {"title": "Two", "items": ["a", "b"]}\n  ]\n}\n';
+const text = '{\n  "name": "Deck",\n  "design": {"theme": "night"},\n  "slides": [\n    {"title": "One"},\n    {"title": "Two", "list": ["a", "b"]}\n  ]\n}\n';
 const at = (range) => text.slice(range.offset, range.offset + range.length);
 
 describe("locate", () => {
@@ -15,7 +15,7 @@ describe("locate", () => {
     assert.deepEqual([range.line, range.column], [3, 23]);
     assert.equal(range.exact, undefined);
     assert.equal(at(locate(text, "json", "/design")), '{"theme": "night"}');
-    assert.equal(at(locate(text, "json", "/slides/1/items/0")), '"a"');
+    assert.equal(at(locate(text, "json", "/slides/1/list/0")), '"a"');
     assert.equal(at(locate(text, "json", "")), text.trimEnd());
   });
   test("a segment array is the same as a pointer", () => {
@@ -39,7 +39,7 @@ describe("locate", () => {
     assert.equal(missing.exact, false);
     assert.equal(at(missing), '{"theme": "night"}');
     const deeper = locate(text, "json", "/slides/5/title");
-    assert.equal(at(deeper), '[\n    {"title": "One"},\n    {"title": "Two", "items": ["a", "b"]}\n  ]');
+    assert.equal(at(deeper), '[\n    {"title": "One"},\n    {"title": "Two", "list": ["a", "b"]}\n  ]');
     assert.equal(deeper.exact, false);
     assert.equal(at(locate(text, "json", "/design/colorScheme", { part: "open" })), "{");
     assert.equal(at(locate(text, "json", "/nope/x/y", { part: "open" })), "{");
@@ -89,7 +89,7 @@ describe("pathAt", () => {
     const found = pathAt(text, "json", offsetOf('"night"', 3));
     assert.deepEqual([found.path, found.part], [["design", "theme"], "value"]);
     assert.equal(at(found.range), '"night"');
-    assert.deepEqual(pathAt(text, "json", offsetOf('"b"', 1)).path, ["slides", 1, "items", 1]);
+    assert.deepEqual(pathAt(text, "json", offsetOf('"b"', 1)).path, ["slides", 1, "list", 1]);
   });
   test("on the edges of a value", () => {
     assert.equal(pathAt(text, "json", offsetOf('"night"')).part, "value");

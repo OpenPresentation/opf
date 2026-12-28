@@ -235,7 +235,7 @@ describe('overrides', () => {
     const cases = [['flow', 'process'], ['default:flow', 'default:process'], ['vertical-flow', 'vertical-process'], ['default:vertical-flow', 'default:vertical-process']];
     for (const [old, renamed] of cases) {
       // A default: reference needs its group declared (opf/undeclared-catalog otherwise).
-      const deck = { ...(old.startsWith('default:') ? { catalogs: { default: { source: gallery.source } } } : {}), slides: [{ title: 'Steps', items: ['Plan', 'Build', 'Ship'], layout: old }] };
+      const deck = { ...(old.startsWith('default:') ? { catalogs: { default: { source: gallery.source } } } : {}), slides: [{ title: 'Steps', list: ['Plan', 'Build', 'Ship'], layout: old }] };
       assert.equal(resolveSlideContext(deck, 0, { catalogs: [gallery] }).options.layout, undefined, `${old} resolves nowhere`);
       const findings = validate(deck, { catalogs: [gallery] }).findings.filter((entry) => entry.ruleId === 'opf/unresolved-reference');
       assert.equal(findings.length, 1);
@@ -248,7 +248,7 @@ describe('overrides', () => {
       assert.deepEqual(validate(fixed, { catalogs: [gallery] }).findings.filter((entry) => entry.ruleId === 'opf/unresolved-reference'), []);
     }
     // A catalog's own flow layout is that catalog's, never renamed.
-    const own = { catalogs: { custom: { layouts: { flow: { name: 'Flow', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }] } } } }, slides: [{ title: 'x', items: ['a', 'b'], layout: 'flow' }] };
+    const own = { catalogs: { custom: { layouts: { flow: { name: 'Flow', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }] } } } }, slides: [{ title: 'x', list: ['a', 'b'], layout: 'flow' }] };
     assert.equal(resolveSlideContext(own, 0).resolved.layout.name, 'Flow');
   });
 });
@@ -256,8 +256,8 @@ describe('overrides', () => {
 describe('one long list in columns', () => {
   const items = Array.from({ length: 14 }, (_, index) => `Agenda point number ${index + 1} with a few words`);
   test('a lone list in a listColumns: auto region flows into the first column count that fits', () => {
-    const result = compose({ title: 'Agenda', items }, layouts.agenda);
-    const list = result.items.find((item) => item.field === 'items');
+    const result = compose({ title: 'Agenda', list: items }, layouts.agenda);
+    const list = result.items.find((item) => item.field === 'list');
     assert.equal(list.listColumns.length, 3);
     // C09: the first columns are the longer (5 + 5 + 4, not 4 + 5 + 5).
     assert.deepEqual(list.listColumns.map((column) => [column.start, column.end]), [[0, 5], [5, 10], [10, 14]]);
@@ -272,13 +272,13 @@ describe('one long list in columns', () => {
   });
 
   test('a short list stays one column', () => {
-    const list = compose({ title: 'Agenda', items: items.slice(0, 4) }, layouts.agenda).items.find((item) => item.field === 'items');
+    const list = compose({ title: 'Agenda', list: items.slice(0, 4) }, layouts.agenda).items.find((item) => item.field === 'list');
     assert.equal(list.listColumns, undefined);
   });
 
   test('numbering continues across columns; a nested item stays with its parent', () => {
     const nested = items.map((entry, index) => (index === 7 ? { text: entry, level: 1 } : entry));
-    const list = compose({ title: 'x', blocks: [{ items: nested, numbering: 'arabic' }] }, layouts.agenda).items.find((item) => item.field === 'items');
+    const list = compose({ title: 'x', blocks: [{ list: nested, numbering: 'numbers' }] }, layouts.agenda).items.find((item) => item.field === 'list');
     assert.ok(list.listColumns.length >= 2);
     assert.notEqual(list.listColumns[1].start, 7, 'never before a nested item');
     const second = list.listColumns[1];
@@ -287,9 +287,9 @@ describe('one long list in columns', () => {
   });
 
   test('a payload columns count is used as written; auto works in any layout', () => {
-    const fixed = compose({ title: 'x', blocks: [{ items: items.slice(0, 6), columns: 3 }] }, layouts.text).items.find((item) => item.field === 'items');
+    const fixed = compose({ title: 'x', blocks: [{ list: items.slice(0, 6), columns: 3 }] }, layouts.text).items.find((item) => item.field === 'list');
     assert.equal(fixed.listColumns.length, 3);
-    const automatic = composeSlide({ title: 'x', blocks: [{ items, columns: 'auto' }] }).items.find((item) => item.field === 'items');
+    const automatic = composeSlide({ title: 'x', blocks: [{ list: items, columns: 'auto' }] }).items.find((item) => item.field === 'list');
     assert.equal(automatic.listColumns.length, 3);
     assert.deepEqual(automatic.listColumns.flatMap((column) => column.text.listEntries).map((entry) => entry.value), items);
     assert.equal(automatic.text.overflow, false);
@@ -451,15 +451,15 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
 describe('list columns keep the source paths (RR-81 review)', () => {
   test('a later column starting with a plain string item traces to <list>.<n>, never <list>.<n>.text', () => {
     const items = Array.from({ length: 16 }, (_, index) => (index === 3 ? { text: `Agenda point ${index + 1} with a few words`, description: 'Detail' } : `Agenda point number ${index + 1} with a few words`));
-    const slide = { title: 'x', blocks: [{ items, numbering: 'arabic' }] };
-    const list = compose(slide, layouts.agenda).items.find((item) => item.field === 'items');
+    const slide = { title: 'x', blocks: [{ list: items, numbering: 'numbers' }] };
+    const list = compose(slide, layouts.agenda).items.find((item) => item.field === 'list');
     assert.ok(list.listColumns.length >= 2);
     const resolve = (path) => path.split('.').slice(2).reduce((node, key) => (node === undefined || node === null ? undefined : node[key]), slide);
     for (const column of list.listColumns) {
       assert.ok(column.start > 0 ? typeof items[column.start] === 'string' || true : true);
       for (const entry of column.text.listEntries) {
         const source = items[entry.index];
-        assert.equal(entry.textPath, typeof source === 'string' ? `slides.0.blocks.0.items.${entry.index}` : `slides.0.blocks.0.items.${entry.index}.text`);
+        assert.equal(entry.textPath, typeof source === 'string' ? `slides.0.blocks.0.list.${entry.index}` : `slides.0.blocks.0.list.${entry.index}.text`);
         assert.notEqual(resolve(entry.textPath), undefined, entry.textPath);
       }
     }

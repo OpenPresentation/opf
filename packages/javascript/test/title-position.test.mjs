@@ -9,7 +9,7 @@ import { applyPatch, validate } from '../dist/index.js';
 const HEADINGS = new Set(['title', 'subtitle', 'tag']);
 const title = (result) => result.items.find((item) => item.field === 'title');
 const body = (result) => result.items.filter((item) => !HEADINGS.has(item.field));
-const list = { items: ['Define the problem and who it affects', 'Review the pilot evidence from both teams', 'Agree the next decision and its owner'] };
+const list = { list: ['Define the problem and who it affects', 'Review the pilot evidence from both teams', 'Agree the next decision and its owner'] };
 const slide = (extra = {}) => ({ title: 'Three parts, one decision', blocks: [list], ...extra });
 const near = (a, b, tolerance = 0.51) => Math.abs(a - b) <= tolerance;
 // The title column of a 1280 x 720 slide at the default padding and gap: two fifths of the content width less one gap.
@@ -56,7 +56,7 @@ test('the empty layout of a record with start: the title column, and a subtitle 
 });
 
 test('a record with titlePosition start draws as the 0.34 row record did', () => {
-  for (const blocks of [[{ items: ['Plan', 'Build', 'Measure', 'Learn'] }], [{ items: ['Plan', 'Build', 'Measure', 'Learn', 'Review', 'Adjust'] }]]) {
+  for (const blocks of [[{ list: ['Plan', 'Build', 'Measure', 'Learn'] }], [{ list: ['Plan', 'Build', 'Measure', 'Learn', 'Review', 'Adjust'] }]]) {
     const input = { title: 'A review loop', blocks };
     assert.deepEqual(composeSlide(input, { layout: gallery.layouts.cycle }).items.map((item) => item.box), composeSlide(input, { layout: rowCycle }).items.map((item) => item.box));
   }
@@ -85,7 +85,7 @@ test('start on a template: the title column at the reading side, the body beside
 });
 
 test('precedence (OPF 0.38): slide, layout record, deck, theme, then top', () => {
-  const record = gallery.layouts.cycle, input = { title: 'A review loop', blocks: [{ items: ['Plan', 'Build', 'Measure', 'Learn'] }] };
+  const record = gallery.layouts.cycle, input = { title: 'A review loop', blocks: [{ list: ['Plan', 'Build', 'Measure', 'Learn'] }] };
   const besideOf = (result) => result.headingAreas.find((entry) => entry.name === 'title').box.width < 1000;
   assert.equal(besideOf(composeSlide(input, { layout: record })), true, 'the record');
   assert.equal(besideOf(composeSlide({ ...input, design: { title: { position: 'top' } } }, { layout: record })), false, 'the slide over the record');
@@ -117,7 +117,7 @@ test('start on an automatic slide: the headings in the start column, the body be
 test('a cover, promoted regions and a portrait canvas keep the title on top', () => {
   const cover = { title: 'Quarterly review', subtitle: 'Design options' };
   assert.deepEqual(composeSlide({ ...cover, design: { title: { position: 'start' } } }).items, composeSlide(cover).items);
-  const promoted = { title: 'What the pilot asks of us', blocks: [{ region: 'start', text: 'The pilot shows a clear gain.' }, { region: 'end', items: ['Two teams', 'Six weeks'] }] };
+  const promoted = { title: 'What the pilot asks of us', blocks: [{ region: 'start', text: 'The pilot shows a clear gain.' }, { region: 'end', list: ['Two teams', 'Six weeks'] }] };
   assert.deepEqual(composeSlide({ ...promoted, design: { title: { position: 'start' } } }).items.map((item) => item.box), composeSlide(promoted).items.map((item) => item.box));
   const portrait = { width: 720, height: 1280 };
   assert.deepEqual(composeSlide(slide({ design: { title: { position: 'start' } } }), { ...portrait, layout: gallery.layouts.list }).items.map((item) => item.box), composeSlide(slide(), { ...portrait, layout: gallery.layouts.list }).items.map((item) => item.box));

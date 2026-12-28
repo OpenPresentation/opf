@@ -42,3 +42,13 @@ test('a wide radar keeps its side legend and writes its axis; an authored bottom
   const authored = await toPptx({design: {fontScheme: 'roboto'}, slides: [{title: 'One radar', chart: {type: 'radar', data: skills, legend: 'bottom'}}]});
   assert.equal((await fromPptx(authored)).slides[0].chart.legend, 'bottom');
 });
+
+test('PowerPoint has room for every spoke label on one line: left of the plot, the widest label and 14 pt; the web keeps its center', async () => {
+  // Measured in PowerPoint on this chart: a side of 137.3 pt broke "Research" into "Researc / h", 135.8 pt and less kept it whole.
+  const doc = {design: {background: 'light1'}, slides: [{title: 'Two teams, five skills', blocks: ['radar', 'radar-with-markers', 'filled-radar'].map((type) => ({chart: {type, data: structuredClone(skills)}}))}]};
+  const entries = unzipSync(await toPptx(doc)), xml = decoder.decode(entries['ppt/charts/chart1.xml']);
+  const [frame] = /<p:graphicFrame>[\s\S]*?<a:ext cx="(\d+)" cy="(\d+)"/.exec(decoder.decode(entries['ppt/slides/slide1.xml'])).slice(1).map((emu) => Number(emu) / 12700);
+  const layout = /<c:plotArea><c:layout>[\s\S]*?<\/c:layout>/.exec(xml)[0], [x, w] = ['x', 'w'].map((key) => Number(new RegExp(`<c:${key} val="([^"]+)"`).exec(layout)[1]) * frame);
+  assert.ok(w <= 135.8 && w > 120, `side ${w}`);
+  assert.ok(Math.abs(x + w / 2 - frame / 2) < 0.5, `center ${x + w / 2} of ${frame}`);
+});

@@ -11,7 +11,7 @@ import {automaticPlacement, nativeTextHeight} from '../dist/native-body.js';
 const content = {x: 57.6, y: 147.5, width: 1164.8, height: 514.9};
 const entry = (y, lines = 1) => ({textBox: {x: 87, y, width: 1100, height: 68.32 * lines}, text: {lineHeight: 68.32, lines: Array(lines).fill('line')}});
 // A list of three one-line entries 15.68 px apart, as core composes the minimal deck's list (core's box is 3 px taller than the lines).
-const list = (y) => ({path: 'slides.1.items', field: 'items', box: {x: 57.6, y, width: 1164.8, height: 239.32},
+const list = (y) => ({path: 'slides.1.list', field: 'list', box: {x: 57.6, y, width: 1164.8, height: 239.32},
   text: {listEntries: [entry(y), entry(y + 68.32 + 15.68), entry(y + 2 * (68.32 + 15.68))]}});
 const text = (y, height = 37.16) => ({path: 'slides.1.text', field: 'text', box: {x: 57.6, y, width: 1164.8, height}, text: {lineHeight: 34.16, lines: ['one line']}});
 const geometry = (...items) => ({contentBox: content, items: [{path: 'slides.1.title', field: 'title', box: {x: 57.6, y: 57.6, width: 1164.8, height: 65.9}}, ...items]});
@@ -53,7 +53,7 @@ near(nativeTextHeight(text(386.36), false), points(34.16), 'text height');
 
 // 4. Two blocks stacked in one column (core centers them as one group): each keeps its own box, so neither covers the other.
 {
-  const first = text(300), second = {...list(360), path: 'slides.1.items'};
+  const first = text(300), second = {...list(360), path: 'slides.1.list'};
   const g = geometry(first, second);
   const a = automaticPlacement(first, false, g), b = automaticPlacement(second, true, g);
   assert.deepEqual(a, {box: first.box, anchor: 'top'});
@@ -74,10 +74,10 @@ near(nativeTextHeight(text(386.36), false), points(34.16), 'text height');
 
 // 6. An exported deck (the minimal deck's list slide, --body-text native): a box anchored in the middle, no autofit, the text centered.
 {
-  const deck = {slides: [{title: 'What This Shows', items: ['A title slide', 'A simple list slide', 'A closing slide']}]};
+  const deck = {slides: [{title: 'What This Shows', list: ['A title slide', 'A simple list slide', 'A closing slide']}]};
   const entries = unzipSync(await toPptx(deck, {bodyText: 'native'}));
   const xml = new TextDecoder().decode(entries['ppt/slides/slide1.xml']);
-  const shape = /<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF native body slides\.0\.items"[\s\S]*?<\/p:sp>/.exec(xml)?.[0];
+  const shape = /<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF native body slides\.0\.list"[\s\S]*?<\/p:sp>/.exec(xml)?.[0];
   assert.ok(shape, 'a native body');
   const body = /<a:bodyPr\b[^>]*>/.exec(shape)[0];
   assert.match(body, /\banchor="ctr"/);
@@ -92,7 +92,7 @@ near(nativeTextHeight(text(386.36), false), points(34.16), 'text height');
   // The first line opens where the top-anchored box put it: at core's first line, which the measured export writes as the list's first
   // line shape (and which the native body's box started at before option D).
   const measured = new TextDecoder().decode(unzipSync(await toPptx(deck))['ppt/slides/slide1.xml']);
-  const first = Number(/name="OPF list slides\.0\.items line 0"[\s\S]*?<a:off x="\d+" y="(\d+)"/.exec(measured)[1]) / 9525;
+  const first = Number(/name="OPF list slides\.0\.list line 0"[\s\S]*?<a:off x="\d+" y="(\d+)"/.exec(measured)[1]) / 9525;
   assert.ok(Math.abs(top - first) < 0.01, `first line at ${top.toFixed(3)} px, where it opened before (${first.toFixed(3)} px)`);
   // The automatic layout's Body placeholder takes the same box and anchor, so Reset puts the text back where it is.
   const target = /Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/.exec(new TextDecoder().decode(entries['ppt/slides/_rels/slide1.xml.rels']))?.[1];

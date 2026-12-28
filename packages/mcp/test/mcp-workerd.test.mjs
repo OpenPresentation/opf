@@ -146,6 +146,8 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// Picture libraries (`<library>:<picture>`, src/pictures.ts and its documentation), measured on 2026-12-27 with main c11ef62b2: the
 	// branch measures 1,545,514 gzip bytes, 514 over 1,545,000. No MCP source changed. The gzip ceiling comes back to the 3% headroom over
 	// the branch's bytes, rounded up to 1,000 bytes: 1,592,000. The unminified and minified ceilings still hold.
+	// The key renames of 0.39 (`tags` to `keywords`, a speaker's `title` to `role`) with their findings, fixes and hints, measured on
+	// 2026-12-27: they add 966 gzip bytes to main c11ef62b, which fits under the ceiling set for the picture libraries.
 	assert.ok(compressed < 1_592_000, `${compressed} gzip bytes`);
 });
 

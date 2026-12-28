@@ -139,7 +139,7 @@ describe("opf fill", () => {
   });
 
   test("a value over its variable's limits is reported before anything is written, and the decks are still written (FR-09)", async () => {
-    const limited = await file("limited.opf.json", JSON.stringify({ name: "Limits", template: true, variables: { headline: { type: "text", maxLength: 12, maxLines: 1 }, agenda: { type: "list", maxItems: 2 } }, slides: [{ id: "cover", title: "{{headline}}" }, { id: "agenda", title: "Agenda", items: "var:agenda" }] }));
+    const limited = await file("limited.opf.json", JSON.stringify({ name: "Limits", template: true, variables: { headline: { type: "text", maxLength: 12, maxLines: 1 }, agenda: { type: "list", maxItems: 2 } }, slides: [{ id: "cover", title: "{{headline}}" }, { id: "agenda", title: "Agenda", list: "var:agenda" }] }));
     const data = await file("limited.json", JSON.stringify([{ headline: "Short", agenda: ["a"] }, { headline: "A headline that is far too long to fit one line", agenda: ["a", "b", "c"] }]));
     const result = run(["fill", limited, data, path.join(temp, "limited-{n}.opf.json")]);
     assert.equal(result.status, 0, result.stderr);

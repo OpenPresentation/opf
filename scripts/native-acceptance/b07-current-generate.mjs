@@ -73,8 +73,8 @@ export function readB07PackedProof({consumer,proof,expectedProofSha256,preparati
 export function assertB07Validation(source,current,original) {
   assert.equal(current.valid,true,source.id+': current authored schema refusal: '+JSON.stringify(current.findings));
   if(source.pin){
-    assert.equal(original.valid,source.pin.run===null,source.id+': preserve explicit historical-schema refusal; case10 is already current');
-    if(source.pin.run!==null)assert.ok(original.findings.some(finding=>finding.path===source.pin.projection||finding.path===source.pin.projection.replace(/\/lang$/u,'')),source.id+': refusal must identify the typed legacy run');
+    assert.equal(original.valid,false,source.id+': preserve explicit historical-schema refusal');
+    if(source.pin.run!==null)assert.ok(original.findings.some(finding=>finding.path===source.pin.projection||finding.path===source.pin.projection.replace(/\/lang$/u,'')||finding.path==='/slides/0/items'),source.id+': refusal must identify the typed legacy run');
   }
 }
 

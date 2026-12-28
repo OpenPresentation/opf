@@ -88,7 +88,7 @@ for (const {value} of records) {
   const kinds = JSON.stringify(topology).match(/"k":"([a-z]+)"/g)?.map(entry => entry.slice(5, -1)) ?? [];
   const fields = topology.form === 'root' ? (topology.fields ?? [topology]).map(field => field.field) : [];
   assert.ok(kinds.every(kind => known36.includes(kind)), `topology kinds ${kinds}`);
-  assert.ok(fields.every(field => ['text', 'items', 'bullets', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram'].includes(field)), `root fields ${fields}`);
+  assert.ok(fields.every(field => ['text', 'list', 'bullets', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram'].includes(field)), `root fields ${fields}`);
   assert.ok(!JSON.stringify(value).includes('"embed"') || value === undefined, 'no record a 0.36.0 importer validates carries an embed kind');
 }
 

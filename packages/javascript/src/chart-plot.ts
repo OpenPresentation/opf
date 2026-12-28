@@ -430,9 +430,18 @@ export function chartXyPlotInset(chart: unknown, resolved: ResolvedChartData, na
 }
 
 /**
+ * In a fixed inner plot PowerPoint gives every spoke label, on both sides, the room to the left of the plot less about 14 pt, and breaks a
+ * longer word in the middle (measured 2026-12-27: "Research" at 13.5 pt broke with 67.0 pt to the left and was whole with 67.7 pt).
+ */
+const RADAR_LABEL_INSET_PX = 14 * 96 / 72;
+/** A substitute font (an Arial-like face for Figtree) draws the same label up to 4% wider. */
+const RADAR_LABEL_SLACK = 1.04;
+
+/**
  * opf#1904: the square a radar's web is drawn in, as an inset from the chart box, laid out the way the preview lays it out (opf-render
  * charts.js, renderRadarChart): its center is the web's and its side the web's diameter. PowerPoint draws a radar in an inner plot area as a
- * circle around the area's center with half its shorter side as the radius, its spoke labels outside (measured 2026-12-24).
+ * circle around the area's center with half its shorter side as the radius, its spoke labels outside (measured 2026-12-24). The square is
+ * smaller than the preview's web where PowerPoint would otherwise break a spoke label.
  */
 export function chartRadarPlotInset(chart: unknown, resolved: ResolvedChartData, layer: ChartLayer | undefined, geometry: ChartPlotGeometry): ChartPlotInset | undefined {
   if (!record(chart) || !resolved.ok) return undefined;
@@ -451,8 +460,13 @@ export function chartRadarPlotInset(chart: unknown, resolved: ResolvedChartData,
   });
   const side = names.length > 1 && !legendManaged ? legendWidth(inner.width) + pad : 0;
   const area = {x: inner.x + pad, y: inner.y + pad, width: Math.max(1, inner.width - 2 * pad - side), height: Math.max(1, inner.height - 2 * pad)};
-  const radius = Math.min(area.width / 2 - labelWidth, area.height / 2 - lineHeight - (wraps ? fontPx * 1.22 : 0));
-  if (!(radius > 1)) return undefined;
+  const drawn = Math.min(area.width / 2 - labelWidth, area.height / 2 - lineHeight - (wraps ? fontPx * 1.22 : 0));
+  if (!(drawn > 1)) return undefined;
   const cx = area.x + area.width / 2 - box.x, cy = area.y + area.height / 2 - box.y;
+  // The widest text PowerPoint has to keep on one line: a label the preview draws on one line, else its longest word.
+  const longest = Math.max(0, ...labels.map(text => width(text) <= labelWidth + 0.01 ? width(text) : Math.max(0, ...text.split(BREAKABLE).filter(Boolean).map(width))));
+  const radius = Math.min(drawn, cx - longest * RADAR_LABEL_SLACK - RADAR_LABEL_INSET_PX);
+  // A web much smaller than the preview's is worse than the plot PowerPoint chooses itself.
+  if (!(radius >= drawn * 0.6)) return undefined;
   return {left: cx - radius, top: cy - radius, right: box.width - cx - radius, bottom: box.height - cy - radius};
 }

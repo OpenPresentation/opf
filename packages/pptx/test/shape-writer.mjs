@@ -14,16 +14,16 @@ const items = ['One', {text: 'Two', level: 1}, {text: 'Deeper', level: 2}, rich,
 const covered = {
   'rich text and links': deck({text: rich}),
   'plain text with blank lines': deck({text: 'One\n\nTwo\tthree  four\n'}),
-  'bullets with levels': deck({items}),
-  'numbered list': deck({items: ['One', 'Two'], numbering: 'arabic'}),
-  'cards': deck({layout: 'three-column', design: {card: {fill: 'accent1', radius: 4}}, items: [{text: 'A', description: 'a'}, {text: 'B', description: 'b'}, {text: 'C', description: 'c'}]}),
+  'bullets with levels': deck({list: items}),
+  'numbered list': deck({list: ['One', 'Two'], numbering: 'numbers'}),
+  'cards': deck({layout: 'three-column', design: {card: {fill: 'accent1', radius: 4}}, list: [{text: 'A', description: 'a'}, {text: 'B', description: 'b'}, {text: 'C', description: 'c'}]}),
   'quote': deck({quote: {text: 'Said "so" & <so>', attribution: 'Someone'}}),
   'code': deck({code: {language: 'js', source: 'const a = "<b>";\n\n  return a && 1;'}}),
   'metric': deck({metric: {label: 'Sales', value: '5%', delta: '+2'}}),
   'timeline': deck({timeline: [{when: 'Q1', what: 'Plan'}, {when: 'Q2', what: 'Build'}, {when: 'Q3', what: 'Ship'}]}),
   'links to slides': {name: 'Links', slides: [{id: 'one', title: 'One', text: [{text: 'Go', link: 'slide:two'}]}, {id: 'two', title: 'Two', text: [{text: 'back', link: 'slide:one'}]}]},
   'right to left': deck({text: rich}, {language: 'ar'}),
-  'dark variant': deck({items}, {design: {variant: 'dark1'}}),
+  'dark variant': deck({list: items}, {design: {variant: 'dark1'}}),
 };
 
 for (const [name, presentation] of Object.entries(covered)) assert.deepEqual(await compareWriters(presentation), [], `${name}: the file is PptxGenJS's, byte for byte`);

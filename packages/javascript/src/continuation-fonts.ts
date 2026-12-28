@@ -12,7 +12,7 @@ export function continuationFonts(composed: SlideComposition, options: ComposeSl
   const scale = Math.min(composed.width,composed.height)/720, samples = new Map<string,ContinuationFont>();
   for (const item of composed.items) {
     if (['title','subtitle','tag'].includes(item.field) || item.eyebrow) continue;
-    const kind = item.field === 'items' || item.field === 'bullets' ? 'list' : item.field;
+    const kind = item.field === 'list' || item.field === 'bullets' ? 'list' : item.field;
     const constraints = JSON.stringify([item.composition.minFontSizePx??16,item.composition.maxFontSizePx??null]);
     const add = (size: number, part: string, role: string, style: any, run: any = {}, automatic = true) => {
       if (!Number.isFinite(size) || size <= 0) return;

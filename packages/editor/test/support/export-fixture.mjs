@@ -13,7 +13,7 @@ export const deck = {
   name: 'Fixture deck',
   slides: [
     { id: 'one', title: 'Revenue grew in every region', text: 'The enterprise segment led the quarter.' },
-    { id: 'two', title: 'Next steps', items: ['Hire two engineers', 'Ship the beta'] },
+    { id: 'two', title: 'Next steps', list: ['Hire two engineers', 'Ship the beta'] },
   ],
 };
 

@@ -18,7 +18,7 @@ const sameBox = (shape, box, label) => {
 const hairline = {position: 'below', length: 'full', width: 1};
 const deck = {design: {theme: 'studio', title: {rule: hairline}}, slides: [
   {layout: 'cover', title: 'Annual review', subtitle: 'What we shipped this year'},
-  {title: 'Revenue grew in every region', subtitle: 'Fiscal year 2026', items: ['North up twelve percent', 'South up nine percent']},
+  {title: 'Revenue grew in every region', subtitle: 'Fiscal year 2026', list: ['North up twelve percent', 'South up nine percent']},
   {layout: 'section', title: 'Part two', design: {title: {rule: 'none'}}},
 ]};
 const geometry = resolvePresentation(deck).slides.map(slide => slide.geometry);
@@ -41,7 +41,7 @@ const titleColor = (bytes, index) => {
   const title = /<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="(?:ctrTitle|title)"[\s\S]*?<\/p:sp>/.exec(xml)?.[0] ?? '';
   return /<a:rPr[^>]*>\s*<a:solidFill>\s*<a:(srgbClr|schemeClr) val="([^"]+)"/.exec(title)?.slice(1).join(':');
 };
-const slides = [{layout: 'section', title: 'Part two'}, {layout: 'cover', title: 'Annual review'}, {title: 'Revenue', items: ['North']}];
+const slides = [{layout: 'section', title: 'Part two'}, {layout: 'cover', title: 'Annual review'}, {title: 'Revenue', list: ['North']}];
 const plain = await toPptx({design: {theme: 'studio'}, slides}), primary = await toPptx({design: {theme: 'studio', title: {color: 'primary'}}, slides});
 assert.equal(titleColor(primary, 0), titleColor(plain, 0), 'the section title keeps the color of its ground');
 assert.equal(titleColor(primary, 1), titleColor(plain, 1), 'the cover title keeps the color of its ground');

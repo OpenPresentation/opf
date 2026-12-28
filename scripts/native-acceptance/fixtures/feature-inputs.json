@@ -42,7 +42,7 @@
     "originalDocumentSHA256": "5a33cc4061415ffcc42cf68bf610e2c030f4ee2abec4cb2460ff65c97ec807d9",
     "cacheSHA256": "8eecfe7c084ec4e855753a0a2b34f360fcf4e8103c9b767cbe6c536f006b3be0",
     "fontOverlay": "explicit Roboto for permissive native measurement; authored slides/catalogs unchanged",
-    "candidateSHA256": "14cb26c375d8828f2106275e7049650fb8e71ff19ef0eeeece8a9c0261788c66"
+    "candidateSHA256": "1d628debfe40acbf766675b086e16107ceeaa3ca868780509c04a7046df9d326"
   },
   "feature-table": {
     "origin": "qualified exact gallery-site example",

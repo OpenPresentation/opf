@@ -61,7 +61,7 @@ function setsRunSize(value: unknown, depth = 0): boolean {
 // ------------------------------------------------------------------ text-shrunk
 
 /** The type role's starting size in reference pixels (WI-4): what composition asks for before it fits the text down. */
-const ROLE_SIZE: Readonly<Record<string, number>> = { text: PROSE_NOMINAL_SIZE, items: LIST_NOMINAL_SIZE, bullets: LIST_NOMINAL_SIZE, table: TABLE_NOMINAL_SIZE, quote: QUOTE_NOMINAL_SIZE, code: CODE_NOMINAL_SIZE };
+const ROLE_SIZE: Readonly<Record<string, number>> = { text: PROSE_NOMINAL_SIZE, list: LIST_NOMINAL_SIZE, bullets: LIST_NOMINAL_SIZE, table: TABLE_NOMINAL_SIZE, quote: QUOTE_NOMINAL_SIZE, code: CODE_NOMINAL_SIZE };
 
 /** The fitted body size of an item, or undefined when it has none, overflows (opf/text-overflow reports that) or the layout cannot be read. */
 function fittedSize(item: ComposedItem, slide: RuleSlide, document: Rec): number | undefined {
@@ -122,7 +122,7 @@ const textShrunk: ValidationRule = {
 			context.report(textShrunkRule, {
 				path: pointerOfDotted(worst.item.path),
 				slide,
-				message: `The ${worst.item.field === 'items' || worst.item.field === 'bullets' ? 'list' : worst.item.field} is fitted at ${sizePx} px, ${Math.round(worst.ratio * 100)}% of its ${worst.role} px starting size (reference slide); the slide is likely too dense.${others}`,
+				message: `The ${worst.item.field === 'list' || worst.item.field === 'bullets' ? 'list' : worst.item.field} is fitted at ${sizePx} px, ${Math.round(worst.ratio * 100)}% of its ${worst.role} px starting size (reference slide); the slide is likely too dense.${others}`,
 				help: 'Split the slide (opf paginate), move detail to the speaker notes, or shorten the text so it can be drawn nearer its role size.',
 				measured: { sizePx, rolePx: worst.role, ratio: round(worst.ratio, 2), minimumRatio: SHRUNK_RATIO, blocks: count },
 			});
@@ -204,7 +204,7 @@ const centeredBody: ValidationRule = {
 			let worst: { item: ComposedItem; lines: number; characters: number } | undefined;
 			let count = 0;
 			for (const item of body) {
-				if (item.alignment !== 'center' || !['text', 'items', 'bullets'].includes(item.field) || !item.text) continue;
+				if (item.alignment !== 'center' || !['text', 'list', 'bullets'].includes(item.field) || !item.text) continue;
 				const lines = item.text.lines.length, characters = itemText(item).trim().length;
 				// A short note wraps in a narrow cell without being running text.
 				if (characters <= CENTERED_NOTE_CHARACTERS) continue;
@@ -317,7 +317,7 @@ const tightSpacing: ValidationRule = {
 // ------------------------------------------------------------------ layout-monotony
 
 /** A slide with body content: anything besides the title, subtitle and tag. */
-const hasBody = (slide: RuleSlide): boolean => slide.payloads.some((payload) => ['text', 'items', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'blocks'].some((field) => {
+const hasBody = (slide: RuleSlide): boolean => slide.payloads.some((payload) => ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'blocks'].some((field) => {
 	const value = payload.node[field];
 	return value !== undefined && value !== null && !(Array.isArray(value) && value.length === 0) && !(typeof value === 'string' && value.trim() === '');
 }));

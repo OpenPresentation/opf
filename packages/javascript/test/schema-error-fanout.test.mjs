@@ -31,11 +31,11 @@ describe("a wrong object is one finding", () => {
 			{ label: "Churn", value: "3.1%", delta: "-0.4pt" },
 			{ label: "NPS", value: 61 },
 		];
-		const document = deck({ items });
+		const document = deck({ list: items });
 		const errors = schemaErrors(document);
 		assert.equal(errors.length, 1);
 		const [error] = errors;
-		assert.equal(error.path, "/slides/0/blocks/0/items/0");
+		assert.equal(error.path, "/slides/0/blocks/0/list/0");
 		assert.equal(error.message, 'none of the forms accepted here has "label", "value" or "delta" (those are fields of "metric"); the same at indexes 1 and 2 of this list');
 		assert.deepEqual(error.validation.params.belongsTo, ["metric"]);
 		assert.match(error.help, /"metric"/);
@@ -47,14 +47,14 @@ describe("a wrong object is one finding", () => {
 	test("a partial match still names the one wrong property", () => {
 		const column = schemaErrors(deck({ table: { columns: [{ name: "region", label: "Region" }, "B"], rows: [["a", "b"]] } }));
 		assert.deepEqual(column.map((error) => [error.path, error.message]), [["/slides/0/blocks/0/table/columns/0/label", "must NOT have additional properties"]]);
-		const item = schemaErrors(deck({ items: [{ text: "x", label: "y" }] }));
-		assert.deepEqual(item.map((error) => [error.path, error.message]), [["/slides/0/blocks/0/items/0/label", "must NOT have additional properties"]]);
+		const item = schemaErrors(deck({ list: [{ text: "x", label: "y" }] }));
+		assert.deepEqual(item.map((error) => [error.path, error.message]), [["/slides/0/blocks/0/list/0/label", "must NOT have additional properties"]]);
 		assert.equal(item[0].suggestions, undefined, "`label` is not a respelling of `level`");
 	});
 
 	test("a respelled field is not a foreign object: the typo keeps its did-you-mean", () => {
-		const errors = schemaErrors(deck({ items: [{ Text: "x" }] }));
-		const typo = errors.find((error) => error.path === "/slides/0/blocks/0/items/0/Text");
+		const errors = schemaErrors(deck({ list: [{ Text: "x" }] }));
+		const typo = errors.find((error) => error.path === "/slides/0/blocks/0/list/0/Text");
 		assert.equal(typo?.suggestions?.[0]?.value, "text");
 	});
 

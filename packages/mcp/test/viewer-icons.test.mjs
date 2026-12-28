@@ -41,7 +41,7 @@ const iconFindings = (findings) => findings.filter((finding) => /^opf\/icon-/.te
 const deck = {
 	name: "Icons",
 	language: "en",
-	slides: [{ title: "Launch", items: [{ text: "Ship", icon: "lucide:rocket" }, { text: "Check", icon: "lucide:chek" }, { text: "Bolt", icon: "tabler:bolt" }, { text: "Odd", icon: "lucid:truck" }] }],
+	slides: [{ title: "Launch", list: [{ text: "Ship", icon: "lucide:rocket" }, { text: "Check", icon: "lucide:chek" }, { text: "Bolt", icon: "tabler:bolt" }, { text: "Odd", icon: "lucid:truck" }] }],
 };
 
 // First, before anything in this process loads a set: core keeps what it loaded per process, and the view's loader must be what loads it.
@@ -68,7 +68,7 @@ test("the view's checks report a deck's icons as the server's validate_deck does
 
 	// A later load of the same set asks for the new icons only, without the index; a large one goes in batches of ICON_BATCH.
 	calls.length = 0;
-	const many = { name: "Many", slides: [{ title: "All", items: (await read("lucide", [], true)).index.names.slice(0, 230).map((name) => ({ text: name, icon: `lucide:${name}` })) }] };
+	const many = { name: "Many", slides: [{ title: "All", list: (await read("lucide", [], true)).index.names.slice(0, 230).map((name) => ({ text: name, icon: `lucide:${name}` })) }] };
 	calls.length = 0;
 	await ensureIcons(many, { catalogs });
 	assert.ok(calls.length >= 2 && calls.every((call) => call.names.length <= ICON_BATCH && call.index === false), JSON.stringify(calls.map((call) => [call.names.length, call.index])));
@@ -83,7 +83,7 @@ test("a load the server cannot serve is settled: the slide draws without the ico
 		called += 1;
 		throw new Error("unreachable");
 	}, () => []);
-	const missing = { name: "Missing", slides: [{ title: "A", items: [{ text: "Anchor", icon: "lucide:zap" }] }] };
+	const missing = { name: "Missing", slides: [{ title: "A", list: [{ text: "Anchor", icon: "lucide:zap" }] }] };
 	await ensureIcons(missing, { catalogs: [gallery, none] });
 	assert.equal(called, 0, "a set the server does not offer is not asked for");
 	assert.deepEqual(iconFindings(validate(missing, { catalogs: [gallery, none] }).findings).map((finding) => finding.message), ["The icon lucide:zap could not be loaded: this server offers the viewer no icon sets."]);
@@ -95,7 +95,7 @@ test("a load the server cannot serve is settled: the slide draws without the ico
 		if (result.isError) throw new Error(`the server did not send icons (read_icons: ${result.content[0].text}).`);
 		return result.structuredContent;
 	}, () => undefined);
-	const bolt = { name: "Bolt", slides: [{ title: "A", items: [{ text: "Bolt", icon: "tabler:anchor" }] }] };
+	const bolt = { name: "Bolt", slides: [{ title: "A", list: [{ text: "Bolt", icon: "tabler:anchor" }] }] };
 	await ensureIcons(bolt, { catalogs: [gallery, unannounced] });
 	const [finding] = iconFindings(validate(bolt, { catalogs: [gallery, unannounced] }).findings);
 	assert.equal(finding.ruleId, "opf/icon-unknown");

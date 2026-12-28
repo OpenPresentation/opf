@@ -38,7 +38,7 @@ const DEFAULT_FACES = ["Figtree_400Regular.ttf", "Figtree_700Bold.ttf"];
 // A font scheme only the host's catalogs have: Lora, a vendored open family, under the host's own id. OPF 0.15: the host registers a
 // Catalog[]; the first is the host default, so the bare id resolves in it.
 const catalogs = [{ source: "pkg:host", fontSchemes: { "host-lora": { name: "Host Lora", major: "Lora", minor: "Lora" } } }];
-const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, slides: [{ title: "Quarterly review", items: ["Revenue grew in every region."] }] };
+const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, slides: [{ title: "Quarterly review", list: ["Revenue grew in every region."] }] };
 {
   const fonts = await newFonts();
   const gate = fontGate(fonts);
@@ -76,7 +76,7 @@ const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, sli
   served.length = 0;
   const fonts = await newFonts();
   const gate = fontGate(fonts);
-  const unknownLayout = { name: "Unknown layout", slides: [{ layout: "no-such-layout", title: "Quarterly review", items: ["Revenue grew in every region."] }] };
+  const unknownLayout = { name: "Unknown layout", slides: [{ layout: "no-such-layout", title: "Quarterly review", list: ["Revenue grew in every region."] }] };
   assert.deepEqual(names(gate.pending(unknownLayout)), DEFAULT_FACES);
   await gate.ensure(unknownLayout);
   assert.deepEqual(gate.pending(unknownLayout), []);
@@ -88,7 +88,7 @@ const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, sli
   served.length = 0;
   const fonts = await newFonts();
   const gate = fontGate(fonts);
-  const japanese = { name: "ja", language: "ja", slides: [{ layout: "host-bullets", title: "こんにちは", items: ["日本語"] }] };
+  const japanese = { name: "ja", language: "ja", slides: [{ layout: "host-bullets", title: "こんにちは", list: ["日本語"] }] };
   assert.ok(gate.pending(japanese).includes("@expo-google-fonts/noto-sans-jp"), "the script package is pending");
   await gate.ensure(japanese);
   assert.ok(served.some((file) => file.split("/")[1] === "noto-sans-jp"), "the Japanese faces are fetched");

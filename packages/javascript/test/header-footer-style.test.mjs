@@ -7,7 +7,7 @@ import { composeSlide, resolveDesignHints } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const zones = { start: { text: 'Harbor Survey' }, end: { text: '{{slide.number}}' } };
-const deck = (design = {}, slides = [{ title: 'Moorings', items: ['East pier'] }]) => ({ name: 'Footer style', language: 'en-US', design: { footer: { ...zones }, ...design }, slides });
+const deck = (design = {}, slides = [{ title: 'Moorings', list: ['East pier'] }]) => ({ name: 'Footer style', language: 'en-US', design: { footer: { ...zones }, ...design }, slides });
 const errors = (document) => validate(document).findings.filter((finding) => finding.severity === 'error').map((finding) => `${finding.ruleId} ${finding.path}`);
 const footerParts = (document, index = 0, options = {}) => composeSlide(document.slides[index], { presentation: document, slideIndex: index, ...options }).furniture.parts.filter((part) => part.kind === 'footer');
 
@@ -69,8 +69,8 @@ test('composition applies the fields to every zone, the slide number and the dat
 
 test('the cascade in composition: slide over layout record over deck over theme, field by field, and the zones stay whole', () => {
   const document = deck({ footer: { fontWeight: 600, color: 'primary', caps: 'all', ...zones } }, [
-    { title: 'Own', items: ['a'], design: { footer: { caps: 'none', center: { text: 'Local' } } } },
-    { title: 'Inherited', items: ['b'] },
+    { title: 'Own', list: ['a'], design: { footer: { caps: 'none', center: { text: 'Local' } } } },
+    { title: 'Inherited', list: ['b'] },
   ]);
   const themeDesign = { footer: { letterSpacing: 0.05, fontWeight: 300 } };
   const [own] = footerParts(document, 0, { themeDesign });
@@ -89,7 +89,7 @@ test('a size under the floor is drawn at the floor and warned; a lowered floor d
   const found = validate(small).findings.filter((finding) => finding.ruleId === 'opf/header-footer-size-raised');
   assert.deepEqual(found.map((finding) => [finding.severity, finding.path]), [['warning', '/design/footer/fontSize']]);
   assert.match(found[0].message, /footer's fontSize of 9 pt is under the readability floor of 16 px \(12 pt\)/);
-  const lowered = deck({ footer: { fontSize: 9, ...zones } }, [{ title: 'Small', items: ['a'], composition: { minFontSizePx: 12 } }]);
+  const lowered = deck({ footer: { fontSize: 9, ...zones } }, [{ title: 'Small', list: ['a'], composition: { minFontSizePx: 12 } }]);
   assert.deepEqual(footerParts(lowered).map((part) => part.fit.fontSize), [12, 12]);
   assert.deepEqual(validate(lowered).findings.filter((finding) => finding.ruleId === 'opf/header-footer-size-raised'), []);
   // A slide that draws no footer is not warned about.
@@ -103,7 +103,7 @@ test('letter spacing is dropped over a joining script, as a run\'s is', () => {
 });
 
 test('a deck that writes none of the fields composes its furniture as before', () => {
-  const plain = deck({}, [{ title: 'Plain', items: ['a'] }]);
+  const plain = deck({}, [{ title: 'Plain', list: ['a'] }]);
   const parts = footerParts(plain);
   for (const part of parts) {
     assert.equal(part.fit.fontSize, 16);
@@ -125,7 +125,7 @@ test("a theme's and a layout record's design.footer take 'none' or text fields, 
   assert.deepEqual(themeErrors({ fontWeight: 600, color: 'primary', caps: 'all' }), []);
   assert.deepEqual(themeErrors({ start: { text: 'Zone' } }), ['/catalogs/house/themes/footer-theme/design/footer/start']);
   const layout = (footer) => ({ name: 'Plain', direction: 'column', regions: [{ name: 'body' }], design: { footer } });
-  const withLayout = (footer) => ({ ...deck({}, [{ layout: 'house:plain', items: ['a'] }]), catalogs: { house: { source: 'pkg:@example/house', layouts: { plain: layout(footer) } } } });
+  const withLayout = (footer) => ({ ...deck({}, [{ layout: 'house:plain', list: ['a'] }]), catalogs: { house: { source: 'pkg:@example/house', layouts: { plain: layout(footer) } } } });
   const layoutErrors = (footer) => validate(withLayout(footer)).findings.filter((finding) => finding.severity === 'error' && /\/design\/footer/.test(finding.path)).map((finding) => finding.path);
   assert.deepEqual(layoutErrors('none'), []);
   assert.deepEqual(layoutErrors('hidden'), ['/catalogs/house/layouts/plain/design/footer']);
@@ -135,8 +135,8 @@ test("a theme's and a layout record's design.footer take 'none' or text fields, 
 
 test('a slide footer that names only text fields keeps the deck zones and restyles them; one that names a zone replaces them', () => {
   const document = deck({}, [
-    { title: 'Moorings', items: ['East pier'], design: { footer: { caps: 'all', fontWeight: 600 } } },
-    { title: 'Tides', items: ['Neap'], design: { footer: { start: { text: 'Appendix' } } } },
+    { title: 'Moorings', list: ['East pier'], design: { footer: { caps: 'all', fontWeight: 600 } } },
+    { title: 'Tides', list: ['Neap'], design: { footer: { start: { text: 'Appendix' } } } },
   ]);
   assert.deepEqual(errors(document), []);
   const styled = footerParts(document, 0).filter((part) => part.type === 'text').map((part) => part.text);

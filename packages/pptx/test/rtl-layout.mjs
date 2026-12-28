@@ -12,7 +12,7 @@ import {latinPhrases} from '../src/script-fonts.js';
 // "v2.0" and "PowerPoint 365" left to right. A left-to-right deck is written as before.
 const arabic = 'العنصر الأول مع رقم 2026';
 const deck = (language, extra = {}) => ({name: 'RTL layout', ...(language === undefined ? {} : {language}), ...extra, slides: [
-  {title: 'عنوان العرض', items: [arabic, 'English item', {text: 'العنصر الثاني: v2.0 و PowerPoint 365', level: 1}, 'آخر']},
+  {title: 'عنوان العرض', list: [arabic, 'English item', {text: 'العنصر الثاني: v2.0 و PowerPoint 365', level: 1}, 'آخر']},
   {title: 'مناطق', blocks: [{region: 'start',text: 'النص الأيسر'}, {region: 'end',text: 'النص الأيمن'}]},
   {title: 'جدول', table: {columns: ['المؤشر', 'القيمة', 'الحالة'], rows: [['الإيرادات', 'Customers', 'جيد']]}},
   {title: 'مخطط', chart: {type: 'column', data: {columns: ['شهر', 'قيمة'], rows: [['يناير', 12], ['فبراير', 15], ['مارس', 18]]}}},
@@ -82,7 +82,7 @@ const rtl = await read(deck('ar')), ltr = await read(deck('en'));
   const round = await fromPptx(rtl.bytes);
   const value = cell => typeof cell === 'string' ? cell : Array.isArray(cell) ? cell.map(value).join('') : value(cell?.value ?? cell?.text ?? '');
   assert.deepEqual(round.slides[2].table.columns.map(value), ['المؤشر', 'القيمة', 'الحالة'], 're-import keeps the column order');
-  assert.deepEqual(round.slides[2].table, deck('arabic').slides[2].table, 'unchanged RTL tables preserve authored style absence');
+  assert.deepEqual(round.slides[2].table, deck('numbers').slides[2].table, 'unchanged RTL tables preserve authored style absence');
   const native = await fromPptx(zipSync(nativeTableEntries(rtl.bytes)));
   const alignments = [...native.slides[2].table.columns, ...native.slides[2].table.rows[0]].map(cell => cell?.style?.align).filter(Boolean);
   assert.ok(alignments.length > 0 && alignments.every(align => align === 'start'), 're-import reads right alignment of rtl cells as the logical start');

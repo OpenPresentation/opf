@@ -110,12 +110,12 @@
         "English (US) preset. Defaults to Aptos for PowerPoint output and Roboto for Google Slides output. Use this entry as a baseline; override fontScheme on individual decks when brand fonts differ."
       ]
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search.",
+      "description": "Search words, for filtering and search.",
       "examples": [
         [
           "latin",

@@ -43,7 +43,7 @@ test('five schema-valid route fixtures preserve corpus text, explicit upright st
   assert.ok(route.controls.some(control=>control.id==='latin'));
   assert.ok(route.controls.some(control=>control.id==='neutrals'));
   assert.ok(route.controls.some(control=>control.id==='mixed'));
-  for(const slide of deck.slides)assert.equal(slide.items,undefined,'measurement rows must not acquire list fitting or bullets');
+  for(const slide of deck.slides)assert.equal(slide.list ?? slide.bullets,undefined,'measurement rows must not acquire list fitting or bullets');
   for(const [index,weight]of [400,700].entries())for(const item of rows(deck.slides[index])){
    assert.equal(item.fontFamily,route.requestedNativeFamily);assert.equal(item.bold,weight===700);assert.equal(item.italic,false);
   }

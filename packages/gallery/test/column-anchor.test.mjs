@@ -10,7 +10,7 @@ const bottomOf = (box) => box.y + box.height;
 const picture = { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIj48cmVjdCB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzdhYTdlNiIvPjwvc3ZnPg==', alt: 'A landscape' };
 const CASES = {
   'one short statement among fuller columns': [
-    { items: [{ text: 'Left column', description: 'Pinned to the first column.' }, { text: 'Second item', description: 'Stays inside the first column.' }] },
+    { list: [{ text: 'Left column', description: 'Pinned to the first column.' }, { text: 'Second item', description: 'Stays inside the first column.' }] },
     { text: 'Centered rich runs' },
     { bullets: ['Right bullets A', 'Right bullets B with a longer line to test wrapping inside the narrow band'] },
   ],

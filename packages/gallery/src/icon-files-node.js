@@ -4,7 +4,7 @@
 // of the package installed where it runs.
 import { GALLERY_ICON_SETS } from "./icon-set-ids.js";
 
-const ICON_FILE = /^[a-z][a-z0-9-]*(?:\.json|\.icons\.json|\.tags\.json|\/[a-z0-9][a-z0-9-]*\.json)$/;
+const ICON_FILE = /^[a-z][a-z0-9-]*(?:\.json|\.icons\.json|\.keywords\.json|\/[a-z0-9][a-z0-9-]*\.json)$/;
 const PACKAGE = "@openpresentation/gallery";
 
 /** This runtime reads the installed files (`installedIconSets()` registers them). */
@@ -55,7 +55,7 @@ async function iconRoot() {
 	);
 }
 
-/** Read `file` (a path under dist/icons/, such as `lucide/truck.json`) and resolve with its JSON value. */
+/** Read `file` (a path under dist/icons/, such as `lucide/part-0.json`) and resolve with its JSON value. */
 export async function readIcons(file) {
 	if (typeof file !== "string" || !ICON_FILE.test(file)) throw new Error(`${JSON.stringify(file)} is not an icon file.`);
 	const dir = await iconRoot();

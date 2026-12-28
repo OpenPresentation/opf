@@ -46,7 +46,7 @@ for (const id of WAVE_1) {
   });
 
   test(`a deck naming theme ${id} by id resolves with the gallery registered`, () => {
-    const deck = { name: "t", design: { theme: id }, slides: [{ layout: "list", title: "A", blocks: [{ items: ["x", "y"] }] }] };
+    const deck = { name: "t", design: { theme: id }, slides: [{ layout: "list", title: "A", blocks: [{ list: ["x", "y"] }] }] };
     for (const variant of themes.get(id).variants) deck.slides.push({ layout: "statement", title: variant.name, design: { variant: variant.variant } });
     const report = validate(deck, { only: ["format", "references"], catalogs: [gallery] });
     assert.deepEqual(report.findings.filter((finding) => finding.severity === "error" || finding.ruleId === "opf/unresolved-reference"), []);

@@ -7,7 +7,7 @@ const deck = {
   name: 'Minimal OPF Deck',
   slides: [
     { title: 'OWAA Rocks!' },
-    { title: 'What This Shows', items: ['A title slide', 'A simple list slide', 'A closing slide'] },
+    { title: 'What This Shows', list: ['A title slide', 'A simple list slide', 'A closing slide'] },
     { title: 'Next Steps', text: 'Use this as a small valid OPF starting point.' },
   ],
 };
@@ -18,7 +18,7 @@ const source = `{
     { "title": "OWAA Rocks!" },
     {
       "title": "What This Shows",
-      "items": ["A title slide", "A simple list slide", "A closing slide"]
+      "list": ["A title slide", "A simple list slide", "A closing slide"]
     },
     { "title": "Next Steps", "text": "Use this as a small valid OPF starting point." }
   ]
@@ -35,7 +35,7 @@ function workerOption(mode) {
 }
 // The default catalog is registered, so the pane offers layouts and tones as you type and in the field menu.
 const editor = createEditorSession(query.get('deck') === 'broken'
-  ? { name: 'Broken deck', slides: [{ title: 42 }, { title: 'Agenda', items: 'One string, not an array' }] }
+  ? { name: 'Broken deck', slides: [{ title: 42 }, { title: 'Agenda', list: 'One string, not an array' }] }
   : deck, { catalogs: [defaultCatalog] });
 const log = [];
 const errors = [];

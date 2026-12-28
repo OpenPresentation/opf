@@ -12,9 +12,9 @@ const findings = (result) => result.diagnostics.filter((entry) => ['text-overflo
 for (const direction of ['ltr', 'rtl']) {
   test(`PR1 (${direction}): three sentence-length steps are a row of badged columns in the middle of the body`, () => {
     const items = ['Establish a baseline of completion', 'Run the pilot with two teams', 'Decide what to scale next'];
-    const result = compose({ layout: 'process', title: 'Three steps from evidence to decision', blocks: [{ region: 'body', items }] }, direction);
+    const result = compose({ layout: 'process', title: 'Three steps from evidence to decision', blocks: [{ region: 'body', list: items }] }, direction);
     assert.deepEqual(findings(result), []);
-    const list = result.items.find((item) => item.field === 'items'), [steps] = result.steps;
+    const list = result.items.find((item) => item.field === 'list'), [steps] = result.steps;
     assert.equal(steps.form, 'row');
     assert.equal(steps.badges.length, 3);
     assert.ok(steps.connector, 'joined by the connector');
@@ -35,6 +35,6 @@ for (const direction of ['ltr', 'rtl']) {
 
 test('PR1: a list too long for columns keeps its badges down the side', () => {
   const items = ['Establish a baseline of completion and time', 'Run the pilot with two teams', 'Review the results each week', 'Decide what to scale', 'Agree the owner'];
-  const result = compose({ layout: 'process', title: 'Five steps', blocks: [{ region: 'body', items }] });
+  const result = compose({ layout: 'process', title: 'Five steps', blocks: [{ region: 'body', list: items }] });
   assert.equal(result.steps[0].form, 'column');
 });

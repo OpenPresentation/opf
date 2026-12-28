@@ -271,7 +271,7 @@ function locate(tokens: readonly string[], document: unknown, readOnlyOrReplace:
   if (shape === "other" && node) {
     const name = tokens[i];
     let list: unknown, at = i + 1;
-    if (name === "items" || name === "bullets") list = node[name];
+    if (name === "list" || name === "bullets") list = node[name];
     else if (name === "table" && tokens[i + 1] === "rows" && isRecord(node.table)) { list = node.table.rows; at = i + 2; }
     else if (name === "timeline") {
       const timeline = node.timeline;

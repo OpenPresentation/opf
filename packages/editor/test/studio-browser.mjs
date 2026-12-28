@@ -659,7 +659,7 @@ try {
     assert.deepEqual(await answers(), original);
     assert.equal(await calls(), before, 'one version: the answers are worked out once, not once per kind or per ask');
     // An edit that changes the answers: the block becomes a list.
-    await ev(() => window.ed.session.applyPatch([{ op: 'replace', path: '/slides/0/blocks/0', value: { id: 'first', items: ['First point', 'Second point'] } }]));
+    await ev(() => window.ed.session.applyPatch([{ op: 'replace', path: '/slides/0/blocks/0', value: { id: 'first', list: ['First point', 'Second point'] } }]));
     await settle();
     if ((await keys())[0] !== '/slides/@two/blocks/@first') await clickAt(await center('/slides/@two/blocks/@first'));
     const edited = await answers();

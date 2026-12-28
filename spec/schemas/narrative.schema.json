@@ -61,12 +61,12 @@
         }
       }
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search, e.g. ['business', 'pitch', 'internal']."
+      "description": "Search words, for filtering and search, e.g. ['business', 'pitch', 'internal']."
     },
     "preview": {
       "type": "object",

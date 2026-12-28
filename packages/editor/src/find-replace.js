@@ -72,7 +72,7 @@ function payloadFields(fields, state, base, payload, prefix = "") {
   if (!isObject(payload)) return;
   const at = (...rest) => [...base, ...rest];
   textField(fields, state, at("text"), payload.text, `${prefix}Text`);
-  itemFields(fields, state, at("items"), payload.items, `${prefix}List item`);
+  itemFields(fields, state, at("list"), payload.list, `${prefix}List item`);
   itemFields(fields, state, at("bullets"), payload.bullets, `${prefix}Bullet`);
   if (typeof payload.code === "string") field(fields, state, at("code"), payload.code, `${prefix}Code`, "code");
   else if (isObject(payload.code)) field(fields, state, at("code", "source"), payload.code.source, `${prefix}Code`, "code");

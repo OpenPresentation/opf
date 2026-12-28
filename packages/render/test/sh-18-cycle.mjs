@@ -9,7 +9,7 @@ const catalogs = [gallery];
 // A tint is the plain mix with white, so a dark saturated color does not turn neon.
 const mixedWithWhite = (hex, share) => `#${[1, 3, 5].map(at => Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - share) + 255 * share).toString(16).padStart(2, '0')).join('')}`;
 const deck = {design: {colorScheme: {id: 'test', dark1: '#111111', light1: '#FFFFFF', dark2: '#333333', light2: '#EEEEEE', accent1: '#1F6FB2', accent2: '#C0504D', accent3: '#9BBB59', accent4: '#8064A2', accent5: '#4BACC6', accent6: '#F79646', hyperlink: '#0563C1', followedHyperlink: '#954F72'}},
-  slides: [{layout: 'cycle', title: 'The loop', items: ['Plan', 'Build', 'Ship', 'Learn']}, {layout: 'cycle', title: 'The loop', items: ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap']}]};
+  slides: [{layout: 'cycle', title: 'The loop', list: ['Plan', 'Build', 'Ship', 'Learn']}, {layout: 'cycle', title: 'The loop', list: ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap']}]};
 const resolved = resolvePresentation(deck, {catalogs});
 const primary = resolved.slides[0].design.colors.primary, background = resolved.slides[0].design.roles.background;
 const arrow = mixedWithWhite(primary, 0.4);
@@ -17,7 +17,7 @@ const arrow = mixedWithWhite(primary, 0.4);
 {
   const svg = toSvg(deck, 1, {catalogs, trace: true});
   assert.match(svg, /data-opf-arrangement="cycle" data-opf-arrangement-design="smartart"/);
-  const circles = [...svg.matchAll(/<ellipse [^>]*data-opf-arrangement-path="slides\.0\.items\.(\d)"[^>]*>/g)];
+  const circles = [...svg.matchAll(/<ellipse [^>]*data-opf-arrangement-path="slides\.0\.list\.(\d)"[^>]*>/g)];
   assert.deepEqual(circles.map(match => match[1]), ['0', '1', '2', '3']);
   for (const [circle] of circles) {
     assert.match(circle, new RegExp(`fill="${primary}"`, 'i'));
@@ -40,7 +40,7 @@ const arrow = mixedWithWhite(primary, 0.4);
   // Longer entries: OPF's own cycle, rounded rectangles (and their arrows) filling the region.
   const svg = toSvg(deck, 2, {catalogs, trace: true});
   assert.match(svg, /data-opf-arrangement="cycle" data-opf-arrangement-design="opf"/);
-  const nodes = [...svg.matchAll(/<rect [^>]*data-opf-arrangement-path="slides\.1\.items\.\d"[^>]*>/g)].map(match => match[0]);
+  const nodes = [...svg.matchAll(/<rect [^>]*data-opf-arrangement-path="slides\.1\.list\.\d"[^>]*>/g)].map(match => match[0]);
   assert.equal(nodes.length, 5);
   for (const rect of nodes) assert.match(rect, / rx="[^"]+"/);
   assert.equal([...svg.matchAll(new RegExp(`<path [^>]*fill="${arrow}"`, 'gi'))].length, 5, 'an arrow after every node');

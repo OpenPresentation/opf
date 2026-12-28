@@ -44,15 +44,15 @@ for (const [language, text] of Object.entries(WORDS)) {
   });
 
   test(`LH-69 (${direction}): one placed short text over a list is one tile across its region`, () => {
-    const result = composeSlide({ title: text.title, blocks: [{ region: 'top', text: text.focus }, { region: 'middle+bottom', items: text.steps }] }, { direction });
+    const result = composeSlide({ title: text.title, blocks: [{ region: 'top', text: text.focus }, { region: 'middle+bottom', list: text.steps }] }, { direction });
     const grid = tiles(result);
     assert.ok(grid, 'the lone short text draws as a tile');
     assert.equal(grid.chips.length, 1);
-    const head = texts(result)[0], list = field(result, 'items');
+    const head = texts(result)[0], list = field(result, 'list');
     assert.ok(inside(head.box, grid.chips[0].box));
     assert.ok(grid.chips[0].box.y + grid.chips[0].box.height <= list.box.y + 0.5, 'the tile stays in its region, above the list');
-    const plain = composeSlide({ title: text.title, blocks: [{ region: 'top', text: `${text.focus}.` }, { region: 'middle+bottom', items: text.steps }] }, { direction });
-    assert.ok(list.text.fontSize >= field(plain, 'items').text.fontSize - 1e-6, 'the list is never smaller');
+    const plain = composeSlide({ title: text.title, blocks: [{ region: 'top', text: `${text.focus}.` }, { region: 'middle+bottom', list: text.steps }] }, { direction });
+    assert.ok(list.text.fontSize >= field(plain, 'list').text.fontSize - 1e-6, 'the list is never smaller');
     assert.ok(list.text.fontSize > head.text.fontSize, 'the sibling list grows past the fixed tile-label size');
   });
 

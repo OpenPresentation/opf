@@ -124,7 +124,7 @@
         "metrics": {
           "name": "Metrics",
           "summary": "One to six headline numbers, with an optional note.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -165,7 +165,7 @@
         "numbers": {
           "name": "Numbers",
           "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -199,7 +199,7 @@
         "metrics-beside": {
           "name": "Metrics beside",
           "summary": "A heading and one line in a start column, with two to four numbers beside it.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -235,7 +235,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -315,7 +315,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -340,7 +340,7 @@
           "light2": "#ECE6DA",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -360,7 +360,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",

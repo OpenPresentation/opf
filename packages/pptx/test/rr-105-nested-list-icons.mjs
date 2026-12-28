@@ -10,7 +10,7 @@ import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const deck = () => ({
   language: 'en-US', design: {background: 'light1'}, icons: {mark: MARK},
-  slides: [{title: 'Icons', items: [{text: 'Alpha', icon: 'mark'}, {text: 'Beta', level: 1, icon: 'mark'}, {text: 'Gamma', level: 1}, {text: 'Delta', icon: 'mark'}]}],
+  slides: [{title: 'Icons', list: [{text: 'Alpha', icon: 'mark'}, {text: 'Beta', level: 1, icon: 'mark'}, {text: 'Gamma', level: 1}, {text: 'Delta', icon: 'mark'}]}],
 });
 const EMU = 9525;
 
@@ -29,14 +29,14 @@ test('the chips of the first-level entries are native ellipses at core\'s geomet
   }
   // Two nested paragraphs with the level-1 dash as their native bullet.
   assert.equal((xml.match(/<a:buChar char="&#x2013;"\/>/g) ?? []).length, 2);
-  assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'icon-dropped').map(diagnostic => diagnostic.path), ['slides.0.items.1.icon']);
+  assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'icon-dropped').map(diagnostic => diagnostic.path), ['slides.0.list.1.icon']);
 });
 
 test('the nested icon list comes back from the import with all its icons', async () => {
   const source = deck();
   const imported = await fromPptx(await toPptx(source));
   // opf#1307: the nested entry's icon, which the export does not draw (icon-dropped), comes back from the slide's record.
-  assert.deepEqual(imported.slides[0].items, source.slides[0].items);
+  assert.deepEqual(imported.slides[0].list, source.slides[0].list);
   assert.deepEqual(imported.icons, source.icons);
 });
 

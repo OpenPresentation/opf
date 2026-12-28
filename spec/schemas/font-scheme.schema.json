@@ -178,12 +178,12 @@
         "Aptos is the default Microsoft 365 sans-serif. The major (display) cut adds optical weight for headings, and the minor (text) cut keeps body copy readable at smaller sizes."
       ]
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search.",
+      "description": "Search words, for filtering and search.",
       "examples": [
         [
           "latin",

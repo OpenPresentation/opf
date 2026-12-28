@@ -68,7 +68,7 @@ const furnitureSources = svg => [...svg.matchAll(/<g\b[^>]*data-opf-furniture-fi
   const deck = { organization: organization(wide), slides: [
     { title: 'Part one', layout: 'section-divider' },
     { title: 'Content', text: 'Body copy.' },
-    { title: 'Items', items: ['One', 'Two'] },
+    { title: 'Items', list: ['One', 'Two'] },
   ] };
   const slides = resolvePresentation(deck).slides;
   assert.ok(slides[0].geometry.logo, 'section divider logo');
@@ -196,9 +196,9 @@ const furnitureSources = svg => [...svg.matchAll(/<g\b[^>]*data-opf-furniture-fi
 {
   const icon = await png(20, 160, 20, 48, 48);
   const entries = ['Alpha', 'Beta', 'Gamma'];
-  const deck = { organization: organization({ full: wide, icon }), design: { list: { bullet: 'image' } }, slides: [{ title: 'Items', items: entries }] };
+  const deck = { organization: organization({ full: wide, icon }), design: { list: { bullet: 'image' } }, slides: [{ title: 'Items', list: entries }] };
   const geometry = resolvePresentation(deck).slides[0].geometry;
-  const list = geometry.items.find(item => item.field === 'items');
+  const list = geometry.items.find(item => item.field === 'list');
   assert.ok(list.bulletImage, 'core attaches the picture bullet');
   const svg = toSvg(deck, 1, { trace: true });
   const markers = images(svg).filter(image => attr(image, 'aria-hidden') === 'true');
@@ -217,11 +217,11 @@ const furnitureSources = svg => [...svg.matchAll(/<g\b[^>]*data-opf-furniture-fi
   });
   assert.ok(!/aria-hidden="true"[^>]*>•/.test(svg) && !svg.includes('>•<'), 'no glyph markers');
   // Character bullets stay the default.
-  const plain = toSvg({ organization: organization({ full: wide, icon }), slides: [{ title: 'Items', items: entries }] }, 1, { trace: true });
+  const plain = toSvg({ organization: organization({ full: wide, icon }), slides: [{ title: 'Items', list: entries }] }, 1, { trace: true });
   assert.equal(images(plain).length, 0);
   assert.equal((plain.match(/>•</g) ?? []).length, entries.length);
   // An icon that cannot be drawn keeps the glyphs and reports unresolved-asset once.
-  const unresolved = { organization: organization({ icon: 'https://example.invalid/logo.png' }), design: { list: { bullet: 'image' } }, slides: [{ title: 'Items', items: entries }] };
+  const unresolved = { organization: organization({ icon: 'https://example.invalid/logo.png' }), design: { list: { bullet: 'image' } }, slides: [{ title: 'Items', list: entries }] };
   const diagnostics = [];
   const fallback = toSvg(unresolved, 1, { trace: true, onDiagnostic: diagnostic => diagnostics.push(diagnostic) });
   assert.equal(images(fallback).length, 0);

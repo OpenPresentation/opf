@@ -72,7 +72,7 @@ const served = [gallery, galleryIconSets(fetchIcons("/opf-icons/"))]; // a brows
 // A server that bundles a set: galleryIconSets({ lucide }), with lucide imported from "@openpresentation/gallery/icons/lucide.icons.json".
 ```
 
-A bundled Node server deployed with its `node_modules` needs nothing: the files are found as the installed package. A host may serve all of `dist/icons/` or only its six set-level `*.json` files (a set is then read whole, once). An icon that cannot be read is an `opf/icon-unknown` finding that says why, and the slide draws without it.
+A bundled Node server deployed with its `node_modules` needs nothing: the files are found as the installed package. A host may serve all of `dist/icons/` or only its 24 set-level `*.json` files (a set is then read whole, once). An icon that cannot be read is an `opf/icon-unknown` finding that says why, and the slide draws without it.
 
 The licenses are in `THIRD-PARTY-NOTICES.md`. See [icons](https://github.com/OpenPresentation/opf/blob/main/docs/icons.md).
 
@@ -212,7 +212,7 @@ value to `design.variant`. There is no separate dark theme: the `dark` theme of 
 ## Contributing a layout
 
 1. Write the record in `catalog/layouts/<id>.json` (`$schema` `https://openpresentation.org/schema/opf-layout/v2`,
-   `id`, `name`, `summary`, `tags` with its group, `direction`, `regions` and any `design`; see [The record](#the-record)) and add its
+   `id`, `name`, `summary`, `keywords` with its group, `direction`, `regions` and any `design`; see [The record](#the-record)) and add its
    entry (`id`, `name`, `summary`, `group`, `file`) to `catalog/layouts/index.json` in picker order. A new layout gets a
    new id; an existing id never changes meaning.
 2. `pnpm rehash` (the index and manifest hashes), write the layout's sample slide in `scripts/editorial-previews.mjs`, then `pnpm previews` (its two SVG previews).

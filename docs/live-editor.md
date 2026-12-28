@@ -181,7 +181,7 @@ A custom registry can mix inline OPF and relative document URLs:
 ```json
 {
   "name": "Team slides",
-  "items": [
+  "list": [
     { "id": "intro", "name": "Introduction", "category": "Team", "opf": { "slides": [{ "title": "Hello" }] } },
     { "id": "metrics", "name": "Metrics", "opfUrl": "./metrics.opf.json" }
   ]

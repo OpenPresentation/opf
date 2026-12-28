@@ -11,10 +11,10 @@ import {defaultCatalog, fromPptx, toPptx} from './helpers/default-catalog.mjs';
 const options = {seed: 991, timestamp: '2026-11-02T00:00:00Z', zipDate: '2026-11-02T00:00:00Z'};
 // OPF 0.35: 0.34's agenda-split is the agenda with its title beside it (design.title.position start).
 const agenda = (count, extra = {}) => ({layout: 'agenda', design: {title: { position: 'start' }}, title: 'Six workstreams to align before the next budget cycle', ...extra,
-  blocks: Array.from({length: count}, (_, index) => ({items: Array.from({length: 6}, (_, item) => `Workstream ${index + 1}, step ${item + 1}: agree the owner, the reporting cadence and the first readout`)}))});
+  blocks: Array.from({length: count}, (_, index) => ({list: Array.from({length: 6}, (_, item) => `Workstream ${index + 1}, step ${item + 1}: agree the owner, the reporting cadence and the first readout`)}))});
 // LH-186: slide 2's five entries are short enough to fit its numbered region near the list's role size, so the slide keeps its layout
 // and its step badges (long entries set two steps under the role size move to the automatic grid before they shrink).
-const deck = {slides: [agenda(3, {id: 'recomposed'}), {...agenda(1, {id: 'layout'}), blocks: [{items: Array.from({length: 5}, (_, item) => `Workstream ${item + 1}: agree the owner and the reporting cadence`)}]}]};
+const deck = {slides: [agenda(3, {id: 'recomposed'}), {...agenda(1, {id: 'layout'}), blocks: [{list: Array.from({length: 5}, (_, item) => `Workstream ${item + 1}: agree the owner and the reporting cadence`)}]}]};
 assert.ok(composeSlide(deck.slides[0], {layout: defaultCatalog.layouts.agenda}).recomposed, 'slide 1 is recomposed at the floor');
 assert.equal(composeSlide(deck.slides[1], {layout: defaultCatalog.layouts.agenda}).recomposed, undefined, 'slide 2 keeps its layout');
 
@@ -35,7 +35,7 @@ const layoutOf = (entries, slide) => {
   const {bytes, entries, diagnostics} = await exported({bodyText: 'native'});
   // LH-07: slide 2's agenda list (on its layout) is drawn beside step badges at core's measured lines, so it keeps measured shapes; every
   // list of the recomposed slide, which has no sequence region, keeps a native body.
-  assert.deepEqual(diagnostics.filter(item => item.code === 'native-body-fallback').map(item => `${item.path} ${item.reason}`), ['slides.1.blocks.0.items step-badges']);
+  assert.deepEqual(diagnostics.filter(item => item.code === 'native-body-fallback').map(item => `${item.path} ${item.reason}`), ['slides.1.blocks.0.list step-badges']);
   const slide = strFromU8(entries['ppt/slides/slide1.xml']);
   const bodies = [...slide.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => shape.includes('name="OPF native body '));
   assert.equal(bodies.length, 3, 'one native body per list');
@@ -68,7 +68,7 @@ const layoutOf = (entries, slide) => {
   assert.ok(back.slides[0].blocks.every(block => block.region === undefined));
   // Native paragraphs come back as styled runs (as every native body does); their text is the source's.
   const plain = value => typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? run : run.text).join('');
-  assert.deepEqual(back.slides[0].blocks.map(block => block.items.map(plain)), deck.slides[0].blocks.map(block => block.items));
+  assert.deepEqual(back.slides[0].blocks.map(block => block.list.map(plain)), deck.slides[0].blocks.map(block => block.list));
 }
 
 // 2. Measured (the default): nothing changes for the recomposed slide; it stays on the template's layout.

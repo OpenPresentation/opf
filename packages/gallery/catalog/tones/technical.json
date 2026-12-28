@@ -27,5 +27,5 @@
     "conference-talk",
     "status-update"
   ],
-  "tags": ["technical", "engineering", "research"]
+  "keywords": ["technical", "engineering", "research"]
 }

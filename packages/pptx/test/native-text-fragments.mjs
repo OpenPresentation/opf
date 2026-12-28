@@ -81,7 +81,7 @@ test('final native writer preserves full run/paragraph/carrier geometry and appl
  assert.equal(writer.records.size,3);assert.deepEqual([...writer.records.values()].map(({index,from,to})=>({index,from,to})),[{index:0,from:0,to:7},{index:1,from:7,to:15},{index:2,from:15,to:16}]);
 });
 
-const source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'لغة عربية صريحة',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'}]],numbering:'arabic'}]};
+const source={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'لغة عربية صريحة',list:[['البند: ',{text:'Bonjour 1',language:'ar-SA'}]],numbering:'numbers'}]};
 async function actual(document=source,svg=false){
  const {loadFonts}=await import('@openpresentation/opf-render/fonts-node');const fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:document});
  try{const bytes=await toPptx(document,{fonts}),zip=unzipSync(new Uint8Array(bytes)),preview=svg?await convert(document,{format:'svg',fonts}):undefined;return {zip,bytes,xml:strFromU8(zip['ppt/slides/slide1.xml']),svg:preview?strFromU8(preview.files[0].bytes):undefined};}finally{fonts.dispose?.();}
@@ -141,8 +141,8 @@ test('carrier-conversion refusal or exception commits no consumption',()=>{
 });
 
 test('actual inherited-language and heading ownership stay on their existing measured paths',async()=>{
- const inherited={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[['البند: ','Bonjour 1']],numbering:'arabic'}]},redundant=structuredClone(inherited);
- redundant.slides[0].items[0][1]={text:'Bonjour 1'};
+ const inherited={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',list:[['البند: ','Bonjour 1']],numbering:'numbers'}]},redundant=structuredClone(inherited);
+ redundant.slides[0].list[0][1]={text:'Bonjour 1'};
  // Focus01's actual nonfragmented public export/import retained this existing
  // canonicalization: an object with only text imports as its scalar string.
  const heading={design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:[{text:'Bonjour 1',language:'ar-SA'}],text:'Body'}]},results=[];
@@ -167,7 +167,7 @@ test('actual overlapping ownership, deleted member and reused native identity re
 
 
 test('different authored runs with identical current styles never merge across source ownership',async()=>{
- const document={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',items:[['البند: ',{text:'Bonjour 1',language:'ar-SA'},{text:'Welcome 2',language:'ar-SA'}]],numbering:'arabic'}]};
+ const document={language:'ar-SA',design:{fontScheme:APTOS_FONT_SCHEME},slides:[{title:'عنوان',list:[['البند: ',{text:'Bonjour 1',language:'ar-SA'},{text:'Welcome 2',language:'ar-SA'}]],numbering:'numbers'}]};
  const result=await actual(document);assert.equal(shapes(result.xml).length,6,'carrier plus four source-owned word/number members and heading');assert.deepEqual(await fromPptx(result.bytes),document,'Only generated members of the same authored run may coalesce');
 });
 
@@ -176,10 +176,10 @@ test('current property and run-boundary divergence disables same-source generate
  for(const [name,change,check]of [
   ['font',xml=>xml.replace('<a:latin typeface="Aptos"','<a:latin typeface="Georgia"'),doc=>assert(JSON.stringify(doc).includes('Georgia'))],
   ['proofing',xml=>xml.replace('lang="ar-SA"','lang="fr-FR"'),doc=>assert(JSON.stringify(doc).includes('fr-FR'))],
-  ['explicit native run boundary',xml=>xml.replace(/(<a:r>[\s\S]*?<a:t>)1(<\/a:t><\/a:r>)/,(_match,before,after)=>before+'2'+after+before+'3'+after),doc=>assert(doc.slides[0].items[0].map(run=>typeof run==='string'?run:run.text).join('').includes('Bonjour 23'))],
+  ['explicit native run boundary',xml=>xml.replace(/(<a:r>[\s\S]*?<a:t>)1(<\/a:t><\/a:r>)/,(_match,before,after)=>before+'2'+after+before+'3'+after),doc=>assert(doc.slides[0].list[0].map(run=>typeof run==='string'?run:run.text).join('').includes('Bonjour 23'))],
  ]){
   const next=change(digit.xml);assert.notEqual(next,digit.xml,name);const zip={...result.zip};zip['ppt/slides/slide1.xml']=strToU8(result.xml.replace(digit.xml,next));const diagnostics=[],doc=await fromPptx(zipSync(zip),{onDiagnostic:diagnostic=>diagnostics.push(diagnostic)});check(doc);assert(diagnostics.some(diagnostic=>diagnostic.code==='native-fragment-reflow'),name);
-  const values=doc.slides[0].items[0];assert(Array.isArray(values));assert(values.some(run=>typeof run==='object'&&run.text==='Bonjour '),name+' must retain the current member boundary instead of replaying one old authored run');
+  const values=doc.slides[0].list[0];assert(Array.isArray(values));assert(values.some(run=>typeof run==='object'&&run.text==='Bonjour '),name+' must retain the current member boundary instead of replaying one old authored run');
  }
 });
 

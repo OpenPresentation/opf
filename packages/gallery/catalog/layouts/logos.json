@@ -3,7 +3,7 @@
   "id": "logos",
   "name": "Logos",
   "summary": "Customer, partner or sponsor logos in a grid of up to 12.",
-  "tags": [
+  "keywords": [
     "Mixed"
   ],
   "direction": "column",

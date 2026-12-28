@@ -114,11 +114,11 @@ const compose = slide => composeSlide(slide, { layout: gallery.layouts[slide.lay
 test('the gallery cycle layout draws a lone list as a cycle, every entry centered on its node at one size', () => {
   assert.equal(layoutTemplate(gallery.layouts.cycle).regions.find(region => region.name === 'body').arrangement, 'cycle');
   const items = ['Plan', 'Build', 'Ship', 'Learn'];
-  const result = compose({ layout: 'cycle', title: 'The loop', items }), [arrangement] = result.arrangements, list = result.items.find(item => item.field === 'items');
+  const result = compose({ layout: 'cycle', title: 'The loop', list: items }), [arrangement] = result.arrangements, list = result.items.find(item => item.field === 'list');
   assert.equal(arrangement.kind, 'cycle');
   assert.equal(arrangement.design, 'smartart');
   near(arrangement.frame.width / arrangement.frame.height, cycleAspect(4), 'the frame at its proportion', 1e-3);
-  assert.deepEqual(arrangement.nodes.map(node => node.path), items.map((_, index) => `slides.0.items.${index}`));
+  assert.deepEqual(arrangement.nodes.map(node => node.path), items.map((_, index) => `slides.0.list.${index}`));
   assert.equal(arrangement.arrows.length, 4);
   assert.ok(arrangement.fontSize >= LIST_NOMINAL_SIZE - 1e-6, `size ${arrangement.fontSize}`);
   assert.equal(list.alignment, 'center');
@@ -133,7 +133,7 @@ test('the gallery cycle layout draws a lone list as a cycle, every entry centere
 });
 
 test("long entries draw OPF's own cycle, never a plain list while a design holds them", () => {
-  const result = compose({ layout: 'cycle', title: 'The loop', items: ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap'] });
+  const result = compose({ layout: 'cycle', title: 'The loop', list: ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap'] });
   const [arrangement] = result.arrangements;
   assert.equal(arrangement.design, 'opf');
   assert.match(arrangement.instead, /Basic Cycle/);
@@ -144,13 +144,13 @@ test("long entries draw OPF's own cycle, never a plain list while a design holds
   // A list no design holds still fills the region: larger than the role size where the whole list fits, in the middle of its height.
   const long = ['Why we exist and who we serve', 'The few goals that matter this year', 'How teams plan, decide and ship', 'The reviews that keep plans honest',
     'Data everyone can see and trust', 'Feedback loops measured in days', 'Releases that land every single week', 'Customers who stay and refer others'];
-  const fallback = compose({ layout: 'cycle', title: 'The loop', items: long }), listed = fallback.items.find(item => item.field === 'items'), region = fallback.regions.find(entry => entry.name === 'body').box;
+  const fallback = compose({ layout: 'cycle', title: 'The loop', list: long }), listed = fallback.items.find(item => item.field === 'list'), region = fallback.regions.find(entry => entry.name === 'body').box;
   assert.equal(fallback.arrangements, undefined);
   assert.ok(fallback.diagnostics.some(item => item.code === 'arrangement-adapted'));
   assert.ok(listed.text.fontSize > LIST_NOMINAL_SIZE, `the fallback list grows (${listed.text.fontSize})`);
   near(listed.box.y - region.y, region.y + region.height - listed.box.y - listed.box.height, 'the list in the middle of the region', .5);
   // Nine steps are more than a cycle draws: a list, and the finding says why.
-  const nine = compose({ layout: 'cycle', title: 'Too many', items: Array.from({ length: 9 }, (_, index) => `Step ${index + 1}`) });
+  const nine = compose({ layout: 'cycle', title: 'Too many', list: Array.from({ length: 9 }, (_, index) => `Step ${index + 1}`) });
   assert.equal(nine.arrangements, undefined);
   assert.match(nine.diagnostics.find(item => item.code === 'arrangement-adapted').message, /more than 8 steps/);
 });
@@ -168,13 +168,13 @@ test('the SmartArt domain of a cycle', () => {
 });
 
 test('list blocks are the entries: a cycle\'s on cards with arrows, a matrix\'s on cards, a pyramid\'s beside its levels', () => {
-  const blocks = count => Array.from({ length: count }, () => ({ items: ['Item 1', 'Item 2', 'Item 3'] }));
+  const blocks = count => Array.from({ length: count }, () => ({ list: ['Item 1', 'Item 2', 'Item 3'] }));
   const arranged = (layout, count) => composeSlide({ layout, title: 'T', blocks: blocks(count) }, { layout: gallery.layouts[layout] });
   for (const count of [2, 3, 4, 5, 6]) {
     const result = arranged('cycle', count), [arrangement] = result.arrangements;
     assert.equal(arrangement.kind, 'cycle'); assert.equal(arrangement.paint, 'card'); assert.equal(arrangement.text, 'slide');
     assert.equal(arrangement.nodes.length, count); assert.equal(arrangement.arrows.length, count, `${count}: an arrow after every card`);
-    assert.deepEqual(arrangement.nodes.map(node => node.path), Array.from({ length: count }, (_, index) => `slides.0.blocks.${index}.items`));
+    assert.deepEqual(arrangement.nodes.map(node => node.path), Array.from({ length: count }, (_, index) => `slides.0.blocks.${index}.list`));
     for (const [index, node] of arrangement.nodes.entries()) {
       const list = result.items.find(item => item.path === node.path);
       assert.equal(list.frameBox, undefined, 'the card is the arrangement\'s node');

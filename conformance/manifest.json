@@ -405,6 +405,38 @@
       "basis": "opf.schema.json#/$defs/Speaker/properties/organization"
     },
     {
+      "id": "core.valid.key-list",
+      "file": "core/valid/key-list.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A list on a slide or in a block is `list`; `bullets` is a key of its own.",
+      "basis": "opf.schema.json#/$defs/Slide/properties/list"
+    },
+    {
+      "id": "core.valid.key-numbering-numbers",
+      "file": "core/valid/key-numbering-numbers.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The numbering style 1, 2, 3 is `numbers`: alone, in an object or per level.",
+      "basis": "opf.schema.json#/$defs/NumberingStyle"
+    },
+    {
+      "id": "core.valid.key-speaker-role",
+      "file": "core/valid/key-speaker-role.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A speaker's job title is `role`, and a text reads it with `{{speaker.role}}`.",
+      "basis": "opf.schema.json#/$defs/Speaker/properties/role"
+    },
+    {
+      "id": "core.valid.key-keywords",
+      "file": "core/valid/key-keywords.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A deck lists its search words with `keywords`.",
+      "basis": "opf.schema.json#/properties/keywords"
+    },
+    {
       "id": "core.valid.key-composition-min-font-size-px",
       "file": "core/valid/key-composition-min-font-size-px.opf.json",
       "levels": ["reader", "writer"],
@@ -608,7 +640,7 @@
       "id": "core.invalid.list-item-chip-without-icon",
       "file": "core/invalid/list-item-chip-without-icon.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "expect": { "valid": false, "errorAt": "/slides/0/list/0/icon" },
       "description": "A list entry's icon with a chip and no name: an entry's icon names the icon it draws.",
       "basis": "opf.schema.json#/$defs/NamedIcon"
     },
@@ -768,7 +800,7 @@
       "id": "core.invalid.duplicate-item-id",
       "file": "core/invalid/duplicate-item-id.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/items/1/id" },
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/list/1/id" },
       "description": "Two list items share an id.",
       "basis": "opf.schema.json#/$defs/ListItem/properties/id (unique in the document)"
     },
@@ -800,7 +832,7 @@
       "id": "core.invalid.entry-id-empty",
       "file": "core/invalid/entry-id-empty.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/items/0/id" },
+      "expect": { "valid": false, "errorAt": "/slides/0/list/0/id" },
       "description": "An id is a non-empty string.",
       "basis": "opf.schema.json#/$defs/ListItem/properties/id (minLength 1)"
     },
@@ -1181,6 +1213,38 @@
       "basis": "opf.schema.json#/$defs/Speaker/properties/organization"
     },
     {
+      "id": "core.invalid.key-list-old",
+      "file": "core/invalid/key-list-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/items" },
+      "description": "0.38 spelling: a list is `list`. OPF 0.39 renamed the key; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Slide/properties/list"
+    },
+    {
+      "id": "core.invalid.key-numbering-numbers-old",
+      "file": "core/invalid/key-numbering-numbers-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/numbering" },
+      "description": "0.38 spelling: the numbering style 1, 2, 3 is `numbers`. OPF 0.39 renamed the value; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/NumberingStyle"
+    },
+    {
+      "id": "core.invalid.key-speaker-role-old",
+      "file": "core/invalid/key-speaker-role-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/speaker/title" },
+      "description": "0.38 spelling: a speaker's job title is `role`. OPF 0.39 renamed the key; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Speaker/properties/role"
+    },
+    {
+      "id": "core.invalid.key-keywords-old",
+      "file": "core/invalid/key-keywords-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/tags" },
+      "description": "0.38 spelling: a deck lists its search words with `keywords`. OPF 0.39 renamed the key; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/properties/keywords"
+    },
+    {
       "id": "core.invalid.key-composition-min-font-size-px-old",
       "file": "core/invalid/key-composition-min-font-size-px-old.opf.json",
       "levels": ["reader"],
@@ -1392,7 +1456,7 @@
       "id": "core.invalid.icon-var-reference",
       "file": "core/invalid/icon-var-reference.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "expect": { "valid": false, "errorAt": "/slides/0/list/0/icon" },
       "description": "An icon `var:organization` is not an icon of a set named `var`: the set ids `var` and `asset` are reserved, and only a slide's icon takes an organization logo (`var:organization.logo.icon`).",
       "basis": "opf.schema.json#/$defs/IconReference"
     },

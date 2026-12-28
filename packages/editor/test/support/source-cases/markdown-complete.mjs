@@ -53,7 +53,7 @@ export const markdownFences = [
   ['M-FEN-003', 'R-CMP-24', 'accepting a chart type', 'md', '# A\n\n```chart |', [T('col'), K('Tab')], { text: '# A\n\n```chart column|' }],
   ['M-FEN-004', 'R-CMP-24', 'metric keys inside a metric fence', 'md', '# A\n\n```metric\n|\n```\n', [K('Control+Space')], { popup: { open: 1, has: ['value', 'label', 'unit', 'delta', 'trend', 'sentiment'] } }],
   ['M-FEN-005', 'R-CMP-24', 'an opf-slide fence uses the slide schema', 'md', '# A\n\n```opf-slide\n|\n```\n', [K('Control+Space')], { popup: { open: 1, has: ['composition', 'design'] } }],
-  ['M-FEN-006', 'R-CMP-24', 'an opf-block fence uses the ContentPayload schema', 'md', '# A\n\n```opf-block\n|\n```\n', [K('Control+Space')], { popup: { open: 1, has: ['id', 'type', 'text', 'items'] } }],
+  ['M-FEN-006', 'R-CMP-24', 'an opf-block fence uses the ContentPayload schema', 'md', '# A\n\n```opf-block\n|\n```\n', [K('Control+Space')], { popup: { open: 1, has: ['id', 'type', 'text', 'list'] } }],
   ['M-FEN-007', 'R-CMP-04', 'a code fence body never completes', 'md', '# A\n\n```js\ncon|\n```\n', [K('Control+Space')], { popup: { open: 0 } }],
   ['M-FEN-008', 'R-CMP-25', '"Note:" at the start of a line', 'md', '# A\n\n|', [T('Not')], { popup: { open: 1, has: ['Note:', 'Notes:'] } }],
   ['M-ACC-010', 'R-CMP-06', 'Tab accepts a fence kind 0 ms after the last key', 'md', '# A\n\n```|', [FAST('metr', 'Tab', 0)], { text: '# A\n\n```metric|' }],
@@ -72,7 +72,7 @@ export const markdownFences = [
 
 export const markdownSnippets = [
   ['M-SNP-001', 'R-CMP-16', 'the slide snippet writes a separator, a title and a bullet', 'md', '# A\n\n|', [T('slide'), K('Tab')], { has: '# A\n\n---\n\n# Slide title\n\n- First point' }],
-  ['M-SNP-002', 'R-CMP-16', 'Tab walks the stops; the first slide of a document has no separator', 'md', '|', [T('slide'), K('Tab'), T('Hi'), K('Tab'), T('x')], { deck: { '/slides/0/title': 'Hi', '/slides/0/items/0': 'x' }, not: '---' }],
+  ['M-SNP-002', 'R-CMP-16', 'Tab walks the stops; the first slide of a document has no separator', 'md', '|', [T('slide'), K('Tab'), T('Hi'), K('Tab'), T('x')], { deck: { '/slides/0/title': 'Hi', '/slides/0/list/0': 'x' }, not: '---' }],
   ['M-SNP-003', 'R-CMP-16', 'slide-chart writes a chart fence', 'md', '|', [T('slide-chart'), K('Tab')], { has: '```chart column' }],
   ['M-SNP-004', 'R-CMP-16', 'the notes snippet', 'md', '# A\n\n|', [T('notes'), K('Tab')], { has: 'Note: Speaker notes' }],
   ['M-SNP-005', 'R-CMP-16', 'a blank line is added above the separator when the text above has none', 'md', '# A\n|', [T('slide'), K('Tab')], { has: '# A\n\n---\n\n# Slide title' }],
@@ -189,7 +189,7 @@ markdownCases.push(
 export const markdownSyntaxHover = [
   ['M-HOV-004', 'R-HOV-01', 'the # of a title says what it writes', 'md', '# Hello there\n', [['hoverText', '#']], { hover: { open: true, has: ['title', 'Written as # Title'] } }],
   ['M-HOV-005', 'R-HOV-01', 'the ## of a subtitle', 'md', '# A\n\n## Sub line\n', [['hoverText', '##']], { hover: { open: true, has: ['subtitle'] } }],
-  ['M-HOV-006', 'R-HOV-01', 'a list marker is items', 'md', '# A\n\n- one\n- two\n', [['hoverText', '-']], { hover: { open: true, has: ['items'] } }],
+  ['M-HOV-006', 'R-HOV-01', 'a list marker is the list key', 'md', '# A\n\n- one\n- two\n', [['hoverText', '-']], { hover: { open: true, has: ['list'] } }],
   ['M-HOV-007', 'R-HOV-01', '"Note:" is the speaker notes', 'md', '# A\n\nNote: say it slowly\n', [['hoverText', 'Note:']], { hover: { open: true, has: ['notes'] } }],
   ['M-HOV-008', 'R-HOV-01', 'a --- line starts the next slide', 'md', '# A\n\n---\n\n# B\n', [['hoverText', '---']], { hover: { open: true, has: ['slide separator', 'next slide'] } }],
   ['M-HOV-009', 'R-HOV-01', 'the word of a chart fence is the chart field', 'md', '# A\n\n```chart column\nA,B\nx,1\n```\n', [['hoverText', 'chart']], { hover: { open: true, has: ['chart'] } }],
@@ -244,7 +244,7 @@ markdownCases.push(
 );
 
 markdownCases.push(
-  ['M-RNK-001', 'R-CMP-18', 'agenda: title and items come before the subtitle in an opf-slide fence', 'md', '# A\n\n```opf-slide\nlayout: agenda\n|\n```\n', [K('Control+Space')], { popup: { first: 'title', order: ['title', 'items', 'subtitle'] } }],
+  ['M-RNK-001', 'R-CMP-18', 'agenda: title and list come before the subtitle in an opf-slide fence', 'md', '# A\n\n```opf-slide\nlayout: agenda\n|\n```\n', [K('Control+Space')], { popup: { first: 'title', order: ['title', 'list', 'subtitle'] } }],
   ['M-VAL-R1', 'R-CMP-19', 'layout= says the records of a catalog that is not registered are not loaded', 'md', '---\ncatalogs:\n  acme:\n    source: https://acme.test\n    layouts:\n      bespoke:\n        name: Bespoke\n        regions:\n          - name: title\n---\n\n# A\n<!-- slide: layout=| -->\n', [K('Control+Space')], { popup: { open: 1, has: ['acme:bespoke', 'cover'], footer: 'Records from catalog acme are not loaded' } }],
 );
 

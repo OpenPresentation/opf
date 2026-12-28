@@ -132,16 +132,16 @@ test('the gallery has a chevrons and a vertical-process layout, each a lone list
 test('a lone list draws as PowerPoint\'s design, centered on its nodes at one size, never below the list\'s role size', () => {
   // C03, VPR-1: PowerPoint's chevrons and vertical process cover under half of these regions, so OPF's rows and columns fill them.
   for (const kind of ['chevrons', 'vertical-process']) {
-    const [arrangement] = compose({ layout: LAYOUT_OF[kind], title: 'How we work', items: ['Plan', 'Build', 'Test', 'Ship'] }).arrangements;
+    const [arrangement] = compose({ layout: LAYOUT_OF[kind], title: 'How we work', list: ['Plan', 'Build', 'Test', 'Ship'] }).arrangements;
     assert.equal(arrangement.design, 'opf', kind);
     assert.match(arrangement.instead, /covers under half of the region/, kind);
   }
   for (const kind of ['process']) {
     const items = ['Plan', 'Build', 'Test', 'Ship'];
-    const result = compose({ layout: LAYOUT_OF[kind], title: 'How we work', items });
-    const [arrangement] = result.arrangements, list = result.items.find(item => item.field === 'items');
+    const result = compose({ layout: LAYOUT_OF[kind], title: 'How we work', list: items });
+    const [arrangement] = result.arrangements, list = result.items.find(item => item.field === 'list');
     assert.deepEqual([arrangement.kind, arrangement.design, arrangement.align, arrangement.text], [kind, 'smartart', 'center', 'node'], kind);
-    assert.deepEqual(arrangement.nodes.map(node => node.path), items.map((_, index) => `slides.0.items.${index}`));
+    assert.deepEqual(arrangement.nodes.map(node => node.path), items.map((_, index) => `slides.0.list.${index}`));
     assert.equal(arrangement.arrows?.length ?? 0, kind === 'chevrons' ? 0 : 3);
     assert.ok(arrangement.fontSize >= LIST_NOMINAL_SIZE - 1e-6, `${kind} size ${arrangement.fontSize}`);
     assert.ok(list.listColumns.every(column => column.text.fontSize === arrangement.fontSize));
@@ -160,25 +160,25 @@ test('a lone list draws as PowerPoint\'s design, centered on its nodes at one si
 
 test('long entries draw OPF\'s design, a right-to-left deck mirrors it, and what no design holds stays a list', () => {
   const long = ['Research the whole market first', 'Design the pilot with two teams', 'Run it'];
-  const chevrons = compose({ layout: 'chevrons', title: 'Long', items: long });
+  const chevrons = compose({ layout: 'chevrons', title: 'Long', list: long });
   assert.equal(chevrons.arrangements[0].design, 'opf');
   assert.match(chevrons.arrangements[0].instead, /Basic Chevron Process|wraps/);
   assert.ok(chevrons.arrangements[0].fontSize >= LIST_NOMINAL_SIZE - 1e-6);
-  const arabic = composeSlide({ layout: 'basic-process', title: 'العملية', items: ['الرؤية', 'الأهداف', 'البرامج'] }, { layout: basicProcess, direction: 'rtl' });
+  const arabic = composeSlide({ layout: 'basic-process', title: 'العملية', list: ['الرؤية', 'الأهداف', 'البرامج'] }, { layout: basicProcess, direction: 'rtl' });
   const [flow] = arabic.arrangements;
   assert.ok(flow.nodes[0].box.x > flow.nodes[2].box.x, 'the first box at the right');
   assert.ok(flow.arrows.every(arrow => arrow.rotation === 180), 'arrows point left');
-  assert.match(adapted(compose({ layout: 'basic-process', title: 'T', items: ['A', 'B'], numbering: 'arabic' }))[0], /a numbered list/);
-  const nine = compose({ layout: 'chevrons', title: 'T', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] });
+  assert.match(adapted(compose({ layout: 'basic-process', title: 'T', list: ['A', 'B'], numbering: 'numbers' }))[0], /a numbered list/);
+  const nine = compose({ layout: 'chevrons', title: 'T', list: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] });
   assert.equal(nine.arrangements, undefined);
   assert.match(adapted(nine)[0], /A row of chevrons draws a list .* more than 8 chevrons/);
 });
 
 test('list blocks are the entries: each on a card of the design, arrows between, one size, the bullets kept; a card grid where they do not fit', () => {
-  const blocks = [{ items: ['Interview users', 'Map the journey'] }, { items: ['Prototype', 'Test with five teams'] }, { items: ['Decide', 'Plan the rollout'] }];
+  const blocks = [{ list: ['Interview users', 'Map the journey'] }, { list: ['Prototype', 'Test with five teams'] }, { list: ['Decide', 'Plan the rollout'] }];
   for (const kind of ['chevrons', 'process', 'vertical-process']) {
     const result = compose({ layout: LAYOUT_OF[kind], title: 'Three workstreams', blocks });
-    const [arrangement] = result.arrangements, lists = result.items.filter(item => item.field === 'items');
+    const [arrangement] = result.arrangements, lists = result.items.filter(item => item.field === 'list');
     assert.deepEqual([arrangement.kind, arrangement.design, arrangement.paint, arrangement.align], [kind, 'opf', 'card', 'start'], kind);
     assert.equal(arrangement.nodes.length, 3);
     assert.equal(arrangement.arrows?.length ?? 0, kind === 'chevrons' ? 0 : 2, `${kind}: arrows between the cards`);
@@ -192,7 +192,7 @@ test('list blocks are the entries: each on a card of the design, arrows between,
     }
   }
   // Lists no design holds at their size keep the region's composition (pagination splits them), with the finding.
-  const long = Array.from({ length: 3 }, () => ({ items: Array.from({ length: 7 }, (_, index) => `Item ${index + 1}: customers told us onboarding took too long, so we rebuilt it around them`) }));
+  const long = Array.from({ length: 3 }, () => ({ list: Array.from({ length: 7 }, (_, index) => `Item ${index + 1}: customers told us onboarding took too long, so we rebuilt it around them`) }));
   const crowded = compose({ layout: 'basic-process', title: 'Long', blocks: long });
   assert.equal(crowded.arrangements, undefined);
 });

@@ -11,7 +11,7 @@ const RULES = ['background-monotony', 'many-words'];
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/dd-27/${name}.opf.json`, import.meta.url), 'utf8'));
 const deck = (slides, extra = {}) => ({ name: 'Rhythm findings', language: 'en-US', ...extra, slides });
 const findings = (document, rule) => validate(document, { catalogs: [gallery], only: [rule] }).findings;
-const plain = (title) => ({ title, items: [`${title} ran on schedule`, 'Two crews shared the work'] });
+const plain = (title) => ({ title, list: [`${title} ran on schedule`, 'Two crews shared the work'] });
 const TOPICS = ['Planting', 'Pruning', 'Watering', 'Pests', 'Harvest', 'Volunteers', 'Grants', 'Next season', 'Tools', 'Signage'];
 
 test('opf/background-monotony: eight or more slides on one ground; a role slide, a picture or a tint breaks the run', () => {

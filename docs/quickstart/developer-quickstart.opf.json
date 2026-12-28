@@ -39,7 +39,7 @@
       "id": "decision",
       "section": "Start",
       "title": "What this deck must prove",
-      "items": [
+      "list": [
         "JSON authoring in a fresh Node 24 project",
         "validate and lint without a model call",
         "offline Roboto faces from the renderer font pack",
@@ -53,7 +53,7 @@
       "id": "overflow",
       "section": "Pagination",
       "title": "Pagination keeps authored items",
-      "items": [
+      "list": [
         "Pin the coordinated published versions from the compatibility matrix.",
         "Do not import sibling checkouts or unpublished dist folders.",
         "Preserve authored text, whitespace, formatting and reading order.",
@@ -138,7 +138,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "dark",
             "technical",
             "product"
@@ -167,7 +167,7 @@
           "type": "sans-serif",
           "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
           "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
+          "keywords": [
             "latin",
             "sans-heading",
             "sans-body",
@@ -192,7 +192,7 @@
           "light2": "#D8D1C4",
           "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
           "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
+          "keywords": [
             "dark",
             "focused",
             "modern",

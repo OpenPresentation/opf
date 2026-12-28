@@ -33,7 +33,7 @@ const text = (value) => ({ text: value });
 const image = { image: 'https://example.com/a.png' };
 
 describe('the worked example (design section 7, roadmap-split)', () => {
-  const slide = { layout: 'roadmap-split', title: '2027 roadmap', blocks: [timeline, { metric: { value: 12, label: 'Pilot customers' } }, { metric: { value: '94%', label: 'Retention' } }, { items: ['Hiring two engineers', 'Security review in Q1'] }, { region: 'metrics', text: 'Targets agreed with finance.' }] };
+  const slide = { layout: 'roadmap-split', title: '2027 roadmap', blocks: [timeline, { metric: { value: 12, label: 'Pilot customers' } }, { metric: { value: '94%', label: 'Retention' } }, { list: ['Hiring two engineers', 'Security review in Q1'] }, { region: 'metrics', text: 'Targets agreed with finance.' }] };
 
   test('the pin, then the timeline, the metrics and the list each go to the one region that accepts them', () => {
     const result = bindRegions(slide, roadmap);

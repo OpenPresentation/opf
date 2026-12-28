@@ -123,7 +123,7 @@
     {
       "id": "list-variable",
       "title": "Three wins: {{wins|; }}",
-      "items": [
+      "list": [
         "var:wins",
         "And one more to come"
       ]

@@ -76,7 +76,7 @@ test('every OPF design comes back from its own definition at every count, both d
 });
 
 test('a composed OPF design carries the recipe of its definition, and the domain names its limits', () => {
-  const slide = { layout: 'cycle', title: 'How each round feeds the next', items: ['Customers who stay and refer others', 'Data everyone can see and trust', 'Feedback loops measured in days', 'Releases that land every single week', 'Reviews that keep plans honest'] };
+  const slide = { layout: 'cycle', title: 'How each round feeds the next', list: ['Customers who stay and refer others', 'Data everyone can see and trust', 'Feedback loops measured in days', 'Releases that land every single week', 'Reviews that keep plans honest'] };
   const arrangement = composeSlide(slide, { layout: gallery.layouts.cycle }).arrangements?.[0];
   assert.ok(arrangement, 'the cycle is drawn');
   assert.equal(arrangement.design, 'opf', "five long steps draw OPF's cycle");
@@ -107,7 +107,7 @@ test("SMART_ART_DOMAIN.lineWidth: a line wider than PowerPoint sets within SH-07
   assert.equal(SMART_ART_DOMAIN.lineWidth, 500);
   assert.match(opfSmartArtUnavailable({ design: 'pyramid-steps', count: 1, lines: [1], stable: [true], ink: .05, widest: 624, rtl: false }), /a line 624 px wide/);
   // A slide whose one entry is that long draws OPF's own design (native shapes), not PowerPoint's.
-  const slide = { layout: 'chevrons', title: 'How we work', items: ['Why we exist and who we serve, and how'] };
+  const slide = { layout: 'chevrons', title: 'How we work', list: ['Why we exist and who we serve, and how'] };
   const arrangement = composeSlide(slide, { layout: gallery.layouts.chevrons }).arrangements?.[0];
   if (arrangement && (arrangement.smartArt.widest ?? 0) > SMART_ART_DOMAIN.lineWidth) assert.notEqual(arrangement.design, 'smartart');
 });

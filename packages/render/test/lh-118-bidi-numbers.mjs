@@ -51,7 +51,7 @@ let checks = 0;
 // than two full lines.
 {
   const slide = { title: 'Why customers churn', composition: { weights: [1, 1, 1] }, blocks: [
-    { items: ['Low product usage in the first 90 days', 'Slow response on critical tickets', 'Price increase without notice'] },
+    { list: ['Low product usage in the first 90 days', 'Slow response on critical tickets', 'Price increase without notice'] },
     { chart: { type: 'bar', data: { columns: ['Driver', 'Share (%)'], rows: [['Low usage', 34], ['Support delays', 24], ['Price', 19], ['Integrations', 14], ['Champion left the account', 9]] } } },
     { quote: { text: 'We did not leave over a feature. We left because nobody called.', attribution: 'Exit interview' } },
   ] };

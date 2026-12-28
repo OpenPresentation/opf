@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { toSvg } from '../dist/index.js';
 const deck = { language: 'en-US', slides: [
   { title: 'English', text: 'A simple sentence.' },
-  { language: 'ar-SA', title: 'العربية', items: ['الأول', 'الثاني'] },
+  { language: 'ar-SA', title: 'العربية', list: ['الأول', 'الثاني'] },
   { language: 'fr-FR', title: 'Résultats', chart: { type: 'column', data: { columns: ['Année', 'Ventes'], rows: [['2025', 1500], ['2026', 3000]] } } },
 ] };
 const svg = toSvg(deck);

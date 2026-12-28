@@ -470,7 +470,7 @@ export function createThumbnailStrip(container, options = {}) {
     if (options.starters) {
       const entries = [
         { label: labels.startTitle, run: () => perform("add", active, { title: labels.newSlideTitle }) },
-        { label: labels.startBullets, run: () => perform("add", active, { slide: { title: labels.newSlideTitle, items: [labels.firstPoint] } }) },
+        { label: labels.startBullets, run: () => perform("add", active, { slide: { title: labels.newSlideTitle, list: [labels.firstPoint] } }) },
         { label: labels.startBlank, run: () => perform("add", active, { slide: {} }) },
       ];
       openMenu({ label: labels.add, opener: addButton, entries, anchor: addButton.getBoundingClientRect(), toggle: true });

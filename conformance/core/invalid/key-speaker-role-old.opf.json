@@ -1,0 +1,12 @@
+{
+  "speaker": {
+    "id": "pat",
+    "name": "Pat",
+    "title": "Chief of Staff"
+  },
+  "slides": [
+    {
+      "title": "Hello"
+    }
+  ]
+}

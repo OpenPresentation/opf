@@ -9,7 +9,7 @@ const cases=['inverted-pyramid','org-chart','hierarchy'].flatMap(id=>[5,6].map(c
 const bodies=geometry=>geometry.items.filter(item=>item.path.includes('.blocks.')&&item.text&&'listEntries'in item.text);
 const fits=item=>item.listColumns?.map(column=>column.text)??[item.text];
 const entries=item=>fits(item).flatMap(fit=>fit.listEntries);
-const labels=slide=>slide.blocks.flatMap(block=>block.items??[]);
+const labels=slide=>slide.blocks.flatMap(block=>block.list??[]);
 const fitFindings=geometry=>geometry.diagnostics.filter(entry=>entry.code==='text-overflow'||entry.code==='small-cell');
 const documentFor=(slide,id)=>({catalogs:{custom:{layouts:{[id]:layouts[id]}}},slides:[{layout:id,...structuredClone(slide)}]});
 const drawn=(document,index)=>{const{slide,options}=resolveSlideContext(document,index);return composeSlide(slide,options);};
@@ -19,7 +19,7 @@ for(const source of cases){
     const saved=structuredClone(source.slide),geometry=composeSlide(source.slide,{layout:layouts[source.id]}),items=bodies(geometry);
     assert.deepEqual(source.slide,saved);
     assert.equal(items.length,source.count);
-    assert.deepEqual(items.map(item=>item.path),source.slide.blocks.map((_,i)=>`slides.0.blocks.${i}.items`));
+    assert.deepEqual(items.map(item=>item.path),source.slide.blocks.map((_,i)=>`slides.0.blocks.${i}.list`));
     assert.deepEqual(items.flatMap(item=>entries(item).map(entry=>entry.value)),labels(source.slide).map(value=>typeof value==='object'?value.text:value));
     assert.ok(items[0].text.fontSize>=64/3-1e-6,'Retain the 21.3px settled first block instead of selecting 16px');
     assert.ok(items.slice(1).every(item=>item.text.fontSize>=16),'Every other source block keeps its font');
@@ -47,7 +47,7 @@ for(const source of cases){
         for(const entry of entries(item))for(const line of entry.text.richLines)assert.ok(line.fragments.map(fragment=>fragment.text).join('').trim().length<=70,'Whole-word reading measure');
       }
     }
-    if(wholeBlocks)assert.deepEqual(result.presentation.slides.flatMap(slide=>slide.blocks.map(block=>block.items)),source.slide.blocks.map(block=>block.items),'Whole-block continuation keeps each original list together');
+    if(wholeBlocks)assert.deepEqual(result.presentation.slides.flatMap(slide=>slide.blocks.map(block=>block.list)),source.slide.blocks.map(block=>block.list),'Whole-block continuation keeps each original list together');
   });
 }
 

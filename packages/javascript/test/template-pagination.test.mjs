@@ -37,10 +37,10 @@ describe('pagination with template layouts', () => {
 
   test('a region whose text does not fit splits as today, after list columns were tried, on the same layout', () => {
     const items = Array.from({ length: 60 }, (_, index) => `Agenda point number ${index + 1}, explained in a sentence of some length`);
-    const { presentation } = paginate(deck('agenda', { title: 'Agenda', items }));
+    const { presentation } = paginate(deck('agenda', { title: 'Agenda', list: items }));
     assert.ok(presentation.slides.length >= 2);
     assert.ok(presentation.slides.every((slide) => slide.layout === 'agenda'));
-    assert.equal(presentation.slides.flatMap((slide) => slide.items).length, 60, 'nothing dropped');
+    assert.equal(presentation.slides.flatMap((slide) => slide.list).length, 60, 'nothing dropped');
   });
 
   test('a slide that fits stays one slide with its content unchanged', () => {

@@ -5,14 +5,14 @@ import {composeSlide,nativeTreeGeometry} from '../dist/composition.js';
 import {resolveSlideContext,validate} from '../dist/index.js';
 import {gallery} from '@openpresentation/gallery';
 
-const compose=(layout,items)=>{const context=resolveSlideContext({language:'en-US',slides:[{layout,title:'Overlapping sets',items}]},0,{catalogs:[gallery]});return composeSlide(context.slide,context.options);};
+const compose=(layout,items)=>{const context=resolveSlideContext({language:'en-US',slides:[{layout,title:'Overlapping sets',list: items}]},0,{catalogs:[gallery]});return composeSlide(context.slide,context.options);};
 const adapted=geometry=>geometry.diagnostics.filter(issue=>issue.code==='arrangement-adapted').map(issue=>issue.message);
 const intersects=(a,b)=>a.x<b.x+b.width-1e-6&&b.x<a.x+a.width-1e-6&&a.y<b.y+b.height-1e-6&&b.y<a.y+a.height-1e-6;
 const frame={x:0,y:0,width:1000,height:500};
 const L=(text,level,extra={})=>({text,level,...extra});
 
 test('the schema takes assistant and overlap on a list entry',()=>{
-  const deck={slides:[{layout:'org-chart',title:'T',items:[L('Lead',0),L('Chief of staff',1,{assistant:true}),L('Build',1)]},{layout:'venn',title:'V',items:['A','B',{text:'Both',overlap:true}]}]};
+  const deck={slides:[{layout:'org-chart',title:'T',list:[L('Lead',0),L('Chief of staff',1,{assistant:true}),L('Build',1)]},{layout:'venn',title:'V',list:['A','B',{text:'Both',overlap:true}]}]};
   const result=validate(deck,{only:['format'],catalogs:[gallery]});
   assert.equal(result.findings.filter(issue=>issue.severity==='error').length,0,JSON.stringify(result.findings));
 });
@@ -53,7 +53,7 @@ test('the root, an assistant with reports and a hierarchy\'s assistant are refus
 
 test('an org chart draws its assistant at the list size or larger, with every entry',()=>{
   const items=[L('Pilot lead',0),L('Chief of staff',1,{assistant:true}),L('Delivery',1),L('Evidence',1)],geometry=compose('org-chart',items);
-  const arrangement=geometry.arrangements[0],item=geometry.items.find(entry=>entry.field==='items');
+  const arrangement=geometry.arrangements[0],item=geometry.items.find(entry=>entry.field==='list');
   assert.equal(arrangement.kind,'org-chart');assert.equal(arrangement.nodes.length,4);assert.deepEqual(adapted(geometry),[]);
   assert.ok(item.listColumns.every(column=>column.text.fontSize===arrangement.fontSize&&!column.text.overflow));
   assert.equal(arrangement.connectors.find(connector=>connector.child===1).points.length,3);
@@ -61,7 +61,7 @@ test('an org chart draws its assistant at the list size or larger, with every en
 
 const vennCases=[[['Love','Need','Skill'],'Sweet spot'],[['Design','Engineering'],'Product'],[['Speed','Quality','Cost','Scope','Risk'],'Balance'],[['What we love making','What the town needs','What we do well'],'Our sweet spot']];
 for(const [sets,label] of vennCases)test(`a Venn of ${sets.length} sets labels the common overlap on a pill over the circles (${label})`,()=>{
-  const geometry=compose('venn',[...sets,{text:label,overlap:true}]),arrangement=geometry.arrangements[0],item=geometry.items.find(entry=>entry.field==='items');
+  const geometry=compose('venn',[...sets,{text:label,overlap:true}]),arrangement=geometry.arrangements[0],item=geometry.items.find(entry=>entry.field==='list');
   assert.ok(arrangement,adapted(geometry).join('; '));
   const pill=arrangement.nodes.at(-1),circles=arrangement.nodes.slice(0,-1);
   assert.equal(arrangement.nodes.length,sets.length+1);assert.equal(pill.overlap,true);assert.equal(pill.preset,'roundRect');assert.equal(pill.radius,pill.box.height/2);
@@ -78,7 +78,7 @@ for(const [sets,label] of vennCases)test(`a Venn of ${sets.length} sets labels t
 
 test('an overlap label that is not last, a second one, one with a single set or one outside a Venn keeps the list',()=>{
   const cases=[[['A',{text:'Both',overlap:true},'B'],'venn',/not last/],[['A','B',{text:'X',overlap:true},{text:'Y',overlap:true}],'venn',/more than one overlap label/],[['A',{text:'X',overlap:true}],'venn',/fewer than two sets/],[['A','B',{text:'X',overlap:true}],'pyramid',/Venn only/]];
-  for(const [items,layout,reason] of cases){const geometry=compose(layout,items);assert.equal(geometry.arrangements?.length??0,0);assert.ok(adapted(geometry).some(message=>reason.test(message)),adapted(geometry).join('; '));assert.deepEqual(geometry.items.find(entry=>entry.field==='items').value,items);}
+  for(const [items,layout,reason] of cases){const geometry=compose(layout,items);assert.equal(geometry.arrangements?.length??0,0);assert.ok(adapted(geometry).some(message=>reason.test(message)),adapted(geometry).join('; '));assert.deepEqual(geometry.items.find(entry=>entry.field==='list').value,items);}
   // Seven sets and an overlap label are eight entries, which the seven-set limit counts as seven sets.
   const seven=compose('venn',['A','B','C','D','E','F','G',{text:'All',overlap:true}]);
   assert.ok(!adapted(seven).some(message=>/more than 7/.test(message)));

@@ -52,7 +52,7 @@ try {
     '\t"slides" : [',
     '\t\t{"title":   "Caf\\u00e9 \\/ Q1" ,  "text":"Line one\\nLine two \\/ \\u00e9" },',
     '    { "title" :"Caf\\u00e9 items",',
-    '      "items": [ "Onboard caf\\u00e9s \\/ partners"  ,',
+    '      "list": [ "Onboard caf\\u00e9s \\/ partners"  ,',
     '\t"Second\\u00e9 \\/ item" ] }',
     '  ]',
     '}',
@@ -138,7 +138,7 @@ try {
   await page.waitForFunction(() => JSON.parse(document.querySelector('#json').value).slides.length === 3);
   const withSlide = await view();
   assert.equal(JSON.parse(withSlide).slides[2].title, 'New slide');
-  for (const token of ['{"title":   "Caf\\u00e9 \\/ Q1" ,  "text":"Line one\\nLine two \\/ \\u00e9" }', '"items": [ "Onboard caf\\u00e9s \\/ partners"  ,\n\t"Second\\u00e9 \\/ item" ] }'])
+  for (const token of ['{"title":   "Caf\\u00e9 \\/ Q1" ,  "text":"Line one\\nLine two \\/ \\u00e9" }', '"list": [ "Onboard caf\\u00e9s \\/ partners"  ,\n\t"Second\\u00e9 \\/ item" ] }'])
     assert.ok(withSlide.includes(token), 'adding a slide keeps sibling tokens byte for byte');
   assert.ok(withSlide.startsWith('{ "name"  :   "Caf\\u00e9 \\/ Deck",\n\t"slides" : [\n'), 'the rest of the document is untouched');
   await button('Undo').click();

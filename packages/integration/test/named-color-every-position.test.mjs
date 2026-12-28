@@ -65,12 +65,12 @@ function deck(c, colorScheme, named = c, text = () => c) {
 		},
 		{
 			covers: ["BlockRule.color", "ChipStyle.fill", "ChipStyle.color"],
-			slide: { title: "Blocks", blocks: [{ shape: "roundRect", text: "Margin held", icon: "lucide:users", rule: { position: "below", color: c } }, { items: [{ text: "Chip", icon: "lucide:users" }], icon: { chip: { shape: "ellipse", fill: c, color: c } } }] },
+			slide: { title: "Blocks", blocks: [{ shape: "roundRect", text: "Margin held", icon: "lucide:users", rule: { position: "below", color: c } }, { list: [{ text: "Chip", icon: "lucide:users" }], icon: { chip: { shape: "ellipse", fill: c, color: c } } }] },
 		},
 		{ covers: ["SurfaceBar.color"], slide: { title: "Bars", design: { surface: "card", card: { bar: { color: c } } }, blocks: [{ text: "A card of the deck" }, { text: "Its own bar", surface: { preset: "card", bar: { edge: "top", color: c } } }] } },
 		{
 			covers: ["Numbering.color"],
-			slide: { title: "Numbered", numbering: { style: "arabic", color: c, chip: { shape: "ellipse", fill: c, color: c } }, items: ["One", "Two"] },
+			slide: { title: "Numbered", numbering: { style: "numbers", color: c, chip: { shape: "ellipse", fill: c, color: c } }, list: ["One", "Two"] },
 		},
 		{
 			covers: ["TitleStyle.color", "TitleRule.color", "SubtitleStyle.color", "TagStyle.color", "ListBulletStyle.color", "HeaderFooterStyle.color"],

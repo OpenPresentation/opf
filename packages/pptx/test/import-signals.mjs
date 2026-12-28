@@ -29,7 +29,7 @@ await check('default import output is unchanged', async () => {
   assert.equal(Object.hasOwn(plain, 'signals'), false);
   for (const off of [undefined, false, null]) assert.deepEqual(await fromPptx(deck, {signals: off}), plain);
   // The same holds for a tagged export and for a generator deck.
-  const exported = await toPptx({slides: [{title: 'T', blocks: [{type: 'group', blocks: [{type: 'text', text: 'A'}, {type: 'list', items: ['x', 'y']}]}]}]});
+  const exported = await toPptx({slides: [{title: 'T', blocks: [{type: 'group', blocks: [{type: 'text', text: 'A'}, {type: 'list', list: ['x', 'y']}]}]}]});
   assert.deepEqual((await fromPptx(exported, {signals: true})).presentation, await fromPptx(exported));
 });
 
@@ -231,8 +231,8 @@ await check('importing with signals reports the same diagnostics as without', as
 
 await check('tagged exports link to groups, regions and root payloads', async () => {
   const opf = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'T', slides: [
-    {title: 'Grouped', blocks: [{type: 'group', id: 'g1', blocks: [{type: 'text', text: 'Alpha'}, {type: 'list', items: ['a', 'b']}]}, {type: 'text', text: 'Omega'}]},
-    {title: 'Regions', blocks: [{region: 'start',type: 'text', text: 'L'}, {region: 'end',type: 'list', items: ['x', 'y']}]},
+    {title: 'Grouped', blocks: [{type: 'group', id: 'g1', blocks: [{type: 'text', text: 'Alpha'}, {type: 'list', list: ['a', 'b']}]}, {type: 'text', text: 'Omega'}]},
+    {title: 'Regions', blocks: [{region: 'start',type: 'text', text: 'L'}, {region: 'end',type: 'list', list: ['x', 'y']}]},
     {title: 'Root', text: 'Just text'},
     {title: 'Mixed', blocks: [{type: 'metric', metric: {value: '98%', label: 'Uptime'}}, {type: 'quote', quote: {text: 'Q', attribution: 'A'}}, {type: 'code', code: {source: 'a = 1', language: 'python'}}]}
   ]};
@@ -409,7 +409,7 @@ await check('blocks that rejoin into one stored leaf all link to it', async () =
   assert.deepEqual(placed({form: 'root', field: 'text', box: [0, 0, 100, 100], lines: 3}, lines, [at(0), at(10), at(20)]), [[0, 'text'], [1, 'text'], [2, 'text']]);
   assert.deepEqual(placed({form: 'blocks', blocks: [{t: 'leaf', k: 'text', box: [0, 0, 100, 100], lines: 3}]}, lines, [at(0), at(10), at(20)]), [[0, 'blocks.0'], [1, 'blocks.0'], [2, 'blocks.0']]);
   // A list whose native lines interleave with another object: both list blocks land on the list's path.
-  const lists = [{type: 'list', items: ['a']}, {type: 'text', text: 'between'}, {type: 'list', items: ['b']}];
+  const lists = [{type: 'list', list: ['a']}, {type: 'text', text: 'between'}, {type: 'list', list: ['b']}];
   const topology = {form: 'blocks', blocks: [{t: 'leaf', k: 'list', box: [0, 0, 100, 40]}, {t: 'leaf', k: 'text', box: [0, 50, 100, 20]}]};
   assert.deepEqual(placed(topology, lists, [at(0), at(50), at(20)]), [[0, 'blocks.0'], [2, 'blocks.0'], [1, 'blocks.1']]);
 });

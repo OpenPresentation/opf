@@ -3,7 +3,7 @@
   "id": "agenda",
   "name": "Agenda",
   "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "direction": "column",

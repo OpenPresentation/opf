@@ -62,7 +62,7 @@ let checked = 0;
     {title: 'Quarterly review', subtitle: 'Results', layout: 'cover'},
     {title: 'Part one', layout: 'section'},
     {title: 'Content', text: 'Body copy stays logo free.'},
-    {title: 'Items', items: ['One', 'Two']},
+    {title: 'Items', list: ['One', 'Two']},
   ]};
   const {entries, bytes} = await open(deck);
   const geometry = resolvePresentation(deck).slides.map(slide => slide.geometry);
@@ -203,12 +203,12 @@ let checked = 0;
 // ---- Picture bullets: a:buBlip per entry in place of a:buChar, the preview's marker size, still a list on import.
 {
   const entries = ['Alpha', 'Beta', 'Gamma'];
-  const deck = {organization: {id: 'acme', name: 'Acme', logo: {full: wide, icon: square}}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', items: entries}, {title: 'More', items: ['Delta']}]};
+  const deck = {organization: {id: 'acme', name: 'Acme', logo: {full: wide, icon: square}}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', list: entries}, {title: 'More', list: ['Delta']}]};
   const character = {...deck, design: {...deck.design, list: { bullet: undefined }}};
   const picture = await open(deck), plain = await open(character);
   const xml = slideXml(picture.entries, 0);
   const geometry = resolvePresentation(deck).slides[0].geometry;
-  const list = geometry.items.find(item => item.field === 'items');
+  const list = geometry.items.find(item => item.field === 'list');
   assert.ok(list.bulletImage, 'core attaches the picture bullet');
   assert.equal([...xml.matchAll(/<a:buBlip>/g)].length, entries.length, 'one picture bullet per entry');
   assert.ok(!/<a:buChar/.test(xml), 'no character bullets');
@@ -238,24 +238,24 @@ let checked = 0;
   // Re-import: still lists; design.listBullet returns; the media is not a content picture.
   const imported = await fromPptx(picture.bytes);
   assert.equal(imported.design.list?.bullet, 'image');
-  assert.equal(imported.slides[0].items.length, entries.length);
+  assert.equal(imported.slides[0].list.length, entries.length);
   assert.ok(!imported.slides[0].image && !imported.slides[0].blocks);
   // Native bullets without our tags (a hand-built paragraph) are still list paragraphs on import.
   const hand = new Map(Object.entries(unzipSync(picture.bytes)));
   const stripped = Object.fromEntries([...hand].filter(([path]) => !/^ppt\/tags\//.test(path)).map(([path, data]) => [path, /^ppt\/slides\/slide\d+\.xml$/.test(path) ? new TextEncoder().encode(decoder.decode(data).replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '')) : /^ppt\/slides\/_rels\//.test(path) ? new TextEncoder().encode(decoder.decode(data).replace(/<Relationship [^>]*relationships\/tags"[^>]*\/>/g, '')) : path === '[Content_Types].xml' ? new TextEncoder().encode(decoder.decode(data).replace(/<Override PartName="\/ppt\/tags\/[^>]*\/>/g, '')) : data]));
   const plainImport = await fromPptx(zipSync(stripped));
-  const lists = [plainImport.slides[0], ...(plainImport.slides[0].blocks ?? [])].map(node => node.items ?? node.bullets).filter(Array.isArray);
+  const lists = [plainImport.slides[0], ...(plainImport.slides[0].blocks ?? [])].map(node => node.list ?? node.bullets).filter(Array.isArray);
   assert.deepEqual(lists.map(list => list.length), [entries.length], 'tagless picture-bullet paragraphs import as one list');
   assert.equal(plainImport.design?.list?.bullet, undefined, 'plain PPTX: no listBullet hint without provenance');
   // An icon that cannot be drawn keeps the character bullets with one diagnostic.
-  const broken = {organization: {id: 'acme', name: 'Acme', logo: 'asset:missing'}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', items: entries}]};
+  const broken = {organization: {id: 'acme', name: 'Acme', logo: 'asset:missing'}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', list: entries}]};
   const diagnostics = [];
   const fallback = await open(broken, {onDiagnostic: item => diagnostics.push(item)});
   assert.equal([...slideXml(fallback.entries, 0).matchAll(/<a:buChar/g)].length, entries.length);
   assert.ok(!/<a:buBlip>/.test(slideXml(fallback.entries, 0)));
   assert.equal(diagnostics.filter(item => item.code === 'unresolved-asset' && item.path === 'organization.logo').length, 1, 'one unresolved-asset for the icon');
   // Without any logo the glyph bullets stay and core reports the missing logo.
-  const noLogo = {design: {list: { bullet: 'image' }}, slides: [{title: 'Items', items: entries}]};
+  const noLogo = {design: {list: { bullet: 'image' }}, slides: [{title: 'Items', list: entries}]};
   const reported = [];
   const none = await open(noLogo, {onDiagnostic: item => reported.push(item)});
   assert.equal([...slideXml(none.entries, 0).matchAll(/<a:buChar/g)].length, entries.length);
@@ -382,7 +382,7 @@ const powerpointSave = bytes => {
     slides: [
       {title: 'Cover', subtitle: 'On light', layout: 'cover'},
       {title: 'Own', layout: 'cover', design: {logo: 'var:organization.beta.logo'}},
-      {title: 'Items', items: ['Alpha', {text: 'Beta wraps ' + 'word '.repeat(40)}, {text: 'Gamma', description: 'A description line'}, {text: 'Nested', level: 1}]},
+      {title: 'Items', list: ['Alpha', {text: 'Beta wraps ' + 'word '.repeat(40)}, {text: 'Gamma', description: 'A description line'}, {text: 'Nested', level: 1}]},
     ]};
   const original = await open(deck);
   const saved = powerpointSave(original.bytes);
@@ -400,7 +400,7 @@ const powerpointSave = bytes => {
     }
     assert.ok(!imported.slides[0].blocks && !imported.slides[0].image && !imported.slides[1].blocks, `${label}: logo pictures are not content`);
     // The picture-bullet list is the authored list again: entries, wrapped line, description and level.
-    const [list] = imported.slides[2].items ? [imported.slides[2].items] : [imported.slides[2].blocks?.[0]?.items];
+    const [list] = imported.slides[2].list ? [imported.slides[2].list] : [imported.slides[2].blocks?.[0]?.list];
     const plain = value => Array.isArray(value) ? value.map(run => run.text).join('') : value;
     assert.deepEqual(list.map(entry => typeof entry === 'object' && !Array.isArray(entry) ? [plain(entry.text).trim(), plain(entry.description), entry.level] : [plain(entry).trim()]),
       [['Alpha'], [('Beta wraps ' + 'word '.repeat(40)).trim()], ['Gamma', 'A description line', undefined], ['Nested', undefined, 1]], `${label}: list entries`);

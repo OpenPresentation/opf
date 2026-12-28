@@ -14,11 +14,11 @@ const options = {seed: 1919, timestamp: '2026-11-07T00:00:00Z', zipDate: '2026-1
 const short = ['Vision', 'Plan', 'Build', 'Ship', 'Learn', 'Grow', 'Scale', 'Serve'];
 // OPF's designs inside SMART_ART_OPF_DOMAIN (the stepped pyramid, a card grid, snaking flow and chevron rows, the vertical flow's columns).
 const slides = [
-  {layout: 'pyramid', title: 'Levels', items: short.slice(0, 6)},
-  {layout: 'matrix', title: 'Three', items: short.slice(0, 3)},
-  {layout: 'process', title: 'Steps', items: short.slice(0, 7)},
-  {layout: 'chevrons', title: 'Stages', items: short.slice(0, 7)},
-  {layout: 'vertical-process', title: 'Steps', items: short.slice(0, 5)},
+  {layout: 'pyramid', title: 'Levels', list: short.slice(0, 6)},
+  {layout: 'matrix', title: 'Three', list: short.slice(0, 3)},
+  {layout: 'process', title: 'Steps', list: short.slice(0, 7)},
+  {layout: 'chevrons', title: 'Stages', list: short.slice(0, 7)},
+  {layout: 'vertical-process', title: 'Steps', list: short.slice(0, 5)},
 ];
 const exported = async (document, extra = {}) => {
   const diagnostics = [], bytes = new Uint8Array(await toPptx(document, {...options, ...extra, onDiagnostic: diagnostic => diagnostics.push(diagnostic)}));
@@ -26,7 +26,7 @@ const exported = async (document, extra = {}) => {
   for (const [path, data] of Object.entries(entries)) if (/\.(xml|rels)$/.test(path)) assert.equal(XMLValidator.validate(strFromU8(data)), true, path);
   return {bytes, entries, diagnostics, text: path => strFromU8(entries[path])};
 };
-const itemsOf = slide => slide.items ?? slide.blocks?.[0]?.items;
+const itemsOf = slide => slide.list ?? slide.blocks?.[0]?.list;
 const expected = {pyramid: /\/pyramid-steps\/[0-9a-f]{16}$/, matrix: /\/card-grid\/[0-9a-f]{16}$/, process: /\/flow-rows\/[0-9a-f]{16}$/, chevrons: /\/chevron-rows\/[0-9a-f]{16}$/, 'vertical-process': /\/vertical-flow-columns\/[0-9a-f]{16}$/};
 
 // 1. Live SmartArt on OPF's own layouts.
@@ -102,12 +102,12 @@ const live = await exported({slides});
 // 3. Native shapes: `smartArt: "shapes"`; a design the domain leaves out (OPF's cycle loops held their entries only above its text
 //    density); a design the definition cannot carry (a right-to-left row of chevrons points left).
 {
-  const cycle = await exported({slides: [{layout: 'cycle', title: 'Loop', items: ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap', 'Fast feedback']}]});
+  const cycle = await exported({slides: [{layout: 'cycle', title: 'Loop', list: ['Clear purpose', 'Shared goals', 'Team habits', 'Weekly reviews', 'Open roadmap', 'Fast feedback']}]});
   assert.match(cycle.diagnostics.find(item => item.code === 'smartart-unavailable')?.reason ?? '', /OPF's own layout does not hold it either: OPF's cycle-[\w-]+ layout did not pass PowerPoint's comparison/);
   assert.equal(Object.keys(cycle.entries).some(path => /^ppt\/diagrams\//.test(path)), false);
   const shapes = await exported({slides}, {smartArt: 'shapes'});
   assert.equal(Object.keys(shapes.entries).some(path => /^ppt\/diagrams\//.test(path)), false);
-  const rtl = await exported({language: {bcp47: 'ar', name: 'Arabic', direction: 'rtl', script: 'Arab', fontScheme: 'noto-sans-arabic'}, slides: [{layout: 'chevrons', title: 'مراحل', items: ['الرؤية والأهداف الكبرى', 'الأهداف السنوية الواضحة', 'البرامج والمشروعات', 'الفرق والمنصة المشتركة']}]});
+  const rtl = await exported({language: {bcp47: 'ar', name: 'Arabic', direction: 'rtl', script: 'Arab', fontScheme: 'noto-sans-arabic'}, slides: [{layout: 'chevrons', title: 'مراحل', list: ['الرؤية والأهداف الكبرى', 'الأهداف السنوية الواضحة', 'البرامج والمشروعات', 'الفرق والمنصة المشتركة']}]});
   const reason = rtl.diagnostics.find(item => item.code === 'smartart-unavailable');
   assert.ok(reason, 'a right-to-left row of chevrons stays native shapes');
   assert.equal(Object.keys(rtl.entries).some(path => /^ppt\/diagrams\/layout/.test(path)), false);
@@ -116,18 +116,18 @@ const live = await exported({slides});
 // 4. Import: from the mc:Choice; from the fallback picture alone; from the data model of a file PowerPoint saved again.
 {
   const back = await fromPptx(live.bytes);
-  assert.deepEqual(back.slides.map(slide => [slide.layout, itemsOf(slide)]), slides.map(slide => [slide.layout, slide.items]));
+  assert.deepEqual(back.slides.map(slide => [slide.layout, itemsOf(slide)]), slides.map(slide => [slide.layout, slide.list]));
   const fallbackOnly = {...live.entries};
   for (const part of Object.keys(fallbackOnly).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)))
     fallbackOnly[part] = strToU8(strFromU8(fallbackOnly[part]).replace(/<mc:AlternateContent\b[\s\S]*?<mc:Fallback>([\s\S]*?)<\/mc:Fallback><\/mc:AlternateContent>/g, '$1'));
   for (const path of Object.keys(fallbackOnly)) if (/^ppt\/diagrams\//.test(path)) delete fallbackOnly[path];
   const pictures = await fromPptx(zipSync(fallbackOnly));
-  assert.deepEqual(pictures.slides.map(slide => [slide.layout, itemsOf(slide)]), slides.map(slide => [slide.layout, slide.items]));
+  assert.deepEqual(pictures.slides.map(slide => [slide.layout, itemsOf(slide)]), slides.map(slide => [slide.layout, slide.list]));
   // PowerPoint's save: the bare frame (no mc:AlternateContent, no tag); the layout part stays with OPF's uniqueId.
   const resaved = {...live.entries};
   for (const part of Object.keys(resaved).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)))
     resaved[part] = strToU8(strFromU8(resaved[part]).replace(/<mc:AlternateContent\b[^>]*><mc:Choice\b[^>]*>([\s\S]*?)<\/mc:Choice><mc:Fallback>[\s\S]*?<\/mc:Fallback><\/mc:AlternateContent>/g, '$1').replace(/<p:custDataLst><p:tags r:id="rIdOpfSmartArt\d+"\/><\/p:custDataLst>/g, ''));
   const again = await fromPptx(zipSync(resaved));
-  assert.deepEqual(again.slides.map(slide => [slide.layout, itemsOf(slide)]), slides.map(slide => [slide.layout, slide.items]));
+  assert.deepEqual(again.slides.map(slide => [slide.layout, itemsOf(slide)]), slides.map(slide => [slide.layout, slide.list]));
 }
 console.log('sh-19 smartart layouts: ok');

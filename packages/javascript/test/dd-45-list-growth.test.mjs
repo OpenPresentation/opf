@@ -13,14 +13,14 @@ const compose = (theme, slide) => {
   const context = resolveSlideContext(document, 0, { catalogs: [gallery] });
   return composeSlide(context.slide, context.options);
 };
-const list = (result) => result.items.find((item) => item.field === 'items' || item.field === 'bullets');
+const list = (result) => result.items.find((item) => item.field === 'list' || item.field === 'bullets');
 const three = ['Collect the seed orders', 'Draft the planting plan', 'Start the first beds'];
 const slideOn = (background, block, extra = {}) => ({ title: 'Spring beds', design: { background, ...extra }, blocks: [block] });
 const sizeOn = (theme, background, block, extra) => list(compose(theme, slideOn(background, block, extra))).text.fontSize;
 
 test('a numbered list on a slide with its own dark1 draws at the size it has on light1', () => {
   for (const theme of THEMES) {
-    const block = { items: three, numbering: 'arabic' };
+    const block = { list: three, numbering: 'numbers' };
     const light = sizeOn(theme, 'light1', block), dark = sizeOn(theme, 'dark1', block);
     assert.equal(light, 56, `${theme} light1`);
     assert.equal(dark, light, `${theme} dark1 grows as light1 does`);
@@ -31,12 +31,12 @@ test('the lists check tiles refuse grow on dark1 as on light1', () => {
   const long = 'Collect the seed orders from every plot holder before the first frost, and send the list to the garden club treasurer';
   assert.ok([...long].length > 90);
   const cases = {
-    '1 entry': { items: ['Collect the seed orders'] },
-    '7 entries': { items: ['Collect orders', 'Draft the plan', 'Start the beds', 'Water the rows', 'Thin the seedlings', 'Pick the first crop', 'Share the harvest'] },
-    'an entry over 90 characters': { items: ['Collect the seed orders', long, 'Start the first beds'] },
-    'a second level': { items: ['Collect the seed orders', { text: 'Draft the planting plan', level: 0 }, { text: 'Mark the rows', level: 1 }] },
-    'a description': { items: ['Collect the seed orders', { text: 'Draft the planting plan', description: 'Beds, rows and dates.' }, 'Start the first beds'] },
-    'a listBullet': { items: three },
+    '1 entry': { list: ['Collect the seed orders'] },
+    '7 entries': { list: ['Collect orders', 'Draft the plan', 'Start the beds', 'Water the rows', 'Thin the seedlings', 'Pick the first crop', 'Share the harvest'] },
+    'an entry over 90 characters': { list: ['Collect the seed orders', long, 'Start the first beds'] },
+    'a second level': { list: ['Collect the seed orders', { text: 'Draft the planting plan', level: 0 }, { text: 'Mark the rows', level: 1 }] },
+    'a description': { list: ['Collect the seed orders', { text: 'Draft the planting plan', description: 'Beds, rows and dates.' }, 'Start the first beds'] },
+    'a listBullet': { list: three },
   };
   for (const theme of THEMES) {
     for (const [name, block] of Object.entries(cases)) {
@@ -49,7 +49,7 @@ test('the lists check tiles refuse grow on dark1 as on light1', () => {
 
 test('a surface on the slide: the list the tiles may not draw grows on dark1 as on light1', () => {
   for (const theme of THEMES) {
-    const block = { items: three, surface: 'emphasis' };
+    const block = { list: three, surface: 'emphasis' };
     const light = sizeOn(theme, 'light1', block), dark = sizeOn(theme, 'dark1', block);
     assert.equal(dark, light, `${theme}: dark1 ${dark}, light1 ${light}`);
   }
@@ -59,7 +59,7 @@ test('a surface on the slide: the list the tiles may not draw grows on dark1 as 
 // refused at the fit test, with no second composition, and the list grows as it does on a light slide.
 test('a list check tiles refuse at the fit test grows too', () => {
   const layout = { name: 'Narrow', direction: 'row', regions: [{ name: 'title', size: 14, anchor: { y: 'middle' } }, { name: 'body', size: 3, accepts: ['list'], flow: 'column', anchor: { y: 'middle' } }] };
-  const slide = (dark) => ({ layout: 'narrow', title: 'Spring beds', design: dark ? { variant: 'dark1' } : {}, blocks: [{ region: 'body', items: ['Seeds', 'Plan', 'Beds'] }] });
+  const slide = (dark) => ({ layout: 'narrow', title: 'Spring beds', design: dark ? { variant: 'dark1' } : {}, blocks: [{ region: 'body', list: ['Seeds', 'Plan', 'Beds'] }] });
   const dark = composeSlide(slide(true), { layout, darkBackground: true }), light = composeSlide(slide(false), { layout });
   assert.equal(dark.steps?.length ?? 0, 0, 'no tiles');
   assert.equal(list(dark).text.fontSize, 49);

@@ -79,7 +79,7 @@ test('LH-189: three lines or more keep the body pitch and no letterSpacing', () 
   assert.equal(three.textStyle.letterSpacing, undefined);
   // Body text keeps its pitch and no letterSpacing.
   const paragraph = 'The old ledger ran on three regional platforms that each kept their own copy of every account, so a change took a day to reach every region and the nightly reconciliation failed about once a week.';
-  const body = item(composeSlide({ title: 'Why we moved the ledger this year', blocks: [{ text: paragraph }, { items: ['Costly to run in three regions', 'Fragile at month end', 'Late to reconcile', 'Hard to audit'] }] }), 'text');
+  const body = item(composeSlide({ title: 'Why we moved the ledger this year', blocks: [{ text: paragraph }, { list: ['Costly to run in three regions', 'Fragile at month end', 'Late to reconcile', 'Hard to audit'] }] }), 'text');
   assert.ok(body.text.fontSize < displayFrom(1));
   close(body.text.lineHeight, body.text.fontSize * BODY_LINE_PITCH);
   assert.equal(body.textStyle.letterSpacing, undefined);
@@ -102,7 +102,7 @@ test('LH-189: a two-line cover title at display size keeps the body pitch; a con
   assert.equal(cover.text.lines.length, 2);
   close(cover.text.lineHeight, cover.text.fontSize * BODY_LINE_PITCH);
   assert.equal(cover.textStyle.letterSpacing, undefined);
-  const content = item(composeSlide({ title: 'Ledger migration', items: ['One', 'Two', 'Three', 'Four', 'Five', 'Six'] }), 'title');
+  const content = item(composeSlide({ title: 'Ledger migration', list: ['One', 'Two', 'Three', 'Four', 'Five', 'Six'] }), 'title');
   assert.ok(content.text.fontSize < displayFrom(1));
   close(content.text.lineHeight, content.text.fontSize * BODY_LINE_PITCH);
 });

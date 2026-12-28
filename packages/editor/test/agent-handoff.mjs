@@ -10,7 +10,7 @@ const deck = {
   name: 'Handoff deck', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'one', title: 'Revenue grew', text: 'Every region grew. Quote "this" and a back\\slash and é中文.' },
-    { id: 'two', title: 'Next steps', items: ['Hire', 'Ship'], notes: 'Say it slowly.' },
+    { id: 'two', title: 'Next steps', list: ['Hire', 'Ship'], notes: 'Say it slowly.' },
   ],
 };
 const jsonBlock = (markdown) => {

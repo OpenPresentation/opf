@@ -229,7 +229,7 @@ import type { Presentation } from "@openpresentation/opf";
 
 const deck: Presentation = {
   name: "Quarterly Review",
-  slides: [{ title: "Quarterly Review", items: ["Revenue", "Product", "Hiring"] }],
+  slides: [{ title: "Quarterly Review", list: ["Revenue", "Product", "Hiring"] }],
 };
 
 const report = validate(deck);

@@ -26,7 +26,7 @@ const deck = {language: 'en-US', slides: [
   slide('A hard line break', `${TEXT}\n${TEXT.split(' ').reverse().join(' ')}`, 'end'),
   slide('Lines that end at a hyphen', HYPHENS, 'end'),
   slide('Lines with no-break spaces', NO_BREAK, 'center'),
-  {title: 'A bulleted list', blocks: [{items: [TEXT, 'A second entry that is long enough to wrap onto a second line of its own in the list']}], design: {align: 'end'}},
+  {title: 'A bulleted list', blocks: [{list: [TEXT, 'A second entry that is long enough to wrap onto a second line of its own in the list']}], design: {align: 'end'}},
   {title: 'A caption under a picture', image: {src: './assets/terminal.png', alt: 'Drawing of a container terminal'}, caption: {text: 'The North terminal at dusk in the sixth pilot week: the orange gate building on the left is where the dock scheduler forecast is shown to the gate staff, and the gray warehouse on the right holds the handheld screens.', position: 'below', align: 'center'}},
   {title: 'Emphasis across a wrap', blocks: [{text: [{text: 'The northern hubs cut the average wait '}, {text: 'at the gates from 31 to 24 minutes in the pilot, and the same scheduling rules', bold: true}, {text: ' can be rolled out to the four remaining terminals before the January peak without new hardware.'}]}], design: {align: 'end'}},
 ]};
@@ -84,7 +84,7 @@ deck.slides.forEach((authored, index) => {
   if (authored.caption) assert.equal(textOf(back.caption?.text), authored.caption.text, 'the caption is exactly the authored text');
 });
 // A list keeps its own form (its lines are not written without their whitespace) and round-trips.
-assert.deepEqual(imported.slides[8].blocks[0].items.map(textOf), deck.slides[8].blocks[0].items);
+assert.deepEqual(imported.slides[8].blocks[0].list.map(textOf), deck.slides[8].blocks[0].list);
 // The emphasis that crosses a wrap is one run again, not split at the whitespace.
 assert.deepEqual(imported.slides[10].blocks[0].text, deck.slides[10].blocks[0].text, 'the bold run is one run with its whitespace');
 // The hyphen case wraps (more than one line) and imports exactly; no line is left with trailing whitespace.
@@ -118,14 +118,16 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // The left-to-right slides 6 and 7 of this deck, which opens right-to-left, state rtl="0" on every paragraph (test/ltr-slide-after-rtl.mjs):
 // their titles gained that attribute. Compared part by part, only these two slides and their notes pages differ, and the tags are the
 // same bytes. Previous '1656082cd06ee17e', '4a04fa7870d64ecc'.
-const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '708da9b9e9819b72', 'faf18b17cef1a220'];
+// OPF 0.39 re-pinned slides 2 and 3 and the tags: a list's `items` is `list`, so their line shapes are named slides.N.list. With the name put
+// back the two slides are the same bytes. Previous '07cbb282c1fabbda', '8197247f4ad50a7c' and tags '8dc70d0d8150de50'.
+const SLIDES = ['328cb7d4a68dbd1b', 'b005cbae978cc90c', 'df1da6a6b1ea9c17', '5e25926ef702466f', '5d0a4ca277ac94b7', '708da9b9e9819b72', 'faf18b17cef1a220'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
 // FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
-assert.equal(all.digest('hex').slice(0, 16), '8dc70d0d8150de50', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
+assert.equal(all.digest('hex').slice(0, 16), '2207137dc9cd45c0', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(rtlDeck));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

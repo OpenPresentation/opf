@@ -3,7 +3,7 @@ import {createEditorSession} from '../packages/editor/src/index.js';
 import {loadFonts} from '../packages/render/src/fonts-browser.js';
 const host=document.querySelector('#canvas'),out=document.querySelector('#results');let checks=0;
 const check=(condition,message)=>{if(!condition)throw new Error(message);out.textContent+=`PASS ${message}\n`;checks++;};
-const original={design:{fontScheme:'roboto'},slides:[{title:'Edit every list entry',composition:{mode:'row'},blocks:[{items:[
+const original={design:{fontScheme:'roboto'},slides:[{title:'Edit every list entry',composition:{mode:'row'},blocks:[{list:[
  {text:['A ',{text:'bold recommendation',bold:true},' with supporting context.'],description:['A ',{text:'linked explanation',link:'https://openpresentation.org',italic:true}]},
  {text:'Plain entry with enough words to wrap in this column.',description:'A plain description.',level:1},
  {text:[{text:'Deeper nesting',color:'#2563EB'}],level:4}
@@ -14,10 +14,10 @@ const canvas=createCanvasEditor(host,{editor,fonts,onError:error=>errors.push(er
 const target=path=>host.querySelector(`[data-opf-path="${path}"]`),button=label=>[...host.querySelectorAll('button')].find(b=>b.textContent===label);
 try {
  await canvas.ready;
- const rich='slides.0.blocks.0.items.0.text',description='slides.0.blocks.0.items.0.description',plain='slides.0.blocks.0.items.1.text';
+ const rich='slides.0.blocks.0.list.0.text',description='slides.0.blocks.0.list.0.description',plain='slides.0.blocks.0.list.1.text';
  check(target(rich).hasAttribute('data-opf-rich-text'),'rich list text has its own editable target');
  check(target(description).hasAttribute('data-opf-rich-text'),'rich description has its own editable target');
- check(!target('slides.0.blocks.0.items').hasAttribute('data-opf-rich-text'),'list container is not mistaken for text runs');
+ check(!target('slides.0.blocks.0.list').hasAttribute('data-opf-rich-text'),'list container is not mistaken for text runs');
  canvas.beginEdit(rich);check(host.querySelector('.opf-rich-input')?.value.includes('bold recommendation'),'list text can be typed directly');button('Format selection').click();
  button('Italic').click();check(editor.get(rich).every(r=>r.italic),'list text formats without flattening');
  check(editor.get(rich).some(r=>r.bold),'format preserves existing emphasis');
@@ -32,10 +32,10 @@ try {
  check(Math.abs(parseFloat(input.style.width)-Number(target(plain).getAttribute('data-opf-box-width'))*scale)<1,'inline editor uses the full measured list width');
  input.value='Updated list entry';input.dispatchEvent(new Event('input',{bubbles:true}));canvas.commit();
  check(editor.get(plain)==='Updated list entry','plain entry commits at its exact source path');
- check(editor.get('slides.0.blocks.0.items.1.level')===1,'typing retains the nesting level');editor.undo();
- canvas.beginEdit('slides.0.blocks.0.items.1.description');button('Format text').click();button('Bold').click();
- check(editor.get('slides.0.blocks.0.items.1.description')[0].bold,'plain descriptions can become rich text');editor.undo();editor.undo();
- canvas.beginEdit('slides.0.blocks.0.items');check(!!host.querySelector('form[aria-label="Content properties"]'),'list container opens structural properties');canvas.cancel();
+ check(editor.get('slides.0.blocks.0.list.1.level')===1,'typing retains the nesting level');editor.undo();
+ canvas.beginEdit('slides.0.blocks.0.list.1.description');button('Format text').click();button('Bold').click();
+ check(editor.get('slides.0.blocks.0.list.1.description')[0].bold,'plain descriptions can become rich text');editor.undo();editor.undo();
+ canvas.beginEdit('slides.0.blocks.0.list');check(!!host.querySelector('form[aria-label="Content properties"]'),'list container opens structural properties');canvas.cancel();
  canvas.beginEdit('slides.0.blocks.1.bullets.1.text');button('Format selection').click();button('Italic').click();
  check(editor.get('slides.0.blocks.1.bullets.1.text')[0].italic,'explicit text-type bullets support rich editing');editor.undo();
  check(JSON.stringify(editor.presentation)===JSON.stringify(original),'all list edits undo without losing structure');

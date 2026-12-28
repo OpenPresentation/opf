@@ -22,6 +22,7 @@ import {readFrameAlt} from './frame-alt.js';
 // `slide.shapes`), and a connector `OPF connector slides.N.shapes.I`: the name says which each is.
 const EXPORTED_SHAPE = /^OPF shape (slides\.\d+\.(.+))$/;
 const EXPORTED_DECORATION = /^design\.decoration\.\d+$/;
+const SURFACE_BAR = /\.surface\.bar$/;
 const EXPORTED_CONNECTOR = /^OPF connector slides\.\d+\.shapes\.(\d+)$/;
 /** What an exported shape's name says: `{kind: 'block', path}`, `{kind: 'overlay', index}` or `{kind: 'decoration'}` (master-decoration.js reads it); undefined for any other name. */
 export function exportedShape(name) {
@@ -32,6 +33,8 @@ export function exportedShape(name) {
   return overlay ? {kind: 'overlay', index: Number(overlay[1])} : {kind: 'block', path: match[1]};
 }
 const EMU_PER_PX = 9525;
+/** The largest `size.widthPx` and `heightPx` of a block. */
+const MAX_BLOCK_SIDE = 1280;
 const orderedParser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', preserveOrder: true, parseAttributeValue: false, parseTagValue: false, trimValues: false});
 
 // The preset geometry (SH-01) loads on first use, as core's does: a deck with no shape never carries it into a browser bundle.
@@ -662,7 +665,8 @@ export function shapeRole(drawn, {hasText} = {}) {
   const name = String(nv['p:cNvPr']?.name ?? '');
   if (nv['p:nvPr']?.['p:ph'] !== undefined || !drawn.frame) return 'text';
   const exported = exportedShape(name);
-  if (exported) return exported.kind;
+  // #1782: the bar of a surface or card reaches here only when its tag is gone (Keynote writes none back): a drawing on the slide, no block.
+  if (exported) return SURFACE_BAR.test(exported.path ?? '') ? 'overlay' : exported.kind;
   // SH-07: the members of a diagram group the export wrote as shapes (`OPF diagram N node A`, `... edge ...`) reach here only when the
   // group was edited (an intact one is its diagram again): they are drawn shapes like any other, so an edited diagram keeps its drawing.
   const diagramMember = /^OPF diagram \d+ /.test(name);
@@ -765,8 +769,12 @@ export function importNativeShape(entry, role, context) {
     const aspect = frame.cx / frame.cy, expected = presetAspect(fields.shape);
     const payload = {type: 'shape', ...fields};
     // The frame composition gave the block has the preset's proportions unless the block set its own (`aspectRatio`).
-    if (frame.cy > 0 && Math.abs(aspect / expected - 1) > 0.01) payload.aspectRatio = Math.min(10, Math.max(0.001, round(aspect, 3)));
-    if (payload.aspectRatio && round(aspect, 2) > 10) reportDropped(['proportions wider than 10 to 1'], name, context.slideIndex, context.report);
+    // `aspectRatio` ends at 10 and is written to a thousandth: a flatter or thinner frame is its size in reference pixels, both sides.
+    const px = value => Math.min(MAX_BLOCK_SIDE, Math.max(0.01, round(value / EMU_PER_PX / context.scale, 2)));
+    if (frame.cy > 0 && Math.abs(aspect / expected - 1) > 0.01) {
+      if (aspect > 10 || aspect < 0.01) payload.size = {widthPx: px(frame.cx), heightPx: px(frame.cy)};
+      else payload.aspectRatio = round(aspect, 3);
+    }
     return {kind: 'shape', bounds: {x: frame.x / EMU_PER_INCH, y: frame.y / EMU_PER_INCH, w: frame.cx / EMU_PER_INCH, h: frame.cy / EMU_PER_INCH}, payload};
   }
   // A known exported overlay can deliberately bleed across the slide and retain

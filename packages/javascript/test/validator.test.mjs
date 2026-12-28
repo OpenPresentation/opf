@@ -21,7 +21,7 @@ const doc = {
   language: "en-US",
   takeaway: "Remember this result",
   duration: 10,
-  slides: [{ title: "Smoke Test", items: ["First", "Second"] }],
+  slides: [{ title: "Smoke Test", list: ["First", "Second"] }],
 };
 
 describe("basic presentation validation entry points", () => {
@@ -121,7 +121,7 @@ describe("presentation shapes that must validate", () => {
       slides: [{
         section: "Overview",
         title: "Summary",
-        items: [
+        list: [
           "First",
           ["Second with ", { text: "emphasis", bold: true }],
           {
@@ -206,7 +206,7 @@ describe("presentation shapes that must validate", () => {
       name: "Columns",
       slides: [{
         title: "Market Shift",
-        blocks: [{ region: 'start', text: "Signal" }, { region: "center+end", items: ["Demand moved upmarket", "Procurement cycles shortened"] }],
+        blocks: [{ region: 'start', text: "Signal" }, { region: "center+end", list: ["Demand moved upmarket", "Procurement cycles shortened"] }],
       }],
     });
   });
@@ -290,7 +290,7 @@ describe("presentation shapes that must validate", () => {
       name: "Grid",
       slides: [{
         title: "Operating Model",
-        blocks: [{ region: "top:start", text: "Inputs" }, { region: "top:center+end", text: "Processing" }, { region: "middle+bottom:start+center+end", items: ["Queue", "Route", "Resolve"] }],
+        blocks: [{ region: "top:start", text: "Inputs" }, { region: "top:center+end", text: "Processing" }, { region: "middle+bottom:start+center+end", list: ["Queue", "Route", "Resolve"] }],
       }],
     });
   });
@@ -450,14 +450,14 @@ describe("presentation shapes that must validate", () => {
   test("Implicit Text List Blocks", () => {
     assertPresentationValid({
       name: "Implicit Text List Blocks",
-      slides: [{ text: "A", items: ["B"] }],
+      slides: [{ text: "A", list: ["B"] }],
     });
   });
 
   test("Implicit Text Bullets List Blocks", () => {
     assertPresentationValid({
       name: "Implicit Text Bullets List Blocks",
-      slides: [{ text: "A", bullets: ["B"], items: ["C"] }],
+      slides: [{ text: "A", bullets: ["B"], list: ["C"] }],
     });
   });
 
@@ -466,7 +466,7 @@ describe("presentation shapes that must validate", () => {
       name: "Implicit Mixed Content Blocks",
       slides: [{
         text: "A",
-        items: ["B"],
+        list: ["B"],
         chart: {
           type: "line",
           data: {
@@ -528,7 +528,7 @@ describe("presentation shapes that must be rejected", () => {
   test("Removed Cell Key", () => {
     assertPresentationInvalid({
       name: "Removed Cell Key",
-      slides: [{ items: ["Root"], start: { text: "Region" } }],
+      slides: [{ list: ["Root"], start: { text: "Region" } }],
     }, "must NOT have additional properties");
   });
 
@@ -536,7 +536,7 @@ describe("presentation shapes that must be rejected", () => {
     assertPresentationInvalid({
       name: "Missing List Items",
       slides: [{ type: "list" }],
-    }, "requires 'items'");
+    }, "requires 'list'");
   });
 
   test("Missing Image Source", () => {
@@ -659,7 +659,7 @@ describe("presentation shapes that must be rejected", () => {
   test("Missing List Item Text", () => {
     assertPresentationInvalid({
       name: "Missing List Item Text",
-      slides: [{ items: [{ description: "Missing text" }] }],
+      slides: [{ list: [{ description: "Missing text" }] }],
     }, "must have required property 'text'");
   });
 
@@ -834,7 +834,7 @@ describe("presentation shapes that must be rejected", () => {
   test("Region Mixed Payload Kinds", () => {
     assertPresentationInvalid({
       name: "Region Mixed Payload Kinds",
-      slides: [{ blocks: [{ region: 'start', text: "A", items: ["B"] }] }],
+      slides: [{ blocks: [{ region: 'start', text: "A", list: ["B"] }] }],
     }, "incompatible");
   });
 

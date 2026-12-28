@@ -34,7 +34,7 @@ const source = {
   slides: [
     { id: 'a', title: 'Alpha', text: 'First words', section: 'Intro' },
     { id: 'b', title: 'Beta', text: 'Second words', section: 'Intro' },
-    { id: 'c', title: 'Gamma', items: ['One', 'Two', { text: 'Two point one', level: 1 }, 'Three'], section: 'Body' },
+    { id: 'c', title: 'Gamma', list: ['One', 'Two', { text: 'Two point one', level: 1 }, 'Three'], section: 'Body' },
     { id: 'd', title: 'Delta', text: 'Fourth words', section: 'Body' },
     { id: 'e', title: 'Epsilon', text: 'Fifth words', section: 'End' },
     { id: 'f', title: 'Zeta', text: 'Sixth words', section: 'End' },
@@ -359,36 +359,36 @@ try {
   assert.deepEqual(await page.locator('#outline-view .outline-section').allTextContents(), ['Intro', 'Body', 'End']);
   await axe(['#outline-view'], 'outline');
   assert.equal(await outlineInput('slide:slides.2').getAttribute('aria-label'), 'Slide 3 title');
-  assert.equal(await outlineInput('item:slides.2.items.2').getAttribute('aria-label'), 'Slide 3, level 2 bullet');
+  assert.equal(await outlineInput('item:slides.2.list.2').getAttribute('aria-label'), 'Slide 3, level 2 bullet');
   // Editing a title commits one change when the row loses focus.
   await oneStep('editing a title in the outline', async () => {
     await outlineInput('slide:slides.0').fill('Alpha prime');
     await outlineInput('slide:slides.0').press('Tab');
   }, current => current.slides[0].title === 'Alpha prime');
   await oneStep('editing a bullet in the outline', async () => {
-    await outlineInput('item:slides.2.items.1').fill('Two (edited)');
-    await outlineInput('item:slides.2.items.1').press('Tab');
-  }, current => current.slides[2].items[1] === 'Two (edited)');
-  await outlineInput('item:slides.2.items.1').focus();
+    await outlineInput('item:slides.2.list.1').fill('Two (edited)');
+    await outlineInput('item:slides.2.list.1').press('Tab');
+  }, current => current.slides[2].list[1] === 'Two (edited)');
+  await outlineInput('item:slides.2.list.1').focus();
   await oneStep('Enter adds a line after the bullet and its nested bullets', async () => { await page.keyboard.press('Enter'); },
-    current => current.slides[2].items.length === 5 && current.slides[2].items[3] === '',
-    async () => { assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-key]')?.dataset.key), 'item:slides.2.items.3', 'the new line has focus'); });
+    current => current.slides[2].list.length === 5 && current.slides[2].list[3] === '',
+    async () => { assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-key]')?.dataset.key), 'item:slides.2.list.3', 'the new line has focus'); });
   // Backspace on the empty line removes it again.
-  await outlineInput('item:slides.2.items.3').focus();
+  await outlineInput('item:slides.2.list.3').focus();
   await page.keyboard.press('Backspace');
-  await waitDoc(current => current.slides[2].items.length === 4, 'Backspace on an empty bullet removes it');
+  await waitDoc(current => current.slides[2].list.length === 4, 'Backspace on an empty bullet removes it');
   // Move, demote, promote with the keyboard.
-  await outlineInput('item:slides.2.items.3').focus();
+  await outlineInput('item:slides.2.list.3').focus();
   await oneStep('Alt+Up moves a bullet above its sibling and that sibling\'s children', async () => { await page.keyboard.press('Alt+ArrowUp'); },
-    current => current.slides[2].items.map(item => item.text ?? item).join() === 'One,Three,Two (edited),Two point one');
+    current => current.slides[2].list.map(item => item.text ?? item).join() === 'One,Three,Two (edited),Two point one');
   await load(source);
   await page.locator('#view-outline').click();
-  await outlineInput('item:slides.2.items.3').focus();
+  await outlineInput('item:slides.2.list.3').focus();
   await oneStep('Alt+Shift+Right demotes a bullet', async () => { await page.keyboard.press('Alt+Shift+ArrowRight'); },
-    current => JSON.stringify(current.slides[2].items[3]) === JSON.stringify({ text: 'Three', level: 1 }));
-  await outlineInput('item:slides.2.items.1').focus();
+    current => JSON.stringify(current.slides[2].list[3]) === JSON.stringify({ text: 'Three', level: 1 }));
+  await outlineInput('item:slides.2.list.1').focus();
   await oneStep('Alt+Shift+Left on a top-level bullet makes it a slide', async () => { await page.keyboard.press('Alt+Shift+ArrowLeft'); },
-    current => current.slides.length === 7 && current.slides[3].title === 'Two' && current.slides[3].items?.length === 2 && current.slides[2].items.length === 1,
+    current => current.slides.length === 7 && current.slides[3].title === 'Two' && current.slides[3].list?.length === 2 && current.slides[2].list.length === 1,
     async () => { await waitLive(/Promoted to slide 4/, 'announced', '#outline-view [role="status"]'); });
   await outlineInput('slide:slides.3').focus();
   await oneStep('Alt+Down moves a slide with its text', async () => { await page.keyboard.press('Alt+ArrowDown'); },
@@ -437,7 +437,7 @@ try {
 
   // --- split and merge (the content actions of RR-26) -------------------------------------------------------------
   await load({ name: 'Split and merge', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [
-    { id: 'multi', title: 'Many parts', blocks: [{ text: 'One' }, { text: 'Two' }, { items: ['a', 'b'] }] },
+    { id: 'multi', title: 'Many parts', blocks: [{ text: 'One' }, { text: 'Two' }, { list: ['a', 'b'] }] },
     { id: 'tail', title: 'Tail', text: 'The end' },
   ] });
   await card(0).click({ button: 'right' });

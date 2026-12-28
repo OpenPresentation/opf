@@ -22,12 +22,12 @@ describe('direction resolution', () => {
   });
 
   it('composes a left-to-right deck exactly as before', () => {
-    const presentation = {language: 'en', slides: [{title: 'Title', blocks: [{region: 'start',text: 'Left'}, {region: 'end',items: ['One', 'Two']}]}]};
+    const presentation = {language: 'en', slides: [{title: 'Title', blocks: [{region: 'start',text: 'Left'}, {region: 'end',list: ['One', 'Two']}]}]};
     const composed = compose(presentation);
     assert.equal(composed.direction, undefined);
     for (const item of composed.items) assert.equal(item.text?.directions, undefined);
-    assert.equal(composed.items.find(item => item.field === 'text').box.x < composed.items.find(item => item.field === 'items').box.x, true);
-    assert.equal(composed.items.find(item => item.field === 'items').text.listEntries[0].direction, undefined);
+    assert.equal(composed.items.find(item => item.field === 'text').box.x < composed.items.find(item => item.field === 'list').box.x, true);
+    assert.equal(composed.items.find(item => item.field === 'list').text.listEntries[0].direction, undefined);
     assert.equal(composeSlide(presentation.slides[0], {presentation: {slides: presentation.slides}, slideIndex: 0}).direction, undefined);
   });
 
@@ -150,7 +150,7 @@ describe('paragraph directions and logical alignment', () => {
 });
 
 describe('lists', () => {
-  const options = {style: {fontFamily: 'Base', fontWeight: 400, path: 'slides.0.items'}, textMeasurement, direction: 'rtl'};
+  const options = {style: {fontFamily: 'Base', fontWeight: 400, path: 'slides.0.list'}, textMeasurement, direction: 'rtl'};
   const box = {x: 100, y: 20, width: 400, height: 900};
 
   it('puts markers at the right edge and the text column to their left', () => {

@@ -29,7 +29,7 @@ function tidy(runs) {
  * OPF scales the gaps, blank entries and bullets of a list, and the room it reserves for a line, with the size of the list and not of its runs.
  */
 export function listSize(slide) {
-  const sizes = (slide.blocks ?? []).filter(block => block.type === 'list').map(block => block.items.map(item => (Array.isArray(item) ? item : item?.text)).filter(Array.isArray).map(runs => Math.max(...runs.map(run => run?.fontSize ?? 0))).filter(size => size > 0));
+  const sizes = (slide.blocks ?? []).filter(block => block.type === 'list').map(block => block.list.map(item => (Array.isArray(item) ? item : item?.text)).filter(Array.isArray).map(runs => Math.max(...runs.map(run => run?.fontSize ?? 0))).filter(size => size > 0));
   if (!sizes.length || sizes.some(list => !list.length)) return undefined;
   const all = sizes.flat().sort((a, b) => a - b);
   return all[Math.floor((all.length - 1) / 2)];
@@ -38,9 +38,9 @@ export function listSize(slide) {
 /** Where a block may hold runs, as paths into it. */
 function* textFields(block) {
   if (Array.isArray(block.text)) yield ['text'];
-  if (Array.isArray(block.items)) for (const [index, item] of block.items.entries()) {
-    if (Array.isArray(item)) yield ['items', index];
-    else if (object(item)) for (const key of ['text', 'description']) if (Array.isArray(item[key])) yield ['items', index, key];
+  if (Array.isArray(block.list)) for (const [index, item] of block.list.entries()) {
+    if (Array.isArray(item)) yield ['list', index];
+    else if (object(item)) for (const key of ['text', 'description']) if (Array.isArray(item[key])) yield ['list', index, key];
   }
 }
 const ownerOf = (block, path) => path.slice(0, -1).reduce((value, key) => value?.[key], block);

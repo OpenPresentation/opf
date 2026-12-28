@@ -10,7 +10,7 @@ assert.deepEqual(documentProvenance({language: 'en-US', slides: [{title: 'Legacy
 assert.deepEqual(documentProvenance({slides: [{title: 'Legacy'}]}).slides, [{v: 1, slide: 0}]);
 const deck = { language: 'en-US', slides: [
   { title: 'English', text: 'A simple sentence.' },
-  { language: 'ar-SA', title: 'العربية', items: ['الأول', 'الثاني'] },
+  { language: 'ar-SA', title: 'العربية', list: ['الأول', 'الثاني'] },
   { language: 'ja', title: '日本語', text: '同じ資料で言語を選べる' },
 ] };
 const bytes = await toPptx(deck);

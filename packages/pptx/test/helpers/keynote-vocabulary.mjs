@@ -2,6 +2,10 @@
 // Original archive bytes and original whole-model fingerprints remain authority.
 import assert from 'node:assert/strict';
 
+export const formerListNames = value => Array.isArray(value) ? value.map(formerListNames) : value && typeof value === 'object'
+  ? Object.fromEntries(Object.entries(value).map(([key, entry]) => key === 'list' && Array.isArray(entry) ? ['items', formerListNames(entry)]
+    : key === 'numbering' && entry === 'numbers' ? [key, 'arabic'] : [key, formerListNames(entry)])) : value;
+
 export function historicalKeynoteVocabulary(document) {
   const original = JSON.stringify(document), historical = structuredClone(document);
   assert.deepEqual(Object.keys(historical.design.footer).sort(), ['end', 'start']);
@@ -46,6 +50,8 @@ export function historicalKeynoteVocabulary(document) {
   };
   walk(historical.slides);
   assert.equal(charts, 2, 'The two unlabeled charts');
+  // OPF 0.39: a list's entries are `list` and the 1, 2, 3 style is `numbers`; the sealed fingerprints hold `items` and `arabic`, in the same places.
+  historical.slides = historical.slides.map(formerListNames);
   assert.equal(cells, 12, 'Only twelve known typed cell alignments and their twelve anchors change; two footer keys make twenty-six slots');
   assert.equal(JSON.stringify(document), original, 'The actual current import remains unchanged');
   return historical;

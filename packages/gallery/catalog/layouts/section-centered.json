@@ -3,7 +3,7 @@
   "id": "section-centered",
   "name": "Section centered",
   "summary": "A divider between parts: the section title and an optional subtitle, centered in the middle of the slide.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

@@ -12,7 +12,7 @@
     },
     {
       "title": "A nested list three levels deep",
-      "items": [
+      "list": [
         { "text": "Prepare the migration" },
         { "text": "Freeze writes to the old tables during the copy window", "level": 1 },
         { "text": "Announce the window to every team that writes to them", "level": 2 },
@@ -24,29 +24,29 @@
     },
     {
       "title": "A numbered list",
-      "items": [
+      "list": [
         "Write the change and its test in one pull request",
         "Run the checks for what the branch changed",
         "Ask for a review from someone who owns the code",
         "Merge when the required check is green",
         "Watch the next nightly run and revert a red main first"
       ],
-      "numbering": "arabic"
+      "numbering": "numbers"
     },
     {
       "title": "Numbered with nested letters",
-      "items": [
+      "list": [
         { "text": "Collect the inputs" },
         { "text": "Customer interviews", "level": 1 },
         { "text": "Support tickets from the last two quarters", "level": 1 },
         { "text": "Decide what to build" },
         { "text": "Ship the first version to a pilot group" }
       ],
-      "numbering": ["arabic", "alpha-lower"]
+      "numbering": ["numbers", "alpha-lower"]
     },
     {
       "title": "List entries with descriptions",
-      "items": [
+      "list": [
         { "text": "Faster onboarding", "description": "A new customer reaches first value in under a day, down from a week." },
         { "text": "Fewer escalations", "description": "Tickets that reach engineering fell by a third after the help center rewrite." },
         { "text": "Predictable releases", "description": "One release every two weeks, each with notes the support team reads first." }

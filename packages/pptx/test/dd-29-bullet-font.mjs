@@ -13,7 +13,7 @@ const bullets = xml => [...xml.matchAll(/<a:buFont typeface="([^"]*)"\/><a:buCha
 
 // Noto Sans Math has no en dash, the second level's marker: the bullet is Arial in the PPTX and Arimo in the preview.
 {
-  const deck = {name: 'Bullets', design: {fontScheme: {major: 'Noto Sans Math', minor: 'Noto Sans Math'}}, slides: [{title: 'List', items: ['One', {text: 'Nested', level: 1}, 'Three']}]};
+  const deck = {name: 'Bullets', design: {fontScheme: {major: 'Noto Sans Math', minor: 'Noto Sans Math'}}, slides: [{title: 'List', list: ['One', {text: 'Nested', level: 1}, 'Three']}]};
   const fonts = await loadFonts({...office, presentation: deck});
   assert.deepEqual(bullets(await slideXml(deck, fonts)), [['&#x2022;', 'Noto Sans Math'], ['&#x2013;', 'Arial'], ['&#x2022;', 'Noto Sans Math']]);
   const markers = [...toSvg(deck, 1, {fonts}).matchAll(/<text([^>]*)>([^<]*)</g)].filter(match => match[1].includes('aria-hidden="true"')).map(match => [match[2], /font-family="([^",]*)/.exec(match[1])[1]]);
@@ -22,7 +22,7 @@ const bullets = xml => [...xml.matchAll(/<a:buFont typeface="([^"]*)"\/><a:buCha
 
 // A bullet every face has keeps the marker's family.
 {
-  const deck = {name: 'Plain bullets', design: {fontScheme: {major: 'Figtree', minor: 'Figtree'}}, slides: [{title: 'List', items: ['One', {text: 'Nested', level: 1}]}]};
+  const deck = {name: 'Plain bullets', design: {fontScheme: {major: 'Figtree', minor: 'Figtree'}}, slides: [{title: 'List', list: ['One', {text: 'Nested', level: 1}]}]};
   const fonts = await loadFonts({...office, presentation: deck});
   assert.deepEqual(bullets(await slideXml(deck, fonts)).map(([, family]) => family), ['Figtree', 'Figtree']);
 }

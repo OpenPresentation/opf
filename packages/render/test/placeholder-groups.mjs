@@ -36,7 +36,7 @@ for (const [index, slide] of deck.slides.entries()) {
   assert.equal(drawn.slots, undefined, `${slide.id}: no removed v1 slots`);
   const svg = toSvg(deck, index + 1, { trace: true });
   for (const item of drawn.items.filter((entry) => !headings.has(entry.field))) {
-    if (item.field === 'items') {
+    if (item.field === 'list') {
       // A list draws one traced group per entry; the first entry's first line starts at the box top.
       const first = svg.match(new RegExp(`data-opf-path="${item.path.replaceAll('.', '\\.')}\\.0"[^>]*data-opf-rich-lines="([^"]*)"`));
       assert.ok(first, `${slide.id} ${item.path}: traced entries`);

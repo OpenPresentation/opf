@@ -83,7 +83,7 @@ test("a layout hiding the deck's zones offers to restore only content and preser
 
 test("a deck's title.caps on a record that sets caps: one finding naming the record, in words that read as information", () => {
   const catalogs = { custom: { layouts: { plain: { name: 'Plain', design: { title: { caps: 'all' } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
-  const [finding, ...more] = findings({ catalogs, design: { title: { caps: 'none' } }, slides: [{ layout: 'custom:plain', title: 'Harbor walk', items: ['East pier'] }, { title: 'Moorings', items: ['East pier'] }] });
+  const [finding, ...more] = findings({ catalogs, design: { title: { caps: 'none' } }, slides: [{ layout: 'custom:plain', title: 'Harbor walk', list: ['East pier'] }, { title: 'Moorings', list: ['East pier'] }] });
   assert.deepEqual(more, []);
   assert.deepEqual([finding.severity, finding.path], ['info', '/design/title/caps']);
   assert.equal(finding.message, 'Layout `custom:plain` sets its own design.title.caps ("all"), so the deck\'s design.title.caps "none" does not reach slide 1. Write design.title.caps on the slide to change it there.');
@@ -92,11 +92,11 @@ test("a deck's title.caps on a record that sets caps: one finding naming the rec
 });
 
 test("a deck's title.rule on cover: no finding, the record's rule is a default the deck's replaces (FR-18 Q3)", () => {
-  assert.deepEqual(findings({ design: { title: { rule: 'none' } }, slides: [{ layout: 'cover', title: 'Harbor walk' }, { title: 'Moorings', items: ['East pier'] }] }), []);
+  assert.deepEqual(findings({ design: { title: { rule: 'none' } }, slides: [{ layout: 'cover', title: 'Harbor walk' }, { title: 'Moorings', list: ['East pier'] }] }), []);
 });
 
 test("a deck's variant on two slides of one title slide record: one finding listing both (DD-05: title slides keep their own ground)", () => {
-  const slides = [{ layout: 'section', title: 'Part one' }, { title: 'Body', items: ['a'] }, { layout: 'section', title: 'Part two' }];
+  const slides = [{ layout: 'section', title: 'Part one' }, { title: 'Body', list: ['a'] }, { layout: 'section', title: 'Part two' }];
   const found = findings({ design: { variant: 'accent2' }, slides });
   assert.equal(found.length, 1, JSON.stringify(found.map((entry) => entry.message)));
   assert.equal(found[0].message, 'Layout `section` sets its own design.variant ("accent1"), so the deck\'s design.variant "accent2" does not reach slides 1 and 3. Write design.variant on a slide to change it there.');
@@ -115,7 +115,7 @@ test("a nested title slide key names its full path, and a custom record's titleS
 
 test("FR-12's design.icon: a record's chip field beats the deck's; a field the record leaves out still reaches the slide", () => {
   const catalogs = { custom: { layouts: { pills: { name: 'Pills', design: { icon: { chip: { shape: 'roundRect' } } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
-  const slide = { layout: 'custom:pills', title: 'Steps', items: [{ text: 'Plan', icon: 'lucide:clock' }] };
+  const slide = { layout: 'custom:pills', title: 'Steps', list: [{ text: 'Plan', icon: 'lucide:clock' }] };
   const found = findings({ catalogs, design: { icon: { chip: { shape: 'ellipse', fill: 'accent2' } } }, slides: [slide] });
   assert.deepEqual(found.map((entry) => entry.path), ['/design/icon']);
   assert.match(found[0].message, /^Layout `custom:pills` sets its own design\.icon/);

@@ -20,7 +20,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Where we stand",
               "description": "The quarter in three numbers"
@@ -48,7 +48,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             "The box launched in October",
             "Churn fell from 9% to 6%",
             "Roasting costs fell after the upgrade"

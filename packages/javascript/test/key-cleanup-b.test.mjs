@@ -36,8 +36,8 @@ test('B1: design.listBullet moves into design.list.bullet on a deck, a slide, a 
       },
     },
     slides: [
-      { title: 'One', items: ['A', 'B'], design: { listBullet: 'image', list: { bullet: 'character' } } },
-      { title: 'Two', items: ['A', 'B'], layout: 'local:rows' },
+      { title: 'One', list: ['A', 'B'], design: { listBullet: 'image', list: { bullet: 'character' } } },
+      { title: 'Two', list: ['A', 'B'], layout: 'local:rows' },
     ],
   };
   const { finding: found, fix: move } = safeFix(deck, '/design/listBullet', 'move-into-object');
@@ -53,7 +53,7 @@ test('B1: design.listBullet moves into design.list.bullet on a deck, a slide, a 
 });
 
 test('B2: design.listStyle moves into design.list.style, beside a bullet the same fix moved', () => {
-  const deck = { design: { listBullet: 'none', listStyle: 'rows' }, slides: [{ title: 'One', items: ['A', 'B'], design: { listStyle: 'stack' } }] };
+  const deck = { design: { listBullet: 'none', listStyle: 'rows' }, slides: [{ title: 'One', list: ['A', 'B'], design: { listStyle: 'stack' } }] };
   const { fix: move } = safeFix(deck, '/slides/0/design/listStyle', 'move-into-object');
   assert.deepEqual(move.patch, [{ op: 'remove', path: '/slides/0/design/listStyle' }, { op: 'add', path: '/slides/0/design/list', value: { style: 'stack' } }]);
   const document = fixed(deck);

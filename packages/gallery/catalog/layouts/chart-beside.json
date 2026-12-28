@@ -3,7 +3,7 @@
   "id": "chart-beside",
   "name": "Chart beside",
   "summary": "A chart with the takeaway beside it.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",
