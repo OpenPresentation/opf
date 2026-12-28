@@ -84,12 +84,16 @@ export function legacyMarkers(document: unknown): boolean {
   return walk(document, [], 0);
 }
 
-/** Whether `fix` keeps a deck's 0.37 values: `writtenFor` names a version up to 0.37, or the deck carries a 0.37 key. Throws on a version it cannot read. */
-export function keepsLegacyOrder(document: unknown, writtenFor: string | undefined): boolean {
-  if (writtenFor === undefined) return legacyMarkers(document);
+/** The minor version of a `writtenFor` such as "0.37" or "0.37.1". Throws on a version it cannot read. */
+export function writtenForMinor(writtenFor: string): number {
   const match = /^0\.(\d+)(?:\.\d+)?$/.exec(writtenFor);
   if (!match) throw new TypeError(`fix: writtenFor must be an OPF version such as "0.37" (got ${JSON.stringify(writtenFor)}).`);
-  return Number(match[1]) <= 37 || legacyMarkers(document);
+  return Number(match[1]);
+}
+
+/** Whether `fix` keeps a deck's 0.37 values: `writtenFor` names a version up to 0.37, or the deck carries a 0.37 key. Throws on a version it cannot read. */
+export function keepsLegacyOrder(document: unknown, writtenFor: string | undefined): boolean {
+  return writtenFor !== undefined && writtenForMinor(writtenFor) <= 37 || legacyMarkers(document);
 }
 
 /** A design as the order reads it: its keys with a 0.37 spelling read as the current key, and the flat title keys read into design.title. */

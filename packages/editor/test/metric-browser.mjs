@@ -121,7 +121,7 @@ try {
     await edit('slides.0.metric.delta','1');assert.equal((await presentation()).slides[0].metric.delta,1);
     await edit('slides.0.metric.unit','seconds');await edit('slides.0.metric.label','New\tLabel  ');
     const beforePagination=await presentation();
-    await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSizePx,24);
+    await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSize,18);
     await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await presentation(),beforePagination);
     await page.getByRole('button',{name:'Redo',exact:true}).click();const accepted=await presentation();
     await page.getByRole('button',{name:'Export',exact:true}).click();await page.waitForFunction(()=>lastExport||failures.length);

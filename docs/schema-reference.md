@@ -1391,7 +1391,7 @@ _No named properties._
 | `diagram` | no | `oneOf:string / ref:Diagram` | Diagram payload: Mermaid source (flowchart, sequence, state, class, ER, mindmap, timeline, journey, C4, architecture and the other built-in Mermaid families), or Graphviz DOT or PlantUML source with 'syntax', drawn in... |
 | `caption` | no | `ref:Caption` | Caption for an image, chart, table, video, views, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups. |
 | `blocks` | no | `array<ref:ContentPayload>` | Ordered children of a group. Each child is a leaf or another group. |
-| `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened. |
+| `composition` | no | `ref:Composition` | Arrangement within this group. Only minFontSize, maxFontSize and overflow inherit from the parent; strict overflow cannot be weakened. |
 | `fontWeight` | no | `ref:FontWeight` | Blocks that hold text (text, bullets, list, a shape block's text). The weight of the block's text, 100 to 900: every run that sets no fontWeight or bold of its own takes it. Without it the engine's weight for the bloc... |
 | `letterSpacing` | no | `ref:LetterSpacing` | Blocks that hold text. Letter spacing of the block's text in em; a run's own letterSpacing wins. |
 | `caps` | no | `ref:TextCaps` | Blocks that hold text. Capitals for the block's text ('all', 'small' or 'none'); a run's own caps wins. |
@@ -1712,7 +1712,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `fontSize` | no | `number` | The size of the header or footer text in points, as a run's fontSize and with its bounds (engine default 9.75, which is 13 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by... |
+| `fontSize` | no | `number` | The size of the header or footer text in points, as a run's fontSize and with its bounds (engine default 9.75, which is 13 reference pixels). A size under the readability floor (composition.minFontSize, 12 points by d... |
 | `fontWeight` | no | `ref:FontWeight` | The weight of the header or footer text (engine default 400). |
 | `color` | no | `ref:ColorRef` | The color of the header or footer text, drawn as given (engine default: the slide's muted text color, textSecondary). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The letter spacing of the header or footer text in em (engine default none). PowerPoint: spc on its runs. |
@@ -1727,7 +1727,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSizePx, 12 points by default) is drawn at t... |
+| `fontSize` | no | `number` | The tag's size in points, as a run's fontSize and with its bounds (engine default 16.5, which is 22 reference pixels). A size under the readability floor (composition.minFontSize, 12 points by default) is drawn at the... |
 | `fontWeight` | no | `ref:FontWeight` | The tag's weight (engine default 700). |
 | `color` | no | `ref:ColorRef` | The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0). |
@@ -2585,7 +2585,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, colu...
+- Purpose: Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSize, maxFontSize and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSize, maxFontSize and overflow rather than mode, columns, wei...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -2595,8 +2595,8 @@ _No named properties._
 | `padding` | no | `anyOf:number / ref:CompositionPadding` | Inset as a fraction of the container short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08 on a slide, 0 inside a group. |
 | `headingGap` | no | `number` | The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a... |
 | `weights` | no | `array<number>` | Relative track sizes: columns for row/grid/auto, rows for column. Omitted tracks have weight 1; extra weights are ignored. |
-| `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
-| `maxFontSizePx` | no | `number` | Largest body text size in reference pixels at a 720-pixel canvas short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and charts keep their s... |
+| `minFontSize` | no | `number` | Smallest text size in points, as every font size, on a slide 7.5 inches (720 reference pixels) on its short edge. Default 12. Overflow is diagnosed when text cannot fit at this size. |
+| `maxFontSize` | no | `number` | Largest body text size in points on a slide 7.5 inches (720 reference pixels) on its short edge: paragraphs, lists, quotes, metrics and timelines are never set larger, their growth included (headings, tables, code and... |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 | `anchor` | no | `ref:Anchor` | Where the blocks of this slide or group sit. They go toward that side: up and down, a column's blocks move together and a row's each move in their own space; side to side it is the other way round. A block's own ancho... |
 | `distribute` | no | `ref:BlockDistribute` | between: the room the blocks of this container do not need along the direction they follow one another (down a column, across a single row) goes equally between them, added to the container's gap, which stays the mini... |

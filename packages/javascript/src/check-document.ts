@@ -1054,7 +1054,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			finding('opf/tag-size-raised', {
 				path: issue.path,
 				message: `The tag's fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the tag is drawn at the floor.`,
-				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSize on the slide.`,
 				definition: schemas.presentation.$id + '#/$defs/TagStyle',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TagStyle'],
 			}),
@@ -1065,7 +1065,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			finding('opf/header-footer-size-raised', {
 				path: issue.path,
 				message: `The ${issue.kind}'s fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the ${issue.kind} is drawn at the floor.`,
-				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSize on the slide.`,
 				definition: schemas.presentation.$id + '#/$defs/HeaderFooterStyle',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/HeaderFooterStyle'],
 			}),
@@ -1312,7 +1312,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 }
 /**
  * FR-18: header or footer text drawn larger than its design.header.fontSize or design.footer.fontSize (opf/header-footer-size-raised): the
- * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
+ * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSize, 12 points by
  * default) on a slide that draws that header or footer. Reported once per object that sets the size.
  */
 function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
@@ -1329,7 +1329,7 @@ function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions
 		const own = objectOf(slide);
 		if (!own) return;
 		const composition = objectOf(own.composition) ?? {};
-		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const floor = typeof composition.minFontSize === 'number' && composition.minFontSize > 0 ? composition.minFontSize * 4 / 3 : 16;
 		for (const kind of ['header', 'footer'] as const) {
 			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
 			if (size === undefined) continue;
@@ -1348,7 +1348,7 @@ function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions
 }
 /**
  * FR-13: a tag drawn larger than its design.tag.fontSize (opf/tag-size-raised): the slide's or the deck's size, in points, under the
- * readability floor (the slide's composition.minFontSizePx, 16 reference pixels by default) is drawn at the floor. Reported once per
+ * readability floor (the slide's composition.minFontSize, 12 points by default) is drawn at the floor. Reported once per
  * design.tag that sets the size.
  */
 function tagSizeRaisedIssues(document: unknown): { path: string; size: number; floor: number }[] {
@@ -1368,7 +1368,7 @@ function tagSizeRaisedIssues(document: unknown): { path: string; size: number; f
 		const slideSize = sizeOf(own.design), size = slideSize ?? sizeOf(root.design);
 		if (size === undefined) return;
 		const composition = own.composition && typeof own.composition === 'object' ? (own.composition as Record<string, unknown>) : {};
-		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const floor = typeof composition.minFontSize === 'number' && composition.minFontSize > 0 ? composition.minFontSize * 4 / 3 : 16;
 		const path = slideSize !== undefined ? `/slides/${index}/design/tag/fontSize` : '/design/tag/fontSize';
 		if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
 			reported.add(path);

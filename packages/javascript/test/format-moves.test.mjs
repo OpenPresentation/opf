@@ -97,3 +97,24 @@ test("0.40: a table names its shared data in `data`, and a table's own cells or 
   assert.deepEqual(renameRecordKeys({ v: 1, kind: 'table', table: old.slides[0].table }).table, document.slides[0].table, 'the importer writes the same');
   assert.equal(renameRecordKeys(document), document);
 });
+
+test('0.40: the smallest and largest text size are in points, on a slide, a group and a layout record', () => {
+  const old = deck({ composition: { minFontSizePx: 16, maxFontSizePx: 26.67, gap: 0.02 }, blocks: [{ blocks: [{ text: 'A' }, { text: 'B' }], composition: { minFontSizePx: 15 } }] });
+  const { document, report } = fix(old);
+  assert.equal(report.valid, true);
+  assert.deepEqual(document.slides[0].composition, { minFontSize: 12, maxFontSize: 20.0025, gap: 0.02 });
+  assert.deepEqual(document.slides[0].blocks[0].composition, { minFontSize: 11.25 });
+  assert.deepEqual(renameRecordKeys(old).slides, document.slides, 'the importer writes the same');
+  assert.deepEqual(renameRecordKeys({ layoutRecord: { id: 'low', record: { name: 'Low', composition: { minFontSizePx: 20 } } } }).layoutRecord.record.composition, { minFontSize: 15 });
+  const both = deck({ composition: { minFontSizePx: 16, minFontSize: 14 }, text: 'A' });
+  assert.deepEqual(renameRecordKeys(both).slides[0].composition, both.slides[0].composition, 'two answers: a person decides');
+});
+
+test('0.36 wrote the text size limits in pixels under the names that now hold points: only a stated version converts them', () => {
+  const old = deck({ text: 'A', composition: { minFontSize: 24, maxFontSize: 28 } });
+  assert.deepEqual(fix(old).document.slides[0].composition, { minFontSize: 24, maxFontSize: 28 });
+  assert.deepEqual(fix(old, { writtenFor: '0.37' }).document.slides[0].composition, { minFontSize: 24, maxFontSize: 28 });
+  const { document, applied } = fix(old, { writtenFor: '0.36' });
+  assert.deepEqual(document.slides[0].composition, { minFontSize: 18, maxFontSize: 21 });
+  assert.deepEqual(applied.map((entry) => [entry.fix, entry.path]), [['use-points', '/slides/0/composition/minFontSize'], ['use-points', '/slides/0/composition/maxFontSize']]);
+});

@@ -114,8 +114,6 @@ const listPayloadAt = (segments: readonly string[]): boolean => {
 export const KEY_RENAMES: readonly KeyRename[] = Object.freeze([
   { from: "languageFamily", to: "scriptGroup", note: 'Its values are "latin", "eastAsian" and "complexScript"; "ea" and "cs" are no longer accepted.' },
   { from: "organizationId", to: "organization" },
-  { from: "minFontSize", to: "minFontSizePx", note: "The numbers are unchanged: reference pixels." },
-  { from: "maxFontSize", to: "maxFontSizePx", note: "The numbers are unchanged: reference pixels." },
   { from: "url", to: "link", at: (segments) => segments.at(-3) === "references", note: 'A reference link is an http or https address, a "mailto:" or a "tel:" link.' },
   { from: "tone", to: "appearance", at: (segments) => segments.at(-2) === "background" },
   { from: "line", to: "lineSeries", at: (segments) => segments.at(-2) === "chart" },

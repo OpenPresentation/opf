@@ -119,7 +119,7 @@ const heading = title('Heading', [100, 40, 900, 80]);
   assert.deepEqual(notKept, []);
   const [slide] = deck.slides;
   assert.deepEqual([slide.blocks.length, slide.blocks[0].list.length, slide.shapes[0].image.alt], [1, 12, 'Photo']);
-  assert.equal(slide.composition.maxFontSizePx, 26.67);
+  assert.equal(slide.composition.maxFontSize, 20);
 }
 
 // Raised and lowered text in a shape exports, and comes back.

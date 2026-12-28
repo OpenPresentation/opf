@@ -195,7 +195,7 @@
     },
     "composition": {
       "type": "object",
-      "description": "Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights.",
+      "description": "Only 'gap', 'padding', 'headingGap', 'minFontSize' and 'overflow'. A template's regions replace composition.mode, columns and weights.",
       "$ref": "#/$defs/Composition"
     }
   },
@@ -560,7 +560,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A template's composition: only gap, padding, headingGap, minFontSizePx and overflow. A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.",
+      "description": "A template's composition: only gap, padding, headingGap, minFontSize and overflow. A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.",
       "properties": {
         "gap": {
           "type": "number",
@@ -581,11 +581,11 @@
           "maximum": 0.2,
           "description": "The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: the slide's gap. On a layout whose heading rows also hold other regions, or with no title region, it moves nothing (opf/heading-gap-ignored). See the OPF document schema's Composition.headingGap."
         },
-        "minFontSizePx": {
+        "minFontSize": {
           "type": "number",
-          "minimum": 8,
-          "maximum": 32,
-          "description": "Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size."
+          "minimum": 6,
+          "maximum": 24,
+          "description": "Smallest text size in points, as every font size, on a slide 7.5 inches (720 reference pixels) on its short edge. Default 12. Overflow is diagnosed when text cannot fit at this size."
         },
         "overflow": {
           "type": "string",

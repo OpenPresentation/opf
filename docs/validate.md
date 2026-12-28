@@ -1442,21 +1442,21 @@ Default severity: **warning**. Cost: structure. A text option has nothing to act
 
 Default severity: **warning**. Cost: structure. The header's or footer's size is under the readability floor.
 
-**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.
+**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the text is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/tag-size-raised`
 
 Default severity: **warning**. Cost: structure. The tag's size is under the readability floor.
 
-**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.
+**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the tag is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/chart-value-not-numeric`
 

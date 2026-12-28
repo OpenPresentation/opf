@@ -1,4 +1,4 @@
-import { imageBackground, isShapeBlock, writtenRunSizes } from './composition.js';
+import { imageBackground, isShapeBlock, minFontPx, writtenRunSizes } from './composition.js';
 import { intrinsicImageSize } from './image-aspect.js';
 import { resolveReference } from './catalog-refs.js';
 import type { FindingFix } from './generated/types/finding.js';
@@ -120,13 +120,13 @@ const layoutRules: ValidationRule[] = [
 					else context.report(unresolvedRule, { path, slide: path.startsWith('/slides/') ? slide : undefined, message: diagnostic.message, help: 'Supply what the message asks for, or remove the setting that cannot be honored.' });
 				}
 				// E3: a size written on a run of a shape (a shape block or an overlay shape) or a table cell is drawn as written, under the floor
-				// composition sizes text down to too (composition.minFontSizePx), as PowerPoint draws it: one under the minimum is a warning, one
+				// composition sizes text down to too (composition.minFontSize), as PowerPoint draws it: one under the minimum is a warning, one
 				// between the minimum and that floor is noted. Overlay shapes are checked as blocks are.
 				const overlayTexts: TextValue[] = (Array.isArray(slide.slide.shapes) ? (slide.slide.shapes as unknown[]) : []).flatMap((entry, index) =>
 					Array.isArray(rec(entry).text) ? [{ path: `${slide.path}/shapes/${index}/text`, value: rec(entry).text as unknown[], role: 'body' as const, payload: `${slide.path}/shapes/${index}`, field: 'text' }] : []);
 				const shapeBlocks = new Set(slide.payloads.filter((payload) => isShapeBlock(payload.node)).map((payload) => payload.path));
 				const asWritten = (tv: TextValue) => tv.field === 'table' || overlayTexts.includes(tv) || shapeBlocks.has(tv.payload);
-				const floorPt = round((slide.layoutError ? 16 : slide.composition?.composition.minFontSizePx ?? 16) * PX_TO_PT, 2);
+				const floorPt = round((slide.layoutError ? 16 : minFontPx(slide.composition?.composition)) * PX_TO_PT, 2);
 				for (const tv of [...slide.texts, ...overlayTexts])
 					for (const run of runsOf(tv)) {
 						if (typeof run.style.fontSize !== 'number') continue;
@@ -163,7 +163,7 @@ const layoutRules: ValidationRule[] = [
 						path,
 						slide,
 						message: `${label} is drawn at ${round(sizePx * PX_TO_PT)} pt${scale === 1 ? '' : ' (reference slide size)'}, below the ${context.thresholds.minFontSizePt} pt minimum.`,
-						help: 'Shorten the text or give it more room so it can be drawn larger; check composition.minFontSizePx and run fontSize settings that force small type.',
+						help: 'Shorten the text or give it more room so it can be drawn larger; check composition.minFontSize and run fontSize settings that force small type.',
 						measured: { sizePt: round(sizePx * PX_TO_PT, 2), minimumPt: context.thresholds.minFontSizePt },
 					});
 				};

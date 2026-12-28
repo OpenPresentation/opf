@@ -56,7 +56,7 @@ test('slide false overrides host cards; nested leaves receive one inset and pres
 
 test('card padding participates in automatic score, strict overflow and whole-document pagination',()=>{
   const measurement={measure:(text,size)=>text.length*size*.5};
-  const slide={composition:{minFontSizePx:25,overflow:'error'},text:'A'.repeat(3430)};
+  const slide={composition:{minFontSize:18.75,overflow:'error'},text:'A'.repeat(3430)};
   const options={width:600,height:180,textMeasurement:measurement};
   assert.equal(composeSlide(slide,options).diagnostics.length,0);
   assert.throws(()=>composeSlide(slide,{...options,surface:'card'}),e=>e instanceof OPFCompositionError);

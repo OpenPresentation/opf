@@ -60,7 +60,7 @@ try {
     assert.equal((await presentation()).slides[0].code.filename,'src/Renamed.ts');
     await enter(body);input=page.getByRole('textbox',{name:'Edit source inline',exact:true});await input.press('ArrowRight');await input.press('Tab');
     assert.ok((await input.inputValue()).endsWith('\t'),'Tab inserts a literal source tab');await input.press('Escape');assert.equal((await presentation()).slides[0].code.source,editedSource);
-    const beforePagination=await presentation();await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSizePx,24);
+    const beforePagination=await presentation();await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSize,18);
     await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await presentation(),beforePagination);
     await page.getByRole('button',{name:'Redo',exact:true}).click();const accepted=await presentation();
     // Selecting source text must not expose invalid rich-formatting operations.

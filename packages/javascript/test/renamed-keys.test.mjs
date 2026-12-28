@@ -23,7 +23,7 @@ const oldDeck = () => ({
   },
   design: { background: { type: 'image', src: 'https://example.com/hero.jpg', tone: 'dark' } },
   slides: [
-    { id: 'one', title: 'Alpha', composition: { minFontSize: 16, maxFontSize: 40 }, text: 'Body', design: { background: { type: 'image', src: 'https://example.com/b.jpg', tone: 'light' } } },
+    { id: 'one', title: 'Alpha', composition: { minFontSizePx: 16, maxFontSizePx: 40 }, text: 'Body', design: { background: { type: 'image', src: 'https://example.com/b.jpg', tone: 'light' } } },
     { id: 'two', title: 'Table', table: { columns: ['A', 'B'], rows: [[{ value: 'x', style: { verticalAlign: 'bottom' } }, 'y']] } },
     { id: 'three', title: 'Combo', chart: { type: 'combo', data: { columns: ['Q', 'Revenue', 'Margin'], rows: [['Q1', 10, 0.2], ['Q2', 12, 0.3]] }, line: ['Margin'], secondaryAxis: ['Margin'] } },
   ],
@@ -35,8 +35,6 @@ test('each old key is one finding at its own path that names the new key, with a
     '/references/0/url': 'link',
     '/design/background/tone': 'appearance',
     '/slides/0/design/background/tone': 'appearance',
-    '/slides/0/composition/minFontSize': 'minFontSizePx',
-    '/slides/0/composition/maxFontSize': 'maxFontSizePx',
     '/slides/2/chart/line': 'lineSeries',
     '/catalogs/local/fontSchemes/house/languageFamily': 'scriptGroup',
   };
@@ -57,12 +55,12 @@ test('opf fix rewrites a deck that carries every old key, embedded records inclu
   const result = fix(oldDeck());
   assert.equal(result.stopped, 'stable');
   const text = JSON.stringify(result.document);
-  for (const old of ['organizationId', 'languageFamily', 'minFontSize', 'maxFontSize', 'url', 'tone', 'line']) assert.ok(!text.includes(`"${old}"`), old);
+  for (const old of ['organizationId', 'languageFamily', 'minFontSizePx', 'maxFontSizePx', 'url', 'tone', 'line']) assert.ok(!text.includes(`"${old}"`), old);
   assert.equal(result.document.speaker.organization, 'acme');
   assert.equal(result.document.references[0].link, 'https://example.com/report');
   assert.equal(result.document.catalogs.local.fontSchemes.house.scriptGroup, 'complexScript');
   assert.equal(result.document.design.background.appearance, 'dark');
-  assert.deepEqual(result.document.slides[0].composition, { minFontSizePx: 16, maxFontSizePx: 40 });
+  assert.deepEqual(result.document.slides[0].composition, { minFontSize: 12, maxFontSize: 30 });
   // FR-15 (0.38) reversed 0.37's verticalAlign to anchor: a cell's verticalAlign is valid as it is.
   assert.equal(result.document.slides[1].table.rows[0][0].style.verticalAlign, 'bottom');
   assert.deepEqual(result.document.slides[2].chart.lineSeries, ['Margin']);

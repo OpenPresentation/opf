@@ -29,7 +29,7 @@ assert.match(toSvg({design:{title:{ align: 'end' },align:'center',surface:'card'
   const anchors=svg=>Object.fromEntries([...svg.matchAll(/<text\b[^>]*>/g)].map(m=>m[0]).filter(tag=>/data-opf-path="slides\.0\.(title|subtitle|tag|text)"/.test(tag)).map(tag=>[tag.match(/data-opf-path="slides\.0\.(\w+)"/)[1],tag.match(/text-anchor="(\w+)"/)?.[1]??'start']));
   // opf#1322 (2026-11-13): the body stays under the display size. A tracked display line that was measured with real faces is start-anchored
   // at core's own x (test/display-anchor-browser.mjs), so its anchor attribute no longer names its alignment.
-  const slide={tag:'Tag',title:'Title',subtitle:'Subtitle',text:'Body',composition:{maxFontSizePx:54}};
+  const slide={tag:'Tag',title:'Title',subtitle:'Subtitle',text:'Body',composition:{maxFontSize:40.5}};
   for(const options of [{},{fonts: prepared}]){
     assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',align:'center'},slides:[slide]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'start',subtitle:'start',text:'middle'});
     assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',align:'end',title:{ align: 'center' }},slides:[{...slide,design:{title:{ align: 'end' },align:'start'}}]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'end',subtitle:'start',text:'start'});

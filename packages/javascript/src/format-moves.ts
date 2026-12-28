@@ -16,6 +16,25 @@ import { isRecord, pointerOf, readAt } from "./finding-text-util.js";
 
 type Rec = Record<string, unknown>;
 
+/** Reference pixels in points (a point is 4/3 of a pixel at a 720-pixel short edge), without the noise of a binary fraction. */
+export const pointsOf = (pixels: number): number => Math.round(pixels * 750000) / 1e6;
+
+/** The numbers a deck of OPF 0.36 or earlier wrote as a composition's `minFontSize` and `maxFontSize`: reference pixels then, points now. */
+export function pixelTextSizes(document: unknown): { path: string; value: number }[] {
+  const found: { path: string; value: number }[] = [];
+  const walk = (value: unknown, segments: string[]): void => {
+    if (value === null || typeof value !== "object") return;
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "extensions" || (key === "datasets" && !segments.length)) continue;
+      const path = [...segments, key];
+      if (segments.at(-1) === "composition" && (key === "minFontSize" || key === "maxFontSize") && typeof child === "number") found.push({ path: pointerOf(path), value: child });
+      else walk(child, path);
+    }
+  };
+  walk(document, []);
+  return found;
+}
+
 /** What a move does to one object that uses the old form. */
 export interface Moved {
   /** The old keys it rewrites: a finding at one of them is answered by this move. */
@@ -184,6 +203,23 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
         title: `Write ${list(1)}`,
         message: `A font scheme's ${list(0)} ${old.length > 1 ? "are" : "is"} written ${list(1)} (OPF 0.40)${both.length ? `; this object has both, and ${both.map(([, to]) => `"${to}"`).join(" and ")} already won` : ""}.`,
         help: 'OPF 0.40 has one name for each font of a scheme: heading, body, accent and code. PowerPoint\'s names "major" (heading) and "minor" (body) are gone. It draws the same; the fix renames them.',
+      };
+    },
+  },
+  {
+    // OPF 0.40: a composition's text size limits are in points, as every other font size of the format (a point is 4/3 reference pixels).
+    at: (_segments, owner) => typeof owner.minFontSizePx === "number" || typeof owner.maxFontSizePx === "number",
+    move(owner) {
+      const keys = (["min", "max"] as const).filter((limit) => typeof owner[`${limit}FontSizePx`] === "number" && !Object.hasOwn(owner, `${limit}FontSize`));
+      if (!keys.length) return undefined;
+      const renamed = new Map(keys.map((limit) => [`${limit}FontSizePx`, `${limit}FontSize`]));
+      return {
+        keys: [...renamed.keys()],
+        value: Object.fromEntries(Object.entries(owner).map(([key, value]) => (renamed.has(key) ? [renamed.get(key), pointsOf(value as number)] : [key, value]))),
+        id: "use-points",
+        title: `Write ${[...renamed.values()].join(" and ")} in points`,
+        message: `${[...renamed].map(([from, to]) => `${from} is now ${to}`).join(", ")}, in points (OPF 0.40).`,
+        help: "OPF 0.40 writes every text size in points. A point is 4/3 of the reference pixels these keys used, so minFontSizePx: 16 is minFontSize: 12. The fix converts the numbers, and the slide draws the same.",
       };
     },
   },

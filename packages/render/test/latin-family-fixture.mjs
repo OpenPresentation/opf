@@ -81,6 +81,6 @@ export function familyDeck(family) {
     catalogs: {custom: {fontSchemes: {'x-latin-fixture': {name: family, app: 'powerpoint', scriptGroup: 'latin', languages: [], heading: family, body: family, textSample: 'x', type: 'sans-serif'}}}},
     // LH-189: the body stays under the display size (56 px), so its runs are body text, each pinned to its face's measured advance (a
     // display text would draw at its natural advance plus the display letterSpacing).
-    slides: [{id: 'a', title: 'Quarterly review', composition: {maxFontSizePx: 54}, text: [{text: 'Regular'}, ' ', {text: 'Bold', bold: true}, ' ', {text: 'Italic', italic: true}, ' ', {text: 'BoldItalic', bold: true, italic: true}]}],
+    slides: [{id: 'a', title: 'Quarterly review', composition: {maxFontSize: 40.5}, text: [{text: 'Regular'}, ' ', {text: 'Bold', bold: true}, ' ', {text: 'Italic', italic: true}, ' ', {text: 'BoldItalic', bold: true, italic: true}]}],
   };
 }

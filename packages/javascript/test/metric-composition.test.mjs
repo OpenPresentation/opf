@@ -5,7 +5,7 @@ import {paginateSlide,OPFPaginationError} from '../dist/pagination.js';
 
 test('composition accepts complete metric geometry against its rounded cell and aliases the value fit',()=>{
   for (const metric of [0,{value:42,unit:'ms',label:'Latency',description:'All source',delta:0,trend:'flat'}]) {
-    const slide={composition:{mode:'column',minFontSizePx:32},blocks:[{blocks:[{metric}]}]},before=structuredClone(slide);
+    const slide={composition:{mode:'column',minFontSize:24},blocks:[{blocks:[{metric}]}]},before=structuredClone(slide);
     let calls=0;
     const options={width:731.2345678,height:1280,fontFamilies:{heading:'Heading',body:'Body'},textMeasurement:{measure:(text,size)=>{calls++;return text.length*size*.5;}}};
     const ordinary=composeSlide(slide,options),count=calls;calls=0;
@@ -23,7 +23,7 @@ test('composition accepts complete metric geometry against its rounded cell and 
 
 test('metric scoring includes long metadata and charges each failing leaf once',()=>{
   const metric={value:42,label:'Evidence '.repeat(81)};
-  const result=composeSlide({composition:{minFontSizePx:24},blocks:[{metric},{metric}]},{explain:true});
+  const result=composeSlide({composition:{minFontSize:18},blocks:[{metric},{metric}]},{explain:true});
   const decision=result.explanation.decisions[0];
   assert.equal(decision.selectedColumns,2);
   assert.equal(decision.candidates[0].penalties.textOverflow,2000);
@@ -43,7 +43,7 @@ test('slide alignment overrides host alignment for complete metric parts',()=>{
 test('strict ancestors reject complete metric field paths without changing source',()=>{
   for (const field of ['value','unit','label','description','delta']) {
     const metric={value:42,unit:'ms',label:'Latency',delta:0,trend:'flat',[field]:'Unabridged '.repeat(1000)};
-    const slide={composition:{overflow:'error',minFontSizePx:32},blocks:[{composition:{overflow:'warn'},blocks:[{metric}]}]},before=structuredClone(slide);
+    const slide={composition:{overflow:'error',minFontSize:24},blocks:[{composition:{overflow:'warn'},blocks:[{metric}]}]},before=structuredClone(slide);
     assert.throws(()=>composeSlide(slide,{explain:true}),error=>{
       assert.ok(error instanceof OPFCompositionError);assert.equal(error.explanation.algorithm,'grid-score-v9');
       assert.ok(error.diagnostics.some(d=>d.path===`slides.0.blocks.0.blocks.0.metric.${field}`));return true;
@@ -65,7 +65,7 @@ test('atomic metric pagination preserves scalar/metadata types and persists its 
     const slide={metric,notes:'Original notes'},before=structuredClone(slide);
     const result=paginateSlide(slide,{...dimensions,minFontSizePx:32});
     assert.equal(result.slides.length,1);assert.deepEqual(result.slides[0].metric,metric);assert.deepEqual(slide,before);
-    assert.equal(result.slides[0].composition.minFontSizePx,32);assert.equal(result.slides[0].notes,slide.notes);
+    assert.equal(result.slides[0].composition.minFontSize,24);assert.equal(result.slides[0].notes,slide.notes);
     assert.deepEqual(result.pages[0].mappings,[{sourcePath:'slides.0.metric',outputPath:'slides.0.metric'}]);
     assert.deepEqual(composeSlide(result.slides[0],dimensions).diagnostics,[]);
     assert.deepEqual(paginateSlide(result.slides[0],{...dimensions,minFontSizePx:32}).slides,result.slides);
