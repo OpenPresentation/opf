@@ -2,9 +2,11 @@
 // the themes of the slide masters before the notes master's, renumbers relationships, drops a link's empty attributes, and drops a point
 // label's separator where the series states the same one.
 import assert from 'node:assert/strict';
+import {Buffer} from 'node:buffer';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {fromPptx, toPptx} from '@openpresentation/opf-pptx';
 
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const table = {columns: ['Phase', 'Budget'], rows: [[['Phase ', {text: 'one', link: 'https://example.com/one'}], '10'], ['Phase two', '20']]};
 const deck = {language: 'ar-EG', slides: [
   {title: 'خطة الميناء', text: 'مرحبا', notes: 'ملاحظات'},
@@ -46,4 +48,21 @@ assert.ok((await other(chart, xml => xml.replace(/<c:separator>[^<]*/, '<c:separ
 const bare = await toPptx(deck, {provenance: false});
 const titles = (await fromPptx(bare)), slides = (titles.presentation ?? titles).slides;
 assert.equal(slides[1].design?.title?.align, undefined);
-console.log('powerpoint-table-save: a save without edits keeps tables with links, themes, label separators and title sides.');
+// A line on second axes moves behind the reference lines on the first, and the spaces inside a back picture go.
+const image = `data:image/png;base64,${PNG.toString('base64')}`;
+const second = {slides: [
+  {title: 'Margin', chart: {type: 'combo', data: {columns: ['Quarter', {name: 'Revenue', format: '$#,##0'}, {name: 'Margin', format: '0%'}], rows: [['Q1', 12, 0.31], ['Q2', 18, 0.34]]}, lineSeries: ['Margin'], secondaryAxis: ['Margin'], referenceLines: [{value: 15, label: 'Plan'}]}},
+  {title: 'Photo', text: 'Harbor', design: {background: {type: 'image', src: image, alt: 'Harbor', overlay: {color: 'dark1', opacity: 0.7}}}},
+]};
+const parts = unzipSync(await toPptx(second)), first = await load(parts);
+const combo = Object.keys(parts).find(path => /charts\/chart\d+\.xml$/.test(path)), groups = strFromU8(parts[combo]).match(/<c:lineChart>[\s\S]*?<\/c:lineChart>/g);
+assert.equal(groups.length, 2);
+const resaved = change => ({...parts, [combo]: strToU8(change(strFromU8(parts[combo]).replace(/<c:lineChart>[\s\S]*?<\/c:lineChart>/g, group => groups[1 - groups.indexOf(group)]))),
+  'ppt/slides/slide2.xml': strToU8(strFromU8(parts['ppt/slides/slide2.xml']).replace(/<p:(blipFill|spPr)>[\s\S]*?<\/p:\1>/g, xml => xml.replace(/>\s+</g, '><')))});
+const again = await load(resaved(xml => xml));
+assert.notEqual(strFromU8(resaved(xml => xml)['ppt/slides/slide2.xml']), strFromU8(parts['ppt/slides/slide2.xml']));
+assert.deepEqual(again.codes, first.codes);
+assert.deepEqual(again.deck, first.deck);
+assert.ok((await load(resaved(xml => xml.replace(/<c:v>0\.34</, '<c:v>0.4<')))).codes.some(code => code.startsWith('chart-data-provenance-changed')));
+
+console.log('powerpoint-plain-save: a save without edits keeps tables with links, themes, label separators, title sides, line order and back pictures.');

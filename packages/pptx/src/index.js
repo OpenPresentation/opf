@@ -16,7 +16,7 @@ import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-theme
 import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
-import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
+import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
@@ -2533,7 +2533,7 @@ function payloadFromSlideItem(item, report) {
 function chartDataEvidence(xml, referenceXml, referenceContext, codes) {
   const exported = !xml.includes(REFERENCE_URI) ? xml : readNativeReferences(xml, {scale: referenceContext?.scale ?? 1}).xml;
   const forms = [referenceXml ?? xml, exported];
-  return [...new Set([...forms, ...forms.map(form => seriesCodesFromRecord(form, codes))].map(chartEvidence))];
+  return [...new Set([...forms, ...forms.map(form => seriesCodesFromRecord(form, codes))].flatMap(form => [form, seriesInOrder(form)]).map(chartEvidence))];
 }
 
 // opf#1431: the classic chart types (chart-types.js chartTypeFromNative, and combo). Their export can label the marks by default (core's

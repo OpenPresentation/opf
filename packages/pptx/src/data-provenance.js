@@ -132,6 +132,16 @@ export function chartEvidence(xml) {
 }
 
 /**
+ * A chart part with its series in the order of their c:order, the order this exporter writes them in. A PowerPoint save puts the chart
+ * groups on the first axes before those on the second, so a line on second axes moves behind the reference lines.
+ */
+export function seriesInOrder(xml) {
+  const pattern = /<c:ser>[\s\S]*?<\/c:ser>/g, order = series => Number(/<c:order\b[^>]*\bval="(\d+)"/.exec(series)?.[1] ?? 0);
+  const sorted = (String(xml).match(pattern) ?? []).sort((left, right) => order(left) - order(right));
+  return String(xml).replace(pattern, () => sorted.shift());
+}
+
+/**
  * I6 (decks study): the Excel code of each series column of a chart data record, by column name, for seriesCodesFromRecord. `type` is the
  * imported chart type (an XY chart's X column is not a series). A name two columns share with different codes has no code.
  */

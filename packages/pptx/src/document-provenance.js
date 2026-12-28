@@ -306,8 +306,8 @@ function withResolvedRelationships(node, rels, entries) {
 // left. The background evidence is also compared with the export's forms rebuilt from such a copy, never stored: 'edges' gives every
 // a:srcRect its missing edges as 0, and a stretched picture fill without one an a:srcRect with four zero edges (a back picture's crop,
 // src/image-provenance.js, always writes all four); 'element' gives a stretched picture fill without an a:srcRect the empty one the
-// slide background fill writes for an uncropped picture (src/background.js). Both are the identity on the export's own forms. The
-// whitespace the export writes inside a back picture (p:pic) cannot be rebuilt, so a saved back picture still reads as changed.
+// slide background fill writes for an uncropped picture (src/background.js). Both are the identity on the export's own forms. A save
+// also drops the spaces between the elements of a back picture (p:pic); withPictureSpaces puts back those src/picture-writer.js writes.
 const CROP_EDGES = ['l', 't', 'r', 'b'];
 function withCropEdges(node, form) {
   if (Array.isArray(node)) return node.map(item => withCropEdges(item, form));
@@ -321,6 +321,9 @@ function withCropEdges(node, form) {
   }));
   return out;
 }
+
+const withPictureSpaces = ({objects, ...background}) => ({...background, objects: objects.map(item => item.blipFill === undefined ? item
+  : {...item, spPr: {'#text': '  ', ...item.spPr}, blipFill: {'#text': '  ', ...item.blipFill}})});
 
 function box(xfrm, frame) {
   if (!object(xfrm)) return 'inherit';
@@ -410,7 +413,7 @@ function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
     background: backgroundHash(),
-    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element'), ...(inherited ? [backgroundHash(undefined, null)] : [])]} : {}),
+    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element'), ...(backgroundObjects.length ? [undefined, 'edges', 'element'].map(form => backgroundHash(form, withPictureSpaces(background))) : []), ...(inherited ? [backgroundHash(undefined, null)] : [])]} : {}),
     style: hash(styleSignature(withoutExtensions(tree ?? null)))
   };
 }
