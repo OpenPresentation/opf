@@ -3,7 +3,7 @@ import type { ImageFocus, ImageOverlay } from "./image-options.js";
 import type { DimensionSwitchChange, DimensionSwitchOptions, PreparedDimensionSwitch } from "./switches.js";
 
 export declare const BACKGROUND_TYPES: readonly ["theme", "solid", "gradient", "image", "pattern"];
-export declare const THEME_BACKGROUND_SLOTS: readonly ["light1", "light2", "dark1", "dark2"];
+export declare const THEME_BACKGROUND_SLOTS: readonly ["light1", "light2", "dark2", "dark1"];
 export declare const IMAGE_BACKGROUND_FITS: readonly ["cover", "contain", "stretch", "tile"];
 /** LH-158: where a cover's or section's heading group goes on a picture background. */
 export declare const TEXT_PLACEMENTS: readonly ["top-start", "top-center", "middle-start", "middle-center", "bottom-start", "bottom-center", "panel"];

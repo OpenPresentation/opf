@@ -304,6 +304,8 @@ const ITEM = /<p:grpSp>|<\/p:grpSp>|<mc:Fallback\b[\s\S]*?<\/mc:Fallback>|<p:(sp
 const KEEPS_FILL = /^OPF (?:code \d+ (?:panel|highlight)|metric \d+ (?:pill|gauge value$))/;
 // A diagram's node drawn as a native shape: on a fill that stays, its outline stays too, as a node of PowerPoint's own SmartArt.
 const NODE = /^OPF arrangement .+ (?:node|rear) \d+$/;
+/** A hierarchy's front card: light1 at 90% on every background, as in PowerPoint's own hierarchy, with its text. */
+const FRONT_CARD = /<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<a:alpha val="90000"/;
 /** A Venn circle: half see-through, so the slide shows in it and its text follows the slide's. */
 const HALF = /<a:prstGeom prst="ellipse"[\s\S]*?<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<a:alpha val="50000"/;
 
@@ -362,7 +364,8 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
       });
     }
     const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(item)?.[1] ?? '';
-    let written = under === 'fixed' || KEEPS_FILL.test(name) || ramps?.has(/^(OPF diagram \d+) node /.exec(name)?.[1]) ? pin(item, map) : item;
+    let written = under === 'fixed' || KEEPS_FILL.test(name) || ramps?.has(/^(OPF diagram \d+) node /.exec(name)?.[1])
+      || (NODE.test(name) && FRONT_CARD.test(/<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/.exec(item)?.[0] ?? '')) ? pin(item, map) : item;
     if (tag === 'sp') {
       const properties = /<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/.exec(written)?.[0] ?? '', node = NODE.test(name), half = node && HALF.test(properties);
       const kind = half ? undefined : fillKind(properties);

@@ -52,7 +52,7 @@ const live = await exported(deck);
   // OPF's colors and quick style cover every label the two layouts use, in the theme's colors.
   for (const part of ['colors1', 'quickStyle1']) for (const label of ['node0', 'node1', 'bgShp', 'revTx']) assert.match(text(`ppt/diagrams/${part}.xml`), new RegExp(`<dgm:styleLbl name="${label}">`), `${part} ${label}`);
   const colors = text('ppt/diagrams/colors2.xml');
-  assert.match(colors, /<dgm:styleLbl name="node1"><dgm:fillClrLst meth="repeat"><a:schemeClr val="accent1"\/><\/dgm:fillClrLst><dgm:linClrLst meth="repeat"><a:schemeClr val="bg1"\/>/);
+  assert.match(colors, /<dgm:styleLbl name="node1"><dgm:fillClrLst meth="repeat"><a:schemeClr val="accent1"\/><\/dgm:fillClrLst><dgm:linClrLst meth="repeat"><a:schemeClr val="lt1"\/>/);
   assert.match(colors, /<dgm:styleLbl name="bgShp"><dgm:fillClrLst meth="repeat"><a:schemeClr val="accent1"><a:satMod val="\d+"\/><a:lumMod val="20000"\/><a:lumOff val="80000"\/><\/a:schemeClr>/);
   assert.match(text('ppt/diagrams/quickStyle1.xml'), /<dgm:styleLbl name="node1">[\s\S]*?<a:lnRef idx="3">/);
   // The drawing: core's geometry, a trapezoid per level with its adjustment, the matrix's diamond and four quadrants.

@@ -68,7 +68,7 @@ export function readSlideTheme(slidePath, {part, relationships, bytes}) {
   return {chain, colors, mapping, masterMapping, fonts, format, formatPath, parsedPart};
 }
 
-export function importBackground(slidePath, dimensions, archive, report) {
+export function importBackground(slidePath, dimensions, archive, report, deckColors) {
   const {chain, colors, mapping, format, formatPath, parsedPart} = readSlideTheme(slidePath, archive);
   const owner = chain.find(item => item.root?.['p:cSld']?.['p:bg'] !== undefined);
   const background = owner?.root['p:cSld']['p:bg'];
@@ -78,7 +78,7 @@ export function importBackground(slidePath, dimensions, archive, report) {
     return undefined;
   };
   // Picture relationships belong to the part that holds the fill.
-  const context = {colors, mapping, image: fill => readImageBackground(fill, owner.path, archive, dimensions, report, {colors, mapping})};
+  const context = {colors, mapping, deckColors, image: fill => readImageBackground(fill, owner.path, archive, dimensions, report, {colors, mapping})};
   if (background['p:bgPr']) return readNativeBackground(background['p:bgPr'], dimensions, report, context);
   const reference = background['p:bgRef'];
   if (!/^\d+$/.test(reference?.idx ?? '')) return unsupported();

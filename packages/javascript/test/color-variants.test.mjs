@@ -13,7 +13,7 @@ describe('maps', () => {
 		assert.deepEqual(slots(undefined), ['light1', 'dark1', 'light2', 'dark2']);
 		assert.deepEqual(slots({ background: 'light1' }), ['light1', 'dark1', 'light2', 'dark2']);
 		assert.deepEqual(slots({ background: 'dark1' }), ['dark1', 'light1', 'dark2', 'light2']);
-		assert.deepEqual(slots({ background: 'light2' }), ['light2', 'dark1', 'light2', 'dark2']);
+		assert.deepEqual(slots({ background: 'light2' }), ['light2', 'dark1', 'light1', 'dark2']);
 		assert.deepEqual(slots({ background: 'dark2' }), ['dark2', 'light1', 'dark2', 'light2']);
 		assert.deepEqual(colorMapFor().accents, ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6']);
 	});
@@ -59,7 +59,7 @@ describe('roles from the map', () => {
 	test('a variant sets background, text, secondary text and surface through bg1, tx1, tx2 and bg2', () => {
 		const expected = {
 			light1: ['#FFFFFF', '#101820', '#2B3A4A', '#F2EFE9'],
-			light2: ['#F2EFE9', '#101820', '#2B3A4A', '#F2EFE9'],
+			light2: ['#F2EFE9', '#101820', '#2B3A4A', '#FFFFFF'],
 			dark1: ['#101820', '#FFFFFF', '#F2EFE9', '#2B3A4A'],
 			dark2: ['#2B3A4A', '#FFFFFF', '#F2EFE9', '#2B3A4A'],
 		};
@@ -197,7 +197,7 @@ describe('slide resolution', () => {
 			assert.deepEqual(found.variant, { background: 'dark1' });
 			assert.equal(found.surface, '#2B3A4A');
 		}
-		assert.equal(roles(deck({ background: 'light2' })).surface, '#F2EFE9');
+		assert.equal(roles(deck({ background: 'light2' })).surface, '#FFFFFF');
 		assert.equal(roles(deck({ background: 'dark1' }, { background: 'light1' })).dark, false, 'the slide\'s own background wins');
 	});
 
