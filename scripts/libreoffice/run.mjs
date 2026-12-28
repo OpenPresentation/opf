@@ -103,7 +103,8 @@ async function exportCase(entry, core) {
     const pdf = entry.source ? (await core.convert(entry.source, { format: "pdf", date: DATE, ...(entry.assetDir ? { assetDir: entry.assetDir } : {}) })).files[0].bytes : null;
     return { pptx: new Uint8Array(readFileSync(entry.pptx)), previews: (entry.previews ?? []).map((file) => readFileSync(file)), pdf, findings: [] };
   }
-  const input = entry.deck ?? entry.input;
+  // The shared fixtures are sealed files of an older format: bring them to today's form in memory, as `opf fix` does.
+  const input = entry.deck ? core.fix(entry.deck).document : entry.input;
   const common = { date: DATE, ...(entry.assetDir ? { assetDir: entry.assetDir } : {}) };
   const pptx = await core.convert(input, { format: "pptx", ...common, ...(entry.options ?? {}) });
   // The preview is drawn with the same options a reader of the deck would use; export-only options (typefaces, bodyText) do not
