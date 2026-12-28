@@ -63,8 +63,8 @@
           "why": "Pictures with crops, masks, recolor and SVG; links on the shape of video captions (14, 15); per-point bar colors (16, kn-per-point-colors); alt text Keynote does not show (kn-alt-text)."
         },
         {
-          "deck": "m-charts",
-          "why": "One-series highlights whose copy fails OPF's import (kn-import-highlight-chart, 1-3), a label category Keynote drops (kn-label-category-dropped, 5 and 12), a pie legend cut short (5) and bar charts on table rows (13-16)."
+          "deck": "explicit-chart-reference-lines",
+          "why": "Lines that Keynote draws from edge to edge when the chart has a second line group (kn-line-groups-edge-to-edge, 1), a secondary axis and reference line labels (2, 3)."
         },
         {
           "deck": "m-negative-bars",
