@@ -13,7 +13,7 @@ Before making changes, it helps to understand how the pieces fit together:
 - [`packages/render`](./packages/render) (`@openpresentation/opf-render`: SVG, PNG and PDF, the font packs and the golden corpus), [`packages/pptx`](./packages/pptx) (`@openpresentation/opf-pptx`: PPTX export and import) and [`packages/editor`](./packages/editor) (`@openpresentation/opf-editor`: the headless editor and its playground) are the engines. Each has its own `AGENTS.md` with the package rules (font licensing and deterministic output, the byte-exact vendored PptxGenJS, the browser suites). [`packages/integration`](./packages/integration) holds the private tests that need several packages at once.
 - All seven published packages share one version and are released together (`docs/release-process.md`). They used to live in separate repositories; the old `opf-render`, `opf-pptx`, `opf-editor` and `gallery` repositories are archived, and references such as `opf-render#199` in older docs name them.
 - [`examples/`](./examples) contains `*.opf.json` decks that are validated against the schema in CI and, for the top-level `examples/` tree, bundled into the npm package.
-- [`docs/`](./docs) holds human-facing reference material (schema reference, catalog reference, conceptual guides) plus `docs/plans/` (design proposals, not all of which are fully shipped — check each plan's status banner) and `docs/migrations/` (upgrade notes for breaking changes).
+- [`docs/`](./docs) holds human-facing reference material (schema reference, catalog reference, conceptual guides) plus `docs/migrations/` (upgrade notes for breaking changes).
 
 ## Development setup
 

@@ -1,6 +1,6 @@
 # Working with opf-render
 
-This package lives in the OpenPresentation/opf monorepo (`packages/render`). The root [AGENTS.md](../../AGENTS.md) rules apply here: skills, releases, changelog fragments in the root `changes/`, the checks for agents (`pnpm check:changed` from the repository root), CI cost, fonts and the active programs. This file adds only what is specific to the renderer. The monorepo program is [docs/programs/monorepo](../../docs/programs/monorepo/README.md).
+This package lives in the OpenPresentation/opf monorepo (`packages/render`). The root [AGENTS.md](../../AGENTS.md) rules apply here: skills, releases, changelog fragments in the root `changes/`, the checks for agents (`pnpm check:changed` from the repository root), CI cost, fonts, planning notes and the standing rules of the owner. This file adds only what is specific to the renderer.
 
 `@openpresentation/opf-render` is the deterministic local renderer for OPF documents: a shared SVG core (`toSvg` for a whole deck, one slide or a selection, `resolvePresentation`) plus Node conversion to PNG and PDF (`toPng`, `toPdf`, which take a deck or SVG) and the one fonts handle (`loadFonts` from `/fonts-node` and `/fonts-browser`, passed to every deck-level function as `{ fonts }`; `/fonts` holds the font data). The converters (`pdf-lib`, `resvg-napi`, `sharp`) and every `@expo-google-fonts/*` package are optional peer dependencies (RR-63): load them only lazily through `src/converters.js` (`loadConverter`, which throws `converter-missing`) or `src/fonts-node.js`, keep them devDependencies for tests, and never import them from a browser entry (`/svg`, `/fonts-browser`, `/export-browser`, `/player`, `/element`; `pnpm run build:browser-check` asserts it). Format entries: `/svg`, `/png`, `/pdf`, `/export-browser`. It uses core `@openpresentation/opf` as the compatibility source for schemas, validation, reference resolution and shared layout; it imports no catalog data (OPF 0.15: hosts register catalogs, such as `defaultCatalog` from `@openpresentation/gallery`, and pass them as `catalogs`). `@openpresentation/opf-editor` builds on its trace output, and `@openpresentation/opf-pptx` uses it as an optional peer for chart rasterization and measurement. For OPF document tasks, use the skills in the repository's root `skills/` directory. Keep the runtime policy in `README.md`: no hosted service, telemetry, commercial SDK, required network, or clock/locale/random/system-font drift in output.
 
@@ -20,15 +20,6 @@ This package lives in the OpenPresentation/opf monorepo (`packages/render`). The
 
 - Changelog: add a fragment `changes/<slug>.md` in the repository root `changes/` with `packages: [render]` in its front matter (see `changes/README.md`); never edit `CHANGELOG.md` or `## Unreleased` by hand. The root Release workflow assembles the fragments.
 - Tests: `pnpm test` runs the root `scripts/run-tests.mjs` (`node ../../scripts/run-tests.mjs`), which globs `test/*.mjs` (not `*-browser*.mjs`, which are browser suites run through the root `scripts/quarantine.mjs`, and not the files in `test/suites.json`). A new test is one new file with no `package.json` edit; add a name to `test/suites.json` only for a helper, fixture or a file another step runs. `pnpm run typecheck` is `scripts/check-syntax.mjs` over `src`, `test` and `scripts`.
-
-## Active programs
-
-The program tracker lives at the repository root in [docs/programs/font-fidelity-everywhere](../../docs/programs/font-fidelity-everywhere). `README.md` there holds the goal, done criteria and resume protocol; `burndown.md` holds item IDs and status. Before starting work:
-
-1. Read the tracker and pick or confirm a burndown ID (for example `FF-07`).
-2. Branch as `codex/ff-<nn>-<slug>` (for example `codex/ff-07-script-slots`) from fresh `origin/main`.
-3. Start the PR title with the ID prefix (`FF-07: `) and reference the item in the PR body.
-4. When the item completes, update its burndown row and append to the progress log there.
 
 ## Renderer rules
 

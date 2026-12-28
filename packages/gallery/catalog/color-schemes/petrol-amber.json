@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "petrol-amber",
+  "name": "Petrol and Amber",
+  "accent1": "#0F5E6B",
+  "accent2": "#D9962F",
+  "accent3": "#5FA3A8",
+  "accent4": "#4A6B80",
+  "accent5": "#66757A",
+  "accent6": "#B3C2B4",
+  "dark1": "#243236",
+  "dark2": "#06262E",
+  "followedHyperlink": "#5FA3A8",
+  "hyperlink": "#0F5E6B",
+  "light1": "#F5F8F8",
+  "light2": "#E2EBEB",
+  "positive": "#2E7D4F",
+  "negative": "#B3261E",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Cool white, petrol and an amber accent for consulting and industry decks.",
+  "description": "A cool white ground with a pale petrol tint and a very deep petrol for covers and closings. Petrol leads; amber marks what matters; sea green, steel blue, gray and pale sage fill out charts.",
+  "keywords": [
+    "consulting",
+    "energy",
+    "engineering",
+    "professional",
+    "cool"
+  ]
+}

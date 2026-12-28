@@ -38,7 +38,7 @@ saved copy (`roundtrip/`). The visual verdict is a reviewer's; the score only sa
 
 ## Keynote, LibreOffice Impress and PowerPoint for Mac
 
-Keynote and Impress runs belong to the native-testing program ([docs/programs/native-testing/README.md](../../../docs/programs/native-testing/README.md)):
+Keynote and Impress runs belong to the native-testing program ([docs/programs/native-testing/README.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/native-testing/README.md)):
 one command per application and tier, one result format for every application, known differences as data
 (`scripts/native-acceptance/known/<target>.json`), and a comparison of each run with the `targets` below. Until that command
 lands, `scripts/libreoffice/run.mjs --qualification <dir> [--tier smoke|release|full]` opens the tier's decks (selected by `tiers.mjs`, as for Keynote) and grades the features in Impress (`docs/libreoffice.md`). PowerPoint for

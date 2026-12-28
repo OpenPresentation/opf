@@ -179,7 +179,7 @@ The existing one-case Windows runner can retain its ordinary observations for a 
 ## Run on Windows
 
 For the separately qualified mixed-code cases, use the bounded
-[Roboto Mono profile procedure](../../docs/handoff/2026-11-08/rr105-roboto-mono-profile.md).
+[Roboto Mono profile procedure](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-11-08/rr105-roboto-mono-profile.md).
 It prepares only the renderer-pinned 400/700 upright faces and leaves the
 existing seven-face Roboto helper and its cleanup identity unchanged. Input
 generation and mocked lifecycle tests do not install fonts or establish
