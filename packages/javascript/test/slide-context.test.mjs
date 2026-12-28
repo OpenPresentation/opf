@@ -93,7 +93,7 @@ describe("resolveSlideContext", () => {
 
   test("an inline colour scheme without an id is overlaid on the engine default, like the preview", () => {
     const base = context({ slides: [{}] }, 0).resolved;
-    const scheme = context({ design: { colorScheme: { accent1: "#123456", primary: "#654321" } }, slides: [{}] }, 0);
+    const scheme = context({ design: { colorScheme: { accent1: "#123456" } }, slides: [{}] }, 0);
     assert.equal(scheme.resolved.colorScheme.accent1, "#123456");
     assert.equal(scheme.resolved.colorScheme.light2, base.colorScheme.light2);
     assert.equal(scheme.resolved.colorScheme.dark2, base.colorScheme.dark2);
@@ -129,7 +129,7 @@ describe("resolveSlideContext", () => {
     assert.equal(dark({ type: "solid", color: "var:missing" }), false);
     assert.equal(dark({ type: "pattern", pattern: { preset: "pct5", backgroundColor: "var:brand", foregroundColor: "#FFFFFF" } }), true);
     // A scheme slot name and a role resolve through the colour scheme.
-    const scheme = { colorScheme: { light1: "#FFFFFF", dark1: "#000000", primary: "#0A0A0A" } };
+    const scheme = { colorScheme: { light1: "#FFFFFF", dark1: "#000000", accent1: "#0A0A0A" } };
     assert.equal(dark({ type: "solid", color: "dark1" }, {}, scheme), true);
     assert.equal(dark({ type: "solid", color: "primary" }, {}, scheme), true);
     assert.equal(dark({ type: "solid", color: "light1" }, {}, scheme), false);

@@ -26,11 +26,10 @@ const invalid = (document, ...parts) => {
   return result;
 };
 
-describe('color-scheme slots and roles are hex colors', () => {
+describe('color-scheme slots are hex colors', () => {
   const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
-  const roles = ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'textSecondary'];
   test('an inline ColorScheme accepts #RGB, #RRGGBB and #RRGGBBAA and rejects everything else', () => {
-    for (const key of [...slots, ...roles]) {
+    for (const key of slots) {
       for (const good of ['#fff', '#2874A6', '#0F172AFF']) valid(deck({ design: { colorScheme: { id: 'cool-horizon', [key]: good } } }));
       for (const bad of ['red', 'accent1', 'var:brand', '2874A6', '#12', '#12345']) invalid(deck({ design: { colorScheme: { id: 'cool-horizon', [key]: bad } } }), `/design/colorScheme/${key}`);
     }
@@ -45,14 +44,14 @@ describe('color-scheme slots and roles are hex colors', () => {
     assert.equal(validateCatalogRecord('colorSchemes', { ...base, accent1: '#2874A6' }).valid, true);
     for (const key of slots) assert.equal(validateCatalogRecord('colorSchemes', { ...base, [key]: 'blue' }).valid, false, key);
   });
-  test('a color-scheme record accepts only its own fields and x-* members: the abstract roles are inline overrides (opf#1729)', () => {
+  test('a color-scheme record accepts only its own fields and x-* members: a role is never set (opf#1729, OPF 0.40)', () => {
     const base = { $schema: 'https://openpresentation.org/schema/opf-color-scheme/v1', id: 'x', name: 'X' };
     for (const role of ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'textSecondary', 'acent1'])
       assert.equal(validateCatalogRecord('colorSchemes', { ...base, [role]: '#0B1B2B' }).valid, false, role);
     assert.equal(validateCatalogRecord('colorSchemes', { ...base, 'x-gallery': { featured: true } }).valid, true);
-    // The same roles stay valid as inline overrides on design.colorScheme, beside the record's id.
+    // Beside the record's id on design.colorScheme too, since OPF 0.40: opf fix writes the slots.
     const inline = checkAll({ name: 'Roles', design: { colorScheme: { id: 'cool-horizon', background: '#0B1B2B', text: '#E8F1F8' } }, slides: [{ title: 'T' }] });
-    assert.deepEqual(errorsOf(inline), []);
+    assert.deepEqual(errorsOf(inline).map((finding) => [finding.path, finding.fixes?.[0]?.id]), [['/design/colorScheme/background', 'role-to-slot'], ['/design/colorScheme/text', 'role-to-slot']]);
     // A copy a document embeds under catalogs.<group>.colorSchemes is checked against the same record schema.
     const embedded = checkAll({ name: 'Roles', design: { colorScheme: 'night-roles' }, catalogs: { custom: { colorSchemes: { 'night-roles': { name: 'Night', dark1: '#0B1B2B', background: '#0B1B2B' } } } }, slides: [{ title: 'T' }] });
     assert.ok(errorsOf(embedded).some((finding) => finding.ruleId === 'opf/catalog-record'), JSON.stringify(errorsOf(embedded)));

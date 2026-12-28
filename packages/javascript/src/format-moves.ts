@@ -13,6 +13,8 @@
  */
 import type { Finding, JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf, readAt } from "./finding-text-util.js";
+import { DARK_BACKGROUND_LUMINANCE, normalizeHexColor } from "./color.js";
+import { luminance } from "./legible-color.js";
 
 type Rec = Record<string, unknown>;
 
@@ -39,6 +41,8 @@ export function pixelTextSizes(document: unknown): { path: string; value: number
 export interface Moved {
   /** The old keys it rewrites: a finding at one of them is answered by this move. */
   keys: string[];
+  /** Where the old keys sit inside the one object `keys` names (a color scheme's roles, moved with the design that holds them). */
+  inner?: string[];
   /** The object in the new form (a copy; the old one is never changed). */
   value: Rec;
   /** The fix's id and title, and the finding's message and help. */
@@ -111,6 +115,33 @@ const DIRECTIONS: readonly unknown[] = ["top", "middle", "bottom"];
 /** Whether an object's 0.37 `anchor` placed its text: an overlay shape (`shapes/n`), a table cell's style, or a shape block. */
 const holdsText = (segments: readonly string[], owner: Rec): boolean =>
   segments.at(-2) === "shapes" || (segments.at(-1) === "style" && segments.length > 1) || (owner.shape !== undefined && owner.image === undefined) || owner.path !== undefined;
+
+/** The slots a role of a color scheme could mean before 0.40: accents have one, the rest a dark and a light one (PowerPoint's color map). */
+const ROLE_SLOTS: Readonly<Record<string, string | { dark: string; light: string }>> = Object.freeze({
+  primary: "accent1",
+  secondary: "accent2",
+  accent: "accent3",
+  background: { dark: "dark1", light: "light1" },
+  surface: { dark: "dark2", light: "light2" },
+  text: { dark: "dark1", light: "light1" },
+  textSecondary: { dark: "dark2", light: "light2" },
+});
+
+/** Whether a role's color is brighter than `limit` (relative luminance); undefined for one that is not set or not a color. */
+const brighter = (color: unknown, limit: number): boolean | undefined => {
+  const hex = normalizeHexColor(color);
+  return hex === undefined ? undefined : luminance(hex) > limit;
+};
+
+/** The slot that takes `role` of `scheme`: a dark color goes into a dark slot. A text color is the opposite of the ground written beside it. */
+function slotOfRole(role: string, scheme: Rec): string {
+  const slots = ROLE_SLOTS[role]!;
+  if (typeof slots === "string") return slots;
+  const lightGround = (key: string) => brighter(scheme[key], DARK_BACKGROUND_LUMINANCE);
+  if (role === "background" || role === "surface") return lightGround(role) ?? true ? slots.light : slots.dark;
+  const ground = lightGround("surface") ?? lightGround("background");
+  return (ground === undefined ? brighter(scheme[role], 0.3) ?? false : !ground) ? slots.light : slots.dark;
+}
 
 export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
   {
@@ -207,6 +238,32 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
     },
   },
   {
+    // OPF 0.40: a color scheme sets its slots and its named colors. Content still names a role ("primary"); the role is always a slot.
+    at: (_segments, owner) => isRecord(owner.colorScheme),
+    move(owner) {
+      const scheme = owner.colorScheme as Rec, roles = Object.keys(ROLE_SLOTS).filter((role) => scheme[role] !== undefined);
+      if (!roles.length) return undefined;
+      const slotOf = (role: string) => slotOfRole(role, scheme);
+      // A slot written beside its role stays (and the first of two roles for one slot): charts, content that names the slot and the PowerPoint theme already used it.
+      const moved = roles.filter((role, index) => scheme[slotOf(role)] === undefined && !roles.slice(0, index).some((other) => slotOf(other) === slotOf(role))), dropped = roles.filter((role) => !moved.includes(role));
+      const same = !moved.length && dropped.every((role) => normalizeHexColor(scheme[role]) === normalizeHexColor(scheme[slotOf(role)]));
+      const kept = Object.entries(scheme).flatMap(([key, value]) => !roles.includes(key) ? [[key, value]] : moved.includes(key) ? [[slotOf(key), value]] : []);
+      // A dark background color made the slide dark. In a slot it no longer says so; the variant does.
+      const variant = roles.includes("background") && slotOf("background") === "dark1" && owner.background === undefined && owner.variant === undefined ? { variant: "dark1" } : {};
+      const names = roles.map((role) => `"${role}"`).join(", "), slots = roles.map((role) => `"${slotOf(role)}"`).join(", ");
+      return {
+        keys: ["colorScheme"],
+        inner: roles,
+        value: { ...owner, colorScheme: Object.fromEntries(kept), ...variant },
+        id: "role-to-slot",
+        title: `Write ${slots}${"variant" in variant ? ' and variant "dark1"' : ""}`,
+        message: `A color scheme sets ${names} as ${slots} (OPF 0.40)${dropped.length ? `; ${dropped.map((role) => `"${slotOf(role)}"`).join(", ")} is set here already and stays` : ""}.`,
+        help: "OPF 0.40 color schemes set the 12 slots PowerPoint has and the six named colors. A role is always one of the slots: primary, secondary and accent are accent1 to accent3; background, surface, text and textSecondary are light1, light2, dark1 and dark2 on a light slide, and dark1, dark2, light1 and light2 on a dark one. Content can still name a role. The slot also colors charts, tables and everything else that uses it, so slides can look different after the fix.",
+        ...(same && !("variant" in variant) ? {} : { changesDrawing: true as const }),
+      };
+    },
+  },
+  {
     // OPF 0.40: a composition's text size limits are in points, as every other font size of the format (a point is 4/3 reference pixels).
     at: (_segments, owner) => typeof owner.minFontSizePx === "number" || typeof owner.maxFontSizePx === "number",
     move(owner) {
@@ -280,17 +337,20 @@ export function ownerPatch(before: Rec, after: Rec, segments: readonly string[])
  */
 export function moveAt(finding: Finding, segments: readonly string[], document: unknown, table: readonly FormatMove[] = FORMAT_MOVES): (Moved & { patch: JsonPatchOperation[] }) | undefined {
   const union = finding.validation?.keyword === "oneOf" || finding.validation?.keyword === "anyOf";
-  const places: { at: readonly string[]; key?: string }[] = [
+  const places: { at: readonly string[]; key?: string; inner?: string }[] = [
     ...(segments.length ? [{ at: segments.slice(0, -1), key: segments.at(-1)! }] : []),
+    ...(segments.length > 1 ? [{ at: segments.slice(0, -2), key: segments.at(-2)!, inner: segments.at(-1)! }] : []),
     ...(union ? [{ at: segments }] : []),
   ];
-  for (const { at, key } of places) {
+  for (const { at, key, inner } of places) {
     const owner = readAt(document, at);
     if (!isRecord(owner)) continue;
     // Each move is offered on its own, on the document as it stands; `fix` applies the next one in its next round.
     for (const entry of table) {
       const moved = entry.at(at, owner) ? entry.move(owner) : undefined;
-      if (moved && (key === undefined || moved.keys.includes(key))) return { ...moved, patch: ownerPatch(owner, moved.value, at) };
+      if (!moved) continue;
+      const answers = key === undefined || (moved.keys.includes(key) && (inner !== undefined ? moved.inner?.includes(inner) === true : !moved.inner || union));
+      if (answers) return { ...moved, patch: ownerPatch(owner, moved.value, at) };
     }
   }
   return undefined;

@@ -7,10 +7,10 @@
     "theme": "night",
     "colorScheme": {
       "id": "cool-horizon",
-      "primary": "#2563EB",
-      "accent": "#14B8A6",
-      "background": "#F8FAFC",
-      "text": "#0F172A"
+      "accent1": "#2563EB",
+      "accent3": "#14B8A6",
+      "light1": "#F8FAFC",
+      "dark1": "#0F172A"
     },
     "fontScheme": {
       "id": "aptos",
