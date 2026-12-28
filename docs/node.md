@@ -179,7 +179,7 @@ for you, and an application that only reads, validates or converts between deck 
 first time a call needs them, from core's own install location and then from the working directory; a missing one throws
 `peer-not-installed` with the install command. What each output needs is listed in [the CLI reference](cli.md#install): PNG
 needs `resvg-napi` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
-`.pptx` input or output `@openpresentation/opf-pptx`, and `.odp` input or output `@openpresentation/opf-odp`.
+`.pptx` and `.potx` input or output `@openpresentation/opf-pptx`, and `.odp` input or output `@openpresentation/opf-odp`.
 
 ## `convert(input, output, options?)`
 
@@ -194,19 +194,21 @@ await opf.convert("deck.opf.md", "deck.png", { slides: "1-3", scale: 2 });
 await opf.convert("deck.opf.md", "slides.zip", { format: "svg" });
 ```
 
-`input` is a file path, a presentation object or the bytes of a `.pptx` or `.odp` file (`Uint8Array`). The formats come from the names:
+`input` is a file path, a presentation object or the bytes of a `.pptx`, `.potx` or `.odp` file (`Uint8Array`). The formats come from the names:
 
 | Input | Read as |
 | --- | --- |
 | `.pptx`, PPTX bytes | imported through opf-pptx |
 | `.odp`, `.otp`, ODP bytes | imported through opf-odp |
+| `.potx`, `.potm`, their bytes | a deck that starts from the template, through opf-pptx; `templateSlides: "keep"` keeps its sample slides |
+| `.ppsx`, `.pptm`, `.ppsm` | imported as a `.pptx`, without macros |
 | `.opf.md` | a Markdown deck |
 | `.yaml`, `.yml` | a YAML deck |
 | `.json` | a JSON deck |
 
 | Output | Written as |
 | --- | --- |
-| `.pdf`, `.pptx`, `.odp` | one file |
+| `.pdf`, `.pptx`, `.potx`, `.odp` | one file |
 | `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
 | `.mp4` | a video of the whole deck at the times it sets, with its clips, their sound and captions, and its transitions. A Chrome or Edge that is installed on the computer records it (`OPF_BROWSER` names another one). A slide that waits for a click gets `clickSeconds` (default 5); `height` and `fps` set the size and rate (1080 and 30) |
 | `.zip` with `format: "html"` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |

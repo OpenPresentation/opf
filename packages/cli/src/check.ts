@@ -1,6 +1,6 @@
 // What every command shares about checking a document: the failure threshold of `--fail-on` (it replaces the old
 // `--strict` on every command) and the check the write, render, export and import commands run before they write.
-import { type FindingSeverity, type ValidateOptions } from "@openpresentation/opf";
+import type { FindingSeverity, ValidateOptions } from "@openpresentation/opf";
 import { CLI_CATALOGS } from "./catalogs.js";
 
 /** The values of `--fail-on`: fail on findings at or above this severity. */

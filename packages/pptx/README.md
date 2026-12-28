@@ -63,6 +63,7 @@ Version 0.8.0 requires core 0.10.0 and uses renderer 0.8.0 for coordinated previ
 - Compatibility target: `@openpresentation/opf`
 - Renderer relationship: may use `@openpresentation/opf-render` for chart rasterization, the PNG fallback of SVG pictures and visual verification
 - Public export API: `toPptx(opf, opts)`
+- Public template API: `toPotx(presentation, opts)` and `fromPotx(buffer, opts)`; see [PowerPoint templates](#powerpoint-templates-potx-since-0400)
 - Public import API: `fromPptx(buffer, opts)` (`opts.signals` adds raw per-shape signals; see [Import signals](#import-signals))
 
 The export path validates OPF with `@openpresentation/opf`, maps slide titles and common content payloads to editable PowerPoint objects with its own package writer, then normalizes the generated ZIP for stable entry ordering, fixed timestamps, and reproducible bytes.
@@ -214,6 +215,28 @@ await fromPptx(bytes, { arrangement: 'restyle' }); // every slide's content on a
 Slides this package exported import from their provenance tags and are the same either way.
 
 What the slide master and the slide layout draw behind the content (bars, logos, pictures, fixed words) becomes [`design.decoration`](https://github.com/OpenPresentation/opf/blob/main/docs/shapes.md#shapes-behind-every-slide): once on the deck when at least half of the slides show the same drawings, else on the slides, with an empty list on a slide that hides them (`showMasterSp="0"`, or a shape of the background's own color over the whole slide). The fill and line a placeholder has or inherits become a shape behind its text, and a picture background takes `overlay: "none"`, so no scrim is drawn over it. With `arrangement: 'restyle'` a slide made in PowerPoint imports without them, since a standard layout has other places. A picture format OPF cannot draw (EMF, WMF), a table or a chart on the master and a turned picture are reported.
+
+## PowerPoint templates (.potx, since 0.40.0)
+
+`toPotx(deck, options)` saves a deck's design as a PowerPoint template: the theme, the slide master and one native layout for every layout of the
+deck's catalogs, each with its background, logo, title rule, footer and placeholders. The file opens on one empty title slide. Nothing of the
+slides goes along: no text, picture, note or number. `slides: 'keep'` saves the whole presentation as a template instead.
+
+`fromPotx(bytes, options)` turns a template into a deck that starts from it: its colors, fonts, logos and background, every slide layout as an
+embedded layout (`custom:title-and-content`) and one title slide. Sample slides are left out unless you pass `slides: 'keep'`.
+
+```js
+import { fromPotx, toPotx } from "@openpresentation/opf-pptx";
+
+const potx = await toPotx(deck, { catalogs: [gallery], fonts });
+const start = await fromPotx(await readFile("brand.potx"), { catalogs: [gallery] });
+```
+
+- A template that `toPotx` saved comes back as the same design. A layout that someone moved things on in PowerPoint is read as it is now.
+- OPF layouts are regions beside and under each other. A layout with placeholders over each other gets the closest arrangement
+  (`template-layout-simplified`), a slanted or round picture placeholder becomes a rectangle, and the text sizes of body placeholders are not kept.
+- The logo and the title rule have fixed places on a layout, so the title has room for two lines; PowerPoint shrinks a longer one as you type.
+- `fromPptx` also opens shows (`.ppsx`) and files with macros (`.pptm`). Macros are never run or kept (`macros-left-out`).
 
 ## Import signals
 

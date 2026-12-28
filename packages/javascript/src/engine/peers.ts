@@ -30,6 +30,13 @@ export function requirePptxOptions(pptx: Peer<unknown>, options: { bodyText?: st
 		throw new OPFApiError(`${flags ? `--reader ${options.reader}` : `reader: "${options.reader}"`} needs a newer ${pptx.name}; ${pptx.version} is installed and would ignore it.`, "peer-too-old", { details: { package: pptx.name } });
 }
 
+/** The template function of opf-pptx, which releases before 0.40 lack. */
+export function templateFunction<K extends "toPotx" | "fromPotx">({ module, version, name }: Peer<PptxModule>, which: K): NonNullable<PptxModule[K]> {
+	const found = module[which];
+	if (typeof found !== "function") throw new OPFApiError(`${name}@${version} does not provide ${which}, which PowerPoint templates need. Update ${name} to 0.40.0 or later.`, "peer-too-old", { details: { package: name } });
+	return found as NonNullable<PptxModule[K]>;
+}
+
 export interface Diagnostic {
 	code: string;
 	path?: string;
@@ -111,6 +118,9 @@ export interface FontProfileModule {
 }
 export interface PptxModule {
 	toPptx(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
+	/** The deck's design as a template (`.potx`), and a deck that starts from one. Absent from releases before 0.40. */
+	toPotx?(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
+	fromPotx?(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
 	/** Without `signals` the presentation itself; with `signals: true`, `{ presentation, signals }`. */
 	fromPptx(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
 	/** LH-28: the Latin text typefaces of a PPTX that are not Office-safe. Absent from releases before LH-28. */

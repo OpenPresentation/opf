@@ -15,7 +15,7 @@ installed package versions give the same bytes on every operating system.
 | --- | --- |
 | `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | The seven-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
 | `opf validate <file\|dir\|->...` | The one checker: format, references, policy, accessibility, layout, content. Several files, folders and stdin in one run; `--format json\|text\|github`. |
-| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.odp`, `.pdf`, `.png`, `.svg`, `.html`, `.mp4`, `.zip`, or stdin and stdout. |
+| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.potx`, `.odp`, `.pdf`, `.png`, `.svg`, `.html`, `.mp4`, `.zip`, or stdin and stdout. |
 | `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. |
 | `opf format <file>... [output]` | Canonical key order and layout, in the form the file has. |
 | `opf diff <a> <b>` | What changed between two decks (`--format text\|json\|patch`). |
@@ -62,7 +62,7 @@ column's value (`opf fill t.opf.md clients.csv decks/qbr-{client}.opf.md`); `--c
 | --- | --- |
 | `--format json\|text\|github\|patch` | The report format only: `json` (the default), `text`, `github` (validate's workflow annotations) or `patch` (diff's JSON Patch). |
 | `--from json\|yaml\|md` | The form of a deck input: stdin, and names that say none. Without it, a name ending `.json`, `.opf.yaml`, `.yaml`, `.yml` or `.opf.md` says the form, and text that starts with `{` or `[` is JSON; anything else is a usage error that asks for `--from yaml\|md`. `opf convert` also takes `--from pptx`. |
-| `--to json\|yaml\|md` | The form of a deck output, for stdout and names that say none. `opf convert` also takes `pdf`, `pptx`, `odp`, `png`, `svg` and `zip`. A `--to` that disagrees with the output's extension is refused. |
+| `--to json\|yaml\|md` | The form of a deck output, for stdout and names that say none. `opf convert` also takes `pdf`, `pptx`, `potx`, `odp`, `png`, `svg` and `zip`. A `--to` that disagrees with the output's extension is refused. |
 | `--data-format csv\|tsv\|json` | The form of the data of `opf fill` and `opf ingest` (default: the extension, else JSON when it starts with `{` or `[`, else CSV). |
 | `--fail-on error\|warning\|info` | Findings at or above this severity fail the command (exit 1) and nothing is written (default `error`). |
 | `--force` | Replace an existing output. |
@@ -159,7 +159,7 @@ opf convert deck.opf.md - --to pdf > deck.pdf
 
 | Output | Written as |
 | --- | --- |
-| `.pdf`, `.pptx`, `.odp` | one file |
+| `.pdf`, `.pptx`, `.potx`, `.odp` | one file |
 | `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
 | `.mp4` | a video of the whole deck at the times it sets, with its clips, their sound and captions, and its transitions. A Chrome or Edge that is installed on the computer records it (`OPF_BROWSER` names another one). A slide that waits for a click gets `--click-seconds` (default 5); `--height` and `--fps` set the size and rate (1080 and 30) |
 | `.zip` with `--to html` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
@@ -168,7 +168,7 @@ opf convert deck.opf.md - --to pdf > deck.pdf
 Numbers are padded with zeros to the width of the largest number written: `1`...`9` for slides 1 to 9, `01`...`99` up to 99, `001` from 100. With `--slides` the width comes from the largest slide selected (`--slides 2,5` gives `deck-2.png`, `deck-5.png`). The same rule pads `{n}` in `opf fill` (the largest record number) and the zip entries below.
 | `.zip` | one archive of the slides, its entries named as the plain `.png` and `.svg` files above (`slides.zip` holds `slides-1.png`, ...; always numbered, and no `{n}` in the archive's own name): PNG, or SVG with `--to svg`. Entries are stored with a fixed timestamp, so the archive is byte-identical everywhere. |
 | `.json`, `.opf.yaml`, `.yml`, `.opf.md` | the deck in that form |
-| `-` | stdout, with `--to`: one file (`pdf`, `pptx`, `odp`, `zip`, a deck form, or one slide as `png` or `svg`) |
+| `-` | stdout, with `--to`: one file (`pdf`, `pptx`, `potx`, `odp`, `zip`, a deck form, or one slide as `png` or `svg`) |
 
 A flag applies only when its format is involved; anywhere else it is a usage error (exit 2, `option-not-applicable`):
 
@@ -180,7 +180,7 @@ A flag applies only when its format is involved; anywhere else it is a usage err
 | a YAML output | `--schema-comment` (the `# yaml-language-server: $schema=...` line) |
 | a Markdown output | `--drop-unsupported` (leave out what the dialect has no syntax for and list it as loss, instead of embedding it as YAML in a fence) |
 | pdf, png, svg | `--slides 1,3-5` (one-based; `2-` to the end), `--include-hidden` |
-| pdf, png, svg, pptx, odp | `--paginate` or `--keep-slides`, `--date YYYY-MM-DD`, `--fonts <dir>` (repeatable), `--asset-dir <dir>` |
+| pdf, png, svg, pptx, potx, odp | `--paginate` or `--keep-slides`, `--date YYYY-MM-DD`, `--fonts <dir>` (repeatable), `--asset-dir <dir>` |
 | png, raster pdf, pptx `--as images` | `--scale 0.1-8` (1 draws the 1280 x 720 reference slide at 1280 x 720 pixels; the pictures of `--as images` default to 2) |
 | pdf | `--raster` (each page a picture instead of selectable vector text) |
 | svg | `--text fonts\|system\|paths` (embed the faces the slide uses, none, or draw glyph outlines) |
@@ -193,6 +193,11 @@ written, and the report lists the slides left out in `skippedHidden`. A PPTX or 
 **LibreOffice files.** `opf convert deck.opf.json deck.odp` saves slides LibreOffice Impress can edit: text, lists, tables, pictures, shapes, notes,
 transitions, clips and the common charts with their data. What it saves another way is a finding (`odp/chart-drawn-as-shapes`). `opf convert deck.odp deck.opf.json`
 opens one, or an `.otp` template, with its own backgrounds, artwork and fonts. See [opf-odp](../packages/odp/README.md).
+
+**PowerPoint templates.** `opf convert deck.opf.json brand.potx` saves the deck's design as a PowerPoint template: every layout with its background,
+logo and footer, one empty title slide, and nothing of the slides. `opf convert brand.potx deck.opf.json` starts a deck from a template: its
+design, its layouts and a title slide. `--template-slides keep` keeps the slides, either way. `.ppsx` and `.pptm` files open as a `.pptx` does;
+macros stay behind (`import/macros-left-out`). See [opf-pptx](../packages/pptx/README.md#powerpoint-templates-potx-since-0400).
 
 **Overfull slides (LH-90).** By default a slide of sibling blocks of one kind (eight timelines, five tables; each block may
 bring the notes that follow it) that overflows at its readability floor is drawn as several slides of the same layout, split
