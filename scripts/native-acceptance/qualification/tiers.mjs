@@ -52,6 +52,20 @@ export function decksForTier(manifest, tier) {
 
 const sourceName = (item) => (typeof item === 'string' ? item : item.source);
 
+/**
+ * The Markdown table of README.md, "Variants per tier": every deck that a run exports in another way than its default, and the
+ * variants of it that each tier opens. Every other deck of a tier runs in its default variant. qualification.test.mjs compares it.
+ */
+export function variantsTable(manifest) {
+  const picked = Object.fromEntries(TIERS.map((tier) => [tier, new Map(decksForTier(manifest, tier).map((entry) => [entry.deck, entry.variants]))]));
+  const names = (variants) => variants?.map((name) => `\`${name}\``).join(', ') ?? '-';
+  return [
+    `| Deck | ${TIERS.map((tier) => `\`${tier}\``).join(' | ')} |`,
+    `| --- | ${TIERS.map(() => '---').join(' | ')} |`,
+    ...manifest.decks.filter((deck) => variantsOf(deck).length > 1).map((deck) => `| \`${deck.id}\` | ${TIERS.map((tier) => names(picked[tier].get(deck.id))).join(' | ')} |`),
+  ].join('\n');
+}
+
 /** The named sources a tier adds beyond the corpus (manifest.sources says what each is): their names. */
 export function sourcesForTier(manifest, tier) {
   return (tierOf(manifest, tier).sources ?? []).map(sourceName);

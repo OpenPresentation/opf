@@ -179,8 +179,8 @@ const colors = (deck, slide) => {
 
   // Plain PPTX: a bare theme slot names itself where the document's scheme holds that colour; variables stay resolved.
   const plain = await read(stripTags(bytes));
-  // The text role is the ground's text slot: dark1 on the default light1 ground (DD-07b: studio's).
-  assert.deepEqual(colors(plain.deck, 0).slice(0, 5), [['var', '#AA0000'], ['slot', 'accent2'], ['role', 'accent1'], ['text', 'dark1'], ['hex', '#FF0000']]);
+  // The text role is the ground's text slot, dark1, which most of the words have: it is the block's own look, so no run states it (opf#1480).
+  assert.deepEqual(colors(plain.deck, 0).slice(0, 4), [['var', '#AA0000'], ['slot', 'accent2'], ['role', 'accent1'], ['hex', '#FF0000']]);
   assert.deepEqual(plain.issues.filter(issue => /color/.test(issue.code)), []);
   assert.equal(JSON.stringify(plain.deck).includes('_opfScheme'), false, 'The transient marker never reaches the document');
   // A literal that happens to equal a slot colour stays a literal (srgbClr names no slot); a transform is not the slot colour.
@@ -234,13 +234,8 @@ const colors = (deck, slide) => {
     if (strip) bytes = stripTags(bytes);
     const {deck} = await read(bytes);
     const back = strip ? deck.slides[0].blocks.find(block => block.type === 'list' && JSON.stringify(block).includes('Alpha')).list : dig(deck.slides[0]);
-    // opf-pptx#212: with the slide record the items return as authored; without tags the runs carry their native look.
-    if (!strip) assert.deepEqual(back, items, `${name} save ${save}: authored items`);
-    else assert.deepEqual(noFont(withoutColors(back)).map(item => Array.isArray(item) ? item : item), [
-      {text: [{text: 'Alpha'}], description: [{text: 'About alpha'}]},
-      [{text: 'Beta'}],
-      {text: [{text: 'Gam', bold: true}, {text: 'ma'}], description: [{text: 'rich ', italic: true}, {text: 'detail'}], level: 1}
-    ], `${name} strip ${strip} save ${save}`);
+    // opf-pptx#212: with the slide record the items return as authored; without tags the shape names give the same (opf#1480).
+    assert.deepEqual(strip ? noFont(withoutColors(back)) : back, items, `${name} strip ${strip} save ${save}: authored items`);
     assert.equal(JSON.stringify(deck.slides[0]).includes('About alpha'), true);
     assert.equal(deck.slides[0].blocks?.some(block => block.type === 'text' && /About alpha|rich detail/.test(JSON.stringify(block.text))) ?? false, false, 'the description is no separate text block');
     checked++;
