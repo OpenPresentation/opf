@@ -93,7 +93,7 @@ test("color and font scheme changes are caught, through the themes that use them
   assert.deepEqual(verdict.undeclared.map((change) => change.key).sort(), ["colorSchemes:studio", "themes:studio"], "the studio theme uses the studio color scheme, so it draws differently too and must be declared");
   const declare = fragment("mr-99-color", 'drawing: ["colorSchemes:studio", "themes:studio"]');
   assert.equal(judge(color, [declare]).ok, true);
-  const font = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.major = "Georgia"; }), engines);
+  const font = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.heading = "Georgia"; }), engines);
   assert.ok(font.kinds.fontSchemes.changed.some((change) => change.id === "aptos"), "a family change is a change even when the raster falls back to the same face");
   assert.equal(judge(font, []).ok, false);
 });

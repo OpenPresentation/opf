@@ -45,7 +45,7 @@ const imported = {
   catalogs: {
     custom: {
       fontSchemes: {
-        "custom-font": { name: "Custom", major: "Roboto", minor: "Roboto" },
+        "custom-font": { name: "Custom", heading: "Roboto", body: "Roboto" },
       },
     },
   },
@@ -84,7 +84,7 @@ assert.deepEqual(Object.keys(twice.catalogs.custom.fontSchemes), ["custom-font"]
 assert.deepEqual(twiceResult.renamed, []);
 // A different record under the same custom id is renamed <id>-2 and reported.
 const differing = structuredClone(imported);
-differing.catalogs.custom.fontSchemes["custom-font"].major = "Lora";
+differing.catalogs.custom.fontSchemes["custom-font"].heading = "Lora";
 const renamed = prepareOpfImport(result.presentation, parseOpfTransfer(JSON.stringify(differing)));
 assert.equal(renamed.presentation.slides[renamed.slideIndex].design.fontScheme, "custom-font-2");
 assert.deepEqual(renamed.renamed.map((entry) => [entry.kind, entry.from, entry.to, entry.reason]), [["fontSchemes", "custom-font", "custom-font-2", "custom-conflict"]]);

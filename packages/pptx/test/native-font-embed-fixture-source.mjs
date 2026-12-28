@@ -1,10 +1,10 @@
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 
 // Carlito-only source for the bounded font-embed harness. The fonts come only from public OPF input
-// (design.fontScheme major/minor), so the exporter writes Carlito into the theme majorFont/minorFont latin
+// (design.fontScheme heading and body), so the exporter writes Carlito into the theme majorFont/minorFont latin
 // slots and into every explicit slide run. Shape names and edit spans stay identical to Gate E.
 export function carlitoOnlySource() {
-  return {design: {fontScheme: {major: 'Carlito', minor: 'Carlito'}}, slides: [{title: 'Plain control', text: 'Current content'}]};
+  return {design: {fontScheme: {heading: 'Carlito', body: 'Carlito'}}, slides: [{title: 'Plain control', text: 'Current content'}]};
 }
 
 // Harness-owned transform. The vendored PptxGenJS slide master hard-codes Arial as the bullet font on

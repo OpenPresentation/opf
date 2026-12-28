@@ -128,7 +128,7 @@ describe("opf ingest is deterministic", () => {
 		assert.equal(again.datasets.revenue.retrieved, undefined);
 		// A re-import of the same file keeps the inline data source's other keys and the query; what described the old data goes.
 		const old = { columns: ["a"], rows: [], datasource: { src: "data/revenue.csv", kind: "xlsx", description: "Finance export" }, query: "S!A1:B2", retrieved: "2020-01-01", version: "r1", sha256: "0".repeat(64), generator: { type: "model", name: "m" }, title: "Kept" };
-		await writeFile(path.join(work, "stale.json"), JSON.stringify({ name: "Stale", datasets: { revenue: old }, slides: [{ title: "T", table: { dataset: "revenue" } }] }));
+		await writeFile(path.join(work, "stale.json"), JSON.stringify({ name: "Stale", datasets: { revenue: old }, slides: [{ title: "T", table: { data: { dataset: "revenue" } } }] }));
 		const kept = JSON.parse(run([...base, "--into", "stale.json"], { noClock: true }).stdout).datasets.revenue;
 		assert.deepEqual(kept.datasource, { src: "data/revenue.csv", kind: "xlsx", description: "Finance export" });
 		assert.equal(kept.query, "S!A1:B2");
@@ -137,12 +137,12 @@ describe("opf ingest is deterministic", () => {
 		assert.match(kept.sha256, /^[0-9a-f]{64}$/);
 		assert.notEqual(kept.sha256, old.sha256);
 		// A different file: the data source describes the new origin only, and the old query does not apply to it.
-		await writeFile(path.join(work, "other.json"), JSON.stringify({ name: "Other", datasets: { revenue: { ...old, datasource: { src: "data/costs.csv", kind: "xlsx" } } }, slides: [{ title: "T", table: { dataset: "revenue" } }] }));
+		await writeFile(path.join(work, "other.json"), JSON.stringify({ name: "Other", datasets: { revenue: { ...old, datasource: { src: "data/costs.csv", kind: "xlsx" } } }, slides: [{ title: "T", table: { data: { dataset: "revenue" } } }] }));
 		const moved = JSON.parse(run([...base, "--into", "other.json"], { noClock: true }).stdout).datasets.revenue;
 		assert.deepEqual(moved.datasource, { src: "data/revenue.csv" });
 		assert.equal(moved.query, undefined);
 		// A data source named by id is the author's own description of the place: it stays, with its query.
-		await writeFile(path.join(work, "named.json"), JSON.stringify({ name: "Named", datasources: { warehouse: { kind: "csv" } }, datasets: { revenue: { ...old, datasource: "warehouse" } }, slides: [{ title: "T", table: { dataset: "revenue" } }] }));
+		await writeFile(path.join(work, "named.json"), JSON.stringify({ name: "Named", datasources: { warehouse: { kind: "csv" } }, datasets: { revenue: { ...old, datasource: "warehouse" } }, slides: [{ title: "T", table: { data: { dataset: "revenue" } } }] }));
 		const named = JSON.parse(run([...base, "--into", "named.json"], { noClock: true }).stdout);
 		assert.equal(named.datasets.revenue.datasource, "warehouse");
 		assert.equal(named.datasets.revenue.query, "S!A1:B2");

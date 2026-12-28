@@ -34,7 +34,7 @@ for (const [width, height] of [[120, 60], [1279, 640], [3, 13], [640, 1279]]) {
 
 const original = await readFile(new URL('fixtures/images/wide.png', import.meta.url));
 const uri = bytes => `data:image/png;base64,${Buffer.from(bytes).toString('base64')}`;
-const source = {design: {fontScheme: {major: 'Arial', minor: 'Arial'}, dimensions: 'widescreen'}, slides: [{layout: 'image', title: 'K08 Replace this picture', image: {src: uri(original), alt: 'Current source image'}, design: {image: { fit: 'contain' }}, notes: 'Current source notes'}]};
+const source = {design: {fontScheme: {heading: 'Arial', body: 'Arial'}, dimensions: 'widescreen'}, slides: [{layout: 'image', title: 'K08 Replace this picture', image: {src: uri(original), alt: 'Current source image'}, design: {image: { fit: 'contain' }}, notes: 'Current source notes'}]};
 const fonts = await loadFonts({pack: 'office'});
 await fonts.ensure(source, {renderOptions: {catalogs: [gallery]}});
 const options = {catalogs: [gallery], fonts, seed: 86, timestamp: '2026-10-15T00:00:00Z'};

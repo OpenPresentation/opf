@@ -18,7 +18,7 @@ const oldDeck = () => ({
   catalogs: {
     local: {
       source: 'https://example.com/x',
-      fontSchemes: { house: { name: 'House', major: 'Arial', minor: 'Arial', languageFamily: 'cs' } },
+      fontSchemes: { house: { name: 'House', heading: 'Arial', body: 'Arial', languageFamily: 'cs' } },
     },
   },
   design: { background: { type: 'image', src: 'https://example.com/hero.jpg', tone: 'dark' } },
@@ -73,8 +73,8 @@ test('opf fix rewrites a deck that carries every old key, embedded records inclu
 
 test('the short script group values are written long by rename-value; the long names and latin are untouched', () => {
   const deck = { slides: [{ title: 'A' }], catalogs: { local: { source: 'https://example.com/x', fontSchemes: {
-    ea: { name: 'EA', major: 'A', minor: 'B', scriptGroup: 'ea' },
-    long: { name: 'Long', major: 'A', minor: 'B', scriptGroup: 'eastAsian' },
+    ea: { name: 'EA', heading: 'A', body: 'B', scriptGroup: 'ea' },
+    long: { name: 'Long', heading: 'A', body: 'B', scriptGroup: 'eastAsian' },
   } } } };
   const findings = validate(deck).findings;
   const finding = byPath(findings, '/catalogs/local/fontSchemes/ea/scriptGroup');
@@ -127,7 +127,7 @@ test('0.39: tags is keywords and a speaker\'s title is role, texts included', ()
   const old = {
     name: 'Old', tags: ['sales'], audience: [{ id: 'board', name: 'Board', tags: ['execs'] }], tone: { id: 'calm', name: 'Calm', tags: ['quiet'] },
     speaker: [{ id: 'ada', name: 'Ada', title: 'CTO' }, { id: 'sam', name: 'Sam', title: 'COO' }],
-    catalogs: { local: { source: 'https://example.com/x', fontSchemes: { tags: { name: 'House', major: 'Arial', minor: 'Arial', scriptGroup: 'latin', tags: ['house'] } } } },
+    catalogs: { local: { source: 'https://example.com/x', fontSchemes: { tags: { name: 'House', heading: 'Arial', body: 'Arial', scriptGroup: 'latin', tags: ['house'] } } } },
     slides: [{ title: 'Hello', tag: 'Q3', subtitle: '{{speaker.name}}, {{ speaker.title }} and {{speaker.sam.title}}', text: 'Written \\{{speaker.title}}' }],
   };
   const finding = byPath(validate(old).findings, '/speaker/0/title');

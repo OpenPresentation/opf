@@ -112,9 +112,9 @@ export function locateGridData(presentation, path) {
     return { kind: "chart", parts, dataParts: [...parts, "data"], data, chartType, owner };
   }
   if (parts.at(-1) === "table") {
-    if (isObject(owner) && isDatasetRef(owner) && !Array.isArray(owner.rows)) {
-      const found = datasetOf(presentation, owner, path, parts);
-      return { kind: "table", parts, dataParts: ["datasets", owner.dataset], data: found.data, owner, dataset: found.dataset };
+    if (isObject(owner) && isDatasetRef(owner.data) && !Array.isArray(owner.rows)) {
+      const found = datasetOf(presentation, owner.data, path, [...parts, "data"]);
+      return { kind: "table", parts, dataParts: ["datasets", owner.data.dataset], data: found.data, owner, dataset: found.dataset };
     }
     if (!isObject(owner) || !Array.isArray(owner.rows)) throw fail("table-not-found", "Choose a table (a path ending in .table).", { path });
     return { kind: "table", parts, dataParts: parts, data: owner, owner };
@@ -1344,9 +1344,10 @@ export function prepareChartMapping(presentation, path, wanted = {}) {
 export function prepareDetachDataset(presentation, path) {
   const found = locateGridData(presentation, path);
   if (!found.dataset) throw fail("grid-not-dataset", "This chart or table does not use a shared dataset.", { path });
-  const inline = found.kind === "chart" ? inlineChartData(found.owner, presentation).data : inlineTableData(found.owner, presentation);
-  const pointer = opfPathToJsonPointer(found.dataset.refParts);
-  const patches = [{ op: "test", path: pointer, value: clone(found.dataset.ref) }, { op: "replace", path: pointer, value: clone(inline) }];
+  const chart = found.kind === "chart", inline = chart ? inlineChartData(found.owner, presentation).data : inlineTableData(found.owner, presentation);
+  // An inline table holds its columns and rows itself, so the whole table is replaced; an inline chart holds them in `data`.
+  const pointer = opfPathToJsonPointer(chart ? found.dataset.refParts : found.parts);
+  const patches = [{ op: "test", path: pointer, value: clone(chart ? found.dataset.ref : found.owner) }, { op: "replace", path: pointer, value: clone(inline) }];
   const result = checkedDocument(presentation, patches, checkFormat(presentation));
   return { action: "detach-dataset", kind: found.kind, path: found.parts.join("."), dataset: found.dataset.id, presentation: clone(result), patches, changed: true };
 }

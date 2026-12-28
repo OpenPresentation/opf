@@ -25,7 +25,7 @@ const deck = {
   datasets,
   slides: [
     {title: 'Dataset chart', chart: {type: 'column', data: {dataset: 'revenue'}}},
-    {title: 'Dataset table', table: {dataset: 'costs'}},
+    {title: 'Dataset table', table: {data: {dataset: 'costs'}}},
     {title: 'Inline chart', chart: {type: 'line', data: {columns: ['Quarter', {name: 'Margin', format: '0%'}], rows: [['Q1', 0.31], ['Q2', 0.34]], datasource: 'forecast', query: 'FY26!A1:B3', retrieved: '2026-11-02', version: 'r1', sha256: SHA, generator: {type: 'human', name: 'Avery Chen'}}}},
     {title: 'Inline chart with an inline data source', chart: {type: 'column', data: {columns: ['A', 'B'], rows: [['x', 1], ['y', 2]], datasource: {src: './inline.csv'}}}},
   ],
@@ -52,7 +52,7 @@ const slidePayloads = (document) => document.slides.map(slide => slide.chart ?? 
   assert.deepEqual(back.datasets, datasets, 'every dataset returns with its provenance keys');
   const [datasetChart, datasetTable, inlineChart, inlineSource] = slidePayloads(back);
   assert.deepEqual(datasetChart.data, {dataset: 'revenue'}, 'the dataset reference returns');
-  assert.deepEqual(datasetTable, {dataset: 'costs'});
+  assert.deepEqual(datasetTable, {data: {dataset: 'costs'}});
   assert.deepEqual(inlineChart.data, deck.slides[2].chart.data, 'inline chart data returns with its six keys and a data source by id');
   assert.deepEqual(inlineSource.data, deck.slides[3].chart.data, 'inline chart data returns with an inline data source');
 }

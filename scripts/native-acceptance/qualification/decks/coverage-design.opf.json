@@ -42,19 +42,17 @@
       "textSecondary": "#4B5563"
     },
     "fontScheme": {
-      "major": "Aptos Display",
-      "minor": "Aptos",
       "heading": "Aptos Display",
       "body": "Aptos",
       "accent": "Aptos Serif",
       "code": "Aptos Mono",
       "eastAsian": {
-        "major": "Yu Gothic",
-        "minor": "Yu Gothic"
+        "heading": "Yu Gothic",
+        "body": "Yu Gothic"
       },
       "complexScript": {
-        "major": "Noto Sans Arabic",
-        "minor": "Noto Sans Arabic"
+        "heading": "Noto Sans Arabic",
+        "body": "Noto Sans Arabic"
       },
       "type": "sans-serif",
       "app": "powerpoint",
@@ -817,11 +815,11 @@
         "colorScheme": "forest-green",
         "fontScheme": {
           "id": "georgia",
-          "major": "Georgia",
-          "minor": "Georgia",
           "type": "serif",
           "app": "google-slides",
-          "scriptGroup": "eastAsian"
+          "scriptGroup": "eastAsian",
+          "heading": "Georgia",
+          "body": "Georgia"
         }
       }
     },
@@ -831,10 +829,10 @@
       "text": "Status: all systems normal.",
       "design": {
         "fontScheme": {
-          "major": "Roboto Mono",
-          "minor": "Roboto Mono",
           "type": "monospace",
-          "scriptGroup": "eastAsian"
+          "scriptGroup": "eastAsian",
+          "heading": "Roboto Mono",
+          "body": "Roboto Mono"
         }
       }
     },
@@ -844,9 +842,9 @@
       "text": "The scheme names its complex-script faces.",
       "design": {
         "fontScheme": {
-          "major": "Aptos Display",
-          "minor": "Aptos",
-          "scriptGroup": "complexScript"
+          "scriptGroup": "complexScript",
+          "heading": "Aptos Display",
+          "body": "Aptos"
         }
       }
     },
@@ -856,8 +854,8 @@
       "text": "Light and semilight faces draw lighter in the preview, as in PowerPoint.",
       "design": {
         "fontScheme": {
-          "major": "Segoe UI Light",
-          "minor": "Segoe UI Semilight"
+          "heading": "Segoe UI Light",
+          "body": "Segoe UI Semilight"
         }
       }
     },
@@ -867,9 +865,9 @@
       "text": "cs and ea are the DrawingML short forms.",
       "design": {
         "fontScheme": {
-          "major": "Aptos Display",
-          "minor": "Aptos",
-          "scriptGroup": "complexScript"
+          "scriptGroup": "complexScript",
+          "heading": "Aptos Display",
+          "body": "Aptos"
         }
       }
     },

@@ -208,7 +208,7 @@ const fontRules: ValidationRule[] = [
 		run(context) {
 			for (const slide of context.slides) {
 				const allowed = new Set(
-					[slide.design.fonts.heading, slide.design.fonts.body, slide.design.fonts.code, slide.design.fonts.accent, slide.design.fontScheme.major, slide.design.fontScheme.minor]
+					[slide.design.fonts.heading, slide.design.fonts.body, slide.design.fonts.code, slide.design.fonts.accent]
 						.filter((family): family is string => typeof family === 'string')
 						.map((family) => family.toLowerCase()),
 				);

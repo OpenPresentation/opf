@@ -203,19 +203,20 @@ _No named properties._
 - File: `spec/schemas/font-scheme.schema.json`
 - Schema id: `https://openpresentation.org/schema/opf-font-scheme/v1`
 - Type: `object`
-- Required fields: `$schema`, `id`, `name`, `major`, `minor`
-- Purpose: Schema for font-scheme records. Each scheme pairs a major (heading) and minor (body) font family in the OOXML majorFont/minorFont sense, scoped to a target app (powerpoint or google-slides) and a language family (Latin, East Asian, or Complex Script). Documents reference a scheme from design.fontScheme (or design.fontScheme.id), from a theme's fontScheme and from a language's fontScheme / googleFontScheme. Role overrides on design.fontScheme (heading, body, accent, code), each a font family n...
+- Required fields: `$schema`, `id`, `name`, `heading`, `body`
+- Purpose: Schema for font-scheme records. Each scheme pairs a heading and a body font family, the two fonts of a PowerPoint theme, scoped to a target app (powerpoint or google-slides) and a language family (Latin, East Asian, or Complex Script). Documents reference a scheme from design.fontScheme (or design.fontScheme.id), from a theme's fontScheme and from a language's fontScheme / googleFontScheme. A record and an inline design.fontScheme have the same fields; what the deck writes beside 'id' takes p...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `$schema` | yes | `const:"https://openpresentation.org/schema/opf-font-scheme/v1"` | Identifies a published record file as a font scheme record. Required in a published file; an embedded copy omits it. |
 | `id` | yes | `string` | The font scheme's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without thi... |
 | `name` | yes | `string` | Human-readable scheme name shown in pickers. |
-| `major` | yes | `string` | Heading (major) font family mirrors the OOXML majorFont entry. |
-| `minor` | yes | `string` | Body (minor) font family mirrors the OOXML minorFont entry. |
+| `heading` | yes | `string` | Font family of titles and headings: the heading font of a PowerPoint theme (majorFont). |
+| `body` | yes | `string` | Font family of body text: the body font of a PowerPoint theme (minorFont). |
+| `accent` | no | `string` | Optional font family of accent text: the slide tag (eyebrow) and the quote body use it instead of the body and heading families. A PowerPoint theme has no accent font, so exporters write it on those runs. |
 | `code` | no | `string` | Optional monospaced font family name for code blocks and for inline code runs (TextRun.code). It has the same shape as the OPF FontScheme 'code' role, so a record and an inline design.fontScheme override are interchan... |
-| `eastAsian` | no | `object` | East Asian script fonts. Maps to the OOXML a:ea element of majorFont (major) and minorFont (minor), and to run-level a:ea. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from t... |
-| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). Maps to the OOXML a:cs element of majorFont (major) and minorFont (minor), and to run-level a:cs. When set, they fill the complexScript slot for every... |
+| `eastAsian` | no | `object` | East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when... |
+| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from th... |
 | `type` | no | `enum:sans-serif \| serif \| monospace` | High-level typographic class of the scheme. |
 | `app` | no | `enum:powerpoint \| google-slides` | Target application this font pairing is intended for. Metadata for pickers and catalog filters: no engine changes its output by it. |
 | `scriptGroup` | no | `enum:latin \| eastAsian \| complexScript` | The script group this scheme is intended for: 'latin' for Latin-script content and every script outside the other two groups (Cyrillic and Greek too), 'eastAsian' for East Asian scripts, 'complexScript' for Complex Sc... |

@@ -220,7 +220,7 @@ export const markdownXrefs = [
   ['M-VAL-X2', 'R-CMP-19', 'accepting a beat writes it bare', 'md', `${MFRONT}# A\n\n<!-- slide: beat=| -->\n`, [T('open'), K('Tab')], { has: '<!-- slide: beat=opening -->' }],
   ['M-VAL-X3', 'R-CMP-19', 'an asset in an opf-slide fence', 'md', `${MFRONT}# A\n\n\`\`\`opf-slide\nimage: |\n\`\`\`\n`, [K('Control+Space')], { popup: { open: 1, has: ['asset:logo'] } }],
   ['M-VAL-X4', 'R-CMP-19', 'a cite id in an opf-block fence', 'md', `${MFRONT}# A\n\n\`\`\`opf-block\ntext:\n  - text: x\n    cite: |\n\`\`\`\n`, [K('Control+Space')], { popup: { open: 1, has: ['smith2020'] } }],
-  ['M-VAL-X5', 'R-CMP-19', 'columns of the dataset a fence names', 'md', `${MFRONT}# A\n\n\`\`\`opf-block\ntable:\n  dataset: sales\n  fields: [|]\n\`\`\`\n`, [K('Control+Space')], { popup: { open: 1, has: ['Quarter', 'Revenue'] } }],
+  ['M-VAL-X5', 'R-CMP-19', 'columns of the dataset a fence names', 'md', `${MFRONT}# A\n\n\`\`\`opf-block\ntable:\n  data:\n    dataset: sales\n    fields: [|]\n\`\`\`\n`, [K('Control+Space')], { popup: { open: 1, has: ['Quarter', 'Revenue'] } }],
   ['M-VAL-X6', 'R-CMP-19', '{{ in a line of text lists the variables', 'md', `${MFRONT}# Hello |`, [T('{{')], { popup: { open: 1, has: ['brand', 'tint'] } }],
   ['M-VAL-X7', 'R-CMP-19', 'Tab closes the braces', 'md', `${MFRONT}# Hello |`, [T('{{br'), K('Tab')], { has: '# Hello {{brand}}' }],
   ['M-VAL-X8', 'R-CMP-19', 'the front matter lists ids too', 'md', '---\nassets:\n  logo: logo.png\norganization:\n  id: a\n  name: A\n  logo: |\n---\n\n# A\n', [K('Control+Space')], { popup: { open: 1, has: ['asset:logo'] } }],

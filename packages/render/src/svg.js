@@ -429,8 +429,7 @@ function resolveDesign(presentation, slide, slideContext) {
     theme,
     colorScheme,
     fontScheme,
-    // A `type` written beside the overriding families describes them; one that only the scheme's record gives does not (schemeType).
-    fontTypeAuthored: [slideDesign, deckDesign, theme].some(level => typeof level.fontScheme?.type === "string"),
+    fontSchemeFamilies: resolved.fontSchemeFamilies,
     dimensions,
     variables,
     background: backgroundDefinition,
@@ -2483,14 +2482,14 @@ const cssIdentifierSequence = /^(?:-?(?:[A-Za-z_ -￿]|\\.)(?:[\w -￿-]|\\.)*
 const cssFamily = name => cssIdentifierSequence.test(name) && !/^(?:inherit|initial|unset|default|serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i.test(name) ? name : `'${name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 /**
  * The generic family a font scheme gives `family` (a name, or a text style, whose authored name counts). A record's `type` describes the
- * record's own `major` and `minor` faces. A deck that names the record and overrides `heading` or `body` (the consolas scheme with Aptos
- * text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the deck writes a `type` too.
+ * record's own heading and body faces (core's `fontSchemeFamilies`). A deck that names the record and sets its own `heading` or `body` (the
+ * consolas scheme with Aptos text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the
+ * deck writes a `type` too.
  */
 function schemeType(bound, family) {
-  const { type, major, minor, heading, body } = bound.design.fontScheme;
+  const { type, heading, body } = bound.design.fontScheme, own = bound.design.fontSchemeFamilies;
   const name = typeof family === "string" ? family : family?.sourceFontFamily ?? family?.fontFamily;
-  const own = [major, minor].filter(value => typeof value === "string");
-  return !bound.design.fontTypeAuthored && own.length && !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
+  return !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
 }
 function fontStack(family, type) {
   const fallback = type === "serif" ? "serif" : type === "monospace" ? "monospace" : "sans-serif";

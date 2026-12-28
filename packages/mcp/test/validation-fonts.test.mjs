@@ -14,7 +14,7 @@ test('actual MCP stdio tool returns structured invalid reports and still measure
 });
 
 test('stdio font planning uses the same explicit host catalog as validation',async()=>{
-  const catalog={source:'pkg:validation-font-host',fontSchemes:{'only-here':{name:'Host mono',major:'Roboto Mono',minor:'Roboto Mono'}}};
+  const catalog={source:'pkg:validation-font-host',fontSchemes:{'only-here':{name:'Host mono',heading:'Roboto Mono',body:'Roboto Mono'}}};
   const deck={language:'en-US',catalogs:{brand:{source:catalog.source}},design:{fontScheme:'brand:only-here'},slides:[{title:'Host font',text:'Readable host-catalog content.'}]};
   const result=await checkDeckText(JSON.stringify(deck),'json',{catalogs:[catalog]});assert.equal(result.schemaValid,true);assert.equal(result.valid,true);assert.equal(result.checks.layout,'measured');assert.equal(result.counts.error,0);
 });

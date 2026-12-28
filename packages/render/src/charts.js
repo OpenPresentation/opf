@@ -382,10 +382,10 @@ export function isDatasetChart(item, bound) {
   return Boolean(data) && typeof data === "object" && typeof data.dataset === "string";
 }
 
-/** True when the table's authored form is a dataset reference (`{ dataset, fields }`): its cells then report the table's own path. */
+/** True when the table's authored form is a dataset reference (`data: { dataset, fields }`): its cells then report the table's own path. */
 export function isDatasetTable(item, bound) {
-  const authored = authoredAt(bound?.presentation, item.path);
-  return Boolean(authored) && typeof authored === "object" && typeof authored.dataset === "string";
+  const data = authoredAt(bound?.presentation, item.path)?.data;
+  return Boolean(data) && typeof data === "object" && typeof data.dataset === "string";
 }
 
 // Where a mark's trace path points. A dataset-backed chart has no `data.rows` or `data.columns` of its own, so every part reports

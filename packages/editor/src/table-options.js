@@ -5,7 +5,7 @@
 // Cells are addressed by `{ section: "header" | "body", row, column }`; `row` is ignored for the
 // header section. Nothing here invents text: merging cells that hold text refuses unless you pass
 // `join: true`, which keeps every word in the merged cell.
-import { rowCells } from "@openpresentation/opf";
+import { isDatasetRef, rowCells } from "@openpresentation/opf";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
@@ -66,8 +66,8 @@ export function parseTableCellPath(path) {
 function tableAt(presentation, tablePath) {
   const parts = splitOpfPath(tablePath);
   const table = getValueAtPath(presentation, parts);
-  if (isObject(table) && !Array.isArray(table.rows) && typeof table.dataset === "string")
-    throw fail("table-dataset-backed", `This table shows the shared dataset '${table.dataset}', which holds no cell styles or merged cells. Use a copy of the data (in the data grid) to style it.`, { tablePath, dataset: table.dataset });
+  if (isObject(table) && !Array.isArray(table.rows) && isDatasetRef(table.data))
+    throw fail("table-dataset-backed", `This table shows the shared dataset '${table.data.dataset}', which holds no cell styles or merged cells. Use a copy of the data (in the data grid) to style it.`, { tablePath, dataset: table.data.dataset });
   if (!isObject(table) || !Array.isArray(table.rows)) throw fail("table-not-found", "Choose a table (a path ending in .table).", { tablePath });
   return { parts, table };
 }
@@ -420,7 +420,7 @@ export function prepareTableAlt(presentation, tablePath, change) {
   const before = checkFormat(presentation);
   const parts = splitOpfPath(tablePath);
   const table = getValueAtPath(presentation, parts);
-  if (!isObject(table) || (!Array.isArray(table.rows) && typeof table.dataset !== "string")) throw fail("table-not-found", "Choose a table (a path ending in .table).", { tablePath });
+  if (!isObject(table) || (!Array.isArray(table.rows) && !isDatasetRef(table.data))) throw fail("table-not-found", "Choose a table (a path ending in .table).", { tablePath });
   if (!isObject(change)) throw fail("invalid-table-option", "A table alt change is { alt?, decorative? }.", { change });
   let wanted;
   if (change.decorative === true) wanted = "";

@@ -42,7 +42,7 @@ registers later.
 | --- | --- |
 | `gallery` | The content records by kind and then by id, without `$schema`, `id` or `x-*` members, with `source: "https://www.pptx.gallery"` |
 | `GALLERY_SOURCE` | `https://www.pptx.gallery`, the `source` of a document's `catalogs.default` |
-| `CATALOG_SCHEMA` | The overall catalog compatibility contract (also `opf.catalogSchema` in `package.json`): `4` requires layouts written as `direction` and an ordered `regions` list; every kind's record schema is version `1` |
+| `CATALOG_SCHEMA` | The overall catalog compatibility contract (also `opf.catalogSchema` in `package.json`): `5` (OPF 0.40) requires font schemes that name `heading` and `body` (4 and earlier wrote `major` and `minor`) and layouts written as `direction` and an ordered `regions` list; every kind's record schema is version `1` |
 | `catalogDisplay` | Display metadata for pickers: `chartTypes`, `languages` and `socialPlatforms` by id |
 | `catalogIndexes` | Each kind's `index.json`: the record summaries and their content hash (a layout's entry also has its `summary` and `group`) |
 | `catalogManifest` | The pptx.gallery commit the 1.x records were taken from, and a content hash per kind |

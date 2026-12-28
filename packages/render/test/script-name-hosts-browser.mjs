@@ -38,7 +38,7 @@ const squash = text => text.replace(/[\s︎️⁦-⁩]+/g, '');
 const packageOf = family => BUNDLED_FONT_MANIFEST.packages.find(pkg => pkg.faces.some(face => face.family === family));
 const nameDeck = (name, sample) => ({
   $schema: 'https://openpresentation.org/schema/opf/v1', name: `Script name fixture ${name} ${sample.id}`, ...(sample.language ? {language: sample.language} : {}),
-  design: {fontScheme: {major: name, minor: name, eastAsian: {major: name, minor: name}, complexScript: {major: name, minor: name}}},
+  design: {fontScheme: {heading: name, body: name, eastAsian: {heading: name, body: name}, complexScript: {heading: name, body: name}}},
   slides: [{id: 'a', title: sample.text, text: [{text: sample.text}, {text: sample.text, bold: true}]}],
 });
 const codeDeck = (name, sample) => {

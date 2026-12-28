@@ -15,7 +15,7 @@ const lesson = (chart = {}) => ({
   title: "Compare the two prototypes",
   subtitle: "Illustrative data · median task time, minutes",
   chart: { type: "bar", data: { dataset: "taskTimes" }, axisTitles: { category: "Prototype", value: "Median task time (min)" }, dataLabels: { content: ["value"] }, ...chart },
-  table: { dataset: "taskTimes" },
+  table: { data: { dataset: "taskTimes" } },
 });
 const tableRows = (table, document) => layoutTable(table.value, table.box, { scale: 1, minFontSizePx: table.composition.minFontSizePx, presentation: document, ...(table.tableGrowth ? { growth: table.tableGrowth } : {}) }).rows;
 

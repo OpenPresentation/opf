@@ -22,6 +22,9 @@ const MOVES = [
   ['a logo switched off', deck({ text: 'B' }, { design: { logo: false } }), deck({ text: 'B' }, { design: { logo: 'none' } }), 'false-to-none'],
   ['a picture background\'s overlay', deck({ text: 'B', design: { background: { type: 'image', src: picture, overlay: false } } }), deck({ text: 'B', design: { background: { type: 'image', src: picture, overlay: 'none' } } }), 'false-to-none'],
   ['the default catalog switched off', deck({ text: 'B' }, { catalogs: { default: false } }), deck({ text: 'B' }, { catalogs: { default: 'none' } }), 'false-to-none'],
+  ['a deck\'s fonts', deck({ text: 'B' }, { design: { fontScheme: { id: 'aptos', major: 'Georgia', minor: 'Arial', eastAsian: { minor: 'Meiryo' } } } }), deck({ text: 'B' }, { design: { fontScheme: { id: 'aptos', heading: 'Georgia', body: 'Arial', eastAsian: { body: 'Meiryo' } } } }), 'font-roles'],
+  ['an embedded font scheme', deck({ text: 'B', design: { fontScheme: 'house' } }, { catalogs: { custom: { fontSchemes: { house: { name: 'House', major: 'Georgia', minor: 'Arial', complexScript: { major: 'Mangal' } } } } } }), deck({ text: 'B', design: { fontScheme: 'house' } }, { catalogs: { custom: { fontSchemes: { house: { name: 'House', heading: 'Georgia', body: 'Arial', complexScript: { heading: 'Mangal' } } } } } }), 'font-roles'],
+  ['a font named twice, where the role already won', deck({ text: 'B' }, { design: { fontScheme: { major: 'Georgia', heading: 'Lora', body: 'Arial' } } }), deck({ text: 'B' }, { design: { fontScheme: { heading: 'Lora', body: 'Arial' } } }), 'font-roles'],
   ['data labels', deck({ chart: { ...chart, dataLabels: true } }), deck({ chart: { ...chart, dataLabels: 'all' } }), 'boolean-to-word'],
   ['a code block\'s marked lines', deck({ code: { source: 'a\nb', language: 'text', highlight: [2] } }), deck({ code: { source: 'a\nb', language: 'text', highlight: { lines: [2] } } }), 'wrap-in-object'],
 ];
@@ -53,6 +56,12 @@ test('a layout record is rewritten wherever a file stores it', () => {
   assert.deepEqual(renameRecordKeys({ layoutRecord: { id: 'low', record } }).layoutRecord.record, wanted);
 });
 
+test('a font scheme record on its own is rewritten too, and a font scheme named "major" keeps its id', () => {
+  assert.deepEqual(renameRecordKeys({ name: 'House', major: 'Georgia', minor: 'Arial', code: 'Consolas' }), { name: 'House', heading: 'Georgia', body: 'Arial', code: 'Consolas' });
+  const named = { catalogs: { custom: { fontSchemes: { major: { name: 'Major', heading: 'Georgia', body: 'Arial' } } } }, slides: [] };
+  assert.equal(renameRecordKeys(named), named);
+});
+
 test('authored data that spells an old key is left alone', () => {
   const data = { chart: { ...chart, data: [{ dataLabels: true, anchor: 'top', logo: false }] } };
   assert.equal(renameRecordKeys(data), data);
@@ -70,5 +79,21 @@ test('0.40: a data source\'s connector is its kind, and a column, a cell or an e
   assert.deepEqual(document.datasets.sales, { ...old.datasets.sales, datasource: { src: './b.csv', kind: 'csv' } });
   assert.deepEqual(document.slides[0].chart.data.datasource, { kind: 'xlsx', src: './c.xlsx' });
   assert.deepEqual(renameRecordKeys(old), document, 'the importer writes the same');
+  assert.equal(renameRecordKeys(document), document);
+});
+
+test("0.40: a table names its shared data in `data`, and a table's own cells or a chart's data are left alone", () => {
+  const old = {
+    datasets: { sales: { columns: ['Quarter', 'Orders'], rows: [['Q1', 1]] } },
+    slides: [
+      { title: 'One', table: { dataset: 'sales', fields: ['Orders'], alt: 'Orders' } },
+      { title: 'Two', blocks: [{ table: { dataset: 'sales' } }, { chart: { type: 'column', data: { dataset: 'sales', fields: ['Quarter', 'Orders'] } } }, { table: { columns: ['dataset'], rows: [['fields']] } }] },
+    ],
+  };
+  const { document, report } = fix(old);
+  assert.equal(report.valid, true);
+  assert.deepEqual(document.slides[0].table, { data: { dataset: 'sales', fields: ['Orders'] }, alt: 'Orders' });
+  assert.deepEqual(document.slides[1].blocks, [{ table: { data: { dataset: 'sales' } } }, ...old.slides[1].blocks.slice(1)]);
+  assert.deepEqual(renameRecordKeys({ v: 1, kind: 'table', table: old.slides[0].table }).table, document.slides[0].table, 'the importer writes the same');
   assert.equal(renameRecordKeys(document), document);
 });

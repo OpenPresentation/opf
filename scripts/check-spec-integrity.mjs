@@ -84,8 +84,8 @@ const KNOWN_DEF_DIFFERENCES = {
   },
   FontScheme: {
     schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "languages", "textSample"],
-    defOnlyProps: ["heading", "body", "accent"],
-    schemaOnlyRequired: ["id", "name", "major", "minor"],
+    defOnlyProps: [],
+    schemaOnlyRequired: ["id", "name", "heading", "body"],
   },
 };
 

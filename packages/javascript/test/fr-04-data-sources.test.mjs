@@ -333,7 +333,7 @@ describe('Markdown and YAML round trip', () => {
     },
     slides: [
       { title: 'Chart', chart: { type: 'column', alt: 'Revenue by quarter', data: { dataset: 'revenue' } } },
-      { title: 'Table', table: { dataset: 'costs' } },
+      { title: 'Table', table: { data: { dataset: 'costs' } } },
       { title: 'Inline', chart: { type: 'line', alt: 'Revenue', data: { ...dataset(), datasource: 'forecast', query: 'FY26!A1:C13', retrieved: '2026-11-02', version: 'r1', sha256: SHA, generator: { type: 'human', name: 'Avery Chen' } } } },
     ],
   };

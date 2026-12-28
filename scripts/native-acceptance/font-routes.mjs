@@ -47,7 +47,7 @@ export async function loadFontRouteSource(names) {
     }));
     slides.push({title:[run('Nominal size controls',400)],text:lines(manifest.nominalSizesPoints.flatMap(size=>manifest.styles.map(({weight})=>run(samples[0].text,weight,size))))});
     decks[record.id]={name:`Font route ${record.requestedNativeFamily} ${record.script}`,language:record.language,
-      design:{fontScheme:{major:record.requestedNativeFamily,minor:record.requestedNativeFamily,complexScript:{major:record.requestedNativeFamily,minor:record.requestedNativeFamily}}},slides};
+      design:{fontScheme:{heading:record.requestedNativeFamily,body:record.requestedNativeFamily,complexScript:{heading:record.requestedNativeFamily,body:record.requestedNativeFamily}}},slides};
     fontRoutes[record.id]={...record,styles:manifest.styles,nominalSizesPoints:manifest.nominalSizesPoints,
       corpus:manifest.corpus,controls,referenceMeasurement:{status:'unresolved-for-this-suite',sha256:null,postscriptName:null,widths:null},
       physicalNativeFace:null,nativeAcceptance:false,productionCoefficientsSelected:false};

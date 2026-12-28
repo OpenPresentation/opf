@@ -56,7 +56,7 @@ const escaped = 'North America leads EMEA, $18.1M against $11.5M in Q4 &amp; &qu
   assert.match(styled.frames[0], /descr="North America leads/);
   assert.equal(styled.tables[0].alt, alt);
 
-  const dataset = await roundTrip({datasets: {revenue: {columns, rows}}, slides: [{title: 'Revenue', table: {dataset: 'revenue', alt: 'Q4 by region.'}}]});
+  const dataset = await roundTrip({datasets: {revenue: {columns, rows}}, slides: [{title: 'Revenue', table: {data: {dataset: 'revenue'}, alt: 'Q4 by region.'}}]});
   assert.match(dataset.frames[0], /descr="Q4 by region\."/);
   assert.equal(dataset.tables[0].alt, 'Q4 by region.');
 

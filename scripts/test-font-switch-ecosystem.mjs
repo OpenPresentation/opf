@@ -129,12 +129,12 @@ const isAvailable = (family) => {
     throw error;
   }
 };
-const schemeAvailable = (id) => [byId('fontSchemes', id).major, byId('fontSchemes', id).minor].every(isAvailable);
+const schemeAvailable = (id) => [byId('fontSchemes', id).heading, byId('fontSchemes', id).body].every(isAvailable);
 function schemeClass(scheme) {
   if (scheme.scriptGroup === 'eastAsian') return 'east-asian';
   if (scheme.scriptGroup === 'complexScript') return 'complex-script';
   if (scheme.type === 'monospace') return 'monospace';
-  const policies = [scheme.major, scheme.minor].map((family) => fontPolicyFor(family));
+  const policies = [scheme.heading, scheme.body].map((family) => fontPolicyFor(family));
   if (policies.every((policy) => policy?.licenseClass === 'open')) return 'open-google';
   const shape = scheme.type === 'serif' ? 'serif' : 'sans';
   return policies.every((policy) => policy?.replacement?.compatibility === 'metric') ? `${shape}-metric` : `${shape}-visual`;
@@ -537,7 +537,7 @@ function chosenFonts(presentation) {
     roles.push({slide: index - 1, families, scheme});
     for (const family of Object.values(families)) chosen.add(family);
     monospace.add(families.code);
-    if (scheme.type === 'monospace') for (const family of [scheme.major, scheme.minor]) monospace.add(family);
+    if (scheme.type === 'monospace') for (const family of [scheme.heading, scheme.body]) monospace.add(family);
     // The theme carries the deck's heading and body; a slide adds its own roles, and code only when it has code.
     used.add(families.heading);
     used.add(families.body);
@@ -577,9 +577,9 @@ function chosenFonts(presentation) {
 function catalogTheme(presentation) {
   const design = presentation.design ?? {};
   const reference = design.fontScheme ?? (design.theme === undefined ? 'aptos' : record('themes', referenceId(design.theme), presentation)?.fontScheme);
-  if (typeof reference === 'object' && ['heading', 'body', 'major', 'minor'].some((key) => reference[key] !== undefined)) return null;
+  if (typeof reference === 'object' && ['heading', 'body'].some((key) => reference[key] !== undefined)) return null;
   const scheme = record('fontSchemes', referenceId(reference), presentation);
-  return scheme ? {major: scheme.major, minor: scheme.minor} : null;
+  return scheme ? {heading: scheme.heading, body: scheme.body} : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -721,8 +721,8 @@ async function verifyState(label, presentation, {png = false} = {}) {
   const literal = catalogTheme(document);
   if (literal) {
     const theme = decoder.decode(entries['ppt/theme/theme1.xml']);
-    assert.equal(/<a:majorFont><a:latin typeface="([^"]*)"/.exec(theme)?.[1], literal.major, `${label}: theme major font is the catalog record's`);
-    assert.equal(/<a:minorFont><a:latin typeface="([^"]*)"/.exec(theme)?.[1], literal.minor, `${label}: theme minor font is the catalog record's`);
+    assert.equal(/<a:majorFont><a:latin typeface="([^"]*)"/.exec(theme)?.[1], literal.heading, `${label}: theme major font is the catalog record's`);
+    assert.equal(/<a:minorFont><a:latin typeface="([^"]*)"/.exec(theme)?.[1], literal.body, `${label}: theme minor font is the catalog record's`);
   }
   assert.deepEqual(packageProblems(entries), [], `${label}: package structure`);
   const slideParts = Object.keys(entries).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name));
@@ -1107,7 +1107,7 @@ if (FULL) {
   // The theme literal check catches a theme that names another catalog font.
   const themed = {...original};
   edited(themed, 'ppt/theme/theme1.xml', /<a:minorFont><a:latin typeface="Calibri"/, '<a:minorFont><a:latin typeface="Aptos"');
-  assert.notEqual(/<a:minorFont><a:latin typeface="([^"]*)"/.exec(decoder.decode(themed['ppt/theme/theme1.xml']))?.[1], catalogTheme(deck).minor, 'the catalog literal differs from a swapped theme font');
+  assert.notEqual(/<a:minorFont><a:latin typeface="([^"]*)"/.exec(decoder.decode(themed['ppt/theme/theme1.xml']))?.[1], catalogTheme(deck).body, 'the catalog literal differs from a swapped theme font');
 }
 
 // ---------------------------------------------------------------------------
@@ -1153,8 +1153,8 @@ for (const failure of EXPECTED_FAILURES) {
 // glyph and reports a font-glyph-fallback note; the measured export succeeds and still names only the chosen fonts.
 // Constantia previews with the open PT Serif, which has Cyrillic, so only its Greek text falls back (the matrix draws both).
 const GLYPH_FALLBACK_CASES = [
-  ...['georgia', 'constantia', 'mangal', 'arabic-typesetting', 'david', 'angsana-new'].flatMap((scheme) => ['russian', 'greek'].filter((language) => !(scheme === 'constantia' && language === 'russian')).map((language) => ({id: `${scheme}+${language}`, language, scheme, title: TEXT[language].title, body: TEXT[language].body, from: previewFaces(byId('fontSchemes', scheme).major), to: ['Noto Sans']}))),
-  ...['meiryo', 'yu-gothic', 'microsoft-yahei', 'malgun-gothic'].map((scheme) => ({id: `${scheme}+greek`, language: 'greek', scheme, title: TEXT.greek.title, body: TEXT.greek.body, from: previewFaces(byId('fontSchemes', scheme).major), to: ['Noto Sans']})),
+  ...['georgia', 'constantia', 'mangal', 'arabic-typesetting', 'david', 'angsana-new'].flatMap((scheme) => ['russian', 'greek'].filter((language) => !(scheme === 'constantia' && language === 'russian')).map((language) => ({id: `${scheme}+${language}`, language, scheme, title: TEXT[language].title, body: TEXT[language].body, from: previewFaces(byId('fontSchemes', scheme).heading), to: ['Noto Sans']}))),
+  ...['meiryo', 'yu-gothic', 'microsoft-yahei', 'malgun-gothic'].map((scheme) => ({id: `${scheme}+greek`, language: 'greek', scheme, title: TEXT.greek.title, body: TEXT.greek.body, from: previewFaces(byId('fontSchemes', scheme).heading), to: ['Noto Sans']})),
   {id: 'japanese-kanji-and-hangul-in-one-latin-deck-string', language: 'english', scheme: 'calibri', title: 'Revenue 収益 성장', body: 'Revenue grew', from: previewFaces('Calibri'), to: ['Noto Sans JP'], allowed: ['Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR'], characters: ['収']},
   {id: 'simplified-hanzi-in-a-japanese-deck', language: 'japanese', scheme: 'meiryo', title: TEXT['chinese-simplified'].title, body: TEXT['chinese-simplified'].body, from: previewFaces('Meiryo'), to: ['Noto Sans SC'], characters: ['变']}
 ];
@@ -1200,7 +1200,7 @@ for (const fallback of GLYPH_FALLBACK_CASES) {
 // ---------------------------------------------------------------------------
 if (FULL) for (const family of Object.keys(EXPECTED_SUBSTITUTIONS)) {
   if ([...substitutionLog.keys()].some((key) => key.startsWith(`${family}>`))) continue;
-  const scheme = catalogs.fontSchemes.find((entry) => [entry.major, entry.minor].includes(family));
+  const scheme = catalogs.fontSchemes.find((entry) => [entry.heading, entry.body].includes(family));
   assert.ok(scheme, `${family}: no font scheme names it any more, so delete its EXPECTED_SUBSTITUTIONS entry`);
   await verifyState(`scheme:${scheme.id}`, {name: scheme.id, language: tag('english'), design: {fontScheme: scheme.id}, slides: [{id: 'a', title: TEXT.english.title, text: TEXT.english.body}]});
 }

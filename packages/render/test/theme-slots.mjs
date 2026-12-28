@@ -34,11 +34,11 @@ function expected(designId, tag) {
   assert.ok(design && language, `${designId} is a gallery font scheme and ${tag} a vocabulary language`);
   const languageFont = language.fonts.powerpoint, languageRole = scriptFontRole(language.script);
   const out = {};
-  for (const [role, latin] of [['heading', design.major], ['body', design.minor]]) {
+  for (const [role, latin] of [['heading', design.heading], ['body', design.body]]) {
     out[role] = {latin};
     for (const [slot, family] of Object.entries(SLOT)) {
       const own = design.scriptGroup === family && serves(design, language);
-      out[role][slot] = own ? design[role === 'heading' ? 'major' : 'minor'] : languageRole === slot ? languageFont[role === 'heading' ? 'major' : 'minor'] : latin;
+      out[role][slot] = own ? design[role] : languageRole === slot ? languageFont[role] : latin;
     }
   }
   return out;
@@ -47,8 +47,8 @@ function expected(designId, tag) {
 // 1. Every gallery font scheme in the default language: all three slots are the scheme's own families, never empty.
 for (const [id, record] of Object.entries(fontSchemes)) {
   const profile = profileOf(doc(id));
-  assert.deepEqual(profile.heading, {latin: record.major, eastAsian: record.major, complexScript: record.major}, `${id} heading slots`);
-  assert.deepEqual(profile.body, {latin: record.minor, eastAsian: record.minor, complexScript: record.minor}, `${id} body slots`);
+  assert.deepEqual(profile.heading, {latin: record.heading, eastAsian: record.heading, complexScript: record.heading}, `${id} heading slots`);
+  assert.deepEqual(profile.body, {latin: record.body, eastAsian: record.body, complexScript: record.body}, `${id} body slots`);
 }
 
 // 2. Schemes x languages: the documented rule, the latin slot untouched, no empty slot; the language's script and direction are
@@ -60,7 +60,7 @@ for (const designId of ['aptos', 'calibri', 'georgia', 'meiryo', 'arabic-typeset
     const profile = profileOf(doc(designId, tag)), want = expected(designId, tag), label = `${designId} + ${tag}`;
     assert.deepEqual(profile.heading, want.heading, `${label} heading slots`);
     assert.deepEqual(profile.body, want.body, `${label} body slots`);
-    assert.equal(profile.heading.latin, scheme(designId).major, `${label}: the language never replaces the latin scheme`);
+    assert.equal(profile.heading.latin, scheme(designId).heading, `${label}: the language never replaces the latin scheme`);
     for (const slots of [profile.heading, profile.body]) for (const value of Object.values(slots)) assert.ok(value, `${label}: no empty slot`);
     const language = vocabulary(tag), core = resolveScriptFonts(doc(designId, tag), {catalogs});
     assert.deepEqual([core.bcp47, core.script, core.direction], [tag, language.script, language.direction], `${label}: tag, script and direction from the vocabulary`);
@@ -71,7 +71,7 @@ for (const designId of ['aptos', 'calibri', 'georgia', 'meiryo', 'arabic-typeset
 
 // 3. A slot an explicit design scheme sets wins, and the other slot still repeats latin.
 {
-  const explicit = {id: 'aptos', eastAsian: {major: 'Noto Sans JP', minor: 'Noto Sans JP'}};
+  const explicit = {id: 'aptos', eastAsian: {heading: 'Noto Sans JP', body: 'Noto Sans JP'}};
   const profile = profileOf({name: 'Explicit', language: 'en-US', design: {fontScheme: explicit}, slides: [{title: 'T'}]});
   assert.deepEqual(profile.heading, {latin: 'Aptos Display', eastAsian: 'Noto Sans JP', complexScript: 'Aptos Display'});
   assert.deepEqual(profile.body, {latin: 'Aptos', eastAsian: 'Noto Sans JP', complexScript: 'Aptos'});

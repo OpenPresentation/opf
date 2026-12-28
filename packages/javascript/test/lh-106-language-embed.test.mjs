@@ -5,7 +5,7 @@ import {embed, validate, copySlides} from '../dist/index.js';
 import {resolveScriptFonts} from '../dist/composition.js';
 
 const source = 'https://language.example/catalog';
-const record = family => ({name: family, major: family, minor: family});
+const record = family => ({name: family, heading: family, body: family});
 const catalog = {source, fontSchemes: {arabic: record('Noto Naskh Arabic'), japanese: record('Noto Sans JP'), google: record('Noto Sans')}};
 const findings = document => validate(document, {catalogs: []}).findings.filter(finding => finding.ruleId === 'opf/unresolved-reference');
 const language = {bcp47: 'ar-SA', fontScheme: 'lang:arabic', googleFontScheme: 'lang:google'};

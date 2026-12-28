@@ -285,9 +285,9 @@ export function createDesignMenu(container, options = {}) {
     const tip = [record.summary, record.description].find((text) => typeof text === "string" && text) ?? "";
     const row = el(doc, "button", { type: "button", class: "opf-panel-row opf-design-menu-item", role: "menuitemradio", "aria-checked": "false", "aria-labelledby": nameId, "aria-describedby": sub ? sub.id : undefined, tabindex: "-1", "data-section": section.key, "data-value": option.id, title: tip || false },
       ...parts, el(doc, "span", { class: "opf-panel-check opf-design-menu-check" }, icon(doc, "Check", 14, icons.check)));
-    if (section.key === "fonts" && typeof record.major === "string" && record.major) {
-      row.dataset.major = record.major;
-      for (const node of row.querySelectorAll(".opf-design-menu-label, .opf-design-menu-sample")) node.style.fontFamily = faceOf(record.major);
+    if (section.key === "fonts" && typeof record.heading === "string" && record.heading) {
+      row.dataset.heading = record.heading;
+      for (const node of row.querySelectorAll(".opf-design-menu-label, .opf-design-menu-sample")) node.style.fontFamily = faceOf(record.heading);
     }
     row.addEventListener("click", () => choose(section, option));
     return row;

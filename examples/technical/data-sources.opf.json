@@ -115,7 +115,9 @@
       "id": "pipeline",
       "title": "Where the pipeline stands",
       "table": {
-        "dataset": "pipeline"
+        "data": {
+          "dataset": "pipeline"
+        }
       }
     },
     {

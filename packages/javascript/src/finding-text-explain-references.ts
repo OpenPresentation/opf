@@ -111,7 +111,7 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>' }, slides: [{ title: "Why us", list: [{ text: "Rated first", icon: "mark" }] }] },
   ),
   "opf/unused-dataset": ex(
-    "Point a chart or table at the dataset with `dataset`, or remove it.",
+    "Point a chart or table at the dataset with `data: { dataset }`, or remove it.",
     { datasets: { sales: DATA }, slides: [{ title: "Revenue", text: "Up 12%" }] },
     { datasets: { sales: DATA }, slides: [{ title: "Revenue", chart: { type: "column", alt: "Revenue", data: { dataset: "sales" } } }] },
   ),

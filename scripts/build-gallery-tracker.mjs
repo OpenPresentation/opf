@@ -348,7 +348,7 @@ export function buildTracker({ root = ROOT } = {}) {
   const themeDimensions = new Set(Object.values(catalogs.kinds.themes ?? {}).map((t) => t.record.dimensions).filter((d) => typeof d === "string"));
   const fontSchemeFamilies = (id) => {
     const scheme = catalogs.kinds["font-schemes"]?.[id]?.record;
-    return scheme ? uniq([scheme.major, scheme.minor].filter(Boolean)).sort() : [];
+    return scheme ? uniq([scheme.heading, scheme.body].filter(Boolean)).sort() : [];
   };
 
   const records = [];

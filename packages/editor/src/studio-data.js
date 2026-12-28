@@ -27,23 +27,23 @@ const market = {
   datasets: { "orders.2026": deliveries },
   slides: [{ title: "How many boxes reached the market?", composition: { mode: "row" }, blocks: [
     { chart: { type: "column", data: { dataset: "orders.2026" }, alt: "Weekly deliveries in May" } },
-    { table: { dataset: "orders.2026" } },
+    { table: { data: { dataset: "orders.2026" } } },
   ] }],
 };
 const stops = {
   name: "Morning routes", language: "en-US",
   datasets: { trips: { title: "Saturday routes", columns: ["Stop", { name: "Arrival", type: "date" }, { name: "Boxes", type: "number" }],
     rows: [["North", "2026-05-09", 39], ["West", "2026-05-16", 28]] } },
-  slides: [{ title: "Deliveries by stop", blocks: [{ table: { dataset: "trips", fields: ["Stop", "Boxes"] } }] }],
+  slides: [{ title: "Deliveries by stop", blocks: [{ table: { data: { dataset: "trips", fields: ["Stop", "Boxes"] } } }] }],
 };
 
 export function dataStudy(kind, id, value, name) {
   const study = { name, language: "en-US" };
-  if (kind === "dataset") return { ...study, datasets: { [id]: value }, slides: [{ title: name, blocks: [{ table: { dataset: id } }] }] };
+  if (kind === "dataset") return { ...study, datasets: { [id]: value }, slides: [{ title: name, blocks: [{ table: { data: { dataset: id } } }] }] };
   if (kind === "data-source") return {
     ...study, datasources: { [id]: value },
     datasets: { sample: { ...structuredClone(deliveries), datasource: id } },
-    slides: [{ title: "Illustrative data", blocks: [{ table: { dataset: "sample" } }] }],
+    slides: [{ title: "Illustrative data", blocks: [{ table: { data: { dataset: "sample" } } }] }],
   };
   if (kind !== "variable") throw new Error("Choose a dataset, data source or variable.");
   const type = typeof value === "string" ? "color" : value.type;

@@ -19,7 +19,7 @@ function find(value, key) {
 import {colorHex, clrMapOf, themeColorsOf} from './helpers/scheme-colors.mjs';
 let checked = 0, shrunk = 0, grown = 0;
 for (const scale of [1, 0.5]) {
-for (const [fontScheme, family, chosen] of [['roboto', 'Roboto', 'Roboto'], [{major:'Calibri',minor:'Calibri'}, 'Carlito', 'Calibri']]) {
+for (const [fontScheme, family, chosen] of [['roboto', 'Roboto', 'Roboto'], [{heading:'Calibri',body:'Calibri'}, 'Carlito', 'Calibri']]) {
 for (const align of ['start', 'center', 'end']) {
   for (const withHeaders of [true, false]) {
     const table = {

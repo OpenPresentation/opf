@@ -18,7 +18,7 @@ const withSources = {
   },
   slides: [
     {title: 'Dataset chart', chart: {type: 'column', alt: 'Revenue by quarter', data: {dataset: 'revenue'}}},
-    {title: 'Dataset table', table: {dataset: 'revenue'}},
+    {title: 'Dataset table', table: {data: {dataset: 'revenue'}}},
     {title: 'Inline chart', chart: {type: 'line', alt: 'Margin', data: {columns: ['Quarter', 'Margin'], rows: [['Q1', 0.31], ['Q2', 0.34]], datasource: 'warehouse', query: 'FY26!A1:B3', retrieved: '2026-11-02', version: 'r1', sha256: SHA, generator: {type: 'human', name: 'Avery Chen'}}}},
     {title: 'Inline data source', chart: {type: 'column', alt: 'Inline', data: {columns: ['A', 'B'], rows: [['x', 1], ['y', 2]], datasource: {src: './inline.csv', kind: 'csv'}}}},
   ],

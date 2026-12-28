@@ -14,7 +14,7 @@ function catalogControls({ group, kind, value, parts }, editor, select, fields) 
     }
   }
   if (kind === "fontSchemes") {
-    for (const key of ["major", "minor"]) if (typeof value[key] === "string") entries.push([key, key, value[key]]);
+    for (const key of ["heading", "body"]) if (typeof value[key] === "string") entries.push([key, key, value[key]]);
   }
   fields?.(entries, edits => {
     const next = { ...value };

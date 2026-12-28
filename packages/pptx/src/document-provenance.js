@@ -1395,7 +1395,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
   const storedDesign = document.design ?? {};
   // RR-105 (opf#1293): runs name the theme's heading and body fonts, so a deck whose theme fonts were changed in PowerPoint (Design >
   // Variants > Fonts, another theme) draws in the new faces. When the Latin heading and body faces changed, the imported document's
-  // font scheme is the stored one (its code and script faces kept) with the new faces as major and minor, so the deck's text follows,
+  // font scheme is the stored one (its code and script faces kept) with the new faces as heading and body, so the deck's text follows,
   // rather than every run gaining a direct family. A deck exported before runs named theme fonts (no slide names +mj-lt or +mn-lt)
   // still draws its literal faces, so it keeps the earlier behavior.
   const nativeLatin = kind => native.fonts?.[kind]?.latin;
@@ -1403,8 +1403,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     && (storedDesign.fontScheme !== undefined || storedDesign.theme !== undefined) && referencesThemeFonts(entries)
     ? (() => {
       const base = typeof storedDesign.fontScheme === 'string' ? {id: storedDesign.fontScheme} : object(storedDesign.fontScheme) ? clone(storedDesign.fontScheme) : {};
-      delete base.heading; delete base.body;
-      return {...base, major: nativeLatin('major'), minor: nativeLatin('minor')};
+      return {...base, heading: nativeLatin('major'), body: nativeLatin('minor')};
     })() : undefined;
   const gates = {
     theme: [match.colors && (match.fonts || observedFontScheme !== undefined), () => `The PPTX theme colors or fonts changed since export (${[match.colors ? '' : changedSlots(stored.colors, native.colors), match.fonts ? '' : `${changedSlots(stored.fonts, native.fonts)} font`].filter(Boolean).join('; ')}).`],
@@ -1418,7 +1417,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     // Keys FF-24 recovers that the source never stated (a theme-only deck
     // gains its colorScheme) are left as observed; see docs/document-roundtrip.md.
     if (storedDesign[key] === undefined) continue;
-    if (!ok && key === 'fontScheme' && observedFontScheme) { restoredStyle[key] = 'observed'; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was imported with the PPTX theme's heading font '${observedFontScheme.major}' and body font '${observedFontScheme.minor}'.`); continue; }
+    if (!ok && key === 'fontScheme' && observedFontScheme) { restoredStyle[key] = 'observed'; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was imported with the PPTX theme's heading font '${observedFontScheme.heading}' and body font '${observedFontScheme.body}'.`); continue; }
     if (!ok) { restoredStyle[key] = false; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was not restored; the imported document keeps the values observed in the PPTX.`); continue; }
     const value = restorable(`design.${key}`, storedDesign[key]);
     if (value === undefined) { restoredStyle[key] = false; continue; }

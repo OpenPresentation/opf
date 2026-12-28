@@ -308,7 +308,7 @@ function chartToTable(chart: Json, loss: Loss): Field {
   // RR-54: a chart that plots a dataset becomes a table of the same dataset (and fields).
   if (isDatasetRef(data)) {
     if (chart.type) loss.note("chart type");
-    return { key: "table", value: { dataset: data.dataset, ...(Array.isArray(data.fields) ? { fields: clone(data.fields) } : {}) } };
+    return { key: "table", value: { data: clone(data) } };
   }
   if (!data || !Array.isArray(data.columns) || !Array.isArray(data.rows)) throw refuse("This chart has no inline columns and rows. Only a chart with inline columns and rows, or a dataset, converts to a table.");
   if (chart.type) loss.note("chart type");
@@ -318,7 +318,7 @@ function chartToTable(chart: Json, loss: Loss): Field {
 
 function tableToChart(table: Json): Field {
   // RR-54: a dataset table becomes a chart of the same dataset (and fields).
-  if (isDatasetRef(table)) return { key: "chart", value: { type: "column", data: { dataset: table.dataset, ...(Array.isArray(table.fields) ? { fields: clone(table.fields) } : {}) } } };
+  if (isDatasetRef(table?.data)) return { key: "chart", value: { type: "column", data: clone(table.data) } };
   const { columns, rows } = table ?? {};
   // A DataColumn header ({ name, format }) keeps its format as the chart column's.
   const label = (column: unknown): unknown => (isRecord(column) && !Object.hasOwn(column, "value") && typeof column.name === "string" ? column.name : column);
@@ -422,9 +422,9 @@ export function convertContent(payload: unknown, to: ContentKind, options: Conve
   const loss = new Loss();
   // RR-54: a dataset table converts to anything but a chart from its inline copy, which needs the document.
   let content = info.content;
-  if (info.kind === "table" && to !== "chart" && isDatasetRef(content)) {
+  if (info.kind === "table" && to !== "chart" && isDatasetRef(content?.data)) {
     content = inlineTableData(content, options.presentation);
-    if (isDatasetRef(content)) throw refuse(`This table shows dataset '${content.dataset}'. Pass the presentation (options.presentation) so its rows can be converted.`);
+    if (isDatasetRef(content.data)) throw refuse(`This table shows dataset '${content.data.dataset}'. Pass the presentation (options.presentation) so its rows can be converted.`);
     loss.note("dataset reference (the rows are copied)");
   }
   const { key, value } = convertField(info.kind, to, content, options, loss);

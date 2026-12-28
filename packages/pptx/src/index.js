@@ -324,7 +324,8 @@ async function writeDeck(input, options) {
   const safeTypeface = options.typefaces === 'safe' ? (() => {
     const classes = typefaceClasses(presentation.slides.flatMap((slide, index) => {
       const core = coreContext(presentation, index, {...options, textMeasurement: undefined});
-      return [core.resolved.fontScheme, {code: core.options.fontFamilies?.code}];
+      const {fontScheme, fontSchemeFamilies: [heading, body]} = core.resolved;
+      return [{...fontScheme, heading, body}, {code: core.options.fontFamilies?.code}];
     }));
     const cache = new Map(), replaced = new Map();
     const safe = family => {
@@ -976,7 +977,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
   // Part 2: the kept slides take their inherited text formatting; the others import without it, for a standard layout has other sizes and grounds.
   const theme = kept.length ? readSlideTheme(slidePaths[kept[0]], archive).fonts : undefined;
   const [major, minor] = ['a:majorFont', 'a:minorFont'].map(font => theme?.[font]?.['a:latin']?.typeface?.trim()).map(font => (font && !font.startsWith('+') ? font : undefined));
-  if ((major || minor) && imported.design?.theme === undefined && imported.design?.fontScheme === undefined) imported.design = {...imported.design, fontScheme: {...(major ? {major} : {}), ...(minor ? {minor} : {})}};
+  if ((major || minor) && imported.design?.theme === undefined && imported.design?.fontScheme === undefined) imported.design = {...imported.design, fontScheme: {...(major ? {heading: major} : {}), ...(minor ? {body: minor} : {})}};
   const colorOf = colorResolver(imported, options);
   for (const [index, context] of contexts.entries()) {
     const slide = imported.slides[index];
@@ -3149,8 +3150,8 @@ function coreContext(presentation, index, options) {
 // The families composition and the package use: core's, with the measurement provider's own resolution of the chosen family
 // (FF-31) applied to the three roles the exporter writes.
 function exportFonts(core, textMeasurement) {
-  const {fontFamilies} = core.options, scheme = core.resolved.fontScheme;
-  const fonts = {id: scheme.id, ...fontFamilies, scheme: {type: scheme.type, major: scheme.major, minor: scheme.minor}};
+  const {fontFamilies} = core.options, {fontScheme: scheme, fontSchemeFamilies} = core.resolved;
+  const fonts = {id: scheme.id, ...fontFamilies, scheme: {type: scheme.type, families: fontSchemeFamilies}};
   for (const role of ["heading", "body", "code"]) fonts[role] = resolveTextStyle({fontFamily: fonts[role], fontWeight: role === "heading" ? 700 : 400}, textMeasurement).fontFamily;
   return fonts;
 }

@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Century Schoolbook",
-  "minor": "Century Schoolbook",
+  "heading": "Century Schoolbook",
+  "body": "Century Schoolbook",
   "textSample": "Traditional learning style",
   "type": "serif",
   "description": "Century Schoolbook is a serif OPF font scheme for Latin presentations, using Century Schoolbook for both headings and body text."

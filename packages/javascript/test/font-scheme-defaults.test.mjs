@@ -31,7 +31,7 @@ test('catalog records carry code only for monospace schemes, and it matches thei
   const monospace=fontSchemes.filter(scheme=>scheme.type==='monospace').map(scheme=>scheme.id).sort();
   assert.deepEqual(withCode,['consolas','courier-new']);
   assert.deepEqual(withCode,monospace);
-  for(const id of withCode)assert.deepEqual(record(id).code,record(id).minor);
+  for(const id of withCode)assert.deepEqual(record(id).code,record(id).body);
 });
 
 test('the code role resolves from the scheme, else the documented Roboto Mono fallback',()=>{
@@ -42,7 +42,7 @@ test('the code role resolves from the scheme, else the documented Roboto Mono fa
   // A design override on the same object still wins over the record.
   assert.equal(resolveFontFamilies({...record('consolas'),code:'JetBrains Mono'}).code,'JetBrains Mono');
   // Heading and body families never become the code fallback.
-  assert.equal(resolveFontFamilies({major:'Consolas',minor:'Consolas',type:'monospace'}).code,'Roboto Mono');
+  assert.equal(resolveFontFamilies({heading:'Consolas',body:'Consolas',type:'monospace'}).code,'Roboto Mono');
 });
 
 test('pagination measures code in the chosen scheme family',()=>{
@@ -56,7 +56,7 @@ test('pagination measures code in the chosen scheme family',()=>{
 });
 
 test('a document\'s own font scheme may carry the code role and still validates',()=>{
-  const custom={name:'Team Mono',major:'Inter',minor:'Inter',code:'JetBrains Mono'};
+  const custom={name:'Team Mono',heading:'Inter',body:'Inter',code:'JetBrains Mono'};
   const presentation={name:'Inline code font',design:{fontScheme:'team-mono'},catalogs:{custom:{fontSchemes:{'team-mono':custom}}},slides:[codeSlide]};
   assert.equal(check(presentation).valid,true);
   const families=measuredFamilies(presentation);
@@ -95,10 +95,10 @@ test('pagination measures a custom theme without a font scheme in the shared def
 const unknownCases=[
   ['string id',{design:{fontScheme:'no-such-scheme'}},['Figtree'],'design.fontScheme'],
   ['object id',{design:{fontScheme:{id:'no-such-scheme'}}},['Figtree'],'design.fontScheme.id'],
-  ['object id with a family pair',{design:{fontScheme:{id:'no-such-scheme',major:'Inter',minor:'Inter'}}},['Inter'],'design.fontScheme.id'],
+  ['object id with a family pair',{design:{fontScheme:{id:'no-such-scheme',heading:'Inter',body:'Inter'}}},['Inter'],'design.fontScheme.id'],
   ['slide design',{slideDesign:{fontScheme:'no-such-scheme'}},['Figtree'],'slides.0.design.fontScheme'],
   ['theme record',{design:{theme:'bare-unknown'},catalogs:{custom:{themes:{'bare-unknown':{name:'Bare',fontScheme:'no-such-scheme'}}}}},['Figtree'],'catalogs.custom.themes.bare-unknown.fontScheme'],
-  ['inline scheme without id',{design:{fontScheme:{major:'Inter',minor:'Inter'}}},['Inter'],undefined],
+  ['inline scheme without id',{design:{fontScheme:{heading:'Inter',body:'Inter'}}},['Inter'],undefined],
   ['inline code role without id',{design:{fontScheme:{code:'JetBrains Mono'}}},['Figtree'],undefined],
 ];
 const unknownDeck=({design,slideDesign,catalogs:groups})=>({name:'Unknown font scheme',...(design?{design}:{}),...(groups?{catalogs:groups}:{}),slides:[{id:'t',title:'Title',text:'Body',...(slideDesign?{design:slideDesign}:{})},{id:'u',title:'Second',text:'Body'}]});
@@ -118,7 +118,7 @@ test('resolveFontScheme and resolveFontFamilies share the default base',()=>{
   assert.deepEqual(resolveFontFamilies(undefined),resolveFontFamilies(ENGINE_DEFAULT_FONT_SCHEME),'inlined default families match the engine default');
   assert.deepEqual(resolveFontFamilies({}),{heading:'Figtree',body:'Figtree',code:'Roboto Mono'});
   assert.deepEqual(resolveFontScheme(deck,'roboto','design.fontScheme',{catalogs}),{scheme:{...record('roboto')},diagnostics:[]});
-  assert.deepEqual(resolveFontScheme(deck,{id:'consolas',minor:'Consolas'},'design.fontScheme',{catalogs}).scheme,{...record('consolas'),id:'consolas',minor:'Consolas'});
+  assert.deepEqual(resolveFontScheme(deck,{id:'consolas',body:'Consolas'},'design.fontScheme',{catalogs}).scheme,{...record('consolas'),id:'consolas',body:'Consolas'});
   const unresolved=resolveFontScheme(deck,{id:'nope',code:'JetBrains Mono'},'slides.2.design.fontScheme',{catalogs});
   assert.deepEqual(unresolved.scheme,{...ENGINE_DEFAULT_FONT_SCHEME,id:'nope',code:'JetBrains Mono'});
   assert.equal(unresolved.diagnostics[0].path,'slides.2.design.fontScheme.id');

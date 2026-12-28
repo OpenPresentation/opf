@@ -1400,7 +1400,9 @@
       "id": "plan-status-table",
       "title": "Plan status by region, from a typed dataset",
       "table": {
-        "dataset": "plan"
+        "data": {
+          "dataset": "plan"
+        }
       }
     },
     {

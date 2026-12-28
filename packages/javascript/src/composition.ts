@@ -369,7 +369,7 @@ export interface FontFamilies { heading: string; body: string; code: string; acc
 const FALLBACK_CODE_FAMILY = "Roboto Mono";
 /** Heading and body families of ENGINE_DEFAULT_FONT_SCHEME (spec/reference/engine-defaults.json), the one last resort
  * every engine shares, so preview matches export (font-fidelity-everywhere owner decision). */
-const DEFAULT_FONT_FAMILIES = { heading: String(ENGINE_DEFAULT_FONT_SCHEME.major), body: String(ENGINE_DEFAULT_FONT_SCHEME.minor) } as const;
+const DEFAULT_FONT_FAMILIES = { heading: String(ENGINE_DEFAULT_FONT_SCHEME.heading), body: String(ENGINE_DEFAULT_FONT_SCHEME.body) } as const;
 /** Resolve role families from an already-merged font scheme (the resolved record plus design overrides).
  * A scheme that names no heading or body family gets the engine default families (Aptos Display, Aptos).
  * `code` comes from the scheme's `code` role, which catalog records such as consolas and courier-new
@@ -381,8 +381,8 @@ export function resolveFontFamilies(input: unknown): FontFamilies {
   const family = (value: unknown) => typeof value === "string" && value ? value : undefined;
   const accent = family(scheme.accent);
   return {
-    heading: family(scheme.heading) ?? scheme.major ?? scheme.minor ?? DEFAULT_FONT_FAMILIES.heading,
-    body: family(scheme.body) ?? scheme.minor ?? scheme.major ?? DEFAULT_FONT_FAMILIES.body,
+    heading: family(scheme.heading) ?? family(scheme.body) ?? DEFAULT_FONT_FAMILIES.heading,
+    body: family(scheme.body) ?? family(scheme.heading) ?? DEFAULT_FONT_FAMILIES.body,
     code: family(scheme.code) ?? FALLBACK_CODE_FAMILY,
     ...(typeof accent === "string" && accent ? { accent } : {}),
   };

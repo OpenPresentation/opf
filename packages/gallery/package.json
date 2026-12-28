@@ -62,7 +62,7 @@
     "package.json"
   ],
   "opf": {
-    "catalogSchema": 4
+    "catalogSchema": 5
   },
   "engines": {
     "node": ">=22"

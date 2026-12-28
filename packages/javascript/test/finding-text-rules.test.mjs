@@ -59,7 +59,7 @@ const GOLDEN = {
   "unresolved-reference-theme": ["Theme `nightt` is not embedded or in a registered catalog, so the engine default is used.", "did you mean `night`?"],
   "catalog-record-not-in-source": ["`my-special` says it comes from https://www.pptx.gallery, but that catalog has no such record. It is treated as your own.", "move it to `catalogs.custom`, or use an id that the catalog publishes."],
   "unused-reference": ["Reference `a` is never cited.", "cite it from a text, bullet or list item (`cite: \"a\"`), or remove it."],
-  "unused-dataset": ["Dataset `sales` is not used by any chart or table.", "point a chart or table at it with `dataset: \"sales\"`, or remove it."],
+  "unused-dataset": ["Dataset `sales` is not used by any chart or table.", "point a chart or table at it with `data: { dataset: \"sales\" }`, or remove it."],
   "unknown-beat": ["Slide 1 names beat `zzz`, which narrative `classic-story` does not define. Its beats include hero, plan, closing, context, despair.", "use one of `hero`, `plan`, `closing`, `context` or `despair`, or remove `beat`."],
   "variable-unknown": ["`{{nmae}}` is not declared under `variables`.", "did you mean `name`? Or declare `nmae` under `variables`."],
   "variable-unused": ["Variable `name` is declared but never used.", "use it as `{{name}}` or `var:name` where it belongs, or remove its declaration."],

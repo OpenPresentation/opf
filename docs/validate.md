@@ -1297,7 +1297,7 @@ Default severity: **warning**. Cost: structure. Text uses a font family that is 
 
 **Why.** The font scheme is the deck's font choice. A run that names another family will not follow a font-scheme change, may be missing on the viewer's machine, and breaks the deck's typographic consistency.
 
-**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme and the scheme's major/minor fonts. Families that the host substitutes are still different names here.
+**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme. Families that the host substitutes are still different names here.
 
 ### `opf/image-resolution`
 

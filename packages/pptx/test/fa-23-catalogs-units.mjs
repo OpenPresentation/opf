@@ -42,8 +42,8 @@ assert.equal(observeLanguage({slides: [run('x-none') + run('und')], theme: ''}).
 assert.equal(observeLanguage({slides: [run('haw-US')], theme: ''}).language, 'haw-US', 'a tag outside any table imports as itself');
 
 // 4. Font pitch: each slide's resolved scheme, then the catalog records (embedded and registered) where all agree.
-const pitch = fontPitchFamilies([{scheme: {type: 'serif', major: 'Georgia', minor: 'Georgia'}, code: 'Roboto Mono'}],
-  [{type: 'monospace', major: 'Consolas', minor: 'Consolas'}, {type: 'sans-serif', major: 'Inter', minor: 'Inter'}, {type: 'serif', major: 'Inter', minor: 'Inter'}]);
+const pitch = fontPitchFamilies([{scheme: {type: 'serif', families: ['Georgia', 'Georgia']}, code: 'Roboto Mono'}],
+  [{type: 'monospace', heading: 'Consolas', body: 'Consolas'}, {type: 'sans-serif', heading: 'Inter', body: 'Inter'}, {type: 'serif', heading: 'Inter', body: 'Inter'}]);
 assert.equal(pitch.get('Georgia'), PITCH_FAMILY.serif);
 assert.equal(pitch.get('Consolas'), PITCH_FAMILY.monospace);
 assert.equal(pitch.has('Inter'), false, 'records that disagree give no pitch');

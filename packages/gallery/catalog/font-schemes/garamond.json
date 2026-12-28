@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Garamond",
-  "minor": "Garamond",
+  "heading": "Garamond",
+  "body": "Garamond",
   "textSample": "Timeless book feel",
   "type": "serif",
   "description": "Garamond is a serif OPF font scheme for Latin presentations, using Garamond for both headings and body text."

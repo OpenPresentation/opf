@@ -454,10 +454,10 @@ try {
   assert.ok(await radio('This slide: Layout', 'Metrics').locator('.opf-design-menu-thumb-block[data-shape="metrics"]').count() >= 1, 'a schematic drawn from the layout\'s regions');
   await tab('Fonts').click();
   // Every row asks for its own face (the browser draws it where this computer has it or the editor loaded it), the UI font after it.
-  const faces = await ev(() => [...document.querySelectorAll('[data-section=fonts].opf-design-menu-item')].map((row) => ({ major: row.dataset.major, name: getComputedStyle(row.querySelector('.opf-design-menu-label')).fontFamily, sample: getComputedStyle(row.querySelector('.opf-design-menu-sample')).fontFamily })));
+  const faces = await ev(() => [...document.querySelectorAll('[data-section=fonts].opf-design-menu-item')].map((row) => ({ heading: row.dataset.heading, name: getComputedStyle(row.querySelector('.opf-design-menu-label')).fontFamily, sample: getComputedStyle(row.querySelector('.opf-design-menu-sample')).fontFamily })));
   assert.equal(faces.length, 42);
   const unquote = (value) => value.split(',')[0].trim().replace(/^["']|["']$/g, '');
-  assert.deepEqual(faces.filter((row) => unquote(row.name) !== row.major || unquote(row.sample) !== row.major), [], 'each row names its own family first in its computed font-family, the name and the "Ag"');
+  assert.deepEqual(faces.filter((row) => unquote(row.name) !== row.heading || unquote(row.sample) !== row.heading), [], 'each row names its own family first in its computed font-family, the name and the "Ag"');
   assert.ok(faces.every((row) => /Inter|system-ui|sans-serif/.test(row.name.split(',').slice(1).join(','))), 'then the UI font');
   assert.match(await radio('Fonts', 'Consolas').locator('.opf-design-menu-label').evaluate((node) => node.style.fontFamily), /^"Consolas", var\(--opf-ui-font\)$/, 'whether or not a face of that family is loaded in the document');
   assert.match(await foot().innerText(), /A name is drawn in its own face where that face is available here\.$/);

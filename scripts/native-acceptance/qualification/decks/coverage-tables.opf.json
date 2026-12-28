@@ -337,11 +337,13 @@
       "id": "dataset-table",
       "title": "A table drawn from a shared dataset",
       "table": {
-        "dataset": "regional-sales",
         "highlight": {
           "rows": [
             "East"
           ]
+        },
+        "data": {
+          "dataset": "regional-sales"
         }
       }
     },
@@ -349,11 +351,13 @@
       "id": "dataset-fields",
       "title": "Only some fields of the dataset",
       "table": {
-        "dataset": "regional-sales",
-        "fields": [
-          "Region",
-          "Q4"
-        ]
+        "data": {
+          "dataset": "regional-sales",
+          "fields": [
+            "Region",
+            "Q4"
+          ]
+        }
       }
     },
     {

@@ -115,11 +115,12 @@ resolving again.
 `darkLayoutPreviews`, `darkLayoutPreviewIndex` and `getLayoutPreview(id, "dark")` for the same slide on the dark theme.
 `layoutPreviewSamples` names the photographs a preview embeds, with their license.
 
-The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 4` (exported from core).
+The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 5` (exported from core).
 This package compatibility generation is separate from the layout schema URI: layout records retain
 `https://openpresentation.org/schema/opf-layout/v1` and per-kind `schemaVersion: 1`. Generation 4 refuses
 generation-3 Gallery records because `areas`, `columns`, `rows` and the `regions` map no longer validate; like generation 3
-(nested area arrays) it does not introduce a `/v3` schema URI.
+(nested area arrays) it does not introduce a new schema URI. Generation 5 (OPF 0.40) refuses generation-4 font schemes,
+which name `major` and `minor` where records now name `heading` and `body`; `opf fix` rewrites an embedded copy.
 
 Core reads catalog schema `CATALOG_SCHEMA` (exported from its root) and the gallery declares the one its records target
 (`CATALOG_SCHEMA`, `opf.catalogSchema`). The seven packages release in lockstep at one version, so there is no runtime

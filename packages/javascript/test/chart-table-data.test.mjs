@@ -221,7 +221,7 @@ describe("inlineDatasets", () => {
     datasets: { revenue: revenue(), unused: { columns: ["A"], rows: [] } },
     slides: [
       { title: "Chart", chart: { type: "column", data: { dataset: "revenue", fields: ["Quarter", "Revenue"] }, mapping: { series: ["Revenue"] } } },
-      { title: "Table", blocks: [{ table: { dataset: "revenue" } }, { table: { dataset: "missing" } }] },
+      { title: "Table", blocks: [{ table: { data: { dataset: "revenue" } } }, { table: { data: { dataset: "missing" } } }] },
       { title: "Regions", blocks: [{ region: 'start', chart: { type: "line", data: { dataset: "revenue" } } }, { region: 'end', text: "x" }] },
     ],
   });
@@ -240,7 +240,7 @@ describe("inlineDatasets", () => {
     });
     assert.deepEqual(out.slides[0].chart.mapping, { series: ["Revenue"] });
     assert.deepEqual(out.slides[1].blocks[0].table, { columns: ["Quarter", { name: "Revenue", format: "$#,##0.0" }, "Costs"], rows: revenue().rows });
-    assert.deepEqual(out.slides[1].blocks[1].table, { dataset: "missing" }, "unknown ids are left as they are");
+    assert.deepEqual(out.slides[1].blocks[1].table, { data: { dataset: "missing" } }, "unknown ids are left as they are");
     assert.equal(out.slides[2].blocks[0].chart.data.columns.length, 3);
     assert.deepEqual(out.datasets, input.datasets, "datasets stay in place");
     out.slides[1].blocks[0].table.rows[0][1] = 99;
@@ -385,13 +385,13 @@ describe("resolveTableData and display values", () => {
 
   test("dataset tables take headers, rows and formats from the dataset", () => {
     const document = deck({ datasets: { revenue: revenue() }, slides: [] });
-    const result = resolveTableData({ dataset: "revenue", fields: ["Revenue", "Quarter"] }, document);
+    const result = resolveTableData({ data: { dataset: "revenue", fields: ["Revenue", "Quarter"] } }, document);
     assert.equal(result.dataset, "revenue");
     assert.deepEqual(result.columns, [{ name: "Revenue", format: "$#,##0.0" }, "Quarter"]);
     assert.deepEqual(result.rows[2], [24, "Q3"]);
     assert.deepEqual(result.formats, ["$#,##0.0", undefined]);
-    const missing = resolveTableData({ dataset: "nope" }, document, { path: "/t" });
-    assert.deepEqual(missing.diagnostics.map((entry) => [entry.code, entry.path]), [["dataset-unknown", "/t/dataset"]]);
+    const missing = resolveTableData({ data: { dataset: "nope" } }, document, { path: "/t" });
+    assert.deepEqual(missing.diagnostics.map((entry) => [entry.code, entry.path]), [["dataset-unknown", "/t/data/dataset"]]);
     assert.deepEqual(missing.rows, []);
   });
 });
@@ -409,7 +409,7 @@ describe("validation findings", () => {
       slides: [
         { title: "Chart", chart: { type: "column", data: { dataset: "revenue", fields: ["Quarter", "Revenue", "Costs"] }, mapping: { category: "Quarter", series: ["Costs", "Revenue"] } } },
         { title: "Inline", chart: { type: "line", data: { columns: ["Quarter", { name: "Margin", format: "0%" }], rows: [["Q1", 0.31], ["Q2", "0.34"]], datasource: { src: "./margin.csv", description: "Finance export" }, query: "Sheet1!A1:B3", retrieved: "2026-10-05T09:30:00Z", version: "r2", sha256: "9f2c41b1d1b6e0a8a56e7c3d2f4b8a90c1e3d5f7a9b0c2d4e6f8a0b1c3d5e07a", generator: { type: "model", name: "metricgen 2.1" } } } },
-        { title: "Table", table: { dataset: "revenue", fields: ["Quarter", "Revenue"] } },
+        { title: "Table", table: { data: { dataset: "revenue", fields: ["Quarter", "Revenue"] } } },
         { title: "Formats", table: { columns: ["Region", { name: "Revenue", format: "$#,##0.0" }, { value: "Growth", style: { align: "end" }, format: "0%" }], rows: [["EMEA", 8.2, 0.4], ["APAC", 6.1, { value: 0.52, format: "0.0%" }]] } },
       ],
     });
@@ -441,8 +441,8 @@ describe("validation findings", () => {
   });
 
   test("schema: inline and dataset-backed tables are exclusive", () => {
-    assert.equal(check(deck({ datasets: { r: revenue() }, slides: [{ table: { dataset: "r", rows: [["x"]] } }] })).valid, false);
-    assert.equal(check(deck({ datasets: { r: revenue() }, slides: [{ table: { dataset: "r", columns: ["x"] } }] })).valid, false);
+    assert.equal(check(deck({ datasets: { r: revenue() }, slides: [{ table: { data: { dataset: "r" }, rows: [["x"]] } }] })).valid, false);
+    assert.equal(check(deck({ datasets: { r: revenue() }, slides: [{ table: { data: { dataset: "r" }, columns: ["x"] } }] })).valid, false);
     assert.equal(check(deck({ slides: [{ table: { rows: [["x"]], fields: ["x"] } }] })).valid, false);
     assert.equal(check(deck({ slides: [{ table: { columns: ["x"] } }] })).valid, false, "an inline table still needs rows");
     assert.equal(check(deck({ datasets: { "bad id": revenue() }, slides: [{ title: "x" }] })).valid, false);
@@ -458,7 +458,7 @@ describe("validation findings", () => {
       },
       slides: [
         { title: "unknown dataset", chart: { type: "column", data: { dataset: "nope" } } },
-        { title: "unknown field", table: { dataset: "ok", fields: ["Quarter", "Profit"] } },
+        { title: "unknown field", table: { data: { dataset: "ok", fields: ["Quarter", "Profit"] } } },
         { title: "mapping", chart: { type: "column", data: { columns: ["Q", "R", "R"], rows: [["x", 1, 2]] }, mapping: { series: ["Profit"] } } },
         { title: "cell format", table: { columns: [{ name: "a", format: "%" }], rows: [[{ value: 1, format: "units" }]] } },
         { title: "uses dup", chart: { type: "column", data: { dataset: "dup" } } },
@@ -470,7 +470,7 @@ describe("validation findings", () => {
       ["chart-mapping-unknown-column", "/slides/2/chart/mapping/series/0"],
       ["data-column-duplicate", "/datasets/dup/columns/1"],
       ["data-column-duplicate", "/slides/2/chart/data/columns/2"],
-      ["dataset-field-unknown", "/slides/1/table/fields/1"],
+      ["dataset-field-unknown", "/slides/1/table/data/fields/1"],
       ["dataset-unknown", "/slides/0/chart/data/dataset"],
       ["number-format-invalid", "/datasets/dup/columns/2/format"],
       ["number-format-invalid", "/slides/3/table/columns/0/format"],
@@ -560,12 +560,12 @@ describe("validation findings", () => {
 describe("core integration", () => {
   const datasetDeck = (rows = revenue().rows) => deck({
     datasets: { revenue: { ...revenue(), rows } },
-    slides: [{ title: "Revenue", table: { dataset: "revenue" } }, { title: "Chart", chart: { type: "column", data: { dataset: "revenue" } } }],
+    slides: [{ title: "Revenue", table: { data: { dataset: "revenue" } } }, { title: "Chart", chart: { type: "column", data: { dataset: "revenue" } } }],
   });
 
   test("layoutTable measures dataset tables and formatted text", () => {
     const document = datasetDeck();
-    const layout = layoutTable({ dataset: "revenue" }, { x: 0, y: 0, width: 900, height: 400 }, { presentation: document });
+    const layout = layoutTable({ data: { dataset: "revenue" } }, { x: 0, y: 0, width: 900, height: 400 }, { presentation: document });
     assert.equal(layout.rows.length, 4);
     assert.equal(layout.columnCount, 3);
     assert.equal(layout.rows[0].cells[1].value, "Revenue");
@@ -605,7 +605,7 @@ describe("core integration", () => {
         { title: "Chart", chart: { type: "column", data: { dataset: "revenue" }, mapping: { series: ["Costs"] } } },
         { title: "Inline", chart: { type: "line", data: { columns: ["Quarter", { name: "Margin", format: "0%" }], rows: [["Q1", 0.31]], datasource: { src: "./m.csv" }, query: "A1:B2", retrieved: "2026-10-05", generator: { type: "human", name: "Avery" } } } },
         { title: "Table", table: { columns: ["Region", { name: "Revenue", format: "$#,##0" }], rows: [["EMEA", { value: "8", format: "0" }]] } },
-        { title: "Data table", table: { dataset: "revenue", fields: ["Quarter"] } },
+        { title: "Data table", table: { data: { dataset: "revenue", fields: ["Quarter"] } } },
       ],
     });
     const { markdown, report } = toMarkdown(document);
@@ -618,18 +618,18 @@ describe("core integration", () => {
   test("conversions keep dataset references and formats", () => {
     const document = datasetDeck();
     const toTable = convertContent({ chart: { type: "column", data: { dataset: "revenue", fields: ["Quarter", "Revenue"] }, mapping: { series: ["Revenue"] } } }, "table", { presentation: document });
-    assert.deepEqual(toTable.payload.table, { dataset: "revenue", fields: ["Quarter", "Revenue"] });
+    assert.deepEqual(toTable.payload.table, { data: { dataset: "revenue", fields: ["Quarter", "Revenue"] } });
     assert.ok(toTable.loss.some((entry) => /mapping/.test(entry)));
-    const toChart = convertContent({ table: { dataset: "revenue" } }, "chart", { presentation: document });
+    const toChart = convertContent({ table: { data: { dataset: "revenue" } } }, "chart", { presentation: document });
     assert.deepEqual(toChart.payload.chart, { type: "column", data: { dataset: "revenue" } });
     const inline = convertContent({ table: { columns: ["Quarter", { name: "Revenue", format: "$#,##0" }], rows: [["Q1", "1e3"], ["Q2", 5]] } }, "chart");
     assert.deepEqual(inline.payload.chart.data, { columns: ["Quarter", { name: "Revenue", format: "$#,##0" }], rows: [["Q1", 1000], ["Q2", 5]] });
     const back = convertContent({ chart: { type: "column", data: { columns: ["Q", { name: "R", format: "0%" }], rows: [["Q1", 0.5]], datasource: { src: "x.csv" } } } }, "table");
     assert.deepEqual(back.payload.table, { columns: ["Q", { name: "R", format: "0%" }], rows: [["Q1", 0.5]] });
     assert.ok(back.loss.some((entry) => /data source/.test(entry)));
-    const list = convertContent({ table: { dataset: "revenue", fields: ["Quarter"] } }, "list", { presentation: document });
+    const list = convertContent({ table: { data: { dataset: "revenue", fields: ["Quarter"] } } }, "list", { presentation: document });
     assert.deepEqual(list.payload.list, ["Q1", "Q2", "Q3"]);
-    assert.throws(() => convertContent({ table: { dataset: "revenue" } }, "list"), /options\.presentation/);
+    assert.throws(() => convertContent({ table: { data: { dataset: "revenue" } } }, "list"), /options\.presentation/);
     const formatted = convertContent({ table: { columns: [{ name: "Region" }, { name: "Revenue", format: "$#,##0" }], rows: [["EMEA", 8]] } }, "list");
     assert.ok(formatted.loss.some((entry) => /number formats/.test(entry)));
     assert.throws(() => convertContent({ table: { columns: ["Q", "R"], rows: [["Q1", "12%"]] } }, "chart"), /not a number/);
@@ -710,9 +710,9 @@ describe("RR-54 review", () => {
     ]);
     // Dataset-backed and inline tables: the exclusive fields are named.
     const table = (value) => errors(deck({ datasets, slides: [{ table: value }] }));
-    assert.deepEqual(table({ dataset: "r", rows: [] }), [["/slides/0/table/rows", "'rows' is not allowed on a dataset-backed table: it takes its headers, rows and column formats from the dataset"]]);
-    assert.deepEqual(table({ dataset: "r", columns: ["a"] }), [["/slides/0/table/columns", "'columns' is not allowed on a dataset-backed table: it takes its headers, rows and column formats from the dataset"]]);
-    assert.deepEqual(table({ rows: [["a"]], fields: ["a"] }), [["/slides/0/table/fields", "'fields' applies only to a dataset-backed table; add 'dataset' or remove 'fields'"]]);
+    assert.deepEqual(table({ data: { dataset: "r" }, rows: [] }), [["/slides/0/table/rows", "'rows' is not allowed on a dataset-backed table: it takes its headers, rows and column formats from the dataset"]]);
+    assert.deepEqual(table({ data: { dataset: "r" }, columns: ["a"] }), [["/slides/0/table/columns", "'columns' is not allowed on a dataset-backed table: it takes its headers, rows and column formats from the dataset"]]);
+    assert.deepEqual(table({ rows: [["a"]], fields: ["a"] }), [["/slides/0/table", "must NOT have additional properties"]]);
     // A malformed value with no field of any form is one error at the value; the forms ride along as alternatives.
     assert.deepEqual(errors(deck({ slides: [{ chart: { type: "column", data: { values: [] } } }] })), [["/slides/0/chart/data", 'none of the forms accepted here has "values"']]);
   });
@@ -720,8 +720,8 @@ describe("RR-54 review", () => {
   test("fields name each dataset column at most once", () => {
     const datasets = { r: revenue() };
     const fields = (document) => errorsOf(check(document)).map((issue) => [issue.validation.path, issue.message]);
-    assert.deepEqual(fields(deck({ datasets, slides: [{ table: { dataset: "r", fields: ["Quarter", "Quarter"] } }] })), [
-      ["/slides/0/table/fields", "must NOT have duplicate items (items ## 1 and 0 are identical)"],
+    assert.deepEqual(fields(deck({ datasets, slides: [{ table: { data: { dataset: "r", fields: ["Quarter", "Quarter"] } } }] })), [
+      ["/slides/0/table/data/fields", "must NOT have duplicate items (items ## 1 and 0 are identical)"],
     ]);
     assert.deepEqual(fields(deck({ datasets, slides: [{ chart: { type: "column", data: { dataset: "r", fields: ["Quarter", "Revenue", "Revenue"] } } }] })), [
       ["/slides/0/chart/data/fields", "must NOT have duplicate items (items ## 2 and 1 are identical)"],
@@ -783,7 +783,7 @@ describe("suggestChartNumberFix: migration help for the strict number rule", () 
     assert.equal(suggestChartNumberFix({ ...two, mapping: { category: "A" } }).name, "B", "the category column is never a value column");
     const document = deck({
       datasets: { r: { columns: ["Quarter", { name: "Margin" }], rows: [["Q1", "31%"], ["Q2", "34.5%"]] } },
-      slides: [{ title: "Margin", blocks: [{ chart: { type: "line", data: { dataset: "r" } } }] }, { title: "Table", table: { dataset: "r" } }],
+      slides: [{ title: "Margin", blocks: [{ chart: { type: "line", data: { dataset: "r" } } }] }, { title: "Table", table: { data: { dataset: "r" } } }],
     });
     const fix = suggestChartNumberFix(document.slides[0].blocks[0].chart, document, { path: "/slides/0/blocks/0/chart" });
     assert.deepEqual(fix.patches, [

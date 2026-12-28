@@ -73,6 +73,11 @@ const falseToNone = (key: string, name: string, at: FormatMove["at"]): FormatMov
   },
 });
 
+/** A font scheme (a design's or theme's `fontScheme`, an embedded record, a record file) or its `eastAsian` or `complexScript` fonts. */
+const isFontFamilies: FormatMove["at"] = (segments, owner) => {
+  const scheme = segments.at(-1) === "eastAsian" || segments.at(-1) === "complexScript" ? segments.slice(0, -1) : segments;
+  return scheme.at(-1) === "fontScheme" || (scheme.at(-2) === "fontSchemes" && scheme.at(-4) === "catalogs") || (scheme.length === 0 && !Array.isArray(owner.slides));
+};
 const inDesign: FormatMove["at"] = (segments) => segments.at(-1) === "design";
 const inConnector: FormatMove["at"] = (segments) => segments.at(-1) === "connector";
 const inZone: FormatMove["at"] = (segments) => segments.at(-2) === "header" || segments.at(-2) === "footer";
@@ -160,6 +165,42 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
       title: "Move to highlight.lines",
       message: "A code block's highlight is now highlight: { lines } (OPF 0.38).",
       help: "OPF 0.38 moved a code block's list of marked lines into highlight: { lines }; the lines are unchanged. It draws the same; the fix moves the list.",
+    },
+  },
+  {
+    // OPF 0.40: a font scheme names its families by role only. PowerPoint's `major` and `minor` said the same as `heading` and `body`.
+    at: isFontFamilies,
+    move(owner) {
+      const old = [["major", "heading"], ["minor", "body"]].filter(([from]) => owner[from!] !== undefined) as [string, string][];
+      if (!old.length) return undefined;
+      const names = new Map(old), both = old.filter(([, to]) => owner[to] !== undefined);
+      // The role won over the pair before 0.40 too, so a pair key beside its role had no effect.
+      const value = Object.fromEntries(Object.entries(owner).flatMap(([key, family]) => !names.has(key) ? [[key, family]] : owner[names.get(key)!] === undefined ? [[names.get(key)!, family]] : []));
+      const list = (at: 0 | 1) => old.map((pair) => `"${pair[at]}"`).join(" and ");
+      return {
+        keys: old.map(([from]) => from),
+        value,
+        id: "font-roles",
+        title: `Write ${list(1)}`,
+        message: `A font scheme's ${list(0)} ${old.length > 1 ? "are" : "is"} written ${list(1)} (OPF 0.40)${both.length ? `; this object has both, and ${both.map(([, to]) => `"${to}"`).join(" and ")} already won` : ""}.`,
+        help: 'OPF 0.40 has one name for each font of a scheme: heading, body, accent and code. PowerPoint\'s names "major" (heading) and "minor" (body) are gone. It draws the same; the fix renames them.',
+      };
+    },
+  },
+  {
+    // OPF 0.40: a table names its shared data as a chart does, in `data`.
+    at: (segments) => segments.at(-1) === "table",
+    move(owner) {
+      if (typeof owner.dataset !== "string" || owner.data !== undefined) return undefined;
+      const { dataset, fields, ...rest } = owner;
+      return {
+        keys: ["dataset", "fields"],
+        value: { data: { dataset, ...(fields === undefined ? {} : { fields }) }, ...rest },
+        id: "wrap-in-data",
+        title: "Move to data",
+        message: "A table's dataset and fields are now data: { dataset, fields } (OPF 0.40).",
+        help: "OPF 0.40 writes a table's shared data the way a chart does: data: { dataset, fields }. It draws the same; the fix moves both keys.",
+      };
     },
   },
 ]);

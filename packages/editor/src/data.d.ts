@@ -23,7 +23,7 @@ export interface DatasetImportOptions {
 export interface DatasetImport {
   id: string;
   /** The imported table or chart, holding `{ dataset: id }` instead of its rows. */
-  content: { table: { dataset: string } } | { chart: { type: string; data: { dataset: string } } };
+  content: { table: { data: { dataset: string } } } | { chart: { type: string; data: { dataset: string } } };
   /** Patches that write `datasets.<id>`; apply them with the patch that places `content`, in one call. */
   patches: JsonPatchOperation[];
   /** True when a dataset of that id existed and its columns and rows were replaced. */

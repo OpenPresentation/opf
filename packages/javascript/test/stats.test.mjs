@@ -71,7 +71,7 @@ const deck = () => ({
         { blocks: [{ bullets: ["One two", { text: "Three" }] }, { code: { source: "const a = 1;", language: "ts" } }] },
         { chart: { type: "column", data: { columns: ["A", "B"], rows: [["x", 1]], datasource: { src: "./c.csv" } } } },
         { chart: { type: "pie", data: { dataset: "sales" } } },
-        { table: { dataset: "sales" } },
+        { table: { data: { dataset: "sales" } } },
       ],
     },
     {

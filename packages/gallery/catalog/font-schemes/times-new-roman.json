@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Times New Roman",
-  "minor": "Times New Roman",
+  "heading": "Times New Roman",
+  "body": "Times New Roman",
   "textSample": "Classic newspaper look",
   "type": "serif",
   "description": "Times New Roman is a serif OPF font scheme for Latin presentations, using Times New Roman for both headings and body text."

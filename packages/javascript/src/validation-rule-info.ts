@@ -554,7 +554,7 @@ export const outsideRule = rule(
 	'warning',
 	'Text uses a font family that is not in the deck\'s font scheme.',
 	'The font scheme is the deck\'s font choice. A run that names another family will not follow a font-scheme change, may be missing on the viewer\'s machine, and breaks the deck\'s typographic consistency.',
-	{ approximations: 'Compares the run\'s fontFamily (case-insensitively) with the heading, body, code and accent families of the slide\'s resolved font scheme and the scheme\'s major/minor fonts. Families that the host substitutes are still different names here.' },
+	{ approximations: 'Compares the run\'s fontFamily (case-insensitively) with the heading, body, code and accent families of the slide\'s resolved font scheme. Families that the host substitutes are still different names here.' },
 );
 export const resolutionRule = rule(
 	'image-resolution',

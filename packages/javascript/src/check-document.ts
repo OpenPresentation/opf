@@ -1075,8 +1075,8 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 		findings.push(
 			finding('opf/unused-dataset', {
 				path: `/datasets/${id.replaceAll('~', '~0').replaceAll('/', '~1')}`,
-				message: `Dataset ${JSON.stringify(id)} is never referenced; reference it from a chart ("data": { "dataset": ${JSON.stringify(id)} }) or a table ({ "dataset": ${JSON.stringify(id)} }), or remove it.`,
-				help: 'Reference the dataset from chart.data or a table so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
+				message: `Dataset ${JSON.stringify(id)} is never referenced; reference it from a chart or a table ("data": { "dataset": ${JSON.stringify(id)} }), or remove it.`,
+				help: 'Reference the dataset from chart.data or table.data so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
 				definition: schemas.presentation.$id + '#/$defs/Dataset',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/Dataset'],
 			}),
