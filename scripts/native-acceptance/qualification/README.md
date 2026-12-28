@@ -63,6 +63,37 @@ runner builds or collects beyond the corpus (the decks a changelog fragment's `n
 layouts at three content sizes, the language decks). `gallery-layouts` and `languages` are groups of manifest decks (a deck's
 `group`); `native-fragments` and `examples` are names the runner resolves, and it cannot collect `examples` yet.
 
+### Variants per tier
+
+A deck with one export runs in its default variant in every tier it is in. The decks with more run these (`-`: the tier does not open
+the deck); `variantsTable` in `tiers.mjs` writes the table, and a test compares it with the manifest:
+
+| Deck | `smoke` | `release` | `full` |
+| --- | --- | --- | --- |
+| `smartart` | `default` | `default`, `shapes`, `reader-keynote` | `default`, `shapes`, `reader-keynote` |
+| `layout-harvest` | - | `default`, `native-body` | `default`, `native-body` |
+| `footers` | `default`, `static` | `default`, `static`, `reader-keynote` | `default`, `static`, `reader-keynote` |
+| `diagrams` | `default` | `default`, `picture` | `default`, `picture` |
+| `layout-sampler` | `default`, `native-body` | `default`, `native-body`, `reader-keynote` | `default`, `native-body`, `reader-keynote` |
+| `full-feature-tour` | `default`, `reader-keynote` | `default`, `reader-keynote` | `default`, `reader-keynote` |
+| `coverage-languages` | `default` | `default`, `reader-keynote` | `default`, `reader-keynote` |
+| `m-text-flush` | - | `default`, `native-body` | `default`, `native-body` |
+| `layouts-little` | - | - | `default`, `native-body` |
+| `layouts-ordinary` | - | - | `default`, `native-body`, `static` |
+| `layouts-lots` | `default` | `default` | `default`, `native-body` |
+| `lang-latin-1` | - | - | `default`, `native-body` |
+| `lang-latin-2` | - | - | `default`, `native-body` |
+| `lang-latin-3` | - | - | `default`, `native-body` |
+| `lang-cyrillic-greek` | - | - | `default`, `native-body` |
+| `lang-cjk` | - | `native-body` | `default`, `native-body` |
+| `lang-indic` | - | - | `default`, `native-body` |
+| `lang-southeast-asia` | - | - | `default`, `native-body` |
+| `lang-other` | - | - | `default`, `native-body` |
+
+`smoke` is the base of every release candidate, so it stays well inside its six minutes: the decks that a candidate's changelog
+fragments name come on top. The stress deck `m-charts` shows no format feature that another smoke deck lacks and runs in `release`; a
+candidate still opens it when one of its slides changed.
+
 ### Stress decks and known differences
 
 Every record of `known/keynote.json` whose `where` names a place must have one place the release tier runs
