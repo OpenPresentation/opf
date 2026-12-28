@@ -1,0 +1,12 @@
+1 ppt/charts/chart1.xml {'fills': 'same 2', 'picOpt': 'same 2', 'ext': 'same 2', 'uri': 'same 2', 'lbl': 'same 4', 'plot': 'same 4', 'misc': 'same 4'}
+2 ppt/charts/chart2.xml {'fills': 'same 1', 'picOpt': 'same 1', 'ext': 'same 1', 'uri': 'same 1', 'lbl': 'same 0', 'plot': 'same 4', 'misc': 'same 4'}
+3 ppt/charts/chart3.xml {'fills': 'same 2', 'picOpt': 'same 2', 'ext': 'same 2', 'uri': 'same 2', 'lbl': 'same 4', 'plot': 'same 4', 'misc': 'same 4'}
+4 ppt/charts/chart4.xml {'fills': 'same 1', 'picOpt': 'same 1', 'ext': 'same 1', 'uri': 'same 1', 'lbl': 'same 0', 'plot': 'same 4', 'misc': 'same 4'}
+5 ppt/charts/chart5.xml {'fills': 'same 3', 'picOpt': 'same 3', 'ext': 'same 2', 'uri': 'same 2', 'lbl': 'same 4', 'plot': 'same 4', 'misc': 'same 4'}
+6 ppt/charts/chart6.xml {'fills': 'same 6', 'picOpt': 'same 6', 'ext': 'same 2', 'uri': 'same 2', 'lbl': 'same 0', 'plot': 'same 4', 'misc': 'same 4'}
+7 ppt/charts/chart7.xml {'fills': 'same 2', 'picOpt': 'same 2', 'ext': 'same 2', 'uri': 'same 2', 'lbl': 'same 2', 'plot': 'same 4', 'misc': 'same 4'}
+8 ppt/charts/chart8.xml {'fills': 'same 2', 'picOpt': 'same 2', 'ext': 'same 2', 'uri': 'same 2', 'lbl': 'same 4', 'plot': 'same 4', 'misc': 'same 4'}
+9 ppt/charts/chart9.xml {'fills': 'same 0', 'picOpt': 'same 0', 'ext': 'same 0', 'uri': 'same 0', 'lbl': 'same 0', 'plot': 'same 4', 'misc': 'same 3'}
+10 ppt/charts/chart10.xml {'fills': 'same 0', 'picOpt': 'same 0', 'ext': 'same 0', 'uri': 'same 0', 'lbl': 'same 0', 'plot': 'same 4', 'misc': 'same 2'}
+media 15 15 True [('ppt/media/image4.png', 2449), ('ppt/media/image7.png', 2458), ('ppt/media/image5.png', 2539), ('ppt/media/image1.png', 2455), ('ppt/media/image2.png', 2545), ('ppt/media/image10.png', 4104), ('ppt/media/image3.png', 4124), ('ppt/media/image6.png', 2455), ('ppt/media/image11.png', 4104), ('ppt/media/image12.png', 4105), ('ppt/media/image13.png', 4104), ('ppt/media/image14.png', 4300), ('ppt/media/image15.png', 4390), ('ppt/media/image9.png', 4014), ('ppt/media/image8.png', 4014)]
+embedded fonts ['ppt/fonts/font1.fntdata', 'ppt/fonts/font2.fntdata', 'ppt/fonts/font3.fntdata', 'ppt/fonts/font4.fntdata']
