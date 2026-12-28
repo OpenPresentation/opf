@@ -8322,7 +8322,7 @@ async function normalizePptxZip(entries, context) {
     if (target !== path && Object.hasOwn(entries, target)) throw new OPFPptxError('packaging-failed', 'Normalized image paths collide.', {path, target});
     mediaRenames.set(path, target);
   }
-  try { writeComments(entries, context.comments, {drawn: context.drawnObjects, now: context.timestamp}); }
+  try { writeComments(entries, context.comments, {drawn: context.drawnObjects}); }
   catch (error) { throw new OPFPptxError('packaging-failed', 'Comments could not be written.', {cause: errorMessage(error)}); }
   for (const path of Object.keys(entries).sort()) {
     const bytes = normalizePartBytes(path, entries[path], context, mediaRenames, entries, imageMetadata);

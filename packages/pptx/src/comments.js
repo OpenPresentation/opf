@@ -40,7 +40,9 @@ function guid(key) {
 
 const initials = name => { const words = name.trim().split(/\s+/); return [words[0], ...words.slice(1).slice(-1)].map(word => [...word][0] ?? '').join('').toUpperCase(); };
 // PowerPoint writes the time in UTC without saying so.
-const timeOf = (created, fallback) => { const time = new Date(created ?? fallback); return (Number.isNaN(time.getTime()) ? new Date(fallback) : time).toISOString().slice(0, -1); };
+// PowerPoint asks for a date, so a comment without one gets this: noon, so that it is 1 January 1980 in nearly every time zone.
+const NO_DATE = '1980-01-01T12:00:00.000';
+const timeOf = created => { const time = new Date(created ?? NaN); return Number.isNaN(time.getTime()) ? NO_DATE : time.toISOString().slice(0, -1); };
 const body = text => `<p188:txBody><a:bodyPr/><a:lstStyle/>${text.split(/\r\n|\r|\n/).map(line => `<a:p>${line ? `<a:r><a:rPr lang="en-US"/><a:t>${escape(line)}</a:t></a:r>` : ''}</a:p>`).join('')}</p188:txBody>`;
 
 /** What the export says of comments it leaves out, or undefined for a deck without any. */
@@ -102,8 +104,8 @@ function withExtension(xml, close, extension) {
   return before.endsWith('</p:extLst>') ? `${before.slice(0, -'</p:extLst>'.length)}${extension}</p:extLst>${xml.slice(at)}` : `${before}<p:extLst>${extension}</p:extLst>${xml.slice(at)}`;
 }
 
-/** Write the planned comments into the finished package. `drawn` holds, for each slide, the names of the objects of each payload; `now` dates a comment that has no date. */
-export function writeComments(entries, plans, {drawn = [], now}) {
+/** Write the planned comments into the finished package. `drawn` holds, for each slide, the names of the objects of each payload. */
+export function writeComments(entries, plans, {drawn = []}) {
   if (!plans.length) return;
   const authors = new Map();
   const authorId = ({author, email}) => {
@@ -127,8 +129,8 @@ export function writeComments(entries, plans, {drawn = [], now}) {
         monikers = '<ac:deMkLst xmlns:ac="http://schemas.microsoft.com/office/drawing/2013/main/command"><pc:docMk xmlns:pc="http://schemas.microsoft.com/office/powerpoint/2013/main/command"/>'
           + `<pc:sldMk xmlns:pc="http://schemas.microsoft.com/office/powerpoint/2013/main/command" cId="${cId}" sldId="${sldId}"/><ac:${anchor.moniker} id="${anchor.id}" creationId="${marked.creationId}"/></ac:deMkLst>`;
       }
-      const replies = (comment.replies ?? []).map((reply, order) => `<p188:reply id="${guid(`reply\u0000${index}\u0000${order}\u0000${reply.text}`)}" authorId="${authorId(reply)}" created="${timeOf(reply.created, now)}">${body(reply.text)}</p188:reply>`).join('');
-      return `<p188:cm id="${guid(`comment\u0000${index}\u0000${comment.text}`)}" authorId="${authorId(comment)}"${comment.resolved ? ' status="resolved"' : ''} created="${timeOf(comment.created, now)}">${monikers}${replies && `<p188:replyLst>${replies}</p188:replyLst>`}${body(comment.text)}</p188:cm>`;
+      const replies = (comment.replies ?? []).map((reply, order) => `<p188:reply id="${guid(`reply\u0000${index}\u0000${order}\u0000${reply.text}`)}" authorId="${authorId(reply)}" created="${timeOf(reply.created)}">${body(reply.text)}</p188:reply>`).join('');
+      return `<p188:cm id="${guid(`comment\u0000${index}\u0000${comment.text}`)}" authorId="${authorId(comment)}"${comment.resolved ? ' status="resolved"' : ''} created="${timeOf(comment.created)}">${monikers}${replies && `<p188:replyLst>${replies}</p188:replyLst>`}${body(comment.text)}</p188:cm>`;
     });
     const hex = value => Number(value).toString(16).toUpperCase(), part = `modernComment_${hex(sldId)}_${hex(cId)}.xml`;
     entries[`ppt/comments/${part}`] = strToU8(`${DECLARATION}<p188:cmLst xmlns:a="${A}" xmlns:r="${R}" xmlns:p188="${P188}">${list.join('')}</p188:cmLst>`);
@@ -149,8 +151,7 @@ const EMAIL = /[^\s@:]+@[^\s@:]+\.[^\s@:]+/;
 // PowerPoint's own user id of a signed-in author is `S::<email>::<id>`.
 const person = author => ({author: author?.name?.trim() || 'Unknown', ...(EMAIL.test(author?.userId ?? '') ? {email: EMAIL.exec(author.userId)[0]} : {})});
 const dated = value => {
-  // PowerPoint asks for a date, so the export writes the package's fixed one for a comment without: it is no date.
-  if (value === undefined || value.startsWith('1980-01-01T00:00:00')) return {};
+  if (value === undefined || value.startsWith(NO_DATE.slice(0, 19))) return {};
   const time = new Date(/(?:Z|[+-]\d\d:?\d\d)$/i.test(value) ? value : `${value}Z`);
   return Number.isNaN(time.getTime()) ? {} : {created: time.toISOString().replace(/\.000Z$/, 'Z')};
 };

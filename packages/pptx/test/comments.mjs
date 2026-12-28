@@ -114,4 +114,11 @@ const xml = (parts, path) => strFromU8(parts[path]);
   assert.equal(back.slides[0].id, 'slide-1');
 }
 
+// A comment without a date stays without one, also when the caller sets the file's own time.
+{
+  const undated = {name: 'Undated', slides: [{id: 'one', title: 'One'}], comments: [{slide: 'one', author: 'Dana', text: 'When?', replies: [{author: 'Sam', text: 'Now'}]}]};
+  const bytes = await toPptx(undated, {comments: true, timestamp: '2026-12-21T09:00:00Z'});
+  assert.deepEqual((await fromPptx(bytes)).comments, undated.comments);
+}
+
 console.log('comments ok');
