@@ -418,7 +418,7 @@ function optionsOptions(context, { catalogs, makers, scope }) {
   }
   const key = context.key;
   if (context.optionKind === "block") {
-    if (key === "as") for (const value of BLOCK_AS_VALUES) options.push(literalOption(value, JSON.stringify(value), { value, doc: value === "bullets" ? "Store a list as bullets instead of items." : "Store an image line as video." }));
+    if (key === "as") for (const value of BLOCK_AS_VALUES) options.push(literalOption(value, JSON.stringify(value), { value, doc: value === "bullets" ? "Store a list as bullets instead of `list`." : "Store an image line as video." }));
     else if (key === "region") {
       const names = [];
       if (context.layout) {
@@ -499,7 +499,7 @@ export const SYNTAX_FIELDS = {
   title: { key: "title", written: "# Title" },
   subtitle: { key: "subtitle", written: "## Subtitle" },
   notes: { key: "notes", written: "Note: text, to the end of the slide" },
-  items: { key: "items", written: "- item (two spaces per level)" },
+  list: { key: "list", written: "- item (two spaces per level)" },
   quote: { key: "quote", written: "> text, then > — Name, Title" },
   chart: { key: "chart", written: "```chart column, then CSV" },
   metric: { key: "metric", written: "```metric, then key: value lines" },
@@ -559,7 +559,7 @@ function syntaxHoverAt(text, position, where, document) {
     return { from, to, model: { title: heading[2], type: "heading", description: "Only # (title) and ## (subtitle) are slide fields: a deeper heading becomes a bold paragraph." } };
   }
   const item = /^(\s*)([-*+]|\d{1,9}[.)])(?=[ \t])/.exec(line.text);
-  if (item && column >= item[1].length && column <= item[0].length) return card("items", line.start + item[1].length, line.start + item[0].length);
+  if (item && column >= item[1].length && column <= item[0].length) return card("list", line.start + item[1].length, line.start + item[0].length);
   const quote = /^ {0,3}>/.exec(line.text);
   if (quote && column <= quote[0].length) return card("quote", line.start, line.start + quote[0].length);
   return null;

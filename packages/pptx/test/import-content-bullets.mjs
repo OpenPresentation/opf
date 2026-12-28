@@ -17,9 +17,9 @@ const slide = strFromU8(parts['ppt/slides/slide1.xml']);
 async function read(placeholder, paragraphs, options) {
   const shape = `<p:sp><p:nvSpPr><p:cNvPr id="90" name="Content"/><p:cNvSpPr/><p:nvPr>${placeholder}</p:nvPr></p:nvSpPr><p:spPr>${frame}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`;
   parts['ppt/slides/slide1.xml'] = strToU8(slide.replace(/<p:sp>[\s\S]*<\/p:sp>/, shape));
-  const [{bullets, items, text, blocks = [{items, bullets, text}]}] = (await fromPptx(zipSync(parts), options)).slides;
+  const [{bullets, list: items, text, blocks = [{list: items, bullets, text}]}] = (await fromPptx(zipSync(parts), options)).slides;
   const plain = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(plain).join('') : value.text === undefined ? '' : plain(value.text);
-  return blocks.map(block => (block.items ?? block.bullets)?.map(entry => [plain(entry), entry.level ?? 0]) ?? plain(block.text))[0];
+  return blocks.map(block => (block.list ?? block.bullets)?.map(entry => [plain(entry), entry.level ?? 0]) ?? plain(block.text))[0];
 }
 const content = '<p:ph idx="1"/>', two = paragraph('First') + paragraph('Below', '<a:pPr lvl="1"/>');
 for (const options of [undefined, {arrangement: 'restyle'}]) assert.deepEqual(await read(content, two, options), [['First', 0], ['Below', 1]]);

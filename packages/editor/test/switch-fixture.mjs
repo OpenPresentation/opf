@@ -63,7 +63,7 @@ export const baseDeck = () => ({
       title: "Revenue",
       chart: { type: "column", data: { columns: ["Series", "Q1", "Q2", "Q3"], rows: [["Revenue", 12, 19, 27]] } },
     },
-    { id: "blocks", layout: "text", title: "Blocks", blocks: [{ text: "One" }, { items: ["First", "Second"] }, { image: "asset:cover" }] },
+    { id: "blocks", layout: "text", title: "Blocks", blocks: [{ text: "One" }, { list: ["First", "Second"] }, { image: "asset:cover" }] },
   ],
 });
 
@@ -198,7 +198,7 @@ export const cases = [
     patchPaths: ["/slides/2/blocks/0", "/slides/2/blocks/0"],
     check: (presentation) => {
       assertEqual(Object.keys(presentation.slides[2].blocks[0]).join(), "chart");
-      assertEqual(presentation.slides[2].blocks[1].items.length, 2);
+      assertEqual(presentation.slides[2].blocks[1].list.length, 2);
     },
   },
   {

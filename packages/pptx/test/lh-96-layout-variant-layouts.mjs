@@ -23,7 +23,7 @@ const deck = (design = {}, extra = {}) => ({
     {layout: 'closing', title: 'Agree the start date', text: 'Name the pilot lead.'},
     {layout: 'cover', title: 'Harbor review', subtitle: 'Annual meeting'},
     {layout: 'section', title: 'Own variant', design: {variant: 'light1'}},
-    {layout: 'text', title: 'Content', text: 'A plain slide.', items: ['One', 'Two']},
+    {layout: 'text', title: 'Content', text: 'A plain slide.', list: ['One', 'Two']},
   ],
 });
 const open = async (document) => {

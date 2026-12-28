@@ -23,12 +23,12 @@ export const LEAD_ASIDE = {
 export function longListCases() {
   const cases = [];
   for (const [name, items] of LONG_LISTS) {
-    cases.push({ key: `body ${name}`, layout: gallery.layouts.text, slide: { title: 'The relay, end to end', blocks: [{ items }] } });
-    cases.push({ key: `lead-aside ${name}`, layout: LEAD_ASIDE, slide: { title: 'The relay, end to end', blocks: [{ text: 'Every request is acknowledged before work starts.', region: 'lead' }, { items, region: 'body' }, { text: 'Workers are stateless.', region: 'aside' }] } });
-    cases.push({ key: `two-column ${name}`, layout: gallery.layouts['two-column'], slide: { title: 'The relay, end to end', blocks: [{ items }, { text: 'The gateway only validates and enqueues; workers are stateless and scale on queue depth.' }] } });
-    cases.push({ key: `weighted-row ${name}`, slide: { title: 'The relay, end to end', composition: { mode: 'row', weights: [2, 1] }, blocks: [{ text: 'The gateway only validates and enqueues; workers are stateless and scale on queue depth.' }, { items }] } });
+    cases.push({ key: `body ${name}`, layout: gallery.layouts.text, slide: { title: 'The relay, end to end', blocks: [{ list: items }] } });
+    cases.push({ key: `lead-aside ${name}`, layout: LEAD_ASIDE, slide: { title: 'The relay, end to end', blocks: [{ text: 'Every request is acknowledged before work starts.', region: 'lead' }, { list: items, region: 'body' }, { text: 'Workers are stateless.', region: 'aside' }] } });
+    cases.push({ key: `two-column ${name}`, layout: gallery.layouts['two-column'], slide: { title: 'The relay, end to end', blocks: [{ list: items }, { text: 'The gateway only validates and enqueues; workers are stateless and scale on queue depth.' }] } });
+    cases.push({ key: `weighted-row ${name}`, slide: { title: 'The relay, end to end', composition: { mode: 'row', weights: [2, 1] }, blocks: [{ text: 'The gateway only validates and enqueues; workers are stateless and scale on queue depth.' }, { list: items }] } });
   }
   // The automatic weighted row with the list in the wide cell too.
-  for (const [name, items] of LONG_LISTS) cases.push({ key: `weighted-row-wide ${name}`, slide: { title: 'The relay, end to end', composition: { mode: 'row', weights: [2, 1] }, blocks: [{ items }, { text: 'Workers are stateless and scale on queue depth.' }] } });
+  for (const [name, items] of LONG_LISTS) cases.push({ key: `weighted-row-wide ${name}`, slide: { title: 'The relay, end to end', composition: { mode: 'row', weights: [2, 1] }, blocks: [{ list: items }, { text: 'Workers are stateless and scale on queue depth.' }] } });
   return cases;
 }

@@ -58,7 +58,7 @@ for (const {file, deck} of examples) {
 {
   const deck = {name: 'Layouts', organization: {id: 'acme', name: 'Acme'}, design: {footer: {start: {text: '{{organization.name}}'}, end: {text: '{{slide.number}}'}}}, slides: [
     {layout: 'cover', title: 'Annual review', subtitle: '2026'}, {layout: 'section', title: 'Results'},
-    {title: 'Highlights', items: ['Revenue grew', 'Costs fell']}, {layout: 'quote', quote: {text: 'Keep going.', attribution: 'A. Person'}},
+    {title: 'Highlights', list: ['Revenue grew', 'Costs fell']}, {layout: 'quote', quote: {text: 'Keep going.', attribution: 'A. Person'}},
     {layout: 'closing', title: 'Thank you'}]};
   const bytes = await toPptx(structuredClone(deck), {catalogs: [gallery]});
   const [names] = layoutNames(bytes);

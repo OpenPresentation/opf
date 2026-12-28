@@ -35,7 +35,7 @@ export function assertB07Node(){assert.match(process.version,/^v24\./u);assert.e
 /** Typed authored text paths only. Data, extension strings and historical JSON keys never participate. */
 export function b07AuthoredStrings(document){
   const values=new Map(),put=(pointer,value)=>{if(typeof value==='string')values.set(pointer,value);else if(Array.isArray(value))value.forEach((run,index)=>{assert.ok(typeof run==='string'||run&&typeof run.text==='string');put(pointer+'/'+index+(typeof run==='string'?'':'/text'),typeof run==='string'?run:run.text);});};
-  document.slides.forEach((slide,index)=>{const base='/slides/'+index;put(base+'/title',slide.title);put(base+'/text',slide.text);slide.items?.forEach((item,i)=>{put(base+'/items/'+i,item);});slide.blocks?.forEach((block,i)=>{const at=base+'/blocks/'+i;if(block.type==='text')put(at+'/text',block.text);else if(block.type==='list')block.items.forEach((item,j)=>{put(at+'/items/'+j,item);});});});return values;
+  document.slides.forEach((slide,index)=>{const base='/slides/'+index;put(base+'/title',slide.title);put(base+'/text',slide.text);slide.list?.forEach((item,i)=>{put(base+'/list/'+i,item);});slide.blocks?.forEach((block,i)=>{const at=base+'/blocks/'+i;if(block.type==='text')put(at+'/text',block.text);else if(block.type==='list')block.list.forEach((item,j)=>{put(at+'/list/'+j,item);});});});return values;
 }
 export function validateB07Probe(plan,mapping,{archiveSha256,sourceSha256,document,shapes}){
   exact(plan,['schemaVersion','archiveSha256','targets']);assert.equal(plan.schemaVersion,1);hex(plan.archiveSha256);assert.equal(plan.archiveSha256,archiveSha256);

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { composeSlide, isLabelText, rowLabel } from '../dist/composition.js';
 import { layouts } from './support/template-samples.mjs';
 
-const column = (region, heading, items) => ({ region, composition: { mode: 'column' }, blocks: [{ text: [{ text: heading, bold: true }] }, { items }] });
+const column = (region, heading, items) => ({ region, composition: { mode: 'column' }, blocks: [{ text: [{ text: heading, bold: true }] }, { list: items }] });
 const buildOrBuy = {
   title: 'Should we build or buy the analytics layer?',
   blocks: [
@@ -26,7 +26,7 @@ const buildOrBuy = {
 // Two entries a column: since FR-14 (owner, 2026-12-19, surface q1/D3) a column group is one card holding its heading and its list, so a
 // third ruled row no longer fits the card at its size and the guard (rightly) keeps the stacked list there.
 const short = { title: 'Build or buy', blocks: [column('first', 'Why buy', [{ text: 'Live in 8 weeks', description: 'Faster start' }, { text: 'Predictable cost', description: 'Flat fee' }]), column('second', 'Why build', [{ text: 'Full control', description: 'Our roadmap' }, { text: 'No seat fees', description: 'Flat cost' }])] };
-const lists = (result) => result.items.filter((item) => item.field === 'items');
+const lists = (result) => result.items.filter((item) => item.field === 'list');
 const heads = (result) => result.items.filter((item) => /\.blocks\.0\.text$/.test(item.path));
 const outer = (item) => item.frameBox ?? item.box;
 
@@ -65,6 +65,6 @@ test('LH-171: where the guard refuses rows, both columns keep the stacked list t
 });
 
 test('LH-171: a lone list of short phrases keeps the stacked list (no sibling is ruled)', () => {
-  const result = composeSlide({ title: 'Why buy', blocks: [{ items: buildOrBuy.blocks[0].blocks[1].items }] }, {});
+  const result = composeSlide({ title: 'Why buy', blocks: [{ list: buildOrBuy.blocks[0].blocks[1].list }] }, {});
   assert.equal(lists(result)[0].text.rules, undefined);
 });

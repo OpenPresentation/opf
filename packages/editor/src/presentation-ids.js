@@ -32,7 +32,7 @@ export function payloadEntries(payload) {
   if (!isRecord(payload)) return [];
   const timeline = Array.isArray(payload.timeline) ? payload.timeline : isRecord(payload.timeline) && Array.isArray(payload.timeline.events) ? payload.timeline.events : [];
   const rows = isRecord(payload.table) && Array.isArray(payload.table.rows) ? payload.table.rows : [];
-  return [payload.items, payload.bullets, timeline, rows].flatMap((list) => (Array.isArray(list) ? list : [])).filter(isRecord);
+  return [payload.list, payload.bullets, timeline, rows].flatMap((list) => (Array.isArray(list) ? list : [])).filter(isRecord);
 }
 
 export function slideIds(slide) {

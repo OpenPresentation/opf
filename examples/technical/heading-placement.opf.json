@@ -27,7 +27,7 @@
         },
         "headingGap": 0.06
       },
-      "items": [
+      "list": [
         "Forty riders kept a one-week travel diary",
         "We rode along on twelve of their trips",
         "Station staff walked us through a normal shift",
@@ -43,7 +43,7 @@
           "text": "A missed connection costs a rider eleven minutes on average, more than the first wait of the day."
         },
         {
-          "items": [
+          "list": [
             "Transfers between lines",
             "Late evening service",
             "Stops without a live board"
@@ -113,7 +113,7 @@
       },
       "blocks": [
         {
-          "items": [
+          "list": [
             "Shorter waits at transfers",
             "Clearer stop information",
             "Fewer missed connections",
@@ -124,7 +124,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             "Pilot at four hubs",
             "Measure for eight weeks",
             "Compare with the diary weeks",
@@ -169,7 +169,7 @@
         "two-column": {
           "name": "Two columns",
           "summary": "Two independent columns of any content.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {

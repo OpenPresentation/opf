@@ -34,7 +34,7 @@ const colorOf = (run, entries, number = 1) => {
   return colorsInXml(fill, themeColorsOf(strFromU8(entries['ppt/theme/theme1.xml'])), map)[0];
 };
 const hex = value => value.replace(/^#/, '').toUpperCase();
-const slide = {id: 'intro', layout: 'title-slide', tag: 'Pitch Intro', title: 'New category, clear wedge', subtitle: 'Why now', items: ['Problem worth solving']};
+const slide = {id: 'intro', layout: 'title-slide', tag: 'Pitch Intro', title: 'New category, clear wedge', subtitle: 'Why now', list: ['Problem worth solving']};
 const wcag = value => {
   const channels = [0, 2, 4].map(offset => {
     const channel = parseInt(value.slice(offset, offset + 2), 16) / 255;

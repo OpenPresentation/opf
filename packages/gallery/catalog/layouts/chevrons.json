@@ -3,7 +3,7 @@
   "id": "chevrons",
   "name": "Chevrons",
   "summary": "Stages in order, as a row of chevrons.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

@@ -213,10 +213,10 @@ export function flatRegions(record) {
 }
 
 // The slide key that holds content of a kind a region accepts.
-const PAYLOAD_KEYS = { text: "text", list: "items", image: "image", video: "video", chart: "chart", table: "table", quote: "quote", code: "code", diagram: "diagram", metric: "metric", timeline: "timeline" };
+const PAYLOAD_KEYS = { text: "text", list: "list", image: "image", video: "video", chart: "chart", table: "table", quote: "quote", code: "code", diagram: "diagram", metric: "metric", timeline: "timeline" };
 
 /**
- * The slide keys a layout's regions call for, in region order: a region named like a slide key (`title`, `items`) calls for that key; any other region
+ * The slide keys a layout's regions call for, in region order: a region named like a slide key (`title`, `list`) calls for that key; any other region
  * that accepts one or two kinds of content (`media`: image, video) for the keys of those kinds. `keys` are the slide keys that exist.
  */
 export function layoutKeys(record, keys) {

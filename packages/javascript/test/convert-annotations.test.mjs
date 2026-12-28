@@ -8,7 +8,7 @@ for (const [name, annotation] of [['citation', {cite: 'source'}], ['footnote', {
   test(`${name} survives a run-capable list conversion with exact input bytes and references`, () => {
     const input = {text: [{text: 'Claim', ...annotation}]}, before = structuredClone(input);
     const result = convertContent(input, 'list', {presentation: {references}});
-    assert.deepEqual(result.payload.items, [[{text: 'Claim', ...annotation}]]);
+    assert.deepEqual(result.payload.list, [[{text: 'Claim', ...annotation}]]);
     assert.equal(result.lossless, true);
     assert.deepEqual(result.loss, []);
     assert.deepEqual(input, before);
@@ -39,7 +39,7 @@ test('malformed and unsupported annotations are not suppressed', () => {
 });
 test('ordinary bold controls retain their established rich/plain conversion semantics', () => {
   const input = {text: [{text: 'Claim', bold: true}]};
-  assert.deepEqual(convertContent(input, 'list').payload.items, [input.text]);
+  assert.deepEqual(convertContent(input, 'list').payload.list, [input.text]);
   assert.equal(convertContent(input, 'quote').lossless, false);
   assert.equal(convertContent({text: 'Plain claim'}, 'list').lossless, true);
 });

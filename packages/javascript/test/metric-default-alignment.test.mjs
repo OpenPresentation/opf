@@ -114,7 +114,7 @@ test('deck context retains alignment from referenced theme and layout records',(
 });
 
 test('ordinary prose, lists and tables retain their previous alignment and geometry',()=>{
-  const blocks=[{text:'Ordinary prose'},{items:['First','Second']},{table:{columns:['Text','Value'],rows:[['Apples',42]]}}];
+  const blocks=[{text:'Ordinary prose'},{list:['First','Second']},{table:{columns:['Text','Value'],rows:[['Apples',42]]}}];
   const slide={composition:{mode:'column'},blocks};
   const geometry=composeSlide(slide,{textMeasurement});
   const explicit=composeSlide({...slide,design:{align:'start'}},{textMeasurement});

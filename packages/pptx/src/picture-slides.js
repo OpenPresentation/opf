@@ -41,7 +41,7 @@ function listText(entries, lines, depth = 0) {
     if (Array.isArray(entry) || typeof entry === 'string') { lines.push(runsText(entry)); continue; }
     if (!isObject(entry)) continue;
     lines.push([runsText(entry.text), runsText(entry.description)].filter(Boolean).join(': '));
-    listText(entry.items ?? entry.bullets, lines, depth + 1);
+    listText(entry.list ?? entry.bullets, lines, depth + 1);
   }
 }
 
@@ -55,7 +55,7 @@ export function slideText(slide) {
   for (const field of ['tag', 'title', 'subtitle']) lines.push(runsText(slide[field]));
   for (const payload of payloads(slide)) {
     lines.push(runsText(payload.text));
-    listText(payload.items, lines);
+    listText(payload.list, lines);
     listText(payload.bullets, lines);
     const table = payload.table;
     if (isObject(table)) {

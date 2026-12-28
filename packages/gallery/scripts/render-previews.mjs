@@ -55,7 +55,7 @@ export const PREVIEW_INDEX_SCHEMA = "https://openpresentation.org/schema/opf-lay
 export async function previewCatalogs() {
   const { gallery, iconSets } = await readCatalog();
   const loaders = Object.fromEntries(Object.entries(iconSets).map(([id, record]) => {
-    const { $schema: _schema, id: _id, icons, tags: _tags, ...meta } = record;
+    const { $schema: _schema, id: _id, icons, keywords: _keywords, ...meta } = record;
     const set = { ...meta, names: Object.keys(icons), icons };
     return [id, async () => set];
   }));

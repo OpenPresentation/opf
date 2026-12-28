@@ -14,16 +14,18 @@ import {nativeFragmentPropertiesHash} from '../dist/native-text-fragments.js';
 
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
 const historicalBytes=readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-06.opf.json',import.meta.url));
-const historical=JSON.parse(historicalBytes),source=structuredClone(historical),authored=source.slides[0].items[0][0];
+// The pinned file keeps its bytes; OPF 0.39 names a list `list` and the 1, 2, 3 style `numbers`.
+const currentNames=text=>text.replaceAll('"items":','"list":').replaceAll('"arabic"','"numbers"'),historicalNames=text=>text.replaceAll('"list":','"items":').replaceAll('"numbers"','"arabic"');
+const historical=JSON.parse(historicalBytes),source=JSON.parse(currentNames(JSON.stringify(historical))),authored=source.slides[0].list[0][0];
 authored.language=authored.lang;delete authored.lang;
 const currentBytes=Buffer.from(JSON.stringify(source,null,2)+'\n'),sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const slidePath='ppt/slides/slide1.xml',prefix=authored.text.slice(0,7),phrase=authored.text.slice(7);
-const split={...source,slides:[{...source.slides[0],items:[[{text:prefix,language:'ar-SA'},{text:phrase,language:'ar-SA'}]]}]};
+const split={...source,slides:[{...source.slides[0],list:[[{text:prefix,language:'ar-SA'},{text:phrase,language:'ar-SA'}]]}]};
 const decode=text=>String(parser.parse('<t>'+text+'</t>').t??'');
 const attr=(xml,name)=>new RegExp('\\b'+name+'="([^"]*)"').exec(xml)?.[1];
 const readShapes=xml=>[...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape])=>({xml:shape,name:attr(/<p:cNvPr\b[^>]*>/.exec(shape)?.[0]??'','name'),runs:[...shape.matchAll(/<a:r>([\s\S]*?)<a:t>([^<]*)<\/a:t><\/a:r>/g)].map(([xml,properties,text])=>({xml,properties,text:decode(text)}))}));
 const nativeTags=(zip,name)=>Object.entries(zip).filter(([path])=>/^ppt\/tags\//.test(path)).flatMap(([,bytes])=>[...strFromU8(bytes).matchAll(/<p:tag\b([^>]*)\/>/g)].map(match=>({name:attr(match[1],'name'),val:attr(match[1],'val')}))).filter(tag=>tag.name===name).map(tag=>decodeTextTag(tag.val));
-const itemRuns=doc=>{const value=doc.slides[0].items[0];return (Array.isArray(value)?value:[value]).map(run=>typeof run==='string'?{text:run}:run);};
+const itemRuns=doc=>{const value=doc.slides[0].list[0];return (Array.isArray(value)?value:[value]).map(run=>typeof run==='string'?{text:run}:run);};
 const textOf=doc=>itemRuns(doc).map(run=>run.text).join('');
 
 let prepared;
@@ -43,8 +45,8 @@ async function prepare(){
 
 test('one measured authored mixed run and two identical-style authored runs retain exact source boundaries',async()=>{
  assert.equal(historicalBytes.length,269);assert.equal(sha256(historicalBytes),'c91b4632baf1f35fbe3e5e9c28ecb4e22588ed6d52c3d35b92d0b6abe5ff6923');
- assert.equal(currentBytes.length,273);assert.equal(sha256(currentBytes),'1077885b435004706270c8251a8b2d37c6b3d3e3350003625e8cffd0f991f03f');
- const inverse=structuredClone(source);inverse.slides[0].items[0][0].lang=inverse.slides[0].items[0][0].language;delete inverse.slides[0].items[0][0].language;assert.deepEqual(inverse,historical);assert.deepEqual(Buffer.from(JSON.stringify(inverse,null,2)+'\n'),historicalBytes);
+ assert.equal(currentBytes.length,273);assert.equal(sha256(currentBytes),'9ea3cc11cf27f51defd0a323b10e638cce946c8126c6e73c04ba4e156456f96f');
+ const inverse=structuredClone(source);inverse.slides[0].list[0][0].lang=inverse.slides[0].list[0][0].language;delete inverse.slides[0].list[0][0].language;assert.deepEqual(Buffer.from(historicalNames(JSON.stringify(inverse,null,2))+'\n'),historicalBytes);
  assert.equal(prefix.length,7);assert.equal(phrase.length,9);assert.equal(authored.text.charCodeAt(14),0x20);assert.equal(authored.text.charCodeAt(15),0x31);assert.equal(source.slides[0].title.length,12);
  const result=await actual(),body=readShapes(result.xml).filter(shape=>shape.name.startsWith('OPF list '));
  assert.equal(body.length,1,'The original list carrier retains paragraph and numbering ownership');
@@ -71,7 +73,7 @@ test('one measured authored mixed run and two identical-style authored runs reta
  for(const frame of [word,digit]){assert.equal(frame[1],carrier[1]);assert.equal(frame[3],carrier[3]);assert(frame[0]>=carrier[0]&&frame[0]+frame[2]<=carrier[0]+carrier[2]);}
  const restored=await fromPptx(result.bytes);
  assert.deepEqual(restored,source,'One authored TextRun remains one exact TextRun; do not replace this with character-only equality');
- assert.equal(restored.slides[0].items[0].length,1);
+ assert.equal(restored.slides[0].list[0].length,1);
  assert.equal(textOf(restored).length,(prefix+phrase).length);
  assert.equal(nativeTags(result.other,'OPF_NATIVE_FRAGMENTS_V1').length,3);
  assert.equal(readShapes(result.contrastXml).length,4);

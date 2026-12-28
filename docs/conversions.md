@@ -13,7 +13,7 @@ Every conversion follows one contract:
 ```js
 import { contentConversionTargets, convertContent } from "@openpresentation/opf/convert";
 
-const block = { items: ["Plan", { text: "Ship", description: "By June" }] };
+const block = { list: ["Plan", { text: "Ship", description: "By June" }] };
 contentConversionTargets(block);
 // [{ kind: "text", lossless: false, loss: ["list item descriptions (kept as indented lines)"], ... },
 //  { kind: "timeline", ... }, { kind: "table", lossless: true, loss: [] }]
@@ -57,7 +57,7 @@ Images, videos and any other group have no content conversion.
 | Function | What it does | Lossless? |
 | --- | --- | --- |
 | `demoteListItems`, `promoteListItems`, `shiftListLevels` | Nest an item one level deeper (Tab) or one level up (Shift+Tab). A level is at most one more than the item above and never below 0; the first item cannot nest. Items under it move with it unless `withChildren: false`. Level 0 collapses back to the plain form | yes; `changed: false` and a `reason` when nothing can move |
-| `convertListForm` | `items` to `bullets` and back | `list item descriptions` when going to bullets |
+| `convertListForm` | `list` to `bullets` and back | `list item descriptions` when going to bullets |
 | `wrapBlocks` | Put the selected blocks of a slide or group into a new group, optionally with a composition | yes |
 | `unwrapGroup` | Replace a group in a `blocks` list by its blocks | `group arrangement (composition)`, `group id`, `group extensions` |
 | `blocksToRegions`, `regionsToBlocks`, `moveRegion` | Move blocks into named regions (one block each, no overlap), turn regions back into blocks in reading order, move or swap a region | `region placement` going to blocks |

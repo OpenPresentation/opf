@@ -4,7 +4,7 @@
 //
 //   AUTO-25  `opf convert deck deck.svg` is standalone: a ja-JP (zh-CN) deck embeds Noto Sans JP (SC) 400 and 700, `--text system`
 //            embeds no font bytes, and a Latin-only deck embeds no CJK face.
-//   AUTO-26  `opf convert deck deck.pptx` never fetches an image URL: the placeholder is written with an `unresolved-asset` warning
+//   AUTO-26  `opf convert deck deck.pptx` writes no picture it could not read: the placeholder is written with an `unresolved-asset` warning
 //            finding at the slide path (image blocks, and the quote photo of opf-pptx#210), `--fail-on warning` exits 1 and writes
 //            no file, and an embedded or local PNG exports a native picture even under `--fail-on warning`.
 //   No fetches  every command runs with a preload that records and refuses any network connection or fetch, and a local HTTP server
@@ -216,7 +216,8 @@ try {
   assert.deepEqual(unresolved(warned).map(item => item.path).sort(), ['/slides/0/image', '/slides/1/image', '/slides/2/quote/photo']);
   for (const item of unresolved(warned)) {
     assert.equal(item.severity, 'warning'); assert.equal(item.category, 'pptx'); assert.equal(item.scope, 'document');
-    assert.match(item.message, /never fetched/i);
+    // The addresses are this machine's: a CLI that downloads pictures (opf#1865) refuses them, and an older one downloads none.
+    assert.match(item.message, /not on the public internet|only https addresses are read|never fetched/i);
   }
   assert.equal(warned.counts.warning, 3);
   for (const slide of [1, 2, 3]) {

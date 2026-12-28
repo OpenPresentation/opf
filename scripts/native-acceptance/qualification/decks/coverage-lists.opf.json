@@ -22,7 +22,7 @@
       "id": "items-forms",
       "type": "list",
       "title": "Three ways to write a list item",
-      "items": [
+      "list": [
         "A plain string for a short point",
         [
           "Runs for ",
@@ -58,7 +58,7 @@
     {
       "id": "items-levels-icons",
       "title": "Icons from a set, the deck and a file",
-      "items": [
+      "list": [
         {
           "text": "Customers renew in every region",
           "icon": "lucide:users"
@@ -80,7 +80,7 @@
     {
       "id": "items-nested",
       "title": "Three levels of nesting",
-      "items": [
+      "list": [
         {
           "text": "Customers",
           "level": 0
@@ -140,7 +140,7 @@
         "style": "roman-upper",
         "suffix": "period"
       },
-      "items": [
+      "list": [
         "Agree the scope",
         "Staff the team",
         "Ship the pilot"
@@ -154,7 +154,7 @@
         "start": 3,
         "suffix": "paren-both"
       },
-      "items": [
+      "list": [
         "Collect the proposals",
         "Draft the shortlist",
         "Ask finance for a range"
@@ -164,14 +164,14 @@
       "id": "numbering-levels",
       "title": "A numbering style per level",
       "numbering": [
-        "arabic",
+        "numbers",
         {
           "style": "alpha-upper",
           "suffix": "paren"
         },
         "roman-lower"
       ],
-      "items": [
+      "list": [
         {
           "text": "Discovery",
           "level": 0
@@ -213,7 +213,7 @@
         {
           "type": "list",
           "numbering": "alpha-upper",
-          "items": [
+          "list": [
             "Pack the lab",
             "Move the servers",
             "Test the network"
@@ -227,7 +227,7 @@
       "blocks": [
         {
           "columns": "auto",
-          "items": [
+          "list": [
             "Austin",
             "Berlin",
             "Cairo",
@@ -267,7 +267,7 @@
       "design": {
         "list": { "bullet": "image", "style": "rows" }
       },
-      "items": [
+      "list": [
         {
           "text": "Faster onboarding",
           "icon": "lucide:rocket"
@@ -288,7 +288,7 @@
       "design": {
         "list": { "bullet": "none", "style": "stack" }
       },
-      "items": [
+      "list": [
         "Every request gets an owner",
         "Every owner gets a deadline",
         "Every deadline gets a review"
@@ -327,7 +327,7 @@
         "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
         "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
       },
-      "items": [
+      "list": [
         {
           "text": "Renewals are up in every region",
           "icon": "lucide:users"
@@ -358,7 +358,7 @@
           "icon": {
             "chip": "none"
           },
-          "items": [
+          "list": [
             {
               "text": "Every release ships behind a flag",
               "icon": "lucide:flag"
@@ -401,7 +401,7 @@
         "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
         "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
       },
-      "items": [
+      "list": [
         "Close the quarter by Friday",
         {
           "text": "Reconcile the two ledgers",
@@ -414,7 +414,7 @@
       "id": "list-numbering-levels",
       "title": "Numbered steps on badges over bulleted details",
       "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
-      "items": [
+      "list": [
         "Collect the requirements",
         {
           "text": "Interview three teams",
@@ -429,7 +429,7 @@
       ],
       "numbering": [
         {
-          "style": "arabic",
+          "style": "numbers",
           "suffix": "none",
           "chip": {
             "shape": "roundRect",
@@ -460,7 +460,7 @@
       "tag": "Route",
       "title": "A slide mark on its own chip",
       "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
-      "items": [
+      "list": [
         "Leave the harbor at first light",
         "Anchor in the north bay by noon",
         "Return before the wind turns"
@@ -480,7 +480,7 @@
           "size": 40
         }
       },
-      "items": [
+      "list": [
         {
           "text": "Renewals are up in every region",
           "icon": "lucide:users"
@@ -497,8 +497,8 @@
       "blocks": [
         {
           "type": "list",
-          "numbering": "arabic",
-          "items": [
+          "numbering": "numbers",
+          "list": [
             {
               "text": "Before the move",
               "bullet": "none"

@@ -7,14 +7,14 @@ import {XMLParser} from 'fast-xml-parser';
 import {toPptx, fromPptx, resolvePresentation} from './helpers/default-catalog.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
-const step = (text, description, start) => ({items: [{text, description, start}], numbering: 'arabic'});
+const step = (text, description, start) => ({list: [{text, description, start}], numbering: 'numbers'});
 const deck = {
   design: {background: 'light1'},
   slides: [
     {layout: 'process', title: 'Three steps from evidence to decision', blocks: [step('Establish a baseline', 'Measure the current rate.', 1), step('Run the pilot', 'Test with two teams.', 2), step('Decide what to scale', 'Agree the next step.', 3)]},
-    {layout: 'agenda', title: 'Today’s agenda', blocks: [{numbering: 'arabic', items: ['Where we are today', 'What the pilot showed', 'The decision we need']}]},
-    {layout: 'process', title: 'How support works', blocks: [{items: ['Queue the request', 'Route it to a team', 'Resolve and follow up']}]},
-    {layout: 'agenda', design: {title: { position: 'start' }}, title: 'What we will cover', blocks: [{items: ['Customer feedback themes', 'Support performance', 'Product reliability']}]},
+    {layout: 'agenda', title: 'Today’s agenda', blocks: [{numbering: 'numbers', list: ['Where we are today', 'What the pilot showed', 'The decision we need']}]},
+    {layout: 'process', title: 'How support works', blocks: [{list: ['Queue the request', 'Route it to a team', 'Resolve and follow up']}]},
+    {layout: 'agenda', design: {title: { position: 'start' }}, title: 'What we will cover', blocks: [{list: ['Customer feedback themes', 'Support performance', 'Product reliability']}]},
   ],
 };
 const before = structuredClone(deck);
@@ -61,11 +61,11 @@ const diagnostics = [], imported = await fromPptx(bytes, {onDiagnostic: diagnost
 assert.ok(!JSON.stringify(imported).includes('OPF steps'), 'no sequence shape imports as content');
 const blocks = imported.slides.map(slide => slide.blocks.map(({region: _region, ...block}) => block));
 assert.equal(blocks[0].length, 3);
-assert.deepEqual(blocks[0].map(block => block.items[0].text), ['Establish a baseline', 'Run the pilot', 'Decide what to scale']);
+assert.deepEqual(blocks[0].map(block => block.list[0].text), ['Establish a baseline', 'Run the pilot', 'Decide what to scale']);
 assert.ok(blocks[0].every(block => block.numbering !== undefined), 'each step keeps its numbering');
-assert.deepEqual(blocks[1], [{items: ['Where we are today', 'What the pilot showed', 'The decision we need'], numbering: 'arabic'}]);
-assert.deepEqual(blocks[2], [{items: ['Queue the request', 'Route it to a team', 'Resolve and follow up']}], 'an unnumbered list of steps imports as its list, with no numbering it never had');
+assert.deepEqual(blocks[1], [{list: ['Where we are today', 'What the pilot showed', 'The decision we need'], numbering: 'numbers'}]);
+assert.deepEqual(blocks[2], [{list: ['Queue the request', 'Route it to a team', 'Resolve and follow up']}], 'an unnumbered list of steps imports as its list, with no numbering it never had');
 // An agenda's badges number an unnumbered list as drawing only: it imports as written, one list without numbering.
-assert.deepEqual(blocks[3], [{items: ['Customer feedback themes', 'Support performance', 'Product reliability']}]);
+assert.deepEqual(blocks[3], [{list: ['Customer feedback themes', 'Support performance', 'Product reliability']}]);
 assert.deepEqual(deck, before, 'export leaves the deck unchanged');
 console.log('LH-07 step badges: native badges and connectors export and import');

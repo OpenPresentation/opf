@@ -127,7 +127,7 @@ console.log('ok (stable, no collision)');
 for (const kind of ['block', 'overlay', 'item']) {
   const id = 'slide-2';
   const source = {name: 'Mixed deck', slides: [
-    {title: 'From', blocks: kind === 'item' ? [{items: [{id, text: 'Keep this item'}]}] : [{...(kind === 'block' ? {id} : {}), text: 'Keep this block'}],
+    {title: 'From', blocks: kind === 'item' ? [{list: [{id, text: 'Keep this item'}]}] : [{...(kind === 'block' ? {id} : {}), text: 'Keep this block'}],
       shapes: [{id: kind === 'overlay' ? id : 'button', shape: 'roundRect', x: .2, y: .2, width: .2, height: .2, link: 'slide:target'}]},
     {id: 'target', title: 'To', text: 'The destination'},
   ]};
@@ -137,6 +137,6 @@ for (const kind of ['block', 'overlay', 'item']) {
   const result = await fromPptx(zipSync(mixed));
   assert.equal(result.slides[1].id, 'slide-2-2', kind);
   assert.equal(result.slides[0].shapes[0].link, 'slide:slide-2-2', kind);
-  const restored = kind === 'overlay' ? result.slides[0].shapes[0] : kind === 'block' ? result.slides[0].blocks[0] : result.slides[0].blocks[0].items[0];
+  const restored = kind === 'overlay' ? result.slides[0].shapes[0] : kind === 'block' ? result.slides[0].blocks[0] : result.slides[0].blocks[0].list[0];
   assert.equal(restored.id, id, kind);
 }

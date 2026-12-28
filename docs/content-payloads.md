@@ -12,7 +12,7 @@ The optional payload `type` can make intent explicit, but OPF should usually inf
 | --- | --- | --- |
 | `text` | `text` | Plain string or `TextRun[]`. |
 | `bullets` | `text` | Prose bullets: plain talking points, usually `string[]`. |
-| `items` | `list` | Structured list: entries that share a shape or carry a `description`; `string[]` or `ListItem[]`. See [items versus bullets](#items-versus-bullets). |
+| `list` | `list` | Structured list: entries that share a shape or carry a `description`; `string[]` or `ListItem[]`. See [list versus bullets](#list-versus-bullets). |
 | `image` | `image` | Asset string shorthand (see [Pictures](pictures.md) for what it accepts; embedded data goes in `assets`) or an image object with `src`, optional metadata and `callouts` (plain text panels over the picture). |
 | `video` | `video` | A recorded clip: an asset string or an object with `src`, `preview`, `captions`, `play`, `trim`, `speed`, `loop` and `muted`. See [Video](#video-references). |
 | `views` | `views` | Two or more labelled pictures, clips or diagrams that share one frame; the viewer switches between them. See [Views](#views). |
@@ -107,22 +107,22 @@ An embed takes a `caption` like an image or a video, and sits in a layout region
 
 **Choosing one.** Use `embed` for a page people will use during the talk and a picture of it everywhere else; a `video` for a recording (it plays a file, never a page); a link in a text run for a page you only point to. Put the address in `src` and keep secrets out of it: `opf/embed-credentials` warns when it carries a user name and password or a query parameter named like a secret (`key`, `token`, `secret`, `password`, `sig`, `signature`, `auth`), because anyone with the deck can read it.
 
-## Items versus bullets
+## List versus bullets
 
 Both fields draw the same bulleted (or numbered) list: one marker, the same nesting `level`, rich-text entries and `numbering`, fitted by the same list engine. Nothing about the drawing differs. They differ in the kind they infer and in what an entry may carry:
 
-| | `bullets` | `items` |
+| | `bullets` | `list` |
 | --- | --- | --- |
 | Inferred kind | `text` | `list` |
 | Entry | string, `TextRun[]` or `{ text, level, start }` | string, `TextRun[]` or `{ text, description, level, start, icon, assistant, overlap }` (`assistant`: an org chart's assistant; `overlap`: the label of a Venn's common overlap; see [Trees and set overlap](smartart.md#trees-and-set-overlap-sh-21)) |
 | `description` | not allowed (a schema error) | supporting detail drawn under the entry |
 | Beside `text` in one block or region | allowed | an error (`list` and `text` are different kinds) |
 
-**The rule.** Use `bullets` for plain talking points: short lines that each stand alone. Use `items` when the entries share a shape (features, steps, options, risks) or any entry needs a `description`; never fold a heading and its detail into one string with a separator, that is what `description` is for. When in doubt, use `items`, because it can grow a `description` later without changing the payload kind. The editor helper `convertListForm` switches a payload between the two; going to `bullets` drops the descriptions.
+**The rule.** Use `bullets` for plain talking points: short lines that each stand alone. Use `list` when the entries share a shape (features, steps, options, risks) or any entry needs a `description`; never fold a heading and its detail into one string with a separator, that is what `description` is for. When in doubt, use `list`, because it can grow a `description` later without changing the payload kind. The editor helper `convertListForm` switches a payload between the two; going to `bullets` drops the descriptions.
 
 **How entries draw.** A nested entry steps in by one marker width. The bullets alternate `•` and an en dash `–` by level (`•` at level 0, `–` at 1, `•` at 2), as PowerPoint's default levels do: glyphs every bundled face has (`◦` and `▪` are missing from most of them, Roboto among them, and drew as a missing-glyph box). A description draws under its entry at 0.82 of the list size in the secondary text color. A list of exactly one entry that has a description, with no `numbering`, draws as a heading over its text: the entry bold at 1.25 times the list size with no bullet and no indent, the description at the list size. The preview and the PowerPoint export draw the same.
 
-Do not give one payload both. In a block, `items` next to `bullets` is the error "content payload mixes fields from incompatible content types". At slide root it validates, as the shorthand for two blocks, and composes as two lists side by side; write two blocks on purpose if you want that. `numbering` applies to every list in the payload.
+Do not give one payload both. In a block, `list` next to `bullets` is the error "content payload mixes fields from incompatible content types". At slide root it validates, as the shorthand for two blocks, and composes as two lists side by side; write two blocks on purpose if you want that. `numbering` applies to every list in the payload.
 
 A layout's placeholder kind (`list` or `text`) is what layout pickers match on (`layoutContent`), but composition does not refuse the other field and draws both the same way: the choice states what the content is, it is not a switch for the look.
 
@@ -148,7 +148,7 @@ Every content color field — `TextRun.color`, styled table cell `style.fill` an
   "slides": [
     {
       "title": "What Could Go Wrong",
-      "items": [
+      "list": [
         ["Two regions at ", { "text": "85% utilization", "color": "var:risk", "bold": true }],
         ["Mitigations ship in ", { "text": "November", "color": "accent2" }]
       ]
@@ -161,10 +161,10 @@ Prefer names and variables over literal hex: re-theming the deck updates every n
 
 ## Numbered lists
 
-`numbering` on an `items` or `bullets` payload draws numbers instead of bullets: a style name (`arabic`, `roman-upper`, `roman-lower`, `alpha-upper`, `alpha-lower`), a `{ style, start, suffix }` object, or an array with one entry per list level. PowerPoint export writes native auto-numbers and the preview draws the same numbers. See [numbered lists](numbered-lists.md).
+`numbering` on a `list` or `bullets` payload draws numbers instead of bullets: a style name (`numbers`, `roman-upper`, `roman-lower`, `alpha-upper`, `alpha-lower`), a `{ style, start, suffix }` object, or an array with one entry per list level. PowerPoint export writes native auto-numbers and the preview draws the same numbers. See [numbered lists](numbered-lists.md).
 
 ```json
-{ "items": ["Define", "Build", "Ship"], "numbering": { "style": "roman-lower", "suffix": "paren" } }
+{ "list": ["Define", "Build", "Ship"], "numbering": { "style": "roman-lower", "suffix": "paren" } }
 ```
 
 ## Blocks
@@ -232,7 +232,7 @@ At slide root only, multiple content payload kinds are accepted as shorthand for
 {
   "title": "Habitat & Territory",
   "text": "Jaguars are strongly associated with presence of water and dense cover.",
-  "items": [
+  "list": [
     "Primary habitats include dense rainforests, swamps, and seasonally flooded wetlands.",
     "Solitary animals that establish and defend large territories."
   ]

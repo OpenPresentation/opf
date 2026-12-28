@@ -16,7 +16,7 @@ Terms: a **flat key** holds one plain value. An **object** holds sub-keys. A **p
 
 1.5 A part of a part nests: `design.tag.chip`, `numbering.chip`, `icon.chip`.
 
-1.6 Content is never given settings. `text`, `title` and `items` hold content; their settings are keys beside them, with the names a run uses.
+1.6 Content is never given settings. `text`, `title` and `list` hold content; their settings are keys beside them, with the names a run uses.
 
 1.7 A second value of the same kind in one object is named by its role: `color` and `mutedColor`, `gap` and `headingGap`. This is not a prefix in the sense of 1.3.
 
@@ -67,6 +67,8 @@ One word has one meaning in every schema. A new key takes the existing word; a n
 | `highlight` | The data that carries the message | an object that names it (`series`, `nodes`, `rows`, `lines`) |
 | `shape` | A PowerPoint preset shape name | |
 | `opacity` | 0 (clear) to 1 (solid) | |
+| `keywords` | Search words, never drawn | a list of texts |
+| `role` | What a person, an organization, a column or a region is there for | a text, or a closed list |
 
 3.1 Sides are logical: `top`, `bottom`, `start`, `end`. `start` is the side a line of text starts on.
 

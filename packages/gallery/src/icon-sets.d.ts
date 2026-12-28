@@ -5,14 +5,14 @@
 //   const catalogs = [gallery, galleryIconSets()];                            // Node, Bun, Deno: the installed files
 //   const catalogs = [gallery, galleryIconSets(fetchIcons("/opf-icons/"))];   // a browser page: the files a host serves
 //
-// The icon data is plain static files under the package's dist/icons/ (`<set>.json`, `<set>/<name>.json`, `<set>.icons.json`,
-// `<set>.tags.json`, exported as `@openpresentation/gallery/icons/*`), read one icon at a time, so a host pays for the icons its decks
-// draw and a bundle carries none of the data.
+// The icon data is plain static files under the package's dist/icons/ (`<set>.json`, `<set>/part-<n>.json`, `<set>.icons.json`,
+// `<set>.keywords.json`, exported as `@openpresentation/gallery/icons/*`), read a few icons at a time, so a host pays for little more than the
+// icons its decks draw and a bundle carries none of the data.
 
 /** One icon: its path data (drawn as the set's style), or the parts the set strokes and fills. */
 export type GalleryIcon = string | { readonly stroke?: string; readonly fill?: string };
 
-/** The index of a set (`<set>.json`): the https://openpresentation.org/schema/opf-icon-set/v1 record without `$schema`, `id`, `icons` and `tags`, with every icon name in `names`. */
+/** The index of a set (`<set>.json`): the https://openpresentation.org/schema/opf-icon-set/v1 record without `$schema`, `id`, `icons` and `keywords`, with every icon name in `names`. */
 export interface GalleryIconSetIndex {
   readonly name: string;
   readonly summary?: string;
@@ -43,13 +43,13 @@ export interface GalleryIconSet extends GalleryIconSetIndex {
   /** Why an icon asked for could not be read, by name (a 404, a web page served in its place); core reports it as `opf/icon-unknown`. */
   readonly errors?: Readonly<Record<string, string>>;
   /** The search keywords of every icon, when asked for. */
-  readonly tags?: Readonly<Record<string, readonly string[]>>;
+  readonly keywords?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** What a set's loader is asked for: the icons a deck draws, and the keywords a search reads. */
 export interface GalleryIconRequest {
   readonly icons?: readonly string[];
-  readonly tags?: boolean;
+  readonly keywords?: boolean;
 }
 
 /** The icon sets as a registered catalog: core's `Catalog` with `source` and `iconSets` only. */
@@ -58,7 +58,7 @@ export interface GalleryIconSets {
   readonly iconSets: Readonly<Record<string, (request?: GalleryIconRequest) => Promise<GalleryIconSet>>>;
 }
 
-/** Reads one file of dist/icons/ by its path there (`lucide.json`, `lucide/truck.json`, `lucide.icons.json`, `lucide.tags.json`): its parsed JSON value. */
+/** Reads one file of dist/icons/ by its path there (`lucide.json`, `lucide/part-0.json`, `lucide.icons.json`, `lucide.keywords.json`): its parsed JSON value. */
 export type GalleryIconLoad = (file: string) => Promise<unknown>;
 
 /** Whole sets a server imported into its bundle (`@openpresentation/gallery/icons/<set>.icons.json`), by set id. */

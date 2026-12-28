@@ -50,7 +50,7 @@ const yamlContexts = [
   ['key of a slide item after the dash', 'slides:\n  - ¦', { mode: 'key', path: ['slides', 0], existing: [], text: '', itemStart: true }],
   ['key of a slide item further down', 'slides:\n  - title: a\n    it¦', { mode: 'key', path: ['slides', 0], existing: ['title'], text: 'it' }],
   ['key of the second item', 'slides:\n  - title: a\n  - ¦', { mode: 'key', path: ['slides', 1], existing: [], text: '', itemStart: true }],
-  ['siblings below the caret count', 'slides:\n  - title: a\n    ¦\n    items: []', { mode: 'key', path: ['slides', 0], existing: ['title', 'items'], text: '' }],
+  ['siblings below the caret count', 'slides:\n  - title: a\n    ¦\n    list: []', { mode: 'key', path: ['slides', 0], existing: ['title', 'list'], text: '' }],
   ['value of a key', 'design:\n  align: ¦', { mode: 'value', path: ['design', 'align'], key: 'align', text: '' }],
   ['value, partly typed', 'design:\n  align: ce¦', { mode: 'value', path: ['design', 'align'], key: 'align', text: 'ce' }],
   ['value of a key in a slide', 'slides:\n  - layout: pi¦', { mode: 'value', path: ['slides', 0, 'layout'], key: 'layout', text: 'pi' }],
@@ -60,7 +60,7 @@ const yamlContexts = [
   ['second flow list item', 'audience: [board, cu¦]', { mode: 'item', path: ['audience', 1], text: 'cu', flow: true }],
   ['flow mapping key', 'design: {theme: x, co¦}', { mode: 'key', path: ['design'], existing: ['theme'], text: 'co', flow: true }],
   ['flow mapping value', 'design: {theme: mi¦}', { mode: 'value', path: ['design', 'theme'], key: 'theme', text: 'mi', flow: true }],
-  ['a list in a list', 'slides:\n  - title: x\n    items:\n      - ¦', { mode: 'key', path: ['slides', 0, 'items', 0], text: '', itemStart: true }],
+  ['a list in a list', 'slides:\n  - title: x\n    list:\n      - ¦', { mode: 'key', path: ['slides', 0, 'list', 0], text: '', itemStart: true }],
   ['the key being edited is not one of the others', 'na¦me: x\nslides: []', { mode: 'key', path: [], existing: ['slides'], text: 'name' }],
   ['a quoted key', '"de¦"', { mode: 'key', path: [], text: 'de', quoted: true }],
   ['a list at the key column', 'a:\n- x\nb: ¦', { mode: 'value', path: ['b'], key: 'b', text: '' }],
@@ -116,7 +116,7 @@ assert.deepEqual(labels('yaml', 'design:\n  align: ¦').slice(0, 3).sort(), ['ce
 assert.ok(labels('yaml', 'slides:\n  - layout: ¦').includes('pillars'));
 assert.deepEqual(labels('yaml', 'slides:\n  - hidden: ¦').sort(), ['false', 'true']);
 assert.equal(labels('yaml', 'slides:\n  - title: ¦'), null, 'free text');
-assert.equal(labels('yaml', 'slides:\n  - title: a\n    items:\n      - ¦'), null, 'a list of lines of text');
+assert.equal(labels('yaml', 'slides:\n  - title: a\n    list:\n      - ¦'), null, 'a list of lines of text');
 assert.ok(labels('yaml', 'audience:\n  - ¦').includes('board'), 'a list of ids');
 assert.equal(labels('yaml', 'duration: ¦'), null, 'a number');
 assert.ok(labels('yaml', '¦')[0] === 'deck', 'a blank document starts with the deck snippet');
@@ -139,8 +139,8 @@ assert.deepEqual(yamlPlan('slides:\n  - hid¦', key('hidden')), { template: 'hid
 assert.deepEqual(yamlPlan('sl¦', key('slides')), { template: 'slides:\n  - ${0}', fields: 1, chain: false });
 assert.deepEqual(yamlPlan('de¦', key('design')), { template: 'design:\n  ${0}', fields: 1, chain: false });
 assert.deepEqual(yamlPlan('org¦', key('organization')), { template: 'organization:\n  id: ${1}\n  name: ${2}${0}', fields: 3, chain: false }, 'required members, one per line');
-assert.equal(yamlPlan('slides:\n  - title: a\n    it¦', key('items')).template, 'items:\n  - ${0}', 'under a key that follows a dash the lines use the key column as base');
-assert.equal(yamlPlan('slides:\n  - ite¦', key('items')).template, 'items:\n    - ${0}', 'right after a dash the new lines go two columns further in');
+assert.equal(yamlPlan('slides:\n  - title: a\n    it¦', key('list')).template, 'list:\n  - ${0}', 'under a key that follows a dash the lines use the key column as base');
+assert.equal(yamlPlan('slides:\n  - ite¦', key('list')).template, 'list:\n    - ${0}', 'right after a dash the new lines go two columns further in');
 assert.equal(yamlPlan('na¦me: x', key('name')).template, 'name', 'the whole word is replaced and the colon that follows is kept');
 assert.equal(yamlPlan('na¦: x', key('name')).template, 'name', 'an existing colon is kept');
 assert.equal(yamlPlan('design: {the¦}', key('theme')).template, 'theme: ', 'a flow mapping writes the key only');
@@ -171,7 +171,7 @@ for (const snippet of SNIPPETS.filter((entry) => entry.where === 'slide')) {
   assert.deepEqual(slide, expected, `${snippet.prefix}: the Markdown reads back as the fragment`);
 }
 assert.equal(renderYaml(SNIPPETS.find((entry) => entry.prefix === 'deck').fragment).text, 'name: ${1:Deck name}\nslides:\n  - title: ${2:Title}${0}');
-assert.equal(renderYaml(SNIPPETS.find((entry) => entry.prefix === 'slide').fragment, { dash: 2 }).text, 'title: ${1:Slide title}\n  items:\n    - ${2:First point}${0}', 'continuation lines are indented past the dash');
+assert.equal(renderYaml(SNIPPETS.find((entry) => entry.prefix === 'slide').fragment, { dash: 2 }).text, 'title: ${1:Slide title}\n  list:\n    - ${2:First point}${0}', 'continuation lines are indented past the dash');
 assert.equal(renderMarkdown(SNIPPETS.find((entry) => entry.prefix === 'slide').fragment, { separator: true }).text, '---\n\n# ${1:Slide title}\n\n- ${2:First point}${0}');
 assert.equal(renderYaml(SNIPPETS.find((entry) => entry.prefix === 'dataset').fragment, { dash: 0, name: SNIPPETS.find((entry) => entry.prefix === 'dataset').name }).text.split('\n')[0], '${1:sales}:');
 assert.ok(renderYaml({ metric: { value: SNIPPETS.find((entry) => entry.prefix === 'slide-metric').fragment.metric.value } }).text.includes('"${1:42}"'), 'a number-looking placeholder is quoted');
@@ -257,7 +257,7 @@ assert.deepEqual(tokenFor('md', 'sli', 3), { quoted: false, closed: false, start
 
 // ---- Enter in YAML -------------------------------------------------------------------------------------------------------------------------------
 const enter = [
-  ['slides:', 2], ['name: x', 0], ['  - title: a', 4], ['  - items:', 6], ['  - notes: |', 6], ['a: |', 2], ['  - ', 'leave'], ['    ', 4],
+  ['slides:', 2], ['name: x', 0], ['  - title: a', 4], ['  - list:', 6], ['  - notes: |', 6], ['a: |', 2], ['  - ', 'leave'], ['    ', 4],
   ['key: [a,', 2], ['key: [a]', 0], ['  - title: a # note', 4],
 ];
 for (const [line, want] of enter) assert.equal(yamlNewlineIndent(line), want, `Enter after ${JSON.stringify(line)}`);
@@ -307,7 +307,7 @@ const textFinding = (format, text, index = 0) => {
   const deck = format === 'yaml' ? parseYaml(text) : fromMarkdown(text, { validate: false }).presentation;
   return normalizeFinding(validate(deck, { catalogs }).findings.filter((entry) => entry.ruleId === 'opf/schema' || entry.ruleId === 'opf/unresolved-reference')[index]);
 };
-const keysOf = (format, text) => (segments) => { void format; void text; return segments.length === 0 ? ['slides', 'name', 'design'] : segments.at(-1) === 'design' ? ['theme', 'colorScheme', 'fontScheme', 'align'] : ['title', 'items', 'layout']; };
+const keysOf = (format, text) => (segments) => { void format; void text; return segments.length === 0 ? ['slides', 'name', 'design'] : segments.at(-1) === 'design' ? ['theme', 'colorScheme', 'fontScheme', 'align'] : ['title', 'list', 'layout']; };
 const textFixed = (format, text, title, index = 0) => {
   const found = textFinding(format, text, index);
   const deck = format === 'yaml' ? parseYaml(text) : fromMarkdown(text, { validate: false }).presentation;

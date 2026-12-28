@@ -54,7 +54,7 @@ export const CAPTIONABLE_FIELDS: readonly string[] = Object.freeze(['image', 'ch
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const round = (value: number) => Math.round(value * 1e6) / 1e6 || value;
-const TEXT_FIELDS = ['text', 'items', 'bullets'] as const;
+const TEXT_FIELDS = ['text', 'list', 'bullets'] as const;
 /** Heading fields in reading order (the order composeSlide stacks them); each may be a string or TextRun[]. */
 const HEADING_FIELDS = ['tag', 'title', 'subtitle'] as const;
 
@@ -403,5 +403,5 @@ export function referencesSlide(presentation: unknown, options: ReferencesSlideO
     if (note.link !== undefined) runs.push(' ', { text: note.link, link: note.link });
     return runs;
   });
-  return { title, items };
+  return { title, list: items };
 }

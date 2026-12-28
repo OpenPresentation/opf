@@ -35,7 +35,7 @@ const deck = {
   slides: [
     { id: 'a', title: 'Revenue grew', text: 'Every region grew.' },
     { id: 'b', title: 'Hidden backup', text: 'Not for the room.', hidden: true },
-    { id: 'c', title: 'Next steps', items: ['Hire', 'Ship'] },
+    { id: 'c', title: 'Next steps', list: ['Hire', 'Ship'] },
   ],
 };
 

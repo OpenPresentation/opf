@@ -32,7 +32,7 @@ export interface Catalog extends CatalogRecords {
   /**
    * LH-14: the icon sets an `icon` names as `<set>:<name>`, by set id: each the set's record (opf-icon-set/v1 without `$schema`
    * and `id`), or a function that loads it (`galleryIconSets()` of @openpresentation/gallery/icon-sets: `ensureIcons` calls it with
-   * `{ icons: [names] }`, the icons a deck draws, and the gallery reads only those; a search asks `{ tags: true }`). See icons.ts.
+   * `{ icons: [names] }`, the icons a deck draws, and the gallery reads only those; a search asks `{ keywords: true }`). See icons.ts.
    */
   readonly iconSets?: Readonly<Record<string, Readonly<Record<string, unknown>> | IconSetLoader>>;
   /**

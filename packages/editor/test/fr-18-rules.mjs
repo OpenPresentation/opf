@@ -37,7 +37,7 @@ const rules = (presentation) => presentation.slides[0].blocks.map((block) => blo
   const duplicated = prepareBlockDuplicate(editor.presentation, "/slides/0/blocks/2");
   editor.applyPatch(duplicated.patches);
   assert.deepEqual(rules(editor.presentation).slice(2), ["below", "below"], "a duplicate copies it");
-  const replaced = prepareBlockReplace(editor.presentation, "/slides/0/blocks/3", { items: ["One", "Two"] });
+  const replaced = prepareBlockReplace(editor.presentation, "/slides/0/blocks/3", { list: ["One", "Two"] });
   editor.applyPatch(replaced.patches);
   assert.equal(editor.presentation.slides[0].blocks[3].rule, "below", "a replaced block keeps its rule when the new block sets none");
   convertBlock(editor, "slides.0.blocks.0", "list");

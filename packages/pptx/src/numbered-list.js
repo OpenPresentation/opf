@@ -10,16 +10,17 @@
 
 import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
+import {currentListPath} from './legacy-tags.js';
 
-const STYLES = ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'];
-const STYLE_STEMS = {arabic: 'arabic', 'roman-upper': 'romanUc', 'roman-lower': 'romanLc', 'alpha-upper': 'alphaUc', 'alpha-lower': 'alphaLc'};
+const STYLES = ['numbers', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'];
+const STYLE_STEMS = {numbers: 'arabic', 'roman-upper': 'romanUc', 'roman-lower': 'romanLc', 'alpha-upper': 'alphaUc', 'alpha-lower': 'alphaLc'};
 // FR-12: `none` is DrawingML's plain scheme, which exists for arabic only (`arabicPlain`); core draws another style with a period.
 const SUFFIX_TAILS = {period: 'Period', paren: 'ParenR', 'paren-both': 'ParenBoth', none: 'Plain'};
 
 /** The `a:buAutoNum@type` scheme of an OPF style and suffix. */
 export const autoNumScheme = (style, suffix = 'period') => `${STYLE_STEMS[style]}${SUFFIX_TAILS[suffix]}`;
 
-const SCHEMES = new Map(STYLES.flatMap(style => Object.keys(SUFFIX_TAILS).filter(suffix => suffix !== 'none' || style === 'arabic').map(suffix => [autoNumScheme(style, suffix), {style, suffix}])));
+const SCHEMES = new Map(STYLES.flatMap(style => Object.keys(SUFFIX_TAILS).filter(suffix => suffix !== 'none' || style === 'numbers').map(suffix => [autoNumScheme(style, suffix), {style, suffix}])));
 /** OPF style and suffix of a native scheme, or `undefined` for a scheme OPF has no equivalent for. */
 export const schemeNumbering = type => SCHEMES.get(type);
 
@@ -49,9 +50,9 @@ export function displayedNumbers(paragraphs) {
 }
 
 const entryOf = ({style, start, suffix}) => {
-  const fields = {...(style !== 'arabic' ? {style} : {}), ...(start !== 1 ? {start} : {}), ...(suffix !== 'period' ? {suffix} : {})};
+  const fields = {...(style !== 'numbers' ? {style} : {}), ...(start !== 1 ? {start} : {}), ...(suffix !== 'period' ? {suffix} : {})};
   const names = Object.keys(fields);
-  if (!names.length) return 'arabic';
+  if (!names.length) return 'numbers';
   return names.length === 1 && names[0] === 'style' ? style : fields;
 };
 
@@ -78,7 +79,7 @@ export function deriveListNumbering(paragraphs) {
     const level = paragraph.level ?? 0;
     const known = schemeNumbering(paragraph.number.type);
     if (!known) { unknown = true; }
-    const resolved = known ?? {style: 'arabic', suffix: 'period'};
+    const resolved = known ?? {style: 'numbers', suffix: 'period'};
     if (!levels[level]) levels[level] = {...resolved, start: paragraph.number.value};
     else if (levels[level].style !== resolved.style || levels[level].suffix !== resolved.suffix) mixedStyles = true;
   }
@@ -86,7 +87,7 @@ export function deriveListNumbering(paragraphs) {
   if (mixedStyles) diagnostics.push({code: 'numbering-style-adapted', message: 'Entries of one list level use different native numbering schemes; OPF numbers a level in one style, so the first entry\'s style is used for the level.'});
   const deepest = Math.max(levels.length, ...[...unnumbered].map(level => level + 1));
   const filled = [];
-  for (let level = 0; level < deepest; level++) filled[level] = unnumbered.has(level) ? 'none' : levels[level] ?? {...([...filled.slice(0, level)].reverse().find(entry => entry !== 'none') ?? {style: 'arabic', suffix: 'period'}), start: 1};
+  for (let level = 0; level < deepest; level++) filled[level] = unnumbered.has(level) ? 'none' : levels[level] ?? {...([...filled.slice(0, level)].reverse().find(entry => entry !== 'none') ?? {style: 'numbers', suffix: 'period'}), start: 1};
   // A trailing numbered level after the unnumbered ones keeps the array explicit; deeper levels repeat the last entry.
   // Per-entry starts: restart wherever the displayed number is not what counting gives.
   const counters = [], starts = new Map();
@@ -106,13 +107,13 @@ export function deriveListNumbering(paragraphs) {
   return {numbering: entries.length === 1 && entries[0] !== 'none' ? entries[0] : entries, starts, diagnostics};
 }
 
-/** The suffix core draws for a level that writes none: nothing for arabic numbers on a chip, else a period (core defaultNumberingSuffix). */
-const defaultSuffix = (style, chip) => chip && typeof chip === 'object' && style === 'arabic' ? 'none' : 'period';
+/** The suffix core draws for a level that writes none: nothing for `numbers` on a chip, else a period (core defaultNumberingSuffix). */
+const defaultSuffix = (style, chip) => chip && typeof chip === 'object' && style === 'numbers' ? 'none' : 'period';
 
 /** A canonical form of an authored `numbering`, for comparing two spellings of the same numbering. */
 export function canonicalNumbering(numbering) {
   const list = Array.isArray(numbering) ? numbering : [numbering];
-  const resolved = list.map(entry => entry === 'none' && Array.isArray(numbering) ? 'none' : typeof entry === 'string' ? {style: entry, start: 1, suffix: 'period'} : {style: entry?.style ?? 'arabic', start: entry?.start ?? 1, suffix: entry?.suffix ?? defaultSuffix(entry?.style ?? 'arabic', entry?.chip), ...(entry?.color !== undefined ? {color: entry.color} : {}), ...(entry?.marker !== undefined ? {marker: entry.marker} : {})});
+  const resolved = list.map(entry => entry === 'none' && Array.isArray(numbering) ? 'none' : typeof entry === 'string' ? {style: entry, start: 1, suffix: 'period'} : {style: entry?.style ?? 'numbers', start: entry?.start ?? 1, suffix: entry?.suffix ?? defaultSuffix(entry?.style ?? 'numbers', entry?.chip), ...(entry?.color !== undefined ? {color: entry.color} : {}), ...(entry?.marker !== undefined ? {marker: entry.marker} : {})});
   while (resolved.length > 1 && JSON.stringify(resolved.at(-1)) === JSON.stringify(resolved.at(-2))) resolved.pop();
   return JSON.stringify(resolved);
 }
@@ -157,9 +158,9 @@ export function importNumberChips(shapes, relationships, entries) {
           if (record?.v !== 1 || typeof record.path !== 'string' || !Number.isInteger(record.level) || record.level < 0) continue;
           if (record.chip && typeof record.chip === 'object' && !Array.isArray(record.chip)) {
             consumed.add(shape);
-            records.push({path: record.path, level: record.level, chip: record.chip});
+            records.push({path: currentListPath(record.path), level: record.level, chip: record.chip});
           } else if (record.chip === undefined && (typeof record.color === 'string' || (record.color && typeof record.color === 'object' && !Array.isArray(record.color)))) {
-            records.push({path: record.path, level: record.level, color: record.color});
+            records.push({path: currentListPath(record.path), level: record.level, color: record.color});
           }
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
@@ -184,11 +185,11 @@ export function restoreNumberChips(document, records) {
     const list = Array.isArray(payload.numbering) ? [...payload.numbering] : [payload.numbering];
     const at = Math.min(level, list.length - 1), entry = list[at];
     if (entry === 'none' || (typeof entry === 'object' && entry?.[key] !== undefined)) continue;
-    // A style name becomes its object form; arabic, the default style, is left out as the import writes defaults.
-    const next = typeof entry === 'string' ? {...(entry === 'arabic' ? {} : {style: entry}), [key]: structuredClone(value)} : {...entry, [key]: structuredClone(value)};
+    // A style name becomes its object form; `numbers`, the default style, is left out as the import writes defaults.
+    const next = typeof entry === 'string' ? {...(entry === 'numbers' ? {} : {style: entry}), [key]: structuredClone(value)} : {...entry, [key]: structuredClone(value)};
     if (key === 'chip') {
       // The number read from the file has the suffix it was drawn with: on a chip the default is left out, and a period is written.
-      const style = next.style ?? 'arabic', drawn = next.suffix ?? 'period';
+      const style = next.style ?? 'numbers', drawn = next.suffix ?? 'period';
       if (drawn === defaultSuffix(style, next.chip)) delete next.suffix; else next.suffix = drawn;
     }
     if (!Array.isArray(payload.numbering) && level === 0) { payload.numbering = next; continue; }

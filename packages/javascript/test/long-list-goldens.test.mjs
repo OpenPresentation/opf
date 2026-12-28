@@ -32,11 +32,11 @@ test('a long list in a region takes columns only where they read at least as lar
   for (const { key, slide, layout } of longListCases()) {
     if (!layout) continue;
     const composed = composeSlide(slide, { layout });
-    const list = composed.items.find((item) => item.field === 'items');
+    const list = composed.items.find((item) => item.field === 'list');
     if (!list.listColumns) continue;
     // The same list with one column of its own (a payload count wins over the region's default).
-    const single = composeSlide({ ...slide, blocks: slide.blocks.map((block) => (block.items ? { ...block, columns: 1 } : block)) }, { layout });
-    const one = single.items.find((item) => item.field === 'items');
+    const single = composeSlide({ ...slide, blocks: slide.blocks.map((block) => (block.list ? { ...block, columns: 1 } : block)) }, { layout });
+    const one = single.items.find((item) => item.field === 'list');
     assert.ok(Math.min(...list.listColumns.map((column) => column.text.fontSize)) >= one.text.fontSize - 0.01, `${key}: columns ${list.listColumns[0].text.fontSize} under one column ${one.text.fontSize}`);
   }
 });

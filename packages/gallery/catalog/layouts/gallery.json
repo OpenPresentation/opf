@@ -3,7 +3,7 @@
   "id": "gallery",
   "name": "Gallery",
   "summary": "One to six framed pictures: a screenshot, a diagram, a photo set.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",

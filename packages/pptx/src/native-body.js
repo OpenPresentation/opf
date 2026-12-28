@@ -4,7 +4,7 @@ import {bindNoBreak, paragraphDirection, physicalAlignment, resolveTextStyle, st
 import {autoNumScheme} from './numbered-list.js';
 import {exportHyperlink} from './slide-links.js';
 
-const FIELDS = new Set(['text', 'items', 'bullets']);
+const FIELDS = new Set(['text', 'list', 'bullets']);
 // FR-13 B: a run's own weight, letterSpacing and capitals are written as the line boxes write them (nativeRunStyle).
 const RUN_KEYS = new Set(['text', 'bold', 'italic', 'underline', 'strikethrough', 'color', 'fontFamily', 'fontSize', 'language', 'link', 'fontWeight', 'letterSpacing', 'caps']);
 const OWN_TYPE = ['fontWeight', 'letterSpacing', 'caps'];
@@ -135,7 +135,7 @@ function keepBoxesApart(plans, geometry) {
 
 function planOne(item, geometry, automatic, reject, textMeasurement, collectMeasurement) {
   const region = geometry.regions?.find(region => region.name === item.region);
-  if (!/^slides\.\d+\.(?:blocks\.\d+\.|[A-Za-z][A-Za-z0-9+_-]*\.)?(?:text|items|bullets)$/.test(item.path) || !automatic && (!region || region.collapsed || region.content.length !== 1 || region.overflow?.length)) {
+  if (!/^slides\.\d+\.(?:blocks\.\d+\.|[A-Za-z][A-Za-z0-9+_-]*\.)?(?:text|list|bullets)$/.test(item.path) || !automatic && (!region || region.collapsed || region.content.length !== 1 || region.overflow?.length)) {
     reject('complex-composition'); return undefined;
   }
   // LH-50: a label core draws as an eyebrow, and the paragraph under it, keep their measured shapes: a native body at the region would

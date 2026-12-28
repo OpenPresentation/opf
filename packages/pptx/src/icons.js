@@ -15,6 +15,7 @@
 import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {schemeColorValue} from './theme-colors.js';
+import {currentListPath} from './legacy-tags.js';
 
 const ICON_TAG = 'OPF_ICON_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
@@ -105,7 +106,7 @@ export function attachIconTags(entries, tags) {
 
 /**
  * Import: the shapes and pictures of a slide that carry a valid OPF_ICON_V1 tag (consumed: the drawing of an icon, not content) and the
- * references they drew, by the `icon` field's path (`slides.N.blocks.I.items.J.icon`, `….metric.icon`, `….blocks.I.icon`).
+ * references they drew, by the `icon` field's path (`slides.N.blocks.I.list.J.icon`, `….metric.icon`, `….blocks.I.icon`).
  */
 export function importIconShapes(shapes, relationships, entries) {
   const consumed = new Set(), references = new Map();
@@ -122,7 +123,7 @@ export function importIconShapes(shapes, relationships, entries) {
           consumed.add(shape);
           const looks = isObject(record.looks) ? record.looks : undefined;
           const written = isObject(record.icon) && record.icon.name === record.reference ? record.icon : undefined;
-          references.set(record.path, looks || written || record.shapePadding !== undefined ? {reference: record.reference, ...(looks ? {looks} : {}), ...(written ? {icon: written} : {}), ...(record.shapePadding !== undefined ? {shapePadding: record.shapePadding} : {})} : record.reference);
+          references.set(currentListPath(record.path), looks || written || record.shapePadding !== undefined ? {reference: record.reference, ...(looks ? {looks} : {}), ...(written ? {icon: written} : {}), ...(record.shapePadding !== undefined ? {shapePadding: record.shapePadding} : {})} : record.reference);
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
     }
@@ -145,7 +146,7 @@ export function restoreIcons(document, references) {
     if (typeof value === 'object') {
       for (const [at, look] of Object.entries(value.looks ?? {})) {
         if (!isObject(look)) continue;
-        const parts = at.split('.');
+        const parts = currentListPath(at).split('.');
         let node = nodeAt(parts);
         if (node === undefined && parts.at(-1) === 'design') {
           const slide = nodeAt(parts.slice(0, -1));
@@ -169,7 +170,7 @@ export function restoreIcons(document, references) {
       if (node === undefined) break;
     }
     if (node === undefined || parent === undefined) continue;
-    if (typeof node === 'string' && keys.at(-2) === 'items') parent[key] = {text: node, icon: reference};
+    if (typeof node === 'string' && keys.at(-2) === 'list') parent[key] = {text: node, icon: reference};
     else if ((typeof node === 'string' || typeof node === 'number') && keys.at(-1) === 'metric') parent[key] = {value: node, icon: reference};
     else if (node && typeof node === 'object' && !Array.isArray(node)) node.icon = reference;
   }

@@ -172,21 +172,21 @@ const content = (adapter, key) => adapter.scene().contentChildren(key ?? adapter
   // Implicit content (a slide's own fields) becomes blocks inside the same change.
   const deck = {
     $schema: "https://openpresentation.org/schema/opf/v1", name: "Implicit",
-    slides: [{ id: "one", title: "One", text: "Lead paragraph.", items: ["First", "Second"] }, { id: "two", title: "Two", blocks: [{ id: "g", blocks: [{ id: "x", text: "X" }, { id: "y", text: "Y" }] }] }],
+    slides: [{ id: "one", title: "One", text: "Lead paragraph.", list: ["First", "Second"] }, { id: "two", title: "Two", blocks: [{ id: "g", blocks: [{ id: "x", text: "X" }, { id: "y", text: "Y" }] }] }],
   };
   const context = open(deck, 0, { ids: false });
   const { adapter, session } = context;
   const [text, list] = content(adapter);
-  assert.deepEqual([text.kind, text.key, list.key], ["implicit", "/slides/@one/text", "/slides/@one/items"]);
+  assert.deepEqual([text.kind, text.key, list.key], ["implicit", "/slides/@one/text", "/slides/@one/list"]);
   assert.equal(adapter.trialMove([list.key], "/slides/@one", 2).noop, true, "a drop in place does not convert implicit content for nothing");
   const moved = roundTrip(context, "move", [list.key], "/slides/@one", 0);
   assert.deepEqual(moved.keys, ["/slides/@one/blocks/0"], "the converted list is block 0");
-  assert.deepEqual(session.presentation.slides[0].blocks, [{ items: ["First", "Second"] }, { text: "Lead paragraph." }]);
+  assert.deepEqual(session.presentation.slides[0].blocks, [{ list: ["First", "Second"] }, { text: "Lead paragraph." }]);
   adapter.undo();
   roundTrip(context, "duplicate", [text.key]);
   adapter.undo();
   const removed = roundTrip(context, "delete", [list.key]);
-  assert.equal(session.presentation.slides[0].items, undefined);
+  assert.equal(session.presentation.slides[0].list, undefined);
   assert.deepEqual(removed.keys, ["/slides/@one"]);
   adapter.undo();
   roundTrip(context, "group", [text.key, list.key]);
@@ -194,7 +194,7 @@ const content = (adapter, key) => adapter.scene().contentChildren(key ?? adapter
   adapter.undo();
   // Copy blocks on slide 1, paste them into a group on slide 2.
   const clip = adapter.copy([text.key, list.key]);
-  assert.deepEqual(clip, { kind: "opf-studio-blocks", blocks: [{ text: "Lead paragraph." }, { items: ["First", "Second"] }], count: 2 });
+  assert.deepEqual(clip, { kind: "opf-studio-blocks", blocks: [{ text: "Lead paragraph." }, { list: ["First", "Second"] }], count: 2 });
   assert.equal(adapter.setSlide("/slides/@two"), true);
   assert.equal(adapter.slideIndex, 1);
   const pasted = roundTrip(context, "paste", clip, { target: "/slides/@two/blocks/@g", index: 1 });

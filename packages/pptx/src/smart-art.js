@@ -45,6 +45,7 @@ import {mediaKey} from './media-dedupe.js';
 import {safeMeasurement} from './safe-typefaces.js';
 import {svgBlipRelationship} from './svg-image.js';
 import {previewRegionSvg, svgAttribute} from './preview-region.js';
+import {currentListPath} from './legacy-tags.js';
 
 export const SMART_ART_TAG = 'OPF_SMARTART_V1', ARRANGEMENT_TAG = 'OPF_ARRANGEMENT_V1';
 export const SMART_ART_URI = 'http://schemas.openxmlformats.org/drawingml/2006/diagram';
@@ -693,7 +694,7 @@ export function importSmartArt({frames, relationships, entries, slideIndex, repo
       const unchanged = stored && (flat||tree&&sameLevels) && stored.texts.length === texts.length && stored.texts.every((text, at) => text.replace(/ /g, ' ') === texts[at]);
       if (stored && !unchanged) report?.({code: 'smartart-edited', path: stored.path ?? path, message: `The ${kind} was edited in PowerPoint; its list is read from the SmartArt's nodes.`});
       if (!form.exact) report?.({code: 'smartart-adapted', path, layout: stem, form: kind, message: `${named} is imported as OPF's ${kind === 'inverted-pyramid' ? 'inverted pyramid' : kind} layout with its entries.`});
-      out.set(index, items.length || unchanged ? {type: 'list', kind, layout: `default:${kind}`, tagged: unchanged === true, payload: {type: 'list', items: unchanged ? structuredClone(stored.items) : items}} : {type: 'empty'});
+      out.set(index, items.length || unchanged ? {type: 'list', kind, layout: `default:${kind}`, tagged: unchanged === true, payload: {type: 'list', list: unchanged ? structuredClone(stored.items) : items}} : {type: 'empty'});
       continue;
     }
     if (form.layout) {
@@ -701,7 +702,7 @@ export function importSmartArt({frames, relationships, entries, slideIndex, repo
         ? `${named} is an inverted pyramid, which OPF's pyramid does not draw (its first entry is the narrow top); its entries are imported as a list in order, the widest first.`
         : `${named} is imported as a list on OPF's ${form.layout} layout.`});
       // SH-08: the list and process families hold their bullets as one node's paragraphs, each an item of its own.
-      out.set(index, items.length ? {type: 'list', kind: form.layout, layout: `default:${form.layout}`, tagged: false, payload: {type: 'list', items: outlineItems(model.roots, {split: true})}} : {type: 'empty'});
+      out.set(index, items.length ? {type: 'list', kind: form.layout, layout: `default:${form.layout}`, tagged: false, payload: {type: 'list', list: outlineItems(model.roots, {split: true})}} : {type: 'empty'});
       continue;
     }
     if (form.hierarchy) {
@@ -724,7 +725,7 @@ export function importSmartArt({frames, relationships, entries, slideIndex, repo
       continue;
     }
     report?.({code: 'smartart-adapted', path, layout: stem, form: 'list', message: `${named} has no OPF arrangement and no drawing; its entries are imported as a list.`});
-    out.set(index, items.length ? {type: 'list', kind: 'list', layout: 'default:list', tagged: false, payload: {type: 'list', items: outlineItems(model.roots, {split: true})}} : {type: 'empty'});
+    out.set(index, items.length ? {type: 'list', kind: 'list', layout: 'default:list', tagged: false, payload: {type: 'list', list: outlineItems(model.roots, {split: true})}} : {type: 'empty'});
     } catch (error) {
       out.delete(index);
       report?.({code: 'smartart-unreadable', path: `slides.${slideIndex}`, message: `A SmartArt's parts could not be read (${error instanceof Error ? error.name : 'error'}); the frame imports as any other graphic frame.`});
@@ -748,8 +749,8 @@ export function importArrangementShapes(shapes, relationships, entries) {
           if (String(tag.name ?? '').toUpperCase() !== ARRANGEMENT_TAG) continue;
           const record = decodeTextTag(tag.val);
           if (record?.v === 1 && typeof record.path === 'string' && typeof record.role === 'string') consumed.add(shape);
-          if (record?.role === 'node' && typeof record.entry === 'string' && record.entry.startsWith(record.path + '.')) for (const field of ['assistant', 'overlap']) if (record[field] === true) marked.set(record.entry.replace(/\.text$/, ''), field);
-          if (record?.role === 'node' && typeof record.path === 'string' && typeof record.paint === 'string' && /^#[0-9A-Fa-f]{6}$/.test(record.paint)) painted.set(record.path, record.paint.toUpperCase());
+          if (record?.role === 'node' && typeof record.entry === 'string' && record.entry.startsWith(record.path + '.')) for (const field of ['assistant', 'overlap']) if (record[field] === true) marked.set(currentListPath(record.entry.replace(/\.text$/, '')), field);
+          if (record?.role === 'node' && typeof record.path === 'string' && typeof record.paint === 'string' && /^#[0-9A-Fa-f]{6}$/.test(record.paint)) painted.set(currentListPath(record.path), record.paint.toUpperCase());
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
     }
@@ -782,7 +783,7 @@ export function restoreArrangementPaint(document, painted) {
 export function restoreArrangementEntries(document, marked) {
   for (const [path, field] of marked ?? []) {
     const keys = path.split('.').map(part => /^\d+$/.test(part) ? Number(part) : part), index = keys.at(-1);
-    if (keys.at(-2) !== 'items' || typeof index !== 'number') continue;
+    if (keys.at(-2) !== 'list' || typeof index !== 'number') continue;
     const list = keys.slice(0, -1).reduce((node, key) => node?.[key], document);
     if (!Array.isArray(list) || list[index] === undefined) continue;
     const entry = list[index];
@@ -826,7 +827,7 @@ export function importSmartArtFallbacks({pictures, relationships, entries, slide
     const xfrm = picture?.['p:spPr']?.['a:xfrm'], bleed = Number.isInteger(stored.bleed) && stored.bleed >= 0 ? stored.bleed : 0;
     const frame = xfrm?.['a:off'] && xfrm?.['a:ext'] ? {...xfrm, 'a:off': {...xfrm['a:off'], x: String(Number(xfrm['a:off'].x) + bleed), y: String(Number(xfrm['a:off'].y) + bleed)},
       'a:ext': {...xfrm['a:ext'], cx: String(Number(xfrm['a:ext'].cx) - 2 * bleed), cy: String(Number(xfrm['a:ext'].cy) - 2 * bleed)}} : xfrm;
-    out.set(index, {kind, layout: `default:${kind}`, frame, payload: {type: 'list', items: structuredClone(stored.items)}});
+    out.set(index, {kind, layout: `default:${kind}`, frame, payload: {type: 'list', list: structuredClone(stored.items)}});
   }
   return out;
 }

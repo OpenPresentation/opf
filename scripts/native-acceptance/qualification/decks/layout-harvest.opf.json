@@ -30,7 +30,7 @@
     {
       "id": "icon-list",
       "title": "What we will cover",
-      "items": [
+      "list": [
         {
           "text": "Faster delivery",
           "icon": "lucide:truck",
@@ -62,7 +62,7 @@
     {
       "id": "icon-cards",
       "title": "Four commitments",
-      "items": [
+      "list": [
         {
           "text": "Ship the same day",
           "icon": "lucide:truck"
@@ -188,7 +188,7 @@
               "shape": "ellipse"
             },
             {
-              "items": [
+              "list": [
                 {
                   "text": "Ana Ruiz",
                   "description": "Program lead\nRuns the weekly plan."
@@ -211,7 +211,7 @@
               "shape": "ellipse"
             },
             {
-              "items": [
+              "list": [
                 {
                   "text": "Sam Lee",
                   "description": "Logistics\nOwns the hubs."
@@ -234,7 +234,7 @@
               "shape": "ellipse"
             },
             {
-              "items": [
+              "list": [
                 {
                   "text": "Kai Moreau",
                   "description": "Analytics\nMeasures carriers."
@@ -257,7 +257,7 @@
               "shape": "ellipse"
             },
             {
-              "items": [
+              "list": [
                 {
                   "text": "Mia Chen",
                   "description": "Finance\nGuards the margin."
@@ -303,53 +303,53 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Pick the hubs",
               "description": "Choose four sites near our largest customers."
             }
           ],
           "numbering": {
-            "style": "arabic",
+            "style": "numbers",
             "start": 1
           }
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Move the stock",
               "description": "Move the 400 fastest items into the hubs."
             }
           ],
           "numbering": {
-            "style": "arabic",
+            "style": "numbers",
             "start": 2
           }
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Switch the carriers",
               "description": "Contract two carriers per region on scorecards."
             }
           ],
           "numbering": {
-            "style": "arabic",
+            "style": "numbers",
             "start": 3
           }
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Review every week",
               "description": "Read the scorecards and adjust the plan."
             }
           ],
           "numbering": {
-            "style": "arabic",
+            "style": "numbers",
             "start": 4
           }
         }
@@ -361,7 +361,7 @@
       "title": "The cost of slow paperwork",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "62 minutes a day",
               "description": "Average time technicians spend on forms after each visit"
@@ -446,7 +446,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Clear scope",
               "description": "Two teams and one workflow keep the pilot focused."
@@ -455,7 +455,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Consistent measures agreed with finance before the start",
               "description": "Track completion and task time against a baseline."
@@ -464,7 +464,7 @@
         },
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "An explicit decision",
               "description": "Agree the evidence needed before expanding."

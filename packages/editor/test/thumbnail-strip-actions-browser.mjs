@@ -620,7 +620,7 @@ try {
   await stAdd.click();
   await menuItem('Bullets').click();
   await settled('st', 5);
-  assert.deepEqual(await slideAt('st', 3), { id: 'slide-5', title: 'New slide', items: ['First point'] });
+  assert.deepEqual(await slideAt('st', 3), { id: 'slide-5', title: 'New slide', list: ['First point'] });
   assert.deepEqual(await page.evaluate(() => window.rigs.st.added), [2, 3]);
   await stAdd.click();
   await menuItem('Blank').click();
@@ -676,7 +676,7 @@ try {
   assert.equal(await page.locator('#stl .opf-thumbs-add').innerText(), 'Folie');
   await page.getByRole('menuitem', { name: 'Liste', exact: true }).click();
   await settled('stl', 4);
-  assert.deepEqual(await slideAt('stl', 1), { id: 'slide-4', title: 'Neue Folie', items: ['Erster Punkt'] });
+  assert.deepEqual(await slideAt('stl', 1), { id: 'slide-4', title: 'Neue Folie', list: ['Erster Punkt'] });
   assert.equal((await page.evaluate(() => window.rigs.stl.details.at(-1))).message, 'Folie 2 da');
   mark('starters: the starter words and status lines come from labels');
 

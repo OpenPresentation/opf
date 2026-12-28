@@ -17,7 +17,7 @@ for(const [index,control] of report.controls.entries()){
   const frames=control.shapes.filter(s=>s.layout);
   if(frames.length!==1||!frames[0].items.length)throw Error('Expected one fully materialized live frame');
   const frame=frames[0];
-  probe.push({file:name,slides:[{index:1,smartArt:[{layout:frame.layout,nodes:frame.nodes.length,items:frame.items.map(item=>({...item,type:item.preset}))}]}]});
+  probe.push({file:name,slides:[{index:1,smartArt:[{layout:frame.layout,nodes:frame.nodes.length,list:frame.items.map(item=>({...item,type:item.preset}))}]}]});
   meta[name+'-1']=sourceMeta[name+'-1'];
   fs.copyFileSync(path.join(originalSweep,'preview',name+'-1.png'),path.join(out,'preview',name+'-1.png'));
  }

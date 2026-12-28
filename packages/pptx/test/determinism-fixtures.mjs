@@ -23,25 +23,25 @@ const DATETIME = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/g;
 const numbers = [1234.5678, 0.000001, 12345678901, -3.5, 0.1 + 0.2];
 const scripts = {
   latin: {language: 'en-US', title: 'İstanbul ıi İİ Straße résumé', text: 'Dotted İ, dotless ı, ß, ﬁ ligature and Ǆ digraph: İSTANBUL ıspanak ISTANBUL Straße.',
-    items: ['Ünïcödé résumé — ﬁne', 'Turkish I: İ ı I i', 'Grapheme test: 👨‍👩‍👧‍👦 🇩🇪 é क्ष'], categories: ['Zürich', 'İzmir', 'Ağrı', 'Ișık', 'ß'], cells: ['İ', 'ı', '1.234,5', '1,234.5'],
+    list: ['Ünïcödé résumé — ﬁne', 'Turkish I: İ ı I i', 'Grapheme test: 👨‍👩‍👧‍👦 🇩🇪 é क्ष'], categories: ['Zürich', 'İzmir', 'Ağrı', 'Ișık', 'ß'], cells: ['İ', 'ı', '1.234,5', '1,234.5'],
     notes: 'Notes: İstanbul — Straße — ﬁ — 1.234,5 / 1,234.5\nSecond paragraph.', header: 'İSTANBUL ıi', footer: 'v1.0 · 1.234,5'},
   japanese: {language: 'ja-JP', title: '日本語の見出しと東京都千代田区', text: '吾輩は猫である。名前はまだ無い。ｶﾀｶﾅ　全角ＡＢＣ、こんにちは世界。',
-    items: ['東京タワー', '漢字とひらがなとカタカナ', '禁則処理（かっこ）、句読点。'], categories: ['東京', '大阪', '京都', '札幌', '福岡'], cells: ['東京', '大阪', '１２３', '４５６'],
+    list: ['東京タワー', '漢字とひらがなとカタカナ', '禁則処理（かっこ）、句読点。'], categories: ['東京', '大阪', '京都', '札幌', '福岡'], cells: ['東京', '大阪', '１２３', '４５６'],
     notes: 'ノート：日本語の発表者メモ。', header: '日本語ヘッダー', footer: '第１版'},
   chinese: {language: 'zh-CN', title: '简体中文标题与繁體中文', text: '汉字简体中文，繁體中文，標點符號：「引號」。',
-    items: ['北京市朝阳区', '上海市浦东新区', '臺北市信義區'], categories: ['北京', '上海', '臺北', '香港', '深圳'], cells: ['北京', '上海', '１２３', '４５６'],
+    list: ['北京市朝阳区', '上海市浦东新区', '臺北市信義區'], categories: ['北京', '上海', '臺北', '香港', '深圳'], cells: ['北京', '上海', '１２３', '４５６'],
     notes: '备注：演讲者笔记。', header: '简体标题', footer: '第一版'},
   korean: {language: 'ko-KR', title: '한국어 제목', text: '안녕하세요 세계. 한글 텍스트는 공백으로 줄바꿈됩니다.',
-    items: ['서울특별시', '부산광역시', '첫째, 둘째'], categories: ['서울', '부산', '대구', '인천', '광주'], cells: ['서울', '부산', '123', '456'],
+    list: ['서울특별시', '부산광역시', '첫째, 둘째'], categories: ['서울', '부산', '대구', '인천', '광주'], cells: ['서울', '부산', '123', '456'],
     notes: '메모: 발표자 노트.', header: '한국어 머리글', footer: '제1판'},
   arabic: {language: 'ar-SA', title: 'مرحبا بالعالم العربي', text: 'النص العربي يُكتب من اليمين إلى اليسار ١٢٣٤٥ ثم English داخل الجملة.',
-    items: ['القاهرة والرياض', 'أرقام: ١٢٣ 456', 'كلمة ‏RTL‏ mixed'], categories: ['القاهرة', 'الرياض', 'دبي', 'عمّان', 'بيروت'], cells: ['القاهرة', 'الرياض', '١٢٣', '٤٥٦'],
+    list: ['القاهرة والرياض', 'أرقام: ١٢٣ 456', 'كلمة ‏RTL‏ mixed'], categories: ['القاهرة', 'الرياض', 'دبي', 'عمّان', 'بيروت'], cells: ['القاهرة', 'الرياض', '١٢٣', '٤٥٦'],
     notes: 'ملاحظات: ملاحظات المتحدث.', header: 'رأس الصفحة', footer: 'النسخة الأولى'},
   hebrew: {language: 'he-IL', title: 'שלום עולם בעברית', text: 'טקסט עברי נכתב מימין לשמאל עם English ומספרים 12345 באמצע.',
-    items: ['תל אביב', 'ירושלים וחיפה', 'מספרים: 123 456'], categories: ['תל אביב', 'ירושלים', 'חיפה', 'באר שבע', 'אילת'], cells: ['תל אביב', 'ירושלים', '123', '456'],
+    list: ['תל אביב', 'ירושלים וחיפה', 'מספרים: 123 456'], categories: ['תל אביב', 'ירושלים', 'חיפה', 'באר שבע', 'אילת'], cells: ['תל אביב', 'ירושלים', '123', '456'],
     notes: 'הערות: הערות המרצה.', header: 'כותרת עליונה', footer: 'גרסה ראשונה'},
   mixed: {language: 'en-US', title: 'Latin title 日本語 עברית العربية 한국어', text: 'CJK inside Latin: 東京 and 北京 and 서울, with RTL עברית and العربية, then Straße and İstanbul.',
-    items: ['Mixed 日本語 item', 'Mixed עברית item', 'Mixed العربية item'], categories: ['Tokyo 東京', 'Berlin', 'Cairo القاهرة', 'İzmir', 'Seoul 서울'], cells: ['東京 Tokyo', 'עברית', 'العربية', 'İ ı'],
+    list: ['Mixed 日本語 item', 'Mixed עברית item', 'Mixed العربية item'], categories: ['Tokyo 東京', 'Berlin', 'Cairo القاهرة', 'İzmir', 'Seoul 서울'], cells: ['東京 Tokyo', 'עברית', 'العربية', 'İ ı'],
     notes: 'Notes mix: Latin 日本語 עברית العربية.', header: 'Mixed İ 日本語', footer: 'Page ١ 1 一'}
 };
 function scriptDeck(key) {
@@ -51,7 +51,7 @@ function scriptDeck(key) {
     design: {header: {start: {text: s.header}, center: {text: '{{organization.name}}'}}, footer: {start: {date: { value: '2026-04-23', format: 'MMM d, yyyy' }}, center: {text: s.footer}, end: {text: '{{slide.number}}'}}},
     assets: {photo: {src: dataUri('wide.png', 'image/png'), alt: s.title}},
     slides: [
-      {title: s.title, subtitle: s.text, items: s.items, notes: s.notes},
+      {title: s.title, subtitle: s.text, list: s.list, notes: s.notes},
       {title: s.title, text: s.text, notes: s.notes},
       {title: s.categories[0], chart: {type: 'column', data: {columns: [s.categories[1], s.categories[2], s.categories[3]], rows: s.categories.map((category, i) => [category, numbers[i], numbers[(i + 1) % 5]])}}, notes: s.notes},
       {title: s.categories[1], chart: {type: 'pie', data: {columns: [s.categories[1], s.categories[2]], rows: s.categories.map((category, i) => [category, Math.abs(numbers[i])])}}},
@@ -160,7 +160,7 @@ export const suites = {
     const noRasterizer = config.noRasterizer ? {svgRasterizer: async () => { throw Object.assign(new Error('No rasterizer in this run.'), {code: 'svg-rasterizer-unavailable'}); }} : {};
     const cases = {};
     for (const key of Object.keys(scripts)) {
-      const imports = key === 'latin' || key === 'arabic';
+      const imports = key === 'latin' || key === 'numbers';
       await exportCase(cases, `script-${key}`, scriptDeck(key), {...noRasterizer}, imports);
       if (imports || key === 'japanese') await exportCase(cases, `script-${key}:explicit`, scriptDeck(key), {...EXPLICIT, date: '2026-04-23', ...noRasterizer});
     }

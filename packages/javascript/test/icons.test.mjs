@@ -61,7 +61,7 @@ test('SVG intake: one paint is a glyph in the 24 unit box, several colors a pict
 });
 
 test('resolution: the deck icons, an embedded set, the gallery sets once loaded, with the nearest names when one is unknown', async () => {
-  const deck = { icons: { mark: MONO, multi: MULTI, bad: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script/></svg>' }, catalogs: { custom: { iconSets: { brand: SET } } }, slides: [{ items: [{ text: 'a', icon: 'tabler:rocket' }] }] };
+  const deck = { icons: { mark: MONO, multi: MULTI, bad: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script/></svg>' }, catalogs: { custom: { iconSets: { brand: SET } } }, slides: [{ list: [{ text: 'a', icon: 'tabler:rocket' }] }] };
   assert.equal(resolveIcon(deck, 'mark').icon.kind, 'deck');
   assert.ok(resolveIcon(deck, 'multi').icon.picture);
   assert.equal(resolveIcon(deck, 'bad').code, 'icon-invalid');
@@ -74,10 +74,10 @@ test('resolution: the deck icons, an embedded set, the gallery sets once loaded,
   const rocket = resolveIcon(deck, 'tabler:rocket', { catalogs: [gallery, galleryIconSets] });
   assert.equal(rocket.ok, true);
   assert.equal(rocket.icon.parts[0].linecap, 'round');
-  await ensureIcons({ slides: [{ items: [{ text: 'a', icon: 'lucide:truck' }] }] }, { catalogs: [gallery, galleryIconSets] });
+  await ensureIcons({ slides: [{ list: [{ text: 'a', icon: 'lucide:truck' }] }] }, { catalogs: [gallery, galleryIconSets] });
   assert.ok(resolveIcon({}, 'lucide:truk', { catalogs: [gallery, galleryIconSets] }).suggestions.includes('lucide:truck'));
   // embedIcons copies only the icons the deck uses, with the set's license and copyright, into the default group with its source.
-  const embedded = embedIcons({ slides: [{ items: [{ text: 'a', icon: 'lucide:truck' }] }] }, { catalogs: [gallery, galleryIconSets] }).document;
+  const embedded = embedIcons({ slides: [{ list: [{ text: 'a', icon: 'lucide:truck' }] }] }, { catalogs: [gallery, galleryIconSets] }).document;
   assert.deepEqual(Object.keys(embedded.catalogs.default.iconSets.lucide.icons), ['truck']);
   assert.equal(embedded.catalogs.default.source, gallery.source);
   assert.equal(embedded.catalogs.default.iconSets.lucide.license, 'ISC');
@@ -86,12 +86,12 @@ test('resolution: the deck icons, an embedded set, the gallery sets once loaded,
 
 test('validation reports an unknown icon with suggestions and an unusable SVG', () => {
   const deck = { name: 'Icons', language: 'en', icons: { bad: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script/></svg>' }, catalogs: { custom: { iconSets: { brand: SET } } },
-    slides: [{ title: 'T', items: [{ text: 'a', icon: 'brand:sta' }, { text: 'b', icon: 'bad' }, { text: 'c', icon: 'brand:star' }] }] };
+    slides: [{ title: 'T', list: [{ text: 'a', icon: 'brand:sta' }, { text: 'b', icon: 'bad' }, { text: 'c', icon: 'brand:star' }] }] };
   const findings = validate(deck).findings;
   const unknown = findings.find(finding => finding.ruleId === 'opf/icon-unknown');
-  assert.equal(unknown.path, '/slides/0/items/0/icon');
+  assert.equal(unknown.path, '/slides/0/list/0/icon');
   assert.deepEqual(unknown.suggestions.map(entry => entry.value), ['brand:star']);
-  assert.equal(findings.find(finding => finding.ruleId === 'opf/icon-invalid').path, '/slides/0/items/1/icon');
+  assert.equal(findings.find(finding => finding.ruleId === 'opf/icon-invalid').path, '/slides/0/list/1/icon');
 });
 
 const compose = (deck, index = 0) => { const context = resolveSlideContext(deck, index); return composeSlide(context.slide, context.options); };
@@ -102,11 +102,11 @@ test('composition: a list draws its icons on chips in the marker column, left to
   for (const language of ['en', 'ar']) {
     const items = language === 'en' ? [{ text: 'Offline mode', description: 'Keep working without a connection.', icon: 'brand:star' }, { text: 'Shared workspaces', description: 'One place for files.', icon: 'brand:dot' }, { text: 'Faster search', description: 'Results in 200 ms.' }]
       : [{ text: 'العمل دون اتصال', description: 'تابع عملك دون إنترنت.', icon: 'brand:star' }, { text: 'مساحات عمل مشتركة', description: 'مكان واحد للملفات.', icon: 'brand:dot' }, { text: 'بحث أسرع', description: 'نتائج في لحظة.' }];
-    const deck = { name: 'Icons', language, catalogs: { custom: { iconSets: { brand: SET } } }, slides: [{ title: 'New', items }] };
+    const deck = { name: 'Icons', language, catalogs: { custom: { iconSets: { brand: SET } } }, slides: [{ title: 'New', list: items }] };
     const result = compose(deck), plain = compose(iconless(deck));
-    assert.deepEqual(result.icons.map(icon => icon.path), ['slides.0.items.0.icon', 'slides.0.items.1.icon'], language);
+    assert.deepEqual(result.icons.map(icon => icon.path), ['slides.0.list.0.icon', 'slides.0.list.1.icon'], language);
     assert.deepEqual(sizes(result), sizes(plain), `${language}: no block smaller`);
-    const list = result.items.find(item => item.field === 'items'), entry = list.text.listEntries[0], icon = result.icons[0];
+    const list = result.items.find(item => item.field === 'list'), entry = list.text.listEntries[0], icon = result.icons[0];
     assert.ok(Math.abs(icon.chip.cx - entry.icon.cx) < .01);
     // The chip sits at the start of the entry: before its text in left to right, after it (on the right) in right to left.
     if (language === 'en') assert.ok(icon.chip.cx + icon.chip.radius <= entry.textBox.x + .01);
@@ -122,7 +122,7 @@ test('composition: metrics and groups take their chips above their content; an i
     { title: 'Numbers', blocks: [{ metric: { value: '98%', label: 'Uptime', icon: 'brand:star' } }, { metric: { value: '12k', label: 'Users', icon: 'brand:dot' } }] },
     // Groups of a label and two paragraphs: not LH-165's icon cards (a label and one description), so their chips sit over the eyebrow.
     { title: 'Groups', blocks: [{ icon: 'brand:star', blocks: [{ text: 'Speed' }, { text: 'Pages load in under a second.' }, { text: 'On every device and network.' }] }, { icon: 'brand:dot', blocks: [{ text: 'Security' }, { text: 'SSO on every plan.' }, { text: 'Audit logs for two years.' }] }] },
-    { title: 'Steps', items: [{ text: 'Sign up', icon: 'brand:star' }, { text: 'Invite the team' }], numbering: 'arabic' },
+    { title: 'Steps', list: [{ text: 'Sign up', icon: 'brand:star' }, { text: 'Invite the team' }], numbering: 'numbers' },
   ] };
   const metrics = compose(deck, 0);
   assert.equal(metrics.icons.length, 2);
@@ -137,15 +137,15 @@ test('composition: metrics and groups take their chips above their content; an i
   assert.ok(groups.icons[0].chip.cy + groups.icons[0].chip.radius <= eyebrow.box.y, 'the chip is above the group heading');
   const numbered = compose(deck, 2);
   assert.equal(numbered.icons, undefined);
-  assert.deepEqual(numbered.diagnostics.filter(diagnostic => diagnostic.code === 'icon-dropped').map(diagnostic => diagnostic.path), ['slides.2.items.0.icon']);
+  assert.deepEqual(numbered.diagnostics.filter(diagnostic => diagnostic.code === 'icon-dropped').map(diagnostic => diagnostic.path), ['slides.2.list.0.icon']);
   assert.deepEqual(sizes(numbered), sizes(compose(iconless(deck), 2)));
 });
 
 test('a slide without icons composes as before', () => {
-  const deck = { name: 'Plain', language: 'en', slides: [{ title: 'New', items: [{ text: 'Offline mode', description: 'Keep working.' }, { text: 'Search', description: 'Fast.' }] }] };
+  const deck = { name: 'Plain', language: 'en', slides: [{ title: 'New', list: [{ text: 'Offline mode', description: 'Keep working.' }, { text: 'Search', description: 'Fast.' }] }] };
   const result = compose(deck);
   assert.equal(result.icons, undefined);
-  assert.ok(result.items.find(item => item.field === 'items').text.listEntries.every(entry => entry.icon === undefined));
+  assert.ok(result.items.find(item => item.field === 'list').text.listEntries.every(entry => entry.icon === undefined));
 });
 
 test('icon colors: a tint of the primary with the glyph in the primary, the inverse on a dark slide', () => {
@@ -160,7 +160,7 @@ test('two catalogs that use one set id keep their own icons (issue 1307)', async
   const set = (d) => ({ name: 'House', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'fill', icons: { mark: d } });
   const calls = [], catalog = (source, d) => ({ source, iconSets: { house: async () => { calls.push(source); return set(d); } } });
   const one = [catalog('https://one.example/catalog', 'M0 0h10v10H0z')], two = [catalog('https://two.example/catalog', 'M4 4h20v20H4z')];
-  const deck = () => ({ name: 'Icons', slides: [{ title: 'A', items: [{ text: 'First', icon: 'house:mark' }] }] });
+  const deck = () => ({ name: 'Icons', slides: [{ title: 'A', list: [{ text: 'First', icon: 'house:mark' }] }] });
   const drawn = () => JSON.stringify(resolveIcon(deck(), 'house:mark').icon.parts);
   await ensureIcons(deck(), { catalogs: one });
   const first = drawn();

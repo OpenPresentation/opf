@@ -200,14 +200,14 @@ test('layout surface card draws body cards unless the slide says otherwise; the 
 
 test('layout listBullet image attaches the organization icon logo, and reports an unresolved logo at the layout reference', () => {
   const record = layout('bullets')({list: { bullet: 'image' }});
-  const slide = {title: 'List', items: ['One', 'Two']};
+  const slide = {title: 'List', list: ['One', 'Two']};
   const presentation = {design: {}, organization: {id: 'acme', name: 'Acme', logo: {icon: asset('icon')}}};
   const withLogo = composeSlide(slide, {layout: record, presentation});
-  const item = withLogo.items.find(entry => entry.field === 'items');
+  const item = withLogo.items.find(entry => entry.field === 'list');
   assert.deepEqual(item.bulletImage, {source: asset('icon'), path: 'organization.logo.icon'});
   // The layout's `image` beats the deck's `character` (OPF 0.38); the slide's own wins.
-  assert.ok(composeSlide(slide, {layout: record, presentation: {...presentation, design: {list: { bullet: 'character' }}}}).items.find(entry => entry.field === 'items').bulletImage);
-  assert.equal(composeSlide({...slide, design: {list: { bullet: 'character' }}}, {layout: record, presentation}).items.find(entry => entry.field === 'items').bulletImage, undefined);
+  assert.ok(composeSlide(slide, {layout: record, presentation: {...presentation, design: {list: { bullet: 'character' }}}}).items.find(entry => entry.field === 'list').bulletImage);
+  assert.equal(composeSlide({...slide, design: {list: { bullet: 'character' }}}, {layout: record, presentation}).items.find(entry => entry.field === 'list').bulletImage, undefined);
   const unresolved = composeSlide(slide, {layout: record, presentation: {design: {}}, slideIndex: 4});
   assert.deepEqual(unresolved.diagnostics.map(({code, path}) => ({code, path})), [{code: 'unresolved-content', path: 'slides.4.layout'}]);
 });

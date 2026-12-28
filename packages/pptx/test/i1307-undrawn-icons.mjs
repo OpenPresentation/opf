@@ -9,7 +9,7 @@ import {restoreUndrawnIcons, undrawnIconRecord, validateUndrawnIconRecord} from 
 const catalogs = [gallery, galleryIconSets()];
 const deck = {name: 'Icons', language: 'en-US', slides: [
   {title: 'One text', text: 'A short note.', icon: 'nosuch:thing'},
-  {title: 'List', items: [{text: 'Offline mode', icon: 'lucide:rocket'}, {text: 'Faster search', icon: 'lucide:nosuchicon'}]},
+  {title: 'List', list: [{text: 'Offline mode', icon: 'lucide:rocket'}, {text: 'Faster search', icon: 'lucide:nosuchicon'}]},
   {title: 'Blocks', blocks: [{metric: {value: '98%', label: 'Uptime', icon: 'nosuch:a'}}, {icon: 'nosuch:b', blocks: [{text: 'Gold'}, {text: 'Joint roadmaps.'}]}]},
 ]};
 const exported = async (input, options) => {
@@ -24,16 +24,16 @@ const imported = async bytes => {
 };
 
 const known = await exported(deck, {catalogs});
-assert.deepEqual(known.found, [['slides.0.icon', 'icon-unknown'], ['slides.1.items.1.icon', 'icon-unknown'], ['slides.2.blocks.0.metric.icon', 'icon-unknown'], ['slides.2.blocks.1.icon', 'icon-unknown']], 'every icon that does not resolve is named once');
+assert.deepEqual(known.found, [['slides.0.icon', 'icon-unknown'], ['slides.1.list.1.icon', 'icon-unknown'], ['slides.2.blocks.0.metric.icon', 'icon-unknown'], ['slides.2.blocks.1.icon', 'icon-unknown']], 'every icon that does not resolve is named once');
 const back = await imported(known.bytes);
 assert.deepEqual(back.lost, []);
 assert.equal(back.slides[0].icon, 'nosuch:thing');
-assert.deepEqual(back.slides[1].items.map(item => item.icon), ['lucide:rocket', 'lucide:nosuchicon']);
+assert.deepEqual(back.slides[1].list.map(item => item.icon), ['lucide:rocket', 'lucide:nosuchicon']);
 assert.equal(back.slides[2].blocks[0].metric.icon, 'nosuch:a');
 assert.equal(back.slides[2].blocks[1].icon, 'nosuch:b');
 
 // A deck whose icons are drawn stores no record and reports nothing.
-const drawn = await exported({name: 'Drawn', language: 'en-US', slides: [{title: 'List', items: [{text: 'One', icon: 'lucide:rocket'}, {text: 'Two', icon: 'lucide:users'}]}]}, {catalogs});
+const drawn = await exported({name: 'Drawn', language: 'en-US', slides: [{title: 'List', list: [{text: 'One', icon: 'lucide:rocket'}, {text: 'Two', icon: 'lucide:users'}]}]}, {catalogs});
 assert.deepEqual(drawn.found, []);
 const tagText = bytes => Object.entries(unzipSync(bytes)).filter(([path]) => path.startsWith('ppt/tags/')).map(([, data]) => Buffer.from((/val="([0-9A-F]+)"/.exec(strFromU8(data)) ?? [, ''])[1], 'hex').toString('utf8')).join('\n');
 assert.match(tagText(known.bytes), /undrawnIcons/);
@@ -47,10 +47,10 @@ assert.equal(edited.lost.length, 1);
 assert.match(edited.lost[0].message, /^1 icon /);
 
 // The record: an item that moved keeps its icon, a removed one loses it; untrusted records are refused.
-const record = undrawnIconRecord({items: [{text: 'a', icon: 'x:a'}, 'b', {text: 'c', icon: {name: 'x:c'}}]}, () => true);
+const record = undrawnIconRecord({list: [{text: 'a', icon: 'x:a'}, 'b', {text: 'c', icon: {name: 'x:c'}}]}, () => true);
 validateUndrawnIconRecord(record);
-const slide = {items: ['new', 'a', 'b']};
+const slide = {list: ['new', 'a', 'b']};
 assert.equal(restoreUndrawnIcons(slide, record, {changed: false}), 1);
-assert.deepEqual(slide.items, ['new', {text: 'a', icon: 'x:a'}, 'b']);
-for (const bad of [[], [['x', 'icon', [], ['a:b']]], [['', 'text', [], ['a:b']]], [['', 'icon', [], [7]]], [['', 'items', ['zz'], ['a:b']]], [['', 'icon', [], ['a'.repeat(2000)]]]]) assert.throws(() => validateUndrawnIconRecord(bad));
+assert.deepEqual(slide.list, ['new', {text: 'a', icon: 'x:a'}, 'b']);
+for (const bad of [[], [['x', 'icon', [], ['a:b']]], [['', 'text', [], ['a:b']]], [['', 'icon', [], [7]]], [['', 'list', ['zz'], ['a:b']]], [['', 'icon', [], ['a'.repeat(2000)]]]]) assert.throws(() => validateUndrawnIconRecord(bad));
 console.log('i1307 undrawn icons: ok');

@@ -722,7 +722,7 @@ function inlineText(effective: Effective, format: string | undefined, path: stri
 
 /** Built-in fields per source, with their variable kind. */
 const DECK_FIELDS: Record<string, VariableKind> = { name: "text", description: "text", author: "text" };
-const SPEAKER_FIELDS: Record<string, VariableKind> = { name: "text", title: "text", email: "text", phone: "text", bio: "text", photo: "image" };
+const SPEAKER_FIELDS: Record<string, VariableKind> = { name: "text", role: "text", email: "text", phone: "text", bio: "text", photo: "image" };
 /** The deck-wide organization fields. The logo is slide-scoped (RR-71): see `parseLogoName` in logos.ts. */
 const ORGANIZATION_FIELDS: Record<string, VariableKind> = { name: "text", legalName: "text", tagline: "text", domain: "text", email: "text", phone: "text" };
 
@@ -1460,7 +1460,7 @@ export interface BuiltinVariableInfo {
 }
 
 const SLIDE_SCOPED_LABELS: Record<string, string> = { "slide.number": "Slide number", "slide.section": "Section", "deck.slideCount": "Slide count" };
-const FIELD_LABELS: Record<string, string> = { name: "name", legalName: "legal name", tagline: "tagline", domain: "domain", email: "email", phone: "phone", logo: "logo", title: "title", bio: "bio", photo: "photo", description: "description", author: "author" };
+const FIELD_LABELS: Record<string, string> = { name: "name", legalName: "legal name", tagline: "tagline", domain: "domain", email: "email", phone: "phone", logo: "logo", role: "role", bio: "bio", photo: "photo", description: "description", author: "author" };
 
 /**
  * The built-in variables of a deck, for pickers and agents: the generic names (`deck.*`, `speaker.*`, `speakers`,

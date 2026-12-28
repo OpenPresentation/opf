@@ -16,14 +16,14 @@ const deck = () => ({
   language: "en-US",
   duration: 10,
   author: ["Ada"],
-  tags: ["a", "b"],
+  keywords: ["a", "b"],
   takeaway: ["One", "Two"],
   audience: ["executive", { id: "custom-audience", name: "Custom" }],
   purpose: "decide",
   tone: { id: "formal" },
   narrative: { id: "story", name: "Story", beats: [{ id: "b1", name: "Open" }, { id: "b2", name: "Close" }] },
   organization: [{ id: "acme", name: "Acme", role: "primary", logo: { full: { onLight: "asset:dark-logo", onDark: "https://cdn.example.com/logo.png" }, icon: "./logo.svg" } }],
-  speaker: { id: "ada", name: "Ada L", title: "CEO", organization: "acme", photo: PNG },
+  speaker: { id: "ada", name: "Ada L", role: "CEO", organization: "acme", photo: PNG },
   design: {
     theme: "night",
     colorScheme: "cool-horizon",
@@ -95,7 +95,7 @@ describe("stats: deck facts", () => {
     assert.deepEqual(result.deck.language, { id: "en-US", inline: false });
     assert.equal(result.deck.template, false);
     assert.deepEqual(result.deck.author, ["Ada"]);
-    assert.deepEqual(result.deck.tags, ["a", "b"]);
+    assert.deepEqual(result.deck.keywords, ["a", "b"]);
     assert.equal(result.deck.takeaways, 2);
     assert.equal(result.deck.declaredMinutes, 10);
     assert.deepEqual(result.deck.design, { theme: { id: "night", inline: false }, colorScheme: { id: "cool-horizon", inline: false }, fontScheme: { id: "roboto", inline: false } });
@@ -104,7 +104,7 @@ describe("stats: deck facts", () => {
     assert.deepEqual(result.deck.tone, { id: "formal", inline: true });
     assert.deepEqual(result.deck.narrative, { id: "story", inline: true, beats: 2 });
     assert.deepEqual(result.people.organizations, [{ id: "acme", name: "Acme", role: "primary", hasLogo: true }]);
-    assert.deepEqual(result.people.speakers, [{ id: "ada", name: "Ada L", title: "CEO", organization: "acme", hasPhoto: true }]);
+    assert.deepEqual(result.people.speakers, [{ id: "ada", name: "Ada L", role: "CEO", organization: "acme", hasPhoto: true }]);
   });
 
   test("slide size comes from the design, the theme or the default, with the preset when named", () => {
@@ -139,7 +139,7 @@ describe("stats: structure", () => {
 
   test("counts payload kinds across roots, blocks, cells and groups", () => {
     assert.deepEqual(result.payloads, {
-      text: 2, items: 0, bullets: 1, quote: 1, metric: 1, code: 1, timeline: 1, diagram: 0, chart: 2, table: 2, image: 4, video: 1, views: 0, embed: 0,
+      text: 2, list: 0, bullets: 1, quote: 1, metric: 1, code: 1, timeline: 1, diagram: 0, chart: 2, table: 2, image: 4, video: 1, views: 0, embed: 0,
       blocks: 9, cells: 0, groups: 1, maxDepth: 2,
     });
     // OPF 0.35: the root blocks of a slide placed in the cells of its grid.
@@ -173,7 +173,7 @@ describe("stats: words, notes, speaking time", () => {
   });
 
   test("a table counts its cells, a timeline its events, a list item its description", () => {
-    const result = stats({ slides: [{ table: { columns: ["A b", "C"], rows: [["d e", 5]] }, timeline: [{ when: "Q1", what: "Start now", description: "More text" }], items: [{ text: "List item", description: "its detail" }] }] });
+    const result = stats({ slides: [{ table: { columns: ["A b", "C"], rows: [["d e", 5]] }, timeline: [{ when: "Q1", what: "Start now", description: "More text" }], list: [{ text: "List item", description: "its detail" }] }] });
     // columns 3 ("A b", "C" is one) + row 3 ("d e", 5) + timeline 5 (Q1, Start now, More text) + item 4 (List item, its detail)
     assert.equal(result.words.content, 3 + 3 + 5 + 4);
   });

@@ -7,7 +7,7 @@ import { composeSlide } from '../dist/composition.js';
 const long = "import { validate } from '@openpresentation/opf';\n\nconst result = validate(deck);\nif (!result.valid) {\n  for (const issue of result.issues) {\n    console.log(issue.path, issue.message);\n  }\n}";
 const short = "const deck = await read('plan.opf.json');\nawait convert(deck, 'plan.pptx');";
 const code = (source) => ({ code: { language: 'js', source } });
-const text = { text: 'Every finding names its place in the file and says how to fix it.' }, items = { items: ['Runs in the browser', 'Needs no account', 'Names every place'] };
+const text = { text: 'Every finding names its place in the file and says how to fix it.' }, items = { list: ['Runs in the browser', 'Needs no account', 'Names every place'] };
 const parts = (composed) => {
   const panel = composed.items.find((item) => item.codeLayout), aside = composed.items.find((item) => item !== panel && item.path.includes('blocks')), body = panel.codeLayout.parts.find((part) => part.role === 'body').fit;
   return { panel, aside, size: body.fontSize, broken: body.sourceLines.filter((line) => line.boundary === 'soft').length };

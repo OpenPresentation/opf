@@ -56,7 +56,7 @@ Missing ids are filled in document order (slides, then each slide's blocks and n
 
 #### Ids on items, bullets, events and rows
 
-By default `assignIds` fills slides and payloads only, so a deck nobody co-edits keeps its short forms (`items: ["One", "Two"]`). A host that co-edits passes `assignIds(doc, { items: true })`: every list item, bullet, timeline event and inline table row then gets an id, and the forms that cannot carry one are rewritten (a string or run-array item becomes `{ "id", "text" }`, an array row becomes `{ "id", "cells" }`). The default ids are `item-1`, `bullet-1`, `event-1` and `row-1`; `generate` receives `kind` `item`, `bullet`, `event` or `row`. Dataset rows and chart data rows are data, replaced by re-import, and never get ids; a comment on a dataset-backed row can name the row's key cell.
+By default `assignIds` fills slides and payloads only, so a deck nobody co-edits keeps its short forms (`list: ["One", "Two"]`). A host that co-edits passes `assignIds(doc, { items: true })`: every list item, bullet, timeline event and inline table row then gets an id, and the forms that cannot carry one are rewritten (a string or run-array item becomes `{ "id", "text" }`, an array row becomes `{ "id", "cells" }`). The default ids are `item-1`, `bullet-1`, `event-1` and `row-1`; `generate` receives `kind` `item`, `bullet`, `event` or `row`. Dataset rows and chart data rows are data, replaced by re-import, and never get ids; a comment on a dataset-backed row can name the row's key cell.
 
 The rules (the editor follows them, and the tests in `packages/editor/test/item-ids.mjs` hold them):
 

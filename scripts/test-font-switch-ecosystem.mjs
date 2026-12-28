@@ -196,20 +196,20 @@ const CHAIN_LANGUAGES = catalogScripts.filter((script) => !pairwiseScripts.inclu
 assert.deepEqual([...pairwiseScripts, ...CHAIN_LANGUAGES.map((id) => byId('languages', id).script)].sort(), catalogScripts, 'the matrix covers every script in the languages catalog');
 
 const TEXT = {
-  english: {title: 'Quarterly review', subtitle: 'Results and next steps', body: 'Revenue grew while costs stayed flat across every region', items: ['Revenue up', 'Costs flat', 'Margin improved'], cells: ['Region', 'Result', 'North', 'Up']},
-  russian: {title: 'Квартальный обзор', subtitle: 'Результаты и дальнейшие шаги', body: 'Выручка выросла, а расходы остались прежними', items: ['Рост выручки', 'Расходы без изменений', 'Маржа улучшилась'], cells: ['Регион', 'Итог', 'Север', 'Рост']},
-  greek: {title: 'Τριμηνιαία ανασκόπηση', subtitle: 'Αποτελέσματα και επόμενα βήματα', body: 'Τα έσοδα αυξήθηκαν ενώ τα έξοδα έμειναν σταθερά', items: ['Αύξηση εσόδων', 'Σταθερά έξοδα', 'Βελτίωση περιθωρίου'], cells: ['Περιοχή', 'Αποτέλεσμα', 'Βόρεια', 'Αύξηση']},
-  japanese: {title: '四半期レビュー', subtitle: '結果と次のステップ', body: '売上は伸び、コストは横ばいでした', items: ['売上増加', 'コスト横ばい', '利益率向上'], cells: ['地域', '結果', '北部', '増加']},
-  'chinese-simplified': {title: '季度回顾', subtitle: '成果与后续步骤', body: '收入增长而成本保持不变', items: ['收入增加', '成本持平', '利润改善'], cells: ['地区', '结果', '北部', '增长']},
-  'chinese-traditional': {title: '季度回顧', subtitle: '成果與後續步驟', body: '收入增長而成本保持不變', items: ['收入增加', '成本持平', '利潤改善'], cells: ['地區', '結果', '北部', '增長']},
-  korean: {title: '분기 검토', subtitle: '결과와 다음 단계', body: '매출은 늘었고 비용은 그대로였습니다', items: ['매출 증가', '비용 동결', '마진 개선'], cells: ['지역', '결과', '북부', '증가']},
-  arabic: {title: 'مراجعة ربع سنوية', subtitle: 'النتائج والخطوات التالية', body: 'ارتفعت الإيرادات بينما بقيت التكاليف ثابتة', items: ['ارتفاع الإيرادات', 'ثبات التكاليف', 'تحسن الهامش'], cells: ['المنطقة', 'النتيجة', 'الشمال', 'ارتفاع']},
-  hebrew: {title: 'סקירה רבעונית', subtitle: 'תוצאות והצעדים הבאים', body: 'ההכנסות עלו בעוד העלויות נשארו יציבות', items: ['עליית הכנסות', 'עלויות יציבות', 'שיפור ברווחיות'], cells: ['אזור', 'תוצאה', 'צפון', 'עלייה']},
-  hindi: {title: 'त्रैमासिक समीक्षा', subtitle: 'परिणाम और अगले कदम', body: 'राजस्व बढ़ा जबकि लागत स्थिर रही', items: ['राजस्व में वृद्धि', 'लागत स्थिर', 'मार्जिन बेहतर'], cells: ['क्षेत्र', 'परिणाम', 'उत्तर', 'वृद्धि']},
-  bengali: {title: 'ত্রৈমাসিক পর্যালোচনা', subtitle: 'ফলাফল ও পরবর্তী পদক্ষেপ', body: 'আয় বেড়েছে কিন্তু খরচ অপরিবর্তিত', items: ['আয় বৃদ্ধি', 'খরচ স্থির', 'মার্জিন উন্নত'], cells: ['অঞ্চল', 'ফলাফল', 'উত্তর', 'বৃদ্ধি']},
-  tamil: {title: 'காலாண்டு மதிப்பாய்வு', subtitle: 'முடிவுகள் மற்றும் அடுத்த படிகள்', body: 'வருவாய் உயர்ந்தது செலவுகள் மாறவில்லை', items: ['வருவாய் உயர்வு', 'செலவு நிலையானது', 'இலாபம் மேம்பட்டது'], cells: ['பகுதி', 'முடிவு', 'வடக்கு', 'உயர்வு']},
-  thai: {title: 'ทบทวนรายไตรมาส', subtitle: 'ผลลัพธ์และขั้นตอนต่อไป', body: 'รายได้เพิ่มขึ้นขณะที่ต้นทุนคงที่', items: ['รายได้เพิ่มขึ้น', 'ต้นทุนคงที่', 'อัตรากำไรดีขึ้น'], cells: ['ภูมิภาค', 'ผลลัพธ์', 'เหนือ', 'เพิ่มขึ้น']},
-  khmer: {title: 'ការពិនិត្យប្រចាំត្រីមាស', subtitle: 'លទ្ធផល និងជំហានបន្ទាប់', body: 'ប្រាក់ចំណូលកើនឡើង ខណៈចំណាយនៅដដែល', items: ['ចំណូលកើន', 'ចំណាយថេរ', 'ប្រាក់ចំណេញប្រសើរ'], cells: ['តំបន់', 'លទ្ធផល', 'ខាងជើង', 'កើន']}
+  english: {title: 'Quarterly review', subtitle: 'Results and next steps', body: 'Revenue grew while costs stayed flat across every region', list: ['Revenue up', 'Costs flat', 'Margin improved'], cells: ['Region', 'Result', 'North', 'Up']},
+  russian: {title: 'Квартальный обзор', subtitle: 'Результаты и дальнейшие шаги', body: 'Выручка выросла, а расходы остались прежними', list: ['Рост выручки', 'Расходы без изменений', 'Маржа улучшилась'], cells: ['Регион', 'Итог', 'Север', 'Рост']},
+  greek: {title: 'Τριμηνιαία ανασκόπηση', subtitle: 'Αποτελέσματα και επόμενα βήματα', body: 'Τα έσοδα αυξήθηκαν ενώ τα έξοδα έμειναν σταθερά', list: ['Αύξηση εσόδων', 'Σταθερά έξοδα', 'Βελτίωση περιθωρίου'], cells: ['Περιοχή', 'Αποτέλεσμα', 'Βόρεια', 'Αύξηση']},
+  japanese: {title: '四半期レビュー', subtitle: '結果と次のステップ', body: '売上は伸び、コストは横ばいでした', list: ['売上増加', 'コスト横ばい', '利益率向上'], cells: ['地域', '結果', '北部', '増加']},
+  'chinese-simplified': {title: '季度回顾', subtitle: '成果与后续步骤', body: '收入增长而成本保持不变', list: ['收入增加', '成本持平', '利润改善'], cells: ['地区', '结果', '北部', '增长']},
+  'chinese-traditional': {title: '季度回顧', subtitle: '成果與後續步驟', body: '收入增長而成本保持不變', list: ['收入增加', '成本持平', '利潤改善'], cells: ['地區', '結果', '北部', '增長']},
+  korean: {title: '분기 검토', subtitle: '결과와 다음 단계', body: '매출은 늘었고 비용은 그대로였습니다', list: ['매출 증가', '비용 동결', '마진 개선'], cells: ['지역', '결과', '북부', '증가']},
+  arabic: {title: 'مراجعة ربع سنوية', subtitle: 'النتائج والخطوات التالية', body: 'ارتفعت الإيرادات بينما بقيت التكاليف ثابتة', list: ['ارتفاع الإيرادات', 'ثبات التكاليف', 'تحسن الهامش'], cells: ['المنطقة', 'النتيجة', 'الشمال', 'ارتفاع']},
+  hebrew: {title: 'סקירה רבעונית', subtitle: 'תוצאות והצעדים הבאים', body: 'ההכנסות עלו בעוד העלויות נשארו יציבות', list: ['עליית הכנסות', 'עלויות יציבות', 'שיפור ברווחיות'], cells: ['אזור', 'תוצאה', 'צפון', 'עלייה']},
+  hindi: {title: 'त्रैमासिक समीक्षा', subtitle: 'परिणाम और अगले कदम', body: 'राजस्व बढ़ा जबकि लागत स्थिर रही', list: ['राजस्व में वृद्धि', 'लागत स्थिर', 'मार्जिन बेहतर'], cells: ['क्षेत्र', 'परिणाम', 'उत्तर', 'वृद्धि']},
+  bengali: {title: 'ত্রৈমাসিক পর্যালোচনা', subtitle: 'ফলাফল ও পরবর্তী পদক্ষেপ', body: 'আয় বেড়েছে কিন্তু খরচ অপরিবর্তিত', list: ['আয় বৃদ্ধি', 'খরচ স্থির', 'মার্জিন উন্নত'], cells: ['অঞ্চল', 'ফলাফল', 'উত্তর', 'বৃদ্ধি']},
+  tamil: {title: 'காலாண்டு மதிப்பாய்வு', subtitle: 'முடிவுகள் மற்றும் அடுத்த படிகள்', body: 'வருவாய் உயர்ந்தது செலவுகள் மாறவில்லை', list: ['வருவாய் உயர்வு', 'செலவு நிலையானது', 'இலாபம் மேம்பட்டது'], cells: ['பகுதி', 'முடிவு', 'வடக்கு', 'உயர்வு']},
+  thai: {title: 'ทบทวนรายไตรมาส', subtitle: 'ผลลัพธ์และขั้นตอนต่อไป', body: 'รายได้เพิ่มขึ้นขณะที่ต้นทุนคงที่', list: ['รายได้เพิ่มขึ้น', 'ต้นทุนคงที่', 'อัตรากำไรดีขึ้น'], cells: ['ภูมิภาค', 'ผลลัพธ์', 'เหนือ', 'เพิ่มขึ้น']},
+  khmer: {title: 'ការពិនិត្យប្រចាំត្រីមាស', subtitle: 'លទ្ធផល និងជំហានបន្ទាប់', body: 'ប្រាក់ចំណូលកើនឡើង ខណៈចំណាយនៅដដែល', list: ['ចំណូលកើន', 'ចំណាយថេរ', 'ប្រាក់ចំណេញប្រសើរ'], cells: ['តំបន់', 'លទ្ធផល', 'ខាងជើង', 'កើន']}
 };
 // Scripts outside the pairwise array use the catalog's own text sample for their language.
 for (const id of CHAIN_LANGUAGES) {
@@ -217,7 +217,7 @@ for (const id of CHAIN_LANGUAGES) {
   const scheme = catalogs.fontSchemes.find((entry) => entry.textSample && entry.languages?.includes(language.bcp47));
   assert.ok(scheme, `the catalog has a text sample for ${language.name}`);
   const sample = scheme.textSample;
-  TEXT[id] = {title: sample, subtitle: sample, body: `${sample} ${sample}`, items: [sample, sample, sample], cells: [sample, sample, sample, sample]};
+  TEXT[id] = {title: sample, subtitle: sample, body: `${sample} ${sample}`, list: [sample, sample, sample], cells: [sample, sample, sample, sample]};
 }
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGNgGAWjYBSMglEAAAQAAAEXrdKAAAAAAElFTkSuQmCC';
 const CLIP = 'data:video/mp4;base64,AAAA';
@@ -289,7 +289,7 @@ const treatment = (id) => {
   assert.ok(background || block, `the image-treatment fixture has ${id}`);
   return background ? {background} : {block};
 };
-const PAYLOAD_KEYS = ['text', 'items', 'bullets', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline'];
+const PAYLOAD_KEYS = ['text', 'list', 'bullets', 'image', 'video', 'chart', 'table', 'code', 'metric', 'quote', 'timeline'];
 /** Give a slide a treatment: an image background, or the image block first in its blocks (root payloads become blocks). */
 const withImage = (slide, image) => {
   if (!image) return;

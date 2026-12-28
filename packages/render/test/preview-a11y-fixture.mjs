@@ -10,7 +10,7 @@ export const previewA11yDeck = () => ({
     title: 'Quarterly review', subtitle: 'Sales Q2', tag: 'Draft',
     blocks: [
       { type: 'text', text: ['Body paragraph with a note', { text: '.', footnote: 'An inline note.' }] },
-      { type: 'list', items: ['First point', 'Second point'] },
+      { type: 'list', list: ['First point', 'Second point'] },
       { type: 'quote', quote: { text: 'A memorable quote', attribution: 'Ada' } },
       { type: 'metric', metric: { value: '42%', label: 'Growth', trend: 'up' } },
       { type: 'image', image: { src: png, alt: 'A harbour' } },

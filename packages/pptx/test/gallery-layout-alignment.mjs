@@ -14,7 +14,7 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'none'});
 const image = `data:image/png;base64,${(await readFile(new URL('./fixtures/images/wide.png', import.meta.url))).toString('base64')}`;
 const sample = {
-  text: () => ({text: 'Readable body'}), list: () => ({items: ['Alpha', 'Beta']}), image: () => ({image: {src: image}}),
+  text: () => ({text: 'Readable body'}), list: () => ({list: ['Alpha', 'Beta']}), image: () => ({image: {src: image}}),
   chart: () => ({chart: {type: 'bar', data: {columns: ['Quarter', 'Value'], rows: [['Q1', 1], ['Q2', 2]]}}}),
   table: () => ({table: {columns: ['A', 'B'], rows: [[1, 2]]}}), code: () => ({code: 'const a = 1;'}),
   metric: () => ({metric: {value: 12, label: 'Customers'}}), quote: () => ({quote: {text: 'Keep these words.', attribution: 'Someone'}}),

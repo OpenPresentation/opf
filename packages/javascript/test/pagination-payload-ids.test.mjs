@@ -38,7 +38,7 @@ const paginated = (deck) => {
 
 describe("pagination keeps content payload ids unique", () => {
   test("an overflowing block payload keeps its id on the first page only", () => {
-    const [first, ...rest] = paginated({ name: "Long", slides: [{ id: "long", blocks: [{ id: "the-list", items }] }] });
+    const [first, ...rest] = paginated({ name: "Long", slides: [{ id: "long", blocks: [{ id: "the-list", list: items }] }] });
     assert.deepEqual(payloadIds(first), ["the-list"]);
     assert.equal(first.id, "long");
     for (const page of rest) {
@@ -47,7 +47,7 @@ describe("pagination keeps content payload ids unique", () => {
   });
 
   test("an overflowing region payload keeps its id on the first page only", () => {
-    const [first, ...rest] = paginated({ name: "Long", slides: [{ blocks: [{ region: 'start', id: "sidebar", items }] }] });
+    const [first, ...rest] = paginated({ name: "Long", slides: [{ blocks: [{ region: 'start', id: "sidebar", list: items }] }] });
     assert.deepEqual(payloadIds(first), ["sidebar"]);
     for (const page of rest) {
       for (const id of payloadIds(page)) assert.match(id, /^sidebar--\d+$/);
@@ -58,7 +58,7 @@ describe("pagination keeps content payload ids unique", () => {
     const slides = paginated({
       name: "Reserved",
       slides: [
-        { blocks: [{ id: "long", items }] },
+        { blocks: [{ id: "long", list: items }] },
         { title: "Wrap-up", blocks: [{ id: "long--2", text: "Keep this id." }] },
       ],
     });
@@ -70,7 +70,7 @@ describe("pagination keeps content payload ids unique", () => {
   });
 
   test("reservedIds also covers payload ids supplied by the host", () => {
-    const { slides } = paginateSlide({ blocks: [{ id: "the-list", items }] }, { reservedIds: ["the-list--2"] });
+    const { slides } = paginateSlide({ blocks: [{ id: "the-list", list: items }] }, { reservedIds: ["the-list--2"] });
     assert.ok(slides.length > 1);
     assert.deepEqual(slides.flatMap(payloadIds).slice(0, 2), ["the-list", "the-list--3"]);
   });

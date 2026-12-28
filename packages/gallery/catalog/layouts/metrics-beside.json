@@ -3,7 +3,7 @@
   "id": "metrics-beside",
   "name": "Metrics beside",
   "summary": "A heading and one line in a start column, with two to four numbers beside it.",
-  "tags": [
+  "keywords": [
     "Numbers"
   ],
   "design": {

@@ -77,7 +77,7 @@
     {
       "beat": "decision",
       "title": "What This Proves",
-      "items": [
+      "list": [
         "Catalog source search paths are document-level configuration.",
         "Inline records are available before external catalogs.",
         "Object-form references can override resolved catalog records."

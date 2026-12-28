@@ -3,7 +3,7 @@
   "kind": "social-platforms",
   "version": "1",
   "description": "Catalog of social-media platforms available in the openpresentation.org catalog. Each entry is a lightweight summary; full platform records live in the per-id JSON files alongside this index. The property keys of any Socials object on Organization or Speaker resolve to ids in this catalog.",
-  "contentSha256": "22292ed144ac3caf37a86c9e644f9b648cda51ed670cbc3c0ed64915d251b375",
+  "contentSha256": "c964e5b4112c256488a0da2ed596a1a6be6844665e0065b457c9d3fb9786a237",
   "records": [
     {
       "id": "linkedin",

@@ -7,7 +7,7 @@ import {toPptx, resolvePresentation} from './helpers/default-catalog.mjs';
 
 const decoder = new TextDecoder();
 const deck = {name: 'Cited flow', references: [{id: 'a', text: 'Source A'}, {id: 'b', text: 'Source B'}], slides: [
-  {layout: 'process', title: 'How support works', blocks: [{items: ['Queue', [{text: 'Route', cite: 'b'}], [{text: 'Resolve', cite: 'a'}]]}]},
+  {layout: 'process', title: 'How support works', blocks: [{list: ['Queue', [{text: 'Route', cite: 'b'}], [{text: 'Resolve', cite: 'a'}]]}]},
 ]};
 const geometry = resolvePresentation(deck).slides[0].geometry;
 assert.equal(geometry.arrangements?.[0]?.kind, 'process', 'the list is a process');
@@ -16,6 +16,6 @@ const shapes = xml.split('<p:sp>').filter(shape => /baseline="30000"/.test(shape
 const names = shapes.map(shape => /name="([^"]*)"/.exec(shape)[1]);
 assert.equal(shapes.length, 2, `two markers, one per cited box: ${names.join(' | ')}`);
 const markers = shapes.map(shape => /baseline="30000"[^>]*>(?:<[^>]*>)*?<a:t>([^<]*)<\/a:t>/.exec(shape)?.[1]);
-assert.deepEqual(names.map(name => /list slides\.0\.blocks\.0\.items line (\d+)/.exec(name)?.[1] ?? name), names.map((_, index) => String(index + 1)), `the markers are on the second and third boxes: ${names.join(' | ')}`);
+assert.deepEqual(names.map(name => /list slides\.0\.blocks\.0\.list line (\d+)/.exec(name)?.[1] ?? name), names.map((_, index) => String(index + 1)), `the markers are on the second and third boxes: ${names.join(' | ')}`);
 assert.deepEqual(markers, ['1', '2'], 'numbered in reading order');
 console.log('LH-156 a cited process entry keeps its citation marker');

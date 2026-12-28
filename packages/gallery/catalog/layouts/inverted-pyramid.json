@@ -3,7 +3,7 @@
   "id": "inverted-pyramid",
   "name": "Inverted pyramid",
   "summary": "Levels that narrow to a point, with the widest first.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

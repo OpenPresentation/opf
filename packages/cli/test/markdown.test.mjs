@@ -27,7 +27,7 @@ describe("opf convert, Markdown to a deck", () => {
     const result = fromMd([], "---\nname: Demo\n---\n\n# One\n\n- a\n- b\n");
     assert.equal(result.status, 0, result.stderr);
     const document = JSON.parse(result.stdout);
-    assert.deepEqual(document, { name: "Demo", slides: [{ title: "One", items: ["a", "b"] }] });
+    assert.deepEqual(document, { name: "Demo", slides: [{ title: "One", list: ["a", "b"] }] });
     assert.equal(validate(document, { only: ["format"] }).valid, true);
     const report = JSON.parse(result.stderr);
     assert.equal(report.command, "convert");
@@ -73,7 +73,7 @@ describe("opf convert, Markdown to a deck", () => {
     assert.equal(fromMd(["--strict"], warning).status, 2);
     const outline = fromMd(["--title", "Outline deck"], "# One\n- a\n# Two\nText\n");
     assert.equal(outline.status, 0, outline.stderr);
-    assert.deepEqual(JSON.parse(outline.stdout), { name: "Outline deck", slides: [{ title: "One", items: ["a"] }, { title: "Two", text: "Text" }] });
+    assert.deepEqual(JSON.parse(outline.stdout), { name: "Outline deck", slides: [{ title: "One", list: ["a"] }, { title: "Two", text: "Text" }] });
     assert.equal(JSON.parse(fromMd(["--split", "headings"], "# One\n- a\n# Two\nText\n").stdout).slides.length, 2);
     assert.equal(fromMd(["--split", "rules"], "# One\n- a\n# Two\nText\n").status, 2, "with rules the second # is a second title, a syntax error");
   });
@@ -92,7 +92,7 @@ describe("opf convert, Markdown to a deck", () => {
 });
 
 describe("opf convert, a deck to Markdown", () => {
-  const deck = { name: "Deck", slides: [{ id: "a", title: "One", items: ["x"] }, { title: "Two", design: { background: "light2" }, text: "y" }] };
+  const deck = { name: "Deck", slides: [{ id: "a", title: "One", list: ["x"] }, { title: "Two", design: { background: "light2" }, text: "y" }] };
 
   test("writes Markdown that reads back to the same deck", () => {
     const written = toMd([], JSON.stringify(deck));

@@ -16,7 +16,7 @@ const deck = () => ({
       title: "Blocks",
       blocks: [
         { id: "plain", text: "One\nTwo\nThree" },
-        { id: "list", items: ["First", "Second"] },
+        { id: "list", list: ["First", "Second"] },
         { id: "metric", metric: { value: 42, unit: "%", label: "Retention", description: "Quarter over quarter" } },
         { id: "quote", quote: { text: "Make the next step clear.", attribution: "Design team" } },
         { id: "code", code: { source: "const a = 1;\n\nconst b = 2;", language: "ts", filename: "a.ts" } },
@@ -70,7 +70,7 @@ assert.equal(BLOCK_KIND_LABELS.list, "List");
   const editor = session();
   const before = editor.presentation;
   const toList = convertBlock(editor, at(0), "list");
-  assert.deepEqual(editor.get(`${at(0)}`), { id: "plain", items: ["One", "Two", "Three"] });
+  assert.deepEqual(editor.get(`${at(0)}`), { id: "plain", list: ["One", "Two", "Three"] });
   assert.deepEqual([toList.from, toList.to, toList.lossless], ["text", "list", true]);
   assert.equal(toList.patches[0].op, "test", "guarded against a concurrent edit");
   assert.equal(editor.snapshot().undoDepth, 1, "one undo step");
@@ -91,7 +91,7 @@ assert.equal(BLOCK_KIND_LABELS.list, "List");
   presentation.slides[0].blocks[0] = { text: ["Bold ", { text: "start", bold: true }, "\nsecond line"] };
   const editor = createEditorSession(presentation, { rejectInvalid: true });
   convertBlock(editor, at(0), "list");
-  assert.deepEqual(editor.get(`${at(0)}.items`), [["Bold ", { text: "start", bold: true }], "second line"]);
+  assert.deepEqual(editor.get(`${at(0)}.list`), [["Bold ", { text: "start", bold: true }], "second line"]);
   convertBlock(editor, at(0), "text");
   assert.deepEqual(editor.get(`${at(0)}.text`), ["Bold ", { text: "start", bold: true }, "\nsecond line"]);
   const toQuote = prepareBlockConversion(editor.presentation, at(0), "quote");
@@ -108,7 +108,7 @@ function readValue(presentation, path) {
   convertBlock(editor, at(1), "timeline");
   assert.deepEqual(editor.get(`${at(1)}.timeline`), [{ what: "First" }, { what: "Second" }]);
   convertBlock(editor, at(5), "list");
-  assert.deepEqual(editor.get(`${at(5)}.items`), ["Now: Prototype", "Review"], "a dated event reads as 'when: what'");
+  assert.deepEqual(editor.get(`${at(5)}.list`), ["Now: Prototype", "Review"], "a dated event reads as 'when: what'");
   convertBlock(editor, at(5), "text");
   assert.equal(editor.get(`${at(5)}.text`), "Now: Prototype\nReview");
 }
@@ -157,7 +157,7 @@ function readValue(presentation, path) {
   const empty = withImage();
   empty.slides[0].blocks[0] = { text: "" };
   assert.throws(() => prepareBlockConversion(empty, at(0), "timeline"), (error) => error.code === "block-not-convertible");
-  assert.equal(prepareBlockConversion(empty, at(0), "list").patches[1].value.items.length, 0);
+  assert.equal(prepareBlockConversion(empty, at(0), "list").patches[1].value.list.length, 0);
 }
 
 // Metric values: a numeric first line becomes a number, other text stays text; label and description follow.
@@ -176,7 +176,7 @@ function readValue(presentation, path) {
   presentation.slides[0].blocks[0] = { text: "A\n\nB" };
   const result = prepareBlockConversion(presentation, at(0), "list");
   assert.deepEqual(result.loss, ["blank lines"]);
-  assert.deepEqual(result.presentation.slides[0].blocks[0].items, ["A", "B"]);
+  assert.deepEqual(result.presentation.slides[0].blocks[0].list, ["A", "B"]);
 }
 
 // Chart <-> table with inline data; external data and styled cells are refused.
@@ -206,9 +206,9 @@ function readValue(presentation, path) {
 {
   const editor = session();
   convertBlock(editor, "slides.1", "list");
-  assert.deepEqual(editor.get("slides.1"), { id: "inline", title: "Implicit", items: ["Only text"] });
+  assert.deepEqual(editor.get("slides.1"), { id: "inline", title: "Implicit", list: ["Only text"] });
   convertBlock(editor, "slides.2.blocks.0", "list");
-  assert.deepEqual(editor.get("slides.2.blocks.0"), { type: "list", items: ["Typed text"] }, "an explicit type follows the new kind");
+  assert.deepEqual(editor.get("slides.2.blocks.0"), { type: "list", list: ["Typed text"] }, "an explicit type follows the new kind");
   assert.equal(validate(editor.presentation, { only: ["format"] }).valid, true);
 }
 
@@ -235,7 +235,7 @@ function readValue(presentation, path) {
   const editor = session();
   const converted = switchDimension(editor, "blocks", "list", { path: at(0), convert: true });
   assert.deepEqual(converted.loss, []);
-  assert.deepEqual(editor.get(at(0)), { id: "plain", items: ["One", "Two", "Three"] });
+  assert.deepEqual(editor.get(at(0)), { id: "plain", list: ["One", "Two", "Three"] });
   assert.equal(converted.patches[0].op, "test");
   assert.equal(editor.snapshot().undoDepth, 1);
   const replaced = switchDimension(editor, "blocks", "quote", { path: at(1) });
@@ -273,7 +273,7 @@ function readValue(presentation, path) {
   assert.equal(listToTable.lossless, true);
   assert.equal(editor.snapshot().undoDepth, 1);
   const tableToList = convertBlock(editor, at(1), "list");
-  assert.deepEqual(editor.get(`${at(1)}.items`), ["First", "Second"]);
+  assert.deepEqual(editor.get(`${at(1)}.list`), ["First", "Second"]);
   assert.equal(tableToList.lossless, true);
   // timeline <-> table
   const timelineToTable = convertBlock(editor, at(5), "table");
@@ -284,7 +284,7 @@ function readValue(presentation, path) {
   // table to a list names what the list cannot keep.
   const tableList = prepareBlockConversion(editor.presentation, at(7), "list");
   assert.deepEqual(tableList.loss, ["column headings"]);
-  assert.deepEqual(tableList.presentation.slides[0].blocks[7].items, [{ text: "Q1", description: "12" }, { text: "Q2", description: "18" }]);
+  assert.deepEqual(tableList.presentation.slides[0].blocks[7].list, [{ text: "Q1", description: "12" }, { text: "Q2", description: "18" }]);
   // text parsing: a timeline with dates, a quote with its attribution, a fenced code block.
   const presentation = withImage();
   presentation.slides[0].blocks[0] = { text: "2024 — Launch\nQ1 2026: Pilot" };

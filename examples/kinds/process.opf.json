@@ -14,7 +14,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Sort",
             "Roast",
             "Rest",
@@ -30,44 +30,44 @@
       "title": "From green coffee to the shelf",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "Pick out stones and broken beans.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Roast",
               "description": "Twelve minutes, by ear and by eye.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Rest",
               "description": "Two days, so the gas escapes.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Bag",
               "description": "Dated by hand, sold within a month.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ],
       "notes": "Treatment 2 of 3: numbered steps on a line, each with one line of detail (process)."
@@ -79,7 +79,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Sort the green coffee",
             "Roast for twelve minutes",
             "Rest for two days",
@@ -97,7 +97,7 @@
         "chevrons": {
           "name": "Chevrons",
           "summary": "Stages in order, as a row of chevrons.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -122,7 +122,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -152,7 +152,7 @@
         "vertical-process": {
           "name": "Vertical process",
           "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -224,7 +224,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -249,7 +249,7 @@
           "light2": "#ECE6DA",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -269,7 +269,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",

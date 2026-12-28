@@ -12,7 +12,7 @@ const imageResolver = (src) => (src?.startsWith("test-pictures:") ? pictures[src
 const deck = { name: "Names", slides: [
   { title: "A dune", text: "Dark sand", design: { background: "test-pictures:dune" } },
   { title: "A dune", text: "Dark sand", design: { background: { type: "image", src: "test-pictures:dune", appearance: "light", focus: { x: 0.9, y: 0.5 } } } },
-  { title: "Marks", items: [{ text: "One", icon: "test-pictures:mark" }, { text: "Two", icon: "test-pictures:mark" }] },
+  { title: "Marks", list: [{ text: "One", icon: "test-pictures:mark" }, { text: "Two", icon: "test-pictures:mark" }] },
 ] };
 const titleColor = (drawn) => /<text\b[^>]*\bfill="(#[0-9A-Fa-f]{6})"/.exec(drawn)?.[1];
 const draw = (document, slide) => toSvg(document, { imageResolver })[slide];

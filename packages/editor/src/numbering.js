@@ -1,4 +1,4 @@
-// List numbering (RR-33): the headless model behind the numbering control. A list payload (`items` or `bullets`) can
+// List numbering (RR-33): the headless model behind the numbering control. A list payload (`list` or `bullets`) can
 // carry `numbering`: a style name, a { style, start, suffix } object, or an array with one entry per list level. Every
 // write goes through the session as a validated JSON Patch edit, so each change is one undoable edit. Importing this
 // module needs no DOM.
@@ -7,7 +7,7 @@ import { OPFEditorError, getValueAtPath, opfPathToJsonPointer, splitOpfPath } fr
 
 /** The number styles and how each draws, in the order a picker lists them. */
 export const NUMBERING_STYLE_OPTIONS = Object.freeze([
-  { value: "arabic", label: "1, 2, 3", sample: "1" },
+  { value: "numbers", label: "1, 2, 3", sample: "1" },
   { value: "roman-upper", label: "I, II, III", sample: "I" },
   { value: "roman-lower", label: "i, ii, iii", sample: "i" },
   { value: "alpha-upper", label: "A, B, C", sample: "A" },
@@ -25,12 +25,12 @@ export const MAX_NUMBERING_LEVELS = 9;
 /** Largest start (and counted number) a native auto-number can hold. */
 export const MAX_NUMBERING_START = 32767;
 
-const DEFAULT_LEVEL = Object.freeze({ style: "arabic", start: 1, suffix: "period" });
-/** The suffix of a level that writes none: nothing for arabic numbers on a badge (`chip`), else a period, as core draws it. */
-export const defaultSuffix = (level) => (level?.chip !== undefined && level.chip !== "none" && (level.style ?? DEFAULT_LEVEL.style) === "arabic" ? "none" : DEFAULT_LEVEL.suffix);
+const DEFAULT_LEVEL = Object.freeze({ style: "numbers", start: 1, suffix: "period" });
+/** The suffix of a level that writes none: nothing for `numbers` on a badge (`chip`), else a period, as core draws it. */
+export const defaultSuffix = (level) => (level?.chip !== undefined && level.chip !== "none" && (level.style ?? DEFAULT_LEVEL.style) === "numbers" ? "none" : DEFAULT_LEVEL.suffix);
 const STYLES = NUMBERING_STYLE_OPTIONS.map((option) => option.value);
 const SUFFIXES = NUMBERING_SUFFIX_OPTIONS.map((option) => option.value);
-const FIELDS = ["items", "bullets"];
+const FIELDS = ["list", "bullets"];
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
 function fail(code, message, details) {
@@ -44,8 +44,8 @@ function checkEditor(editor) {
 }
 
 /**
- * Where a list lives for a path that points at it or into it: `slides.0.items`, `slides.0.items.2` or
- * `slides.0.left.items.1.text` all resolve to the payload that owns the list. Returns undefined when the path is not
+ * Where a list lives for a path that points at it or into it: `slides.0.list`, `slides.0.list.2` or
+ * `slides.0.left.list.1.text` all resolve to the payload that owns the list. Returns undefined when the path is not
  * inside a list.
  */
 export function listPayloadAt(presentation, path) {
@@ -69,7 +69,7 @@ export function listPayloadAt(presentation, path) {
 }
 
 
-/** Every list (`items` or `bullets`) of a slide: its path, label, entry count and whether it is numbered. */
+/** Every list (`list` or `bullets`) of a slide: its path, label, entry count and whether it is numbered. */
 export function findNumberableLists(presentation, slideIndex) {
   const slide = presentation?.slides?.[slideIndex];
   if (!isObject(slide)) return [];
@@ -102,9 +102,9 @@ const sameLevel = (a, b) => a.none === b.none && a.style === b.style && a.start 
 
 function levelEntry({ style, start, suffix, color, chip, none }) {
   if (none) return "none";
-  const fields = { ...(style !== "arabic" ? { style } : {}), ...(start !== 1 ? { start } : {}), ...(suffix !== defaultSuffix({ style, chip }) ? { suffix } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
+  const fields = { ...(style !== "numbers" ? { style } : {}), ...(start !== 1 ? { start } : {}), ...(suffix !== defaultSuffix({ style, chip }) ? { suffix } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
   const names = Object.keys(fields);
-  if (!names.length) return "arabic";
+  if (!names.length) return "numbers";
   return names.length === 1 && names[0] === "style" ? style : fields;
 }
 

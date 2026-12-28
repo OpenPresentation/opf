@@ -6,7 +6,7 @@ import { DuplicateKeyError, MAX_EXACT_SOURCE_LENGTH, createSourceMemory, findDup
 const original = [
   '{ "name"  :   "Caf\\u00e9 \\/ Deck",',
   '\t"slides" : [ {"title":   "Caf\\u00e9 \\/ Q1" ,  "text":"Line one\\nLine two \\/ \\u00e9" },',
-  '    { "title" :"Items", "items": [ "Onboard caf\\u00e9s \\/ partners"  ,',
+  '    { "title" :"Items", "list": [ "Onboard caf\\u00e9s \\/ partners"  ,',
   '\t"Second\\u00a0\\/ item" ] } ]',
   '}',
   '',
@@ -31,7 +31,7 @@ assert.equal(updateJsonSource(source, doc, memory), original, 'Escape after a lo
 assert.ok(memory.entries.size <= memory.limit, 'the memory is bounded');
 
 // A chain of committed edits restores step by step, in both directions.
-const firstDoc = edit((d) => { d.slides[1].items[0] = 'Committed bullet'; });
+const firstDoc = edit((d) => { d.slides[1].list[0] = 'Committed bullet'; });
 const secondDoc = structuredClone(firstDoc);
 secondDoc.slides[0].text = 'Replaced text';
 const first = updateJsonSource(original, firstDoc, memory);
@@ -264,7 +264,7 @@ assert.throws(() => updateJsonSource('{', {}, createSourceMemory()));
 
   // Performance: a move or reverse of a large array is one pass, not one parse per element.
   {
-    const big = { slides: Array.from({ length: 200 }, (_value, index) => ({ id: `s${index}`, title: `Slide ${index}`, body: 'x'.repeat(20000), items: [1, 2, 3, { a: index }] })) };
+    const big = { slides: Array.from({ length: 200 }, (_value, index) => ({ id: `s${index}`, title: `Slide ${index}`, body: 'x'.repeat(20000), list: [1, 2, 3, { a: index }] })) };
     const source = JSON.stringify(big, null, 2);
     const moved = structuredClone(big);
     moved.slides.push(moved.slides.shift());

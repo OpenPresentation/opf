@@ -22,7 +22,7 @@ const deck = {
 	slides: [
 		{
 			title: "Icons",
-			items: [
+			list: [
 				{ text: "Alpha", icon: "brand" },
 				{ text: "Beta", level: 1, icon: "./mark.svg" },
 				{ text: "Delta", icon: "./mark.svg" },
@@ -39,7 +39,7 @@ test("validate and convert report the same dropped icons, SVG files included", (
 	assert.equal(validated.status, 0, validated.stderr);
 	const converted = run(["convert", "icons.opf.json", "icons.pptx", "--force"]);
 	assert.equal(converted.status, 0, converted.stderr);
-	const expected = ["/slides/0/items/1/icon", "/slides/0/items/3/icon"];
+	const expected = ["/slides/0/list/1/icon", "/slides/0/list/3/icon"];
 	assert.deepEqual(dropped(JSON.parse(validated.stdout)), expected);
 	assert.deepEqual(dropped(JSON.parse(converted.stdout)), expected);
 });

@@ -44,7 +44,7 @@ function runAlignContainer(path: string): string | undefined {
   if (names.includes("caption")) return "caption";
   if (last === "attribution") return "attribution";
   if (names.includes("quote")) return "quote";
-  if (names.includes("items") || names.includes("bullets")) return "list";
+  if (names.includes("list") || names.includes("bullets")) return "list";
   if (last === "subtitle" || last === "tag" || last === "title") return last;
   if (last === "notes") return "speaker note";
   if (last === "label") return parent === "metric" ? "metric label" : "label";
@@ -93,7 +93,7 @@ export { gridCells } from "./grid-cells.js";
 const rootPayloadFields = [
   "type",
   "text",
-  "items",
+  "list",
   "bullets",
   "image",
   "video",
@@ -139,8 +139,8 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
     requireAny: ["text", "bullets"],
   },
   list: {
-    fields: ["items"],
-    required: ["items"],
+    fields: ["list"],
+    required: ["list"],
   },
   image: {
     // SH-02: an image block's `shape` is its frame's mask.
@@ -310,7 +310,7 @@ function inferredKinds(value: Record<string, unknown>): ContentKind[] {
 
   if (shape) kinds.push("shape");
   if (presentFields(value, shape ? ["bullets"] : contentKindSpecs.text.fields).length > 0) kinds.push("text");
-  if (hasOwn(value, "items")) kinds.push("list");
+  if (hasOwn(value, "list")) kinds.push("list");
   if (hasOwn(value, "image")) kinds.push("image");
   if (hasOwn(value, "video")) kinds.push("video");
   if (hasOwn(value, "views")) kinds.push("views");
@@ -362,7 +362,7 @@ function validateContentPayload(
   };
   // FR-13: the typography options belong to a payload with text: fontWeight, letterSpacing and caps to its text, a list or a shape's text;
   // lineHeight and paragraphSpacing to its text only (a list keeps its own spacing).
-  const withText = hasOwn(value, "text"), withList = hasOwn(value, "items") || hasOwn(value, "bullets");
+  const withText = hasOwn(value, "text"), withList = hasOwn(value, "list") || hasOwn(value, "bullets");
   for (const field of TEXT_OPTION_FIELDS) {
     if (!hasOwn(value, field)) continue;
     const spacing = field === "lineHeight" || field === "paragraphSpacing";
@@ -467,7 +467,7 @@ function validateContentPayload(
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
   // FR-12, OPF 0.38: an `icon` with no name sets the look of the icons of a list, a metric or a group (a group's blocks are checked above);
   // nothing else draws one.
-  if (isRecord(value.icon) && value.icon.name === undefined && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "icon"), `an icon with no name (the look of the icons inside) is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "icon", type: resolvedKind }));
+  if (isRecord(value.icon) && value.icon.name === undefined && !options.slideRoot && !hasOwn(value, "list") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "icon"), `an icon with no name (the look of the icons inside) is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "icon", type: resolvedKind }));
   // SH-02: adjust names and ranges of the preset (an image's mask too), and a link on a hidden shape.
   if (resolvedKind === "shape" || resolvedKind === "image")
     for (const issue of shapeIssues(value, (...keys) => keys.reduce((at, key) => pathFor(at, key), path))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
@@ -493,9 +493,9 @@ function validateContentPayload(
     ...spec.fields,
   ]);
 
-  // `bullets` are talking points of a text payload: `type: "list"` beside them is one mistake with one fix, not a missing `items`
+  // `bullets` are talking points of a text payload: `type: "list"` beside them is one mistake with one fix, not a missing `list`
   // and an incompatible field.
-  const listOfBullets = resolvedKind === "list" && hasOwn(value, "bullets") && !hasOwn(value, "items");
+  const listOfBullets = resolvedKind === "list" && hasOwn(value, "bullets") && !hasOwn(value, "list");
   for (const required of spec.required) {
     if (!hasOwn(value, required) && !listOfBullets) {
       issues.push(semanticIssue(path, `content payload type '${resolvedKind}' requires '${required}'`, {
@@ -514,7 +514,7 @@ function validateContentPayload(
 
   const incompatible = payloadFields.filter((field) => !allowedFields.has(field));
   if (incompatible.length > 0) {
-    issues.push(semanticIssue(path, listOfBullets && incompatible.length === 1 ? "'bullets' belongs to a text payload, so it cannot be a 'list': write the entries under 'items', or remove 'type'" : `content payload type '${resolvedKind}' cannot include incompatible fields: ${incompatible.join(", ")}`, {
+    issues.push(semanticIssue(path, listOfBullets && incompatible.length === 1 ? "'bullets' belongs to a text payload, so it cannot be a 'list': write the entries under 'list', or remove 'type'" : `content payload type '${resolvedKind}' cannot include incompatible fields: ${incompatible.join(", ")}`, {
       type: resolvedKind,
       incompatible,
     }));
@@ -1042,7 +1042,7 @@ function variableReferenceWarnings(value: Record<string, unknown>): ValidationIs
   designColors(value.design, "/design");
   const payload = (node: Record<string, unknown>, path: string): void => {
     richText(node.text, pathFor(path, "text"));
-    textEntries(node.items, pathFor(path, "items"));
+    textEntries(node.list, pathFor(path, "list"));
     textEntries(node.bullets, pathFor(path, "bullets"));
     table(node.table, pathFor(path, "table"));
     if (isRecord(node.chart) && Array.isArray(node.chart.referenceLines)) node.chart.referenceLines.forEach((line, index) => {

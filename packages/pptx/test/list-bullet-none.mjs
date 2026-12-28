@@ -13,11 +13,11 @@ const ITEMS = [
 ];
 const slideXml = async (deck, options = {}) => decoder.decode(unzipSync(await toPptx(deck, {seed: 1, ...options}))['ppt/slides/slide1.xml']);
 const listShapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => /name="OPF list /.test(shape));
-const listItems = result => (result.slides[0].blocks ?? [result.slides[0]]).find(block => block.items ?? block.type === 'list')?.items ?? result.slides[0].items;
+const listItems = result => (result.slides[0].blocks ?? [result.slides[0]]).find(block => block.list ?? block.type === 'list')?.list ?? result.slides[0].list;
 const plainText = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(run => run.text ?? run).join('') : value;
 
-const none = {design: {list: { bullet: 'none' }}, slides: [{title: 'Pillars', items: ITEMS}]};
-const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
+const none = {design: {list: { bullet: 'none' }}, slides: [{title: 'Pillars', list: ITEMS}]};
+const bulleted = {slides: [{title: 'Pillars', list: ITEMS}]};
 
 // Export: every line is a:buNone, with no character bullet, no auto-number, no picture bullet and no margin or hanging indent.
 {
@@ -41,7 +41,7 @@ const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
 
 // Export: numbering still draws native numbers under listBullet none.
 {
-  const numbered = {design: {list: { bullet: 'none' }}, slides: [{title: 'Steps', items: ['One', 'Two'], numbering: 'arabic'}]};
+  const numbered = {design: {list: { bullet: 'none' }}, slides: [{title: 'Steps', list: ['One', 'Two'], numbering: 'numbers'}]};
   const shapes = listShapes(await slideXml(numbered));
   assert.ok(shapes.every(shape => /<a:buAutoNum type="arabicPeriod"/.test(shape)));
 }
@@ -59,7 +59,7 @@ const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
 
 // Round trip with the hint on the slide only, and with the list's lines edited away: the shapes are not guessed into a list.
 {
-  const slideOnly = {slides: [{title: 'Pillars', items: ITEMS, design: {list: { bullet: 'none' }}}]};
+  const slideOnly = {slides: [{title: 'Pillars', list: ITEMS, design: {list: { bullet: 'none' }}}]};
   const back = await fromPptx(await toPptx(slideOnly, {seed: 1}), {});
   assert.equal(listItems(back).length, 3);
   assert.equal(back.slides[0].design?.list?.bullet, 'none');
@@ -68,6 +68,6 @@ const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
   assert.ok(xml.includes('OPF list'));
   // Without provenance there is no record of the roles: unbulleted lines are text, never a guessed list.
   const plain = await fromPptx(await toPptx(none, {seed: 1, provenance: false}), {onDiagnostic: item => diagnostics.push(item)});
-  assert.equal(JSON.stringify(plain).includes('"items"'), false, 'no list is read from unbulleted lines');
+  assert.equal(JSON.stringify(plain).includes('"list"'), false, 'no list is read from unbulleted lines');
 }
 console.log('listBullet none: a:buNone export without indent, numbering kept, round trip through the line roles.');

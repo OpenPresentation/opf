@@ -111,19 +111,19 @@ for (const [direction, text] of [['ltr', words.en], ['rtl', words.ar]]) {
   });
 
   test(`LH-69 (${direction}): a lone name with its description is a display word over a short rule; a placed short text is a heading`, () => {
-    const result = composeSlide({ title: text.label, items: [{ text: text.name, description: text.support }] }, { direction });
-    const list = item(result, 'items');
+    const result = composeSlide({ title: text.label, list: [{ text: text.name, description: text.support }] }, { direction });
+    const list = item(result, 'list');
     assert.equal(list.text.rules?.length, 1, 'one accent rule');
     const [rule] = list.text.rules;
     assert.ok(rule.accent && rule.width < list.box.width / 2, 'short, not across the box');
     assert.ok(Math.abs((start === 'left' ? rule.x : rule.x + rule.width) - (start === 'left' ? list.box.x : list.box.x + list.box.width)) < 1, 'at the start edge');
     const word = list.text.listEntries[0].text.fontSize, description = list.text.fontSize;
     assert.ok(word >= 1.25 * description - 1e-6, 'the word is larger than its heading size would be');
-    const placed = composeSlide({ title: text.label, blocks: [{ region: 'top:start', text: text.three }, { region: 'top:center+end', text: text.label }, { region: 'middle+bottom:start+center+end', items: ['Queue', 'Route', 'Resolve'] }] }, { direction });
+    const placed = composeSlide({ title: text.label, blocks: [{ region: 'top:start', text: text.three }, { region: 'top:center+end', text: text.label }, { region: 'middle+bottom:start+center+end', list: ['Queue', 'Route', 'Resolve'] }] }, { direction });
     const heads = placed.items.filter((entry) => entry.field === 'text');
     assert.equal(heads.length, 2);
     assert.ok(heads.every((entry) => entry.textStyle.fontWeight === 700), 'each placed short text is a heading');
-    assert.equal(item(placed, 'items').textStyle.fontWeight, 400);
+    assert.equal(item(placed, 'list').textStyle.fontWeight, 400);
   });
 }
 

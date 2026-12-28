@@ -24,7 +24,7 @@ const executable = process.env.OPF_TEST_BIN ?? path.join(cliRoot, "dist", "index
 const temp = await realpath(await mkdtemp(path.join(tmpdir(), "opf-convert-command-")));
 after(() => rm(temp, { recursive: true, force: true }));
 
-const deck = { name: "Convert deck", slides: [{ title: "One" }, { title: "Two", items: ["a", "b"] }, { title: "Three" }] };
+const deck = { name: "Convert deck", slides: [{ title: "One" }, { title: "Two", list: ["a", "b"] }, { title: "Three" }] };
 
 function run(args, { status = 0, cwd = temp, bin = executable, input, env } = {}) {
   const result = spawnSync(process.execPath, [bin, ...args], { cwd, input, encoding: "utf8", timeout: 120000, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, npm_config_user_agent: "", ...env } });
@@ -70,7 +70,7 @@ describe("opf convert, deck to deck", () => {
     // A plain .md input is OPF Markdown, an outline included.
     await writeFile(path.join(dir, "outline.md"), "# A\n- x\n# B\ntext\n");
     run(["convert", "outline.md", "outline.opf.yaml"], { cwd: dir });
-    assert.equal(await readFile(path.join(dir, "outline.opf.yaml"), "utf8"), "slides:\n  - title: A\n    items:\n      - x\n  - title: B\n    text: text\n");
+    assert.equal(await readFile(path.join(dir, "outline.opf.yaml"), "utf8"), "slides:\n  - title: A\n    list:\n      - x\n  - title: B\n    text: text\n");
   });
 
   test("stdin and stdout: --from (or { and [ sniffed as JSON), --to for stdout, the report on stderr", async () => {

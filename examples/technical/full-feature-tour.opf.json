@@ -19,7 +19,7 @@
   },
   "takeaway": "One OPF file can carry intent, content, design, and provenance together.",
   "duration": 25,
-  "tags": [
+  "keywords": [
     "fixture",
     "schema-tour"
   ],
@@ -47,7 +47,7 @@
     {
       "id": "alice",
       "name": "Alice Chen",
-      "title": "VP Operations",
+      "role": "VP Operations",
       "organization": "acme",
       "bio": "Alice runs global operations and owns the rollout program.",
       "photo": "asset:alice-headshot",
@@ -58,7 +58,7 @@
     {
       "id": "ben",
       "name": "Ben Ortiz",
-      "title": "Principal Engineer",
+      "role": "Principal Engineer",
       "organization": "acme"
     }
   ],
@@ -183,7 +183,7 @@
             "authoritative",
             "persuasive"
           ],
-          "tags": [
+          "keywords": [
             "leadership",
             "decision-making"
           ]
@@ -207,7 +207,7 @@
             "casual",
             "conversational"
           ],
-          "tags": [
+          "keywords": [
             "internal",
             "engineering",
             "practitioner"
@@ -235,7 +235,7 @@
             "authoritative",
             "persuasive"
           ],
-          "tags": [
+          "keywords": [
             "decision",
             "recommendation",
             "approval"
@@ -270,7 +270,7 @@
             "scqa",
             "strategic-narrative"
           ],
-          "tags": [
+          "keywords": [
             "business",
             "executive",
             "formal"
@@ -321,7 +321,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -346,7 +346,7 @@
           "light2": "#E3EDE6",
           "summary": "Organic green palette for growth, health, and sustainability stories.",
           "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
-          "tags": [
+          "keywords": [
             "organic",
             "healthy",
             "sustainable",
@@ -370,7 +370,7 @@
           "light2": "#ECE6DA",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -401,7 +401,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",
@@ -414,7 +414,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -452,7 +452,7 @@
         "text": {
           "name": "Text",
           "summary": "Prose. Several blocks sit side by side when short and stack when long.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "direction": "column",
@@ -480,7 +480,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -527,7 +527,7 @@
         "list": {
           "name": "List",
           "summary": "Bulleted or numbered points; one long list flows into columns.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "direction": "column",
@@ -721,7 +721,7 @@
       ],
       "section": "Performance",
       "title": "Challenges And Risks",
-      "items": [
+      "list": [
         "Capacity: two regions are at 85% utilization.",
         {
           "text": "Churn risk in the legacy tier.",

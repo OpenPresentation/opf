@@ -122,3 +122,53 @@ test('renameRecordKeys renames the old keys by place, never copies a record that
   assert.deepEqual(old.speaker, { organizationId: 'acme' }, 'the input is never changed');
   assert.deepEqual(renameRecordKeys({ speaker: { organizationId: 'a', organization: 'b' } }), { speaker: { organizationId: 'a', organization: 'b' } }, 'both present: left for the author');
 });
+
+test('0.39: tags is keywords and a speaker\'s title is role, texts included', () => {
+  const old = {
+    name: 'Old', tags: ['sales'], audience: [{ id: 'board', name: 'Board', tags: ['execs'] }], tone: { id: 'calm', name: 'Calm', tags: ['quiet'] },
+    speaker: [{ id: 'ada', name: 'Ada', title: 'CTO' }, { id: 'sam', name: 'Sam', title: 'COO' }],
+    catalogs: { local: { source: 'https://example.com/x', fontSchemes: { tags: { name: 'House', major: 'Arial', minor: 'Arial', scriptGroup: 'latin', tags: ['house'] } } } },
+    slides: [{ title: 'Hello', tag: 'Q3', subtitle: '{{speaker.name}}, {{ speaker.title }} and {{speaker.sam.title}}', text: 'Written \\{{speaker.title}}' }],
+  };
+  const finding = byPath(validate(old).findings, '/speaker/0/title');
+  assert.equal(finding.message, '"title" was renamed "role" in OPF 0.39.');
+  assert.deepEqual(finding.fixes.map((entry) => [entry.id, entry.safe]), [['rename-key', true]]);
+  assert.equal(byPath(validate(old).findings, '/tags').message, '"tags" was renamed "keywords" in OPF 0.39.');
+  const next = fix(old).document;
+  assert.deepEqual(validate(next, { only: ['format'] }).findings.filter((entry) => entry.severity === 'error'), []);
+  assert.deepEqual([next.keywords, next.audience[0].keywords, next.tone.keywords, next.catalogs.local.fontSchemes.tags.keywords], [['sales'], ['execs'], ['quiet'], ['house']]);
+  assert.deepEqual(next.speaker.map((entry) => entry.role), ['CTO', 'COO']);
+  assert.deepEqual(next.slides, [{ title: 'Hello', tag: 'Q3', subtitle: '{{speaker.name}}, {{ speaker.role }} and {{speaker.sam.role}}', text: 'Written \\{{speaker.title}}' }]);
+});
+
+test('0.39: the importer\'s reader renames the stored metadata, and only there', () => {
+  const stored = { metadata: { tags: ['sales'], speaker: { id: 'ada', name: 'Ada', title: 'CTO' }, organization: { id: 'acme', name: 'Acme' } }, title: 'Kept' };
+  assert.deepEqual(renameRecordKeys(stored), { metadata: { keywords: ['sales'], speaker: { id: 'ada', name: 'Ada', role: 'CTO' }, organization: { id: 'acme', name: 'Acme' } }, title: 'Kept' });
+  const current = { metadata: { keywords: ['sales'], speaker: { id: 'ada', name: 'Ada', role: 'CTO' } } };
+  assert.equal(renameRecordKeys(current), current);
+});
+
+test('0.39: a list\'s items is list and the arabic numbering style is numbers, on slides and blocks', () => {
+  const old = {
+    name: 'Old',
+    slides: [
+      { title: 'Plan', items: ['Define', 'Build'], numbering: 'arabic' },
+      { title: 'Two', blocks: [{ items: [{ text: 'One', description: 'First' }], numbering: { style: 'arabic', suffix: 'paren' } }, { blocks: [{ bullets: ['Kept'], numbering: ['arabic', 'alpha-lower'] }] }] },
+    ],
+  };
+  const findings = validate(old).findings;
+  assert.equal(byPath(findings, '/slides/0/items').message, '"items" was renamed "list" in OPF 0.39.');
+  assert.deepEqual(byPath(findings, '/slides/0/items').fixes.map((entry) => [entry.id, entry.safe]), [['rename-key', true]]);
+  assert.equal(byPath(findings, '/slides/0/numbering').message, '"arabic" is written "numbers" since OPF 0.39.');
+  assert.deepEqual(byPath(findings, '/slides/0/numbering').fixes.map((entry) => [entry.id, entry.safe]), [['rename-value', true]]);
+  const next = fix(old).document;
+  assert.deepEqual(validate(next, { only: ['format'] }).findings.filter((entry) => entry.severity === 'error'), []);
+  assert.deepEqual(next.slides, [
+    { title: 'Plan', list: ['Define', 'Build'], numbering: 'numbers' },
+    { title: 'Two', blocks: [{ list: [{ text: 'One', description: 'First' }], numbering: { style: 'numbers', suffix: 'paren' } }, { blocks: [{ bullets: ['Kept'], numbering: ['numbers', 'alpha-lower'] }] }] },
+  ]);
+  // Two lists under one name cannot both stay: the author picks.
+  const both = { name: 'Both', slides: [{ title: 'Two lists', items: ['Old'], list: ['New'] }] };
+  assert.ok(!(byPath(validate(both).findings, '/slides/0/items').fixes ?? []).some((entry) => entry.safe));
+  assert.deepEqual(fix(both).document.slides, both.slides);
+});

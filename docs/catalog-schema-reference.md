@@ -25,7 +25,7 @@ OPF documents usually reference these records with string ids such as `design.th
 | `attentionBudgetMinutes` | no | `number` | Realistic upper bound on this audience's focused attention for a single presentation, in minutes. Used as a hint when comparing against duration and the resolved narrative's duration range. |
 | `recommendedNarratives` | no | `array<string>` | Soft cross-link: ids of narratives in the same catalog that work well for this audience. Used by picker UIs to suggest narratives once an audience is chosen. Never resolved, embedded or validated as references. |
 | `recommendedTones` | no | `array<string>` | Soft cross-link: ids of tones in the same catalog that work well for this audience. Never resolved, embedded or validated as references. |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional. |
 
 ## Catalog Index
@@ -51,7 +51,7 @@ OPF documents usually reference these records with string ids such as `design.th
 
 - Type: `object`
 - Required fields: `id`, `name`, `file`
-- Purpose: Lightweight summary of one catalog record. Additional per-kind fields (e.g. `summary`, `tags`, `bcp47`, `duration`, `group`, `label`) are allowed and vary by catalog kind.
+- Purpose: Lightweight summary of one catalog record. Additional per-kind fields (e.g. `summary`, `keywords`, `bcp47`, `duration`, `group`, `label`) are allowed and vary by catalog kind.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ OPF documents usually reference these records with string ids such as `design.th
 | `groupSort` | no | `integer` | Display ordering hint within the chart group. |
 | `complexity` | no | `enum:simple \| calculated \| hierarchical \| normalized` | Shape of the underlying data: a flat series ('simple'), one with engine-side calculation ('calculated'), parent-child rows ('hierarchical'), or pre-normalized rows ('normalized'). The editor offers only 'simple' types... |
 | `series` | no | `integer` | Number of data series this chart type expects: exactly that many, except that a stacked or percent-stacked type and a combination (composition 'mixed', such as combo) expect at least that many. The editor offers a typ... |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ### Nested Types
@@ -177,7 +177,7 @@ OPF documents usually reference these records with string ids such as `design.th
 | `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents).... |
 | `related` | no | `ref:NamedColorValue` | Named color for the things that belong with the highlight: a hex color, or the slot or role it takes. Default: derived, the highlight color mixed halfway towards the slide background; in a chart, the chart's own highl... |
 | `muted` | no | `ref:NamedColorValue` | Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a... |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ### Nested Types
@@ -223,7 +223,7 @@ _No named properties._
 | `textSample` | no | `string` | Short specimen string used by picker UIs to preview the scheme. |
 | `summary` | no | `string` | One-sentence positioning of the font pairing. |
 | `description` | no | `string` | Longer prose describing the font scheme and where it shines. |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ## Icon Set
@@ -253,7 +253,7 @@ _No named properties._
 | `strokeLinejoin` | no | `enum:miter \| round \| bevel` | The stroke's line joins. Default round. |
 | `icons` | yes | `object` | The icons by name. A string is the icon's path data, drawn as `style` says; an object separates the parts a stroke set strokes (`stroke`) from those it fills (`fill`). Every icon is one color: the engines draw it in t... |
 | `renamed` | no | `object` | Former icon names by current name, from the source package's aliases. Only a finding and an icon search read it; an old name is never an icon. |
-| `tags` | no | `object` | Search keywords by icon name, from the source package: what an icon search (the MCP's search_icons, pptx.gallery) matches besides the name. |
+| `keywords` | no | `object` | Search keywords by icon name, from the source package: what an icon search (the MCP's search_icons, pptx.gallery) matches besides the name. |
 
 ## Language
 
@@ -277,7 +277,7 @@ _No named properties._
 | `googleFontScheme` | no | `string` | The font-scheme id a picker suggests for this language when targeting Google Slides output. Display metadata. |
 | `summary` | no | `string` | One-sentence note about coverage or font defaults. |
 | `description` | no | `string` | Longer prose describing the language record and any font-pairing rationale. |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ## Layout Preview Index
@@ -330,7 +330,7 @@ _No named properties._
 | `anchor` | no | `ref:Anchor` | Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch fills the region: a lone body takes its whole height, a stack of blocks shares it), x side to... |
 | `regions` | yes | `array<ref:RegionEntry>` | The record's regions in reading order: 1 to 12 entries, each a region ({ name, size?, ...rules }) or a split ({ direction, regions, size?, anchor? }). Every region is declared once, here, with its content rules; a blo... |
 | `overflowRegion` | no | `string` | The region where content that no region accepts goes, whatever its 'accepts', while it has room; content beyond every region's room is drawn there too, with the warning opf/layout-unplaced. Omitted: the first primary... |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 | `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights. |
 
@@ -471,7 +471,7 @@ _No named properties._
 | `description` | no | `string` | Longer prose describing the narrative arc and ideal use cases. Used by AI-driven generation to seed deck-level direction. |
 | `audienceFit` | no | `array<string>` | Audiences this narrative works well for, e.g. ['executive', 'investor', 'customer']. |
 | `duration` | no | `object` | Typical talk length this narrative suits, as a range in minutes. A deck's own target is the root 'duration' (one number); core validate warns when that target lies outside this range, and when 'min' is greater than 'm... |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search, e.g. ['business', 'pitch', 'internal']. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search, e.g. ['business', 'pitch', 'internal']. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 | `beats` | yes | `array<ref:Beat>` | Ordered list of beats that make up the narrative arc. |
 
@@ -512,7 +512,7 @@ _No named properties._
 | `successCriteria` | no | `array<string>` | Observable signals that the deck accomplished this purpose. |
 | `recommendedNarratives` | no | `array<string>` | Soft cross-link: ids of narratives in the same catalog that work well for this purpose. Never resolved, embedded or validated as references. |
 | `recommendedTones` | no | `array<string>` | Soft cross-link: ids of tones in the same catalog that work well for this purpose. Never resolved, embedded or validated as references. |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional. |
 
 ## Social Platform
@@ -536,7 +536,7 @@ _No named properties._
 | `handlePrefix` | no | `string` | Conventional prefix character displayed before the handle (e.g. '@' for X / Mastodon / Threads / TikTok). Empty string when no prefix is used. Renderers strip it before substituting into URL patterns. |
 | `handleExample` | no | `string` | Example handle in its conventional rendered form, used by picker UIs and validation hints. |
 | `brandColor` | no | `string` | Brand color (hex) for branded icon chips, link styling, or section accents in authoring UIs. Catalog metadata: engines do not draw it. |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ## Theme
@@ -560,7 +560,7 @@ _No named properties._
 | `variants` | no | `array<ref:ThemeVariant>` | The color variants the theme offers (OPF 0.23), for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme... |
 | `dimensions` | no | `enum:16:9 \| 4:3 \| 16:10 \| 1:1 \| 4:5 \| 9:16 \| letter \| a4 \| widescreen \| standard` | Default slide size for this theme. Accepts the same preset values as design.dimensions.preset. |
 | `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, image and l... |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ### Nested Types
@@ -616,5 +616,5 @@ _No named properties._
 | `avoid` | no | `array<string>` | Anti-patterns that AI generation should not produce when this tone is active. |
 | `samplePhrases` | no | `array<string>` | Short example phrases that exemplify this tone. Used by picker UIs and as few-shot examples for AI generation. |
 | `recommendedNarratives` | no | `array<string>` | Soft cross-link: ids of narratives in the same catalog this tone pairs well with. Used by picker UIs to suggest narratives once a tone is chosen. Never resolved, embedded or validated as references. |
-| `tags` | no | `array<string>` | Free-form labels for filtering and search. |
+| `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional. |

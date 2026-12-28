@@ -13,7 +13,7 @@ const link = target => [{text: 'link', link: target}];
 
 const covered = {
   'one empty slide': {name: 'Empty', slides: [{}]},
-  'file properties': {name: 'A & "B" <c>', description: 'About \'it\'', author: 'Someone & Co', organization: {id: 'rd', name: 'R&D <Ltd>'}, tags: ['one', 'two & three'], language: 'fr', slides: [{title: 'x'}]},
+  'file properties': {name: 'A & "B" <c>', description: 'About \'it\'', author: 'Someone & Co', organization: {id: 'rd', name: 'R&D <Ltd>'}, keywords: ['one', 'two & three'], language: 'fr', slides: [{title: 'x'}]},
   'notes on some slides': {name: 'Notes', slides: [{title: 'a', notes: 'Line <1> & "2"\nline 2\r\nline 3'}, {title: 'b'}, {title: 'c', notes: ' '}]},
   'a hidden slide': {name: 'Hidden', slides: [{title: 'a'}, {title: 'b', hidden: true}]},
   'every kind of object, with links': {name: 'All', slides: [

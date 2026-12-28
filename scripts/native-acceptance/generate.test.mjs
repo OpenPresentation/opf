@@ -21,8 +21,8 @@ test('tracked source retains 28 primary fixtures, all nine chart modes, measured
   assert.equal((await actionPlanFor('layout-title-auto'))[0].shapeName,'OPF heading slides.0.title line 0');
   assert.equal((await actionPlanFor('furniture-inherited')).length,3);
   assert.deepEqual(await actionPlanFor('feature-list'),[]);
-  assert.deepEqual(source.decks['list-description-native-edit'].slides[0].items,[{text:'With a description',description:'about it'},'Unchanged second entry']);
-  assert.deepEqual(await actionPlanFor('list-description-native-edit'),[{op:'set-text-style',slideIndex:1,shapeName:'OPF list slides.0.items line 1',fontSize:36,color:'FF0000'}]);
+  assert.deepEqual(source.decks['list-description-native-edit'].slides[0].list,[{text:'With a description',description:'about it'},'Unchanged second entry']);
+  assert.deepEqual(await actionPlanFor('list-description-native-edit'),[{op:'set-text-style',slideIndex:1,shapeName:'OPF list slides.0.list line 1',fontSize:36,color:'FF0000'}]);
   assert.deepEqual(source.decks['list-description-native-save'],source.decks['list-description-native-edit']);
   assert.notEqual(source.decks['list-description-native-save'],source.decks['list-description-native-edit']);
   assert.deepEqual(await actionPlanFor('list-description-native-save'),[]);

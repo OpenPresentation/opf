@@ -22,7 +22,7 @@
       "title": "Follow-Up",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Confirm owners for open exceptions.",
             "Review aging thresholds with operations leads.",
             "Schedule the next dashboard readout."

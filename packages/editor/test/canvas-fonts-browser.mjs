@@ -106,7 +106,7 @@ try {
   // FF-41: a deck whose layout exists only in the host's catalogs (the canvas's renderOptions) loads exactly the faces it draws:
   // Raleway Regular for the body and Raleway Bold for the title, not the four Raleway files, and nothing is drawn before they load.
   const catalogBefore = faceRequests.length;
-  const catalogPending = await run(() => { window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Host layout', catalogs: { host: { source: 'pkg:host' } }, design: { theme: 'studio', fontScheme: 'raleway' }, slides: [{ id: 'a', layout: 'host:host-bullets', title: 'Quarterly review', items: ['Sales grew twelve percent.'] }] } }]); return window.harness.pending(window.harness.editor.presentation); });
+  const catalogPending = await run(() => { window.harness.editor.applyPatch([{ op: 'replace', path: '', value: { name: 'Host layout', catalogs: { host: { source: 'pkg:host' } }, design: { theme: 'studio', fontScheme: 'raleway' }, slides: [{ id: 'a', layout: 'host:host-bullets', title: 'Quarterly review', list: ['Sales grew twelve percent.'] }] } }]); return window.harness.pending(window.harness.editor.presentation); });
   assert.deepEqual(catalogPending.map(file => file.split('/').pop()).sort(), ['Raleway-Bold.ttf', 'Raleway-Regular.ttf'], `the catalog-only layout resolves and needs two Raleway faces: ${catalogPending}`);
   assert.equal(await tab.locator('#canvas svg').count(), 0, 'the host-layout deck is not drawn before its faces load');
   await settle();

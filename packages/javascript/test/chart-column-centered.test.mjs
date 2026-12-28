@@ -23,15 +23,15 @@ for (const type of ['column', 'line']) {
 }
 
 test('a text and a list beside a chart track stack as one group in the middle of their column', () => {
-  const result = composeSlide({ title: 'Stack and chart', blocks: [{ text: 'Ship the pilot in March.' }, { items: ['Faster reviews', 'Fewer handoffs'] }, chart()] });
+  const result = composeSlide({ title: 'Stack and chart', blocks: [{ text: 'Ship the pilot in March.' }, { list: ['Faster reviews', 'Fewer handoffs'] }, chart()] });
   assert.equal(result.track?.kind, 'chart');
-  const [text] = of(result, 'text').filter((item) => item.path.includes('blocks')), [list] = of(result, 'items');
+  const [text] = of(result, 'text').filter((item) => item.path.includes('blocks')), [list] = of(result, 'list');
   assert.ok(Math.abs((text.box.y + list.box.y + list.box.height) / 2 - bodyMiddle(result)) < 2);
 });
 
 test('a group beside the chart in a root row stacks in the middle of its cell', () => {
-  const result = composeSlide({ title: 'Group', composition: { mode: 'row', weights: [3, 2] }, blocks: [chart(), { blocks: [{ text: 'Ship the pilot in March.' }, { items: ['Faster reviews', 'Fewer handoffs'] }] }] });
-  const [text] = of(result, 'text').filter((item) => item.path.includes('blocks')), [list] = of(result, 'items');
+  const result = composeSlide({ title: 'Group', composition: { mode: 'row', weights: [3, 2] }, blocks: [chart(), { blocks: [{ text: 'Ship the pilot in March.' }, { list: ['Faster reviews', 'Fewer handoffs'] }] }] });
+  const [text] = of(result, 'text').filter((item) => item.path.includes('blocks')), [list] = of(result, 'list');
   assert.ok(text.box.y < list.box.y, 'the text stays above the list');
   const top = text.box.y, bottom = list.box.y + list.box.height;
   assert.ok(Math.abs((top + bottom) / 2 - bodyMiddle(result)) < 2, 'the stack is centered as one group');

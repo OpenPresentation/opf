@@ -23,7 +23,7 @@ export interface Payload {
 	root: boolean;
 }
 
-const BODY_FIELDS = ['text', 'items', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
+const BODY_FIELDS = ['text', 'list', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'shape', 'path'] as const;
 export const bodyFields = BODY_FIELDS;
 
 /** Root payload, then every block of a slide (recursively). */
@@ -71,7 +71,7 @@ export function textValues(slide: Rec, slidePath: string): TextValue[] {
 			if (isText(value)) out.push({ path, value, role, payload: payload.path, field });
 		};
 		push(at('text'), node.text, 'body', 'text');
-		for (const field of ['items', 'bullets'] as const)
+		for (const field of ['list', 'bullets'] as const)
 			if (Array.isArray(node[field]))
 				node[field].forEach((entry: unknown, index: number) => {
 					if (isText(entry)) push(at(field, index), entry, 'list', field);

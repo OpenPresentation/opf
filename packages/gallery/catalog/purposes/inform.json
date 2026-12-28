@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["status-update", "focus", "educate"],
   "recommendedTones": ["formal", "conversational"],
-  "tags": ["awareness", "context", "status"]
+  "keywords": ["awareness", "context", "status"]
 }

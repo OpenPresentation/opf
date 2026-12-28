@@ -14,9 +14,9 @@ const MULTI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect
 const deck = {
   name: 'Icons', language: 'en', design: {background: 'light1'}, icons: {multi: MULTI},
   slides: [
-    {title: 'What is new', items: [{text: 'Offline mode', description: 'Keep working without a connection.', icon: 'lucide:wifi-off'}, {text: 'Faster search', description: 'Results in 200 ms.', icon: 'lucide:search'}]},
+    {title: 'What is new', list: [{text: 'Offline mode', description: 'Keep working without a connection.', icon: 'lucide:wifi-off'}, {text: 'Faster search', description: 'Results in 200 ms.', icon: 'lucide:search'}]},
     {title: 'Partners', blocks: [{icon: 'multi', blocks: [{text: 'Gold'}, {text: 'Co-selling and joint roadmaps.'}]}, {icon: 'lucide:handshake', blocks: [{text: 'Referral'}, {text: 'A share of first-year revenue.'}]}]},
-    {title: 'Plain', items: ['One', 'Two']},
+    {title: 'Plain', list: ['One', 'Two']},
   ],
 };
 await ensureIcons(deck, {catalogs: [gallery, galleryIconSets]});

@@ -34,7 +34,7 @@ const long = 'Quarterly results show steady growth in every region and a clear p
 
 // 1. A plain wrapped title: one native wrapped box at single spacing, bound, in the default export (it was one box per line before).
 {
-  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{title: long, items: ['One', 'Two']}]});
+  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{title: long, list: ['One', 'Two']}]});
   const [title, ...rest] = out.titles(0);
   assert.equal(rest.length, 0, 'one title shape');
   assert.match(title, /<p:ph type="title"\/>/);
@@ -46,7 +46,7 @@ const long = 'Quarterly results show steady growth in every region and a clear p
 }
 
 // 2. Fixed breaks: a face measured with a visual substitute cannot verify a native wrap, so core's lines are one paragraph each.
-const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding experience redesign for every new customer in the first ninety days', items: ['One']}]};
+const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding experience redesign for every new customer in the first ninety days', list: ['One']}]};
 {
   const out = await exported(bookman);
   const [title, ...rest] = out.titles(0);
@@ -78,7 +78,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 // 3. An authored hard break is a paragraph the tag lists and imports as "\n"; the wraps of the long line stay soft.
 {
   const title = 'First line\nSecond line that is long enough to wrap onto yet another line of this wide title box on the slide';
-  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{title, items: ['One']}]});
+  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{title, list: ['One']}]});
   const [shape, ...rest] = out.titles(0);
   assert.equal(rest.length, 0);
   assert.match(shape, /<p:ph type="title"\/>/);
@@ -92,7 +92,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
   const rich = ['Revenue grew ', {text: 'twenty-four percent', italic: true, color: '#C0392B'}, ' across every region we serve, read the ', {text: 'full report', link: 'https://example.com/report'}];
   const oneLine = ['Short ', {text: 'slanted', italic: true}];
   for (const scheme of ['roboto', 'bookman']) {
-    const out = await exported({design: {fontScheme: scheme}, slides: [{title: rich, items: ['One']}, {title: oneLine, items: ['One']}]});
+    const out = await exported({design: {fontScheme: scheme}, slides: [{title: rich, list: ['One']}, {title: oneLine, list: ['One']}]});
     for (const index of [0, 1]) {
       const [title, ...rest] = out.titles(index);
       assert.equal(rest.length, 0, `${scheme} slide ${index + 1}: one title shape`);
@@ -110,16 +110,16 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 {
   const arabic = 'تقرير الخدمات الرقمية الحكومية للربع الثالث مع خطة التحسين الكاملة لكل الوزارات والهيئات المحلية في جميع المحافظات خلال السنوات الثلاث القادمة';
   const japanese = '第三四半期のデジタル行政サービスに関する報告書とすべての省庁および地方機関のための完全な改善計画';
-  const out = await exported({language: {bcp47: 'ar', direction: 'rtl', script: 'Arab'}, slides: [{title: arabic, items: ['واحد']}]});
+  const out = await exported({language: {bcp47: 'ar', direction: 'rtl', script: 'Arab'}, slides: [{title: arabic, list: ['واحد']}]});
   const [title] = out.titles(0);
   assert.match(title, /<p:ph type="title"\/>/);
   assert.match(title, /<a:pPr\b[^>]*\brtl="1"/);
   assert.equal(out.titles(0).length, 1);
   assert.equal(slideTitle(out.slide(0)).tier, 'fixed-breaks', 'a right-to-left title keeps its measured lines');
-  const hindi = await exported({language: {bcp47: 'hi', script: 'Deva'}, slides: [{title: 'डिजिटल सरकारी सेवाओं की तीसरी तिमाही की रिपोर्ट और सभी मंत्रालयों के लिए पूरी सुधार योजना', items: ['एक']}]});
+  const hindi = await exported({language: {bcp47: 'hi', script: 'Deva'}, slides: [{title: 'डिजिटल सरकारी सेवाओं की तीसरी तिमाही की रिपोर्ट और सभी मंत्रालयों के लिए पूरी सुधार योजना', list: ['एक']}]});
   assert.equal(slideTitle(hindi.slide(0)).tier, 'fixed-breaks', 'a shaped script keeps its measured lines');
   assert.equal((await imported(out.bytes)).value.slides[0].title, arabic);
-  const cjk = await exported({language: {bcp47: 'ja', script: 'Jpan'}, slides: [{title: japanese, items: ['一']}]});
+  const cjk = await exported({language: {bcp47: 'ja', script: 'Jpan'}, slides: [{title: japanese, list: ['一']}]});
   assert.equal(cjk.titles(0).length, 1);
   assert.match(cjk.titles(0)[0], /<p:ph type="title"\/>/);
   // Its single line takes a fallback face's height (1.204 sizes measured), which no measured face covers: fixed lines.
@@ -129,7 +129,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 
 // 6. A cover title with its accent rule is the Center Title; a slide without a title stays without one.
 {
-  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{layout: 'cover', title: long, subtitle: 'Subtitle'}, {items: ['No title here']}]});
+  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{layout: 'cover', title: long, subtitle: 'Subtitle'}, {list: ['No title here']}]});
   assert.equal(out.titles(0).length, 1);
   assert.match(out.titles(0)[0], /<p:ph type="(?:ctrTitle|title)"\/>/);
   assert.deepEqual(slideTitle(out.slide(1)), {titled: false, bound: false, boxes: 0});
@@ -142,7 +142,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 // 7. A title neither tier can place (a tab: its measured lines carry tab stops) keeps per-line boxes and says why.
 {
   const title = 'Quarter\tA title that is long enough to wrap over two lines of the slide because it carries a great many words';
-  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{title, items: ['One']}]});
+  const out = await exported({design: {fontScheme: 'roboto'}, slides: [{title, list: ['One']}]});
   assert.ok(out.titles(0).length > 1, 'per-line boxes');
   assert.ok(!out.titles(0).some(shape => /<p:ph\b/.test(shape)), 'not bound');
   assert.ok(out.diagnostics.some(item => item.code === 'native-body-fallback' && item.path === 'slides.0.title' && item.reason === 'unsupported-text'));
@@ -184,7 +184,7 @@ const bookman = {design: {fontScheme: 'bookman'}, slides: [{title: 'Onboarding e
 // the line break the user sees. No edit throws, runs words together or loses a word that is still there.
 {
   const title = 'Onboarding experience redesign for every new customer in the first ninety days of their contract with us';
-  const out = await exported({design: {fontScheme: 'bookman'}, slides: [{title, items: ['One']}]});
+  const out = await exported({design: {fontScheme: 'bookman'}, slides: [{title, list: ['One']}]});
   const xml = out.slide(0), [shape] = out.titles(0), lines = paragraphs(shape);
   assert.ok(lines.length >= 3, 'three lines to edit');
   const texts = text(shape);

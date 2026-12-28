@@ -5,9 +5,9 @@ import {readableSchemeColor} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
 const deck = {design: {background: 'light1', tag: {chip: {}}}, slides: [
-  {tag: 'Quarterly review', title: 'Revenue grew in every region', items: ['North', 'South']},
-  {tag: 'Part 2', title: 'How we deliver', items: ['Teams'], design: {tag: {chip: {shape: 'rect', fill: 'light2', color: 'accent2'}}}},
-  {title: 'No tag, no chip', items: ['One']},
+  {tag: 'Quarterly review', title: 'Revenue grew in every region', list: ['North', 'South']},
+  {tag: 'Part 2', title: 'How we deliver', list: ['Teams'], design: {tag: {chip: {shape: 'rect', fill: 'light2', color: 'accent2'}}}},
+  {title: 'No tag, no chip', list: ['One']},
 ]};
 const resolved = resolvePresentation(deck), svgs = toSvg(deck, {trace: true});
 const attr = (attrs, name) => new RegExp(String.raw`(?:^|\s)${name}="([^"]*)"`).exec(attrs)?.[1];

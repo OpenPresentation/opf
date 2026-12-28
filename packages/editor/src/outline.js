@@ -18,7 +18,7 @@ import { checkFormat } from "./checks.js";
 const clone = (value) => structuredClone(value);
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const OTHER_LABELS = { image: "Image", video: "Video", embed: "Embed", chart: "Chart", table: "Table", code: "Code", diagram: "Diagram", metric: "Metric", quote: "Quote", timeline: "Timeline" };
-const LIST_KEYS = ["items", "bullets"];
+const LIST_KEYS = ["list", "bullets"];
 
 const flatten = (value) => (typeof value === "string" ? value : Array.isArray(value) ? value.map((run) => (typeof run === "string" ? run : (run?.text ?? ""))).join("") : "");
 /** The text, level and editability of one list item or bullet. */
@@ -166,7 +166,7 @@ export function prepareAddOutlineBullet(presentation, slideIndex, text = "") {
   const base = `/slides/${slideIndex}`;
   if (key) return finish(presentation, [{ op: "add", path: `${base}/${key}/${slide[key].length}`, value: text }], { action: "outline-insert", selection: [slideIndex], focus: `item:slides.${slideIndex}.${key}.${slide[key].length}` });
   if (Array.isArray(slide.blocks) || slide.type !== undefined) throw fail("outline-row-not-supported", "Add a list to this slide from the Content panel; its content is arranged in blocks.", { slideIndex });
-  return finish(presentation, [{ op: "add", path: `${base}/items`, value: [text] }], { action: "outline-insert", selection: [slideIndex], focus: `item:slides.${slideIndex}.items.0` });
+  return finish(presentation, [{ op: "add", path: `${base}/list`, value: [text] }], { action: "outline-insert", selection: [slideIndex], focus: `item:slides.${slideIndex}.list.0` });
 }
 /** Compute deleting a list item together with the items nested under it. */
 export function prepareRemoveOutlineItem(presentation, row) {
@@ -176,7 +176,7 @@ export function prepareRemoveOutlineItem(presentation, row) {
   const patches = [];
   for (let at = end - 1; at >= row.itemIndex; at -= 1) patches.push({ op: "remove", path: `${opfPathToJsonPointer(row.listPath)}/${at}` });
   const survivors = list.length - (end - row.itemIndex);
-  // An empty `items` array is not a useful list: drop it with its last item.
+  // An empty `list` array is not a useful list: drop it with its last item.
   const removeList = survivors === 0 && row.listPath.split(".").length === 3;
   const finalPatches = removeList ? [{ op: "remove", path: opfPathToJsonPointer(row.listPath) }] : patches;
   const focus = survivors ? `item:${row.listPath}.${Math.max(0, row.itemIndex - 1)}` : `slide:slides.${row.slideIndex}`;
@@ -197,7 +197,7 @@ export function prepareOutlinePromote(presentation, row) {
   const following = list.slice(row.itemIndex + 1);
   const added = prepareAddSlide(presentation, { at: row.slideIndex + 1, title: title.text });
   const slide = clone(added.presentation.slides[row.slideIndex + 1]);
-  const key = row.listPath.endsWith(".bullets") ? "bullets" : "items";
+  const key = row.listPath.endsWith(".bullets") ? "bullets" : "list";
   if (following.length) slide[key] = clone(following);
   const pointer = opfPathToJsonPointer(row.listPath);
   const rootList = row.listPath.split(".").length === 3;
@@ -209,7 +209,7 @@ export function prepareOutlinePromote(presentation, row) {
   return finish(presentation, patches, { action: "outline-promote-slide", selection: [row.slideIndex + 1], focus: `slide:slides.${row.slideIndex + 1}`, newSlideIndex: row.slideIndex + 1 });
 }
 
-const MERGEABLE = new Set(["id", "title", "text", "items", "bullets", "section", "hidden"]);
+const MERGEABLE = new Set(["id", "title", "text", "list", "bullets", "section", "hidden"]);
 /**
  * Compute demoting a slide: its title becomes a top-level bullet of the previous slide and its own text and bullets nest one level
  * beneath it. Only a plain slide qualifies: one with a title and at most text or a list (no blocks, regions, notes, design or layout),
@@ -224,11 +224,11 @@ export function prepareOutlineDemoteSlide(presentation, slideIndex) {
   if (extra.length) throw fail("outline-row-not-supported", `This slide also has ${extra.join(", ")}, which would be lost. Merge it from the slide menu or move that content first.`, { slideIndex, keys: extra });
   if (typeof slide.title !== "string" || slide.title === "" || (slide.text !== undefined && typeof slide.text !== "string")) throw fail("outline-row-not-supported", "Only a slide with a plain title and plain text can join the slide before it.", { slideIndex });
   const previous = slides[slideIndex - 1];
-  const body = ["text", "items", "bullets", "blocks", "image", "video", "views", "embed", "chart", "table", "code", "diagram", "metric", "quote", "timeline"].filter((key) => previous[key] !== undefined);
+  const body = ["text", "list", "bullets", "blocks", "image", "video", "views", "embed", "chart", "table", "code", "diagram", "metric", "quote", "timeline"].filter((key) => previous[key] !== undefined);
   const listKey = LIST_KEYS.find((key) => Array.isArray(previous[key]));
   if (body.length && !(listKey && body.length === 1) && !(listKey && body.length === 2 && previous.text !== undefined))
     throw fail("outline-row-not-supported", "The slide before this one has content that is not a list, so this slide cannot become a bullet there.", { slideIndex });
-  const key = listKey ?? "items";
+  const key = listKey ?? "list";
   const nested = LIST_KEYS.flatMap((field) => (Array.isArray(slide[field]) ? slide[field] : [])).map((item) => withLevel(item, itemParts(item).level + 1));
   const added = [slide.title, ...(typeof slide.text === "string" && slide.text ? [{ text: slide.text, level: 1 }] : []), ...nested];
   const base = `/slides/${slideIndex - 1}`;

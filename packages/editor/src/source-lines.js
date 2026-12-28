@@ -185,7 +185,7 @@ function markdownLine(text, segments) {
   const native = key === "title" ? within(/^# /)
     : key === "subtitle" ? within(/^## /)
     : key === "notes" ? within(/^Notes?:/)
-    : key === "items" ? (/^\d+$/.test(segments[3] ?? "") ? nthItem(Number(segments[3])) : within(/^\s*([-*+]|\d+\.)\s/))
+    : key === "list" ? (/^\d+$/.test(segments[3] ?? "") ? nthItem(Number(segments[3])) : within(/^\s*([-*+]|\d+\.)\s/))
     : key === "text" ? within(/^(?!#|>|\s*([-*+]|\d+\.)\s|<!--|```|~~~|Notes?:)\S/)
     : null;
   if (native !== null) return native;

@@ -31,7 +31,7 @@ test('longer texts, an arrangement of the author and `fill: false` keep the row'
 });
 
 test('a row of four or more short texts or lists sits in the middle of the body', () => {
-  for (const blocks of [['Plan it.', 'Build it.', 'Test it.', 'Ship it.'].map((text) => ({ text })), ['Plan', 'Build', 'Test', 'Ship', 'Learn'].map((entry) => ({ items: [entry] }))]) {
+  for (const blocks of [['Plan it.', 'Build it.', 'Test it.', 'Ship it.'].map((text) => ({ text })), ['Plan', 'Build', 'Test', 'Ship', 'Learn'].map((entry) => ({ list: [entry] }))]) {
     const composed = compose({ blocks, composition: { mode: 'row' } }), items = body(composed), title = composed.items.find((item) => item.field === 'title');
     const top = title.box.y + title.box.height, bottom = composed.contentBox.y + composed.contentBox.height, first = items[0];
     assert.equal(new Set(items.map((item) => Math.round(item.box.y))).size, 1);
@@ -42,7 +42,7 @@ test('a row of four or more short texts or lists sits in the middle of the body'
 
 test('a short text or list beside a quote grows; the quote keeps its size', () => {
   const quote = { quote: { text: 'It saved us a week every month.', attribution: 'Ana Ruiz' } };
-  for (const block of [{ text: 'Customers notice the difference.' }, { items: ['Faster setup', 'Lower cost'] }]) {
+  for (const block of [{ text: 'Customers notice the difference.' }, { list: ['Faster setup', 'Lower cost'] }]) {
     const [small, large] = [{ fill: false }, {}].map((options) => compose({ blocks: [block, quote] }, options));
     assert.ok(body(large)[0].text.fontSize > body(small)[0].text.fontSize);
     const size = (composed) => composed.items.find((item) => item.quoteLayout).quoteLayout.parts[0].fit.fontSize;

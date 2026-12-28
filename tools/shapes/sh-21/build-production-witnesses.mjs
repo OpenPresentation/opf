@@ -28,7 +28,7 @@ for(const id of ids){
   const input=path.join(out,'inputs',id+'.opf.json');fs.writeFileSync(input,inputBytes);
   const document=JSON.parse(inputBytes);assert.equal(document.slides.length,1);
   const kind=id.startsWith('org-chart')?'org-chart':id.startsWith('hierarchy')?'hierarchy':'venn';
-  const count=Number(id.match(/-(\d+)$/)[1]);assert.equal(document.slides[0].layout,kind);assert.equal(document.slides[0].items.length,count);
+  const count=Number(id.match(/-(\d+)$/)[1]);assert.equal(document.slides[0].layout,kind);assert.equal(document.slides[0].list.length,count);
   const outputs={};
   for(const ext of ['pptx','png']){
     const relative=ext==='pptx'?'pptx/'+id+'.pptx':'preview/'+id+'/slide-1.png';const target=path.join(out,relative);fs.mkdirSync(path.dirname(target),{recursive:true});
@@ -42,8 +42,8 @@ for(const id of ids){
   assert.ok(!Object.keys(parts).some(file=>file.startsWith('ppt/diagrams/')),id+': production must not write unqualified live SmartArt');
   const xml=strFromU8(parts['ppt/slides/slide1.xml']);assert.ok(xml.includes('OPF arrangement'),id+': actual editable arrangement shapes required');
   assert.ok(!Object.entries(parts).filter(([file])=>/^ppt\/slides\/slide\d+\.xml$/.test(file)).some(([,data])=>/<a:(?:normAutofit|spAutoFit)\b/.test(strFromU8(data))),id+': no shrink autofit');
-  const imported=await fromPptx(native),actual=imported.slides[0].items??imported.slides[0].blocks?.find(block=>block.items)?.items;
-  assert.deepEqual(semantics(actual),semantics(document.slides[0].items),id+': preserve all authored text, levels and order');
+  const imported=await fromPptx(native),actual=imported.slides[0].list??imported.slides[0].blocks?.find(block=>block.list)?.list;
+  assert.deepEqual(semantics(actual),semantics(document.slides[0].list),id+': preserve all authored text, levels and order');
   const png=fs.readFileSync(path.join(out,outputs.png.file));assert.ok(png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));assert.equal(png.readUInt32BE(16),640);assert.equal(png.readUInt32BE(20),360);
   manifest.decks.push({id,kind,count,source:path.join(out,outputs.pptx.file),sourceCommit:revision,input:{file:'inputs/'+id+'.opf.json',sha256:sha(inputBytes),authority:fixedInputs+':'+inputDirectory+id+'.opf.json'},previewOk:true,previewSlides:1,width:1280,height:720,previewDirectory:'preview/'+id,previews:[{slide:1,path:outputs.png.file,sha256:outputs.png.sha256,width:640,height:360}],variants:[{name:'default',pptx:outputs.pptx.file,ok:true,sha256:outputs.pptx.sha256}],productionAssertions:{noLiveSmartArt:true,editableArrangementShapes:true,noShrinkAutofit:true,authoredTextLevelsOrderRoundTrip:true},outputs});
   console.log(id+': default native shapes, matching CLI preview, semantic round trip, no live parts');

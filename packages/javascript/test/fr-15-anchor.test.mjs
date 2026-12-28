@@ -22,18 +22,18 @@ const near = (a, b, tolerance = 1.5) => Math.abs(a - b) <= tolerance;
 const compose = (slide, options = {}) => composeSlide(slide, { presentation, ...options });
 
 test('anchor y middle sets a list in the middle of a row beside a picture; top and bottom at its top and foot', () => {
-  const at = (y) => compose({ title: 'Beside a picture', composition: { mode: 'row', anchor: { y } }, blocks: [portrait, { items: list }] });
-  const centered = at('middle'), body = centered.contentBox, listBox = item(centered, 'slides.0.blocks.1.items').box;
+  const at = (y) => compose({ title: 'Beside a picture', composition: { mode: 'row', anchor: { y } }, blocks: [portrait, { list: list }] });
+  const centered = at('middle'), body = centered.contentBox, listBox = item(centered, 'slides.0.blocks.1.list').box;
   assert.ok(listBox.height < body.height / 2, 'the list takes the height it needs');
   assert.ok(near(middle(listBox), middle(body)), 'in the middle of the row');
-  assert.ok(near(item(at('top'), 'slides.0.blocks.1.items').box.y, body.y), 'top: at the top');
-  const end = item(at('bottom'), 'slides.0.blocks.1.items').box;
+  assert.ok(near(item(at('top'), 'slides.0.blocks.1.list').box.y, body.y), 'top: at the top');
+  const end = item(at('bottom'), 'slides.0.blocks.1.list').box;
   assert.ok(near(end.y + end.height, body.y + body.height), 'bottom: at the foot');
 });
 
 test("a block's own anchor wins over its container's, one direction at a time", () => {
-  const result = compose({ title: 'Own anchor', composition: { mode: 'row', anchor: { y: 'bottom' } }, blocks: [circle, { items: list, anchor: { y: 'top' } }] });
-  assert.ok(near(item(result, 'slides.0.blocks.1.items').box.y, result.contentBox.y));
+  const result = compose({ title: 'Own anchor', composition: { mode: 'row', anchor: { y: 'bottom' } }, blocks: [circle, { list: list, anchor: { y: 'top' } }] });
+  assert.ok(near(item(result, 'slides.0.blocks.1.list').box.y, result.contentBox.y));
 });
 
 test("anchor x start packs a person's text against the portrait in a row", () => {

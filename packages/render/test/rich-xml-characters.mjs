@@ -3,7 +3,7 @@ import {toSvg,OPFRenderError} from '../dist/svg.js';
 const routes=[
  {path:'slides.0.title',slide:text=>({title:[{text,bold:true}]})},
  {path:'slides.0.text',slide:text=>({text:[{text,italic:true}]})},
- {path:'slides.0.items.0',slide:text=>({items:[[{text,bold:true}]]})},
+ {path:'slides.0.list.0',slide:text=>({list:[[{text,bold:true}]]})},
  {path:'slides.0.table.rows.0.0',slide:text=>({table:{columns:['Value'],rows:[[[{text,italic:true}]]]}})},
 ];
 for(const {path,slide}of routes){

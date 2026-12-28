@@ -32,7 +32,7 @@ assert.throws(() => structuredClone(catalogs), /DataCloneError|could not be clon
 const errors = [];
 const worker = clonedWorker();
 const client = createSourceChecker({ worker: () => worker, onError: (error) => errors.push(error) });
-const yaml = (icon) => `name: Icons\nslides:\n  - title: Hello\n    items:\n      - text: A point\n        icon: ${icon}\n`;
+const yaml = (icon) => `name: Icons\nslides:\n  - title: Hello\n    list:\n      - text: A point\n        icon: ${icon}\n`;
 const same = async (icon, note) => {
   const mainResult = checkSource({ format: 'yaml', text: yaml(icon), catalogs });
   const workerResult = await client.check('yaml', yaml(icon), catalogs);
@@ -48,7 +48,7 @@ assert.equal(worker.log[0].type, 'catalogs');
 assert.deepEqual(worker.log[0].loaders['1'].slice().sort(), Object.keys(galleryIconSets.iconSets).sort(), 'the worker is told which sets exist');
 
 // Loaded on the main thread (the icon picker does this): the worker's checks still equal the main thread's, and nothing is sent again.
-await ensureIcons({ slides: [{ items: [{ text: 'x', icon: 'lucide:truck' }] }] }, { catalogs });
+await ensureIcons({ slides: [{ list: [{ text: 'x', icon: 'lucide:truck' }] }] }, { catalogs });
 await same('lucide:no-such-icon', 'sets loaded');
 await same('lucide:truck', 'a known icon');
 assert.deepEqual(errors, [], 'still no onError');

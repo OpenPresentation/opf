@@ -1,0 +1,41 @@
+{
+  "name": "Steps",
+  "slides": [
+    {
+      "title": "Steps",
+      "list": [
+        "Plan",
+        "Build"
+      ],
+      "numbering": "numbers"
+    },
+    {
+      "title": "More steps",
+      "blocks": [
+        {
+          "list": [
+            "Plan",
+            "Build"
+          ],
+          "numbering": {
+            "style": "numbers",
+            "suffix": "paren"
+          }
+        },
+        {
+          "bullets": [
+            "Test",
+            {
+              "text": "In two teams",
+              "level": 1
+            }
+          ],
+          "numbering": [
+            "numbers",
+            "alpha-lower"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@
   "slides": [
     {
       "id": "problem",
-      "items": [
+      "list": [
         {
           "description": "Households spend 4+ hours a week deciding what to cook and shopping for it.",
           "icon": "lucide:calendar",

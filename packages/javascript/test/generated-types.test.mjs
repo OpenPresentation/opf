@@ -52,7 +52,7 @@ test('FR-02: ids on list items, bullets, timeline events and table rows are in t
   const fixture=fileURLToPath(new URL('./generated-entry-ids-fixture.ts',import.meta.url));
   const source=`import { type Presentation, rowCells, tableRows } from '../dist/index.js';
 type Block = NonNullable<Presentation['slides'][number]['blocks']>[number];
-const items: Block = {items:['plain',{id:'it-1',text:'with an id'}]};
+const items: Block = {list:['plain',{id:'it-1',text:'with an id'}]};
 const bullets: Block = {bullets:[{id:'b-1',text:'with an id'}]};
 const timeline: Block = {timeline:[{id:'e-1',what:'Pilot'}]};
 const table: Block = {table:{rows:[['a',1],{id:'r-1',cells:['b',2]}]}};
@@ -61,7 +61,7 @@ const noCells: Block = {table:{rows:[{id:'r-2'}]}};
 // @ts-expect-error A row object takes no other member.
 const extra: Block = {table:{rows:[{id:'r-3',cells:['c'],height:3}]}};
 // @ts-expect-error An id is a string.
-const numeric: Block = {items:[{id:7,text:'x'}]};
+const numeric: Block = {list:[{id:7,text:'x'}]};
 const cells: unknown[] = rowCells({id:'r-1',cells:['b']});
 const rows = tableRows({rows:[['a']]}).map((row) => row.id ?? row.cellsPath);
 void [items,bullets,timeline,table,noCells,extra,numeric,cells,rows];`;

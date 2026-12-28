@@ -24,7 +24,7 @@ const bundled = await build({ stdin: { resolveDir: fileURLToPath(new URL('../', 
     await cv.ready;
   };` }, bundle: true, platform: 'browser', format: 'iife', write: false, minify: true });
 
-const deck = () => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Opening title', text: 'Body words' }, { title: 'Second', items: ['One', 'Two'] }] });
+const deck = () => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Opening title', text: 'Body words' }, { title: 'Second', list: ['One', 'Two'] }] });
 const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
 const errors = [], checks = [];
 const mark = (name) => checks.push(name);

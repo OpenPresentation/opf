@@ -69,7 +69,7 @@
         },
         {
           "type": "list",
-          "items": [
+          "list": [
             "First, the headline number",
             "Then, the reason behind it"
           ]
@@ -327,7 +327,7 @@
         {
           "region": "first",
           "id": "before",
-          "items": [
+          "list": [
             "Five handoffs",
             "Two-week wait"
           ]
@@ -336,7 +336,7 @@
           "region": "second",
           "id": "after",
           "surface": "emphasis",
-          "items": [
+          "list": [
             "One owner",
             "Same-day answer"
           ]

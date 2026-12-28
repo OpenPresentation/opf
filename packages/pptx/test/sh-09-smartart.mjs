@@ -9,7 +9,7 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 
 const options = {seed: 909, timestamp: '2026-11-06T00:00:00Z', zipDate: '2026-11-06T00:00:00Z'};
 const pyramid = ['Vision', 'Goals', 'Programs', 'Teams'], matrix = ['North', 'South', 'East', 'West'];
-const deck = {slides: [{layout: 'pyramid', title: 'Our strategy', items: pyramid}, {layout: 'matrix', title: 'Four markets', items: matrix}]};
+const deck = {slides: [{layout: 'pyramid', title: 'Our strategy', list: pyramid}, {layout: 'matrix', title: 'Four markets', list: matrix}]};
 const exported = async (document, extra = {}) => {
   const diagnostics = [], bytes = new Uint8Array(await toPptx(document, {...options, ...extra, onDiagnostic: diagnostic => diagnostics.push(diagnostic)}));
   const entries = unzipSync(bytes);
@@ -30,13 +30,13 @@ const live = await exported(deck);
   const slide = text('ppt/slides/slide1.xml'), rels = text('ppt/slides/_rels/slide1.xml.rels');
   const frame = /<p:graphicFrame>(?:(?!<\/p:graphicFrame>)[\s\S])*?drawingml\/2006\/diagram[\s\S]*?<\/p:graphicFrame>/.exec(slide)?.[0];
   assert.ok(frame, 'a SmartArt graphic frame');
-  assert.match(frame, /name="OPF smartart slides\.0\.items"/);
+  assert.match(frame, /name="OPF smartart slides\.0\.list"/);
   assert.match(frame, /descr="Pyramid of 4 levels, top to bottom:&#10;Vision&#10;Goals&#10;Programs&#10;Teams"/);
   assert.match(frame, /<dgm:relIds [^>]*r:dm="(rId\d+)" r:lo="" r:qs="(rId\d+)" r:cs="(rId\d+)"\/>/, 'an empty r:lo: no layout relationship');
   assert.match(frame, /<p:custDataLst><p:tags r:id="[^"]+"\/><\/p:custDataLst>/, 'the OPF_SMARTART_V1 tag (full provenance)');
   assert.doesNotMatch(rels, /diagramLayout/);
   for (const type of ['diagramData', 'diagramQuickStyle', 'diagramColors', '2007/relationships/diagramDrawing']) assert.match(rels, new RegExp(type));
-  assert.doesNotMatch(slide, /OPF list slides\.0\.items line/, 'the entries are the nodes, not measured lines');
+  assert.doesNotMatch(slide, /OPF list slides\.0\.list line/, 'the entries are the nodes, not measured lines');
   // The data model: the layout, OPF's own quick style and colors, one point per entry with custT and core's size, cxn in entry order.
   const data = text('ppt/diagrams/data1.xml');
   assert.match(data, /loTypeId="urn:microsoft\.com\/office\/officeart\/2005\/8\/layout\/pyramid1"/);
@@ -67,7 +67,7 @@ const live = await exported(deck);
 // 2. The round trip: an unchanged SmartArt is its list again, on its layout.
 {
   const back = await fromPptx(live.bytes);
-  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.items]), [['pyramid', pyramid], ['matrix', matrix]]);
+  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.list]), [['pyramid', pyramid], ['matrix', matrix]]);
 }
 
 // 3. A node edited in PowerPoint: the data model's text is read, with a smartart-edited diagnostic.
@@ -75,7 +75,7 @@ const live = await exported(deck);
   const entries = unzipSync(live.bytes);
   entries['ppt/diagrams/data1.xml'] = strToU8(strFromU8(entries['ppt/diagrams/data1.xml']).replace('<a:t>Goals</a:t>', '<a:t>Goals for 2027</a:t>'));
   const diagnostics = [], back = await fromPptx(zipSync(entries), {onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
-  assert.deepEqual(back.slides[0].items ?? back.slides[0].blocks?.[0]?.items, ['Vision', 'Goals for 2027', 'Programs', 'Teams']);
+  assert.deepEqual(back.slides[0].list ?? back.slides[0].blocks?.[0]?.list, ['Vision', 'Goals for 2027', 'Programs', 'Teams']);
   assert.ok(diagnostics.some(item => item.code === 'smartart-edited'));
 }
 
@@ -84,7 +84,7 @@ const live = await exported(deck);
   const bare = await exported(deck, {provenance: false});
   assert.doesNotMatch(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/.exec(bare.text('ppt/slides/slide1.xml'))[0], /<p:custDataLst>/, 'no OPF_SMARTART_V1 tag');
   const back = await fromPptx(bare.bytes);
-  assert.deepEqual(back.slides.map(slide => [String(slide.layout).replace(/^default:/, ''), slide.items ?? slide.blocks?.[0]?.items]), [['pyramid', pyramid], ['matrix', matrix]]);
+  assert.deepEqual(back.slides.map(slide => [String(slide.layout).replace(/^default:/, ''), slide.list ?? slide.blocks?.[0]?.list]), [['pyramid', pyramid], ['matrix', matrix]]);
 }
 
 // 5. A PowerPoint-style data model: presentation points, cxn out of point order, a layout part that is never stored.
@@ -98,7 +98,7 @@ const live = await exported(deck);
   entries['ppt/diagrams/data1.xml'] = strToU8(data);
   entries['ppt/diagrams/layout1.xml'] = strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" uniqueId="test"/>');
   const back = await fromPptx(zipSync(entries));
-  const items = back.slides[0].items ?? back.slides[0].blocks?.[0]?.items;
+  const items = back.slides[0].list ?? back.slides[0].blocks?.[0]?.list;
   assert.deepEqual(items, ['Vision', 'Goals', [{text: 'Pro'}, {text: 'grams', bold: true}], 'Teams'], 'cxn order and run properties');
   assert.equal(JSON.stringify(back).includes('layoutDef'), false, 'the layout part is never stored');
 }
@@ -108,41 +108,41 @@ const live = await exported(deck);
   const shapes = await exported(deck, {smartArt: 'shapes'});
   assert.equal(Object.keys(shapes.entries).some(path => path.startsWith('ppt/diagrams/')), false);
   const slide = shapes.text('ppt/slides/slide1.xml');
-  const nodes = [...slide.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF arrangement slides\.0\.items node \d"[\s\S]*?<\/p:sp>/g)].map(match => match[0]);
+  const nodes = [...slide.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF arrangement slides\.0\.list node \d"[\s\S]*?<\/p:sp>/g)].map(match => match[0]);
   assert.equal(nodes.length, 4);
   for (const node of nodes) assert.match(node, /<a:prstGeom prst="trapezoid"><a:avLst><a:gd name="adj" fmla="val \d+"\/><\/a:avLst><\/a:prstGeom>/);
-  assert.match(slide, /name="OPF list slides\.0\.items line 0"/, 'the entries are measured lines');
+  assert.match(slide, /name="OPF list slides\.0\.list line 0"/, 'the entries are measured lines');
   const quadrants = shapes.text('ppt/slides/slide2.xml');
-  assert.match(quadrants, /name="OPF arrangement slides\.1\.items background"[\s\S]*?prst="diamond"/);
-  assert.equal((quadrants.match(/name="OPF arrangement slides\.1\.items node \d"/g) ?? []).length, 4);
+  assert.match(quadrants, /name="OPF arrangement slides\.1\.list background"[\s\S]*?prst="diamond"/);
+  assert.equal((quadrants.match(/name="OPF arrangement slides\.1\.list node \d"/g) ?? []).length, 4);
   const back = await fromPptx(shapes.bytes);
-  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.items]), [['pyramid', pyramid], ['matrix', matrix]]);
+  assert.deepEqual(back.slides.map(slide => [slide.layout, slide.list]), [['pyramid', pyramid], ['matrix', matrix]]);
 }
 
 // 7. Outside the domain (a frame narrower than the comparison covered): OPF's own quadrants, native shapes, and an info
 // smartart-unavailable with the reason; a matrix of other than four entries is a grid of cards (core's arrangement-adapted), never live.
 {
-  const tall = await exported({design: {dimensions: '9:16'}, slides: [{layout: 'matrix', title: 'Four', items: ['North', 'South', 'East', 'West']}]});
+  const tall = await exported({design: {dimensions: '9:16'}, slides: [{layout: 'matrix', title: 'Four', list: ['North', 'South', 'East', 'West']}]});
   const unavailable = tall.diagnostics.filter(item => item.code === 'smartart-unavailable');
   assert.equal(unavailable.length, 1);
-  assert.equal(unavailable[0].path, 'slides.0.items');
+  assert.equal(unavailable[0].path, 'slides.0.list');
   assert.match(unavailable[0].reason, /proportions[\s\S]*so OPF's own matrix is drawn/);
   assert.equal(Object.keys(tall.entries).some(path => path.startsWith('ppt/diagrams/')), false);
   const slide = tall.text('ppt/slides/slide1.xml');
-  assert.equal((slide.match(/name="OPF arrangement slides\.0\.items node \d"/g) ?? []).length, 4);
-  assert.doesNotMatch(slide, /name="OPF arrangement slides\.0\.items background"/, 'no diamond in OPF\'s quadrants');
+  assert.equal((slide.match(/name="OPF arrangement slides\.0\.list node \d"/g) ?? []).length, 4);
+  assert.doesNotMatch(slide, /name="OPF arrangement slides\.0\.list background"/, 'no diamond in OPF\'s quadrants');
 
   // SH-19: the card grid is live SmartArt on OPF's own card-grid layout (src/smart-art-layouts.js); as native shapes, one card per entry.
-  const three = await exported({slides: [{layout: 'matrix', title: 'Three', items: ['North', 'South', 'East']}]});
+  const three = await exported({slides: [{layout: 'matrix', title: 'Three', list: ['North', 'South', 'East']}]});
   assert.equal(three.diagnostics.filter(item => item.code === 'smartart-unavailable').length, 0);
   assert.equal(three.diagnostics.filter(item => item.code === 'arrangement-adapted').length, 1, 'core reports the card grid');
   assert.match(three.text('ppt/diagrams/layout1.xml'), /uniqueId="urn:openpresentation\.org\/smartart\/layout\/card-grid\/[0-9a-f]{16}"/);
-  const threeShapes = await exported({slides: [{layout: 'matrix', title: 'Three', items: ['North', 'South', 'East']}]}, {smartArt: 'shapes'});
+  const threeShapes = await exported({slides: [{layout: 'matrix', title: 'Three', list: ['North', 'South', 'East']}]}, {smartArt: 'shapes'});
   assert.equal(Object.keys(threeShapes.entries).some(path => path.startsWith('ppt/diagrams/')), false);
   const cards = threeShapes.text('ppt/slides/slide1.xml');
-  assert.equal((cards.match(/name="OPF arrangement slides\.0\.items node \d"/g) ?? []).length, 3, 'one card per entry, no empty one');
+  assert.equal((cards.match(/name="OPF arrangement slides\.0\.list node \d"/g) ?? []).length, 3, 'one card per entry, no empty one');
   const back = await fromPptx(three.bytes);
-  assert.deepEqual([back.slides[0].layout, back.slides[0].items], ['matrix', ['North', 'South', 'East']]);
+  assert.deepEqual([back.slides[0].layout, back.slides[0].list], ['matrix', ['North', 'South', 'East']]);
 }
 
 // 8. The option is checked.

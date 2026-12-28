@@ -1,0 +1,32 @@
+{
+  "name": "Next steps",
+  "slides": [
+    {
+      "title": "Next steps",
+      "list": [
+        "Approve the budget",
+        {
+          "text": "Hire two engineers",
+          "description": "One for the editor, one for the exporter."
+        }
+      ]
+    },
+    {
+      "title": "Two lists",
+      "blocks": [
+        {
+          "list": [
+            "Plan",
+            "Build"
+          ]
+        },
+        {
+          "bullets": [
+            "Short point",
+            "Another point"
+          ]
+        }
+      ]
+    }
+  ]
+}

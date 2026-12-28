@@ -61,9 +61,9 @@ describe('fix: each applied fix says whether it changes the drawing', () => {
       name: 'Layouts',
       language: 'en-US',
       slides: [
-        { title: 'Agenda', layout: 'agenda-split', items: ['Intro', 'Plan', 'Close'] },
-        { title: 'Steps', layout: 'flow', items: ['Plan', 'Build', 'Ship'] },
-        { title: 'Down', layout: 'vertical-flow', items: ['One', 'Two', 'Three'] },
+        { title: 'Agenda', layout: 'agenda-split', list: ['Intro', 'Plan', 'Close'] },
+        { title: 'Steps', layout: 'flow', list: ['Plan', 'Build', 'Ship'] },
+        { title: 'Down', layout: 'vertical-flow', list: ['One', 'Two', 'Three'] },
         { title: 'Auto', layout: 'auto', text: 'Composed automatically.' },
       ],
     };
@@ -111,7 +111,7 @@ describe('fix: each applied fix says whether it changes the drawing', () => {
     const deck = {
       name: 'Records',
       language: 'en-US',
-      slides: ['one', 'auto', 'text', 'seq', 'pyr', 'arr', 'single'].map((id) => ({ title: id, layout: `custom:${id}`, items: many.slice(0, 3) })),
+      slides: ['one', 'auto', 'text', 'seq', 'pyr', 'arr', 'single'].map((id) => ({ title: id, layout: `custom:${id}`, list: many.slice(0, 3) })),
       catalogs: custom({
         one: record([{ name: 'body', accepts: ['list', 'text'], listColumns: 1 }]),
         auto: record([{ name: 'body', accepts: ['list', 'text'], listColumns: 'auto' }]),
@@ -141,7 +141,7 @@ describe('fix: each applied fix says whether it changes the drawing', () => {
       language: 'en-US',
       slides: [
         { title: 'Chart', layout: 'chart-beside', blocks: [{ chart }, { text: 'The takeaway.', region: 'notes' }] },
-        { title: 'Cells', 'top:start': { text: 'Top left.' }, 'bottom:end': { items: ['One', 'Two'] } },
+        { title: 'Cells', 'top:start': { text: 'Top left.' }, 'bottom:end': { list: ['One', 'Two'] } },
         { title: 'Cells beside a layout', layout: 'two-column', start: { text: 'Left.' }, end: { text: 'Right.' } },
       ],
     };

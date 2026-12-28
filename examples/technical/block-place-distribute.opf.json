@@ -25,7 +25,7 @@
           "fit": "contain"
         },
         {
-          "items": [
+          "list": [
             "Map the current review steps",
             "Run the shorter review on two teams",
             "Compare the cycle time after six weeks"

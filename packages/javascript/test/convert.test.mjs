@@ -29,9 +29,9 @@ describe("contract", () => {
       assert.ok(CONTENT_KIND_LABELS[from], from);
       for (const target of targets) assert.ok(CONTENT_KIND_LABELS[target], target);
     }
-    assert.deepEqual(readContent({ items: ["a"] }), { key: "items", kind: "list", content: ["a"] });
+    assert.deepEqual(readContent({ list: ["a"] }), { key: "list", kind: "list", content: ["a"] });
     assert.deepEqual(readContent({ bullets: ["a"] }).kind, "list");
-    assert.equal(readContent({ text: "a", items: ["b"] }), undefined);
+    assert.equal(readContent({ text: "a", list: ["b"] }), undefined);
     assert.equal(readContent({ image: "a.png" }).kind, "image");
     assert.equal(readContent({ blocks: [{ text: "a" }] }).kind, "group");
     assert.equal(readContent(null), undefined);
@@ -42,7 +42,7 @@ describe("contract", () => {
     const before = structuredClone(payload);
     const result = convert(payload, "list");
     assert.deepEqual(payload, before);
-    assert.deepEqual(result.payload, { id: "x", extensions: { a: 1 }, type: "list", items: ["One", "Two"] });
+    assert.deepEqual(result.payload, { id: "x", extensions: { a: 1 }, type: "list", list: ["One", "Two"] });
     assert.deepEqual(convert(payload, "list"), result);
     assert.equal(result.from, "text");
     assert.equal(result.to, "list");
@@ -51,7 +51,7 @@ describe("contract", () => {
 
   test("a slide that holds one content field converts and keeps its slide fields", () => {
     const result = convert({ title: "Plan", notes: "n", text: "a\nb" }, "list");
-    assert.deepEqual(result.payload, { title: "Plan", notes: "n", items: ["a", "b"] });
+    assert.deepEqual(result.payload, { title: "Plan", notes: "n", list: ["a", "b"] });
   });
 
   test("the same kind is a no-op and an unsupported pair is refused with the supported targets", () => {
@@ -60,11 +60,11 @@ describe("contract", () => {
     assert.deepEqual(same.payload, { text: "a" });
     refused({ image: "a.png" }, "text", /cannot be converted to text/);
     refused({ quote: "a" }, "list", /converts to: text\./);
-    refused({ text: "a", items: ["b"] }, "list", /Choose a payload/);
+    refused({ text: "a", list: ["b"] }, "list", /Choose a payload/);
   });
 
   test("targets report available, lossless, loss and the reason for a refusal", () => {
-    const targets = contentConversionTargets({ items: [{ text: "a", level: 1 }, "b"] });
+    const targets = contentConversionTargets({ list: [{ text: "a", level: 1 }, "b"] });
     assert.deepEqual(
       targets.map((target) => [target.kind, target.available, target.lossless]),
       [
@@ -92,23 +92,23 @@ describe("contract", () => {
 describe("text pairs", () => {
   test("text to list: one item per line, blank lines reported, formatting kept", () => {
     const result = convert({ text: ["Bold ", { text: "line", bold: true }, "\nPlain\n\nLast"] }, "list");
-    assert.deepEqual(result.payload.items, [["Bold ", { text: "line", bold: true }], "Plain", "Last"]);
+    assert.deepEqual(result.payload.list, [["Bold ", { text: "line", bold: true }], "Plain", "Last"]);
     assert.deepEqual(result.loss, ["blank lines"]);
   });
 
   test("text to list reads indentation and markers as levels and reports numbering", () => {
     const result = convert({ text: "- Top\n  - Child\n    * Grandchild\n- Next\n1. Numbered" }, "list");
-    assert.deepEqual(result.payload.items, ["Top", { text: "Child", level: 1 }, { text: "Grandchild", level: 2 }, "Next", "Numbered"]);
+    assert.deepEqual(result.payload.list, ["Top", { text: "Child", level: 1 }, { text: "Grandchild", level: 2 }, "Next", "Numbered"]);
     assert.deepEqual(result.loss, ["list numbering"]);
     const tabs = convert({ text: "a\n\tb\n\t\tc\nd" }, "list");
-    assert.deepEqual(tabs.payload.items, ["a", { text: "b", level: 1 }, { text: "c", level: 2 }, "d"]);
+    assert.deepEqual(tabs.payload.list, ["a", { text: "b", level: 1 }, { text: "c", level: 2 }, "d"]);
     assert.equal(tabs.lossless, true);
     // A line like "-5 degrees" has no marker.
-    assert.deepEqual(convert({ text: "-5 degrees\n*bold*" }, "list").payload.items, ["-5 degrees", "*bold*"]);
+    assert.deepEqual(convert({ text: "-5 degrees\n*bold*" }, "list").payload.list, ["-5 degrees", "*bold*"]);
   });
 
   test("list to text writes levels as indentation and round trips", () => {
-    const list = { items: ["Top", { text: "Child", level: 1 }, { text: "Grandchild", level: 2 }, "Next"] };
+    const list = { list: ["Top", { text: "Child", level: 1 }, { text: "Grandchild", level: 2 }, "Next"] };
     const text = convert(list, "text");
     assert.equal(text.payload.text, "Top\n  Child\n    Grandchild\nNext");
     assert.equal(text.lossless, true);
@@ -116,10 +116,10 @@ describe("text pairs", () => {
   });
 
   test("list to text keeps descriptions as indented lines and says so; gaps in levels are reported", () => {
-    const described = convert({ items: [{ text: "A", description: "about A" }] }, "text");
+    const described = convert({ list: [{ text: "A", description: "about A" }] }, "text");
     assert.equal(described.payload.text, "A\n  about A");
     assert.deepEqual(described.loss, ["list item descriptions (kept as indented lines)"]);
-    const gap = convert({ items: ["A", { text: "B", level: 3 }] }, "text");
+    const gap = convert({ list: ["A", { text: "B", level: 3 }] }, "text");
     assert.deepEqual(gap.loss, ["list nesting levels (renumbered to follow the previous item)"]);
   });
 
@@ -249,14 +249,14 @@ describe("timeline pairs", () => {
   });
 
   test("list to timeline and timeline to list carry text and descriptions directly", () => {
-    const toTimeline = convert({ items: ["2024 — Launch", { text: "Q1: Pilot", description: "Small", level: 1 }, "Later"] }, "timeline");
+    const toTimeline = convert({ list: ["2024 — Launch", { text: "Q1: Pilot", description: "Small", level: 1 }, "Later"] }, "timeline");
     assert.deepEqual(toTimeline.payload.timeline, [{ when: "2024", what: "Launch" }, { when: "Q1", what: "Pilot", description: "Small" }, { what: "Later" }]);
     assert.deepEqual(toTimeline.loss, ["list nesting levels"]);
     const toList = convert({ timeline: [{ when: "2024", what: "Launch", description: "Soft" }, { what: "Later" }] }, "list");
-    assert.deepEqual(toList.payload.items, [{ text: "2024: Launch", description: "Soft" }, "Later"]);
+    assert.deepEqual(toList.payload.list, [{ text: "2024: Launch", description: "Soft" }, "Later"]);
     assert.equal(toList.lossless, true);
     assert.deepEqual(convert(toList.payload, "timeline").payload.timeline, [{ when: "2024", what: "Launch", description: "Soft" }, { what: "Later" }]);
-    assert.deepEqual(convert({ items: [["Rich ", { text: "item", bold: true }]] }, "timeline").loss, ["text formatting"]);
+    assert.deepEqual(convert({ list: [["Rich ", { text: "item", bold: true }]] }, "timeline").loss, ["text formatting"]);
   });
 
   test("timeline to table and back is lossless", () => {
@@ -286,25 +286,25 @@ describe("timeline pairs", () => {
 
 describe("list and table pairs", () => {
   test("list to table: one column, or item and description, without invented headings", () => {
-    assert.deepEqual(convert({ items: ["a", ["Rich ", { text: "b", bold: true }]] }, "table").payload.table, { rows: [["a"], [["Rich ", { text: "b", bold: true }]]] });
-    assert.deepEqual(convert({ items: ["a", { text: "b", description: "bd" }] }, "table").payload.table, { rows: [["a", null], ["b", "bd"]] });
-    refused({ items: [] }, "table", /needs at least one row/);
+    assert.deepEqual(convert({ list: ["a", ["Rich ", { text: "b", bold: true }]] }, "table").payload.table, { rows: [["a"], [["Rich ", { text: "b", bold: true }]]] });
+    assert.deepEqual(convert({ list: ["a", { text: "b", description: "bd" }] }, "table").payload.table, { rows: [["a", null], ["b", "bd"]] });
+    refused({ list: [] }, "table", /needs at least one row/);
   });
 
   test("list to table and back is lossless without nesting", () => {
-    for (const list of [{ items: ["a", "b", ["Rich ", { text: "c", bold: true }]] }, { items: ["a", { text: "b", description: "bd" }, { text: "c", description: ["Rich ", { text: "d", italic: true }] }] }]) {
+    for (const list of [{ list: ["a", "b", ["Rich ", { text: "c", bold: true }]] }, { list: ["a", { text: "b", description: "bd" }, { text: "c", description: ["Rich ", { text: "d", italic: true }] }] }]) {
       const table = convert(list, "table");
       assert.equal(table.lossless, true);
       assert.deepEqual(convert(table.payload, "list").payload, list);
     }
-    assert.deepEqual(convert({ items: ["a", { text: "b", level: 1 }] }, "table").loss, ["list nesting levels"]);
+    assert.deepEqual(convert({ list: ["a", { text: "b", level: 1 }] }, "table").loss, ["list nesting levels"]);
   });
 
   test("table to list: first column is the item, other columns the description, with the loss reported", () => {
     const wide = convert({ table: { columns: ["Name", "Role", "Team"], rows: [["Ana", "Lead", "Core"], ["Bo", "Dev", null], ["Cy", null, null]] } }, "list");
-    assert.deepEqual(wide.payload.items, [{ text: "Ana", description: "Lead, Core" }, { text: "Bo", description: "Dev" }, "Cy"]);
+    assert.deepEqual(wide.payload.list, [{ text: "Ana", description: "Lead, Core" }, { text: "Bo", description: "Dev" }, "Cy"]);
     assert.deepEqual(wide.loss, ["column headings", "table columns beyond the second (joined into the description)"]);
-    assert.deepEqual(convert({ table: { rows: [[1, true], ["x", ""]] } }, "list").payload.items, [{ text: "1", description: "true" }, "x"]);
+    assert.deepEqual(convert({ table: { rows: [[1, true], ["x", ""]] } }, "list").payload.list, [{ text: "1", description: "true" }, "x"]);
     assert.deepEqual(convert({ table: { rows: [[{ value: "a", style: { fill: "primary" } }]] } }, "list").loss, ["cell styles"]);
     refused({ table: { rows: [[{ value: "a", rowSpan: 2 }], [null]] } }, "list", /merged cells/);
     refused({ table: { rows: [] } }, "list", /no rows/);
@@ -375,21 +375,21 @@ describe("chart and table", () => {
 
 describe("list form", () => {
   test("items and bullets convert with descriptions reported", () => {
-    const toBullets = convertListForm({ items: ["a", { text: "b", level: 1 }, { text: "c", description: "cd", level: 1 }] }, "bullets");
+    const toBullets = convertListForm({ list: ["a", { text: "b", level: 1 }, { text: "c", description: "cd", level: 1 }] }, "bullets");
     assert.deepEqual(toBullets.payload, { bullets: ["a", { text: "b", level: 1 }, { text: "c", level: 1 }] });
     assert.deepEqual(toBullets.loss, ["list item descriptions"]);
-    const back = convertListForm({ bullets: ["a", { text: "b", level: 1 }] }, "items");
-    assert.deepEqual(back.payload, { items: ["a", { text: "b", level: 1 }] });
+    const back = convertListForm({ bullets: ["a", { text: "b", level: 1 }] }, "list");
+    assert.deepEqual(back.payload, { list: ["a", { text: "b", level: 1 }] });
     assert.equal(back.lossless, true);
-    assert.equal(convertListForm({ items: ["a"] }, "items").changed, false);
-    assert.throws(() => convertListForm({ text: "a" }, "items"), OPFConversionError);
+    assert.equal(convertListForm({ list: ["a"] }, "list").changed, false);
+    assert.throws(() => convertListForm({ text: "a" }, "list"), OPFConversionError);
   });
 });
 
 describe("every conversion in the matrix", () => {
   const samples = {
     text: { text: "One\nTwo" },
-    list: { items: ["One", "Two"] },
+    list: { list: ["One", "Two"] },
     quote: { quote: { text: "Quote", attribution: "Name" } },
     metric: { metric: { value: 5, label: "Users" } },
     code: { code: { source: "a = 1", language: "py" } },

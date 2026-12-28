@@ -19,7 +19,7 @@ const LONG = [
 ];
 
 test('opf/text-shrunk: one finding per slide at the block shrunk the most, with the role size and the ratio', () => {
-	const [finding, ...rest] = findings(deck([{ title: 'Findings', blocks: [{ items: LONG }, { items: LONG }, { items: LONG }] }]), 'opf/text-shrunk');
+	const [finding, ...rest] = findings(deck([{ title: 'Findings', blocks: [{ list: LONG }, { list: LONG }, { list: LONG }] }]), 'opf/text-shrunk');
 	assert.equal(rest.length, 0);
 	assert.equal(finding.severity, 'info');
 	assert.equal(finding.category, 'layout');
@@ -28,20 +28,20 @@ test('opf/text-shrunk: one finding per slide at the block shrunk the most, with 
 	assert.equal(finding.measured.blocks, 3);
 	assert.match(finding.help, /opf paginate/);
 	// The same content split over two slides is drawn near its role size.
-	assert.deepEqual(findings(deck([{ title: 'Findings', items: LONG.slice(0, 3) }, { title: 'More', items: LONG.slice(3) }]), 'opf/text-shrunk'), []);
+	assert.deepEqual(findings(deck([{ title: 'Findings', list: LONG.slice(0, 3) }, { title: 'More', list: LONG.slice(3) }]), 'opf/text-shrunk'), []);
 	// A size the author set on a run is a choice, not a shrink; text that overflows is opf/text-overflow's.
-	assert.deepEqual(findings(deck([{ title: 'Findings', blocks: [0, 1, 2].map(() => ({ items: LONG.map((text) => [{ text, fontSize: 14 }]) })) }]), 'opf/text-shrunk'), []);
+	assert.deepEqual(findings(deck([{ title: 'Findings', blocks: [0, 1, 2].map(() => ({ list: LONG.map((text) => [{ text, fontSize: 14 }]) })) }]), 'opf/text-shrunk'), []);
 	assert.deepEqual(findings(deck([{ title: 'Wall', text: 'word '.repeat(1200) }]), 'opf/text-shrunk'), []);
 });
 
 test('opf/centered-body: long centered paragraphs and lists; titles, statements, metrics and short notes are exempt', () => {
 	const centered = { align: 'center' };
-	const [list] = findings(deck([{ title: 'Why now', items: LONG.slice(0, 3), design: centered }]), 'opf/centered-body');
-	assert.equal(list.path, '/slides/0/items');
+	const [list] = findings(deck([{ title: 'Why now', list: LONG.slice(0, 3), design: centered }]), 'opf/centered-body');
+	assert.equal(list.path, '/slides/0/list');
 	assert.ok(list.measured.lines > 2);
 	// Two short lines are fine; a left-aligned list is fine.
-	assert.deepEqual(findings(deck([{ title: 'Why now', items: ['Faster', 'Cheaper'], design: centered }]), 'opf/centered-body'), []);
-	assert.deepEqual(findings(deck([{ title: 'Why now', items: LONG.slice(0, 3) }]), 'opf/centered-body'), []);
+	assert.deepEqual(findings(deck([{ title: 'Why now', list: ['Faster', 'Cheaper'], design: centered }]), 'opf/centered-body'), []);
+	assert.deepEqual(findings(deck([{ title: 'Why now', list: LONG.slice(0, 3) }]), 'opf/centered-body'), []);
 	// A lone statement may run three lines, and the statement layout centers it on purpose.
 	const statement = 'We grew in every region this year, but the growth came from a handful of large accounts, and next year we need a broader base.';
 	assert.deepEqual(findings(deck([{ title: 'The point', layout: 'statement', text: statement }]), 'opf/centered-body'), []);
@@ -80,13 +80,13 @@ test('opf/tight-spacing: gaps under 0.25 in and margins under 0.5 in; the defaul
 });
 
 test('opf/layout-monotony: four content slides in a row with one layout; framing slides, automatic slides and other layouts break a run', () => {
-	const list = (title) => ({ title, layout: 'list', items: ['One point', 'Another point'] });
+	const list = (title) => ({ title, layout: 'list', list: ['One point', 'Another point'] });
 	const [run] = findings(deck([{ title: 'Deck', layout: 'cover' }, list('A'), list('B'), list('C'), list('D')]), 'opf/layout-monotony');
 	assert.equal(run.path, '/slides/1/layout');
 	assert.deepEqual([run.measured.first, run.measured.last, run.measured.slides], [2, 5, 4]);
 	assert.equal(findings(deck([list('A'), list('B'), list('C')]), 'opf/layout-monotony').length, 0);
 	assert.equal(findings(deck([list('A'), list('B'), { title: 'Part two', layout: 'section' }, list('C'), list('D')]), 'opf/layout-monotony').length, 0);
-	assert.equal(findings(deck([list('A'), list('B'), { title: 'Auto', items: ['x'] }, list('C'), list('D')]), 'opf/layout-monotony').length, 0);
+	assert.equal(findings(deck([list('A'), list('B'), { title: 'Auto', list: ['x'] }, list('C'), list('D')]), 'opf/layout-monotony').length, 0);
 	// A catalog prefix names the same record; a hidden slide is skipped.
 	assert.equal(findings(deck([list('A'), { ...list('B'), layout: 'default:list' }, { ...list('H'), layout: 'text', hidden: true }, list('C'), list('D')]), 'opf/layout-monotony').length, 1);
 	// Two runs are two findings.

@@ -30,12 +30,12 @@ const deck = () => ({
   design: { theme: "night", fontScheme: "aptos" },
   assets: { photo: PIXEL },
   slides: [
-    { id: "list", title: "List", blocks: [{ id: "outline", items: ["Plan", "Build", { text: "Ship", description: "June" }, "Review"] }, { id: "note", text: "Note" }] },
-    { id: "blocks", title: "Blocks", notes: "Say hi", blocks: [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", items: ["C"] }, { id: "d", text: "D" }] },
-    { id: "regions", title: "Regions", blocks: [{ region: 'start', text: "Left" }, { region: 'end', items: ["Right"] }] },
+    { id: "list", title: "List", blocks: [{ id: "outline", list: ["Plan", "Build", { text: "Ship", description: "June" }, "Review"] }, { id: "note", text: "Note" }] },
+    { id: "blocks", title: "Blocks", notes: "Say hi", blocks: [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", list: ["C"] }, { id: "d", text: "D" }] },
+    { id: "regions", title: "Regions", blocks: [{ region: 'start', text: "Left" }, { region: 'end', list: ["Right"] }] },
     { id: "photo", title: "Photo", blocks: [{ image: { src: "asset:photo", alt: "A pixel" } }, { text: "Body" }] },
     { id: "design", title: "Design", text: "Text", design: { background: { type: "image", src: "asset:photo", alt: "Harbour", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } },
-    { id: "long", title: "Long", blocks: [{ id: "essay", text: long }, { items: Array.from({ length: 50 }, (_, index) => ({ text: `Point ${index}`, description: "Detail." })) }] },
+    { id: "long", title: "Long", blocks: [{ id: "essay", text: long }, { list: Array.from({ length: 50 }, (_, index) => ({ text: `Point ${index}`, description: "Detail." })) }] },
     { id: "last", title: "Last", text: "End" },
   ],
 });
@@ -48,15 +48,15 @@ const refused = (action, pattern) => assert.throws(action, (error) => error.code
 
 // --- list levels -------------------------------------------------------------------------------
 {
-  assert.equal(listItemIndexForSelection("slides.0.blocks.0.items.2", "slides.0.blocks.0"), 2);
-  assert.equal(listItemIndexForSelection("slides.0.blocks.0.items.2.text", "slides.0.blocks.0"), 2);
+  assert.equal(listItemIndexForSelection("slides.0.blocks.0.list.2", "slides.0.blocks.0"), 2);
+  assert.equal(listItemIndexForSelection("slides.0.blocks.0.list.2.text", "slides.0.blocks.0"), 2);
   assert.equal(listItemIndexForSelection("slides.0.blocks.0.bullets.0", "slides.0.blocks.0"), 0);
   assert.equal(listItemIndexForSelection("slides.0.blocks.0", "slides.0.blocks.0"), undefined);
-  assert.equal(listItemIndexForSelection("slides.0.blocks.10.items.1", "slides.0.blocks.1"), undefined, "a block path is matched whole");
+  assert.equal(listItemIndexForSelection("slides.0.blocks.10.list.1", "slides.0.blocks.1"), undefined, "a block path is matched whole");
   const editor = session();
   const original = editor.presentation;
   const demote = shiftListItems(editor, "slides.0.blocks.0", [1], 1);
-  assert.deepEqual(editor.get("slides.0.blocks.0.items"), ["Plan", { text: "Build", level: 1 }, { text: "Ship", description: "June" }, "Review"]);
+  assert.deepEqual(editor.get("slides.0.blocks.0.list"), ["Plan", { text: "Build", level: 1 }, { text: "Ship", description: "June" }, "Review"]);
   assert.deepEqual([demote.changed, demote.lossless, demote.levels], [true, true, [0, 1, 0, 0]]);
   assert.equal(demote.patches[0].op, "test", "guarded against a concurrent edit");
   assert.equal(editor.snapshot().undoDepth, 1, "one undo step");
@@ -70,7 +70,7 @@ const refused = (action, pattern) => assert.throws(action, (error) => error.code
   refused(() => shiftListItems(editor, "slides.0.blocks.1", [0], 1), /Choose a list block/);
   refused(() => shiftListItems(editor, "slides.0.blocks.0", [9], 1), /exist/);
   const stale = prepareListShift(editor.presentation, "slides.0.blocks.0", [2], 1);
-  editor.set("slides.0.blocks.0.items.0", "Changed elsewhere");
+  editor.set("slides.0.blocks.0.list.0", "Changed elsewhere");
   assert.throws(() => editor.applyPatch(stale.patches), (error) => error.code === "patch-test-failed");
   undoAll(editor, original);
   // The preview follows: the nested item draws.
@@ -113,7 +113,7 @@ const refused = (action, pattern) => assert.throws(action, (error) => error.code
   undoAll(editor, original);
   const swapped = moveSlideRegion(editor, 2, "start", "end", { swap: true });
   assert.equal(swapped.changed, true);
-  assert.deepEqual(editor.get("slides.2.blocks"), [{ region: "end", text: "Left" }, { region: "start", items: ["Right"] }]);
+  assert.deepEqual(editor.get("slides.2.blocks"), [{ region: "end", text: "Left" }, { region: "start", list: ["Right"] }]);
   refused(() => moveSlideRegion(editor, 2, "start", "end"), /already has blocks/);
   refused(() => placeBlocksInRegions(editor, 1, ["start"]), /cell for each/);
   undoAll(editor, original);
@@ -191,7 +191,7 @@ const refused = (action, pattern) => assert.throws(action, (error) => error.code
   const back = unpaginateSlides(editor, split.pages);
   assert.equal(editor.presentation.slides.length, original.slides.length);
   assert.equal(editor.get("slides.5.blocks.0.text"), long);
-  assert.equal(editor.get("slides.5.blocks.1.items").length, 50);
+  assert.equal(editor.get("slides.5.blocks.1.list").length, 50);
   assert.equal(back.changed, true);
   const fits = splitSlideOnOverflow(editor, 0);
   assert.equal(fits.changed, false, "a slide that fits is left alone");

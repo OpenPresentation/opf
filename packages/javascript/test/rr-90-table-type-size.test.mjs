@@ -48,7 +48,7 @@ test('a wrapped cell lowers the whole table, not one cell, and rich runs keep th
 });
 
 test('a slide with a four-row table beside bullets draws table text at the body size', () => {
-  const slide = {title: 'What changed', blocks: [{items: ['Enterprise renewals closed two weeks early', 'Churn fell for the third quarter running']}, {table: four}]};
+  const slide = {title: 'What changed', blocks: [{list: ['Enterprise renewals closed two weeks early', 'Churn fell for the third quarter running']}, {table: four}]};
   const composed = composeSlide(slide, {textMeasurement: measurement});
   assert.deepEqual(composed.diagnostics, []);
   const table = composed.items.find(item => item.field === 'table');

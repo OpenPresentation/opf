@@ -23,8 +23,8 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
 test('a picture bullet draws as a square 0.65 of the font size with its bottom on the baseline and its left at the marker', () => {
   assert.equal(PICTURE_BULLET_SCALE, 0.65);
   const presentation = {design: {list: { bullet: 'image' }}, organization: {id: 'acme', name: 'Acme', logo: png(64, 64)}};
-  const result = composeSlide({title: 'List', items: ['One', {text: 'Two', level: 1}, 'Three']}, {presentation});
-  const entries = result.items.find(item => item.field === 'items').text.listEntries;
+  const result = composeSlide({title: 'List', list: ['One', {text: 'Two', level: 1}, 'Three']}, {presentation});
+  const entries = result.items.find(item => item.field === 'list').text.listEntries;
   assert.equal(entries.length, 3);
   for (const entry of entries) {
     const side = entry.marker.fontSize * 0.65;
@@ -33,8 +33,8 @@ test('a picture bullet draws as a square 0.65 of the font size with its bottom o
   // PowerPoint's measured sizes at 25 px text (18.75 pt) and 16 px text (12 pt): about 16 and 10 px.
   near(25 * PICTURE_BULLET_SCALE, 16.25, 'a 25 px list');
   near(16 * PICTURE_BULLET_SCALE, 10.4, 'a 16 px list');
-  const plain = composeSlide({title: 'List', items: ['One']}, {});
-  assert.equal(plain.items.find(item => item.field === 'items').text.listEntries[0].bulletBox, undefined, 'glyph markers carry no box');
+  const plain = composeSlide({title: 'List', list: ['One']}, {});
+  assert.equal(plain.items.find(item => item.field === 'list').text.listEntries[0].bulletBox, undefined, 'glyph markers carry no box');
 });
 
 test('furniture images and logos align like the zone text: left edge, centered, right edge', () => {

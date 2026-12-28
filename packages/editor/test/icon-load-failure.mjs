@@ -28,7 +28,7 @@ const handle = {
 let calls = 0;
 const offline = { source: 'https://www.pptx.gallery', iconSets: { lucide: async () => { calls += 1; throw new Error('https://example.test/opf-icons/lucide.json could not be fetched: offline'); } } };
 const catalogs = [gallery, offline];
-const deck = { name: 'Offline', language: 'en', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ title: 'What we ship', items: [{ text: 'Fast', icon: 'lucide:truck' }, { text: 'Safe', icon: 'lucide:shield' }] }] };
+const deck = { name: 'Offline', language: 'en', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [{ title: 'What we ship', list: [{ text: 'Fast', icon: 'lucide:truck' }, { text: 'Safe', icon: 'lucide:shield' }] }] };
 
 // The gate loads once, the load fails, and nothing is left pending: no "did not finish loading".
 const gate = fontGate(handle);
@@ -51,19 +51,19 @@ assert.match(svg, /What we ship/);
 assert.doesNotMatch(svg, /<circle/, 'no icon chip is drawn (a drawn icon is a circle chip with its glyph)');
 const findings = validate(deck, { catalogs }).findings.filter((finding) => finding.ruleId === 'opf/icon-unknown');
 assert.deepEqual(findings.map((finding) => [finding.path, finding.message]), [
-  ['/slides/0/items/0/icon', 'The icon lucide:truck could not be loaded: https://example.test/opf-icons/lucide.json could not be fetched: offline'],
-  ['/slides/0/items/1/icon', 'The icon lucide:shield could not be loaded: https://example.test/opf-icons/lucide.json could not be fetched: offline'],
+  ['/slides/0/list/0/icon', 'The icon lucide:truck could not be loaded: https://example.test/opf-icons/lucide.json could not be fetched: offline'],
+  ['/slides/0/list/1/icon', 'The icon lucide:shield could not be loaded: https://example.test/opf-icons/lucide.json could not be fetched: offline'],
 ]);
 
 // A set that loaded once and then fails for a later icon: that icon is settled with its finding too (it was silent in f0b92fcec).
 let failing = false;
 const real = galleryIconSets().iconSets.tabler;
 const flaky = { source: 'https://www.pptx.gallery', iconSets: { tabler: async (request) => { if (failing) throw new Error('offline'); return real(request); } } };
-const editor = createEditorSession({ name: 'Flaky', slides: [{ title: 'x', items: [{ text: 'a', icon: 'tabler:rocket' }, 'b'] }] }, { catalogs: [gallery, flaky] });
+const editor = createEditorSession({ name: 'Flaky', slides: [{ title: 'x', list: [{ text: 'a', icon: 'tabler:rocket' }, 'b'] }] }, { catalogs: [gallery, flaky] });
 await ensureIcons(editor.presentation, { catalogs: editor.catalogs });
 assert.equal(editor.composeSlide(0).icons.length, 1);
 failing = true;
-editor.applyPatch([{ op: 'replace', path: '/slides/0/items/1', value: { text: 'b', icon: 'tabler:bell' } }]);
+editor.applyPatch([{ op: 'replace', path: '/slides/0/list/1', value: { text: 'b', icon: 'tabler:bell' } }]);
 await fontGate(handle).ensure(editor.presentation, { renderOptions: { catalogs: editor.catalogs } });
 assert.deepEqual(iconsPending(editor.presentation, { catalogs: editor.catalogs }).sets, []);
 assert.equal(editor.composeSlide(0).icons.length, 1, 'the loaded icon draws, the failed one does not');

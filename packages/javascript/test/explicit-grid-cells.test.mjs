@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
 const chart = { chart: { type: 'column', alt: 'Two regions.', data: { columns: ['Region', 'Revenue'], rows: [['North', 42], ['South', 31]] } } };
-const text = { text: 'Ship the pilot in March.' }, list = { items: ['Faster reviews', 'Fewer handoffs'] }, metric = { metric: { value: '42%', label: 'Review time saved' } };
+const text = { text: 'Ship the pilot in March.' }, list = { list: ['Faster reviews', 'Fewer handoffs'] }, metric = { metric: { value: '42%', label: 'Review time saved' } };
 const block = (result, index) => result.items.find((item) => item.path.startsWith(`slides.0.blocks.${index}.`));
 
 test('mode grid: no empty cell, blocks in the middle of their cells, the chart stays in the grid', () => {

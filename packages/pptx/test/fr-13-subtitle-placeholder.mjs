@@ -16,7 +16,7 @@ const deck = {design: {fontScheme: 'figtree'}, slides: [
   {layout: 'cover', title: 'Quarterly review', subtitle: `${long} and a few more words so that it needs a second line`},
   {layout: 'cover', language: 'ar', title: 'المراجعة الفصلية', subtitle: 'النتائج والخطة للعام المقبل'},
   {layout: 'section', title: 'Growth', subtitle: 'The part about growth'},
-  {title: 'A content slide', subtitle: 'Its subtitle stays a text box', items: ['One', 'Two']},
+  {title: 'A content slide', subtitle: 'Its subtitle stays a text box', list: ['One', 'Two']},
 ]};
 await fonts.ensure(deck);
 const shapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape);
