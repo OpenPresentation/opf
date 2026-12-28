@@ -202,6 +202,10 @@
           "command": "pnpm run test:click-entry-browser"
         },
         {
+          "id": "browser:rtl-entry",
+          "command": "pnpm run test:rtl-entry-browser"
+        },
+        {
           "id": "browser:title-split-editing",
           "command": "pnpm run test:title-split-editing-browser"
         },

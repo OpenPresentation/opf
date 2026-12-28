@@ -70,6 +70,18 @@ export function nativeBackgroundFill(background, {width, height}, fallback = 'FF
   return `<a:gradFill rotWithShape="0"><a:gsLst>${nativeStops}</a:gsLst><a:lin ang="${angle}" scaled="0"/></a:gradFill>`;
 }
 
+/**
+ * opf#1418: a background fill without transparency: each see-through color is mixed with white, which the preview and PowerPoint lay the
+ * slide on. Keynote lays it on black, so it draws the same fill much darker. The fill must name its see-through colors by value.
+ */
+export function opaqueBackgroundFill(fill) {
+  return fill?.replace(/<a:srgbClr val="([\dA-F]{6})"><a:alpha val="(\d+)"\/><\/a:srgbClr>/gi, (_, hex, amount) => {
+    const alpha = clamp(Number(amount) / 100000);
+    const mixed = hex.match(/../g).map(channel => Math.round(parseInt(channel, 16) * alpha + 255 * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase();
+    return `<a:srgbClr val="${mixed}"></a:srgbClr>`;
+  });
+}
+
 const rectXml = (name, rect = {}) => `<a:${name}${['l', 't', 'r', 'b'].filter(key => rect[key]).map(key => ` ${key}="${rect[key]}"`).join('')}/>`;
 const percent = value => Math.round(value * 100000) || 0;
 

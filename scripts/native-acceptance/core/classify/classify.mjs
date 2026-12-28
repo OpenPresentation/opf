@@ -59,10 +59,14 @@ const round5 = (value) => (value === null || value === undefined ? null : Math.r
 const asList = (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-/** True when a record's place names this export: an absent variant means default (known.schema.json says so). */
+/**
+ * True when a record's place names this export: an absent variant means default (known.schema.json says so). An Impress variant
+ * carries its font profile ("default.opf"); its records describe the judged profile, so ".opf" is not part of the name.
+ */
 export function sameExport(placeVariant, fileVariant) {
   const named = placeVariant ?? 'default';
-  return named === fileVariant || VARIANT_ALIASES[fileVariant] === named;
+  const variant = String(fileVariant).replace(/\.opf$/u, '');
+  return named === variant || VARIANT_ALIASES[variant] === named;
 }
 
 const compareVersions = (a, b) => {
@@ -314,10 +318,12 @@ export function readRun(runDir) {
 /**
  * Classifies a run directory and writes <run>/classify.json.
  *   classifyRun({ runDir, known, baseline, options }) -> the classify.json value
- * `known` is the parsed known/<target>.json, `baseline` readBaseline's value or null.
+ * `known` is the parsed known/<target>.json, `baseline` readBaseline's value or null. `options.only(result)` picks the files to classify
+ * (default: all).
  */
 export function classifyRun({ runDir, known, baseline = null, options = {} }) {
-  const { run, results } = readRun(runDir);
+  const { run, results: all } = readRun(runDir);
+  const results = options.only ? all.filter(options.only) : all;
   if (known && known.target !== run.target) throw new UnusableRun(`the known records are for ${known.target}, the run for ${run.target}`);
   if (baseline && baseline.target !== run.target) throw new UnusableRun(`the baseline is for ${baseline.target}, the run for ${run.target}`);
   const { outcomes, ...classified } = classifyResults({ results, known, baseline, options });

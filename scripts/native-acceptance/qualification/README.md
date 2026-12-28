@@ -109,10 +109,11 @@ target names (`powerpoint`, `keynote`, `impress`; `powerpoint-mac` once it has a
 - `note`: the evidence in one or two sentences.
 
 **No entry means no expectation recorded**, never "expected native": a run reports what the application did and does not
-compare that feature. The entries come from evidence only: Keynote's from the 0.36.0 round (opf#1466, its corpus reports and
-the known records), Impress's from what `scripts/libreoffice/features.mjs` and `docs/libreoffice.md` state, PowerPoint's from
+compare that feature. A feature of the manifest has an entry for PowerPoint, Keynote and Impress (`qualification.test.mjs`);
+`powerpoint-mac` has none yet. The entries come from evidence only: Keynote's from the 0.36.0 round (opf#1466, its corpus reports and
+the known records), Impress's from what `scripts/libreoffice/features.mjs` and `docs/libreoffice.md` state and from the reviewed run of 2026-12-27, PowerPoint's from
 the object checks the Windows runner grades (smartArt, nativeChart, nativeTable, connectors, shapes, footer) and the changelog
-lines that say what PowerPoint does. `expectationsFor(manifest, target)` in `tiers.mjs` lists them per file and slide
+lines that say what PowerPoint does, and for the rest from the reviewed 0.38.2 release run. `expectationsFor(manifest, target)` in `tiers.mjs` lists them per file and slide
 (`slide` null: every slide of the file).
 
 ## Format coverage

@@ -92,6 +92,9 @@ function footerFields(text,footer,report,pull) {
   return out;
 }
 
+/** The authored words of a quote body; `hiddenOpen` when its opening mark is drawn as decoration. */
+export const unwrapQuote=(text,hiddenOpen)=>unwrap(hiddenOpen&&OPENING_OF.has(text.at(-1))?OPENING_OF.get(text.at(-1))+text:text);
+
 // `pictures` and `readPicture` (the ordinary picture importer) restore the headshot of a quote with a photo.
 // `readBody` (optional) is the native body reader: with it the quote text keeps its native run formatting as TextRun[] (FA-10).
 export function importQuoteGroups(shapes,paragraphs,relationships,entries,report,pictures=[],readPicture=()=>undefined,readBody,theme) {
