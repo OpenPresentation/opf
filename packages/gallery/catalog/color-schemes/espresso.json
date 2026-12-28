@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "espresso",
+  "name": "Espresso",
+  "accent1": "#7A4E31",
+  "accent2": "#C29250",
+  "accent3": "#556E63",
+  "accent4": "#A86B4A",
+  "accent5": "#776C62",
+  "accent6": "#C6B59C",
+  "dark1": "#342D28",
+  "dark2": "#2C1D15",
+  "followedHyperlink": "#556E63",
+  "hyperlink": "#7A4E31",
+  "light1": "#F8F4EE",
+  "light2": "#EBE2D5",
+  "positive": "#2E7D4F",
+  "negative": "#B3261E",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Cream, dark coffee and caramel for hospitality, food and property decks.",
+  "description": "A cream ground with a warm sand tint and a dark coffee brown for covers and closings. Chestnut leads; caramel is its lighter partner; deep sage, terracotta, gray and sand fill out charts.",
+  "keywords": [
+    "hospitality",
+    "food",
+    "property",
+    "warm",
+    "craft"
+  ]
+}

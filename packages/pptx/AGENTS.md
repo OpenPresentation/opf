@@ -1,6 +1,6 @@
 # Working with opf-pptx
 
-This is `packages/pptx` of the OpenPresentation/opf monorepo. **Read the repository root [`AGENTS.md`](../../AGENTS.md) first**: it holds the rules for the whole workspace (checks for agents, changelog fragments, releases and trusted publishing, CI cost, the active programs, fonts, GitHub API quota) and applies here unchanged. This file adds only what is specific to this package.
+This is `packages/pptx` of the OpenPresentation/opf monorepo. **Read the repository root [`AGENTS.md`](../../AGENTS.md) first**: it holds the rules for the whole workspace (checks for agents, changelog fragments, releases and trusted publishing, CI cost, planning notes, the standing rules of the owner, fonts, GitHub API quota) and applies here unchanged. This file adds only what is specific to this package.
 
 `@openpresentation/opf-pptx` is the pure local OPF to PPTX exporter (`toPptx`) and PPTX to OPF importer (`fromPptx`). It validates documents with core `@openpresentation/opf` (`packages/javascript`: the spec, schemas, catalogs and shared layout), uses `@openpresentation/gallery` (`packages/gallery`) for the default catalog, may use the optional peer `@openpresentation/opf-render` (`packages/render`) for chart rasterization and measurement, and is consumed by `@openpresentation/opf-editor` (`packages/editor`). For OPF document tasks, use the skills in the root `skills/` directory. Keep the runtime policy in `README.md`: no hosted service, telemetry, commercial SDK, or required network, AI or LibreOffice dependency.
 

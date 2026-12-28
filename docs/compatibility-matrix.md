@@ -73,7 +73,7 @@ a source catalog with an older engine.
 | `@openpresentation/opf-editor` | 0.18.2 | `@openpresentation/opf@^0.18.4`; optional peer `@openpresentation/opf-render@^0.18.2` |
 | `@openpresentation/opf-pptx` | 0.18.2 | `@openpresentation/opf@^0.18.4`; optional peer `@openpresentation/opf-render@^0.18.2` |
 
-The 0.18 set is the consistent-API release ([design](programs/release-readiness/0.18-consistent-api.md)), breaking:
+The 0.18 set is the consistent-API release ([design](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/release-readiness/0.18-consistent-api.md)), breaking:
 - **One import (RR-70).** `import * as opf from "@openpresentation/opf"` works in every runtime through conditional
   exports, and `/node` is removed. `defaultCatalog` lives at `@openpresentation/opf/catalog` only.
 - **Names (RR-73) and options (RR-74).**
@@ -159,7 +159,7 @@ shapes. Native PowerPoint acceptance remains [issue 87](https://github.com/OpenP
 PPTX 0.18 (RR-72) writes a tagged part that is the same on two or more slides once,
 on the slide master or a shared layout (one per background tone for `onLight`/`onDark`
 logos; a hidden footer uses a layout that hides the master's), and reads it back from
-there ([rr-72-master-furniture.md](programs/release-readiness/rr-72-master-furniture.md)).
+there ([rr-72-master-furniture.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/release-readiness/rr-72-master-furniture.md)).
 
 The Windows native-picture checkpoint
 and accepted native B/C bundle
@@ -205,7 +205,7 @@ is merged as `4f7a4bd494f1a873319eff897423d301d1cfc9d6`, from reviewed fc3c36e
 with four required PR checks passing. [Renderer30](https://github.com/OpenPresentation/opf-render/pull/30) is now merged
 as `c8d7d5ca1f67a7b39f70c7c4bd14577a865b175b`, with exact-head CI 35661051100
 passing. The supervisor reports postmerge 35661504472 also passed. Its companion
-source preserves rich-tab advances/spans; the [accepted Windows wrap-up](handoff/2026-09/handoff-windows-native-2026-09-21-wrap-up.md)
+source preserves rich-tab advances/spans; the [accepted Windows wrap-up](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-09/handoff-windows-native-2026-09-21-wrap-up.md)
 records bounded source-linked rendering/browser checks and the original missing-test
 CI failure. These checks do not update the frozen registry consumer. Core111
 `3c5048522714365a41d9b5b9ba81620affae718b` publishes the font-inventory evidence
@@ -271,7 +271,7 @@ earlier publication checkpoint,
 source-preservation checkpoint,
 completion checkpoint,
 earlier acceptance ledger and
-[handoff](handoff/2026-09/handoff-2026-09-21.md). [Issue88](https://github.com/OpenPresentation/opf/issues/88)
+[handoff](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-09/handoff-2026-09-21.md). [Issue88](https://github.com/OpenPresentation/opf/issues/88)
 remains open. Package adoption, deployed features and complete workflow
 acceptance are separate claims.
 
@@ -446,7 +446,7 @@ passing on each. Windows fails initial gallery-rail title visibility after 5,000
 with correct source, clean schema and Loading slide fonts; later editing/export/
 reimport checks were not reached. The final audit
 preserves this separate failed gate without cause inference or a retry. No canonical
-pass or general native/font acceptance is claimed. That September 21 checkpoint was paused; the user resumed work on September 29. See the [current source checkpoint](handoff/2026-09/handoff-runtime-2026-09-29.md) for ongoing repairs and release holds.
+pass or general native/font acceptance is claimed. That September 21 checkpoint was paused; the user resumed work on September 29. See the [current source checkpoint](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-09/handoff-runtime-2026-09-29.md) for ongoing repairs and release holds.
 
 Separate local negative controls confirmed that preset Undo all discarded New run
 and imported replacement documents. The guarded correction is now preserved in
@@ -460,7 +460,7 @@ Other local source writers still require their separate preservation checks. The
 App53 and App54. See the App53 ledger
 and its immutable application evidence links. Issue88 remains OPEN. Native/font
 compatibility, required repair and release gates remain separate; geometry is
-deferred as the coordinated set below. The unimplemented worker candidate remains in the [handoff](handoff/2026-09/handoff-2026-09-21.md).
+deferred as the coordinated set below. The unimplemented worker candidate remains in the [handoff](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-09/handoff-2026-09-21.md).
 
 The five coordinated geometry drafts (core94, renderer27, editor25, PPTX42,
 site40) remain unmerged. In particular, site40 is not independently shipped.
@@ -473,9 +473,9 @@ site40) remain unmerged. In particular, site40 is not independently shipped.
 | General native PowerPoint fidelity beyond the supported footer placeholders | [opf#87](https://github.com/OpenPresentation/opf/issues/87) | Finite B/C and bounded Carlito edit controls above are accepted evidence, as is one finite mixed-size table edit/save/reopen (evidence). Tab tolerance, general mixed-size table layout and preview/native wrapping, physical glyph identity/fallback/synthesis, embedding and general layout/reflow fidelity remain open; supported native footer placeholders, self-import and tagged furniture do not certify arbitrary Office behavior |
 | Public-surface acceptance checklist | [opf#88](https://github.com/OpenPresentation/opf/issues/88) | Shipping features does not establish every acceptance item; use the checklist and deployment receipts |
 | HarfBuzz / prepared-glyph shaping | Archive branches `codex/archive-shaping-20260915` | Prototypes are preserved, not in npm |
-| Selectable vector PDF | [pdf plan](plans/pdf-export.md) | Shipped in opf-render 0.12.0 (opf-render#90; the browser download entry `@openpresentation/opf-render/export-browser` ships there too); PDF/UA, PDF/A and viewer coverage beyond pdf.js, PDFium and poppler remain open |
-| Mermaid, Graphviz DOT and PlantUML `diagram` as native editable PowerPoint shapes; canvas editing of diagram nodes | [diagrams](diagrams.md#native-shapes-in-powerpoint), [diagrams plan](plans/diagrams-svg.md) | Shipped: `diagram` payloads (Mermaid 12.1 via pele, plus OPF's bounded Graphviz DOT and PlantUML readers) in the SVG, PNG and PDF preview, and in PPTX (SH-07) by default as one group of native shapes, text and connectors (`diagrams: "shapes"`; `"picture"` gives the native SVG picture with a PNG fallback, `alt` as description; both round-trip through `fromPptx`). The shapes cover the 32 families of core `DIAGRAM_SHAPE_FAMILIES` as one group of native shapes, text and connectors from the preview's geometry, each family compared with the preview in PowerPoint 365 in five designs; straight edges without arrowheads are glued connectors, other edges exact freeforms (PowerPoint refuses freeform connectors). Not shipped: editing nodes on the canvas |
-| Full visual editor / IME / bidi / repair loop | [developer adoption](plans/developer-adoption-20260915.md) | Schema support ≠ WYSIWYG coverage |
+| Selectable vector PDF | [pdf plan](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/plans/pdf-export.md) | Shipped in opf-render 0.12.0 (opf-render#90; the browser download entry `@openpresentation/opf-render/export-browser` ships there too); PDF/UA, PDF/A and viewer coverage beyond pdf.js, PDFium and poppler remain open |
+| Mermaid, Graphviz DOT and PlantUML `diagram` as native editable PowerPoint shapes; canvas editing of diagram nodes | [diagrams](diagrams.md#native-shapes-in-powerpoint), [diagrams plan](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/plans/diagrams-svg.md) | Shipped: `diagram` payloads (Mermaid 12.1 via pele, plus OPF's bounded Graphviz DOT and PlantUML readers) in the SVG, PNG and PDF preview, and in PPTX (SH-07) by default as one group of native shapes, text and connectors (`diagrams: "shapes"`; `"picture"` gives the native SVG picture with a PNG fallback, `alt` as description; both round-trip through `fromPptx`). The shapes cover the 32 families of core `DIAGRAM_SHAPE_FAMILIES` as one group of native shapes, text and connectors from the preview's geometry, each family compared with the preview in PowerPoint 365 in five designs; straight edges without arrowheads are glued connectors, other edges exact freeforms (PowerPoint refuses freeform connectors). Not shipped: editing nodes on the canvas |
+| Full visual editor / IME / bidi / repair loop | [developer adoption](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/plans/developer-adoption-20260915.md) | Schema support ≠ WYSIWYG coverage |
 
 CLI 0.9.2 and earlier do not render or export PPTX; CLI 0.10.0 adds `opf render`, `opf export` and `opf import`
 through the optional peers opf-render and opf-pptx ([CLI reference](cli.md)). The Node `toPng` / `toPdf`

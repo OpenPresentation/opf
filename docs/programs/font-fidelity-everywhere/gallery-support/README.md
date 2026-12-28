@@ -242,7 +242,7 @@ baseline report is kept in `parity/history/2026-09-23-baseline/`; it predates
 the OPC relationship and text-extent fixes to `parity.mjs`. After a
 merged fix, copy `parity-results.json` and `PARITY.md` back into `parity/`,
 regenerate `support-status.json`, and update the headline in
-[gallery-support.md](../gallery-support.md) and [burndown.md](../burndown.md).
+[gallery-support.md](../gallery-support.md) and [burndown.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/font-fidelity-everywhere/burndown.md).
 
 ### Instrument notes (2026-09-29)
 

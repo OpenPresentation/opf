@@ -59,5 +59,5 @@ its source, author, evidence page or check date.
 ## Publishing
 
 The package is `private` until its name exists on npm with the trusted publisher of `npm-publish.yml` (a one-time owner step,
-as for `@openpresentation/mcp`; see `docs/programs/design-defaults/burndown.md`, DD-10). Then it joins the shared version and the
+as for `@openpresentation/mcp`; see [DD-10](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/design-defaults/burndown.md)). Then it joins the shared version and the
 release lists like the other packages.
