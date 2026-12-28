@@ -1,0 +1,477 @@
+{
+ "$schema": "https://openpresentation.org/schema/opf/v1",
+ "name": "Icon sizes",
+ "slides": [
+  {
+   "title": "Two rows, five icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         4.5
+        ],
+        [
+         "Sales",
+         3.6
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Three rows, eight icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         7.0
+        ],
+        [
+         "Sales",
+         5.8
+        ],
+        [
+         "Support",
+         4.7
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Five rows, twelve icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         11.0
+        ],
+        [
+         "Sales",
+         9.6
+        ],
+        [
+         "Support",
+         8.2
+        ],
+        [
+         "Design",
+         6.9
+        ],
+        [
+         "Legal",
+         5.5
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Six rows, twenty icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         18.0
+        ],
+        [
+         "Sales",
+         16.0
+        ],
+        [
+         "Support",
+         14.0
+        ],
+        [
+         "Design",
+         12.0
+        ],
+        [
+         "Legal",
+         10.0
+        ],
+        [
+         "Finance",
+         8.0
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 20,
+       "per": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Eight rows, thirty icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         28.0
+        ],
+        [
+         "Sales",
+         25.5
+        ],
+        [
+         "Support",
+         22.9
+        ],
+        [
+         "Design",
+         20.4
+        ],
+        [
+         "Legal",
+         17.8
+        ],
+        [
+         "Finance",
+         15.3
+        ],
+        [
+         "Marketing",
+         12.7
+        ],
+        [
+         "Purchasing",
+         10.2
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 30,
+       "per": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Ten rows, fifty icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         44.0
+        ],
+        [
+         "Sales",
+         40.6
+        ],
+        [
+         "Support",
+         37.2
+        ],
+        [
+         "Design",
+         33.8
+        ],
+        [
+         "Legal",
+         30.5
+        ],
+        [
+         "Finance",
+         27.1
+        ],
+        [
+         "Marketing",
+         23.7
+        ],
+        [
+         "Purchasing",
+         20.3
+        ],
+        [
+         "Engineering 8",
+         16.9
+        ],
+        [
+         "Sales 9",
+         13.5
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 50,
+       "per": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Four rows, a hundred icons",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Engineering",
+         91.0
+        ],
+        [
+         "Sales",
+         78.0
+        ],
+        [
+         "Support",
+         65.0
+        ],
+        [
+         "Design",
+         52.0
+        ]
+       ]
+      },
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 100,
+       "per": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "title": "Most teams now review work every week",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "pictogram": {
+       "icon": "lucide:user",
+       "per": 1,
+       "total": 10
+      },
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Design",
+         9
+        ],
+        [
+         "Engineering",
+         7
+        ],
+        [
+         "Sales",
+         5
+        ],
+        [
+         "Support",
+         3
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "id": "s1"
+  },
+  {
+   "title": "Circles when no icon is named",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Design",
+         9
+        ],
+        [
+         "Engineering",
+         7
+        ],
+        [
+         "Sales",
+         5
+        ],
+        [
+         "Support",
+         3
+        ]
+       ]
+      },
+      "pictogram": {
+       "total": 10
+      }
+     }
+    }
+   ],
+   "id": "s3"
+  },
+  {
+   "title": "Bigger numbers in a box",
+   "blocks": [
+    {
+     "chart": {
+      "type": "pictogram",
+      "pictogram": {
+       "icon": "lucide:star",
+       "total": 10
+      },
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Design",
+         8.5
+        ],
+        [
+         "Sales",
+         null
+        ],
+        [
+         "Support",
+         3
+        ]
+       ]
+      },
+      "dataLabels": {
+       "fontSize": 24,
+       "chip": "#2D535A",
+       "color": "#FFFFFF"
+      }
+     }
+    }
+   ],
+   "id": "s7"
+  },
+  {
+   "title": "Beside text",
+   "blocks": [
+    {
+     "text": "Nine of ten designers now review work every week. Support has the most room to grow."
+    },
+    {
+     "chart": {
+      "type": "pictogram",
+      "pictogram": {
+       "icon": "lucide:user",
+       "total": 10
+      },
+      "data": {
+       "columns": [
+        "Team",
+        "People"
+       ],
+       "rows": [
+        [
+         "Design",
+         9
+        ],
+        [
+         "Engineering",
+         7
+        ],
+        [
+         "Sales",
+         5
+        ],
+        [
+         "Support",
+         3
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "id": "s8"
+  }
+ ],
+ "language": "en"
+}
