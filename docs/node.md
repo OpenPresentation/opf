@@ -112,7 +112,7 @@ OPF is six packages. **Core** (`@openpresentation/opf`) is the format and its AP
 catalog, a dependency of core released on its own version line. **The CLI** (`@openpresentation/cli`) is the `opf` command;
 its `convert` command runs core's Node engine (through `@openpresentation/opf/internal/engine`,
 which the package exports under the `node` condition for the CLI only; it is not an application API). **opf-render**,
-**opf-pptx** and **opf-editor** are the engines: drawing (SVG, PNG, PDF), PowerPoint (export and import) and the editor.
+**opf-pptx**, **opf-odp** and **opf-editor** are the engines: drawing (SVG, PNG, PDF), PowerPoint and LibreOffice (export and import) and the editor.
 
 ## Install
 
@@ -124,12 +124,12 @@ npm install @openpresentation/opf @openpresentation/opf-render @openpresentation
   @expo-google-fonts/gelasio@0.4.1 @expo-google-fonts/noto-sans@0.4.2
 ```
 
-`@openpresentation/opf-render` and `@openpresentation/opf-pptx` are optional peer dependencies of core: npm does not install them
-for you, and an application that only reads, validates or converts between deck forms needs neither. Core loads them the
+`@openpresentation/opf-render`, `@openpresentation/opf-pptx` and `@openpresentation/opf-odp` are optional peer dependencies of core: npm does not install them
+for you, and an application that only reads, validates or converts between deck forms needs none of them. Core loads them the
 first time a call needs them, from core's own install location and then from the working directory; a missing one throws
 `peer-not-installed` with the install command. What each output needs is listed in [the CLI reference](cli.md#install): PNG
 needs `resvg-napi` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
-`.pptx` input or output `@openpresentation/opf-pptx`.
+`.pptx` input or output `@openpresentation/opf-pptx`, and `.odp` input or output `@openpresentation/opf-odp`.
 
 ## `convert(input, output, options?)`
 
@@ -144,18 +144,19 @@ await opf.convert("deck.opf.md", "deck.png", { slides: "1-3", scale: 2 });
 await opf.convert("deck.opf.md", "slides.zip", { format: "svg" });
 ```
 
-`input` is a file path, a presentation object or the bytes of a `.pptx` file (`Uint8Array`). The formats come from the names:
+`input` is a file path, a presentation object or the bytes of a `.pptx` or `.odp` file (`Uint8Array`). The formats come from the names:
 
 | Input | Read as |
 | --- | --- |
 | `.pptx`, PPTX bytes | imported through opf-pptx |
+| `.odp`, `.otp`, ODP bytes | imported through opf-odp |
 | `.opf.md` | a Markdown deck |
 | `.yaml`, `.yml` | a YAML deck |
 | `.json` | a JSON deck |
 
 | Output | Written as |
 | --- | --- |
-| `.pdf`, `.pptx` | one file |
+| `.pdf`, `.pptx`, `.odp` | one file |
 | `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
 | `.mp4` | a video of the whole deck at the times it sets, with its clips, their sound and captions, and its transitions. A Chrome or Edge that is installed on the computer records it (`OPF_BROWSER` names another one). A slide that waits for a click gets `clickSeconds` (default 5); `height` and `fps` set the size and rate (1080 and 30) |
 | `.zip` with `format: "html"` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
@@ -179,7 +180,7 @@ carries `"fonts"`, the default, which embeds the faces the slide uses; `"system"
 catalog when omitted), `fonts` (a prepared `loadFonts()` handle of `@openpresentation/opf-render/fonts-node`, or a folder or a list
 of folders of `.ttf`/`.otf` files), `assetDir`, plus `signals` (a `.pptx` input: also return the importer's per-shape
 signals), and for output without a path `zip` and `name`, and `overwrite`. An option that does not apply to the pair rejects with
-`invalid-option`: `scale` for a deck output, `slides` for a PPTX, `raster` for anything but a PDF, `text` for anything but an SVG,
+`invalid-option`: `scale` for a deck output, `slides` for a PPTX or ODP, `raster` for anything but a PDF, `text` for anything but an SVG,
 `zip` or `name` with an output path. The 0.17 names (`pdfMode`, `svgFonts`, `chartex`, `imageFormat`, `fontDirs`, `filename`) were
 renamed in 0.18 and are refused with the new name.
 
@@ -197,8 +198,8 @@ directory; `assetDir` replaces that folder. Only image, clip and caption files i
 https addresses are downloaded and put into the output, within size limits and never from a private network address; `offline: true`
 downloads nothing.
 
-**Chaining.** A `.pptx` input is imported, checked and then exported or written. `findings` holds both steps: the importer's
-diagnostics carry the `import/` rule prefix, the format and references check `opf/`, and the engines `render/`, `pptx/`,
+**Chaining.** A `.pptx` or `.odp` input is imported, checked and then exported or written. `findings` holds both steps: the importer's
+diagnostics carry the `import/` rule prefix, the format and references check `opf/`, and the engines `render/`, `pptx/`, `odp/`,
 `pdf/`, `fonts/` and `cli/`.
 
 ## `open(pathOrBytes, options?)`

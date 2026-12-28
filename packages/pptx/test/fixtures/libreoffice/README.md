@@ -14,5 +14,5 @@ Retained inputs for import regressions. Each file is LibreOffice's own re-save o
 - `first-deck-starter-libreoffice.odp`: the first-deck starter of openpresentation.org (`starters/first-deck/deck.opf.json` in
   OpenPresentation/openpresentation-site), exported with `toPptx` at the default options and converted by LibreOffice 24.2.7.2
   (headless, `--convert-to odp`). The package's thumbnail, chart replacement pictures, `Configurations2/` and `settings.xml` were
-  deleted from the archive to keep it small; nothing `fromOdp` reads was changed. `test/odp-import.mjs` checks it against what
+  deleted from the archive to keep it small; nothing `fromOdp` reads was changed. `packages/odp/test/import.mjs` checks it against what
   `fromPptx` reads from the same deck.

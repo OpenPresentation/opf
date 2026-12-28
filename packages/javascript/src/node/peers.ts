@@ -1,4 +1,4 @@
-// opf-render and opf-pptx are optional peer dependencies of core: core stays small (no native image or PDF engines, no
+// opf-render, opf-pptx and opf-odp are optional peer dependencies of core: core stays small (no native image or PDF engines, no
 // font packs), and an application that only reads, validates or edits a deck never needs them. Core's Node build
 // (and the opf CLI, through it) loads them the first time a call needs them, from core's own install location first (a
 // project dependency, a global CLI install, an npx run with several --package flags) and from the working directory
@@ -12,8 +12,9 @@ import type { VideoModule, WebPageModule } from "./web-page.js";
 
 export const RENDER_PACKAGE = "@openpresentation/opf-render";
 export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
+export const ODP_PACKAGE = "@openpresentation/opf-odp";
 /** Peer ranges. The CLI checks the features it calls rather than the version, so a newer release in range keeps working. */
-export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.39.0", [PPTX_PACKAGE]: "^0.39.0" } as const;
+export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.39.0", [PPTX_PACKAGE]: "^0.39.0", [ODP_PACKAGE]: "^0.39.0" } as const;
 
 /** The first opf-pptx that reads `bodyText` and `slideNumberFields`. An older one would ignore them silently. */
 export const PPTX_TEXT_OPTIONS_FROM = "0.22.0";
@@ -108,6 +109,10 @@ export interface PptxModule {
 	/** NT-09: the opf-pptx options a `reader` stands for. Absent from releases before NT-09. */
 	readerOptions?(reader: string): { typefaces?: string; slideNumberFields?: string; smartArt?: string; bodyText?: string };
 }
+export interface OdpModule {
+	toOdp(presentation: unknown, options?: Record<string, unknown>): Promise<Uint8Array>;
+	fromOdp(input: Uint8Array, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
+}
 export interface Peer<T> {
 	module: T;
 	version: string;
@@ -139,7 +144,7 @@ const hint = (name: string) =>
 	`${name} is not installed. It is an optional peer of @openpresentation/opf, loaded only by the file API of @openpresentation/opf in Node (convert, open) and the opf commands that need it. Install it next to the CLI or in your project:\n` +
 	`  npm install -g ${name}@${PEER_RANGES[name as keyof typeof PEER_RANGES]}      (global CLI)\n` +
 	`  npm install ${name}@${PEER_RANGES[name as keyof typeof PEER_RANGES]}      (project that calls convert or open of @openpresentation/opf, or depends on the CLI)\n` +
-	`  npx -p @openpresentation/cli -p @openpresentation/opf-render -p @openpresentation/opf-pptx opf <command> ...      (one run)` +
+	`  npx -p @openpresentation/cli -p @openpresentation/opf-render${name === RENDER_PACKAGE ? "" : ` -p ${name}`} opf <command> ...      (one run)` +
 	(name === RENDER_PACKAGE ? `\n${renderHint()}` : "");
 
 function bases(): string[] {
@@ -275,6 +280,12 @@ export async function loadRenderer(): Promise<Renderer> {
 	const fonts = await loadPeer<FontsNodeModule>(RENDER_PACKAGE, "/fonts-node");
 	requireFeature(fonts, ["loadFonts"]);
 	return { render, fonts: fonts.module };
+}
+
+export async function loadOdp(): Promise<Peer<OdpModule>> {
+	const odp = await loadPeer<OdpModule>(ODP_PACKAGE);
+	requireFeature(odp, ["toOdp", "fromOdp"]);
+	return odp;
 }
 
 export async function loadPptx(): Promise<Peer<PptxModule>> {

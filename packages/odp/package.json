@@ -1,0 +1,82 @@
+{
+  "name": "@openpresentation/opf-odp",
+  "version": "0.39.0",
+  "description": "Opens and saves LibreOffice Impress files (.odp, OpenDocument Presentation) as OPF decks, in plain JavaScript.",
+  "license": "MIT",
+  "type": "module",
+  "private": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenPresentation/opf.git",
+    "directory": "packages/odp"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenPresentation/opf/issues"
+  },
+  "homepage": "https://github.com/OpenPresentation/opf/tree/main/packages/odp#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "opf",
+    "open-presentation-format",
+    "presentation",
+    "slides",
+    "odp",
+    "opendocument",
+    "libreoffice",
+    "impress"
+  ],
+  "files": [
+    "dist",
+    "DEPENDENCY-NOTES.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "scripts": {
+    "build:deps": "pnpm --filter \"@openpresentation/opf-odp^...\" --fail-if-no-match run build",
+    "build": "node scripts/build.mjs",
+    "test": "pnpm run build:deps && pnpm run build && node ../../scripts/run-tests.mjs",
+    "test:contract": "pnpm run build:deps && pnpm run build && node ../../scripts/run-tests.mjs --suite contract",
+    "typecheck": "node ../pptx/scripts/check-syntax.mjs src test scripts",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@openpresentation/gallery": "workspace:^",
+    "@openpresentation/opf": "workspace:^",
+    "@rgrove/parse-xml": "5.2.0",
+    "fflate": "^0.8.3"
+  },
+  "peerDependencies": {
+    "@openpresentation/opf-render": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@openpresentation/opf-render": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@expo-google-fonts/arimo": "0.4.3",
+    "@expo-google-fonts/caladea": "0.4.2",
+    "@expo-google-fonts/cousine": "0.4.3",
+    "@expo-google-fonts/gelasio": "0.4.1",
+    "@expo-google-fonts/noto-sans": "0.4.2",
+    "@expo-google-fonts/roboto": "0.4.3",
+    "@expo-google-fonts/roboto-mono": "0.4.2",
+    "@expo-google-fonts/tinos": "0.4.2",
+    "@openpresentation/opf-render": "workspace:*",
+    "resvg-napi": "0.15.2"
+  }
+}

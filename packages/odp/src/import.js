@@ -1,12 +1,12 @@
 // fromOdp: an OpenDocument presentation (.odp, as LibreOffice Impress and others save it) to OPF.
-// odp-read.js reads the package (adapted from officeParser, MIT; see DEPENDENCY-NOTES.md); this module maps what it
+// read.js reads the package (adapted from officeParser, MIT; see DEPENDENCY-NOTES.md); this module maps what it
 // read to OPF in the shapes fromPptx gives an imported deck: a title and subtitle per slide, list and text blocks,
 // tables, pictures, charts with their data, decorative shapes as overlay shapes, speaker notes, solid backgrounds and
 // hidden slides. Pure JS on a Uint8Array: no file system, network, LibreOffice or Node-only API.
-import { readableDocument, schemas } from '@openpresentation/opf';
-import { OPFPptxError } from './errors.js';
-import { checkFormat } from './format-check.js';
-import { readOdp } from './odp-read.js';
+import { arrangement } from './arrange.js';
+import { readableDocument, schemas, validate } from '@openpresentation/opf';
+import { OPFOdpError } from './errors.js';
+import { readOdp } from './read.js';
 
 const CANONICAL_SCHEMA = 'https://openpresentation.org/schema/opf/v1';
 // The presets OPF shapes take, from the schema core ships (ShapePreset).
@@ -156,19 +156,67 @@ function mostCommon(values) {
   return [...counts].reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0];
 }
 
+/** A read fill (a color, or a gradient's angle and stops) as OPF writes it. */
+function fillOf(fill, mirror) {
+  if (!fill?.stops) return fill;
+  // OpenDocument turns only the outline of a mirrored shape, OPF its gradient too.
+  const across = mirror === 'both' || mirror === 'horizontal' ? 180 - fill.angle : fill.angle, angle = mirror === 'both' || mirror === 'vertical' ? -across : across;
+  return { gradient: { ...fill, angle: (angle + 360) % 360 } };
+}
+
+/** A slide's background as OPF writes it. */
+function backgroundOf(look) {
+  if (look.gradient) return { type: 'gradient', gradient: look.gradient };
+  if (look.picture) return { type: 'image', src: look.picture, fit: look.repeat ? 'tile' : 'stretch', overlay: 'none' };
+  return { type: 'solid', color: look.color };
+}
+
+/** A master page's own drawing as decoration: shapes, pictures, lines and fixed words behind the content. */
+function decorationOf(items, size) {
+  if (!size.width || !size.height) return [];
+  return items.flatMap((item) => {
+    let entry;
+    if (item.kind === 'image' && item.box) entry = pictureShape({ ...item, alt: undefined }, size);
+    else if (item.kind === 'shape' && (item.fill || item.stroke) && (!item.custom || item.path)) entry = overlayShape(item, size);
+    else if (item.kind === 'text') entry = overlayShape({ ...item, ...item.look, geometry: 'rect', anchor: item.look?.anchor ?? 'top' }, size);
+    else if (item.kind === 'line') entry = item.path ? routeShape(item, size) : lineShape(item, size);
+    if (!entry || !(entry.width > 0 || entry.height > 0) || (item.kind === 'text' && !entry.text && entry.fill === 'none' && entry.stroke === 'none')) return [];
+    delete entry.layer;
+    return [entry];
+  });
+}
+
+/** The size of a title style is in points on a slide whose short edge is 7.5 inches, and grows and shrinks with the slide; a run's is in points on the page. */
+const styleSize = (points, size) => (size.width > 0 && size.height > 0 ? Math.round((points * 5400) / Math.min(size.width, size.height)) / 10 : points);
+
+/** What the words of a title have in common, as a title style: their size, color, weight and side. */
+function titleLook(item, size) {
+  const runs = item?.paragraphs.flatMap((paragraph) => paragraph.runs).filter((run) => run.text.trim()) ?? [];
+  if (!runs.length) return undefined;
+  const shared = (key) => (runs.every((run) => run.format[key] === runs[0].format[key]) ? runs[0].format[key] : undefined), align = mostCommon(item.paragraphs.map((paragraph) => paragraphAlign(paragraph, item)));
+  return { family: shared('fontFamily'), style: { ...(shared('fontSize') ? { fontSize: styleSize(shared('fontSize'), size) } : {}), ...(shared('color') ? { color: shared('color') } : {}), ...(shared('bold') !== undefined ? { fontWeight: shared('bold') ? 700 : 400 } : {}), align } };
+}
+
 /** A filled or outlined shape as an overlay shape, in fractions of the slide. */
 function overlayShape(item, size, { inPlace = false } = {}) {
   if (!item.box || !size.width || !size.height) return undefined;
+  const kept = item.paragraphs.filter((paragraph) => paragraphText(paragraph).trim());
   const out = {
     x: round(item.box.x / size.width), y: round(item.box.y / size.height),
     width: Math.min(round(item.box.width / size.width), 8), height: Math.min(round(item.box.height / size.height), 8),
     ...(item.path ? { path: { d: item.path.d, viewBox: item.path.viewBox } } : { shape: item.geometry ?? 'rect' }),
-    fill: item.path && !item.path.closed ? 'none' : item.fill ?? 'none',
+    fill: item.path && !item.path.closed ? 'none' : fillOf(item.fill, item.mirror) ?? 'none',
+    ...(item.opacity !== undefined ? { opacity: item.opacity } : {}), ...(item.mirror ? { flip: item.mirror } : {}),
     // Arrowheads draw only at the ends of an open outline.
     stroke: strokeOf(item.stroke, size, item.path && !item.path.closed ? item.arrows : undefined),
   };
-  if (item.box.rotation) out.rotate = item.box.rotation > 180 ? round(item.box.rotation - 360) : item.box.rotation;
-  const kept = item.paragraphs.filter((paragraph) => paragraphText(paragraph).trim());
+  if (item.picture && !kept.length && (!item.path || item.path.closed)) {
+    // Filled with a picture: the picture in the shape's outline.
+    delete out.fill;
+    delete out.flip;
+    Object.assign(out, { image: item.picture, fit: 'stretch' });
+    if (out.stroke === 'none') delete out.stroke;
+  } else Object.assign(out, turned(item.box));
   if (kept.length) {
     const aligns = kept.map((paragraph) => paragraphAlign(paragraph, item));
     const align = mostCommon(aligns);
@@ -251,6 +299,57 @@ function connectorLabel(line, size) {
 const PLACEHOLDER_CLASSES = new Set(['title', 'subtitle', 'outline', 'notes', 'page-number', 'header', 'footer', 'date-time', 'handout', 'chart', 'table', 'graphic', 'object', 'orgchart']);
 const safeId = (value) => value.replace(/[^A-Za-z0-9_-]+/g, '-');
 
+const hasWords = (item) => item.paragraphs?.some((paragraph) => paragraphText(paragraph).trim()) ?? false;
+/** The title frames after the slide's title (the first one read): words the slide lays out in a title's style. */
+const moreTitles = (items) => readingOrder(items).filter((item) => item.kind === 'text' && item.box && TITLE_CLASSES.has(item.cls) && hasWords(item)).slice(1);
+/** The placeholder frames that are part of what a slide lays out: any title after the first or turned on its side, and outlines and subtitles when there are several. */
+function laidFrames(items) {
+  const turnedTitle = (item) => TITLE_CLASSES.has(item.cls) && item.kind === 'text' && item.box?.rotation && hasWords(item);
+  const titles = [...new Set([...items.filter(turnedTitle), ...moreTitles(items)])], outlines = items.filter((item) => item.kind === 'text' && item.box && (item.cls === 'outline' || SUBTITLE_CLASSES.has(item.cls)) && hasWords(item));
+  return titles.length || outlines.length > 2 ? [...titles, ...outlines] : outlines.filter((item) => item.cls === 'outline' && standsOn(item, items));
+}
+
+/** Whether most of a text frame lies on a filled shape or a picture of the slide. */
+function standsOn({ box }, items) {
+  const area = box.width * box.height;
+  return area > 0 && items.some(({ kind, fill, box: other }) => other && (kind === 'image' || (kind === 'shape' && fill)) && Math.max(0, Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x)) * Math.max(0, Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y)) > area / 2);
+}
+
+/**
+ * Whether a slide is drawn rather than written, so that composition would move its words apart: text stands on a shape or picture (a label
+ * on a panel, words on a card), several loose text boxes stand side by side, among shapes or without a title, or the slide has more titles than one or more
+ * outlines than two columns. Tables and charts have no overlay form, so a slide with one is composed.
+ */
+function isDrawing({ items, behind = [] }, size) {
+  if (items.some((item) => item.kind === 'table' || item.kind === 'chart')) return false;
+  if (laidFrames(items).length) return true;
+  const loose = items.filter((item) => item.box && hasWords(item) && (item.kind === 'text' ? !PLACEHOLDER_CLASSES.has(item.cls ?? '') : item.kind === 'shape' && !item.fill && !item.stroke));
+  const titled = items.some((item) => TITLE_CLASSES.has(item.cls) && hasWords(item));
+  // The artwork of the master page counts, a picture that fills the page does not. Loose lines in one column under a title are its text.
+  const under = [...items, ...behind.filter(({ box }) => box && box.width * box.height < (size.width * size.height) / 2)];
+  const drawn = items.filter((item) => item.box && item.kind === 'shape' && (item.fill || item.stroke)), columns = new Set(loose.map(({ box }) => Math.round((box.x / size.width) * 10)));
+  if (titled ? loose.length > 1 && (drawn.length > 1 || (columns.size > 1 && (drawn.length || items.some(({ kind }) => kind === 'image')))) : loose.length > 1 || (loose.length && drawn.some(hasWords))) return true;
+  return loose.some((item) => item.kind === 'text' && standsOn(item, under));
+}
+
+/** A box's turn, in degrees clockwise from -180 to 180. */
+const turned = ({ rotation }) => (rotation ? { rotate: rotation > 180 ? round(rotation - 360) : rotation } : {});
+
+/** A picture where it was, as an overlay picture. OPF pictures do not turn, so a turned one is drawn turned inside an SVG picture of its upright box. */
+function pictureShape(item, size) {
+  let { box, src } = item;
+  if (box.rotation && src.startsWith('data:')) {
+    const angle = (box.rotation * Math.PI) / 180, cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle)), { width: w, height: h } = box;
+    const width = round(w * cos + h * sin), height = round(w * sin + h * cos);
+    src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><image href="${src}" x="${round((width - w) / 2)}" y="${round((height - h) / 2)}" width="${round(w)}" height="${round(h)}" preserveAspectRatio="none" transform="rotate(${round(box.rotation)} ${width / 2} ${height / 2})"/></svg>`)}`;
+    box = { x: box.x + (w - width) / 2, y: box.y + (h - height) / 2, width, height };
+  }
+  return {
+    x: round(box.x / size.width), y: round(box.y / size.height), width: Math.min(round(box.width / size.width), 8), height: Math.min(round(box.height / size.height), 8),
+    image: src, fit: 'stretch', ...(item.alt ? { alt: item.alt } : { decorative: true }),
+  };
+}
+
 /**
  * A diagram slide (one with lines or connectors) keeps its drawing: every text frame that is not a placeholder and every
  * shape becomes an overlay shape where it was, in the order the package stacks them, and a connector glued to two of
@@ -267,12 +366,17 @@ function diagramOf(read, size, slideNumber, diagnose) {
     ids.set(item.id, id);
     return id;
   };
+  // One outline beside a drawing is the slide's text; several are part of what is laid out.
+  const laid = !read.items.some((item) => item.kind === 'table' || item.kind === 'chart') ? new Set(laidFrames(read.items)) : new Set();
   for (const item of read.items) {
-    if (item.kind === 'text' && !PLACEHOLDER_CLASSES.has(item.cls ?? '') && item.box) {
+    if (item.kind === 'text' && item.box && (laid.has(item) || !PLACEHOLDER_CLASSES.has(item.cls ?? ''))) {
       const shape = overlayShape({ ...item, ...item.look, geometry: 'rect', anchor: item.look?.anchor ?? 'top' }, size, { inPlace: true });
       if (!shape) continue;
       const id = idFor(item);
       entries.push(id ? { id, ...shape } : shape);
+      placed.add(item);
+    } else if (item.kind === 'image' && item.box) {
+      entries.push(pictureShape(item, size));
       placed.add(item);
     } else if (item.kind === 'shape' && item.box) {
       const custom = item.custom && !item.path && (item.fill || item.stroke);
@@ -315,22 +419,26 @@ function readingOrder(items) {
     .map(({ item }) => item);
 }
 
-function slideOf(read, size, diagnose, slideNumber) {
+function slideOf(read, size, diagnose, slideNumber, looks) {
   const slide = {};
-  const blocks = [], shapes = [];
-  const diagram = read.items.some((item) => item.kind === 'line') ? diagramOf(read, size, slideNumber, diagnose) : undefined;
+  const blocks = [], shapes = [], frames = [];
+  const frame = (name, item) => frames.push({ name, box: item.box, anchor: item.look?.anchor ?? 'top', align: item.paragraphs && mostCommon(item.paragraphs.map((paragraph) => paragraphAlign(paragraph, item))) });
+  const diagram = read.items.some((item) => item.kind === 'line') || isDrawing(read, size) ? diagramOf(read, size, slideNumber, diagnose) : undefined;
   for (const item of readingOrder(read.items)) {
     if (diagram?.placed.has(item)) continue;
+    const before = blocks.length;
     if (item.kind === 'text') {
       if (FURNITURE_CLASSES.has(item.cls)) continue;
       const text = item.paragraphs.map(paragraphText).join(' ').replace(/\s+/g, ' ').trim();
-      if (TITLE_CLASSES.has(item.cls) && text && slide.title === undefined) { slide.title = text; continue; }
-      if (SUBTITLE_CLASSES.has(item.cls) && text && slide.subtitle === undefined) { slide.subtitle = text; continue; }
+      if (TITLE_CLASSES.has(item.cls) && text && slide.title === undefined) { slide.title = text; looks.title = titleLook(item, size); frame('title', item); continue; }
+      if (SUBTITLE_CLASSES.has(item.cls) && text && slide.subtitle === undefined) { slide.subtitle = text; looks.subtitle = titleLook(item, size); frame('subtitle', item); continue; }
       const block = textBlock(item.paragraphs);
       if (block) blocks.push(block);
     } else if (item.kind === 'table') {
       const block = tableBlock(item);
       if (block) blocks.push(block);
+    } else if (item.kind === 'video') {
+      blocks.push({ type: 'video', video: item.alt ? { src: item.src, alt: item.alt } : item.src });
     } else if (item.kind === 'image') {
       blocks.push({ type: 'image', image: item.alt ? { src: item.src, alt: item.alt } : item.src });
     } else if (item.kind === 'chart') {
@@ -345,6 +453,7 @@ function slideOf(read, size, diagnose, slideNumber) {
       const block = textBlock(item.paragraphs);
       if (block) blocks.push(block);
     }
+    if (blocks.length > before) frame(`body-${blocks.length}`, item);
   }
   // Shapes stack in document order, as the package does: later entries on top.
   if (diagram) shapes.push(...diagram.entries);
@@ -361,12 +470,54 @@ function slideOf(read, size, diagnose, slideNumber) {
     if (block.type === 'list' && last?.type === 'list' && last.numbering === block.numbering) last.list.push(...block.list);
     else joined.push(block);
   }
+  const record = joined.length === blocks.length ? arrangement(frames, size) : undefined;
+  if (record) {
+    looks.arrangement = record;
+    joined.forEach((block, i) => {
+      block.region = `body-${i + 1}`;
+      const { align } = frames.find(({ name }) => name === block.region);
+      if (block.type === 'text' && align && align !== 'start') block.align = align;
+    });
+  }
   if (joined.length) slide.blocks = joined;
   if (shapes.length) slide.shapes = shapes;
-  if (read.background) slide.design = { background: { type: 'solid', color: read.background } };
+  const design = {};
+  if (read.background) {
+    design.background = backgroundOf(read.background);
+    if (read.background.adapted) diagnose({ code: 'odp-gradient-adapted', slide: slideNumber, message: `Slide ${slideNumber}: a background gradient that is not linear was imported as a linear one.` });
+  }
+  Object.assign(design, read.playback);
+  if (Object.keys(design).length) slide.design = design;
   if (read.notes) slide.notes = read.notes;
   if (read.hidden) slide.hidden = true;
   return slide;
+}
+
+/**
+ * The deck's own look, read from its slides: the fonts of its titles and text, how titles and subtitles are set, and the drawing of
+ * its master page. What most slides share is the deck's design; a slide that differs says so in its own.
+ */
+function deckLook(read, slides, looks) {
+  const design = {}, share = (key, values, none) => {
+    const written = values.map((value) => (value === undefined ? undefined : JSON.stringify(value))), known = written.filter((value) => value !== undefined);
+    if (!known.length) return;
+    const common = mostCommon(known);
+    if (written.filter((value) => value === undefined).length <= written.length / 2 || none === undefined) design[key] = JSON.parse(common);
+    slides.forEach((slide, i) => {
+      const value = values[i] ?? (none !== undefined && design[key] !== undefined ? none : undefined);
+      if (value !== undefined && JSON.stringify(value) !== JSON.stringify(design[key])) slide.design = { ...slide.design, [key]: value };
+    });
+  };
+  const words = (item) => item.paragraphs?.flatMap((paragraph) => paragraph.runs).filter((run) => run.format.fontFamily).flatMap((run) => Array(Math.min(run.text.trim().length, 200)).fill(run.format.fontFamily)) ?? [];
+  const heading = looks.map((look) => look.title?.family).filter(Boolean), body = read.slides.flatMap((slide) => slide.items.filter((item) => !TITLE_CLASSES.has(item.cls) && !FURNITURE_CLASSES.has(item.cls)).flatMap(words));
+  if (heading.length || body.length) design.fontScheme = { heading: mostCommon(heading.length ? heading : body), body: mostCommon(body.length ? body : heading) };
+  // The deck's title size and color do not reach a title slide: it says its own.
+  for (const key of ['title', 'subtitle']) {
+    share(key, looks.map((look) => (look.arrangement?.type === 'title' ? undefined : look[key]?.style)));
+    looks.forEach((look, i) => { if (look.arrangement?.type === 'title' && look[key]) slides[i].design = { ...slides[i].design, [key]: look[key].style }; });
+  }
+  share('decoration', read.slides.map((slide) => { const list = decorationOf(slide.behind, read.size); return list.length ? list : undefined; }), []);
+  return design;
 }
 
 /**
@@ -378,13 +529,13 @@ function slideOf(read, size, diagnose, slideNumber) {
  */
 export async function fromOdp(input, options = {}) {
   if (options.onDiagnostic !== undefined && typeof options.onDiagnostic !== 'function') {
-    throw new OPFPptxError('invalid-options', 'fromOdp onDiagnostic must be a function.');
+    throw new OPFOdpError('invalid-options', 'fromOdp onDiagnostic must be a function.');
   }
   const diagnose = (diagnostic) => options.onDiagnostic?.(diagnostic);
   const read = readOdp(input, { presets: PRESETS });
   for (const diagnostic of read.diagnostics) diagnose(diagnostic);
-  const slides = read.slides.map((slide, i) => slideOf(slide, read.size, diagnose, i + 1));
-  if (!slides.length) throw new OPFPptxError('invalid-odp', 'ODP has no slides.');
+  const looks = read.slides.map(() => ({})), slides = read.slides.map((slide, i) => slideOf(slide, read.size, diagnose, i + 1, looks[i]));
+  if (!slides.length) throw new OPFOdpError('invalid-odp', 'ODP has no slides.');
   const doc = { $schema: CANONICAL_SCHEMA, name: read.meta.title ?? slides.find((slide) => typeof slide.title === 'string')?.title ?? 'Imported presentation', slides };
   if (read.meta.description) doc.description = read.meta.description;
   if (read.meta.author) doc.author = read.meta.author;
@@ -392,11 +543,28 @@ export async function fromOdp(input, options = {}) {
   if (read.size.width && read.size.height) {
     doc.design = { dimensions: { widthInches: round(read.size.width / 72), heightInches: round(read.size.height / 72) } };
   }
+  // An OpenDocument page with no background is white; OPF's own default is a tinted one.
+  if (slides.some((slide) => !slide.design?.background)) doc.design = { ...doc.design, background: { type: 'solid', color: '#FFFFFF' } };
+  const own = deckLook(read, slides, looks);
+  if (Object.keys(own).length) doc.design = { ...doc.design, ...own };
+  // Slides with the same arrangement share one record.
+  const layouts = {}, idOf = new Map();
+  looks.forEach(({ arrangement: record }, i) => {
+    if (!record) return;
+    const key = JSON.stringify(record);
+    if (!idOf.has(key)) {
+      const number = idOf.size + 1;
+      idOf.set(key, `arrangement-${number}`);
+      layouts[`arrangement-${number}`] = { name: `Arrangement ${number}`, ...record };
+    }
+    slides[i].layout = `custom:${idOf.get(key)}`;
+  });
+  if (idOf.size) doc.catalogs = { custom: { layouts } };
   // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
   const document = readableDocument(doc);
-  const validation = checkFormat(document);
+  const validation = validate(document, { only: ['format'] });
   if (!validation.valid) {
-    throw new OPFPptxError('invalid-import-opf', 'Imported ODP did not produce valid OPF.', { findings: validation.findings.filter((finding) => finding.severity === 'error'), report: validation });
+    throw new OPFOdpError('invalid-import-opf', 'Imported ODP did not produce valid OPF.', { findings: validation.findings.filter((finding) => finding.severity === 'error'), report: validation });
   }
   return document;
 }

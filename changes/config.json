@@ -5,6 +5,7 @@
     "cli": "packages/cli/CHANGELOG.md",
     "render": "packages/render/CHANGELOG.md",
     "pptx": "packages/pptx/CHANGELOG.md",
+    "odp": "packages/odp/CHANGELOG.md",
     "editor": "packages/editor/CHANGELOG.md",
     "gallery": "packages/gallery/CHANGELOG.md",
     "mcp": "packages/mcp/CHANGELOG.md"
@@ -17,6 +18,7 @@
     "packages/render/fonts/",
     "packages/pptx/src/",
     "packages/pptx/vendor/",
+    "packages/odp/src/",
     "packages/editor/src/",
     "packages/gallery/catalog/",
     "packages/gallery/previews/",

@@ -39,6 +39,8 @@ export const UNSHARDED_MINUTES = Object.freeze({
   mcp: 4.0,
   "render (browser)": 4.8,
   "pptx (browser)": 2.4,
+  // Estimate: the same setup as every leg, about 20 seconds of tests and the build of core.
+  odp: 2.0,
   integration: 4.3,
   goldens: 1.7,
 });

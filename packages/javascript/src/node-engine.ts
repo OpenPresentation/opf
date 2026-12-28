@@ -4,15 +4,15 @@
 // The package exports it under the `node` condition only (Node, Bun and Deno), so a browser or worker bundle cannot resolve it.
 export { readDeckReport } from "./deck-report.js";
 export type { DeckReport, DeckReportOptions } from "./deck-report.js";
-export { type ConversionPlan, deckFileFormat, exportFormatOf, planConversion, readInput, writePlanned } from "./node/conversion.js";
+export { type ConversionPlan, deckFileFormat, exportFormatOf, importFormatOf, planConversion, readInput, writePlanned } from "./node/conversion.js";
 export { OPFApiError, OPFExportError, OPFImportError, asApiError } from "./api-errors.js";
 export { EXPORT_FORMATS, type ExportContext, type ExportContinuedSlide, type ExportFile, type ExportFontSummary, type ExportFormat, type ExportOptions, type ExportRun, type ExportText, type ResolvedExportOptions, EXPORT_TEXT, VERSIONS, checkDate, checkRenamedOptions, checkScale, resolveExportOptions, runExport } from "./node/export.js";
 export { type PlannedFile, checkDestinations, checkOutputPattern, deckStem, padNumber, pointerOf, publishNew, stemOf, writeFiles } from "./node/files.js";
 export { type SlideSelection, parseSlideSelection } from "./slide-selection.js";
 export { embeddedFor, leaseSharedFonts, listFontDirectories, prepareFonts, reportSubstitutions } from "./node/fonts.js";
-export { type ExportResult, type ImportOptions, type ImportResult, type PreparedExport, checkOptions, importPresentation, prepareExport, runPreparedExport } from "./node/pipeline.js";
-export { PEER_RANGES, PPTX_PACKAGE, RENDER_PACKAGE, type Diagnostic, type FontsHandle, type Peer, type PptxModule, type Renderer, loadPptx, loadRenderer, missingPeerFrom } from "./node/peers.js";
-export { type ImportRun, runImport } from "./node/pptx-import.js";
+export { type ExportResult, type ImportOptions, type ImportResult, type PreparedExport, checkOptions, type Importer, importPresentation, loadImporter, prepareExport, runPreparedExport } from "./node/pipeline.js";
+export { ODP_PACKAGE, PEER_RANGES, PPTX_PACKAGE, RENDER_PACKAGE, type Diagnostic, type FontsHandle, type OdpModule, type Peer, type PptxModule, type Renderer, loadOdp, loadPptx, loadRenderer, missingPeerFrom } from "./node/peers.js";
+export { type ImportRun, isOdp, runImport, runOdpImport } from "./node/pptx-import.js";
 export { type ReportFinding, Reporter, type Source, finishReport, reaches, reportThrown } from "./node/reporter.js";
 export { type AssetProblem, iconSourceReader, localAssetProblems } from "./node/assets.js";
 export { assetRoot } from "./node/export.js";
