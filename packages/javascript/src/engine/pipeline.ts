@@ -8,6 +8,7 @@ import { OPFApiError } from "../api-errors.js";
 import { type ExportContinuedSlide, type ExportFile, type ExportFontSummary, type ExportOptions, type ResolvedExportOptions, VERSIONS, isPowerPoint, resolveExportOptions, runExport } from "./export.js";
 import type { EngineHost } from "./host.js";
 import { type Drawing, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule } from "./peers.js";
+import { type SlideToolFormat, isSlideTool } from "./slide-tool-names.js";
 import { Reporter } from "./reporter.js";
 
 /** The check a presentation passes before it is exported or after it is imported: format and references, so a contrast warning never blocks a write. */
@@ -117,21 +118,23 @@ export async function runPreparedExport(prepared: PreparedExport, presentation: 
 	};
 }
 
-/** The peer that reads a file: opf-pptx for a PowerPoint file, opf-odp for an OpenDocument presentation. */
-export type Importer = { format: "pptx"; peer: Peer<PptxModule> } | { format: "odp"; peer: Peer<OdpModule> };
-export const loadImporter = async (host: EngineHost, format: Importer["format"]): Promise<Importer> => (format === "odp" ? { format, peer: await host.loadOdp() } : { format, peer: await host.loadPptx() });
+const isTextImporter = (importer: Importer): importer is Extract<Importer, { peer?: undefined }> => isSlideTool(importer.format);
+
+/** The peer that reads a file (a Marp, Slidev or reveal.js deck needs none): opf-pptx for a PowerPoint file, opf-odp for an OpenDocument presentation. */
+export type Importer = { format: "pptx"; peer: Peer<PptxModule> } | { format: "odp"; peer: Peer<OdpModule> } | { format: SlideToolFormat; peer?: undefined };
+export const loadImporter = async (host: EngineHost, format: Importer["format"]): Promise<Importer> => (isSlideTool(format) ? { format } : format === "odp" ? { format, peer: await host.loadOdp() } : { format, peer: await host.loadPptx() });
 
 /** Read a PowerPoint file or an OpenDocument presentation and check the presentation (`import-failed`, `invalid-presentation`). `check` is the report of that check. */
 export async function importPresentation(host: EngineHost, bytes: Uint8Array, options: ImportOptions, loaded?: Importer): Promise<{ result: ImportResult; check: ValidationReport }> {
 	const importer = loaded ?? (await loadImporter(host, isOdp(bytes) ? "odp" : "pptx"));
 	const catalogs = options.catalogs ?? host.catalogs();
 	const reporter = new Reporter();
-	const run = importer.format === "odp" ? await runOdpImport(bytes, reporter, importer.peer) : await runImport(bytes, { catalogs, templateSlides: options.templateSlides, signals: options.signals === true }, reporter, importer.peer);
+	const run = isTextImporter(importer) ? (await import("./slide-tools.js")).readSlideTool(bytes, importer.format, catalogs, reporter) : importer.format === "odp" ? await runOdpImport(bytes, reporter, importer.peer) : await runImport(bytes, { catalogs, templateSlides: options.templateSlides, signals: options.signals === true }, reporter, importer.peer);
 	if (run.failure || !run.presentation) throw new OPFApiError(run.failure?.message ?? "The file could not be read.", "import-failed", { details: { reason: run.failure?.code }, findings: reporter.findings });
 	// The deck is checked in its JSON form, so a located finding points into the document that would be written.
 	const check = validate(run.presentation, checkOptions(catalogs));
 	for (const found of check.findings) reporter.addFinding(found);
 	if (!check.valid) throw new OPFApiError(`The imported presentation is not valid OPF: ${firstError(check.findings)}`, "invalid-presentation", { findings: reporter.findings });
-	const read = importer.format === "odp" ? { odp: { package: ODP_PACKAGE, version: importer.peer.version } } : { pptx: { package: PPTX_PACKAGE, version: importer.peer.version } };
+	const read = isTextImporter(importer) ? {} : importer.format === "odp" ? { odp: { package: ODP_PACKAGE, version: importer.peer.version } } : { pptx: { package: PPTX_PACKAGE, version: importer.peer.version } };
 	return { result: { presentation: run.presentation as unknown as Presentation, findings: reporter.findings, ...(run.signals ? { signals: run.signals } : {}), ...read }, check };
 }

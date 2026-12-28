@@ -112,6 +112,18 @@
       "types": "./dist/markdown.d.ts",
       "import": "./dist/markdown.js"
     },
+    "./marp": {
+      "types": "./dist/marp.d.ts",
+      "import": "./dist/marp.js"
+    },
+    "./slidev": {
+      "types": "./dist/slidev.d.ts",
+      "import": "./dist/slidev.js"
+    },
+    "./reveal": {
+      "types": "./dist/reveal.d.ts",
+      "import": "./dist/reveal.js"
+    },
     "./yaml": {
       "types": "./dist/yaml.d.ts",
       "import": "./dist/yaml.js"

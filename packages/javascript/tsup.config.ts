@@ -3,6 +3,9 @@ import { defineConfig } from "tsup";
 const entry = {
   deck: "src/deck.ts",
   markdown: "src/markdown.ts",
+  marp: "src/marp.ts",
+  slidev: "src/slidev.ts",
+  reveal: "src/reveal.ts",
   yaml: "src/yaml.ts",
   schema: "src/schema-navigation.ts",
   source: "src/source.ts",
