@@ -59,7 +59,7 @@ test('a portrait with a name and a role is one card', () => {
 });
 
 test('a soft tint is the plain mix with white, not a brighter color', () => {
-  const tint = arrangementPaint('#046B56', '#FFFFFF', '#111111', colorContrast).arrow;
+  const tint = arrangementPaint('#046B56', '#FFFFFF', '#111111', colorContrast, { light1: '#FFFFFF', dark1: '#111111' }).arrow;
   assert.equal(tint.lumMod, 60000);
   assert.equal(tint.lumOff, 40000);
   const channels = [1, 3, 5].map(at => parseInt(tint.hex.slice(at, at + 2), 16)), mix = [0x04, 0x6b, 0x56].map(value => value + (255 - value) * 0.4);

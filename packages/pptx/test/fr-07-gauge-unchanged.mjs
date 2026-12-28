@@ -58,6 +58,8 @@
 // The colors that follow PowerPoint's background styles (color-map-follow.mjs, 2026-12-28) re-pinned all six: grays, rules and tints are theme colors with
 // transforms, a slide leaves a background that repeats the deck's to the master, and a metric's value is in the text color. As opened they draw the
 // same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
+// White cards on the light2 variant re-pinned the two catalog exports: slideLayout11.xml and slideLayout16.xml (the light2 layouts) say bg2="lt1" in
+// their overrideClrMapping, and no other part differs; the rest are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -66,10 +68,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'dc81822a9e280903d4604642f0ae52c3e3bb22cb24dcd3b800c010f88aed0207',
+  'metrics.pptx': '44bf7ca4e8e8a7c3d04e60aa4a435fe5ff7f81855b8f201cd30da1b6004ca577',
   'metrics.pptx-default': '25342ff61a5f83b8f5af94933a4471b25cd3cf01c8f52ae0421872076c5592c9',
   'metrics.svg': 'ba8ace36dbd54bcbd1993695c4b3cf7c68ec166514ab2f6116163658fb195798',
-  'rtl.pptx': 'cf8ff3cc9d84ba4a466cc5da9fa9f1be0057fc378fc2a267902edf981c6ab538',
+  'rtl.pptx': 'ac0a4f68729154d195378fb7810ee3c5164e4cab13720d726553d3fa77322319',
   'rtl.pptx-default': 'c350d1c9365293c90fc5030aafd67091d928d5e84b16f0a97be56789cbe5a3d6',
   'rtl.svg': 'fc9f14069e997142811a64177614927c0a90e34135588eeaf6e914f7f1966316',
 };
