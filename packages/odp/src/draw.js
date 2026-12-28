@@ -43,7 +43,7 @@ export class SlideDrawing extends SlideObjects {
     return this.styles.add('Dash_', (name) => element('draw:stroke-dash', { 'draw:name': name, ...values }), JSON.stringify(values), true);
   }
 
-  graphic(properties, extra) { return this.styles.style('gr', 'graphic', { graphic: { ...NO_PADDING, ...properties } }, extra); }
+  graphic(properties, extra, family = 'graphic') { return this.styles.style(family === 'graphic' ? 'gr' : 'pr', family, { graphic: { ...NO_PADDING, ...properties } }, extra); }
 
   // ── Outlines ───────────────────────────────────────────────────────────────────────────────────────
   straightLine({ x1, y1, x2, y2, paint }) {
@@ -75,10 +75,10 @@ export class SlideDrawing extends SlideObjects {
   words({ paragraphs }) { return paragraphs.map((paragraph) => paragraphXml(paragraph, { styles: this.styles, link: this.link, indent: paragraph.indent })).join(''); }
   textFrame(text) { return this.frame({ ...text, xml: this.words(text) }); }
 
-  /** A text frame. `presentation` makes it the slide's title, subtitle or outline. */
+  /** A text frame. `presentation` makes it the slide's title, subtitle or outline, which LibreOffice takes only with a style of that family. */
   frame({ xml, box, matrix, presentation }) {
-    const style = this.graphic({ ...PLAIN, 'draw:auto-grow-height': 'true', 'draw:auto-grow-width': 'false', 'draw:textarea-vertical-align': 'top', 'fo:min-height': cm(box.height), 'fo:wrap-option': 'wrap' });
-    return element('draw:frame', { 'draw:style-name': style, ...place(box, matrix), 'presentation:class': presentation, 'presentation:user-transformed': presentation && 'true' }, element('draw:text-box', { 'fo:min-height': cm(box.height) }, xml));
+    const style = this.graphic({ ...PLAIN, 'draw:auto-grow-height': 'true', 'draw:auto-grow-width': 'false', 'draw:textarea-vertical-align': 'top', 'fo:min-height': cm(box.height), 'fo:wrap-option': 'wrap' }, undefined, presentation ? 'presentation' : 'graphic');
+    return element('draw:frame', { [presentation ? 'presentation:style-name' : 'draw:style-name']: style, ...place(box, matrix), 'presentation:class': presentation, 'presentation:user-transformed': presentation && 'true' }, element('draw:text-box', { 'fo:min-height': cm(box.height) }, xml));
   }
 
   listFrame({ box, matrix, presentation, entries, looks, rtl }) {

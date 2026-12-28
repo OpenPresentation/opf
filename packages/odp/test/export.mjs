@@ -47,6 +47,9 @@ assert.deepEqual((await save(text)).bytes, first.bytes, 'the same deck gives the
 
 assert.equal(count(first.content, /<draw:page /g), 3);
 assert.equal(count(first.content, /presentation:class="title"/g), 3, 'each slide has its title');
+// LibreOffice takes a title for one only when its style is of the presentation family.
+assert.equal(count(first.content, /<draw:frame presentation:style-name="pr\d+"[^>]*presentation:class="title"/g), 3);
+assert.match(first.content, /<style:style style:name="pr1" style:family="presentation">/);
 assert.match(first.content, /Growth &lt;beats&gt; plan/);
 assert.match(first.content, /<table:table[ >]/);
 assert.match(first.content, /<text:list[ >]/);
