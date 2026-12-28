@@ -2,7 +2,6 @@ import { blockSurfaceLayers, chartItemBackdrop, chartTextBackdrop, chartTextColo
 import { chartTextSize } from './chart-axis.js';
 import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
 import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, textInkBox } from './composition.js';
-import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
 import { tableGrid } from './table.js';
@@ -385,10 +384,6 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		}
 		const parts: { path: string; sizePx: number; color: string; label: string }[] = [];
 		const layoutOf = item.quoteLayout ?? item.metricLayout ?? item.timelineLayout;
-		// LH-151: a metric value (and a unit on its line) is judged in the color the engines draw it in: metricValueColor of the primary on
-		// the surface under it (a card's fill, else the slide or emphasis background), as the preview and the PPTX export call it (LH-57).
-		const valueColor = item.metricLayout ? metricValueColor(itemDesign.colors.primary, onSurface ? itemDesign.colors.background : item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text) : itemDesign.colors.primary;
-		const valueRole = (role: string) => role === 'value' || (role === 'unit' && item.metricLayout?.arrangement === 'inline-unit');
 		if (layoutOf)
 			for (const part of layoutOf.parts as readonly Rec[]) {
 				// #1304: a name on a solid block has a color chosen for the block's fill (timelineBlockShape); on a hollow one it is on the slide.
@@ -397,7 +392,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				parts.push({
 					path: typeof part.path === 'string' && part.path.startsWith('slides.') ? pointerOfDotted(part.path) : itemPath,
 					sizePx: part.fit.fontSize / scale,
-					color: role === 'footer' ? itemDesign.colors.mutedText : valueRole(role) && item.metricLayout ? valueColor : item.timelineLayout ? timelineTextColor(part as { status?: 'done' | 'current' | 'planned' }, { background: itemDesign.colors.background, primary: itemDesign.colors.primary, text: itemDesign.colors.text, mutedText: itemDesign.colors.mutedText }) : itemDesign.colors.text,
+					color: role === 'footer' ? itemDesign.colors.mutedText : item.timelineLayout ? timelineTextColor(part as { status?: 'done' | 'current' | 'planned' }, { background: itemDesign.colors.background, primary: itemDesign.colors.primary, text: itemDesign.colors.text, mutedText: itemDesign.colors.mutedText }) : itemDesign.colors.text,
 					label: item.field === 'quote' ? (role === 'footer' ? 'Quote attribution' : 'Quote') : item.field === 'metric' ? (role === 'value' ? 'Metric value' : 'Metric label') : 'Timeline text',
 				});
 			}

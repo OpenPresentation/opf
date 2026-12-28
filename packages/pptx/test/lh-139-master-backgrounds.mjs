@@ -75,9 +75,9 @@ for (const alt of [undefined, 'Night sky']) {
 // 3. No fixed background: the master and layouts are as before (the vendored bg1 style), and a layout variant keeps its own bg1 per layout.
 {
   const {master, named, layouts} = await open({design: {theme: 'studio'}});
-  assert.equal(bgOf(master), undefined, 'a deck with no fixed background leaves the master background alone');
+  assert.match(bgOf(master) ?? '', /<p:bgRef idx="1001"><a:schemeClr val="bg1"\/><\/p:bgRef>/, 'a deck with no fixed background: the master draws the deck background');
   assert.match(bgOf(named('Section')) ?? '', /<a:schemeClr val="bg1"\/>/, 'the section layout keeps its variant background');
-  assert.match(named('Text'), /<p:bgRef idx="1001">/, 'a plain layout keeps the style background');
+  assert.equal(bgOf(named('Text')), undefined, 'a plain layout inherits it, so that a background style for the whole deck shows on its slides');
   assert.ok(layouts.length > 4);
   checks += 4;
 }

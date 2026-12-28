@@ -103,7 +103,7 @@ The `workerd` CI lane (`packages/javascript/test/workerd.test.mjs`, in the core 
 does, runs it in the real `workerd` runtime from the `workerd` npm package (no Cloudflare account, no login), validates the example
 decks, and requires the findings to equal Node's. A control in the same file bundles a Worker without the worker conditions and
 requires workerd to refuse it, so the lane fails if the default validators go back to runtime compilation. Fonts, rasterizing and the
-in-memory `convert` are not part of this lane yet (CE-02, CE-03 in `docs/programs/cloud-editor/`).
+in-memory `convert` are not part of this lane yet (CE-02, CE-03 in the [cloud editor notes](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/cloud-editor/burndown.md)).
 
 ## The stack
 

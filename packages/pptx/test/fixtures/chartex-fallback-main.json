@@ -663,7 +663,8 @@
           "approved": "Only current9fallback hashes/bytes/history promotion after65tag-only14unique decoded deltas and independent8layout hashes. No nativeXML/workbook/theme/geometry/diagnostic change; no native acceptance. Historicalnativefixture and21RR54 remain unchanged."
         }
       }
-    ]
+    ],
+    "backgroundStylesReview": "Resealed 2026-12-28: colors that follow PowerPoint's background styles are theme colors with transforms, and a slide leaves a background that repeats the deck's to the master (test/color-map-follow.mjs). As opened every color is as before."
   },
   "decks": {
     "treemap-category": {
@@ -1166,8 +1167,8 @@
   },
   "entries": {
     "treemap-category": {
-      "sha256": "988d376ca5d31ab78272b7c6b5313cc4fea743c9fc0d1edf830e0dee71da43c7",
-      "bytes": 124928,
+      "sha256": "71ae6dc1e863da4eca5af408d12d8e94cb3f1d9b46c9d4585a28d4667e28271e",
+      "bytes": 123655,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -1496,11 +1497,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "988d376ca5d31ab78272b7c6b5313cc4fea743c9fc0d1edf830e0dee71da43c7",
+      "backgroundStylesPreviousBytes": 124928
     },
     "histogram-single": {
-      "sha256": "b4dbee7f1eb9bf09db73aa6a0128eb93c652b361201d7de79d4faa161c88a20f",
-      "bytes": 124932,
+      "sha256": "f558d317897d790b582f32c8e2a29fef88edb644288092193182209b77304717",
+      "bytes": 123660,
       "diagnostics": [
         "chart-data-adapted/histogram-binned"
       ],
@@ -1829,11 +1832,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "b4dbee7f1eb9bf09db73aa6a0128eb93c652b361201d7de79d4faa161c88a20f",
+      "backgroundStylesPreviousBytes": 124932
     },
     "histogram-category": {
-      "sha256": "b51e957ba0eb6767f31bb9457541ac8d9b7322b944af3a8641fab6c30d485f69",
-      "bytes": 124949,
+      "sha256": "af8a4927f82928ef6ac7c1c02eb889b72aa76507c1e69555ad3a6846490110e4",
+      "bytes": 123678,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -2171,11 +2176,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "b51e957ba0eb6767f31bb9457541ac8d9b7322b944af3a8641fab6c30d485f69",
+      "backgroundStylesPreviousBytes": 124949
     },
     "pareto-multi": {
-      "sha256": "e110a5f93df734a395b0938c0644e80e93596a30e829da2ca7afb4673a7d0fb8",
-      "bytes": 125732,
+      "sha256": "fe597f1b6a8fb447a3b40095988d633c717e16b71e532fd5506e6f77451122dd",
+      "bytes": 124461,
       "diagnostics": [
         "chart-data-adapted/chart-fallback"
       ],
@@ -2515,11 +2522,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "e110a5f93df734a395b0938c0644e80e93596a30e829da2ca7afb4673a7d0fb8",
+      "backgroundStylesPreviousBytes": 125732
     },
     "box-multi": {
-      "sha256": "4a51d12c899f5b4c744035b8e1aff5981d0372f090881b319f4232ef3b4af026",
-      "bytes": 125596,
+      "sha256": "608c8525138e309e8b3d9f05b8c59cf088052e829c052a9f1e063a4618ea2d20",
+      "bytes": 124326,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
         "chart-data-adapted/chart-fallback"
@@ -2881,11 +2890,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "4a51d12c899f5b4c744035b8e1aff5981d0372f090881b319f4232ef3b4af026",
+      "backgroundStylesPreviousBytes": 125596
     },
     "waterfall-single": {
-      "sha256": "1950ce035eb670a193b7146788082dcb5ecce461f17c5a65add8b4531f3ce3df",
-      "bytes": 125376,
+      "sha256": "588c641826e4c1bc302538a9c6abbf04a471f966e936cdb1c0f1acc8028299c3",
+      "bytes": 124104,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
         "chart-data-adapted/row-numbers"
@@ -3249,11 +3260,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "1950ce035eb670a193b7146788082dcb5ecce461f17c5a65add8b4531f3ce3df",
+      "backgroundStylesPreviousBytes": 125376
     },
     "funnel-category": {
-      "sha256": "cdad26a1d3d1b9d850ae6d0875726f234c931c2a89d9489c1401af47cf804400",
-      "bytes": 124927,
+      "sha256": "d61bea853e9c31c6499b033abfec9a70cf2adea357c25971caecd6173ab47e79",
+      "bytes": 123655,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -3582,11 +3595,13 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "cdad26a1d3d1b9d850ae6d0875726f234c931c2a89d9489c1401af47cf804400",
+      "backgroundStylesPreviousBytes": 124927
     },
     "world-category": {
-      "sha256": "ea67dbb07d27f93f9d3fb3be62c18b44385a850a20d8e4bc5601bc6d3afb1d44",
-      "bytes": 123888,
+      "sha256": "8866ebaeabfa744986daf899d57044cd4546d5906977a777c4ffb4c2872a6fbb",
+      "bytes": 122650,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
       ],
@@ -3926,11 +3941,13 @@
           "layoutParts": 49,
           "layoutTagParts": 48
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "ea67dbb07d27f93f9d3fb3be62c18b44385a850a20d8e4bc5601bc6d3afb1d44",
+      "backgroundStylesPreviousBytes": 123888
     },
     "all-seven": {
-      "sha256": "cb369fbc959ecc4320e2602b60e4d4d4ecbeb648bfae2ab4941ea25103dae91d",
-      "bytes": 189555,
+      "sha256": "14930d426c1a8537e5c750f65c118e3741131ce1aa5dc211151bc3beba622289",
+      "bytes": 188306,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
         "chart-data-adapted/chartex-fallback",
@@ -4522,7 +4539,9 @@
           "layoutParts": 50,
           "layoutTagParts": 49
         }
-      ]
+      ],
+      "backgroundStylesPreviousSha256": "cb369fbc959ecc4320e2602b60e4d4d4ecbeb648bfae2ab4941ea25103dae91d",
+      "backgroundStylesPreviousBytes": 189555
     }
   },
   "rr90FirstUseLayoutReview": {

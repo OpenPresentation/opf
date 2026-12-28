@@ -1,7 +1,7 @@
 // FA-05: the SVG preview and the PPTX export resolve the color-scheme roles (primary, secondary, accent, background,
 // surface, text, textSecondary) and the hyperlink slot to the same colors, through core resolveColorRoles.
 import assert from "node:assert/strict";
-import { unzipSync } from "fflate";
+import {unzipDrawn as unzipSync} from "./helpers/drawn-colors.mjs";
 import { gallery as defaultCatalog } from "@openpresentation/gallery";
 import { resolveColorRoles } from "@openpresentation/opf/composition";
 import { toSvg as renderToSvg } from "@openpresentation/opf-render";

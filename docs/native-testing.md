@@ -2,8 +2,8 @@
 
 Read this page before you run OPF's exported files in a native application: Keynote, PowerPoint or LibreOffice Impress. It says
 what a run is for, how to start one, how to read the result, and where a run sits in a release. The program that builds the
-tools is [docs/programs/native-testing/](programs/native-testing/README.md); its decisions D1 to D6, given by the owner on
-2026-11-25, are in [decisions.md](programs/native-testing/decisions.md). The command's own reference is "One command: pnpm
+tools is [the native-testing program](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/native-testing/README.md); its decisions D1 to D6, given by the owner on
+2026-11-25, are in [decisions.md](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/native-testing/decisions.md). The command's own reference is "One command: pnpm
 native" in [scripts/native-acceptance/README.md](../scripts/native-acceptance/README.md).
 
 ## What a run is for
@@ -218,7 +218,7 @@ reviewed. Its records are in `known/powerpoint.json` (among them `kn-pp-text-off
 few pixels higher in PowerPoint than in the preview, opf#1556), and its summary is PowerPoint's first baseline,
 `runs/0.37.0/powerpoint.json`. PowerPoint keeps its existing rule: "A change that moves what the export writes (layout rules,
 chart geometry, text boxes) is opened in PowerPoint and compared with the preview before the owner is asked to approve it and
-before it merges" ([working-rules.md of 2026-11-24](handoff/2026-11-24/working-rules.md), "PowerPoint before merge"). Whether a
+before it merges" ([working-rules.md of 2026-11-24](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/handoff/2026-11-24/working-rules.md), "PowerPoint before merge"). Whether a
 PowerPoint run joins the release gate above is not decided: that is the owner's decision. Impress does not gate: its nightly leg is report-only, and `release.yml` turns it off in the release gate, until the
 classify step runs on it and it has a known-difference file.
 

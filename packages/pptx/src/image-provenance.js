@@ -208,6 +208,14 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       return shape;
     });
     if (next !== xml) entries[part] = encoder.encode(next);
+    // The fingerprints are of the shapes as the finished slide has them: a color on a picture under it is written as its theme slot.
+    const own = names => [...names.keys()].filter(name => next.includes(`name="${name}"`));
+    if (own(manifests).length || own(overlayManifests).length) {
+      for (const [piece, tag] of finish(part, next).matchAll(/<p:(pic|sp)>[\s\S]*?<\/p:\1>/g)) {
+        const name = piece.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1], manifest = tag === 'pic' ? manifests.get(name) : overlayManifests.get(name);
+        if (manifest) manifest.properties = parser.parse(piece)[`p:${tag}`]['p:spPr'];
+      }
+    }
   }
   if (placed.size !== images.size) throw new Error('Missing generated image picture.');
   if (shaped.size !== overlays.size) throw new Error('Missing generated image overlay.');
