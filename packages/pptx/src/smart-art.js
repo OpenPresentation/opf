@@ -36,9 +36,10 @@
 // text and run properties, as a list in the `pyramid` or `matrix` layout (SH-19: OPF's own layouts by their uniqueId). Import never stores a
 // layout part. SH-08: any other SmartArt PowerPoint wrote imports through src/smart-art-import.js (an arrangement's or the list or process
 // layout's list, a Mermaid hierarchy, or its drawing as overlay shapes).
-import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, bindNoBreak, clrMapAttributes, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
+import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, bindNoBreak, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
 import {layoutDefinitionXml, opfLayoutDefinition} from './smart-art-layouts.js';
 import {SMART_ART_LIMITS, drawingSlide, hierarchyDiagram, layoutStem, outlineItems, outlineText, plainText, readSmartArtModel, smartArtForm} from './smart-art-import.js';
+import {resolveExportColor, textColorContext} from './color-ref.js';
 import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {mediaKey} from './media-dedupe.js';
@@ -237,10 +238,7 @@ const taggedKind = kind => kind === 'flow' ? 'process' : kind === 'vertical-flow
 export function exportPaint(context) {
   const hex = value => `#${String(value).replace(/^#/, '').slice(0, 6).toUpperCase()}`;
   const roles = context.roles;
-  const paint = arrangementPaint(hex(context.colors.accent), hex(roles?.background ?? context.colors.background), hex(roles?.text ?? context.colors.text), colorContrast);
-  // The nodes keep their accent on every background style, so their text names its slot (`lt1`, as PowerPoint's own shapes do), not a role.
-  const slot = roles?.map && clrMapAttributes(roles.map)[paint.text.slot];
-  return slot ? {...paint, text: {...paint.text, slot}} : paint;
+  return arrangementPaint(hex(context.colors.accent), hex(roles?.background ?? context.colors.background), hex(roles?.text ?? context.colors.text), colorContrast, context.colorScheme ?? {});
 }
 
 /**
@@ -285,7 +283,7 @@ export async function addArrangements(slide, arrangements, {context, mode = 'liv
     if (reason !== undefined) report?.({code: 'smartart-unavailable', path: arrangement.path, reason,
       message: `The ${arrangementNoun(arrangement.kind)} is exported as native shapes, not live SmartArt: ${reason}.`});
     const name = role => `OPF arrangement ${arrangement.path} ${role}`, tag = (objectName, role, extra = {}) => tags.set(objectName, {v: 1, path: arrangement.path, kind: arrangement.kind, role, ...extra});
-    // A card grid in the card neutral with its border, as every OPF card; the other designs in the primary with the background's outline.
+    // A card grid in the card neutral with its border, as every OPF card; the other designs in the primary with the scheme's light1 as their outline.
     const card = arrangement.paint === 'card', fill = card ? hex6(context.roles?.neutrals?.card?.hex ?? context.colors.surface) : paint.fill.hex.slice(1);
     const line = {color: card ? hex6(context.roles?.neutrals?.cardBorder?.hex ?? context.colors.border) : paint.line.hex.slice(1), width: arrangement.lineWidth * .75};
     if (arrangement.background) {
@@ -294,17 +292,18 @@ export async function addArrangements(slide, arrangements, {context, mode = 'liv
       tag(objectName, 'background');
     }
     for(const edge of arrangement.connectors??[]){
-      for(let segment=1;segment<edge.points.length;segment++){const from=edge.points[segment-1],to=edge.points[segment];if(Math.hypot(to[0]-from[0],to[1]-from[1])<1e-8)continue;const objectName=name('connector '+edge.child+' segment '+segment);slide.addShape('line',{x:inches(Math.min(from[0],to[0])),y:inches(Math.min(from[1],to[1])),w:inches(Math.abs(to[0]-from[0])),h:inches(Math.abs(to[1]-from[1])),flipV:to[1]<from[1],line:{color:paint.fill.hex.slice(1),width:arrangement.lineWidth*.75,beginArrowType:'none',endArrowType:'none'},objectName});tag(objectName,'connector',{parent:edge.parent,child:edge.child});}
+      for(let segment=1;segment<edge.points.length;segment++){const from=edge.points[segment-1],to=edge.points[segment];if(Math.hypot(to[0]-from[0],to[1]-from[1])<1e-8)continue;const objectName=name('connector '+edge.child+' segment '+segment);slide.addShape('line',{x:inches(Math.min(from[0],to[0])),y:inches(Math.min(from[1],to[1])),w:inches(Math.abs(to[0]-from[0])),h:inches(Math.abs(to[1]-from[1])),flipV:to[1]<from[1],line:{color:paint.connector.hex.slice(1),width:arrangement.lineWidth*.75,beginArrowType:'none',endArrowType:'none'},objectName});tag(objectName,'connector',{parent:edge.parent,child:edge.child});}
     }
-    // OPF 0.35: the color the node text is written in (the arrangement's: no entry's run sets a color, size or face), kept on the node's tag
-    // so that import gives the entries back without it (restoreArrangementPaint).
-    const nodePaint = arrangement.text === 'node' && !values.some(value => runsOf(value).some(run => run && typeof run === 'object' && (run.color !== undefined || run.fontSize !== undefined || run.fontFamily !== undefined))) ? paint.text.hex : undefined;
+    // OPF 0.35: the color the node text is written in (the arrangement's: no entry's run sets a size, a face or that same color), kept on the
+    // node's tag so that import gives the entries back without it (restoreArrangementPaint).
+    const written = arrangementText(arrangement, paint), sameColor = color => `#${resolveExportColor(color, textColorContext(context, undefined, written.ground)).slice(0, 6).toUpperCase()}` === written.color.hex;
+    const nodePaint = written && !values.some(value => runsOf(value).some(run => run && typeof run === 'object' && (run.fontSize !== undefined || run.fontFamily !== undefined || (run.color !== undefined && sameColor(run.color))))) ? written.color.hex : undefined;
     for (const node of arrangement.nodes) {
       const objectName = name(`node ${node.index}`);
       if(node.background){const objectName=name('rear '+node.index);slide.addShape('roundRect',{...box(node.background),fill:{color:fill},line,rectRadius:inches(node.radius??0),objectName});tag(objectName,'rear',{index:node.index,adjust:node.adjust,preset:'roundRect'});}
-      // A hierarchy's foreground card and a Venn's overlap label are in the background color with the primary outline.
-      const nodeFill=arrangement.kind==='hierarchy'||node.overlap?paint.line.hex.slice(1):fill,nodeLine=arrangement.kind==='hierarchy'||node.overlap?{...line,color:fill}:line;
-      const alpha=arrangement.kind==='venn'&&node.preset==='ellipse'?.5:arrangement.kind==='hierarchy'?.9:1;
+      // A hierarchy's front card (light1) and a Venn's overlap label (the background) have the primary as their outline.
+      const nodeFill=arrangement.kind==='hierarchy'?paint.card.hex.slice(1):node.overlap?paint.label.hex.slice(1):fill,nodeLine=arrangement.kind==='hierarchy'||node.overlap?{...line,color:fill}:line;
+      const alpha=arrangement.kind==='venn'&&node.preset==='ellipse'?.5:arrangement.kind==='hierarchy'?HIERARCHY_CARD_OPACITY:1;
       slide.addShape(node.preset, {...box(node.box), fill: {color:nodeFill,...(alpha===1?{}:{transparency:(1-alpha)*100})}, line:nodeLine, objectName,
         ...(node.preset === 'roundRect' ? {rectRadius: inches(node.radius ?? 0)} : {}), ...(node.flip ? {flipH: true} : {}), ...(node.flipV ? {flipV: true} : {})});
       // An org chart's assistant and a Venn's overlap label are kept on their node's tag, which import puts back on the entry.
@@ -408,7 +407,7 @@ export function smartArtColorsXml(paint, card, onShapeText = false,kind) {
       // SH-18 and SH-17: the arrows of a cycle or a flow (sibTrans2D1) in the primary lightened 40%, without an outline.
       : name === 'sibTrans2D1' ? list(name, schemeXml(paint.arrow), none, schemeXml(paint.text))
       : list(name, schemeXml(paint.fill), schemeXml(paint.line), schemeXml(paint.text)));
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><dgm:colorsDef xmlns:dgm="${NS.dgm}" xmlns:a="${NS.a}" uniqueId="${OPF_COLORS}"><dgm:title val="OPF primary"/><dgm:desc val="OPF: the nodes in the primary color, outlined in the background"/><dgm:catLst><dgm:cat type="accent1" pri="11000"/></dgm:catLst>${labels.join('')}</dgm:colorsDef>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><dgm:colorsDef xmlns:dgm="${NS.dgm}" xmlns:a="${NS.a}" uniqueId="${OPF_COLORS}"><dgm:title val="OPF primary"/><dgm:desc val="OPF: the nodes in the primary color, outlined in light 1"/><dgm:catLst><dgm:cat type="accent1" pri="11000"/></dgm:catLst>${labels.join('')}</dgm:colorsDef>`;
 }
 
 /** OPF's quick style: flat (no effects, no 3-D), a node's line the theme's third line style (1.5 pt), the diamond without a line. */
@@ -422,10 +421,12 @@ export function smartArtQuickStyleXml(kind) {
 
 // SH21 labels are native layout role names measured from saved defaults; existing six layouts retain their exact style parts.
 const measuredLabels=kind=>kind==='venn'?['vennNode1','revTx']:[...Array.from({length:9},(_,i)=>'node'+i),...Array.from({length:9},(_,i)=>'fgAcc'+i),...Array.from({length:9},(_,i)=>'parChTrans1D'+(i+1)),'revTx'];
+// A color with an opacity, in a colors part or a drawing.
+const withAlpha=(color,alpha)=>color.endsWith('/>')?color.slice(0,-2)+'><a:alpha val="'+alpha+'"/></a:schemeClr>':color.replace('</a:schemeClr>','<a:alpha val="'+alpha+'"/></a:schemeClr>');
 function measuredColorsXml(paint,kind){
  const none='<a:schemeClr val="bg1"><a:alpha val="0"/></a:schemeClr>',body='<a:schemeClr val="tx1"/>';
  const labels=measuredLabels(kind).map(name=>{const foreground=kind==='hierarchy'&&/^fgAcc/.test(name),edge=/^parChTrans/.test(name),textOnly=name==='revTx';
-  const fill=textOnly||edge?none:name==='vennNode1'?'<a:schemeClr val="accent1"><a:alpha val="50000"/></a:schemeClr>':foreground?'<a:schemeClr val="bg1"><a:alpha val="90000"/></a:schemeClr>':schemeXml(paint.fill),line=textOnly?none:foreground||edge?schemeXml(paint.fill):schemeXml(paint.line),text=kind==='org-chart'?schemeXml(paint.text):body;
+  const fill=textOnly||edge?none:name==='vennNode1'?'<a:schemeClr val="accent1"><a:alpha val="50000"/></a:schemeClr>':foreground?withAlpha(schemeXml(paint.card),90000):schemeXml(paint.fill),line=textOnly?none:edge?schemeXml(paint.connector):foreground?schemeXml(paint.fill):schemeXml(paint.line),text=kind==='org-chart'?schemeXml(paint.text):foreground?schemeXml(paint.cardText):body;
   return '<dgm:styleLbl name="'+name+'"><dgm:fillClrLst meth="repeat">'+fill+'</dgm:fillClrLst><dgm:linClrLst meth="repeat">'+line+'</dgm:linClrLst><dgm:effectClrLst/><dgm:txLinClrLst/><dgm:txFillClrLst meth="repeat">'+text+'</dgm:txFillClrLst><dgm:txEffectClrLst/></dgm:styleLbl>';
  });
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><dgm:colorsDef xmlns:dgm="'+NS.dgm+'" xmlns:a="'+NS.a+'" uniqueId="'+styleId(OPF_COLORS,kind)+'"><dgm:title val="OPF '+kind+'"/><dgm:desc val="OPF measured arrangement paint"/><dgm:catLst><dgm:cat type="accent1" pri="11000"/></dgm:catLst>'+labels.join('')+'</dgm:colorsDef>';
@@ -437,20 +438,19 @@ function measuredQuickStyleXml(kind){
 }
 
 function measuredDrawingXml(record,number,xfrm){
- const {arrangement,paint}=record,shapes=[],none='<a:noFill/>',solid=color=>'<a:solidFill>'+color+'</a:solidFill>',background='<a:schemeClr val="bg1"/>',body='<a:schemeClr val="tx1"/>';
- const withAlpha=(color,alpha)=>color.endsWith('/>')?color.slice(0,-2)+'><a:alpha val="'+alpha+'"/></a:schemeClr>':color.replace('</a:schemeClr>','<a:alpha val="'+alpha+'"/></a:schemeClr>');
+ const {arrangement,paint}=record,shapes=[],none='<a:noFill/>',solid=color=>'<a:solidFill>'+color+'</a:solidFill>',body='<a:schemeClr val="tx1"/>';
  const shape=(index,box,preset,adjust,fill,line,textBox,text,textColor)=>{
   const geometry='<a:prstGeom prst="'+preset+'"><a:avLst>'+(adjust===undefined?'':'<a:gd name="adj" fmla="val '+adjust+'"/>')+'</a:avLst></a:prstGeom>';
   const outline=line?'<a:ln w="'+emu(arrangement.lineWidth)+'">'+solid(line)+'</a:ln>':'<a:ln>'+none+'</a:ln>';
   const margins=emu(arrangement.textMargin),tx=textBox?'<dsp:txBody><a:bodyPr wrap="square" lIns="'+margins+'" tIns="'+margins+'" rIns="'+margins+'" bIns="'+margins+'" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p>'+text+'</a:p></dsp:txBody>'+xfrm(textBox,'dsp:txXfrm'):'';
   return '<dsp:sp modelId="'+modelId(number,ROLE.shape,index)+'"><dsp:nvSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvSpPr/></dsp:nvSpPr><dsp:spPr>'+xfrm(box)+geometry+(fill?solid(fill):none)+outline+'</dsp:spPr><dsp:style><a:lnRef idx="'+(line?3:0)+'">'+srgb+'</a:lnRef><a:fillRef idx="'+(fill?1:0)+'">'+srgb+'</a:fillRef><a:effectRef idx="0">'+srgb+'</a:effectRef><a:fontRef idx="minor">'+(textColor??body)+'</a:fontRef></dsp:style>'+tx+'</dsp:sp>';
  };
- for(const edge of arrangement.connectors??[]){const {box,points}=edge,path=points.map(([x,y],i)=>'<a:'+(i?'lnTo':'moveTo')+'><a:pt x="'+emu(x-box.x)+'" y="'+emu(y-box.y)+'"/></a:'+(i?'lnTo':'moveTo')+'>').join('');shapes.push('<dsp:sp modelId="'+modelId(number,ROLE.shape,300+edge.child)+'"><dsp:nvSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvSpPr/></dsp:nvSpPr><dsp:spPr>'+xfrm(box)+'<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="0" b="0"/><a:pathLst><a:path>'+path+'</a:path></a:pathLst></a:custGeom>'+none+'<a:ln w="'+emu(arrangement.lineWidth)+'">'+solid(schemeXml(paint.fill))+'</a:ln></dsp:spPr></dsp:sp>');}
+ for(const edge of arrangement.connectors??[]){const {box,points}=edge,path=points.map(([x,y],i)=>'<a:'+(i?'lnTo':'moveTo')+'><a:pt x="'+emu(x-box.x)+'" y="'+emu(y-box.y)+'"/></a:'+(i?'lnTo':'moveTo')+'>').join('');shapes.push('<dsp:sp modelId="'+modelId(number,ROLE.shape,300+edge.child)+'"><dsp:nvSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvSpPr/></dsp:nvSpPr><dsp:spPr>'+xfrm(box)+'<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="0" b="0"/><a:pathLst><a:path>'+path+'</a:path></a:pathLst></a:custGeom>'+none+'<a:ln w="'+emu(arrangement.lineWidth)+'">'+solid(schemeXml(paint.connector))+'</a:ln></dsp:spPr></dsp:sp>');}
  for(const node of arrangement.nodes){
   const text=nodeParagraph(record,node.index),fill=schemeXml(paint.fill),line=schemeXml(paint.line);
   if(node.background)shapes.push(shape(200+node.index,node.background,'roundRect',10000,fill,line));
   if(arrangement.kind==='venn'&&node.beside){shapes.push(shape(node.index,node.box,'ellipse',undefined,withAlpha(fill,50000),line),shape(50+node.index,node.textBox,'rect',undefined,undefined,undefined,node.textBox,text,body));continue;}
-  const foreground=arrangement.kind==='hierarchy';shapes.push(shape(node.index,node.box,node.preset,node.preset==='roundRect'?10000:undefined,foreground?withAlpha(background,90000):arrangement.kind==='venn'?withAlpha(fill,50000):fill,foreground?fill:line,node.textBox,text,foreground||arrangement.kind==='venn'?body:schemeXml(paint.text)));
+  const foreground=arrangement.kind==='hierarchy';shapes.push(shape(node.index,node.box,node.preset,node.preset==='roundRect'?10000:undefined,foreground?withAlpha(schemeXml(paint.card),90000):arrangement.kind==='venn'?withAlpha(fill,50000):fill,foreground?fill:line,node.textBox,text,foreground?schemeXml(paint.cardText):arrangement.kind==='venn'?body:schemeXml(paint.text)));
  }
  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><dsp:drawing xmlns:dgm="'+NS.dgm+'" xmlns:dsp="'+NS.dsp+'" xmlns:a="'+NS.a+'"><dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id="0" name=""/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/>'+shapes.join('')+'</dsp:spTree></dsp:drawing>';
 }
@@ -767,7 +767,7 @@ export function importArrangementShapes(shapes, relationships, entries) {
  * entry left with only plain runs is its string again.
  */
 export function restoreArrangementPaint(document, painted) {
-  const plainRuns = runs => runs.every(run => typeof run === 'string' || (run && typeof run === 'object' && Object.keys(run).every(key => key === 'text'))) ? runs.map(run => typeof run === 'string' ? run : run.text).join('') : runs;
+  const plainRuns = runs => runs.every(run => typeof run === 'string' || (run && typeof run === 'object' && Object.keys(run).every(key => key === 'text'))) ? runs.map(run => typeof run === 'string' ? run : run.text).join('') : runs.map(run => run && typeof run === 'object' && Object.keys(run).every(key => key === 'text') ? run.text : run);
   // The node color, and the run size and face a node's line reads back with (its entries were written without either).
   const drawn = (run, color) => Object.fromEntries(Object.entries(run).filter(([key, value]) => !(key === 'color' && String(value).toUpperCase() === color) && key !== 'fontSize' && key !== 'fontFamily'));
   const strip = (text, color) => Array.isArray(text) ? plainRuns(text.map(run => run && typeof run === 'object' ? drawn(run, color) : run)) : text;

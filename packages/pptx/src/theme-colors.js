@@ -25,14 +25,14 @@ export const THEME_SLOTS = Object.freeze([
 // slots are named dark1, light1, dark2, light2 and accent1 to accent6).
 const DEFAULT_MAP = Object.freeze({bg1: 'light1', tx1: 'dark1', bg2: 'light2', tx2: 'dark2', accents: ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6']});
 const FIXED_VALUES = Object.freeze({hyperlink: 'hlink', followedHyperlink: 'folHlink'});
-// Which scheme role a document color reference prefers when two roles map to one slot (light2 and dark2 variants map bg1 and bg2 to it).
+// Which scheme role a document color reference prefers when two roles map to one slot (a dark2 variant maps bg1 and bg2 to it).
 const PREFERRED_ROLE = Object.freeze({background: 'bg1', surface: 'bg2', text: 'tx1', textSecondary: 'tx2'});
 // The accent a color role names: the variant's first, second and third accent (the scheme's own order by default).
 const ACCENT_ROLE_INDEX = Object.freeze({primary: 0, secondary: 1, accent: 2});
 
 /**
  * The slide-content scheme value (tx1, bg1, bg2, tx2, accent3, hlink, ...) that reaches a theme slot through a clrMap, or undefined
- * when no role of the map points at the slot (light1 under a light2 variant). `prefer` names the role to use when several qualify.
+ * when no role of the map points at the slot (dark1 under a dark2 variant). `prefer` names the role to use when several qualify.
  */
 export function contentValueFor(slot, map = DEFAULT_MAP, prefer) {
   if (Object.hasOwn(FIXED_VALUES, slot)) return FIXED_VALUES[slot];
@@ -431,7 +431,8 @@ export function recoverTheme({themeName, colors, majorFont, minorFont}, {themes,
 // ---------------------------------------------------------------------------
 // RR-96: the color map back to a variant
 
-const MAP_BACKGROUNDS = Object.freeze({'lt1,dk1,lt2,dk2': 'light1', 'lt2,dk1,lt2,dk2': 'light2', 'dk1,lt1,dk2,lt2': 'dark1', 'dk2,lt1,dk2,lt2': 'dark2'});
+// OPF before 0.40 wrote light2 with bg2 on lt2 as well.
+const MAP_BACKGROUNDS = Object.freeze({'lt1,dk1,lt2,dk2': 'light1', 'lt2,dk1,lt1,dk2': 'light2', 'lt2,dk1,lt2,dk2': 'light2', 'dk1,lt1,dk2,lt2': 'dark1', 'dk2,lt1,dk2,lt2': 'dark2'});
 const ACCENT_KEYS = Object.freeze(['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6']);
 // LH-01: an accent variant puts one accent at bg1 and bg2 with the light family (lt1, and lt2 or lt1) or the dark one (dk1, and dk2 or dk1) as text.
 const ACCENT_TEXT = Object.freeze({lt1: ['lt2', 'lt1'], dk1: ['dk2', 'dk1']});
