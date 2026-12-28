@@ -195,8 +195,8 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/empty-text": ex(
     "Write the text, or remove the empty field or item.",
-    { title: "Next steps", items: ["Hire two engineers", ""] },
-    { title: "Next steps", items: ["Hire two engineers", "Ship the beta"] },
+    { title: "Next steps", list: ["Hire two engineers", ""] },
+    { title: "Next steps", list: ["Hire two engineers", "Ship the beta"] },
   ),
   "opf/unused-beat": ex(
     "Link a slide to the beat with `beat`, or ignore this when the beat is optional for your talk.",

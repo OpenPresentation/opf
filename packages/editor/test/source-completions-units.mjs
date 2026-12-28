@@ -139,7 +139,7 @@ const SITES = [
   [null, ['slides', 0, 'chart', 'mapping', 'series'], { slides: [{ chart: { mapping: { series: [] } } }] }],
   [null, ['design', 'logo'], { design: { logo: '' } }],
   [null, ['slides', 0, 'layout'], { slides: [{ layout: '' }] }],
-  [null, ['slides', 0, 'items', 0], { slides: [{ items: [''] }] }],
+  [null, ['slides', 0, 'list', 0], { slides: [{ list: [''] }] }],
   [null, ['name'], { name: '' }],
   [null, [], {}],
 ];
@@ -281,19 +281,19 @@ for (const [doc, has] of MD_LISTS) {
 // ---- the order of the keys by the layout's regions ------------------------------------------------------------------------------------------
 const order = (doc, format = 'json') => labels(doc, format);
 const agenda = order('{"slides":[{"layout":"agenda",\n|}]}');
-assert.deepEqual(agenda.slice(0, 2), ['title', 'items'], 'agenda: its regions first');
-assert.ok(agenda.indexOf('items') < agenda.indexOf('subtitle'));
+assert.deepEqual(agenda.slice(0, 2), ['title', 'list'], 'agenda: its regions first');
+assert.ok(agenda.indexOf('list') < agenda.indexOf('subtitle'));
 assert.deepEqual(order('{"slides":[{"layout":"cover",\n|}]}').slice(0, 3), ['title', 'image', 'video'], 'cover: the media region calls for image and video');
 const plain = order('{"slides":[{\n|}]}');
-assert.deepEqual(plain.slice(0, 4), ['title', 'subtitle', 'layout', 'items'], 'no layout: the common order');
-assert.deepEqual(order('{"slides":[{"layout":"nope",\n|}]}').slice(0, 3), ['title', 'subtitle', 'items'], 'an unknown layout: the common order');
-assert.deepEqual(order('{"slides":[{"layout":"agenda","title":"a",\n|}]}').slice(0, 3), ['items', 'text', 'subtitle'], 'set keys are not offered again; the body region accepts lists and text');
+assert.deepEqual(plain.slice(0, 4), ['title', 'subtitle', 'layout', 'list'], 'no layout: the common order');
+assert.deepEqual(order('{"slides":[{"layout":"nope",\n|}]}').slice(0, 3), ['title', 'subtitle', 'list'], 'an unknown layout: the common order');
+assert.deepEqual(order('{"slides":[{"layout":"agenda","title":"a",\n|}]}').slice(0, 3), ['list', 'text', 'subtitle'], 'set keys are not offered again; the body region accepts lists and text');
 assert.deepEqual(order('{"slides":[{"layout":"agenda",\n|}]}'), order('{"slides":[{"layout":"agenda",\n|}]}'), 'same input, same order');
-assert.deepEqual(order('slides:\n  - layout: agenda\n    |', 'yaml').slice(0, 2), ['title', 'items']);
+assert.deepEqual(order('slides:\n  - layout: agenda\n    |', 'yaml').slice(0, 2), ['title', 'list']);
 assert.deepEqual(order('{"organization":{\n|}}').slice(0, 2), ['id', 'name'], 'required members stay first');
 const mine = { name: 'Mine', regions: [{ name: 'title' }, { name: 'quote', accepts: ['quote'] }, { name: 'side', accepts: ['image', 'video'] }, { name: 'wide', accepts: ['text', 'list', 'image'] }] };
 assert.deepEqual(flatRegions(mine).map((region) => region.name), ['title', 'quote', 'side', 'wide']);
-assert.deepEqual(layoutKeys(mine, ['title', 'subtitle', 'quote', 'image', 'video', 'text', 'items']), ['title', 'quote', 'image', 'video'], 'one or two kinds call for their keys; a region of many does not');
+assert.deepEqual(layoutKeys(mine, ['title', 'subtitle', 'quote', 'image', 'video', 'text', 'list']), ['title', 'quote', 'image', 'video'], 'one or two kinds call for their keys; a region of many does not');
 assert.deepEqual(layoutKeys(undefined, ['title']), []);
 assert.deepEqual(regionNames({ regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'first' }, { name: 'second' }] }] }), ['first', 'second']);
 assert.deepEqual(beatsOf({ beats: [{ id: 'a', name: 'A' }, { id: 3 }, 'x'] }), [{ id: 'a', name: 'A', description: '' }]);

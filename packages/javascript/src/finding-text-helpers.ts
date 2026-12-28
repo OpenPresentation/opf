@@ -174,12 +174,12 @@ export function freshName(base: string, taken: readonly string[] = []): string {
 }
 
 /** The kind of block a document node holds: `text`, `chart`, `image`, ... from its keys. */
-const BLOCK_KINDS = ["chart", "image", "video", "views", "embed", "table", "code", "metric", "quote", "timeline", "diagram", "items", "bullets", "text"];
+const BLOCK_KINDS = ["chart", "image", "video", "views", "embed", "table", "code", "metric", "quote", "timeline", "diagram", "list", "bullets", "text"];
 export function blockKind(node: unknown): string | undefined {
   if (!isRecord(node)) return undefined;
   if (typeof node.type === "string" && node.type !== "group") return node.type;
   const found = BLOCK_KINDS.find((key) => node[key] !== undefined);
-  if (found === "items" || found === "bullets") return "list";
+  if (found === "list" || found === "bullets") return "list";
   return found;
 }
 

@@ -10,14 +10,14 @@ import { phase4Yaml } from './phase4-extras.mjs';
 const FOLD = platform === 'darwin' ? 'Meta+Alt+[' : 'Control+Shift+BracketLeft';
 const UNFOLD = platform === 'darwin' ? 'Meta+Alt+]' : 'Control+Shift+BracketRight';
 
-const DECK_YAML = 'name: Q3 Review\nslides:\n  - title: Q3 Review\n  - title: Highlights\n    items:\n      - Revenue up 12%\n      - Churn down\n';
+const DECK_YAML = 'name: Q3 Review\nslides:\n  - title: Q3 Review\n  - title: Highlights\n    list:\n      - Revenue up 12%\n      - Churn down\n';
 const wait = ['waitPopup'];
 
 export const yamlTriggers = [
   ['Y-TRG-001', 'R-CMP-20', 'Ctrl+Space at a new key line', 'yaml', 'name: x\n|', [K('Control+Space')], { popup: { open: 1, has: ['slides', 'design', 'description'], not: ['name'] } }],
   ['Y-TRG-002', 'R-CMP-20', 'typing a key prefix opens the list', 'yaml', 'name: x\n|', [T('des')], { popup: { open: 1, has: ['description', 'design', 'datasets'] } }],
   ['Y-TRG-003', 'R-CMP-20', 'the space after "key:" opens the value list (enum)', 'yaml', 'slides:\n  - title: a\ndesign:\n  align:|', [T(' ')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
-  ['Y-TRG-004', 'R-CMP-20', 'the space after "-" under slides offers the slide keys and snippets', 'yaml', 'slides:\n  -|', [T(' ')], { popup: { open: 1, has: ['title', 'items', 'slide'] } }],
+  ['Y-TRG-004', 'R-CMP-20', 'the space after "-" under slides offers the slide keys and snippets', 'yaml', 'slides:\n  -|', [T(' ')], { popup: { open: 1, has: ['title', 'list', 'slide'] } }],
   ['Y-TRG-005', 'R-CMP-20', 'catalog ids', 'yaml', 'slides:\n  - layout: |', [K('Control+Space')], { popup: { open: 1, has: ['agenda', 'pillars'] } }],
   ['Y-TRG-006', 'R-CMP-20', 'booleans', 'yaml', 'slides:\n  - hidden: |', [K('Control+Space')], { popup: { open: 1, has: ['true', 'false'], count: [2, 2] } }],
   ['Y-TRG-007', 'R-CMP-04', 'comments never open the list', 'yaml', 'name: x # |', [T('des')], { popup: { open: 0 } }],
@@ -29,11 +29,11 @@ export const yamlTriggers = [
   ['Y-TRG-013', 'R-CMP-20', 'a flow mapping offers keys', 'yaml', 'design: {theme: night, |}', [K('Control+Space')], { popup: { open: 1, has: ['colorScheme', 'fontScheme'], not: ['theme'] } }],
   ['Y-TRG-014', 'R-CMP-20', 'a flow mapping value offers the enum', 'yaml', 'design: {align: |}', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-TRG-015', 'R-CMP-20', 'items of a list of ids', 'yaml', 'audience:\n  - |', [K('Control+Space')], { popup: { open: 1, has: ['board', 'customer'] } }],
-  ['Y-TRG-016', 'R-CMP-04', 'a list of lines of text never opens', 'yaml', 'slides:\n  - title: a\n    items:\n      - |', [T('Rev')], { popup: { open: 0 } }],
+  ['Y-TRG-016', 'R-CMP-04', 'a list of lines of text never opens', 'yaml', 'slides:\n  - title: a\n    list:\n      - |', [T('Rev')], { popup: { open: 0 } }],
   ['Y-TRG-017', 'R-CMP-20', 'a quoted key opens the list inside the quotes', 'yaml', '"|"', [T('des')], { popup: { open: 1, has: ['design'] } }],
   ['Y-TRG-018', 'R-CMP-20', 'keys already in the mapping, above and below, are not offered', 'yaml', 'name: x\n|\nslides: []\n', [K('Control+Space')], { popup: { open: 1, has: ['design'], not: ['name', 'slides'] } }],
-  ['Y-TRG-019', 'R-CMP-20', 'a second slide item offers the slide keys again', 'yaml', 'slides:\n  - title: a\n  - |', [K('Control+Space')], { popup: { open: 1, has: ['title', 'items', 'slide'] } }],
-  ['Y-TRG-020', 'R-CMP-20', 'the keys of a slide item continue on its next line', 'yaml', 'slides:\n  - title: a\n    |', [K('Control+Space')], { popup: { open: 1, has: ['items', 'layout'], not: ['title'] } }],
+  ['Y-TRG-019', 'R-CMP-20', 'a second slide item offers the slide keys again', 'yaml', 'slides:\n  - title: a\n  - |', [K('Control+Space')], { popup: { open: 1, has: ['title', 'list', 'slide'] } }],
+  ['Y-TRG-020', 'R-CMP-20', 'the keys of a slide item continue on its next line', 'yaml', 'slides:\n  - title: a\n    |', [K('Control+Space')], { popup: { open: 1, has: ['list', 'layout'], not: ['title'] } }],
   ['Y-TRG-021', 'R-CMP-03', 'Ctrl+Space right after the colon, with no space, still offers the values', 'yaml', 'design:\n  align:|', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['Y-TRG-022', 'R-CMP-20', 'the required keys come first', 'yaml', 'organization:\n  |', [K('Control+Space')], { popup: { open: 1, first: 'id' } }],
   ['Y-TRG-023', 'R-CMP-04', 'a number field opens nothing', 'yaml', 'duration: |', [T('4')], { popup: { open: 0 } }],
@@ -58,14 +58,14 @@ export const yamlInsert = [
   ['Y-INS-006', 'R-CMP-21', 'a boolean is true or false', 'yaml', 'slides:\n  - hidden: |', [T('tr'), K('Tab')], { text: 'slides:\n  - hidden: true|' }],
   ['Y-INS-007', 'R-CMP-21', 'a catalog id inserts the bare id', 'yaml', 'slides:\n  - layout: |', [T('pil'), K('Enter')], { text: 'slides:\n  - layout: pillars|' }],
   ['Y-INS-008', 'R-CMP-21', 'a key before an existing colon keeps it', 'yaml', 'na|: x', [K('Control+Space'), K('Enter')], { text: 'name|: x', not: '::' }],
-  ['Y-INS-009', 'R-CMP-16', 'the slide snippet after "- "', 'yaml', 'slides:\n  - |', [T('slide'), K('Tab')], { has: 'title: Slide title\n    items:\n      - First point', deck: { '/slides/0/title': 'Slide title', '/slides/0/items/0': 'First point' } }],
+  ['Y-INS-009', 'R-CMP-16', 'the slide snippet after "- "', 'yaml', 'slides:\n  - |', [T('slide'), K('Tab')], { has: 'title: Slide title\n    list:\n      - First point', deck: { '/slides/0/title': 'Slide title', '/slides/0/list/0': 'First point' } }],
   ['Y-INS-010', 'R-CMP-16', 'the chart snippet writes YAML', 'yaml', 'slides:\n  - |', [T('slide-chart'), K('Tab')], { deck: { '/slides/0/chart/type': 'column', '/slides/0/chart/data/columns': ['Category', 'Value'] } }],
-  ['Y-INS-011', 'R-CMP-16', 'Tab walks the stops of a snippet and typing replaces a placeholder', 'yaml', 'slides:\n  - |', [T('slide'), K('Tab'), T('Hi'), K('Tab'), T('x')], { deck: { '/slides/0/title': 'Hi', '/slides/0/items/0': 'x' } }],
+  ['Y-INS-011', 'R-CMP-16', 'Tab walks the stops of a snippet and typing replaces a placeholder', 'yaml', 'slides:\n  - |', [T('slide'), K('Tab'), T('Hi'), K('Tab'), T('x')], { deck: { '/slides/0/title': 'Hi', '/slides/0/list/0': 'x' } }],
   ['Y-INS-012', 'R-CMP-16', 'the quote snippet', 'yaml', 'slides:\n  - |', [T('slide-quote'), K('Tab')], { deck: { '/slides/0/quote/text': 'Quote', '/slides/0/quote/attribution': 'Name, Title' } }],
   ['Y-INS-013', 'R-CMP-16', 'a number placeholder stays a number', 'yaml', 'slides:\n  - |', [T('slide-metric'), K('Tab')], { deck: { '/slides/0/metric/value': '42', '/slides/0/metric/label': 'Label' } }],
   ['Y-INS-014', 'R-CMP-21', 'a key in a flow mapping is written as "key: "', 'yaml', 'design: {|}', [T('them'), K('Tab')], { text: 'design: {theme: |}' }],
   ['Y-INS-015', 'R-CMP-21', 'a value inside quotes keeps the quotes', 'yaml', 'slides:\n  - layout: "pi|"', [K('Control+Space'), K('Enter')], { text: 'slides:\n  - layout: "pillars"|' }],
-  ['Y-INS-016', 'R-CMP-21', 'a list key after a dash nests under the key, past the dash', 'yaml', 'slides:\n  - title: a\n    |', [T('items'), K('Tab')], { text: 'slides:\n  - title: a\n    items:\n      - |' }],
+  ['Y-INS-016', 'R-CMP-21', 'a list key after a dash nests under the key, past the dash', 'yaml', 'slides:\n  - title: a\n    |', [T('list'), K('Tab')], { text: 'slides:\n  - title: a\n    list:\n      - |' }],
   ['Y-INS-017', 'R-CMP-21', 'Shift+Enter replaces the whole word', 'yaml', 'na|me: x', [K('Control+Space'), K('Shift+Enter')], { has: 'name: x' }],
   ['Y-INS-018', 'R-CMP-21', 'a value in a flow list', 'yaml', 'audience: [|]', [T('boa'), K('Tab')], { text: 'audience: [board|]' }],
   ['Y-INS-019', 'R-CMP-21', 'the list-key template: second slide item', 'yaml', 'slides:\n  - title: a\n  - |', [T('slide'), K('Tab')], { deck: { '/slides/1/title': 'Slide title' } }],
@@ -80,11 +80,11 @@ export const yamlEnter = [
   ['Y-ENT-004', 'R-KEY-04', 'Enter in a block scalar keeps its indent', 'yaml', 'a: |\n  one⟦⟧', [K('Enter')], { text: 'a: |\n  one\n  |' }],
   ['Y-ENT-005', 'R-KEY-04', 'Enter on an empty "- " leaves the list', 'yaml', 'slides:\n  - title: a\n  - |', [K('Enter')], { text: 'slides:\n  - title: a\n|' }],
   ['Y-ENT-006', 'R-KEY-04', 'Enter after a top-level scalar keeps column 0', 'yaml', 'name: x|', [K('Enter')], { text: 'name: x\n|' }],
-  ['Y-ENT-007', 'R-KEY-04', 'Enter after "- key:" indents past the key', 'yaml', 'slides:\n  - items:|', [K('Enter')], { text: 'slides:\n  - items:\n      |' }],
+  ['Y-ENT-007', 'R-KEY-04', 'Enter after "- key:" indents past the key', 'yaml', 'slides:\n  - list:|', [K('Enter')], { text: 'slides:\n  - list:\n      |' }],
   ['Y-ENT-008', 'R-KEY-04', 'Enter after a list item that is a value goes on with the next dash', 'yaml', 'audience:\n  - board|', [K('Enter')], { text: 'audience:\n  - board\n  - |' }],
   ['Y-ENT-009', 'R-KEY-04', 'Enter splits a line and keeps the text after the caret', 'yaml', 'a: 1|b: 2', [K('Enter')], { text: 'a: 1\nb: 2' .replace('b', '|b') }],
   ['Y-ENT-010', 'R-KEY-04', 'Enter with a selection replaces it', 'yaml', 'a: ⟦x⟧', [K('Enter')], { text: 'a: \n  |' }],
-  ['Y-ENT-011', 'R-KEY-04', 'Enter after an empty nested "- " moves out one level', 'yaml', 'slides:\n  - items:\n      - one\n      - |', [K('Enter')], { text: 'slides:\n  - items:\n      - one\n    |' }],
+  ['Y-ENT-011', 'R-KEY-04', 'Enter after an empty nested "- " moves out one level', 'yaml', 'slides:\n  - list:\n      - one\n      - |', [K('Enter')], { text: 'slides:\n  - list:\n      - one\n    |' }],
   ['Y-ENT-012', 'R-KEY-04', 'Enter on an empty indented line keeps the indent', 'yaml', 'design:\n  |', [K('Enter')], { text: 'design:\n  \n  |' }],
   ['Y-ENT-013', 'R-KEY-04', 'Enter accepts a list item when the list is open', 'yaml', 'name: x\n|', [T('descr'), K('Enter')], { text: 'name: x\ndescription: |' }],
 ];
@@ -108,7 +108,7 @@ export const yamlDiagnostics = [
   ['Y-DIA-007', 'R-DIAG-03', 'an enum error is at the value, with line and column', 'yaml', 'slides:\n  - title: a\ndesign:\n  align: middle\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 10, text: 'align' }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
   ['Y-DIA-012', 'R-DIAG-04', 'every finding has a squiggle at its value', 'yaml', 'slides:\n  - title: 42\n', [['waitProblems', 1]], { squiggles: [{ sev: 'error', text: '42' }], findings: { rows: [{ line: 2, col: 12 }] } }, { notify: true }],
   ['Y-DIA-013', 'R-DIAG-05', 'F8 selects the problem range', 'yaml', 'slides:\n  - title: 42\n', [['waitProblems', 1], K('F8')], { text: 'slides:\n  - title: ⟦42⟧\n' }, { notify: true }],
-  ['Y-DIA-014', 'R-DIAG-04', 'a finding about a nested list item is at the item', 'yaml', 'slides:\n  - title: a\n    items:\n      - ok\n      - 7\n', [['waitProblems', 1]], { squiggles: [{ text: '7' }] }, { notify: true }],
+  ['Y-DIA-014', 'R-DIAG-04', 'a finding about a nested list item is at the item', 'yaml', 'slides:\n  - title: a\n    list:\n      - ok\n      - 7\n', [['waitProblems', 1]], { squiggles: [{ text: '7' }] }, { notify: true }],
   ['Y-DIA-015', 'R-DIAG-04', 'an unknown key is underlined at the key', 'yaml', 'slides:\n  - title: a\n    bogus: 1\n', [['waitProblems', 1]], { squiggles: [{ text: 'bogus' }] }, { notify: true }],
 ];
 
@@ -138,7 +138,7 @@ export const yamlFixes = [
   ['Y-FIX-005', 'R-FIX-02', 'a fix keeps the comments around it', 'yaml', '# deck\nslides:\n  - title: a\ndesign:\n  # how titles line up\n  align: middle # was a guess\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { has: '# how titles line up\n  align: center # was a guess' }, { notify: true }],
   ['Y-FIX-006', 'R-FIX-02', 'a quoted value stays quoted', 'yaml', 'slides:\n  - title: a\ndesign:\n  align: "middle"\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { has: 'align: "center"' }, { notify: true }],
   ['Y-FIX-007', 'R-FIX-01', 'rename an unknown key', 'yaml', 'slides:\n  - title: a\n    layot: cover\n', [['waitProblems', 1], ['quickFix', 'Rename to layout']], { deck: { '/slides/0/layout': 'cover' } }, { notify: true }],
-  ['Y-FIX-008', 'R-FIX-01', 'remove an unknown key with its line', 'yaml', 'slides:\n  - title: a\n    bogus: 1\n    items:\n      - x\n', [['waitProblems', 1], ['quickFix', 'Remove property']], { text: 'slides:\n  - title: a\n|    items:\n      - x\n' }, { notify: true }],
+  ['Y-FIX-008', 'R-FIX-01', 'remove an unknown key with its line', 'yaml', 'slides:\n  - title: a\n    bogus: 1\n    list:\n      - x\n', [['waitProblems', 1], ['quickFix', 'Remove property']], { text: 'slides:\n  - title: a\n|    list:\n      - x\n' }, { notify: true }],
   ['Y-FIX-009', 'R-FIX-01', 'add a missing required key', 'yaml', 'slides:\n  - title: a\norganization:\n  id: acme\n', [['waitProblems', 1], ['quickFix', 'Add `name`']], { deck: { '/organization/name': 'Acme Corp' } }, { notify: true }],
   ['Y-FIX-010', 'R-FIX-01', 'a fix is one undo step', 'yaml', 'slides:\n  - title: a\ndesign:\n  align: middle\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { undo: [1, 'slides:\n  - title: a\ndesign:\n  align: ⟦middle⟧\n'] }, { notify: true }],
 ];
@@ -224,15 +224,15 @@ export const yamlMultiline = [
   ['Y-FLW-004', 'R-CMP-20', 'typing in the continuation opens the list', 'yaml', 'audience: [board,\n  |]', [T('cus')], { popup: { open: 1, has: ['customer'] } }],
   ['Y-FLW-005', 'R-CMP-21', 'Tab accepts in the continuation and keeps the closing bracket', 'yaml', 'audience: [board,\n  |]', [T('cus'), K('Tab')], { text: 'audience: [board,\n  customer|]' }],
   ['Y-FLW-006', 'R-CMP-20', 'a comment in the first line of the flow collection does not hide the lines below', 'yaml', 'audience: [board, # first\n  |]', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],
-  ['Y-FLW-007', 'R-CMP-20', 'a flow mapping after a dash continued on the next line', 'yaml', 'slides:\n  - {title: a,\n    |}', [K('Control+Space')], { popup: { open: 1, has: ['layout', 'items'], not: ['title'] } }],
+  ['Y-FLW-007', 'R-CMP-20', 'a flow mapping after a dash continued on the next line', 'yaml', 'slides:\n  - {title: a,\n    |}', [K('Control+Space')], { popup: { open: 1, has: ['layout', 'list'], not: ['title'] } }],
   ['Y-FLW-008', 'R-CMP-20', 'three lines of a flow list', 'yaml', 'audience: [board,\n  customer,\n  |]', [K('Control+Space')], { popup: { open: 1, has: ['investor'] } }],
-  ['Y-FLW-009', 'R-CMP-20', 'the keys after a flow collection that ran over lines are found as usual', 'yaml', 'slides:\n  - title: a\n    items: [x,\n      y]\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout'], not: ['title', 'items'] } }],
+  ['Y-FLW-009', 'R-CMP-20', 'the keys after a flow collection that ran over lines are found as usual', 'yaml', 'slides:\n  - title: a\n    list: [x,\n      y]\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout'], not: ['title', 'list'] } }],
   ['Y-FLW-010', 'R-CMP-20', 'the value of a key in a continued flow mapping after a dash', 'yaml', 'slides:\n  - {title: a,\n    layout: |}', [K('Control+Space')], { popup: { open: 1, has: ['pillars'] } }],
   ['Y-FLW-011', 'R-CMP-20', 'a flow list left open still offers the ids in its continuation', 'yaml', 'audience: [board,\n  |\nslides: []', [K('Control+Space')], { popup: { open: 1, has: ['customer'] } }],
-  ['Y-FLW-012', 'R-CMP-04', 'text in a flow list of free text opens nothing', 'yaml', 'tags: [a,\n  |]', [T('Rev')], { popup: { open: 0 } }],
+  ['Y-FLW-012', 'R-CMP-04', 'text in a flow list of free text opens nothing', 'yaml', 'keywords: [a,\n  |]', [T('Rev')], { popup: { open: 0 } }],
   ['Y-QSC-001', 'R-CMP-19', '{{ inside a quoted scalar that runs over lines lists the variables', 'yaml', 'variables:\n  brand:\n    type: text\n    value: Acme\nslides:\n  - title: "Hello\n      there |"', [T('{{br'), K('Enter')], { has: 'there {{brand}}"' }],
   ['Y-QSC-002', 'R-CMP-19', '{{ in a plain scalar that runs over lines', 'yaml', 'variables:\n  brand:\n    type: text\n    value: Acme\nslides:\n  - title: Hello\n      there |', [T('{{'), K('Tab')], { has: 'there {{brand}}' }],
-  ['Y-QSC-003', 'R-CMP-20', 'the keys after a quoted scalar that ran over lines are found as usual', 'yaml', 'slides:\n  - title: "first\n      second"\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout', 'items'], not: ['title'] } }],
+  ['Y-QSC-003', 'R-CMP-20', 'the keys after a quoted scalar that ran over lines are found as usual', 'yaml', 'slides:\n  - title: "first\n      second"\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout', 'list'], not: ['title'] } }],
   ['Y-QSC-004', 'R-CMP-20', 'text in the continuation that looks like a key is not one', 'yaml', 'slides:\n  - title: "a\n      layout: b"\n    |', [K('Control+Space')], { popup: { open: 1, has: ['layout'], not: ['title'] } }],
   ['Y-QSC-005', 'R-CMP-04', 'a continuation line opens nothing else', 'yaml', 'slides:\n  - title: "first\n      sec|ond"', [K('Control+Space')], { popup: { open: 0 } }],
   ['Y-QSC-006', 'R-CMP-20', 'a single-quoted scalar over lines, with a doubled quote inside', 'yaml', "slides:\n  - title: 'it''s\n      here'\n    |", [K('Control+Space')], { popup: { open: 1, has: ['layout'], not: ['title'] } }],
@@ -244,10 +244,10 @@ yamlCases.push(...yamlMultiline);
 // Layout regions rank the slide keys, and the footer under a list of records whose catalog is not loaded.
 const YCAT = 'catalogs:\n  acme:\n    source: https://acme.test\n    layouts:\n      bespoke:\n        name: Bespoke\n        regions:\n          - name: title\n';
 export const yamlRank = [
-  ['Y-RNK-001', 'R-CMP-18', 'agenda: title and the keys of its body (items, text) come before the subtitle', 'yaml', 'slides:\n  - layout: agenda\n    |', [K('Control+Space')], { popup: { first: 'title', order: ['title', 'items', 'text', 'subtitle'] } }],
+  ['Y-RNK-001', 'R-CMP-18', 'agenda: title and the keys of its body (list, text) come before the subtitle', 'yaml', 'slides:\n  - layout: agenda\n    |', [K('Control+Space')], { popup: { first: 'title', order: ['title', 'list', 'text', 'subtitle'] } }],
   ['Y-RNK-002', 'R-CMP-18', 'cover: the media region calls for image and video', 'yaml', 'slides:\n  - layout: cover\n    |', [K('Control+Space')], { popup: { order: ['title', 'image', 'video', 'subtitle'] } }],
-  ['Y-RNK-003', 'R-CMP-18', 'keys already set are not offered again', 'yaml', 'slides:\n  - layout: agenda\n    title: a\n    |', [K('Control+Space')], { popup: { first: 'items', not: ['title', 'layout'] } }],
-  ['Y-RNK-004', 'R-CMP-18', 'no layout: the common order holds', 'yaml', 'slides:\n  - |', [K('Control+Space')], { popup: { order: ['title', 'subtitle', 'layout', 'items'] } }],
+  ['Y-RNK-003', 'R-CMP-18', 'keys already set are not offered again', 'yaml', 'slides:\n  - layout: agenda\n    title: a\n    |', [K('Control+Space')], { popup: { first: 'list', not: ['title', 'layout'] } }],
+  ['Y-RNK-004', 'R-CMP-18', 'no layout: the common order holds', 'yaml', 'slides:\n  - |', [K('Control+Space')], { popup: { order: ['title', 'subtitle', 'layout', 'list'] } }],
   ['Y-VAL-R1', 'R-CMP-19', 'records of a catalog that is not registered: the list says the rest is not loaded', 'yaml', `${YCAT}slides:\n  - layout: |`, [K('Control+Space')], { popup: { open: 1, has: ['acme:bespoke', 'cover'], footer: 'Records from catalog acme are not loaded' } }],
   ['Y-VAL-R2', 'R-CMP-19', 'a catalog that is registered adds no footer', 'yaml', 'catalogs:\n  gallery:\n    source: https://www.pptx.gallery\n    layouts:\n      bespoke:\n        name: Bespoke\n        regions:\n          - name: title\nslides:\n  - layout: |', [K('Control+Space')], { popup: { open: 1, footer: null } }],
 ];

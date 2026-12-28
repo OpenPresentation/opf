@@ -7,7 +7,7 @@ import { composeSlide } from '../dist/composition.js';
 const svg = (width, height) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#ccc"/></svg>`).toString('base64')}`;
 const paragraph = 'The pilot cut review time by a third, so we can widen it to two more sites this quarter.';
 
-for (const [name, first] of [['a list and a text', { items: ['Faster reviews', 'Fewer handoffs'] }], ['two texts', { text: 'Ship the pilot in March.' }]]) {
+for (const [name, first] of [['a list and a text', { list: ['Faster reviews', 'Fewer handoffs'] }], ['two texts', { text: 'Ship the pilot in March.' }]]) {
   for (const direction of ['ltr', 'rtl']) {
     test(`${name} beside a picture track stack in the middle of their column (${direction})`, () => {
       const result = composeSlide({ title: 'Picture and stack', blocks: [{ image: svg(1000, 1000), alt: 'A square.' }, first, { text: paragraph }] }, { direction });

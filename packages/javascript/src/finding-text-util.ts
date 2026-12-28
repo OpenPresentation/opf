@@ -76,7 +76,7 @@ export function cap(text: string): string {
   return text.startsWith("`") ? text : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** What a field is called in a sentence: its name, or "slide 3" / "items entry 2" for a list entry. */
+/** What a field is called in a sentence: its name, or "slide 3" / "list entry 2" for a list entry. */
 export function fieldLabel(segments: readonly string[]): string {
   if (!segments.length) return "the deck";
   const last = segments[segments.length - 1] as string;
@@ -89,7 +89,7 @@ export function fieldLabel(segments: readonly string[]): string {
 
 /**
  * Where an object is, in plain words, for "appears twice ...": "at the top level", "in slide 1", "in `design`", "in `design` of slide 2". A list index is
- * never shown as a name (`0` is not a place): it becomes "slide 1" or "`items` entry 1".
+ * never shown as a name (`0` is not a place): it becomes "slide 1" or "`list` entry 1".
  */
 export function placeWords(segments: readonly string[]): string {
   if (!segments.length) return "at the top level";

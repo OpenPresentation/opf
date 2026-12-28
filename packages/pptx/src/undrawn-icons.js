@@ -16,7 +16,7 @@ const MAX_ICON_LENGTH = 1024;
 const FIELDS = ['icon', 'metric', 'items'];
 const validIcon = value => (typeof value === 'string' && value !== '' || object(value)) && JSON.stringify(value).length <= MAX_ICON_LENGTH;
 
-/** The record of one slide (as composed): the icons for which `undrawn(path)` is true, `path` relative to the slide ('blocks.0.items.1.icon'). */
+/** The record of one slide (as composed): the icons for which `undrawn(path)` is true, `path` relative to the slide ('blocks.0.list.1.icon'). */
 export function undrawnIconRecord(slide, undrawn) {
   if (!object(slide)) return undefined;
   const rows = [];
@@ -25,9 +25,9 @@ export function undrawnIconRecord(slide, undrawn) {
     const missing = (icon, field) => icon !== undefined && validIcon(icon) && undrawn(at(field));
     if (missing(node.icon, 'icon')) rows.push([path, 'icon', [], [node.icon]]);
     if (object(node.metric) && missing(node.metric.icon, 'metric.icon')) rows.push([path, 'metric', [], [node.metric.icon]]);
-    if (Array.isArray(node.items) && node.items.length <= MAX_ENTRIES) {
-      const icons = node.items.map((entry, index) => object(entry) && missing(entry.icon, `items.${index}.icon`) ? entry.icon : null);
-      if (icons.some(icon => icon !== null)) rows.push([path, 'items', node.items.map(entry => fingerprint(entryText('items', entry))), icons]);
+    if (Array.isArray(node.list) && node.list.length <= MAX_ENTRIES) {
+      const icons = node.list.map((entry, index) => object(entry) && missing(entry.icon, `list.${index}.icon`) ? entry.icon : null);
+      if (icons.some(icon => icon !== null)) rows.push([path, 'items', node.list.map(entry => fingerprint(entryText('items', entry))), icons]);
     }
     if (Array.isArray(node.blocks)) node.blocks.forEach((block, index) => { if (object(block)) walk(block, at(`blocks.${index}`)); });
   };
@@ -64,12 +64,12 @@ export function restoreUndrawnIcons(slide, record, {changed}) {
     const node = payloadAt(slide, path);
     if (!object(node)) continue;
     if (field === 'items') {
-      if (!Array.isArray(node.items)) continue;
-      alignEntries(prints, node.items.map(entry => fingerprint(entryText('items', entry)))).forEach((from, index) => {
-        const icon = from < 0 ? null : icons[from], entry = node.items[index];
+      if (!Array.isArray(node.list)) continue;
+      alignEntries(prints, node.list.map(entry => fingerprint(entryText('items', entry)))).forEach((from, index) => {
+        const icon = from < 0 ? null : icons[from], entry = node.list[index];
         if (icon === null) return;
         // Another record of the slide may already have returned the entry with its icon.
-        if (!object(entry) || entry.icon === undefined) node.items[index] = object(entry) ? {...entry, icon} : {text: entry, icon};
+        if (!object(entry) || entry.icon === undefined) node.list[index] = object(entry) ? {...entry, icon} : {text: entry, icon};
         restored += 1;
       });
       continue;

@@ -7,7 +7,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {digest,installedIdentity} from './identity.mjs';
 import {bindNativeCaseEvidence,exportedTextShapes} from './compare-text.mjs';
 export const LIST_EDIT_CASE='list-description-native-edit';
-export const LIST_EDIT_ACTION=Object.freeze({op:'set-text-style',slideIndex:1,shapeName:'OPF list slides.0.items line 1',fontSize:36,color:'FF0000'});
+export const LIST_EDIT_ACTION=Object.freeze({op:'set-text-style',slideIndex:1,shapeName:'OPF list slides.0.list line 1',fontSize:36,color:'FF0000'});
 const array=value=>value===undefined?[]:Array.isArray(value)?value:[value];
 export function nativeListDescription(bytes,{unzipSync,XMLParser,XMLValidator}){
   const parts=unzipSync(bytes);assert.ok(parts['ppt/slides/slide1.xml']);
@@ -27,9 +27,9 @@ export function nativeListDescription(bytes,{unzipSync,XMLParser,XMLValidator}){
 }
 export function compareListEditSemantics({source,original,edited,report,actions,expectedText,nativeStyle}){
   assert.deepEqual(actions,[LIST_EDIT_ACTION],'Exact maintained action required');
-  assert.equal(source.slides.length,1);assert.deepEqual(source.slides[0].items,[{text:'With a description',description:'about it'},'Unchanged second entry'],'Exact maintained source required');
+  assert.equal(source.slides.length,1);assert.deepEqual(source.slides[0].list,[{text:'With a description',description:'about it'},'Unchanged second entry'],'Exact maintained source required');
   assert.deepEqual(original,source,'Original unchanged archive must exactly round trip');
-  const expected=structuredClone(source);expected.slides[0].items=[{text:'With a description',description:[{text:'about it',fontSize:36,color:'#FF0000'}]},'Unchanged second entry'];
+  const expected=structuredClone(source);expected.slides[0].list=[{text:'With a description',description:[{text:'about it',fontSize:36,color:'#FF0000'}]},'Unchanged second entry'];
   assert.deepEqual(edited,expected,'Saved/reopened native archive must preserve description identity and only edited styles');
   assert.equal(report.schemaVersion,1);assert.equal(report.cleanupConfirmed,true);assert.equal(report.officeOperationsStopped,false);assert.equal(report.error,null);assert.equal(report.lastStage,'worker.complete');assert.equal(report.lastStatus,'success');
   assert.deepEqual(report.actionPlan.actions,actions);assert.deepEqual(report.actionPlan.completed,[{index:1,op:'set-text-style',status:'success'}]);
@@ -44,7 +44,7 @@ export function compareListEditSemantics({source,original,edited,report,actions,
     for(const expectedShape of expectedText[0].shapes){const matches=shapes.filter(shape=>shape.name===expectedShape.name);assert.equal(matches.length,1);assert.equal(matches[0].text,expectedShape.text,`${phase}: native words changed`);}
   }
   assert.equal(nativeStyle.text,'about it');assert.equal(nativeStyle.fontSize,36);assert.equal(nativeStyle.color,'#FF0000');
-  return {passed:true,case:LIST_EDIT_CASE,sourceRoundTripEqual:true,editedItems:edited.slides[0].items,nativeStyle,nativeAcceptance:false,registryAcceptance:false,visualFitAcceptance:false,scope:'Exact source and saved/reopened import semantics, sealed runtime/actions/input/report identities, immediate COM style receipt and independent native XML. Reopened archive hash equals saved archive; XML proves serialized run semantics, not glyph selection.36pt exceeds original description box height; no visual fit, raster, baseline or overall native acceptance.'};
+  return {passed:true,case:LIST_EDIT_CASE,sourceRoundTripEqual:true,editedItems:edited.slides[0].list,nativeStyle,nativeAcceptance:false,registryAcceptance:false,visualFitAcceptance:false,scope:'Exact source and saved/reopened import semantics, sealed runtime/actions/input/report identities, immediate COM style receipt and independent native XML. Reopened archive hash equals saved archive; XML proves serialized run semantics, not glyph selection.36pt exceeds original description box height; no visual fit, raster, baseline or overall native acceptance.'};
 }
 async function regular(file){assert.equal(await realpath(file),path.resolve(file),'Aliased evidence');assert.ok((await lstat(file)).isFile());return readFile(file);}
 export async function compareListEdit({suiteDirectory,output,consumer}){

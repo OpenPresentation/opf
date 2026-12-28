@@ -111,10 +111,10 @@ assert.match(shape('OPF shape slides.0.shapes.0'), /lIns="228600"/, 'the left in
 }
 // A list keeps its bullets at the start edge under a centered design and an end-aligned group; the text beside it follows the group.
 {
-  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Align', language: 'en-US', design: {align: 'center'}, slides: [{title: 'Plan', blocks: [{align: 'end', blocks: [{items: ['Scope', 'Budget']}, {text: 'Grouped'}]}]}]};
+  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Align', language: 'en-US', design: {align: 'center'}, slides: [{title: 'Plan', blocks: [{align: 'end', blocks: [{list: ['Scope', 'Budget']}, {text: 'Grouped'}]}]}]};
   const listXml = dec.decode(unzipSync(await toPptx(deck))['ppt/slides/slide1.xml']);
   const parts = [...listXml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(match => match[0]);
-  const lists = parts.filter(part => part.includes('name="OPF list slides.0.blocks.0.blocks.0.items'));
+  const lists = parts.filter(part => part.includes('name="OPF list slides.0.blocks.0.blocks.0.list'));
   assert.equal(lists.length, 2);
   assert.deepEqual(lists.flatMap(paragraphs), ['l', 'l']);
   assert.deepEqual(paragraphs(parts.find(part => part.includes('name="OPF text slides.0.blocks.0.blocks.1.text'))), ['r']);

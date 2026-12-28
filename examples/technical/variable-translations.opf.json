@@ -127,7 +127,7 @@
     {
       "id": "agenda-de",
       "title": "Programm",
-      "items": [
+      "list": [
         "var:agenda"
       ],
       "image": "var:badge"
@@ -149,7 +149,7 @@
       "id": "agenda-fr",
       "language": "fr",
       "title": "Programme",
-      "items": [
+      "list": [
         "var:agenda"
       ],
       "image": "var:badge"

@@ -187,7 +187,7 @@ export function addCaption(slide, item, mediaName, context, helpers, error) {
 
 /**
  * RR-105: the markers of `source` (the slide) whose run is empty (`{"text": "", "cite": "a"}`), as `{path, at}`: the run array's path
- * (`text`, `items.0.text`, `title`) and the marker's place among the markers of that array. Natively the marker run follows the text
+ * (`text`, `list.0.text`, `title`) and the marker's place among the markers of that array. Natively the marker run follows the text
  * before it, so import needs this to give the empty run back instead of marking the run before it.
  */
 export function detachedMarkers(source) {

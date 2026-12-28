@@ -28,9 +28,9 @@ const embedded = {custom: {layouts: {'hero-title': layoutRecord}}};
 const source = {
   $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Provenance deck',
   organization: [{id: 'acme', name: 'Acme', role: 'primary', logo: 'asset:acme-logo'}, {id: 'beta', name: 'Beta', role: 'partner'}],
-  speaker: {id: 'alice', name: 'Alice Chen', title: 'VP', organization: 'acme'},
+  speaker: {id: 'alice', name: 'Alice Chen', role: 'VP', organization: 'acme'},
   audience: ['executives', {id: 'board', name: 'Board of directors'}], purpose: 'decide', language: 'ja', tone: 'formal',
-  narrative: 'problem-solution', takeaway: ['Ship it'], duration: 20, tags: ['gallery:test'],
+  narrative: 'problem-solution', takeaway: ['Ship it'], duration: 20, keywords: ['gallery:test'],
   variables: {risk: '#C0392B'},
   assets: {'acme-logo': {src: logo, alt: 'Acme logo'}, unrelated: 'https://example.com/unused.png'},
   design: {theme: 'studio', colorScheme: 'boost', fontScheme: 'arial', dimensions: {preset: '16:9'}, background: {type: 'solid', color: '#FAFAFA'},
@@ -72,7 +72,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   assert.match(documentXml, /<p:tag name="OPF_DOCUMENT_V1" val="[0-9A-F]+"\/>/);
   const document = tagValue(documentXml);
   assert.deepEqual(document.design, source.design);
-  assert.deepEqual(Object.keys(document.metadata).sort(), ['audience', 'duration', 'language', 'narrative', 'organization', 'purpose', 'speaker', 'tags', 'takeaway', 'tone', 'variables']);
+  assert.deepEqual(Object.keys(document.metadata).sort(), ['audience', 'duration', 'keywords', 'language', 'narrative', 'organization', 'purpose', 'speaker', 'takeaway', 'tone', 'variables']);
   assert.deepEqual(Object.keys(document.assets), ['acme-logo', 'unrelated'], 'The whole asset registry is stored (spec-gap P1).');
   assert.deepEqual(document.catalogs, embedded, 'Only referenced embedded records are stored, in their group.');
   assert.equal(document.native.size.cx, '12192000');
@@ -92,7 +92,7 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   const {deck, provenance} = await read(exported);
   assert.deepEqual(provenance, []);
   assert.deepEqual(deck.design, source.design);
-  for (const key of ['organization', 'speaker', 'audience', 'purpose', 'language', 'tone', 'narrative', 'takeaway', 'duration', 'tags', 'variables']) assert.deepEqual(deck[key], source[key], key);
+  for (const key of ['organization', 'speaker', 'audience', 'purpose', 'language', 'tone', 'narrative', 'takeaway', 'duration', 'keywords', 'variables']) assert.deepEqual(deck[key], source[key], key);
   assert.deepEqual(deck.assets, source.assets, 'Unreferenced assets return as authored.');
   assert.deepEqual(deck.catalogs, source.catalogs, 'Native layout tags retain all reachable custom layouts');
   assert.deepEqual(deck.slides.map(slide => [slide.id, slide.beat, slide.layout]), [['intro', 'problem', 'hero-title'], ['body', undefined, 'cover'], [undefined, undefined, 'cover']]);
@@ -363,11 +363,11 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
   // Many referenced assets would exceed the import limit: they are shed with a warning, never silently.
   const many = Object.fromEntries(Array.from({length: 48}, (_, index) => [`a${index}`, `https://example.com/${'z'.repeat(200 * 1024)}/${index}.png`]));
   const shedIssues = [];
-  const shed = await toPptx({name: 'Many', tags: Object.keys(many).map(id => `asset:${id}`), assets: many, slides: [{title: 'One'}]}, {onDiagnostic: issue => shedIssues.push(issue)});
+  const shed = await toPptx({name: 'Many', keywords: Object.keys(many).map(id => `asset:${id}`), assets: many, slides: [{title: 'One'}]}, {onDiagnostic: issue => shedIssues.push(issue)});
   assert.deepEqual(shedIssues.filter(issue => issue.code === 'document-provenance-omitted').map(issue => issue.path), ['assets']);
-  assert.equal(tagValue(dec.decode(unzipSync(shed)['ppt/tags/opfDocument.xml'])).metadata.tags.length, 48);
+  assert.equal(tagValue(dec.decode(unzipSync(shed)['ppt/tags/opfDocument.xml'])).metadata.keywords.length, 48);
   const shedImport = await read(shed);
-  assert.deepEqual(shedImport.deck.tags, [], 'Every tag referred to an unavailable asset and was pruned.');
+  assert.deepEqual(shedImport.deck.keywords, [], 'Every keyword referred to an unavailable asset and was pruned.');
 }
 
 // Provenance modes: false writes nothing; 'references-only' keeps catalog references and no personal metadata.

@@ -22,8 +22,8 @@ test('prose and lists on a slide request their role sizes; the subtitle follows 
   const text = composeSlide({ title: 'Prose', subtitle: 'A subtitle', blocks: [{ text: 'Test with two teams for six weeks.' }, { text: 'Keep the scope narrow.' }] }, { layout: layouts.text, fill: false });
   assert.deepEqual(text.items.filter((item) => item.field === 'text').map((item) => item.text.fontSize), [28, 28]);
   assert.equal(text.items.find((item) => item.field === 'subtitle').text.fontSize, 28);
-  const list = composeSlide({ title: 'List', items: ['Close the audit gaps', 'Pilot with two teams', 'Report every week'] }, { layout: layouts.list, fill: false });
-  assert.equal(list.items.find((item) => item.field === 'items').text.fontSize, 32);
+  const list = composeSlide({ title: 'List', list: ['Close the audit gaps', 'Pilot with two teams', 'Report every week'] }, { layout: layouts.list, fill: false });
+  assert.equal(list.items.find((item) => item.field === 'list').text.fontSize, 32);
   const table = composeSlide({ title: 'Table', table: { columns: ['Plan', 'Seats'], rows: [['A', '10'], ['B', '20']] } }, { layout: layouts.table });
   const tableItem = table.items.find((item) => item.field === 'table');
   assert.ok(tableItem && !(tableItem.text?.fontSize > 25), 'the table keeps its own data size');

@@ -1,1 +1,1 @@
-{"slides":[{"title":"List","items":["One",{"text":"Two","level":1}],"numbering":["none","none"]}]}
+{"slides":[{"title":"List","list":["One",{"text":"Two","level":1}],"numbering":["none","none"]}]}

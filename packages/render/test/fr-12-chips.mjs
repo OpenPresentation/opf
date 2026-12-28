@@ -12,14 +12,14 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}}}, items: [
+    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}}}, list: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
       {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: 'lucide:sprout'},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.'},
     ]},
-    {title: 'Why it works', blocks: [{icon: {chip: 'none'}, items: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
-    {title: 'Before spring', design: {list: {bullet: {character: '▪', color: 'accent2', size: 1.5}}}, items: ['Replace the blades', 'Label the shelves']},
-    {title: 'How a loan works', items: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}},
+    {title: 'Why it works', blocks: [{icon: {chip: 'none'}, list: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
+    {title: 'Before spring', design: {list: {bullet: {character: '▪', color: 'accent2', size: 1.5}}}, list: ['Replace the blades', 'Label the shelves']},
+    {title: 'How a loan works', list: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}},
     {title: 'Open every Saturday', shapes: [{shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', x: .8, y: .1, width: .1, height: .178}]},
   ],
 };
@@ -43,13 +43,13 @@ for (const icon of composed(1).icons) {
   assert.doesNotMatch(group, /<circle|<rect/, 'no chip under the glyph');
   checks += 2;
 }
-const bullets = composed(2).items.find(item => item.field === 'items').text.listEntries;
+const bullets = composed(2).items.find(item => item.field === 'list').text.listEntries;
 assert.equal(bullets[0].marker.text, '▪');
 const drawnBullets = [...svgs[2].matchAll(/<text\b([^>]*)>▪<\/text>/g)].map(([, attributes]) => attributes);
 assert.equal(drawnBullets.length, 2);
 assert.ok(drawnBullets.every(attributes => attributes.toLowerCase().includes(`fill="${bullets[0].marker.paint.hex.toLowerCase()}"`)), 'the bullet in its color');
 checks += 3;
-const numbers = composed(3).items.find(item => item.field === 'items').text.listEntries;
+const numbers = composed(3).items.find(item => item.field === 'list').text.listEntries;
 for (const entry of numbers) {
   assert.ok(entry.numberChip, 'each number has its chip');
   assert.ok(svgs[3].includes(`d="${entry.numberChip.path}"`), 'the number chip is drawn');

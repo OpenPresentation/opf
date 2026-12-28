@@ -147,7 +147,7 @@
       "title": "Where the gains come from",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Faster answers",
               "description": "Requests answered in days, not weeks.",
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Lower cost",
               "description": "Less rework and fewer repeat visits.",
@@ -165,7 +165,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "More trust",
               "description": "People see what happens to their request.",
@@ -181,44 +181,44 @@
       "title": "How a request moves now",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Log",
               "description": "Every request enters one queue.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sort",
               "description": "Urgent items surface first.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Answer",
               "description": "An owner replies in two days.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Close",
               "description": "The requester confirms.",
               "start": 4
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -262,7 +262,7 @@
             "conversational",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "internal",
             "operations",
             "team"
@@ -289,7 +289,7 @@
             "conversational",
             "technical"
           ],
-          "tags": [
+          "keywords": [
             "learning",
             "training",
             "enablement"
@@ -324,7 +324,7 @@
             "conference-talk",
             "marketing-strategy"
           ],
-          "tags": [
+          "keywords": [
             "industry",
             "category",
             "analyst"
@@ -375,7 +375,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "editorial",
             "serif",
             "warm",
@@ -387,7 +387,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -425,7 +425,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -463,7 +463,7 @@
         "numbers": {
           "name": "Numbers",
           "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -497,7 +497,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -544,7 +544,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -573,7 +573,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -610,7 +610,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -640,7 +640,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -701,7 +701,7 @@
           "highlight": "primary",
           "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
           "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
+          "keywords": [
             "editorial",
             "warm",
             "classic",
@@ -721,7 +721,7 @@
           "type": "serif",
           "summary": "A calligraphic serif heading over a friendly geometric sans body.",
           "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
+          "keywords": [
             "latin",
             "serif-heading",
             "sans-body",

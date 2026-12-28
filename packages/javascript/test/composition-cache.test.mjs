@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
-const slide = () => ({ title: 'Revenue grew in every region', blocks: [{ items: ['North 12 %', 'South 9 %', 'West 4 %'] }, { text: 'Growth came from renewals, not from new customers.' }] });
+const slide = () => ({ title: 'Revenue grew in every region', blocks: [{ list: ['North 12 %', 'South 9 %', 'West 4 %'] }, { text: 'Growth came from renewals, not from new customers.' }] });
 /** A host measurement whose widths follow `em`, counting what it is asked. */
 const host = (em = .5) => {
 	const state = { em, asked: 0, texts: [], measurement: { measure: (text, size) => { state.asked++; state.texts.push(text); return [...text].length * size * state.em; } } };
@@ -27,7 +27,7 @@ describe('a slide composed again', () => {
 		const state = host();
 		compose(slide(), state);
 		const input = slide(), result = compose(input, state);
-		assert.equal(result.items.find((item) => item.field === 'items').value, input.blocks[0].items);
+		assert.equal(result.items.find((item) => item.field === 'list').value, input.blocks[0].list);
 	});
 
 	test('asks the host each question once', () => {
@@ -47,7 +47,7 @@ describe('a slide that is not the same is composed afresh', () => {
 	test('when the slide object is changed in place', () => {
 		const state = host(), input = slide();
 		const before = compose(input, state);
-		input.blocks[0].items.push('East 21 %');
+		input.blocks[0].list.push('East 21 %');
 		const after = compose(input, state);
 		assert.notDeepEqual(after, before);
 		assert.deepEqual(after, afresh(structuredClone(input), state));

@@ -14,17 +14,17 @@ const labeled = [
   { text: 'The 2027 plan', description: 'Three bets and their budgets' },
   { text: 'Decisions', description: 'What we need from the board today' },
 ];
-const list = (result) => result.items.find((item) => item.field === 'items');
+const list = (result) => result.items.find((item) => item.field === 'list');
 const field = (result, name) => result.items.find((item) => item.field === name);
 
 for (const direction of ['ltr', 'rtl']) {
   test(`wave 5 (${direction}): a list in a numbered region keeps LH-07's badges and takes no LH-08 rows`, () => {
     // LH-134 (wave 6): an agenda whose every entry has a description draws numbered ruled rows instead; one without keeps the badges.
     const bare = labeled.map((entry) => entry.text);
-    const fit = list(composeSlide({ title: 'Today’s agenda', blocks: [{ items: bare }] }, { layout: agenda, direction })).text;
+    const fit = list(composeSlide({ title: 'Today’s agenda', blocks: [{ list: bare }] }, { layout: agenda, direction })).text;
     assert.ok(fit.listEntries.every((entry) => entry.badge && !entry.badge.numeral), 'every entry beside its badge');
     assert.equal(fit.rules, undefined, 'no hairlines');
-    const slide = { title: 'Today’s agenda', blocks: [{ items: labeled }] };
+    const slide = { title: 'Today’s agenda', blocks: [{ list: labeled }] };
     const rows = list(composeSlide(slide, { layout: agenda, direction })).text;
     assert.ok(rows.listEntries.every((entry) => entry.badge?.numeral), 'LH-134: numbered rows');
     assert.equal(rows.rules?.length, labeled.length - 1);
@@ -47,7 +47,7 @@ for (const direction of ['ltr', 'rtl']) {
 
 test('wave 5: the automatic scrim covers the slide LH-07 keeps, over the grown text', () => {
   const picture = { background: { type: 'image', src: 'https://example.com/photo.jpg' } };
-  const slide = { title: 'Today’s agenda', design: picture, blocks: [{ items: labeled }] };
+  const slide = { title: 'Today’s agenda', design: picture, blocks: [{ list: labeled }] };
   const result = composeSlide(slide, { layout: agenda });
   const scrims = result.backgroundImage?.scrims ?? [];
   assert.ok(scrims.length > 0, 'a scrim');

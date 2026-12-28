@@ -46,7 +46,7 @@ function generator(seed) {
     },
     text: () => ({ text: random() < 0.2 ? runs() : Array.from({ length: int(1, 5) }, random() < 0.4 ? dated : line).join("\n") }),
     list: () => ({
-      items: Array.from({ length: int(1, 5) }, () => {
+      list: Array.from({ length: int(1, 5) }, () => {
         const level = pick([0, 0, 0, 1, 2]);
         return random() < 0.5 ? runs() : defined({ text: runs(), description: maybe(0.5, words), level: level || undefined });
       }),
@@ -152,12 +152,12 @@ describe("round trips that are lossless stay lossless", () => {
   test("list <-> table without nesting", () => {
     for (let index = 0; index < 200; index++) {
       const source = make.list();
-      source.items = source.items.map((item) => (item && typeof item === "object" && !Array.isArray(item) ? { ...item, level: undefined } : item)).map((item) => (item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).filter(([, value]) => value !== undefined)) : item));
+      source.list = source.list.map((item) => (item && typeof item === "object" && !Array.isArray(item) ? { ...item, level: undefined } : item)).map((item) => (item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).filter(([, value]) => value !== undefined)) : item));
       const { there, again } = round(source, "table", "list");
       assert.equal(there.lossless, true);
       assert.equal(again.lossless, true);
       const flat = (items) => items.map((item) => (item && typeof item === "object" && !Array.isArray(item) && Object.keys(item).length === 1 ? item.text : item));
-      assert.deepEqual(flat(again.payload.items), flat(source.items));
+      assert.deepEqual(flat(again.payload.list), flat(source.list));
     }
   });
 
@@ -226,9 +226,9 @@ describe("round trips that are lossless stay lossless", () => {
   test("text <-> list keeps indentation levels", () => {
     for (let index = 0; index < 200; index++) {
       const source = make.list();
-      const items = source.items.map((item) => (typeof item === "string" ? item : Array.isArray(item) ? { text: item } : item));
-      const plain = { items: items.filter((item) => !item.description).map((item) => (typeof item === "string" ? item : item.text)).map((text) => (typeof text === "string" && /^\s|\s$/.test(text) ? text.trim() : text)) };
-      if (!plain.items.length || plain.items.some((text) => Array.isArray(text))) continue;
+      const items = source.list.map((item) => (typeof item === "string" ? item : Array.isArray(item) ? { text: item } : item));
+      const plain = { list: items.filter((item) => !item.description).map((item) => (typeof item === "string" ? item : item.text)).map((text) => (typeof text === "string" && /^\s|\s$/.test(text) ? text.trim() : text)) };
+      if (!plain.list.length || plain.list.some((text) => Array.isArray(text))) continue;
       const { there, again } = round(plain, "text", "list");
       assert.equal(there.lossless, true);
       assert.deepEqual(again.payload, plain);
@@ -240,7 +240,7 @@ describe("round trips that are lossless stay lossless", () => {
     for (let index = 0; index < 300; index++) {
       const levels = [];
       for (let position = 0; position < 2 + Math.floor(random() * 6); position++) levels.push(position === 0 ? 0 : Math.floor(random() * (levels[position - 1] + 2)));
-      const source = { items: levels.map((level, position) => (level ? { text: `item ${position}`, level } : `item ${position}`)) };
+      const source = { list: levels.map((level, position) => (level ? { text: `item ${position}`, level } : `item ${position}`)) };
       const target = [Math.floor(random() * levels.length)];
       const down = demoteListItems(source, target);
       if (down.changed) {
@@ -258,10 +258,10 @@ describe("round trips that are lossless stay lossless", () => {
 
   test("list forms convert back and forth", () => {
     for (let index = 0; index < 100; index++) {
-      const source = { items: make.list().items.map((item) => (item && typeof item === "object" && !Array.isArray(item) ? { text: item.text, level: item.level } : item)).map((item) => (item && typeof item === "object" && !Array.isArray(item) && item.level === undefined ? item.text : item)) };
+      const source = { list: make.list().list.map((item) => (item && typeof item === "object" && !Array.isArray(item) ? { text: item.text, level: item.level } : item)).map((item) => (item && typeof item === "object" && !Array.isArray(item) && item.level === undefined ? item.text : item)) };
       const to = convertListForm(source, "bullets");
       assert.equal(to.lossless, true);
-      assert.deepEqual(convertListForm(to.payload, "items").payload, source);
+      assert.deepEqual(convertListForm(to.payload, "list").payload, source);
     }
   });
 });

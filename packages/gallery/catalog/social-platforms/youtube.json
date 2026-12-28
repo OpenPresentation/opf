@@ -9,6 +9,6 @@
   "handlePrefix": "@",
   "handleExample": "@acme",
   "brandColor": "#FF0000",
-  "tags": ["video", "creator", "brand"]
+  "keywords": ["video", "creator", "brand"]
 }
 

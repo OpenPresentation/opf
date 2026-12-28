@@ -628,7 +628,7 @@ describe("core integration", () => {
     assert.deepEqual(back.payload.table, { columns: ["Q", { name: "R", format: "0%" }], rows: [["Q1", 0.5]] });
     assert.ok(back.loss.some((entry) => /data source/.test(entry)));
     const list = convertContent({ table: { dataset: "revenue", fields: ["Quarter"] } }, "list", { presentation: document });
-    assert.deepEqual(list.payload.items, ["Q1", "Q2", "Q3"]);
+    assert.deepEqual(list.payload.list, ["Q1", "Q2", "Q3"]);
     assert.throws(() => convertContent({ table: { dataset: "revenue" } }, "list"), /options\.presentation/);
     const formatted = convertContent({ table: { columns: [{ name: "Region" }, { name: "Revenue", format: "$#,##0" }], rows: [["EMEA", 8]] } }, "list");
     assert.ok(formatted.loss.some((entry) => /number formats/.test(entry)));

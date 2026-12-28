@@ -20,7 +20,7 @@ assert.ok(!body.includes('a:buChar'), 'Actual local body does not repeat inherit
 assert.match(strFromU8(original[master]), /<p:bodyStyle>[\s\S]*?<a:buChar char="•"\/>/);
 const plain = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(plain).join('') : value?.text === undefined ? '' : plain(value.text);
 const entries = deck => deck.slides[16].blocks?.find(block => block.type === 'list');
-const currentText = deck => (deck.slides[16].blocks ?? []).map(block => plain(block.text ?? block.items)).join('\n');
+const currentText = deck => (deck.slides[16].blocks ?? []).map(block => plain(block.text ?? block.list)).join('\n');
 async function read(parts = original) {
   const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {arrangement: 'restyle', onDiagnostic: value => diagnostics.push(value)});
   return {deck, diagnostics};
@@ -31,8 +31,8 @@ const diagnostics = reported.filter(value => value.code !== 'generated-alt-dropp
 assert.deepEqual(reported.filter(value => value.code === 'generated-alt-dropped').map(value => value.path), ['slides.7.pictures.0', 'slides.8.pictures.0']);
 const historical = historicalKeynoteVocabulary(deck);
 assert.equal(createHash('sha256').update(await readFile(new URL(manifest.file, directory))).digest('hex'), manifest.sha256, 'Sealed native bytes stay unchanged');
-assert.deepEqual(entries(deck).items.map(plain), ['KN_ORIGINAL_FLAT_LIST', 'Bold flat item', 'Final flat item.']);
-assert.equal(entries(deck).items[1][0].bold, true);
+assert.deepEqual(entries(deck).list.map(plain), ['KN_ORIGINAL_FLAT_LIST', 'Bold flat item', 'Final flat item.']);
+assert.equal(entries(deck).list[1][0].bold, true);
 assert.equal(entries(deck).numbering, undefined, 'Character bullets never become numbered entries');
 // Exact reviewed post-style import; no typography fields are normalized away.
 // The companion inherited-style test asserts every current Body default and
@@ -75,25 +75,25 @@ await noList(changed(shape => shape.replace('<a:lstStyle/>', '<a:lstStyle><a:def
 await noList(changed(undefined, parts => placeholderStyle(parts, layout, '<a:lvl1pPr><a:buNone/></a:lvl1pPr>')));
 await noList(changed(undefined, parts => placeholderStyle(parts, master, '<a:lvl1pPr><a:buNone/></a:lvl1pPr>')));
 const localWins = await read(changed(shape => paragraph(shape, '<a:buChar char="○"/>'), parts => placeholderStyle(parts, layout, '<a:lvl1pPr><a:buNone/></a:lvl1pPr>')));
-assert.equal(entries(localWins.deck).items.length, 3, 'Current paragraph bullet overrides inherited cancellation');
+assert.equal(entries(localWins.deck).list.length, 3, 'Current paragraph bullet overrides inherited cancellation');
 const shapeWins = await read(changed(shape => shape.replace('<a:lstStyle/>', '<a:lstStyle><a:lvl1pPr><a:buChar char="○"/></a:lvl1pPr></a:lstStyle>'), parts => placeholderStyle(parts, layout, '<a:lvl1pPr><a:buNone/></a:lvl1pPr>')));
-assert.equal(entries(shapeWins.deck).items.length, 3, 'Shape level overrides layout');
+assert.equal(entries(shapeWins.deck).list.length, 3, 'Shape level overrides layout');
 
 const modified = await read(changed(shape => shape.replace('KN_ORIGINAL_FLAT_LIST', 'CURRENT_FLAT_ITEM').replace('Final flat item.', 'CURRENT_LAST_ITEM')));
-assert.deepEqual(entries(modified.deck).items.map(plain), ['CURRENT_FLAT_ITEM', 'Bold flat item', 'CURRENT_LAST_ITEM']);
+assert.deepEqual(entries(modified.deck).list.map(plain), ['CURRENT_FLAT_ITEM', 'Bold flat item', 'CURRENT_LAST_ITEM']);
 assert.ok(!currentText(modified.deck).includes('KN_ORIGINAL_FLAT_LIST'));
 const appended = await read(changed(shape => shape.replace('</p:txBody>', '<a:p><a:pPr/><a:r><a:t>CURRENT_ADDED_ITEM</a:t></a:r></a:p></p:txBody>')));
-assert.equal(entries(appended.deck).items.length, 4); assert.equal(plain(entries(appended.deck).items[3]), 'CURRENT_ADDED_ITEM');
+assert.equal(entries(appended.deck).list.length, 4); assert.equal(plain(entries(appended.deck).list[3]), 'CURRENT_ADDED_ITEM');
 const removed = await read(changed(shape => shape.replace(/<a:p>[\s\S]*?<\/a:p>/, '')));
-assert.deepEqual(entries(removed.deck).items.map(plain), ['Bold flat item', 'Final flat item.']);
+assert.deepEqual(entries(removed.deck).list.map(plain), ['Bold flat item', 'Final flat item.']);
 const cleared = await read(changed(shape => shape.replace(/<a:p>[\s\S]*?<\/a:p>/g, '<a:p><a:pPr/></a:p>')));
 assert.equal(entries(cleared.deck), undefined); assert.ok(!currentText(cleared.deck).includes('KN_ORIGINAL_FLAT_LIST'));
 const deleted = await read(changed(() => ''));
 assert.equal(entries(deleted.deck), undefined); assert.ok(!currentText(deleted.deck).includes('Bold flat item'));
 const mixed = await read(changed(shape => paragraph(shape, '<a:buNone/>', 1)));
-assert.equal(entries(mixed.deck).items.length, 3); assert.deepEqual(entries(mixed.deck).items.map(item => item.bullet), [undefined, 'none', undefined]);
+assert.equal(entries(mixed.deck).list.length, 3); assert.deepEqual(entries(mixed.deck).list.map(item => item.bullet), [undefined, 'none', undefined]);
 const level = await read(changed(shape => shape.replaceAll('<a:pPr marL=', '<a:pPr lvl="1" marL=')));
-assert.ok(entries(level.deck).items.every(item => item.level === 1), 'Current outline level controls inherited membership');
+assert.ok(entries(level.deck).list.every(item => item.level === 1), 'Current outline level controls inherited membership');
 const numbered = await read(changed(undefined, parts => placeholderStyle(parts, layout, '<a:lvl1pPr><a:buAutoNum type="romanUcPeriod" startAt="3"/></a:lvl1pPr>')));
 assert.deepEqual(entries(numbered.deck).numbering, {style: 'roman-upper', start: 3}, 'Inherited auto-numbering retains its exact scheme and start');
 
@@ -103,7 +103,7 @@ await noList(changed(undefined, parts => {const path = 'ppt/slides/_rels/slide17
 await noList(changed(undefined, parts => {const path = 'ppt/slideLayouts/_rels/slideLayout33.xml.rels'; parts[path] = strToU8(strFromU8(parts[path]).replace(/<Relationship\b[^>]*Type="[^"]*\/slideMaster"[^>]*\/>/, ''));}));
 await noList(changed(undefined, parts => {delete parts[master];}));
 // PowerPoint finds the master's body by its type, whatever its index.
-assert.equal(entries((await read(changed(undefined, parts => {parts[master] = strToU8(strFromU8(parts[master]).replace('<p:ph type="body" idx="1"/>', '<p:ph type="body" idx="999"/>'));}))).deck).items.length, 3);
+assert.equal(entries((await read(changed(undefined, parts => {parts[master] = strToU8(strFromU8(parts[master]).replace('<p:ph type="body" idx="1"/>', '<p:ph type="body" idx="999"/>'));}))).deck).list.length, 3);
 await noList(changed(undefined, parts => {
   const path = 'ppt/slides/_rels/slide17.xml.rels', value = strFromU8(parts[path]);
   const relation = value.match(/<Relationship\b[^>]*Type="[^"]*\/slideLayout"[^>]*\/>/)[0];

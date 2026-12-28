@@ -53,7 +53,7 @@ async function lowLevel(bytes) {
 
 // ---- Structure: real text, embedded subsets, no page-sized image ---------------------------------------------------
 {
-  const deck = { $schema: SCHEMA, name: "Structure", language: "en-GB", slides: [{ title: "Quarterly review", text: "Revenue grew 12% year on year.", items: ["First point", "Second point"] }] };
+  const deck = { $schema: SCHEMA, name: "Structure", language: "en-GB", slides: [{ title: "Quarterly review", text: "Revenue grew 12% year on year.", list: ["First point", "Second point"] }] };
   const { svgs, pdfOptions } = await renderDeck(deck);
   const diagnostics = [];
   const pdf = await toPdf(svgs, { ...pdfOptions, onDiagnostic: (d) => diagnostics.push(d) });
@@ -104,18 +104,18 @@ const roundTrips = [
     deck: { $schema: SCHEMA, name: "Latin", design: { fontScheme: APTOS_FONT_SCHEME }, slides: [{
       title: "Résumé: naïve façade ﬁnal ﬂow",
       text: "Café déjà vu, with é and ö combining marks, ligatures ﬁ ﬂ ﬃ, “smart quotes”, an en–dash and 100% — done.",
-      items: ["Zoë’s 3 × 4 ≈ 12", "Ångström & Œuvre"],
+      list: ["Zoë’s 3 × 4 ≈ 12", "Ångström & Œuvre"],
     }] },
     expect: ["Résumé: naïve façade final flow", "Café déjà vu, with é and ö combining marks, ligatures fi fl ffi, “smart quotes”, an en–dash and 100% — done.", "Zoë’s 3 × 4 ≈ 12", "Ångström & Œuvre"],
   },
   {
     name: "japanese",
-    deck: { $schema: SCHEMA, name: "Japanese", language: "ja", slides: [{ title: "四半期レビュー", text: "日本語のテキストと漢字、カタカナ。", items: ["売上は12%増加", "計画を確認する"] }] },
+    deck: { $schema: SCHEMA, name: "Japanese", language: "ja", slides: [{ title: "四半期レビュー", text: "日本語のテキストと漢字、カタカナ。", list: ["売上は12%増加", "計画を確認する"] }] },
     expect: ["四半期レビュー", "日本語のテキストと漢字、カタカナ。", "売上は12%増加", "計画を確認する"],
   },
   {
     name: "chinese-and-korean",
-    deck: { $schema: SCHEMA, name: "CJK", language: "zh-Hans", slides: [{ title: "季度回顾", text: "收入同比增长百分之十二，成本保持稳定。", items: ["분기별 검토", "Ship 日本語 text"] }] },
+    deck: { $schema: SCHEMA, name: "CJK", language: "zh-Hans", slides: [{ title: "季度回顾", text: "收入同比增长百分之十二，成本保持稳定。", list: ["분기별 검토", "Ship 日本語 text"] }] },
     expect: ["季度回顾", "收入同比增长百分之十二，成本保持稳定。", "분기별 검토", "Ship 日本語 text"],
   },
 ];
@@ -193,7 +193,7 @@ for (const { name, deck, expect } of roundTrips) {
 
 // ---- Determinism --------------------------------------------------------------------------------------------------------
 {
-  const deck = { $schema: SCHEMA, name: "Determinism", slides: [{ title: "Same bytes", text: "Every run, every machine." }, { title: "Second slide", items: ["One", "Two"] }] };
+  const deck = { $schema: SCHEMA, name: "Determinism", slides: [{ title: "Same bytes", text: "Every run, every machine." }, { title: "Second slide", list: ["One", "Two"] }] };
   const { svgs, pdfOptions } = await renderDeck(deck);
   const first = await toPdf(svgs, pdfOptions);
   const second = await toPdf(svgs, pdfOptions);

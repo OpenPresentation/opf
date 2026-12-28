@@ -673,7 +673,7 @@ export interface ComposedItem {
   /** Complete timeline fields, markers and connector accepted by composition. */
   timelineLayout?: TimelineLayout;
   /**
-   * Picture bullet for `items`/`bullets` payloads when the effective `design.list.bullet` is `image`
+   * Picture bullet for `list`/`bullets` payloads when the effective `design.list.bullet` is `image`
    * and the deck's icon logo resolves. Every entry marker in `text.listEntries` carries the same value.
    */
   bulletImage?: ListBulletImage;
@@ -888,7 +888,7 @@ export interface ComposedArrangement {
  * LH-07: one numbered circle of a sequence (`ComposedSteps.badges`); `path` is the step's block (`row`) or list entry (`column`).
  * `list` names the list entry whose number the badge draws in place of its marker (its payload path, the entry's index and the
  * number), so an exporter can keep the list's numbering; absent when the badge numbers a block by its position or the list has no
- * `numbering` of its own (a list of a `steps` region is then counted in arabic).
+ * `numbering` of its own (a list of a `steps` region is then counted as numbers (1, 2, 3)).
  *
  * LH-134: a badge with a `numeral` is a numeral beside a ruled row (ListFitOptions.numerals), drawn without a circle: its label bold in the
  * body face at `fontSize`, in the accent (the tag's color: the text color where the primary reads under 4.5:1 on the slide), centered
@@ -1510,13 +1510,13 @@ export class OPFCompositionError extends Error {
   }
 }
 // SH-02: `shape` and `path` make a shape block (isShapeBlock); on an image block `shape` is the frame's mask, never a leaf of its own.
-const fields = ["text", "items", "bullets", "image", "video", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path"];
+const fields = ["text", "list", "bullets", "image", "video", "embed", "chart", "table", "code", "metric", "quote", "timeline", "diagram", "shape", "path"];
 const leafFields = (host: Record<string, any>) => fields.filter(field => host[field] !== undefined && field !== 'shape' && field !== 'path');
 const headings = new Set(["title", "subtitle", "tag"]);
 const rows = ["top", "middle", "bottom"];
 const columns = ["start", "center", "end"];
 const record = (value: unknown): Record<string, any> => value && typeof value === "object" && !Array.isArray(value) ? value : {};
-const kind = (field: string) => field === "items" ? "list" : field === "bullets" ? "text" : field;
+const kind = (field: string) => field === "list" ? "list" : field === "bullets" ? "text" : field;
 const round = (value: number) => Math.round(value * 1e6) / 1e6 || value;
 /** Default share of the slide width (left/right) or height (top/bottom) given to a placed image's band. */
 const PLACEMENT_BAND = 0.5;
@@ -5324,7 +5324,7 @@ export interface ListFitOptions extends RichTextOptions {
    * LH-134: with `rows` and `numbering`, each first-level entry's number is a numeral in the accent in a column at the row's start
    * (`ListEntryLayout.badge` with its `numeral` line box; the marker draws nothing, as a badge's): `display` sets it at LIST_NUMERAL_SCALE
    * times the list size (STEP_BADGE times when an entry has no description), the top of its digits on the label's capitals (a few
-   * takeaways), `row` at the list size on the label's baseline, in two digits for an arabic number under 10 (an agenda's numbered rows).
+   * takeaways), `row` at the list size on the label's baseline, in two digits for a number under 10 (an agenda's numbered rows).
    * LIST_NUMERAL_GAP em separate the column from the text.
    */
   numerals?:'display'|'row';
@@ -5391,10 +5391,10 @@ export const LIST_MARKERS:readonly string[]=['•','–'];
 export const NUMBER_CHIP=1.5, NUMBER_CHIP_PAD=.5;
 
 /** Reference-pixel starting size; explicit rich runs retain their authored sizes. */
-function contentNominalSize(field:string):number { return field==='items'||field==='bullets'?LIST_NOMINAL_SIZE:field==='table'?TABLE_NOMINAL_SIZE:PROSE_NOMINAL_SIZE; }
+function contentNominalSize(field:string):number { return field==='list'||field==='bullets'?LIST_NOMINAL_SIZE:field==='table'?TABLE_NOMINAL_SIZE:PROSE_NOMINAL_SIZE; }
 
 /** Shared hanging indents, mixed-run fitting and description spacing for list payloads. */
-export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=contentNominalSize('items'),minFontSizePx=16,options:ListFitOptions={style:{fontFamily:'sans-serif',fontWeight:400}}):ListFit {
+export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=contentNominalSize('list'),minFontSizePx=16,options:ListFitOptions={style:{fontFamily:'sans-serif',fontWeight:400}}):ListFit {
   if(!Array.isArray(input)||![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0))throw new RangeError('List content, dimensions and font sizes must be valid.');
   const source=input.map((value,index)=>{
     const object=typeof value==='object'&&!Array.isArray(value)?value as {text:ListText;description?:ListText;level?:number;bullet?:'none'}:undefined;
@@ -5710,7 +5710,7 @@ export function pairEntry(entry: unknown): 'question' | 'term' | 'label' | undef
 
 function contentText(field: string, value: unknown): string | undefined {
   if (field === "text" || headings.has(field)) return flatten(value);
-  if (field === "items" || field === "bullets") return (Array.isArray(value) ? value : [value]).map(item => {
+  if (field === "list" || field === "bullets") return (Array.isArray(value) ? value : [value]).map(item => {
     const entry = record(item);
     return `• ${flatten(item)}${entry.description ? `\n${flatten(entry.description)}` : ""}`;
   }).join("\n");
@@ -6549,7 +6549,7 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
   // A template slide's body is its regions: blocks below the grid (a section's notes) are not a body that should grow.
   // LH-169: a row of figures is a list in columns that grows as its list would (figureRows draws it at the size the list has).
   const inBody = (item: ComposedItem) => !item.caption && (!result.regions || item.region !== undefined);
-  const prose = body.every(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text && (!item.listColumns || FIGURE_ROW_ITEMS.has(item)) && inBody(item));
+  const prose = body.every(item => (item.field === 'text' || item.field === 'list' || item.field === 'bullets') && item.text && (!item.listColumns || FIGURE_ROW_ITEMS.has(item)) && inBody(item));
   // LH-48 as its burndown row is written ("any body under half full"): two or more metrics drawn bare (no cards, no tiles), or a table and
   // the one text under or beside it, grow as a body of paragraphs and lists does.
   // A body of metrics is metrics alone: a note on LH-06's band beside them keeps its size and place, so they stay as they are.
@@ -6568,11 +6568,11 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
         || noteItem.field === 'metric'))
     && (asides.length === 1 || asides.every(item => !!item.frameBox) || asides.every(item => item.field === 'metric'));
   // C07: a code snippet and the one text or list beside it grow together (growBodyUnits), as a snippet alone does.
-  const codeAside = body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
+  const codeAside = body.length === 2 && body.some(item => item.field === 'code' && item.codeLayout) && body.some(item => (item.field === 'text' || item.field === 'list' || item.field === 'bullets') && item.text) && body.every(item => !item.emphasis && !item.frameBox && inBody(item));
   // #1412 (A8): on an automatic slide, a short text or list beside one bare metric, table or quote card grows with it. The note of a table is one line; a
   // longer one is LH-75's (tableNote).
   const pairPartner = !result.regions && body.length === 2 && body.every(item => !item.emphasis && (!item.frameBox || item.field === 'quote') && inBody(item)) ? body.find(item => (item.field === 'metric' && item.metricLayout && !item.metricTile) || item.field === 'table' || item.field === 'quote') : undefined;
-  const pairText = pairPartner && body.find(item => item !== pairPartner && (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text && !item.listColumns);
+  const pairText = pairPartner && body.find(item => item !== pairPartner && (item.field === 'text' || item.field === 'list' || item.field === 'bullets') && item.text && !item.listColumns);
   const pair = !!pairText && (pairPartner!.field === 'metric' || pairPartner!.field === 'quote' || pairText.field !== 'text' || ('richLines' in pairText.text! ? (pairText.text as RichTextFit).richLines.length : pairText.text!.lines.length) < TABLE_NOTE_LINES);
   if (body.length < 2 || !(prose || metrics || tableNote || codeAside || pair)) return undefined;
   const height = (fit: TextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
@@ -6633,10 +6633,10 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
 // nothing else (more would be drawn smaller under each other than in a grid).
 function entryBlocks(blocks: readonly unknown[]): boolean {
   return blocks.length > 1 && blocks.length <= 5 && blocks.every(block => {
-    const own = record(block), items = own.items ?? own.bullets;
+    const own = record(block), items = own.list ?? own.bullets;
     const entry = Array.isArray(items) && items.length === 1 ? items[0] : undefined;
     // An entry with a description, an icon or a status is a card or a step.
-    return entry !== undefined && (typeof entry !== 'object' || Array.isArray(entry) || Object.keys(record(entry)).every(key => key === 'id' || key === 'text')) && Object.keys(own).every(key => ['id', 'type', 'items', 'bullets'].includes(key));
+    return entry !== undefined && (typeof entry !== 'object' || Array.isArray(entry) || Object.keys(record(entry)).every(key => key === 'id' || key === 'text')) && Object.keys(own).every(key => ['id', 'type', 'list', 'bullets'].includes(key));
   });
 }
 
@@ -6740,7 +6740,7 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
     const shapeOf = (composed: SlideComposition) => { const body = composed.items.filter(item => !headings.has(item.field) && !item.eyebrow); return `${new Set(body.map(item => Math.round(item.box.x / 4))).size}:${new Set(body.filter(item => !PLACED_CELLS.has(item) && !CENTERED_CELLS.has(item) && !SPREAD_LIFT.get(item)).map(item => Math.round(item.box.y / 4))).size}`; };
     // On a layout, paragraphs that share one size keep one size (LH-43), and so do lists; a paragraph beside a list may part from it, as a
     // paragraph held by its reading measure stops before a short list does.
-    const proseSizes = (composed: SlideComposition) => Math.max(0, ...[['text'], ['items', 'bullets']].map(kinds => new Set(composed.items.filter(item => !headings.has(item.field) && !item.eyebrow && kinds.includes(item.field) && item.text).map(item => item.text!.fontSize)).size));
+    const proseSizes = (composed: SlideComposition) => Math.max(0, ...[['text'], ['list', 'bullets']].map(kinds => new Set(composed.items.filter(item => !headings.has(item.field) && !item.eyebrow && kinds.includes(item.field) && item.text).map(item => item.text!.fontSize)).size));
     // Text never shrinks: an entry LH-136 sets at its own display size (a pillar's display word, P3) whose list's base size grows on past
     // it is then set from that base, smaller than the three steps left it; the body then keeps the three steps.
     const entrySizes = (composed: SlideComposition) => new Map(composed.items.flatMap(item => item.text && 'listEntries' in item.text ? (item.text as ListFit).listEntries.flatMap((entry, index) => [[`${item.path}#${index}`, entry.text.fontSize] as const, ...(entry.description ? [[`${item.path}#${index}d`, entry.description.fontSize] as const] : [])]) : []));
@@ -6835,7 +6835,7 @@ function growMixedCode(input: unknown, options: ComposeSlideOptions, result: Sli
   const slide = record(input), own = record(slide.composition), blocks = slide.blocks;
   if (options.fill === false || result.composition.maxFontSizePx !== undefined || result.composition.minFontSizePx !== undefined || result.regions || slide.layout !== undefined || Object.keys(record(options.layout)).length > 0 || overflowCount(result) || !Array.isArray(blocks) || blocks.length !== 2 || own.minFontSizePx !== undefined || own.maxFontSizePx !== undefined) return result;
   if (blocks.some(block => ['region', 'placement', 'blocks', 'composition', 'fontSize', 'fill'].some(key => record(block)[key] !== undefined))) return result;
-  const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), panel = body.find(item => item.codeLayout), note = body.find(item => item.field === 'text' || item.field === 'items' || item.field === 'bullets');
+  const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), panel = body.find(item => item.codeLayout), note = body.find(item => item.field === 'text' || item.field === 'list' || item.field === 'bullets');
   if (body.length !== 2 || !panel?.codeLayout || !note?.text || panel.caption || note.caption || panel.codeLayout.overflow || ownRunSizes(panel.value)) return result;
   if (!(panel.box.x + panel.box.width <= note.box.x + .01 || note.box.x + note.box.width <= panel.box.x + .01)) return result;
   const code = panel.codeLayout.parts.find(part => part.role === 'body');
@@ -7191,7 +7191,7 @@ function headingBesideBand(input: unknown, options: ComposeSlideOptions, result:
   const titleSize = (composed: SlideComposition) => { const title = composed.items.find(item => item.field === 'title'); return title?.requestedSize ? undefined : title?.text?.fontSize; };
   const stepped = titleSize(result), full = 54 * Math.min(result.width, result.height) / 720;
   if (stepped === undefined || stepped >= full - FONT_GRID_EPSILON) return result;
-  const bodySizes = (composed: SlideComposition) => [...drawnSizes(composed)].filter(([key]) => /:(?:text|items|bullets)$/.test(key));
+  const bodySizes = (composed: SlideComposition) => [...drawnSizes(composed)].filter(([key]) => /:(?:text|list|bullets)$/.test(key));
   if (!bodySizes(result).some(([, size]) => size > stepped + FONT_GRID_EPSILON)) return result;
   const whole = composeSlideBody(input, { ...options, [TITLE_WHOLE]: true } as ComposeSlideOptions), before = new Map(bodySizes(result));
   if ((titleSize(whole) ?? 0) <= stepped + FONT_GRID_EPSILON || overflowCount(whole) > overflowCount(result)) return result;
@@ -7379,7 +7379,7 @@ function withCards(input: unknown, options: ComposeSlideOptions, result: SlideCo
   // Only a slide that may draw them is composed again: a body of one list whose entries all carry an icon, groups that all carry one, or
   // short paragraphs at the root of an automatic slide.
   const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), blocks = record(input).blocks, iconed = (value: unknown) => iconName(record(value).icon) !== undefined;
-  const list = body.length === 1 && body[0]!.field === 'items' && Array.isArray(body[0]!.value) && body[0]!.value.length >= ICON_CARD_MIN && body[0]!.value.length <= ICON_CARD_MAX && body[0]!.value.every(iconed);
+  const list = body.length === 1 && body[0]!.field === 'list' && Array.isArray(body[0]!.value) && body[0]!.value.length >= ICON_CARD_MIN && body[0]!.value.length <= ICON_CARD_MAX && body[0]!.value.every(iconed);
   const groups = Array.isArray(blocks) && blocks.length >= ICON_CARD_MIN && blocks.length <= ICON_CARD_MAX && blocks.every(block => iconed(block) && Array.isArray(record(block).blocks));
   const paragraphs = !result.regions && body.length >= TEXT_TILE_MIN && body.length <= TEXT_TILE_MAX && body.every(item => item.field === 'text');
   // LH-69: a promoted region whose one block is a short plain text (placedTiles).
@@ -7658,7 +7658,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
   let best = result, bestText = start, bestExtra: Record<symbol, number> = {};
   const avatar = portraitQuotes(result) ? { [AVATAR_QUOTES]: true } : {}, grownBy = (steps: number) => ({ ...(stacked ? { [GROW]: steps } : {}), ...(message ? { [HEADING_STEPS]: steps } : {}) });
   const arrangement = (composed: SlideComposition) => (composed.regions ?? []).map(region => `${region.name}:${region.arrangement ?? '-'}:${region.content.join()}`).join(';');
-  const proseSizes = (composed: SlideComposition) => new Set(composed.items.filter(item => !headings.has(item.field) && (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text && !(item.emphasis && composed.emphasis !== undefined && composed.emphasis.shape !== 'card')).map(item => item.text!.fontSize));
+  const proseSizes = (composed: SlideComposition) => new Set(composed.items.filter(item => !headings.has(item.field) && (item.field === 'text' || item.field === 'list' || item.field === 'bullets') && item.text && !(item.emphasis && composed.emphasis !== undefined && composed.emphasis.shape !== 'card')).map(item => item.text!.fontSize));
   // One step: true when it is kept.
   const step = (extra: Record<symbol, number>): boolean => {
     const grown = composeVariant(input, { ...options, ...avatar, ...extra } as ComposeSlideOptions, before, floor);
@@ -7766,7 +7766,7 @@ function settle(input: unknown, options: ComposeSlideOptions, result: SlideCompo
   return recomposed !== result ? recomposed : centerTemplate(input, options, result) ?? result;
 }
 /** LH-102: the blocks whose need a layout measures (naturalHeight), so its regions can take their need in the middle of their cells. */
-const CENTERED_FIELDS: ReadonlySet<string> = new Set(['text', 'items', 'bullets', 'quote', 'metric', 'code', 'table', 'timeline']);
+const CENTERED_FIELDS: ReadonlySet<string> = new Set(['text', 'list', 'bullets', 'quote', 'metric', 'code', 'table', 'timeline']);
 /**
  * LH-102: a layout template's body that fills too little of its height sits in the middle of the space under the headings, as growBody
  * centers a body of paragraphs and lists (LH-48) and as Claude Design sets a short table, metric or comparison: composed again with
@@ -7985,7 +7985,7 @@ function layoutFirstShrunk(result: SlideComposition, options: ComposeSlideOption
   // An arrangement (a pyramid, matrix, cycle or flow, SH-09 to SH-19) adapts its own design to its entries: its list is no shrunk block.
   const scale = Math.min(result.width, result.height) / 720, blocks = trackQuality(result, options).blocks, arranged = new Set((result.arrangements ?? []).map(entry => entry.path));
   for (const item of result.items) {
-    if (arranged.has(item.path) || headings.has(item.field) || item.eyebrow || !['text', 'items', 'bullets', 'table'].includes(item.field) || (item.emphasis && result.emphasis !== undefined && result.emphasis.shape !== 'card') || ownRunSizes(item.value)) continue;
+    if (arranged.has(item.path) || headings.has(item.field) || item.eyebrow || !['text', 'list', 'bullets', 'table'].includes(item.field) || (item.emphasis && result.emphasis !== undefined && result.emphasis.shape !== 'card') || ownRunSizes(item.value)) continue;
     const size = blocks.get(item.path), floorPx = item.composition.minFontSizePx ?? 16;
     if (size === undefined) continue;
     const role = Math.min(contentNominalSize(item.field) * scale, (item.composition.maxFontSizePx ?? Infinity) * scale);
@@ -8003,7 +8003,7 @@ function layoutFirstKeeps(next: SlideComposition, base: SlideComposition, shrunk
   // LH-184's prose measure holds here too: a list in columns that the new arrangement sets in one column whose lines run past
   // PROSE_MEASURE_CHARS stays in columns unless the one column is a type-scale step (10%) larger (a paginated FAQ page keeps its columns).
   for (const item of next.items) {
-    if ((item.field !== 'items' && item.field !== 'bullets') || item.listColumns || !item.text) continue;
+    if ((item.field !== 'list' && item.field !== 'bullets') || item.listColumns || !item.text) continue;
     const before = base.items.find(entry => entry.path === item.path)?.listColumns;
     if (!before?.length) continue;
     const columnsSize = Math.min(...before.map(column => column.text.fontSize)), size = item.text.fontSize;
@@ -8108,7 +8108,7 @@ const TABLE_NOTE_GROWN_SHARES: readonly number[] = [.7, .65, .6, .55, .5];
  */
 const TABLE_NOTE_CELL_LINES = 2;
 /** TAB-1, TAB-2: the blocks that grow (LH-48) with the one table beside or under them in a layout's regions: a note, a list, a metric or a quote. */
-const TABLE_ASIDE_FIELDS = new Set(['text', 'items', 'bullets', 'metric', 'quote']);
+const TABLE_ASIDE_FIELDS = new Set(['text', 'list', 'bullets', 'metric', 'quote']);
 /** LH-75: actual growth may use three whole-word cell lines and three quarters of the body, while initial placement keeps its two-line/60% rules. */
 const TABLE_NOTE_GROWN_CELL_LINES = 3, TABLE_NOTE_GROWN_TARGET = .75;
 /** LH-75, LH-80: the most lines any one cell of a placed table is set on (Infinity when it cannot be laid out). */
@@ -8632,7 +8632,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let found: BlockTypography | undefined;
     if (path.startsWith(slidePrefix)) {
       const segments = path.slice(slidePrefix.length).split('.'), field = segments.pop();
-      if (field === 'text' || field === 'items' || field === 'bullets') {
+      if (field === 'text' || field === 'list' || field === 'bullets') {
         let node: unknown = slide;
         for (const segment of segments) { node = Array.isArray(node) ? node[Number(segment)] : record(node)[segment]; if (node === undefined || node === null) break; }
         if (node && typeof node === 'object' && !Array.isArray(node) && node !== slide) {
@@ -8695,7 +8695,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let siblingRowLists: boolean | undefined;
   const rowSiblings = (): boolean => siblingRowLists ??= (() => {
     const lists: unknown[] = [];
-    const visit = (blocks: unknown): void => { for (const block of Array.isArray(blocks) ? blocks : []) { const object = record(block); for (const field of ['items', 'bullets']) if (Array.isArray(object[field])) lists.push(object[field]); visit(object.blocks); } };
+    const visit = (blocks: unknown): void => { for (const block of Array.isArray(blocks) ? blocks : []) { const object = record(block); for (const field of ['list', 'bullets']) if (Array.isArray(object[field])) lists.push(object[field]); visit(object.blocks); } };
     visit(record(slide).blocks);
     return lists.length >= 2 && lists.some(list => describedList(list, true));
   })();
@@ -9091,7 +9091,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // of the author's, on a slide that is not a layout's master. Wave 8: a figure list whose entries carry icons is a row of figures only where
   // LH-165's icon cards are off (the slide's first composition, CORE_RULES); withCards then tries the cards on top, which keep the icons, and
   // keeps them only when no text reads smaller than in the row (readsAsWell): of the two, the one whose text is larger wins, the cards on a tie.
-  const figureRowOf = (field: string, value: unknown, payload: Record<string, unknown>, caption: unknown): boolean => ruleOn('figure-row') && (field === 'items' || field === 'bullets') && hints.listStyle === undefined && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true
+  const figureRowOf = (field: string, value: unknown, payload: Record<string, unknown>, caption: unknown): boolean => ruleOn('figure-row') && (field === 'list' || field === 'bullets') && hints.listStyle === undefined && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true
     && payload.numbering === undefined && payload.columns === undefined && caption === undefined && figureList(value) && !(ruleOn('icon-cards') && iconList(value, undefined));
   // LH-14: the chip of a metric (ICON_CHIP, or ICON_CHIP_COMPACT without `icon-chips`, times METRIC_ICON_TEXT reference pixels) and of a group (that times the starting size of its
   // first paragraph or list, as its eyebrow is sized), and the band each takes above its content: the chip and ICON_CHIP_GAP of it.
@@ -9115,7 +9115,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const metricChip = (node: Pending) => node.field === 'metric' && iconFor(record(node.value).icon) ? chipSide(`${node.path}.icon`, chipScale * METRIC_ICON_TEXT * scale) : 0;
   const groupChip = (node: Pending, width: number): number => {
     if (!node.children || !iconFor(record(node.payload).icon)) return 0;
-    const proseOf = (nodes: readonly Pending[]): Pending | undefined => { for (const child of nodes) { const found = child.children ? proseOf(child.children) : child.field === 'text' || child.field === 'items' || child.field === 'bullets' ? child : undefined; if (found) return found; } return undefined; };
+    const proseOf = (nodes: readonly Pending[]): Pending | undefined => { for (const child of nodes) { const found = child.children ? proseOf(child.children) : child.field === 'text' || child.field === 'list' || child.field === 'bullets' ? child : undefined; if (found) return found; } return undefined; };
     const prose = proseOf(node.children);
     return chipSide(`${node.path}.icon`, chipScale * (prose ? proseMeasure(prose, width).size : PROSE_NOMINAL_SIZE * scale));
   };
@@ -9124,7 +9124,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-165: `card`, the chip's center on a group drawn as an icon card (groupCards).
   const pendingIcons: { path: string; owner: string; icon: ResolvedIcon; members: ComposedItem[]; diameter: number; carded?: true; metric?: true; card?: { cx: number; cy: number } }[] = [];
   // LH-07: the lists of a `sequence` region (composeTemplate marks them by path). A badge list draws its entries beside step badges,
-  // numbered in arabic when the payload has no numbering (from its badgeStarts entry: an agenda's unnumbered lists count on); a step
+  // numbered as numbers (1, 2, 3) when the payload has no numbering (from its badgeStarts entry: an agenda's unnumbered lists count on); a step
   // heading is a one-entry numbered list whose number its block's badge draws, so it fits as a heading list (LH-77) without the number.
   const badgeLists = new Set<string>(), stepHeadings = new Set<string>(), badgeStarts = new Map<string, number>();
   // PR2: the step headings without a description in a row where another step has one: drawn as headings too, so the row reads alike.
@@ -9135,7 +9135,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const badgeNumbering = (path: string, numbering: unknown): NumberingInput => {
     if (numbering !== undefined) return numbering as NumberingInput;
     const start = badgeStarts.get(path) ?? 1;
-    return start > 1 ? { start } : 'arabic';
+    return start > 1 ? { start } : 'numbers';
   };
   // Wave 5: a badge list keeps its badges and never takes LH-08's automatic rows (fitList draws rows instead of badges): the sequence
   // region asked for steps. Its other lists, and a slide whose badges the guard refused (NO_STEPS), may still be ruled.
@@ -9159,7 +9159,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (tileGrowth) share. It
   // holds when the slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the
   // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`list.bullet`), no
-  // layout master and no surface, is a `bullets` or `items` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
+  // layout master and no surface, is a `bullets` or `list` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
   // to CHECK_TILE_MAX entries of one level without descriptions, each at most CHECK_TILE_MAX_CHARACTERS. It returns the entries, or undefined.
   // Whether the rule `check-tiles` is on is checkTiles' own question: the lone list's growth asks it whether or not the rule is on, as it does
   // for drawnLoneLists, so the guard's slide without the drawing rules (NO_DRAWING) sizes the list as the slide with the tiles does.
@@ -9167,7 +9167,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const checkTileList = (field: string, path: string, numbering: unknown, value: unknown): ListValue[] | undefined => {
     const own = record(slide.design);
     if (options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || listBullet !== undefined || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
-    if ((field !== 'bullets' && field !== 'items') || numbering !== undefined || isStepProcess(path) || badgeLists.has(path) || (field === 'items' && iconList(value, undefined))) return undefined;
+    if ((field !== 'bullets' && field !== 'list') || numbering !== undefined || isStepProcess(path) || badgeLists.has(path) || (field === 'list' && iconList(value, undefined))) return undefined;
     const values = Array.isArray(value) ? value as ListValue[] : [];
     const texts = values.map(entry => { const object = record(entry); return object.description !== undefined || (object.level ?? 0) !== 0 ? undefined : flatten(typeof entry === 'object' && !Array.isArray(entry) ? object.text : entry).trim(); });
     if (values.length < CHECK_TILE_MIN || values.length > CHECK_TILE_MAX || texts.some(text => !text || [...text].length > CHECK_TILE_MAX_CHARACTERS)) return undefined;
@@ -9225,7 +9225,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-106: list numerals and badges are in the numbering system of the slide's language.
     const listed = {...listOptionsOf(field, path, numbering, value), ...numberLanguage(options)};
     // LH-14: an icon list (never a badge list, a step heading or numerals) draws its icons on chips in the marker column.
-    const own = field === 'items' && !badgeLists.has(path) && !stepHeadings.has(path) && !numeralLists.has(path) && !chiplessLists.has(path) && iconList(value, numbering) ? (() => { const chipSizes = listChipSizes(path, value); return { ...listed, icons: true, iconScale: chipScale, ...(ruleOn('icon-over') ? { iconOver: () => fire('icon-over') } : {}), ...(chipSizes ? { chipSizes } : {}) }; })() : listed;
+    const own = field === 'list' && !badgeLists.has(path) && !stepHeadings.has(path) && !numeralLists.has(path) && !chiplessLists.has(path) && iconList(value, numbering) ? (() => { const chipSizes = listChipSizes(path, value); return { ...listed, icons: true, iconScale: chipScale, ...(ruleOn('icon-over') ? { iconOver: () => fire('icon-over') } : {}), ...(chipSizes ? { chipSizes } : {}) }; })() : listed;
     return own.rows && spreadLists.has(path) ? { ...own, spread: true } : own;
   };
   const listOptionsOf = (field: string, path: string, numbering: unknown, value?: unknown): ListFitOptions => stepHeadings.has(path) ? {...richOptions(styleFor(field,path)),heading:true,...(aloneHeadings.has(path)?{headingAlone:true}:{}),bullet:'none',...(headingCaps.has(path)?{headingMax:headingCaps.get(path)!}:{})}
@@ -9246,7 +9246,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   const fitContent =(field:string,value:unknown,text:string,box:LayoutBox,size:number,minimum:number,path:string,numbering?:unknown,alignment?:'left'|'center'|'right') => field === 'text'
     ? fitPlacedText(field,runInOf(value) ?? value,text,box,size,minimum,path,alignment)
-    : (field==='items'||field==='bullets') ? fitList(value as ListValue[],box,size,minimum,listOptionsFor(field,path,numbering,value))
+    : (field==='list'||field==='bullets') ? fitList(value as ListValue[],box,size,minimum,listOptionsFor(field,path,numbering,value))
     : fitText(text,box,size,minimum,widthFor(field,path),field==='code'?undefined:textDirection);
   const path = `slides.${options.slideIndex ?? 0}`;
   // SH-02, SH-04: a shape's text fitted in its text rectangle less the insets by the measured fonts, from the body size down to the
@@ -9783,7 +9783,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A slide that pins its blocks to regions keeps each root block where it is pinned; the labels inside its groups still head them.
     const pinned = slide.blocks.some((block: unknown) => record(block).region !== undefined);
     const plainBlock = (host: Record<string, any>) => host.text !== undefined && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'text' || host[field] === undefined);
-    const listBlock = (host: Record<string, any>) => (host.items !== undefined || host.bullets !== undefined) && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'items' || field === 'bullets' || host[field] === undefined);
+    const listBlock = (host: Record<string, any>) => (host.list !== undefined || host.bullets !== undefined) && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'list' || field === 'bullets' || host[field] === undefined);
     const groupBlock = (host: Record<string, any>) => Array.isArray(host.blocks) && host.surface === undefined;
     const sequence = template?.regions.some(region => regionSequence(region) !== undefined) === true;
     const label = (host: Record<string, any>) => plainBlock(host) && isHeadingLabel(host.text) && !ownLabelLook(host.text);
@@ -9844,8 +9844,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (Array.isArray(value.blocks)) { const counts = value.blocks.map((child: unknown) => depth < MAX_COMPOSITION_DEPTH ? metricOnly(child, depth + 1) : 0); return value.blocks.length && counts.every((count: number) => count > 0) ? counts.reduce((sum: number, count: number) => sum + count, 0) : 0; }
       if (value.caption !== undefined) return 0;
       if (value.metric !== undefined && fields.every(field => field === 'metric' || value[field] === undefined)) return 1;
-      const list = value.items ?? value.bullets;
-      return value.numbering === undefined && value.columns === undefined && fields.every(field => field === 'items' || field === 'bullets' || value[field] === undefined) && figureList(list) ? (list as unknown[]).length : 0;
+      const list = value.list ?? value.bullets;
+      return value.numbering === undefined && value.columns === undefined && fields.every(field => field === 'list' || field === 'bullets' || value[field] === undefined) && figureList(list) ? (list as unknown[]).length : 0;
     };
     // A note that is a peer of the plain texts above it is one of a set, not the slide's close: banding it would break the parallel and
     // set one peer apart (01 s10's three "<Name> should focus ..." lines, the third bound to the verdict). Its peers are the texts before
@@ -9958,7 +9958,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!position || (host.surface !== undefined && host.surface !== 'none') || host.region !== undefined || host.caption !== undefined || quote.photo !== undefined || fields.some(field => field !== 'quote' && host[field] !== undefined)) return undefined;
     const text = contentText('quote', quote)?.trim();
     if (!text || [...text].length > QUOTE_PULL_MAX_CHARACTERS) return undefined;
-    const others = flowed.filter((other: { host: Record<string, any> }) => other !== entry), entries = (other: Record<string, any>) => Array.isArray(other.items) ? other.items.length : Array.isArray(other.bullets) ? other.bullets.length : 0;
+    const others = flowed.filter((other: { host: Record<string, any> }) => other !== entry), entries = (other: Record<string, any>) => Array.isArray(other.list) ? other.list.length : Array.isArray(other.bullets) ? other.bullets.length : 0;
     const data = (other: Record<string, any>) => !Array.isArray(other.blocks) && (other.table !== undefined || entries(other) >= 3);
     return others.length >= 2 || data(others[0]!.host) ? { block: entry.index, position } : undefined;
   })();
@@ -10051,8 +10051,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // for it, so it is placed as the design's card is (a keyed block beside an unkeyed one lines up), and stays out of the automatic rules.
     const plainCard = hasCards && cardStyle?.variant === undefined && !isShapeBlock(host) && leafFields(host).every(field => field !== 'image') && (host.surface === 'card' || (host.surface !== null && typeof host.surface === 'object' && !Array.isArray(host.surface) && Object.keys(host.surface).length === 1 && (host.surface as Record<string, unknown>).preset === 'card'));
     const fieldValue = (field: string): unknown => field === 'table' ? inlineTableData(host[field], options.presentation) : field === 'chart' ? inlineChartData(host[field], options.presentation) : field === 'metric' && metricResolved ? metricResolved.metric : host[field];
-    return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric' || field === 'quote') ? { align: host.align } : {}) }, ...(groupAlign !== undefined ? { groupAlign } : {}),
-      ...(field === 'image' ? { host, hostPath: basePath } : {}), ...(host.surface === 'emphasis' || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) || plainCard ? { cardCell: true } : {}), ...presetSurface(host), ...(plainCard ? {} : ownSurface(host, basePath)), ...((field === 'text' || field === 'items' || field === 'bullets') && eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
+    return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'list' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'list' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric' || field === 'quote') ? { align: host.align } : {}) }, ...(groupAlign !== undefined ? { groupAlign } : {}),
+      ...(field === 'image' ? { host, hostPath: basePath } : {}), ...(host.surface === 'emphasis' || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) || plainCard ? { cardCell: true } : {}), ...presetSurface(host), ...(plainCard ? {} : ownSurface(host, basePath)), ...((field === 'text' || field === 'list' || field === 'bullets') && eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
       ...(captioned.length === 1 && captioned[0] === field ? { caption: host.caption, captionPath: `${basePath}.caption` } : {}), ...placeOf(host) }));
   };
   // Valid documents choose exactly one of regions, blocks, or root payloads.
@@ -10099,7 +10099,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!kids || node.eyebrow || node.surface || kids.length < 2 || kids.length > 3 || (own.mode !== undefined && own.mode !== 'column' && own.mode !== 'auto') || own.weights !== undefined || own.columns !== undefined) return false;
     const label = record(kids[0]!.value).label;
     return kids[0]!.field === 'metric' && !kids[0]!.children && kids[0]!.caption === undefined && typeof label === 'string' && label.trim() !== ''
-      && kids.slice(1).every(kid => !kid.children && kid.caption === undefined && (kid.field === 'items' || kid.field === 'bullets' || kid.field === 'text'));
+      && kids.slice(1).every(kid => !kid.children && kid.caption === undefined && (kid.field === 'list' || kid.field === 'bullets' || kid.field === 'text'));
   };
   if (ruleOn('tier-cards') && hasCards && pending.length >= 2 && pending.length <= TIER_MAX && pending.every(tierOf)) {
     const sizes = pending.length === 2 ? TIER_VALUE_SIZES.few : TIER_VALUE_SIZES.many;
@@ -10111,7 +10111,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Any other set of pillars, a title of several words included, keeps its cards.
   const wordPillar = (node: Pending): boolean => {
     const entries = node.value, entry = Array.isArray(entries) && entries.length === 1 ? record(entries[0]) : undefined;
-    return !node.children && node.caption === undefined && (node.field === 'items' || node.field === 'bullets') && node.payload.numbering === undefined && entry !== undefined
+    return !node.children && node.caption === undefined && (node.field === 'list' || node.field === 'bullets') && node.payload.numbering === undefined && entry !== undefined
       && typeof entry.text === 'string' && entry.text.trim() !== '' && !/\s/u.test(entry.text.trim()) && [...entry.text.trim()].length <= PILLAR_WORD_MAX && (entry.level ?? 0) === 0;
   };
   if (ruleOn('pillar-words') && pending.length >= 2 && pending.length <= PILLAR_MAX && pending.every(wordPillar)) {
@@ -10124,7 +10124,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `display-message`; the word steps down to the one line its box holds, never under the heading size it had (LIST_HEADING_SCALE).
   const loneLabel = (node: Pending): boolean => {
     const entries = node.value, entry = Array.isArray(entries) && entries.length === 1 ? record(entries[0]) : undefined, text = annotationText(entry?.text).trim();
-    return !node.children && node.caption === undefined && (node.field === 'items' || node.field === 'bullets') && node.payload.numbering === undefined && entry !== undefined && entry.description !== undefined && (entry.level ?? 0) === 0
+    return !node.children && node.caption === undefined && (node.field === 'list' || node.field === 'bullets') && node.payload.numbering === undefined && entry !== undefined && entry.description !== undefined && (entry.level ?? 0) === 0
       && text !== '' && messageWords(entry.text) <= SHORT_TEXT_WORDS && [...text].length <= EYEBROW_LABEL_CHARS && !/[.!?\u3002\uff01\uff1f\u2026\u06d4\u0964]$/u.test(text);
   };
   if (ruleOn('display-message') && options.fill !== false && pending.length === 1 && loneLabel(pending[0]!) && alignmentFor(pending[0]!.field) !== 'center') { pillarWords.add(pending[0]!.path); loneLabels.add(pending[0]!.path); fire('display-message'); }
@@ -10150,7 +10150,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const [image, text] = kids as [Pending, Pending], entries = Array.isArray(text.value) ? text.value : undefined, entry = entries?.length === 1 ? record(entries[0]) : undefined;
       // FR-21: a picture the author sized is drawn at that size in its group, not as a team portrait or avatar.
       if (image.field !== 'image' || image.children || image.caption !== undefined || record(image.host).placement !== undefined || blockSize(image.host) !== undefined || text.children || text.caption !== undefined || text.payload.numbering !== undefined) return undefined;
-      const named = text.field === 'text' ? typeof text.value === 'string' && text.value.trim() !== '' : (text.field === 'items' || text.field === 'bullets') && entry !== undefined && typeof entry.text === 'string' && entry.text.trim() !== '' && (entry.level ?? 0) === 0;
+      const named = text.field === 'text' ? typeof text.value === 'string' && text.value.trim() !== '' : (text.field === 'list' || text.field === 'bullets') && entry !== undefined && typeof entry.text === 'string' && entry.text.trim() !== '' && (entry.level ?? 0) === 0;
       return named ? { image, text } : undefined;
     };
     const people = pending.map(personOf);
@@ -10366,10 +10366,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const growsAsBody = (units: readonly Pending[]): boolean => units.every(unit => !unit.children && unit.caption === undefined && unit.emphasis === undefined && !unit.eyebrow)
     && ((units.length >= 2 && units.every(unit => unit.field === 'metric'))
       // #1412: one metric and the short text or list beside it.
-      || (!regions.length && units.length === 2 && units.some(unit => unit.field === 'metric') && units.some(unit => unit.field === 'text' || unit.field === 'items' || unit.field === 'bullets'))
+      || (!regions.length && units.length === 2 && units.some(unit => unit.field === 'metric') && units.some(unit => unit.field === 'text' || unit.field === 'list' || unit.field === 'bullets'))
       || (units.length === 2 && units.every(unit => unit.field === 'table')) || (units.length >= 2 && units.filter(unit => unit.field === 'table').length === 1 && units.filter(unit => TABLE_ASIDE_FIELDS.has(unit.field)).length === units.length - 1)
       // C07: a short snippet beside its explanation (a text or a list) grows with it, as a snippet alone grows.
-      || (units.length === 2 && units.filter(unit => unit.field === 'code').length === 1 && units.some(unit => unit.field === 'text' || unit.field === 'items' || unit.field === 'bullets')));
+      || (units.length === 2 && units.filter(unit => unit.field === 'code').length === 1 && units.some(unit => unit.field === 'text' || unit.field === 'list' || unit.field === 'bullets')));
   const growBodyUnits = (units: readonly Pending[]): void => {
     // LH-75's table beside its note (TABLE_NOTE) keeps its own growth.
     if (!bodySteps || !growsAsBody(units) || (options as Record<symbol, unknown>)[TABLE_NOTE] !== undefined) return;
@@ -10722,7 +10722,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // WI-4: prose and lists that do not fit at their role sizes shrink together to the largest one size that fits, instead of each
     // block taking the size its share of the column happens to allow (23, 21 and 25 px in one column).
-    const textual = nodes.every(node => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'items' || node.field === 'bullets'));
+    const textual = nodes.every(node => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'list' || node.field === 'bullets'));
     if (textual && nodes.length > 1 && needs.reduce((sum, size) => sum + size, 0) > space + 1e-6) {
       // LH-17: the trial sizes are the type scale's, so the stack is sized for the size its blocks are set at.
       for (const trial of scaleSizes(Math.max(...nodes.map(node => proseMeasure(node, area.width).size)), settings.minFontSizePx ?? 16)) {
@@ -10796,7 +10796,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const listWordFit = (node: Pending, width: number, height: number, settings: Composition) => {
     const box = payloadBox({ x: 0, y: 0, width, height }), prose = proseMeasure(node, box.width), values = node.value as ListValue[];
     const { icons: _icons, iconScale: _iconScale, ...bare } = listOptionsFor(node.field, node.path, node.payload.numbering, node.value);
-    const chipped = node.field === 'items' && node.payload.numbering === undefined && !badgeLists.has(node.path) && values.some(entry => (record(entry).level ?? 0) === 0 && resolvedIcon(record(entry).icon) !== undefined);
+    const chipped = node.field === 'list' && node.payload.numbering === undefined && !badgeLists.has(node.path) && values.some(entry => (record(entry).level ?? 0) === 0 && resolvedIcon(record(entry).icon) !== undefined);
     const listOptions: ListFitOptions = chipped ? { ...bare, icons: true, iconScale: ICON_CHIP } : bare, area = { ...box, width: prose.width };
     const fit = fitList(values, area, prose.size, snapFontSizeUp((settings.minFontSizePx ?? 16) * scale), listOptions), atStart = fitList(values, area, prose.size, prose.size, listOptions);
     return { size: fit.fontSize, cuts: fit.listEntries.some(blockCutsWord) || atStart.listEntries.some(blockCutsWord), overflow: fit.overflow };
@@ -10810,7 +10810,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const wordRowWeights = (nodes: Pending[], area: LayoutBox, rowGap: number, settings: Composition, weights: number[]): number[] | 'stack' | undefined => {
     const count = nodes.length;
     if (count < 2 || !ruleOn('list-words')) return undefined;
-    const listLeaf = (node: Pending) => !node.children && node.caption === undefined && (node.field === 'items' || node.field === 'bullets') && Array.isArray(node.value) && node.value.length > 0;
+    const listLeaf = (node: Pending) => !node.children && node.caption === undefined && (node.field === 'list' || node.field === 'bullets') && Array.isArray(node.value) && node.value.length > 0;
     const cells = gridGeometry(count, area, count, rowGap, weights, false).boxes;
     const cutting = nodes.flatMap((node, index) => { if (!listLeaf(node)) return []; const fit = listWordFit(node, cells[index]!.width, cells[index]!.height, settings); return fit.cuts ? [{ index, fit }] : []; });
     if (!cutting.length) return undefined;
@@ -10838,7 +10838,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // LH-73: moved notes can use the same measured, bounded width redistribution as automatic prose rows.
   const proseRowWeights = (nodes: Pending[], equalWidths: number[], cards: boolean, settings: Composition): number[] | undefined => {
-    const prose = (node: Pending) => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'items' || node.field === 'bullets');
+    const prose = (node: Pending) => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'list' || node.field === 'bullets');
     if (nodes.length !== 2 || !nodes.every(prose)) return undefined;
     const need = (node: Pending, width: number) => naturalHeight(node, width, cards, undefined, settings);
     const heights = nodes.map((node, index) => need(node, equalWidths[index]!));
@@ -10857,7 +10857,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // CODE_MAX_SHARE of the row, so its lines stay whole and are not set small; the text beside it keeps its fit. Code that its equal cell holds keeps that cell.
   const codeRowWeights = (nodes: Pending[], equal: readonly LayoutBox[], settings: Composition): number[] | undefined => {
     const index = nodes.findIndex(node => !node.children && node.field === 'code'), beside = nodes[1 - index];
-    if (nodes.length !== 2 || index < 0 || !beside || beside.children || beside.caption !== undefined || !['text', 'items', 'bullets'].includes(beside.field)) return undefined;
+    if (nodes.length !== 2 || index < 0 || !beside || beside.children || beside.caption !== undefined || !['text', 'list', 'bullets'].includes(beside.field)) return undefined;
     const total = equal.reduce((sum, box) => sum + box.width, 0), cell = equal[index]!, inset = tableCardInset();
     const open = measureCode(nodes[index]!, { ...cell, width: 4 * total }, settings), lines = open.parts.find(part => part.role === 'body')?.fit?.sourceLines ?? [];
     // A panel of a few lines reads better across the slide, over or under the text, than stretched beside it.
@@ -11054,7 +11054,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!MEASURED_FIELDS.has(node.field)) return cell.width * cell.height;
     if (stretch && node.field === 'code') return cell.width * cell.height;
     const open = { x: 0, y: 0, width: Math.max(scale, cell.width), height: 1e6 }, floorSize = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale);
-    if (node.field === 'text' || node.field === 'items' || node.field === 'bullets') {
+    if (node.field === 'text' || node.field === 'list' || node.field === 'bullets') {
       const prose = proseMeasure(node, open.width);
       return inkArea(fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...open, width: prose.width }, prose.size, floorSize, node.path, node.payload.numbering));
     }
@@ -11138,7 +11138,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (emphasis || node.surface !== undefined || (hasCards && node.cardCell)) {
       // A lone card that hugs its text places itself (fillLone). A text or list keeps the size it has in its whole card and is moved to the
       // card's middle at the end (centerCardText); any other payload is measured and placed there.
-      const lone = node.fills === true && !emphasis, prose = !emphasis && !node.children && (node.field === 'text' || node.field === 'items' || node.field === 'bullets');
+      const lone = node.fills === true && !emphasis, prose = !emphasis && !node.children && (node.field === 'text' || node.field === 'list' || node.field === 'bullets');
       if (lone || prose) {
         placeNode(node, cell, settings);
         if (!lone) for (const index of range(first, items.length)) { centeredCardText.push(index); CENTERED_CELLS.add(items[index]!); }
@@ -11199,10 +11199,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   /** FR-15: what a block is, in the words of a finding: "a table", "a chart", "a group". */
   const blockNoun = (node: { field?: string; children?: unknown }): string => {
     if (node.children) return 'a group';
-    const nouns: Record<string, string> = { image: 'a picture', shape: 'a shape', text: 'text', items: 'a list', bullets: 'a list', table: 'a table', chart: 'a chart', metric: 'a metric', quote: 'a quote', code: 'code', timeline: 'a timeline', diagram: 'a diagram', embed: 'an embed' };
+    const nouns: Record<string, string> = { image: 'a picture', shape: 'a shape', text: 'text', list: 'a list', bullets: 'a list', table: 'a table', chart: 'a chart', metric: 'a metric', quote: 'a quote', code: 'code', timeline: 'a timeline', diagram: 'a diagram', embed: 'an embed' };
     return nouns[node.field ?? ''] ?? `a ${node.field ?? 'block'}`;
   };
-  const texty = (node: { field?: string; children?: unknown }): boolean => !node.children && ['text', 'items', 'bullets', 'quote', 'code'].includes(node.field ?? '');
+  const texty = (node: { field?: string; children?: unknown }): boolean => !node.children && ['text', 'list', 'bullets', 'quote', 'code'].includes(node.field ?? '');
   /** FR-15: anchor.x on a block that keeps the whole width of its cell. */
   const ignoredX = (node: { field?: string; children?: unknown }): string => `anchor.x has no effect on ${blockNoun(node)}: it keeps the whole width of its cell, and only a picture or shape of fixed proportions moves side to side.${texty(node) ? ' To line up text in its box, set its alignment.' : ''}`;
   /**
@@ -11294,7 +11294,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-14 review Q7: a block or group on a surface of its own is placed at the height it needs (placeAcross), so its surface hugs it.
     if (hasCards || node.cardCell || node.surface !== undefined || node.emphasis !== undefined || iconName(host.icon) !== undefined || node.caption !== undefined) return false;
     if (node.children) return node.children.length > 0 && node.children.every(movable);
-    return node.field === 'text' || ((node.field === 'items' || node.field === 'bullets') && host.columns === undefined) || (node.field === 'metric' && node.metricGauge === undefined);
+    return node.field === 'text' || ((node.field === 'list' || node.field === 'bullets') && host.columns === undefined) || (node.field === 'metric' && node.metricGauge === undefined);
   };
   // The top and bottom of what an item draws: its box's top to the foot of its text (with the raster padding a need counts), or of its
   // metric's parts; undefined for an item this move does not carry (a card, a list in columns, any other drawing).
@@ -11394,7 +11394,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-21 (Q3): the logical side a text block of a stack is set on (left is the start edge): a list keeps its bullets at the start, a text,
   // quote or metric takes its authored align, else the design's; undefined for any other block.
   const stackTextSide = (node: Pending): 'left' | 'center' | 'right' | undefined => node.children || node.caption !== undefined ? undefined
-    : node.field === 'items' || node.field === 'bullets' ? 'left'
+    : node.field === 'list' || node.field === 'bullets' ? 'left'
     : node.field === 'text' || node.field === 'quote' || node.field === 'metric' ? authoredAlignment(node) ?? alignmentFor(node.field) : undefined;
   // FR-21 (Q3): the blocks of one stacked column (a container's, or a layout region's); when it has text and all of it is start-aligned,
   // its sized blocks take that start edge (a nearer anchor still places them: sizedAnchorOf).
@@ -12403,7 +12403,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     items.push({ path: node.path, field: node.field, type: node.type, value: node.value, payload: node.payload, box:codeLayout&&!codeLayout.overflow?{...acceptedBox(box),height:Math.min(acceptedBox(box).height,round(codeLayout.bounds.height))}:internal?acceptedBox(box):box, ...(image ? {image} : {}), ...(chart ? {chart} : {}), ...(diagram ? {diagram} : {}),
       ...(frameBox && !emphasized ? {frameBox} : {}),
       text, ...(node.field === 'text' && text && 'richLines' in text && runInOf(node.value) ? {runs: runInOf(node.value)!} : {}), textStyle: body?.style ?? styleFor(node.field,node.path), composition: settings, alignment: tile || (metricLayout && !authoredAlign && metricStarts(node)) ? 'left' : alignment, ...(quoteLayout?{quoteLayout}:{}), ...(codeLayout?{codeLayout}:{}), ...(metricLayout?{metricLayout}:{}), ...(node.metricRecord?{metricRecord:node.metricRecord}:{}), ...(timelineLayout?{timelineLayout}:{}),
-      ...(bulletImage && node.payload.numbering === undefined && (node.field === 'items' || node.field === 'bullets') ? {bulletImage} : {}), ...(caption ? {caption} : {}),
+      ...(bulletImage && node.payload.numbering === undefined && (node.field === 'list' || node.field === 'bullets') ? {bulletImage} : {}), ...(caption ? {caption} : {}),
       ...(regionTag !== undefined ? {region: regionTag} : {}), ...(columns && columns.length > 1 ? {listColumns: columns} : {}), ...(onSurface ? {emphasis: true as const} : {}), ...(authored && frameBox ? {blockSurface: surfaceEntry(authored.path, frameBox, authored.style)} : currentSurface !== undefined && !onSurface ? {blockSurface: currentSurface} : {}), ...(tile ? {metricTile: true as const} : {}), ...(node.field === 'table' && growthOf.has(node) ? {tableGrowth: growthOf.get(node)!} : {}), ...(node.field === 'table' && rowHeightOf.has(node) ? {tableRowHeight: rowHeightOf.get(node)!} : {}) });
     // LH-06: an emphasized leaf's card is the surface (a block with several payload fields: around all of them).
     if (emphasized && frameBox) {
@@ -12429,7 +12429,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // used as written. When no count fits, `auto` takes the count with the largest shared size (LH-184, never below one column); a fixed count shrinks to one shared size. Undefined:
   // one column, fitted as any list.
   const listColumnsFor = (node: Pending, box: LayoutBox, settings: Composition, regionMode?: RegionListColumns): ComposedListColumn[] | undefined => {
-    if (node.field !== 'items' && node.field !== 'bullets') return undefined;
+    if (node.field !== 'list' && node.field !== 'bullets') return undefined;
     const values = node.value as ListValue[];
     if (!Array.isArray(values) || values.length < 2) return undefined;
     const own = node.payload.columns;
@@ -12438,7 +12438,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // one size, LH-43), of plain entries (no description, icon, step badge or run size of the author's), may take columns (`layout-first`).
     const layoutFirst = mode === undefined && own === undefined && values.length > LIST_WHOLE_ENTRIES && ruleOn('layout-first') && !badgeLists.has(node.path)
       && values.every(entry => entry === null || typeof entry !== 'object' || Array.isArray(entry) || (record(entry).description === undefined && iconName(record(entry).icon) === undefined)) && !ownRunSizes(values)
-      && (function lists(nodes: Pending[]): number { return nodes.reduce((sum, child) => sum + (child.children ? lists(child.children) : child.field === 'items' || child.field === 'bullets' ? 1 : 0), 0); })(pending) === 1;
+      && (function lists(nodes: Pending[]): number { return nodes.reduce((sum, child) => sum + (child.children ? lists(child.children) : child.field === 'list' || child.field === 'bullets' ? 1 : 0), 0); })(pending) === 1;
     if ((mode === undefined && !layoutFirst) || mode === 1) return undefined;
     // OPF 0.35: the columns a layout region gives a long list by default (no `columns` on the payload) are kept only when they read at
     // least as large as the list in one column of the same cell (under the same cap) and overflow only where one column does too (`guarded`);
@@ -12576,7 +12576,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const isLong = (node: Pending, cellWidth: number): boolean => {
     if (node.children) return node.children.some(child => isLong(child, cellWidth));
     if (node.field === 'text') return estimatedLines(node.value, cellWidth, startSize) > LONG_LINES;
-    if (node.field === 'items' || node.field === 'bullets') {
+    if (node.field === 'list' || node.field === 'bullets') {
       const listSize=contentNominalSize(node.field)*scale;
       let lines = 0;
       const entries = Array.isArray(node.value) ? node.value : [];
@@ -12656,7 +12656,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const set = paragraphStarts.get(node);
     if (set !== undefined) return { size: set, width: Math.min(cellWidth, PARAGRAPH_MEASURE_MAX * AVERAGE_CHARACTER_EM * set) };
     const base = baseProseMeasure(node, cellWidth);
-    if (!bodySteps || node.children || proseGrowth.has(node) || (node.field !== 'text' && node.field !== 'items' && node.field !== 'bullets')) return base;
+    if (!bodySteps || node.children || proseGrowth.has(node) || (node.field !== 'text' && node.field !== 'list' && node.field !== 'bullets')) return base;
     // Siblings stop a step under a lone message's display size, so a body of several blocks never reads louder than one statement. LH-102
     // with LH-69: a layout body of short texts only (shortTextBody: each of at most SHORT_TEXT_WORDS words, "Start small.", "Measure weekly.")
     // grows on to the display title's size, as one such text does, so two of them are not set far smaller than one.
@@ -12670,7 +12670,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // anchored region. Text is measured; other payloads use a fixed estimate (pictures and charts at 16:10).
   // Blocks whose height is measured from their content (a group when all its blocks are); the others take any height.
   // LH-41: a timeline is measured too (its label bands included), so a stack never squeezes it under its labels.
-  const MEASURED_FIELDS = new Set(['text', 'items', 'bullets', 'quote', 'metric', 'code', 'table', 'timeline']);
+  const MEASURED_FIELDS = new Set(['text', 'list', 'bullets', 'quote', 'metric', 'code', 'table', 'timeline']);
   // FR-21: a picture or shape whose size fixes its height is measured too (naturalHeight is that height), so a column gives the rest away.
   const measuredNode = (node: Pending): boolean => node.children ? node.children.length > 0 && node.children.every(measuredNode) : MEASURED_FIELDS.has(node.field) || sizeFixesHeight(node);
   // LH-44: a table measured as layoutTable lays it out at `width`: in a box taller than it asks for (its rows at the starting size,
@@ -12745,7 +12745,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const floorSize = snapFontSizeUp((naturalSettings.minFontSizePx ?? 16) * scale);
     let content: number, eyebrowNeed = 0;
-    if (node.field === 'text' || node.field === 'items' || node.field === 'bullets') {
+    if (node.field === 'text' || node.field === 'list' || node.field === 'bullets') {
       const prose = proseMeasure(node, inner), size=sizeOverride ?? (atFloor ? floorSize : prose.size);
       // LH-50: a paragraph's eyebrow over it, at the size it takes over the paragraph at `size`.
       if (node.eyebrow) eyebrowNeed = eyebrowBand(node.eyebrow, inner, size);
@@ -12775,7 +12775,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // E7: a picture with its own proportions (aspectRatio, or a circle) is as tall as its frame at the cell's width.
     else if (node.field === 'image' && (node.host?.shape === 'ellipse' || Number(node.host?.aspectRatio) > 0)) content = inner / (node.host?.shape === 'ellipse' ? 1 : Number(node.host!.aspectRatio));
     else content = inner / 1.6;
-    if (atFloor && !tierMetricPaths.has(node.path) && !(node.field === 'text' || node.field === 'items' || node.field === 'bullets' || node.field === 'table' || node.field === 'timeline')) content *= Math.min(1, floorSize / startSize);
+    if (atFloor && !tierMetricPaths.has(node.path) && !(node.field === 'text' || node.field === 'list' || node.field === 'bullets' || node.field === 'table' || node.field === 'timeline')) content *= Math.min(1, floorSize / startSize);
     // LH-14: a metric's chip band above it.
     const body = content + (node.caption !== undefined ? 32 * scale : 0) + eyebrowNeed + metricChip(node) * (1 + ICON_CHIP_GAP);
     return body + verticalPad(body);
@@ -12786,7 +12786,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // at most LONE_TARGET of the cell and every part keeps the size it asks for. It then sits in the middle of the cell, its card hugging it,
   // as Claude Design sets a short message. A block that fills half its cell or more keeps its sizes and its place. Returns the cell to
   // place it in, or undefined.
-  const LONE_FIELDS: ReadonlySet<string> = new Set(['text', 'items', 'bullets', 'quote', 'code', 'metric', 'table']);
+  const LONE_FIELDS: ReadonlySet<string> = new Set(['text', 'list', 'bullets', 'quote', 'code', 'metric', 'table']);
   // The smallest step of the type scale above `size`.
   const scaleAbove = (size: number, floorPx: number): number => {
     for (let power = 0; ; power++) { const step = snapFontSizeDown(Math.round(floorPx * TYPE_SCALE_RATIO ** power) * scale); if (step > size + 1e-9) return step; }
@@ -12798,7 +12798,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const textBesideChart = (node: Pending): Pending | undefined => {
     const plain = (entry: Pending) => entry.emphasis === undefined && !entry.eyebrow && !entry.cardCell && !entry.surface;
     const leaf = node.children?.length === 1 && !node.synthetic && plain(node) && iconName(record(node.payload).icon) === undefined ? node.children[0]! : node;
-    return !leaf.children && (leaf.field === 'text' || leaf.field === 'items' || leaf.field === 'bullets') && leaf.caption === undefined && plain(leaf) ? leaf : undefined;
+    return !leaf.children && (leaf.field === 'text' || leaf.field === 'list' || leaf.field === 'bullets') && leaf.caption === undefined && plain(leaf) ? leaf : undefined;
   };
   // LH-132: a lone quote whose photo may be drawn beside it grows as it would with the avatar (avatarQuotes); when the photo is then drawn
   // beside it, it takes its whole cell, and its layout centers the photo and the text in it.
@@ -12824,7 +12824,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // #1793: a lone block is given its whole cell, the room its card keeps its inset from (naturalHeight, payloadBox).
     if (!stackShare.has(node) && !insideCard && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, cell);
     if (node.children || node.caption !== undefined || !LONE_FIELDS.has(node.field) || node.payload.columns !== undefined) return undefined;
-    const inner = payloadBox(cell, cards), prose = node.field === 'text' || node.field === 'items' || node.field === 'bullets';
+    const inner = payloadBox(cell, cards), prose = node.field === 'text' || node.field === 'list' || node.field === 'bullets';
     if (inner.width <= 0 || inner.height <= 0) return undefined;
     // A table needs the height it is drawn at (its preferred rows), every other block the height its content takes.
     const slack = 2 * rasterPadding + scale, need = () => (node.field === 'table' ? measureTable(node, inner.width, settings)?.height ?? Infinity : naturalHeight(node, inner.width, false, undefined, settings)) + slack;
@@ -12832,7 +12832,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-134: so does a list drawn beside numerals: its numerals and rules are drawing, as badges are. LH-14: and an icon list: its chips
     // are drawing too. Measured with them, a list whose chip column took a line from its descriptions filled LONE_FILL at its role size
     // and did not grow, while the same list without icons grew a step; the guard then dropped the chips as costing that step.
-    const chipped = node.field === 'items' && iconList(node.value, node.payload.numbering);
+    const chipped = node.field === 'list' && iconList(node.value, node.payload.numbering);
     const plainNeed = () => {
       const badged = badgeLists.delete(node.path), numerals = numeralLists.get(node.path);
       numeralLists.delete(node.path);
@@ -12854,7 +12854,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const fillsPanel = () => panel && best >= LONE_TARGET * inner.height - 1e-6 && best <= inner.height;
     // A panel's need counts its insets and its filename row, so a panel under LONE_TARGET still grows and centers.
     // LH-133: a lone list drawn as ruled rows takes the whole cell once it has grown (or when it needs no growth): its rows spread over it.
-    const ruled = (node.field === 'items' || node.field === 'bullets') && listOptionsOf(node.field, node.path, node.payload.numbering, node.value).rows === true;
+    const ruled = (node.field === 'list' || node.field === 'bullets') && listOptionsOf(node.field, node.path, node.payload.numbering, node.value).rows === true;
     const spreadCell = () => { spreadLists.add(node.path); return cell; };
     // A lone code panel that takes the whole cell grows its code on in the panel it already has, by the type scale's ratio on every role up
     // to its display size (LONE_DISPLAY_SIZES.code), while every line still fits whole (no new soft wrap, no part under the size it asks
@@ -13053,7 +13053,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-152: a group's eyebrow is sized for the first paragraph or list it holds (in reading order), at that block's starting size, or
   // for a paragraph at its role size when it holds none; `band` is its height and EYEBROW_GAP of a gap.
   const groupEyebrow = (node: Pending, width: number): { size: number; band: number } => {
-    const proseOf = (nodes: readonly Pending[]): Pending | undefined => { for (const child of nodes) { const found = child.children ? proseOf(child.children) : child.field === 'text' || child.field === 'items' || child.field === 'bullets' ? child : undefined; if (found) return found; } return undefined; };
+    const proseOf = (nodes: readonly Pending[]): Pending | undefined => { for (const child of nodes) { const found = child.children ? proseOf(child.children) : child.field === 'text' || child.field === 'list' || child.field === 'bullets' ? child : undefined; if (found) return found; } return undefined; };
     const prose = proseOf(node.children ?? []), size = prose ? proseMeasure(prose, width).size : PROSE_NOMINAL_SIZE * scale;
     return { size, band: eyebrowBand(node.eyebrow!, width, size) };
   };
@@ -13066,7 +13066,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (new Set(nodes.map(blockOf)).size !== nodes.length || slide.blocks.some((block: unknown) => record(block).region !== undefined)) return undefined;
     // opf#1402: one list written as a block for each of its entries stands as one: the entries under each other, not a grid of single bullets.
     if (nodes.length > 1 && entryBlocks(slide.blocks)) return { nodes, settings: { ...rootSettings, mode: 'column' } };
-    // LH-50: a paragraph with an eyebrow pairs with nothing. A `bullets` list groups as the list it draws (an `items` list), never as
+    // LH-50: a paragraph with an eyebrow pairs with nothing. A `bullets` list groups as the list it draws (a `list`), never as
     // a paragraph of no length, which paired every two of them as long + short paragraphs.
     const grouping = nodes.map(node => node.children ? { kind: 'group', group: true } : node.eyebrow ? { kind: EYEBROW_TEXT_KIND } : { kind: node.field === 'bullets' ? 'list' : kind(node.field), ...(node.field === 'text' ? { length: textLength(node.value) } : {}) });
     const pairs = repeatedPairs(grouping);
@@ -13083,7 +13083,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     return { nodes: [band(majority, timelineRow ? {mode: 'row'} : {}), band(others, others.length <= 3 ? { mode: 'row' } : {})], settings: { ...rootSettings, mode: 'column' } };
   };
   // LH-43: a block whose size its siblings share: a paragraph or a list, with no caption and no children.
-  const proseLeaf = (node: Pending): boolean => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'items' || node.field === 'bullets');
+  const proseLeaf = (node: Pending): boolean => !node.children && node.caption === undefined && (node.field === 'text' || node.field === 'list' || node.field === 'bullets');
   // LH-43 (LH-42 did it for a list grid): the rows of a grid whose cells share one size (sharePeerSizes) are sized jointly, not fixed in
   // advance. At a trial size every row is as tall as its tallest cell needs, a card's insets included, and the trial is the largest
   // size of the type scale (scaleSizes) at which the rows fit the area, so a long sibling no longer forces a small size on cells whose
@@ -13145,7 +13145,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const CENTERED_MAX_LINES = 2, CENTERED_MAX_CHARS = 120;
   const centeredLong = (node: Pending, text: TextFit | RichTextFit, value: string): boolean => {
     const source = hints.sources.align;
-    if (!['text', 'items', 'bullets'].includes(node.field) || alignmentFor(node.field) !== 'center' || (source !== 'layout' && source !== 'theme')) return false;
+    if (!['text', 'list', 'bullets'].includes(node.field) || alignmentFor(node.field) !== 'center' || (source !== 'layout' && source !== 'theme')) return false;
     return ('richLines' in text ? (text as RichTextFit).richLines.length : text.lines.length) > CENTERED_MAX_LINES || value.length > CENTERED_MAX_CHARS;
   };
   const startAlignedCenter = (node: Pending, text: TextFit | RichTextFit, value: string, box: LayoutBox): { text: TextFit | RichTextFit; box: LayoutBox } | undefined => {
@@ -13366,7 +13366,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // holds every entry at that size or larger; otherwise composeLayout composes the slide again with it as steps (NO_STEP_PROCESS).
   const stepProcess = (units: Pending[]): Pending | undefined => {
     const unit = units.length === 1 ? units[0]! : undefined;
-    if (!unit || unit.children || unit.caption !== undefined || (unit.field !== 'items' && unit.field !== 'bullets') || unit.payload.numbering !== undefined) return undefined;
+    if (!unit || unit.children || unit.caption !== undefined || (unit.field !== 'list' && unit.field !== 'bullets') || unit.payload.numbering !== undefined) return undefined;
     const values = Array.isArray(unit.value) ? unit.value as unknown[] : [];
     if (values.length < STEP_PROCESS_MIN || values.length > STEP_PROCESS_MAX) return undefined;
     return values.every(value => {
@@ -13375,11 +13375,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }) ? unit : undefined;
   };
   const markSteps = (sequence: 'steps' | 'numbered', units: Pending[], aside = false): void => {
-    const leaf = (unit: Pending) => !unit.children && unit.caption === undefined, isList = (unit: Pending) => unit.field === 'items' || unit.field === 'bullets';
+    const leaf = (unit: Pending) => !unit.children && unit.caption === undefined, isList = (unit: Pending) => unit.field === 'list' || unit.field === 'bullets';
     const entries = (unit: Pending): unknown[] => Array.isArray(unit.value) ? unit.value : [];
     const flat = (unit: Pending) => entries(unit).every(entry => (record(entry).level ?? 0) === 0), numbered = (unit: Pending) => unit.payload.numbering !== undefined;
     // LH-14: an icon list keeps its chips: it is no badge list or flow.
-    const badgeList = (unit: Pending) => leaf(unit) && isList(unit) && flat(unit) && entries(unit).length >= 2 && !(unit.field === 'items' && iconList(unit.value, unit.payload.numbering));
+    const badgeList = (unit: Pending) => leaf(unit) && isList(unit) && flat(unit) && entries(unit).length >= 2 && !(unit.field === 'list' && iconList(unit.value, unit.payload.numbering));
     if (sequence === 'numbered') {
       // The count runs over the whole agenda: when one of its lists cannot take badges (a lone entry, nested entries), the unnumbered
       // ones keep their markers rather than number a part of it.
@@ -13396,7 +13396,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         fire('step-badges');
       }
       let start = 1;
-      for (const unit of units) if (leaf(unit) && unit.field === 'items' && flat(unit) && entries(unit).length >= 2 && iconList(unit.value, unit.payload.numbering)) { iconAgendas.set(unit.path, start); start += entries(unit).length; }
+      for (const unit of units) if (leaf(unit) && unit.field === 'list' && flat(unit) && entries(unit).length >= 2 && iconList(unit.value, unit.payload.numbering)) { iconAgendas.set(unit.path, start); start += entries(unit).length; }
       return;
     }
     if (units.length === 1 && badgeList(units[0]!)) {
@@ -13404,7 +13404,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       fire('step-badges');
       return;
     }
-    if (units.length < 2 || !units.every(unit => leaf(unit) && (unit.field === 'text' || isList(unit))) || units.some(unit => unit.field === 'items' && iconList(unit.value, unit.payload.numbering))) return;
+    if (units.length < 2 || !units.every(unit => leaf(unit) && (unit.field === 'text' || isList(unit))) || units.some(unit => unit.field === 'list' && iconList(unit.value, unit.payload.numbering))) return;
     for (const unit of units) { stepUnits.add(unit); stepPaths.add(unit.path); if (aside) { stepAsides.add(unit); stepAsidePaths.add(unit.path); } if (isList(unit) && numbered(unit) && entries(unit).length === 1) stepHeadings.add(unit.path); }
     // PR2: a step heading without a description beside step headings with one is a heading too (bold, a step up), not a plain line.
     const described = (unit: Pending) => stepHeadings.has(unit.path) && record(entries(unit)[0]).description !== undefined;
@@ -13418,7 +13418,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // PAIR_GRID_QUESTION characters and an answer of at most PAIR_GRID_ANSWER), and questions whose rows the guard refused, stay the grid
   // the region draws, each cell under an accent rule (pairGrid): a rule sits in the gap above its cell and changes no size.
   const markPairs = (units: Pending[]): void => {
-    const one = (unit: Pending) => !unit.children && unit.caption === undefined && (unit.field === 'items' || unit.field === 'bullets') && unit.payload.numbering === undefined && Array.isArray(unit.value) && unit.value.length === 1 ? record(unit.value[0]) : undefined;
+    const one = (unit: Pending) => !unit.children && unit.caption === undefined && (unit.field === 'list' || unit.field === 'bullets') && unit.payload.numbering === undefined && Array.isArray(unit.value) && unit.value.length === 1 ? record(unit.value[0]) : undefined;
     if (units.length < 2 || !units.every(unit => { const entry = one(unit); return entry !== undefined && pairEntry(entry) === 'question'; })) return;
     const short = units.length >= PAIR_GRID_MIN && units.every(unit => { const entry = one(unit)!; return textLength(entry.text) <= PAIR_GRID_QUESTION && textLength(entry.description) <= PAIR_GRID_ANSWER; });
     if (short || !ruleOn('pair-rows')) { for (const unit of units) pairGrid.add(unit.path); return; }
@@ -13496,7 +13496,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const body = plan.regions.flatMap(region => (contents.get(region.name) ?? []).filter(unit => !headings.has(unit.field)).map(unit => ({ unit, region })));
     if (body.length === 1 && !binding.belowUnits.length) {
       const { unit, region } = body[0]!, values: unknown[] = Array.isArray(unit.value) ? unit.value : [];
-      const list = !unit.children && unit.caption === undefined && (unit.field === 'items' || unit.field === 'bullets') && !badgeLists.has(unit.path);
+      const list = !unit.children && unit.caption === undefined && (unit.field === 'list' || unit.field === 'bullets') && !badgeLists.has(unit.path);
       const takeaways = list && !region.arrangement && unit.payload.numbering !== undefined && values.length >= 2 && values.length <= NUMERAL_TAKEAWAYS && values.every(entry => (record(entry).level ?? 0) === 0);
       if (list && (takeaways || region.arrangement)) drawnLoneLists.add(unit.path);
       if (takeaways && ruleOn('numerals')) {
@@ -13664,7 +13664,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const columns = plan.columns.flatMap((_, column) => vacated[column] ? [] : [column]);
       const row = cells.find(names => columns.every(column => plan.regions.some(region => region.name === names[column] && region.role === 'primary' && singleBlockRegion(region))) && names[columns[0]!] !== names[columns[1]!]);
       if (!row) return undefined;
-      const lengths = columns.map(column => { const units = unitsOf(row[column]!), unit = units[0]; return units.length === 1 && unit && !unit.children && unit.caption === undefined && ['text', 'items', 'bullets'].includes(unit.field) ? [...(contentText(unit.field, unit.value) ?? '')].length : 0; });
+      const lengths = columns.map(column => { const units = unitsOf(row[column]!), unit = units[0]; return units.length === 1 && unit && !unit.children && unit.caption === undefined && ['text', 'list', 'bullets'].includes(unit.field) ? [...(contentText(unit.field, unit.value) ?? '')].length : 0; });
       if (lengths.some(length => !length)) return undefined;
       const ratio = Math.max(...lengths) / Math.min(...lengths);
       if (ratio < LEAD_MEDIAN_RATIO) return undefined;
@@ -13693,7 +13693,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const own = (name: string) => bodyName(name) && cells.every(row => row.every((cell, column) => cell !== name || column === cells.find(other => other.includes(name))!.indexOf(name)));
       const columnUnits = kept.map(column => { const names = [...new Set(cells.map(row => row[column]!))].filter(name => name !== '.' && !headingOrBelow(name) && !collapsed.joined.has(name)); return names.every(own) ? names.flatMap(unitsOf) : undefined; });
       const tables = columnUnits.flatMap((units, index) => units?.length === 1 && units[0]!.field === 'table' && !units[0]!.children ? [index] : []);
-      if (kept.length >= 2 && columnUnits.every(Boolean) && tables.length === 1 && columnUnits.every((units, index) => index === tables[0] || units!.every(unit => !unit.children && ['text', 'items', 'bullets'].includes(unit.field)))) {
+      if (kept.length >= 2 && columnUnits.every(Boolean) && tables.length === 1 && columnUnits.every((units, index) => index === tables[0] || units!.every(unit => !unit.children && ['text', 'list', 'bullets'].includes(unit.field)))) {
         const index = tables[0]!, table = columnUnits[index]![0]!, total = keptWidths.reduce((sum, width) => sum + width, 0), inset = tableCardInset();
         const measured = measureTable(table, total, composition);
         if (measured && keptWidths[index]! - inset < measured.minimumWidth - .5) {
@@ -13735,7 +13735,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // tall, even the short one a centered region gets, so two or three figures stack at the slide's width instead of standing in columns
     // too narrow for them. Pictures and videos, which scale to any cell, still go by the cell.
     const wideCell = (units: Pending[], cell: LayoutBox) => cell.width >= cell.height && (height <= width || units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed')));
-    const rowSplitsWord = (units: Pending[], width: number): boolean => units.some(unit => !unit.children && ['text', 'items', 'bullets'].includes(unit.field)
+    const rowSplitsWord = (units: Pending[], width: number): boolean => units.some(unit => !unit.children && ['text', 'list', 'bullets'].includes(unit.field)
       && (contentText(unit.field, unit.value) ?? '').split(/\s+/u).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
       if (region.name === longTextRegion) return 'column';
@@ -13761,7 +13761,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const LIST_GRID_COLUMN_EMS = 7.5;
     const listGridOf = (region: LayoutRegion, units: Pending[], areaWidth: number, landscape = true): FlowShape | undefined => {
       if (units.length < 2 || region.flow === 'row') return undefined;
-      if (!units.every(unit => !unit.children && unit.caption === undefined && (unit.field === 'items' || unit.field === 'bullets'))) return undefined;
+      if (!units.every(unit => !unit.children && unit.caption === undefined && (unit.field === 'list' || unit.field === 'bullets'))) return undefined;
       // LH-133: one-question blocks drawn as ruled rows are one column.
       if (units.every(unit => pairRowLabels.has(unit.path))) return listGridShape(units.length, 1);
       // OPF 0.38.2: nor do the lists of a column share a row on a slide taller than it is wide (stackedLayout).
@@ -14157,9 +14157,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return Math.min(estimate, naturalHeight(unit, inner.width, false, undefined, settings) + 2 * rasterPadding + scale + Math.max(2 * (inner.y - frame.y), cardShape ? frame.height - inner.height : 0));
     });
     const hugHeight = (units: Pending[], cells: LayoutBox[], estimate: number): number => Math.min(estimate, Math.max(...hugHeights(units, cells, estimate)));
-    const hugsContent = (unit: Pending) => !unit.children && unit.caption === undefined && ['text', 'items', 'bullets', 'quote', 'metric'].includes(unit.field) && !metricTiles.has(unit);
+    const hugsContent = (unit: Pending) => !unit.children && unit.caption === undefined && ['text', 'list', 'bullets', 'quote', 'metric'].includes(unit.field) && !metricTiles.has(unit);
     const bodyOnly = (unit: Pending) => !unit.children && unit.caption === undefined && (unit.field === 'text'
-      || ((unit.field === 'items' || unit.field === 'bullets') && Array.isArray(unit.value) && !(unit.value as ListValue[]).some(entry => !!entry && typeof entry === 'object' && !Array.isArray(entry) && (entry as {description?: unknown}).description !== undefined)));
+      || ((unit.field === 'list' || unit.field === 'bullets') && Array.isArray(unit.value) && !(unit.value as ListValue[]).some(entry => !!entry && typeof entry === 'object' && !Array.isArray(entry) && (entry as {description?: unknown}).description !== undefined)));
     type CardRowRule = {mode: 'hug' | 'top'; height: number; own?: number[]};
     const cardRowRule = (units: Pending[], cells: LayoutBox[], anchor: RegionAnchor, references?: number[]): CardRowRule | undefined => {
       // #1793: the cards of a row that may hug keep payloadBox's inset of the hugged box (hugHeights), so no stack share applies to them.
@@ -14194,7 +14194,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // P1: under a middle anchor, a row of labeled lists (a heading line over its text) and body text hugs its tallest card too and the
       // row centers, the cards' content starting on one line, instead of full-height cards whose lower part is empty. A quote or a metric
       // keeps its filled card, and a bottom anchor keeps its filled cards (LH-22).
-      const labeled = (unit: Pending) => !unit.children && unit.caption === undefined && (unit.field === 'items' || unit.field === 'bullets');
+      const labeled = (unit: Pending) => !unit.children && unit.caption === undefined && (unit.field === 'list' || unit.field === 'bullets');
       if (!units.every(bodyOnly)) return anchor === 'middle' && units.every(unit => bodyOnly(unit) || labeled(unit)) ? { mode: 'hug', height: hugHeight(units, cells, Math.min(cellHeight, tallest)) } : undefined;
       const card = cellHeight - fillSpace;
       const text = Math.max(...units.map((unit, index) => naturalHeight(unit, cells[index]!.width - 2 * Math.min(cardInsetPx, cells[index]!.width / 4), false, undefined, settings)));
@@ -14309,7 +14309,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (!bands && !lead && (arrangement === 'grid' || arrangement === 'row') && region.anchor !== 'top') {
           const naturals = boxes.map((box,index) => {
             const unit = units[index]!;
-            return unit.children || unit.caption || !['text','items','bullets','quote','metric'].includes(unit.field) || metricTiles.has(unit) ? undefined
+            return unit.children || unit.caption || !['text','list','bullets','quote','metric'].includes(unit.field) || metricTiles.has(unit) ? undefined
               : naturalHeight(unit,box.width,cards,referenceHeights[index],settings)+2*rasterPadding+scale;
           });
           // One vertical origin per grid row keeps related metric value/label baselines aligned,
@@ -14371,7 +14371,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (tile) { wordmarks.add(unit); placeNode(unit, tile, settings, true, undefined, undefined, 'middle', { ...tile, y: tile.y - drop, height: tile.height + drop }); }
           else placeNode(unit, boxes[index]!, settings, cards, listGrid ? 1 : listColumnsOf(region), region.anchor === 'top' || stacked || planned[index] ? undefined : referenceHeights[index], region.anchor, !cards || bands ? undefined : planned[index] ? frames[index] : !stacked ? cellBoxes[index] : units.length === 1 ? cell : undefined);
           const shift = tile || (lone && sharedHeight !== undefined) ? undefined : planned[index]?.shift;
-          if (shift) for (const item of items.slice(first)) if (item.text && (item.field === 'text' || item.field === 'items' || item.field === 'bullets')) {
+          if (shift) for (const item of items.slice(first)) if (item.text && (item.field === 'text' || item.field === 'list' || item.field === 'bullets')) {
             item.box = { ...item.box, y: item.box.y + shift, height: Math.max(scale, item.box.height - shift) };
             item.text = 'listEntries' in item.text ? translateListFit(item.text as ListFit, shift) : translateTextFit(item.text, shift);
           }
@@ -14668,7 +14668,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (!set.some(index => startAligned.has(index))) continue;
       for (const index of set) {
         const item = items[index]!, value = contentText(item.field, item.value);
-        if (item.alignment !== 'center' || !item.text || value === undefined || item.listColumns || !['text', 'items', 'bullets'].includes(item.field)) continue;
+        if (item.alignment !== 'center' || !item.text || value === undefined || item.listColumns || !['text', 'list', 'bullets'].includes(item.field)) continue;
         item.text = fitContent(item.field, item.value, value, item.box, item.text.fontSize, item.text.fontSize, item.path, item.payload.numbering, 'left');
         item.alignment = 'left';
       }
@@ -14687,7 +14687,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const kindOf = (item: ComposedItem, index: number) => leadItems.has(index) ? undefined : item.metricLayout ? (metricRefits.has(index) ? 'metric' : undefined)
       : item.quoteLayout ? (quoteRefits.has(index) ? 'quote' : undefined)
       : !item.text || item.codeLayout || item.timelineLayout || item.listColumns ? undefined
-      : item.field === 'text' ? 'text' : item.field === 'items' || item.field === 'bullets' ? 'list' : undefined;
+      : item.field === 'text' ? 'text' : item.field === 'list' || item.field === 'bullets' ? 'list' : undefined;
     const sets = new Map<string, number[]>();
     for (const index of parent.keys()) {
       const item = items[index], kind = item && kindOf(item, index);
@@ -14788,7 +14788,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (!layout.overflow && largestPart(layout) <= cap + FONT_GRID_EPSILON) { item.timelineLayout = layout; break; }
           if (largestPart(layout) <= snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale) + FONT_GRID_EPSILON) break;
         }
-      } else if (item.text && !item.codeLayout && !item.listColumns && (item.field === 'text' || item.field === 'items' || item.field === 'bullets') && item.text.fontSize > cap + FONT_GRID_EPSILON) {
+      } else if (item.text && !item.codeLayout && !item.listColumns && (item.field === 'text' || item.field === 'list' || item.field === 'bullets') && item.text.fontSize > cap + FONT_GRID_EPSILON) {
         const floor = snapFontSizeUp((item.composition.minFontSizePx ?? 16) * scale);
         const refit = fitContent(item.field, item.value, contentText(item.field, item.value) ?? '', item.box, cap, floor, item.path, item.payload.numbering, item.alignment);
         if (!refit.overflow) item.text = refit;
@@ -14818,7 +14818,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!ruleOn('heading-tracks')) return;
     const entryOf = (item: ComposedItem): ListEntryLayout | undefined => {
       const fit = item.text;
-      return item.field === 'items' && fit && 'listEntries' in fit && !item.listColumns && !item.caption && (fit as ListFit).listEntries.length === 1 && !(fit as ListFit).rules?.length ? (fit as ListFit).listEntries[0] : undefined;
+      return item.field === 'list' && fit && 'listEntries' in fit && !item.listColumns && !item.caption && (fit as ListFit).listEntries.length === 1 && !(fit as ListFit).rules?.length ? (fit as ListFit).listEntries[0] : undefined;
     };
     const heads = items.filter(item => { const entry = entryOf(item); return entry?.heading && entry.description && entry.descriptionBox; }).sort((a, b) => entryOf(a)!.textBox.y - entryOf(b)!.textBox.y);
     for (let from = 0; from < heads.length;) {
@@ -14857,7 +14857,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const pairs: { container: string; head: ComposedItem; body: ComposedItem }[] = [];
     for (const [group, list] of members) {
-      const head = list.find(item => item.path === `${group}.blocks.0.text`), body = list.find(item => /\.blocks\.1\.(text|items|bullets)$/u.test(item.path) && item.path.startsWith(`${group}.blocks.1.`));
+      const head = list.find(item => item.path === `${group}.blocks.0.text`), body = list.find(item => /\.blocks\.1\.(text|list|bullets)$/u.test(item.path) && item.path.startsWith(`${group}.blocks.1.`));
       const container = /^(.+)\.blocks\.\d+$/u.exec(group)?.[1];
       if (list.length !== 2 || !head || !body || !container || !head.text || !body.text || head.eyebrow || head.emphasis || body.emphasis || body.listColumns || body.caption || head.caption) continue;
       if ((contentText('text', head.value) ?? '').length > 80 || outer(body).y < outer(head).y + outer(head).height - .5) continue;
@@ -15035,7 +15035,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (rows.length) return [Math.min(...rows.map(box => box.y)), Math.max(...rows.map(box => box.y + box.height))];
         } catch { /* the item's box below */ }
       }
-      if (item.text && (item.field === 'text' || item.field === 'items' || item.field === 'bullets')) {
+      if (item.text && (item.field === 'text' || item.field === 'list' || item.field === 'bullets')) {
         const lines = 'richLines' in item.text ? undefined : (item.text as TextFit).placement?.lines;
         return lines?.length ? [Math.min(...lines.map(line => line.y)), Math.max(...lines.map(line => line.y + line.height))] : [item.box.y, item.box.y + textHeight(item.text)];
       }
@@ -15292,7 +15292,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           const line = item.text!.placement?.lines[0], baseline = (item.text as ListFit).listEntries?.[0]?.marker.y ?? (line ? line.y + line.height * .8 : item.box.y + size), cy = baseline - size * .35;
           const cx = rtl ? item.box.x + item.box.width + (STEP_ASIDE - STEP_BADGE / 2) * size : item.box.x - (STEP_ASIDE - STEP_BADGE / 2) * size;
           const own = stepHeadings.has(item.path) ? listNumbers(item.value as unknown[], item.payload.numbering as NumberingInput)[0] : undefined;
-          return badgeOf(item.path.replace(/\.(text|items|bullets)$/, ''), cx, cy, diameter, localizeDigits(own ? listNumberLabel(own) : String(index + 1), languageInEffect(options.presentation, options.slideIndex)), size, own ? { path: item.path, index: 0, number: numberOf(own) } : undefined);
+          return badgeOf(item.path.replace(/\.(text|list|bullets)$/, ''), cx, cy, diameter, localizeDigits(own ? listNumberLabel(own) : String(index + 1), languageInEffect(options.presentation, options.slideIndex)), size, own ? { path: item.path, index: 0, number: numberOf(own) } : undefined);
         });
         result.push({ form: 'column', region: region.name, path: badges[0]!.path, badges, ...connector(badges), lineWidth });
       } else if (stepped.length >= 2 && stepped.length === members.length) {
@@ -15310,7 +15310,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
             const side = item.alignment === 'center' ? 'center' : rtl ? (item.alignment === 'left' ? 'right' : 'left') : item.alignment;
             const cx = side === 'center' ? item.box.x + item.box.width / 2 : side === 'right' ? item.box.x + item.box.width - diameter / 2 : item.box.x + diameter / 2;
             const own = stepHeadings.has(item.path) ? listNumbers(item.value as unknown[], item.payload.numbering as NumberingInput)[0] : undefined;
-            return badgeOf(item.path.replace(/\.(text|items|bullets)$/, ''), cx, cy, diameter, localizeDigits(own ? listNumberLabel(own) : String(position.get(item)! + 1), languageInEffect(options.presentation, options.slideIndex)), size, own ? { path: item.path, index: 0, number: numberOf(own) } : undefined);
+            return badgeOf(item.path.replace(/\.(text|list|bullets)$/, ''), cx, cy, diameter, localizeDigits(own ? listNumberLabel(own) : String(position.get(item)! + 1), languageInEffect(options.presentation, options.slideIndex)), size, own ? { path: item.path, index: 0, number: numberOf(own) } : undefined);
           }).sort((a, b) => rtl ? b.cx - a.cx : a.cx - b.cx);
           result.push({ form: 'row', region: region.name, path: badges[0]!.path, badges, ...connector(badges), lineWidth });
         }
@@ -15756,13 +15756,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const members = items.filter(item => item.region === region.name && !headings.has(item.field)), item = members.length === 1 ? members[0]! : undefined;
       // SH-18 review: two or more list blocks are the entries themselves (arrangedBlocks).
       // A region whose lists overflow keeps its composition, which pagination splits (the arrangement never sets them smaller).
-      const lists = members.filter(member => (member.field === 'items' || member.field === 'bullets') && !member.listColumns && !member.caption && member.text && 'listEntries' in member.text && !member.text.overflow);
+      const lists = members.filter(member => (member.field === 'list' || member.field === 'bullets') && !member.listColumns && !member.caption && member.text && 'listEntries' in member.text && !member.text.overflow);
       if (members.length > 1 && !['org-chart','hierarchy','venn'].includes(kind) && lists.length === members.length && members.length <= (kind === 'matrix' ? ARRANGEMENT_CARDS_MAX : ARRANGEMENT_MAX[kind])) {
         const arranged = arrangedBlocks(members, arrangement, templateRegions.find(entry => entry.name === region.name)?.box ?? members[0]!.box);
         if (arranged) result.push(arranged);
         continue;
       }
-      if (!item || (item.field !== 'items' && item.field !== 'bullets') || item.listColumns || item.caption || item.frameBox || !item.text || !('listEntries' in item.text)) continue;
+      if (!item || (item.field !== 'list' && item.field !== 'bullets') || item.listColumns || item.caption || item.frameBox || !item.text || !('listEntries' in item.text)) continue;
       const values = Array.isArray(item.value) ? item.value as unknown[] : [];
       if (!values.length) continue;
       const tree=kind==='org-chart'||kind==='hierarchy';
@@ -16043,7 +16043,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!ruleOn('icon-cards') || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
     const body = items.filter(item => !headings.has(item.field) && !item.eyebrow);
     const item = body.length === 1 ? body[0]! : undefined;
-    if (!item || item.field !== 'items' || item.listColumns || item.caption || item.frameBox || item.emphasis || !item.text || !('listEntries' in item.text)) return undefined;
+    if (!item || item.field !== 'list' || item.listColumns || item.caption || item.frameBox || item.emphasis || !item.text || !('listEntries' in item.text)) return undefined;
     // The slide's direction chooses the drawing: a list whose resolved arrangement is a column stays ruled rows, its icons on chips at the
     // start of each row (LH-14); a row, a grid or no direction draws the cards.
     if (cardsArrangement(item) === 'column') return undefined;
@@ -16335,7 +16335,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   const cardGrids = tiles ? undefined : iconCards() ?? groupCards() ?? textTiles() ?? placedTiles();
   if (cardGrids) steps.push(cardGrids);
-  if (listBullet?.value === 'image' && !bulletImage && items.some(item => (item.field === 'items' || item.field === 'bullets') && item.payload.numbering === undefined)) {
+  if (listBullet?.value === 'image' && !bulletImage && items.some(item => (item.field === 'list' || item.field === 'bullets') && item.payload.numbering === undefined)) {
     diagnostics.push({ code: 'unresolved-content', path: listBullet.path, message: 'Picture bullets (list.bullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.' });
   }
 
@@ -16393,7 +16393,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   for (const item of items) {
     const fit = item.text as ListFit | undefined;
-    if ((item.field !== 'items') || !fit || !('listEntries' in fit)) continue;
+    if ((item.field !== 'list') || !fit || !('listEntries' in fit)) continue;
     const values = Array.isArray(item.value) ? item.value : [];
     for (const entry of fit.listEntries) {
       if (!entry.icon) continue;
@@ -16524,10 +16524,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-12: a list a region draws beside its own step badges (or numerals) takes neither its first level's `chip` nor its `color`: a notice.
     if (badgeLists.has(item.path) || numeralLists.has(item.path) || stepHeadings.has(item.path)) {
       const numbering = record(item.payload).numbering, first = Array.isArray(numbering) ? numbering[0] : numbering, keys = ['chip', 'color'].filter(key => record(first)[key] !== undefined);
-      if (keys.length) numberingDiagnostics.push({ code: "numbering-adapted", path: `${item.path.replace(/\.(?:items|bullets)$/, '')}.numbering`, message: `This region draws the list's numbers as its own step badges, which do not take the level's ${keys.map(key => `\`${key}\``).join(' or ')}; the numbers are drawn on the region's badges.` });
+      if (keys.length) numberingDiagnostics.push({ code: "numbering-adapted", path: `${item.path.replace(/\.(?:list|bullets)$/, '')}.numbering`, message: `This region draws the list's numbers as its own step badges, which do not take the level's ${keys.map(key => `\`${key}\``).join(' or ')}; the numbers are drawn on the region's badges.` });
     }
     for (const entry of (item.text as ListFit | undefined)?.listEntries ?? []) {
-      if (entry.marker.number?.adapted) numberingDiagnostics.push({ code: "numbering-adapted", path: entry.textPath ?? item.path, message: entry.marker.number.adapted === 'plain-suffix' ? `PowerPoint numbers this level with a suffix: a plain number (suffix none) exists only in arabic, so this entry is drawn ${entry.marker.number.text}, as PowerPoint draws it.` : `Roman numerals stop at 3999; this entry is numbered ${entry.marker.number.value} in arabic, as PowerPoint draws it.` });
+      if (entry.marker.number?.adapted) numberingDiagnostics.push({ code: "numbering-adapted", path: entry.textPath ?? item.path, message: entry.marker.number.adapted === 'plain-suffix' ? `PowerPoint numbers this level with a suffix: a plain number (suffix none) exists only as numbers (1, 2, 3), so this entry is drawn ${entry.marker.number.text}, as PowerPoint draws it.` : `Roman numerals stop at 3999; this entry is numbered ${entry.marker.number.value} as numbers (1, 2, 3), as PowerPoint draws it.` });
     }
   }
   for (const group of groups) for (const box of [group.box, group.contentBox]) for (const key of ["x", "y", "width", "height"] as const) box[key] = round(box[key]);
@@ -16541,7 +16541,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   if (readingTemplate && (readingTemplate.regions.some(readingRegion) || items.some(cappedListFallback))) {
     const readable = (fit: ListFit) => fit.listEntries.every(entry => [entry.text, entry.description].every(text => !text || !blockCutsWord({...entry, text}) && text.richLines.every(line => line.fragments.map(fragment => fragment.text).join('').trim().length <= PROSE_MEASURE_CHARS)));
     for (const item of items) {
-      if (!['items', 'bullets'].includes(item.field) || !item.text || !('listEntries' in item.text) || item.text.overflow || item.caption || stepPaths.has(item.path)) continue;
+      if (!['list', 'bullets'].includes(item.field) || !item.text || !('listEntries' in item.text) || item.text.overflow || item.caption || stepPaths.has(item.path)) continue;
       const listRegions = readingTemplate.regions.filter(region => region.accepts.includes('list'));
       const region = readingTemplate.regions.find(region => region.name === (item.region ?? item.payload.region)) ?? (listRegions.length === 1 ? listRegions[0] : undefined);
       const requiredMeasure = region ? readingRegion(region) : !readingTemplate.regions.some(region => region.accepts.includes('list') && !readingRegion(region));
@@ -16618,7 +16618,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   });
   const explanation: CompositionExplanation | undefined = decisions ? {
     algorithm:'grid-score-v9',textMeasurement:options.textMeasurement?'provided':'estimated',textOutlines:options.textMeasurement?.outlineBounds?'provided':'unavailable',textRasterPadding:rasterPadding,decisions,
-    unmeasuredPayloads:items.filter(item=>!headings.has(item.field)&&!item.quoteLayout&&!item.codeLayout&&!item.metricLayout&&!item.timelineLayout&&!['text','items','bullets','table'].includes(item.field)).map(item=>item.path),
+    unmeasuredPayloads:items.filter(item=>!headings.has(item.field)&&!item.quoteLayout&&!item.codeLayout&&!item.metricLayout&&!item.timelineLayout&&!['text','list','bullets','table'].includes(item.field)).map(item=>item.path),
   } : undefined;
   if (failures.length) throw new OPFCompositionError(failures, explanation);
   // FR-16: a heading gap that moved nothing, at the key that set it (the slide's composition, else its layout record).

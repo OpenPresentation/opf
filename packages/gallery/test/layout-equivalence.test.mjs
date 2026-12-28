@@ -41,7 +41,7 @@ const sameAsBefore = (record) => !ADDED.has(record.id) && !REDESIGNED.has(record
 const RULE_ORDER = ["accepts", "role", "flow", "max", "bleed", "anchor", "empty"];
 /** Kinds a record accepts beyond its 4.0.0 rule (appended, in this order): a deliberate widening, never a silent one. */
 const ACCEPTS_ADDED = {
-  "team/body": ["list"], // WI-6: a name with its role and description is one `items` entry
+  "team/body": ["list"], // WI-6: a name with its role and description is one `list` entry
   // Diagrams: the regions that hold a figure take a `diagram` too.
   ...Object.fromEntries(["chart/body", "chart-beside/body", "image/media", "image-beside/media", "hero/media", "comparison/first", "comparison/second", "process/body", "timeline/body"].map((region) => [region, ["diagram"]])),
 };

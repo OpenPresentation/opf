@@ -3,7 +3,7 @@
   "id": "comparison",
   "name": "Comparison",
   "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
-  "tags": [
+  "keywords": [
     "Groups of items"
   ],
   "direction": "column",

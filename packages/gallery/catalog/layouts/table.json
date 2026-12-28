@@ -3,7 +3,7 @@
   "id": "table",
   "name": "Table",
   "summary": "A table across the slide, with an optional note.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",

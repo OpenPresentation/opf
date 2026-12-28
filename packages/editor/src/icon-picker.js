@@ -200,7 +200,7 @@ export function createIconPicker(container, options = {}) {
     results.replaceChildren(
       ...found.icons.map((entry) => {
         const glyph = setIconGlyph(records.get(entry.set), entry.name);
-        const title = `${entry.name} (${entry.set})${entry.tags.length ? `: ${entry.tags.slice(0, 4).join(", ")}` : ""}`;
+        const title = `${entry.name} (${entry.set})${entry.keywords.length ? `: ${entry.keywords.slice(0, 4).join(", ")}` : ""}`;
         return tile(entry.icon, entry.name, glyph, title, entry.icon === now);
       }),
     );

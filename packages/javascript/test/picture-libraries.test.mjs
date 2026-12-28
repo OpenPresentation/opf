@@ -63,7 +63,7 @@ test("a name that does not resolve stays as written and says why", async () => {
 });
 
 test("an export draws names, also as an icon, and reports a wrong one", async () => {
-  const written = deck({ items: [{ text: "One", icon: "opf-maps:us-states" }, { text: "Two", icon: "opf-maps:us-states" }] });
+  const written = deck({ list: [{ text: "One", icon: "opf-maps:us-states" }, { text: "Two", icon: "opf-maps:us-states" }] });
   written.slides.push({ title: "Map", image: "opf-maps:us-states" }, { title: "Wrong", image: "opf-maps:us-state" });
   const { files, findings } = await convert(written, { format: "svg", catalogs });
   const drawn = (index) => /<image\b/.test(Buffer.from(files[index].bytes).toString("utf8"));
@@ -75,7 +75,7 @@ test("a background and an icon accept a plain file path", () => {
   const errors = (slide) => validate(deck(slide), { only: ["format"] }).findings.filter(({ severity }) => severity === "error").length;
   for (const path of ["photos/team.svg", "/srv/team.svg", "file:///srv/team.svg", "C:/Pictures/team.svg", "../team.svg"]) {
     assert.equal(errors({ design: { background: path } }), 0, `background ${path}`);
-    assert.equal(errors({ items: [{ text: "One", icon: path }] }), 0, `icon ${path}`);
+    assert.equal(errors({ list: [{ text: "One", icon: path }] }), 0, `icon ${path}`);
   }
   for (const wrong of ["blue", "accent9", "javascript:alert(1)", "//cdn.example/a.svg", "http://cdn.example/a.svg"]) assert.equal(errors({ design: { background: wrong } }) > 0, true, wrong);
 });

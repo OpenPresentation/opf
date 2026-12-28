@@ -72,7 +72,7 @@ export class OPFPaginationError extends Error {
     super(message); this.name = 'OPFPaginationError';
   }
 }
-const contentFields = new Set(['text','items','bullets','image','video','views','embed','chart','table','code','metric','quote','timeline','diagram']);
+const contentFields = new Set(['text','list','bullets','image','video','views','embed','chart','table','code','metric','quote','timeline','diagram']);
 const headingFields = new Set(['title','subtitle','tag']);
 const isRecord = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 const clone = <T>(value: T): T => structuredClone(value);
@@ -155,7 +155,7 @@ function leafFor(path: string, field: string, value: any): Leaf {
   if (text !== undefined) {
     leaf.unit = 'utf16';
     leaf.boundaries = keepTokensWhole([0, ...Array.from(graphemes.segment(text), segment => segment.index + segment.segment.length)], text);
-  } else if (field === 'items' || field === 'bullets') {
+  } else if (field === 'list' || field === 'bullets') {
     leaf.unit = 'items'; leaf.boundaries = Array.from({length:value.length+1},(_,i)=>i);
     leaf.slice = (a,b) => value.slice(a,b);
   } else if (field === 'table' || field === 'timeline') {
@@ -361,7 +361,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
           const portion = portions.get(childPath);
           if (portion) {
             // A continuation of a numbered list keeps the numbers of the whole list.
-            result[key] = clone(portion.leaf.unit === 'items' && portion.start > 0 && (key === 'items' || key === 'bullets') && node.numbering !== undefined
+            result[key] = clone(portion.leaf.unit === 'items' && portion.start > 0 && (key === 'list' || key === 'bullets') && node.numbering !== undefined
               ? sliceNumberedItems(portion.leaf.value, node.numbering, portion.start, portion.end) : portion.value);
             hasContent = true;
             mappings.push({sourcePath:childPath,outputPath,...(portion.leaf.unit ? {range:{unit:portion.leaf.unit,start:portion.start,end:portion.end}} : {})});
@@ -400,7 +400,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
   // reaches, so continuation pages that all grow (an arrangement beside a side title) keep their growth (RR-105, the v0.33.0 sizes), and
   // only a page that would read larger than its siblings is held to them. A cap only lowers sizes, so a page that fits without it fits
   // with it; breaks are chosen without it.
-  const kindOf = (field: string) => field === 'items' || field === 'bullets' ? 'list' : field;
+  const kindOf = (field: string) => field === 'list' || field === 'bullets' ? 'list' : field;
   const drawnSizes: {kinds: Set<string>; sizes: Map<string, number>}[] = [];
   const finish = () => {
     if (!selected.size) return;

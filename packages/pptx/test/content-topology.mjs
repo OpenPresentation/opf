@@ -57,10 +57,10 @@ for (const columns of [1, 2, 3, 'auto']) {
     'cell block id': {blocks: [{id: 'host', region: 'start', text: 'L', extensions: {'x-h': 1}}, {region: 'end', text: 'R'}]},
     'blocks sharing a cell': {blocks: [{region: 'start', text: 'L1'}, {region: 'end', text: 'R'}, {region: 'start', text: 'L2'}]},
     'root text with type': {type: 'text', text: 'Body'},
-    'root list': {items: ['one', 'two']},
+    'root list': {list: ['one', 'two']},
     'slide extensions': {extensions: {'x-vendor': {a: 1}}, text: 'Body'},
-    'side-by-side lists': {blocks: [{type: 'list', items: ['a', 'b']}, {type: 'list', items: ['c', 'd']}]},
-    'every payload kind': {blocks: [{type: 'text', text: 'Para'}, {type: 'list', items: ['a', 'b']}, {type: 'quote', quote: 'Q'}, {type: 'metric', metric: '42'}, {type: 'code', code: 'x = 1'},
+    'side-by-side lists': {blocks: [{type: 'list', list: ['a', 'b']}, {type: 'list', list: ['c', 'd']}]},
+    'every payload kind': {blocks: [{type: 'text', text: 'Para'}, {type: 'list', list: ['a', 'b']}, {type: 'quote', quote: 'Q'}, {type: 'metric', metric: '42'}, {type: 'code', code: 'x = 1'},
       {type: 'timeline', timeline: [{when: '2024', what: 'Founded'}]}, {type: 'chart', chart: {type: 'column', data: {columns: ['a', 'b'], rows: [['x', 1]]}}}]}
   };
   for (const [name, source] of Object.entries(cases)) {
@@ -71,7 +71,7 @@ for (const columns of [1, 2, 3, 'auto']) {
     const actual = content(slide);
     // Payload values are the imported native ones; structure, keys, ids, extensions and composition must match.
     const shape = value => JSON.parse(JSON.stringify(value, (key, item) => {
-      if (['text', 'items', 'quote', 'metric', 'code', 'timeline', 'chart', 'table', 'image', 'video'].includes(key)) return key;
+      if (['text', 'list', 'quote', 'metric', 'code', 'timeline', 'chart', 'table', 'image', 'video'].includes(key)) return key;
       return item;
     }));
     assert.deepEqual(shape(actual), shape(expected), name);
@@ -80,7 +80,7 @@ for (const columns of [1, 2, 3, 'auto']) {
   // Lists rejoin their list leaf: native lines interleave in reading order when two lists sit side by side.
   const lists = await roundTrip(cases['side-by-side lists']);
   // opf-pptx#212: the items come back as the strings they were (no baked run styles).
-  assert.deepEqual(lists.slide.blocks.map(block => block.items), [['a', 'b'], ['c', 'd']]);
+  assert.deepEqual(lists.slide.blocks.map(block => block.list), [['a', 'b'], ['c', 'd']]);
   // The record stores only structure and boxes, never words.
   const record = (await roundTrip(cases['nested group'])).record;
   assert.deepEqual(record.content.form, 'blocks');
@@ -101,7 +101,7 @@ for (const columns of [1, 2, 3, 'auto']) {
 {
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   const chart = {type: 'column', data: {columns: ['a', 'b'], rows: [['x', 1], ['y', 2]]}};
-  for (const [name, source] of Object.entries({'text and chart': {text: 'Body', chart}, 'text and image': {text: 'Body', image: {src: png, alt: 'Dot'}}, 'three payloads': {text: 'Body', chart, items: ['one', 'two']}})) {
+  for (const [name, source] of Object.entries({'text and chart': {text: 'Body', chart}, 'text and image': {text: 'Body', image: {src: png, alt: 'Dot'}}, 'three payloads': {text: 'Body', chart, list: ['one', 'two']}})) {
     const {slide, provenance, record} = await roundTrip(source);
     assert.deepEqual(provenance, [], name);
     assert.equal(record.content.form, 'root', name);
@@ -111,21 +111,21 @@ for (const columns of [1, 2, 3, 'auto']) {
     assert.equal(slide.text, 'Body', name);
     if (source.chart) assert.deepEqual(words(slide.chart).data, chart.data, name);
     if (source.image) assert.deepEqual(slide.image, source.image, name);
-    if (source.items) assert.deepEqual(slide.items, ['one', 'two'], name);
+    if (source.list) assert.deepEqual(slide.list, ['one', 'two'], name);
   }
 }
 
-// A root `bullets` payload takes its key back (the importer names every list `items`), typed or not (F5).
+// A root `bullets` payload takes its key back (the importer names every list `list`), typed or not (F5).
 {
   const typed = await roundTrip({type: 'text', bullets: ['one', 'two']});
   assert.deepEqual(typed.provenance, []);
   assert.equal(typed.slide.type, 'text');
   assert.deepEqual(typed.slide.bullets, ['one', 'two']);
-  assert.equal(typed.slide.items, undefined);
+  assert.equal(typed.slide.list, undefined);
   const untyped = await roundTrip({bullets: ['one', 'two']});
   assert.deepEqual(untyped.provenance, []);
   assert.deepEqual(untyped.slide.bullets, ['one', 'two']);
-  assert.equal(untyped.slide.items, undefined);
+  assert.equal(untyped.slide.list, undefined);
   assert.equal(untyped.slide.type, undefined);
 }
 
@@ -399,13 +399,13 @@ for (const columns of [1, 2, 3, 'auto']) {
     'fraction': value => { value.content.lines = 2.5; },
     'string': value => { value.content.lines = '2'; },
     'huge': value => { value.content.lines = 100000; },
-    'not text': value => { value.content.field = 'items'; }
+    'not text': value => { value.content.field = 'list'; }
   })) {
     const damaged = await read(modify(root.bytes, entries => text(entries, 'ppt/tags/opfSlide1.xml', xml => retag(xml, mutate))));
     assert.deepEqual(damaged.provenance.map(issue => [issue.code, issue.path]), [['invalid-document-provenance', 'slides.0']], name);
   }
   assert.throws(() => validateTopology({form: 'blocks', blocks: [{t: 'leaf', k: 'list', lines: 2}]}), /wrapped line record/);
-  assert.throws(() => validateTopology({form: 'root', fields: [{field: 'items', lines: 2}]}), /root payload fields/);
+  assert.throws(() => validateTopology({form: 'root', fields: [{field: 'list', lines: 2}]}), /root payload fields/);
   assert.equal(validateTopology({form: 'blocks', blocks: [{t: 'leaf', k: 'text', lines: 2, box: [0, 0, 1, 1]}]}).blocks[0].lines, 2);
 }
 
@@ -464,11 +464,11 @@ for (const columns of [1, 2, 3, 'auto']) {
     assert.throws(() => validateTopology({...hardLeaf, wrap: bad}), /wrapped line record/, JSON.stringify(bad));
   }
   assert.throws(() => validateTopology({form: 'blocks', blocks: [{t: 'leaf', k: 'list', wrap: {lines: 2, gaps: ['\n']}}]}), /wrapped line record/);
-  assert.equal(validateTopology({form: 'root', fields: [{field: 'text', wrap: {lines: 2, gaps: ['\n']}}, {field: 'items'}]}).fields[0].wrap.lines, 2);
+  assert.equal(validateTopology({form: 'root', fields: [{field: 'text', wrap: {lines: 2, gaps: ['\n']}}, {field: 'list'}]}).fields[0].wrap.lines, 2);
   // Not provable: a different count, an unmarked leaf, a list block, or a payload that is not text keeps the reason.
   assert.match(rebuildContent({...leaf, lines: 2}, lines, [at(0), at(10), at(20)]).reason, /3 blocks lie in one stored content box/);
   assert.match(rebuildContent({...leaf, lines: undefined}, lines, [at(0), at(10), at(20)]).reason, /3 blocks lie in one stored content box/);
-  assert.match(rebuildContent({...leaf, lines: 2}, [lines[0], {type: 'list', items: ['x']}], [at(0), at(10)]).reason, /2 blocks lie in one stored content box/);
+  assert.match(rebuildContent({...leaf, lines: 2}, [lines[0], {type: 'list', list: ['x']}], [at(0), at(10)]).reason, /2 blocks lie in one stored content box/);
   assert.match(rebuildContent({...leaf, lines: 2}, [lines[0], {type: 'text', text: 5}], [at(0), at(10)]).reason, /2 blocks lie in one stored content box/);
 }
 

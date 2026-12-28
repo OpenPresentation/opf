@@ -3,7 +3,7 @@
   "id": "dashboard",
   "name": "Dashboard",
   "summary": "Headline numbers over charts.",
-  "tags": [
+  "keywords": [
     "Mixed"
   ],
   "direction": "column",

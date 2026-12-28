@@ -1,6 +1,7 @@
 // Pure planner plus genuine current V2 topology/geometry. No native-pixel claim.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {fix} from '@openpresentation/opf';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync,strFromU8} from 'fflate';
@@ -16,7 +17,7 @@ import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 // DD-07b: the genuine case 10 names no design and was measured on Aptos; the test exports it with the Aptos scheme named (the fixture's
 // bytes are unchanged), since studio's Figtree breaks its lines differently.
-const bytes=readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url)),genuine=JSON.parse(bytes),source={...genuine,design:{...genuine.design,fontScheme:APTOS_FONT_SCHEME}};
+const bytes=readFileSync(new URL('../../../scripts/native-acceptance/test-fixtures/b07-current/original-10.opf.json',import.meta.url)),genuine=fix(JSON.parse(bytes)).document,source={...genuine,design:{...genuine.design,fontScheme:APTOS_FONT_SCHEME}};
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
 const decode=text=>String(parser.parse('<t>'+text+'</t>').t??'');
 const attr=(xml,key)=>new RegExp('\\b'+key+'="([^"]*)"').exec(xml)?.[1];
@@ -63,7 +64,7 @@ test('Unicode intervals preserve original UTF16, native CS properties and derive
 
 test('genuine unchanged case10 supplies exact native/script/core/SVG geometry including full hanging spaces',async()=>{
  assert.equal(bytes.length,519);assert.equal(createHash('sha256').update(bytes).digest('hex'),'69ad66eae58f2d7d7a075a78d8cc64d70b8900032f31e97d9e87748ecf85ecbb');
- const blocks=source.slides[0].blocks,body=[blocks[0].text,blocks[1].text,...blocks[2].items];assert.deepEqual(body.map(text=>text.length),[27,22,27,22]);assert.equal(body.reduce((sum,text)=>sum+text.length,0),98);assert.equal(source.slides[0].title.length,19);
+ const blocks=source.slides[0].blocks,body=[blocks[0].text,blocks[1].text,...blocks[2].list];assert.deepEqual(body.map(text=>text.length),[27,22,27,22]);assert.equal(body.reduce((sum,text)=>sum+text.length,0),98);assert.equal(source.slides[0].title.length,19);
  const before=structuredClone(source),fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:source});
  try{
   const diagnostic=phase=>issue=>console.log(JSON.stringify({event:'native-unicode-public-diagnostic',phase,issue}));
@@ -74,7 +75,7 @@ test('genuine unchanged case10 supplies exact native/script/core/SVG geometry in
   const rows=[];
   for(const item of bound.geometry.items){
    if(item.field==='text')rows.push({scalar:item.value,fit:item.text,style:item.textStyle,box:item.box,prefix:`OPF text ${item.path} line `,lineOffset:0});
-   if(item.field==='items'){assert(!bound.geometry.arrangements?.some(arrangement=>arrangement.path===item.path));let lineOffset=0;for(const entry of item.text.listEntries){rows.push({kind:'list',direction:entry.direction,scalar:item.value[entry.index],fit:entry.text,style:item.textStyle,box:entry.textBox,prefix:`OPF list ${item.path} line `,lineOffset});lineOffset+=entry.text.lines.length;}}
+   if(item.field==='list'){assert(!bound.geometry.arrangements?.some(arrangement=>arrangement.path===item.path));let lineOffset=0;for(const entry of item.text.listEntries){rows.push({kind:'list',direction:entry.direction,scalar:item.value[entry.index],fit:entry.text,style:item.textStyle,box:entry.textBox,prefix:`OPF list ${item.path} line `,lineOffset});lineOffset+=entry.text.lines.length;}}
   }
   assert.equal(rows.length,4);let numericLines=0,totalLines=0,plannedLines=0,expectedShapes=1;
   for(const row of rows){let cursor=0;assert.equal(typeof row.scalar,'string');

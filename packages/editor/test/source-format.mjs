@@ -41,9 +41,9 @@ const tangled = '{"x" :  [ 1 ,2 ] , "s": "p  q"}';
 assert.equal(applied(tangled, whitespaceEdits(tangled, formatJsonSource(tangled))), formatJsonSource(tangled), 'whitespace edits reproduce a format');
 
 // ---- YAML -----------------------------------------------------------------------------------------------------------------------
-const yamlDeck = '# deck\nname:   Q3   # inline\nslides:\n    - title: a\n      items: [x,   y]\n\n\n    - title: "b"\n';
+const yamlDeck = '# deck\nname:   Q3   # inline\nslides:\n    - title: a\n      list: [x,   y]\n\n\n    - title: "b"\n';
 const yamlOut = formatYamlSource(yamlDeck).text;
-assert.equal(yamlOut, '# deck\nname: Q3 # inline\nslides:\n  - title: a\n    items: [x, y]\n\n  - title: "b"\n', 'two-space indent, comments, one blank line and quote styles kept');
+assert.equal(yamlOut, '# deck\nname: Q3 # inline\nslides:\n  - title: a\n    list: [x, y]\n\n  - title: "b"\n', 'two-space indent, comments, one blank line and quote styles kept');
 assert.deepEqual(fromYaml(yamlOut).presentation, fromYaml(yamlDeck).presentation, 'the formatted YAML reads as the same document');
 assert.equal(formatYamlSource(yamlOut).text, yamlOut, 'idempotent');
 assert.equal(formatYamlSource('name: x\r\nslides: []').text, 'name: x\r\nslides: []', 'line endings and a missing final newline stay');

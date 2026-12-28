@@ -1,5 +1,5 @@
 /**
- * Numbered lists: the `numbering` field of `items` and `bullets` payloads.
+ * Numbered lists: the `numbering` field of `list` and `bullets` payloads.
  *
  * Pure helpers shared by composition (marker text and hanging indent), the validator, pagination and the
  * exporters, so the preview and the native PowerPoint export number every entry identically. Nothing here
@@ -8,7 +8,7 @@
 import { localizeDigits } from './numerals.js';
 
 /** The five number styles OPF supports; each maps to a native PowerPoint auto-number scheme. */
-export const NUMBERING_STYLES = ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'] as const;
+export const NUMBERING_STYLES = ['numbers', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'] as const;
 export type NumberingStyleName = typeof NUMBERING_STYLES[number];
 
 /** `period` draws `1.`, `paren` draws `1)`, `paren-both` draws `(1)` and `none` (FR-12) the bare number `1`. */
@@ -27,11 +27,11 @@ export interface NumberChip {
 
 /** Object form of one level's numbering. Every field is optional. */
 export interface Numbering {
-  /** Default `arabic`. */
+  /** Default `numbers`. */
   style?: NumberingStyleName;
   /** First number of the level, an integer from 1 to 32767 (the native `startAt` range). Default 1. */
   start?: number;
-  /** Default `period`; `none` for arabic numbers on a chip, whose shape already sets the number apart. */
+  /** Default `period`; `none` for `numbers` on a chip, whose shape already sets the number apart. */
   suffix?: NumberingSuffix;
   /** FR-12: a ColorRef, the number's color. */
   color?: unknown;
@@ -64,7 +64,7 @@ export interface ResolvedNumbering {
 
 /** Largest value a native auto-number can start at (`a:buAutoNum@startAt`, ST_TextStartAt). */
 export const MAX_NUMBERING_VALUE = 32767;
-/** Largest value drawn as a Roman numeral; larger values are drawn in arabic. */
+/** Largest value drawn as a Roman numeral; larger values are drawn as numbers (1, 2, 3). */
 export const MAX_ROMAN_VALUE = 3999;
 /** Deepest list level a native paragraph can carry (`a:pPr@lvl` is 0 to 8). */
 export const MAX_NUMBERING_LEVELS = 9;
@@ -73,17 +73,17 @@ const styleSet: ReadonlySet<string> = new Set(NUMBERING_STYLES);
 const suffixSet: ReadonlySet<string> = new Set(NUMBERING_SUFFIXES);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** The suffix of a level that writes none: a period, or nothing for arabic numbers on a chip (PowerPoint has a plain scheme for arabic only). */
-export const defaultNumberingSuffix = (style: NumberingStyleName, chip?: unknown): NumberingSuffix => isObject(chip) && style === 'arabic' ? 'none' : 'period';
+/** The suffix of a level that writes none: a period, or nothing for `numbers` on a chip (PowerPoint has a plain scheme for `numbers` only). */
+export const defaultNumberingSuffix = (style: NumberingStyleName, chip?: unknown): NumberingSuffix => isObject(chip) && style === 'numbers' ? 'none' : 'period';
 
 function resolveEntry(entry: unknown, label: string, array = false): ResolvedNumbering {
-  if (array && entry === NUMBERING_NONE) return { style: 'arabic', start: 1, suffix: 'period', none: true };
+  if (array && entry === NUMBERING_NONE) return { style: 'numbers', start: 1, suffix: 'period', none: true };
   if (typeof entry === 'string') {
     if (!styleSet.has(entry)) throw new RangeError(`${label} must be one of ${NUMBERING_STYLES.join(', ')}.`);
     return { style: entry as NumberingStyleName, start: 1, suffix: 'period' };
   }
   if (!isObject(entry)) throw new TypeError(`${label} must be a style name or a numbering object.`);
-  const { style = 'arabic', start = 1, color, chip } = entry;
+  const { style = 'numbers', start = 1, color, chip } = entry;
   if (typeof style !== 'string' || !styleSet.has(style)) throw new RangeError(`${label}.style must be one of ${NUMBERING_STYLES.join(', ')}.`);
   const suffix = entry.suffix ?? defaultNumberingSuffix(style as NumberingStyleName, chip);
   if (typeof suffix !== 'string' || !suffixSet.has(suffix)) throw new RangeError(`${label}.suffix must be one of ${NUMBERING_SUFFIXES.join(', ')}.`);
@@ -113,7 +113,7 @@ const ROMAN: readonly (readonly [number, string])[] = [[1000, 'm'], [900, 'cm'],
 
 /** The number without a suffix, in lower case when `style` is a lower-case style. `null` when the style cannot draw `value`. */
 function bareNumber(value: number, style: NumberingStyleName): string | null {
-  if (style === 'arabic') return String(value);
+  if (style === 'numbers') return String(value);
   if (style === 'roman-upper' || style === 'roman-lower') {
     if (value > MAX_ROMAN_VALUE) return null;
     let rest = value, out = '';
@@ -133,9 +133,9 @@ export function numberingStyleDraws(style: NumberingStyleName, value: number): b
 /**
  * Format a list number as the preview draws it and PowerPoint's matching `a:buAutoNum` scheme draws it:
  * `formatListNumber(4, 'roman-lower')` is `iv.`, `(3, 'alpha-upper', 'paren')` is `C)` and `(27, 'alpha-lower')` is `aa.`.
- * Roman values above 3999 fall back to arabic (see {@link listNumbers} for the reported adaptation).
+ * Roman values above 3999 fall back to `numbers` (see {@link listNumbers} for the reported adaptation).
  */
-export function formatListNumber(value: number, style: NumberingStyleName = 'arabic', suffix: NumberingSuffix = 'period'): string {
+export function formatListNumber(value: number, style: NumberingStyleName = 'numbers', suffix: NumberingSuffix = 'period'): string {
   if (!Number.isInteger(value) || value < 1) throw new RangeError('A list number must be an integer of at least 1.');
   if (!styleSet.has(style)) throw new RangeError(`Unknown numbering style '${String(style)}'.`);
   if (!suffixSet.has(suffix)) throw new RangeError(`Unknown numbering suffix '${String(suffix)}'.`);
@@ -160,7 +160,7 @@ export interface ListNumber {
   level: number;
   /** The counted number (1 or more). */
   value: number;
-  /** The style actually drawn: `arabic` when the authored style cannot draw `value`. */
+  /** The style actually drawn: `numbers` when the authored style cannot draw `value`. */
   style: NumberingStyleName;
   suffix: NumberingSuffix;
   /** The drawn marker, for example `iv.`. */
@@ -200,9 +200,9 @@ export function listNumbers(items: readonly unknown[], numbering: NumberingInput
     counters[level] = value;
     counters.length = level + 1;
     const ranged = !numberingStyleDraws(authored, value);
-    const style = ranged ? 'arabic' : authored;
-    // FR-12: PowerPoint has a plain auto-number (no suffix) for arabic numbers only (arabicPlain).
-    const plain = written === 'none' && style !== 'arabic', suffix = plain ? 'period' : written;
+    const style = ranged ? 'numbers' : authored;
+    // FR-12: PowerPoint has a plain auto-number (no suffix) for `numbers` only (arabicPlain).
+    const plain = written === 'none' && style !== 'numbers', suffix = plain ? 'period' : written;
     const adapted = ranged ? 'roman-range' as const : plain ? 'plain-suffix' as const : undefined;
     return { index, level, value, style, suffix, text: formatListNumber(value, style, suffix), ...(adapted ? { adapted } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
   });
@@ -231,8 +231,8 @@ export function sliceNumberedItems<T>(items: readonly T[], numbering: NumberingI
 
 /** One finding of {@link numberingFindings}: a JSON-pointer-relative key, a message and structured parameters. */
 export interface NumberingFinding {
-  /** `numbering` or `items`/`bullets`, relative to the payload. */
-  key: 'numbering' | 'items' | 'bullets';
+  /** `numbering` or `list`/`bullets`, relative to the payload. */
+  key: 'numbering' | 'list' | 'bullets';
   message: string;
   params: Record<string, unknown>;
 }
@@ -244,10 +244,10 @@ export interface NumberingFinding {
  */
 export function numberingFindings(payload: Record<string, unknown>): { errors: NumberingFinding[]; warnings: NumberingFinding[] } {
   const errors: NumberingFinding[] = [], warnings: NumberingFinding[] = [];
-  const lists = (['items', 'bullets'] as const).filter(key => Array.isArray(payload[key]));
+  const lists = (['list', 'bullets'] as const).filter(key => Array.isArray(payload[key]));
   if (Object.hasOwn(payload, 'numbering')) {
-    if (!Object.hasOwn(payload, 'items') && !Object.hasOwn(payload, 'bullets')) {
-      errors.push({ key: 'numbering', message: "numbering applies to 'items' or 'bullets'; this payload has neither", params: {} });
+    if (!Object.hasOwn(payload, 'list') && !Object.hasOwn(payload, 'bullets')) {
+      errors.push({ key: 'numbering', message: "numbering applies to 'list' or 'bullets'; this payload has neither", params: {} });
     } else {
       for (const key of lists) {
         let numbers: (ListNumber | undefined)[];

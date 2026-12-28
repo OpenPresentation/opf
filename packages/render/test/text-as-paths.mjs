@@ -65,7 +65,7 @@ assert.match(paths, /<a href="https:\/\/example\.com"[^>]*><g [^>]*><g fill="#F8
 assert.equal(count(paths, /<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" stroke="none"\/>/g), 2, 'the link underline and the line-through');
 
 // The trace an editor reads stays on the groups, and each outlined element is labelled with its text; aria-hidden text stays hidden.
-const traced = { name: 'Traced', design: { fontScheme: 'roboto' }, slides: [{ title: 'Review', text: 'Plain words', items: ['One', 'Two'] }] };
+const traced = { name: 'Traced', design: { fontScheme: 'roboto' }, slides: [{ title: 'Review', text: 'Plain words', list: ['One', 'Two'] }] };
 const tracedText = toSvg(traced, 1, { fonts, trace: true }), tracedPaths = toSvg(traced, 1, { fonts, trace: true, text: "paths" });
 const traceOf = (svg) => [...svg.matchAll(/data-opf-(?:text-start|text-end|source-start|source-end|path)="[^"]*"/g)].map((match) => match[0]);
 assert.deepEqual(traceOf(tracedPaths), traceOf(tracedText), 'every data-opf trace attribute is kept, in order');

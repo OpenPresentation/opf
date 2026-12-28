@@ -5,8 +5,8 @@ import {paginate} from '../dist/pagination.js';
 
 const entries = Array.from({length: 7}, (_, i) => 'Item '+(i+1)+': Customers told us onboarding took too long, so we rebuilt it around th');
 const title = 'A longer title that may need a second line on the slide';
-const slide = (block = {items: entries}) => ({title, composition: {minFontSizePx: 24, maxFontSizePx: 24}, blocks: [block]});
-const listOf = result => result.items.find(item => item.field === 'items');
+const slide = (block = {list: entries}) => ({title, composition: {minFontSizePx: 24, maxFontSizePx: 24}, blocks: [block]});
+const listOf = result => result.items.find(item => item.field === 'list');
 const columnsOf = item => item.listColumns ?? [{start: 0, end: item.value.length, text: item.text, box: item.box}];
 const textEntries = item => columnsOf(item).flatMap(column => column.text.listEntries);
 const maxLine = item => Math.max(...textEntries(item).flatMap(entry => entry.text.lines.map(line => [...line.trim()].length)));
@@ -30,12 +30,12 @@ for (const cap of [20, 24, 28]) test('a '+cap+'px cap makes a same-size readable
 });
 
 test('a fixed one-column choice and authored run sizes are preserved', () => {
-  const fixed = listOf(composeSlide(slide({items: entries, columns: 1})));
+  const fixed = listOf(composeSlide(slide({list: entries, columns: 1})));
   assert.equal(fixed.listColumns, undefined);
   assert.equal(maxLine(fixed), 78);
   assert.deepEqual(fontsOf(fixed), [24]);
   const sized = entries.map(text => [{text, fontSize: 18}]);
-  const explicit = listOf(composeSlide(slide({items: sized})));
+  const explicit = listOf(composeSlide(slide({list: sized})));
   assert.equal(explicit.listColumns, undefined);
   assert.deepEqual(fontsOf(explicit), [24]);
   complete(explicit, sized);
@@ -43,7 +43,7 @@ test('a fixed one-column choice and authored run sizes are preserved', () => {
 
 test('short readable capped entries keep one column and the layout-first opt-out stays effective', () => {
   const short = entries.map((_, i) => 'A clear decision '+(i+1));
-  const kept = listOf(composeSlide(slide({items: short})));
+  const kept = listOf(composeSlide(slide({list: short})));
   assert.equal(kept.listColumns, undefined);
   assert.deepEqual(fontsOf(kept), [24]);
   complete(kept, short);
@@ -56,13 +56,13 @@ test('uncapped lists retain the existing larger-type and no-worse-alternative co
   assert.equal(larger.listColumns, undefined);
   assert.ok(larger.text.fontSize > 24);
   const words = n => Array.from({length: n}, (_, i) => ['growth', 'revenue', 'customers', 'market', 'platform', 'strategy', 'quarter', 'team'][i % 8]).join(' ');
-  const dense = {title: 'Fourteen points', items: Array.from({length: 14}, (_, i) => 'Point '+(i+1)+': '+words(10))};
+  const dense = {title: 'Fourteen points', list: Array.from({length: 14}, (_, i) => 'Point '+(i+1)+': '+words(10))};
   assert.deepEqual(composeSlide(dense), composeSlide(dense, {fill: false}));
 });
 
 test('rich formatting and RTL column reading order survive the same-cap measure correction', () => {
   const rich = entries.map(text => [{text: text.slice(0, 8), bold: true}, {text: text.slice(8), language: 'en-US'}]);
-  const source = slide({items: rich}), frozen = structuredClone(source), result = composeSlide(source, {direction: 'rtl'}), item = listOf(result);
+  const source = slide({list: rich}), frozen = structuredClone(source), result = composeSlide(source, {direction: 'rtl'}), item = listOf(result);
   assert.deepEqual(source, frozen);
   assert.equal(item.listColumns?.length, 2);
   assert.ok(item.listColumns[0].box.x > item.listColumns[1].box.x, 'first source column is at the RTL start edge');
@@ -77,19 +77,19 @@ test('rich formatting and RTL column reading order survive the same-cap measure 
 // smaller one, so pages 2 to 4 set the fallback at 28 px (v0.33.0's size) within the reading measure.
 test('paginated arrangement fallback keeps all 35 entries and exact mappings, the continuation pages at their shared 28px', () => {
   const layout = {name: 'Levels', direction: 'column', regions: [{name: 'title'}, {name: 'levels', accepts: ['list'], role: 'primary', max: 1, arrangement: 'pyramid'}]};
-  const document = {catalogs: {custom: {layouts: {levels: layout}}}, slides: [{layout: 'levels', title: 'Pyramid: a longer title that may need a second line on the slide', blocks: Array.from({length: 5}, () => ({items: [...entries]}))}]};
+  const document = {catalogs: {custom: {layouts: {levels: layout}}}, slides: [{layout: 'levels', title: 'Pyramid: a longer title that may need a second line on the slide', blocks: Array.from({length: 5}, () => ({list: [...entries]}))}]};
   const frozen = structuredClone(document), result = paginate(document);
   assert.deepEqual(document, frozen);
   assert.equal(result.presentation.slides.length, 4);
   const mappings = result.pages.flatMap(page => page.mappings);
-  assert.deepEqual(mappings.map(map => map.sourcePath), Array.from({length: 5}, (_, i) => 'slides.0.blocks.'+i+'.items'));
+  assert.deepEqual(mappings.map(map => map.sourcePath), Array.from({length: 5}, (_, i) => 'slides.0.blocks.'+i+'.list'));
   assert.ok(mappings.every(map => map.range.unit === 'items' && map.range.start === 0 && map.range.end === 7));
-  assert.deepEqual(result.presentation.slides.flatMap(page => page.blocks.flatMap(block => block.items)), document.slides[0].blocks.flatMap(block => block.items));
+  assert.deepEqual(result.presentation.slides.flatMap(page => page.blocks.flatMap(block => block.list)), document.slides[0].blocks.flatMap(block => block.list));
   let paintedEntries = 0;
   for (const [i, page] of result.presentation.slides.entries()) {
-    const geometry = composeSlide(page, {layout}), lists = geometry.items.filter(item => item.field === 'items');
+    const geometry = composeSlide(page, {layout}), lists = geometry.items.filter(item => item.field === 'list');
     assert.ok(lists.length > 0, 'each page paints body lists');
-    assert.equal(lists.length, page.blocks.filter(block => Array.isArray(block.items)).length, 'every returned list is painted');
+    assert.equal(lists.length, page.blocks.filter(block => Array.isArray(block.list)).length, 'every returned list is painted');
     assert.deepEqual(fitFailures(geometry), []);
     for (const item of lists) {
       paintedEntries += textEntries(item).length;
@@ -104,7 +104,7 @@ test('paginated arrangement fallback keeps all 35 entries and exact mappings, th
 
 test('an unreadable column alternative that splits words does not replace an intact capped list', () => {
   const longWords = entries.map((_, i) => String(i)+': '+ 'a'.repeat(85));
-  const item = listOf(composeSlide(slide({items: longWords}), {width: 2000, height: 720}));
+  const item = listOf(composeSlide(slide({list: longWords}), {width: 2000, height: 720}));
   assert.equal(item.listColumns, undefined);
   assert.deepEqual(fontsOf(item), [24]);
   complete(item, longWords);
@@ -113,7 +113,7 @@ test('an unreadable column alternative that splits words does not replace an int
 test('fallback reflow preserves an explicit payload count, opt-out, rich styles and RTL source order', () => {
   const layout = {name: 'Levels', direction: 'column', regions: [{name: 'title'}, {name: 'levels', accepts: ['list'], role: 'primary', max: 1, arrangement: 'pyramid'}]};
   for (const constraint of ['payload', 'opt-out']) {
-    const fixed = slide({items: entries, ...(constraint === 'payload' ? {columns: 1} : {})});
+    const fixed = slide({list: entries, ...(constraint === 'payload' ? {columns: 1} : {})});
     fixed.title = 'Pyramid: a longer title that may need a second line on the slide';
     const record = structuredClone(layout);
     const result = composeSlide(fixed, {layout: record, ...(constraint === 'opt-out' ? {fill: false} : {})}), item = listOf(result);
@@ -125,7 +125,7 @@ test('fallback reflow preserves an explicit payload count, opt-out, rich styles 
     complete(item, entries);
   }
   const rich = entries.map(text => [{text: text.slice(0, 8), bold: true}, {text: text.slice(8), language: 'en-US'}]);
-  const source = slide({items: rich}); source.title = 'Pyramid: a longer title that may need a second line on the slide';
+  const source = slide({list: rich}); source.title = 'Pyramid: a longer title that may need a second line on the slide';
   const result = composeSlide(source, {layout, direction: 'rtl'}), item = listOf(result);
   assert.deepEqual(fontsOf(item), [24]);
   assert.ok(maxLine(item) <= 70);

@@ -299,16 +299,16 @@ try {
   assert.equal(await list.locator('.opf-source-findings-count').innerText(), '2 schema errors');
   const rows = list.locator('.opf-source-finding');
   assert.equal(await rows.count(), 2);
-  assert.deepEqual(await rows.locator('.opf-source-finding-path').allInnerTexts(), ['/slides/0/title', '/slides/1/items']);
+  assert.deepEqual(await rows.locator('.opf-source-finding-path').allInnerTexts(), ['/slides/0/title', '/slides/1/list']);
   const shown = await rows.locator('.opf-source-finding-line').allInnerTexts();
   const brokenText = await text(broken);
   const expected = path => brokenText.slice(0, brokenText.indexOf(path)).split('\n').length;
-  assert.deepEqual(shown.map(value => value.replace(/, Col \d+$/, '')), [`Ln ${expected('"title": 42')}`, `Ln ${expected('"items":')}`]);
+  assert.deepEqual(shown.map(value => value.replace(/, Col \d+$/, '')), [`Ln ${expected('"title": 42')}`, `Ln ${expected('"list":')}`]);
   await rows.nth(1).click();
-  assert.equal(await line(broken), expected('"items":'), 'a row moves the cursor to its line');
+  assert.equal(await line(broken), expected('"list":'), 'a row moves the cursor to its line');
   await rows.nth(0).click();
   assert.equal(await line(broken), expected('"title": 42'));
-  assert.deepEqual(await broken.evaluate(() => demo.log.map(entry => entry.select)), ['/slides/1/items', '/slides/0/title']);
+  assert.deepEqual(await broken.evaluate(() => demo.log.map(entry => entry.select)), ['/slides/1/list', '/slides/0/title']);
   assert.equal(await broken.evaluate(() => demo.pane.focusPath('/slides/1/title')), expected('"title": "Agenda"'));
   const header = list.getByRole('button', { name: /2 schema errors/ });
   assert.equal(await header.getAttribute('aria-expanded'), 'true');
@@ -354,7 +354,7 @@ try {
     const api = pane.editor.api, content = host.querySelector('.cm-content');
     const result = { initial: content.getAttribute('aria-invalid') };
     // Three problems in one draft: the session refuses it, and every one is listed with its path and line.
-    api.replace(0, api.getValue().length, JSON.stringify({ name: 'Strict', slides: [{ title: 42 }, { title: 'Agenda', items: 'One string, not an array' }, { title: 'Third', unknown: true }] }, null, 2));
+    api.replace(0, api.getValue().length, JSON.stringify({ name: 'Strict', slides: [{ title: 42 }, { title: 'Agenda', list: 'One string, not an array' }, { title: 'Third', unknown: true }] }, null, 2));
     result.refusedInvalid = content.getAttribute('aria-invalid');
     result.count = host.querySelector('.opf-source-findings-count').textContent;
     result.paths = [...host.querySelectorAll('.opf-source-finding-path')].map(node => node.textContent);
@@ -382,12 +382,12 @@ try {
   assert.equal(strict.title, 'T', 'the refused draft never reaches the session');
   assert.equal(strict.refusedInvalid, 'true', 'a refused draft sets aria-invalid');
   assert.equal(strict.count, '3 errors', 'the pane counts every issue of the rejection, as the validator does');
-  assert.deepEqual(strict.paths, ['/slides/0/title', '/slides/1/items', '/slides/2/unknown'], 'each issue has its JSON pointer');
+  assert.deepEqual(strict.paths, ['/slides/0/title', '/slides/1/list', '/slides/2/unknown'], 'each issue has its JSON pointer');
   assert.equal(strict.messages.length, 3);
   assert.ok(strict.messages.every(message => message.length > 0));
   assert.deepEqual(strict.kinds, ['rejected', 'rejected', 'rejected']);
   const strictLines = path => strict.text.slice(0, strict.text.indexOf(path)).split('\n').length;
-  assert.deepEqual(strict.lines.map(value => value.replace(/, Col \d+$/, '')), [`Ln ${strictLines('"title": 42')}`, `Ln ${strictLines('"items":')}`, `Ln ${strictLines('"unknown"')}`], 'each issue has its line');
+  assert.deepEqual(strict.lines.map(value => value.replace(/, Col \d+$/, '')), [`Ln ${strictLines('"title": 42')}`, `Ln ${strictLines('"list":')}`, `Ln ${strictLines('"unknown"')}`], 'each issue has its line');
   assert.equal(strict.fixedInvalid, 'false', 'accepting the next draft clears aria-invalid');
   assert.equal(strict.fixedHidden, true);
   assert.equal(strict.sessionInvalid, 'true', 'errors in the session document set aria-invalid');

@@ -23,7 +23,7 @@ const deck = {
   name: "Q3 Review",
   language: "en-US",
   slides: [
-    { id: "one", title: "Revenue grew", items: ["Faster onboarding", "yes"] },
+    { id: "one", title: "Revenue grew", list: ["Faster onboarding", "yes"] },
     { id: "two", title: "2026-10-01", text: "Kickoff" },
   ],
 };

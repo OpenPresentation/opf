@@ -80,10 +80,10 @@ const unchanged = (presentation, path, reason) => ({ presentation: structuredClo
 
 // --- list levels -------------------------------------------------------------------------------
 
-/** The index of the list item a selection points at (`slides.0.blocks.1.items.2.text` gives 2), or undefined. */
+/** The index of the list item a selection points at (`slides.0.blocks.1.list.2.text` gives 2), or undefined. */
 export function listItemIndexForSelection(selectedPath, blockPath) {
   if (typeof selectedPath !== "string" || typeof blockPath !== "string") return undefined;
-  const match = new RegExp(`^${blockPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\.items|\\.bullets)\\.(0|[1-9][0-9]*)(?:\\.|$)`).exec(selectedPath);
+  const match = new RegExp(`^${blockPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\.list|\\.bullets)\\.(0|[1-9][0-9]*)(?:\\.|$)`).exec(selectedPath);
   return match ? Number(match[1]) : undefined;
 }
 

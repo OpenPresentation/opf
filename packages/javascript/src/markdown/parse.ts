@@ -218,7 +218,7 @@ interface Block {
   payload: Obj;
   options?: Obj;
   range: Range;
-  /** Source ranges of the entries of a list or table block, so a finding about `items/2` points at that line. */
+  /** Source ranges of the entries of a list or table block, so a finding about `list/2` points at that line. */
   parts?: Range[];
   /** The one content key of a native block, when the block is rootable. */
   key?: string;
@@ -333,7 +333,7 @@ class SlideParser {
     this.add(block);
     if (block.options) {
       const as = block.options.as;
-      const stored = as === "bullets" && key === "items" ? "bullets" : as === "video" && key === "image" ? "video" : key;
+      const stored = as === "bullets" && key === "list" ? "bullets" : as === "video" && key === "image" ? "video" : key;
       if (as !== undefined && stored === key) this.ctx.error("options-value", `as=${as} does not apply to this block.`, "as=bullets goes before a list, as=video before an image line.", range, this.path);
       block.payload = { [stored]: value };
       block.key = stored;
@@ -532,7 +532,7 @@ class SlideParser {
       if (level) out.level = level;
       return out;
     });
-    this.native("items", items, range, entries.map((entry) => lineRange(lines[entry.first]!, lines[entry.last]!)));
+    this.native("list", items, range, entries.map((entry) => lineRange(lines[entry.first]!, lines[entry.last]!)));
   }
 
   // --- tables ----------------------------------------------------------------------------------
@@ -837,7 +837,7 @@ class SlideParser {
   }
 }
 
-const CONTENT = new Set(["text", "items", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
+const CONTENT = new Set(["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
 const isContentKey = (key: string): boolean => CONTENT.has(key);
 
 function splitRow(text: string): string[] {

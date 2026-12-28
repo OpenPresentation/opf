@@ -58,7 +58,7 @@ try {
     }
   }
   // Color emoji (COLRv1 is cut apart from hb-subset) and the Thai vowel am, which a shaper splits in two.
-  const special = { file: 'emoji and Thai', deck: { name: 'Emoji', slides: [{ title: 'Launch \u{1F680} day \u{1F469}\u200D\u{1F680} \u{1F1EB}\u{1F1F7}', items: ['Ship \u2705 on time', '\u{1F44D}\u{1F3FD} 1\uFE0F\u20E3', 'ภาษาไทย กำลัง'] }] } };
+  const special = { file: 'emoji and Thai', deck: { name: 'Emoji', slides: [{ title: 'Launch \u{1F680} day \u{1F469}\u200D\u{1F680} \u{1F1EB}\u{1F1F7}', list: ['Ship \u2705 on time', '\u{1F44D}\u{1F3FD} 1\uFE0F\u20E3', 'ภาษาไทย กำลัง'] }] } };
   for (const { file, deck } of [special, ...decks]) {
     const whole = toSvg(deck, { fonts, subsetFonts: false }), cut = toSvg(deck, { fonts });
     for (const [index, svg] of cut.entries()) {

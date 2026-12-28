@@ -19,7 +19,7 @@ export const SEEDS = [
 ];
 
 // A one-entry pyramid per slide is live SmartArt on pyramid1 (SH-09's domain); each slide's data model is then pointed at its layout.
-const deck = {slides: SEEDS.map((_, index) => ({layout: 'pyramid', title: `Seed ${index + 1}`, items: ['Seed']}))};
+const deck = {slides: SEEDS.map((_, index) => ({layout: 'pyramid', title: `Seed ${index + 1}`, list: ['Seed']}))};
 const entries = unzipSync(new Uint8Array(await toPptx(deck, {seed: 808, timestamp: '2026-11-07T00:00:00Z', zipDate: '2026-11-07T00:00:00Z', provenance: false})));
 SEEDS.forEach(([id, category], index) => {
   const rels = strFromU8(entries[`ppt/slides/_rels/slide${index + 1}.xml.rels`]);

@@ -5,7 +5,7 @@
 //
 //   entryIds = [[path, field, fingerprints, ids], ...]
 //     path         the payload, relative to the slide: '' for the slide itself, else 'blocks.1', 'blocks.0.blocks.2' (the authored form)
-//     field        'items' | 'bullets' | 'events' | 'rows'
+//     field        'list' | 'bullets' | 'events' | 'rows'
 //     fingerprints one 8-hex-digit hash per entry, in order: what the entry said when it was exported (never the words themselves)
 //     ids          one per entry, in order: the entry's id, or null
 //
@@ -19,7 +19,7 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 export const MAX_ENTRY_LISTS = 512;
 export const MAX_ENTRIES = 5000;
 const MAX_ID = 256;
-const FIELDS = ['items', 'bullets', 'events', 'rows'];
+const FIELDS = ['list', 'bullets', 'events', 'rows'];
 
 // 32-bit FNV-1a as 8 hex digits. Change detection, not security.
 export function fingerprint(text) {
@@ -50,7 +50,7 @@ export function entryText(field, entry) {
 
 const entriesOf = (node, field) => {
   if (!object(node)) return undefined;
-  if (field === 'items' || field === 'bullets') return Array.isArray(node[field]) ? node[field] : undefined;
+  if (field === 'list' || field === 'bullets') return Array.isArray(node[field]) ? node[field] : undefined;
   if (field === 'rows') return object(node.table) && Array.isArray(node.table.rows) ? node.table.rows : undefined;
   const timeline = node.timeline;
   return Array.isArray(timeline) ? timeline : object(timeline) && Array.isArray(timeline.events) ? timeline.events : undefined;

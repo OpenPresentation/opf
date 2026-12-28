@@ -97,9 +97,9 @@ test('agenda with design.title.position start binds three, six and nine entries 
   assert.equal(gallery.layouts['agenda-split'], undefined, 'OPF 0.35 removed agenda-split');
   for (const count of [3, 6, 9]) {
     const items = Array.from({ length: count }, (_, index) => `Part ${index + 1}: a short agenda entry`);
-    const result = compose('agenda', { title: 'From the problem to the next decision', subtitle: SUB, design: { title: { position: 'start' } }, blocks: [{ items }] });
+    const result = compose('agenda', { title: 'From the problem to the next decision', subtitle: SUB, design: { title: { position: 'start' } }, blocks: [{ list: items }] });
     assert.equal(result.diagnostics.length, 0, `${count} entries`);
-    const title = field(result, 'title'), list = field(result, 'items');
+    const title = field(result, 'title'), list = field(result, 'list');
     assert.ok(list.box.x >= title.box.x + title.box.width - 1 || list.box.x > title.box.x + 100, `${count}: the list is beside the title`);
     assert.ok(list.box.y >= result.contentBox.y - 1 && bottomOf(list) <= result.contentBox.y + result.contentBox.height + 1, `${count}: inside the content box`);
     assert.deepEqual(result.regions.map((region) => region.name), ['body']);

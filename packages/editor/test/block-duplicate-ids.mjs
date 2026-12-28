@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createEditorSession} from '../dist/index.js';
 import {prepareBlockDuplicate} from '../dist/blocks.js';
 import {collectReservedPresentationIds} from '../dist/presentation-ids.js';
-for (const block of [{text:'Plain'}, {id:'b',text:'Identified'}, {id:'group',blocks:[{id:'b',text:'Nested'},{blocks:[{id:'deep',items:['Keep']}]}]}]) {
+for (const block of [{text:'Plain'}, {id:'b',text:'Identified'}, {id:'group',blocks:[{id:'b',text:'Nested'},{blocks:[{id:'deep',list:['Keep']}]}]}]) {
   const deck={slides:[{id:'s',blocks:[block]},{id:'b-2',blocks:[{id:'deep-2',text:'Other'}]}]};
   const before=structuredClone(deck),editor=createEditorSession(deck,{rejectInvalid:true});
   const result=prepareBlockDuplicate(deck,'slides.0.blocks.0');

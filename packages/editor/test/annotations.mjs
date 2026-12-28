@@ -33,7 +33,7 @@ const deck = () => ({
   slides: [
     { id: "intro", title: "Intro", text: ["Growth was strong", { text: " and margins held", bold: true }] },
     { id: "media", title: "Media", blocks: [{ image: png }, { table: { columns: ["A"], rows: [[1]] } }, { text: "Not captionable" }] },
-    { id: "list", title: "List", items: [{ text: ["Point ", { text: "one", cite: "gartner" }], description: ["why"] }, "plain"] },
+    { id: "list", title: "List", list: [{ text: ["Point ", { text: "one", cite: "gartner" }], description: ["why"] }, "plain"] },
     { id: "root", title: "Root chart", chart: { type: "bar", data: { columns: ["x", "y"], rows: [["p", 1]] } } },
   ],
 });
@@ -103,15 +103,15 @@ const throws = (fn, code) => { try { fn(); } catch (error) { assert.equal(error.
   throws(() => updateReference(editor, "nope", { text: "x" }), "unknown-reference");
   throws(() => removeReference(editor, "gartner"), "reference-cited");
   const removal = prepareReferenceRemoval(editor.presentation, "gartner", { force: true });
-  assert.deepEqual(removal.removedCites, ["slides.2.items.0.text.1"]);
+  assert.deepEqual(removal.removedCites, ["slides.2.list.0.text.1"]);
   removeReference(editor, "gartner", { force: true });
   assert.deepEqual(editor.presentation.references, [{ id: "annual", text: ["Annual report ", { text: "2025", bold: true }] }]);
-  assert.deepEqual(editor.presentation.slides[2].items[0].text, ["Point ", "one"], "the forced removal drops the cite and simplifies the run");
+  assert.deepEqual(editor.presentation.slides[2].list[0].text, ["Point ", "one"], "the forced removal drops the cite and simplifies the run");
   assert.equal(validate(editor.presentation, { only: ["format"] }).valid, true);
   removeReference(editor, "annual");
   assert.equal(editor.presentation.references, undefined, "an empty list is removed");
   editor.undo(); editor.undo();
-  assert.deepEqual(editor.presentation.slides[2].items[0].text, ["Point ", { text: "one", cite: "gartner" }], "undo restores the cite");
+  assert.deepEqual(editor.presentation.slides[2].list[0].text, ["Point ", { text: "one", cite: "gartner" }], "undo restores the cite");
 }
 
 // Citations and footnotes on runs, with the numbering the engines draw; the preview and export carry them.
@@ -123,8 +123,8 @@ const throws = (fn, code) => { try { fn(); } catch (error) { assert.equal(error.
   assert.deepEqual(editor.presentation.slides[0].text[0], { text: "Growth was strong", cite: "gartner" });
   citeRun(editor, "slides.0.text.1", ["annual", "gartner", "annual"]);
   assert.deepEqual(editor.presentation.slides[0].text[1], { text: " and margins held", bold: true, cite: ["annual", "gartner"] });
-  setFootnote(editor, "slides.2.items.0.description.0", "Because it matters.");
-  assert.deepEqual(editor.presentation.slides[2].items[0].description, [{ text: "why", footnote: "Because it matters." }]);
+  setFootnote(editor, "slides.2.list.0.description.0", "Because it matters.");
+  assert.deepEqual(editor.presentation.slides[2].list[0].description, [{ text: "why", footnote: "Because it matters." }]);
   throws(() => prepareCite(editor.presentation, "slides.0.text.0", "missing"), "unknown-reference");
   throws(() => prepareCite(editor.presentation, "slides.0.title", "gartner"), "invalid-path");
   throws(() => prepareCite(editor.presentation, "slides.1.blocks.1.table.columns.0", "gartner"), "invalid-path");
@@ -142,14 +142,14 @@ const throws = (fn, code) => { try { fn(); } catch (error) { assert.equal(error.
   assert.deepEqual(imported.references, editor.presentation.references);
   assert.equal(imported.slides[0].text[0].cite, "gartner");
   assert.deepEqual(imported.slides[0].text[1].cite, ["annual", "gartner"]);
-  assert.equal(imported.slides[2].items[0].description[0].footnote, "Because it matters.");
+  assert.equal(imported.slides[2].list[0].description[0].footnote, "Because it matters.");
   unciteRun(editor, "slides.0.text.0");
   assert.equal(editor.presentation.slides[0].text[0], "Growth was strong", "an uncited plain run returns to its string form");
-  setFootnote(editor, "slides.2.items.0.description.0", null);
-  assert.deepEqual(editor.presentation.slides[2].items[0].description, ["why"]);
+  setFootnote(editor, "slides.2.list.0.description.0", null);
+  assert.deepEqual(editor.presentation.slides[2].list[0].description, ["why"]);
   const slide = referencesSlideFor(editor.presentation, { title: "Sources" });
   // After the uncite, the first use is slides.0.text.1 (annual, then gartner): numbers follow the current document.
-  assert.deepEqual(slide, { title: "Sources", items: ["1. Annual report", ["2. ", "Gartner, Market Guide, 2026", " ", { text: "https://example.com/g", link: "https://example.com/g" }]] });
+  assert.deepEqual(slide, { title: "Sources", list: ["1. Annual report", ["2. ", "Gartner, Market Guide, 2026", " ", { text: "https://example.com/g", link: "https://example.com/g" }]] });
   while (editor.snapshot().canUndo) editor.undo();
   assert.deepEqual(editor.presentation, deck(), "every citation edit undoes");
 }

@@ -36,8 +36,8 @@ const IMAGES={
   ['Three blocks in a group',{title:'Three plans',composition:{mode:'row'},blocks:[
    {surface:'card',blocks:[{text:'Starter'},{text:'$40 a month'}]},{surface:'card',blocks:[{text:'Studio'},{text:'$80 a month'}]},{surface:'card',blocks:[{text:'Bakery'},{text:'$120 a month'}]}]}]]},
  'd02-bottom':{what:'Put this at the bottom: a list beside a portrait, without and with anchor y bottom',panels:[
-  ['No anchor',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{src:PORTRAIT,alt:'The baker at the oven'},aspectRatio:0.75},{items:['Tune the oven','Bake the test batch']}]}],
-  ['anchor y: bottom',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{src:PORTRAIT,alt:'The baker at the oven'},aspectRatio:0.75},{items:['Tune the oven','Bake the test batch'],anchor:{y:'bottom'}}]}]]},
+  ['No anchor',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{src:PORTRAIT,alt:'The baker at the oven'},aspectRatio:0.75},{list:['Tune the oven','Bake the test batch']}]}],
+  ['anchor y: bottom',{title:'Before the morning bake',composition:{mode:'row'},blocks:[{image:{src:PORTRAIT,alt:'The baker at the oven'},aspectRatio:0.75},{list:['Tune the oven','Bake the test batch'],anchor:{y:'bottom'}}]}]]},
  'd03-center':{what:'Center these three: lines at the top, then anchor y middle with align center',panels:[
   ['No keys',{title:'How an order moves',composition:{mode:'column'},blocks:TEXT3}],
   ['anchor y: middle, align: center',{title:'How an order moves',design:{align:'center'},composition:{mode:'column',anchor:{y:'middle'}},blocks:TEXT3}]]},

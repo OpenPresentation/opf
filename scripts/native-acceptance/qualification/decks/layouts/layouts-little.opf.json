@@ -21,7 +21,7 @@
    "title": "agenda: Short agenda",
    "blocks": [
     {
-     "items": [
+     "list": [
       "One"
      ]
     }
@@ -73,7 +73,7 @@
    "title": "list: Short list",
    "blocks": [
     {
-     "items": [
+     "list": [
       "One point"
      ]
     }
@@ -131,12 +131,12 @@
    "title": "pillars: Three pillars",
    "blocks": [
     {
-     "items": [
+     "list": [
       "One"
      ]
     },
     {
-     "items": [
+     "list": [
       "Two"
      ]
     }
@@ -165,12 +165,12 @@
    "title": "process: Three steps",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Plan"
      ]
     },
     {
-     "items": [
+     "list": [
       "Do"
      ]
     }
@@ -202,7 +202,7 @@
    "title": "faq: Questions answered",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Why?",
        "description": "Learning."
@@ -218,7 +218,7 @@
    "title": "pyramid: Four levels",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Goal"
      ]
     }
@@ -231,7 +231,7 @@
    "title": "inverted-pyramid: Four levels",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Possibilities"
      ]
     }
@@ -244,7 +244,7 @@
    "title": "matrix: Four cells",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Small, fast"
      ]
     }
@@ -257,7 +257,7 @@
    "title": "cycle: Four steps",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Plan"
      ]
     }
@@ -270,7 +270,7 @@
    "title": "chevrons: Four stages",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Baseline"
      ]
     }
@@ -283,7 +283,7 @@
    "title": "vertical-process: Three steps",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Nominate"
      ]
     }
@@ -296,7 +296,7 @@
    "title": "org-chart: Reporting lines",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Lead",
        "level": 0
@@ -316,7 +316,7 @@
    "title": "hierarchy: Work breakdown",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Pilot",
        "level": 0
@@ -336,7 +336,7 @@
    "title": "venn: Three circles",
    "blocks": [
     {
-     "items": [
+     "list": [
       "A",
       "B"
      ]
@@ -586,7 +586,7 @@
    "title": "team: Team members",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Ana",
        "description": "Lead"

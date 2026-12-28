@@ -39,7 +39,7 @@ const drawn = svg => [...svg.matchAll(/<text\b([^>]*\baria-hidden="true"[^>]*)>(
 }));
 let checked = 0;
 for (const fontScheme of ['roboto', 'montserrat']) {
-  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: `markers ${fontScheme}`, design: {fontScheme}, slides: [{id: 'a', title: 'Why this matters', items}]};
+  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', name: `markers ${fontScheme}`, design: {fontScheme}, slides: [{id: 'a', title: 'Why this matters', list: items}]};
   const svg = toSvg(deck, 1);
   const list = drawn(svg);
   assert.deepEqual(list.map(marker => marker.text), ['•', '•', '–', '•', '–'], `${fontScheme}: levels 0, 0, 1, 2 and 3 draw •, •, –, • and –`);

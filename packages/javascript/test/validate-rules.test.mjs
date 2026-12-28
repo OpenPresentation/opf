@@ -77,7 +77,7 @@ test('a clean deck has no findings and the report states what was and was not me
 	const report = validate(
 		deck([
 			{ title: 'Revenue grew', subtitle: 'Three quarters in a row', text: 'Revenue grew in every quarter of the year.' },
-			{ title: 'Next steps', items: ['Hire two engineers', 'Ship the beta'] },
+			{ title: 'Next steps', list: ['Hire two engineers', 'Ship the beta'] },
 		]),
 	);
 	assert.deepEqual(report.findings, []);
@@ -445,8 +445,8 @@ test('the root entry point exports the checker, and the old subpaths are gone', 
 });
 
 test('opf/unresolved-content: composeSlide diagnostics are surfaced', () => {
-	assert.ok(has(deck([{ title: 'T', items: ['a', 'b'] }], { design: { list: { bullet: 'image' } } }), 'unresolved-content'));
-	assert.ok(!has(deck([{ title: 'T', items: ['a', 'b'] }]), 'unresolved-content'));
+	assert.ok(has(deck([{ title: 'T', list: ['a', 'b'] }], { design: { list: { bullet: 'image' } } }), 'unresolved-content'));
+	assert.ok(!has(deck([{ title: 'T', list: ['a', 'b'] }]), 'unresolved-content'));
 });
 
 test('opf/min-font-size: explicit small runs and a lowered composition floor', () => {
@@ -499,7 +499,7 @@ test('opf/placeholder-text, opf/empty-text and opf/empty-slide', () => {
 		assert.ok(has(deck([{ title: 'T', text }]), 'placeholder-text'), text);
 	for (const text of ['A normal sentence about the title of the book.', 'The todo app ships Monday', 'Subtitle quality improved'])
 		assert.ok(!has(deck([{ title: 'T', text }]), 'placeholder-text'), text);
-	assert.ok(has(deck([{ title: 'T', items: ['ok', ''] }]), 'empty-text'));
+	assert.ok(has(deck([{ title: 'T', list: ['ok', ''] }]), 'empty-text'));
 	assert.ok(has(deck([{ title: 'T', subtitle: '  ', text: 'x' }]), 'empty-text'));
 	assert.ok(!has(deck([{ title: 'T', text: 'x' }]), 'empty-text'));
 	assert.ok(!has(deck([{ title: 'T', table: { columns: ['A', 'B'], rows: [['x', '']] } }]), 'empty-text'));

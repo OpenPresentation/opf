@@ -3,7 +3,7 @@
   "id": "list-beside",
   "name": "List beside",
   "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
-  "tags": [
+  "keywords": [
     "Text"
   ],
   "design": {

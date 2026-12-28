@@ -31,7 +31,7 @@ assert.equal(nestedItems.map(i=>i.value).join(''),original+'lastoutside');
 assert.ok(nestedResult.slides.some(s=>s.blocks[0].blocks));
 for(const page of nestedResult.pages)for(const mapping of page.mappings)assert.ok(mapping.sourcePath.startsWith('slides.0.blocks.'));
 const list=Array.from({length:80},(_,i)=>({text:`Point ${i}`,description:'Preserve item metadata.',level:0}));
-const listResult=paginateSlide({items:list});assert.deepEqual(listResult.slides.flatMap(s=>s.items),list);
+const listResult=paginateSlide({list:list});assert.deepEqual(listResult.slides.flatMap(s=>s.list),list);
 const table={columns:['Item','Value'],rows:Array.from({length:80},(_,i)=>[`Row ${i}`,i])};
 const tableResult=paginateSlide({table});assert.ok(tableResult.slides.length>1);assert.deepEqual(tableResult.slides.flatMap(s=>s.table.rows),table.rows);
 for(const s of tableResult.slides){assert.deepEqual(s.table.columns,table.columns);assert.equal(composeSlide(s).diagnostics.length,0);}
@@ -39,7 +39,7 @@ const region=paginateSlide({blocks:[{region:'start',text:original},{region:'end'
 assert.equal(region.slides.filter(s=>s.blocks.some(b=>b.region==='end')).length,1);
 assert.throws(()=>paginateSlide(slide,{maxSlides:1}),OPFPaginationError);
 assert.throws(()=>paginateSlide({title:original,text:'body'}),OPFPaginationError);
-assert.throws(()=>paginateSlide({items:[original]}),OPFPaginationError);
+assert.throws(()=>paginateSlide({list:[original]}),OPFPaginationError);
 assert.throws(()=>paginateSlide({text:'x'},{maxSlides:0}),RangeError);
 assert.deepEqual(paginateSlide({text:'Already fits'}).slides,[{text:'Already fits',composition:{minFontSizePx:24}}]);
 assert.deepEqual(wrapText('👨‍👩‍👧‍👦👨‍👩‍👧‍👦',10,16),['👨‍👩‍👧‍👦','👨‍👩‍👧‍👦']);

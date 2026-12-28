@@ -3,7 +3,7 @@
   "id": "quote",
   "name": "Quote",
   "summary": "One or more quotations with attribution and photo.",
-  "tags": [
+  "keywords": [
     "Text"
   ],
   "design": {

@@ -7,7 +7,7 @@ import { composeSlide, layoutCode } from '../dist/composition.js';
 import { layouts } from './support/template-samples.mjs';
 
 const svg = (width, height) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#3f8a55"/></svg>`).toString('base64')}`;
-const list = { items: ['Confirm lockout and tagout before opening any combiner box', 'Check module temperature before cleaning', 'Inspect cable trays for rodent damage', 'Verify grounding at every inverter pad', 'Photograph and log any cracked glass'] };
+const list = { list: ['Confirm lockout and tagout before opening any combiner box', 'Check module temperature before cleaning', 'Inspect cable trays for rodent damage', 'Verify grounding at every inverter pad', 'Photograph and log any cracked glass'] };
 const findings = (result) => result.diagnostics.filter((entry) => ['text-overflow', 'small-cell', 'layout-unplaced'].includes(entry.code));
 const item = (result, field) => result.items.find((entry) => entry.field === field);
 const body = (result) => result.items.filter((entry) => !['title', 'subtitle', 'tag'].includes(entry.field));
@@ -23,7 +23,7 @@ for (const direction of ['ltr', 'rtl']) {
     assert.equal(picture.image.box.y + picture.image.box.height, 720, 'and still bleeds to the foot');
     const edge = direction === 'rtl' ? picture.image.box.x === 0 : picture.image.box.x + picture.image.box.width === 1280;
     assert.ok(edge, 'and to its side');
-    const text = item(result, 'items');
+    const text = item(result, 'list');
     assert.ok(direction === 'rtl' ? text.box.x >= picture.image.box.width : text.box.x + text.box.width <= picture.image.box.x, 'the body stays beside the track');
     assert.deepEqual(findings(result), []);
   });
@@ -103,7 +103,7 @@ test('LH-102: a body that fills the layout keeps its place', () => {
 for (const direction of ['ltr', 'rtl']) {
   test(`LH-64 widened (${direction}): a list, a table and a quote in a row of cards start at one anchor`, () => {
     // A quote over 140 characters keeps its card (a shorter one beside a table is LH-114's pull line: layout-interactions.test.mjs).
-    const slide = { title: 'Vendor selection shortlist', blocks: [{ items: ['Must support single sign-on', 'Data stays in region', 'Implementation under 90 days'] }, { table: { columns: ['Vendor', 'Score', 'Price'], rows: [['Apex', '86', '$120K'], ['Brightline', '79', '$98K'], ['Cobalt', '72', '$85K']] } }, { quote: { text: 'Apex answered every security question in writing, in two days, and its references described the same speed after go-live, through two audits.', attribution: 'Security reviewer' } }] };
+    const slide = { title: 'Vendor selection shortlist', blocks: [{ list: ['Must support single sign-on', 'Data stays in region', 'Implementation under 90 days'] }, { table: { columns: ['Vendor', 'Score', 'Price'], rows: [['Apex', '86', '$120K'], ['Brightline', '79', '$98K'], ['Cobalt', '72', '$85K']] } }, { quote: { text: 'Apex answered every security question in writing, in two days, and its references described the same speed after go-live, through two audits.', attribution: 'Security reviewer' } }] };
     const result = composeSlide(slide, { layout: layouts['three-column'], direction, fill: false });
     const tops = body(result).map((entry) => Math.round(entry.box.y));
     assert.equal(new Set(tops).size, 1, `${tops}`);

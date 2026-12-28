@@ -96,7 +96,7 @@ export interface PresentationStats {
     language: ReferenceFact | null;
     slideSize: SlideSizeFact;
     template: boolean;
-    tags: string[];
+    keywords: string[];
     takeaways: number;
     declaredMinutes: number | null;
     design: { theme: ReferenceFact | null; colorScheme: ReferenceFact | null; fontScheme: ReferenceFact | null };
@@ -107,7 +107,7 @@ export interface PresentationStats {
   };
   people: {
     organizations: { id: string; name: string; role: string | null; hasLogo: boolean }[];
-    speakers: { id: string; name: string; title: string | null; organization: string | null; hasPhoto: boolean }[];
+    speakers: { id: string; name: string; role: string | null; organization: string | null; hasPhoto: boolean }[];
   };
   slides: {
     total: number;
@@ -127,7 +127,7 @@ export interface PresentationStats {
   /** Content payloads by kind, counted across slide roots and blocks. */
   payloads: {
     text: number;
-    items: number;
+    list: number;
     bullets: number;
     quote: number;
     metric: number;
@@ -240,7 +240,7 @@ export interface StatsOptions extends CatalogOptions {
 }
 
 const DEFAULT_WORDS_PER_MINUTE = 130;
-const KIND_ORDER = ['text', 'items', 'bullets', 'quote', 'metric', 'code', 'timeline', 'diagram', 'chart', 'table', 'image', 'video', 'views', 'embed'] as const;
+const KIND_ORDER = ['text', 'list', 'bullets', 'quote', 'metric', 'code', 'timeline', 'diagram', 'chart', 'table', 'image', 'video', 'views', 'embed'] as const;
 const FURNITURE_FIELDS = ['image', 'text', 'socials', 'date'] as const;
 const ZONES = ['start', 'center', 'end'] as const;
 
@@ -474,7 +474,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
   const speakers = list(deck.speaker).filter(isRecord).map((entry) => {
     const hasPhoto = srcOf(entry.photo) !== undefined;
     if (hasPhoto) { useAsset(entry.photo); images.speakerPhotos++; }
-    return { id: str(entry.id) ?? '', name: str(entry.name) ?? '', title: str(entry.title), organization: str(entry.organization), hasPhoto };
+    return { id: str(entry.id) ?? '', name: str(entry.name) ?? '', role: str(entry.role), organization: str(entry.organization), hasPhoto };
   });
   designAssets(design, 'deck');
   for (const variable of Object.values(isRecord(deck.variables) ? deck.variables : {})) if (isRecord(variable) && variable.type === 'image') useAsset(variable.value);
@@ -488,7 +488,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
     language: reference(deck.language),
     slideSize: slideSize(deck, catalogs),
     template: deck.template === true,
-    tags: Array.isArray(deck.tags) ? deck.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+    keywords: Array.isArray(deck.keywords) ? deck.keywords.filter((keyword): keyword is string => typeof keyword === 'string') : [],
     takeaways: list(deck.takeaway).filter((entry) => typeof entry === 'string').length,
     declaredMinutes: typeof deck.duration === 'number' ? deck.duration : null,
     design: { theme: reference(design.theme), colorScheme: reference(design.colorScheme), fontScheme: reference(design.fontScheme) },
@@ -503,7 +503,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
   const datasetUse = new Map<string, number>();
 
   // ---- slides --------------------------------------------------------------------------------
-  const payloadCounts = { text: 0, items: 0, bullets: 0, quote: 0, metric: 0, code: 0, timeline: 0, diagram: 0, chart: 0, table: 0, image: 0, video: 0, views: 0, embed: 0, blocks: 0, cells: 0, groups: 0, maxDepth: 0 };
+  const payloadCounts = { text: 0, list: 0, bullets: 0, quote: 0, metric: 0, code: 0, timeline: 0, diagram: 0, chart: 0, table: 0, image: 0, video: 0, views: 0, embed: 0, blocks: 0, cells: 0, groups: 0, maxDepth: 0 };
   const layouts = new Map<string, number>(), chartTypes = new Map<string, number>(), extensions = new Set<string>();
   const chartData = { inline: 0, dataset: 0, withDatasource: 0 };
   const tableItems: TableFact[] = [];
@@ -544,7 +544,7 @@ function compute(presentation: unknown, options: StatsOptions): PresentationStat
       if (depth > payloadCounts.maxDepth) payloadCounts.maxDepth = depth;
       for (const key of KIND_ORDER) if (node[key] !== undefined) { payloadCounts[key]++; kinds.add(key); }
       if (isRecord(node.extensions)) for (const key of Object.keys(node.extensions)) extensions.add(key);
-      run(node.text); run(node.items); run(node.bullets);
+      run(node.text); run(node.list); run(node.bullets);
       caption(node);
       if (node.quote !== undefined) { const quote = node.quote; if (isRecord(quote)) { run(quote.text); run(quote.attribution); run(quote.source); } else run(quote); }
       if (isRecord(node.metric)) { run(node.metric.value); run(node.metric.label); run(node.metric.description); run(node.metric.unit); run(node.metric.delta); }

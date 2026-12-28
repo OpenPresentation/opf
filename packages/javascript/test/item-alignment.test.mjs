@@ -4,18 +4,18 @@ import {composeSlide} from '../dist/composition.js';
 
 // Renderer and PPTX anchor native and preview text to item.alignment, so the
 // value must follow the same resolution that core uses for placement.
-const slide = {title: 'Quarterly review', subtitle: 'Supporting context', blocks: [{text: 'Body copy'}, {metric: {value: 42, label: 'Accounts'}}, {items: ['First', 'Second']}]};
+const slide = {title: 'Quarterly review', subtitle: 'Supporting context', blocks: [{text: 'Body copy'}, {metric: {value: 42, label: 'Accounts'}}, {list: ['First', 'Second']}]};
 const alignments = composition => composition.items.map(item => [item.field, item.alignment]);
 
 test('composed metrics default to center and other items default to left alignment', () => {
   // LH-112: a metric beside one or two blocks of other kinds starts at the start edge; alone or among metrics it is centered.
-  assert.deepEqual(alignments(composeSlide(slide)), [['title', 'left'], ['subtitle', 'left'], ['text', 'left'], ['metric', 'left'], ['items', 'left']]);
+  assert.deepEqual(alignments(composeSlide(slide)), [['title', 'left'], ['subtitle', 'left'], ['text', 'left'], ['metric', 'left'], ['list', 'left']]);
   assert.deepEqual(alignments(composeSlide({...slide, blocks: [{metric: {value: 42, label: 'Accounts'}}, {metric: {value: 7, label: 'Regions'}}]})).slice(2), [['metric', 'center'], ['metric', 'center']]);
 });
 
 test('the heading group follows titleAlignment and every other item follows align', () => {
   const composed = composeSlide(slide, {presentation: {design: {title: {align: 'center'}}}, align: 'end'});
-  assert.deepEqual(alignments(composed), [['title', 'center'], ['subtitle', 'center'], ['text', 'right'], ['metric', 'right'], ['items', 'right']]);
+  assert.deepEqual(alignments(composed), [['title', 'center'], ['subtitle', 'center'], ['text', 'right'], ['metric', 'right'], ['list', 'right']]);
   assert.equal(composed.items[3].metricLayout.alignment, 'right');
   // The title never inherits content alignment.
   assert.equal(composeSlide(slide, {align: 'center'}).items[0].alignment, 'left');
@@ -23,7 +23,7 @@ test('the heading group follows titleAlignment and every other item follows alig
 
 test('slide design overrides host alignment options', () => {
   const composed = composeSlide({...slide, design: {title: { align: 'end' }, align: 'center'}}, {presentation: {design: {title: {align: 'center'}}}, align: 'end'});
-  assert.deepEqual(alignments(composed), [['title', 'right'], ['subtitle', 'center'], ['text', 'center'], ['metric', 'center'], ['items', 'center']]);
+  assert.deepEqual(alignments(composed), [['title', 'right'], ['subtitle', 'center'], ['text', 'center'], ['metric', 'center'], ['list', 'center']]);
 });
 
 test('accepted outline placement uses the item alignment', () => {

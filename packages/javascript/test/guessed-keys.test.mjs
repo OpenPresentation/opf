@@ -17,11 +17,11 @@ const fixed = (document, path) => {
 };
 
 describe("guessed keys", () => {
-  test("a slide's list is items", () => {
-    const deck = { slides: [{ title: "a", list: ["x", "y"] }] };
-    assert.match(at(deck, "/slides/0/list").help, /^Write "items" for a list on a slide/);
-    assert.deepEqual(fixed(deck, "/slides/0/list").slides[0], { title: "a", items: ["x", "y"] });
-    assert.equal(at({ slides: [{ list: ["x"], items: ["y"] }] }, "/slides/0/list").fixes?.some((fix) => fix.id === "rename-to:items") ?? false, false);
+  test("a slide's points are list", () => {
+    const deck = { slides: [{ title: "a", points: ["x", "y"] }] };
+    assert.match(at(deck, "/slides/0/points").help, /^Write "list" for a list on a slide/);
+    assert.deepEqual(fixed(deck, "/slides/0/points").slides[0], { title: "a", list: ["x", "y"] });
+    assert.equal(at({ slides: [{ list: ["x"], points: ["y"] }] }, "/slides/0/points").fixes?.some((fix) => fix.id === "rename-to:list") ?? false, false);
   });
   test("a metric's fields on the block move into metric, from every finding of the mistake", () => {
     const deck = { slides: [{ title: "a", blocks: [{ type: "metric", value: "48,200", label: "Orders" }, { type: "text", text: "b" }] }] };
@@ -46,7 +46,7 @@ describe("guessed keys", () => {
     assert.deepEqual(fixed(deck, "/slides/0/lead").slides[0], { title: "a", layout: "dashboard", blocks: [{ region: "lead", type: "metric", metric: { value: 1 } }, { region: "body", text: "b" }] });
   });
   test("content without a layout becomes plain blocks; beside a payload there is no single fix", () => {
-    assert.deepEqual(fixed({ slides: [{ title: "a", content: ["x", "y"] }] }, "/slides/0/content").slides[0], { title: "a", blocks: [{ items: ["x", "y"] }] });
+    assert.deepEqual(fixed({ slides: [{ title: "a", content: ["x", "y"] }] }, "/slides/0/content").slides[0], { title: "a", blocks: [{ list: ["x", "y"] }] });
     const found = at({ slides: [{ title: "a", text: "t", content: "x" }] }, "/slides/0/content");
     assert.match(found.help, /"blocks"/);
     assert.ok(!found.fixes?.some((fix) => fix.id === "move-to-blocks"));
@@ -57,5 +57,25 @@ describe("guessed keys", () => {
   });
   test("speaker notes", () => {
     assert.equal(fixed({ slides: [{ title: "a", speakerNotes: "say hi" }] }, "/slides/0/speakerNotes").slides[0].notes, "say hi");
+  });
+});
+
+describe("guessed names of keys that kept theirs (0.39)", () => {
+  const slides = [{ title: "a" }];
+  test("on the deck: title, sources, tag", () => {
+    assert.match(at({ title: "Q3", slides }, "/title").help, /"name".*"title" belongs to a slide/);
+    assert.deepEqual(fixed({ title: "Q3", slides }, "/title"), { name: "Q3", slides });
+    assert.deepEqual(fixed({ sources: [{ id: "r", text: "Report" }], slides }, "/sources").references, [{ id: "r", text: "Report" }]);
+    assert.deepEqual(fixed({ tag: ["sales"], slides }, "/tag").keywords, ["sales"]);
+  });
+  test("on a slide and a block: step, arrange, position", () => {
+    assert.deepEqual(fixed({ slides: [{ title: "a", step: "problem" }] }, "/slides/0/step").slides[0], { title: "a", beat: "problem" });
+    assert.deepEqual(fixed({ slides: [{ title: "a", arrange: { mode: "grid" }, blocks: [{ text: "x" }, { text: "y" }] }] }, "/slides/0/arrange").slides[0].composition, { mode: "grid" });
+    assert.equal(fixed({ slides: [{ title: "a", blocks: [{ text: "x", position: "end" }, { text: "y", region: "start" }] }] }, "/slides/0/blocks/0/position").slides[0].blocks[0].region, "end");
+  });
+  test("a deck that has the right key too gets no fix", () => {
+    const found = at({ title: "Q3", name: "Q3 review", slides }, "/title");
+    assert.match(found.help, /"name"/);
+    assert.ok(!found.fixes?.some((fix) => fix.id === "rename-to:name"));
   });
 });

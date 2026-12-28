@@ -52,7 +52,7 @@ describe('LH-149: jointly sized siblings take the half steps of the type scale',
   test('a half step never changes the arrangement: a long agenda keeps its template and step badges', () => {
     const long = 'Customers told us onboarding took too long, so we rebuilt it around three steps, measured every one of them and removed the two that nobody needed; the flow now takes four minutes instead of twenty.';
     for (const count of [3, 4]) {
-      const slide = { title: 'Agenda', subtitle: 'a longer title that may need a second line on the slide', blocks: Array.from({ length: count }, () => ({ items: Array.from({ length: 7 }, (_, item) => `Item ${item + 1}: ${long.slice(0, 70)}`) })) };
+      const slide = { title: 'Agenda', subtitle: 'a longer title that may need a second line on the slide', blocks: Array.from({ length: count }, () => ({ list: Array.from({ length: 7 }, (_, item) => `Item ${item + 1}: ${long.slice(0, 70)}`) })) };
       const result = composeSlide(slide, { layout: layouts.agenda });
       assert.equal(result.recomposed, undefined, `${count} lists: no recomposition for half a step`);
       assert.ok(result.regions?.some((region) => region.name === 'body'), `${count} lists: the template's region`);
@@ -80,7 +80,7 @@ describe('LH-144: composition.maxFontSizePx caps the body, and paginate passes t
     const timeline = { events: [{ when: 'Q1', what: 'Plan' }, { when: 'Q2', what: 'Build' }, { when: 'Q3', what: 'Ship' }] };
     for (const [name, slide, sizeOf] of [
       ['timeline', { title: 'Plan', timeline }, (item) => largest(item.timelineLayout)],
-      ['list', { title: 'Plan', items: ['One', 'Two', 'Three'] }, (item) => item.text.fontSize],
+      ['list', { title: 'Plan', list: ['One', 'Two', 'Three'] }, (item) => item.text.fontSize],
       ['quote', { title: 'Voice', quote: { text: 'It just works.', attribution: 'A customer' } }, (item) => largest(item.quoteLayout)],
       ['metric', { title: 'Growth', metric: { value: '42%', label: 'Growth' } }, (item) => largest(item.metricLayout)],
     ]) {

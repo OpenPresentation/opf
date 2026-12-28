@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["scqa", "board-meeting", "project-proposal"],
   "recommendedTones": ["formal", "authoritative", "persuasive"],
-  "tags": ["decision", "recommendation", "approval"]
+  "keywords": ["decision", "recommendation", "approval"]
 }

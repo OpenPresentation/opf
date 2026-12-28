@@ -62,7 +62,7 @@ assert.equal(tokenAt('{"a":  ', 7, false), null, 'two spaces are not a trigger')
 
 // ---- the list a position gets and its order ------------------------------------------------------------------------------------------------
 const slideKeys = labels('{"slides": [{|}]}');
-assert.deepEqual(slideKeys.slice(0, 20), ['title', 'subtitle', 'layout', 'items', 'text', 'notes', 'image', 'chart', 'table', 'quote', 'code', 'metric', 'timeline', 'diagram', 'blocks', 'design', 'id', 'section', 'tag', 'hidden'], 'a slide: the common keys in the curated order');
+assert.deepEqual(slideKeys.slice(0, 20), ['title', 'subtitle', 'layout', 'list', 'text', 'notes', 'image', 'chart', 'table', 'quote', 'code', 'metric', 'timeline', 'diagram', 'blocks', 'design', 'id', 'section', 'tag', 'hidden'], 'a slide: the common keys in the curated order');
 assert.ok(slideKeys.length < 45, `a slide offers ${slideKeys.length} keys, not the 75 of the schema`);
 assert.equal(slideKeys.some((label) => label.includes(':')), false, 'a slide offers no cell keys (OPF 0.35: a block names its cell with region)');
 assert.equal(labels('{"slides": [{"top+mi|"}]}').some((label) => label.startsWith('top+middle')), false, 'a typed cell is no slide key');
@@ -146,8 +146,8 @@ const context = (text) => {
 };
 const said = (text, index = 0) => describeFinding(finding(text, index), context(text));
 assert.deepEqual(said('{"slides":[{"title":"a"}],"design":{"align":"middle"}}'), { message: '`align` must be start, center or end, but is `middle`.', next: 'did you mean `center`?' });
-assert.equal(said('{"slides":[{"items":"One"}]}').message, '`items` should be a list, but it is text (`One`).');
-assert.equal(said('{"slides":[{"items":"One"}]}').next, 'write ["One"].');
+assert.equal(said('{"slides":[{"list":"One"}]}').message, '`list` should be a list, but it is text (`One`).');
+assert.equal(said('{"slides":[{"list":"One"}]}').next, 'write ["One"].');
 assert.equal(said('{"name":"x"}').message, 'The deck is missing `slides`.');
 assert.equal(said('{"name":"x"}').next, 'add "slides": [ { "title": "…" } ].');
 assert.equal(said('{"slides":[],"organization":{"name":"a"}}').message, '`organization` is missing `id`.');
@@ -181,7 +181,7 @@ assert.equal(validate(fixed('{"slides":[{"title":"a"}],"design":{"align":"middle
 assert.deepEqual(JSON.parse(fixed('{"slids":[{"title":"a"}]}', 'Rename to slides', 1)), { slides: [{ title: 'a' }] });
 assert.deepEqual(JSON.parse(fixed('{"slides":[{"title":"a"}],"foo":1}', 'Remove property')), { slides: [{ title: 'a' }] });
 assert.deepEqual(JSON.parse(fixed('{"name":"x"}', 'Add `slides`')), { name: 'x', slides: [{ title: 'Slide title' }] });
-assert.deepEqual(JSON.parse(fixed('{"slides":[{"items":"One"}]}', 'Wrap in a list')), { slides: [{ items: ['One'] }] });
+assert.deepEqual(JSON.parse(fixed('{"slides":[{"list":"One"}]}', 'Wrap in a list')), { slides: [{ list: ['One'] }] });
 assert.deepEqual(JSON.parse(fixed('{"slides":[]}', 'Add a slide')), { slides: [{ title: 'Slide title' }] });
 assert.deepEqual(JSON.parse(fixed('{"slides":[{"title":"a","layout":"pilars"}]}', 'Change to pillars')), { slides: [{ title: 'a', layout: 'pillars' }] });
 assert.equal(fixed('{\n  "slides": [],\n  "organization": {\n    "name": "a"\n  }\n}', 'Add `id`'), '{\n  "slides": [],\n  "organization": {\n    "name": "a",\n    "id": ""\n  }\n}', 'an added member keeps the indentation');

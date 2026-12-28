@@ -4,7 +4,7 @@
   "slides": [
     {
       "title": "What model pages show",
-      "items": [
+      "list": [
         "Price from every provider that hosts the model (per-token, and now per-minute for audio models)",
         "Context window",
         "License and open-weights status",

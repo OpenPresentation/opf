@@ -73,13 +73,13 @@ How much one slide holds is measured, not guessed. The numbers below come from `
 | --- | --- | --- | --- | --- |
 | List entries, one line each (about 40 characters) | 32 | up to 10 | 12 entries at 29, 14 at 24, 16 at 21 | not reached at 16 |
 | List entries, two lines each (about 115 characters) | 32 | up to 6 | 7 entries at 27, 8 at 23, 10 at 19 | 19 from 10 entries on |
-| `items` with a one-line `description` | 26 | up to 6 | 7 entries at 23, 8 at 20 | 10 at 16 (the floor); 12 overflow |
+| `list` with a one-line `description` | 26 | up to 6 | 7 entries at 23, 8 at 20 | 10 at 16 (the floor); 12 overflow |
 | Table data rows (plus the header row) | 25 | up to 10 | 12 rows at 22, 14 at 18 | 16 at 14, 20 at 10 |
 | Paragraphs of about 230 characters | 28 | up to 4 | 5 at 22, 6 at 19 | |
 
 Reading it as an author:
 
-- A talk to a room wants the **full** column, which is a ceiling and not a target: about 6 list entries, 4 `items` with descriptions, 8 table rows and 3 paragraphs. Past the full column the slide still fits, but its text is smaller than the slide beside it and the audience reads less of it.
+- A talk to a room wants the **full** column, which is a ceiling and not a target: about 6 list entries, 4 `list` entries with descriptions, 8 table rows and 3 paragraphs. Past the full column the slide still fits, but its text is smaller than the slide beside it and the audience reads less of it.
 - A list or table that sits in the shrunk column is a signal to split the slide (two ideas make two slides), move the detail to a handout or the speaker notes, or turn it into a structure that shows it (a table into a chart, entries into `pillars`).
 - A two-line title costs body space: 10 one-line entries stay at 32, but 12 fall from 29 to 25 and 14 from 24 to 21. Keep the title to one line (about 40 characters) before you count.
 - Nothing is dropped or cropped and no text is set smaller while an arrangement holds it larger: the floor is `composition.minFontSizePx` (16 by default), and under it the engine reports `opf/text-overflow` (validation shows it as a warning) instead of cutting text. Lowering `minFontSizePx` to make a slide pass is not a repair.

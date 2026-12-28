@@ -37,7 +37,7 @@
         },
         {
           "region": "right",
-          "items": [
+          "list": [
             "Plan",
             "Ship",
             "Measure",

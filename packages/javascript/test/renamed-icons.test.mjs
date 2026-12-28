@@ -9,7 +9,7 @@ import { validate } from '../dist/index.js';
 // (`renamed`, from the aliases lucide-static ships) in the index file the lazy loader reads, so the finding for an old name names the new one
 // without loading any icon body or the tags. An old name is never an icon: OPF has one name for each.
 const catalogs = [gallery, galleryIconSets()];
-const deck = (icon) => ({ name: 'T', language: 'en-US', slides: [{ title: 'x', items: [{ text: 'a', icon }] }] });
+const deck = (icon) => ({ name: 'T', language: 'en-US', slides: [{ title: 'x', list: [{ text: 'a', icon }] }] });
 
 for (const old of ['lucide:triangle-alert', 'lucide:alert-triangle']) {
   test(`${old} is reported as renamed, with the new name first and a replace fix, and does not resolve`, async () => {
@@ -22,7 +22,7 @@ for (const old of ['lucide:triangle-alert', 'lucide:alert-triangle']) {
     const found = validate(document, { catalogs }).findings.find((finding) => finding.ruleId === 'opf/icon-unknown');
     assert.match(found.message, /was renamed lucide:triangle-exclamation-point; the old name does not draw/);
     assert.equal(found.suggestions[0].value, 'lucide:triangle-exclamation-point');
-    assert.deepEqual(found.fixes[0].patch, [{ op: 'replace', path: '/slides/0/items/0/icon', value: 'lucide:triangle-exclamation-point' }]);
+    assert.deepEqual(found.fixes[0].patch, [{ op: 'replace', path: '/slides/0/list/0/icon', value: 'lucide:triangle-exclamation-point' }]);
     assert.match(found.help, /^Did you mean 'lucide:triangle-exclamation-point'/);
   });
 }

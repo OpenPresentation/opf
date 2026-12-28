@@ -5,8 +5,8 @@ import { composeSlide, quoteLanguage, resolveScriptFonts, resolveSlideDirection 
 import { fromMarkdown, toMarkdown } from '../dist/markdown.js';
 
 const deck = { language: 'en-US', slides: [
-  { title: 'English', items: ['First', 'Second'] },
-  { language: 'ar-SA', title: 'العربية', items: ['الأول', 'الثاني'] },
+  { title: 'English', list: ['First', 'Second'] },
+  { language: 'ar-SA', title: 'العربية', list: ['الأول', 'الثاني'] },
   { language: { bcp47: 'ja', direction: 'ltr' }, title: '日本語', quote: '試して学ぶ' },
 ] };
 

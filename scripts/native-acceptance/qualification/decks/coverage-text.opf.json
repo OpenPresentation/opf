@@ -567,7 +567,7 @@
           "caps": "none"
         },
         {
-          "items": [
+          "list": [
             "North region",
             "South region",
             "East region"

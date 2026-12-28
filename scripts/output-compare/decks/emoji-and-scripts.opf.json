@@ -3,8 +3,8 @@
   "name": "Output comparison: emoji and scripts in one line",
   "design": { "theme": "studio" },
   "slides": [
-    { "title": "Launch 🚀 day 👩‍🚀 plan", "items": ["Ship ✅ on time", "Risk ⚠️ is 5 ≤ x ≤ 9 and ∑ = 12", "Flags 🇫🇷 🇯🇵"] },
-    { "title": "日本語と한국어 and العربية", "items": ["שלום עולם and more", "ภาษาไทย กำลัง", "हिन्दी में पाठ", "Ελλάδα και Україна"] },
-    { "title": "Plain text without emoji", "items": ["Ship on time", "Risk is low", "No flags"] }
+    { "title": "Launch 🚀 day 👩‍🚀 plan", "list": ["Ship ✅ on time", "Risk ⚠️ is 5 ≤ x ≤ 9 and ∑ = 12", "Flags 🇫🇷 🇯🇵"] },
+    { "title": "日本語と한국어 and العربية", "list": ["שלום עולם and more", "ภาษาไทย กำลัง", "हिन्दी में पाठ", "Ελλάδα και Україна"] },
+    { "title": "Plain text without emoji", "list": ["Ship on time", "Risk is low", "No flags"] }
   ]
 }

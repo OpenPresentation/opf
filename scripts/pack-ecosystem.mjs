@@ -73,7 +73,7 @@ for (const [name, source, version] of packages) {
   const result = spawnSync(
     npmCommand,
     packArgs,
-    { cwd: stage, encoding: "utf8" },
+    { cwd: stage, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }, // the gallery lists some 19,000 icon files
   );
   if (result.status !== 0) throw new Error(result.stderr || result.stdout);
   const packed = JSON.parse(result.stdout)[0],

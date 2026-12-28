@@ -15,7 +15,7 @@ const region = (result, name) => result.regions.find((entry) => entry.name === n
 
 test('list-beside and metrics-beside: the heading column is under two fifths and its heading stands in the middle', () => {
   for (const [id, blocks] of [
-    ['list-beside', [{ items: [{ text: 'First sailing at 6:10', description: 'Twenty minutes earlier.' }, { text: 'Sunday service returns', description: 'Three round trips.' }, { text: 'One boat on standby', description: 'For repairs and storm days.' }] }]],
+    ['list-beside', [{ list: [{ text: 'First sailing at 6:10', description: 'Twenty minutes earlier.' }, { text: 'Sunday service returns', description: 'Three round trips.' }, { text: 'One boat on standby', description: 'For repairs and storm days.' }] }]],
     ['metrics-beside', metrics('41,200', '96%', '11')],
   ]) {
     const record = gallery.layouts[id];
@@ -62,7 +62,7 @@ test('cover-split and section-picture: the picture reaches the slide edges on it
 });
 
 test('agenda-beside: the title over a numbered list on the plain side, the picture bled on the other', () => {
-  const result = compose('agenda-beside', { title: 'Tonight', blocks: [{ items: ['The summer in numbers', 'The winter timetable', 'Boats and crews', 'The vote'] }, picture] });
+  const result = compose('agenda-beside', { title: 'Tonight', blocks: [{ list: ['The summer in numbers', 'The winter timetable', 'Boats and crews', 'The vote'] }, picture] });
   assert.deepEqual(result.diagnostics, []);
   const media = result.items.find((item) => item.region === 'media'), heading = titleOf(result), body = region(result, 'body');
   assert.equal(gallery.layouts['agenda-beside'].regions[0].regions[1].arrangement, 'numbered');

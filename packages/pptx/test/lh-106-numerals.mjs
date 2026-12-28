@@ -16,8 +16,8 @@ const deck = (language, title = 'T') => ({
   slides: [
     ...VALUES.map(value => ({title, metric: {value, label: 'L'}})),
     {title, table: {columns: ['A', {name: 'B', format: '#,##0.00'}], rows: VALUES.map(value => [value, value])}},
-    {title, items: ['one', 'two', 'three'], numbering: 'arabic'},
-    {title, items: ['one', 'two', 'three'], numbering: {style: 'arabic', suffix: 'paren-both'}},
+    {title, list: ['one', 'two', 'three'], numbering: 'numbers'},
+    {title, list: ['one', 'two', 'three'], numbering: {style: 'numbers', suffix: 'paren-both'}},
     {title, chart: {type: 'column', alt: 'Values', data: {columns: ['C', {name: 'V', format: '#,##0.00'}], rows: [['a', 7], ['b', 4500]]}, dataLabels: 'all'}},
     {title, chart: {type: 'pie', alt: 'Shares', data: {columns: ['C', 'V'], rows: [['a', 1], ['b', 3]]}, dataLabels: {content: ['percent']}}},
     {title, chart: {type: 'waterfall', alt: 'Bridge', data: {columns: ['Step', {name: 'Value', format: '#,##0.0'}], rows: [['Start', 1200.5], ['Sales', 450.25], ['Costs', -320.75], ['End', 1330]]}}},
@@ -78,7 +78,7 @@ for (const [language, want] of Object.entries(expected)) {
   assert.equal(back.language, language, `${language} language round trip`);
   assert.deepEqual(back.slides.slice(0, 4).map(slide => slide.metric?.value), VALUES, `${language} metric values`);
   assert.deepEqual(back.slides[4].table.rows.map(row => row.map(cell => typeof cell === 'object' && cell !== null ? cell.value : cell)), VALUES.map(value => [value, value]), `${language} table numbers`);
-  assert.equal(back.slides[5].numbering, 'arabic', `${language} numbering`);
+  assert.equal(back.slides[5].numbering, 'numbers', `${language} numbering`);
   assert.deepEqual(back.slides[7].chart.data, document.slides[7].chart.data, `${language} chart data and format`);
 }
 console.log('lh-106 numerals: ok');

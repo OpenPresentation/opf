@@ -10,7 +10,7 @@
   "type": "serif",
   "summary": "A high-contrast serif heading over a plain humanist sans body.",
   "description": "Playfair Display headings set the editorial tone, with Source Sans 3 carrying body text, lists and numbers in a quiet, legible sans. Playfair Display draws old-style figures in headings.",
-  "tags": [
+  "keywords": [
     "latin",
     "serif-heading",
     "sans-body",

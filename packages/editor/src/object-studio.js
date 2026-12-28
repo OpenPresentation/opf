@@ -790,7 +790,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     }
     if (adapter.kind === "reference") button(controls, "Add references slide", run(({ deck }) => {
       const slide = referencesSlideFor(deck);
-      if (!slide.items?.length) throw new Error("Cite a source first.");
+      if (!slide.list?.length) throw new Error("Cite a source first.");
       editor.session.applyPatch([{ op: "add", path: "/slides/-", value: slide }], { rejectInvalid: true });
       editor.setSlide(deck.slides.length);
       return "Added a snapshot of the cited sources.";

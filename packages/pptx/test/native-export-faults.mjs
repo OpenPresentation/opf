@@ -14,7 +14,7 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
 // English beside the deck's language wherever it stands. The language is the exporter's, so the import returns the deck without it.
 {
   const deck = {name: 'rtl', language: 'he', slides: [
-    {title: 'Quarterly review, both sites', blocks: [{text: 'Every site opens its gate, and then it counts what passes through.'}, {items: ['First item, in English', 'פריט שני']}]},
+    {title: 'Quarterly review, both sites', blocks: [{text: 'Every site opens its gate, and then it counts what passes through.'}, {list: ['First item, in English', 'פריט שני']}]},
     {title: 'סקירה', blocks: [{table: {columns: ['Region', 'מצב'], rows: [['Northern hub, main site', 'פעיל'], ['Southern hub (new)', 'ממתין']]}, caption: 'Source: the port, own data'}, {metric: {value: '84%', label: 'Completion rate, all sites', description: 'Up from last year'}}]},
     {title: 'ציטוט', blocks: [{quote: {text: 'We open the river gate, then we count.', attribution: 'Dana Levi, Operations'}}, {timeline: [{when: 'January', what: 'Rollout begins, two sites'}, {when: 'March', what: 'סקירה'}]}]},
   ]};

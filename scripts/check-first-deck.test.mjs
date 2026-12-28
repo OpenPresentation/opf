@@ -23,7 +23,7 @@ test('the first deck has seven slides and its local image', () => {
   const deck = JSON.parse(readFileSync(path.join(folder, 'deck.opf.json'), 'utf8'));
   assert.equal(deck.slides.length, 7);
   const kinds = JSON.stringify(deck.slides);
-  for (const kind of ['"items"', '"metric"', '"chart"', '"image"']) assert.ok(kinds.includes(kind), `${kind} is on a slide`);
+  for (const kind of ['"list"', '"metric"', '"chart"', '"image"']) assert.ok(kinds.includes(kind), `${kind} is on a slide`);
   assert.ok(statSync(path.join(folder, 'assets', 'roastery.svg')).size > 0);
   assert.ok(readdirSync(folder).includes('README.md'));
 });

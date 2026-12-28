@@ -27,5 +27,5 @@
     "weekly-progress",
     "performance-review"
   ],
-  "tags": ["dialog", "podcast", "discussion"]
+  "keywords": ["dialog", "podcast", "discussion"]
 }

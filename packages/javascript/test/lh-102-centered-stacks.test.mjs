@@ -39,10 +39,10 @@ describe('LH-102: under-filled automatic bodies center', () => {
     test(`${direction}: full-height promoted regions set their blocks as one band in the middle of the body`, () => {
       const result = composeSlide({
         title: 'Operating Choice',
-        blocks: [{ region: 'start+center', items: ['Standardize the intake path', 'Keep escalation rules visible'] }, { region: 'end', text: 'Decision owners need one place to see what changed.' }],
+        blocks: [{ region: 'start+center', list: ['Standardize the intake path', 'Keep escalation rules visible'] }, { region: 'end', text: 'Decision owners need one place to see what changed.' }],
       }, { direction });
       assert.deepEqual(findings(result), []);
-      const [list, text] = [body(result).find((item) => item.field === 'items'), body(result).find((item) => item.field === 'text')];
+      const [list, text] = [body(result).find((item) => item.field === 'list'), body(result).find((item) => item.field === 'text')];
       assert.ok(Math.abs(list.box.y - text.box.y) < 1, 'one band');
       const { above, below } = margins(result);
       assert.ok(above > 60 && below > 60, `above ${above}, below ${below}`);

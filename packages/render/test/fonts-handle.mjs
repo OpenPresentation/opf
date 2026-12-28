@@ -6,7 +6,7 @@ import { OPFFontError } from '../dist/fonts.js';
 import { loadFonts } from '../dist/fonts-node.js';
 import { OPFRenderError, toSvg, toPdf, toPng } from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 
-const deck = { name: 'Handle', design: { fontScheme: 'roboto' }, slides: [{ title: 'One', text: 'First slide' }, { title: 'Two', text: 'Second slide' }, { title: 'Three', items: ['a', 'b'] }] };
+const deck = { name: 'Handle', design: { fontScheme: 'roboto' }, slides: [{ title: 'One', text: 'First slide' }, { title: 'Two', text: 'Second slide' }, { title: 'Three', list: ['a', 'b'] }] };
 const fonts = await loadFonts();
 
 // The handle.

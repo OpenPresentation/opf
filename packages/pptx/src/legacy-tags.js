@@ -10,6 +10,12 @@ const OLD_REGION = /^(?:(?:top|middle|bottom)(?:\+(?:top|middle|bottom))*:)?(?:l
 const region = value => typeof value === 'string' && OLD_REGION.test(value) ? value.replace(/left|right/g, side) : value;
 const slot = value => typeof value === 'string' ? value.replace(/^(header|footer)\.(left|right)(?=\.|$)/, (_all, kind, zone) => `${kind}.${side(zone)}`) : value;
 
+/**
+ * A list payload's path as OPF 0.39 writes it: a file written before 0.39 stores `slides.0.blocks.1.items.2`. Readers that follow a stored
+ * path into the imported deck map it; readers that only compare it with a shape's name (written with the same path) keep it as stored.
+ */
+export const currentListPath = value => typeof value === 'string' ? value.replace(/^(slides\.\d+(?:\.[A-Za-z0-9_:+-]+)*?)\.items(?=\.\d+(?:\.|$)|$)/, '$1.list') : value;
+
 // Called only for a field declared to hold a structural OPF path.
 const path = value => {
   if (typeof value !== 'string' || value.length > 512 || !/^(?:slides\.\d+|design)(?:\.[^.\s]+)*$/.test(value)) return value;
@@ -148,6 +154,16 @@ const furnitureRecord = (value, depth) => fields(value, {
   parts: (parts, at) => list(parts, furniturePart, at),
   zone: side, slot,
 }, depth);
+// OPF 0.39 names the list payload `list`. The slide record of an older file names it `items` in its content topology (each node's `field`)
+// and in the rows of its entry ids ([payload path, field, ...]).
+const listNode = (value, depth) => fields(value, {
+  field: field => field === 'items' ? 'list' : field,
+  fields: (nodes, at) => list(nodes, listNode, at), blocks: (nodes, at) => list(nodes, listNode, at), regions: (regions, at) => keyed(regions, listNode, at),
+}, depth);
+const listNames = record => fields(record, {
+  content: listNode,
+  entryIds: (rows, at) => list(rows, row => Array.isArray(row) && row[1] === 'items' ? [row[0], 'list', ...row.slice(2)] : row, at),
+});
 const readers = {document: documentRecord, slide: slideRecord, data: dataRecord,
   datasets: datasets => datasets,
   image: imageRecord, annotation: annotationRecord, furniture: furnitureRecord};
@@ -178,4 +194,4 @@ export function upgradeTag(record, family) {
 // OPF 0.37 renamed eight keys of the authored deck (scriptGroup, anchor, organization, minFontSizePx, maxFontSizePx, link, appearance,
 // lineSeries). The records that hold authored OPF read a file written before 0.37 through core's one rename table; a record that needs no
 // rewrite comes back as the same object.
-const renamed = (record, family) => ['document', 'slide', 'data'].includes(family) ? renameRecordKeys(record) : record;
+const renamed = (record, family) => family === 'slide' ? listNames(renameRecordKeys(record)) : ['document', 'data'].includes(family) ? renameRecordKeys(record) : record;

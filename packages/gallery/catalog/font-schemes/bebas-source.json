@@ -10,7 +10,7 @@
   "type": "sans-serif",
   "summary": "A condensed all-caps display heading over a humanist sans body.",
   "description": "Bebas Neue draws capitals only, so headings read as posters or banners, with Source Sans 3 supplying the sentence-case body text.",
-  "tags": [
+  "keywords": [
     "latin",
     "condensed",
     "display",

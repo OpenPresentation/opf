@@ -17,8 +17,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/numbering-start-ignored": ex(
     "Add `numbering` to the list, or remove `start`. A start number only matters on a numbered list.",
-    { title: "Steps", items: [{ text: "Third step", start: 3 }] },
-    { title: "Steps", numbering: "decimal", items: [{ text: "Third step", start: 3 }] },
+    { title: "Steps", list: [{ text: "Third step", start: 3 }] },
+    { title: "Steps", numbering: "decimal", list: [{ text: "Third step", start: 3 }] },
   ),
   "opf/anchor-ignored": ex(
     "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. A shape block whose box fills its cell has no room to move: give it a `size` or an `aspectRatio`, or place its text up or down inside the shape with `verticalAlign`.",
@@ -92,8 +92,8 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/chip-unused": ex(
     "Add an `icon` to the entries, the metric or the group the look should style, or remove it. A look with no icon under it draws nothing.",
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ items: ["Rated first", "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ items: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: ["Rated first", "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ list: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], icon: { chip: { shape: "roundRect" } } }] }] },
   ),
   "opf/unused-reference": ex(
     "Cite the reference from a text, bullet or list item, or remove it. Nothing is drawn for a reference nobody cites.",
@@ -102,13 +102,13 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/icon-unknown": ex(
     "Use an icon the set has (search_icons finds names by keyword), add the name to the deck's `icons`, or remove the icon.",
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", items: [{ text: "Rated first", icon: "brand:stra" }] }] },
-    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", items: [{ text: "Rated first", icon: "brand:star" }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", list: [{ text: "Rated first", icon: "brand:stra" }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", list: [{ text: "Rated first", icon: "brand:star" }] }] },
   ),
   "opf/icon-invalid": ex(
     "Keep only shapes in the icon's SVG, with no script, event handler, external reference or raster.",
-    { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><image href="https://example.com/a.png" width="24" height="24"/></svg>' }, slides: [{ title: "Why us", items: [{ text: "Rated first", icon: "mark" }] }] },
-    { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>' }, slides: [{ title: "Why us", items: [{ text: "Rated first", icon: "mark" }] }] },
+    { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><image href="https://example.com/a.png" width="24" height="24"/></svg>' }, slides: [{ title: "Why us", list: [{ text: "Rated first", icon: "mark" }] }] },
+    { icons: { mark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>' }, slides: [{ title: "Why us", list: [{ text: "Rated first", icon: "mark" }] }] },
   ),
   "opf/unused-dataset": ex(
     "Point a chart or table at the dataset with `dataset`, or remove it.",

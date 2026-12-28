@@ -8,7 +8,7 @@ import { assertLatency } from './latency-budget.mjs';
 
 /** A deck of `count` slides with a title, three points and notes. */
 export function bigDeck(count = 300) {
-  return { name: 'Perf', slides: Array.from({ length: count }, (_, index) => ({ title: `Slide ${index + 1} headline`, items: ['One point', 'Another point', 'A third point'], notes: `Speaker notes for slide ${index + 1}.` })) };
+  return { name: 'Perf', slides: Array.from({ length: count }, (_, index) => ({ title: `Slide ${index + 1} headline`, list: ['One point', 'Another point', 'A third point'], notes: `Speaker notes for slide ${index + 1}.` })) };
 }
 export const bigText = (format, count = 300) => (format === 'yaml' ? toYaml(bigDeck(count)).yaml : toMarkdown(bigDeck(count)).markdown);
 

@@ -157,7 +157,7 @@ export function createNumberingPanel(container, options) {
       perLevel.checked = state.perLevel;
       perLevel.addEventListener("change", () => {
         // Turning it on starts an outline (1. a. i.), because identical levels would be written as one entry again.
-        const cycle = ["arabic", "alpha-lower", "roman-lower", "alpha-upper", "roman-upper"];
+        const cycle = ["numbers", "alpha-lower", "roman-lower", "alpha-upper", "roman-upper"];
         const next = [{ ...state.levels[0] }];
         for (let index = 1; index < Math.min(MAX_NUMBERING_LEVELS, Math.max(2, state.depth)); index++) {
           const previous = next[index - 1].style;
@@ -172,8 +172,8 @@ export function createNumberingPanel(container, options) {
     if (enabled) {
       const shown = state.markers.slice(0, 8).map((marker) => marker.text).join("  ");
       body.append(h(doc, "p", { class: "opf-numbering-preview", "aria-label": "Markers", text: `${shown}${state.markers.length > 8 ? "  …" : ""}` }));
-      if (state.markers.some((marker) => marker.adapted === "roman-range")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Roman numerals stop at 3999; larger numbers are drawn in arabic." }));
-      if (state.markers.some((marker) => marker.adapted === "plain-suffix")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Only arabic numbers can go without a suffix; letters and Roman numerals keep a period." }));
+      if (state.markers.some((marker) => marker.adapted === "roman-range")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Roman numerals stop at 3999; larger numbers are drawn as numbers (1, 2, 3)." }));
+      if (state.markers.some((marker) => marker.adapted === "plain-suffix")) body.append(h(doc, "p", { class: "opf-numbering-note", text: "Only 1, 2, 3 can go without a suffix; letters and Roman numerals keep a period." }));
     }
 
     if (state.entry) {

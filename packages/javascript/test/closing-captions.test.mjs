@@ -9,7 +9,7 @@ import { composeSlide } from '../dist/composition.js';
 const { layouts } = gallery;
 const titleOf = (result) => result.items.find((item) => item.field === 'title');
 const bodyOf = (result) => result.items.filter((item) => item.field !== 'title' && item.text);
-const contacts = { items: ['Renata Alvarez, VP Customer Success', 'renata.alvarez@northwind.example', '+1 415 555 0142'] };
+const contacts = { list: ['Renata Alvarez, VP Customer Success', 'renata.alvarez@northwind.example', '+1 415 555 0142'] };
 const pilot = { text: 'Write to hello@northwind.example or book a 20-minute walkthrough at northwind.example/pilot.' };
 const closing = (title, details, extra = {}) => ({ title, blocks: [{ region: 'body', ...details }], ...extra });
 const PHOTO = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#101820"/></svg>').toString('base64');

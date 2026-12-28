@@ -8,10 +8,10 @@ Consult the installed schema for optional fields and constraints. This guide sel
 | Rich text | `{"text":[{"text":"Important","bold":true}," detail"]}` |
 | Inline code | `{"text":["Run ",{"text":"git status","code":true}]}` (the design's code font; Markdown `` `backticks` `` are the same thing) |
 | Run in another language | `{"text":["The word ",{"text":"Zeitgeist","language":"de"}]}` (BCP-47 tag; sets proofing and script fonts for that run) |
-| List | `{"items":["First point","Second point"]}` (a `list` payload for entries that share a shape or may need a `description`) |
+| List | `{"list":["First point","Second point"]}` (a `list` payload for entries that share a shape or may need a `description`) |
 | Prose bullets | `{"bullets":["A talking point","Another one"]}` (a `text` payload for plain talking points that each stand alone; `bullets` entries have no `description`) |
-| List with detail | `{"items":[{"text":"Faster onboarding","description":"First value in under a day."}]}` (`description` exists only on `items`; use `items` whenever any entry needs detail) |
-| Numbered list | `{"items":["First step","Second step"],"numbering":"arabic"}` (also `roman-upper`, `roman-lower`, `alpha-upper`, `alpha-lower`; `{"style":"alpha-lower","start":3,"suffix":"paren"}`; an array is one entry per level; works on `bullets` too) |
+| List with detail | `{"list":[{"text":"Faster onboarding","description":"First value in under a day."}]}` (`description` exists only on `list`; use `list` whenever any entry needs detail) |
+| Numbered list | `{"list":["First step","Second step"],"numbering":"numbers"}` (also `roman-upper`, `roman-lower`, `alpha-upper`, `alpha-lower`; `{"style":"alpha-lower","start":3,"suffix":"paren"}`; an array is one entry per level; works on `bullets` too) |
 | Image | `{"image":{"src":"asset:diagram","alt":"Description of the diagram"}}` |
 | Video | `{"video":{"src":"asset:demo","title":"Demo"}}` |
 | Embed | `{"embed":{"src":"https://app.example.com/dashboards/revenue","title":"Revenue dashboard","preview":"asset:dashboard"}}` |
@@ -64,7 +64,7 @@ The slide `tag` (the small line above the title) follows `design.title.align`, l
 
 Keep numbers numeric where the schema permits them. Tables use `columns` and `rows`, not `headers` and `cells`. OPF slide content is not an `elements` array or arbitrary HTML. A block that names a cell of the slide grid is a content payload with `region`, for example `{"region":"start","text":"Context"}` in `blocks`.
 
-The presentation root accepts identity, organizations, speakers, author, audience, purpose, language, tone, takeaway, duration, tags, design, variables, template, narrative, slides, references, datasets, datasources, assets, catalogs, and extensions. Query the schema for object alternatives and required fields. An `organization` and a `speaker` each need an `id` as well as a `name` (`"organization": { "id": "acme", "name": "Acme Corp" }`). Do not put old `version`/`meta` wrappers into the current canonical document.
+The presentation root accepts identity, organizations, speakers, author, audience, purpose, language, tone, takeaway, duration, keywords, design, variables, template, narrative, slides, references, datasets, datasources, assets, catalogs, and extensions. Query the schema for object alternatives and required fields. An `organization` and a `speaker` each need an `id` as well as a `name` (`"organization": { "id": "acme", "name": "Acme Corp" }`). Do not put old `version`/`meta` wrappers into the current canonical document.
 
 Assets may be source strings or asset metadata objects. Reusable references use `asset:<id>`. Prefer a link or a relative path; when the file must stand alone, write each base64 data URI once in `assets`, never inside a slide, and make `assets` the last key of the document so the slides stay readable. Embedded catalog records live in `catalogs.<group>.<kind>.<id>` (groups `default`, `custom` and named catalogs with a `source`) without `$schema` or `id`. Asset and catalog sources are declarations, not evidence that a renderer fetched them; engines never fetch a catalog.
 

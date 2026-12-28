@@ -6,6 +6,7 @@ import {itemizeScripts,paragraphDirection,physicalAlignment} from '@openpresenta
 import {attachTextTags,decodeTextTag,nativeTextHash,groupUnchanged,nativeShapeParagraphs} from './code-provenance.js';
 import {nativeFragmentPropertiesHash,planNativeUnicodeIntervals} from './native-text-fragments.js';
 import {NATIVE_LANGUAGE_TAG,nativeLanguageReadView} from './native-language-provenance.js';
+import {currentListPath} from './legacy-tags.js';
 
 export const SCALAR_TEXT_TAG='OPF_TEXT_V2',SCALAR_LIST_TAG='OPF_NATIVE_FRAGMENTS_V2';
 const TAGS=new Set([SCALAR_TEXT_TAG,SCALAR_LIST_TAG]),REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
@@ -108,7 +109,7 @@ export function createNativeScalarFragments(report=()=>{}){
    if(!measurement?.measure||item.frameBox||item.emphasis||item.eyebrow||geometry.arrangements?.some(entry=>entry.path===item.path))return;
    const sources=[];
    if(item.field==='text'&&typeof item.value==='string')sources.push({kind:'text',group:item.path,source:item.value,fit:item.text,box:item.box,style:item.textStyle,prefix:`OPF text ${item.path} line `,offset:0});
-   if(['items','bullets'].includes(item.field)&&Array.isArray(item.value)&&item.text?.listEntries){
+   if(['list','bullets'].includes(item.field)&&Array.isArray(item.value)&&item.text?.listEntries){
     let offset=0;for(const entry of item.text.listEntries){const source=item.value[entry.index];if(typeof source==='string'&&entry.level===0&&!entry.description&&entry.marker.none!==true)sources.push({kind:'list-item',group:item.path+'.'+entry.index,source,fit:entry.text,box:entry.textBox,style:item.textStyle,direction:entry.direction,prefix:`OPF list ${item.path} line `,offset});offset+=entry.text.lines.length+(entry.description?.lines.length??0);}
    }
    for(const source of sources){
@@ -177,7 +178,7 @@ export function createNativeScalarFragments(report=()=>{}){
 }
 
 function validHeader(header){
- if(!closed(header,['group','kind','source','lines','members'])||!['text','list-item'].includes(header.kind)||typeof header.group!=='string'||header.group.length>4096||!(header.kind==='text'?/^slides\.\d+(?:\.[A-Za-z0-9_:+-]+)*\.text$/:/^slides\.\d+(?:\.[A-Za-z0-9_:+-]+)*\.(?:items|bullets)\.\d+$/).test(header.group)||!closed(header.source,['kind','length','hash'])||header.source.kind!=='scalar'||!Number.isSafeInteger(header.source.length)||header.source.length<1||header.source.length>1e6||!hash14(header.source.hash)||!Array.isArray(header.members)||!header.members.length||header.members.length>64||!Array.isArray(header.lines)||!header.lines.length||header.lines.length>header.members.length)throw Error('Invalid V2 scalar header');
+ if(!closed(header,['group','kind','source','lines','members'])||!['text','list-item'].includes(header.kind)||typeof header.group!=='string'||header.group.length>4096||!(header.kind==='text'?/^slides\.\d+(?:\.[A-Za-z0-9_:+-]+)*\.text$/:/^slides\.\d+(?:\.[A-Za-z0-9_:+-]+)*\.(?:items|list|bullets)\.\d+$/).test(header.group)||!closed(header.source,['kind','length','hash'])||header.source.kind!=='scalar'||!Number.isSafeInteger(header.source.length)||header.source.length<1||header.source.length>1e6||!hash14(header.source.hash)||!Array.isArray(header.members)||!header.members.length||header.members.length>64||!Array.isArray(header.lines)||!header.lines.length||header.lines.length>header.members.length)throw Error('Invalid V2 scalar header');
  let offset=0,memberIndex=0,sliceCount=0;
  if(header.group.split('.').some(part=>['__proto__','prototype','constructor'].includes(part)))throw Error('Invalid scalar source path');
  for(const [index,line]of header.lines.entries()){
@@ -235,7 +236,7 @@ export function adoptNativeScalarGroups(scan,shapes,readBody,convert,valid,repor
   for(const line of group.header.lines){for(const index of line.members){if(!group.exact&&index!==line.members[0]&&parsed[index][0].bullet)throw Error('New native fragment bullet');if(!group.exact)for(const run of array(parsed[index][0].richText??parsed[index][0].text))values.push(typeof run==='string'?{text:run}:{...run});}if(!group.exact&&line.separator)values.push({text:line.separator});}
   const value=group.exact?group.text:values;if(!valid(group.header.kind,value))throw Error('Current scalar payload cannot be represented');
   const item=convert({group,indexes,carrier,value});if(!item)throw Error('Scalar carrier conversion refused');if(!valid(group.header.kind,value,item))throw Error('Converted scalar payload cannot be represented');
-  items.push({...item,v2Scalar:{path:group.header.group,kind:group.header.kind,currentRich:!group.exact,lines:group.header.lines.map(line=>Number(/ line (\d+)$/.exec(line.original.name)?.[1]))}});for(const index of indexes){consumed.add(shapes[index]);if(!group.exact)protectedSources.add('sp:'+index);}if(!group.exact){protectedPaths.add(group.header.group);report({code:'native-scalar-fragment-reflow',message:'Current native text and full parsed styles retained; original scalar defaults were not restored after edits.'});}
+  items.push({...item,v2Scalar:{path:group.header.group,kind:group.header.kind,currentRich:!group.exact,lines:group.header.lines.map(line=>Number(/ line (\d+)$/.exec(line.original.name)?.[1]))}});for(const index of indexes){consumed.add(shapes[index]);if(!group.exact)protectedSources.add('sp:'+index);}if(!group.exact){protectedPaths.add(currentListPath(group.header.group));report({code:'native-scalar-fragment-reflow',message:'Current native text and full parsed styles retained; original scalar defaults were not restored after edits.'});}
  }catch(error){report({code:'invalid-native-scalar-fragments',message:error.message+'; all current native member shapes retained.'});}
  return {consumed,items,protectedSources,protectedPaths};
 }

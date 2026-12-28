@@ -360,8 +360,8 @@ test('LH-10 with LH-48: a paragraph a layout region sets at the reading measure 
 });
 
 test('LH-102 with LH-48: a layout\'s lone block is centered once (fillLone), and a centered body keeps every size', () => {
-  const lone = composeSlide({ title: 'Next steps', items: ['Agree on the owner.', 'Confirm the cadence.', 'Return with a readout.'] }, { layout: layouts.list });
-  const list = lone.items.find((item) => item.field === 'items'), title = lone.items.find((item) => item.field === 'title');
+  const lone = composeSlide({ title: 'Next steps', list: ['Agree on the owner.', 'Confirm the cadence.', 'Return with a readout.'] }, { layout: layouts.list });
+  const list = lone.items.find((item) => item.field === 'list'), title = lone.items.find((item) => item.field === 'title');
   const above = list.box.y - (title.box.y + title.box.height), below = lone.contentBox.y + lone.contentBox.height - (list.box.y + list.box.height);
   assert.ok(Math.abs(above - below) < 40, `${above} above, ${below} below`);
   for (const count of [3, 5]) {
@@ -420,7 +420,7 @@ test('LH-112 with LH-102: a display-size metric beside a picture is centered in 
 });
 
 test('LH-114 with LH-102 and LH-64: a layout body with a pull line keeps its cards at the top, at one start, the pull line under them', () => {
-  const slide = { title: 'Vendor selection shortlist', blocks: [{ items: ['Must support single sign-on', 'Data stays in region', 'Implementation under 90 days'] }, { table: { columns: ['Vendor', 'Score', 'Price'], rows: [['Apex', 86, '$120K'], ['Brightline', 79, '$98K'], ['Cobalt', 72, '$85K']] } }, { quote: { text: 'Apex answered every security question in writing, in two days.', attribution: 'Security reviewer' } }] };
+  const slide = { title: 'Vendor selection shortlist', blocks: [{ list: ['Must support single sign-on', 'Data stays in region', 'Implementation under 90 days'] }, { table: { columns: ['Vendor', 'Score', 'Price'], rows: [['Apex', 86, '$120K'], ['Brightline', 79, '$98K'], ['Cobalt', 72, '$85K']] } }, { quote: { text: 'Apex answered every security question in writing, in two days.', attribution: 'Security reviewer' } }] };
   for (const options of [{ layout: layouts['three-column'] }, { layout: layouts['three-column'], ...arabic(slide) }]) {
     const result = composeSlide(slide, options), [list, table, quote] = bodyItems(result);
     assert.ok(quote.quoteLayout.rule, 'the quote is the pull line');
@@ -433,9 +433,9 @@ test('LH-114 with LH-102 and LH-64: a layout body with a pull line keeps its car
 });
 
 test('LH-120 with LH-114: a short quote beside a list of three is the pull line, so the bar chart shares a row of two (at least 40%)', () => {
-  const slide = { title: 'Why mid-market customers churn', blocks: [{ items: ['Low usage', 'Slow support', 'Price increase'] }, { chart: { type: 'bar', data: { columns: ['Driver', 'Share (%)'], rows: [['Low usage', 34], ['Support delays', 24], ['Price', 19], ['Integrations', 14], ['Champion left', 9]] } } }, { quote: { text: 'Nobody called.', attribution: 'Exit interview' } }] };
+  const slide = { title: 'Why mid-market customers churn', blocks: [{ list: ['Low usage', 'Slow support', 'Price increase'] }, { chart: { type: 'bar', data: { columns: ['Driver', 'Share (%)'], rows: [['Low usage', 34], ['Support delays', 24], ['Price', 19], ['Integrations', 14], ['Champion left', 9]] } } }, { quote: { text: 'Nobody called.', attribution: 'Exit interview' } }] };
   for (const options of [{}, arabic(slide)]) {
-    const result = composeSlide(slide, options), list = result.items.find((item) => item.field === 'items'), chart = result.items.find((item) => item.field === 'chart'), quote = result.items.find((item) => item.quoteLayout);
+    const result = composeSlide(slide, options), list = result.items.find((item) => item.field === 'list'), chart = result.items.find((item) => item.field === 'chart'), quote = result.items.find((item) => item.quoteLayout);
     assert.ok(quote.quoteLayout.rule);
     assert.equal(Math.round(list.box.y), Math.round(chart.box.y), 'list and chart share a row');
     assert.ok(chart.box.width / (chart.box.width + list.box.width) >= .4 - 1e-6);

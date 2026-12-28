@@ -261,7 +261,7 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
   presentation.slides[3] = { id: "single", title: "Single", text: "Only text" };
   const editor = session(presentation);
   const change = switchDimension(editor, "blocks", "list", { path: "slides.2.blocks.0" });
-  assert.deepEqual(editor.get("slides.2.blocks.0"), { id: "intro", extensions: { review: "kept" }, items: ["First point", "Second point"] });
+  assert.deepEqual(editor.get("slides.2.blocks.0"), { id: "intro", extensions: { review: "kept" }, list: ["First point", "Second point"] });
   assert.equal(JSON.stringify(editor.presentation).includes("Rich"), false, "the old text is discarded, not converted into list items");
   assert.deepEqual(change.patches[0], { op: "test", path: "/slides/2/blocks/0", value: presentation.slides[2].blocks[0] });
   // An explicit block object is used as given.
@@ -288,11 +288,11 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
   // The guard rejects a stale prepared patch and leaves state and history untouched.
   const fresh = session(presentation);
   const prepared = prepareDimensionSwitch(fresh.presentation, "blocks", "table", { path: "slides.2.blocks.1" });
-  fresh.set("slides.2.blocks.1.items.0", "Changed since preview");
+  fresh.set("slides.2.blocks.1.list.0", "Changed since preview");
   const depth = fresh.snapshot().undoDepth;
   assert.throws(() => fresh.applyPatch(prepared.patches), /changed/);
   assert.equal(fresh.snapshot().undoDepth, depth);
-  assert.equal(fresh.get("slides.2.blocks.1.items.0"), "Changed since preview");
+  assert.equal(fresh.get("slides.2.blocks.1.list.0"), "Changed since preview");
 }
 
 // Slide sizes (RR-41): each of the ten presets is one patch and one undo step, the shared composition

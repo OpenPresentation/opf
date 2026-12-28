@@ -9,8 +9,8 @@ const EXPAND = platform === 'darwin' ? 'Control+Meta+Shift+ArrowRight' : 'Alt+Sh
 const SHRINK = platform === 'darwin' ? 'Control+Meta+Shift+ArrowLeft' : 'Alt+Shift+ArrowLeft';
 const CH = (second) => ['chord', 'Mod+k', `Mod+${second}`];
 
-const DECK = '{\n  "name": "Q3 Review",\n  "slides": [\n    {\n      "title": "Q3 Review"\n    },\n    {\n      "title": "Highlights",\n      "items": [\n        "Revenue up 12%",\n        "Churn down"\n      ]\n    }\n  ]\n}';
-const DECK_YAML = 'name: Q3 Review\nslides:\n  - title: Q3 Review\n  - title: Highlights\n    items:\n      - Revenue up 12%\n      - Churn down\n';
+const DECK = '{\n  "name": "Q3 Review",\n  "slides": [\n    {\n      "title": "Q3 Review"\n    },\n    {\n      "title": "Highlights",\n      "list": [\n        "Revenue up 12%",\n        "Churn down"\n      ]\n    }\n  ]\n}';
+const DECK_YAML = 'name: Q3 Review\nslides:\n  - title: Q3 Review\n  - title: Highlights\n    list:\n      - Revenue up 12%\n      - Churn down\n';
 const DECK_MD = '---\nname: Q3 Review\n---\n\n# Q3 Review\n\n---\n\n# Highlights\n\n- Revenue up 12%\n- Churn down\n\n```js\nx\ny\n```\n';
 const at = (doc, needle, shift = 0) => doc.replace(needle, needle.slice(0, shift) + '|' + needle.slice(shift));
 

@@ -13,7 +13,7 @@ const blocks = [
   { image: 'https://example.invalid/test.png' },
   { chart: { type: 'column', data: { columns: ['Q', 'Value'], rows: [['Q1', 12]] } } },
   { table: { rows: [['Headerless', 'data']] } },
-  { items: ['First', 'Second'] },
+  { list: ['First', 'Second'] },
 ];
 const deck = { slides: Array.from({length: 8}, (_, index) => ({
   title: `Mixed objects ${index + 1}`,

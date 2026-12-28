@@ -116,7 +116,7 @@ test('LH-66: automatic composition keeps a paragraph on 28 average characters or
   // Short labels and lists are not paragraphs: three lists keep three columns, and three one-line texts stand under each other (#1412).
   const labels = composeSlide({ title: 'T', blocks: [{ text: 'Start with a baseline.' }, { text: 'Keep the scope to one workflow.' }, { text: 'Review feedback every week.' }] });
   assert.equal(new Set(labels.items.filter((item) => item.field === 'text' && item.path.includes('blocks')).map((item) => Math.round(item.box.y))).size, 3);
-  const list = { items: ['Agree on the owner for healthcare operations.', 'Confirm the reporting cadence.', 'Return with the first progress readout.'] };
+  const list = { list: ['Agree on the owner for healthcare operations.', 'Confirm the reporting cadence.', 'Return with the first progress readout.'] };
   const lists = composeSlide({ title: 'T', blocks: [list, list, list] });
-  assert.equal(new Set(lists.items.filter((item) => item.field === 'items').map((item) => Math.round(item.box.y))).size, 1);
+  assert.equal(new Set(lists.items.filter((item) => item.field === 'list').map((item) => Math.round(item.box.y))).size, 1);
 });

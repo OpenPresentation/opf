@@ -165,7 +165,7 @@
       "layout": "brief-with-panel",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Keep the pilot running through the summer",
             "Add the second region in July",
             "Review the handoff count every two weeks"

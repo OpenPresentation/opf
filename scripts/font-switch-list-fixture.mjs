@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-// List regions require OPF items; legacy bullets are text-kind blocks.
+// List regions require an OPF list; legacy bullets are text-kind blocks.
 // A parent/child arrangement needs one root with children, retaining every label.
 export function fontSwitchListBlock(labels, layout, {supplementalLabel} = {}) {
   const flat = regions => (regions ?? []).flatMap(region => region.regions ? flat(region.regions) : [region]);
@@ -10,5 +10,5 @@ export function fontSwitchListBlock(labels, layout, {supplementalLabel} = {}) {
     assert.ok(typeof supplementalLabel === 'string' && supplementalLabel.length > 0, 'matrix fixture requires a fourth localized label');
     items.push({text:supplementalLabel});
   }
-  return {items};
+  return {list: items};
 }

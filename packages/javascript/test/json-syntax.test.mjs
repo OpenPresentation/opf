@@ -347,11 +347,11 @@ describe("brackets that are never closed", () => {
     assert.equal(apply(text, fixOf(problems[0], "Insert ]}")), '{"slides": [{"title": "a"}]}');
   });
   test("a closer on its own line when the last property is not on the opener's line", () => {
-    const text = '[\n  {\n    "title": "a",\n    "items": ["x"]\n  {\n    "title": "b"\n  }\n]';
+    const text = '[\n  {\n    "title": "a",\n    "list": ["x"]\n  {\n    "title": "b"\n  }\n]';
     const problems = analyzeJsonSyntax(text);
     const unclosed = problems.find((problem) => problem.code === "unclosed-object");
     assert.equal(unclosed.range.line, 2);
-    assert.equal(apply(text, fixOf(unclosed, "Insert }")), '[\n  {\n    "title": "a",\n    "items": ["x"]\n  }\n  {\n    "title": "b"\n  }\n]');
+    assert.equal(apply(text, fixOf(unclosed, "Insert }")), '[\n  {\n    "title": "a",\n    "list": ["x"]\n  }\n  {\n    "title": "b"\n  }\n]');
   });
   test("a dangling comma at the end is replaced by the closer", () => {
     assert.equal(apply('{"a": 1,', fixOf(analyzeJsonSyntax('{"a": 1,')[0], "Insert }")), '{"a": 1}');
@@ -461,7 +461,7 @@ describe("text that is not what it seems", () => {
     assert.deepEqual(analyzeJsonSyntax(`{"a":${"[".repeat(500)}${"]".repeat(500)}}`), []);
   });
   test("valid JSON has no problems; a valid top-level non-object is only not-an-object", () => {
-    assert.deepEqual(analyzeJsonSyntax(JSON.stringify({ name: "x", slides: [{ title: "a", items: ["1", "2"] }] }, null, 2)), []);
+    assert.deepEqual(analyzeJsonSyntax(JSON.stringify({ name: "x", slides: [{ title: "a", list: ["1", "2"] }] }, null, 2)), []);
     assert.deepEqual(codes("[1, 2]"), ["not-an-object"]);
   });
 });
@@ -517,7 +517,7 @@ describe("agreement with JSON.parse", () => {
   };
   const pick = (items) => items[Math.floor(random() * items.length)];
   const documents = [
-    JSON.stringify({ name: "x", design: { theme: "night", title: { align: "start" } }, slides: [{ title: "a", items: ["one", "two"] }, { title: "b", chart: { type: "column", data: [[1, 2], [3, 4]] } }] }, null, 2),
+    JSON.stringify({ name: "x", design: { theme: "night", title: { align: "start" } }, slides: [{ title: "a", list: ["one", "two"] }, { title: "b", chart: { type: "column", data: [[1, 2], [3, 4]] } }] }, null, 2),
     '{"a":1,"b":[true,false,null],"c":{"d":"e\\n\\u00e9"}}',
     '{\r\n  "slides": [\r\n    {"title": "T", "text": "Line"}\r\n  ]\r\n}\r\n',
   ];

@@ -6,9 +6,12 @@ import type { RenderModule } from "./peers.js";
 export function isRendererValidationFailure(error: unknown, RenderError: RenderModule["OPFRenderError"]): boolean {
 	if (typeof RenderError !== "function") return false;
 	const boundary = error instanceof OPFApiError && error.code === "invalid-opf" ? error.cause : error;
-	if (!(boundary instanceof RenderError) || boundary.code !== "invalid-opf") return false;
+	if (!(boundary instanceof RenderError)) return false;
 	const details = boundary.details;
 	if (typeof details !== "object" || details === null) return false;
+	// A text names a built-in variable that does not exist, or a required variable has no value: the validator reports both, with the path.
+	if (boundary.code === "invalid-variables" || boundary.code === "unfilled-variables") return Array.isArray((details as { diagnostics?: unknown }).diagnostics);
+	if (boundary.code !== "invalid-opf") return false;
 	const report = details.report;
 	if (typeof report !== "object" || report === null) return false;
 	const value = report as { valid?: unknown; findings?: unknown };

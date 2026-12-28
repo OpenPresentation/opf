@@ -113,12 +113,12 @@
         3
       ]
     },
-    "tags": {
+    "keywords": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "Free-form labels for filtering and search.",
+      "description": "Search words, for filtering and search.",
       "examples": [
         [
           "column",

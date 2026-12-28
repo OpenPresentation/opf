@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {readDeckReport} from '@openpresentation/opf/internal/engine';
@@ -31,5 +31,16 @@ test('configured font catalogs prepare the same host-only family as the validati
     const deck={language:'en-US',catalogs:{brand:{source:catalog.source}},design:{fontScheme:'brand:only-here'},slides:[{title:'Host font',text:'Readable host-catalog content.'}]};
     writeFileSync(path.join(dir,'host.json'),JSON.stringify({catalogs:[catalog]}));
     const result=run(['validate','-','--config','host.json'],JSON.stringify(deck),dir);assert.equal(result.status,0,result.stderr||result.stdout);const report=JSON.parse(result.stdout);assert.equal(report.schemaValid,true);assert.equal(report.checks.layout,'measured');assert.equal(report.counts.error,0);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('a text that names no built-in variable is a located finding, and a deck of 0.38 is fixed by opf fix',()=>{
+  const old='{"name":"Q3","speaker":{"id":"ada","name":"Ada","title":"CTO"},"slides":[{"title":"Hello","subtitle":"{{speaker.title}}"}]}';
+  for(const [raw,rule] of [['{"name":"Q3","slides":[{"title":"Hello {{speaker.foo}}"}]}','opf/variable-unknown-builtin'],['{"name":"Q3","speaker":{"id":"ada","name":"Ada","role":"CTO"},"slides":[{"title":"Hello","subtitle":"{{speaker.title}}"}]}','opf/variable-unknown-builtin'],[old,'opf/schema']]){
+    const result=run(['validate','-'],raw);assert.equal(result.status,1,result.stderr);const found=JSON.parse(result.stdout).findings.find(entry=>entry.ruleId===rule);assert.ok(found,result.stdout);assert.ok(found.location,'located in the source');
+  }
+  const dir=mkdtempSync(path.join(here,'../.validation-fonts-'));
+  try{writeFileSync(path.join(dir,'old.opf.json'),old);const fixed=run(['fix','old.opf.json','-i'],undefined,dir);assert.equal(fixed.status,0,fixed.stdout);
+    const deck=JSON.parse(readFileSync(path.join(dir,'old.opf.json'),'utf8'));assert.equal(deck.speaker.role,'CTO');assert.equal(deck.slides[0].subtitle,'{{speaker.role}}');
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

@@ -7,7 +7,7 @@ export declare const MAX_MATCHES: number;
 export interface SearchField {
   /** JSON pointer of the string or the run array. */
   pointer: string;
-  /** Dotted OPF path, as the canvas traces it (`slides.2.items.1`). */
+  /** Dotted OPF path, as the canvas traces it (`slides.2.list.1`). */
   path: string;
   /** -1 for the deck (name, description, header and footer text). */
   slideIndex: number;

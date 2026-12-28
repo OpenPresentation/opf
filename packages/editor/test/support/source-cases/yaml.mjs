@@ -1,7 +1,7 @@
 // YAML cases of the keyboard test plan that phase 0 closes (Y-TAB, Y-LIN, Y-MUL, Y-FMT); phase 2's completion, Enter, pairs, problems and Canonicalize are in yaml-complete.mjs. See json.mjs for the row format.
 import { K, M, MS, P } from '../source-keyboard.mjs';
 
-const DECK_YAML = 'name: Q3 Review\nslides:\n  - title: Q3 Review\n  - title: Highlights\n    items:\n      - Revenue up 12%\n      - Churn down\n';
+const DECK_YAML = 'name: Q3 Review\nslides:\n  - title: Q3 Review\n  - title: Highlights\n    list:\n      - Revenue up 12%\n      - Churn down\n';
 
 export const yamlCases = [
   ['Y-TAB-001', 'R-KEY-01', 'Tab inserts spaces at the caret (2)', 'yaml', 'name: x|', [K('Tab')], { text: 'name: x |' }],
@@ -15,7 +15,7 @@ export const yamlCases = [
   ['Y-LIN-002', 'R-KEY-07', 'Alt+Up moves a line up', 'yaml', 'a: 1\nb: 2|', [K('Alt+ArrowUp')], { text: 'b: 2|\na: 1' }],
   ['Y-MUL-001', 'R-KEY-08', 'Mod+D adds the next occurrence', 'yaml', 'a: x\nb: x|', [M('d'), M('d')], { cursors: 2 }],
   ['Y-MUL-002', 'R-KEY-08', 'typing at two cursors edits both lines', 'yaml', 'a: x\nb: x|', [M('d'), M('d'), P('y')], { text: 'a: y|\nb: y|' }],
-  ['Y-PST-001', 'R-PASTE', 'a multi-line paste ending in a bracket is inserted as written (F19)', 'yaml', 'name: x\n|', [P('slides:\n  - title: a\n    items: [\n      b\n    ]\n')], { text: 'name: x\nslides:\n  - title: a\n    items: [\n      b\n    ]\n|', deck: { '/slides/0/items/0': 'b' } }],
+  ['Y-PST-001', 'R-PASTE', 'a multi-line paste ending in a bracket is inserted as written (F19)', 'yaml', 'name: x\n|', [P('slides:\n  - title: a\n    list: [\n      b\n    ]\n')], { text: 'name: x\nslides:\n  - title: a\n    list: [\n      b\n    ]\n|', deck: { '/slides/0/list/0': 'b' } }],
   ['Y-PST-002', 'R-PASTE', 'YAML paste is one undo step', 'yaml', 'name: x\n|', [P('slides:\n  - title: a\n')], { undo: [1, 'name: x\n|'] }],
   ['Y-FMT-001', 'R-FMT-02', 'Shift+Alt+F formats and keeps comments (F23)', 'yaml', '# deck\nname:   x   # inline\nslides:\n    - title: a\n|', [K('Alt+Shift+f')], { has: '# deck\nname: x # inline\nslides:\n  - title: a\n' }],
   ['Y-FMT-002', 'R-FMT-02', 'Mod+Shift+F also formats in YAML', 'yaml', 'name:    x\nslides: []\n|', [MS('f')], { has: 'name: x\nslides: []\n' }],
@@ -24,6 +24,6 @@ export const yamlCases = [
   ['Y-FMT-005', 'R-FMT-02', 'Format keeps blank lines, quote styles and key order', 'yaml', "name: 'x'\n\nslides:\n  - title: \"a\"\n|", [K('Alt+Shift+f')], { has: "name: 'x'\n\nslides:\n  - title: \"a\"\n" }],
   ['Y-FMT-006', 'R-FMT-02', 'Format is idempotent', 'yaml', DECK_YAML, [K('Alt+Shift+f'), ['snapshot', '1'], K('Alt+Shift+f'), ['expectSame', '1']], {}],
   ['Y-FMT-007', 'R-FMT-02', 'Format on YAML with errors says so and leaves the text', 'yaml', 'name: x\n  bad: [\n|', [K('Alt+Shift+f')], { has: 'name: x\n  bad: [\n', status: /cannot be formatted/ }, { allowError: false }],
-  ['Y-FMT-008', 'R-FMT-02', 'Format keeps the deck', 'yaml', DECK_YAML.replace('name:', 'name:  '), [K('Alt+Shift+f')], { deck: { '/slides/1/items/0': 'Revenue up 12%', '/name': 'Q3 Review' } }],
+  ['Y-FMT-008', 'R-FMT-02', 'Format keeps the deck', 'yaml', DECK_YAML.replace('name:', 'name:  '), [K('Alt+Shift+f')], { deck: { '/slides/1/list/0': 'Revenue up 12%', '/name': 'Q3 Review' } }],
   ['Y-FMT-009', 'R-FMT-02', 'Format is one undo step', 'yaml', 'name:    x\nslides: []\n|', [K('Alt+Shift+f')], { undo: [1, 'name:    x\nslides: []\n|'] }],
 ];

@@ -22,8 +22,8 @@ for (const direction of ['ltr', 'rtl'])
 
 test('#1412: a short text or list grows with the metric or table beside it', () => {
   const metric = { metric: { value: '4.2%', label: 'Monthly churn' } }, table = { table: { columns: ['Region', 'Sales'], rows: [['North', 120], ['South', 90], ['West', 60]] } };
-  for (const [name, blocks] of Object.entries({ metric: [{ text: 'Churn fell after the new onboarding.' }, metric], list: [{ items: ['Two teams live', 'One in training'] }, metric], table: [{ text: 'North leads.' }, table] })) {
-    const size = (fill) => composeSlide({ title: 'Now', blocks }, fill ? {} : { fill: false }).items.find((item) => item.field === 'text' && item.path !== 'slides.0.title' || item.field === 'items').text.fontSize;
+  for (const [name, blocks] of Object.entries({ metric: [{ text: 'Churn fell after the new onboarding.' }, metric], list: [{ list: ['Two teams live', 'One in training'] }, metric], table: [{ text: 'North leads.' }, table] })) {
+    const size = (fill) => composeSlide({ title: 'Now', blocks }, fill ? {} : { fill: false }).items.find((item) => item.field === 'text' && item.path !== 'slides.0.title' || item.field === 'list').text.fontSize;
     assert.ok(size(true) > size(false), `${name}: ${size(false)} -> ${size(true)}`);
   }
 });

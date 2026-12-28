@@ -31,7 +31,7 @@ const tableRatio=new Map();
 // Fixture 4 is a stress table with no written size that cannot fit at the larger floors: its glyphs must still meet the floor
 // (the engine reports the overflow, opf/text-overflow, instead of drawing under the floor), so its diagnostics are allowed.
 const STRESS_FIXTURE=4,stressRows=Array.from({length:14},(_,row)=>[`Row ${row+1} of the stress table`,`Readable value ${row+1}`]);
-const fixtures=[{text:'Short plain text retains its words.'},{text:rich},{items:[{text:'First idea',description:'Supporting detail.'},{text:'Second idea',description:[{text:'Small request',fontSize:9,italic:true}]}]},{table:{columns:['Item','Value'],rows:[['Plain cell',rich],['Second row','Readable data']]}},{table:{columns:['Item','Value'],rows:stressRows}}];
+const fixtures=[{text:'Short plain text retains its words.'},{text:rich},{list:[{text:'First idea',description:'Supporting detail.'},{text:'Second idea',description:[{text:'Small request',fontSize:9,italic:true}]}]},{table:{columns:['Item','Value'],rows:[['Plain cell',rich],['Second row','Readable data']]}},{table:{columns:['Item','Value'],rows:stressRows}}];
 
 // The readability contract (E3): every glyph meets the selected floor, in the preview and in PPTX, except a run whose size the
 // author wrote in a table cell (shapes and overlays follow the same rule; E3's own tests cover them). checkPreview and

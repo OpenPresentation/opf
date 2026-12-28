@@ -3,7 +3,7 @@
   "id": "section",
   "name": "Section",
   "summary": "A divider between parts: the section title and an optional subtitle.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

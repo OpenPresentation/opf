@@ -30,7 +30,7 @@
    "title": "agenda - What this long session covers from the first problem statement to the final decision on the rollout budget",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Define the problem we are solving together with every stakeholder",
       "Review the pilot evidence",
       "Compare the three options on cost, risk and speed of delivery for the regions",
@@ -66,7 +66,7 @@
      "text": "Every region reports its readiness each Monday; the steering group reviews open risks on Wednesday, agrees the mitigation owners and publishes a one-page status that the hub managers can act on the same week, before the next shipment window closes."
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       "Name an owner for every handover",
       "Review readiness every Monday and publish a one-page status the same week so that hub managers can act on it",
@@ -111,7 +111,7 @@
    "title": "list - Make the next step explicit for every region, hub and owner in the rollout plan",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -174,7 +174,7 @@
      "text": "Every region reports its readiness each Monday; the steering group reviews open risks on Wednesday, agrees the mitigation owners and publishes a one-page status that the hub managers can act on the same week, before the next shipment window closes."
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -210,7 +210,7 @@
      "text": "Every region reports its readiness each Monday; the steering group reviews open risks on Wednesday, agrees the mitigation owners and publishes a one-page status that the hub managers can act on the same week, before the next shipment window closes."
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -244,7 +244,7 @@
    "title": "pillars - Three conditions for a useful pilot that the steering group can still defend in a year",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Clear scope and a named owner for each workflow",
        "description": "Two teams and one workflow keep the pilot focused. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -252,7 +252,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Consistent measures reviewed every week",
        "description": "Track completion and task time against a baseline. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -260,7 +260,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "An explicit decision with written criteria",
        "description": "Agree the evidence needed before expanding. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -268,7 +268,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Budget",
        "description": "Confirm the owner. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -304,54 +304,54 @@
    "title": "process - Three steps from the first piece of evidence to the final decision, with owners and dates for each",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Establish a baseline for every hub",
        "description": "Measure the current completion rate and task time. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep.",
        "start": 1
       }
      ],
-     "numbering": "arabic"
+     "numbering": "numbers"
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Run the pilot with two teams",
        "description": "Test and review feedback each week. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep.",
        "start": 2
       }
      ],
-     "numbering": "arabic"
+     "numbering": "numbers"
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Decide what to scale and when",
        "description": "Compare outcomes with the baseline. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep.",
        "start": 3
       }
      ],
-     "numbering": "arabic"
+     "numbering": "numbers"
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Report",
        "description": "Publish one page. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep.",
        "start": 4
       }
      ],
-     "numbering": "arabic"
+     "numbering": "numbers"
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Review",
        "description": "Repeat the cycle. Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep.",
        "start": 5
       }
      ],
-     "numbering": "arabic"
+     "numbering": "numbers"
     }
    ],
    "notes": "process: lots"
@@ -405,7 +405,7 @@
      "region": "body"
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -433,7 +433,7 @@
    "title": "faq - What the pilot involves, who takes part and what happens after the review in the spring",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Who takes part in the pilot and who is explicitly excluded from it?",
        "description": "Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -441,7 +441,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "How long does the pilot run, including the baseline?",
        "description": "Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -449,7 +449,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "What happens next, and who decides?",
        "description": "Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -457,7 +457,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "How is the budget approved?",
        "description": "Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -465,7 +465,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Which risks matter most?",
        "description": "Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -473,7 +473,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Where do we find the status?",
        "description": "Coordinating the regional hubs requires a shared calendar, a named owner for every handover and a weekly review that is short enough to keep."
@@ -489,7 +489,7 @@
    "title": "pyramid - What the pilot builds on across every region, hub and partner involved in the rollout",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Goal: with a long explanation of what happens in this part of the process and who owns it",
       "Evidence: with a long explanation of what happens in this part of the process and who owns it",
       "Pilot teams: with a long explanation of what happens in this part of the process and who owns it",
@@ -507,7 +507,7 @@
    "title": "inverted-pyramid - From possibilities to a decision across every region, hub and partner involved in the rollout",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Possibilities: with a long explanation of what happens in this part of the process and who owns it",
       "Qualified options: with a long explanation of what happens in this part of the process and who owns it",
       "Shortlist: with a long explanation of what happens in this part of the process and who owns it",
@@ -525,7 +525,7 @@
    "title": "matrix - Four ways to run the pilot across every region, hub and partner involved in the rollout",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Small, fast: with a long explanation of what happens in this part of the process and who owns it",
       "Small, slow: with a long explanation of what happens in this part of the process and who owns it",
       "Broad, fast: with a long explanation of what happens in this part of the process and who owns it",
@@ -543,7 +543,7 @@
    "title": "cycle - How each pilot round feeds the next across every region, hub and partner involved in the rollout",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Plan: with a long explanation of what happens in this part of the process and who owns it",
       "Pilot: with a long explanation of what happens in this part of the process and who owns it",
       "Measure: with a long explanation of what happens in this part of the process and who owns it",
@@ -561,7 +561,7 @@
    "title": "chevrons - Four stages of the pilot across every region, hub and partner involved in the rollout",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Baseline: with a long explanation of what happens in this part of the process and who owns it",
       "Pilot: with a long explanation of what happens in this part of the process and who owns it",
       "Review: with a long explanation of what happens in this part of the process and who owns it",
@@ -579,7 +579,7 @@
    "title": "vertical-process - How a team joins the pilot across every region, hub and partner involved in the rollout",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Nominate: with a long explanation of what happens in this part of the process and who owns it",
       "Train: with a long explanation of what happens in this part of the process and who owns it",
       "Start: with a long explanation of what happens in this part of the process and who owns it",
@@ -596,7 +596,7 @@
    "title": "org-chart - Give the pilot a clear reporting structure that every hub manager can find on one page",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Pilot lead and program sponsor for the whole network",
        "level": 0
@@ -632,7 +632,7 @@
    "title": "hierarchy - Break the pilot into focused workstreams, tasks and owners for every region",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Pilot program for the whole network",
        "level": 0
@@ -684,7 +684,7 @@
    "title": "venn - Three conditions that overlap in a useful pilot, and what happens in the middle",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Clear scope with a named owner",
       "Evidence from two complete cycles",
       "A shared goal across the regions"
@@ -844,7 +844,7 @@
      "text": "Every region reports its readiness each Monday; the steering group reviews open risks on Wednesday, agrees the mitigation owners and publishes a one-page status that the hub managers can act on the same week, before the next shipment window closes."
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -1185,7 +1185,7 @@
      }
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -1371,7 +1371,7 @@
      }
     },
     {
-     "items": [
+     "list": [
       "Align the regional hubs on one shared delivery calendar before the first shipment window opens",
       {
        "text": "Sub-point: the owner confirms the date in writing and the hub acknowledges it",
@@ -1666,7 +1666,7 @@
    "title": "team - Give each workstream a clear owner, a deputy and a named place to ask for help",
    "blocks": [
     {
-     "items": [
+     "list": [
       {
        "text": "Person 1: Ana Maria Fernandez de la Vega",
        "description": "Role 1: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"
@@ -1674,7 +1674,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Person 2: Ana Maria Fernandez de la Vega",
        "description": "Role 2: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"
@@ -1682,7 +1682,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Person 3: Ana Maria Fernandez de la Vega",
        "description": "Role 3: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"
@@ -1690,7 +1690,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Person 4: Ana Maria Fernandez de la Vega",
        "description": "Role 4: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"
@@ -1698,7 +1698,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Person 5: Ana Maria Fernandez de la Vega",
        "description": "Role 5: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"
@@ -1706,7 +1706,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Person 6: Ana Maria Fernandez de la Vega",
        "description": "Role 6: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"
@@ -1714,7 +1714,7 @@
      ]
     },
     {
-     "items": [
+     "list": [
       {
        "text": "Person 7: Ana Maria Fernandez de la Vega",
        "description": "Role 7: pilot lead for the northern and coastal field teams\nCoordinates the weekly reviews. Coordinating the regional hubs requires a shared calendar, a named owner for eve"

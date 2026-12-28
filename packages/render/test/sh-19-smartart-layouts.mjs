@@ -14,13 +14,13 @@ const basicProcess = {id: 'basic-process', name: 'Basic process', direction: 'co
 const catalogs = [{...gallery, layouts: {...gallery.layouts, 'basic-process': basicProcess}}];
 const long = ['Why we exist and who we serve', 'The few goals that matter this year', 'How teams plan, decide and ship', 'The reviews that keep plans honest', 'Data everyone can see and trust'];
 const slides = [
-  {layout: 'cycle', title: 'The loop', items: long.slice(0, 5)},
-  {layout: 'pyramid', title: 'Levels', items: long.slice(0, 4)},
-  {layout: 'matrix', title: 'Four', items: long.slice(0, 4)},
-  {layout: 'matrix', title: 'Three', items: long.slice(0, 3)},
-  {layout: 'basic-process', title: 'Steps', items: long.slice(0, 4)},
-  {layout: 'chevrons', title: 'Stages', items: long.slice(0, 5)},
-  {layout: 'vertical-process', title: 'Steps', items: long.slice(0, 4)},
+  {layout: 'cycle', title: 'The loop', list: long.slice(0, 5)},
+  {layout: 'pyramid', title: 'Levels', list: long.slice(0, 4)},
+  {layout: 'matrix', title: 'Four', list: long.slice(0, 4)},
+  {layout: 'matrix', title: 'Three', list: long.slice(0, 3)},
+  {layout: 'basic-process', title: 'Steps', list: long.slice(0, 4)},
+  {layout: 'chevrons', title: 'Stages', list: long.slice(0, 5)},
+  {layout: 'vertical-process', title: 'Steps', list: long.slice(0, 4)},
 ];
 const number = value => Number(value);
 let checked = 0;
@@ -36,7 +36,7 @@ for (const [index, slide] of slides.entries()) {
   const group = new RegExp(`<g [^>]*data-opf-arrangement="${arrangement.kind}"[^>]*>([\\s\\S]*?)</g>`).exec(svg)?.[1];
   assert.ok(group, `${slide.layout}: the preview draws the arrangement`);
   // Each node's shape: a rect (x, y, width, height) or a path whose bounds are the node's box.
-  const shapes = [...group.matchAll(/<(rect|path) [^>]*data-opf-arrangement-path="[^"]*\.items\.(\d)"[^>]*>/g)].map(([tag, kind, entry]) => {
+  const shapes = [...group.matchAll(/<(rect|path) [^>]*data-opf-arrangement-path="[^"]*\.list\.(\d)"[^>]*>/g)].map(([tag, kind, entry]) => {
     if (kind === 'rect') { const attr = name => number(new RegExp(`\\s${name}="([^"]+)"`).exec(tag)[1]); return {entry: Number(entry), box: {x: attr('x'), y: attr('y'), width: attr('width'), height: attr('height')}}; }
     const points = [...(/\sd="([^"]+)"/.exec(tag)[1].matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g))].map(match => [Number(match[1]), Number(match[2])]);
     const xs = points.map(point => point[0]), ys = points.map(point => point[1]);

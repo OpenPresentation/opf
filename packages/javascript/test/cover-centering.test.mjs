@@ -206,7 +206,7 @@ test('empty body payloads are not body: such title slides center too', () => {
     'empty blocks': {blocks: []},
     'empty text': {text: ''},
     'empty rich text': {text: []},
-    'empty items': {items: []},
+    'empty items': {list: []},
   };
   for (const [name, payload] of Object.entries(empties)) {
     for (const layout of [titleSubtitle, undefined]) {
@@ -221,7 +221,7 @@ test('empty body payloads are not body: such title slides center too', () => {
   assert.deepEqual(composeSlide(cells, {layout: titleSubtitle}).diagnostics.filter(entry => entry.code === 'region-unknown').map(entry => entry.path), ['slides.0.blocks.0.region', 'slides.0.blocks.1.region']);
   assert.notDeepEqual(composeSlide(cells, {layout: titleSubtitle}).items.map(item=>item.box),composeSlide(cells).items.map(item=>item.box));
   // Real automatic body payloads keep the heading origin.
-  for (const payload of [{blocks: [{text: 'x'}]}, {text: 'x'}, {items: ['x']}, {image: photo}]) {
+  for (const payload of [{blocks: [{text: 'x'}]}, {text: 'x'}, {list: ['x']}, {image: photo}]) {
     const result = composeSlide({title: 'Real payload', ...payload});
     assert.ok(Math.abs(byField(result, 'title').box.y - 0.08 * 720) < 1e-6);
   }

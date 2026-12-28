@@ -263,7 +263,7 @@ const markdownRules = {
     const end = lastContentEnd(text, offset, offset + length);
     const at = nextLine(text, end > offset ? end - 1 : offset);
     const prefix = at === text.length && !text.endsWith("\n") ? "\n" : "";
-    return [fix("add-numbering", "Add `numbering`", [{ from: at, to: at, insert: `${prefix}\n\`\`\`opf-slide\nnumbering: arabic\n\`\`\`\n` }])];
+    return [fix("add-numbering", "Add `numbering`", [{ from: at, to: at, insert: `${prefix}\n\`\`\`opf-slide\nnumbering: numbers\n\`\`\`\n` }])];
   },
   "markdown/empty-quote": (text, finding) => {
     const { offset, length } = finding.location;

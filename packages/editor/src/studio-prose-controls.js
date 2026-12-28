@@ -27,7 +27,7 @@ function textControls({ path, value }, editor, select, fields, choosePart) {
   fields?.([["text", "Run text", run.text, true], ["link", "Link", run.link]], ({ text, link }) => update({ text, link: link || undefined }));
 }
 
-const styles = ["arabic", "roman-upper", "roman-lower", "alpha-upper", "alpha-lower"];
+const styles = ["numbers", "roman-upper", "roman-lower", "alpha-upper", "alpha-lower"];
 function listControls({ path, value }, editor, select, fields, choosePart) {
   const key = path.split(".").at(-1);
   const entries = value[key];
@@ -41,7 +41,7 @@ function listControls({ path, value }, editor, select, fields, choosePart) {
   const number = value.numbering;
   const level = item.level ?? 0;
   const marker = Array.isArray(number) ? number[Math.min(level, number.length - 1)] : number;
-  const style = typeof marker === "string" ? marker : marker?.style ?? (marker ? "arabic" : "none");
+  const style = typeof marker === "string" ? marker : marker?.style ?? (marker ? "numbers" : "none");
   select("Numbering", ["none", ...styles], style, (choice) => {
     const next = { ...owner };
     const changed = choice !== "none" && rich(marker) ? { ...marker, style: choice } : choice;

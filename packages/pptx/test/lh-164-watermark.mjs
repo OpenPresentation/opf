@@ -16,7 +16,7 @@ const deck = {
   assets: { mark: { src: png, alt: "Mark" } },
   slides: [
     { title: "Why this matters", text: "One short message fills the slide.", design: { watermark: { src: "asset:mark", opacity: 0.2 } } },
-    { title: "Plain", items: ["One", "Two"], design: { watermark: { src: "asset:mark", opacity: 0.2 } } },
+    { title: "Plain", list: ["One", "Two"], design: { watermark: { src: "asset:mark", opacity: 0.2 } } },
   ],
 };
 const surface = toSvg(deck, 1), plain = toSvg(deck, 2);

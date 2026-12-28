@@ -34,7 +34,7 @@ name: Q3 Review
 slides:
   - id: one
     title: Revenue grew
-    items:
+    list:
       - Faster onboarding
       - "yes"
   - id: two
@@ -45,7 +45,7 @@ const deck = {
   $schema: "https://openpresentation.org/schema/opf/v1",
   name: "Q3 Review",
   slides: [
-    { id: "one", title: "Revenue grew", items: ["Faster onboarding", "yes"] },
+    { id: "one", title: "Revenue grew", list: ["Faster onboarding", "yes"] },
     { id: "two", title: "2026-10-01", text: "Kickoff" },
   ],
 };
@@ -402,7 +402,7 @@ describe("decks read from YAML by every command", () => {
   test("convert writes YAML from Markdown and Markdown from YAML", () => {
     const md = run(["convert", "-", "md.opf.yaml", "--from", "md"], "---\nname: From Markdown\n---\n\n# One\n\n- a\n- b\n");
     assert.equal(md.status, 0, md.stderr);
-    assert.equal(read("md.opf.yaml"), "name: From Markdown\nslides:\n  - title: One\n    items:\n      - a\n      - b\n");
+    assert.equal(read("md.opf.yaml"), "name: From Markdown\nslides:\n  - title: One\n    list:\n      - a\n      - b\n");
     assert.equal(JSON.parse(md.stdout).outputs[0].sha256, sha(run(["validate", "md.opf.yaml"])));
     assert.equal(run(["convert", "-", "-", "--from", "md", "--to", "yaml"], "# One\n").stdout, "slides:\n  - title: One\n");
     const back = run(["convert", "md.opf.yaml", "-", "--to", "md"]);

@@ -14,7 +14,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Regulars at the counter",
             "Visitors at the counter",
             "Cafes on standing order",
@@ -31,7 +31,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Order green coffee",
             "Roast on Tuesday",
             "Rest two days",
@@ -48,7 +48,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The cup",
             "The roast",
             "The green coffee",
@@ -66,7 +66,7 @@
         "matrix": {
           "name": "Matrix",
           "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -96,7 +96,7 @@
         "cycle": {
           "name": "Cycle",
           "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -126,7 +126,7 @@
         "pyramid": {
           "name": "Pyramid",
           "summary": "Levels that build on each other, as a pyramid, the first at the top.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -193,7 +193,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "default",
             "modern",
             "calm",
@@ -218,7 +218,7 @@
           "light2": "#ECE6DA",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
+          "keywords": [
             "calm",
             "neutral",
             "professional",
@@ -238,7 +238,7 @@
           "type": "sans-serif",
           "summary": "Figtree for both headings and body text.",
           "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
+          "keywords": [
             "latin",
             "one-family",
             "sans-heading",

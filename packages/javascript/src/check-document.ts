@@ -430,14 +430,14 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
-	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
+	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "list": [...] })'}, or on a run of that text.`;
 	if (params.code === 'chip-unsupported-payload') return 'Name the icon, or put its look on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "icon.color").';
 	if (params.code === 'align-unsupported-payload') return 'Remove "align", or put it on a text, quote, metric, shape or group block. A list and bullets keep their bullets at the start edge: to center a short list of lines, write them as one-line text blocks in a group with "align" (one text block of several lines draws its first line as a lead line).';
 	if (params.code === 'run-align-ignored' && params.container === 'table cell') return 'Align a table cell with style.align on the cell (or on its column); a run\'s align does not apply in a table.';
 	if (params.code === 'run-align-ignored') return 'Remove the run\'s "align", or move the text into the text of a text block, a shape block or an overlay shape; a quote takes "align" on the quote block itself.';
 	if (params.code === 'run-align-conflict') return 'Set "align" on the first run of the paragraph, or put a line break (\\n) before the run so it starts a paragraph of its own.';
 	if (params.code === 'caption-unsupported-payload') return 'Put the caption on the image, chart, table, video, views, embed or diagram it describes, or write it as a text block of its own.';
-	if (Array.isArray(params.incompatible) && params.incompatible.includes('bullets') && params.type === 'list') return 'For a list, write the entries under "items". To keep "bullets" (talking points, which belong to a text payload), remove "type" or write "type": "text".';
+	if (Array.isArray(params.incompatible) && params.incompatible.includes('bullets') && params.type === 'list') return 'For a list, write the entries under "list". To keep "bullets" (talking points, which belong to a text payload), remove "type" or write "type": "text".';
 	return 'Resolve the reported structural conflict while preserving every content field. Preview the result after editing.';
 }
 
@@ -449,7 +449,7 @@ const BACKGROUND_HELP = `A background is a string (a theme slot such as "light1"
  *  - a shape `fill` written like a background (`{ "type": "solid", "color": ... }`, or `{ "color": ... }` with nothing else): one finding
  *    that says a solid fill is the color itself, with the fix, instead of an error for every branch of the fill union;
  *  - a `background` no form accepts: the forms and the `type` values, instead of the names of schema definitions;
- *  - `type: "list"` beside `bullets`: the raw "missing items" goes, the semantic finding says what to write;
+ *  - `type: "list"` beside `bullets`: the raw "missing list" goes, the semantic finding says what to write;
  *  - the `if` half of a failed `if`/`then` ("must match \"then\" schema"), which repeats the `then` error beside it.
  */
 function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
@@ -542,10 +542,10 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 			fixes: [{ id: 'rename', title: `Rename ${key} to ${px}`, kind: 'patch' as const, safe: false, patch: [{ op: 'move' as const, from: entry.path, path: `${entry.path}Px` }] }],
 		};
 	}
-	// The missing `items` of a `type: "list"` that carries `bullets`: the semantic finding beside it says what to write.
+	// The missing `list` of a `type: "list"` that carries `bullets`: the semantic finding beside it says what to write.
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
-		if (!schema(entry) || entry.validation?.keyword !== 'required' || entry.validation.params.missingProperty !== 'items') continue;
+		if (!schema(entry) || entry.validation?.keyword !== 'required' || entry.validation.params.missingProperty !== 'list') continue;
 		const payload = valueAt(entry.path);
 		if (isRecord(payload) && payload.type === 'list' && Object.hasOwn(payload, 'bullets')) findings.splice(index, 1);
 	}
@@ -557,7 +557,7 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	// `chip`, or a block that takes 'align'), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
 	// OPF 0.38: an `icon` with no name on another block fails the `then` of its `if` (IconLookBlockOption), so the `if` half goes too.
-	const optionDefinition = (entry: Finding): boolean => entry.validation?.keyword === 'if' || (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
+	const optionDefinition = (entry: Finding): boolean => entry.validation?.keyword === 'if' || (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|list|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
 		if (!schema(entry) || !optionDefinition(entry)) continue;
@@ -576,12 +576,12 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	for (const [at, value] of payloadSlots) {
 		const first = findings.findIndex((entry) => schema(entry) && entry.path === at);
 		const text = typeof value === 'string';
-		const write = text ? `{ "text": ${JSON.stringify(value)} }` : Array.isArray(value) ? '{ "items": [ ... ] } for a list, or { "blocks": [ ... ] } for several blocks' : '{ "text": "..." }';
+		const write = text ? `{ "text": ${JSON.stringify(value)} }` : Array.isArray(value) ? '{ "list": [ ... ] } for a list, or { "blocks": [ ... ] } for several blocks' : '{ "text": "..." }';
 		const { fixes: _fixes, suggestions: _suggestions, ...kept } = findings[first]!;
 		const one: Finding = {
 			...kept,
 			message: `A block holds a content payload (an object), not ${text ? 'a bare string' : Array.isArray(value) ? 'a list' : 'a ' + typeof value}.`,
-			help: `Write ${write}. A payload names its kind by its key: "text", "items" (a list), "image", "chart", "table", or "blocks" to stack several; see docs/dynamic-composition.md.`,
+			help: `Write ${write}. A payload names its kind by its key: "text", "list" (a list), "image", "chart", "table", or "blocks" to stack several; see docs/dynamic-composition.md.`,
 			...(text ? { fixes: [{ id: 'wrap-text', title: 'Write the string as { "text": ... }', kind: 'patch' as const, safe: false, patch: [{ op: 'replace' as const, path: at, value: { text: value } }] }] } : {}),
 		};
 		for (let index = findings.length - 1; index >= 0; index--) { const entry = findings[index]; if (schema(entry) && entry.path === at) findings.splice(index, 1); }
@@ -1275,7 +1275,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		}
 		const record = value as Record<string, unknown>;
 		if (typeof record.letterSpacing === 'number' && record.letterSpacing !== 0) {
-			const text = plainText(record.text ?? record.items ?? record.bullets);
+			const text = plainText(record.text ?? record.list ?? record.bullets);
 			if (record.textDirection === 'stacked' && !empty(record.text))
 				issues.push({ path: `${path}/letterSpacing`, message: 'Stacked text sets one letter a line, so its letter spacing has nothing to space and is dropped.', help: 'Remove letterSpacing from the stacked text, or set the text horizontal.' });
 			else if (letterSpacingDropped(text))
@@ -1306,7 +1306,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 			});
 		visit(own.blocks, `${at}/blocks`, 0);
 		visit(own.shapes, `${at}/shapes`, 0);
-		for (const field of ['title', 'subtitle', 'tag', 'text', 'items', 'bullets', 'quote']) visit(own[field], `${at}/${field}`, 0);
+		for (const field of ['title', 'subtitle', 'tag', 'text', 'list', 'bullets', 'quote']) visit(own[field], `${at}/${field}`, 0);
 	});
 	return issues;
 }

@@ -7,13 +7,13 @@ import {toSvg, resolvePresentation} from './catalog-harness.mjs';
 // through the badge centers) and a lone list's column of badges, under the step text, at core's geometry. (OPF 0.35: a short lone list draws
 // Basic Process instead, sh-17-arrangements.mjs.)
 const attrs = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
-const step = (text, description, start) => ({items: [{text, description, start}], numbering: 'arabic'});
+const step = (text, description, start) => ({list: [{text, description, start}], numbering: 'numbers'});
 const deck = {
   design: {background: 'light1'},
   slides: [
     {layout: 'process', title: 'Three steps', blocks: [step('Establish a baseline', 'Measure the current rate.', 1), step('Run the pilot', 'Test with two teams.', 2), step('Decide what to scale', 'Agree the next step.', 3)]},
-    {layout: 'agenda', title: 'Agenda', blocks: [{numbering: 'roman-upper', items: ['Where we are today', 'What the pilot showed', 'The decision we need']}]},
-    {layout: 'process', title: 'How support works', blocks: [{items: ['Queue the request', 'Route it to a team', 'Resolve and follow up']}]},
+    {layout: 'agenda', title: 'Agenda', blocks: [{numbering: 'roman-upper', list: ['Where we are today', 'What the pilot showed', 'The decision we need']}]},
+    {layout: 'process', title: 'How support works', blocks: [{list: ['Queue the request', 'Route it to a team', 'Resolve and follow up']}]},
   ],
 };
 const resolved = resolvePresentation(deck), svgs = toSvg(deck, {trace: true});
@@ -39,7 +39,7 @@ for (const [index, svg] of svgs.entries()) {
   assert.equal([...group.matchAll(/<rect\b/g)].length, steps.chips?.length ?? 0, 'one chip per flow entry');
   assert.equal([...group.matchAll(/<path\b/g)].length, steps.arrows?.length ?? 0, 'one arrow between each two chips');
   // Under the text: the sequence group comes before the first list of the slide.
-  assert.ok(svg.indexOf('data-opf-steps') < svg.indexOf('data-opf-path="slides.' + index + '.blocks.0.items'), 'drawn under the step text');
+  assert.ok(svg.indexOf('data-opf-steps') < svg.indexOf('data-opf-path="slides.' + index + '.blocks.0.list'), 'drawn under the step text');
 }
 // The numerals are drawn in the face the text beside them is: Calibri's replacement, not the family's name, which no loaded face answers to
 // (the PNG then drew them in another font).

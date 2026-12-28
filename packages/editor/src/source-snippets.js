@@ -59,7 +59,7 @@ const columns = (first, second) => [ph(first, "Category"), ph(second, "Value")];
  * document). `fragment` is the OPF fragment; for "dataset" `name` is the entry's key.
  */
 export const SNIPPETS = Object.freeze([
-  { prefix: "slide", where: "slide", description: "A slide with a title and a list", fragment: { title: ph(1, "Slide title"), items: [ph(2, "First point")] } },
+  { prefix: "slide", where: "slide", description: "A slide with a title and a list", fragment: { title: ph(1, "Slide title"), list: [ph(2, "First point")] } },
   { prefix: "slide-text", where: "slide", description: "A slide with a title and a paragraph", fragment: { title: ph(1, "Title"), text: ph(2, "Body text") } },
   { prefix: "slide-image", where: "slide", description: "A slide with a picture and its alt text", fragment: { title: ph(1, "Title"), image: { src: ph(2, "asset:photo"), alt: ph(3, "Describe the picture") } } },
   { prefix: "slide-chart", where: "slide", description: "A slide with a chart", fragment: { title: ph(1, "Title"), chart: { type: ph(2, "", { choice: true, value: "column" }), data: { columns: columns(3, 4), rows: [[ph(5, "A"), ph(6, "1", { raw: true })]] } } } },
@@ -67,7 +67,7 @@ export const SNIPPETS = Object.freeze([
   { prefix: "slide-metric", where: "slide", description: "A slide with one big number", fragment: { metric: { value: ph(1, "42"), label: ph(2, "Label") } } },
   { prefix: "slide-table", where: "slide", description: "A slide with a table", fragment: { title: ph(1, "Title"), table: { columns: [ph(2, "Name"), ph(3, "Value")], rows: [[ph(4, "A"), ph(5, "1")]] } } },
   { prefix: "slide-code", where: "slide", description: "A slide with a piece of code", fragment: { code: { source: ph(1, "code"), language: ph(2, "js") } } },
-  { prefix: "slide-two-column", where: "slide", description: "A slide with two columns", fragment: { title: ph(1, "Title"), layout: "two-column", blocks: [{ items: [ph(2, "First")] }, { items: [ph(3, "Second")] }] } },
+  { prefix: "slide-two-column", where: "slide", description: "A slide with two columns", fragment: { title: ph(1, "Title"), layout: "two-column", blocks: [{ list: [ph(2, "First")] }, { list: [ph(3, "Second")] }] } },
   { prefix: "section", where: "slide", description: "A section divider", fragment: { layout: "section", title: ph(1, "Section title") } },
   { prefix: "reference", where: "reference", description: "A reference a slide can cite", fragment: { id: ph(1, "smith2020"), text: ph(2, "Citation") } },
   { prefix: "dataset", where: "dataset", description: "A table of data that charts and tables can share", name: ph(1, "sales"), fragment: { columns: [ph(2, "Category"), ph(3, "Value")], rows: [[ph(4, "A"), ph(5, "1", { raw: true })]] } },
@@ -222,10 +222,10 @@ export function renderMarkdown(fragment, { separator = false, entry } = {}) {
   const bullets = (items, marker = "-") => items.map((item) => `${marker} ${value(item)}`).join("\n");
   const csv = (rows) => rows.map((row) => row.map((cell) => value(cell)).join(",")).join("\n");
   if (fragment.text !== undefined) blocks.push(value(fragment.text));
-  if (Array.isArray(fragment.items)) blocks.push(bullets(fragment.items));
+  if (Array.isArray(fragment.list)) blocks.push(bullets(fragment.list));
   // List blocks, each with its region= option when it names one; two lists in a row alternate their markers, as core writes them.
   if (Array.isArray(fragment.blocks)) fragment.blocks.forEach((block, index) => {
-    const list = bullets(block.items ?? [], index % 2 ? "*" : "-");
+    const list = bullets(block.list ?? [], index % 2 ? "*" : "-");
     blocks.push(block.region ? `<!-- block: region=${block.region} -->\n${list}` : list);
   });
   if (fragment.image) blocks.push(`![${value(fragment.image.alt)}](${value(fragment.image.src)})`);

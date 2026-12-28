@@ -8,7 +8,7 @@ const documentFor=(id,count=5)=>({catalogs:{custom:{layouts:{[id]:layouts[id]}}}
 const geometry=(doc,index)=>{const {slide,options}=resolveSlideContext(doc,index);return composeSlide(slide,options);};
 const bodies=g=>g.items.filter(item=>item.path.includes('.blocks.')&&item.text&&'listEntries'in item.text);
 const fragments=item=>(item.listColumns??[{text:item.text}]).flatMap(column=>column.text.listEntries.flatMap(entry=>entry.text.richLines.flatMap(line=>line.fragments.filter(fragment=>fragment.kind===undefined&&fragment.text.trim()))));
-const labels=doc=>doc.slides.flatMap(slide=>slide.blocks.flatMap(block=>block.items));
+const labels=doc=>doc.slides.flatMap(slide=>slide.blocks.flatMap(block=>block.list));
 const fitIssues=g=>g.diagnostics.filter(issue=>issue.code==='text-overflow'||issue.code==='small-cell');
 for(const {id,count,offset} of [{id:'inverted-pyramid',count:5,offset:0},{id:'inverted-pyramid',count:5,offset:1},{id:'pyramid',count:6,offset:0}])test(`default whole-block continuation retains source readability and every entry, ${id} ${count} source index ${offset}`,()=>{
  const doc=documentFor(id,count);
@@ -41,7 +41,7 @@ test('actual arrangements and their rich fragments honor an explicit body cap',(
  const doc=documentFor('inverted-pyramid',2);doc.slides[0].composition={maxFontSizePx:17};
  const drawn=geometry(doc,0);
  assert.deepEqual(fitIssues(drawn),[]);
- assert.deepEqual(bodies(drawn).flatMap(item=>item.value),doc.slides[0].blocks.flatMap(block=>block.items));
+ assert.deepEqual(bodies(drawn).flatMap(item=>item.value),doc.slides[0].blocks.flatMap(block=>block.list));
  assert.ok(bodies(drawn).flatMap(fragments).every(fragment=>fragment.fontSize<=17+1e-6));
  assert.ok((drawn.arrangements??[]).every(arrangement=>arrangement.fontSize<=17+1e-6));
 });
@@ -64,7 +64,7 @@ test('a real arrangement, not only a fallback list, obeys the automatic cap',()=
 });
 test('authored rich sizes and styles remain distinct from automatic body targets',()=>{
  const doc=documentFor('inverted-pyramid');
- doc.slides[0].blocks[1].items=doc.slides[0].blocks[1].items.map(text=>({text:[{text,fontSize:12,fontFamily:'Roboto',bold:true,italic:true}]}));
+ doc.slides[0].blocks[1].list=doc.slides[0].blocks[1].list.map(text=>({text:[{text,fontSize:12,fontFamily:'Roboto',bold:true,italic:true}]}));
  const saved=structuredClone(doc),source=geometry(doc,0),automatic=fragments(bodies(source)[0])[0].fontSize;
  const originalExplicit=bodies(source).flatMap(fragments).filter(fragment=>fragment.run.fontSize===12);
  assert.ok(originalExplicit.length);

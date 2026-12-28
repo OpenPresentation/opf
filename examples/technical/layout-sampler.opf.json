@@ -47,7 +47,7 @@
       "title": "From the problem to the next decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Define the problem",
             "Review the pilot evidence",
             "Agree the next decision"
@@ -65,7 +65,7 @@
       "title": "Three parts, one decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Define the problem",
             "Review the pilot evidence",
             "Agree the next decision"
@@ -117,21 +117,21 @@
       "title": "Make the next step explicit",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Close the audit gaps",
             "Pilot with two teams",
             "Report every week"
           ]
         },
         {
-          "items": [
+          "list": [
             "Hire two engineers",
             "Ship the mobile beta",
             "Retire the old portal"
           ]
         },
         {
-          "items": [
+          "list": [
             "Agree the budget",
             "Name the owners",
             "Review in March"
@@ -188,7 +188,7 @@
       "title": "Three conditions for a useful pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Clear scope",
               "description": "Two teams and one workflow keep the pilot focused."
@@ -196,7 +196,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Consistent measures",
               "description": "Track completion and task time against a baseline."
@@ -204,7 +204,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "An explicit decision",
               "description": "Agree the evidence needed before expanding."
@@ -235,34 +235,34 @@
       "title": "Three steps from evidence to decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Establish a baseline",
               "description": "Measure the current completion rate and task time.",
               "start": 1
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Run the pilot",
               "description": "Test with two teams and review feedback each week.",
               "start": 2
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Decide what to scale",
               "description": "Compare outcomes with the baseline and agree the next step.",
               "start": 3
             }
           ],
-          "numbering": "arabic"
+          "numbering": "numbers"
         }
       ]
     },
@@ -300,7 +300,7 @@
       "title": "What the pilot involves",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Who takes part?",
               "description": "Two field teams, with 52 participants in total."
@@ -308,7 +308,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "How long does it run?",
               "description": "Six weeks, including a baseline measurement."
@@ -316,7 +316,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "What happens next?",
               "description": "Review completion and task time before expanding."
@@ -764,7 +764,7 @@
       "title": "Give each workstream a clear owner",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Ana Ruiz",
               "description": "Pilot lead\nCoordinates the two teams and weekly reviews."
@@ -772,7 +772,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Sam Lee",
               "description": "Product lead\nTurns participant feedback into product changes."
@@ -780,7 +780,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Kai Moreau",
               "description": "Analytics lead\nMeasures completion and task time consistently."
@@ -820,7 +820,7 @@
       "title": "What the pilot builds on",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Goal",
             "Evidence",
             "Pilot teams",
@@ -835,7 +835,7 @@
       "title": "Four ways to run the pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Small, fast",
             "Small, slow",
             "Broad, fast",
@@ -850,7 +850,7 @@
       "title": "How each pilot round feeds the next",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Plan",
             "Pilot",
             "Measure",
@@ -865,7 +865,7 @@
       "title": "Four stages of the pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Baseline",
             "Pilot",
             "Review",
@@ -880,7 +880,7 @@
       "title": "How a team joins the pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Nominate",
             "Train",
             "Start"
@@ -916,7 +916,7 @@
       },
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Clear scope",
               "description": "Two teams and one workflow keep the pilot focused."
@@ -924,7 +924,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Consistent measures",
               "description": "Track completion and task time against a baseline."
@@ -932,7 +932,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "An explicit decision",
               "description": "Agree the evidence needed before expanding."
@@ -1150,7 +1150,7 @@
         },
         {
           "region": "center+end",
-          "items": [
+          "list": [
             "Two teams must release a lead at 20%",
             "Weekly reviews need a fixed slot",
             "Analytics needs read access to both workflows"
@@ -1372,7 +1372,7 @@
       "title": "From possibilities to a decision",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Possibilities",
             "Qualified options",
             "Shortlist",
@@ -1387,7 +1387,7 @@
       "title": "Give the pilot a clear reporting structure",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot lead",
               "level": 0
@@ -1410,7 +1410,7 @@
       "title": "Break the pilot into focused workstreams",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Pilot",
               "level": 0
@@ -1441,7 +1441,7 @@
       "title": "Three conditions for a useful pilot",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Clear scope",
             "Evidence",
             "Shared goal"
@@ -1486,7 +1486,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Define the problem",
             "Review the pilot evidence",
             "Agree the next decision"
@@ -1509,7 +1509,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Start with a baseline",
               "description": "One week of measurement made every later result comparable."
@@ -1699,7 +1699,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -1737,7 +1737,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -1766,7 +1766,7 @@
         "agenda": {
           "name": "Agenda",
           "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "direction": "column",
@@ -1795,7 +1795,7 @@
         "statement": {
           "name": "Statement",
           "summary": "One message, large and alone.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -1833,7 +1833,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -1875,7 +1875,7 @@
         "text": {
           "name": "Text",
           "summary": "Prose. Several blocks sit side by side when short and stack when long.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "direction": "column",
@@ -1903,7 +1903,7 @@
         "list": {
           "name": "List",
           "summary": "Bulleted or numbered points; one long list flows into columns.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "direction": "column",
@@ -1929,7 +1929,7 @@
         "quote": {
           "name": "Quote",
           "summary": "One or more quotations with attribution and photo.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -1961,7 +1961,7 @@
         "two-column": {
           "name": "Two columns",
           "summary": "Two independent columns of any content.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -2030,7 +2030,7 @@
         "three-column": {
           "name": "Three columns",
           "summary": "Three independent columns of any content.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -2118,7 +2118,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -2155,7 +2155,7 @@
         "comparison": {
           "name": "Comparison",
           "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -2215,7 +2215,7 @@
         "process": {
           "name": "Process",
           "summary": "Steps in order, in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -2245,7 +2245,7 @@
         "timeline": {
           "name": "Timeline",
           "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -2290,7 +2290,7 @@
         "faq": {
           "name": "FAQ",
           "summary": "Questions with their answers.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -2321,7 +2321,7 @@
         "metrics": {
           "name": "Metrics",
           "summary": "One to six headline numbers, with an optional note.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -2362,7 +2362,7 @@
         "scorecard": {
           "name": "Scorecard",
           "summary": "Headline measures with their targets and status.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -2396,7 +2396,7 @@
         "image": {
           "name": "Image",
           "summary": "One picture, filling the slide or shown whole, under an optional title.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2429,7 +2429,7 @@
         "image-beside": {
           "name": "Image beside",
           "summary": "A picture or video beside text.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2483,7 +2483,7 @@
         "gallery": {
           "name": "Gallery",
           "summary": "One to six framed pictures: a screenshot, a diagram, a photo set.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2510,7 +2510,7 @@
         "chart": {
           "name": "Chart",
           "summary": "One to six charts, with an optional note.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2545,7 +2545,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2592,7 +2592,7 @@
         "table": {
           "name": "Table",
           "summary": "A table across the slide, with an optional note.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2625,7 +2625,7 @@
         "table-beside": {
           "name": "Table beside",
           "summary": "A table with commentary beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2667,7 +2667,7 @@
         "code": {
           "name": "Code",
           "summary": "Source code with the explanation beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -2710,7 +2710,7 @@
         "hero": {
           "name": "Hero",
           "summary": "A lead message and its supporting points beside a full-height picture.",
-          "tags": [
+          "keywords": [
             "Mixed"
           ],
           "direction": "row",
@@ -2766,7 +2766,7 @@
         "dashboard": {
           "name": "Dashboard",
           "summary": "Headline numbers over charts.",
-          "tags": [
+          "keywords": [
             "Mixed"
           ],
           "direction": "column",
@@ -2801,7 +2801,7 @@
         "team": {
           "name": "Team",
           "summary": "People: photo, name and role cards.",
-          "tags": [
+          "keywords": [
             "Mixed"
           ],
           "design": {
@@ -2838,7 +2838,7 @@
         "logos": {
           "name": "Logos",
           "summary": "Customer, partner or sponsor logos in a grid of up to 12.",
-          "tags": [
+          "keywords": [
             "Mixed"
           ],
           "direction": "column",
@@ -2874,7 +2874,7 @@
         "pyramid": {
           "name": "Pyramid",
           "summary": "Levels that build on each other, as a pyramid, the first at the top.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -2899,7 +2899,7 @@
         "matrix": {
           "name": "Matrix",
           "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -2929,7 +2929,7 @@
         "cycle": {
           "name": "Cycle",
           "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -2959,7 +2959,7 @@
         "chevrons": {
           "name": "Chevrons",
           "summary": "Stages in order, as a row of chevrons.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -2984,7 +2984,7 @@
         "inverted-pyramid": {
           "name": "Inverted pyramid",
           "summary": "Levels that narrow to a point, with the widest first.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -3009,7 +3009,7 @@
         "org-chart": {
           "name": "Organization chart",
           "summary": "A single-root team structure, with reporting lines and child depths.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -3034,7 +3034,7 @@
         "hierarchy": {
           "name": "Hierarchy",
           "summary": "A single-root hierarchy drawn as connected pairs of rounded cards.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -3059,7 +3059,7 @@
         "venn": {
           "name": "Venn",
           "summary": "One to seven overlapping sets, with one short label per set.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",
@@ -3084,7 +3084,7 @@
         "vertical-process": {
           "name": "Vertical process",
           "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -3114,7 +3114,7 @@
         "cover-split": {
           "name": "Cover split",
           "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -3155,7 +3155,7 @@
         "section-picture": {
           "name": "Section picture",
           "summary": "A divider between parts with a picture beside the section title.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -3195,7 +3195,7 @@
         "agenda-beside": {
           "name": "Agenda beside",
           "summary": "The parts of the talk as a numbered list on a plain side, with a picture on the other.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -3247,7 +3247,7 @@
         "list-beside": {
           "name": "List beside",
           "summary": "A heading and one line in a start column, with a list in ruled rows beside it.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -3287,7 +3287,7 @@
         "metrics-beside": {
           "name": "Metrics beside",
           "summary": "A heading and one line in a start column, with two to four numbers beside it.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -3323,7 +3323,7 @@
         "numbers": {
           "name": "Numbers",
           "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -3357,7 +3357,7 @@
         "cover-top": {
           "name": "Cover top",
           "summary": "The opening slide with its title and subtitle at the top, and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -3395,7 +3395,7 @@
         "cover-middle": {
           "name": "Cover middle",
           "summary": "The opening slide with its title and subtitle in the middle, and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -3433,7 +3433,7 @@
         "section-centered": {
           "name": "Section centered",
           "summary": "A divider between parts: the section title and an optional subtitle, centered in the middle of the slide.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -3462,7 +3462,7 @@
         "chart-under-title": {
           "name": "Chart under title",
           "summary": "A title over a chart in one column, with the takeaway beside both.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "row",

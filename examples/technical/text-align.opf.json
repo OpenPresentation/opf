@@ -112,7 +112,7 @@
               }
             },
             {
-              "items": [
+              "list": [
                 "Bullets stay at the start edge",
                 "In any group"
               ]

@@ -122,13 +122,13 @@ export function assertSh21OriginalOutline(document,plan){
  const columns=['start','center','end','start+center','center+end','start+center+end'],rows=['top','middle','bottom','top+middle','middle+bottom','top+middle+bottom'];
  const promoted=[...columns,...rows,...rows.flatMap(row=>columns.map(column=>row+':'+column))];
  function payload(value,parts,depth=0,ancestors=[]){if(!record(value))return;assert.ok(depth<=32&&!ancestors.includes(value),'Bounded acyclic semantic content required');
-  if((value.type===undefined||value.type==='list')&&Array.isArray(value.items))candidates.push({parts:[...parts,'items'],items:value.items});
+  if((value.type===undefined||value.type==='list')&&Array.isArray(value.list))candidates.push({parts:[...parts,'list'],items:value.list});
   if((value.type===undefined||value.type==='group')&&Array.isArray(value.blocks))for(const [index,block]of value.blocks.entries())payload(block,[...parts,'blocks',String(index)],depth+1,[...ancestors,value]);
  }
  const slide=document.slides[0];assert.ok(record(slide));
  // Slide.type is not the nested ContentPayload discriminator. Core visits root
  // items and root blocks independently of it; never hide a duplicate outline.
- if(Array.isArray(slide.items))candidates.push({parts:['slides','0','items'],items:slide.items});
+ if(Array.isArray(slide.list))candidates.push({parts:['slides','0','list'],items:slide.list});
  if(Array.isArray(slide.blocks))for(const [index,block]of slide.blocks.entries())payload(block,['slides','0','blocks',String(index)],0,[slide]);
  for(const key of promoted)payload(slide[key],['slides','0',key],0,[slide]);
  const text=v=>typeof v==='string'?v:v?.text;
@@ -186,8 +186,8 @@ export async function compareSh21Persisted(b,saved,report){
  // The immutable tree tag authors even its root as {text,level:0}; the current
  // native outline reader represents a plain root as a string after tag refusal.
  // Bind that one source-proven canonical form, never preserve stale tag data.
- itemOwner.items=plan.after.map(r=>r.level===1?r.text:{text:r.text,level:r.level-1});assert.deepEqual(afterDoc,expected,'Current public import must equal the closed four-node native outline and unchanged remaining document');
- const editFinding={code:'smartart-edited',path:'slides.0.items',message:`The ${plan.kind} was edited in PowerPoint; its list is read from the SmartArt's nodes.`};
+ itemOwner.list=plan.after.map(r=>r.level===1?r.text:{text:r.text,level:r.level-1});assert.deepEqual(afterDoc,expected,'Current public import must equal the closed four-node native outline and unchanged remaining document');
+ const editFinding={code:'smartart-edited',path:'slides.0.list',message:`The ${plan.kind} was edited in PowerPoint; its list is read from the SmartArt's nodes.`};
  assert.deepEqual(imports.saved.diagnostics,[...imports.original.diagnostics,editFinding],'Only the explicit stale-SmartArt-tag refusal is admitted; all other findings require review');
  // Numeric geometry and unchanged-font qualification use the exact current
  // public composition helpers; no text/formatting adjustment is made here.

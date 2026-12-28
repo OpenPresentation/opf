@@ -12,7 +12,7 @@ const words = ['Welcome', 'Problem', 'Pilot design', 'Evidence', 'Team B', 'Opti
 const counts = [3, 5, 7, 8, 10, 12, 20];
 
 for (const bodyText of [undefined, 'native']) {
-  const deck = {slides: counts.map(count => ({layout: 'agenda', title: 'Agenda', blocks: [{items: words.slice(0, count)}]}))};
+  const deck = {slides: counts.map(count => ({layout: 'agenda', title: 'Agenda', blocks: [{list: words.slice(0, count)}]}))};
   const before = structuredClone(deck), geometry = resolvePresentation(deck).slides.map(slide => slide.geometry);
   const bytes = await toPptx(deck, bodyText ? {bodyText} : {}), zip = unzipSync(bytes);
   assert.deepEqual(deck, before, 'export leaves the deck unchanged');
@@ -36,6 +36,6 @@ for (const bodyText of [undefined, 'native']) {
   // Import: the badges are the layout's drawing, and each agenda comes back with the entries it was exported with.
   const imported = await fromPptx(bytes);
   assert.ok(!JSON.stringify(imported).includes('OPF steps'), 'no sequence shape imports as content');
-  for (const [index, count] of counts.entries()) assert.deepEqual(imported.slides[index].blocks.flatMap(block => block.items), words.slice(0, count), `${count} entries import as exported`);
+  for (const [index, count] of counts.entries()) assert.deepEqual(imported.slides[index].blocks.flatMap(block => block.list), words.slice(0, count), `${count} entries import as exported`);
 }
 console.log('agenda column badges ok');

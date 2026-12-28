@@ -5,14 +5,14 @@ import {toSvg, resolvePresentation} from './catalog-harness.mjs';
 // LH-133 and LH-134 in the preview: a glossary's terms and a question grid's rules in the accent, numerals without a circle in the accent,
 // at core's geometry, as the PPTX export writes them.
 const attrs = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
-const qa = (text, description) => ({region: 'body', items: [{text, description}]});
+const qa = (text, description) => ({region: 'body', list: [{text, description}]});
 const deck = {
   design: {background: 'light1'},
   slides: [
-    {layout: 'faq', title: 'Terms used in this review', blocks: [{region: 'body', items: [{text: 'ARR', description: 'Annual recurring revenue.'}, {text: 'Churn', description: 'The share of customers who cancel.'}, {text: 'SLA', description: 'Service level agreement.'}]}]},
+    {layout: 'faq', title: 'Terms used in this review', blocks: [{region: 'body', list: [{text: 'ARR', description: 'Annual recurring revenue.'}, {text: 'Churn', description: 'The share of customers who cancel.'}, {text: 'SLA', description: 'Service level agreement.'}]}]},
     {layout: 'faq', title: 'Questions we hear about returns', blocks: [qa('How long do I have?', '45 days from delivery.'), qa('Is shipping free?', 'Yes, in the United States.'), qa('When is my refund?', 'Two business days later.'), qa('Can I exchange?', 'Yes, in the app.'), qa('What if it is damaged?', 'Send a photo.'), qa('Do gift returns work?', 'As store credit.')]},
-    {layout: 'list', title: 'Three things to remember', blocks: [{region: 'body', numbering: 'arabic', items: [{text: 'Triage cut the backlog by 41%', description: 'Premium accounts gained the most.'}, {text: 'Guided setup halved time to value', description: 'From 21 days to 9.'}, {text: 'Regional pricing adds $2.1M', description: 'Two regions trail competitors.'}]}]},
-    {layout: 'agenda', title: 'Today’s agenda', blocks: [{items: [{text: 'Where we stand', description: 'Results from nine months'}, {text: 'What changed', description: 'The drivers behind the numbers'}]}]},
+    {layout: 'list', title: 'Three things to remember', blocks: [{region: 'body', numbering: 'numbers', list: [{text: 'Triage cut the backlog by 41%', description: 'Premium accounts gained the most.'}, {text: 'Guided setup halved time to value', description: 'From 21 days to 9.'}, {text: 'Regional pricing adds $2.1M', description: 'Two regions trail competitors.'}]}]},
+    {layout: 'agenda', title: 'Today’s agenda', blocks: [{list: [{text: 'Where we stand', description: 'Results from nine months'}, {text: 'What changed', description: 'The drivers behind the numbers'}]}]},
   ],
 };
 const resolved = resolvePresentation(deck), svgs = toSvg(deck, {trace: true});
@@ -20,7 +20,7 @@ const primary = resolved.slides[0].design.colors.primary.toUpperCase(), unit = 1
 
 // The glossary's terms draw in the accent; their definitions keep the muted text color.
 for (const index of [0, 1, 2]) {
-  const term = svgs[0].match(new RegExp(`data-opf-path="slides\\.0\\.blocks\\.0\\.items\\.${index}\\.text"[^>]*>\\s*<text[^>]*>\\s*<tspan([^>]*)>`))?.[1];
+  const term = svgs[0].match(new RegExp(`data-opf-path="slides\\.0\\.blocks\\.0\\.list\\.${index}\\.text"[^>]*>\\s*<text[^>]*>\\s*<tspan([^>]*)>`))?.[1];
   assert.ok(term, `term ${index} drawn`);
   assert.equal(attrs(term).fill.toUpperCase(), primary, `term ${index} in the accent`);
 }
@@ -30,7 +30,7 @@ const lines = [...svgs[1].matchAll(/<line\b([^>]*?)\/?>/g)].map(([, a]) => attrs
 const accent = lines.filter((line) => line.stroke.toUpperCase() === primary);
 assert.equal(accent.length, 6);
 assert.ok(accent.every((line) => Number(line['stroke-width']) === LIST_ACCENT_RULE_WIDTH * unit));
-const rules = resolved.slides[1].geometry.items.filter((item) => item.field === 'items').flatMap((item) => item.text.rules);
+const rules = resolved.slides[1].geometry.items.filter((item) => item.field === 'list').flatMap((item) => item.text.rules);
 assert.deepEqual(accent.map((line) => Number(line.y1)).sort((a, b) => a - b), rules.map((rule) => rule.y).sort((a, b) => a - b));
 
 // Numerals: no circle, the label bold in the accent at core's size and baseline; takeaways and an agenda's rows keep their hairlines.

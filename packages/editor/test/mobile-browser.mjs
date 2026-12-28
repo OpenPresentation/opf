@@ -20,7 +20,7 @@ const source = {
   assets: {},
   slides: [
     { id: 'one', title: 'Acme grows', text: 'Tap this text to edit it on a phone.', notes: 'Mention Acme.' },
-    { id: 'two', title: 'Numbers', items: ['Acme revenue', 'Cost of Acme', 'Profit'] },
+    { id: 'two', title: 'Numbers', list: ['Acme revenue', 'Cost of Acme', 'Profit'] },
     { id: 'three', title: 'Picture', blocks: [{ image: { src: 'asset:photo', alt: 'A picture' } }, { text: 'Beside it' }] },
   ],
 };
@@ -134,9 +134,9 @@ for (const device of devices.filter((entry) => !process.argv[2] || entry.name.in
     await page.keyboard.press('Control+h');
     await panel.getByLabel('Replace with').fill('Globex');
     await page.touchscreen.tap(...(await centre(panel.getByRole('button', { name: 'Replace all' }))));
-    await app.waitDoc((deck) => deck.slides[1].items[0] === 'Globex revenue' && deck.slides[0].notes === 'Mention Globex.', 'touch replace all');
+    await app.waitDoc((deck) => deck.slides[1].list[0] === 'Globex revenue' && deck.slides[0].notes === 'Mention Globex.', 'touch replace all');
     await page.touchscreen.tap(...(await centre(page.locator('#bar-undo'))));
-    await app.waitDoc((deck) => deck.slides[1].items[0] === 'Acme revenue', 'one tap on Undo restores every replacement');
+    await app.waitDoc((deck) => deck.slides[1].list[0] === 'Acme revenue', 'one tap on Undo restores every replacement');
     await page.touchscreen.tap(...(await centre(panel.getByRole('button', { name: 'Close find and replace' }))));
     await panel.waitFor({ state: 'hidden' });
     mark(`${device.name}: find and replace works by touch (sheet, results, replace all, one Undo)`);

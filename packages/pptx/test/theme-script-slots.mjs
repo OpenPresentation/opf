@@ -20,7 +20,7 @@ import {fromPptx, toPptx, inventoryTypefaces} from '../dist/index.js';
 // scheme and language.
 
 const slide = text => ({title: text, text});
-const deck = (fontScheme, language, extra = {}) => ({name: 'Theme slots', ...(language === undefined ? {} : {language}), ...(fontScheme === undefined ? {} : {design: {fontScheme}}), ...extra, slides: [slide('Heading'), {title: 'Second', items: ['One', 'Two']}]});
+const deck = (fontScheme, language, extra = {}) => ({name: 'Theme slots', ...(language === undefined ? {} : {language}), ...(fontScheme === undefined ? {} : {design: {fontScheme}}), ...extra, slides: [slide('Heading'), {title: 'Second', list: ['One', 'Two']}]});
 
 // OPF 0.15: the font schemes come from the gallery snapshot, which the host registers for every engine (export, preview,
 // import and core's resolver); languages are BCP-47 tags in core's language vocabulary.

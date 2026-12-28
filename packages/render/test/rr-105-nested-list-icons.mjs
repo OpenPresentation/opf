@@ -8,7 +8,7 @@ import { toSvg } from '../dist/index.js';
 const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const deck = {
   icons: { mark: MARK },
-  slides: [{ title: 'Icons', items: [{ text: 'Alpha', icon: 'mark' }, { text: 'Beta', level: 1, icon: 'mark' }, { text: 'Gamma', level: 1 }, { text: 'Delta', icon: 'mark' }] }],
+  slides: [{ title: 'Icons', list: [{ text: 'Alpha', icon: 'mark' }, { text: 'Beta', level: 1, icon: 'mark' }, { text: 'Gamma', level: 1 }, { text: 'Delta', icon: 'mark' }] }],
 };
 const svg = toSvg(deck, 1, { trace: true });
 const context = resolveSlideContext(deck, 0), composed = composeSlide(context.slide, context.options);
@@ -20,7 +20,7 @@ for (const icon of composed.icons) {
   assert.ok(circle, `${icon.path}: chip`);
   assert.ok(Math.abs(Number(circle[1]) - icon.chip.cx) < 0.01 && Math.abs(Number(circle[2]) - icon.chip.cy) < 0.01, `${icon.path}: at core's center`);
 }
-assert.doesNotMatch(svg, /data-opf-icon="slides\.0\.items\.1\.icon"/, 'the nested icon is not drawn');
+assert.doesNotMatch(svg, /data-opf-icon="slides\.0\.list\.1\.icon"/, 'the nested icon is not drawn');
 // The nested entries' bullet (the level-1 dash) is drawn.
 assert.equal((svg.match(/>–<\/t(?:span|ext)>/g) ?? []).length, 2, 'two nested bullets');
 console.log('RR-105 nested list icons: preview checks passed.');

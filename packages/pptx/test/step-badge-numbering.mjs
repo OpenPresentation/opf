@@ -15,8 +15,8 @@ const deck = {
   name: 'Step badges',
   language: 'en-US',
   slides: [
-    {layout: 'process', title: 'Four steps to the new network', blocks: steps.map(([text, description], index) => ({region: 'body', items: [{text, description}], numbering: {style: 'arabic', start: index + 1}}))},
-    {title: 'A numbered list', items: ['First', 'Second', 'Third'], numbering: 'arabic'},
+    {layout: 'process', title: 'Four steps to the new network', blocks: steps.map(([text, description], index) => ({region: 'body', list: [{text, description}], numbering: {style: 'numbers', start: index + 1}}))},
+    {title: 'A numbered list', list: ['First', 'Second', 'Third'], numbering: 'numbers'},
   ],
 };
 const diagnostics = [];

@@ -48,7 +48,7 @@
           }
         },
         {
-          "items": [
+          "list": [
             "Escalate only when the decision is irreversible",
             "Keep reversible changes moving",
             "Write the reason back to the audit log"

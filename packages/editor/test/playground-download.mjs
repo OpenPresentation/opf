@@ -103,7 +103,7 @@ try {
     slides: [
       { id: 'one', title: 'Revenue grew in every region', text: 'The enterprise segment led the quarter.' },
       { id: 'two', title: 'Hidden backup slide', text: 'Not for the room.', hidden: true },
-      { id: 'three', title: 'Next steps', items: ['Hire two engineers', 'Ship the beta'] },
+      { id: 'three', title: 'Next steps', list: ['Hire two engineers', 'Ship the beta'] },
     ],
   };
   await loadDeck(deck, 'Revenue grew');

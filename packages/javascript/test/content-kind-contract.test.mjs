@@ -6,7 +6,7 @@ import {layouts} from './support/catalog.mjs';
 import { check, errorsOf } from './support/validation.mjs';
 
 test('composition preserves schema-valid leaf payload kinds, including text bullets',()=>{
-  const values={text:'Text',items:['Item'],bullets:['Bullet'],image:'https://example.com/image.png',video:'https://example.com/video.mp4',chart:{type:'bar',data:{columns:['Name','Value'],rows:[['A',1]]}},table:{columns:['Name'],rows:[['A']]},code:{source:'const a = 1;'},metric:{value:1},quote:{text:'Quote'},timeline:{events:[{what:'Milestone'}]}};
+  const values={text:'Text',list:['Item'],bullets:['Bullet'],image:'https://example.com/image.png',video:'https://example.com/video.mp4',chart:{type:'bar',data:{columns:['Name','Value'],rows:[['A',1]]}},table:{columns:['Name'],rows:[['A']]},code:{source:'const a = 1;'},metric:{value:1},quote:{text:'Quote'},timeline:{events:[{what:'Milestone'}]}};
   for(const [field,value] of Object.entries(values)){
     const item=composeSlide({[field]:value},{width:1280,height:720}).items.find(item=>item.field===field);
     const result=check({name:'Content contract',slides:[item.payload]});

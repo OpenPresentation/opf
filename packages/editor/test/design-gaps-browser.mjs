@@ -36,7 +36,7 @@ const source = {
   design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
     { id: 'cover', title: 'Quarterly review', subtitle: 'Design controls' },
-    { id: 'body', title: 'Body', blocks: [{ text: 'First line\nSecond line' }, { items: ['One', 'Two'] }, { metric: { value: 42, label: 'Retention' } }] },
+    { id: 'body', title: 'Body', blocks: [{ text: 'First line\nSecond line' }, { list: ['One', 'Two'] }, { metric: { value: 42, label: 'Retention' } }] },
     { id: 'data', title: 'Data', blocks: [
       { chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 12], ['Q2', 18]] } } },
       { table: { columns: ['Region', 'Q1', 'Q2'], rows: [['north', 'b', 'c'], ['d', '', '']] } },

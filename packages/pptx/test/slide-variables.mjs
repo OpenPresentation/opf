@@ -97,7 +97,7 @@ const paged = {name: 'Paged', design: {fontScheme: 'roboto', footer: {start: {te
 
 // 4. Pagination: a slide split in two shows consecutive numbers and the final count, in the footer and in the body.
 {
-  const long = {title: 'Long list', items: Array.from({length: 80}, (_, index) => `Item ${index + 1} with enough words to take a line of its own on the page`)};
+  const long = {title: 'Long list', list: Array.from({length: 80}, (_, index) => `Item ${index + 1} with enough words to take a line of its own on the page`)};
   const source = {name: 'Long', design: {fontScheme: 'roboto', footer: {start: {text: 'Slide {{slide.number}} of {{deck.slideCount}}'}, end: {text: '{{slide.number}} / {{deck.slideCount}}'}}},
     slides: [{title: 'Cover'}, long, {title: 'End', text: 'Count {{deck.slideCount}}, number {{slide.number}}'}]};
   const split = paginate(source).presentation;

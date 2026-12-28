@@ -51,9 +51,9 @@ const alignments = list => new Set(list.flatMap(shape => shape.paragraphs.map(pa
 
 const minimal = {
   list: {name: 'EX-06 native list centered', language: 'en-US', design: {surface: 'card', align: 'center'},
-    slides: [{title: 'Carded Content Override', items: ['Content can opt into card rendering.', 'Alignment can change per slide.']}]},
+    slides: [{title: 'Carded Content Override', list: ['Content can opt into card rendering.', 'Alignment can change per slide.']}]},
   weight: {name: 'EX-05 native bullets inherit the layout\'s bold', language: 'en-US', slides: [
-    {title: 'Market Shift', blocks: [{region: 'start', text: 'Signal'}, {region: 'center+end', items: ['Demand moved upmarket', 'Procurement cycles shortened']}]},
+    {title: 'Market Shift', blocks: [{region: 'start', text: 'Signal'}, {region: 'center+end', list: ['Demand moved upmarket', 'Procurement cycles shortened']}]},
     {title: 'Operating Choice', blocks: [{region: 'start+center', bullets: ['Standardize the intake path', 'Keep escalation rules visible']},
       {region: 'end', text: 'Decision owners need one place to see what changed.'}]}]},
   // The dark slide of opf#1553: the former default navy, named since DD-07b made studio's light ground the default.
@@ -82,10 +82,10 @@ test('opf#1551: a native list keeps its own alignment under the slide\'s content
 test('opf#1551: neighbors, a list under every content alignment and numbering, text, nested and right-to-left lists', async () => {
   const pair = await exportBoth({name: 'Native list alignment neighbors', language: 'en-US', slides: [
     {title: 'End aligned content', design: {surface: 'card', align: 'end'}, bullets: ['Content can opt into card rendering.', 'Alignment can change per slide.']},
-    {title: 'Centered numbered list', design: {surface: 'card', align: 'center'}, items: ['Content can opt into card rendering.', 'Alignment can change per slide.'], numbering: 'arabic'},
+    {title: 'Centered numbered list', design: {surface: 'card', align: 'center'}, list: ['Content can opt into card rendering.', 'Alignment can change per slide.'], numbering: 'numbers'},
     {title: 'Centered text stays centered', design: {surface: 'card', align: 'center'}, text: 'Alignment can change per slide for a plain paragraph.'},
-    {title: 'Centered nested list', design: {surface: 'card', align: 'center'}, items: ['Content can opt into card rendering.', {text: 'A nested entry keeps its level.', level: 1}, 'Alignment can change per slide.']},
-    {title: 'قائمة محاذاة', language: 'ar-SA', design: {surface: 'card', align: 'center'}, items: ['يمكن أن يختار المحتوى عرض البطاقات.', 'يمكن أن تتغير المحاذاة لكل شريحة.']}]});
+    {title: 'Centered nested list', design: {surface: 'card', align: 'center'}, list: ['Content can opt into card rendering.', {text: 'A nested entry keeps its level.', level: 1}, 'Alignment can change per slide.']},
+    {title: 'قائمة محاذاة', language: 'ar-SA', design: {surface: 'card', align: 'center'}, list: ['يمكن أن يختار المحتوى عرض البطاقات.', 'يمكن أن تتغير المحاذاة لكل شريحة.']}]});
   const align = (slide, mode) => [...alignments(bodies(pair[mode].entries, slide, mode))];
   assert.deepEqual(align(0, 'native'), ['l'], 'a bulleted list under end alignment');
   assert.deepEqual(align(0, 'default'), ['l']);
@@ -96,7 +96,7 @@ test('opf#1551: neighbors, a list under every content alignment and numbering, t
   assert.deepEqual(align(2, 'default'), ['ctr']);
   // A nested list and a right-to-left list keep their measured lines (native-body-fallback); the alignment they write is the list rule.
   for (const [slide, expected] of [[3, 'l'], [4, 'r']]) {
-    assert.ok(pair.native.diagnostics.some(diagnostic => diagnostic.code === 'native-body-fallback' && diagnostic.path === `slides.${slide}.items`), `slide ${slide + 1} stays measured`);
+    assert.ok(pair.native.diagnostics.some(diagnostic => diagnostic.code === 'native-body-fallback' && diagnostic.path === `slides.${slide}.list`), `slide ${slide + 1} stays measured`);
     // The measured fallback's shapes carry the default export's names, in the native export too.
     assert.deepEqual([...alignments(bodies(pair.native.entries, slide, 'default'))], [expected]);
     assert.deepEqual(align(slide, 'default'), [expected]);
@@ -135,11 +135,11 @@ test('opf#1552: regular native runs state their weight, so the layout placeholde
 
 test('opf#1552: neighbors, italic, bold and both under a bold placeholder, an authored regular run in a bold text, list entries', async () => {
   const pair = await exportBoth({name: 'Native weight neighbors', language: 'en-US', slides: [
-    {title: 'Market Shift', blocks: [{region: 'start', text: 'Signal'}, {region: 'center+end', items: ['Demand moved upmarket', 'Procurement cycles shortened']}]},
+    {title: 'Market Shift', blocks: [{region: 'start', text: 'Signal'}, {region: 'center+end', list: ['Demand moved upmarket', 'Procurement cycles shortened']}]},
     {title: 'Operating Choice', blocks: [{region: 'start+center', bullets: ['Standardize the intake path', 'Keep escalation rules visible']},
       {region: 'end', text: [{text: 'Plain, '}, {text: 'italic', italic: true}, {text: ', '}, {text: 'bold', bold: true}, {text: ' and '}, {text: 'both', bold: true, italic: true}, {text: '.'}]}]},
     {title: 'Weight under a bold sample', blocks: [{region: 'start', text: [{text: 'Signal', bold: true}, {text: ' and regular words', bold: false}]},
-      {region: 'center+end', items: [[{text: 'Italic entry', italic: true}], [{text: 'Regular entry'}]]}]}]});
+      {region: 'center+end', list: [[{text: 'Italic entry', italic: true}], [{text: 'Regular entry'}]]}]}]});
   noFallback(pair);
   for (const slide of [0, 1, 2]) sameLooks(pair, slide);
   const rich = runsOf(bodies(pair.native.entries, 1, 'native')).filter(run => /^(italic|bold|both|Plain, )$/.test(run.text));

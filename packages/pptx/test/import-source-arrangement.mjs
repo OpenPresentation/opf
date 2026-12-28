@@ -43,7 +43,7 @@ function places(deck, index = 0) {
   for (const area of composed.headingAreas ?? []) result[words(deck.slides[index][area.name])] = area.box;
   for (const region of composed.regions ?? []) for (const path of region.content ?? []) {
     const block = deck.slides[index].blocks[Number(/blocks\.(\d+)/.exec(path)[1])];
-    result[words(block.text ?? block.items)] = region.box;
+    result[words(block.text ?? block.list)] = region.box;
   }
   return result;
 }
@@ -154,7 +154,7 @@ const draw = (boxes, options) => Object.entries(boxes).map(([words, box]) => (wo
 
 // A slide that OPF exported imports the same whatever the option says.
 {
-  const bytes = await toPptx({slides: [{title: 'Plan', items: ['One', 'Two']}, {title: 'Split', blocks: [{text: 'Left'}, {text: 'Right'}]}]});
+  const bytes = await toPptx({slides: [{title: 'Plan', list: ['One', 'Two']}, {title: 'Split', blocks: [{text: 'Left'}, {text: 'Right'}]}]});
   const kept = await fromPptx(bytes);
   assert.deepEqual(kept, await fromPptx(bytes, {arrangement: 'restyle'}));
   assert.equal(kept.catalogs?.custom?.layouts, undefined);

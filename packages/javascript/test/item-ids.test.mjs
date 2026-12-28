@@ -20,7 +20,7 @@ const deck = () => ({
       id: "kpis",
       title: "KPIs",
       blocks: [
-        { id: "wins", items: ["Signed the pilot", { id: "it-7f3k", text: "Expanded to EMEA" }] },
+        { id: "wins", list: ["Signed the pilot", { id: "it-7f3k", text: "Expanded to EMEA" }] },
         { id: "notes", bullets: ["One", { id: "b-1", text: "Two" }] },
         { id: "rollout", timeline: [{ id: "ev-1", when: "Q1", what: "Pilot" }, { when: "Q2", what: "Rollout" }] },
         {
@@ -45,14 +45,14 @@ describe("schema and validation", () => {
   test("a deck with no ids stays valid and addressed by index", () => {
     const plain = {
       name: "Plain",
-      slides: [{ title: "T", blocks: [{ items: ["a", "b"] }, { table: { rows: [["x", 1]] } }, { timeline: { events: [{ what: "e" }] } }] }],
+      slides: [{ title: "T", blocks: [{ list: ["a", "b"] }, { table: { rows: [["x", 1]] } }, { timeline: { events: [{ what: "e" }] } }] }],
     };
     assert.deepEqual(errorsOf(plain), []);
   });
 
   test("an empty or non-string id is an error", () => {
     const empty = deck();
-    empty.slides[0].blocks[0].items[1].id = "";
+    empty.slides[0].blocks[0].list[1].id = "";
     assert.ok(errorsOf(empty).length > 0);
     const number = deck();
     number.slides[0].blocks[3].table.rows[0].id = 7;
@@ -76,7 +76,7 @@ describe("schema and validation", () => {
   });
 
   for (const [name, mutate, at] of [
-    ["two items", (d) => { d.slides[0].blocks[0].items[0] = { id: "it-7f3k", text: "x" }; }, "/slides/0/blocks/0/items/1/id"],
+    ["two items", (d) => { d.slides[0].blocks[0].list[0] = { id: "it-7f3k", text: "x" }; }, "/slides/0/blocks/0/list/1/id"],
     ["an item and a bullet", (d) => { d.slides[0].blocks[1].bullets[1].id = "it-7f3k"; }, "/slides/0/blocks/1/bullets/1/id"],
     ["an event and a row", (d) => { d.slides[0].blocks[2].timeline[0].id = "r-emea"; }, "/slides/0/blocks/3/table/rows/0/id"],
     ["a row and a block", (d) => { d.slides[0].blocks[3].table.rows[0].id = "wins"; }, "/slides/0/blocks/3/table/rows/0/id"],
@@ -91,7 +91,7 @@ describe("schema and validation", () => {
   }
 
   test("an id that repeats in a slide root list and a block is an error", () => {
-    const document = { name: "D", slides: [{ title: "S", items: [{ id: "x", text: "a" }], blocks: [{ bullets: [{ id: "x", text: "b" }] }] }] };
+    const document = { name: "D", slides: [{ title: "S", list: [{ id: "x", text: "a" }], blocks: [{ bullets: [{ id: "x", text: "b" }] }] }] };
     assert.ok(errorsOf(document).some((finding) => finding.path === "/slides/0/blocks/0/bullets/0/id"));
   });
 });
@@ -112,7 +112,7 @@ describe("assignIds", () => {
   test("does not touch items, bullets, events or rows by default", () => {
     const document = deck();
     const result = assignIds(document);
-    assert.deepEqual(result.document.slides[0].blocks[0].items, document.slides[0].blocks[0].items);
+    assert.deepEqual(result.document.slides[0].blocks[0].list, document.slides[0].blocks[0].list);
     assert.deepEqual(result.assigned, []);
   });
 
@@ -120,7 +120,7 @@ describe("assignIds", () => {
     const document = deck();
     const result = assignIds(document, { items: true });
     const blocks = result.document.slides[0].blocks;
-    assert.deepEqual(blocks[0].items, [{ id: "item-1", text: "Signed the pilot" }, { id: "it-7f3k", text: "Expanded to EMEA" }]);
+    assert.deepEqual(blocks[0].list, [{ id: "item-1", text: "Signed the pilot" }, { id: "it-7f3k", text: "Expanded to EMEA" }]);
     assert.deepEqual(blocks[1].bullets, [{ id: "bullet-1", text: "One" }, { id: "b-1", text: "Two" }]);
     assert.deepEqual(blocks[2].timeline, [{ id: "ev-1", when: "Q1", what: "Pilot" }, { id: "event-1", when: "Q2", what: "Rollout" }]);
     assert.deepEqual(blocks[3].table.rows, [{ id: "r-emea", cells: ["EMEA", 8.2] }, { id: "row-1", cells: ["APAC", 5.1] }]);
@@ -128,26 +128,26 @@ describe("assignIds", () => {
     assert.deepEqual(applyPatch(document, result.patch), result.document);
     assert.deepEqual(errorsOf(result.document), []);
     assert.deepEqual(assignIds(result.document, { items: true }).assigned, []);
-    assert.equal(document.slides[0].blocks[0].items[0], "Signed the pilot", "the input is not changed");
+    assert.equal(document.slides[0].blocks[0].list[0], "Signed the pilot", "the input is not changed");
   });
 
   test("covers the slide's own items and a timeline in object form, skips dataset tables and data rows", () => {
     const document = {
       name: "D",
       datasets: { d: { columns: ["a"], rows: [["x"]] } },
-      slides: [{ title: "S", items: ["a"], blocks: [{ timeline: { events: [{ what: "e" }] } }, { table: { dataset: "d" } }, { chart: { type: "column", data: { columns: ["a", "b"], rows: [["x", 1]] } } }] }],
+      slides: [{ title: "S", list: ["a"], blocks: [{ timeline: { events: [{ what: "e" }] } }, { table: { dataset: "d" } }, { chart: { type: "column", data: { columns: ["a", "b"], rows: [["x", 1]] } } }] }],
     };
     const result = assignIds(document, { items: true });
-    assert.deepEqual(result.document.slides[0].items, [{ id: "item-1", text: "a" }]);
+    assert.deepEqual(result.document.slides[0].list, [{ id: "item-1", text: "a" }]);
     assert.deepEqual(result.document.slides[0].blocks[0].timeline.events, [{ id: "event-1", what: "e" }]);
     assert.deepEqual(result.document.datasets, document.datasets);
     assert.deepEqual(result.document.slides[0].blocks[2].chart.data.rows, [["x", 1]]);
   });
 
   test("a default id never takes one that is in use, whichever kind uses it", () => {
-    const document = { name: "D", slides: [{ title: "S", blocks: [{ items: [{ id: "item-1", text: "a" }, "b"] }] }] };
+    const document = { name: "D", slides: [{ title: "S", blocks: [{ list: [{ id: "item-1", text: "a" }, "b"] }] }] };
     const result = assignIds(document, { items: true });
-    assert.deepEqual(result.document.slides[0].blocks[0].items.map((entry) => entry.id), ["item-1", "item-2"]);
+    assert.deepEqual(result.document.slides[0].blocks[0].list.map((entry) => entry.id), ["item-1", "item-2"]);
   });
 
   test("generate mints the ids a co-editing writer wants, with the kind and parent", () => {
@@ -158,12 +158,12 @@ describe("assignIds", () => {
       generate: (context) => { seen.push(`${context.kind}@${context.pointer}<${context.parentId ?? ""}`); n += 1; return `g${n}`; },
     });
     assert.deepEqual(seen, [
-      "item@/slides/0/blocks/0/items/0<wins",
+      "item@/slides/0/blocks/0/list/0<wins",
       "bullet@/slides/0/blocks/1/bullets/0<notes",
       "event@/slides/0/blocks/2/timeline/1<rollout",
       "row@/slides/0/blocks/3/table/rows/1<regions",
     ]);
-    assert.equal(result.document.slides[0].blocks[0].items[0].id, "g1");
+    assert.equal(result.document.slides[0].blocks[0].list[0].id, "g1");
   });
 
   test("generate that returns a taken id throws duplicate-id", () => {
@@ -174,16 +174,16 @@ describe("assignIds", () => {
 describe("id pointers, diff and merge", () => {
   test("@id tokens address items and rows", () => {
     const document = deck();
-    assert.equal(resolveIdPointer(document, "/slides/@kpis/blocks/@wins/items/@it-7f3k/text"), "/slides/0/blocks/0/items/1/text");
+    assert.equal(resolveIdPointer(document, "/slides/@kpis/blocks/@wins/list/@it-7f3k/text"), "/slides/0/blocks/0/list/1/text");
     assert.equal(resolveIdPointer(document, "/slides/@kpis/blocks/@regions/table/rows/@r-emea/cells/1"), "/slides/0/blocks/3/table/rows/0/cells/1");
-    assert.equal(toIdPointer(document, "/slides/0/blocks/0/items/1/text"), "/slides/@kpis/blocks/@wins/items/@it-7f3k/text");
+    assert.equal(toIdPointer(document, "/slides/0/blocks/0/list/1/text"), "/slides/@kpis/blocks/@wins/list/@it-7f3k/text");
     assert.equal(getAtPointer(document, "/slides/@kpis/blocks/@rollout/timeline/@ev-1/what"), "Pilot");
   });
 
   test("an id used twice in one list is ambiguous", () => {
     const document = deck();
-    document.slides[0].blocks[0].items[0] = { id: "it-7f3k", text: "x" };
-    assert.throws(() => resolveIdPointer(document, "/slides/0/blocks/0/items/@it-7f3k"), { code: "patch-id-ambiguous" });
+    document.slides[0].blocks[0].list[0] = { id: "it-7f3k", text: "x" };
+    assert.throws(() => resolveIdPointer(document, "/slides/0/blocks/0/list/@it-7f3k"), { code: "patch-id-ambiguous" });
     assert.ok(errorsOf(document).length > 0);
   });
 
@@ -214,43 +214,43 @@ describe("id pointers, diff and merge", () => {
     ours.slides[0].blocks[3].table.rows[0].cells[1] = 9;
     ours.slides[0].blocks[3].table.rows.unshift({ id: "r-new", cells: ["LATAM", 1] });
     theirs.slides[0].blocks[3].table.rows[1] = { id: "r-apac", cells: ["APAC", 6] };
-    theirs.slides[0].blocks[0].items[1].text = "Expanded to EMEA and APAC";
+    theirs.slides[0].blocks[0].list[1].text = "Expanded to EMEA and APAC";
     const result = merge(base, ours, theirs);
     assert.deepEqual(result.conflicts, []);
     const rows = result.merged.slides[0].blocks[3].table.rows;
     assert.deepEqual(rows.map((row) => row.id), ["r-new", "r-emea", "r-apac"]);
     assert.equal(rows[1].cells[1], 9);
     assert.equal(rows[2].cells[1], 6);
-    assert.equal(result.merged.slides[0].blocks[0].items[1].text, "Expanded to EMEA and APAC");
+    assert.equal(result.merged.slides[0].blocks[0].list[1].text, "Expanded to EMEA and APAC");
   });
 
   test("two writers who edit the same item's text conflict on that item only", () => {
     const base = deck();
     const ours = structuredClone(base);
     const theirs = structuredClone(base);
-    ours.slides[0].blocks[0].items[1].text = "A";
-    theirs.slides[0].blocks[0].items[1].text = "B";
+    ours.slides[0].blocks[0].list[1].text = "A";
+    theirs.slides[0].blocks[0].list[1].text = "B";
     const result = merge(base, ours, theirs);
     assert.equal(result.conflicts.length, 1);
-    assert.match(JSON.stringify(result.conflicts[0]), /items/);
+    assert.match(JSON.stringify(result.conflicts[0]), /list/);
   });
 
   test("duplicate ids in one list do not crash diff, and validate says why (opf#1103)", () => {
-    const base = { name: "D", slides: [{ id: "s", title: "S", items: [{ id: "dup", text: "a" }, { id: "dup", text: "b" }] }] };
+    const base = { name: "D", slides: [{ id: "s", title: "S", list: [{ id: "dup", text: "a" }, { id: "dup", text: "b" }] }] };
     const next = structuredClone(base);
-    next.slides[0].items[1].text = "c";
+    next.slides[0].list[1].text = "c";
     assert.doesNotThrow(() => diff(base, next));
     assert.doesNotThrow(() => merge(base, next, base));
-    assert.ok(errorsOf(base).some((finding) => finding.path === "/slides/0/items/1/id"));
+    assert.ok(errorsOf(base).some((finding) => finding.path === "/slides/0/list/1/id"));
   });
 });
 
 describe("patch scope", () => {
   test("touches lists the item and row ids a patch reaches and destroys", () => {
     const document = deck();
-    const edit = touches([{ op: "replace", path: "/slides/@kpis/blocks/@wins/items/@it-7f3k/text", value: "x" }], document);
+    const edit = touches([{ op: "replace", path: "/slides/@kpis/blocks/@wins/list/@it-7f3k/text", value: "x" }], document);
     assert.deepEqual(edit.writes[0].ids, ["kpis", "wins", "it-7f3k"]);
-    assert.equal(edit.writes[0].idPointer, "/slides/@kpis/blocks/@wins/items/@it-7f3k/text");
+    assert.equal(edit.writes[0].idPointer, "/slides/@kpis/blocks/@wins/list/@it-7f3k/text");
     const row = touches([{ op: "remove", path: "/slides/0/blocks/3/table/rows/0" }], document);
     assert.ok(row.writes[0].ids.includes("r-emea"));
     const block = touches([{ op: "remove", path: "/slides/0/blocks/0" }], document);
@@ -273,7 +273,7 @@ describe("Markdown and YAML round trips", () => {
     const { markdown } = toMarkdown(document);
     const back = fromMarkdown(markdown);
     assert.deepEqual(back.presentation.slides[0].blocks.map((block) => block.id), ["wins", "notes", "rollout", "regions"]);
-    assert.deepEqual(back.presentation.slides[0].blocks[0].items, document.slides[0].blocks[0].items);
+    assert.deepEqual(back.presentation.slides[0].blocks[0].list, document.slides[0].blocks[0].list);
     assert.deepEqual(back.presentation.slides[0].blocks[1].bullets, document.slides[0].blocks[1].bullets);
     assert.deepEqual(back.presentation.slides[0].blocks[2].timeline, document.slides[0].blocks[2].timeline);
     assert.deepEqual(back.presentation.slides[0].blocks[3].table, document.slides[0].blocks[3].table);
@@ -293,7 +293,7 @@ describe("pagination", () => {
     const document = {
       name: "D",
       slides: [
-        { id: "list", title: "List", items },
+        { id: "list", title: "List", list: items },
         { id: "grid", title: "Grid", table: { columns: ["Name", "N"], rows } },
       ],
     };
@@ -301,7 +301,7 @@ describe("pagination", () => {
     const all = result.presentation ?? result.document ?? result;
     const slides = all.slides;
     assert.ok(slides.length > 2, "the slides were split");
-    const seen = slides.flatMap((slide) => [...(slide.items ?? []), ...(slide.table?.rows ?? [])]).map((entry) => entry.id);
+    const seen = slides.flatMap((slide) => [...(slide.list ?? []), ...(slide.table?.rows ?? [])]).map((entry) => entry.id);
     assert.equal(new Set(seen).size, seen.length, "no entry is repeated");
     assert.equal(seen.length, 80, "every entry survives with its id");
     assert.deepEqual(errorsOf(all), []);
@@ -310,11 +310,11 @@ describe("pagination", () => {
 
 describe("conversions and slide edits keep the ids", () => {
   test("list, table and timeline convert one to one and keep each entry's id", () => {
-    const list = { items: [{ id: "a", text: "One" }, "Two", { id: "c", text: "Three", description: "More" }] };
+    const list = { list: [{ id: "a", text: "One" }, "Two", { id: "c", text: "Three", description: "More" }] };
     const table = convertContent(list, "table").payload;
     assert.deepEqual(table.table.rows.map((row) => (Array.isArray(row) ? null : row.id)), ["a", null, "c"]);
     const back = convertContent(table, "list").payload;
-    assert.deepEqual(back.items.map((item) => (typeof item === "string" ? null : item.id)), ["a", null, "c"]);
+    assert.deepEqual(back.list.map((item) => (typeof item === "string" ? null : item.id)), ["a", null, "c"]);
     const timeline = convertContent({ table: { columns: ["When", "What"], rows: [{ id: "e1", cells: ["Q1", "Pilot"] }, ["Q2", "Scale"]] } }, "timeline").payload;
     assert.deepEqual(timeline.timeline.map((event) => event.id ?? null), ["e1", null]);
     const again = convertContent(timeline, "table").payload;
@@ -328,21 +328,21 @@ describe("conversions and slide edits keep the ids", () => {
   });
 
   test("splitting a slide keeps every entry id on the part that holds it, and merging keeps them all", () => {
-    const deck = { name: "D", slides: [{ id: "s", title: "T", blocks: [{ id: "a", items: [{ id: "i1", text: "x" }] }, { id: "b", table: { rows: [{ id: "r1", cells: ["y"] }] } }] }] };
+    const deck = { name: "D", slides: [{ id: "s", title: "T", blocks: [{ id: "a", list: [{ id: "i1", text: "x" }] }, { id: "b", table: { rows: [{ id: "r1", cells: ["y"] }] } }] }] };
     const split = splitSlide(deck, 0, { each: true });
     assert.deepEqual(split.slides.map((slide) => slide.id), ["s", "s--2"]);
-    assert.equal(split.slides[0].blocks[0].items[0].id, "i1");
+    assert.equal(split.slides[0].blocks[0].list[0].id, "i1");
     assert.equal(split.slides[1].blocks[0].table.rows[0].id, "r1");
     assert.deepEqual(errorsOf(split.presentation), []);
     const merged = mergeSlides(split.presentation, 0, 2);
     assert.equal(merged.slides[0].id, "s");
     assert.deepEqual(merged.slides[0].blocks.map((block) => block.id), ["a", "b"]);
-    assert.equal(merged.slides[0].blocks[0].items[0].id, "i1");
+    assert.equal(merged.slides[0].blocks[0].list[0].id, "i1");
     assert.deepEqual(errorsOf(merged.presentation), []);
   });
 
   test("a slide id never takes an id an entry elsewhere uses", () => {
-    const deck = { name: "D", slides: [{ id: "s", title: "T", blocks: [{ items: ["x"] }, { items: ["y"] }] }, { title: "U", items: [{ id: "s--2", text: "z" }] }] };
+    const deck = { name: "D", slides: [{ id: "s", title: "T", blocks: [{ list: ["x"] }, { list: ["y"] }] }, { title: "U", list: [{ id: "s--2", text: "z" }] }] };
     const split = splitSlide(deck, 0, { each: true });
     assert.deepEqual(split.slides.map((slide) => slide.id), ["s", "s--3"]);
     assert.deepEqual(errorsOf(split.presentation), []);

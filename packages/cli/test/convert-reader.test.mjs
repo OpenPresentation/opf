@@ -18,7 +18,7 @@ const deck = {
   design: { footer: { end: { text: "{{slide.number}} / {{deck.slideCount}}" } } },
   slides: [
     { title: "Margins widened", text: "Quarterly revenue grew in every region while operating costs held flat, which lifted the margin by four points." },
-    { title: "Three steps", items: ["Discover", "Build", "Launch"] },
+    { title: "Three steps", list: ["Discover", "Build", "Launch"] },
   ],
 };
 let temp;

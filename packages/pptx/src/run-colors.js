@@ -57,7 +57,7 @@ export function slideRunSlots(slide, scalarValues = null, scalarIndexes = null) 
       const value = leaf[field];
       if (field === 'text') { if (Array.isArray(value)) runs(value); }
       else if (field === 'quote') { if (object(value) && Array.isArray(value.text)) runs(value.text); }
-      else if ((field === 'items' || field === 'bullets') && Array.isArray(value)) {
+      else if ((field === 'list' || field === 'bullets') && Array.isArray(value)) {
         for (const item of value) {
           if (Array.isArray(item) || typeof item === 'string') runs(item);
           else if (object(item)) { runs(item.text); runs(item.description); }
@@ -111,7 +111,7 @@ function scalarTargets(slide, index, proof, report) {
   const visit = (leaf, path) => {
     if (!object(leaf)) return;
     if (isGroup(leaf)) { (leaf.blocks ?? []).forEach((child, i) => visit(child, path + '.blocks.' + i)); return; }
-    for (const field of ['items','bullets']) {
+    for (const field of ['list','bullets']) {
       if (!Array.isArray(leaf[field])) continue;
       for (const [item, role] of proof.get(path + '.' + field) ?? []) {
         if (item >= leaf[field].length) continue;
@@ -183,7 +183,7 @@ function plainInheritedRuns(slide, runs) {
     const next = value.map(run => runs.has(run) && Object.keys(run).length === 1 ? run.text : run);
     return next.length === 1 && typeof next[0] === 'string' ? next[0] : next;
   };
-  for (const leaf of leaves(slide)) for (const field of ['items', 'bullets']) {
+  for (const leaf of leaves(slide)) for (const field of ['list', 'bullets']) {
     if (!Array.isArray(leaf[field])) continue;
     leaf[field] = leaf[field].map(item => {
       if (!object(item)) return plain(item);

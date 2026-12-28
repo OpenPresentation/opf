@@ -12,7 +12,7 @@ const { $schema: _schema, id: _id, ...listLayout } = JSON.parse(readFileSync(new
 const deck = (items) => ({
 	name: "Named catalog group",
 	catalogs: { brand: { source: "https://example.org/brand-catalog", layouts: { "my-list": listLayout } } },
-	slides: [{ title: "Points", layout: "brand:my-list", blocks: [{ items }] }],
+	slides: [{ title: "Points", layout: "brand:my-list", blocks: [{ list: items }] }],
 });
 
 test("a slide that names a layout of a document catalog group paginates as it validates", () => {

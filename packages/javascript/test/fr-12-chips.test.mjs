@@ -11,7 +11,7 @@ import { gallery } from './support/catalog.mjs';
 const SET = { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'stroke', strokeWidth: 2, icons: { star: 'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z', dot: 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0' } };
 const deckOf = (...slides) => ({ name: 'Chips', language: 'en', catalogs: { custom: { iconSets: { brand: SET } } }, slides });
 const compose = (deck, index = 0, extra = {}) => { const context = resolveSlideContext(deck, index); return composeSlide(context.slide, { ...context.options, ...extra }); };
-const listOf = composition => composition.items.find(item => item.field === 'items');
+const listOf = composition => composition.items.find(item => item.field === 'list');
 const iconless = value => Array.isArray(value) ? value.map(iconless) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'icon').map(([key, entry]) => [key, iconless(entry)])) : value;
 const sizes = composition => composition.items.filter(item => item.text).map(item => [item.path, item.text.fontSize]);
 const notices = (composition, code) => composition.diagnostics.filter(diagnostic => diagnostic.code === code);
@@ -20,7 +20,7 @@ const SCALE = Array.from({ length: 24 }, (_, power) => Math.round(16 * (28 / 16)
 const stepBelow = size => Math.max(16, ...SCALE.filter(step => step < size - 1e-6));
 
 test('design.icon: the slide sets every chip, an entry overrides a field, the nearest level wins field by field', () => {
-  const result = compose(deckOf({ title: 'New', design: { icon: { chip: { shape: 'roundRect', fill: 'accent2', color: 'light1' } } }, items: [
+  const result = compose(deckOf({ title: 'New', design: { icon: { chip: { shape: 'roundRect', fill: 'accent2', color: 'light1' } } }, list: [
     { text: 'Offline mode', description: 'Keep working.', icon: { name: 'brand:star', chip: { fill: 'accent3' } } },
     { text: 'Search', description: 'Fast.', icon: 'brand:dot' },
     { text: 'Sync', description: 'Always.' },
@@ -39,19 +39,19 @@ test('design.icon: the slide sets every chip, an entry overrides a field, the ne
 
 test('design.icon resolves field by field: the slide, then the layout record, then the deck, then the theme (the one cascade, 2026-12-16)', () => {
   const items = [{ text: 'Offline mode', description: 'Keep working.', icon: 'brand:star' }, { text: 'Search', description: 'Fast.', icon: 'brand:dot' }];
-  const deck = { ...deckOf({ title: 'Deck', items }, { title: 'Slide', design: { icon: { chip: { shape: 'rect' } } }, items }), design: { icon: { chip: { shape: 'hexagon', fill: 'accent2' } } } };
+  const deck = { ...deckOf({ title: 'Deck', list: items }, { title: 'Slide', design: { icon: { chip: { shape: 'rect' } } }, list: items }), design: { icon: { chip: { shape: 'hexagon', fill: 'accent2' } } } };
   const [fromDeck] = compose(deck, 0).icons, [fromSlide] = compose(deck, 1).icons;
   assert.equal(fromDeck.chip.shape, 'hexagon');
   assert.equal(fromDeck.colors.chip.ref, 'accent2');
   assert.equal(fromSlide.chip.shape, 'rect', 'the slide\'s shape');
   assert.equal(fromSlide.colors.chip.ref, 'accent2', 'the deck\'s fill fills the field the slide leaves out');
-  const [fromTheme] = compose(deckOf({ title: 'Theme', items }), 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'dark2' } } } }).icons;
+  const [fromTheme] = compose(deckOf({ title: 'Theme', list: items }), 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'dark2' } } } }).icons;
   assert.equal(fromTheme.chip.shape, 'octagon');
-  const [overTheme] = compose({ ...deckOf({ title: 'Theme', items }), design: { icon: { chip: { shape: 'rect' } } } }, 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'dark2' } } } }).icons;
+  const [overTheme] = compose({ ...deckOf({ title: 'Theme', list: items }), design: { icon: { chip: { shape: 'rect' } } } }, 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'dark2' } } } }).icons;
   assert.equal(overTheme.chip.shape, 'rect');
   assert.equal(overTheme.colors.glyph.ref, 'dark2', 'the theme\'s glyph color under the deck\'s shape');
   // A layout record's design.icon ranks under the slide's and above the deck's.
-  const layered = { ...deckOf({ layout: 'list', title: 'Layout', items }, { layout: 'list', title: 'Slide', design: { icon: { chip: { fill: 'accent4' } } }, items }), design: { icon: { chip: { shape: 'hexagon', fill: 'accent2', color: 'light1' } } } };
+  const layered = { ...deckOf({ layout: 'list', title: 'Layout', list: items }, { layout: 'list', title: 'Slide', design: { icon: { chip: { fill: 'accent4' } } }, list: items }), design: { icon: { chip: { shape: 'hexagon', fill: 'accent2', color: 'light1' } } } };
   const withRecord = index => { const context = resolveSlideContext(layered, index, { catalogs: [gallery] }); const layout = { ...context.options.layout, design: { ...context.options.layout?.design, icon: { chip: { shape: 'roundRect', fill: 'accent3' } } } }; return composeSlide(context.slide, { ...context.options, layout }); };
   const [fromLayout] = withRecord(0).icons, [overLayout] = withRecord(1).icons;
   assert.equal(fromLayout.chip.shape, 'roundRect', 'the record\'s shape over the deck\'s');
@@ -62,7 +62,7 @@ test('design.icon resolves field by field: the slide, then the layout record, th
 });
 
 test('the mark draws no chip by default; an icon.chip with a shape draws it on that chip; icon.size sets the mark', () => {
-  const plain = compose(deckOf({ title: 'Plan', icon: 'brand:star', design: { icon: { chip: { shape: 'roundRect', fill: 'accent2' } } }, items: [{ text: 'One', icon: 'brand:dot' }] }));
+  const plain = compose(deckOf({ title: 'Plan', icon: 'brand:star', design: { icon: { chip: { shape: 'roundRect', fill: 'accent2' } } }, list: [{ text: 'One', icon: 'brand:dot' }] }));
   const mark = plain.icons.find(icon => icon.mark);
   assert.equal(mark.chip.shape, 'none', 'design.icon does not give the mark a chip');
   assert.equal(mark.chip.radius, 0);
@@ -94,7 +94,7 @@ test('the mark draws no chip by default; an icon.chip with a shape draws it on t
 
 test('a chipless mark keeps its own size and color under a deck-wide design.icon (final review, finding 1)', () => {
   // A white glyph on a solid accent chip, 96 px, the common chip style: it styles the list's chips, never the chipless mark.
-  const styled = { title: 'Plan', icon: 'brand:star', items: [{ text: 'One', icon: 'brand:dot' }] };
+  const styled = { title: 'Plan', icon: 'brand:star', list: [{ text: 'One', icon: 'brand:dot' }] };
   const bare = compose(deckOf(styled)), withDeck = compose({ ...deckOf(styled), design: { icon: { size: 96, chip: { fill: 'accent1', color: 'light1' } } } });
   const [mark, plainMark] = [withDeck, bare].map(result => result.icons.find(icon => icon.mark));
   assert.equal(mark.chip.shape, 'none');
@@ -113,7 +113,7 @@ test('a chipless mark keeps its own size and color under a deck-wide design.icon
 
 test('A3: an icon look resolves field by field: entry, list, group, slide, layout record, deck, theme', () => {
   const items = [{ text: 'Offline mode', icon: { name: 'brand:star', chip: { fill: 'accent5' } } }, { text: 'Search', icon: 'brand:dot' }];
-  const deck = { ...deckOf({ layout: 'list', title: 'Cascade', design: { icon: { chip: { color: 'accent4' } } }, blocks: [{ icon: { size: 56 }, blocks: [{ icon: { chip: { shape: 'rect' } }, items }] }] }),
+  const deck = { ...deckOf({ layout: 'list', title: 'Cascade', design: { icon: { chip: { color: 'accent4' } } }, blocks: [{ icon: { size: 56 }, blocks: [{ icon: { chip: { shape: 'rect' } }, list: items }] }] }),
     design: { icon: { color: 'dark2', size: 96, chip: { shape: 'hexagon', fill: 'accent2', color: 'light1' } } } };
   const context = resolveSlideContext(deck, 0, { catalogs: [gallery] });
   const layout = { ...context.options.layout, design: { ...context.options.layout?.design, icon: { chip: { fill: 'accent3' } } } };
@@ -128,7 +128,7 @@ test('A3: an icon look resolves field by field: entry, list, group, slide, layou
 });
 
 test('listBullet object resolves field by field down to the first level that writes a type', () => {
-  const deck = { ...deckOf({ title: 'Merged', design: { list: { bullet: { color: 'accent2' } } }, items: ['Plan', 'Write'] }, { title: 'Typed', design: { list: { bullet: 'character' } }, items: ['Plan', 'Write'] }), design: { list: { bullet: { character: '▪', size: 1.5 } } } };
+  const deck = { ...deckOf({ title: 'Merged', design: { list: { bullet: { color: 'accent2' } } }, list: ['Plan', 'Write'] }, { title: 'Typed', design: { list: { bullet: 'character' } }, list: ['Plan', 'Write'] }), design: { list: { bullet: { character: '▪', size: 1.5 } } } };
   for (const entry of listOf(compose(deck, 0)).text.listEntries) {
     assert.equal(entry.marker.text, '▪', 'the deck\'s character');
     assert.equal(entry.marker.paint.ref, 'accent2', 'the slide\'s color');
@@ -142,27 +142,27 @@ test('listBullet object resolves field by field down to the first level that wri
 
 test('chip "none" is shape none: the glyph alone; a deck\'s "none" holds until a slide sets a chip', () => {
   const items = [{ text: 'Offline mode', icon: 'brand:star' }, { text: 'Search', icon: 'brand:dot' }];
-  const deck = { ...deckOf({ title: 'Plain', items }, { title: 'Chips', design: { icon: { chip: { shape: 'roundRect' } } }, items }), design: { icon: { chip: 'none' } } };
+  const deck = { ...deckOf({ title: 'Plain', list: items }, { title: 'Chips', design: { icon: { chip: { shape: 'roundRect' } } }, list: items }), design: { icon: { chip: 'none' } } };
   for (const icon of compose(deck, 0).icons) assert.equal(icon.chip.shape, 'none');
   for (const icon of compose(deck, 1).icons) assert.equal(icon.chip.shape, 'roundRect');
-  const [entry] = compose(deckOf({ title: 'Entry', design: { icon: { chip: { shape: 'roundRect' } } }, items: [{ ...items[0], icon: { name: items[0].icon, chip: 'none' } }, items[1]] })).icons;
+  const [entry] = compose(deckOf({ title: 'Entry', design: { icon: { chip: { shape: 'roundRect' } } }, list: [{ ...items[0], icon: { name: items[0].icon, chip: 'none' } }, items[1]] })).icons;
   assert.equal(entry.chip.shape, 'none');
 });
 
 test('chip "none": a nearer fill without `shape` is not drawn and a notice says so; a nearer `shape` draws the chip again', () => {
-  const result = compose({ ...deckOf({ title: 'Plain', items: [
+  const result = compose({ ...deckOf({ title: 'Plain', list: [
     { text: 'Offline mode', icon: { name: 'brand:star', chip: { fill: 'accent2' } } },
     { text: 'Search', icon: { name: 'brand:dot', chip: { shape: 'roundRect', fill: 'accent2' } } },
   ] }), design: { icon: { chip: 'none' } } });
   assert.deepEqual(result.icons.map(icon => icon.chip.shape), ['none', 'roundRect']);
-  assert.deepEqual(notices(result, 'icon-chip-adapted').map(notice => notice.path), ['slides.0.items.0.icon.chip.fill']);
+  assert.deepEqual(notices(result, 'icon-chip-adapted').map(notice => notice.path), ['slides.0.list.0.icon.chip.fill']);
   assert.match(notices(result, 'icon-chip-adapted')[0].message, /not drawn.*shape 'none'.*Set `shape` here/);
-  const farther = compose(deckOf({ title: 'Plain', design: { icon: { chip: { fill: 'accent2' } } }, items: [{ text: 'Offline mode', icon: { name: 'brand:star', chip: 'none' } }] }));
+  const farther = compose(deckOf({ title: 'Plain', design: { icon: { chip: { fill: 'accent2' } } }, list: [{ text: 'Offline mode', icon: { name: 'brand:star', chip: 'none' } }] }));
   assert.equal(notices(farther, 'icon-chip-adapted').length, 0, 'a nearer none over a farther fill is what the author asked');
 });
 
 test('chip: shape none draws the glyph alone, as large as the chip, at the author\'s size', () => {
-  const result = compose(deckOf({ title: 'New', blocks: [{ icon: { size: 56, chip: 'none' }, items: [
+  const result = compose(deckOf({ title: 'New', blocks: [{ icon: { size: 56, chip: 'none' }, list: [
     { text: 'Offline mode', icon: 'brand:star' }, { text: 'Search', icon: 'brand:dot' }, { text: 'Sync stays on in the background' },
   ] }] }));
   assert.equal(result.icons.length, 2);
@@ -175,7 +175,7 @@ test('chip: shape none draws the glyph alone, as large as the chip, at the autho
 });
 
 test('chip size drawn smaller than written: a notice at the size the author wrote, once', () => {
-  const result = compose(deckOf({ title: 'Big chips', blocks: [{ icon: { size: 400 }, items: [
+  const result = compose(deckOf({ title: 'Big chips', blocks: [{ icon: { size: 400 }, list: [
     { text: 'Offline mode', icon: 'brand:star' }, { text: 'Search', icon: 'brand:dot' }, { text: 'Sync', icon: 'brand:star' },
   ] }] }));
   assert.equal(result.icons.length, 3);
@@ -188,7 +188,7 @@ test('E4: where the compact chips would set text smaller, the floor chips keep t
   assert.equal(ICON_CHIP_FLOOR, .9 * ICON_CHIP_COMPACT);
   // Seven entries under a lead paragraph: the compact chips would set the list smaller, so before FR-12 the slide dropped all seven icons.
   const items = Array.from({ length: 7 }, (_, index) => ({ text: `the team ships one small change every day ${index}`, icon: 'brand:star' }));
-  const deck = deckOf({ title: 'Floor', blocks: [{ text: 'A lead paragraph that takes some of the room on this slide, so the list below it has less.' }, { items }] });
+  const deck = deckOf({ title: 'Floor', blocks: [{ text: 'A lead paragraph that takes some of the room on this slide, so the list below it has less.' }, { list: items }] });
   const result = compose(deck), plain = compose(iconless(deck));
   assert.equal(result.icons.length, 7);
   const fontSize = listOf(result).text.fontSize;
@@ -234,8 +234,8 @@ test('icon on a shape with centered text: glyph, gap and text are centered as on
 });
 
 test('listBullet object: the character, color and size of every bullet; the hanging indent holds it', () => {
-  const styled = listOf(compose(deckOf({ title: 'Bullets', design: { list: { bullet: { character: '▪', color: 'accent2', size: 1.5 } } }, items: ['Plan', 'Write'] })));
-  const plain = listOf(compose(deckOf({ title: 'Bullets', items: ['Plan', 'Write'] })));
+  const styled = listOf(compose(deckOf({ title: 'Bullets', design: { list: { bullet: { character: '▪', color: 'accent2', size: 1.5 } } }, list: ['Plan', 'Write'] })));
+  const plain = listOf(compose(deckOf({ title: 'Bullets', list: ['Plan', 'Write'] })));
   for (const entry of styled.text.listEntries) {
     assert.equal(entry.marker.text, '▪');
     assert.equal(entry.marker.paint.ref, 'accent2');
@@ -250,9 +250,9 @@ test('listBullet object: the character, color and size of every bullet; the hang
 });
 
 test('numbering per level: none leaves a level unnumbered, suffix none, color, and a chip drawn behind the number', () => {
-  assert.equal(formatListNumber(3, 'arabic', 'none'), '3');
+  assert.equal(formatListNumber(3, 'numbers', 'none'), '3');
   const items = ['Plan', { text: 'Draft', level: 1 }, 'Write'];
-  const numbers = listNumbers(items, ['arabic', 'none']);
+  const numbers = listNumbers(items, ['numbers', 'none']);
   assert.deepEqual(numbers.map(number => number?.value), [1, undefined, 2]);
   // PowerPoint has a plain auto-number for arabic only: another style keeps its period and says so.
   assert.equal(listNumbers(['a'], { style: 'roman-upper', suffix: 'none' })[0].adapted, 'plain-suffix');
@@ -262,7 +262,7 @@ test('numbering per level: none leaves a level unnumbered, suffix none, color, a
   assert.equal(listNumbers(['a'], { chip: 'none' })[0].text, '1.');
   const roman = listNumbers(['a'], { style: 'roman-upper', chip: {} })[0];
   assert.deepEqual([roman.text, roman.adapted], ['I.', undefined]);
-  const chipped = listOf(compose(deckOf({ title: 'Steps', items, numbering: [{ suffix: 'none', chip: { shape: 'roundRect' } }, 'none'] })));
+  const chipped = listOf(compose(deckOf({ title: 'Steps', list: items, numbering: [{ suffix: 'none', chip: { shape: 'roundRect' } }, 'none'] })));
   const [first, nested, second] = chipped.text.listEntries;
   assert.deepEqual([first.marker.text, second.marker.text], ['1', '2']);
   assert.equal(nested.marker.text, '–', 'an unnumbered level draws the list\'s bullet');
@@ -273,7 +273,7 @@ test('numbering per level: none leaves a level unnumbered, suffix none, color, a
     assert.equal(entry.marker.paint.hex, entry.numberChip.colors.glyph.hex, 'the number in the chip\'s digit color');
     assert.ok(entry.numberChip.cx + entry.numberChip.diameter / 2 <= entry.textBox.x + .01, 'the hanging indent holds the chip');
   }
-  const colored = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2' } })));
+  const colored = listOf(compose(deckOf({ title: 'Steps', list: ['Plan', 'Write'], numbering: { color: 'accent2' } })));
   for (const entry of colored.text.listEntries) {
     assert.equal(entry.marker.paint.ref, 'accent2');
     assert.equal(entry.numberChip, undefined);
@@ -281,19 +281,19 @@ test('numbering per level: none leaves a level unnumbered, suffix none, color, a
 });
 
 test('numbering: the level\'s color is the default of its chip\'s color (the digits\'); the chip\'s own color wins', () => {
-  const byLevel = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse' } } })));
+  const byLevel = listOf(compose(deckOf({ title: 'Steps', list: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse' } } })));
   for (const entry of byLevel.text.listEntries) {
     assert.equal(entry.numberChip.colors.glyph.ref, 'accent2');
     assert.equal(entry.marker.paint.ref, 'accent2');
   }
-  const own = listOf(compose(deckOf({ title: 'Steps', items: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse', color: 'accent3' } } })));
+  const own = listOf(compose(deckOf({ title: 'Steps', list: ['Plan', 'Write'], numbering: { color: 'accent2', chip: { shape: 'ellipse', color: 'accent3' } } })));
   for (const entry of own.text.listEntries) assert.equal(entry.numberChip.colors.glyph.ref, 'accent3');
 });
 
 test('numbering: a level without a marker under a chip level keeps its own hanging indent', () => {
   const items = ['Plan the work', { text: 'Draft it', level: 1 }, 'Write the thing'];
-  const [first, nested] = listOf(compose(deckOf({ title: 'Steps', items, numbering: [{ chip: { shape: 'ellipse' } }, 'none'] }))).text.listEntries;
-  const [, plainNested] = listOf(compose(deckOf({ title: 'Steps', items }))).text.listEntries;
+  const [first, nested] = listOf(compose(deckOf({ title: 'Steps', list: items, numbering: [{ chip: { shape: 'ellipse' } }, 'none'] }))).text.listEntries;
+  const [, plainNested] = listOf(compose(deckOf({ title: 'Steps', list: items }))).text.listEntries;
   assert.ok(Math.abs(nested.marker.x - first.textBox.x) < .01, 'the dash under the first level\'s text');
   assert.ok(Math.abs(nested.marker.indent - plainNested.marker.indent) < .01, 'the bullet list\'s hanging indent, not the chip\'s');
   assert.ok(first.marker.indent > nested.marker.indent, 'only the chip level takes the chip-wide step');
@@ -301,33 +301,33 @@ test('numbering: a level without a marker under a chip level keeps its own hangi
 
 test('numbering in a region that draws its own step badges: chip and color are not drawn, and a notice says so', () => {
   for (const layout of ['process', 'agenda']) {
-    const deck = { language: 'en', catalogs: [gallery], slides: [{ layout, title: 'Plan', items: ['Gather the facts', 'Decide on one plan', 'Ship it this week'], numbering: { chip: { shape: 'ellipse' }, color: 'accent2' } }] };
+    const deck = { language: 'en', catalogs: [gallery], slides: [{ layout, title: 'Plan', list: ['Gather the facts', 'Decide on one plan', 'Ship it this week'], numbering: { chip: { shape: 'ellipse' }, color: 'accent2' } }] };
     const inRegion = value => { const context = resolveSlideContext(value, 0, { catalogs: [gallery] }); return composeSlide(context.slide, context.options); };
     const result = inRegion(deck);
     assert.deepEqual(notices(result, 'numbering-adapted').map(notice => notice.path), ['slides.0.numbering'], layout);
     assert.match(notices(result, 'numbering-adapted')[0].message, /`chip` or `color`/);
-    const plain = inRegion({ ...deck, slides: [{ ...deck.slides[0], numbering: 'arabic' }] });
+    const plain = inRegion({ ...deck, slides: [{ ...deck.slides[0], numbering: 'numbers' }] });
     assert.equal(notices(plain, 'numbering-adapted').length, 0, `${layout}: a plain numbering draws as written`);
   }
 });
 
 test('validation: the new keys are valid; every level none, an unknown chip key, a two-character bullet and a chip or color without an icon are not', () => {
   const valid = validate(deckOf({ title: 'All', design: { icon: { size: 48, chip: { shape: 'hexagon' } }, list: { bullet: { character: '→', color: 'accent1' } } },
-    items: ['One', { text: 'Two', level: 1, icon: { name: 'brand:star', chip: 'none' } }], numbering: ['arabic', 'none'],
+    list: ['One', { text: 'Two', level: 1, icon: { name: 'brand:star', chip: 'none' } }], numbering: ['numbers', 'none'],
     shapes: [{ shape: 'ellipse', icon: { name: 'brand:star', color: 'accent1' }, x: .8, y: .1, width: .1, height: .1 }] }));
   assert.equal(valid.counts.error, 0, JSON.stringify(valid.findings.filter(finding => finding.severity === 'error')));
   for (const slide of [
-    { title: 'x', items: ['a', { text: 'b', level: 1 }], numbering: ['none', 'none'] },
-    { title: 'x', design: { icon: { chip: { radius: 4 } } }, items: ['a'] },
-    { title: 'x', design: { chip: { shape: 'ellipse' } }, items: ['a'] },
-    { title: 'x', design: { icon: { name: 'brand:star' } }, items: ['a'] },
-    { title: 'x', design: { icon: { chip: { size: 48 } } }, items: ['a'] },
-    { title: 'x', design: { list: { bullet: { character: 'ab' } } }, items: ['a'] },
-    { title: 'x', items: [{ text: 'a', chip: { shape: 'ellipse' } }] },
-    { title: 'x', items: [{ text: 'a', icon: 'brand:star', chip: { shape: 'ellipse' } }] },
-    { title: 'x', items: [{ text: 'a', icon: { chip: { shape: 'ellipse' } } }] },
+    { title: 'x', list: ['a', { text: 'b', level: 1 }], numbering: ['none', 'none'] },
+    { title: 'x', design: { icon: { chip: { radius: 4 } } }, list: ['a'] },
+    { title: 'x', design: { chip: { shape: 'ellipse' } }, list: ['a'] },
+    { title: 'x', design: { icon: { name: 'brand:star' } }, list: ['a'] },
+    { title: 'x', design: { icon: { chip: { size: 48 } } }, list: ['a'] },
+    { title: 'x', design: { list: { bullet: { character: 'ab' } } }, list: ['a'] },
+    { title: 'x', list: [{ text: 'a', chip: { shape: 'ellipse' } }] },
+    { title: 'x', list: [{ text: 'a', icon: 'brand:star', chip: { shape: 'ellipse' } }] },
+    { title: 'x', list: [{ text: 'a', icon: { chip: { shape: 'ellipse' } } }] },
     { title: 'x', blocks: [{ metric: { value: '4', label: 'Teams', icon: { chip: { shape: 'ellipse' } } } }] },
-    { title: 'x', blocks: [{ items: ['a'], chip: { shape: 'ellipse' } }] },
+    { title: 'x', blocks: [{ list: ['a'], chip: { shape: 'ellipse' } }] },
     { title: 'x', shapes: [{ shape: 'ellipse', icon: { name: 'brand:star', chip: 'none' }, x: .8, y: .1, width: .1, height: .1 }] },
     { title: 'x', shapes: [{ shape: 'ellipse', icon: { color: 'accent1' }, x: .8, y: .1, width: .1, height: .1 }] },
     { title: 'x', shapes: [{ shape: 'ellipse', icon: 'brand:star', iconColor: 'accent1', x: .8, y: .1, width: .1, height: .1 }] },
@@ -336,19 +336,19 @@ test('validation: the new keys are valid; every level none, an unknown chip key,
     { title: 'x', blocks: [{ shape: 'roundRect', text: 'Book', icon: { name: 'brand:star', size: 40 } }] },
   ]) assert.ok(validate(deckOf(slide)).counts.error > 0, JSON.stringify(slide));
   // An object with an unknown key fails the object form only: the 'none' branch is a string, so the key is what is reported.
-  const typo = validate(deckOf({ title: 'x', design: { icon: { chip: { radius: 4 } } }, items: ['a'] })).findings.filter(finding => finding.severity === 'error');
+  const typo = validate(deckOf({ title: 'x', design: { icon: { chip: { radius: 4 } } }, list: ['a'] })).findings.filter(finding => finding.severity === 'error');
   assert.ok(typo.length > 0);
   assert.doesNotMatch(JSON.stringify(typo), /equal to constant/);
   assert.match(JSON.stringify(typo), /radius/);
 });
 
 test('an icon look with no icon under it is reported (opf/chip-unused)', () => {
-  const report = validate(deckOf({ title: 'x', blocks: [{ icon: { chip: { shape: 'ellipse' } }, items: ['Plan', 'Write'] }, { icon: { chip: { shape: 'ellipse' } }, items: [{ text: 'Ship', icon: 'brand:star' }] }] }));
+  const report = validate(deckOf({ title: 'x', blocks: [{ icon: { chip: { shape: 'ellipse' } }, list: ['Plan', 'Write'] }, { icon: { chip: { shape: 'ellipse' } }, list: [{ text: 'Ship', icon: 'brand:star' }] }] }));
   const unused = report.findings.filter(finding => finding.ruleId === 'opf/chip-unused');
   assert.deepEqual(unused.map(finding => finding.severity), ['warning']);
   assert.match(JSON.stringify(unused[0]), /blocks\D+0\D+icon/);
   // A shape block's icon takes no chip, so a group whose only icon is on a shape block has an unused look.
-  const shaped = validate(deckOf({ title: 'x', blocks: [{ icon: { chip: { shape: 'ellipse' } }, blocks: [{ shape: 'roundRect', icon: 'brand:star', text: 'Ship' }, { items: ['Plan'] }] }] }));
+  const shaped = validate(deckOf({ title: 'x', blocks: [{ icon: { chip: { shape: 'ellipse' } }, blocks: [{ shape: 'roundRect', icon: 'brand:star', text: 'Ship' }, { list: ['Plan'] }] }] }));
   assert.equal(shaped.findings.filter(finding => finding.ruleId === 'opf/chip-unused').length, 1);
 });
 
@@ -392,10 +392,10 @@ test('groundChipColors: the primary where it reads 3:1 on the ground, else the g
 });
 
 test('number badges are soft by default and stand off every ground of the studio, night and gazette themes', () => {
-  const numbering = [{ style: 'arabic', suffix: 'none', chip: { shape: 'roundRect' } }];
+  const numbering = [{ style: 'numbers', suffix: 'none', chip: { shape: 'roundRect' } }];
   const background = color => color.startsWith('accent') ? { type: 'solid', color } : color;
   const chipOn = (theme, color, chip = numbering) => {
-    const deck = { language: 'en', design: { theme }, slides: [{ title: 'Steps', design: { background: background(color) }, items: ['Plan', 'Write'], numbering: chip }] };
+    const deck = { language: 'en', design: { theme }, slides: [{ title: 'Steps', design: { background: background(color) }, list: ['Plan', 'Write'], numbering: chip }] };
     const context = resolveSlideContext(deck, 0, { catalogs: [gallery] });
     const entry = listOf(composeSlide(context.slide, context.options)).text.listEntries[0];
     return { ...entry.numberChip.colors, ground: context.options.roles.background, paint: entry.marker.paint };
@@ -423,13 +423,13 @@ test('a number chip on a card, group or region surface reads on that surface', (
   const slide = (background, blocks, extra = {}) => ({ title: 'Before you sail', design: { variant: { background } }, blocks, ...extra });
   const card = fill => ({ preset: 'card', fill });
   const deck = { name: 'Navy', variables: { ink: { type: 'color', value: 'dark1' } }, design: { colorScheme }, slides: [
-    slide('dark1', [{ surface: card('light1'), items, numbering }]),
-    slide('light1', [{ surface: card('dark1'), items, numbering }]),
-    slide('light1', [{ surface: card('dark1'), blocks: [{ text: 'In this order' }, { items, numbering }] }]),
-    slide('light1', [{ surface: card({ gradient: { type: 'linear', stops: [{ color: 'dark1', position: 0 }, { color: 'dark2', position: 1 }] } }), items, numbering }]),
-    slide('light1', [{ surface: card('dark1'), items, numbering: { chip: { fill: 'accent1', color: 'accent2' } } }]),
-    slide('light1', [{ items, numbering }]),
-    slide('dark1', [{ items, numbering }]),
+    slide('dark1', [{ surface: card('light1'), list: items, numbering }]),
+    slide('light1', [{ surface: card('dark1'), list: items, numbering }]),
+    slide('light1', [{ surface: card('dark1'), blocks: [{ text: 'In this order' }, { list: items, numbering }] }]),
+    slide('light1', [{ surface: card({ gradient: { type: 'linear', stops: [{ color: 'dark1', position: 0 }, { color: 'dark2', position: 1 }] } }), list: items, numbering }]),
+    slide('light1', [{ surface: card('dark1'), list: items, numbering: { chip: { fill: 'accent1', color: 'accent2' } } }]),
+    slide('light1', [{ list: items, numbering }]),
+    slide('dark1', [{ list: items, numbering }]),
   ] };
   const chipsOf = index => listOf(compose(deck, index)).text.listEntries.map(entry => ({ chip: entry.numberChip.colors.chip.hex, glyph: entry.numberChip.colors.glyph.hex, paint: entry.marker.paint.hex }));
   const all = (index, chip, glyph) => assert.deepEqual(chipsOf(index), items.map(() => ({ chip, glyph, paint: glyph })), `slide ${index + 1}`);

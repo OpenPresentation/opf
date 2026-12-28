@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 
-const entries = unzipSync(await toPptx({slides: [{layout: 'pyramid', title: 'Labels', items: ['Inside', 'Outside', 'More']}]}, {provenance: false}));
+const entries = unzipSync(await toPptx({slides: [{layout: 'pyramid', title: 'Labels', list: ['Inside', 'Outside', 'More']}]}, {provenance: false}));
 const data = 'ppt/diagrams/data1.xml', drawing = 'ppt/diagrams/drawing1.xml', slide = 'ppt/slides/slide1.xml';
 entries[data] = strToU8(strFromU8(entries[data]).replace('/layout/pyramid1', '/layout/radial1'));
 const box = (x, textX, label) => `<dsp:sp>

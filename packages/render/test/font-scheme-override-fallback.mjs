@@ -7,7 +7,7 @@ import {catalogs, defaultCatalog, toPdf, toSvg} from './catalog-harness.mjs';
 const deck = fontScheme => ({
   name: 'Fallback',
   design: {fontScheme},
-  slides: [{title: 'Operating Model', text: [{text: 'Move anchor tenants to signed letters of intent, run '}, {text: 'npm test', code: true}], items: ['First point', 'Second point']}],
+  slides: [{title: 'Operating Model', text: [{text: 'Move anchor tenants to signed letters of intent, run '}, {text: 'npm test', code: true}], list: ['First point', 'Second point']}],
 });
 const families = svg => [...new Set([...svg.matchAll(/font-family="([^"]+)"/g)].map(match => match[1]))].sort();
 const drawn = fontScheme => families(toSvg(deck(fontScheme), 1, {catalogs}));
