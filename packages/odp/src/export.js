@@ -2,33 +2,22 @@
 // The slides are drawn by @openpresentation/opf-render, the engine behind OPF's own preview, and every object of that
 // drawing becomes the OpenDocument object it stands for: titles, lists and text that wrap and edit as text, tables,
 // charts with their data, pictures and shapes. What OpenDocument has no object for is a picture of just that part.
-import { assetSource, clipValue, inlineDatasets, slideAdvance, slideTransition, validate } from '@openpresentation/opf';
+import { inlineDatasets, slideAdvance, slideTransition, validate } from '@openpresentation/opf';
 import { chartObject } from './chart-write.js';
+import { authoredNames, checkOptions, clipFile, textAt, webLink } from './deck.js';
 import { SlideDrawing } from './draw.js';
 import { OPFOdpError } from './errors.js';
 import { cm, color, element, escapeXml, NAMESPACES, Styles, writePackage } from './odf.js';
-import { CLIPS, Pictures, regionSvg } from './pictures.js';
-import { playbackStyle, playbackXml, readMp4 } from './playback.js';
+import { Pictures, regionSvg } from './pictures.js';
+import { playbackStyle, playbackXml } from './playback.js';
 import { readSlideSvg } from './svg-tree.js';
 
-const CREATE_OPTIONS = new Set(['fonts', 'catalogs', 'imageResolver', 'clipResolver', 'pictureLuminance', 'pictureSizes', 'variables', 'date', 'strictAssets', 'strictReferences', 'textRasterPadding', 'glyphFallback', 'onDiagnostic', 'rasterize', 'chartMode']);
 const HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
 async function renderer() {
   try { return await import('@openpresentation/opf-render'); } catch (error) {
     throw new OPFOdpError('renderer-missing', 'Saving .odp needs @openpresentation/opf-render, which draws the slides. Install it beside @openpresentation/opf-odp.', { cause: error instanceof Error ? error.message : String(error) });
   }
-}
-
-/** The authored value a drawn path names (`slides.0.blocks.1.list.2.text`), as one string, or undefined. */
-function textAt(presentation, path) {
-  let value = presentation;
-  for (const key of String(path ?? '').split('.')) {
-    if (value === null || typeof value !== 'object') return undefined;
-    value = value[key];
-  }
-  const flat = (entry) => (typeof entry === 'string' ? entry : typeof entry === 'number' ? String(entry) : Array.isArray(entry) ? (entry.every((run) => typeof run === 'string' || typeof run?.text === 'string') ? entry.map(flat).join('') : undefined) : entry && typeof entry === 'object' && entry.text !== undefined ? flat(entry.text) : undefined);
-  return flat(value);
 }
 
 /**
@@ -39,10 +28,7 @@ function textAt(presentation, path) {
  * @returns {Promise<Uint8Array>} The .odp file.
  */
 export async function toOdp(input, options = {}) {
-  if (options === null || typeof options !== 'object' || Array.isArray(options)) throw new OPFOdpError('invalid-options', 'toOdp options must be an object.');
-  for (const key of Object.keys(options)) if (!CREATE_OPTIONS.has(key)) throw new OPFOdpError('invalid-options', `toOdp has no option "${key}".`, { option: key });
-  for (const key of ['onDiagnostic', 'rasterize', 'imageResolver', 'clipResolver']) if (options[key] !== undefined && typeof options[key] !== 'function') throw new OPFOdpError('invalid-options', `toOdp ${key} must be a function.`, { option: key });
-  if (options.chartMode !== undefined && !['native', 'shapes'].includes(options.chartMode)) throw new OPFOdpError('invalid-options', 'toOdp chartMode must be "native" or "shapes".', { option: 'chartMode' });
+  checkOptions(options, 'toOdp', (message, details) => { throw new OPFOdpError('invalid-options', message, details); });
   const render = await renderer();
   const { rasterize, chartMode = 'native', onDiagnostic, clipResolver, ...drawing } = options;
   const report = validate(input, { only: ['format'], ...(options.catalogs ? { catalogs: options.catalogs } : {}) });
@@ -52,33 +38,23 @@ export async function toOdp(input, options = {}) {
   input = inlineDatasets(input);
   const resolved = render.resolvePresentation(input, drawing), presentation = resolved.presentation;
   const fonts = options.fonts?.textMeasurement ? options.fonts : undefined;
-  const styles = new Styles(), pictures = new Pictures(), objects = [];
+  const named = authoredNames(fonts), styles = new Styles(named), pictures = new Pictures(), objects = [];
   const pageNames = presentation.slides.map((slide, i) => `Slide ${i + 1}`), byId = new Map(presentation.slides.flatMap((slide, i) => (slide.id ? [[slide.id, pageNames[i]]] : [])));
   const link = (href) => {
     const slide = /^#?slide:(.+)$/.exec(href ?? '')?.[1];
     if (slide !== undefined) return byId.has(slide) ? `#${byId.get(slide)}` : undefined;
-    return /^(https?:|mailto:|tel:)/i.test(href ?? '') ? href : undefined;
+    return webLink(href);
   };
   const diagnose = (diagnostic) => onDiagnostic?.(diagnostic);
   const pages = [];
   /** The file a clip plays, as the slide's drawing needs it, or undefined (it is then drawn as its picture). */
   const clipOf = (list) => async (item) => {
-    const clip = clipValue(item.value ?? item.payload?.video);
-    if (!clip || !clipResolver) return undefined;
-    const source = assetSource(presentation, clip.src);
-    let bytes, reason;
-    try { bytes = await clipResolver(source, { presentation, path: item.path }); } catch (error) {
-      if (error?.name === 'AbortError') throw error;
-      reason = error instanceof Error ? error.message : String(error);
-    }
-    const movie = bytes && readMp4(bytes), type = movie ? 'video/mp4' : clip.mediaType ?? { webm: 'video/webm', ogv: 'video/ogg', mov: 'video/quicktime' }[/\.([a-z0-9]+)(?:[?#]|$)/i.exec(source)?.[1]?.toLowerCase()];
-    if (!bytes || !CLIPS[type]) {
-      if (bytes || reason) diagnose({ code: 'clip-not-embedded', path: item.path, message: `${reason ?? 'The clip is not an MP4, WebM, Ogg or QuickTime file.'} Its picture stands for it.` });
-      return undefined;
-    }
+    const file = await clipFile(item, { presentation, clipResolver, diagnose });
+    if (!file) return undefined;
+    const { clip, movie } = file;
     const dropped = [clip.trim && 'its trim', clip.speed !== 1 && 'its speed', clip.captions !== undefined && 'its captions'].filter(Boolean);
     if (dropped.length) diagnose({ code: 'odp-clip-adapted', path: item.path, message: `The clip plays whole, at normal speed and without captions: OpenDocument has no place for ${dropped.join(', ')}.` });
-    const entry = { ...pictures.clip(bytes, type, source), ...movie, id: `clip${clipCount += 1}`, auto: clip.play === 'auto', loop: clip.loop, muted: clip.muted, alt: clip.alt ?? clip.title };
+    const entry = { ...pictures.clip(file.bytes, file.type, file.source), ...movie, id: `clip${clipCount += 1}`, auto: clip.play === 'auto', loop: clip.loop, muted: clip.muted, alt: clip.alt ?? clip.title };
     list.push(entry);
     return entry;
   };
@@ -100,7 +76,7 @@ export async function toOdp(input, options = {}) {
       },
     };
     const clips = [], drawn = new SlideDrawing({
-      tree, styles, fonts, link, picture, diagnose, items: new Map(geometry.items.map((item) => [item.path, item])),
+      tree, styles, fonts, named, link, picture, diagnose, items: new Map(geometry.items.map((item) => [item.path, item])),
       sourceText: (path) => textAt(presentation, path),
       clip: clipOf(clips),
       chart: chartMode === 'shapes' ? () => undefined : async (slide, node, item) => {
@@ -113,7 +89,7 @@ export async function toOdp(input, options = {}) {
     // The slide's plain background is the page's own; anything else is drawn at the back.
     const back = tree.root.children.find((node) => node.name === 'rect' && node.attributes['data-opf-path'] === `slides.${index}.design.background`), fill = back && color(back.style.fill);
     if (fill) tree.root.children.splice(tree.root.children.indexOf(back), 1);
-    const slide = presentation.slides[index], body = await drawn.children(tree.root);
+    const slide = presentation.slides[index], body = (await drawn.children(tree.root)).join('');
     const { on, after, hold } = slideAdvance(presentation, index, drawing), first = clips[0];
     // A slide that waits for a clip which is not in the file, or never ends, waits for a click.
     const seconds = on === 'click' || after === undefined ? undefined : typeof after === 'number' ? after + hold : first?.seconds && !first.loop ? first.seconds + hold : undefined;

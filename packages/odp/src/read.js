@@ -15,6 +15,7 @@
 // The full notice is in DEPENDENCY-NOTES.md.
 import { parseXml } from '@rgrove/parse-xml';
 import { OPFOdpError } from './errors.js';
+import { pathBox } from './geometry.js';
 import { readInputZip } from './input-safety.js';
 import { readPlayback } from './playback.js';
 
@@ -485,32 +486,6 @@ function frameLook(index, styleName) {
   return { fill, stroke, anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined };
 }
 
-const PATH_ARGS = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, Z: 0 };
-/**
- * The box an SVG path's points (ends and control points) span, in its own units, or undefined for a path this reader
- * does not measure (an arc, a malformed one). The path itself is kept as written; OPF takes it with this box as viewBox.
- */
-export function pathBox(d) {
-  const tokens = String(d ?? '').match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g);
-  if (!tokens?.length || !/^[Mm]$/.test(tokens[0])) return undefined;
-  let x = 0, y = 0, startX = 0, startY = 0, command = '', i = 0, minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const add = (px, py) => { minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py); };
-  while (i < tokens.length) {
-    if (/^[A-Za-z]$/.test(tokens[i])) command = tokens[i++];
-    const upper = command.toUpperCase(), relative = command !== upper, count = PATH_ARGS[upper];
-    if (count === undefined) return undefined;
-    if (upper === 'Z') { x = startX; y = startY; command = ''; continue; }
-    const args = tokens.slice(i, i + count).map(Number);
-    if (args.length < count || args.some((value) => !Number.isFinite(value))) return undefined;
-    i += count;
-    if (upper === 'H') { x = relative ? x + args[0] : args[0]; add(x, y); continue; }
-    if (upper === 'V') { y = relative ? y + args[0] : args[0]; add(x, y); continue; }
-    for (let k = 0; k < count; k += 2) add(relative ? x + args[k] : args[k], relative ? y + args[k + 1] : args[k + 1]);
-    x = relative ? x + args[count - 2] : args[count - 2]; y = relative ? y + args[count - 1] : args[count - 1];
-    if (upper === 'M') { startX = x; startY = y; command = relative ? 'l' : 'L'; }
-  }
-  return Number.isFinite(minX) ? { x: minX, y: minY, width: maxX - minX, height: maxY - minY } : undefined;
-}
 // LibreOffice writes a connector's route (svg:d) in hundredths of a millimetre on the page.
 const HMM_POINTS = 72 / 2540;
 

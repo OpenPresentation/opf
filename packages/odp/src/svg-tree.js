@@ -67,3 +67,10 @@ export const textOf = (node) => (node.name === '#text' ? node.text : node.childr
 export function* descendants(node) {
   for (const child of node.children) { yield child; yield* descendants(child); }
 }
+
+/** `#abc` or `#aabbcc` as six lower-case digits, or undefined. */
+export function color(value) {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value ?? '')?.[1];
+  if (!hex) return undefined;
+  return `#${hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex}`.toLowerCase();
+}

@@ -1,9 +1,8 @@
-// The number format behind labels the drawing already wrote: OpenDocument needs the format, not the words, so that a label
+// The number format behind labels the drawing already wrote: a chart object needs the format, not the words, so that a label
 // follows its value when somebody edits the chart. A format is used only when it writes every label exactly as drawn.
-import { attributes, escapeXml } from './odf.js';
 
 const DIGITS = /[0-9][0-9.,\u00a0\u202f'\u2019]*[0-9]|[0-9]/;
-/** The languages whose separators LibreOffice writes this way: [decimal, group] to a locale. */
+/** The languages whose separators a presentation program writes this way: [decimal, group] to a locale. */
 const LOCALES = { '.,': ['en', 'US'], ',.': ['de', 'DE'], ',\u00a0': ['nb', 'NO'], ',\u202f': ['fr', 'FR'], ".'": ['de', 'CH'], '.\u2019': ['de', 'CH'] };
 const FACTORS = [1, 100, 1e-3, 1e-6, 1e-9];
 
@@ -41,15 +40,3 @@ export function formatOf(samples) {
   }
   return undefined;
 }
-
-/** The format as an OpenDocument data style called `name`. */
-export function numberStyle(name, { prefix, suffix, factor, decimals, general, grouped, locale }) {
-  const percent = factor === 100 && suffix.startsWith('%'), kind = percent ? 'number:percentage-style' : 'number:number-style', text = (value) => (value ? `<number:text>${escapeXml(value)}</number:text>` : '');
-  const number = `<number:number${attributes({
-    'number:decimal-places': general ? undefined : String(decimals), 'number:min-decimal-places': general ? undefined : String(decimals), 'number:min-integer-digits': '1',
-    'number:grouping': grouped ? 'true' : undefined, 'number:display-factor': factor < 1 ? String(Math.round(1 / factor)) : undefined,
-  })}/>`;
-  return `<${kind}${attributes({ 'style:name': name, 'number:language': locale[0], 'number:country': locale[1] })}>${text(prefix)}${number}${text(suffix)}</${kind}>`;
-}
-/** Whether OpenDocument has a style for it: a factor other than a percentage's only divides. */
-export const writable = (format) => format !== undefined && (format.factor !== 100 || format.suffix.startsWith('%'));

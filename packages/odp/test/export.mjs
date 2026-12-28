@@ -120,6 +120,14 @@ const fonts = await loadFonts({ pack: 'office', presentation: text, catalogs });
 await assert.rejects(toOdp({ slides: 'none' }, { fonts, catalogs }), (error) => error instanceof OPFOdpError && error.code === 'invalid-opf');
 await assert.rejects(toOdp(text, { fonts, catalogs, chartMode: 'other' }), (error) => error.code === 'invalid-options');
 
+// Text drawn in a stand-in keeps the name of the font the deck asks for, in slides and in charts.
+{
+  const { files, codes } = await save({ name: 'Fonts', design: { fontScheme: { heading: 'Aptos', body: 'Aptos' } }, slides: [{ title: 'Named', blocks: [{ list: ['One', 'Two'] }, { chart: { type: 'column', data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 4], ['Q2', 6]] } } }] }] });
+  const all = Object.keys(files).filter((name) => name.endsWith('.xml')).map((name) => strFromU8(files[name])).join('');
+  assert.match(all, /fo:font-family="[^"]*Aptos/, codes.join());
+  assert.doesNotMatch(all, /Intos/, 'the stand-in is not named');
+}
+
 /** An MP4 header that names one video track of six seconds; toOdp reads no more of it. */
 function minimalMp4() {
   const box = (type, ...parts) => {

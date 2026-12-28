@@ -23,12 +23,7 @@ export const percent = (value) => `${trim(value * 100)}%`;
 export const attributes = (values) => Object.entries(values).filter(([, value]) => value !== undefined).map(([key, value]) => ` ${key}="${escapeXml(value)}"`).join('');
 export const element = (name, values = {}, children = '') => (children ? `<${name}${attributes(values)}>${children}</${name}>` : `<${name}${attributes(values)}/>`);
 
-/** `#abc` or `#aabbcc` as OpenDocument takes a color, or undefined. */
-export function color(value) {
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value ?? '')?.[1];
-  if (!hex) return undefined;
-  return `#${hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex}`.toLowerCase();
-}
+export { color } from './svg-tree.js';
 
 /** The styles of one document part: each distinct look is written once and named in the order it was first used. */
 export class Styles {
@@ -37,6 +32,7 @@ export class Styles {
   xml = '';
   shared = '';
   fonts = new Map();
+  constructor(named = (family) => family) { this.named = named; }
 
   /** The name of the automatic style with this content. */
   style(prefix, family, properties, values = {}) {
@@ -58,7 +54,8 @@ export class Styles {
   }
 
   /** The font face declaration of a family; its name is the family's. */
-  font(family) {
+  font(drawn) {
+    const family = drawn && this.named(drawn);
     if (family) this.fonts.set(family, `<style:font-face${attributes({ 'style:name': family, 'svg:font-family': /[^A-Za-z0-9-]/.test(family) ? `'${family.replaceAll("'", '')}'` : family })}/>`);
     return family;
   }
