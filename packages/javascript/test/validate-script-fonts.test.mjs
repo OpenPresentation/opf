@@ -109,7 +109,7 @@ describe('validate measures script text with the fonts handle\'s script faces (o
 });
 
 describe("paginate measures script text with the fonts handle's script faces (opf#485)", () => {
-	const longArabic = { name: 'Long Arabic deck', language: 'ar-SA', slides: [{ title: arabicTitle, items: Array.from({ length: 30 }, () => arabicBody) }] };
+	const longArabic = { name: 'Long Arabic deck', language: 'ar-SA', slides: [{ title: arabicTitle, list: Array.from({ length: 30 }, () => arabicBody) }] };
 
 	test('an ar-SA deck and an ar-SA run in an en-US deck paginate with the Arabic script face', () => {
 		for (const document of [arabicDeck, runInEnglish]) assert.equal(paginate(document, { catalogs, fonts: registry().fonts }).presentation.slides.length, 1);

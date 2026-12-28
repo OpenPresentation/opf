@@ -20,7 +20,7 @@ const builders = {
   renameKey: (text) => renameKey(text, missing, 'text'),
   removeAt: (text) => removeAt(text, missing),
   addProperty: (text) => addProperty(text, ['slides', '5'], 'id', 'slide-6'),
-  addItem: (text) => addItem(text, ['slides', '5', 'items'], 'x'),
+  addItem: (text) => addItem(text, ['slides', '5', 'list'], 'x'),
   wrapInList: (text) => wrapInList(text, missing),
   moveIntoExtensions: (text) => moveIntoExtensions(text, missing),
 };
@@ -50,7 +50,7 @@ for (const [label, text] of Object.entries(texts)) {
 for (const finding of [
   { ruleId: 'opf/schema', path: '/slides/5/layout', validation: { keyword: 'enum', params: { allowedValues: ['center'] } } },
   { ruleId: 'opf/schema', path: '/slides/5', validation: { keyword: 'required', params: { missingProperty: 'id' } } },
-  { ruleId: 'opf/schema', path: '/slides/5/items', validation: { keyword: 'type', params: { type: 'array' } } },
+  { ruleId: 'opf/schema', path: '/slides/5/list', validation: { keyword: 'type', params: { type: 'array' } } },
   { ruleId: 'opf/duplicate-key', path: '/slides/5/title' },
 ]) {
   for (const [label, text] of Object.entries(texts)) assert.deepEqual(fixesForFinding(finding, text, { ...context, starter: () => 'x', replacementValues: () => ['center'] }), [], `${finding.validation?.keyword ?? finding.ruleId} gives no fix for ${label}`);

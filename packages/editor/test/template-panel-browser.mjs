@@ -29,7 +29,7 @@ const source = {
   template: true,
   name: 'Quarterly review for {{client}}',
   design: { theme: 'studio', fontScheme: 'roboto' },
-  speaker: { id: 'ada', name: 'Ada Lovelace', title: 'CTO' },
+  speaker: { id: 'ada', name: 'Ada Lovelace', role: 'CTO' },
   variables: {
     client: { type: 'text', label: 'Client name', example: 'Acme Corp' },
     revenue: { type: 'number', format: '$#,##0', example: 1250000 },

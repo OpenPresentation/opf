@@ -5,7 +5,7 @@
    "slides": [
     {
      "title": "One",
-     "items": [
+     "list": [
       "a",
       "b"
      ]
@@ -25,7 +25,7 @@
    "slides": [
     {
      "title": "One",
-     "items": [
+     "list": [
       "a",
       "b"
      ]
@@ -46,7 +46,7 @@
    "slides": [
     {
      "title": "One",
-     "items": [
+     "list": [
       "a",
       "b"
      ]
@@ -384,7 +384,7 @@
     },
     {
      "title": "Agenda",
-     "items": "One string, not an array"
+     "list": "One string, not an array"
     },
     {
      "title": "Extra",
@@ -403,7 +403,7 @@
     },
     {
      "title": "Agenda",
-     "items": "One string, not an array"
+     "list": "One string, not an array"
     },
     {
      "title": "Extra",
@@ -466,26 +466,26 @@
     "slide": 0
    },
    {
-    "path": "/slides/1/items",
+    "path": "/slides/1/list",
     "message": "must be array",
     "severity": "error",
     "line": 5,
-    "column": 12,
+    "column": 11,
     "kind": "schema",
     "ruleId": "opf/schema",
     "help": "Inspect this schema constraint and preserve unrelated content. Errors inside oneOf/anyOf branches may describe alternatives; retain the intended form.",
     "category": "format",
     "location": {
-     "offset": 64,
+     "offset": 63,
      "length": 24,
      "line": 5,
-     "column": 12
+     "column": 11
     },
     "validation": {
-     "path": "/slides/1/items",
+     "path": "/slides/1/list",
      "message": "must be array",
      "keyword": "type",
-     "schemaPath": "#/properties/items/type",
+     "schemaPath": "#/properties/list/type",
      "params": {
       "type": "array"
      }
@@ -499,7 +499,7 @@
       "patch": [
        {
         "op": "replace",
-        "path": "/slides/1/items",
+        "path": "/slides/1/list",
         "value": [
          "One string, not an array"
         ]
@@ -511,9 +511,9 @@
      "opf",
      "schema",
      "presentation",
-     "/$defs/Slide/properties/items/type"
+     "/$defs/Slide/properties/list/type"
     ],
-    "definition": "https://openpresentation.org/schema/opf/v1#/$defs/Slide/properties/items/type",
+    "definition": "https://openpresentation.org/schema/opf/v1#/$defs/Slide/properties/list/type",
     "slide": 1
    },
    {
@@ -527,7 +527,7 @@
     "help": "Review \"bogus\" against this object's schema. Preserve custom metadata in document.extensions where appropriate; do not delete authored content to clear this error. This validator is OPF {{version}}; a later OPF release may define \"bogus\".",
     "category": "format",
     "location": {
-     "offset": 117,
+     "offset": 116,
      "length": 4,
      "line": 7,
      "column": 12
@@ -580,7 +580,7 @@
    "slides": [
     {
      "title": "Agenda",
-     "items": [
+     "list": [
       "one"
      ]
     }
@@ -1044,7 +1044,7 @@
     },
     {
      "title": "b",
-     "items": [
+     "list": [
       "c",
       "d"
      ]
@@ -1175,7 +1175,7 @@
    "slides": [
     {
      "title": "A",
-     "items": [
+     "list": [
       "one",
       "two"
      ]
@@ -1227,7 +1227,7 @@
        {
         "from": 36,
         "to": 36,
-        "insert": "\n```opf-slide\nnumbering: arabic\n```\n"
+        "insert": "\n```opf-slide\nnumbering: numbers\n```\n"
        }
       ]
      }

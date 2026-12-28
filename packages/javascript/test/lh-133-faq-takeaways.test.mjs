@@ -10,8 +10,8 @@ import {layouts} from './support/template-samples.mjs';
 const {agenda, faq, list: listLayout} = layouts;
 const style = {fontFamily: 'sans-serif', fontWeight: 400};
 const sorted0 = items => [...items].sort((a, b) => a.box.y - b.box.y);
-const lists = composed => composed.items.filter(item => item.field === 'items');
-const qa = (text, description) => ({region: 'body', items: [{text, description}]});
+const lists = composed => composed.items.filter(item => item.field === 'list');
+const qa = (text, description) => ({region: 'body', list: [{text, description}]});
 const PILOT = [
   qa('How long does the pilot last?', 'Twelve weeks, starting the first Monday of March.'),
   qa('What does it cost?', 'The pilot is free. Pricing starts only after you decide to continue.'),
@@ -82,7 +82,7 @@ for (const direction of ['ltr', 'rtl']) {
   const rtl = direction === 'rtl', language = rtl ? ARABIC : {PILOT, RETURNS, TERMS, TAKEAWAYS, AGENDA};
   test(`LH-134 (${direction}): fitList draws numerals in a column at the start of each row`, () => {
     const box = {x: 100, y: 0, width: 1000, height: 600}, size = 30;
-    const display = fitList(language.TAKEAWAYS, box, size, 16, {style, rows: true, numbering: 'arabic', numerals: 'display', direction});
+    const display = fitList(language.TAKEAWAYS, box, size, 16, {style, rows: true, numbering: 'numbers', numerals: 'display', direction});
     for (const [index, entry] of display.listEntries.entries()) {
       const {badge} = entry;
       assert.equal(badge.label, String(index + 1));
@@ -97,9 +97,9 @@ for (const direction of ['ltr', 'rtl']) {
       assert.ok(Math.abs((numeralBaseline - .7 * badge.fontSize) - (labelBaseline - .7 * size)) < 1e-6);
     }
     assert.equal(display.rules.length, language.TAKEAWAYS.length - 1);
-    const single = fitList(['One', 'Two'], box, size, 16, {style, rows: true, numbering: 'arabic', numerals: 'display', direction});
+    const single = fitList(['One', 'Two'], box, size, 16, {style, rows: true, numbering: 'numbers', numerals: 'display', direction});
     assert.equal(single.listEntries[0].badge.fontSize, size * STEP_BADGE, 'a takeaway of one paragraph: a badge-sized numeral');
-    const row = fitList(language.AGENDA, box, size, 16, {style, rows: true, numbering: 'arabic', numerals: 'row', direction});
+    const row = fitList(language.AGENDA, box, size, 16, {style, rows: true, numbering: 'numbers', numerals: 'row', direction});
     assert.deepEqual(row.listEntries.map(entry => entry.badge.label), ['01', '02', '03']);
     for (const entry of row.listEntries) {
       assert.ok(Math.abs(entry.badge.cy + .35 * entry.badge.fontSize - (entry.textBox.y + entry.text.richLines[0].baseline)) < 1e-6, 'on the label baseline');
@@ -131,7 +131,7 @@ for (const direction of ['ltr', 'rtl']) {
       assert.ok(rule.y > Math.max(above.textBox.y + above.textBox.height, above.descriptionBox.y + above.descriptionBox.height) && rule.y < sorted[index].box.y);
     }
     // The size guard: no block reads smaller than the grid the region drew before (its answers were the list size).
-    const grid = composeSlide({title: 'Frequently asked questions', blocks: language.PILOT.map(block => ({...block, items: [{...block.items[0], text: block.items[0].text.replace(/[?؟]$/u, '')}]}))}, {layout: faq, direction});
+    const grid = composeSlide({title: 'Frequently asked questions', blocks: language.PILOT.map(block => ({...block, list: [{...block.list[0], text: block.list[0].text.replace(/[?؟]$/u, '')}]}))}, {layout: faq, direction});
     assert.ok(lists(grid).every(item => item.text.rules === undefined), 'without question marks: the grid the region drew before');
     assert.ok(Math.min(...items.map(item => item.text.fontSize)) >= Math.min(...lists(grid).map(item => item.text.fontSize)) - 1e-6);
   });
@@ -150,17 +150,17 @@ for (const direction of ['ltr', 'rtl']) {
   });
 
   test(`LH-133 (${direction}): a lone list of terms is a glossary, its terms in the accent`, () => {
-    const [glossary] = lists(composeSlide({title: 'Terms used in this review', blocks: [{region: 'body', items: language.TERMS}]}, {layout: faq, direction}));
+    const [glossary] = lists(composeSlide({title: 'Terms used in this review', blocks: [{region: 'body', list: language.TERMS}]}, {layout: faq, direction}));
     assert.ok(glossary.text.listEntries.every(entry => entry.accent === true));
     assert.equal(glossary.text.rules.length, language.TERMS.length - 1);
     // Features named in two words are labels, not a glossary: rows (LH-08) in the text color.
     const features = [{text: 'Offline mode', description: 'Work without a connection.'}, {text: 'Shared workspaces', description: 'One place for a team.'}, {text: 'Faster search', description: 'Results in 200 ms.'}];
-    const [named] = lists(composeSlide({title: 'What is new', blocks: [{region: 'body', items: features}]}, {layout: listLayout, direction}));
+    const [named] = lists(composeSlide({title: 'What is new', blocks: [{region: 'body', list: features}]}, {layout: listLayout, direction}));
     assert.ok(named.text.listEntries.every(entry => entry.accent === undefined));
   });
 
   test(`LH-134 (${direction}): a lone numbered list of ${NUMERAL_TAKEAWAYS} or fewer takeaways draws display numerals beside ruled rows`, () => {
-    const composed = composeSlide({title: 'Three things to remember', blocks: [{region: 'body', numbering: 'arabic', items: language.TAKEAWAYS}]}, {layout: listLayout, direction});
+    const composed = composeSlide({title: 'Three things to remember', blocks: [{region: 'body', numbering: 'numbers', list: language.TAKEAWAYS}]}, {layout: listLayout, direction});
     const [item] = lists(composed), [steps] = composed.steps;
     assert.equal(steps.form, 'column');
     assert.equal(steps.connector, undefined, 'numerals have no connector');
@@ -170,12 +170,12 @@ for (const direction of ['ltr', 'rtl']) {
     assert.equal(item.text.rules.length, language.TAKEAWAYS.length - 1);
     // More than NUMERAL_TAKEAWAYS entries, or a list without numbering, keeps its markers.
     const six = Array.from({length: NUMERAL_TAKEAWAYS + 1}, (_, index) => `Point ${index + 1}`);
-    assert.equal(composeSlide({title: 'Six', blocks: [{region: 'body', numbering: 'arabic', items: six}]}, {layout: listLayout, direction}).steps, undefined);
-    assert.equal(composeSlide({title: 'Bullets', blocks: [{region: 'body', items: language.TAKEAWAYS}]}, {layout: listLayout, direction}).steps, undefined);
+    assert.equal(composeSlide({title: 'Six', blocks: [{region: 'body', numbering: 'numbers', list: six}]}, {layout: listLayout, direction}).steps, undefined);
+    assert.equal(composeSlide({title: 'Bullets', blocks: [{region: 'body', list: language.TAKEAWAYS}]}, {layout: listLayout, direction}).steps, undefined);
   });
 
   test(`LH-134 (${direction}): an agenda with descriptions draws numbered ruled rows; one entry without keeps every badge`, () => {
-    const composed = composeSlide({title: 'Today’s agenda', blocks: [{items: language.AGENDA}]}, {layout: agenda, direction});
+    const composed = composeSlide({title: 'Today’s agenda', blocks: [{list: language.AGENDA}]}, {layout: agenda, direction});
     const [steps] = composed.steps, [item] = lists(composed);
     assert.deepEqual(steps.badges.map(badge => badge.label), ['01', '02', '03']);
     assert.ok(steps.badges.every(badge => badge.numeral && badge.fontSize === item.text.fontSize), 'numerals at the list size');
@@ -184,13 +184,13 @@ for (const direction of ['ltr', 'rtl']) {
     // The rows fill the body (LH-48 for ruled rows): evenly apart, more than LIST_ROWS_GAP and at most LIST_ROWS_SPREAD em, never smaller.
     const entries = item.text.listEntries, gaps = entries.slice(1).map((entry, index) => entry.textBox.y - (entries[index].textBox.y + Math.max(entries[index].text.height, entries[index].descriptionBox.y + entries[index].descriptionBox.height - entries[index].textBox.y)));
     assert.ok(gaps.every(gap => Math.abs(gap - gaps[0]) < 1e-6) && gaps[0] > LIST_ROWS_GAP * item.text.fontSize && gaps[0] <= LIST_ROWS_SPREAD * item.text.fontSize + 1e-6, `gaps ${gaps}`);
-    assert.ok(item.text.fontSize >= lists(composeSlide({title: 'Today’s agenda', blocks: [{items: language.AGENDA}]}, {layout: agenda, direction, fill: false}))[0].text.fontSize);
+    assert.ok(item.text.fontSize >= lists(composeSlide({title: 'Today’s agenda', blocks: [{list: language.AGENDA}]}, {layout: agenda, direction, fill: false}))[0].text.fontSize);
     // Two lists of one agenda, one entry without a description: badges for both, so the agenda is drawn one way.
-    const mixed = composeSlide({title: 'Today’s agenda', blocks: [{items: language.AGENDA}, {items: rtl ? ['الخطوات التالية', 'الختام'] : ['Next steps', 'Close']}]}, {layout: agenda, direction});
+    const mixed = composeSlide({title: 'Today’s agenda', blocks: [{list: language.AGENDA}, {list: rtl ? ['الخطوات التالية', 'الختام'] : ['Next steps', 'Close']}]}, {layout: agenda, direction});
     assert.ok(lists(mixed).every(item => item.text.listEntries.every(entry => !entry.badge?.numeral)), 'no numbered rows');
     assert.ok((mixed.steps ?? []).flatMap(entry => entry.badges).every(badge => !badge.numeral));
     // A numbered agenda names its numbers, so the export keeps them.
-    const numbered = composeSlide({title: 'Today’s agenda', blocks: [{numbering: 'arabic', items: language.AGENDA}]}, {layout: agenda, direction});
+    const numbered = composeSlide({title: 'Today’s agenda', blocks: [{numbering: 'numbers', list: language.AGENDA}]}, {layout: agenda, direction});
     assert.deepEqual(numbered.steps[0].badges.map(badge => badge.list?.number.value), [1, 2, 3]);
   });
 }

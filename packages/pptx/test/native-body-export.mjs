@@ -17,7 +17,7 @@ const shapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape])
 // RR-105 (opf#1293): theme font references read as their theme's families.
 const bodyShapes = entries => shapes(withThemeFamilies(entries, part)).filter(shape => shape.includes('name="OPF native body '));
 const plain = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(plain).join('') : value?.text !== undefined ? plain(value.text) : '';
-const texts = deck => deck.slides.flatMap(slide => [slide.text, ...(slide.blocks ?? []).map(block => block.text ?? (block.items ?? []).map(plain).join('\n'))]).map(plain).join('\n');
+const texts = deck => deck.slides.flatMap(slide => [slide.text, ...(slide.blocks ?? []).map(block => block.text ?? (block.list ?? []).map(plain).join('\n'))]).map(plain).join('\n');
 const deck = slide => ({name: 'Native body control', design: {fontScheme: 'roboto'}, slides: [slide]});
 async function exported(source, extra = {}) {
   const before = JSON.stringify(source), diagnostics = [];
@@ -115,21 +115,21 @@ assert.deepEqual([offY, extCy], [Math.round(regionBox.y * 9525), Math.round(regi
 assert.ok(Math.abs(offX + extCx - Math.round((regionBox.x + regionBox.width) * 9525)) <= 1, 'Right-aligned body keeps its right edge');
 assert.ok(extCx > regionBox.width * 9525 && extCx < (regionBox.width + 75) * 9525, 'Right-aligned body grows to the left by the wrap slack only');
 
-const bulletDeck = deck({title: 'Bullets', layout: 'list', blocks: [{type: 'list', items: ['One bullet that remains a paragraph even when it wraps. '.repeat(5), [{text: 'Bold item', bold: true}]]}]});
+const bulletDeck = deck({title: 'Bullets', layout: 'list', blocks: [{type: 'list', list: ['One bullet that remains a paragraph even when it wraps. '.repeat(5), [{text: 'Bold item', bold: true}]]}]});
 const bullets = await exported(bulletDeck, {bodyText: 'native'});
 assert.deepEqual(bullets.diagnostics, []);
 assert.equal(bodyShapes(bullets.entries).length, 1);
 assert.equal((bodyShapes(bullets.entries)[0].match(/<a:p>/g) ?? []).length, 2, 'One paragraph per source entry, no per-line fake bodies');
-assert.equal((await imported(bullets.bytes)).value.slides[0].blocks[0].items.length, 2);
+assert.equal((await imported(bullets.bytes)).value.slides[0].blocks[0].list.length, 2);
 const appendedBullet = editBody(bullets.bytes, shape => {
   return shape.replace('</p:txBody>', '<a:p><a:r><a:t>ADDED_ITEM</a:t></a:r><a:endParaRPr/></a:p></p:txBody>');
 });
-assert.equal((await imported(appendedBullet)).value.slides[0].blocks[0].items.length, 3);
+assert.equal((await imported(appendedBullet)).value.slides[0].blocks[0].list.length, 3);
 assert.ok(texts((await imported(appendedBullet)).value).includes('ADDED_ITEM'));
 const mixedBullet = editBody(bullets.bytes, shape => shape.replace('</p:txBody>', '<a:p><a:pPr><a:buNone/></a:pPr><a:r><a:t>PLAIN_AFTER_LIST</a:t></a:r><a:endParaRPr/></a:p></p:txBody>'));
 const mixedImport = await imported(mixedBullet);
 assert.ok(texts(mixedImport.value).includes('PLAIN_AFTER_LIST'));
-assert.equal(mixedImport.value.slides[0].blocks[0].items.at(-1).bullet, 'none');
+assert.equal(mixedImport.value.slides[0].blocks[0].list.at(-1).bullet, 'none');
 
 for (const provenance of ['full', 'references-only', false]) {
   const source = deck({title: 'Anchor title', text: [{text: 'ORIGINAL_BODY', fontSize: 26}]});
@@ -163,10 +163,10 @@ for (const provenance of ['full', 'references-only', false]) {
 
 const fallbacks = [
   ['group', {title: 'Group', blocks: [{blocks: [{text: 'Grouped'}]}]}, 'complex-composition'],
-  ['K04 description/nesting', {title: 'List', layout: 'list', items: [{text: 'Parent', description: 'Description'}, {text: 'Child', level: 1}]}, 'unsupported-list'],
-  ['K06 columns', {title: 'List', layout: 'list', items: Array.from({length: 14}, (_, index) => `Agenda item ${index + 1} with a few more words`)}, 'multi-column'],
+  ['K04 description/nesting', {title: 'List', layout: 'list', list: [{text: 'Parent', description: 'Description'}, {text: 'Child', level: 1}]}, 'unsupported-list'],
+  ['K06 columns', {title: 'List', layout: 'list', list: Array.from({length: 14}, (_, index) => `Agenda item ${index + 1} with a few more words`)}, 'multi-column'],
   // RR-88: one numbered sequence is native (test/native-title-and-bodies.mjs); an entry with its own start is not.
-  ['restarted numbering', {title: 'List', items: ['First', {text: 'Second', start: 7}], numbering: 'arabic'}, 'unsupported-list'],
+  ['restarted numbering', {title: 'List', list: ['First', {text: 'Second', start: 7}], numbering: 'numbers'}, 'unsupported-list'],
   ['tabs', {title: 'Tabs', text: 'First\tSecond'}, 'unsupported-text'],
   ['Arabic in LTR deck', {title: 'Arabic', text: 'مرحبا بالعالم'}, 'unsupported-text'],
   ['Hebrew phrase in LTR deck', {title: 'Hebrew', text: 'A phrase: שלום'}, 'unsupported-text'],

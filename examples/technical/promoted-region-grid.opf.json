@@ -13,7 +13,7 @@
         },
         {
           "region": "center+end",
-          "items": [
+          "list": [
             "Center and right span",
             "No overlap with left"
           ]

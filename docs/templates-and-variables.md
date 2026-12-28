@@ -171,13 +171,13 @@ A template for a German team needs German text in its blanks. A text, list, url 
 
 ## Built-in variables
 
-Built-ins are read-only variables that come from the deck's own metadata, so a cover can say `{{speaker.name}}, {{speaker.title}} · {{organization.name}}` without declaring anything. Their names are dotted. A user-defined id matches `^[a-z][a-z0-9-]*` and never contains a dot, so a built-in can never collide with a user variable. (The one built-in without a dot, `speakers`, is a reserved id: declaring a variable named `speakers` is a validation error.)
+Built-ins are read-only variables that come from the deck's own metadata, so a cover can say `{{speaker.name}}, {{speaker.role}} · {{organization.name}}` without declaring anything. Their names are dotted. A user-defined id matches `^[a-z][a-z0-9-]*` and never contains a dot, so a built-in can never collide with a user variable. (The one built-in without a dot, `speakers`, is a reserved id: declaring a variable named `speakers` is a validation error.)
 
 | Built-in | Kind | Source |
 | --- | --- | --- |
 | `deck.name`, `deck.description` | text | root `name`, `description` |
 | `deck.author` | text | root `author` (an array is joined with `, `) |
-| `speaker.name`, `.title`, `.email`, `.phone`, `.bio` | text | the first speaker |
+| `speaker.name`, `.role`, `.email`, `.phone`, `.bio` | text | the first speaker |
 | `speaker.photo` | image | the first speaker |
 | `speakers` | list | every speaker's name, in order |
 | `speaker.<id>.<field>` | as above | the speaker with that id |
@@ -195,11 +195,11 @@ They use the two forms above and work wherever the same kind of user variable wo
 
 ```json
 {
-  "speaker": { "id": "ada", "name": "Ada Lovelace", "title": "CTO", "photo": "asset:ada" },
+  "speaker": { "id": "ada", "name": "Ada Lovelace", "role": "CTO", "photo": "asset:ada" },
   "assets": { "ada": { "src": "./photos/ada.jpg", "mediaType": "image/jpeg" } },
   "organization": { "id": "acme", "name": "Acme Corp", "tagline": "Build the future", "logo": { "full": "./assets/acme-logo.svg", "icon": "./assets/acme-mark.svg" } },
   "design": { "footer": { "start": { "image": "var:organization.logo.icon", "text": "{{organization.tagline}}" } } },
-  "slides": [{ "id": "cover", "title": "Quarterly review", "subtitle": "{{speaker.name}}, {{speaker.title}} · {{organization.name}}", "image": "var:speaker.photo" }]
+  "slides": [{ "id": "cover", "title": "Quarterly review", "subtitle": "{{speaker.name}}, {{speaker.role}} · {{organization.name}}", "image": "var:speaker.photo" }]
 }
 ```
 
@@ -244,7 +244,7 @@ Logos live on the organization (RR-71, OPF 0.18). `Organization.logo` is one pat
 - **Covers and `design.logo`.** Cover and section slides draw the primary organization's full logo, and picture bullets its icon, with no reference at all. `design.logo` (deck or slide) is only an override: a reference such as `"var:organization.beta.logo"` or `"var:organization.logo.wordmark"` (a named shape wins everywhere the override applies), or `"none"` for no logo. See [design resolution](design-resolution.md#brand-assets-and-layout-hints).
 - `listBuiltinVariables` lists every logo and shape with kind `image` and scope `slide` (no `value`; `available` when the organization has a logo).
 
-Header and footer zones carry generated values only as variables in `text`, in the order the author writes them, with `\n` between lines: `"{{organization.name}}"`, `"{{speaker.name}}, {{speaker.title}}"`, `"{{slide.section}}"`, `"{{slide.number}} / {{deck.slideCount}}"`. See [dynamic composition](dynamic-composition.md).
+Header and footer zones carry generated values only as variables in `text`, in the order the author writes them, with `\n` between lines: `"{{organization.name}}"`, `"{{speaker.name}}, {{speaker.role}}"`, `"{{slide.section}}"`, `"{{slide.number}} / {{deck.slideCount}}"`. See [dynamic composition](dynamic-composition.md).
 
 ## Templates
 

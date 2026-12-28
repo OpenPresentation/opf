@@ -21,7 +21,7 @@ test('a scatter chart of two number columns plots the first as X', () => {
 
 test('six steps on a narrow slide wrap to rows, keep their numbers and break no word', () => {
   const steps = [['Survey', 'Check power and floor space.'], ['Order', 'Lead time is six weeks.'], ['Fit', 'One closed day per shop.'], ['Train', 'Two days on site with a baker from a pilot shop.'], ['Start', 'First second bake, with support.'], ['Review', 'Compare waste after ten weeks.']];
-  const slide = { layout: 'process', title: 'From survey to second bake', blocks: steps.map(([text, description]) => ({ items: [{ text, description }] })) };
+  const slide = { layout: 'process', title: 'From survey to second bake', blocks: steps.map(([text, description]) => ({ list: [{ text, description }] })) };
   for (const [width, height] of [[720, 720], [720, 900], [960, 720]]) {
     const composed = compose(slide, { width, height }), rows = composed.steps ?? [];
     assert.ok(rows.length >= 2, `${width}x${height}: rows of steps`);
@@ -40,7 +40,7 @@ test('a dense table takes the room of the note under it before it spills over th
 });
 
 test('a cycle of seven long entries in a narrow region is a loop of equal boxes, not a list', () => {
-  const composed = compose({ layout: 'cycle', title: 'How a loaf gets to five o’clock', items: ['Order flour and salt from the mill', 'Mix', 'First bake', 'Count', 'Forecast the afternoon', 'Second bake', 'Weigh'] }, { width: 1280, height: 720, textMeasurement: { measure: (text, size) => [...text].length * size * 0.38 } });
+  const composed = compose({ layout: 'cycle', title: 'How a loaf gets to five o’clock', list: ['Order flour and salt from the mill', 'Mix', 'First bake', 'Count', 'Forecast the afternoon', 'Second bake', 'Weigh'] }, { width: 1280, height: 720, textMeasurement: { measure: (text, size) => [...text].length * size * 0.38 } });
   const nodes = composed.arrangements?.[0]?.nodes ?? [];
   assert.equal(nodes.length, 7);
   assert.equal(new Set(nodes.map(node => `${Math.round(node.box.width)}x${Math.round(node.box.height)}`)).size, 1, 'one box size');
@@ -67,7 +67,7 @@ test('a soft tint is the plain mix with white, not a brighter color', () => {
 });
 
 test('a line that says something after its colon stays text over a list, and a plain heading of five words is its label', () => {
-  const eyebrows = heading => compose({ layout: 'two-column', title: 'Numbers', blocks: [{ text: heading }, { items: ['One early shift', 'Shelves full at eight'] }, { text: 'Every shop keeps its own count.' }] })
+  const eyebrows = heading => compose({ layout: 'two-column', title: 'Numbers', blocks: [{ text: heading }, { list: ['One early shift', 'Shelves full at eight'] }, { text: 'Every shop keeps its own count.' }] })
     .items.filter(item => item.eyebrow).map(item => item.path);
   assert.deepEqual(eyebrows('One bake a day'), ['slides.0.blocks.0.text']);
   assert.deepEqual(eyebrows('Item 1: Persian number'), []);
@@ -75,10 +75,10 @@ test('a line that says something after its colon stays text over a list, and a p
 
 test('an icon over a card heading never makes the card text smaller than it is with the icon beside it', async () => {
   const cards = [['By the bag', 'At the counter, roasted this week.'], ['By subscription', 'A bag at your door every second Friday.'], ['Wholesale', 'Cafes and offices, from five kilos.']];
-  const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', design: { theme: 'studio' }, slides: [{ layout: 'pillars', title: 'Three ways to buy', blocks: cards.map(([text, description]) => ({ items: [{ text, description, icon: 'lucide:repeat' }] })) }] };
+  const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', design: { theme: 'studio' }, slides: [{ layout: 'pillars', title: 'Three ways to buy', blocks: cards.map(([text, description]) => ({ list: [{ text, description, icon: 'lucide:repeat' }] })) }] };
   await ensureIcons(deck, { catalogs });
   const context = resolveSlideContext(deck, 0), composed = composeSlide(context.slide, context.options);
-  const entries = composed.items.filter(item => item.field === 'items').map(item => item.text.listEntries[0]).map(entry => ({ size: entry.description.fontSize, over: entry.icon?.cy < entry.textBox.y }));
+  const entries = composed.items.filter(item => item.field === 'list').map(item => item.text.listEntries[0]).map(entry => ({ size: entry.description.fontSize, over: entry.icon?.cy < entry.textBox.y }));
   // 37 px is the size with the icon beside the heading; the chip's own row once stopped the text a step short of it, at 32.
   assert.deepEqual(entries, Array(3).fill({ size: 37, over: true }));
 });

@@ -9,7 +9,7 @@ import { layouts } from './support/template-samples.mjs';
 const layout = (id) => layouts[id];
 const quote = { quote: { text: 'We did not leave over a feature. We left because nobody called.', attribution: 'Exit interview', role: 'Mid-market customer' } };
 const table = { table: { columns: ['Vendor', 'Score', 'Price'], rows: [['Apex', 86, '$120K'], ['Brightline', 79, '$98K'], ['Cobalt', 72, '$85K']] } };
-const list = (count) => ({ items: ['Low product usage in the first 90 days', 'Slow response on critical tickets', 'Price increase without notice', 'Missing integrations'].slice(0, count) });
+const list = (count) => ({ list: ['Low product usage in the first 90 days', 'Slow response on critical tickets', 'Price increase without notice', 'Missing integrations'].slice(0, count) });
 const chart = (title) => ({ chart: { type: 'column', data: { columns: [title, 'Value'], rows: [['A', 3], ['B', 5], ['C', 4]] }, alt: `${title} values.` } });
 const metric = { metric: { value: '92', label: 'Net promoter score' } };
 const pull = (result) => result.items.find((item) => item.quoteLayout?.rule);
@@ -19,7 +19,7 @@ const lines = (fit) => (fit.richLines ?? fit.lines).length;
 // Where a body item's drawn content ends: a table's last row, a text's last line, a chart's box.
 const contentBottom = (item) => {
   if (item.field === 'table') return Math.max(...layoutTable(item.value, item.box, { minFontSizePx: item.composition.minFontSizePx, ...(item.tableGrowth ? { growth: item.tableGrowth } : {}) }).rows.flatMap((row) => row.cells.map((cell) => cell.box.y + cell.box.height)));
-  if (item.text && (item.field === 'items' || item.field === 'text')) return item.box.y + item.text.lines.length * item.text.lineHeight;
+  if (item.text && (item.field === 'list' || item.field === 'text')) return item.box.y + item.text.lines.length * item.text.lineHeight;
   return item.box.y + item.box.height;
 };
 
@@ -128,7 +128,7 @@ test('LH-122: in the timeline layout a text before the timeline is the lead, a t
   assert.deepEqual(regions([text, timeline]), { lead: [0], body: [1] });
   assert.deepEqual(regions([timeline, text]), { body: [0], aside: [1] });
   assert.deepEqual(regions([text, timeline, { text: 'Each cutover runs clean for 30 days.' }]), { lead: [0], body: [1], aside: [2] });
-  assert.deepEqual(regions([{ items: ['One', 'Two', 'Three'] }, timeline]), { body: [1], aside: [0] }, 'the lead takes text only');
+  assert.deepEqual(regions([{ list: ['One', 'Two', 'Three'] }, timeline]), { body: [1], aside: [0] }, 'the lead takes text only');
   const result = composeSlide({ layout: 'timeline', title: 'Platform migration roadmap', blocks: [text, timeline] }, { layout: record });
   const [lead, drawn] = [result.items.find((item) => item.field === 'text'), result.items.find((item) => item.field === 'timeline')];
   assert.ok(lead.box.y + lead.box.height <= drawn.box.y + 0.5, 'the lead is drawn above the timeline');

@@ -3,7 +3,7 @@
   "id": "hero",
   "name": "Hero",
   "summary": "A lead message and its supporting points beside a full-height picture.",
-  "tags": [
+  "keywords": [
     "Mixed"
   ],
   "direction": "row",

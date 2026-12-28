@@ -66,12 +66,12 @@ const compose = (slide, layout = slide.layout) => composeSlide(slide, { layout: 
 test('a lone list in a pyramid region draws as a pyramid, every entry centered on its level at one size', () => {
   // SH-19: entries whose lines stay within SMART_ART_DOMAIN.lineWidth (a longer line leaves PowerPoint's design for OPF's own).
   const items = ['Vision', 'Strategy and goals', 'Programs we run', 'Teams and budgets'];
-  const result = compose({ layout: 'pyramid', title: 'Our strategy', items });
+  const result = compose({ layout: 'pyramid', title: 'Our strategy', list: items });
   assert.equal(result.arrangements?.length, 1);
-  const [arrangement] = result.arrangements, list = result.items.find(item => item.field === 'items');
+  const [arrangement] = result.arrangements, list = result.items.find(item => item.field === 'list');
   assert.equal(arrangement.kind, 'pyramid');
   assert.equal(arrangement.nodes.length, 4);
-  assert.deepEqual(arrangement.nodes.map(node => node.path), items.map((_, index) => `slides.0.items.${index}`));
+  assert.deepEqual(arrangement.nodes.map(node => node.path), items.map((_, index) => `slides.0.list.${index}`));
   // One size for every node, never below the list's role size.
   assert.ok(arrangement.fontSize >= LIST_NOMINAL_SIZE - 1e-6, `size ${arrangement.fontSize}`);
   assert.equal(list.listColumns.length, 4);
@@ -91,7 +91,7 @@ test('a lone list in a pyramid region draws as a pyramid, every entry centered o
 const adapted = (result) => result.diagnostics.filter(entry => entry.code === 'arrangement-adapted').map(entry => entry.message);
 
 test('a matrix of four entries draws its quadrants; another count draws a grid of cards and says so', () => {
-  const result = compose({ layout: 'matrix', title: 'Four markets', items: ['Enterprise', 'Mid-market', 'Consumer', 'Public sector'] });
+  const result = compose({ layout: 'matrix', title: 'Four markets', list: ['Enterprise', 'Mid-market', 'Consumer', 'Public sector'] });
   const [arrangement] = result.arrangements;
   assert.deepEqual([arrangement.kind, arrangement.design, arrangement.align, arrangement.paint], ['matrix', 'smartart', 'center', 'primary']);
   assert.equal(arrangement.nodes.length, 4);
@@ -100,7 +100,7 @@ test('a matrix of four entries draws its quadrants; another count draws a grid o
   near(arrangement.textMargin, .3 * arrangement.fontSize, 'margin');
   assert.deepEqual(adapted(result), []);
   for (const items of [['North', 'South'], ['North', 'South', 'East'], ['North', 'South', 'East', 'West', 'Central', 'Online']]) {
-    const other = compose({ layout: 'matrix', title: 'T', items });
+    const other = compose({ layout: 'matrix', title: 'T', list: items });
     const [cards] = other.arrangements;
     // MX1: the cards take the matrix's paint with their entries centered, as the four quadrants do.
     assert.deepEqual([cards.design, cards.paint, cards.align, cards.text, cards.nodes.length], ['cards', 'primary', 'center', 'node', items.length], items.join());
@@ -111,7 +111,7 @@ test('a matrix of four entries draws its quadrants; another count draws a grid o
 });
 
 test('OPF\'s own design where PowerPoint\'s does not hold the entries: a stepped pyramid with the entries beside it, quadrants that fill', () => {
-  const pyramid = compose({ layout: 'pyramid', title: 'Eight levels', items: ['Purpose', 'Vision', 'Strategy', 'Goals', 'Programs', 'Projects', 'Teams', 'Daily work'] });
+  const pyramid = compose({ layout: 'pyramid', title: 'Eight levels', list: ['Purpose', 'Vision', 'Strategy', 'Goals', 'Programs', 'Projects', 'Teams', 'Daily work'] });
   const [steps] = pyramid.arrangements;
   assert.deepEqual([steps.design, steps.align, steps.text, steps.nodes.length], ['opf', 'start', 'slide', 8]);
   assert.ok(steps.fontSize >= LIST_NOMINAL_SIZE - 1e-6, 'never below the floor');
@@ -121,7 +121,7 @@ test('OPF\'s own design where PowerPoint\'s does not hold the entries: a stepped
     if (index) assert.ok(node.box.width > steps.nodes[index - 1].box.width, 'each level wider than the one above');
   }
   const long = ['Why we exist and who we serve', 'The few goals that matter this year', 'How teams plan, decide and ship', 'Feedback loops measured in days'];
-  const matrix = compose({ layout: 'matrix', title: 'Four long', items: long });
+  const matrix = compose({ layout: 'matrix', title: 'Four long', list: long });
   const [quadrants] = matrix.arrangements;
   assert.equal(quadrants.design, 'opf');
   assert.equal(quadrants.background, undefined);
@@ -131,16 +131,16 @@ test('OPF\'s own design where PowerPoint\'s does not hold the entries: a stepped
 
 test('nothing an arrangement does not draw, and nothing its designs cannot hold at the floor, is silent: the list stays with a finding', () => {
   for (const items of [['A', { text: 'B', level: 1 }], [{ text: 'A', description: 'more' }, 'B']]) {
-    const result = compose({ layout: 'matrix', title: 'T', items });
+    const result = compose({ layout: 'matrix', title: 'T', list: items });
     assert.equal(result.arrangements, undefined, JSON.stringify(items));
     assert.match(adapted(result)[0], /is drawn as a list/);
   }
-  assert.match(adapted(compose({ layout: 'pyramid', title: 'T', items: ['A', 'B'], numbering: 'arabic' }))[0], /a numbered list/);
+  assert.match(adapted(compose({ layout: 'pyramid', title: 'T', list: ['A', 'B'], numbering: 'numbers' }))[0], /a numbered list/);
   const word = 'Supercalifragilisticexpialidocious';
-  const tooLong = compose({ layout: 'matrix', title: 'Too long', items: [word, word, word, word] });
+  const tooLong = compose({ layout: 'matrix', title: 'Too long', list: [word, word, word, word] });
   assert.equal(tooLong.arrangements, undefined);
   assert.match(adapted(tooLong)[0], /do not fit its quadrants at the list's size/);
-  assert.equal(composeSlide({ layout: 'list', title: 'T', items: ['A', 'B'] }, { layout: gallery.layouts.list }).arrangements, undefined, 'no arrangement region');
+  assert.equal(composeSlide({ layout: 'list', title: 'T', list: ['A', 'B'] }, { layout: gallery.layouts.list }).arrangements, undefined, 'no arrangement region');
 });
 
 test('the paint: nodes in the primary outlined in the background, text readable on the primary, the diamond a soft tint of the primary, 80% lighter', () => {

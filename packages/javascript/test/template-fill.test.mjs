@@ -49,12 +49,12 @@ test('a cover title grows only while it keeps its lines; a long title stays at a
 });
 
 test('a closing grows its title and its details; the body stops at a list\'s display size and the text covers at most LONE_TARGET', () => {
-  const slide = { title: 'Thank you', blocks: [{ items: ['Renata Alvarez, VP Customer Success', 'renata.alvarez@northwind.example', '+1 415 555 0142', 'northwind.example/q3-review'] }] };
+  const slide = { title: 'Thank you', blocks: [{ list: ['Renata Alvarez, VP Customer Success', 'renata.alvarez@northwind.example', '+1 415 555 0142', 'northwind.example/q3-review'] }] };
   const result = composeSlide(slide, { layout: layouts.closing }), kept = composeSlide(slide, { layout: layouts.closing, fill: false });
   assert.deepEqual(findings(result), []);
   assert.ok(field(result, 'title').text.fontSize > 54);
-  const list = field(result, 'items');
-  assert.ok(list.text.fontSize > field(kept, 'items').text.fontSize && list.text.fontSize <= LONE_DISPLAY_SIZES.list, `${list.text.fontSize}`);
+  const list = field(result, 'list');
+  assert.ok(list.text.fontSize > field(kept, 'list').text.fontSize && list.text.fontSize <= LONE_DISPLAY_SIZES.list, `${list.text.fontSize}`);
   const top = field(result, 'title').box.y, bottom = list.box.y + list.box.height;
   assert.ok(bottom - top <= LONE_TARGET * result.contentBox.height + 2, 'about 60% of the slide at most');
   neverSmaller(result, kept);
@@ -90,7 +90,7 @@ test('a closing keeps its automatic pill: a growth that would drop it is not kep
 });
 
 test('a content slide keeps its title size: only headings that are the message grow', () => {
-  const slide = { title: 'Today\'s agenda', blocks: [{ items: ['Where we stand', 'What changed', 'The 2027 plan'] }] };
+  const slide = { title: 'Today\'s agenda', blocks: [{ list: ['Where we stand', 'What changed', 'The 2027 plan'] }] };
   assert.equal(field(composeSlide(slide, { layout: layouts.agenda }), 'title').text.fontSize, 54);
   const picture = { title: 'The site', blocks: [{ image: { src: 'data:image/png;base64,iVBORw0KGgo=', alt: 'Site' } }] };
   assert.equal(field(composeSlide(picture, { layout: layouts.image }), 'title').text.fontSize, field(composeSlide(picture, { layout: layouts.image, fill: false }), 'title').text.fontSize);

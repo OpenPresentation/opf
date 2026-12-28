@@ -97,7 +97,7 @@ test('opf#1636: a bullet its face lacks is drawn in Arial (Arimo), else along th
   assert.deepEqual(scripts.bulletFace('✔', style), { family: 'Noto Sans Symbols 2', drawn: 'Noto Sans Symbols 2' });
   assert.equal(scripts.textMeasurement.bulletFace, scripts.bulletFace, 'the measurement carries it for an exporter');
   // A list marker in a body face that lacks it (Noto Sans Math has no en dash, the second level's marker) draws in Arimo.
-  const deck = { name: 'Bullets', design: { fontScheme: { major: 'Noto Sans Math', minor: 'Noto Sans Math' } }, slides: [{ title: 'List', items: ['One', { text: 'Nested', level: 1 }] }] };
+  const deck = { name: 'Bullets', design: { fontScheme: { major: 'Noto Sans Math', minor: 'Noto Sans Math' } }, slides: [{ title: 'List', list: ['One', { text: 'Nested', level: 1 }] }] };
   const handle = await loadFonts({ ...office, scripts: 'auto', presentation: deck });
   const markers = [...toSvg(deck, 1, { fonts: handle }).matchAll(/<text([^>]*)>([^<]*)</g)].filter(match => match[1].includes('aria-hidden="true"')).map(match => [match[2], /font-family="([^",]*)/.exec(match[1])[1]]);
   assert.deepEqual(markers, [['•', 'Noto Sans Math'], ['–', 'Arimo']]);

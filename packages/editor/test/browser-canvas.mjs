@@ -75,7 +75,7 @@ try {
           },
           { metric: { value: 98, label: "Retention", unit: "%" } },
           { quote: { text: "A clear next step.", attribution: "Team" } },
-          { items: ["First item", "Second item"] },
+          { list: ["First item", "Second item"] },
           {
             timeline: [
               { when: "Now", what: "Build" },
@@ -192,7 +192,7 @@ try {
     ["chart", "data · rows · 1 · 2", "31", "data.rows.0.1", 31, 1],
     ["metric", "value", "99", "value", 99, 2],
     ["quote", "text", "Revised quote", "text", "Revised quote", 3],
-    ["items", "1", "Revised list item", "0", "Revised list item", 4],
+    ["list", "1", "Revised list item", "0", "Revised list item", 4],
     ["timeline", "1 · what", "Review", "0.what", "Review", 5],
     ["image", "alt", "Changed image", "alt", "Changed image", 6],
     ["code", "source", "let result = 2;", "source", "let result = 2;", 7],
@@ -211,15 +211,15 @@ try {
       `${kind} edits round-trip through OPF`,
     );
   }
-  canvas.beginEdit("slides.1.blocks.4.items");
+  canvas.beginEdit("slides.1.blocks.4.list");
   [...host.querySelectorAll("button")]
     .find(
       (button) =>
-        button.getAttribute("aria-label") === "Add /slides/1/blocks/4/items",
+        button.getAttribute("aria-label") === "Add /slides/1/blocks/4/list",
     )
     .click();
   check(
-    editor.get("slides.1.blocks.4.items").length === 3,
+    editor.get("slides.1.blocks.4.list").length === 3,
     "list items can be added",
   );
   canvas.cancel();

@@ -2,6 +2,80 @@
 
 ## Unreleased
 
+## 0.39.0 (2026-12-28)
+
+- A list entry can go without its bullet or number: `{ "text": "Lead line", "bullet": "none" }`. PowerPoint import uses it for a text box that mixes plain and bulleted lines, where every line got a bullet before. The editor's list panel has a checkbox for it.
+- Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
+
+The editor keeps a diagram's description and labels available to screen readers. Use Tab to move from an embed's edit button to its link, then Enter to follow the link.
+
+Timeline Studio lets you mark events as done, current or planned and clear a status. Applying several changes together creates one undo step.
+
+Chart autocomplete offers columns for bubble sizes, bullet targets, stacked offsets, sunburst levels and error bars. Highlight categories come from the chart's resolved data, including labels on every sunburst ring.
+
+Chart and Table Studios can copy a block with inline data for another deck. The copy keeps the selected columns in order and leaves out source queries and locations. Copy chart and Copy table keep the original data binding.
+
+Studios follow a selected block by ID when you reorder blocks in source. An unnamed block can also move if its contents still match exactly one block. When the selection is lost or ambiguous, choose an object again before copying or downloading a draft.
+
+Font Scheme Studio edits heading, body, accent and code faces. Where an OPF role overrides a PowerPoint font pair, changing the role preserves the underlying pair.
+
+React apps can embed any Studio with `OpfObjectStudio` or attach `OpfStudioPanel` to their own editor. The optional `@openpresentation/opf-editor/object-studio/react` entry loads the editor only on mount.
+
+Use `createStudioDraft` and `readStudioDraft` from `@openpresentation/opf-editor/object-studio` to move a working deck, slide and selected object between editors as a local OPF JSON file.
+
+Attach any Studio's controls to an existing editor with `mountStudioPanel`. Deck Studio offers Chart and Table shortcuts and lists other available panels under More controls. Closing a panel preserves the document, selection and undo history. Hosts can subscribe to the editor's `readOnly` event.
+
+Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy. Each example can select its own object on that slide.
+
+Chart Studio includes a starter for every chart type, a picker for compatible types, and controls for axes, labels, highlights, colors and bands. Chart and Table Studio share the editor’s data grid, including dataset editing and column mapping.
+
+Studio controls follow the object under the source cursor and keep keyboard focus after edits. Redrawing images or fonts preserves unfinished fields and text selection. Touchscreens get larger controls and 16px fields. Jump to the selected object's source or the first validation error. The source inspector identifies the selected view and supports keyboard scrolling of its JSON.
+
+Studio hosts can carry a slide and object selection between sites using `studioSelectionParams` and restore it with `studioSelection`. The receiving Studio checks the selection against the supplied deck.
+
+Choosing a Studio example calls the host's `beforeImport` hook so account integrations can start an independent draft or prevent a switch during a save.
+
+Browser hosts can pass `rasterizePptxSvg` from the editor’s `/export` entry to the PowerPoint exporter. SVG logos and watermarks get a transparent PNG fallback for readers that need one.
+
+Catalog Studio traces references, embeds dependencies and edits local copies. Export Studio stores an editable PowerPoint profile in the deck's extensions. Hosts with a PowerPoint reader can compare a file with its source and open the imported copy.
+
+Narrative, Audience, Purpose and Tone Studios show the planning guidance behind a presentation. Edit individual beats and assignments without changing gallery records. Language, Social Platform and Reference Studios preview localized numbers, profiles and source citations.
+
+Image, Video, Embed and Asset Studios edit media, captions, framing and shared files. Add a picture and its first slide in one undoable step. Video and embed previews show what PowerPoint exports.
+
+Furniture, Logo and Watermark Studios edit repeated headers and footers, page numbering, organization marks and text or image stamps. Local image replacement checks the file before applying it as one undoable edit.
+
+Dataset, Data Source, Variable and Template Studios share the source editor, preview and inspector. Edit a shared row, inspect its consumers and provenance, or copy a filled presentation while keeping the template.
+
+Icon Studio edits marks and chips and searches registered sets. Icon Set Studio edits embedded glyph paths and drawing styles. Copying a deck from either Studio embeds the gallery glyphs it uses.
+
+Deck, slide, composition and group Studios edit metadata, speaker notes, spacing, grids and nested block order. Adjust row and column weights with a proportional preview and a slider for two tracks. Copy a whole presentation or select one slide, group or composition.
+
+The editor's `/object-studio` entry mounts a shared source and canvas workspace for charts, diagrams, tables, metrics, timelines, quotes, code, text, lists, backgrounds, surfaces, themes, font and color schemes, heading typography, layouts, shapes, connectors, fills, strokes and effects. Layouts open the region editor and include examples generated from the host's catalog. Shape Studio includes the searchable preset picker. Text and list controls edit individual runs and items. The `/studio-catalog` entry provides names and editable examples without loading the editor.
+- Name a picture of a library as `<library>:<picture>` wherever a deck shows one (`"image": "opf-maps:us-states"`): images, backgrounds, logos, photos and icons. A host registers libraries with `pictureLibraries` on a catalog; `expandPictures` gives a deck the pictures it names, with their descriptions and credits, and `resolvePicture` looks one up. An editor that draws the deck as written passes `remember: true`, so its slides match the export. What the deck writes wins. A name that no library has is `picture-unknown`, with the nearest names. The string form of `background`, and `icon`, also accept plain file paths (`photos/team.jpg`, `/srv/team.jpg`, `C:/Pictures/team.jpg`), as `image` did.
+- A picture at a file path or a web address is placed exactly as the same picture embedded in the deck (output-changing, [#1777](https://github.com/OpenPresentation/opf/issues/1777)): its card and its line hug it, a tall picture shown whole stands beside the text instead of under it, and `fit: "auto"` chooses by its proportions. Before, such a picture kept its whole cell. `opf convert`, `convert()` and the editor read the sizes themselves; other hosts pass `pictureSizes` to `toSvg`, `toPptx` and the pagination calls. New in core: `ComposeSlideOptions.pictureSizes` and `pictureSizesFrom(imageResolver)`. Pictures of different shapes keep the arrangement linked pictures had, embedded ones too: in a row or grid of pictures alone a shorter one sits in the middle of its cell, not at the top; where stacked groups each set a picture beside its text, the texts start at one edge and are centered on their pictures; and a sized picture alone on its slide sits in the middle of the body.
+- **Two keys have clearer names (breaking).** The search words of a deck, an audience, purpose, language or tone, and every catalog record are `keywords` (they were `tags`, one letter from `tag`, the words over a slide's title). A speaker's job title is `role` (it was `title`, the word for a slide's heading), and a text shows it with `{{speaker.role}}` or `{{speaker.<id>.role}}`. A deck that writes an old name fails validation with the new name in the message, and `opf fix` renames it, texts included. PowerPoint files exported before 0.39 still import. Hosts: a gallery icon set's search file is `<set>.keywords.json`, a set loads it with `{ keywords: true }`, `search_icons` and `search_catalog` return `keywords`, and `opf stats` reports `deck.keywords` and a speaker's `role`. See [Updating from 0.38 to 0.39](docs/migrations/0.39.md).
+
+A deck that guesses at a key now gets a finding that names the right one, with a fix to review: `title`, `sources` or `tag` on the deck (`name`, `references`, `keywords`), `step` on a slide (`beat`), `position` on a block (`region`) and `arrange` (`composition`). The editor's problem list says the same in plain words: a renamed key names its new name and release, instead of the advice to put it under `extensions`.
+
+Removed from the schemas: `audience.schema.json:properties.tags`, `chart-type.schema.json:properties.tags`, `color-scheme.schema.json:properties.tags`, `font-scheme.schema.json:properties.tags`, `icon-set.schema.json:properties.tags`, `language.schema.json:properties.tags`, `layout.schema.json:properties.tags`, `narrative.schema.json:properties.tags`, `opf.schema.json:properties.tags`, `purpose.schema.json:properties.tags`, `social-platform.schema.json:properties.tags`, `theme.schema.json:properties.tags`, `tone.schema.json:properties.tags`. Each is `properties.keywords` now.
+- **A list is `list`, and 1, 2, 3 numbering is `numbers` (breaking).** A slide's or block's list was `items`; it is `list` now, with the same entries. `bullets` keeps its name. The numbering style `arabic` is `numbers`; the other styles keep their names. Slides draw the same. A deck that writes an old name fails validation with the new name in the message, and `opf fix` rewrites it. PowerPoint files exported before 0.39 still import. Hosts: a path to a list entry reads `slides.N.list.M`, a composed list's `field` is `list`, and `opf stats` reports `payloads.list`. See [Updating from 0.38 to 0.39](docs/migrations/0.39.md).
+
+Removed from the schemas: `opf.schema.json:$defs.Slide.properties.items`, `opf.schema.json:$defs.ContentPayload.properties.items`. Each is `properties.list` now.
+
+Removed value: `arabic` of `opf.schema.json:$defs.NumberingStyle`. It is `numbers` now.
+- opf#1865: the editor presents with the web viewer's slideshow, so a deck looks and behaves the same in both: clips, the view switch, slide timing and transitions, the overview of all slides, the laser pointer, the pen and the speaker view. An edit while presenting is drawn at once. The controls and the counter ("3 / 12") are the viewer's; `createPresenter` keeps its API and takes `baseUrl` for relative addresses. Hosts with their own dialog can use the new `mountShow` of `@openpresentation/opf-render/player`. In the viewer, a link to a hidden slide now opens it, as in PowerPoint.
+- An OPF file reads from the top: slides first, files last. No slide draws differently.
+- **`assets` is the last key** of every document OPF formats, imports or writes as YAML or Markdown, after keys the schema does not declare too. Commands and edits that change an existing file keep its order, and a key they add goes before a trailing `assets`.
+- **PowerPoint and ODP import** put embedded pictures over 1,000 characters in `assets`, once each, and write `asset:<id>` in the slides (`asset:team-work-berlin`, named after the alt text). They were written inside the slides, once per use.
+- **The editor** does the same with every picture a control writes into the document, in the same undo step. Text typed in the source pane is left as typed.
+- **`opf/embedded-data-inline`** (warning) reports embedded data inside slides and **`opf/assets-not-last`** (info) an `assets` that is not last; `opf fix` corrects both.
+- **Markdown** decks carry `assets` in an `opf-assets` block after the last slide. `assets` in the front matter is still read.
+- New in core: `embeddedData`, `moveToAssetsPatch`, `readableDocument`, `assetsLast`, `keepAssetsLast` and `EMBEDDED_DATA_LIMIT`.
+- Fixed: `opf/asset-reference` also finds a missing asset in a slide's own `design` (a background, a watermark) and in a background written as a string.
+- Fixed: PowerPoint export writes the alt text a slide gives a picture from `assets` (`{ "src": "asset:photo", "alt": "..." }`). Only the alt text of the `assets` entry was written.
+- Opening and editing a document with a very large embedded picture no longer blocks the editor for seconds: reading the session's document copies its structure and shares its text ([#1914](https://github.com/OpenPresentation/opf/issues/1914)). A 19 MB document that held the page for 7 seconds now holds it for under 2.
+
 ## 0.38.4 (2026-12-25)
 
 No package changes; released with the set.

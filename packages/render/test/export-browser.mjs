@@ -46,7 +46,7 @@ const deck = {
   $schema: SCHEMA, name: 'Browser export', design: {fontScheme: 'roboto'},
   slides: [
     {id: 'one', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'},
-    {id: 'two', title: 'Evidence', items: ['First finding', 'Second finding', 'Third finding']},
+    {id: 'two', title: 'Evidence', list: ['First finding', 'Second finding', 'Third finding']},
     {id: 'three', title: 'Data', table: {columns: ['Quarter', 'Revenue'], rows: [['Q1', 12], ['Q2', 18]]}},
   ],
 };

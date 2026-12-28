@@ -3,7 +3,7 @@
   "id": "image-beside",
   "name": "Image beside",
   "summary": "A picture or video beside text.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",

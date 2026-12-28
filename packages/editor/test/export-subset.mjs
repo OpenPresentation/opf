@@ -14,7 +14,7 @@ const plain = { textMeasurement: fonts.textMeasurement, embeddedFonts: fonts.emb
 const catalogs = [defaultCatalog];
 const deck = {
   name: 'Subset deck', design: { fontScheme: 'roboto' },
-  slides: [{ id: 'a', title: 'Revenue grew', text: 'Every region grew.' }, { id: 'b', title: 'Next steps', items: ['Hire', 'Ship'] }],
+  slides: [{ id: 'a', title: 'Revenue grew', text: 'Every region grew.' }, { id: 'b', title: 'Next steps', list: ['Hire', 'Ship'] }],
 };
 const text = async (options) => new TextDecoder().decode((await convert(deck, { slides: 1, catalogs, ...options })).files[0].bytes);
 const faceBytes = (svg) => [...svg.matchAll(/url\("?data:font\/[^;]+;base64,([A-Za-z0-9+/=]+)/g)].map((match) => Buffer.from(match[1], 'base64').length);

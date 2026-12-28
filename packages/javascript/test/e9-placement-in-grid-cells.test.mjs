@@ -10,7 +10,7 @@ import { composeSlide } from '../dist/composition.js';
 
 const PICTURE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const picture = (region, placement) => ({ region, image: { src: PICTURE, alt: 'A harbor at dusk' }, placement });
-const list = (region) => ({ region, items: ['Check the tide table', 'Load the morning ferry', 'Close the harbor gate'] });
+const list = (region) => ({ region, list: ['Check the tide table', 'Load the morning ferry', 'Close the harbor gate'] });
 const deck = (slide) => ({ slides: [slide] });
 const overlaps = (a, b) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
 
@@ -37,13 +37,13 @@ test('a placed picture whose cell does not lie along its edge, runs only part of
 test('the band takes its edge and the other cells compose beside it, the band\'s columns or rows given away (E9)', () => {
   for (const direction of ['ltr', 'rtl']) {
     const result = composeSlide({ title: 'Harbor routine', blocks: [picture('start', { edge: 'start', size: 0.4 }), list('center+end')] }, { direction });
-    const image = result.items.find((item) => item.field === 'image'), items = result.items.find((item) => item.field === 'items'), title = result.items.find((item) => item.field === 'title');
+    const image = result.items.find((item) => item.field === 'image'), items = result.items.find((item) => item.field === 'list'), title = result.items.find((item) => item.field === 'title');
     assert.equal(image.image.placement.edge, direction === 'ltr' ? 'left' : 'right', `${direction}: the band is at the start edge`);
     assert.deepEqual(image.box, { x: direction === 'ltr' ? 0 : 768, y: 0, width: 512, height: 720 }, `${direction}: edge to edge, 40% of the width`);
     for (const item of [items, title]) assert.ok(!overlaps(item.box, image.box), `${direction}: ${item.field} beside the band`);
     // The start column was the band's: the list's cell takes the whole width of the free area.
     assert.ok(Math.abs(items.box.width - result.contentBox.width) < 1, `${direction}: the list takes the free area's width (${items.box.width} of ${result.contentBox.width})`);
-    assert.equal(items.path, 'slides.0.blocks.1.items');
+    assert.equal(items.path, 'slides.0.blocks.1.list');
     assert.equal(image.path, 'slides.0.blocks.0.image');
   }
   // A top band: the headings and the cells below it.

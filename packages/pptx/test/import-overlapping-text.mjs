@@ -118,7 +118,7 @@ const heading = title('Heading', [100, 40, 900, 80]);
   const {deck, notKept} = await open(withPicture(await deckOf([list(entries, [100, 180, 1000, 480], 2000) + picture('Photo', [500, 60, 200, 240])])));
   assert.deepEqual(notKept, []);
   const [slide] = deck.slides;
-  assert.deepEqual([slide.blocks.length, slide.blocks[0].items.length, slide.shapes[0].image.alt], [1, 12, 'Photo']);
+  assert.deepEqual([slide.blocks.length, slide.blocks[0].list.length, slide.shapes[0].image.alt], [1, 12, 'Photo']);
   assert.equal(slide.composition.maxFontSizePx, 26.67);
 }
 

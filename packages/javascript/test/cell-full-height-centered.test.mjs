@@ -44,7 +44,7 @@ test('a quote in a full-height cell beside a chart keeps its card', () => {
 });
 
 test('full-height cells of paragraphs and lists only keep LH-102 band and growth', () => {
-  const result = composeSlide({ title: 'Start and end', blocks: [{ region: 'start', text: 'Ship the pilot in March.' }, { region: 'end', items: ['Faster reviews', 'Fewer handoffs'] }] });
+  const result = composeSlide({ title: 'Start and end', blocks: [{ region: 'start', text: 'Ship the pilot in March.' }, { region: 'end', list: ['Faster reviews', 'Fewer handoffs'] }] });
   const text = block(result, 0), list = block(result, 1);
   assert.ok(Math.abs(text.box.y - list.box.y) < 1, 'one band: the two share their top');
 });

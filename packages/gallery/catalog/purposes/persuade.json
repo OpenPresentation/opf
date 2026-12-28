@@ -12,5 +12,5 @@
   ],
   "recommendedNarratives": ["problem-solution", "persuasive-sales", "golden-circle"],
   "recommendedTones": ["persuasive", "authoritative"],
-  "tags": ["argument", "support", "belief-change"]
+  "keywords": ["argument", "support", "belief-change"]
 }

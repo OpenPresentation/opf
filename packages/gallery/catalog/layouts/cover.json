@@ -3,7 +3,7 @@
   "id": "cover",
   "name": "Cover",
   "summary": "The opening slide: title, subtitle and an optional picture.",
-  "tags": [
+  "keywords": [
     "Openers and closers"
   ],
   "design": {

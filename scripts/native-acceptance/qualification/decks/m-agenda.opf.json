@@ -7,7 +7,7 @@
    "title": "M67 agenda of 7 entries",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Welcome",
       "The problem",
       "Pilot design",
@@ -26,7 +26,7 @@
    "title": "M67 agenda of 8 entries: exports, numbered badges in every column",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Welcome and goals",
       "Where the waits come from",
       "The pilot at North",
@@ -45,7 +45,7 @@
    "title": "M67 agenda of 14 entries: exports, numbered badges in every column",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Welcome and goals",
       "Where the waits come from",
       "The pilot at North",
@@ -70,7 +70,7 @@
    "title": "M67 control: agenda of five entries in one column",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Welcome and goals",
       "Where the waits come from",
       "The pilot at North",
@@ -86,7 +86,7 @@
    "title": "M67 control: seven short entries that fit one column",
    "blocks": [
     {
-     "items": [
+     "list": [
       "Welcome",
       "The problem",
       "Pilot design",

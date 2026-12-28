@@ -6,7 +6,7 @@ import { layoutTemplate } from '../dist/composition.js';
 // OPF 0.35 removed the layout region key `listColumns`: a long list flows into columns by default. A record that still sets it fails the
 // layout schema; validate says what replaced it and offers the safe fix that deletes the key, and an engine handed the record ignores it.
 const record = { name: 'Notes', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'body', accepts: ['list'], listColumns: 'auto' }, { name: 'aside', accepts: ['text'], listColumns: 1 }] }] };
-const deck = () => ({ catalogs: { custom: { layouts: { notes: structuredClone(record) } } }, slides: [{ layout: 'notes', title: 'Notes', blocks: [{ items: ['One', 'Two'] }] }] });
+const deck = () => ({ catalogs: { custom: { layouts: { notes: structuredClone(record) } } }, slides: [{ layout: 'notes', title: 'Notes', blocks: [{ list: ['One', 'Two'] }] }] });
 
 test('a region listColumns is an opf/catalog-record finding with what replaced it and the safe fix', () => {
   const document = deck(), report = validate(document);

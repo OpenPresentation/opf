@@ -11,8 +11,8 @@ const deck = (extra = {}) => ({
   description: 'Quarterly business review',
   author: ['Bob Lee', 'Carla Diaz'],
   speaker: [
-    {id: 'ada', name: 'Ada Lovelace', title: 'CTO', email: 'ada@acme.com', phone: '+14155551234', bio: 'Wrote the first program.', photo: 'asset:ada-photo', organization: 'acme'},
-    {id: 'grace', name: 'Grace Hopper', title: 'Rear Admiral', organization: 'beta'},
+    {id: 'ada', name: 'Ada Lovelace', role: 'CTO', email: 'ada@acme.com', phone: '+14155551234', bio: 'Wrote the first program.', photo: 'asset:ada-photo', organization: 'acme'},
+    {id: 'grace', name: 'Grace Hopper', role: 'Rear Admiral', organization: 'beta'},
   ],
   organization: [
     {id: 'beta', name: 'Beta Industries', tagline: 'Second', domain: 'beta.io'},
@@ -29,7 +29,7 @@ const first = (result) => result.presentation.slides[0];
 test('every built-in text field resolves from its source', () => {
   const result = resolved(withSlide({
     title: '{{deck.name}} | {{deck.description}} | {{deck.author}}',
-    subtitle: '{{speaker.name}}|{{speaker.title}}|{{speaker.email}}|{{speaker.phone}}|{{speaker.bio}}',
+    subtitle: '{{speaker.name}}|{{speaker.role}}|{{speaker.email}}|{{speaker.phone}}|{{speaker.bio}}',
     text: '{{organization.name}}|{{organization.legalName}}|{{organization.tagline}}|{{organization.domain}}|{{organization.email}}|{{organization.phone}}',
   }));
   assert.equal(first(result).title, 'Q4 Review | Quarterly business review | Bob Lee, Carla Diaz');
@@ -65,7 +65,7 @@ test('the primary organization is role primary, else the first one, and a single
 
 test('speaker.<id>.<field> and organization.<id>.<field> address an entry by id', () => {
   const result = resolved(withSlide({
-    title: '{{speaker.grace.name}} ({{speaker.grace.title}}), {{organization.beta.name}}',
+    title: '{{speaker.grace.name}} ({{speaker.grace.role}}), {{organization.beta.name}}',
     image: 'var:speaker.ada.photo',
     text: '{{organization.beta.tagline}} / {{organization.acme.legalName}}',
   }));
@@ -199,14 +199,14 @@ test('built-ins are listed with kind, availability and uses for pickers', () => 
   assert.equal(byName['organization.logo'].uses[0].form, 'reference');
   assert.equal(byName.speakers.kind, 'list');
   assert.deepEqual(byName.speakers.value, ['Ada Lovelace', 'Grace Hopper']);
-  assert.ok(byName['speaker.grace.title']);
+  assert.ok(byName['speaker.grace.role']);
   assert.ok(byName['organization.acme.name']);
   assert.ok(list.every((entry) => entry.label));
   assert.deepEqual(listBuiltinVariables(null), []);
 });
 
 test('header and footer text carries speaker and organization built-ins in the author order', () => {
-  const presentation = deck({design: {footer: {start: {text: '{{organization.name}}\n{{speaker.name}}, {{speaker.title}}'}, end: {text: '{{speaker.name}}'}}}});
+  const presentation = deck({design: {footer: {start: {text: '{{organization.name}}\n{{speaker.name}}, {{speaker.role}}'}, end: {text: '{{speaker.name}}'}}}});
   const {presentation: concrete} = resolved(presentation);
   assert.equal(concrete.design.footer.start.text, 'Acme Corp\nAda Lovelace, CTO');
   const geometry = composeSlide({id: 'cover', title: 'Hello'}, {width: 1280, height: 720, presentation: concrete, slideIndex: 0});

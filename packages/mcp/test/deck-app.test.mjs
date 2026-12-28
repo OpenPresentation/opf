@@ -13,7 +13,7 @@ const DECK_WIDGET_DESCRIPTION = "The OPF viewer is showing the deck: slides (Pre
 // The deck view (an MCP App, SEP-1865): show_deck opens ui://opf/deck, read_font_file feeds it fonts, and a server that does no
 // deck work (processDecks: false) leaves the checks to the view. test/deck-app-browser.mjs runs the view itself in Chromium.
 const fontManifest = JSON.parse(readFileSync(new URL("../app-dist/deck-fonts.json", import.meta.url), "utf8"));
-const deck = { name: "Quarterly update", language: "en-US", slides: [{ id: "intro", title: "Revenue grew 18%" }, { id: "next", title: "Next steps", blocks: [{ items: ["Hire", "Ship"] }] }] };
+const deck = { name: "Quarterly update", language: "en-US", slides: [{ id: "intro", title: "Revenue grew 18%" }, { id: "next", title: "Next steps", blocks: [{ list: ["Hire", "Ship"] }] }] };
 
 async function connected(options) {
 	const server = createOpfServer({ version: "0.0.0-test", ...options });

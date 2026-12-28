@@ -114,7 +114,7 @@
       "title": "Where the gains come from",
       "blocks": [
         {
-          "items": [
+          "list": [
             {
               "text": "Faster answers",
               "description": "Requests answered in days, not weeks.",
@@ -123,7 +123,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "Lower cost",
               "description": "Less rework and fewer repeat visits.",
@@ -132,7 +132,7 @@
           ]
         },
         {
-          "items": [
+          "list": [
             {
               "text": "More trust",
               "description": "People see what happens to their request.",
@@ -163,7 +163,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "The site proposes",
             "The owner decides",
             "The group reviews"
@@ -211,7 +211,7 @@
             "technical",
             "authoritative"
           ],
-          "tags": [
+          "keywords": [
             "external",
             "compliance",
             "policy"
@@ -239,7 +239,7 @@
             "formal",
             "technical"
           ],
-          "tags": [
+          "keywords": [
             "performance",
             "progress",
             "findings"
@@ -275,7 +275,7 @@
             "persuasive-sales",
             "project-proposal"
           ],
-          "tags": [
+          "keywords": [
             "sales",
             "pitch",
             "argumentative"
@@ -336,7 +336,7 @@
               }
             }
           ],
-          "tags": [
+          "keywords": [
             "dark",
             "technical",
             "product"
@@ -347,7 +347,7 @@
         "cover": {
           "name": "Cover",
           "summary": "The opening slide: title, subtitle and an optional picture.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -385,7 +385,7 @@
         "scorecard": {
           "name": "Scorecard",
           "summary": "Headline measures with their targets and status.",
-          "tags": [
+          "keywords": [
             "Numbers"
           ],
           "design": {
@@ -419,7 +419,7 @@
         "chart-beside": {
           "name": "Chart beside",
           "summary": "A chart with the takeaway beside it.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -466,7 +466,7 @@
         "section": {
           "name": "Section",
           "summary": "A divider between parts: the section title and an optional subtitle.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -495,7 +495,7 @@
         "pillars": {
           "name": "Pillars",
           "summary": "Related ideas arranged in equal columns.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -532,7 +532,7 @@
         "quote": {
           "name": "Quote",
           "summary": "One or more quotations with attribution and photo.",
-          "tags": [
+          "keywords": [
             "Text"
           ],
           "design": {
@@ -564,7 +564,7 @@
         "vertical-process": {
           "name": "Vertical process",
           "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "design": {
@@ -594,7 +594,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -655,7 +655,7 @@
           "highlight": "primary",
           "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
           "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
+          "keywords": [
             "dark",
             "focused",
             "modern",
@@ -675,7 +675,7 @@
           "type": "sans-serif",
           "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
           "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
+          "keywords": [
             "latin",
             "sans-heading",
             "sans-body",

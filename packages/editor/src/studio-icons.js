@@ -9,7 +9,7 @@ export function iconObjects(deck, index, family) {
       if (!node || typeof node !== "object") return;
       add(node, path, role ?? (node.shape || node.path || node.type === "shape" ? "shape" : node.blocks ? "group" : "style"));
       add(node.metric, path + ".metric", "metric");
-      if (Array.isArray(node.items)) node.items.forEach((item, i) => add(item, path + ".items." + i, "item"));
+      if (Array.isArray(node.list)) node.list.forEach((item, i) => add(item, path + ".list." + i, "item"));
       if (Array.isArray(node.blocks)) node.blocks.forEach((child, i) => visit(child, path + ".blocks." + i));
     }
     const slide = deck?.slides?.[index];
@@ -35,7 +35,7 @@ export function iconSetStudy(id, record, title) {
   const slides = [];
   for (let i = 0; i < names.length; i += 4) {
     const items = names.slice(i, i + 4).map(text => ({ text, icon: id + ":" + text }));
-    slides.push({ title, items });
+    slides.push({ title, list: items });
   }
   return { name: title, language: "en-US", catalogs: { custom: { iconSets: { [id]: record } } }, slides };
 }

@@ -38,7 +38,7 @@
     {
       "id": "agenda",
       "title": "Agenda",
-      "items": ["var:agenda"]
+      "list": ["var:agenda"]
     }
   ]
 }

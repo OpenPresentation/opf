@@ -37,8 +37,8 @@ describe("schema keywords in plain words", () => {
     assert.equal(organization.message, "`organization` is missing `name`.");
   });
   test("type: what it is and what to write", () => {
-    const list = said({ slides: [{ items: "One" }] }, "type");
-    assert.equal(list.message, "`items` should be a list, but it is text (`One`).");
+    const list = said({ slides: [{ list: "One" }] }, "type");
+    assert.equal(list.message, "`list` should be a list, but it is text (`One`).");
     assert.equal(list.next, 'write ["One"].');
     const union = said({ slides: [{ title: 42 }] }, "oneOf");
     assert.match(union.message, /^`title` should be text or a list, but it is a number \(`42`\)\.$/);
@@ -67,6 +67,13 @@ describe("schema keywords in plain words", () => {
   test("a finding of another producer keeps its sentence and the first sentence of its help", () => {
     const text = describeFinding({ ruleId: "pptx.dev/narrative-gap", severity: "warning", category: "narrative", path: "", message: "The story has a gap.", help: "Add a slide about the problem. Then move on." });
     assert.deepEqual(text, { message: "The story has a gap.", next: "add a slide about the problem." });
+  });
+  test("a renamed key and a guessed one name the right key", () => {
+    const say = (document, path) => { const found = validate(document).findings.find((entry) => entry.path === path); const { message, next } = describeFinding(found, { document, format: "json" }); return [message, next]; };
+    const slides = [{ title: "a" }];
+    assert.deepEqual(say({ tags: ["x"], slides }, "/tags"), ["`tags` was renamed `keywords` in OPF 0.39.", "rename it to `keywords` (the fix does)."]);
+    assert.deepEqual(say({ tags: ["x"], keywords: ["y"], slides }, "/tags"), ["`tags` was renamed `keywords` in OPF 0.39, and both are here.", "keep `keywords` and remove `tags`."]);
+    assert.match(say({ title: "Q3", slides }, "/title")[1], /^did you mean `name`\?/);
   });
   test("describeFinding never throws on odd input", () => {
     assert.doesNotThrow(() => describeFinding({ ruleId: "opf/schema", severity: "error", category: "format", path: "/x/0/y", message: "m", validation: { keyword: "enum", schemaPath: "#", path: "/x", message: "m", params: {} } }));
@@ -240,7 +247,7 @@ describe("patch fixes of schema findings", () => {
     assert.deepEqual(move.patch.map((operation) => operation.op), ["add", "move"]);
   });
   test("type: wrap a string in a list, write a number as text", () => {
-    assert.deepEqual(fixes({ slides: [{ items: "One" }] }, "type")[0].patch, [{ op: "replace", path: "/slides/0/items", value: ["One"] }]);
+    assert.deepEqual(fixes({ slides: [{ list: "One" }] }, "type")[0].patch, [{ op: "replace", path: "/slides/0/list", value: ["One"] }]);
     const number = schemaFindings({ slides: [{ title: "a", id: 42 }] }).find((found) => found.validation.keyword === "type");
     assert.equal(schemaFindings({ slides: [{ title: 42 }] })[0].fixes[0].title, "Convert to string");
     assert.equal(number.fixes[0].title, "Convert to string");

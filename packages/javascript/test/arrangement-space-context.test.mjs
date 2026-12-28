@@ -31,7 +31,7 @@ test('centered Arabic arrangement wrapping never measures its trailing space in 
  // the host right after the full fragment; the host still measures the full fragment and its exact displayed text, never the space.
  assert(calls.some(text=>text.endsWith(' ')&&calls.includes(text.slice(0,-1))),'Trimming measures the full fragment and its exact displayed text');
  assert(!calls.some(text=>/^\s+$/u.test(text)),'No missing Latin face was demanded for an isolated trailing space');
- const list=geometry.items.find(item=>item.field==='items');
+ const list=geometry.items.find(item=>item.field==='list');
  const lines=list.listColumns[3].text.listEntries[0].text.richLines;
  const line=lines.find(line=>line.fragments.length===1&&line.fragments[0].text==='الفرق');
  assert(line,'The final displayed long label really wraps and trims its first line');
@@ -39,5 +39,5 @@ test('centered Arabic arrangement wrapping never measures its trailing space in 
  assert.equal(fragment.fontSize,40);
  assert(Math.abs(fragment.width-expected)<1e-9,'Displayed fragment keeps the independent context-dependent advance');
  assert(Math.abs(line.width-expected)<1e-9,'Displayed line keeps that same advance, excluding its trailing space');
- assert.deepEqual(document.slides[1].items,['الرؤية','الأهداف','البرامج','الفرق والمنصة']);
+ assert.deepEqual(document.slides[1].list,['الرؤية','الأهداف','البرامج','الفرق والمنصة']);
 });

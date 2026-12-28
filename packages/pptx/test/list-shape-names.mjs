@@ -17,8 +17,8 @@ const items = [
 ];
 // Five stacked lists cannot hold four entries each: the lower entries fall outside their item's box.
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {title: 'Lists', composition: {mode: 'column'}, blocks: Array.from({length: 5}, () => ({items}))},
-  {title: 'Roomy', items: ['a', 'b', 'c']},
+  {title: 'Lists', composition: {mode: 'column'}, blocks: Array.from({length: 5}, () => ({list: items}))},
+  {title: 'Roomy', list: ['a', 'b', 'c']},
 ]};
 
 const resolved = resolvePresentation(structuredClone(deck), {});
@@ -37,7 +37,7 @@ for (const [slideIndex, slide] of resolved.slides.entries()) {
   const native = shapes(slideIndex);
   assert.ok(!native.some(shape => /^OPF list paragraph/.test(shape.name)), 'Lines are named for their list path, not a running paragraph number');
   assert.equal(new Set(native.map(shape => shape.name)).size, native.length, 'Names are unique within the slide');
-  for (const item of slide.geometry.items.filter(candidate => candidate.field === 'items' && candidate.text?.listEntries)) {
+  for (const item of slide.geometry.items.filter(candidate => candidate.field === 'list' && candidate.text?.listEntries)) {
     const lines = item.text.listEntries.flatMap(entry => [
       ...entry.text.richLines.map((line, index) => ({bullet: index === 0, top: entry.textBox.y + line.y, height: line.height})),
       ...(entry.description?.richLines ?? []).map(line => ({bullet: false, top: entry.descriptionBox.y + line.y, height: line.height})),

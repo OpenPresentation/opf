@@ -22,7 +22,7 @@ const source={design:{fontScheme:'roboto'},slides:[
   {quote:{text:'Quote body',attribution:'Quote author',source:'Original source'}},
   {code:{filename:'example.js',language:'JavaScript',source:'const count = 123;'}},
   {metric:{value:123,label:'Weight 500 label',description:'Regular description',delta:'+2'}},
-  {items:[{text:['List ',{text:'bold',bold:true}]},{text:'Second item'}]},
+  {list:[{text:['List ',{text:'bold',bold:true}]},{text:'Second item'}]},
 ]};
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
 const original=JSON.stringify(source),bytes=await toPptx(source,options);

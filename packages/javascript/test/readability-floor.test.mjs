@@ -12,7 +12,7 @@ test('plain, rich, list description, marker and table glyphs honor selected floo
   const rich=['Normal ',{text:'small',fontSize:9,bold:true},' x',{text:'2',superscript:true}];
   const items=[{text:rich,description:['Description ',{text:'small',fontSize:8,italic:true}],level:1}];
   const table={rows:[['Plain cell',rich]]};
-  const source=structuredClone({rich,items,table});
+  const source=structuredClone({rich,list: items,table});
   for(const floor of [8,16,24,32]) {
     const plain=fitText('Plain text',box,25,floor,measurement.measure);assert.equal(plain.overflow,false);readable(plain.fontSize,floor);
     const formatted=fitRichText(rich,box,25,floor,{style,textMeasurement:measurement});assert.equal(formatted.overflow,false);
@@ -30,7 +30,7 @@ test('plain, rich, list description, marker and table glyphs honor selected floo
   }
   const alreadyReadable=layoutTable({rows:[[[{text:'Explicit 18pt',fontSize:18},' normal']]]},box,{minFontSizePx:16,textMeasurement:measurement});
   assert.equal(glyphs(alreadyReadable.rows[0].cells[0].fit)[0].fontSize,24,'Resolving the implicit table base floor must not enlarge an already readable point size');
-  assert.deepEqual({rich,items,table},source);
+  assert.deepEqual({rich,list:items,table},source);
 });
 
 test('short headings and nested content use the scaled floor with or without outlines',()=>{
@@ -55,8 +55,8 @@ test('irreducible content reports overflow and bounded fitting always evaluates 
 
 test('pagination retains source and enforces the selected floor on table cells and descriptions',()=>{
   const items=Array.from({length:20},(_,i)=>({text:`Item ${i}`,description:'Every word survives.'}));
-  const result=paginateSlide({items},{minFontSizePx:32,fonts:{textMeasurement:measurement}});
-  assert.deepEqual(result.slides.flatMap(slide=>slide.items),items);
+  const result=paginateSlide({list:items},{minFontSizePx:32,fonts:{textMeasurement:measurement}});
+  assert.deepEqual(result.slides.flatMap(slide=>slide.list),items);
   for(const slide of result.slides)for(const entry of composeSlide(slide,{textMeasurement:measurement}).items[0].text.listEntries)
     for(const part of [...glyphs(entry.text),...glyphs(entry.description)])readable(part.fontSize,32);
   const table={columns:['Header'],rows:Array.from({length:25},(_,i)=>[`Row ${i}`])};

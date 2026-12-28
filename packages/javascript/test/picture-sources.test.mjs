@@ -59,8 +59,8 @@ test("a logo reference, a data URI, a missing asset and a circle of assets are n
 
 test("an icon whose file cannot be read is reported, not left out in silence", async () => {
   const icon = "https://cdn.example/flag.svg";
-  const result = await convert({ name: "Icons", slides: [{ title: "Markets", items: [{ text: "Japan", icon }, { text: "Brazil", icon: "lucide:truck" }] }] }, { format: "svg", offline: true });
+  const result = await convert({ name: "Icons", slides: [{ title: "Markets", list: [{ text: "Japan", icon }, { text: "Brazil", icon: "lucide:truck" }] }] }, { format: "svg", offline: true });
   const found = result.findings.filter((finding) => finding.ruleId === "render/icon-unloaded");
-  assert.deepEqual(found.map((finding) => finding.path), ["/slides/0/items/0/icon"]);
+  assert.deepEqual(found.map((finding) => finding.path), ["/slides/0/list/0/icon"]);
   assert.match(found[0].message, /flag\.svg is not drawn: its file could not be read: this export is offline/);
 });

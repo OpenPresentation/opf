@@ -3,7 +3,7 @@
   "kind": "tones",
   "version": "1",
   "description": "Catalog of presentation tones available in the openpresentation.org catalog. Each entry is a lightweight summary; full tone records (voice cues, anti-patterns, sample phrases) live in the per-id JSON files alongside this index. Tones are referenced from OPF documents via tone.",
-  "contentSha256": "b5a8d0933f494d09cd3b9a399c8de2032c43d253fcf432974135e841fcc9e703",
+  "contentSha256": "4a19c089f0e5f77770def75d2f0990184b5dd975b8ad1e2ad456f713eaa021e6",
   "records": [
     {
       "id": "formal",

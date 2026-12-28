@@ -15,14 +15,14 @@ const items = {chevrons: ['Plan', 'Build', 'Test', 'Ship'], process: ['Research'
 const LAYOUTS = {process: 'process1', 'vertical-process': 'process2'};
 // The live kinds: their slide and the number of their diagram parts (written in slide order).
 const LIVE = [['process', 2, 1], ['vertical-process', 3, 2]];
-const deck = {slides: Object.entries(items).map(([layout, list]) => ({layout, title: 'How we work', items: list}))};
+const deck = {slides: Object.entries(items).map(([layout, list]) => ({layout, title: 'How we work', list: list}))};
 const exported = async (document, extra = {}) => {
   const diagnostics = [], bytes = new Uint8Array(await toPptx(document, {...options, ...extra, onDiagnostic: diagnostic => diagnostics.push(diagnostic)}));
   const entries = unzipSync(bytes);
   for (const [path, data] of Object.entries(entries)) if (/\.(xml|rels)$/.test(path)) assert.equal(XMLValidator.validate(strFromU8(data)), true, path);
   return {bytes, entries, diagnostics, text: path => strFromU8(entries[path])};
 };
-const listOf = slide => slide.items ?? slide.blocks?.[0]?.items;
+const listOf = slide => slide.list ?? slide.blocks?.[0]?.list;
 
 // 1. Live SmartArt with its fallback picture: the layouts, OPF's parts, no layout part.
 const live = await exported(deck);
@@ -94,7 +94,7 @@ const live = await exported(deck);
 {
   const shapes = await exported(deck, {smartArt: 'shapes'});
   assert.equal(Object.keys(shapes.entries).some(path => path.startsWith('ppt/diagrams/')), false);
-  const shape = (slide, role) => [...shapes.text(`ppt/slides/slide${slide}.xml`).matchAll(new RegExp(`<p:sp>(?:(?!</p:sp>)[\\s\\S])*?name="OPF arrangement slides\\.${slide - 1}\\.items ${role} \\d"[\\s\\S]*?</p:sp>`, 'g'))].map(match => match[0]);
+  const shape = (slide, role) => [...shapes.text(`ppt/slides/slide${slide}.xml`).matchAll(new RegExp(`<p:sp>(?:(?!</p:sp>)[\\s\\S])*?name="OPF arrangement slides\\.${slide - 1}\\.list ${role} \\d"[\\s\\S]*?</p:sp>`, 'g'))].map(match => match[0]);
   const chevrons = shape(1, 'node');
   assert.equal(chevrons.length, 4);
   for (const node of chevrons) assert.match(node, /<a:prstGeom prst="chevron"><a:avLst><a:gd name="adj" fmla="val 50000"\/><\/a:avLst><\/a:prstGeom>/);
@@ -109,11 +109,11 @@ const live = await exported(deck);
 
 // 5. Outside the domain: OPF's own design as native shapes with smartart-unavailable, and a right-to-left deck's chevrons point left.
 {
-  const long = await exported({slides: [{layout: 'chevrons', title: 'Long', items: ['Research the whole market first', 'Design the pilot with two teams', 'Run it']}]});
+  const long = await exported({slides: [{layout: 'chevrons', title: 'Long', list: ['Research the whole market first', 'Design the pilot with two teams', 'Run it']}]});
   const [unavailable] = long.diagnostics.filter(item => item.code === 'smartart-unavailable');
   assert.match(unavailable.message, /^The row of chevrons is exported as native shapes, not live SmartArt: .*so OPF's own row of chevrons is drawn; OPF's own layout does not hold it either: .+\.$/);
   assert.equal(Object.keys(long.entries).some(path => path.startsWith('ppt/diagrams/')), false);
-  const arabic = await exported({language: {bcp47: 'ar', name: 'Arabic', direction: 'rtl', script: 'Arab'}, slides: [{layout: 'chevrons', title: 'المراحل', items: ['الرؤية', 'الأهداف', 'البرامج']}]});
+  const arabic = await exported({language: {bcp47: 'ar', name: 'Arabic', direction: 'rtl', script: 'Arab'}, slides: [{layout: 'chevrons', title: 'المراحل', list: ['الرؤية', 'الأهداف', 'البرامج']}]});
   assert.match(arabic.diagnostics.find(item => item.code === 'smartart-unavailable').reason, /right-to-left/);
   const slide = arabic.text('ppt/slides/slide1.xml');
   assert.equal((slide.match(/<a:xfrm flipH="1">(?:(?!<\/a:xfrm>)[\s\S])*<\/a:xfrm><a:prstGeom prst="chevron">/g) ?? []).length, 3, 'mirrored chevrons');
@@ -123,12 +123,12 @@ const live = await exported(deck);
 {
   // A region whose arrangement is process (the 0.34 flow layout's record) draws list blocks on cards.
   const basicProcess = {name: 'Basic process', direction: 'column', regions: [{name: 'title'}, {name: 'body', accepts: ['list'], max: 1, arrangement: 'process'}]};
-  const blocks = await exported({catalogs: {custom: {layouts: {'basic-process': basicProcess}}}, slides: [{layout: 'basic-process', title: 'Workstreams', blocks: [{items: ['Interview users', 'Map the journey']}, {items: ['Prototype', 'Test']}, {items: ['Decide', 'Plan']}]}]});
+  const blocks = await exported({catalogs: {custom: {layouts: {'basic-process': basicProcess}}}, slides: [{layout: 'basic-process', title: 'Workstreams', blocks: [{list: ['Interview users', 'Map the journey']}, {list: ['Prototype', 'Test']}, {list: ['Decide', 'Plan']}]}]});
   assert.match(blocks.diagnostics.find(item => item.code === 'smartart-unavailable')?.reason ?? '', /lists, which a SmartArt node does not hold/);
   assert.equal(Object.keys(blocks.entries).some(path => path.startsWith('ppt/diagrams/')), false);
   const slide = blocks.text('ppt/slides/slide1.xml');
-  assert.equal((slide.match(/name="OPF arrangement slides\.0\.blocks\.0\.items node \d"/g) ?? []).length, 3, 'one card per block');
-  assert.equal((slide.match(/name="OPF arrangement slides\.0\.blocks\.0\.items arrow \d"/g) ?? []).length, 2, 'an arrow between two cards');
+  assert.equal((slide.match(/name="OPF arrangement slides\.0\.blocks\.0\.list node \d"/g) ?? []).length, 3, 'one card per block');
+  assert.equal((slide.match(/name="OPF arrangement slides\.0\.blocks\.0\.list arrow \d"/g) ?? []).length, 2, 'an arrow between two cards');
 }
 
 console.log('SH-17 SmartArt passed: a short row of chevrons as OPF\'s own shapes (C03), live Basic Process and Vertical Process with fallback pictures (data model, OPF colors with the arrows, drawing, no layout part), the round trip from the frame and from the picture alone, PowerPoint-style data models and an edited node, native shapes, the domain fallback, mirrored chevrons and list blocks as cards.');

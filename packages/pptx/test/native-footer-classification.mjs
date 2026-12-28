@@ -114,6 +114,10 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
   // I1 (decks study) imported the master's default color map as `design.variant: 'light1'`; since DD-07b studio's light1 is the engine
   // default ground, so that map is implied again and the import states no variant, as the sealed control records.
   assert.equal(expected.design.variant, undefined);
+  // OPF 0.39: a list's entries are `list`; the sealed control has `items`.
+  for (const slide of expected.slides) for (const [at, block] of (slide.blocks ?? []).entries()) if (block.items) {
+    slide.blocks[at] = Object.fromEntries(Object.entries(block).map(([key, value]) => [key === 'items' ? 'list' : key, value]));
+  }
   assert.deepEqual(current.document, expected, 'Only literal-block removal and footer addition differ from the same-final-runtime diagnostic control');
   assert.deepEqual(current.issues, before[index].issues, 'All twenty ordered diagnostics remain exact, including the K11 paint finding');
   assert.equal(current.issues.length, 20);

@@ -3,7 +3,7 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {fromPptx, toPptx} from '../dist/index.js';
 import {listLineRoles, validateListRoles, MAX_LIST_BREAKS} from '../dist/content-topology.js';
 
-const source = {slides: [{title: 'List', items: [{text: 'With a description', description: 'about it'}, {text: 'Second', description: 'second details', level: 1}], numbering: 'arabic'}]};
+const source = {slides: [{title: 'List', list: [{text: 'With a description', description: 'about it'}, {text: 'Second', description: 'second details', level: 1}], numbering: 'numbers'}]};
 const bytes = await toPptx(source);
 const slidePath = 'ppt/slides/slide1.xml';
 function replaceOne(text, pattern, replacement) {
@@ -22,26 +22,26 @@ function edit(data, part, transform) {
   return zipSync(parts);
 }
 function shape(xml, line, transform) {
-  return replaceOne(xml, new RegExp(`<p:sp><p:nvSpPr><p:cNvPr id="\\d+" name="OPF list slides\\.0\\.items line ${line}"[\\s\\S]*?</p:sp>`), transform);
+  return replaceOne(xml, new RegExp(`<p:sp><p:nvSpPr><p:cNvPr id="\\d+" name="OPF list slides\\.0\\.list line ${line}"[\\s\\S]*?</p:sp>`), transform);
 }
 const lineEdit = (transform, data = bytes, line = 1) => edit(data, slidePath, xml => shape(xml, line, transform));
 const resize = size => xml => replaceOne(xml, /(<a:rPr\b[^>]*\b)sz="\d+"/, `$1sz="${size * 100}"`);
 const recolor = xml => replaceOne(xml, /(<a:rPr\b[^>]*>)<a:solidFill>[\s\S]*?<\/a:solidFill>/, '$1<a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>');
-const items = async data => { const slide = (await fromPptx(data)).slides[0]; return slide.items ?? slide.blocks?.find(block => block.items)?.items; };
-const expected = description => [{text: 'With a description', description}, source.slides[0].items[1]];
+const items = async data => { const slide = (await fromPptx(data)).slides[0]; return slide.list ?? slide.blocks?.find(block => block.list)?.list; };
+const expected = description => [{text: 'With a description', description}, source.slides[0].list[1]];
 assert.deepEqual(await fromPptx(bytes), source);
 for (const size of [24, 36]) assert.deepEqual(await items(lineEdit(resize(size))), expected([{text: 'about it', fontSize: size}]), 'only edited native size returns');
 assert.deepEqual(await items(lineEdit(recolor)), expected([{text: 'about it', color: '#FF0000'}]), 'only edited native color returns');
 assert.deepEqual(await items(lineEdit(xml => resize(36)(replaceOne(xml, /about it/, 'NEW native words')))), expected([{text: 'NEW native words', fontSize: 36}]), 'current native words and size return');
-assert.deepEqual(await items(lineEdit(xml => replaceOne(xml, /about it/, ''))), ['With a description', source.slides[0].items[1]], 'cleared description is never replayed');
+assert.deepEqual(await items(lineEdit(xml => replaceOne(xml, /about it/, ''))), ['With a description', source.slides[0].list[1]], 'cleared description is never replayed');
 
-const multiline = {slides:[{title:'List',items:[{text:'one\ntwo',description:'three\nfour'},'five']}]};
+const multiline = {slides:[{title:'List',list:[{text:'one\ntwo',description:'three\nfour'},'five']}]};
 const multilineBytes = await toPptx(multiline);
 assert.deepEqual(await fromPptx(multilineBytes), multiline);
 assert.deepEqual(await items(lineEdit(xml => resize(36)(replaceOne(xml, /four/, 'EDITED later line')), multilineBytes, 3)), [{text:'one\ntwo',description:['three',{text:'\nEDITED later line',fontSize:36}]}, 'five'], 'later description line edits keep preceding text and hard break');
-const nested = {slides:[{title:'List',items:[{text:'one',level:1,description:'nested'},'two'],numbering:'arabic'}]};
+const nested = {slides:[{title:'List',list:[{text:'one',level:1,description:'nested'},'two'],numbering:'numbers'}]};
 assert.deepEqual(await fromPptx(await toPptx(nested)), nested);
-assert.deepEqual((await fromPptx(await toPptx({slides:[{title:'List',items:[{text:'one',description:''},'two']}]}))).slides[0].items, ['one','two'], 'empty descriptions emit no native content');
+assert.deepEqual((await fromPptx(await toPptx({slides:[{title:'List',list:[{text:'one',description:''},'two']}]}))).slides[0].list, ['one','two'], 'empty descriptions emit no native content');
 
 const tagEdit = change => edit(bytes, 'ppt/tags/opfSlide1.xml', xml => replaceOne(xml, /val="([^"]+)"/, (_, hex) => {
   const record = JSON.parse(Buffer.from(hex,'hex').toString());
@@ -51,11 +51,11 @@ const tagEdit = change => edit(bytes, 'ppt/tags/opfSlide1.xml', xml => replaceOn
 const tag = JSON.parse(Buffer.from(strFromU8(unzipSync(bytes)['ppt/tags/opfSlide1.xml']).match(/val="([^"]+)"/)[1],'hex').toString());
 assert.deepEqual(tag.listRoles[0][1], [[0,'text',true],[0,'description',false],[1,'text',true],[1,'description',false]]);
 assert.doesNotMatch(JSON.stringify(tag.listRoles), /about|With/);
-for (const value of [[], [['slides.0.items',[[0,'description',true]]]], [['slides.0.items',[[0,'text',true],[2,'description',false]]]], [['slides.0.items',[[0,'text',true]]],['slides.0.items',[[0,'text',true]]]]]) assert.throws(() => validateListRoles(value));
+for (const value of [[], [['slides.0.list',[[0,'description',true]]]], [['slides.0.list',[[0,'text',true],[2,'description',false]]]], [['slides.0.list',[[0,'text',true]]],['slides.0.list',[[0,'text',true]]]]]) assert.throws(() => validateListRoles(value));
 const omissions = [];
-assert.equal(listLineRoles([{field:'items',path:'slides.0.items',text:{listEntries:[{text:{richLines:Array.from({length:MAX_LIST_BREAKS},()=>({}))},description:{richLines:[{}]}}]}}], (path, reason) => omissions.push({path,reason})), undefined);
+assert.equal(listLineRoles([{field:'list',path:'slides.0.list',text:{listEntries:[{text:{richLines:Array.from({length:MAX_LIST_BREAKS},()=>({}))},description:{richLines:[{}]}}]}}], (path, reason) => omissions.push({path,reason})), undefined);
 assert.equal(omissions.length, 1);
-assert.equal(omissions[0].path, 'slides.0.items');
+assert.equal(omissions[0].path, 'slides.0.list');
 assert.match(omissions[0].reason, /bounded/);
 
 // Refused topology never loses the current native words (except explicit deletion).
@@ -74,7 +74,7 @@ for (const mutate of [
 const removed = lineEdit(()=>''); assert.doesNotMatch(words(await fromPptx(removed)), /about it/, 'deleted native description is not replayed');
 const resized = lineEdit(resize(36));
 const reordered = edit(resized, slidePath, xml => {
-  const pattern = /<p:sp><p:nvSpPr><p:cNvPr id="\d+" name="OPF list slides\.0\.items line [01]"[\s\S]*?<\/p:sp>/g;
+  const pattern = /<p:sp><p:nvSpPr><p:cNvPr id="\d+" name="OPF list slides\.0\.list line [01]"[\s\S]*?<\/p:sp>/g;
   const matches = [...xml.matchAll(pattern)]; assert.equal(matches.length, 2);
   assert.match(matches[0][0], /line 0"/); assert.match(matches[1][0], /line 1"/);
   const positions = matches.map(match => match[0].match(/<a:xfrm>[\s\S]*?<\/a:xfrm>/)[0]);

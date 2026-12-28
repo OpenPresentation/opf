@@ -113,7 +113,7 @@ test('NT-01b: a movie and an audio clip are media; an image description before t
   const titled = objectFromItem({ class: 'image', description: 'Harbor\n\nOPF image 2', ...box });
   assert.deepEqual([titled.name, titled.alt], ['OPF image 2', 'Harbor']);
   // A title of several paragraphs keeps its blank lines; only the last part is the name.
-  assert.equal(objectFromItem({ class: 'image', description: 'Pyramid:\nGoal\n\nTwo\n\nOPF smartart slides.1.blocks.0.items', ...box }).alt, 'Pyramid:\nGoal\n\nTwo');
+  assert.equal(objectFromItem({ class: 'image', description: 'Pyramid:\nGoal\n\nTwo\n\nOPF smartart slides.1.blocks.0.list', ...box }).alt, 'Pyramid:\nGoal\n\nTwo');
   const named = objectFromItem({ class: 'image', description: 'OPF image 1', ...box });
   assert.deepEqual([named.name, named.alt], ['OPF image 1', undefined]);
   assert.equal(objectFromItem({ class: 'image', description: '', ...box }).alt, undefined);

@@ -7,13 +7,13 @@ import {toSvg, resolvePresentation} from './catalog-harness.mjs';
 // This test runs against the coordinated core (CI pins the numbering core), so every list entry carries marker.number.
 const lines = ['Define the goal', 'Pick the owner', 'Ship it'];
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {title: 'Styles', blocks: [{items: lines, numbering: 'arabic'}, {items: lines, numbering: 'roman-upper'}, {items: lines, numbering: 'alpha-lower'}]},
-  {title: 'Suffix and start', items: ['Review', 'Collect', 'Resolve', 'Publish'], numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}},
-  {title: 'Per level', items: ['Freeze', {text: 'Migrate', level: 1}, {text: 'Verify', level: 1}, {text: 'Sample', level: 2}, 'Switch', {text: 'Watch', level: 1}, 'Retire'],
-    numbering: ['arabic', {style: 'alpha-lower', suffix: 'paren'}, {style: 'roman-lower', suffix: 'paren-both'}]},
-  {title: 'Wide markers', items: ['Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'], numbering: {style: 'roman-lower', start: 8, suffix: 'paren-both'}},
-  {title: 'Bullets and restart', blocks: [{region: 'start',bullets: ['First', 'Second', {text: 'Resumed', start: 6}, 'Seventh'], numbering: 'arabic'}, {region: 'end',items: ['Plain', 'Plain again']}]},
-  {title: 'Bold lead', items: [[{text: 'Bold', bold: true}, ' lead'], [{text: 'Italic', italic: true}, ' lead'], 'Plain lead'], numbering: 'arabic'},
+  {title: 'Styles', blocks: [{list: lines, numbering: 'numbers'}, {list: lines, numbering: 'roman-upper'}, {list: lines, numbering: 'alpha-lower'}]},
+  {title: 'Suffix and start', list: ['Review', 'Collect', 'Resolve', 'Publish'], numbering: {style: 'alpha-upper', start: 3, suffix: 'paren'}},
+  {title: 'Per level', list: ['Freeze', {text: 'Migrate', level: 1}, {text: 'Verify', level: 1}, {text: 'Sample', level: 2}, 'Switch', {text: 'Watch', level: 1}, 'Retire'],
+    numbering: ['numbers', {style: 'alpha-lower', suffix: 'paren'}, {style: 'roman-lower', suffix: 'paren-both'}]},
+  {title: 'Wide markers', list: ['Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'], numbering: {style: 'roman-lower', start: 8, suffix: 'paren-both'}},
+  {title: 'Bullets and restart', blocks: [{region: 'start',bullets: ['First', 'Second', {text: 'Resumed', start: 6}, 'Seventh'], numbering: 'numbers'}, {region: 'end',list: ['Plain', 'Plain again']}]},
+  {title: 'Bold lead', list: [[{text: 'Bold', bold: true}, ' lead'], [{text: 'Italic', italic: true}, ' lead'], 'Plain lead'], numbering: 'numbers'},
 ]};
 
 const attribute = (attrs, name) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];
@@ -72,8 +72,8 @@ assert.deepEqual(bold.map(marker => [marker.weight, marker.style]), [['700', und
 
 // The same deck renders the same through toSvg, and a deck without numbering draws bullets exactly as before.
 assert.equal(toSvg(deck)[1], toSvg(deck, 2));
-const plain = {design: {fontScheme: 'roboto'}, slides: [{title: 'Plain', items: ['One', {text: 'Two', level: 1}, 'Three']}]};
-const withUndefined = {design: {fontScheme: 'roboto'}, slides: [{title: 'Plain', items: ['One', {text: 'Two', level: 1}, 'Three'], numbering: undefined}]};
+const plain = {design: {fontScheme: 'roboto'}, slides: [{title: 'Plain', list: ['One', {text: 'Two', level: 1}, 'Three']}]};
+const withUndefined = {design: {fontScheme: 'roboto'}, slides: [{title: 'Plain', list: ['One', {text: 'Two', level: 1}, 'Three'], numbering: undefined}]};
 assert.equal(toSvg(plain, 1), toSvg(withUndefined, 1));
 assert.deepEqual(markers(toSvg(plain, 1)).map(marker => marker.text), ['•', '–', '•']);
 

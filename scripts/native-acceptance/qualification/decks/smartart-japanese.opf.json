@@ -8,7 +8,7 @@
       "id": "matrix-ja",
       "layout": "matrix",
       "title": "私たちの戦略",
-      "items": [
+      "list": [
         "ビジョン",
         "目標と計画",
         "プログラム",
@@ -19,7 +19,7 @@
       "id": "chevrons-ja",
       "layout": "chevrons",
       "title": "私たちの進め方",
-      "items": [
+      "list": [
         "ビジョン",
         "目標と計画",
         "プログラム",
@@ -30,7 +30,7 @@
       "id": "vertical-process-ja",
       "layout": "vertical-process",
       "title": "三つの段階",
-      "items": [
+      "list": [
         "ビジョン",
         "目標と計画",
         "プログラム"

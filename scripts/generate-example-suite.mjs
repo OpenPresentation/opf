@@ -372,33 +372,33 @@ const COMPARISONS = [
 ];
 
 const MATRICES = [
-  { title: "Four ways to run the rollout", items: ["Small and fast", "Small and slow", "Broad and fast", "Broad and slow"] },
-  { title: "Where each request belongs", items: ["Urgent and simple", "Urgent and complex", "Routine and simple", "Routine and complex"] },
+  { title: "Four ways to run the rollout", list: ["Small and fast", "Small and slow", "Broad and fast", "Broad and slow"] },
+  { title: "Where each request belongs", list: ["Urgent and simple", "Urgent and complex", "Routine and simple", "Routine and complex"] },
 ];
 
 const FAQS = [
-  { title: "What people ask first", items: [["Who takes part?", "Two sites, about sixty people."], ["How long is it?", "One quarter, baseline included."], ["What happens after?", "We review before any rollout."]] },
-  { title: "Three fair questions", items: [["Does this add work?", "Ten minutes a week."], ["Who sees the numbers?", "Everyone, on one page."], ["Can a site opt out?", "Yes, after the first review."]] },
+  { title: "What people ask first", list: [["Who takes part?", "Two sites, about sixty people."], ["How long is it?", "One quarter, baseline included."], ["What happens after?", "We review before any rollout."]] },
+  { title: "Three fair questions", list: [["Does this add work?", "Ten minutes a week."], ["Who sees the numbers?", "Everyone, on one page."], ["Can a site opt out?", "Yes, after the first review."]] },
 ];
 
 const LISTS = [
-  { title: "What we will stop doing", items: ["Reports nobody reads", "Approvals with three signatures", "Meetings without a decision", "Tracking the same number twice"] },
-  { title: "Conditions for the rollout", items: ["A named owner at every site", "Two weeks of baseline data", "Training done before the start date", "A review after thirty days"] },
+  { title: "What we will stop doing", list: ["Reports nobody reads", "Approvals with three signatures", "Meetings without a decision", "Tracking the same number twice"] },
+  { title: "Conditions for the rollout", list: ["A named owner at every site", "Two weeks of baseline data", "Training done before the start date", "A review after thirty days"] },
 ];
 
 const LISTS_BESIDE = [
-  { title: "What teams asked for", subtitle: "From forty interviews.", items: [["One place to look", "Status lives in five tools."], ["Fewer handoffs", "Each one adds about a day."], ["Clear owners", "Nobody knows who decides."]] },
-  { title: "What we learned", subtitle: "From the pilot.", items: [["Start with a baseline", "It made every later result comparable."], ["Review every week", "Short reviews caught problems early."], ["Name one owner", "Decisions moved faster."]] },
-  { title: "What stays the same", subtitle: "The plan protects three things.", items: [["Service hours", "No site closes earlier."], ["Team structure", "Reporting lines do not move."], ["Local judgment", "Leads can still say no."]] },
+  { title: "What teams asked for", subtitle: "From forty interviews.", list: [["One place to look", "Status lives in five tools."], ["Fewer handoffs", "Each one adds about a day."], ["Clear owners", "Nobody knows who decides."]] },
+  { title: "What we learned", subtitle: "From the pilot.", list: [["Start with a baseline", "It made every later result comparable."], ["Review every week", "Short reviews caught problems early."], ["Name one owner", "Decisions moved faster."]] },
+  { title: "What stays the same", subtitle: "The plan protects three things.", list: [["Service hours", "No site closes earlier."], ["Team structure", "Reporting lines do not move."], ["Local judgment", "Leads can still say no."]] },
 ];
 
 /** Three cards with one icon each (one icon set, on this one kind of slide). */
 const PILLARS = [
-  { title: "Three changes we propose", items: [["target", "One measure", "Every team tracks the same number."], ["users", "One owner", "Each decision has one accountable lead."], ["calendar-check", "One rhythm", "A short review, every week."]] },
-  { title: "What the plan rests on", items: [["database", "Shared data", "One definition for every measure."], ["graduation-cap", "Trained teams", "Two people per role, everywhere."], ["shield-check", "Clear guardrails", "Limits agreed before the rollout starts."]] },
-  { title: "Three workstreams", items: [["route", "Simpler process", "Fewer handoffs between request and answer."], ["wrench", "Fewer tools", "One queue replaces five trackers."], ["message-circle", "Coached teams", "Help on site for six weeks."]] },
-  { title: "Where the gains come from", items: [["timer", "Faster answers", "Requests answered in days, not weeks."], ["coins", "Lower cost", "Less rework and fewer repeat visits."], ["handshake", "More trust", "People see what happens to their request."]] },
-  { title: "What each team commits to", items: [["flag", "Commit time", "A lead and one hour a week."], ["eye", "Share numbers", "Report them, even when they dip."], ["repeat", "Improve weekly", "Change one thing after every review."]] },
+  { title: "Three changes we propose", list: [["target", "One measure", "Every team tracks the same number."], ["users", "One owner", "Each decision has one accountable lead."], ["calendar-check", "One rhythm", "A short review, every week."]] },
+  { title: "What the plan rests on", list: [["database", "Shared data", "One definition for every measure."], ["graduation-cap", "Trained teams", "Two people per role, everywhere."], ["shield-check", "Clear guardrails", "Limits agreed before the rollout starts."]] },
+  { title: "Three workstreams", list: [["route", "Simpler process", "Fewer handoffs between request and answer."], ["wrench", "Fewer tools", "One queue replaces five trackers."], ["message-circle", "Coached teams", "Help on site for six weeks."]] },
+  { title: "Where the gains come from", list: [["timer", "Faster answers", "Requests answered in days, not weeks."], ["coins", "Lower cost", "Less rework and fewer repeat visits."], ["handshake", "More trust", "People see what happens to their request."]] },
+  { title: "What each team commits to", list: [["flag", "Commit time", "A lead and one hour a week."], ["eye", "Share numbers", "Report them, even when they dip."], ["repeat", "Improve weekly", "Change one thing after every review."]] },
 ];
 
 const PROCESSES = [
@@ -415,16 +415,16 @@ const TIMELINES = [
 
 // Three stages stay on one row; a fourth chevron wraps the row into two.
 const CHEVRONS = [
-  { title: "Three stages to full rollout", items: ["Baseline", "Pilot", "Scale"] },
-  { title: "From request to answer in three stages", items: ["Log", "Answer", "Close"] },
+  { title: "Three stages to full rollout", list: ["Baseline", "Pilot", "Scale"] },
+  { title: "From request to answer in three stages", list: ["Log", "Answer", "Close"] },
 ];
 const VERTICAL_PROCESSES = [
-  { title: "How a site joins", items: ["Nominate a lead", "Train the team", "Start the routine"] },
-  { title: "How a decision is made", items: ["The site proposes", "The owner decides", "The group reviews"] },
+  { title: "How a site joins", list: ["Nominate a lead", "Train the team", "Start the routine"] },
+  { title: "How a decision is made", list: ["The site proposes", "The owner decides", "The group reviews"] },
 ];
 const CYCLES = [
-  { title: "How each round feeds the next", items: ["Plan the round", "Run the pilot", "Measure the result", "Adjust the plan"] },
-  { title: "The weekly rhythm", items: ["Collect the number", "Review it together", "Agree one change", "Try it for a week"] },
+  { title: "How each round feeds the next", list: ["Plan the round", "Run the pilot", "Measure the result", "Adjust the plan"] },
+  { title: "The weekly rhythm", list: ["Collect the number", "Review it together", "Agree one change", "Try it for a week"] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -432,8 +432,8 @@ const CYCLES = [
 
 const labelled = (items) => items.map(([text, description]) => ({ text, description }));
 
-function arrangement({ title, items }) {
-  return { title, blocks: [{ region: "body", items }] };
+function arrangement({ title, list: items }) {
+  return { title, blocks: [{ region: "body", list: items }] };
 }
 
 const SLIDES = {
@@ -444,7 +444,7 @@ const SLIDES = {
     subtitle: `${spec.org}, ${pick(PERIODS, i)}`,
     notes: `Open by naming the decision: ${lowerFirst(spec.outcome)}.`,
   }),
-  agenda: ({ i, parts }) => ({ id: "agenda", layout: "agenda", title: rot(AGENDA_TITLES, i, 3), blocks: [{ region: "body", items: labelled(parts.parts) }] }),
+  agenda: ({ i, parts }) => ({ id: "agenda", layout: "agenda", title: rot(AGENDA_TITLES, i, 3), blocks: [{ region: "body", list: labelled(parts.parts) }] }),
   statement: ({ spec, i }) => ({ id: "message", layout: "statement", title: `${rot(STATEMENT_LEADS, i, 2)}${lowerFirst(spec.outcome)}.` }),
   quote: ({ i }) => {
     const [text, attribution] = rot(QUOTES, i, 5);
@@ -494,22 +494,22 @@ const SLIDES = {
   },
   matrix: ({ i }) => ({ id: "matrix", layout: "matrix", ...arrangement(rot(MATRICES, i, 1)) }),
   faq: ({ i }) => {
-    const { title, items } = rot(FAQS, i, 1);
-    return { id: "questions", layout: "faq", title, blocks: items.map((item) => ({ region: "body", items: labelled([item]) })) };
+    const { title, list: items } = rot(FAQS, i, 1);
+    return { id: "questions", layout: "faq", title, blocks: items.map((item) => ({ region: "body", list: labelled([item]) })) };
   },
   list: ({ i }) => ({ id: "list", layout: "list", ...arrangement(rot(LISTS, i, 1)) }),
   "list-beside": ({ i }) => {
-    const { title, subtitle, items } = rot(LISTS_BESIDE, i, 1);
-    return { id: "findings", layout: "list-beside", title, subtitle, blocks: [{ region: "body", items: labelled(items) }] };
+    const { title, subtitle, list: items } = rot(LISTS_BESIDE, i, 1);
+    return { id: "findings", layout: "list-beside", title, subtitle, blocks: [{ region: "body", list: labelled(items) }] };
   },
 
   pillars: ({ i }) => {
-    const { title, items } = rot(PILLARS, i, 3);
-    return { id: "pillars", layout: "pillars", title, blocks: items.map(([icon, text, description]) => ({ items: [{ text, description, icon: `lucide:${icon}` }] })) };
+    const { title, list: items } = rot(PILLARS, i, 3);
+    return { id: "pillars", layout: "pillars", title, blocks: items.map(([icon, text, description]) => ({ list: [{ text, description, icon: `lucide:${icon}` }] })) };
   },
   process: ({ i }) => {
     const { title, steps } = rot(PROCESSES, i, 2);
-    return { id: "steps", layout: "process", title, blocks: steps.map(([text, description], n) => ({ items: [{ text, description, start: n + 1 }], numbering: "arabic" })) };
+    return { id: "steps", layout: "process", title, blocks: steps.map(([text, description], n) => ({ list: [{ text, description, start: n + 1 }], numbering: "numbers" })) };
   },
   timeline: ({ i }) => {
     const { title, events } = rot(TIMELINES, i, 2);
@@ -643,7 +643,7 @@ Every generated deck validates with no warning (\`opf validate --fail-on warning
 
 async function loadCatalogs() {
   // The icon sets load one icon at a time; embed (synchronous) embeds an icon once it is loaded, so load every icon the pillars name.
-  const icons = PILLARS.flatMap(({ items }) => items.map(([icon]) => ({ items: [{ text: icon, icon: `lucide:${icon}` }] })));
+  const icons = PILLARS.flatMap(({ list: items }) => items.map(([icon]) => ({ list: [{ text: icon, icon: `lucide:${icon}` }] })));
   await ensureIcons({ slides: [{ blocks: icons }] }, { catalogs: [gallery, ICON_SETS] });
   return Object.fromEntries(
     await Promise.all(Object.entries({ ...catalogKinds, themes: "themes" }).map(async ([name, kind]) => [name, await loadCatalogIds(kind)])),

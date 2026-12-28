@@ -7,7 +7,7 @@ import { ZONE_FIELDS, designWarnings, prepareHeaderFooterZone, readHeaderFooterZ
 
 const document = () => ({
   name: "Q4 Review",
-  speaker: [{ id: "ada", name: "Ada Lovelace", title: "CTO" }],
+  speaker: [{ id: "ada", name: "Ada Lovelace", role: "CTO" }],
   organization: { id: "acme", name: "Acme Corp" },
   slides: [{ id: "cover", title: "Hello", subtitle: "By " }],
 });
@@ -23,7 +23,7 @@ assert.equal(byName["speaker.name"].available, true);
 assert.equal(byName["speaker.photo"].available, false);
 assert.equal(byName["speaker.photo"].kind, "image");
 assert.equal(byName.speakers.kind, "list");
-assert.ok(byName["speaker.ada.title"] && byName["organization.acme.logo"]);
+assert.ok(byName["speaker.ada.role"] && byName["organization.acme.logo"]);
 assert.ok(list.every((entry) => entry.label && Array.isArray(entry.uses)));
 
 // Inserting: a built-in needs no declaration; an unknown path is refused by the validated edit.
@@ -82,11 +82,11 @@ assert.equal(withNumber.presentation.slides[0].subtitle, "By {{slide.number}}{{s
 
 // Header and footer values are variables in a zone's text; the 0.16 flags are gone.
 for (const removed of ["organization", "speaker", "section", "slideNumber", "slideNumberFormat", "logo"]) assert.ok(!ZONE_FIELDS.includes(removed), `${removed} is not a zone field`);
-setHeaderFooterZone(editor, "footer", "start", { text: "{{organization.name}}\n{{speaker.name}}, {{speaker.title}}" });
-assert.deepEqual(readHeaderFooterZone(editor.presentation, "footer", "start"), { text: "{{organization.name}}\n{{speaker.name}}, {{speaker.title}}" });
+setHeaderFooterZone(editor, "footer", "start", { text: "{{organization.name}}\n{{speaker.name}}, {{speaker.role}}" });
+assert.deepEqual(readHeaderFooterZone(editor.presentation, "footer", "start"), { text: "{{organization.name}}\n{{speaker.name}}, {{speaker.role}}" });
 assert.throws(() => prepareHeaderFooterZone(editor.presentation, "footer", "start", { speaker: true }), /Unknown header\/footer field: speaker\. Write \{\{speaker\.name\}\} in the text\./);
 assert.equal(editor.presentation.design.footer.start.speaker, undefined);
-assert.equal(listBuiltins(editor.presentation).find((entry) => entry.name === "speaker.title").uses.map((use) => use.path).join(), "/design/footer/start/text", "the footer text is a use of the built-in");
+assert.equal(listBuiltins(editor.presentation).find((entry) => entry.name === "speaker.role").uses.map((use) => use.path).join(), "/design/footer/start/text", "the footer text is a use of the built-in");
 assert.deepEqual(designWarnings(editor.presentation, 0), []);
 
 // A zone that shows the speaker or the organization through its text warns when the deck has no value for it.

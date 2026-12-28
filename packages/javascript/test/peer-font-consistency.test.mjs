@@ -15,8 +15,8 @@ const lists = [
 ];
 
 test('three peer lists share one size', () => {
-  const result = composeSlide({ title: 'Three peer columns of lists', blocks: lists.map((items) => ({ items })) }, { layout: columns });
-  const sizes = result.items.filter((item) => item.field === 'items').map((item) => item.text.fontSize);
+  const result = composeSlide({ title: 'Three peer columns of lists', blocks: lists.map((items) => ({ list: items })) }, { layout: columns });
+  const sizes = result.items.filter((item) => item.field === 'list').map((item) => item.text.fontSize);
   assert.equal(sizes.length, 3);
   assert.equal(new Set(sizes).size, 1, sizes.join('/'));
   assert.ok(sizes[0] < 32, 'the densest column set the size');
@@ -37,10 +37,10 @@ test('dense comparison options share one size; the verdict below keeps its own',
 
 test('peers in one row of a grid flow share one size; text and lists keep their own sizes', () => {
   const record = { name: 'Grid', direction: 'column', regions: [{ name: 'title' }, { name: 'body', accepts: ['text', 'list'], role: 'primary', flow: 'grid' }] };
-  const result = composeSlide({ title: 'Grid', blocks: [{ text: 'Short.' }, { text: 'A much longer paragraph that has to wrap over several lines in its narrow cell, and then some more words so that it shrinks before it fits. '.repeat(6) }, { items: ['One', 'Two'] }] }, { layout: record });
+  const result = composeSlide({ title: 'Grid', blocks: [{ text: 'Short.' }, { text: 'A much longer paragraph that has to wrap over several lines in its narrow cell, and then some more words so that it shrinks before it fits. '.repeat(6) }, { list: ['One', 'Two'] }] }, { layout: record });
   const texts = result.items.filter((item) => item.field === 'text').map((item) => item.text.fontSize);
   assert.equal(new Set(texts).size, 1, texts.join('/'));
-  assert.equal(result.items.find((item) => item.field === 'items').text.fontSize, 32);
+  assert.equal(result.items.find((item) => item.field === 'list').text.fontSize, 32);
 });
 
 test('regions of different roles side by side are not peers', () => {

@@ -20,7 +20,7 @@ design:
   titleAlignment: middle
 slides:
   - title: Revenue
-    items:
+    list:
       - "Up 12%"
       - Churn down
   - title: 42
@@ -36,7 +36,7 @@ describe("locate in YAML", () => {
     assert.equal(slice(YAML, range), "middle");
     assert.deepEqual([range.line, range.column], [4, 19]);
     assert.equal(range.exact, undefined);
-    assert.equal(slice(YAML, locate(YAML, "yaml", "/slides/0/items/0")), '"Up 12%"');
+    assert.equal(slice(YAML, locate(YAML, "yaml", "/slides/0/list/0")), '"Up 12%"');
     assert.equal(slice(YAML, locate(YAML, "yaml", ["slides", 1, "title"])), "42");
     assert.equal(slice(YAML, locate(YAML, "yaml", "/slides/1/chart/data/rows/0/1")), "1");
     assert.equal(slice(YAML, locate(YAML, "yaml", "/slides/1/chart/type")), "column");
@@ -71,7 +71,7 @@ describe("locate in YAML", () => {
     const text = "name: x\ntags: [a, b\ndes\nslides:\n  - title: 42\n";
     assert.equal(slice(text, locate(text, "yaml", "/name")), "x");
     assert.equal(slice(text, locate(text, "yaml", "/tags/1")), "b");
-    const broken = "slides:\n  - title: a\n   items: [\n";
+    const broken = "slides:\n  - title: a\n   list: [\n";
     assert.equal(slice(broken, locate(broken, "yaml", "/slides/0/title")), "a");
   });
   test("a BOM and CRLF line endings keep the offsets of the text", () => {
@@ -99,7 +99,7 @@ describe("pathAt in YAML", () => {
     assert.equal(slice(YAML, at("middle", 2).range), "middle");
   });
   test("list items count as numbers", () => {
-    assert.deepEqual(at("Churn", 2).path, ["slides", 0, "items", 1]);
+    assert.deepEqual(at("Churn", 2).path, ["slides", 0, "list", 1]);
     assert.deepEqual(at("title: 42", 8).path, ["slides", 1, "title"]);
     assert.deepEqual(at("[x, 1]", 1).path, ["slides", 1, "chart", "data", "rows", 0, 0]);
   });
@@ -175,10 +175,10 @@ describe("locate in Markdown", () => {
     assert.equal(slice(MD, locate(MD, "md", "/slides/0/title", { part: "key" })), "#");
     assert.equal(slice(MD, locate(MD, "md", "/slides/0/title", { part: "entry" })), "# Title");
     assert.equal(slice(MD, locate(MD, "md", "/slides/0/subtitle")), "Sub");
-    assert.equal(slice(MD, locate(MD, "md", "/slides/0/items/1")), "two");
-    assert.equal(slice(MD, locate(MD, "md", "/slides/0/items/1", { part: "key" })), "-");
-    assert.equal(locate(MD, "md", "/slides/0/items/1").line, 13);
-    assert.equal(slice(MD, locate(MD, "md", "/slides/0/items")), "- one\n- two");
+    assert.equal(slice(MD, locate(MD, "md", "/slides/0/list/1")), "two");
+    assert.equal(slice(MD, locate(MD, "md", "/slides/0/list/1", { part: "key" })), "-");
+    assert.equal(locate(MD, "md", "/slides/0/list/1").line, 13);
+    assert.equal(slice(MD, locate(MD, "md", "/slides/0/list")), "- one\n- two");
   });
   test("a slide, its blocks and the slides together", () => {
     assert.equal(locate(MD, "md", "/slides/0").line, 7);
@@ -222,7 +222,7 @@ describe("pathAt in Markdown", () => {
     assert.deepEqual([at("cover layout", 1).path, at("cover layout", 1).part], [["slides", 0, "id"], "value"]);
     assert.deepEqual(at("beat=b", 6).path, ["slides", 0, "beat", 1]);
     assert.deepEqual(at("Title", 2).path, ["slides", 0, "title"]);
-    assert.deepEqual(at("- two", 3).path, ["slides", 0, "items", 1]);
+    assert.deepEqual(at("- two", 3).path, ["slides", 0, "list", 1]);
     assert.deepEqual(at("A,B", 1).path, ["slides", 1, "blocks", 0]);
   });
   test("inside an embedded fence the YAML path continues the block's", () => {

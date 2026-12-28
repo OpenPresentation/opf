@@ -95,8 +95,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/unresolved-content": ex(
     "Supply what the message asks for (for example the organization logo a picture bullet needs), or remove the setting that cannot be honored.",
-    { design: { list: { bullet: "image" } }, slides: [{ title: "Steps", items: ["One", "Two"] }] },
-    { slides: [{ title: "Steps", items: ["One", "Two"] }] },
+    { design: { list: { bullet: "image" } }, slides: [{ title: "Steps", list: ["One", "Two"] }] },
+    { slides: [{ title: "Steps", list: ["One", "Two"] }] },
   ),
   "opf/layout-failed": ex(
     "Fix the composition setting or the content structure the message names. The checks that need the layout are skipped for that slide until it can be laid out.",
@@ -120,8 +120,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/icon-dropped": ex(
     "Put the icon on an entry, metric or group it can mark (a first-level entry of an unnumbered list), or give the slide room for its chips.",
-    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", items: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }], numbering: "arabic" }] },
-    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", items: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }] }] },
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", list: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }], numbering: "numbers" }] },
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", list: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }] }] },
   ),
   "opf/rule-not-drawn": ex(
     "Give the slide a title, or remove its `design.title.rule`; a rule above the title gives way to a tag, so put it below the title instead.",
@@ -130,8 +130,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/icon-chip-adapted": ex(
     "Give the block more room, or remove the icon's `size` so the chip follows its text. A fill or glyph color must be a color of the deck, and a multicolor icon draws without a chip.",
-    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }], design: { icon: { size: 400 } } }] },
-    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }] }] },
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", list: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }], design: { icon: { size: 400 } } }] },
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", list: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }] }] },
   ),
   "opf/heading-gap-ignored": ex(
     "Give the slide a heading over its body, or remove `headingGap`: it is the space between the heading group and the body.",
@@ -165,8 +165,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/arrangement-adapted": ex(
     "Give a matrix exactly four short entries, or choose another layout for another count.",
-    { catalogs: { custom: { layouts: { quad: { name: "Quad", regions: [{ name: "title" }, { name: "quadrants", accepts: ["list"], max: 1, arrangement: "matrix" }] } } } }, slides: [{ layout: "quad", title: "Markets", items: ["North", "South", "East"] }] },
-    { catalogs: { custom: { layouts: { quad: { name: "Quad", regions: [{ name: "title" }, { name: "quadrants", accepts: ["list"], max: 1, arrangement: "matrix" }] } } } }, slides: [{ layout: "quad", title: "Markets", items: ["North", "South", "East", "West"] }] },
+    { catalogs: { custom: { layouts: { quad: { name: "Quad", regions: [{ name: "title" }, { name: "quadrants", accepts: ["list"], max: 1, arrangement: "matrix" }] } } } }, slides: [{ layout: "quad", title: "Markets", list: ["North", "South", "East"] }] },
+    { catalogs: { custom: { layouts: { quad: { name: "Quad", regions: [{ name: "title" }, { name: "quadrants", accepts: ["list"], max: 1, arrangement: "matrix" }] } } } }, slides: [{ layout: "quad", title: "Markets", list: ["North", "South", "East", "West"] }] },
   ),
   "opf/region-full": ex(
     "Pin the block to another region with room, or remove `region` so it is placed by its kind.",
@@ -195,13 +195,13 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/text-shrunk": ex(
     "Split the slide (`opf paginate`), move detail to the speaker notes, or shorten the text, so it is drawn near its role size.",
-    { slides: [{ title: "Findings", blocks: [{ items: LONG_ITEMS }, { items: LONG_ITEMS }, { items: LONG_ITEMS }] }] },
-    { slides: [{ title: "Findings", items: LONG_ITEMS.slice(0, 3) }, { title: "Findings (continued)", items: LONG_ITEMS.slice(3) }] },
+    { slides: [{ title: "Findings", blocks: [{ list: LONG_ITEMS }, { list: LONG_ITEMS }, { list: LONG_ITEMS }] }] },
+    { slides: [{ title: "Findings", list: LONG_ITEMS.slice(0, 3) }, { title: "Findings (continued)", list: LONG_ITEMS.slice(3) }] },
   ),
   "opf/word-split": ex(
     "Give the block more width (fewer blocks side by side, a stacked layout), set a smaller size, or use a shorter word, so no line ends inside a word or a number.",
     { slides: [{ title: "Themes", composition: { mode: "row" }, blocks: [{ text: "Internationalization" }, { text: "Institutionalization" }, { text: "Telecommunications" }, { text: "Counterintelligence" }, { text: "Interoperability" }, { text: "Misunderstandings" }] }] },
-    { slides: [{ title: "Themes", items: ["Internationalization", "Institutionalization", "Telecommunications", "Counterintelligence", "Interoperability", "Misunderstandings"] }] },
+    { slides: [{ title: "Themes", list: ["Internationalization", "Institutionalization", "Telecommunications", "Counterintelligence", "Interoperability", "Misunderstandings"] }] },
   ),
   "opf/variable-overflow": ex(
     "Shorten the value, or raise the limit (`maxLength`, `maxLines`, `maxItems`) in the variable's declaration if the slide has the room. The limit is the room the template was designed for; the deck still draws.",
@@ -210,8 +210,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/title-slide-style-ignored": ex(
     "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.titleSlide`: it styles only a title slide, a slide whose layout record says `type: \"title\"` or `type: \"section\"`, such as a cover, a section or a closing.",
-    { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSlide: { title: { fontSize: 44 } } } },
-    { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
+    { title: "Revenue grew in every region", list: ["North", "South"], design: { titleSlide: { title: { fontSize: 44 } } } },
+    { title: "Revenue grew in every region", list: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),
   "opf/design-precedence": ex(
     "Decide per key: to keep the deck's value on those slides, write it in their own design; to take the layout's value, leave the deck as it is (or remove the deck's key if no slide should take it). A deck written for OPF 0.37 or earlier: `opf fix --written-for 0.37` writes every such value.",
@@ -220,8 +220,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`align: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
-    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "center" } },
-    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "start" } },
+    { title: "Why now", list: LONG_ITEMS.slice(0, 3), design: { align: "center" } },
+    { title: "Why now", list: LONG_ITEMS.slice(0, 3), design: { align: "start" } },
   ),
   "opf/tight-spacing": ex(
     "Keep the default spacing, or raise `composition.gap` and `composition.padding`, so blocks stand at least 0.25 in apart and 0.5 in from the slide edge.",
@@ -230,12 +230,12 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/layout-monotony": ex(
     "Give the slides the layouts their content asks for (a comparison, a chart, a statement, a picture), or merge or split them so one arrangement does not repeat four times in a row.",
-    { slides: ["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })) },
-    { slides: [...["Hiring", "Budget", "Roadmap"].map((title) => ({ title, layout: "list", items: ["One point", "Another point"] })), { title: "Risks", layout: "statement", text: "One risk matters." }] },
+    { slides: ["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, layout: "list", list: ["One point", "Another point"] })) },
+    { slides: [...["Hiring", "Budget", "Roadmap"].map((title) => ({ title, layout: "list", list: ["One point", "Another point"] })), { title: "Risks", layout: "statement", text: "One risk matters." }] },
   ),
   "opf/background-monotony": ex(
     "Change the ground at least every seven slides: a section, statement or quote slide (their layouts draw on the accent or the deck's surface), a picture that fills the slide (`cover-split`, `section-picture`), or a dark or tint `design.variant` (`dark1`, `light2`) on one slide of the run.",
-    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, items: ["One point", "Another point"] })) },
-    { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, items: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, items: ["One point", "Another point"] }))] },
+    { slides: ["Hiring", "Budget", "Roadmap", "Risks", "Pricing", "Support", "Partners", "Asks"].map((title) => ({ title, list: ["One point", "Another point"] })) },
+    { slides: [...["Hiring", "Budget", "Roadmap", "Risks"].map((title) => ({ title, list: ["One point", "Another point"] })), { title: "Part two", layout: "section" }, ...["Pricing", "Support", "Partners"].map((title) => ({ title, list: ["One point", "Another point"] }))] },
   ),
 };

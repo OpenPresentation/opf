@@ -104,10 +104,10 @@ test('a shrunk text or list takes a size of the type scale, and unshrunk blocks 
   for (const [id, count] of [['text', 5], ['two-column', 4], ['three-column', 6], ['list', 3], ['agenda', 4], ['statement', 6]]) {
     for (const size of [1, 3]) {
       const blocks = Array.from({ length: count }, (_, index) => id === 'list' || id === 'agenda'
-        ? { items: Array.from({ length: 3 + size * 2 }, (_, item) => `Item ${item + 1}: ${long(`Team ${index}`).slice(0, 40 * size)}`) }
+        ? { list: Array.from({ length: 3 + size * 2 }, (_, item) => `Item ${item + 1}: ${long(`Team ${index}`).slice(0, 40 * size)}`) }
         : { text: long(`Team ${index}`).repeat(size) });
       const result = composeSlide({ title: id, blocks }, { layout: layouts[id] });
-      for (const item of result.items.filter((entry) => ['text', 'items', 'bullets'].includes(entry.field) && entry.path.includes('.blocks.') && !entry.listColumns)) {
+      for (const item of result.items.filter((entry) => ['text', 'list', 'bullets'].includes(entry.field) && entry.path.includes('.blocks.') && !entry.listColumns)) {
         assert.ok(SCALE.includes(item.text.fontSize), `${id} x${count} (${size}): ${item.path} at ${item.text.fontSize}`);
       }
     }

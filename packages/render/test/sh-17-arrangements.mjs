@@ -10,8 +10,8 @@ const catalogs = [gallery];
 // A tint is the plain mix with white, so a dark saturated color does not turn neon.
 const mixedWithWhite = (hex, share) => `#${[1, 3, 5].map(at => Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - share) + 255 * share).toString(16).padStart(2, '0')).join('')}`;
 const deck = {design: {colorScheme: {id: 'test', dark1: '#111111', light1: '#FFFFFF', dark2: '#333333', light2: '#EEEEEE', accent1: '#1F6FB2', accent2: '#C0504D', accent3: '#9BBB59', accent4: '#8064A2', accent5: '#4BACC6', accent6: '#F79646', hyperlink: '#0563C1', followedHyperlink: '#954F72'}},
-  slides: [{layout: 'chevrons', title: 'How we work', items: ['Plan', 'Build', 'Test', 'Ship']}, {layout: 'process', title: 'The pilot', items: ['Research', 'Design', 'Run']},
-    {layout: 'vertical-process', title: 'Onboarding', items: ['Sign up', 'Set up', 'Launch']}]};
+  slides: [{layout: 'chevrons', title: 'How we work', list: ['Plan', 'Build', 'Test', 'Ship']}, {layout: 'process', title: 'The pilot', list: ['Research', 'Design', 'Run']},
+    {layout: 'vertical-process', title: 'Onboarding', list: ['Sign up', 'Set up', 'Launch']}]};
 const resolved = resolvePresentation(deck, {catalogs});
 const primary = resolved.slides[0].design.colors.primary, background = resolved.slides[0].design.roles.background;
 const arrowFill = mixedWithWhite(primary, 0.4);
@@ -21,7 +21,7 @@ const arrowFill = mixedWithWhite(primary, 0.4);
   // C03 (the owner's choice of 2026-11-24): a short row of chevrons is OPF's own design, filled rows of chevrons, not PowerPoint's thin
   // Basic Chevron Process strip.
   assert.match(svg, /data-opf-arrangement="chevrons" data-opf-arrangement-design="opf"/);
-  const chevrons = [...svg.matchAll(/<path [^>]*data-opf-arrangement-path="slides\.0\.items\.(\d)"[^>]*>/g)];
+  const chevrons = [...svg.matchAll(/<path [^>]*data-opf-arrangement-path="slides\.0\.list\.(\d)"[^>]*>/g)];
   assert.deepEqual(chevrons.map(match => match[1]), ['0', '1', '2', '3']);
   for (const [chevron] of chevrons) {
     assert.match(chevron, new RegExp(`fill="${primary}"`, 'i'));

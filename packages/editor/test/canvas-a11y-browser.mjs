@@ -41,7 +41,7 @@ const deck = {design: {fontScheme: 'roboto'}, assets: {cover: png}, slides: [
   // Targets that draw text of every kind (a long paragraph, a list, a quote, a table, code, a metric, a timeline): WCAG 2.5.3, below.
   {title: 'Text slide', blocks: [
     {text: 'A long paragraph of text that goes on and on well past the eighty character mark, so a name cut at eighty characters would no longer contain it.'},
-    {items: ['One', 'Two', {text: 'Two point one', level: 1}, 'Three']},
+    {list: ['One', 'Two', {text: 'Two point one', level: 1}, 'Three']},
     {quote: {text: 'Quote text here', attribution: 'Someone'}},
     {table: {columns, rows}},
   ]},
@@ -113,7 +113,7 @@ try {
   // axe nested-interactive: an interactive element must not contain interactive descendants. A target that holds other targets (a
   // table with its cells, a code block with its filename, a list with its items, a timeline, a chart with its labels) is a named group
   // that is not focusable; its selection handle (the first child) is the button and the tab stop, and the targets inside stay buttons.
-  const containerPaths = [[1, 'slides.1.blocks.3.table'], [1, 'slides.1.blocks.1.items'], [2, 'slides.2.blocks.0.code'], [2, 'slides.2.blocks.1.metric'], [2, 'slides.2.blocks.2.timeline'], [1, 'slides.1.blocks.2.quote'], [3, 'slides.3.blocks.0.chart'], [3, 'slides.3.blocks.1.chart']];
+  const containerPaths = [[1, 'slides.1.blocks.3.table'], [1, 'slides.1.blocks.1.list'], [2, 'slides.2.blocks.0.code'], [2, 'slides.2.blocks.1.metric'], [2, 'slides.2.blocks.2.timeline'], [1, 'slides.1.blocks.2.quote'], [3, 'slides.3.blocks.0.chart'], [3, 'slides.3.blocks.1.chart']];
   const containerStates = [];
   for (const [index, title] of [[0, 'Media slide'], [1, 'Text slide'], [2, 'More text'], [3, 'Chart slide'], [4, 'Order flow']]) {
     await page.evaluate((slide) => cv.setSlide(slide), index);

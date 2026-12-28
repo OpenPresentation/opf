@@ -19,7 +19,7 @@ const describeAll = () =>
 const GOLDEN = {
   "json-syntax": ["The list `\"slides\": [` on line 1 is never closed.", "add `]` after its last item."],
   "duplicate-key": ["`name` appears twice at the top level. JSON keeps only the last value, so the earlier one is ignored.", "keep one of them, or merge their values into one."],
-  "schema-type": ["`items` should be a list, but it is text (`One string`).", "write [\"One string\"]."],
+  "schema-type": ["`list` should be a list, but it is text (`One string`).", "write [\"One string\"]."],
   "reference-id-duplicate": ["Two references use the id `a` (references 1 and 2).", "give the later one another id (for example `a-2`); runs cite references by id."],
   "cite-unknown-reference": ["`cite: \"smth\"` names a reference that does not exist.", "did you mean `smith`? Or add a reference with the id `smth` under `references`."],
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],

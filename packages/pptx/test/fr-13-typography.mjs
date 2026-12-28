@@ -24,7 +24,7 @@ const deck = {
         {text: 'light', fontFamily: 'Segoe UI', fontWeight: 300}, ' and ', {text: 'black', fontFamily: 'Arial', fontWeight: 900}, ' and ',
         {text: 'semibold', fontWeight: 600}, ' and ', {text: 'thin', fontWeight: 300}]},
       {text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300, caps: 'small'},
-      {items: ['North region', ['South ', {text: 'region', fontWeight: 600}]], caps: 'small', letterSpacing: 0.06},
+      {list: ['North region', ['South ', {text: 'region', fontWeight: 600}]], caps: 'small', letterSpacing: 0.06},
     ],
     shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', fontWeight: 500, letterSpacing: 0.1, paragraphSpacing: 0.5}]},
     {title: ['A ', {text: 'tagged', caps: 'small'}, ' title'], tag: [{text: 'Draft', caps: 'small'}, ' notes'], text: 'Body'},
@@ -67,7 +67,7 @@ const xml = slideXml(bytes);
   const [first, second] = back.slides;
   assert.deepEqual(blocksOf(first.blocks.slice(0, 2)), blocksOf(deck.slides[0].blocks.slice(0, 2)));
   // A list keeps its block keys (not repeated on its runs); a list run's weight without a named face is a documented loss: 600 reads as bold.
-  assert.deepEqual(first.blocks[2], {items: ['North region', ['South ', {text: 'region', bold: true}]], caps: 'small', letterSpacing: 0.06});
+  assert.deepEqual(first.blocks[2], {list: ['North region', ['South ', {text: 'region', bold: true}]], caps: 'small', letterSpacing: 0.06});
   assert.deepEqual(first.shapes.map(({shape, text, fontWeight, letterSpacing, paragraphSpacing}) => ({shape, text, fontWeight, letterSpacing, paragraphSpacing})),
     deck.slides[0].shapes.map(({shape, text, fontWeight, letterSpacing, paragraphSpacing}) => ({shape, text, fontWeight, letterSpacing, paragraphSpacing})));
   assert.deepEqual([second.title, second.tag], [deck.slides[1].title, deck.slides[1].tag]);

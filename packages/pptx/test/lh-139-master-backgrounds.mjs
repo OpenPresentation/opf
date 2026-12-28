@@ -32,8 +32,8 @@ const slides = [
   {layout: 'cover', title: 'Quarterly review', subtitle: 'Operations'},
   {layout: 'section', title: 'Part two', subtitle: 'The evidence'},
   {layout: 'text', title: 'Content', text: 'A plain slide.'},
-  {layout: 'list', title: 'Points', blocks: [{items: ['One', 'Two', 'Three']}]},
-  {layout: 'agenda', title: 'Agenda', blocks: [{items: ['Welcome', 'Results', 'Plan']}]},
+  {layout: 'list', title: 'Points', blocks: [{list: ['One', 'Two', 'Three']}]},
+  {layout: 'agenda', title: 'Agenda', blocks: [{list: ['Welcome', 'Results', 'Plan']}]},
 ];
 const open = async (document, options = {}) => {
   const files = unzipSync(await toPptx({name: 'LH-139', language: 'en-US', slides, ...document}, {catalogs: [gallery], ...options}));
@@ -98,7 +98,7 @@ for (const alt of [undefined, 'Night sky']) {
 
 // 5. LH-146: the badge numeral of a right-to-left deck is an en-US run; a left-to-right deck keeps its bytes.
 {
-  const steps = language => ({language, slides: [{title: language === 'ar' ? 'من الطلب إلى التشغيل' : 'From request to run', layout: 'process', blocks: ['1', '2', '3'].map((n, index) => ({region: 'body', items: [{text: language === 'ar' ? ['تحديد', 'إعداد', 'تدريب'][index] : ['Scope', 'Set up', 'Train'][index]}], numbering: {style: 'arabic', start: index + 1}}))}]});
+  const steps = language => ({language, slides: [{title: language === 'ar' ? 'من الطلب إلى التشغيل' : 'From request to run', layout: 'process', blocks: ['1', '2', '3'].map((n, index) => ({region: 'body', list: [{text: language === 'ar' ? ['تحديد', 'إعداد', 'تدريب'][index] : ['Scope', 'Set up', 'Train'][index]}], numbering: {style: 'numbers', start: index + 1}}))}]});
   const badges = async language => {
     const {text} = await open(steps(language), {});
     const xml = text('ppt/slides/slide1.xml');

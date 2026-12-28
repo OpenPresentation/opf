@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
 const deck = {design: {background: 'light1', title: {color: '#7A1F5C', rule: {position: 'below', length: 'full', width: 3, color: '#1F7A4D'}}, subtitle: {rule: 'above'}}, slides: [
-  {title: 'Revenue grew in every region', subtitle: 'Quarterly review', items: ['North up twelve percent on last year', 'South held steady through the winter']},
-  {title: 'Revenue grew in every region', items: ['North up twelve percent on last year'], design: {title: {rule: 'none'}, subtitle: {rule: 'none'}}},
+  {title: 'Revenue grew in every region', subtitle: 'Quarterly review', list: ['North up twelve percent on last year', 'South held steady through the winter']},
+  {title: 'Revenue grew in every region', list: ['North up twelve percent on last year'], design: {title: {rule: 'none'}, subtitle: {rule: 'none'}}},
 ]};
 const resolved = resolvePresentation(deck), svgs = toSvg(deck, {trace: true});
 const rects = svg => [...svg.matchAll(/<rect\b([^>]*)>/g)].map(([, attrs]) => attrs).filter(attrs => attrs.includes('data-opf-title-rule='));
@@ -24,7 +24,7 @@ assert.match(svgs[0], /fill="#7A1F5C"/i, 'the title draws in design.title.color'
 assert.equal(rects(svgs[1]).length, 0, "a slide's rule none removes the deck's rules");
 assert.ok(first.titleRule.box.y >= first.items.find(item => item.field === 'subtitle').box.y, 'the full title rule stands under the subtitle');
 const titleFill = (svg, index) => /fill="([^"]+)"/.exec([...svg.matchAll(/<text\b[^>]*>/g)].map(([tag]) => tag).find(tag => tag.includes(`data-opf-path="slides.${index}.title"`)))?.[1]?.toUpperCase();
-const colored = {design: {theme: 'studio', title: {color: 'primary'}}, slides: [{layout: 'section', title: 'Part two'}, {layout: 'cover', title: 'Annual review'}, {title: 'Revenue', items: ['North']}]};
+const colored = {design: {theme: 'studio', title: {color: 'primary'}}, slides: [{layout: 'section', title: 'Part two'}, {layout: 'cover', title: 'Annual review'}, {title: 'Revenue', list: ['North']}]};
 const plain = toSvg({...colored, design: {theme: 'studio'}}, {trace: true}), drawnColored = toSvg(colored, {trace: true});
 assert.equal(titleFill(drawnColored[0], 0), titleFill(plain[0], 0), 'the section keeps the title color of its ground');
 assert.equal(titleFill(drawnColored[1], 1), titleFill(plain[1], 1), 'the cover keeps the title color of its ground');

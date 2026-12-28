@@ -15,7 +15,7 @@
         },
         {
           "region": "middle+bottom:start+center+end",
-          "items": [
+          "list": [
             "Queue",
             "Route",
             "Resolve"

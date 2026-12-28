@@ -111,7 +111,7 @@ for (const save of [false, true]) {
   assert.deepEqual(normalize(region.deck.slides[0].blocks[0].text), normalize(runs));
   assert.deepEqual(normalize(region.deck.slides[0].blocks[1].text), [{text: 'R1\n'}, {text: 'R2', bold: true}]);
 
-  const sibling = await roundTrip({blocks: [{text: runs}, {type: 'list', items: ['a', 'b']}, {type: 'text', text: 'Tail'}]});
+  const sibling = await roundTrip({blocks: [{text: runs}, {type: 'list', list: ['a', 'b']}, {type: 'text', text: 'Tail'}]});
   assert.deepEqual(sibling.provenance, []);
   assert.deepEqual(normalize(sibling.deck.slides[0].blocks[0].text), normalize(runs));
   assert.equal(sibling.deck.slides[0].blocks[2].text, 'Tail');
@@ -175,7 +175,7 @@ for (const save of [false, true]) {
     'gaps without lines': value => { delete value.content.wrap.lines; },
     'one line': value => { value.content.wrap.lines = 1; value.content.wrap.gaps = []; },
     'wrap that is not an object': value => { value.content.wrap = 3; },
-    'wrap on a list leaf': value => { value.content.field = 'items'; }
+    'wrap on a list leaf': value => { value.content.field = 'list'; }
   })) {
     const damaged = await read(modify(base.bytes, entries => text(entries, 'ppt/tags/opfSlide1.xml', xml => retag(xml, mutate))));
     assert.deepEqual(damaged.provenance.map(issue => [issue.code, issue.path]), [['invalid-document-provenance', 'slides.0']], name);
@@ -213,11 +213,11 @@ for (const save of [false, true]) {
   ];
   const bulletItems = items.filter(item => typeof item === 'string' || Array.isArray(item) || !item.description);
   const forms = {
-    root: [{items}, items, slide => slide.items],
+    root: [{list: items}, items, slide => slide.list],
     bullets: [{bullets: bulletItems}, bulletItems, slide => slide.bullets],
-    group: [{blocks: [{type: 'group', id: 'g', blocks: [{items}, {type: 'text', text: 'beside'}]}]}, items, slide => slide.blocks[0].blocks[0].items],
-    region: [{blocks: [{region: 'start', items}, {region: 'end', text: 'R'}]}, items, slide => slide.blocks[0].items],
-    blocks: [{blocks: [{items}, {items: ['p\nq', 'r']}]}, items, slide => slide.blocks[0].items]
+    group: [{blocks: [{type: 'group', id: 'g', blocks: [{list: items}, {type: 'text', text: 'beside'}]}]}, items, slide => slide.blocks[0].blocks[0].list],
+    region: [{blocks: [{region: 'start', list: items}, {region: 'end', text: 'R'}]}, items, slide => slide.blocks[0].list],
+    blocks: [{blocks: [{list: items}, {list: ['p\nq', 'r']}]}, items, slide => slide.blocks[0].list]
   };
   for (const save of [false, true]) for (const [name, [slide, authored, pick]] of Object.entries(forms)) {
     const result = await roundTrip(slide, {save});
@@ -229,29 +229,29 @@ for (const save of [false, true]) {
   }
 
   // The record is a list of [path, [[line, gap]...]] with whitespace gaps and increasing line numbers.
-  const exported = await roundTrip({items: ['A\nB', {text: 'C', description: 'D\n\nE'}]});
-  assert.deepEqual(slideRecord(exported.bytes).lists, [['slides.0.items', [[1, '\n'], [5, '\n\n']]]]);
-  assert.deepEqual(flat(exported.deck.slides[0].items), [{text: 'A\nB'}, {text: 'C', description: 'D\n\nE'}]);
+  const exported = await roundTrip({list: ['A\nB', {text: 'C', description: 'D\n\nE'}]});
+  assert.deepEqual(slideRecord(exported.bytes).lists, [['slides.0.list', [[1, '\n'], [5, '\n\n']]]]);
+  assert.deepEqual(flat(exported.deck.slides[0].list), [{text: 'A\nB'}, {text: 'C', description: 'D\n\nE'}]);
   // A blank line is never a description; no description is invented.
-  assert.equal(JSON.stringify(exported.deck.slides[0].items).includes('"description":""'), false);
+  assert.equal(JSON.stringify(exported.deck.slides[0].list).includes('"description":""'), false);
   // A list with no hard break stores nothing.
-  assert.equal(slideRecord(await toPptx({name: 'None', slides: [{title: 'T', items: ['a', 'b', {text: 'c', description: 'd'}]}]}, EXPORT)).lists, undefined);
+  assert.equal(slideRecord(await toPptx({name: 'None', slides: [{title: 'T', list: ['a', 'b', {text: 'c', description: 'd'}]}]}, EXPORT)).lists, undefined);
 
   // Edited text keeps the recorded separator; a deleted line changes the arrangement, so nothing is applied.
   const retyped = await read(modify(exported.bytes, entries => text(entries, 'ppt/slides/slide1.xml', xml => xml.replace('>B<', '>Bee<'))));
-  assert.deepEqual(flat(retyped.deck.slides[0].items)[0], {text: 'A\nBee'});
-  const removed = await read(modify(exported.bytes, entries => text(entries, 'ppt/slides/slide1.xml', xml => xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF list slides\.0\.items line 4"[\s\S]*?<\/p:sp>/, ''))));
+  assert.deepEqual(flat(retyped.deck.slides[0].list)[0], {text: 'A\nBee'});
+  const removed = await read(modify(exported.bytes, entries => text(entries, 'ppt/slides/slide1.xml', xml => xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="OPF list slides\.0\.list line 4"[\s\S]*?<\/p:sp>/, ''))));
   assert.ok(removed.issues.some(issue => issue.code === 'slide-reference-changed'));
   // A recorded break whose line is no longer a continuation reports instead of guessing.
   const moved = await read(modify(exported.bytes, entries => text(entries, 'ppt/tags/opfSlide1.xml', xml => retag(xml, value => { value.lists[0][1] = [[0, '\n']]; }))));
   assert.ok(moved.issues.some(issue => issue.code === 'list-line-break-changed' && issue.path === 'slides.0'));
-  assert.deepEqual(flat(moved.deck.slides[0].items), [{text: 'AB'}, {text: 'C', description: 'DE'}]);
+  assert.deepEqual(flat(moved.deck.slides[0].list), [{text: 'AB'}, {text: 'C', description: 'DE'}]);
   // Damaged records reject the slide tag as a whole.
   for (const [name, mutate] of Object.entries({
     'not a list': value => { value.lists = {}; },
     'empty': value => { value.lists = []; },
     'a prototype key as a path': value => { value.lists[0][0] = '__proto__'; },
-    'a path outside the slides': value => { value.lists[0][0] = 'items'; },
+    'a path outside the slides': value => { value.lists[0][0] = 'list'; },
     'a repeated path': value => { value.lists.push(structuredClone(value.lists[0])); },
     'a word as a gap': value => { value.lists[0][1][0][1] = 'word'; },
     'an empty gap': value => { value.lists[0][1][0][1] = ''; },
@@ -262,21 +262,21 @@ for (const save of [false, true]) {
     'unordered lines': value => { value.lists[0][1] = [[4, '\n'], [1, '\n']]; },
     'no lines': value => { value.lists[0][1] = []; },
     'too many lines': value => { value.lists[0][1] = Array.from({length: 20001}, (_, index) => [index, '\n']); },
-    'too many lists': value => { value.lists = Array.from({length: 257}, (_, index) => [`slides.0.items.${index}`, [[1, '\n']]]); }
+    'too many lists': value => { value.lists = Array.from({length: 257}, (_, index) => [`slides.0.list.${index}`, [[1, '\n']]]); }
   })) {
     const damaged = await read(modify(exported.bytes, entries => text(entries, 'ppt/tags/opfSlide1.xml', xml => retag(xml, mutate))));
     assert.deepEqual(damaged.provenance.map(issue => [issue.code, issue.path]), [['invalid-document-provenance', 'slides.0']], name);
-    assert.deepEqual(flat(damaged.deck.slides[0].blocks.flatMap(block => block.items ?? [])), [{text: 'AB'}, {text: 'C', description: 'DE'}], name);
+    assert.deepEqual(flat(damaged.deck.slides[0].blocks.flatMap(block => block.list ?? [])), [{text: 'AB'}, {text: 'C', description: 'DE'}], name);
   }
   // The unrecorded shape of a list: plain PPTX joins continuation lines (it cannot tell a wrap from a break) but never
   // invents a description from a blank line.
-  const plain = await roundTrip({items: ['Plain\n\nz', {text: 'x', description: 'q\n\nr'}]}, {strip: true});
-  assert.deepEqual(flat(plain.deck.slides[0].blocks[0].items), [{text: 'Plainz'}, {text: 'x', description: 'qr'}]);
+  const plain = await roundTrip({list: ['Plain\n\nz', {text: 'x', description: 'q\n\nr'}]}, {strip: true});
+  assert.deepEqual(flat(plain.deck.slides[0].blocks[0].list), [{text: 'Plainz'}, {text: 'x', description: 'qr'}]);
   // A break that cannot be recorded exactly is reported at export, and the import says so.
   const issues = [];
-  const unprovable = await toPptx({name: 'Unprovable', slides: [{title: 'T', items: ['a\nb\n', 'ok']}]}, {...EXPORT, onDiagnostic: issue => issues.push(issue)});
-  assert.deepEqual(issues.filter(issue => issue.code === 'document-provenance-omitted').map(issue => issue.path), ['slides.0.items']);
-  assert.ok((await read(unprovable)).issues.some(issue => issue.code === 'document-provenance-omitted' && issue.path === 'slides.0.items'));
+  const unprovable = await toPptx({name: 'Unprovable', slides: [{title: 'T', list: ['a\nb\n', 'ok']}]}, {...EXPORT, onDiagnostic: issue => issues.push(issue)});
+  assert.deepEqual(issues.filter(issue => issue.code === 'document-provenance-omitted').map(issue => issue.path), ['slides.0.list']);
+  assert.ok((await read(unprovable)).issues.some(issue => issue.code === 'document-provenance-omitted' && issue.path === 'slides.0.list'));
 }
 
 console.log('Hard line break checks passed: newline inside and between runs, blank lines, CRLF, trimmed spaces, soft wraps with hard breaks, root, group, region and blocks, a PowerPoint-style re-save, edited and damaged records, unprovable runs, plain PPTX, and hard breaks inside list items (root, bullets, group, region, nested levels, descriptions).');

@@ -6,13 +6,13 @@ import {gallery} from '@openpresentation/gallery';
 import {convert} from '@openpresentation/opf';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 
-// OPF 0.35 step 4: the deck's second slide is on the process layout (it was flow), 1077 -> 1083 bytes.
+// OPF 0.35 step 4: the deck's second slide is on the process layout (it was flow), 1077 -> 1083 bytes. OPF 0.39: its lists are `list`, 1080 bytes.
 const source=readFileSync(new URL('../../../scripts/native-acceptance/qualification/decks/smartart-arabic.opf.json',import.meta.url));
 const document=JSON.parse(source),catalogs=[gallery],renderOptions={catalogs};
 
 test('unchanged three-slide Arabic qualification input exports exact eager-font preview and PPTX bytes with demand fonts',async()=>{
- assert.equal(source.length,1083);
- assert.equal(createHash('sha256').update(source).digest('hex'),'fb0bd5610854575864027c8bf23bfff6359879ad286a91e223eb4148f0c805a3');
+ assert.equal(source.length,1080);
+ assert.equal(createHash('sha256').update(source).digest('hex'),'2d4e92bf196ace7bb278df6a26f880684cc20dae6a3b3b61524e78ce0aad657f');
  const saved=structuredClone(document),options={pack:'office',substitutionPolicy:'visual'};
  const demand=await loadFonts({...options,scripts:'auto',presentation:document,renderOptions});
  const whole=await loadFonts({...options,scripts:['Arab']});

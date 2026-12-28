@@ -229,10 +229,18 @@ function describeSchema(finding: Finding, context: FindingTextContext, helpers: 
         message: `${code(name)} is a slide key OPF 0.35 removed: a block of the slide's ${code("blocks")} names its cell with ${code("region")}.`,
         next: `apply the fix that moves it into a block, or write ${code(`{ "region": "${cell.cell ?? "top:start"}", ... }`)} in the slide's ${code("blocks")}.`,
       };
+      // A key an earlier release named otherwise (renamed-keys.ts): its content goes under the new name, never into `extensions`.
+      const renamed = finding.message.match(/^"[^"]+" was renamed "([^"]+)" in OPF (\d+\.\d+)(, and this object has both)?/);
+      if (renamed) return {
+        message: `${code(name)} was renamed ${code(renamed[1])} in OPF ${renamed[2]}${renamed[3] ? ", and both are here" : ""}.`,
+        next: renamed[3] ? `keep ${code(renamed[1])} and remove ${code(name)}.` : `rename it to ${code(renamed[1])} (the fix does).`,
+      };
       const allowed = schemaKeys(parent, context);
       // Core ranked the near misses when it made the finding (an exact reading such as `lang` for `language` first): its first suggestion is the hint.
       const suggested = finding.suggestions?.[0]?.value;
-      const hint = typeof suggested === "string" && allowed.includes(suggested) ? suggested : nearest(name, allowed).close[0];
+      // A key that sounds right but never was OPF (guessed-keys.ts) names its key in its fix.
+      const guessed = finding.fixes?.find((fix) => fix.id?.startsWith("rename-to:"))?.id?.slice("rename-to:".length);
+      const hint = typeof suggested === "string" && allowed.includes(suggested) ? suggested : guessed && allowed.includes(guessed) ? guessed : nearest(name, allowed).close[0];
       return {
         message: `${code(name)} is not a property of ${containerName(parent)}.`,
         next: `${hint ? `did you mean ${code(hint)}? ` : ""}To keep custom data, put it under ${code("extensions")}.`.trim(),

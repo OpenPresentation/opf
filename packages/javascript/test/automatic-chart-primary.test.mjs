@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as composition from '../dist/composition.js';
 const { composeSlide } = composition;
 const chart = { chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 4.1], ['Q2', 4.5]] } } };
-const support = [{ text: 'Enterprise seats up 31%' }, { items: ['Churn down', 'Pipeline up'] }];
+const support = [{ text: 'Enterprise seats up 31%' }, { list: ['Churn down', 'Pipeline up'] }];
 const body = result => result.items.filter(item => !['title', 'subtitle', 'tag'].includes(item.field));
 
 test('OPF 0.35: design.chartPrimary and design.contentDirection no longer reach composition', () => {

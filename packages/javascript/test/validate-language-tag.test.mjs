@@ -58,8 +58,8 @@ test('wrong case is a spelling-only suggestion of the canonical form', () => {
 });
 
 test('a tag that is not well formed has no suggestion', () => {
-	const [finding] = only(deck({}, { title: 'T', items: [['a ', { text: 'b', language: 'en-a' }]] }));
-	assert.equal(finding.path, '/slides/0/items/0/1/language');
+	const [finding] = only(deck({}, { title: 'T', list: [['a ', { text: 'b', language: 'en-a' }]] }));
+	assert.equal(finding.path, '/slides/0/list/0/1/language');
 	assert.match(finding.message, /not a well-formed BCP 47/);
 	assert.equal(finding.fixes, undefined);
 });

@@ -6,7 +6,7 @@ import { validate } from '../dist/index.js';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=';
 const rules = (deck) => validate(deck, { only: ['accessibility'] }).findings.map((finding) => finding.ruleId);
-const card = (name, role) => ({ type: 'group', blocks: [{ image: { src: png, alt: `Portrait of ${name}` }, portrait: 'top' }, { items: [{ text: name, description: role }] }] });
+const card = (name, role) => ({ type: 'group', blocks: [{ image: { src: png, alt: `Portrait of ${name}` }, portrait: 'top' }, { list: [{ text: name, description: role }] }] });
 
 test('a team of three cards has no opf/reading-order', () => {
   const deck = { language: 'en-US', slides: [{ title: 'Top', blocks: [card('Alice Moreno', 'Operations'), card('Ben Okafor', 'Finance'), card('Chen Wei', 'Engineering')] }] };

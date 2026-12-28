@@ -16,8 +16,8 @@ const deck = {
   name: 'Footer style', language: 'en-US',
   design: {fontScheme: 'roboto', footer: {...styled, ...zones}, header: {fontWeight: 700, caps: 'small', color: '#1F4E79', start: {text: 'Section'}}},
   slides: [
-    {title: 'Deck footer', items: ['a']},
-    {title: 'Slide footer', items: ['b'], design: {footer: {fontSize: 14, caps: 'none', center: {text: 'Local'}}}},
+    {title: 'Deck footer', list: ['a']},
+    {title: 'Slide footer', list: ['b'], design: {footer: {fontSize: 14, caps: 'none', center: {text: 'Local'}}}},
   ],
 };
 const entries = unzipSync(await toPptx(deck, options));
@@ -73,7 +73,7 @@ assert.deepEqual([back.slides[1].design.footer.fontSize, back.slides[1].design.f
 assert.equal(back.slides[0].design?.footer, undefined);
 
 // Without the fields the footer runs carry no b, cap or spc, the muted color, and the master keeps its plain default.
-const plain = unzipSync(await toPptx({...deck, design: {fontScheme: 'roboto', footer: zones}, slides: [{title: 'Plain', items: ['a']}]}, options));
+const plain = unzipSync(await toPptx({...deck, design: {fontScheme: 'roboto', footer: zones}, slides: [{title: 'Plain', list: ['a']}]}, options));
 const plainFooter = placeholder(dec.decode(plain['ppt/slides/slide1.xml']), 'ftr');
 assert.doesNotMatch(runProperties(plainFooter)[0], /\b(?:b="1"|cap|spc)=?/);
 assert.match(plainFooter, /<a:schemeClr val="tx2"\/>/);
@@ -87,7 +87,7 @@ const hiddenDeck = {
   name: 'Quiet layout', language: 'en',
   catalogs: {house: {source: 'pkg:@example/house', layouts: {quiet}}},
   design: {fontScheme: 'roboto', header: {start: {text: 'Deck header'}}, footer: {center: {text: 'Deck footer'}}},
-  slides: [quietSlide, {title: 'Ordinary', items: ['Example']}, {...quietSlide, design: {footer: {center: {text: 'Local footer'}}}}],
+  slides: [quietSlide, {title: 'Ordinary', list: ['Example']}, {...quietSlide, design: {footer: {center: {text: 'Local footer'}}}}],
 };
 const quietBytes = await toPptx(hiddenDeck, options);
 const quietFiles = unzipSync(quietBytes);

@@ -38,7 +38,7 @@
     {
       "title": "Steps",
       "layout": "flow",
-      "items": [
+      "list": [
         "Plan",
         "Build",
         "Ship"
@@ -49,7 +49,7 @@
       "layout": "flow",
       "blocks": [
         {
-          "items": [
+          "list": [
             "Draft",
             "Review"
           ],
@@ -65,7 +65,7 @@
         "chart": {
           "name": "Chart",
           "summary": "One to six charts, with an optional note.",
-          "tags": [
+          "keywords": [
             "Visuals"
           ],
           "direction": "column",
@@ -101,7 +101,7 @@
         "flow": {
           "name": "Flow",
           "summary": "Steps in order, as boxes joined by arrows in one row.",
-          "tags": [
+          "keywords": [
             "Groups of items"
           ],
           "direction": "column",

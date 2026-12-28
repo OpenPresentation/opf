@@ -8,14 +8,14 @@ import { resolveSlideContext } from '../dist/index.js';
 // (TEAM_AVATAR.lineRatio times its line height, at least TEAM_AVATAR.least, at most TEAM_AVATAR.widthShare of the card), so the team fills its body.
 
 const NAMES = [['Alice Moreno', 'Operations'], ['Ben Okafor', 'Finance'], ['Chen Wei', 'Engineering'], ['Dana Ruiz', 'Design'], ['Eli Novak', 'Sales'], ['Fatima Haddad', 'Legal']];
-const person = ([name, role], portrait, composition) => ({ type: 'group', ...(composition ? { composition } : {}), blocks: [{ image: { src: 'https://example.com/portrait.png', alt: `Portrait of ${name}` }, ...(portrait ? { portrait } : {}) }, { items: [{ text: name, description: `${role}\nLeads the ${role.toLowerCase()} team since 2021.` }] }] });
+const person = ([name, role], portrait, composition) => ({ type: 'group', ...(composition ? { composition } : {}), blocks: [{ image: { src: 'https://example.com/portrait.png', alt: `Portrait of ${name}` }, ...(portrait ? { portrait } : {}) }, { list: [{ text: name, description: `${role}\nLeads the ${role.toLowerCase()} team since 2021.` }] }] });
 const composed = (count, portrait, composition) => {
   const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', language: 'en-US', slides: [{ title: 'Team', blocks: NAMES.slice(0, count).map((entry) => person(entry, portrait, composition)) }] };
   const context = resolveSlideContext(deck, 0);
   return composeSlide(context.slide, context.options);
 };
 const pictures = (result) => result.items.filter((item) => item.field === 'image');
-const names = (result) => result.items.filter((item) => item.field === 'items');
+const names = (result) => result.items.filter((item) => item.field === 'list');
 
 for (const count of [2, 3, 4, 6]) {
   test(`a team of ${count} with portrait avatar draws small circles over the names`, () => {

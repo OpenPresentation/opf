@@ -27,7 +27,7 @@
           "paragraphSpacing": 0.6
         },
         {
-          "items": ["Garden wing", "Courtyard", "Street side"],
+          "list": ["Garden wing", "Courtyard", "Street side"],
           "caps": "small",
           "letterSpacing": 0.08,
           "fontWeight": 600
@@ -60,7 +60,7 @@
           "type": "sans-serif",
           "summary": "An elegant, light-looking sans heading over a humanist sans body.",
           "description": "Raleway headings have a thin, tall, formal look, and Source Sans 3 keeps body text dense and plain.",
-          "tags": [
+          "keywords": [
             "latin",
             "sans-heading",
             "sans-body",

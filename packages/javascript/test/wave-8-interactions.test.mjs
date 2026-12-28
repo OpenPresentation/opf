@@ -17,7 +17,7 @@ const SET = { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Exam
 const deckOf = (slide, language) => ({ name: 'Wave 8', language, catalogs: { custom: { iconSets: { brand: SET } } }, slides: [slide] });
 const context = (deck) => resolveSlideContext(deck, 0, { catalogs: [gallery] });
 const compose = (deck) => { const resolved = context(deck); return composeSlide(resolved.slide, resolved.options); };
-const listOf = (result) => result.items.find((item) => item.field === 'items');
+const listOf = (result) => result.items.find((item) => item.field === 'list');
 const ICONS = ['brand:star', 'brand:dot', 'brand:box'];
 const LANGUAGES = [
   { language: 'en-US', rtl: false, title: 'Where the time goes', figures: [['62 minutes a day', 'spent searching for documents'], ['1 in 6 reports', 'sent with an outdated figure'], ['9 days', 'to close the quarter']],
@@ -29,11 +29,11 @@ const LANGUAGES = [
 for (const { language, rtl, title, figures, labels } of LANGUAGES) {
   test(`LH-169 with LH-165: a figure list with icons takes the icon cards where its text reads larger (${language})`, () => {
     const entries = (icons) => figures.map(([text, description], index) => ({ text, description, ...(icons ? { icon: ICONS[index] } : {}) }));
-    const row = compose(deckOf({ title, blocks: [{ items: entries(false) }] }, language));
+    const row = compose(deckOf({ title, blocks: [{ list: entries(false) }] }, language));
     const rowList = listOf(row);
     assert.equal(rowList.listColumns?.length, 3, 'without icons the list is a row of figures');
     assert.ok(rowList.text.listEntries.every((entry) => entry.accent), 'the figures are accent entries');
-    const cards = compose(deckOf({ title, blocks: [{ items: entries(true) }] }, language));
+    const cards = compose(deckOf({ title, blocks: [{ list: entries(true) }] }, language));
     assert.ok(cards.steps?.some((step) => step.form === 'tiles'), 'with icons it draws as icon cards');
     assert.equal(cards.icons?.length, 3, 'every icon is drawn');
     assert.ok(!cards.diagnostics.some((entry) => entry.code === 'icon-dropped'));
@@ -44,7 +44,7 @@ for (const { language, rtl, title, figures, labels } of LANGUAGES) {
   });
 
   test(`LH-18 with LH-165: the descriptions of a row of icon cards start on one line (${language})`, () => {
-    const result = compose(deckOf({ title, blocks: [{ items: labels.map(([text, description], index) => ({ text, description, icon: ICONS[index] })) }] }, language));
+    const result = compose(deckOf({ title, blocks: [{ list: labels.map(([text, description], index) => ({ text, description, icon: ICONS[index] })) }] }, language));
     assert.ok(result.steps?.some((step) => step.form === 'tiles'));
     const entries = listOf(result).text.listEntries;
     const heights = entries.map((entry) => entry.textBox.height), tops = entries.map((entry) => entry.descriptionBox.y);
@@ -83,7 +83,7 @@ test('LH-164 with SH-02: a lighter run color on the message surface is drawn whe
 
 test('LH-165 on an accent surface: the card keeps the slide text at 4.5:1', () => {
   for (const variant of ['accent1', 'dark1']) {
-    const deck = { ...deckOf({ title: 'What the platform gives you', design: { variant }, blocks: [{ items: [['Faster closes', 'Reconcile in hours.'], ['Shared truth', 'One number for every team.'], ['Audit ready', 'Every change is logged.']].map(([text, description], index) => ({ text, description, icon: ICONS[index] })) }] }, 'en-US') };
+    const deck = { ...deckOf({ title: 'What the platform gives you', design: { variant }, blocks: [{ list: [['Faster closes', 'Reconcile in hours.'], ['Shared truth', 'One number for every team.'], ['Audit ready', 'Every change is logged.']].map(([text, description], index) => ({ text, description, icon: ICONS[index] })) }] }, 'en-US') };
     const resolved = context(deck), roles = resolved.options.roles;
     const neutrals = resolved.resolved.roles.neutrals;
     const card = neutrals?.card?.hex;

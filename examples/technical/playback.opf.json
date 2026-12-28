@@ -69,7 +69,7 @@
           }
         },
         {
-          "items": [
+          "list": [
             "Half of the pixels see green",
             "A quarter see red, and a quarter see blue",
             "The brighter the light, the higher the count"
@@ -106,7 +106,7 @@
         "cover-split": {
           "name": "Cover split",
           "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {
@@ -147,7 +147,7 @@
         "closing": {
           "name": "Closing",
           "summary": "The last slide: thanks, the call to action and contact details.",
-          "tags": [
+          "keywords": [
             "Openers and closers"
           ],
           "design": {

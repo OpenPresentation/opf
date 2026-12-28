@@ -4,7 +4,7 @@ import {toPptx,fromPptx} from './helpers/default-catalog.mjs';
 const cases=value=>[
  ['heading',{title:[{text:value,bold:true}]}],
  ['body',{text:[{text:value,bold:true}]}],
- ['list',{items:[{text:[{text:value,bold:true}]}]}],
+ ['list',{list:[{text:[{text:value,bold:true}]}]}],
  ['table',{table:{columns:['A'],rows:[[[{text:value,bold:true}]]]}}],
  ['plain-table',{table:{columns:['A'],rows:[[value]]}}],
 ];

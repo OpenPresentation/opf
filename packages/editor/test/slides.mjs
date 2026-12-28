@@ -17,7 +17,7 @@ const deck = () => ({
   slides: [
     { id: "a", title: "A", text: "Alpha", section: "Intro" },
     { id: "b", title: "B", text: "Beta", section: "Intro" },
-    { id: "c", title: "C", blocks: [{ id: "c-text", text: "Gamma" }, { items: ["one", "two"] }], section: "Body" },
+    { id: "c", title: "C", blocks: [{ id: "c-text", text: "Gamma" }, { list: ["one", "two"] }], section: "Body" },
     { id: "d", title: "D", text: "Delta", section: "Body", hidden: true },
     { id: "e", title: "E", text: "Epsilon", section: "End" },
   ],
@@ -95,8 +95,8 @@ function oneStep(editor, run) {
   assert.equal(Object.hasOwn(editor.presentation.slides.at(-1), "section"), false);
   assert.throws(() => addSlide(editor, { at: 99 }), { code: "slide-index-out-of-range" });
   // A host-built slide.
-  oneStep(editor, () => addSlide(editor, { slide: { id: "mine", title: "Mine", items: ["x"] } }));
-  assert.deepEqual(editor.presentation.slides.at(-1).items, ["x"]);
+  oneStep(editor, () => addSlide(editor, { slide: { id: "mine", title: "Mine", list: ["x"] } }));
+  assert.deepEqual(editor.presentation.slides.at(-1).list, ["x"]);
 }
 
 // New slides select a template and leave its regions empty for explicit insertion.
@@ -125,7 +125,7 @@ function oneStep(editor, run) {
   assert.deepEqual(change.selection, [3]);
   // Content ids are remapped too, and everything else is copied.
   assert.equal(editor.presentation.slides[3].blocks[0].id, "c-text-2");
-  assert.deepEqual(editor.presentation.slides[3].blocks[1], { items: ["one", "two"] });
+  assert.deepEqual(editor.presentation.slides[3].blocks[1], { list: ["one", "two"] });
   assert.equal(change.range.start, 3);
   // Several slides: copies go after the last one, in order; a hidden slide stays hidden.
   const many = session();

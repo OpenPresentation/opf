@@ -189,7 +189,7 @@ assert.deepEqual(editor.presentation, filled);
       agenda: { type: "list", maxItems: 2, value: ["a", "b"] },
       plain: { type: "text", value: "x" },
     },
-    slides: [{ id: "one", title: "{{headline}}", items: "var:agenda", text: "{{plain}}" }],
+    slides: [{ id: "one", title: "{{headline}}", list: "var:agenda", text: "{{plain}}" }],
   });
   const fields = (values) => Object.fromEntries(listTemplateFields(limited(), values).map((field) => [field.id, field]));
   const before = fields({});
@@ -225,7 +225,7 @@ assert.deepEqual(editor.presentation, filled);
     name: "Bilingual",
     language: "de",
     variables: { cta: { type: "text", value: "Book a demo" }, "event-date": { type: "date", value: "2026-03-05" }, steps: { type: "list", value: ["One"] }, growth: { type: "number", value: 1 } },
-    slides: [{ title: "{{cta}}", text: "{{event-date}}", items: "var:steps" }, { language: "fr", title: "{{cta}}" }, { language: "de-AT", title: "x" }, { language: "fr-CA", title: "y" }],
+    slides: [{ title: "{{cta}}", text: "{{event-date}}", list: "var:steps" }, { language: "fr", title: "{{cta}}" }, { language: "de-AT", title: "x" }, { language: "fr-CA", title: "y" }],
   });
   const session = createEditorSession(bilingual(), { rejectInvalid: true });
   assert.deepEqual(translationLanguages(session.presentation), ["de", "fr", "de-AT", "fr-CA"]);

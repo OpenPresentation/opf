@@ -3,7 +3,7 @@
   "id": "numbers",
   "name": "Numbers",
   "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
-  "tags": [
+  "keywords": [
     "Numbers"
   ],
   "design": {

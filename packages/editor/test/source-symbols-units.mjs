@@ -67,7 +67,7 @@ test('symbolAt finds the innermost symbol around an offset; filterSymbols matche
 });
 
 test('a 1000-slide deck is read quickly', () => {
-  const slides = Array.from({ length: 1000 }, (_, index) => ({ title: `Slide ${index + 1} headline`, items: ['a', 'b', 'c'], notes: 'n' }));
+  const slides = Array.from({ length: 1000 }, (_, index) => ({ title: `Slide ${index + 1} headline`, list: ['a', 'b', 'c'], notes: 'n' }));
   const text = JSON.stringify({ name: 'Perf', slides }, null, 2);
   const start = performance.now();
   const symbols = documentSymbols('json', text);

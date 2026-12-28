@@ -56,8 +56,8 @@ test('LH-169: a figure is a short number with its unit; steps, clock times, year
 for (const language of ['en', 'ar']) {
   const text = TEXT[language], rtl = language === 'ar';
   test(`LH-169 with LH-170: a row of figures and the note beside it (n15, ${language})`, () => {
-    const result = compose({ layout: 'two-column', title: text.title, blocks: [{ items: entries(text.figures) }, { text: text.note }] }, language);
-    const list = item(result, 'blocks.0.items'), note = item(result, 'blocks.1.text');
+    const result = compose({ layout: 'two-column', title: text.title, blocks: [{ list: entries(text.figures) }, { text: text.note }] }, language);
+    const list = item(result, 'blocks.0.list'), note = item(result, 'blocks.1.text');
     // LH-170: the paragraph beside the figures is the band at the foot of the body, on the emphasis surface, across the body.
     assert.equal(result.emphasis?.source, 'foot-band');
     assert.equal(result.emphasis.path, 'slides.0.blocks.1');
@@ -79,13 +79,13 @@ for (const language of ['en', 'ar']) {
     assert.ok(figures.every((entry) => Math.abs(entry.description.fontSize - list.text.fontSize * 0.82) < 0.05), 'each label at the size the list draws its descriptions');
     assert.equal(list.text.rules?.filter((rule) => rule.accent).length, 3, 'an accent rule over each figure');
     assert.ok(list.text.fontSize >= 32 - 1e-6, 'the list keeps its size');
-    assert.deepEqual(figures.map((entry) => [entry.textPath, entry.descriptionPath]), [0, 1, 2].map((index) => [`slides.0.blocks.0.items.${index}.text`, `slides.0.blocks.0.items.${index}.description`]));
+    assert.deepEqual(figures.map((entry) => [entry.textPath, entry.descriptionPath]), [0, 1, 2].map((index) => [`slides.0.blocks.0.list.${index}.text`, `slides.0.blocks.0.list.${index}.description`]));
     assert.ok(list.box.y + list.box.height <= result.emphasis.box.y, 'the row sits above the band');
   });
 
   test(`LH-169: a list where only some entries lead with a figure stays a list (${language})`, () => {
-    const result = compose({ title: text.title, blocks: [{ items: entries(text.mixed) }] }, language);
-    assert.equal(item(result, 'blocks.0.items').listColumns, undefined);
+    const result = compose({ title: text.title, blocks: [{ list: entries(text.mixed) }] }, language);
+    assert.equal(item(result, 'blocks.0.list').listColumns, undefined);
   });
 
   test(`LH-170: a comparison's verdict is the band; a long one stays text (n18, ${language})`, () => {
@@ -123,13 +123,13 @@ test('LH-170: the note after a row of metrics is the band; a long one stays text
 
 test('LH-169: steps, years and figures without labels stay lists', () => {
   for (const blocks of [
-    [{ items: [{ text: '1. Kickoff', description: 'Agree goals and owners' }, { text: '2. Build', description: 'Set up accounts and data' }, { text: '3. Launch', description: 'Train teams and go live' }] }],
-    [{ items: [{ text: '2019', description: 'Founded in Lisbon' }, { text: '2022', description: 'Opened the Berlin office' }, { text: '2025', description: 'Reached 400 customers' }] }],
+    [{ list: [{ text: '1. Kickoff', description: 'Agree goals and owners' }, { text: '2. Build', description: 'Set up accounts and data' }, { text: '3. Launch', description: 'Train teams and go live' }] }],
+    [{ list: [{ text: '2019', description: 'Founded in Lisbon' }, { text: '2022', description: 'Opened the Berlin office' }, { text: '2025', description: 'Reached 400 customers' }] }],
     [{ bullets: ['$3.2M', '12%', '9 days'] }],
-    [{ items: entries(TEXT.en.figures), numbering: { style: 'arabic' } }],
+    [{ list: entries(TEXT.en.figures), numbering: { style: 'numbers' } }],
   ]) {
     const result = compose({ title: 'Lists', blocks });
-    assert.equal(result.items.find((entry) => entry.field === 'items' || entry.field === 'bullets').listColumns, undefined, JSON.stringify(blocks).slice(0, 60));
+    assert.equal(result.items.find((entry) => entry.field === 'list' || entry.field === 'bullets').listColumns, undefined, JSON.stringify(blocks).slice(0, 60));
   }
 });
 

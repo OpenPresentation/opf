@@ -46,7 +46,7 @@ const deck = {
   name: "Q3 Review",
   language: "en-US",
   slides: [
-    { title: "Revenue grew", items: ["Faster onboarding", "Fewer tickets"] },
+    { title: "Revenue grew", list: ["Faster onboarding", "Fewer tickets"] },
     { title: "Next steps", text: "Kickoff on Monday." },
   ],
 };

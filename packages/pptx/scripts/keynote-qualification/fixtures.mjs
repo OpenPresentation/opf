@@ -17,9 +17,9 @@ export function sourceDeck(image) {
       slide('K01', {layout: 'cover', title: 'Title and subtitle', subtitle: 'Native layout baseline'}),
       slide('K02', {layout: 'text', title: 'Paragraph editing', text: 'KN_ORIGINAL_PARAGRAPH. Keep this second sentence.\nA second authored paragraph.'}),
       slide('K03', {layout: 'text', title: 'Rich text', text: [{text: 'Bold words', bold: true}, ' and ', {text: 'italic words', italic: true}, ' and ', {text: 'bold italic words', bold: true, italic: true}, '\nA second rich paragraph.']}),
-      slide('K04', {layout: 'text', title: 'List editing', items: ['KN_ORIGINAL_LIST', {text: 'Parent item', description: 'Description remains attached.'}, {text: 'Nested child', level: 1}, 'Final item']}),
+      slide('K04', {layout: 'text', title: 'List editing', list: ['KN_ORIGINAL_LIST', {text: 'Parent item', description: 'Description remains attached.'}, {text: 'Nested child', level: 1}, 'Final item']}),
       slide('K05', {layout: 'text', title: 'Long paragraph', text: 'A native editor should preserve words, spacing and paragraph boundaries while a user edits the content. '.repeat(10)}),
-      slide('K06', {layout: 'text', title: 'Long list', items: ['A list item whose words wrap across more than one visual line while retaining its semantic item boundary. '.repeat(2), 'Second item remains independent.', {text: 'Third item', description: 'The description wraps separately from the item title and remains editable.'}]}),
+      slide('K06', {layout: 'text', title: 'Long list', list: ['A list item whose words wrap across more than one visual line while retaining its semantic item boundary. '.repeat(2), 'Second item remains independent.', {text: 'Third item', description: 'The description wraps separately from the item title and remains editable.'}]}),
       slide('K07', {layout: 'two-column', title: 'Layout and reapply', blocks: [{text: 'Left-column story remains visible.'}, {metric: {value: 24, label: 'teams in the pilot'}}]}),
       slide('K08', {layout: 'image', title: 'Replace this picture', image: {src: image, alt: 'Four colored quadrants and a circle'}, design: {imageFit: 'contain'}}),
       slide('K09', {layout: 'image-beside', title: 'Crop this picture', blocks: [{image: {src: image, alt: 'Crop witness'}, fit: 'cover', focus: {x: .25, y: .5}}, {text: 'Keep this caption while adjusting the crop.'}]}),
@@ -63,8 +63,8 @@ export const routes = {
 export function bodyDeck(image) {
   const deck = sourceDeck(image);
   deck.name = 'Keynote native body comparison';
-  deck.slides[5] = {...deck.slides[5], layout: 'list', items: Array.from({length: 14}, (_, index) => `Agenda item ${index + 1} with a few more words`)};
-  deck.slides.push({layout: 'list', title: 'K17 Flat bullet body', items: ['KN_ORIGINAL_FLAT_LIST', [{text: 'Bold flat item', bold: true}], 'Final flat item.'], notes: 'K17 speaker notes: preserve this sentence.'});
+  deck.slides[5] = {...deck.slides[5], layout: 'list', list: Array.from({length: 14}, (_, index) => `Agenda item ${index + 1} with a few more words`)};
+  deck.slides.push({layout: 'list', title: 'K17 Flat bullet body', list: ['KN_ORIGINAL_FLAT_LIST', [{text: 'Bold flat item', bold: true}], 'Final flat item.'], notes: 'K17 speaker notes: preserve this sentence.'});
   return deck;
 }
 

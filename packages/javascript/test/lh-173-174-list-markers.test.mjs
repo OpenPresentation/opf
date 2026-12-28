@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { composeSlide, fitList, LIST_HEADING_SCALE } from '../dist/composition.js';
 import { layouts } from './support/template-samples.mjs';
 
-const step = (text, description, start) => ({ region: 'body', items: [{ text, description }], numbering: { style: 'arabic', start } });
+const step = (text, description, start) => ({ region: 'body', list: [{ text, description }], numbering: { style: 'numbers', start } });
 const six = {
   title: 'Six steps from idea to launch',
   blocks: [['Idea', 'Capture the problem in one sentence.'], ['Research', 'Talk to ten customers.'], ['Design', 'Sketch and test the flow.'], ['Build', 'Ship the smallest useful version.'], ['Test', 'Fix what the pilot finds.'], ['Launch', 'Announce and measure.']].map(([text, description], index) => step(text, description, index + 1)),

@@ -10,7 +10,7 @@ export const payload = (kind, index, size) => {
   const big = size === 'long';
   switch (kind) {
     case 'text': return { text: big ? `${index + 1}. ${long}` : `Point ${index + 1}` };
-    case 'list': return { items: Array.from({ length: big ? 7 : 3 }, (_, item) => (big ? `Item ${item + 1}: ${long.slice(0, 70)}` : `Item ${item + 1}`)) };
+    case 'list': return { list: Array.from({ length: big ? 7 : 3 }, (_, item) => (big ? `Item ${item + 1}: ${long.slice(0, 70)}` : `Item ${item + 1}`)) };
     case 'image': return { image: { src: `https://example.com/picture-${index + 1}.png`, alt: `Picture ${index + 1}` } };
     case 'chart': return { chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 4.1 + index], ['Q2', 4.5], ['Q3', 5.2]] } } };
     case 'table': return { table: { columns: ['Plan', 'Seats', 'Price'], rows: Array.from({ length: big ? 9 : 3 }, (_, row) => [`Plan ${row + 1}`, String(10 * (row + 1)), `$${row + 5}`]) } };
@@ -32,8 +32,8 @@ export const sampleSlide = (record, count, size) => {
   const kinds = sampleKinds(record);
   const blocks = Array.from({ length: count }, (_, index) => {
     const value = payload(kinds.length ? kinds[index % kinds.length] : "text", index, size);
-    return ["org-chart", "hierarchy"].some(kind => record.regions?.some(region => region.arrangement === kind)) && value.items
-      ? {...value, items: value.items.map((text, at) => ({text,level:at ? 1 : 0}))} : value;
+    return ["org-chart", "hierarchy"].some(kind => record.regions?.some(region => region.arrangement === kind)) && value.list
+      ? {...value, list: value.list.map((text, at) => ({text,level:at ? 1 : 0}))} : value;
   });
   return { title: size === "long" ? `${record.name}: a longer title that may need a second line on the slide` : record.name, blocks };
 };

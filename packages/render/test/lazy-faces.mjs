@@ -35,7 +35,7 @@ assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', text: 'World'}])
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello'}]))), ['Aptos Display 700'], 'a title-only slide draws no body face');
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', text: ['plain ', {text: 'slanted', italic: true}]}]))), ['Aptos 400', 'Aptos 400i', 'Aptos Display 700'], 'an italic run adds the italic face');
 assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', text: ['plain ', {text: 'strong', bold: true}]}]))), ['Aptos 400', 'Aptos 700', 'Aptos Display 700'], 'a bold run adds the bold face');
-assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', items: ['a', 'b']}]))), ['Aptos 400', 'Aptos Display 700']);
+assert.deepEqual(label(presentationFaces(deck([{title: 'Hello', list: ['a', 'b']}]))), ['Aptos 400', 'Aptos Display 700']);
 const code = presentationFaces(deck([{title: 'Hello', code: 'const value = 1;'}]));
 assert.ok(code.some(face => face.family === 'Roboto Mono'), 'the code role is requested where code is drawn');
 assert.ok(!presentationFaces(deck([{title: 'Hello', text: 'World'}])).some(face => face.family === 'Roboto Mono'), 'and only there');
@@ -194,7 +194,7 @@ registry.dispose();
 // ---- host catalogs (FF-41 issue 2) ----
 // The host registers its own catalog: the gallery records plus a `bullets` layout (the gallery's list-1x under another id).
 const bullets = [{...defaultCatalog, source: 'https://catalog.example/host', layouts: {...defaultCatalog.layouts, bullets: {...defaultCatalog.layouts['list-1x'], name: 'Bullets'}}}];
-const catalogDeck = {name: 'x', design: {fontScheme: 'aptos'}, slides: [{layout: 'bullets', title: 'A', items: ['b']}]};
+const catalogDeck = {name: 'x', design: {fontScheme: 'aptos'}, slides: [{layout: 'bullets', title: 'A', list: ['b']}]};
 // A layout id no registered catalog has never throws: the slide composes with no layout and the render reports one
 // `unresolved-reference` for the layout.
 const unresolvedLayout = [];
@@ -229,7 +229,7 @@ assert.deepEqual(autoScriptSelection(yuDeck, {catalogs: yuCatalog}).scripts, ['J
 assert.deepEqual(autoScriptSelection(yuDeck, {catalogs}).scripts, []);
 assert.deepEqual(detectPresentationScripts(yuDeck, {catalogs: yuCatalog}), []);
 // Text-driven detection does not need the document to resolve.
-assert.deepEqual(scriptRegistry.pendingScripts({name: 'jp', language: 'ja', slides: [{layout: 'bullets', title: 'こんにちは', items: ['日本語']}]}), ['@expo-google-fonts/noto-sans-jp']);
+assert.deepEqual(scriptRegistry.pendingScripts({name: 'jp', language: 'ja', slides: [{layout: 'bullets', title: 'こんにちは', list: ['日本語']}]}), ['@expo-google-fonts/noto-sans-jp']);
 scriptRegistry.dispose();
 const scriptDefaults = await load({scriptBaseUrl: 'https://fonts.example/scripts/', renderOptions: {catalogs: yuCatalog}});
 assert.deepEqual(scriptDefaults.pendingScripts(yuDeck), ['@expo-google-fonts/noto-sans-jp'], 'loader-level renderOptions reach the script analysis');

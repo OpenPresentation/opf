@@ -99,7 +99,7 @@ test('LH-135: a tier with emphasis keeps LH-06 surface; the other tiers stay car
 });
 
 // LH-136
-const word = (title, description) => ({ items: [{ text: title, description }] });
+const word = (title, description) => ({ list: [{ text: title, description }] });
 const promises = [word('Fast', 'Support answers in under four minutes during business hours.'), word('Fair', 'No overage fees. You pay one flat rate per user.'), word('Local', 'Engineers in your time zone from the first day.')];
 const listOf = (result, index) => result.items.find((item) => item.path.startsWith(`slides.0.blocks.${index}.`));
 
@@ -145,7 +145,7 @@ test('LH-136: a long word steps down to one line and the description is never sm
     assert.equal(entry.text.richLines.length, 1, 'the word is never split');
   }
   // The same pillars with a two-word title are the plain cards: the display words cost the descriptions no size.
-  const plain = composeSlide({ title: 'Values', blocks: pillars(long.map((block, index) => word(`Core of ${index}`, block.items[0].description))) }, { layout: layouts.pillars });
+  const plain = composeSlide({ title: 'Values', blocks: pillars(long.map((block, index) => word(`Core of ${index}`, block.list[0].description))) }, { layout: layouts.pillars });
   // LH-102: plain cards under half full grow on past a list's display size; the pillars keep at least that size.
   assert.ok(listOf(result, 0).text.fontSize >= Math.min(listOf(plain, 0).text.fontSize, LONE_DISPLAY_SIZES.list) - 0.01);
 });

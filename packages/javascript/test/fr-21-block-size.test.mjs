@@ -208,7 +208,7 @@ describe('FR-21: composition', () => {
 		for (const index of [0, 1, 2]) near(item(sized, `slides.0.blocks.${index}.blocks.0.image`).image.box.width, 120, `person ${index}`);
 	});
 	test('one sized picture turns the automatic team off for every card', () => {
-		const people = (sizes) => ({ title: 'Team', blocks: ['Ada Park', 'Ben Ito', 'Cleo Ruiz'].map((name, index) => ({ blocks: [{ image: { src: png, alt: name }, ...(sizes[index] ? { size: sizes[index] } : {}) }, { items: [{ text: name, description: 'Field lead' }] }] })) });
+		const people = (sizes) => ({ title: 'Team', blocks: ['Ada Park', 'Ben Ito', 'Cleo Ruiz'].map((name, index) => ({ blocks: [{ image: { src: png, alt: name }, ...(sizes[index] ? { size: sizes[index] } : {}) }, { list: [{ text: name, description: 'Field lead' }] }] })) });
 		const preset = (composed, index) => item(composed, `slides.0.blocks.${index}.blocks.0.image`).image.shape?.preset;
 		assert.equal(preset(compose(people([])), 0), 'roundRect', 'without a size the pictures are team portraits in rounded frames');
 		const mixed = compose(people([undefined, undefined, { widthPx: 120 }]));

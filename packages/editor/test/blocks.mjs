@@ -28,13 +28,13 @@ const intoGroup=prepareBlockMove({slides:[{blocks:[{region:'start',text:'L'},{re
 const outOfGroup=prepareBlockMove(promoted,'slides.0.blocks.0.blocks.1','slides.0',2);assert.deepEqual(outOfGroup.presentation.slides[0].blocks[2],{region:'end',text:'L2'});
 console.log('Block moves passed: sibling order, shifted group destinations, nested/ancestor/cross-slide moves, formatting/data preservation, no-op, cycle/empty rejection, guards and undo.');
 
-const implicit={name:'Keep metadata',assets:{},slides:[{id:'one',title:'Keep title',subtitle:'Keep subtitle',notes:'Keep notes',design:{fontScheme:'roboto'},composition:{mode:'row',weights:[3,1]},text:[{text:'Preserve rich text',bold:true}],items:['Preserve items']}]};
+const implicit={name:'Keep metadata',assets:{},slides:[{id:'one',title:'Keep title',subtitle:'Keep subtitle',notes:'Keep notes',design:{fontScheme:'roboto'},composition:{mode:'row',weights:[3,1]},text:[{text:'Preserve rich text',bold:true}],list:['Preserve items']}]};
 const inserted=prepareBlockInsert(implicit,'slides.0',createContentBlock('metric'),1);
 assert.equal(inserted.path,'/slides/0/blocks/1');
-assert.deepEqual(inserted.presentation.slides[0].blocks,[{text:implicit.slides[0].text},createContentBlock('metric'),{items:implicit.slides[0].items}]);
-const {blocks:ignored,...metadata}=inserted.presentation.slides[0];const {text:ignored2,items:ignored3,...expectedMetadata}=implicit.slides[0];assert.deepEqual(metadata,expectedMetadata);
+assert.deepEqual(inserted.presentation.slides[0].blocks,[{text:implicit.slides[0].text},createContentBlock('metric'),{list:implicit.slides[0].list}]);
+const {blocks:ignored,...metadata}=inserted.presentation.slides[0];const {text:ignored2,list:ignored3,...expectedMetadata}=implicit.slides[0];assert.deepEqual(metadata,expectedMetadata);
 assert.deepEqual(prepareBlockInsert({slides:[{type:'text',bullets:['Keep bullet']}]},'slides.0',{text:'New'}).presentation.slides[0].blocks[0],{type:'text',bullets:['Keep bullet']});
-const insertedRegion=prepareBlockInsert({slides:[{blocks:[{region:'start',text:'Left'},{region:'end',text:'Right'}]}]},'slides.0',{items:['New']},1);assert.deepEqual(insertedRegion.presentation.slides[0].blocks,[{region:'start',text:'Left'},{region:'start',items:['New']},{region:'end',text:'Right'}]);
+const insertedRegion=prepareBlockInsert({slides:[{blocks:[{region:'start',text:'Left'},{region:'end',text:'Right'}]}]},'slides.0',{list:['New']},1);assert.deepEqual(insertedRegion.presentation.slides[0].blocks,[{region:'start',text:'Left'},{region:'start',list:['New']},{region:'end',text:'Right'}]);
 assert.deepEqual(prepareBlockInsert({slides:[{blocks:[{region:'start',text:'Left'}]}]},'slides.0',{region:'end',text:'Own cell'}).presentation.slides[0].blocks[1],{region:'end',text:'Own cell'});
 assert.deepEqual(listBlockContainers(implicit,{includeImplicit:true}).map(c=>c.path),['/slides/0']);
 assert.deepEqual(listBlockContainers(implicit),[]);

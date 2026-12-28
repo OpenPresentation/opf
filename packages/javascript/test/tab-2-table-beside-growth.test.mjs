@@ -15,7 +15,7 @@ const columns = ['Team', { name: 'Participants', format: '0' }, { name: 'Complet
 const table = { columns, rows: [['A', 28, 0.89, 5.8], ['B', 24, 0.79, 6.7]] };
 const asides = {
   text: { text: 'Test with two teams for six weeks. Measure task completion and time before deciding what to scale.' },
-  list: { items: ['Measure completion', 'Measure time', 'Decide who owns it'] },
+  list: { list: ['Measure completion', 'Measure time', 'Decide who owns it'] },
   metric: { metric: { value: '84%', label: 'Completion', description: 'Target 80%' } },
   quote: { quote: { text: 'Start small and measure.', attribution: 'Ana' } },
 };

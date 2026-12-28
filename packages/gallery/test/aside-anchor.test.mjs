@@ -42,8 +42,8 @@ test('agenda: the body region is anchored in the middle', () => assert.deepEqual
 for (const count of [7, 10]) {
   test(`agenda: ${count} entries in columns stand in the middle of the body, the first column the longer`, () => {
     const names = ['Welcome', 'Problem', 'Pilot design', 'Evidence', 'Team B', 'Options', 'Risks', 'Costs', 'Decision', 'Questions'];
-    const result = compose('agenda', { title: 'Agenda', blocks: [{ items: names.slice(0, count) }] });
-    const list = result.items.find((item) => item.field === 'items'), region = result.regions.find((entry) => entry.name === 'body');
+    const result = compose('agenda', { title: 'Agenda', blocks: [{ list: names.slice(0, count) }] });
+    const list = result.items.find((item) => item.field === 'list'), region = result.regions.find((entry) => entry.name === 'body');
     assert.equal(list.listColumns.length, 2);
     const [first, second] = list.listColumns.map((column) => column.end - column.start);
     assert.ok(first >= second, `${first} + ${second}`);

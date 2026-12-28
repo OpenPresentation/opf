@@ -13,7 +13,7 @@ const deck = () => ({
   name: 'Ids',
   slides: [
     {id: 's1', title: 'Wins', blocks: [
-      {id: 'wins', items: [{id: 'it-1', text: 'Signed the pilot'}, {id: 'it-2', text: 'Expanded to EMEA'}, 'Plain']},
+      {id: 'wins', list: [{id: 'it-1', text: 'Signed the pilot'}, {id: 'it-2', text: 'Expanded to EMEA'}, 'Plain']},
       {id: 'regions', table: {columns: ['Region', 'Revenue'], rows: [{id: 'r-1', cells: ['EMEA', 8.2]}, ['APAC', 5.1], {id: 'r-3', cells: ['AMER', 12.4]}]}},
     ]},
     {id: 's2', title: 'Plan', timeline: [{id: 'e-1', when: 'Q1', what: 'Pilot'}, {id: 'e-2', when: 'Q2', what: 'Rollout'}]},
@@ -38,7 +38,7 @@ const slideTags = bytes => Object.entries(unzipSync(bytes)).filter(([name]) => /
 test('every id returns on items, bullets, events and rows', async () => {
   const diagnostics = [];
   const back = await importDeck(await exportDeck(deck()), diagnostics);
-  assert.deepEqual(back.slides[0].blocks[0].items.map(entry => entry.id ?? null), ['it-1', 'it-2', null]);
+  assert.deepEqual(back.slides[0].blocks[0].list.map(entry => entry.id ?? null), ['it-1', 'it-2', null]);
   assert.deepEqual(back.slides[0].blocks[1].table.rows.map(row => (Array.isArray(row) ? null : row.id)), ['r-1', null, 'r-3']);
   assert.deepEqual(back.slides[1].timeline.map(event => event.id), ['e-1', 'e-2']);
   assert.deepEqual(back.slides[2].bullets.map(entry => entry.id), ['b-1', 'b-2']);
@@ -62,7 +62,7 @@ test('a deck without item ids stores no entry-id record', async () => {
   const records = slideTags(await exportDeck(withoutIds(deck())));
   assert.equal(records.length, 3);
   for (const record of records) assert.equal(record.entryIds, undefined);
-  assert.equal(entryIdRecord({title: 'x', items: ['a', {text: 'b'}], table: {rows: [['a'], {cells: ['b']}]}, timeline: [{what: 'e'}]}), undefined);
+  assert.equal(entryIdRecord({title: 'x', list: ['a', {text: 'b'}], table: {rows: [['a'], {cells: ['b']}]}, timeline: [{what: 'e'}]}), undefined);
 });
 
 test('a row object without an id exports exactly like the array row', async () => {
@@ -123,24 +123,24 @@ test('a slide whose objects moved restores no entry id, with one finding for the
 });
 
 test('an id another entry of the document already uses is not restored twice (a duplicated slide)', () => {
-  const record = entryIdRecord({items: [{id: 'it-1', text: 'One'}, {id: 'it-2', text: 'Two'}]});
-  const imported = {items: ['One', 'Two']};
+  const record = entryIdRecord({list: [{id: 'it-1', text: 'One'}, {id: 'it-2', text: 'Two'}]});
+  const imported = {list: ['One', 'Two']};
   const taken = new Set(['it-1']);
   assert.equal(restoreEntryIds(imported, record, {changed: false, taken}), 1);
-  assert.deepEqual(imported.items, ['One', {id: 'it-2', text: 'Two'}]);
+  assert.deepEqual(imported.list, ['One', {id: 'it-2', text: 'Two'}]);
   assert.ok(taken.has('it-2'));
-  const second = {items: ['One', 'Two']};
+  const second = {list: ['One', 'Two']};
   assert.equal(restoreEntryIds(second, record, {changed: false, taken}), 2, 'the copy of the slide gets none');
-  assert.deepEqual(second.items, ['One', 'Two']);
+  assert.deepEqual(second.list, ['One', 'Two']);
 });
 
 test('the record is validated as untrusted input', () => {
-  const good = [['', 'items', ['0123abcd', '4567ef01'], ['a', null]]];
+  const good = [['', 'list', ['0123abcd', '4567ef01'], ['a', null]]];
   assert.equal(validateEntryIdRecord(good), good);
   for (const bad of [
-    [], 'x', [['', 'items', ['0123abcd'], ['a', 'b']]], [['', 'cells', ['0123abcd'], ['a']]], [['x', 'items', ['0123abcd'], ['a']]],
-    [['', 'items', ['nothex!!'], ['a']]], [['', 'items', ['0123abcd'], [null]]], [['', 'items', ['0123abcd', '0123abcd'], ['a', 'a']]], [['', 'items', ['0123abcd'], ['']]],
-    [['', 'items', ['0123abcd'], ['a']], ['', 'items', ['0123abcd'], ['b']]],
+    [], 'x', [['', 'list', ['0123abcd'], ['a', 'b']]], [['', 'cells', ['0123abcd'], ['a']]], [['x', 'list', ['0123abcd'], ['a']]],
+    [['', 'list', ['nothex!!'], ['a']]], [['', 'list', ['0123abcd'], [null]]], [['', 'list', ['0123abcd', '0123abcd'], ['a', 'a']]], [['', 'list', ['0123abcd'], ['']]],
+    [['', 'list', ['0123abcd'], ['a']], ['', 'list', ['0123abcd'], ['b']]],
   ]) assert.throws(() => validateEntryIdRecord(bad), undefined, JSON.stringify(bad));
 });
 
@@ -158,9 +158,9 @@ test('alignment: equal entries anchor, an equal gap pairs by position, an unequa
 // keys it knows. So entryIds is ignored and everything else restores. This pins the placement that makes that true.
 test('entryIds is a top-level key of the slide record, outside supplement and native, so a 0.36.0 importer ignores it', async () => {
   // The keys 0.36.0 wrote for the same slide without ids: the vocabulary an older importer knows.
-  const [plain] = slideTags(await exportDeck({name: 'D', slides: [{id: 's', title: 'T', items: ['x', 'y']}]}));
+  const [plain] = slideTags(await exportDeck({name: 'D', slides: [{id: 's', title: 'T', list: ['x', 'y']}]}));
   const known036 = new Set(Object.keys(plain));
-  const [record] = slideTags(await exportDeck({name: 'D', slides: [{id: 's', title: 'T', items: [{id: 'a', text: 'x'}, 'y']}]}));
+  const [record] = slideTags(await exportDeck({name: 'D', slides: [{id: 's', title: 'T', list: [{id: 'a', text: 'x'}, 'y']}]}));
   assert.ok(record.entryIds, 'the record stores the ids');
   assert.equal(record.supplement?.metadata?.entryIds, undefined);
   assert.equal(record.native.entryIds, undefined);

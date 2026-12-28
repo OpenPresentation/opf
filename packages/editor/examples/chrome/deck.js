@@ -20,7 +20,7 @@ export const deck = {
       composition: { mode: "row" },
       blocks: [
         { id: "chart", chart: { type: "column", data: { columns: ["Region", "Revenue"], rows: [["North", 42], ["South", 31], ["West", 27]] } } },
-        { id: "notes", items: ["North: two large renewals", "South: partner channel doubled", "West: the pipeline to watch"] },
+        { id: "notes", list: ["North: two large renewals", "South: partner channel doubled", "West: the pipeline to watch"] },
       ],
     },
     {
@@ -29,7 +29,7 @@ export const deck = {
       layout: "two-column",
       blocks: [
         { id: "hire", text: "Hire two account executives for the West." },
-        { id: "ship", items: ["Ship the analytics add-on", "Open the Berlin office"] },
+        { id: "ship", list: ["Ship the analytics add-on", "Open the Berlin office"] },
       ],
     },
   ],

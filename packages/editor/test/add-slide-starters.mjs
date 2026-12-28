@@ -1,4 +1,4 @@
-// The slide shapes the thumbnail strip's starters pass to prepareAddSlide / addSlide: `slide: {}`, `slide: { title, items }` and a title-only slide.
+// The slide shapes the thumbnail strip's starters pass to prepareAddSlide / addSlide: `slide: {}`, `slide: { title, list }` and a title-only slide.
 import assert from "node:assert/strict";
 import { createEditorSession } from "../dist/index.js";
 import { addSlide, prepareAddSlide } from "../dist/slides.js";
@@ -16,11 +16,11 @@ const added = (change) => change.presentation.slides[change.index];
   assert.deepEqual(prepared.presentation.slides.map((slide) => slide.id), ["a", "slide-4", "b", "slide-3"]);
 }
 
-// slide: { title, items } -> an id too, and the content as given.
+// slide: { title, list } -> an id too, and the content as given.
 {
-  const prepared = prepareAddSlide(deck(), { at: 3, slide: { title: "New slide", items: ["First point"] } });
+  const prepared = prepareAddSlide(deck(), { at: 3, slide: { title: "New slide", list: ["First point"] } });
   assert.equal(prepared.id, "slide-4");
-  assert.deepEqual(added(prepared), { id: "slide-4", title: "New slide", items: ["First point"] });
+  assert.deepEqual(added(prepared), { id: "slide-4", title: "New slide", list: ["First point"] });
 }
 
 // A given id is kept, whether it is on the slide or in the options.
@@ -35,16 +35,16 @@ const added = (change) => change.presentation.slides[change.index];
   const slide = added(prepareAddSlide(deck(), { at: 1, title: "New slide" }));
   assert.deepEqual(slide, { id: "slide-4", title: "New slide" });
   assert.equal("text" in slide, false);
-  assert.equal("items" in slide, false);
+  assert.equal("list" in slide, false);
   assert.equal("blocks" in slide, false);
 }
 
 // The same through a session: one undo step each, valid, and the given slide object is not mutated.
 {
   const editor = session();
-  const given = { title: "New slide", items: ["First point"] };
+  const given = { title: "New slide", list: ["First point"] };
   const change = addSlide(editor, { at: 2, slide: given });
-  assert.deepEqual(given, { title: "New slide", items: ["First point"] });
+  assert.deepEqual(given, { title: "New slide", list: ["First point"] });
   assert.equal(change.index, 2);
   assert.equal(editor.presentation.slides[2].id, "slide-4");
   assert.equal(editor.validation.valid, true);

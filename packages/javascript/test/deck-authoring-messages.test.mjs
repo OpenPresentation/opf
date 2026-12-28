@@ -62,12 +62,12 @@ test('a bare string as a block is one finding that shows the object form', () =>
   assert.deepEqual(found[0].fixes[0].patch, [{ op: 'replace', path: '/slides/0/blocks/0', value: { text: 'hello' } }]);
   const list = schemaFindings(deck({ title: 'x', blocks: [['a', 'b']] }));
   assert.equal(list.length, 1);
-  assert.match(list[0].help, /"items"/);
+  assert.match(list[0].help, /"list"/);
   assert.deepEqual(schemaFindings(deck({ title: 'x', blocks: [{ region: 'top:start', text: 'ok' }] })), []);
 });
 
 test('tiles beside a full-height list read row by row, then the list: no opf/reading-order finding', () => {
-  const slide = { title: 'x', blocks: [{ region: 'top:start', text: 'A' }, { region: 'top:center', text: 'B' }, { region: 'top+middle+bottom:end', items: ['one', 'two', 'three'] }, { region: 'bottom:start', text: 'C' }] };
+  const slide = { title: 'x', blocks: [{ region: 'top:start', text: 'A' }, { region: 'top:center', text: 'B' }, { region: 'top+middle+bottom:end', list: ['one', 'two', 'three'] }, { region: 'bottom:start', text: 'C' }] };
   assert.deepEqual(validate(deck(slide)).findings.filter((finding) => finding.ruleId === 'opf/reading-order'), []);
 });
 

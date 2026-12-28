@@ -81,7 +81,7 @@
         "text": "Three things changed this year."
       },
       "bottom": {
-        "items": [
+        "list": [
           "Pricing moved to seats",
           "Two new regions",
           "Support hours doubled"
@@ -112,7 +112,7 @@
         "text": "Plan"
       },
       "center+end": {
-        "items": [
+        "list": [
           "Build",
           "Ship"
         ]

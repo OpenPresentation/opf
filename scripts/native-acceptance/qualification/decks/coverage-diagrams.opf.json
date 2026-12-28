@@ -87,7 +87,7 @@
       "id": "process",
       "layout": "process",
       "title": "Four stages from request to release",
-      "items": [
+      "list": [
         "Request",
         "Design",
         "Build",
@@ -98,7 +98,7 @@
       "id": "vertical-process",
       "layout": "vertical-process",
       "title": "Onboarding runs top to bottom",
-      "items": [
+      "list": [
         "Sign the contract",
         "Set up accounts",
         "Meet the team",
@@ -109,7 +109,7 @@
       "id": "chevrons",
       "layout": "chevrons",
       "title": "Five steps of a support case",
-      "items": [
+      "list": [
         "Open",
         "Triage",
         "Fix",
@@ -121,7 +121,7 @@
       "id": "cycle",
       "layout": "cycle",
       "title": "The planning cycle repeats each quarter",
-      "items": [
+      "list": [
         "Plan",
         "Build",
         "Measure",
@@ -132,7 +132,7 @@
       "id": "pyramid",
       "layout": "pyramid",
       "title": "What the platform rests on",
-      "items": [
+      "list": [
         "Products",
         "Services",
         "Data",
@@ -143,7 +143,7 @@
       "id": "inverted-pyramid",
       "layout": "inverted-pyramid",
       "title": "From every idea to one decision",
-      "items": [
+      "list": [
         "All ideas",
         "Qualified ideas",
         "Shortlist",
@@ -154,7 +154,7 @@
       "id": "matrix",
       "layout": "matrix",
       "title": "Effort against impact",
-      "items": [
+      "list": [
         "Quick wins",
         "Big bets",
         "Fill-ins",
@@ -168,7 +168,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Pilot lead",
               "level": 0
@@ -196,7 +196,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             {
               "text": "Program",
               "level": 0
@@ -228,7 +228,7 @@
       "blocks": [
         {
           "region": "body",
-          "items": [
+          "list": [
             "Clear scope",
             "Real users",
             "Measured outcome"

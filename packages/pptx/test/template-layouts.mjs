@@ -87,7 +87,7 @@ const indexesOf = record => {
 const sample = {
   // LH-06: the sample text opts out of the automatic foot band, so every region of a template is filled as its layout placeholder is.
   text: () => ({text: 'A short paragraph of body text.', surface: 'none'}),
-  list: () => ({items: ['Alpha', 'Beta', 'Gamma']}),
+  list: () => ({list: ['Alpha', 'Beta', 'Gamma']}),
   image: () => ({image: {src: wide}}),
   video: () => ({video: 'https://example.com/clip.mp4'}),
   chart: () => ({chart: {type: 'bar', data: {columns: ['Quarter', 'Value'], rows: [['Q1', 1], ['Q2', 2]]}}}),
@@ -366,7 +366,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   direction: 'column', regions: [{name: 'title'}, {direction: 'row', size: 2, regions: [{name: 'timeline', size: 2, accepts: ['timeline'], role: 'primary', max: 1},
     {direction: 'column', regions: [{name: 'notes', accepts: ['text', 'list'], role: 'supporting', flow: 'column'}, {name: 'metrics', accepts: ['metric', 'text'], role: 'supporting', flow: 'grid'}]}]}]}}}},
   slides: [{layout: 'roadmap-split', title: '2027 roadmap', blocks: [{timeline: {events: [{when: 'Q1', what: 'Pilot'}, {when: 'Q2', what: 'Launch'}]}},
-    {metric: {value: 12, label: 'Pilot customers'}}, {metric: {value: '94%', label: 'Retention'}}, {items: ['Hiring two engineers', 'Security review in Q1']},
+    {metric: {value: 12, label: 'Pilot customers'}}, {metric: {value: '94%', label: 'Retention'}}, {list: ['Hiring two engineers', 'Security review in Q1']},
     {region: 'metrics', text: 'Targets agreed with finance.'}]}]};
 {
   const {bytes: output, entries: parts} = await exportDeck(roadmap);
@@ -382,9 +382,9 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
 // ---- 4. A long list in columns: one shape per visual line at core's breaks, numbering across columns, every item back.
 {
   const items = Array.from({length: 14}, (_, index) => `Agenda item ${index + 1} with a few more words`);
-  const deck = {name: 'Agenda', catalogs: {custom: {layouts: {agenda: templates.agenda}}}, slides: [{layout: 'agenda', title: 'Agenda', blocks: [{items, numbering: 'arabic'}]}]};
+  const deck = {name: 'Agenda', catalogs: {custom: {layouts: {agenda: templates.agenda}}}, slides: [{layout: 'agenda', title: 'Agenda', blocks: [{list: items, numbering: 'numbers'}]}]};
   const {bytes: output, entries: parts} = await exportDeck(deck);
-  const lines = [...text(parts, 'ppt/slides/slide1.xml').matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => /name="OPF list slides\.0\.blocks\.0\.items line \d+"/.test(shape));
+  const lines = [...text(parts, 'ppt/slides/slide1.xml').matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => /name="OPF list slides\.0\.blocks\.0\.list line \d+"/.test(shape));
   const authored = [];
   for (const shape of lines) {
     const value = [...shape.matchAll(/<a:t>(.*?)<\/a:t>/g)].map(match => match[1]).join('');
@@ -549,7 +549,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   // VPR-1 (the owner's choice of 2026-11-24): three vertical steps are drawn as OPF's own design, editable shapes that a file without
   // OPF's tags cannot read back as a list; two are still PowerPoint's Vertical Process, which reads back from its data model either way.
   for (const [old, current, list] of [['flow', 'process', ['Plan', 'Build', 'Ship']], ['vertical-flow', 'vertical-process', ['Plan', 'Ship']]]) {
-    const deck = {name: 'A 0.34 layout', slides: [{layout: current, title: 'Steps', items: list}]};
+    const deck = {name: 'A 0.34 layout', slides: [{layout: current, title: 'Steps', list: list}]};
     for (const provenance of ['full', false]) {
       const {entries: parts} = await exportDeck(deck, {catalogs, provenance});
       const layout = layoutOf(parts, 1), tag = layoutTag(parts, layout);
@@ -565,7 +565,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
       assert.equal(Object.keys(edits).length, provenance === 'full' ? 2 : 1, `${old} ${provenance}: the tags written`);
       const {imported, reports} = await read(mutate(parts, edits), {catalogs});
       assert.equal(imported.slides[0].layout, current, `${old} ${provenance}`);
-      assert.deepEqual(imported.slides[0].items ?? imported.slides[0].blocks?.[0]?.items, list);
+      assert.deepEqual(imported.slides[0].list ?? imported.slides[0].blocks?.[0]?.list, list);
       assert.deepEqual(reports.filter(report => report.code === 'layout-renamed').map(report => report.path), provenance === 'full' ? ['slides.0.layout'] : [], `${old} ${provenance}: ${JSON.stringify(reports)}`);
       assert.deepEqual(reports.filter(report => report.code === 'unresolved-reference' || /layout tag/i.test(report.message ?? '')), []);
     }
@@ -582,10 +582,10 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
 {
   const catalogs = [defaultCatalog];
   const deck = {name: 'Title position', design: {title: { position: 'top' }}, slides: [
-    {layout: 'cycle', title: 'A review loop', blocks: [{items: ['Plan', 'Build', 'Measure', 'Learn']}]},
-    {layout: 'list', design: {title: { position: 'start' }}, title: 'Three parts', blocks: [{items: ['Define the problem', 'Review the evidence', 'Agree the decision']}]},
-    {layout: 'matrix', language: 'ar', title: 'أربعة أجزاء', blocks: [{items: ['الأول', 'الثاني', 'الثالث', 'الرابع']}]},
-    {layout: 'vertical-process', design: {mirror: true}, title: 'Steps in order', blocks: [{items: ['Draft', 'Review', 'Approve']}]},
+    {layout: 'cycle', title: 'A review loop', blocks: [{list: ['Plan', 'Build', 'Measure', 'Learn']}]},
+    {layout: 'list', design: {title: { position: 'start' }}, title: 'Three parts', blocks: [{list: ['Define the problem', 'Review the evidence', 'Agree the decision']}]},
+    {layout: 'matrix', language: 'ar', title: 'أربعة أجزاء', blocks: [{list: ['الأول', 'الثاني', 'الثالث', 'الرابع']}]},
+    {layout: 'vertical-process', design: {mirror: true}, title: 'Steps in order', blocks: [{list: ['Draft', 'Review', 'Approve']}]},
   ]};
   // The deck's own `top` is a deck value: it would win over the records, so this deck says it only to round-trip it on a copy.
   const {entries: parts} = await exportDeck({...deck, design: {}}, {catalogs});
@@ -609,7 +609,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   assert.equal(imported.slides[1].design.title?.position, 'start');
   // A 0.34 agenda-split slide: the agenda export with the 0.34 id written into its tags.
   const hexOf = (value, like) => { const hex = Buffer.from(JSON.stringify(value)).toString('hex'); return /[A-F]/.test(like) ? hex.toUpperCase() : hex; };
-  const old34 = {name: 'A 0.34 layout', slides: [{layout: 'agenda', title: 'Three parts', items: ['Plan', 'Build', 'Ship']}]};
+  const old34 = {name: 'A 0.34 layout', slides: [{layout: 'agenda', title: 'Three parts', list: ['Plan', 'Build', 'Ship']}]};
   for (const provenance of ['full', false]) {
     const {entries: agendaParts} = await exportDeck(old34, {catalogs, provenance});
     const layout = layoutOf(agendaParts, 1), tag = layoutTag(agendaParts, layout);

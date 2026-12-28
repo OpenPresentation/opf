@@ -27,8 +27,8 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const source = {
   design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [
-    { id: 'steps', title: 'Rollout', items: ['Freeze the schema', { text: 'Migrate the data', level: 1 }, { text: 'Verify the counts', level: 1 }, 'Switch traffic', 'Retire the old service'] },
-    { id: 'two', title: 'Two lists', blocks: [{ region: 'start', bullets: ['Alpha', 'Beta'] }, { region: 'end', items: ['Gamma', 'Delta'] }] },
+    { id: 'steps', title: 'Rollout', list: ['Freeze the schema', { text: 'Migrate the data', level: 1 }, { text: 'Verify the counts', level: 1 }, 'Switch traffic', 'Retire the old service'] },
+    { id: 'two', title: 'Two lists', blocks: [{ region: 'start', bullets: ['Alpha', 'Beta'] }, { region: 'end', list: ['Gamma', 'Delta'] }] },
   ],
 };
 
@@ -88,8 +88,8 @@ try {
   // Number it: one edit, the canvas draws numbers.
   await enabled.check();
   const numbered = await waitDoc(current => current.slides[0].numbering !== undefined, 'numbering is written');
-  assert.equal(numbered.slides[0].numbering, 'arabic');
-  assert.deepEqual(numbered.slides[0].items, source.slides[0].items);
+  assert.equal(numbered.slides[0].numbering, 'numbers');
+  assert.deepEqual(numbered.slides[0].list, source.slides[0].list);
   await settle();
   await waitDrawn(['1.', '1.', '2.', '2.', '3.'], 'numbers on the canvas');
   assert.match(await dialog.locator('.opf-numbering-preview').textContent(), /1\.\s+1\.\s+2\.\s+2\.\s+3\./);
@@ -131,28 +131,28 @@ try {
 
   // Restart at the selected entry: select an entry, then the dialog offers its own start.
   await dialog.locator('#numbering-close').click();
-  await page.locator('#preview [data-canvas-target][data-opf-path="slides.0.items.3"]').click();
+  await page.locator('#preview [data-canvas-target][data-opf-path="slides.0.list.3"]').click();
   await pressHeader(page, 'List numbering');
   const entry = dialog.getByLabel(/^Entry 4 starts at/);
   await entry.waitFor();
   await entry.fill('9');
   await page.keyboard.press('Tab');
-  const restarted = await waitDoc(current => current.slides[0].items[3]?.start === 9, 'entry start');
-  assert.deepEqual(restarted.slides[0].items[3], { text: 'Switch traffic', start: 9 });
+  const restarted = await waitDoc(current => current.slides[0].list[3]?.start === 9, 'entry start');
+  assert.deepEqual(restarted.slides[0].list[3], { text: 'Switch traffic', start: 9 });
   await entry.fill('');
   await page.keyboard.press('Tab');
-  await waitDoc(current => current.slides[0].items[3]?.start === undefined, 'entry start removed');
+  await waitDoc(current => current.slides[0].list[3]?.start === undefined, 'entry start removed');
   mark('restart at an entry');
 
   // The same entry without its number: the count passes over it, and it has no start of its own to set.
   const marked = dialog.getByLabel('Entry 4 has a number');
   await marked.uncheck();
-  await waitDoc(current => JSON.stringify(current.slides[0].items[3]) === '{"text":"Switch traffic","bullet":"none"}', 'entry without a number');
+  await waitDoc(current => JSON.stringify(current.slides[0].list[3]) === '{"text":"Switch traffic","bullet":"none"}', 'entry without a number');
   await settle();
   await waitDrawn(['(iv)', '(A)', '(B)', '(v)'], 'no number on the entry');
   assert.equal(await entry.count(), 0);
   await marked.check();
-  await waitDoc(current => current.slides[0].items[3] === 'Switch traffic', 'the entry has its number again');
+  await waitDoc(current => current.slides[0].list[3] === 'Switch traffic', 'the entry has its number again');
   mark('an entry without its number');
 
   // The second slide has two lists: the dialog offers both.
@@ -165,7 +165,7 @@ try {
   await choices.selectOption({ index: 1 });
   await dialog.getByLabel('Number this list').check();
   const two = await waitDoc(current => current.slides[1].blocks[1]?.numbering !== undefined, 'second list numbered');
-  assert.equal(two.slides[1].blocks[1].numbering, 'arabic');
+  assert.equal(two.slides[1].blocks[1].numbering, 'numbers');
   assert.equal(two.slides[1].blocks[0].numbering, undefined);
   mark('several lists on a slide');
 
@@ -179,7 +179,7 @@ try {
   await after.selectOption('none');
   await waitDoc(current => JSON.stringify(current.slides[1].blocks[1].numbering) === '{"chip":{}}', 'the badge default again');
   await badge.uncheck();
-  await waitDoc(current => current.slides[1].blocks[1].numbering === 'arabic', 'the badge off');
+  await waitDoc(current => current.slides[1].blocks[1].numbering === 'numbers', 'the badge off');
   assert.equal(await after.inputValue(), 'period');
   mark('a badge and its suffix');
 

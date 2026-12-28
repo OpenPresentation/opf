@@ -17,7 +17,7 @@ const presentation = { icons: { dot: DOT, wide: WIDE } };
 const base = {
   tag: 'Review',
   title: 'Quarterly results across all regions',
-  blocks: [{ text: 'Revenue grew in every region this quarter, led by new accounts.' }, { items: ['Onboarding', 'Retention', 'Expansion'] }],
+  blocks: [{ text: 'Revenue grew in every region this quarter, led by new accounts.' }, { list: ['Onboarding', 'Retention', 'Expansion'] }],
 };
 const compose = (slide, options = {}) => composeSlide(slide, { width: 1280, height: 720, presentation, ...options });
 const boxes = (result) => result.items.map((item) => [item.path, item.box]);
@@ -71,14 +71,14 @@ test('a slide merges its padding sides over the layout record', () => {
 });
 
 test('headingGap sets the space between the headings and the body', () => {
-  const long = { title: 'A plan', blocks: [{ items: Array.from({ length: 9 }, (_, index) => `Step ${index + 1} of the plan, written out in full`) }] };
+  const long = { title: 'A plan', blocks: [{ list: Array.from({ length: 9 }, (_, index) => `Step ${index + 1} of the plan, written out in full`) }] };
   const plain = compose(long), tight = compose({ ...long, composition: { headingGap: 0 } }), wide = compose({ ...long, composition: { headingGap: 0.12 } });
   const titleBottom = (result) => item(result, 'title').box.y + item(result, 'title').box.height;
   assert.ok(Math.abs(top(tight) - titleBottom(tight)) <= 1, `0 puts the body under the title (${top(tight)} vs ${titleBottom(tight)})`);
   assert.ok(top(wide) > top(plain), 'a larger gap moves the body down');
   for (const id of ['text', 'two-column']) {
     const record = layout(id);
-    const slide = { title: 'A plan', blocks: [{ items: long.blocks[0].items }, { items: long.blocks[0].items.slice(0, 7) }] };
+    const slide = { title: 'A plan', blocks: [{ list: long.blocks[0].list }, { list: long.blocks[0].list.slice(0, 7) }] };
     const a = compose(slide, { layout: record }), b = compose({ ...slide, composition: { headingGap: 0.01 } }, { layout: record });
     assert.ok(top(b) < top(a), `${id}: a smaller heading gap raises the body (${top(b)} < ${top(a)})`);
     assert.deepEqual(item(b, 'title').box, item(a, 'title').box, `${id}: the title stays`);
@@ -232,8 +232,8 @@ test('the set ids var and asset are reserved: the logo stays a slide icon, var:<
   const logo = validate(deck({ icon: 'var:organization.logo.icon', title: 'Rider research' }));
   assert.equal(logo.valid, true, 'var:organization.logo.icon is valid on slide.icon');
   assert.equal(validate(deck({ icon: 'var:organization', title: 'Rider research' })).valid, false, 'var:organization is not an icon of a set named var');
-  assert.equal(validate(deck({ title: 'Partners', items: [{ text: 'Our network', icon: 'var:organization' }] })).valid, false);
-  assert.equal(validate(deck({ title: 'Partners', items: [{ text: 'Our network', icon: 'asset:mark' }] }, { assets: { mark: svg } })).valid, true, 'asset: stays an SVG source');
+  assert.equal(validate(deck({ title: 'Partners', list: [{ text: 'Our network', icon: 'var:organization' }] })).valid, false);
+  assert.equal(validate(deck({ title: 'Partners', list: [{ text: 'Our network', icon: 'asset:mark' }] }, { assets: { mark: svg } })).valid, true, 'asset: stays an SVG source');
   assert.equal(parseIconReference('var:organization'), undefined);
   assert.equal(parseIconReference('var:star'), undefined);
   assert.deepEqual(parseIconReference('asset:mark'), { kind: 'source', src: 'asset:mark' });

@@ -8,15 +8,15 @@ import * as composition from "../dist/composition.js";
 import { check, errorsOf, warningsOf } from "./support/validation.mjs";
 
 const measure = {measure: (text, size, style) => Array.from(text).length * size * (style.fontWeight === 700 ? .6 : .5)};
-const options = {style: {fontFamily: 'Base', fontWeight: 400, path: 'slides.0.items'}, textMeasurement: measure};
+const options = {style: {fontFamily: 'Base', fontWeight: 400, path: 'slides.0.list'}, textMeasurement: measure};
 const box = {x: 40, y: 30, width: 600, height: 900};
 const doc = slides => ({slides});
 const errors = value => errorsOf(check(doc([value])));
 
 test('formatListNumber draws every style and suffix as PowerPoint does', () => {
   assert.equal(formatListNumber(7), '7.');
-  assert.equal(formatListNumber(7, 'arabic', 'paren'), '7)');
-  assert.equal(formatListNumber(7, 'arabic', 'paren-both'), '(7)');
+  assert.equal(formatListNumber(7, 'numbers', 'paren'), '7)');
+  assert.equal(formatListNumber(7, 'numbers', 'paren-both'), '(7)');
   assert.equal(formatListNumber(4, 'roman-lower'), 'iv.');
   assert.equal(formatListNumber(9, 'roman-upper', 'paren'), 'IX)');
   assert.equal(formatListNumber(1994, 'roman-upper'), 'MCMXCIV.');
@@ -28,48 +28,48 @@ test('formatListNumber draws every style and suffix as PowerPoint does', () => {
   assert.equal(formatListNumber(4000, 'roman-upper'), '4000.', 'Roman numerals stop at 3999 and fall back to arabic');
   for (const bad of [0, -1, 1.5, Number.NaN]) assert.throws(() => formatListNumber(bad), RangeError);
   assert.throws(() => formatListNumber(1, 'greek'), RangeError);
-  assert.throws(() => formatListNumber(1, 'arabic', 'colon'), RangeError);
+  assert.throws(() => formatListNumber(1, 'numbers', 'colon'), RangeError);
 });
 
 test('resolveNumbering applies defaults and rejects what the schema rejects', () => {
   assert.deepEqual(resolveNumbering('roman-lower'), [{style: 'roman-lower', start: 1, suffix: 'period'}]);
-  assert.deepEqual(resolveNumbering({start: 5}), [{style: 'arabic', start: 5, suffix: 'period'}]);
-  assert.deepEqual(resolveNumbering(['arabic', {style: 'alpha-lower', suffix: 'paren'}]).map(level => level.style), ['arabic', 'alpha-lower']);
-  for (const bad of ['', 'greek', {style: 'greek'}, {start: 0}, {start: 1.5}, {start: MAX_NUMBERING_VALUE + 1}, {suffix: 'colon'}, [], Array(10).fill('arabic'), 7, null])
+  assert.deepEqual(resolveNumbering({start: 5}), [{style: 'numbers', start: 5, suffix: 'period'}]);
+  assert.deepEqual(resolveNumbering(['numbers', {style: 'alpha-lower', suffix: 'paren'}]).map(level => level.style), ['numbers', 'alpha-lower']);
+  for (const bad of ['', 'greek', {style: 'greek'}, {start: 0}, {start: 1.5}, {start: MAX_NUMBERING_VALUE + 1}, {suffix: 'colon'}, [], Array(10).fill('numbers'), 7, null])
     assert.throws(() => resolveNumbering(bad), e => e instanceof RangeError || e instanceof TypeError, JSON.stringify(bad));
 });
 
 test('listNumbers counts consecutive entries per level and restarts deeper levels', () => {
   const items = ['a', {text: 'b', level: 1}, {text: 'c', level: 1}, {text: 'd', level: 2}, 'e', {text: 'f', level: 1}, {text: 'g', level: 2}, 'h'];
-  const numbers = listNumbers(items, ['arabic', 'alpha-lower', 'roman-lower']);
+  const numbers = listNumbers(items, ['numbers', 'alpha-lower', 'roman-lower']);
   assert.deepEqual(numbers.map(n => n.text), ['1.', 'a.', 'b.', 'i.', '2.', 'a.', 'i.', '3.']);
   assert.deepEqual(numbers.map(n => n.value), [1, 1, 2, 1, 2, 1, 1, 3]);
   assert.deepEqual(numbers.map(n => n.level), [0, 1, 1, 2, 0, 1, 2, 0]);
   // A deeper entry between two entries of one level does not interrupt that level.
-  assert.deepEqual(listNumbers(['a', {text: 'x', level: 1}, 'b'], 'arabic').map(n => n.value), [1, 1, 2]);
+  assert.deepEqual(listNumbers(['a', {text: 'x', level: 1}, 'b'], 'numbers').map(n => n.value), [1, 1, 2]);
   // Starting below the top level counts from that level's start.
   assert.deepEqual(listNumbers([{text: 'x', level: 2}, {text: 'y', level: 2}], {start: 4}).map(n => n.value), [4, 5]);
 });
 
 test('listNumbers: the last level entry repeats, per-level start and suffix apply, and an item start restarts the count', () => {
   const items = ['a', {text: 'b', level: 1}, {text: 'c', level: 2}, {text: 'd', level: 3}, {text: 'e', level: 3}];
-  assert.deepEqual(listNumbers(items, ['arabic', {style: 'alpha-upper', start: 3, suffix: 'paren'}]).map(n => n.text), ['1.', 'C)', 'C)', 'C)', 'D)']);
+  assert.deepEqual(listNumbers(items, ['numbers', {style: 'alpha-upper', start: 3, suffix: 'paren'}]).map(n => n.text), ['1.', 'C)', 'C)', 'C)', 'D)']);
   const restart = ['a', 'b', {text: 'c', start: 10}, 'd', {text: 'e', level: 1}, {text: 'f', level: 1, start: 7}, 'g'];
   assert.deepEqual(listNumbers(restart, {style: 'roman-upper', suffix: 'paren-both'}).map(n => n.text), ['(I)', '(II)', '(X)', '(XI)', '(I)', '(VII)', '(XII)']);
-  assert.deepEqual(listNumbers([], 'arabic'), []);
-  assert.throws(() => listNumbers([{text: 'x', level: -1}], 'arabic'), RangeError);
-  assert.throws(() => listNumbers([{text: 'x', start: 0}], 'arabic'), RangeError);
+  assert.deepEqual(listNumbers([], 'numbers'), []);
+  assert.throws(() => listNumbers([{text: 'x', level: -1}], 'numbers'), RangeError);
+  assert.throws(() => listNumbers([{text: 'x', start: 0}], 'numbers'), RangeError);
 });
 
 test('listNumbers reports Roman numerals past 3999 as an arabic adaptation', () => {
   const [one, over] = listNumbers([{text: 'a'}, {text: 'b', start: 4000}], 'roman-upper');
   assert.equal(one.adapted, undefined);
-  assert.deepEqual({text: over.text, style: over.style, adapted: over.adapted, value: over.value}, {text: '4000.', style: 'arabic', adapted: 'roman-range', value: 4000});
+  assert.deepEqual({text: over.text, style: over.style, adapted: over.adapted, value: over.value}, {text: '4000.', style: 'numbers', adapted: 'roman-range', value: 4000});
 });
 
 test('sliceNumberedItems keeps the numbers of the whole list on a continuation', () => {
   const items = ['a', 'b', {text: 'x', level: 1}, {text: 'y', level: 1}, 'c', {text: 'z', level: 1}, 'd'];
-  const numbering = ['arabic', 'alpha-lower'];
+  const numbering = ['numbers', 'alpha-lower'];
   const whole = listNumbers(items, numbering).map(n => n.text);
   for (let from = 0; from < items.length; from++) {
     const part = sliceNumberedItems(items, numbering, from, items.length);
@@ -100,10 +100,10 @@ test('fitList: the hanging indent grows with the widest marker so wide markers n
   const nine = Array.from({length: 9}, (_, i) => `Item ${i + 1}`), twelve = Array.from({length: 12}, (_, i) => `Item ${i + 1}`);
   const base = fitList(nine, box, 20, 20, options).listEntries[0].marker.indent;
   assert.equal(base, 22);
-  const small = fitList(nine, box, 20, 20, {...options, numbering: 'arabic'});
+  const small = fitList(nine, box, 20, 20, {...options, numbering: 'numbers'});
   assert.equal(small.listEntries[0].marker.indent, 2 * 20 * .5 + 20 * .3, 'single-digit markers: the widest marker (9.) plus 0.3 em');
   assert.ok(small.listEntries[0].marker.indent >= base, 'never below the bullet indent');
-  const wide = fitList(twelve, box, 20, 20, {...options, numbering: 'arabic'});
+  const wide = fitList(twelve, box, 20, 20, {...options, numbering: 'numbers'});
   const widest = Math.max(...wide.listEntries.map(e => e.marker.width));
   assert.equal(widest, 3 * 20 * .5, '"10." is three characters');
   for (const entry of wide.listEntries) {
@@ -120,7 +120,7 @@ test('fitList: the hanging indent grows with the widest marker so wide markers n
 });
 
 test('fitList: the number takes the weight of the first run, as a native auto-number does', () => {
-  const entries = fitList([[{text: 'Bold lead', bold: true}, ' and more'], 'Plain'], box, 20, 20, {...options, numbering: 'arabic'}).listEntries;
+  const entries = fitList([[{text: 'Bold lead', bold: true}, ' and more'], 'Plain'], box, 20, 20, {...options, numbering: 'numbers'}).listEntries;
   assert.equal(entries[0].marker.style.fontWeight, 700);
   assert.equal(entries[1].marker.style.fontWeight, 400);
   assert.equal(entries[0].marker.width, 2 * 20 * .6);
@@ -128,7 +128,7 @@ test('fitList: the number takes the weight of the first run, as a native auto-nu
 
 test('fitList: numbering beats the picture bullet and rejects invalid values', () => {
   const bulletImage = {source: 'data:image/png;base64,AA==', path: 'design.logo'};
-  const numbered = fitList(['a'], box, 20, 20, {...options, numbering: 'arabic', bulletImage}).listEntries[0];
+  const numbered = fitList(['a'], box, 20, 20, {...options, numbering: 'numbers', bulletImage}).listEntries[0];
   assert.equal(numbered.bulletImage, undefined);
   assert.equal(fitList(['a'], box, 20, 20, {...options, bulletImage}).listEntries[0].bulletImage, bulletImage);
   assert.throws(() => fitList(['a'], box, 20, 20, {...options, numbering: 'greek'}), RangeError);
@@ -136,11 +136,11 @@ test('fitList: numbering beats the picture bullet and rejects invalid values', (
 
 test('composeSlide numbers items and bullets from the payload field, in every placement', () => {
   const slides = {
-    root: {items: ['a', 'b'], numbering: 'alpha-upper'},
+    root: {list: ['a', 'b'], numbering: 'alpha-upper'},
     bullets: {bullets: ['a', 'b'], numbering: {style: 'roman-lower', start: 4, suffix: 'paren-both'}},
-    block: {blocks: [{items: ['a', 'b'], numbering: 'arabic'}, {items: ['x', 'y']}]},
-    region: {blocks: [{region: 'start', items: ['a', 'b'], numbering: ['arabic']}, {region: 'end', items: ['x']}]},
-    sibling: {items: ['a'], bullets: ['b'], numbering: 'arabic'},
+    block: {blocks: [{list: ['a', 'b'], numbering: 'numbers'}, {list: ['x', 'y']}]},
+    region: {blocks: [{region: 'start', list: ['a', 'b'], numbering: ['numbers']}, {region: 'end', list: ['x']}]},
+    sibling: {list: ['a'], bullets: ['b'], numbering: 'numbers'},
   };
   const markers = slide => composeSlide(slide).items.filter(item => item.text?.listEntries).map(item => item.text.listEntries.map(e => e.marker.text));
   assert.deepEqual(markers(slides.root), [['A.', 'B.']]);
@@ -148,77 +148,77 @@ test('composeSlide numbers items and bullets from the payload field, in every pl
   assert.deepEqual(markers(slides.block), [['1.', '2.'], ['•', '•']]);
   assert.deepEqual(markers(slides.region), [['1.', '2.'], ['•']]);
   assert.deepEqual(markers(slides.sibling), [['1.'], ['1.']], 'a payload with both fields numbers each list');
-  const item = composeSlide(slides.root).items.find(i => i.field === 'items');
+  const item = composeSlide(slides.root).items.find(i => i.field === 'list');
   assert.equal(item.payload.numbering, 'alpha-upper');
 });
 
 test('composeSlide: a deck without numbering composes exactly as before', () => {
-  const slide = {title: 'Plan', items: [{text: 'a', description: 'b'}, {text: 'c', level: 1}], design: {list: { bullet: 'image' }}};
+  const slide = {title: 'Plan', list: [{text: 'a', description: 'b'}, {text: 'c', level: 1}], design: {list: { bullet: 'image' }}};
   const withField = composeSlide({...slide, numbering: undefined});
   assert.deepEqual(withField, composeSlide(slide));
-  const item = composeSlide(slide).items.find(i => i.field === 'items');
-  assert.deepEqual(Object.keys(item.payload), ['type', 'items']);
+  const item = composeSlide(slide).items.find(i => i.field === 'list');
+  assert.deepEqual(Object.keys(item.payload), ['type', 'list']);
   assert.ok(item.text.listEntries.every(e => e.marker.number === undefined && e.marker.width === undefined));
   assert.deepEqual(item.text.listEntries.map(e => e.marker.text), ['•', '–']);
 });
 
 test('composeSlide reports Roman numerals past 3999 without failing a strict slide', () => {
-  const slide = {items: [{text: 'a', start: 4000}], numbering: 'roman-upper', composition: {overflow: 'error'}};
+  const slide = {list: [{text: 'a', start: 4000}], numbering: 'roman-upper', composition: {overflow: 'error'}};
   const result = composeSlide(slide);
   const diagnostic = result.diagnostics.find(d => d.code === 'numbering-adapted');
   assert.ok(diagnostic);
-  assert.equal(diagnostic.path, 'slides.0.items.0.text');
-  assert.equal(result.items.find(i => i.field === 'items').text.listEntries[0].marker.text, '4000.');
+  assert.equal(diagnostic.path, 'slides.0.list.0.text');
+  assert.equal(result.items.find(i => i.field === 'list').text.listEntries[0].marker.text, '4000.');
 });
 
 test('validation: numbering forms are accepted and bad ones are rejected', () => {
-  for (const numbering of ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower', {}, {style: 'roman-lower'}, {style: 'arabic', start: 32767, suffix: 'paren-both'}, ['arabic', {style: 'alpha-lower', start: 2}], Array(9).fill('arabic')])
-    assert.deepEqual(errors({items: ['a'], numbering}), [], JSON.stringify(numbering));
-  for (const numbering of ['greek', 3, null, [], Array(10).fill('arabic'), {style: 'greek'}, {start: 0}, {start: 32768}, {start: 1.5}, {suffix: 'colon'}, {extra: 1}, [{start: 0}], [['arabic']]])
-    assert.ok(errors({items: ['a'], numbering}).length > 0, JSON.stringify(numbering));
-  assert.deepEqual(errors({bullets: ['a'], numbering: 'arabic'}), []);
-  assert.deepEqual(errors({blocks: [{items: ['a'], numbering: 'arabic'}]}), []);
+  for (const numbering of ['numbers', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower', {}, {style: 'roman-lower'}, {style: 'numbers', start: 32767, suffix: 'paren-both'}, ['numbers', {style: 'alpha-lower', start: 2}], Array(9).fill('numbers')])
+    assert.deepEqual(errors({list: ['a'], numbering}), [], JSON.stringify(numbering));
+  for (const numbering of ['greek', 3, null, [], Array(10).fill('numbers'), {style: 'greek'}, {start: 0}, {start: 32768}, {start: 1.5}, {suffix: 'colon'}, {extra: 1}, [{start: 0}], [['numbers']]])
+    assert.ok(errors({list: ['a'], numbering}).length > 0, JSON.stringify(numbering));
+  assert.deepEqual(errors({bullets: ['a'], numbering: 'numbers'}), []);
+  assert.deepEqual(errors({blocks: [{list: ['a'], numbering: 'numbers'}]}), []);
   assert.deepEqual(errors({blocks: [{region: 'start',bullets: ['a'], numbering: 'alpha-lower'}]}), []);
-  assert.deepEqual(errors({items: [{text: 'a', start: 3}, {text: 'b'}], numbering: 'arabic'}), []);
-  assert.ok(errors({items: [{text: 'a', start: 0}], numbering: 'arabic'}).length);
+  assert.deepEqual(errors({list: [{text: 'a', start: 3}, {text: 'b'}], numbering: 'numbers'}), []);
+  assert.ok(errors({list: [{text: 'a', start: 0}], numbering: 'numbers'}).length);
 });
 
 test('validation: numbering needs a list, and counts stay inside the native range', () => {
   const messages = value => errors(value).map(e => `${e.path}: ${e.message}`);
-  assert.deepEqual(messages({text: 'a', numbering: 'arabic'}), ["/slides/0/numbering: numbering applies to 'items' or 'bullets'; this payload has neither"]);
-  assert.deepEqual(messages({image: 'a.png', numbering: 'arabic'}).length, 1);
-  assert.deepEqual(messages({blocks: [{text: 'a'}], numbering: 'arabic'}).filter(m => m.includes('numbering applies')).length, 1, 'a group cannot be numbered');
-  assert.deepEqual(messages({blocks: [{region: 'start',text: 'a', numbering: 'arabic'}]}), ["/slides/0/blocks/0/numbering: numbering applies to 'items' or 'bullets'; this payload has neither"]);
-  const tooFar = messages({items: ['a', 'b', 'c'], numbering: {start: 32766}});
+  assert.deepEqual(messages({text: 'a', numbering: 'numbers'}), ["/slides/0/numbering: numbering applies to 'list' or 'bullets'; this payload has neither"]);
+  assert.deepEqual(messages({image: 'a.png', numbering: 'numbers'}).length, 1);
+  assert.deepEqual(messages({blocks: [{text: 'a'}], numbering: 'numbers'}).filter(m => m.includes('numbering applies')).length, 1, 'a group cannot be numbered');
+  assert.deepEqual(messages({blocks: [{region: 'start',text: 'a', numbering: 'numbers'}]}), ["/slides/0/blocks/0/numbering: numbering applies to 'list' or 'bullets'; this payload has neither"]);
+  const tooFar = messages({list: ['a', 'b', 'c'], numbering: {start: 32766}});
   assert.equal(tooFar.length, 1);
-  assert.match(tooFar[0], /\/slides\/0\/items: numbering counts up to 32768, past the native limit of 32767/);
-  assert.deepEqual(errors({items: ['a', 'b'], numbering: {start: 32766}}), []);
+  assert.match(tooFar[0], /\/slides\/0\/list: numbering counts up to 32768, past the native limit of 32767/);
+  assert.deepEqual(errors({list: ['a', 'b'], numbering: {start: 32766}}), []);
 });
 
 test('validation: an entry start without numbering is a warning', () => {
-  const result = check(doc([{items: [{text: 'a', start: 2}]}]));
+  const result = check(doc([{list: [{text: 'a', start: 2}]}]));
   assert.equal(result.valid, true);
-  assert.deepEqual(warningsOf(result).map(w => w.path), ['/slides/0/items']);
+  assert.deepEqual(warningsOf(result).map(w => w.path), ['/slides/0/list']);
   assert.equal(warningsOf(result)[0].ruleId, 'opf/numbering-start-ignored');
   assert.match(warningsOf(result)[0].message, /no effect without a 'numbering'/);
-  assert.deepEqual(warningsOf(check(doc([{items: [{text: 'a', start: 2}], numbering: 'arabic'}]))), []);
+  assert.deepEqual(warningsOf(check(doc([{list: [{text: 'a', start: 2}], numbering: 'numbers'}]))), []);
 });
 
 test('pagination keeps the numbers of a numbered list across continuation pages', () => {
   const items = Array.from({length: 40}, (_, i) => ({text: `Entry ${i + 1} with a little more words`, level: i % 7 === 3 ? 1 : 0}));
-  const slide = {title: 'Plan', items, numbering: ['arabic', {style: 'alpha-lower', suffix: 'paren'}]};
+  const slide = {title: 'Plan', list: items, numbering: ['numbers', {style: 'alpha-lower', suffix: 'paren'}]};
   const paged = paginateSlide(slide);
   assert.ok(paged.slides.length > 1);
   const whole = listNumbers(items, slide.numbering).map(n => n.text);
-  const pageTexts = paged.slides.flatMap(page => listNumbers(page.items, page.numbering).map(n => n.text));
+  const pageTexts = paged.slides.flatMap(page => listNumbers(page.list, page.numbering).map(n => n.text));
   assert.deepEqual(pageTexts, whole);
-  assert.equal(paged.slides[0].items.some(item => item.start !== undefined), false, 'the first page needs no overrides');
+  assert.equal(paged.slides[0].list.some(item => item.start !== undefined), false, 'the first page needs no overrides');
   assert.ok(paged.slides.slice(1).every(page => page.numbering === slide.numbering || JSON.stringify(page.numbering) === JSON.stringify(slide.numbering)));
-  assert.deepEqual(paged.slides.flatMap(page => page.items.map(item => typeof item === 'string' ? item : item.text)), items.map(item => item.text));
+  assert.deepEqual(paged.slides.flatMap(page => page.list.map(item => typeof item === 'string' ? item : item.text)), items.map(item => item.text));
   for (const page of paged.slides) assert.equal(check(doc([page])).valid, true);
   // An unnumbered list paginates as before: no field, no overrides.
-  const plain = paginateSlide({title: 'Plan', items});
-  assert.deepEqual(plain.slides.flatMap(page => page.items), items);
+  const plain = paginateSlide({title: 'Plan', list: items});
+  assert.deepEqual(plain.slides.flatMap(page => page.list), items);
 });
 
 test('the composition entry exports the numbering helpers and the package root does not', () => {
@@ -234,8 +234,8 @@ test('the fixture is valid and validate suggests the numbering styles', async ()
   const fixture = JSON.parse(text);
   const kinds = fixture.slides.flatMap(slide => [slide, ...(slide.blocks ?? []), slide.left, slide.right].filter(Boolean)).map(block => block.numbering).filter(value => value !== undefined);
   assert.ok(kinds.some(value => Array.isArray(value)) && kinds.some(value => typeof value === 'string') && kinds.some(value => value?.start !== undefined), 'the fixture covers every spelling');
-  const report = validate(JSON.stringify({slides: [{items: ['a'], numbering: 'roman'}]}), {only: ['format', 'references']});
+  const report = validate(JSON.stringify({slides: [{list: ['a'], numbering: 'roman'}]}), {only: ['format', 'references']});
   assert.equal(report.valid, false);
   const suggested = report.findings.flatMap(finding => (finding.suggestions ?? []).map(suggestion => suggestion.value));
-  assert.deepEqual(suggested, ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower']);
+  assert.deepEqual(suggested, ['numbers', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower']);
 });

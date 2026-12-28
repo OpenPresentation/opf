@@ -10,8 +10,8 @@ const deck = {
   name: 'Display titles', language: 'en-US',
   slides: [
     {layout: 'cover', title: [{text: 'Annual\nReview', fontSize: 96}], subtitle: 'What we shipped this year'},
-    {title: 'Revenue grew in every region', design: {title: { fontSize: 40 }}, items: ['North up twelve percent', 'South up nine percent']},
-    {title: [{text: 'Revenue grew in every region this year and will grow again in the next one', fontSize: 120}], items: ['North', 'South']},
+    {title: 'Revenue grew in every region', design: {title: { fontSize: 40 }}, list: ['North up twelve percent', 'South up nine percent']},
+    {title: [{text: 'Revenue grew in every region this year and will grow again in the next one', fontSize: 120}], list: ['North', 'South']},
   ],
 };
 const bytes = await toPptx(deck, {seed: 1, timestamp: '2026-01-01T00:00:00Z'});

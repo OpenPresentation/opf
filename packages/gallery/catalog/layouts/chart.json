@@ -3,7 +3,7 @@
   "id": "chart",
   "name": "Chart",
   "summary": "One to six charts, with an optional note.",
-  "tags": [
+  "keywords": [
     "Visuals"
   ],
   "direction": "column",

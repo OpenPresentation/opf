@@ -29,12 +29,12 @@ const deck = {
       { id: 'chart', chart: { type: 'column', data: { columns: ['Region', 'Revenue'], rows: [['North', 42], ['South', 31], ['West', 27]] } } },
       { id: 'notes', composition: { mode: 'column' }, blocks: [
         { id: 'north', text: 'North: two large renewals.' },
-        { id: 'south', items: ['Partner channel doubled', 'Churn under 2%'] },
+        { id: 'south', list: ['Partner channel doubled', 'Churn under 2%'] },
       ] },
     ] },
     { id: 'plan', title: 'Next quarter', layout: 'two-column', blocks: [
       { id: 'hire', text: 'Hire two account executives for the West.' },
-      { id: 'ship', items: ['Ship the analytics add-on', 'Open the Berlin office'] },
+      { id: 'ship', list: ['Ship the analytics add-on', 'Open the Berlin office'] },
     ] },
   ],
 };

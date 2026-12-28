@@ -28,17 +28,17 @@ globalThis.fetch = async (url) => {
 };
 
 const catalogs = playgroundCatalogs(`${base}index.html`);
-const editor = createEditorSession({ name: 'Icons', slides: [{ title: 'Why', items: ['Fast', 'Safe'] }] }, { catalogs });
+const editor = createEditorSession({ name: 'Icons', slides: [{ title: 'Why', list: ['Fast', 'Safe'] }] }, { catalogs });
 assert.deepEqual(editor.catalogs.map((catalog) => catalog.source), ['https://www.pptx.gallery', 'https://www.pptx.gallery'], 'the session starts with the gallery and its icon sets');
 
 const found = await searchIcons(editor, 'truck', { limit: 5 });
 assert.equal(found.icons[0].icon, 'lucide:truck', 'the picker searches the served keywords');
 assert.equal(found.unavailable, undefined);
 
-const change = setIcon(editor, 'slides.0.items.0', 'lucide:truck');
+const change = setIcon(editor, 'slides.0.list.0', 'lucide:truck');
 await change.ready;
 assert.equal(editor.composeSlide(0).icons.length, 1, 'the deck draws the set icon from the served whole set');
-setIcon(editor, 'slides.0.items.1', 'tabler:rocket');
+setIcon(editor, 'slides.0.list.1', 'tabler:rocket');
 await loadIconSets(editor);
 assert.equal(editor.composeSlide(0).icons.length, 2);
 assert.deepEqual(requested.filter((url) => url.endsWith('.icons.json')).sort(), [`${base}opf-icons/lucide.icons.json`, `${base}opf-icons/tabler.icons.json`], 'each whole set is read once');

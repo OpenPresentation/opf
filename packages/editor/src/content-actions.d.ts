@@ -51,7 +51,7 @@ export interface ListShiftOptions extends DryRunOptions {
   withChildren?: boolean;
 }
 
-/** The index of the list item a selection points at (`slides.0.blocks.1.items.2.text` gives 2), or undefined. */
+/** The index of the list item a selection points at (`slides.0.blocks.1.list.2.text` gives 2), or undefined. */
 export declare function listItemIndexForSelection(selectedPath: string, blockPath: string): number | undefined;
 export declare function prepareListShift(presentation: unknown, blockPath: string, indices: number[], delta: number, options?: ListShiftOptions): PreparedContentAction;
 /** Nest (`delta` 1) or un-nest (`delta` -1) list items as one undoable step. */

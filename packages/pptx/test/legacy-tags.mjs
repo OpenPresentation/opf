@@ -19,8 +19,8 @@ const slide = {
   v: 1,
   design: {title: { align: 'left' }, contentAlignment: 'right', footer: {left: {text: [{text: literal, lang: 'fr-FR'}]}}},
   content: {form: 'regions', regions: {left: {t: 'leaf', k: 'text', ext: arbitrary}, right: {t: 'leaf', k: 'text'}, center: {t: 'leaf', k: 'text'}}},
-  lists: [['slides.0.left.items', [[0, 'text']]]],
-  listRuns: [['slides.0.right.items', {text: {fontFamily: 'Georgia'}}]],
+  lists: [['slides.0.left.list', [[0, 'text']]]],
+  listRuns: [['slides.0.right.list', {text: {fontFamily: 'Georgia'}}]],
   overlays: [[0, {id: literal, at: {block: literal, edge: 'end', width: 1.01, height: 0.5}}]],
   extensions: arbitrary,
 };
@@ -31,8 +31,8 @@ assert.equal(migrated.design.contentAlignment, undefined);
 assert.deepEqual(migrated.design.footer.start.text, [{text: literal, language: 'fr-FR'}]);
 assert.deepEqual(Object.keys(migrated.content.regions), ['start', 'end', 'center']);
 assert.deepEqual(migrated.content.regions.start.ext, arbitrary);
-assert.equal(migrated.lists[0][0], 'slides.0.start.items');
-assert.equal(migrated.listRuns[0][0], 'slides.0.end.items');
+assert.equal(migrated.lists[0][0], 'slides.0.start.list');
+assert.equal(migrated.listRuns[0][0], 'slides.0.end.list');
 assert.deepEqual(migrated.overlays[0][1], {id: literal, at: {block: literal, edge: 'end', widthPx: 1.01, height: 0.5}});
 assert.deepEqual(legacyRegionOrder(migrated), ['center', 'start', 'end'], 'legacy color slots keep the old lexical region order');
 assert.deepEqual(slide.content.regions.left.ext, arbitrary, 'input is not mutated');

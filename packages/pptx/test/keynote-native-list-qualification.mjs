@@ -2,21 +2,21 @@ import assert from 'node:assert/strict';
 import {bodyDeck} from '../scripts/keynote-qualification/fixtures.mjs';
 import {nativeBodyNoopListFindings} from '../scripts/keynote-qualification/pack.mjs';
 
-const source = bodyDeck('data:image/png;base64,AA=='), items = source.slides[16].items;
+const source = bodyDeck('data:image/png;base64,AA=='), items = source.slides[16].list;
 const context = {fixture: 'body-17', mode: 'native', route: 'no-op'};
 const document = content => ({slides: [{title: 'K17 Flat bullet body', ...content}]});
-const list = {type: 'list', items: structuredClone(items)};
+const list = {type: 'list', list: structuredClone(items)};
 assert.deepEqual(nativeBodyNoopListFindings(document({blocks: [list]}), source, context), []);
-assert.deepEqual(nativeBodyNoopListFindings(document({items}), source, context), [], 'Compact current semantic items are accepted');
-assert.deepEqual(nativeBodyNoopListFindings(document({blocks: [{...list, items: [{text: items[0], level: 0}, [{text: 'Bold flat item', bold: true, fontSize: 24}], items[2]]}, {type: 'text', text: 'Keynote qualification'}]}), source, context), [], 'Run style changes and the separately reported footer gap do not flatten list semantics');
+assert.deepEqual(nativeBodyNoopListFindings(document({list:items}), source, context), [], 'Compact current semantic items are accepted');
+assert.deepEqual(nativeBodyNoopListFindings(document({blocks: [{...list, list: [{text: items[0], level: 0}, [{text: 'Bold flat item', bold: true, fontSize: 24}], items[2]]}, {type: 'text', text: 'Keynote qualification'}]}), source, context), [], 'Run style changes and the separately reported footer gap do not flatten list semantics');
 
 // Matches the real Keynote no-op import: all three words survive in one rich text block, but no semantic list does.
 const flattened = document({blocks: [{type: 'text', text: [{text: 'KN_ORIGINAL_FLAT_LIST', fontSize: 24}, '\n', {text: 'Bold flat item', bold: true, fontSize: 24}, '\n', {text: 'Final flat item.', fontSize: 24}]}]});
 assert.ok(nativeBodyNoopListFindings(flattened, source, context).some(value => value.includes('words in a text block are insufficient')));
 assert.ok(nativeBodyNoopListFindings(document({}), source, context).length, 'Missing list fails');
-assert.ok(nativeBodyNoopListFindings(document({blocks: [{type: 'text', items}]}), source, context).length, 'Items hidden on a text object do not count as list semantics');
+assert.ok(nativeBodyNoopListFindings(document({blocks: [{type: 'text', list: items}]}), source, context).length, 'Items hidden on a text object do not count as list semantics');
 for (const wrong of [items.slice(0, 2), [...items].reverse(), [items[0], {text: 'Bold flat item', level: 1}, items[2]], [items[0], {text: 'Bold flat item', description: 'extra description'}, items[2]], [items[0], items[1], 'Changed final words.']]) {
-  assert.ok(nativeBodyNoopListFindings(document({blocks: [{type: 'list', items: wrong}]}), source, context).length, 'Missing, reordered, nested/mixed or changed current items fail');
+  assert.ok(nativeBodyNoopListFindings(document({blocks: [{type: 'list', list: wrong}]}), source, context).length, 'Missing, reordered, nested/mixed or changed current items fail');
 }
 assert.ok(nativeBodyNoopListFindings(document({blocks: [list, structuredClone(list)]}), source, context).length, 'Duplicated lists fail');
 assert.ok(nativeBodyNoopListFindings(document({blocks: [{...list, numbering: 'decimal'}]}), source, context).length, 'A numbered list does not preserve the flat character-bullet control');

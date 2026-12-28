@@ -15,7 +15,7 @@ const deck = {
   name: 'Icons', language: 'en', design: {background: 'light1'},
   icons: {multi: MULTI},
   slides: [
-    {title: 'What is new', items: [{text: 'Offline mode', description: 'Keep working without a connection.', icon: 'lucide:wifi-off'}, {text: 'Faster search', description: 'Results in 200 ms.', icon: 'tabler:search'}]},
+    {title: 'What is new', list: [{text: 'Offline mode', description: 'Keep working without a connection.', icon: 'lucide:wifi-off'}, {text: 'Faster search', description: 'Results in 200 ms.', icon: 'tabler:search'}]},
     {title: 'Numbers', blocks: [{metric: {value: '98%', label: 'Uptime', icon: 'lucide:activity'}}, {metric: {value: '12k', label: 'Users', icon: 'lucide:users'}}]},
     {title: 'Partners', blocks: [{icon: 'multi', blocks: [{text: 'Gold'}, {text: 'Co-selling and joint roadmaps.'}]}, {icon: 'lucide:handshake', blocks: [{text: 'Referral'}, {text: 'A share of first-year revenue.'}]}]},
   ],
@@ -50,7 +50,7 @@ checks += 1;
 
 const imported = await fromPptx(bytes, {catalogs: [gallery]});
 const presentation = imported.presentation ?? imported;
-assert.deepEqual(presentation.slides[0].items?.map(item => item.icon) ?? presentation.slides[0].blocks?.[0]?.items?.map(item => item.icon), ['lucide:wifi-off', 'tabler:search']);
+assert.deepEqual(presentation.slides[0].list?.map(item => item.icon) ?? presentation.slides[0].blocks?.[0]?.list?.map(item => item.icon), ['lucide:wifi-off', 'tabler:search']);
 assert.deepEqual(presentation.slides[1].blocks.map(block => block.metric.icon), ['lucide:activity', 'lucide:users']);
 assert.deepEqual(presentation.slides[2].blocks.map(block => block.icon), ['multi', 'lucide:handshake']);
 assert.equal(presentation.icons?.multi, MULTI);
@@ -58,7 +58,7 @@ const text = JSON.stringify(presentation);
 assert.doesNotMatch(text, /OPF icon/, 'no icon shape comes back as content');
 checks += 5;
 // An icon whose path draws on after a close (the scales) needs a moveTo there: PowerPoint shows nothing for the shape without one.
-const scales = await toPptx({name: 'Scales', language: 'en', slides: [{title: 'Weigh the bins', items: [{text: 'Weigh', description: 'Every bin.', icon: 'lucide:scale'}, {text: 'Share', description: 'Every shop.', icon: 'lucide:users'}]}]}, {catalogs: [gallery, galleryIconSets]});
+const scales = await toPptx({name: 'Scales', language: 'en', slides: [{title: 'Weigh the bins', list: [{text: 'Weigh', description: 'Every bin.', icon: 'lucide:scale'}, {text: 'Share', description: 'Every shop.', icon: 'lucide:users'}]}]}, {catalogs: [gallery, galleryIconSets]});
 const scaleGlyphs = shapes(strFromU8(unzipSync(scales)['ppt/slides/slide1.xml']), 'glyph');
 assert.ok(scaleGlyphs.some(glyph => /<a:close \/><a:moveTo>/.test(glyph)), 'the scales draw on from a new start point');
 for (const glyph of scaleGlyphs) assert.doesNotMatch(glyph, /<a:close \/><a:(?:lnTo|cubicBezTo)>/, 'no segment follows a close without a start point');

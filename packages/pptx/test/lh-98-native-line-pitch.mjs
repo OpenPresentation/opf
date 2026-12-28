@@ -11,7 +11,7 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 const options = {seed: 98, timestamp: '2026-11-02T00:00:00Z', zipDate: '2026-11-02T00:00:00Z'};
 const items = ['Agree the owner of each workstream before the first readout', 'Publish the reporting cadence', 'Set the budget guardrails for the next two quarters and share them with every lead',
   'Name the first three milestones', 'Book the steering reviews', 'Close the open risks from the last cycle before kickoff'];
-const deck = {design: {fontScheme: 'roboto'}, slides: [{title: 'Six steps before the budget cycle', items}, {title: 'One paragraph', text: 'A paragraph long enough to wrap onto a second line of its box, so its line pitch matters as much as a list does when the deck opens in PowerPoint.'}]};
+const deck = {design: {fontScheme: 'roboto'}, slides: [{title: 'Six steps before the budget cycle', list: items}, {title: 'One paragraph', text: 'A paragraph long enough to wrap onto a second line of its box, so its line pitch matters as much as a list does when the deck opens in PowerPoint.'}]};
 const bytes = new Uint8Array(await toPptx(deck, {...options, bodyText: 'native'}));
 const entries = unzipSync(bytes);
 for (const [path, data] of Object.entries(entries)) if (/\.(xml|rels)$/.test(path)) assert.equal(XMLValidator.validate(strFromU8(data)), true, path);
@@ -20,7 +20,7 @@ const points = (pPr, tag) => Number(new RegExp(`<a:${tag}><a:spcPts val="(\\d+)"
 
 // 1. The list: every paragraph's exact line spacing is its entry's measured pitch, and the space before an entry is core's gap.
 {
-  const item = composeSlide(deck.slides[0], {}).items.find(entry => entry.field === 'items');
+  const item = composeSlide(deck.slides[0], {}).items.find(entry => entry.field === 'list');
   const list = item.text.listEntries;
   const paragraphs = [...body(1).matchAll(/<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/g)].map(([pPr]) => pPr);
   assert.equal(paragraphs.length, items.length);
@@ -50,7 +50,7 @@ const points = (pPr, tag) => Number(new RegExp(`<a:${tag}><a:spcPts val="(\\d+)"
 {
   const back = await fromPptx(bytes, {});
   const plain = value => typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? run : run.text).join('');
-  assert.deepEqual(back.slides[0].items.map(plain), items);
+  assert.deepEqual(back.slides[0].list.map(plain), items);
 }
 
 console.log('LH-98: native bodies write core\'s line pitch and entry gap, so a native list ends where core measured it.');

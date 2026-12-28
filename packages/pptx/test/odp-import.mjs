@@ -137,7 +137,7 @@ assert.equal(one.notes, 'Open with the customer story.\nPause for questions.');
 assert.equal(one.hidden, undefined);
 // The outline's bullets, nested with their level; runs carry the span's formatting and the frame's style chain (24 pt Inter).
 const base = {fontSize: 24, fontFamily: 'Inter'};
-assert.deepEqual(one.blocks[0], {type: 'list', items: [
+assert.deepEqual(one.blocks[0], {type: 'list', list: [
   [{text: 'Hire ', ...base}, {text: 'two', bold: true, color: '#C00000', ...base}, {text: ' engineers', ...base}],
   {text: [{text: 'One  for import', ...base}], level: 1},
   [{text: 'Ship the checklist', ...base}],
@@ -168,7 +168,7 @@ assert.deepEqual(byType('chart'), [{type: 'chart', chart: {
 assert.equal(byType('image').length, 1);
 assert.match(byType('image')[0].image.src, /^data:image\/png;base64,/);
 assert.equal(byType('image')[0].image.alt, 'A dot');
-assert.deepEqual(byType('list'), [{type: 'list', items: ['First', 'Second'], numbering: 'arabic'}]);
+assert.deepEqual(byType('list'), [{type: 'list', list: ['First', 'Second'], numbering: 'numbers'}]);
 
 // A diagram slide (one with lines or connectors) keeps its drawing: framed text boxes stay where they were as overlay
 // shapes, a straight connector glued to the middle of two of them is an OPF connector between them, its text a label
@@ -217,7 +217,7 @@ assert.deepEqual(saved.slides.map((slide) => slide.title), ['Cut onboarding time
 assert.ok(saved.slides.every((slide) => slide.design?.background?.color === '#011842'));
 const plainText = (value) => (typeof value === 'string' ? value : value.map((run) => (typeof run === 'string' ? run : run.text)).join(''));
 const list = saved.slides[0].blocks.find((block) => block.type === 'list');
-assert.deepEqual(list.items.map(plainText), ['Median time to first value is 18 days; the target is 12', 'Most of the delay sits in data import and security review', 'Ask: fund two import engineers and a self-serve checklist']);
+assert.deepEqual(list.list.map(plainText), ['Median time to first value is 18 days; the target is 12', 'Most of the delay sits in data import and security review', 'Ask: fund two import engineers and a self-serve checklist']);
 const chartBlock = saved.slides[2].blocks.find((block) => block.type === 'chart');
 assert.deepEqual(chartBlock.chart.data, {columns: ['Category', 'Median days'], rows: [['Kickoff', 2], ['Data import', 7], ['Security review', 5], ['Training', 2], ['Go live', 2]]});
 assert.equal(chartBlock.chart.type, 'column');

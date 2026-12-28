@@ -1,0 +1,13 @@
+{
+  "name": "Steps",
+  "slides": [
+    {
+      "title": "Steps",
+      "list": [
+        "Plan",
+        "Build"
+      ],
+      "numbering": "arabic"
+    }
+  ]
+}
