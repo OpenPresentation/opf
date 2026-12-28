@@ -1,7 +1,9 @@
 // RR-105: the exported image-callout panel is filled with the slide's resolved background, so it matches the preview plate.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn} from './helpers/drawn-colors.mjs';
+import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 import {toPptx} from './helpers/default-catalog.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 
@@ -16,8 +18,10 @@ const cases = {
   'no background': [{design: {fontScheme: 'roboto'}, slides: [{image: {src, callouts}}]}],
 };
 for (const [name, [deck, color]] of Object.entries(cases)) {
-  const xml = new TextDecoder().decode(unzipSync(await toPptx(deck, {fonts}))['ppt/slides/slide1.xml']);
-  const normal = fill => fill.replace(/><\/a:(srgbClr|schemeClr)>/g, '/>');
+  // The plate lies on the picture, which stays on every background style, so it names the slot of the background (color-map-follow.mjs).
+  const files = unzipDrawn(new Uint8Array(await toPptx(deck, {fonts}))), xml = strFromU8(files['ppt/slides/slide1.xml']);
+  const theme = themeColorsOf(strFromU8(files['ppt/theme/theme1.xml'])), map = {...clrMapOf(strFromU8(files['ppt/slideMasters/slideMaster1.xml'])), ...clrMapOf(xml)};
+  const normal = fill => colorsInXml(fill, theme, map)[0].hex;
   const background = /<p:bg>[\s\S]*?(<a:solidFill>[\s\S]*?<\/a:solidFill>)/.exec(xml)?.[1];
   const start = xml.indexOf('OPF image callout'), panel = xml.slice(start, xml.indexOf('</p:sp>', start));
   const plate = /<p:spPr>[\s\S]*?(<a:solidFill>[\s\S]*?<\/a:solidFill>)/.exec(panel)?.[1];

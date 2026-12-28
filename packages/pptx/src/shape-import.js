@@ -156,7 +156,7 @@ const SYSTEM_COLORS = {windowText: '000000', window: 'FFFFFF', menuText: '000000
  * (their effect is not applied). Undefined when the element holds no readable color. A theme color goes through the slide's color map
  * (`mapping`: bg1 to lt1 and so on), so `tx1` is the slot it reaches.
  */
-export function readColor(node, {mapping, phColor} = {}) {
+export function readColor(node, {mapping, phColor, colors} = {}) {
   if (!object(node)) return undefined;
   const kind = ['a:srgbClr', 'a:schemeClr', 'a:sysClr', 'a:prstClr'].find(key => object(node[key]));
   if (!kind) return undefined;
@@ -191,6 +191,11 @@ export function readColor(node, {mapping, phColor} = {}) {
     if (off === 0 && mod < 1 && mod >= 0) ref = {color: base, darken: round(1 - mod)};
     else if (off > 0 && mod >= 0 && Math.abs(mod + off - 1) < 1e-4) ref = {color: base, lighten: round(off)};
     else dropped.push('lumMod/lumOff');
+  }
+  // Transforms OPF has no form for (a gray that follows the background style, color-map-follow.js) give the color they make in the theme.
+  if (dropped.length && colors) {
+    const drawn = readBackgroundColor(node, {mapping, colors});
+    if (drawn) return {ref: drawn.hex, alpha, dropped: []};
   }
   return {ref, alpha, dropped};
 }
@@ -531,7 +536,7 @@ export function readShape(drawn, context) {
   } else fields.shape = 'rect';
   // Style, fill and line.
   const style = readStyle(props['p:style'], context);
-  const colors = {mapping: context.mapping};
+  const colors = {mapping: context.mapping, colors: context.colors};
   const fill = /^(?:1|true)$/.test(props.useBgFill ?? '') ? {fill: backgroundFill(context, drop)} : readFill(spPr, colors, drop, frame);
   if (fill.fill !== undefined) { fields.fill = fill.fill; if (fill.opacity !== undefined) fields.opacity = fill.opacity; }
   else if (fill.opacity !== undefined) fields.opacity = fill.opacity;

@@ -268,7 +268,7 @@ A slide's variant replaces the deck's whole, accent order included. `resolveSlid
 
 #### Scheme-derived neutrals
 
-Lines and quiet colors are not fixed gray. `roles.neutrals` derives each from the map, as PowerPoint's chart styles do: the text color (tx1) at a share over the background (bg1), chosen as a DrawingML luminance transform of the slot so a PPTX can write `<a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr>` and the preview draws the same color. Each neutral is `{ slot, hex, lumMod?, lumOff?, alpha? }` (the transforms in thousandths of a percent; `hex` is the transform applied, `applyLuminance(slotHex, lumMod, lumOff)`).
+Lines and quiet colors are not fixed gray. `roles.neutrals` derives each from the map, as PowerPoint's chart styles do: the text color (tx1) at a share over the background (bg1), chosen as a DrawingML luminance transform of the slot so a PPTX can write `<a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr>` and the preview draws the same color. Each neutral is `{ slot, hex, lumMod?, lumOff?, alpha? }` (the transforms in thousandths of a percent; `hex` is the transform applied, `applyLuminance(slotHex, lumMod, lumOff)`). The PPTX export writes a transform with the same color on the slide as it is and a readable one on PowerPoint's other background styles; `lumMod` with a large `lumOff` alone would turn a quiet line nearly white on a dark style.
 
 | Neutral | Derivation |
 | --- | --- |

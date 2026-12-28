@@ -83,7 +83,8 @@ try {
   assert.equal(await menu('Theme').getByRole('menuitemradio').count(), 6, 'the six gallery themes: studio, night and gazette, then minimal, classic and bold');
   assert.match(await page.locator('.opf-design-menu-group[data-active] .opf-design-menu-group-label').innerText(), /^THEME · 6$/i, 'a small label over the choices');
   await tab('Colors').click();
-  assert.equal(await menu('Colors').getByRole('menuitemradio').count(), 16);
+  const schemeCount = await ev(() => Object.keys(window.opfWs.gallery.colorSchemes).length);
+  assert.equal(await menu('Colors').getByRole('menuitemradio').count(), schemeCount, 'every gallery color scheme');
   await tab('Layout').click();
   const layoutIds = await ev(() => Object.keys(window.opfWs.gallery.layouts));
   const layoutChoices = await menu('This slide: Layout').getByRole('menuitemradio').evaluateAll(nodes => nodes.map(node => node.dataset.value));
@@ -447,7 +448,7 @@ try {
   assert.ok(swatches.every((color) => /^rgb/.test(color)));
   assert.equal(await ev(() => getComputedStyle(document.querySelector('[data-section=colors] .opf-design-menu-list')).gridTemplateColumns.split(' ').length), 2, 'two columns');
   const cut = await ev(() => { const names = [...document.querySelectorAll('[data-section=colors].opf-design-menu-item .opf-design-menu-label')]; return { count: names.length, width: document.querySelector('.opf-design-menu-popover').getBoundingClientRect().width, cut: names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent) }; });
-  assert.deepEqual(cut, { count: 16, width: 360, cut: [] }, 'none of the 16 color scheme names is truncated at 360px');
+  assert.deepEqual(cut, { count: await ev(() => Object.keys(window.opfWs.gallery.colorSchemes).length), width: 360, cut: [] }, 'no color scheme name is truncated at 360px');
   await tab('Layout').click();
   assert.equal(await ev(() => getComputedStyle(document.querySelector('[data-section=layout] .opf-design-menu-list')).gridTemplateColumns.split(' ').length), 3, 'three columns of layouts');
   assert.ok(await radio('This slide: Layout', 'Metrics').locator('.opf-design-menu-thumb-block[data-shape="metrics"]').count() >= 1, 'a schematic drawn from the layout\'s regions');

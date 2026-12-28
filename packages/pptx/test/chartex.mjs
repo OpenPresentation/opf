@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {renameRecordKeys} from '@openpresentation/opf';
 import {readFileSync} from 'node:fs';
-import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {strFromU8, strToU8, zipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLValidator} from 'fast-xml-parser';
 import {catalogDisplay} from '@openpresentation/gallery';
 import {ENGINE_DEFAULT_COLOR_SCHEME, chartDrawPlan, chartMapPlan, resolveChartData} from '@openpresentation/opf/composition';
@@ -44,7 +45,7 @@ const dataFor = (id) => (id === 'box-and-whisker' ? boxData : id === 'world' ? m
 async function exportDeck(slides, options = {}, design = undefined) {
   const diagnostics = [];
   const bytes = await toPptx({...(design ? {design} : {}), slides}, {chartex: 'native', ...options, onDiagnostic: (diagnostic) => diagnostics.push(diagnostic)});
-  const parts = unzipSync(bytes);
+  const parts = unzipSync(bytes, {literalChartexText: true});
   const part = (name) => strFromU8(parts[name]);
   const relationships = (name) => Object.fromEntries([...part(name.replace(/([^/]+)$/, '_rels/$1.rels')).matchAll(/<Relationship\b([^>]*)\/>/g)].map(([, attrs]) => {
     const attr = (key) => attrs.match(new RegExp(`\\b${key}="([^"]*)"`))?.[1];
@@ -59,7 +60,7 @@ const CLASSIC = {svgRasterizer: async () => { throw Object.assign(new Error('no 
 // classic part and the chartex and style parts can be compared whichever way each was serialized.
 const norm = (xml) => xml.replace(/<a:(srgbClr|schemeClr)((?:\s[^>]*?)?)><\/a:\1>/g, '<a:$1$2/>');
 const COLOR = '(<a:(?:srgbClr|schemeClr)\\b[^>]*?/>|<a:(?:srgbClr|schemeClr)\\b[^>]*?>[\\s\\S]*?</a:(?:srgbClr|schemeClr)>)';
-// DD-31: a chartex part writes its text in literal sRGB and its fills and lines as the theme slot after the slide's color map (dk1, lt1,
+// The parts are read with the chartex text as literal sRGB and its fills and lines as the theme slot after the slide's color map (dk1, lt1,
 // dk2, lt2), where the classic part names the mapped value (tx1 with a luminance transform). `slotted` is a classic element in the chartex
 // form; `near` says a classic element resolves (through the exported theme and the master's map) to within one step per channel of a literal.
 const MAPPED_DEFAULT = {bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2'};
@@ -526,7 +527,7 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
     // The sealed chart decks keep their 0.37 spelling (design.contentAlignment); they are exported through core's rename table (FR-17).
     // The tags store the current form (align), so the archive hashes were resealed with FR-17.
     const bytes = await toPptx(renameRecordKeys(structuredClone(deck)), {...(mode ? {chartex: mode} : {}), onDiagnostic: (d) => diagnostics.push(`${d.code}${d.adaptation ? `/${d.adaptation}` : ''}`)});
-    const parts = unzipSync(bytes);
+    const parts = unzipSync(bytes, {literalChartexText: true});
     return {
       bytes, diagnostics,
       chartexParts: Object.keys(parts).filter((part) => /^ppt\/charts\/chartEx\d+\.xml$/.test(part)).length,
@@ -602,15 +603,14 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
   // on a light surface is the other case (as test/chart-colors.mjs does).
   const dark = await exportDeck([{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}], {}, FORMER_DESIGN);
   const lightDeck = {design: {background: '#FFFFFF', colorScheme: {id: 'cool-horizon', dark1: '#1F2937', light1: '#1F2937', text: '#1F2937', dark2: '#F3F4F6', light2: '#F3F4F6'}}, slides: [{title: 'box', chart: {type: 'box-and-whisker', data: boxData}}]};
-  const lightParts = unzipSync(await toPptx(lightDeck, {chartex: 'native', ...CLASSIC}));
+  const lightParts = unzipSync(await toPptx(lightDeck, {chartex: 'native', ...CLASSIC}), {literalChartexText: true});
   const darkColors = colorsOf(dark.parts, norm(dark.part('ppt/charts/chartEx1.xml')), norm(dark.part('ppt/charts/style1.xml')));
   const lightColors = colorsOf(lightParts, norm(strFromU8(lightParts['ppt/charts/chartEx1.xml'])), norm(strFromU8(lightParts['ppt/charts/style1.xml'])));
-  // DD-31: the chartex text is the literal label colour; the box series line (no text) names the theme text slot after the map (dk1 or lt1).
+  // DD-31: the box series line has the label colour. How both are written, so that they follow PowerPoint's background styles: color-map-follow.mjs.
   for (const [name, colors, parts] of [['light', lightColors, lightParts], ['dark', darkColors, dark.parts]]) {
     assert.equal(colors.text.length, 1, `${name}: one label colour`);
     assert.deepEqual(colors.style, colors.text, `${name}: the style text colour is the label colour`);
     assert.equal(colors.resolved[0].role, undefined, `${name}: the label colour is literal`);
-    assert.match(colors.line, /^<a:schemeClr val="(?:dk1|lt1)">/, `${name}: the box series line is the theme text slot`);
     assert.ok(near(colors.line, colors.text[0], parts), `${name}: the box series line is the label colour`);
   }
   const luminance = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)).reduce((sum, v, i) => sum + v * [0.299, 0.587, 0.114][i], 0);

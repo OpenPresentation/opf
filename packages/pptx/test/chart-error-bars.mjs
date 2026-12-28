@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
+import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 
 const decoder = new TextDecoder(), encoder = new TextEncoder();
 const deck = JSON.parse(readFileSync(new URL('../../../examples/technical/error-bars-and-offset.opf.json', import.meta.url), 'utf8'));
@@ -24,13 +25,19 @@ const entries = unzipSync(bytes);
 const xml = chartNames(entries).map(name => decoder.decode(entries[name]));
 assert.equal(xml.length, 4, 'one chart part per chart');
 const errBars = part => [...part.matchAll(/<c:errBars>[\s\S]*?<\/c:errBars>/g)].map(match => match[0]);
-const designerGray = '<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="33508"/><a:lumOff val="66492"/></a:schemeClr></a:solidFill>';
+// The designer's gray, tx1 with lumMod 33508 and lumOff 66492 on this deck's light ground, written so that it follows the background style
+// (color-map-follow.mjs): any theme color with transforms that draws the same gray.
+const theme = themeColorsOf(decoder.decode(entries['ppt/theme/theme1.xml'])), clrMap = clrMapOf(decoder.decode(entries['ppt/slideMasters/slideMaster1.xml']));
+const drawn = part => colorsInXml(part, theme, clrMap)[0].hex;
+const designerGray = drawn('<a:schemeClr val="tx1"><a:lumMod val="33508"/><a:lumOff val="66492"/></a:schemeClr>');
+const grayFill = /<a:solidFill>(<a:schemeClr val="(?:bg1|tx1)">(?:<a:\w+ val="-?\d+"\/>)+<\/a:schemeClr>)<\/a:solidFill>/;
+const plainGray = part => part.replace(grayFill, (_, color) => `GRAY ${drawn(color)} `);
 
 // 1. Lollipop: the chart designer's c:errBars, element for element.
 {
   const [bars, ...rest] = errBars(xml[0]);
   assert.equal(rest.length, 0, 'one error bar set');
-  assert.equal(bars, `<c:errBars><c:errDir val="x"/><c:errBarType val="minus"/><c:errValType val="percentage"/><c:noEndCap val="1"/><c:val val="100"/><c:spPr><a:noFill/><a:ln w="19050" cap="rnd">${designerGray}<a:prstDash val="solid"/><a:round/></a:ln><a:effectLst/></c:spPr></c:errBars>`);
+  assert.equal(plainGray(bars), `<c:errBars><c:errDir val="x"/><c:errBarType val="minus"/><c:errValType val="percentage"/><c:noEndCap val="1"/><c:val val="100"/><c:spPr><a:noFill/><a:ln w="19050" cap="rnd">GRAY ${designerGray} <a:prstDash val="solid"/><a:round/></a:ln><a:effectLst/></c:spPr></c:errBars>`);
   const ser = /<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[0])[0];
   assert.ok(ser.indexOf('<c:errBars>') < ser.indexOf('<c:xVal>'), 'c:errBars precedes the series data (CT_ScatterSer)');
 }
@@ -42,7 +49,7 @@ const designerGray = '<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="33508"/
   const lengths = side => [...new RegExp(`<c:${side}>([\\s\\S]*?)</c:${side}>`).exec(bars)[1].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map(match => Number(match[1]));
   assert.deepEqual(lengths('plus'), [2, 3.5, 1.5, 2.5, 1], 'plus lengths from the column');
   assert.deepEqual(lengths('minus'), [1.5, 2, 1, 2, 1], 'minus lengths from the column');
-  assert.match(bars, new RegExp(`<a:ln w="28575" cap="rnd">${designerGray.replace(/[/]/g, '\\/')}`), '3 reference pixels (x 9525 EMU at scale 1) in the designer gray');
+  assert.match(plainGray(bars), new RegExp(`<a:ln w="28575" cap="rnd">GRAY ${designerGray} `), '3 reference pixels (x 9525 EMU at scale 1) in the designer gray');
   const ser = /<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[1])[0];
   assert.ok(ser.indexOf('</c:marker>') < ser.indexOf('<c:errBars>') && ser.indexOf('<c:errBars>') < ser.indexOf('<c:cat>'), 'c:errBars between c:marker and c:cat (CT_LineSer)');
   assert.equal([...xml[1].matchAll(/<c:ser>/g)].length, 1, 'the amount columns are not series');
