@@ -198,17 +198,19 @@ let checks = 0;
 // this change). A later change that moves these bytes on purpose re-pins them in that change and says why.
 {
   const BEFORE = {
+    // Following PowerPoint's background styles re-pinned all four: grays are changes of a theme role, text on a fill that stays names its slot,
+    // and a slide's plain background is the master's. Each color is the one it was (color-map-follow.mjs).
     // Chart theme fonts: chart text names the theme's body font slots (+mn-lt, +mn-ea, +mn-cs) in place of the face, so a theme font
     // change reaches it; only typeface values in the chart parts moved (charts, breaks).
     // The visual review's wider bars re-pinned charts and breaks: only a chart's gap width moved (80, was 150).
     // opf#1847: a chart that states colors or shown data labels gets a data record; the slides and charts keep their content.
     // The gap under the category names (c:lblOffset 0) re-pinned charts and breaks: one element more in a chart's category axis.
-    charts: '8b76cdc75613e83c1db1cc33ef0e508477c93f45f669a4ad6a9ac5c8a4ae8d83',
+    charts: '58aa0304fb961118d3b384d25d7c97438cb60db24fbf716cf8bfa31970f0435a',
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
-    breaks: 'd1a670cbeb6cb5e751ea5a43c54dfbee5d754bfa5da021cb483b9ff970b38321',
-    tables: '39c61ad285de11b73939510425277b39f3c0bcb6b86445d05c3b17868e98a8d1',
-    backgrounds: 'f9231ac12ee6f84ce957ec0a4c39d0cb2a558cf21abe2cacb2701f1f6afd032c'
+    breaks: '344c81eeb57449440923b43954a32fe666b36e8478bb8b3bd0eb6966706efe3d',
+    tables: '707701145e0b02b1ed9c88dcebc6fa94e122ef7b4e5e8c5de828f242d3ffd91e',
+    backgrounds: '38568d9b1a84fe0f315d92cf08d12d083ef7bdf6b2f7ab39d7b0f8690123e037'
   };
   const sha = bytes => createHash('sha256').update(bytes).digest('hex');
   assert.deepEqual(Object.fromEntries(Object.entries(exported).map(([name, bytes]) => [name, sha(bytes)])), BEFORE);

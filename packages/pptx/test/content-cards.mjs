@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {unzipSync,zipSync} from 'fflate';
+import {unzipSync as unzipExact,zipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {toPptx, fromPptx, resolvePresentation} from './helpers/default-catalog.mjs';
 import {colorHex,schemeRole,themeColorsOf,clrMapOf} from './helpers/scheme-colors.mjs';
@@ -22,11 +23,11 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
     assert.equal(style['a:prstGeom'].prst,'roundRect');
     const radius=8*Math.min(dimensions.width,dimensions.height)/720,adjust=Number(style['a:prstGeom']['a:avLst']['a:gd'].fmla.split(' ')[1]);
     assert.ok(Math.abs(adjust/100000*Math.min(box.width,box.height)-radius)<.003);
-    // RR-96: the card fill is the surface role (bg2) and the edge the derived border neutral (tx1 at 20% over bg1), both scheme colours.
+    // RR-96: the card fill is the surface role (bg2) and the edge the derived border neutral (color-map-follow.mjs checks how it is written).
     // (A translucent surface cannot be a theme slot, so the theme keeps the opaque default and the fill stays the literal colour with its alpha.)
     assert.equal(schemeRole(style['a:solidFill']),alpha?undefined:'bg2');assert.equal(colorHex(style['a:solidFill'],theme,map),'F8FAFC');
-    assert.equal(schemeRole(style['a:ln']['a:solidFill']),'tx1');assert.equal(colorHex(style['a:ln']['a:solidFill'],theme,map),border,'card edge uses the neutral structural rule');
-    assert.equal(style['a:ln']['a:solidFill']['a:schemeClr']['a:alpha'],undefined,'neutral card edge stays opaque despite accent alpha');
+    assert.equal(colorHex(style['a:ln']['a:solidFill'],theme,map),border,'card edge uses the neutral structural rule');
+    assert.equal(Object.values(style['a:ln']['a:solidFill'])[0]['a:alpha'],undefined,'neutral card edge stays opaque despite accent alpha');
     if(alpha)assert.ok(Math.abs(Number(style['a:solidFill']['a:srgbClr']['a:alpha'].val)-128/255*100000)<1);
   }
   const body=shapes.find(s=>JSON.stringify(s['p:txBody']??{}).includes('Exact')),item=geometry.items.find(i=>i.field==='text'&&i.value==='Exact'),box=item.box,placed=item.text.placement.lines[0],position=body['p:spPr']['a:xfrm'];
@@ -40,7 +41,8 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
 }
 const localFalse={design:{surface:'card'},slides:[{design:{surface:'none'},text:'No frame'}]};
 const off=unzipSync(await toPptx(localFalse));assert.ok(!new TextDecoder().decode(off['ppt/slides/slide1.xml']).includes('OPF card '));
-const tagged=unzipSync(await toPptx({design:{surface:'card'},slides:[{metric:{value:42,label:'Native source'}}]}));
+// Edited and read again below, so the parts keep the exact colors the card's record holds.
+const tagged=unzipExact(await toPptx({design:{surface:'card'},slides:[{metric:{value:42,label:'Native source'}}]}));
 const originalXml=new TextDecoder().decode(tagged['ppt/slides/slide1.xml']);
 for(const [name,edit,expected]of [
   ['name-only',shape=>shape.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/,''),'PowerPoint shape: OPF card'],

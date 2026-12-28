@@ -31,7 +31,7 @@ for (const [index, slide] of geometry.entries()) {
   assert.ok(tagText > names.indexOf(chip['p:nvSpPr']['p:cNvPr'].name), 'the chip is under the tag');
   // The tag's text color on the chip: the scheme's light color on the primary, the chip's own accent2 on the second slide.
   const runColors = JSON.stringify(shapes[tagText]['p:txBody']);
-  assert.match(runColors, index === 0 ? /"val":"(bg1|FFFFFF)"|"val":"FFFFFF"/ : /"val":"accent2"/);
+  assert.match(runColors, index === 0 ? /"val":"(lt1|FFFFFF)"/ : /"val":"accent2"/);
 }
 const imported = await fromPptx(bytes);
 assert.deepEqual(imported.slides.map(slide => (slide.blocks ?? []).length), [0, 0, 0], 'no chip imports as content');

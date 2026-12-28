@@ -1,7 +1,8 @@
 // Named colors on a dark slide (#1732): the preview and the export draw one and the same lifted color, text at 4.5:1 and marks at 3:1
 // against the slide, and a run comes back from PowerPoint with its name.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {validate} from '@openpresentation/opf';
 import {colorContrast} from '@openpresentation/opf/composition';

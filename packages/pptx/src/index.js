@@ -57,6 +57,7 @@ import {importNamedGroups, tagsAreGone, themeInks} from './names-import.js';
 import {unwrapQuote,attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
+import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinToGrounds, withDerivedColors} from './color-map-follow.js';
 import {exportedShape, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
@@ -86,7 +87,7 @@ import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
 import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
 import {applyStockConstruct} from './chart-stock.js';
-import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
+import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
@@ -357,6 +358,8 @@ async function writeDeck(input, options) {
   context.imagePlaceholderTags = new Map();
   context.imageCalloutTags = new Map();
   context.tableHeaders = new Map();
+  // The names of the tables with a color scale and of the tile maps, whose fills form one ramp (color-map-follow.js pinToGrounds).
+  context.colorRamps = new Set();
   // FA-23: every exported image picture (image blocks, the alt-text form of an image background, timeline pictures) and
   // every image overlay shape, by object name (src/image-provenance.js).
   context.images = new Map();
@@ -517,6 +520,8 @@ async function writeDeck(input, options) {
   context.slideSchemeColors = [];
   // FR-14: per slide, the theme colors its surfaces' items add to its scheme table (surfaceSchemeColors), for the slide part only.
   context.surfaceSchemeColors = [];
+  // The chart parts that stand on a fill that stays whatever the background style (followSlideColors).
+  context.pinnedCharts = new Set();
   // SH-02: the native parts of each shape block, by object name (src/shape-blocks.js), written into the finished slide parts.
   context.shapeBlocks = new Map();
   // FR-12: the shapes (by path) written with an icon, grouped with its glyph in the finished slide part.
@@ -1652,7 +1657,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const code = importCodeGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.code`}));
   const slideTheme = readSlideTheme(slidePath, {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]});
   // FR-07, part 3: a gauge arc's fill as a color (a literal, or the scheme color RR-96 wrote for it, read through the slide's theme and color map).
-  const metric = importMetricGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.metric`}), shape => readBackgroundColor(shape?.['p:spPr']?.['a:solidFill'], slideTheme)?.hex);
+  const metric = importMetricGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.metric`}), shape => gaugeFills(shape?.['p:spPr']?.['a:solidFill'], slideTheme));
   // opf#1968: whether an unchanged card frame is lost is known only once the slide's stored content was restored (reportLostCards).
   nativeContext.cardFrames = [];
   const cards = importCardFrames(shapes, paragraphs, relationships, entries, diagnostic => {
@@ -1757,7 +1762,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const drawnPictures = new Map(drawnAll.filter(entry => entry.tag === 'p:pic').map(entry => [entry.nativeId, entry]));
 
   const shapeContext = {width: nativeContext.slideWidth, height: nativeContext.slideHeight, scale: Math.min(nativeContext.slideWidth, nativeContext.slideHeight) / 9525 / 720, rtl: options.rtlDeck === true,
-    mapping: slideTheme.mapping, format: slideTheme.format, relationships, report: diagnostic => options.onDiagnostic?.(diagnostic), slideIndex, keepsPlace: nativeContext.keepFormatting === true, background: nativeContext.slideBackground, state: nativeContext.shapeImport = {overlays: [], connectors: [], resolve: nativeColorResolver(slideTheme), ...nativeShapeNames(shapes, nativeContext.pictures ?? [])}};
+    mapping: slideTheme.mapping, colors: slideTheme.colors, format: slideTheme.format, relationships, report: diagnostic => options.onDiagnostic?.(diagnostic), slideIndex, keepsPlace: nativeContext.keepFormatting === true, background: nativeContext.slideBackground, state: nativeContext.shapeImport = {overlays: [], connectors: [], resolve: nativeColorResolver(slideTheme), ...nativeShapeNames(shapes, nativeContext.pictures ?? [])}};
   // SH-07: an intact diagram group (diagrams: "shapes") is its diagram block again; its member shapes are its drawing, not content.
   const diagramMembers = new Set(), intactDiagramGroups = new Set();
   for (const {group, payload} of importDiagramGroups({groups: asArray(tree?.['p:grpSp']), relationships, entries, slideIndex,
@@ -3984,6 +3989,23 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
   }
 }
 
+// A finished slide part with its scheme colors, then everything on a fill that stays pinned to its slots (color-map-follow.js), so the slide
+// follows PowerPoint's background styles. Running it again changes nothing. `entries` tells the chart parts that stand on such a fill.
+function followSlideColors(xml, index, context, entries, path, shapeColors) {
+  const entry = context.slideSchemeColors[index];
+  if (!entry) return xml;
+  const base = entry.ownText?.size ? entry.ownText : slidePartSchemeTable(entry, context.surfaceSchemeColors[index]);
+  const table = shapeColors?.size ? new Map([...base, ...[...shapeColors].filter(([hex]) => !base.has(hex))]) : base;
+  if (!table.size) return xml;
+  const written = entry.ownText?.size ? writeOwnText(xml, entry) : writeSchemeColors(xml, withDerivedColors(table, xml, entry.styles, [entry.keep, entry.fixed]), entry.keep);
+  const map = entry.styles?.map ?? (entry.ownText?.size ? entry.map : undefined);
+  if (!map) return written;
+  return pinToGrounds(written, map, id => { const chart = parseRelationships(entries, path).get(id)?.path; if (chart) context.pinnedCharts.add(chart); }, {inverse: entry.styles?.inverse, keep: entry.keep, signals: entry.signals, ramps: context.colorRamps});
+}
+
+// The text of a slide with a color scheme of its own (followOwnText): only what colors characters, since its fills and lines stay literal.
+const writeOwnText = (xml, entry) => xml.replace(/<a:(rPr|endParaRPr|defRPr)\b(?:[^>]*[^>/])?>[\s\S]*?<\/a:\1>/g, part => writeSchemeColors(part, entry.ownText, entry.keep));
+
 // FR-14: a slide part's scheme table: the slide's, then the theme colors its surfaces add (surfaceSchemeColors), which chart parts do not take.
 function slidePartSchemeTable(entry, surfaces) {
   return surfaces?.size ? new Map([...entry.table, ...surfaces]) : entry.table;
@@ -4046,7 +4068,9 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
   // SH-02: the slide's lighter and darker ColorRefs are written as their base with a:lumMod and a:lumOff.
   const slideTable = addTransformedColors(schemeColorTable(slideContext), reference => exportColor(reference, slideContext, slideContext.colors?.text), slide, effective.design?.background);
   // DD-31: with the slide's color map, which a chartex part applies itself (writeChartexSchemeColors).
-  baseContext.slideSchemeColors[slideIndex] = {table: slideTable, keep: authoredLiteralColors(slide, presentation.variables, {...effective.design, colorScheme: undefined, theme: undefined}, geometryFallbackBackground(presentation)), ...(resolved.roles.map ? {map: clrMapAttributes(resolved.roles.map)} : {})};
+  // The context is resolved more than once per slide; what drawing the slide added (its trend and code colors) stays.
+  const earlier = baseContext.slideSchemeColors[slideIndex];
+  baseContext.slideSchemeColors[slideIndex] = {table: slideTable, styles: followStyles(slideContext), signals: earlier?.signals ?? new Map(), ...(slideContext.schemeOverride ? {ownText: followOwnText(slideContext, baseContext.colorScheme)} : {}), fixed: new Set([...earlier?.fixed ?? [], ...authoredLiteralColors(slideContext.colorScheme)]), keep: authoredLiteralColors(slide, presentation.variables, {...effective.design, colorScheme: undefined, theme: undefined}, geometryFallbackBackground(presentation)), ...(resolved.roles.map ? {map: clrMapAttributes(resolved.roles.map)} : {})};
   return slideContext;
 }
 
@@ -4723,6 +4747,7 @@ function addDiagramShapes(slide, item, slideIndex, context, options, record) {
   if (!DIAGRAM_SHAPE_FAMILIES.includes(family)) return unavailable('its native shapes have not passed the comparison with the preview in PowerPoint yet');
   const svg = paintDiagram(diagram, exportDiagramPalette(item, context), {width: area.width, height: area.height}, {classes: true});
   const name = diagramName(1 + [...context.diagrams].filter(entry => /^OPF diagram \d+$/.test(entry)).length);
+  if (family === 'tilemap') context.colorRamps.add(name);
   const measurers = new Map();
   const styleOf = (family, bold, italic) => resolveTextStyle({fontFamily: family, fontWeight: bold ? 700 : 400, italic, path: item.path}, options.textMeasurement);
   const converted = diagramShapes(svg, {
@@ -5957,6 +5982,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   }));
   const objectName = `OPF table ${context.tableHeaders.size + 1}`;
   context.tableHeaders.set(objectName, hasHeaders);
+  if (table?.colorScale) context.colorRamps.add(objectName);
   recordPayloadData(context, objectName, 'table', presentation, path, layout);
   // FA-27: the table's text alternative (the frame's descr; the empty string is PowerPoint's decorative marker).
   if (typeof authoredTable?.alt === 'string') context.frameAlts.set(objectName, authoredTable.alt);
@@ -6676,6 +6702,8 @@ function addCodePayload(slide, value, layout, region, context, path, options) {
   context.codeTags.set(panelName,codeManifest(value,layout,group,highlight?.bands.length));
   const syntax = codeSyntax(value, layout, context, path, options);
   const palette = codePalette(context);
+  // A token color belongs to its kind of token on the dark panel, not to the accent whose hue it may share.
+  for (const color of Object.values(palette)) if (typeof color === 'string') context.slideSchemeColors[Number(/^slides\.(\d+)/.exec(path)?.[1])]?.fixed.add(normalizeHex(color));
   slide.addShape('rect', {...region, fill: {color: codePanelColor(context).slice(1)}, line: {color: context.roles.neutrals?.codePanel ? context.colors.border : '334155', width: .75}, objectName:panelName});
   if (highlight) {
     const bodyPart = layout.parts.find(part => part.role === 'body');
@@ -6749,8 +6777,7 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
   const gauge=layout.gauge?addMetricGauge(slide,layout.gauge,group,context,backdropHex):undefined;
   const manifest=metricManifest(value,layout,group,link,gauge?.evidence);
   // RR-07, LH-53: a trend adds one native arrow shape where core placed it (before the delta; the trend word is not drawn) and colors
-  // the delta text. LH-54: a metric in a card is colored against the card fill (context.cardFill), as the preview does. LH-57: on a
-  // dark one, a value whose accent falls under 4.5:1 takes the text color.
+  // the delta text. LH-54: a metric in a card is colored against the card fill (context.cardFill), as the preview does.
   const backdrop=context.cardFill??`#${normalizeHex(context.colors.background)}`;
   // LH-137: a delta pill (layout.deltaPill), a native rounded rectangle in core metricPillFill under the delta and its arrow, which are
   // colored against it; tagged into the metric's group as decoration (role 'pill'), as the preview draws it.
@@ -6763,12 +6790,9 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
   const ownSentiment=metricSentimentColors(context.colorScheme??{},name=>resolveColorRefValue(name,colorContext(context)));
   const neutral=ownSentiment.neutral??context.roles.neutrals?.trendNeutral?.hex;
   const trendMark=metricTrendMark(layout,{background:pillFill??backdrop,...ownSentiment,...(neutral ? {neutral} : {})});
-  // LH-53: a unit on its value's line is part of the figure and takes the value's color, as the preview does.
-  // LH-57: when the value takes the text color, it is written as the slide's own text color (a scheme color where the text is one).
-  const textHex=`#${normalizeHex(context.colors.text)}`,valueHex=metricValueColor(`#${normalizeHex(context.colors.accent)}`,backdrop,textHex).toUpperCase();
-  const valueColor=valueHex===textHex.toUpperCase()?context.textColor:valueHex.slice(1);
+  // The value is written in the slide's text color, so it reads on every background style of PowerPoint; an accent stays the same on all four.
   // LH-135: a label drawn as the metric's eyebrow is written in the eyebrow's color (eyebrowColor), capitals and letterSpacing as the tag's.
-  const partColor=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color.slice(1):part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?valueColor:layout.eyebrow&&part.role==='label'?pptxColor(eyebrowColor(context)):context.textColor;
+  const partColor=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color.slice(1):layout.eyebrow&&part.role==='label'?pptxColor(eyebrowColor(context)):context.textColor;
   for (const [partIndex,part] of layout.parts.entries()) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
     if (invalid) throw new OPFPptxError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before exporting.`,{path:part.path});
@@ -6795,11 +6819,28 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
   if (layout.deltaPill) context.metricTags.set(`OPF metric ${group} pill`,{v:1,group,role:'pill'});
   if (gauge) for (const [objectName,part] of gauge.parts) context.metricTags.set(objectName,{v:1,group,role:'mark',part});
   if(trendMark) {
+    // Green and red mean good and bad: they never follow the scheme, even where they share an accent's hue.
+    const slideColors=trendMark.sentiment==='neutral'?undefined:context.slideSchemeColors[Number(/^slides\.(\d+)/.exec(path)?.[1])];
+    if(slideColors) {
+      const color=trendMark.color.slice(1).toUpperCase(),other=slideColors.styles?.candidates[0].other;
+      slideColors.fixed.add(color);
+      // On the slide itself the green or red takes the shade of the other side when a background style turns the slide dark or light; on its pill it stays.
+      const signal=other&&!layout.deltaPill?followSignal(color,metricTrendMark(layout,{background:`#${other}`,...ownSentiment})?.color,slideColors.styles):undefined;
+      if(signal)slideColors.signals.set(color,signal);
+    }
     const objectName=`OPF metric ${group} trend mark`;
     context.metricTags.set(objectName,{v:1,group,role:'mark'});
     context.metricDescriptions.set(objectName,trendMark.ariaLabel);
     slide.addShape(trendMark.shape,{objectName,x:trendMark.box.x/96,y:trendMark.box.y/96,w:trendMark.box.width/96,h:trendMark.box.height/96,fill:{color:trendMark.color.slice(1)},line:{transparency:100},altText:trendMark.ariaLabel});
   }
+}
+
+// The colors a gauge arc's fill has on its slide and on each background style (Design > Variants > Background Styles): a slide whose style was
+// changed in PowerPoint swaps its background and text colors, which edits no arc.
+function gaugeFills(fill, theme) {
+  const maps = [theme.mapping, ...[['lt1', 'dk1', 'lt2', 'dk2'], ['dk1', 'lt1', 'dk2', 'lt2'], ['dk2', 'lt1', 'dk2', 'lt2'], ['lt2', 'dk1', 'lt2', 'dk2']]
+    .map(([bg1, tx1, bg2, tx2]) => ({...theme.mapping, bg1, tx1, bg2, tx2}))];
+  return maps.map(mapping => readBackgroundColor(fill, {...theme, mapping})?.hex);
 }
 
 // FR-07, part 3: a metric's gauge as native, editable parts: each arc a blockArc preset shape on the arc's square frame with core's three
@@ -8045,7 +8086,7 @@ async function normalizePptxZip(entries, context) {
   // manifests) records the final XML.
   for (const path of Object.keys(entries)) {
     const match = /^ppt\/slides\/slide(\d+)\.xml$/.exec(path), entry = match && context.slideSchemeColors[Number(match[1]) - 1];
-    if (entry) entries[path] = encodeText(writeSchemeColors(decodeText(entries[path]), slidePartSchemeTable(entry, context.surfaceSchemeColors[Number(match[1]) - 1]), entry.keep));
+    if (entry) entries[path] = encodeText(followSlideColors(decodeText(entries[path]), Number(match[1]) - 1, context, entries, path));
   }
   attachScrims(entries, context.scrims);
   attachCodeTags(entries, context.codeTags);
@@ -8287,7 +8328,7 @@ async function normalizePptxZip(entries, context) {
   try {
     placeImages(entries, context.images, context.imageOverlays, {
       metadataFor: (part, id) => imageMetadata.get(parseRelationships(entries, part).get(id)?.path), fitImage,
-      finish: (part, xml) => { const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part), entry = slide && context.slideSchemeColors[Number(slide[1]) - 1]; return entry ? writeSchemeColors(xml, slidePartSchemeTable(entry, context.surfaceSchemeColors[Number(slide[1]) - 1]), entry.keep) : xml; },
+      finish: (part, xml) => { const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part); return slide ? followSlideColors(xml, Number(slide[1]) - 1, context, entries, part) : xml; },
       // The key of the bytes the package finally holds: the picture's orientation is normalized when the parts are written.
       mediaKeyFor: (part, id) => { const target = parseRelationships(entries, part).get(id)?.path, bytes = entries[target]; return bytes ? mediaKey(imageMetadata.get(target) ? normalizeImageOrientation(bytes, imageMetadata.get(target)) : bytes) : undefined; },
       fail: path => { throw new OPFPptxError("unsupported-image-dimensions", "Image fitting requires readable PNG, JPEG, GIF or WebP dimensions. Supply a supported raster image through imageResolver.", { path }); }
@@ -8322,19 +8363,25 @@ async function normalizePptxZip(entries, context) {
   context.styleSlides = new Map();
   // DD-31: the chartex parts and their chart style parts, whose scheme colors writeChartexSchemeColors writes.
   context.chartexParts = new Set();
+  context.funnelParts = new Set();
+  context.diagramParts = new Map();
   for (const part of Object.keys(entries)) {
     const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part);
     if (!slide) continue;
     context.partSlides.set(part, Number(slide[1]) - 1);
     for (const relationship of parseRelationships(entries, part).values()) {
       if (/\/(?:chart|chartEx|notesSlide)$/.test(relationship.type)) context.partSlides.set(relationship.path, Number(slide[1]) - 1);
+      if (/\/diagram(?:Data|Colors|Drawing)$/.test(relationship.type)) context.diagramParts.set(relationship.path, Number(slide[1]) - 1);
       // The chart style and color style parts of a native chart take the scheme colors of their slide.
       if (/\/(?:chart|chartEx)$/.test(relationship.type) && entries[relationship.path]) {
         const chartex = /\/chartEx$/.test(relationship.type);
+        const funnel = chartex && /layoutId="funnel"/.test(decodeText(entries[relationship.path]));
         if (chartex) context.chartexParts.add(relationship.path);
+        if (funnel) context.funnelParts.add(relationship.path);
         for (const related of parseRelationships(entries, relationship.path).values()) if (/\/chartStyle$/.test(related.type)) {
           context.styleSlides.set(related.path, Number(slide[1]) - 1);
           if (chartex) context.chartexParts.add(related.path);
+          if (funnel) context.funnelParts.add(related.path);
         }
       }
     }
@@ -8409,6 +8456,10 @@ async function normalizePptxZip(entries, context) {
         ? `${family} is written as ${safe}, which has the same character widths, so the text wraps as in the preview.`
         : `${family} is written as ${safe}, an Office-safe family on every Windows and macOS machine; the text was laid out with ${safe}'s widths, so its line breaks can differ from the preview drawn in ${family}.`});
   }
+  // A slide or layout background that repeats the master's is left out, so a background style applied to the whole deck shows on every slide.
+  // Before the text records, which take in the backgrounds a slide's text stands on.
+  inheritPlainBackgrounds(Object.keys(output), {read: path => decodeText(output[path][0]), write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; },
+    related: (path, type) => [...parseRelationships({[relationshipsPathForPart(path)]: output[relationshipsPathForPart(path)]?.[0]}, path).values()].find(entry => entry.type.endsWith(`/${type}`))?.path});
   for (const path of Object.keys(output)) {
     const match = /^ppt\/slides\/slide(\d+)\.xml$/.exec(path);
     if (!match) continue;
@@ -8589,16 +8640,25 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
     }
     // theme1.xml: FF-24 colors and names above, then FF-07 fonts here; they touch disjoint elements.
     // RR-96: literal colors that are scheme colors become schemeClr (with lumMod/lumOff for the derived neutrals).
-    if (/^ppt\/(?:slides\/slide|charts\/chart(?:Ex)?|charts\/style)\d+\.xml$/.test(path)) {
+    if (context.diagramParts.has(path)) {
+      const entry = context.slideSchemeColors[context.diagramParts.get(path)];
+      if (entry) xml = writeSchemeColors(xml, entry.table, entry.keep);
+    } else if (/^ppt\/(?:slides\/slide|charts\/chart(?:Ex)?|charts\/style)\d+\.xml$/.test(path)) {
       const index = context.partSlides.get(path) ?? context.styleSlides.get(path), entry = context.slideSchemeColors[index];
       // SH-02: with the derived colors of the slide's shape styles (addShapeItem).
       const shapeColors = context.shapeSchemeColors.get(index);
       if (entry) {
-        // FR-14: a slide part also maps the colors of its block surfaces (slidePartSchemeTable).
-        const base = path.startsWith('ppt/slides/') ? slidePartSchemeTable(entry, context.surfaceSchemeColors[index]) : entry.table;
-        const table = shapeColors?.size ? new Map([...base, ...[...shapeColors].filter(([hex]) => !base.has(hex))]) : base;
-        // DD-31: a chartex part writes its text literal and its scheme fills as theme slots through the slide's map (writeChartexSchemeColors).
-        xml = context.chartexParts.has(path) ? writeChartexSchemeColors(xml, table, entry.keep, entry.map) : writeSchemeColors(xml, table, entry.keep);
+        if (path.startsWith('ppt/slides/')) xml = followSlideColors(xml, index, context, entries, path, shapeColors);
+        else {
+          const base = shapeColors?.size ? new Map([...entry.table, ...[...shapeColors].filter(([hex]) => !entry.table.has(hex))]) : entry.table;
+          // The slices of a pie and the tiles of a sunburst or treemap can be tints of the palette, such as a sunburst's outer rings: all of
+          // them stay, or one slice would turn dark beside the others.
+          const parted = /<c:(?:pie|doughnut|ofPie)Chart>|layoutId="(?:sunburst|treemap)"/.test(xml);
+          const table = withDerivedColors(base, xml, entry.styles, [entry.keep, entry.fixed], {quiet: !parted});
+          xml = context.chartexParts.has(path) ? writeChartexSchemeColors(xml, table, entry.keep, entry.map, {funnel: context.funnelParts.has(path)}) : writeSchemeColors(xml, table, entry.keep);
+          if (entry.ownText?.size && !context.chartexParts.has(path) && path.startsWith('ppt/charts/chart')) xml = pinChartLabels(writeOwnText(xml, entry), entry.map, context.pinnedCharts.has(path));
+          if (entry.styles && !context.chartexParts.has(path) && path.startsWith('ppt/charts/chart')) xml = pinChartLabels(withErrorBarGray(xml, entry.styles), entry.styles.map, context.pinnedCharts.has(path), entry.styles);
+        }
       }
     } else if (/^ppt\/(?:slideMasters\/slideMaster|slideLayouts\/slideLayout)\d+\.xml$/.test(path)) xml = writeSchemeColors(xml, context.deckSchemeColors.table, context.deckSchemeColors.keep);
     if (context.scriptFonts) xml = partScriptFonts(path, xml, context.scriptFonts, context.partSlides.get(path) ?? 0);

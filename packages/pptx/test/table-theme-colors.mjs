@@ -40,9 +40,9 @@ const themeSlots = entries => {
 const clrOf = (xml) => {
   const match = xml?.match(/<a:(srgbClr|schemeClr) val="([^"]+)"(?:\/>|>([\s\S]*?)<\/a:\1>)/);
   if (!match) return undefined;
-  // RR-96: a derived neutral is a scheme colour with luminance transforms.
-  const lum = Object.fromEntries([...(match[3] ?? '').matchAll(/<a:(lumMod|lumOff) val="(\d+)"\/>/g)].map(m => [m[1], Number(m[2])]));
-  return {kind: match[1] === 'schemeClr' ? 'scheme' : 'srgb', val: match[2], ...lum};
+  // RR-96: a derived neutral is a scheme colour with transforms.
+  const transforms = Object.fromEntries([...(match[3] ?? '').matchAll(/<a:(hue|hueOff|sat|satMod|lumMod|lumOff) val="(-?\d+)"\/>/g)].map(m => [`a:${m[1]}`, {val: Number(m[2])}]));
+  return {kind: match[1] === 'schemeClr' ? 'scheme' : 'srgb', val: match[2], ...(Object.keys(transforms).length ? {transforms} : {})};
 };
 // RR-96: a scheme value resolves through the clrMap in force: the master's, or the slide's own override (a dark deck maps bg1 to a
 // dark slot). `theme` carries the slot colours and, as `clrMap`, that map.
@@ -53,7 +53,7 @@ const clrMapOf = (entries, index = 1) => {
 };
 const resolve = (color, theme, clrMap = theme.clrMap ?? {}) => {
   if (color.kind === 'srgb') return color.val;
-  const scheme = {val: color.val, ...(color.lumMod !== undefined ? {'a:lumMod': {val: color.lumMod}} : {}), ...(color.lumOff !== undefined ? {'a:lumOff': {val: color.lumOff}} : {})};
+  const scheme = {val: color.val, ...color.transforms};
   return colorHex({'a:schemeClr': scheme}, theme, clrMap);
 };
 // A colour the slide can name as a scheme colour: a slot some clrMap role points at, an accent or a hyperlink. A content slot nothing points
@@ -90,12 +90,14 @@ for (const record of records.colorSchemes) {
     for (const [element, value] of Object.entries(themeSlots(entries))) if (CLR[element] || /^accent\d$/.test(element)) assert.equal(value, hex(record[CLR[element] ?? element]), `${record.id} theme ${element}`);
     const rows = rowsOf(slideXml(entries)), literal = rowsOf(slideXml(pinned));
     assert.equal(rows.length, NAMES.length + 1);
-    assert.doesNotMatch(slideXml(pinned).match(/<a:tbl>[\s\S]*<\/a:tbl>/)[0], /schemeClr/, 'a slide with its own scheme keeps a literal table, chrome included');
+    assert.doesNotMatch(slideXml(pinned).match(/<a:tbl>[\s\S]*<\/a:tbl>/)[0], /schemeClr val="(?:accent\d|bg\d)"/, 'a slide with its own scheme keeps a literal table, chrome included, apart from its text (color-map-follow.mjs)');
     for (const [index, name] of NAMES.entries()) {
       const cell = rows[index + 1][1], expected = literal[index + 1][1], where = `${record.id} ${slot ?? 'default'} ${name}`;
       for (const [part, actual, want] of [['fill', cell.fill, expected.fill], ['text', cell.color, expected.color], ...Object.keys(cell.borders).map(edge => [`border ${edge}`, cell.borders[edge], expected.borders[edge]])]) {
-        if (reachable(want.val, theme)) assert.equal(actual?.kind, 'scheme', `${where} ${part} is a scheme reference`);
-        assert.equal(resolve(actual, theme), want.val, `${where} ${part} resolves to the pinned literal`);
+        // The pinned slide's colors are literal, but for its text, which is a theme color too (color-map-follow.mjs).
+        const wanted = resolve(want, theme);
+        if (reachable(wanted, theme)) assert.equal(actual?.kind, 'scheme', `${where} ${part} is a scheme reference`);
+        assert.equal(resolve(actual, theme), wanted, `${where} ${part} resolves to the pinned literal`);
         references++;
       }
     }
@@ -109,7 +111,6 @@ let chrome = 0;
 for (const record of records.colorSchemes) {
   // The default theme (studio since DD-07b) is a light1 deck; light1 and light2 decks use the bg2 surface, dark2 is the former default ground.
   for (const slot of [undefined, 'dark1', 'dark2', 'light2']) {
-    const dark = slot === 'dark1' || slot === 'dark2';
     const design = {colorScheme: record.id, ...(slot ? {background: {type: 'theme', slot}} : {})};
     const table = {columns: ['Head', 'Head 2'], rows: [['a', 'b'], ['c', 'd']]};
     const entries = parts(await toPptx({design, slides: [{title: 'Default', table}]}));
@@ -120,17 +121,17 @@ for (const record of records.colorSchemes) {
       const want = literal[r][c], where = `${record.id} ${slot ?? 'default'} r${r}c${c}`;
       for (const [part, actual, expected] of [['fill', cell.fill, want.fill], ['text', cell.color, want.color], ]) {
         if (part === 'fill' && r > 0) { assert.deepEqual([actual, expected], [undefined, undefined], `${where} no body fill`); chrome++; continue; }
-        if (part === 'fill') { assert.equal(actual.kind, 'srgb', `${where} the header band is a literal`); assert.equal(actual.val, expected.val, `${where} header band`); chrome++; continue; }
-        if (reachable(expected.val, theme)) assert.equal(actual.kind, 'scheme', `${where} ${part} is a scheme reference`);
-        assert.equal(resolve(actual, theme), expected.val, `${where} ${part} resolves to the pinned literal`);
+        if (part === 'fill') { assert.equal(actual.kind, 'scheme', `${where} the header band follows the background style`); assert.equal(resolve(actual, theme), resolve(expected, theme), `${where} header band`); chrome++; continue; }
+        const wanted = resolve(expected, theme);
+        if (reachable(wanted, theme)) assert.equal(actual.kind, 'scheme', `${where} ${part} is a scheme reference`);
+        assert.equal(resolve(actual, theme), wanted, `${where} ${part} resolves to the pinned literal`);
         chrome++;
       }
-      // RR-96: on a light ground the structural border is the derived neutral, tx1 over bg1 (lumMod/lumOff on tx1), so it follows a variant.
+      // RR-96, DD-28: the structural border is the derived neutral, tx1 over bg1, an opaque transform of one of the two on a light and on a
+      // dark ground, so it follows a variant and PowerPoint's background styles (color-map-follow.mjs).
       // WI-5 (P20): the structural rules are horizontal only: the top and bottom edges draw, the left and right ones have no line.
       assert.deepEqual([cell.borders.L, cell.borders.R], [undefined, undefined], `${where} no vertical rules`);
-      // DD-28: on a dark ground the rule is tx1 laid over bg1, an opaque literal (no luminance transform of a slot gives the mix).
-      if (dark) assert.ok(ruleColors(cell).every(color => color.kind === 'srgb'), `${where} dark literal tint borders`);
-      else assert.ok(ruleColors(cell).every(color => color.kind === 'scheme' && color.val === 'tx1' && color.lumMod !== undefined), `${where} neutral scheme borders`);
+      assert.ok(ruleColors(cell).every(color => color.kind === 'scheme' && /^(?:bg|tx)1$/.test(color.val) && color.transforms), `${where} neutral scheme borders`);
       assert.deepEqual(ruleColors(cell).map(color => resolve(color, theme)), Array(2).fill(resolveColorRoles(record, {variant: {background: slot ?? 'light1'}}) /* DD-07b: the default ground is studio's light1 */.border.slice(1)), 'structural borders are the scheme-derived neutral (tx1 over bg1 of the slide variant)');
       if (r > 0) assert.equal(cell.color.val, 'tx1', `${where} body text is the text role, which the clrMap pairs with the surface`);
       // DD-23: the header text is the text role on the soft band, as the body's is.
@@ -246,10 +247,10 @@ assert.equal(moved.fixed.style.fill, '#123456', 'literal fill does not move');
 assert.equal(moved.fixed.value[0].color, '#FEDCBA', 'literal text does not move');
 assert.equal(moved.fixed.style.borders.bottom.color, '#00AA00', 'literal border does not move');
 const header = (table, index) => (table.columns ?? [])[index]?.style;
-// DD-23: the default header is the soft band, an sRGB literal mixed from the ground and the text, so it reads back as that literal and
-// does not move with the theme; a default body cell has no fill and reads back transparent.
-assert.match(header(before.table, 0)?.fill ?? '', /^#[0-9A-F]{6}$/, 'default header fill is the soft band literal');
-assert.equal(header(after.table, 0)?.fill, header(before.table, 0)?.fill, 'the soft band literal does not move');
+// DD-23: the default header is the soft band, mixed from the ground and the text, a transform of one of them that reads back as the
+// color it gives and moves with the theme; a default body cell has no fill and reads back transparent.
+assert.match(header(before.table, 0)?.fill ?? '', /^#[0-9A-F]{6}$/, 'default header fill is the soft band');
+assert.notEqual(header(after.table, 0)?.fill, header(before.table, 0)?.fill, 'the soft band follows the theme');
 const surface = table => plainText(table.rows[1][0]) === 'default' ? table.rows[1][0].style?.fill : undefined;
 assert.equal(surface(before.table), '#00000000', 'default body cell has no fill');
 assert.equal(surface(after.table), '#00000000', 'and still none after the switch');

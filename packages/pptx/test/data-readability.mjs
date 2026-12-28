@@ -2,7 +2,8 @@
 // core's (fewer, wider intervals on a short axis); series 1 and the metric value reach 4.5:1 on the default navy, as the preview draws
 // them; the table grid lists the content-sized column widths and its default rules are horizontal.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {colorContrast, composeSlide} from '@openpresentation/opf/composition';
 import {toPptx, toSvg} from './helpers/default-catalog.mjs';
 import {FORMER_DESIGN} from './helpers/former-default.mjs';

@@ -2,28 +2,28 @@
   "deck": "technical/computed-metrics.opf.json",
   "entries": {
     "technical/computed-metrics.opf.json#0": {
-      "sha256": "4563938750fdc95fe2ddad714466dd46919f458e81ba88671ab4fd911121148c"
+      "sha256": "b59ba394b39871cf83b6f0b87fceb8e1301a2a4a84058f5683b235db31f308b4"
     },
     "technical/computed-metrics.opf.json#1": {
-      "sha256": "bc722bed235fc0c0458cfd44a2796a7e964bb5a574c550ba9d6874a78d079d08"
+      "sha256": "6d7526f8068b4b46ec6e90cbf8d3f6b35dba9afb6aab790881b48ee475230c32"
     },
     "technical/computed-metrics.opf.json#2": {
-      "sha256": "9a9b6607216e3bf7760633fbdc38645621d60ced655b0b4e442323a5a25264d6"
+      "sha256": "f47200e941e63730ae407a3616fc7a9f2b7bb80d11d7762795161c6dee5d8448"
     },
     "technical/computed-metrics.opf.json#3": {
-      "sha256": "42e9f679e054fa0029e431c96cf786722790211410146f767ece86099c7c2f8b"
+      "sha256": "22531e5cfa6028ef8479d4bbd393175baf135713a26b8309584c4e77da8e2250"
     },
     "technical/computed-metrics.opf.json#4": {
-      "sha256": "ee8d84a0373476e58f0af8e4a2f42992e8ec1d053e4fe3d9422ce4410ef3c6b5"
+      "sha256": "998c0ec1e83655b26a1cdcca510e9c171f4cd50661ef89aaae03b2f121131e3a"
     },
     "technical/computed-metrics.opf.json#5": {
-      "sha256": "3eedc9dd5a2697bf134cfb72efc0f6440ef2f8ba143b53413cb6856d7fbc2d0d"
+      "sha256": "5c51e01d633eea65fb8eac2465fcb78ebab1dba88d4fdde919c91b0bd60b3981"
     },
     "technical/computed-metrics.opf.json#6": {
-      "sha256": "a2d49f036ceeb26403df4096545626d97c3c43b267ca3f6a6c8ea84407d6059b"
+      "sha256": "87b57880bfde089542e252b99ac9355413f96c6e7bca0172cc62a05b4999ca0a"
     },
     "technical/computed-metrics.opf.json#7": {
-      "sha256": "5210f52b7ee935aab14728944050539dd840c0e69726e54adc4f48274b0fe0d9"
+      "sha256": "bb561e5acea67d4cc4c1bc0d76e3000d6dc191c7a6e275029af23249b693ef0b"
     }
   }
 }

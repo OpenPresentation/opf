@@ -35,7 +35,7 @@ const placeholders = svg => [...svg.matchAll(/<g\b[^>]*\bdata-opf-asset-status="
 // RR-96: a colour is a literal or a scheme colour (with luminance transforms); `colour` resolves the first one in `source` to RRGGBB
 // through the exported theme, `role` names the scheme colour it is (undefined for a literal).
 const COLOUR = /<a:srgbClr val="([0-9A-F]{6})"\/>|<a:schemeClr val="(\w+)"(?:\/>|>([\s\S]*?)<\/a:schemeClr>)/;
-const colourNode = match => match[1] ? {'a:srgbClr': {val: match[1]}} : {'a:schemeClr': {val: match[2], ...Object.fromEntries([...(match[3] ?? '').matchAll(/<a:(lumMod|lumOff) val="(\d+)"\/>/g)].map(([, key, val]) => [`a:${key}`, {val}]))}};
+const colourNode = match => match[1] ? {'a:srgbClr': {val: match[1]}} : {'a:schemeClr': {val: match[2], ...Object.fromEntries([...(match[3] ?? '').matchAll(/<a:(hue|hueOff|sat|satMod|lumMod|lumOff) val="(-?\d+)"\/>/g)].map(([, key, val]) => [`a:${key}`, {val}]))}};
 const colour = (source, theme = {}) => { const match = source?.match(COLOUR); return match && colorHex(colourNode(match), theme, theme.clrMap); };
 const role = source => source?.match(COLOUR)?.[2];
 const themeColors = entries => Object.assign(Object.fromEntries([...decoder.decode(entries['ppt/theme/theme1.xml']).matchAll(/<a:(dk1|lt1|dk2|lt2|accent[1-6]|hlink|folHlink)><a:srgbClr val="([0-9A-F]{6})"\/>/g)].map(m => [m[1], m[2]])), {
