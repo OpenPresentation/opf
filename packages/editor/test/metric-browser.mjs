@@ -129,7 +129,7 @@ try {
     const bytes=await page.evaluate(()=>Array.from(lastExport));assert.ok(bytes.length>1000);
     await page.getByRole('button',{name:'Import',exact:true}).click();await page.waitForFunction(()=>lastImport||failures.length);
     {const imported=await presentation();/* opf-pptx with content topology (spec-gap P1) returns the root metric payload as slides.0.metric; earlier releases return one metric block. */assert.deepEqual(imported.slides[0].metric??imported.slides[0].blocks?.[0]?.metric,accepted.slides[0].metric);assert.ok(imported.slides[0].metric!==undefined||imported.slides[0].blocks.length===1);}
-    assert.deepEqual((await page.evaluate(()=>diagnostics)).map(d=>d.code),cards?['content-card-reflow']:[],'an unedited export imports back with its metric exact: no metric reflow (only the card frame, which is decoration, is not rebuilt)');
+    assert.deepEqual((await page.evaluate(()=>diagnostics)).map(d=>d.code),[],'an unedited export imports back with its metric and card exact: no reflow is reported');
     await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await presentation(),accepted);
     assert.deepEqual(await page.evaluate(()=>failures),[]);
     if(screenshotBase&&alignment==='center')await page.locator('#canvas').screenshot({path:screenshotBase+`.${dimensions.width}-accepted.png`});

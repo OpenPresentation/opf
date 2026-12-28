@@ -768,6 +768,8 @@ async function readDeck(input, options) {
   // here instead of writing a second slide tag.
   let slideProvenance = slidePaths.map(() => ({structure: "untagged"}));
   let restoredGroups = [], statedVariants = {};
+  const unrestored = [];
+  const reportRestoration = diagnostic => { unrestored.push(diagnostic.path); report(diagnostic); };
   const statedLabelKeys = takeStatedLabels(imported);
   try {
     const restored = restoreDocumentProvenance(imported, {entries, presentationRoot, presentationRels,
@@ -776,17 +778,18 @@ async function readDeck(input, options) {
       nativeSections: slideSections,
       // An importer `schema` option names the document's $schema, so an absent source $schema does not remove it (RR-59).
       schemaOption: options.schema !== undefined,
-      slides: slidePaths.map((path, index) => ({path, root: furnitureContexts[index].root, relationships: furnitureContexts[index].relationships, contentBounds: furnitureContexts[index].contentBounds}))}, report);
+      slides: slidePaths.map((path, index) => ({path, root: furnitureContexts[index].root, relationships: furnitureContexts[index].relationships, contentBounds: furnitureContexts[index].contentBounds}))}, reportRestoration);
     // The stored language wins while the runs still carry its tag (FF-07).
     restored.groups = reconcileLanguage(restored.groups, observedLanguage, report, imported);
-    imported = applyDocumentProvenance(imported, restored, checkImportedFormat, report);
+    imported = applyDocumentProvenance(imported, restored, checkImportedFormat, reportRestoration);
     dropLanguagesReadFromText(imported, options.catalogs, restored.slides);
     slideProvenance = restored.slides;
     restoredGroups = restored.groups;
     statedVariants = restored.variants ?? {};
   } catch (error) {
-    report({code: "invalid-document-provenance", path: "", message: `${errorMessage(error)} Ordinary import keeps the values observed in the PPTX.`});
+    reportRestoration({code: "invalid-document-provenance", path: "", message: `${errorMessage(error)} Ordinary import keeps the values observed in the PPTX.`});
   }
+  reportLostCards(furnitureContexts, restoredGroups, unrestored, report);
   if (slideProvenance.length !== imported.slides.length) throw new OPFPptxError("invalid-import-opf", "Slide provenance does not match the imported slides.");
   // RR-81: a slide on a 0.19 template layout takes that layout's reference (a slide added in PowerPoint, Change Layout), and a
   // block read from a region placeholder keeps its region with a pin where plain binding would move it (src/template-layouts.js).
@@ -862,6 +865,18 @@ async function readDeck(input, options) {
   const signals = extractSignals({archive, presentationRoot, slidePaths, themeFacts: themeFactsFor(slidePaths[0], archive), limits: signalLimits,
     recorded: furnitureContexts.map(context => context.signalSources), slideProvenance, contentPaths});
   return {presentation, signals};
+}
+
+// opf#1968: a card frame is drawn from its slide's content, `surface` settings, layout and theme. Where all of these returned as
+// authored, the next export draws the same frame and nothing was lost; otherwise each frame of the slide is reported.
+function reportLostCards(contexts, groups, unrestored, report) {
+  const restored = new Set(groups.filter(group => group.applied && group.contentPaths).map(group => group.contentPaths.slide));
+  const deckIntact = !unrestored.some(path => !path?.startsWith('slides.') && (!path || /^(?:design|catalogs|assets)(?:\.|$)/.test(path)));
+  for (const [index, {cardFrames = []}] of contexts.entries()) {
+    const slide = `slides.${index}`;
+    if (deckIntact && restored.has(index) && !unrestored.some(path => path === slide || path?.startsWith(`${slide}.`))) continue;
+    for (const diagnostic of cardFrames) report(diagnostic);
+  }
 }
 
 // What master-decoration.js reads a layout or master with: the readers of a slide, on a package that holds the part as one.
@@ -1622,7 +1637,13 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const slideTheme = readSlideTheme(slidePath, {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]});
   // FR-07, part 3: a gauge arc's fill as a color (a literal, or the scheme color RR-96 wrote for it, read through the slide's theme and color map).
   const metric = importMetricGroups(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.metric`}), shape => gaugeFills(shape?.['p:spPr']?.['a:solidFill'], slideTheme));
-  const cards = importCardFrames(shapes, paragraphs, relationships, entries, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
+  // opf#1968: whether an unchanged card frame is lost is known only once the slide's stored content was restored (reportLostCards).
+  nativeContext.cardFrames = [];
+  const cards = importCardFrames(shapes, paragraphs, relationships, entries, diagnostic => {
+    const located = {...diagnostic, path: `slides.${slideIndex}`};
+    if (diagnostic.code === 'content-card-reflow') nativeContext.cardFrames.push(located);
+    else options.onDiagnostic?.(located);
+  });
   const media = importMediaGroups(shapes, paragraphs, relationships, entries, slideIndex, diagnostic => options.onDiagnostic?.(diagnostic), nativeContext.mediaRegistry);
   nativeContext.mediaAssets = media.assets;
   nativeContext.readBody=readBody;

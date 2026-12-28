@@ -9,8 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { inflateRawSync } from "node:zlib";
 import { gallery } from "@openpresentation/gallery";
+import { unzipDrawn } from "../../pptx/test/helpers/drawn-colors.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..", "..", "..");
@@ -132,35 +132,16 @@ const STUDIO = JSON.parse(fs.readFileSync(path.join(repo, "packages", "gallery",
 const EXPORT = { timestamp: "2026-01-01T00:00:00Z", seed: 1, date: "2026-12-18" };
 const text = new TextDecoder();
 
-// The XML parts of a .pptx, read from its central directory.
-function unzip(bytes) {
-	const b = Buffer.from(bytes);
-	const parts = {};
-	let end = b.length - 22;
-	while (end >= 0 && b.readUInt32LE(end) !== 0x06054b50) end--;
-	assert(end >= 0, "PPTX central directory exists");
-	let offset = b.readUInt32LE(end + 16);
-	for (let i = 0; i < b.readUInt16LE(end + 10); i++) {
-		const method = b.readUInt16LE(offset + 10);
-		const size = b.readUInt32LE(offset + 20);
-		const length = b.readUInt16LE(offset + 28);
-		const extra = b.readUInt16LE(offset + 30);
-		const comment = b.readUInt16LE(offset + 32);
-		const local = b.readUInt32LE(offset + 42);
-		const name = b.toString("utf8", offset + 46, offset + 46 + length);
-		const start = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
-		const data = b.subarray(start, start + size);
-		// The OPF round-trip tags (ppt/tags/) and the hex-encoded payloads in chart extensions record the authored name ('negative' or the
-		// literal), as they should; everything drawn is compared.
-		if (name.endsWith(".xml") && !name.startsWith("docProps/") && !name.startsWith("ppt/tags/")) parts[name] = (method === 8 ? inflateRawSync(data) : data).toString("utf8").replace(/(data|val)="[0-9A-F]{40,}"/g, '$1="…"');
-		offset += 46 + length + extra + comment;
-	}
-	return parts;
-}
 const svgs = async (document) => (await opf.convert(document, { format: "svg" })).files.map((file) => text.decode(file.bytes));
 async function pptxParts(document) {
 	const result = await opf.convert(document, { format: "pptx", ...EXPORT });
-	return unzip(result.files[0].bytes);
+	// As drawn: a named color lifted for contrast is written as a theme color with transforms, which follows PowerPoint's background styles,
+	// while an authored hex stays fixed. Both must give the same color on the slide.
+	const drawn = unzipDrawn(result.files[0].bytes, { masters: true });
+	// The OPF round-trip tags (ppt/tags/) and the hex-encoded payloads in chart extensions record the authored name ('negative' or the
+	// literal), as they should; everything drawn is compared.
+	const compared = Object.entries(drawn).filter(([part]) => part.endsWith(".xml") && !part.startsWith("docProps/") && !part.startsWith("ppt/tags/"));
+	return Object.fromEntries(compared.map(([part, bytes]) => [part, text.decode(bytes).replace(/(data|val)="[0-9A-F]{40,}"/g, '$1="…"').replaceAll("></a:srgbClr>", "/>")]));
 }
 
 test("the deck covers every ColorRef position the schema has", () => {

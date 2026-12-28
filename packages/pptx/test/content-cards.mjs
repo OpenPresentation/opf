@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {zipSync} from 'fflate';
+import {unzipSync as unzipExact,zipSync} from 'fflate';
 import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {toPptx, fromPptx, resolvePresentation} from './helpers/default-catalog.mjs';
@@ -35,12 +35,14 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
   for(const [actual,expected]of [[position['a:off'].x,placed.x],[position['a:off'].y,placed.baseline-item.text.fontSize],[position['a:ext'].cx,box.width],[position['a:ext'].cy,placed.height]])assert.ok(Math.abs(Number(actual)/9525-expected)<.001);
   const diagnostics=[],imported=await fromPptx(bytes,{onDiagnostic:d=>diagnostics.push(d)});assert.deepEqual(imported.slides[0].blocks.filter(b=>b.metric!==undefined),[{metric}],'the authored (untyped) metric block returns');
   assert.ok(!JSON.stringify(imported).includes('PowerPoint shape: OPF card'));
-  assert.equal(diagnostics.filter(d=>d.code==='content-card-reflow').length,panels.length);
+  assert.deepEqual(imported.design?.surface,deck.design?.surface);
+  assert.ok(!diagnostics.some(d=>d.code==='content-card-reflow'),'nothing is lost, so nothing is reported (opf#1968)');
   assert.deepEqual(deck,before);cases++;
 }
 const localFalse={design:{surface:'card'},slides:[{design:{surface:'none'},text:'No frame'}]};
 const off=unzipSync(await toPptx(localFalse));assert.ok(!new TextDecoder().decode(off['ppt/slides/slide1.xml']).includes('OPF card '));
-const tagged=unzipSync(await toPptx({design:{surface:'card'},slides:[{metric:{value:42,label:'Native source'}}]}));
+// Edited and read again below, so the parts keep the exact colors the card's record holds.
+const tagged=unzipExact(await toPptx({design:{surface:'card'},slides:[{metric:{value:42,label:'Native source'}}]}));
 const originalXml=new TextDecoder().decode(tagged['ppt/slides/slide1.xml']);
 for(const [name,edit,expected]of [
   ['name-only',shape=>shape.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/,''),'PowerPoint shape: OPF card'],
@@ -55,5 +57,13 @@ for(const [name,edit,expected]of [
   assert.ok(JSON.stringify(imported).includes(expected),name);
   assert.ok(!diagnostics.some(d=>d.code==='content-card-reflow'),name);
   if(name!=='name-only')assert.ok(diagnostics.some(d=>d.code==='invalid-card-provenance'),name);
+}
+// opf#1968: the message stays where the slide's authored content does not come back, here because a shape was added in PowerPoint.
+{
+  const extra='<p:sp><p:nvSpPr><p:cNvPr id="990" name="Added"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="9525" y="9525"/><a:ext cx="952500" cy="952500"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Added in PowerPoint</a:t></a:r></a:p></p:txBody></p:sp>';
+  const modified={...tagged,'ppt/slides/slide1.xml':new TextEncoder().encode(originalXml.replace('</p:spTree>',`${extra}</p:spTree>`))};
+  const diagnostics=[];await fromPptx(zipSync(modified),{onDiagnostic:d=>diagnostics.push(d.code)});
+  assert.ok(diagnostics.includes('slide-reference-changed'));
+  assert.equal(diagnostics.filter(code=>code==='content-card-reflow').length,1);
 }
 console.log(`Content cards: ${cases} wide/portrait/on/off/alpha exports preserve source, shared frame and body bounds, radius and native metric fields; slide false overrides deck true. Native raster fidelity and frame reimport are not established.`);

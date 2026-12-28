@@ -9,8 +9,8 @@ const decoder = new TextDecoder(), encoder = new TextEncoder();
 const FOLLOWS = /<a:schemeClr val="\w+">(?=(?:<a:hue(?:Off)? [^>]*\/>)?<a:sat)(?:<a:(?:hue|hueOff|sat|satMod|lumMod|lumOff) val="-?\d+"\/>)+((?:<a:alpha val="\d+"\/>)?)<\/a:schemeClr>/g;
 
 // `literalChartexText` also writes every text color of a chartex part and its style part as its literal and their other roles as the theme slot
-// they name, for tests that compare the two parts' colors.
-export function unzipDrawn(bytes, {literalChartexText = false} = {}) {
+// they name, for tests that compare the two parts' colors. `masters` writes the colors of the slide masters and layouts as drawn too.
+export function unzipDrawn(bytes, {literalChartexText = false, masters = false} = {}) {
   const entries = unzipSync(bytes), read = path => entries[path] ? decoder.decode(entries[path]) : undefined;
   const themeXml = read('ppt/theme/theme1.xml');
   if (!themeXml) return entries;
@@ -35,6 +35,7 @@ export function unzipDrawn(bytes, {literalChartexText = false} = {}) {
       for (const style of targets(part).concat([...(read(part.replace(/([^/]+)$/, '_rels/$1.rels')) ?? '').matchAll(/Target="((?:style|colors)\d+\.xml)"/g)].map(match => `ppt/charts/${match[1]}`))) if (/style\d+\.xml$/.test(style) && entries[style]) flat(style, map);
     }
   }
+  if (masters) for (const path of Object.keys(entries).filter(name => /^ppt\/slide(?:Master|Layout)s\/slide(?:Master|Layout)\d+\.xml$/.test(name))) flat(path, {...master, ...clrMapOf(read(path))});
   if (literalChartexText) {
     const SLOTS = {bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2'};
     for (const path of Object.keys(entries).filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))) {
