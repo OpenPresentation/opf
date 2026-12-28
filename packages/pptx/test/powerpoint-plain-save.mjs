@@ -65,4 +65,21 @@ assert.deepEqual(again.codes, first.codes);
 assert.deepEqual(again.deck, first.deck);
 assert.ok((await load(resaved(xml => xml.replace(/<c:v>0\.34</, '<c:v>0.4<')))).codes.some(code => code.startsWith('chart-data-provenance-changed')));
 
-console.log('powerpoint-plain-save: a save without edits keeps tables with links, themes, label separators, title sides, line order and back pictures.');
+// A table's frame becomes as wide as its columns; a right-to-left one keeps its right edge. Its slide keeps blocks, regions and ids.
+const mirrored = {language: 'ar-EG', slides: [{title: 'خطة', blocks: [{id: 'facts', bullets: ['واحد', 'اثنان']}, {id: 'plan', table: {columns: ['أ', 'ب', 'ج'], rows: [['1', '2', '3'], ['4', '5', '6']]}}]}]};
+const page = 'ppt/slides/slide1.xml', plain = unzipSync(await toPptx(mirrored)), whole = await load(plain), source = strFromU8(plain[page]);
+const FRAME = /(<p:xfrm>\s*<a:off x=")(\d+)("[^>]*>\s*<a:ext cx=")(\d+)(")/, columns = [...source.matchAll(/<a:gridCol w="(\d+)"/g)].reduce((sum, [, width]) => sum + Number(width), 0);
+const [, , left, , width] = FRAME.exec(source).map(Number);
+// Whatever this deck's own rounding is, one EMU more in a column stands for the case where it differs (the frame follows the columns).
+for (const extra of [0, 1, -1]) {
+  const total = columns + extra, wide = source.replace(/<a:gridCol w="(\d+)"/, (_all, first) => `<a:gridCol w="${Number(first) + extra}"`)
+    .replace(FRAME, (_all, before, _x, between, _cx, after) => `${before}${left - (total - width)}${between}${total}${after}`);
+  const kept = await load({...plain, [page]: strToU8(wide)});
+  assert.ok(!kept.codes.some(code => code.startsWith('slide-reference-changed')), `${extra}: ${kept.codes}`);
+  assert.deepEqual(kept.deck.slides[0].blocks.map(block => block.id), ['facts', 'plan']);
+}
+const shifted = await load({...plain, [page]: strToU8(source.replace(FRAME, (_all, before, x, ...rest) => `${before}${Number(x) + 5000}${rest.slice(0, 3).join('')}`))});
+assert.ok(!whole.codes.some(code => code.startsWith('slide-reference-changed')));
+assert.ok(shifted.codes.some(code => code.startsWith('slide-reference-changed')), 'a moved table is an edit');
+
+console.log('powerpoint-plain-save: a save without edits keeps tables with links, themes, label separators, title sides, line order, back pictures and table widths.');

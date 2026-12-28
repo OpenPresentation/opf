@@ -181,6 +181,7 @@ A plain PowerPoint save rewrites parts of an export without changing what they s
 - **Whitespace inside a back picture.** The export writes whitespace inside a back picture's `p:pic` (an image background with alt text), and a save removes it. The background evidence is also compared with that whitespace put back.
 - **Order of a chart's series.** A save puts the chart groups on the first axes before those on the second axes. The cached data is also compared with the series in the order of their `c:order`, the export's order.
 - **Theme names, relationship ids and link attributes.** A save numbers the themes of all slide masters before the notes master's, renumbers relationships and drops a link's empty and default attributes. A table's evidence is compared with the themes under the export's names, and names a cell's links by their order.
+- **Table frames.** A save makes a table's frame as wide as its columns, which the export rounds on their own, so the frame can move by an EMU. The slide's structure is also compared with such tables at the widths the export may have written.
 - **Separators of chart labels.** A save drops a point label's separator that its series also states; the point takes the series' separator.
 
 One case stays open. It needs an export change, which moves table exports and their sealed archives, so it is a reseal decision for the owner:

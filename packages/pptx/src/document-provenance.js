@@ -333,7 +333,7 @@ function box(xfrm, frame) {
   return [off?.x, off?.y, ext?.cx, frame ? '' : ext?.cy, xfrm.rot ?? '0', xfrm.flipH ?? '0', xfrm.flipV ?? '0'].map(value => String(value ?? '')).join(',');
 }
 
-function structure(tree) {
+function structure(tree, frameBox = xfrm => box(xfrm, true)) {
   const kinds = {};
   const add = (kind, value) => (kinds[kind] ??= []).push(value);
   for (const node of array(tree?.['p:sp'])) add('sp', box(node?.['p:spPr']?.['a:xfrm']));
@@ -352,14 +352,48 @@ function structure(tree) {
   for (const node of array(tree?.['p:cxnSp'])) add('cxnSp', box(node?.['p:spPr']?.['a:xfrm']));
   for (const node of array(tree?.['p:graphicFrame'])) {
     if (isSmartArt(node)) add('smartArt', center(node?.['p:xfrm']));
-    else add('graphicFrame', box(node?.['p:xfrm'], true));
+    else add('graphicFrame', frameBox(node?.['p:xfrm'], node));
   }
   for (const node of wrapped) add('smartArt', center(node?.['p:xfrm']));
-  for (const node of array(tree?.['p:grpSp'])) add('grpSp', `${box(node?.['p:grpSpPr']?.['a:xfrm'])}[${structure(node)}]`);
+  for (const node of array(tree?.['p:grpSp'])) add('grpSp', `${box(node?.['p:grpSpPr']?.['a:xfrm'])}[${structure(node, frameBox)}]`);
   if (tree?.['p:contentPart'] !== undefined) add('p:contentPart', String(array(tree['p:contentPart']).length));
   if (alternates.length > wrapped.length) add('mc:AlternateContent', String(alternates.length - wrapped.length));
   // Stacking order is not structure; object kinds, positions and sizes are.
   return canonical(Object.fromEntries(Object.entries(kinds).map(([kind, values]) => [kind, values.sort()])));
+}
+
+// A PowerPoint save makes a table's frame as wide as its columns. The export rounds the frame and each column to whole EMU on their own, so
+// the two differ by up to half an EMU for each of them; a right-to-left table keeps its right edge. The structure a record holds is also
+// compared with such tables at the widths the export may have written, for the first few tables of a slide.
+const ROUNDED_TABLES = 3;
+function sameStructure(stored, observed, entries, path) {
+  if (stored === observed) return true;
+  const tree = parser.parse(dec.decode(entries[path]))?.['p:sld']?.['p:cSld']?.['p:spTree'], tables = new Map();
+  structure(tree, (xfrm, node) => {
+    const table = node?.['a:graphic']?.['a:graphicData']?.['a:tbl'], columns = array(table?.['a:tblGrid']?.['a:gridCol']).map(column => Number(column?.w));
+    if (columns.length && object(xfrm) && columns.reduce((sum, width) => sum + width, 0) === Number(xfrm['a:ext']?.cx)) {
+      tables.set(node, {reach: Math.floor((columns.length + 1) / 2), rightToLeft: ['1', 'true'].includes(String(table['a:tblPr']?.rtl))});
+    }
+    return '';
+  });
+  if (!tables.size || tables.size > ROUNDED_TABLES) return false;
+  const offsets = new Map(), nodes = [...tables.keys()];
+  const shifted = (xfrm, node) => {
+    const offset = offsets.get(node) ?? 0;
+    if (!offset) return box(xfrm, true);
+    const off = tables.get(node).rightToLeft ? {...xfrm['a:off'], x: Number(xfrm['a:off']?.x) - offset} : xfrm['a:off'];
+    return box({...xfrm, 'a:off': off, 'a:ext': {...xfrm['a:ext'], cx: Number(xfrm['a:ext'].cx) + offset}}, true);
+  };
+  const search = position => {
+    if (position === nodes.length) return hash(structure(tree, shifted)) === stored;
+    const {reach} = tables.get(nodes[position]);
+    for (let offset = -reach; offset <= reach; offset += 1) {
+      offsets.set(nodes[position], offset);
+      if (search(position + 1)) return true;
+    }
+    return false;
+  };
+  return search(0);
 }
 
 function styleSignature(tree) {
@@ -1069,7 +1103,7 @@ export function opfSlideOwnership(entries, paths) {
       const container = root?.['p:cSld']?.['p:custDataLst'];
       if (array(container?.['p:tags']).length !== 1) return false;
       const found = readTag(entries, container, relationships(entries, path), SLIDE_TAG);
-      return !found.missing && validateSlide(found.value).native.structure === nativeSlide(entries, path, false).structure;
+      return !found.missing && sameStructure(validateSlide(found.value).native.structure, nativeSlide(entries, path, false).structure, entries, path);
     } catch { return false; }
   });
 }
@@ -1139,9 +1173,9 @@ export function slideListRecord(entries, path, root, rels, report = () => {}) {
     const record = validateSlide(found.value);
     // RR-105 (opf#1293): each look in the theme's current faces (currentThemeFace).
     const runs = record.listRuns === undefined ? null : new Map(record.listRuns.map(([list, looks]) => [list, Object.fromEntries(Object.entries(looks).map(([role, look]) => [role, currentThemeLook(entries, look)]))]));
-    const breaks = record.lists === undefined || record.native.structure !== nativeSlide(entries, path).structure ? null : new Map(record.lists.map(([list, lines]) => [list, new Map(lines)]));
-    const roles = record.listRoles === undefined || record.native.structure !== nativeSlide(entries, path).structure || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listRoles.map(([list, lines, markerless, plain]) => [list, markerless ? Object.assign([...lines], {markerless: new Set(markerless), plain: new Set(plain)}) : lines]));
-    const scalars = record.listScalars === undefined || record.native.structure !== nativeSlide(entries, path).structure || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listScalars);
+    const breaks = record.lists === undefined || !sameStructure(record.native.structure, nativeSlide(entries, path).structure, entries, path) ? null : new Map(record.lists.map(([list, lines]) => [list, new Map(lines)]));
+    const roles = record.listRoles === undefined || !sameStructure(record.native.structure, nativeSlide(entries, path).structure, entries, path) || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listRoles.map(([list, lines, markerless, plain]) => [list, markerless ? Object.assign([...lines], {markerless: new Set(markerless), plain: new Set(plain)}) : lines]));
+    const scalars = record.listScalars === undefined || !sameStructure(record.native.structure, nativeSlide(entries, path).structure, entries, path) || record.native.listIdentity !== nativeListIdentity(entries, path) ? null : new Map(record.listScalars);
     if (record.listRoles !== undefined && !roles) report({code:'list-line-role-changed',message:'Native list names, positions or structure changed; list roles were not restored.'});
     if (record.listScalars !== undefined && !scalars) report({code:'list-scalar-reference-changed',message:'Native list names, positions or structure changed; scalar source intent was not restored.'});
     return {breaks, runs, roles, scalars};
@@ -1260,7 +1294,9 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
       const found = readTag(entries, root?.['p:cSld']?.['p:custDataLst'], rels, SLIDE_TAG);
       if (found.missing) return null;
       // A legacy record walked its cells in the order of its own (left/right) keys: import rebuilds them in that order (rebuildContent).
-      return {record: remapMedia(validateSlide(found.value), entries), native: nativeSlide(entries, path, true, {saved: true}), regionOrder: legacyRegionOrder(found.value)};
+      const record = validateSlide(found.value), native = nativeSlide(entries, path, true, {saved: true});
+      if (sameStructure(record.native.structure, native.structure, entries, path)) native.structure = record.native.structure;
+      return {record: remapMedia(record, entries), native, regionOrder: legacyRegionOrder(found.value)};
     } catch (error) {
       report({code: 'invalid-document-provenance', path: `slides.${index}`, message: `${error.message} This slide keeps the values observed in the PPTX.`});
       return null;
