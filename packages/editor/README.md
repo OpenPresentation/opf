@@ -556,6 +556,29 @@ The playground's Content tab mounts the block-level and slide-structure actions 
 
 `listSwitchOptions(presentation, dimension, { catalogs, vocabularies })` lists what a dimension offers: a catalog dimension lists core's `catalogRecords` (the document's embedded records first, then the host catalogs'), each with the reference to write; `charts`, `socials` and `languages` list core's vocabularies, labeled from `vocabularies` (`catalogDisplay` from `@openpresentation/gallery`, supplied by the host). `compatibleChartTypes(presentation, { slideIndex, path })` lists the chart types the chart's inline data can use as it is, by data shape: the first column labels the categories and each further column is a series (how the renderers read it), a type with N series needs exactly N value columns, except that stacked types and the combo chart take that many or more (combo: two or more), and the single-series, distribution and geographic types are offered only where they fit. Switching a combo chart to another type removes its `line`, `secondaryAxis` and secondary axis title. It is data-shape compatibility, not a claim that an engine draws the type. `currentSwitchValue(presentation, dimension, { slideIndex })` reads the value back as `{ value, scope }`.
 
+## Library browser (CE-22)
+
+`@openpresentation/opf-editor/library-panel` shows catalog records by kind with a picture of each: themes, color schemes, font schemes, layouts, narratives, audiences, purposes and tones. People search by name, description or keyword and apply one to the presentation, or to the current slide, with a click. Each choice is one undoable step. `mountLibrary` fills a container, such as a library page; `createLibraryPicker` opens the same browser in a dialog that closes on a choice.
+
+```js
+import { createLibraryPicker } from "@openpresentation/opf-editor/library-panel";
+import { documentSource, gallerySource, urlSource } from "@openpresentation/opf-editor/library";
+
+const picker = createLibraryPicker(document.body, {
+  editor,
+  getSlideIndex: () => canvas.slideIndex,
+  sources: [gallerySource(editor.catalogs), documentSource(), urlSource("https://example.com/catalog.json")]
+});
+layoutButton.onclick = () => picker.open("layouts");
+```
+
+- **Sources** say where records come from: the registered catalogs, the document's own records, or an address that returns a catalog or an OPF document. An address is read on first use, without credentials. A source of your own is `{ id, label, load }`, where `load` returns catalogs. Without `sources`, the browser offers the registered catalogs and the document.
+- **Records from a catalog you did not register** are copied into the document, in a catalog group of their own, with the color and font schemes a theme names. The document's own references keep their meaning. If the document already holds another version of the record, applying stops with `library-record-differs` and changes nothing.
+- **`suggest`** adds a Suggest button. It receives the kind, the search text, the records and the presentation, and returns ids or keys, best first. Suggestions are shown for the person to choose; anything that is not in the library is left out.
+- **`preview`** replaces the drawing of a record with an element or an image address, such as a layout preview of `@openpresentation/gallery/previews` that you serve.
+
+`@openpresentation/opf-editor/library` has the same without a view: `listLibrary`, `searchLibrary`, `prepareLibraryRecord` (the patch only) and `applyLibraryRecord`.
+
 ## Design options (RR-06)
 
 `@openpresentation/opf-editor/design-options` edits the design-level settings that used to need All properties. Each call is one validated patch and one undo step, at the deck or on one slide with `slideIndex`; `null` removes a value so it is inherited again. `prepare...` forms return the patch without touching a session.
