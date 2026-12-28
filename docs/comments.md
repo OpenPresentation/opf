@@ -26,10 +26,11 @@ file, so a slide reads the same with or without them. No engine draws a comment 
 | --- | --- |
 | `block` | The id of the block, nested group or overlay shape the comment is about |
 | `slide` | The id of the slide the comment is about |
+| `id` | Optional, unique among the comments and replies of the deck. It lets an edit name a comment while others add or delete comments: `/comments/@c1/resolved` |
 | `author`, `text` | Who wrote it and what it says. Both are required. The text is plain, and its line breaks are kept |
 | `email` | The author's email address, optional. Everyone who gets the file can read it, and no engine fills it in |
 | `created` | When it was written, an ISO 8601 date and time, optional |
-| `replies` | The answers, oldest first, each with `author`, `text`, and optionally `email` and `created` |
+| `replies` | The answers, oldest first, each with `author`, `text`, and optionally `id`, `email` and `created` |
 | `resolved` | `true` once it is settled. It stays in the file until someone deletes it |
 
 A comment names a `block` or a `slide`, never both (an error). With neither it is about the whole deck. A target that no
@@ -44,7 +45,8 @@ Two functions of `@openpresentation/opf` keep comments in place:
 - `locateComments(deck)` gives each comment with what it is about: the slide's position and the JSON Pointer of its target.
 - `moveComments(before, after)` gives the JSON Patch to apply after an edit. The comments of a deleted block move to its
   slide (which gets an `id` if it had none), and the comments of a deleted slide go with it. The patch is empty when nothing
-  has to change.
+  has to change. A live editor passes `{ newId }` to make that `id` random, because two people editing at the same moment could
+  otherwise give two slides the same one.
 
 `opf merge` merges the comments that two people added.
 
@@ -63,6 +65,7 @@ replies and the resolved mark, on the object they are about:
 
 - PowerPoint has no comment about a whole deck, so that one goes on the first slide.
 - PowerPoint has no object for a group of blocks. Its comment goes on the first object of the group.
+- PowerPoint numbers its comments itself, so an `id` does not come back from a PowerPoint file.
 - PowerPoint wants a date, so a comment without `created` shows 1 January 1980 there.
 - In a pictures-only file (`--as images`) every comment is on its slide.
 

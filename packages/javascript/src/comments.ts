@@ -23,6 +23,11 @@ export interface LocatedComment {
   pointer?: string;
 }
 
+export interface MoveCommentsOptions {
+  /** Makes the id of a slide that has none. Default: the first free `slide-<n>`. */
+  newId?: () => string;
+}
+
 interface Place { slideIndex: number; pointer: string }
 
 const slidesOf = (document: unknown): unknown[] => (isRecord(document) && Array.isArray(document.slides) ? document.slides : []);
@@ -71,14 +76,20 @@ export function locateComments(document: unknown): LocatedComment[] {
  * removed block moves to the slide the block was on, and the comments of a removed slide (its blocks' included) are removed with it.
  * A slide without an `id` gets one, since a comment names its slide by id. Empty when nothing has to change. Apply it to `after`
  * together with the edit, so that one undo takes back both. A comment whose target was unknown before the edit is left alone.
+ *
+ * `newId` names a slide that has no id. Without it the id is the first free `slide-<n>`, which two people editing at the same moment
+ * can both choose: a live editor passes one that makes random ids. An id the deck already has is asked for again, at most 100 times.
  */
-export function moveComments(before: unknown, after: unknown): JsonPatchOperation[] {
+export function moveComments(before: unknown, after: unknown, options: MoveCommentsOptions = {}): JsonPatchOperation[] {
   const lost = locateComments(after).filter((entry) => entry.about === "unknown");
   if (!lost.length) return [];
   const was = places(before);
   const beforeSlides = slidesOf(before), afterSlides = slidesOf(after);
   const { pairs } = matchArrays(beforeSlides, afterSlides, { threshold: DEFAULT_MATCH_THRESHOLD });
-  const now = new Map(pairs.map((pair) => [pair.a, pair.b]));
+  const now = new Map(pairs.map((pair) => [pair.a, pair.b])), taken = new Set(now.values());
+  // A slide that lost much of its content can be too different to match. It is still the slide at its place, unless ids say otherwise.
+  for (const index of beforeSlides.keys())
+    if (!now.has(index) && index < afterSlides.length && !taken.has(index) && (idOf(beforeSlides[index]) === undefined || idOf(afterSlides[index]) === undefined)) now.set(index, index);
   const patch: JsonPatchOperation[] = [], removed: number[] = [];
   const minted = new Map<number, string>();
   const slideId = (index: number): string => {
@@ -86,8 +97,13 @@ export function moveComments(before: unknown, after: unknown): JsonPatchOperatio
     if (own !== undefined) return own;
     const taken = places(after), used = new Set([...taken.slides.keys(), ...taken.blocks.keys(), ...minted.values()]);
     let number = 1;
-    while (used.has(`slide-${number}`)) number += 1;
-    const id = `slide-${number}`;
+    const next = options.newId ?? (() => `slide-${number}`);
+    let id = next();
+    while (used.has(id) || !id) {
+      if (options.newId && number === 100) throw new Error("newId gave no unused id in 100 tries.");
+      number += 1;
+      id = next();
+    }
     minted.set(index, id);
     patch.push({ op: "add", path: `/slides/${index}/id`, value: id });
     return id;
@@ -104,6 +120,22 @@ export function moveComments(before: unknown, after: unknown): JsonPatchOperatio
   if (removed.length && removed.length === commentsOf(after).length) return [...patch, { op: "remove", path: "/comments" }];
   for (const index of removed.reverse()) patch.push({ op: "remove", path: `/comments/${index}` });
   return patch;
+}
+
+/** Ids of comments and replies that an earlier comment or reply already has (an error), as pointers. */
+export function repeatedCommentIds(document: unknown): { pointer: string; id: string }[] {
+  const seen = new Set<string>(), repeated: { pointer: string; id: string }[] = [];
+  const claim = (node: unknown, pointer: string): void => {
+    const id = idOf(node);
+    if (id === undefined) return;
+    if (seen.has(id)) repeated.push({ pointer: `${pointer}/id`, id });
+    seen.add(id);
+  };
+  for (const [index, comment] of commentsOf(document).entries()) {
+    claim(comment, `/comments/${index}`);
+    if (isRecord(comment) && Array.isArray(comment.replies)) for (const [at, reply] of comment.replies.entries()) claim(reply, `/comments/${index}/replies/${at}`);
+  }
+  return repeated;
 }
 
 /** Comments that name both a block and a slide (an error), as pointers. */

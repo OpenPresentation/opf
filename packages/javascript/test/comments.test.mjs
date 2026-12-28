@@ -110,3 +110,26 @@ test('two people commenting on the same deck merge without a conflict', () => {
 	assert.deepEqual(result.merged.comments.map(({ text }) => text), ['First', 'Ours', 'Theirs, about something else entirely']);
 	assert.equal(result.merged.comments[0].replies.length, 1);
 });
+
+test('an id is unique among comments and replies, and an edit names a comment by it when positions shift', () => {
+	const document = deck([by('First', {}, { id: 'c1' }), by('Second', { block: 'pass' }, { id: 'c2', replies: [{ id: 'r1', author: 'Sam', text: 'Yes' }] })]);
+	assert.equal(validate(document).valid, true);
+	const shifted = applyPatch(document, [{ op: 'remove', path: '/comments/@c1' }]);
+	const settled = applyPatch(shifted, [{ op: 'add', path: '/comments/@c2/resolved', value: true }, { op: 'replace', path: '/comments/@c2/replies/@r1/text', value: 'No' }]);
+	assert.deepEqual([settled.comments[0].resolved, settled.comments[0].replies[0].text], [true, 'No']);
+	document.comments[1].replies.push({ id: 'c1', author: 'Sam', text: 'Same id' });
+	assert.deepEqual(validate(document).findings.filter((entry) => entry.severity === 'error').map((entry) => entry.path), ['/comments/1/replies/1/id']);
+	// Slides and blocks have ids of their own.
+	assert.equal(validate(deck([by('Slide name', {}, { id: 'results' })])).valid, true);
+});
+
+test('a live editor names the slide that has no id itself', () => {
+	const before = deck([by('On the block', { block: 'pass' })]);
+	delete before.slides[0].id;
+	const after = structuredClone(before);
+	after.slides[0].blocks = after.slides[0].blocks.filter((block) => block.id !== 'pass');
+	const names = ['', 'inner', 'k3x9'];
+	const moved = applyPatch(after, moveComments(before, after, { newId: () => names.shift() }));
+	assert.deepEqual([moved.slides[0].id, moved.comments[0].slide], ['k3x9', 'k3x9']);
+	assert.throws(() => moveComments(before, after, { newId: () => 'inner' }), /100 tries/);
+});

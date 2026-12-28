@@ -5812,6 +5812,12 @@
       "additionalProperties": false,
       "required": ["author", "text"],
       "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'.",
+          "examples": ["c1"]
+        },
         "block": {
           "type": "string",
           "minLength": 1,
@@ -5864,6 +5870,12 @@
       "additionalProperties": false,
       "required": ["author", "text"],
       "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'.",
+          "examples": ["r1"]
+        },
         "author": {
           "type": "string",
           "minLength": 1,

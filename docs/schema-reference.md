@@ -1768,6 +1768,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'. |
 | `block` | no | `string` | The id of the block, nested group or overlay shape the comment is about. |
 | `slide` | no | `string` | The id of the slide the comment is about. |
 | `author` | yes | `string` | Name of the person who wrote the comment, as it is shown. |
@@ -1786,6 +1787,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'. |
 | `author` | yes | `string` | Name of the person who wrote the reply, as it is shown. |
 | `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
 | `created` | no | `string` | When the reply was written: an ISO 8601 date-time. Never read from a clock by an engine. |

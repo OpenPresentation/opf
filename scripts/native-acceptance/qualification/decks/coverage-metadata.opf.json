@@ -178,6 +178,7 @@
   ],
   "comments": [
     {
+      "id": "c1",
       "slide": "takeaway",
       "author": "Ben Okafor",
       "email": "ben@harborlabs.example",
@@ -185,6 +186,7 @@
       "text": "Is 12 percent the final number?",
       "replies": [
         {
+          "id": "r1",
           "author": "Ana Ribeiro",
           "email": "ana@harborlabs.example",
           "created": "2026-10-05T10:30:00Z",
