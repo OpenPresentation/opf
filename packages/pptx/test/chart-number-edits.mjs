@@ -41,7 +41,11 @@ const loans = {datasets: {loans: shelves.data}};
 const linked = (await read({...shelves, data: {dataset: 'loans'}}, number(37, 20), loans)).chart;
 assert.deepEqual([linked.data.rows[2][1], linked.highlight], [20, shelves.highlight]);
 
-// Another category, or a number that is gone, is more than a changed number.
-assert.equal((await read(shelves, number('Cookbooks', 'Recipes'))).chart.highlight, undefined);
-assert.equal((await read(shelves, xml => xml.replace(/<c:pt idx="0"[^>]*><c:v>14<\/c:v><\/c:pt>/, ''))).chart.highlight, undefined);
+// After another edit the chart imports as the part shows it, and keeps its highlight while the marks it names are where they were.
+const verse = (await read(shelves, number('Poetry', 'Verse'))).chart;
+assert.deepEqual([verse.data.rows[1], verse.highlight], [['Verse', 22], shelves.highlight]);
+assert.equal((await read(shelves, number('Cookbooks', 'Recipes'))).chart.highlight, undefined, 'the highlighted category is another one');
+const swapped = xml => number('Swap', 'Poetry')(number('Poetry', 'Cookbooks')(number('Cookbooks', 'Swap')(xml)));
+assert.equal((await read(shelves, swapped)).chart.highlight, undefined, 'the highlighted category moved');
+assert.equal((await read(shelves, xml => xml.replace(/<c:pt idx="2"[^>]*><c:v>37<\/c:v><\/c:pt>/, ''))).chart.highlight, undefined, 'the highlighted point is gone');
 console.log('chart-number-edits: a changed number keeps the highlight, names, columns and mapping.');

@@ -606,6 +606,23 @@ function withEditedNumbers(chart, record, datasets) {
 }
 
 /**
+ * The imported chart with its authored highlight after any other edit, while the marks it names are where they were: the same columns, and
+ * each named category on the same row, with its numbers. PowerPoint paints a point by its position. Undefined otherwise.
+ */
+function withHighlight(chart, record, datasets) {
+  if (!object(record.highlight) || XY_TYPES.has(chart.type)) return undefined;
+  const resolved = (data, mapping) => resolveChartData({type: chart.type, data, ...(mapping !== undefined ? {mapping} : {})}, {datasets});
+  const before = resolved(record.data, record.mapping), after = resolved(chart.data, chart.mapping);
+  if (!before?.ok || !after?.ok || !sameList(before.columns, after.columns)) return undefined;
+  const places = (table, name) => table.rows.flatMap((row, position) => String(row[0] ?? '') === name ? [position] : []);
+  const names = Object.values(record.highlight).filter(Array.isArray).flat();
+  if (!names.length || !names.every(name => before.columns.slice(1).includes(name) || (places(before, name).length > 0 && sameList(places(before, name), places(after, name))
+    && places(after, name).every(position => after.rows[position].every((value, column) => value !== null || before.rows[position][column] === null))))) return undefined;
+  const candidate = {...chart, highlight: clone(record.highlight)};
+  return validWith({chart: candidate}) ? candidate : undefined;
+}
+
+/**
  * The authored chart data while the native caches are unchanged: the imported chart (type and options) with the recorded
  * `data` and `mapping`. Otherwise the imported chart, and a diagnostic.
  */
@@ -618,8 +635,9 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
       report({code: 'chart-data-provenance-changed', message: `Numbers of the chart changed after export (for example in Edit Data). The chart imports the numbers it now shows${kept.length ? `; its ${kept.join(', ').replace(/, ([^,]*)$/, ' and $1')} recorded at export ${kept.length > 1 || kept[0] === 'columns' ? 'are' : 'is'} kept, because its series and categories are the same` : ''}.${isDatasetRef(record.data) ? ` The dataset '${record.data.dataset}' is not changed, so the values import inline.` : ''}`});
       return edited;
     }
-    report({code: 'chart-data-provenance-changed', message: 'The chart\'s cached data or number formats changed after export (for example in Edit Data), so the authored data form, dataset reference, column mapping, column formats and data source recorded at export were not restored; the chart imports the values and formats it now shows.' + (record.highlight ? ' The chart highlight (series and categories named at export) was not restored either: its names refer to the data as exported.' : '')});
-    return chart;
+    const marked = withHighlight(chart, record, datasets);
+    report({code: 'chart-data-provenance-changed', message: 'The chart\'s cached data or number formats changed after export (for example in Edit Data), so the authored data form, dataset reference, column mapping, column formats and data source recorded at export were not restored; the chart imports the values and formats it now shows.' + (record.highlight && !marked ? ' The chart highlight (series and categories named at export) was not restored either: its names refer to the data as exported.' : '')});
+    return marked ?? chart;
   }
   if (isDatasetRef(record.data) && !own(datasets, record.data.dataset)) {
     report({code: 'chart-dataset-unavailable', message: `The chart referenced dataset '${record.data.dataset}', which this package's datasets record does not hold (a slide pasted from another deck, or a missing record); the chart imports its values inline.`});
