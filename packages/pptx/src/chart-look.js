@@ -69,15 +69,16 @@ export function readChartLook(xml) {
         const [pointForm, pointSolid] = paint(point['c:spPr']);
         points.push({key: `${index}:${point?.['c:idx']?.val}`, form: pointForm, solid: pointSolid});
       }
-      const shown = block => {
+      const shown = (block, inherited) => {
         if (!object(block) || on(block['c:delete'])) return null;
         // A save switches on percent and bubble size where the chart has neither, which shows nothing.
         const content = ['c:showVal', 'c:showCatName', 'c:showSerName', ...(/^c:(?:pie|doughnut|ofPie)/.test(name) ? ['c:showPercent'] : []), ...(name === 'c:bubbleChart' ? ['c:showBubbleSize'] : [])].filter(key => on(block[key]));
-        return content.length ? [content, block['c:dLblPos']?.val ?? defaultLabelPosition(name, group), text(block['c:separator'])] : null;
+        return content.length ? [content, block['c:dLblPos']?.val ?? defaultLabelPosition(name, group), text(block['c:separator']) ?? inherited] : null;
       };
       const block = node?.['c:dLbls'] ?? group?.['c:dLbls'], whole = shown(block);
+      // A save drops the separator of a point's label where the series states the same one.
       // A point whose own label is the series' label again says nothing more.
-      const single = array(block?.['c:dLbl']).map(point => [String(point?.['c:idx']?.val), shown(point)]).filter(([, label]) => canonical(label) !== canonical(whole));
+      const single = array(block?.['c:dLbl']).map(point => [String(point?.['c:idx']?.val), shown(point, text(block['c:separator']))]).filter(([, label]) => canonical(label) !== canonical(whole));
       labels.push([whole, single]);
     });
     const legend = chart['c:legend'];

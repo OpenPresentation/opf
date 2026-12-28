@@ -16,7 +16,7 @@ import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-theme
 import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
-import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
+import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
@@ -2000,7 +2000,7 @@ function importShape(shape, dimensions, paragraphs = readParagraphs(shape["p:txB
       placeholder,
       name,
       // OPF 0.38: a title placeholder's paragraph alignments (a:pPr algn), read from its own XML, for design.title.align on import.
-      ...(placeholder === 'title' || placeholder === 'ctrTitle' ? {alignments: readParagraphs(shape["p:txBody"]).filter(paragraph => paragraph.text).map(paragraph => paragraph.align)} : {}),
+      ...(placeholder === 'title' || placeholder === 'ctrTitle' ? {alignments: readParagraphs(shape["p:txBody"]).filter(paragraph => paragraph.text).map(({align, rtl}) => ({align, rtl}))} : {}),
       maxFontSize: Math.max(0, ...paragraphs.map((paragraph) => paragraph.maxFontSize))
     };
   }
@@ -2040,7 +2040,7 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
   };
   if (table) {
     const stored = importedTable && record('table');
-    const restoredTable = stored ? restore('table', importedTable, () => restoreTableData(importedTable, stored, {evidence: tableCellEvidence(table, relationships), olderEvidence: [tableCellEvidence(table, relationships, {form: 'shared'}), tableCellEvidence(table, relationships, {form: 'raw'}), tableCellEvidence(table, relationships, {form: 'saved'})], environment: [tableEnvironmentEvidence(entries), tableEnvironmentEvidence(exportedThemeView(entries))], datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('table', diagnostic)})) : importedTable;
+    const restoredTable = stored ? restore('table', importedTable, () => restoreTableData(importedTable, stored, {evidence: tableCellEvidence(table, relationships), olderEvidence: [tableCellEvidence(table, relationships, {form: 'shared'}), tableCellEvidence(table, relationships, {form: 'links'}), tableCellEvidence(table, relationships, {form: 'raw'}), tableCellEvidence(table, relationships, {form: 'saved'})], environment: tableEnvironments(entries, exportedThemeView(entries), parseRelationships), datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('table', diagnostic)})) : importedTable;
     // FA-27: the frame's descr (or PowerPoint's decorative marker) is the table's text alternative.
     // RR-105 (#1290): the description OPF generates when no alt was authored is not an alt (src/default-alt.js).
     const alt = restoredTable && typeof restoredTable === 'object' ? authoredTableAlt(readFrameAlt(frame["p:nvGraphicFramePr"]?.["p:cNvPr"]), tableAlt(restoredTable, {datasets: data.datasets})) : undefined;
@@ -2224,9 +2224,10 @@ const PARAGRAPH_ALIGNMENTS = {l: 'start', ctr: 'center', r: 'end'};
  */
 function titleStyleOf(item, rtl) {
   if (!item || !['title', 'ctrTitle'].includes(item.placeholder)) return undefined;
-  const aligns = new Set(item.alignments ?? item.paragraphs.map(paragraph => paragraph.align));
-  let align = aligns.size === 1 ? [...aligns][0] : undefined;
-  if (rtl && align !== 'center') align = align === 'start' ? 'end' : align === 'end' ? 'start' : align;
+  // `l` is the start of a left-to-right paragraph and the end of a right-to-left one: its own direction, else the deck's.
+  const logical = paragraph => (paragraph.rtl ?? rtl) ? {start: 'end', end: 'start'}[paragraph.align] ?? paragraph.align : paragraph.align;
+  const aligns = new Set((item.alignments ?? item.paragraphs).map(logical));
+  const align = aligns.size === 1 ? [...aligns][0] : undefined;
   const style = align && align !== 'start' ? {align} : {};
   return Object.keys(style).length ? style : undefined;
 }
@@ -2258,6 +2259,7 @@ function readParagraphs(txBody) {
         text: unbindNoBreak(texts.join("")),
         bullet: asArray(paragraph?.["a:pPr"]).some(props => props?.["a:buChar"] !== undefined || props?.["a:buBlip"] !== undefined || props?.["a:buAutoNum"] !== undefined),
         level: paragraphLevel(asArray(paragraph?.["a:pPr"])[0]?.lvl),
+        ...(asArray(paragraph?.["a:pPr"])[0]?.rtl !== undefined ? {rtl: ["1", "true"].includes(String(asArray(paragraph["a:pPr"])[0].rtl))} : {}),
         ...(PARAGRAPH_ALIGNMENTS[asArray(paragraph?.["a:pPr"])[0]?.algn] ? {align: PARAGRAPH_ALIGNMENTS[asArray(paragraph?.["a:pPr"])[0].algn]} : {}),
         maxFontSize: sizes.length > 0 ? Math.max(...sizes) : 0,
         ...(zones.length ? {math: {zones: zones.length, text: linear}} : {}),
