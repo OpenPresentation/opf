@@ -1,0 +1,937 @@
+{
+  "schemaVersion": 1,
+  "target": "impress",
+  "records": [
+    {
+      "id": "kn-lo-range-labels",
+      "title": "Shaded ranges on a chart, with their labels",
+      "feature": "charts",
+      "sees": "The range labels stand far outside the chart with a line drawn to each; the chart shrinks to about two thirds of its size, its columns touch each other, and the ranges are partly hidden behind them",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "bands-and-bullet",
+          "slide": 1
+        },
+        {
+          "deck": "bands-and-bullet",
+          "slide": 2
+        },
+        {
+          "deck": "bands-and-bullet",
+          "slide": 3
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 21
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 32
+        },
+        {
+          "deck": "combinations",
+          "slide": 3
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "LibreOffice reads the labels' manualLayout with xMode and yMode \"edge\" as an offset from the automatic place, and it uses the first bar group's gapWidth (0, the ranges) for every bar group. Found by changing one part of the chart XML at a time. Another way to write the ranges has to be checked in PowerPoint first."
+    },
+    {
+      "id": "kn-lo-bullet-chart",
+      "title": "Bullet chart (value bars over ranges, with target marks)",
+      "feature": "charts",
+      "sees": "Wrong: the bars fill the whole height and cover the ranges, the category names are gone, the target marks are lost or drawn as one line below the chart",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "bands-and-bullet",
+          "slide": 4
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 22
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "Besides kn-lo-range-labels: the scatter group that carries the target marks (error bars) breaks a horizontal bar chart in LibreOffice; without it the bars are right."
+    },
+    {
+      "id": "kn-lo-chartex-unsupported",
+      "title": "Waterfall, funnel, treemap, sunburst, box and whisker and Pareto charts, and a histogram with authored bins",
+      "feature": "charts",
+      "sees": "An empty chart with the message \"One or more chart types are unsupported in this version of LibreOffice\"",
+      "workaround": "Export with charts: \"picture\" for LibreOffice readers",
+      "workaroundTried": true,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "layout-harvest",
+          "slide": 18
+        },
+        {
+          "deck": "layout-harvest",
+          "slide": 19
+        },
+        {
+          "deck": "layout-harvest",
+          "variant": "native",
+          "slide": 18
+        },
+        {
+          "deck": "layout-harvest",
+          "variant": "native",
+          "slide": 19
+        },
+        {
+          "deck": "chart-type-sampler",
+          "slide": 1
+        },
+        {
+          "deck": "chart-type-sampler",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 17
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 30
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "docs/libreoffice.md, \"Charts\". The LibreOffice case example-chart-type-sampler-picture proves the workaround."
+    },
+    {
+      "id": "kn-lo-histogram-bins",
+      "title": "Histogram whose bins the application chooses",
+      "feature": "charts",
+      "sees": "The bins have other limits (the width of the bins is not the preview's) and the bars touch each other",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "layout-harvest",
+          "slide": 17
+        },
+        {
+          "deck": "layout-harvest",
+          "variant": "native",
+          "slide": 17
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-area-gap",
+      "title": "Area chart with a missing value",
+      "feature": "charts",
+      "sees": "The area falls to zero at the missing value and rises again; the preview leaves a gap",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 13
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-area-order",
+      "title": "Area chart with two series that overlap",
+      "feature": "charts",
+      "sees": "The first series is drawn in front and hides the second, smaller one; PowerPoint and the preview draw the second in front",
+      "workaround": "Use a stacked area or a line chart",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "compliance-readiness-review",
+          "slide": 7
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-point-marker",
+      "title": "Highlighted point of a line chart, and value labels with a decimal comma",
+      "feature": "charts",
+      "sees": "The highlighted point keeps the line's color, and the labels show a decimal point where the deck's language has a comma",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "localized-chart-references",
+          "slide": 1
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 2
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 3
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 4
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 5
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 6
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 7
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-heaviest-lightest-faces",
+      "title": "Text in a face heavier than bold or lighter than regular (Arial Black, Segoe UI Light)",
+      "feature": "fonts",
+      "sees": "The heavy face is drawn as bold and the light face as regular; the text is a little narrower or wider",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "preview",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "localized-chart-references",
+          "slide": 1
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 2
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 3
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 4
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 5
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 6
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 7
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 33
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "Seen with the stand-in faces of the opf font profile, where one alias names a whole family; not tried with the real fonts installed."
+    },
+    {
+      "id": "kn-lo-chart-geometry",
+      "title": "Bar, line, radar, bubble and doughnut charts",
+      "feature": "charts",
+      "sees": "The same chart a few pixels off: the plot is moved or slightly narrower, the legend sits a little further away, long axis and legend names wrap at another word, and bubbles are larger",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 5
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 8
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 9
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 19
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 28
+        },
+        {
+          "deck": "m-charts",
+          "slide": 5
+        },
+        {
+          "deck": "m-charts",
+          "slide": 11
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 5
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 6
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "On combinations slide 2 (a dark card, a target line) the legend loses its second name; the difference there is below the threshold, so the slide counts as the same."
+    },
+    {
+      "id": "kn-lo-axis-names-skipped",
+      "title": "Chart in a narrow cell with many long names on the axis",
+      "feature": "charts",
+      "sees": "Every second name on the axis is left out, and the legend is spread over a larger height",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "layouts-lots",
+          "slide": 31
+        },
+        {
+          "deck": "layouts-lots",
+          "slide": 36
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-picture-contain",
+      "title": "Picture shown whole inside a shape or panel (fit \"contain\")",
+      "feature": "pictures",
+      "sees": "The picture is stretched to fill the shape, so it is distorted",
+      "workaround": "Use fit \"cover\", or give the shape the proportions of the picture",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "surfaces",
+          "slide": 6
+        },
+        {
+          "deck": "shapes",
+          "slide": 8
+        },
+        {
+          "deck": "coverage-images",
+          "slide": 9
+        },
+        {
+          "deck": "coverage-images",
+          "slide": 17
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "The export writes the margins as a negative a:srcRect on the picture; LibreOffice ignores it on a picture with a shape. Writing them as a:fillRect insets instead changes nothing (both tried)."
+    },
+    {
+      "id": "kn-lo-tiled-picture",
+      "title": "Tiled background picture",
+      "feature": "pictures",
+      "sees": "One picture stretched over the slide instead of small tiles",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-backgrounds",
+          "slide": 11
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-compound-line",
+      "title": "Double, thick-thin and triple outlines, sketch outlines and gradient outlines",
+      "feature": "shapes",
+      "sees": "A plain outline of the same width in one color",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "shapes",
+          "slide": 4
+        },
+        {
+          "deck": "shapes",
+          "slide": 8
+        },
+        {
+          "deck": "coverage-shape-styles",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-shape-styles",
+          "slide": 3
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-effects",
+      "title": "Reflection and inner shadow",
+      "feature": "shapes",
+      "sees": "The reflection and the inner shadow are missing; glow, soft edges and outer shadow are drawn a little differently",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "shape-effects",
+          "slide": 2
+        },
+        {
+          "deck": "shape-effects",
+          "slide": 3
+        },
+        {
+          "deck": "shape-effects",
+          "slide": 4
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-gradient-pattern",
+      "title": "Radial gradient and pattern fills",
+      "feature": "shapes",
+      "sees": "The radial gradient ends in another color, and patterns are drawn much finer",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-shape-styles",
+          "slide": 1
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-diagram-label-offset",
+      "title": "Text inside the nodes of a diagram",
+      "feature": "diagrams",
+      "sees": "The names stand 2 to 4 px lower in their nodes than in the preview",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "diagrams",
+          "slide": 3
+        },
+        {
+          "deck": "dot-diagrams",
+          "slide": 4
+        },
+        {
+          "deck": "plantuml-diagrams",
+          "slide": 6
+        },
+        {
+          "deck": "diagrams-markdown",
+          "slide": 3
+        },
+        {
+          "deck": "diagram-connectors",
+          "slide": 1
+        },
+        {
+          "deck": "diagram-connectors",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-diagrams",
+          "slide": 1
+        },
+        {
+          "deck": "coverage-diagrams",
+          "slide": 19
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-text-offset",
+      "title": "Text of timelines, titles in small capitals, bullets and the watermark",
+      "feature": "text",
+      "sees": "The same drawing with the text or the bullet a few pixels off; small capitals are slightly narrower",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "layout-sampler",
+          "slide": 15
+        },
+        {
+          "deck": "layout-sampler",
+          "variant": "native",
+          "slide": 15
+        },
+        {
+          "deck": "full-feature-tour",
+          "slide": 8
+        },
+        {
+          "deck": "compliance-readiness-review",
+          "slide": 5
+        },
+        {
+          "deck": "localized-timeline",
+          "slide": 1
+        },
+        {
+          "deck": "title-keys",
+          "slide": 4
+        },
+        {
+          "deck": "title-keys",
+          "slide": 5
+        },
+        {
+          "deck": "coverage-design",
+          "slide": 48
+        },
+        {
+          "deck": "coverage-catalogs",
+          "slide": 1
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-arabic-face",
+      "title": "Arabic, Persian, Pashto, Urdu and Hebrew text without a font of its own",
+      "feature": "languages",
+      "sees": "Another face: Arabic is about a quarter wider than in the preview, so a line can run past its box or the edge of the slide or into the text beside it; Hebrew differs little",
+      "workaround": "Name a font for the script in the font scheme and install it",
+      "workaroundTried": false,
+      "whose": "preview",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-languages",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-languages",
+          "slide": 3
+        },
+        {
+          "deck": "coverage-languages",
+          "slide": 4
+        },
+        {
+          "deck": "coverage-languages",
+          "slide": 8
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 1
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 2
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 3
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 4
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 5
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 6
+        },
+        {
+          "deck": "m-text-flush-rtl",
+          "slide": 7
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 1
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 2
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 3
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 4
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 5
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 6
+        },
+        {
+          "deck": "combinations",
+          "slide": 1
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "The preview draws these scripts with Noto Naskh Arabic. The exported theme names Arial for them, whose stand-in in the opf font profile (Arimo) has no Arabic letters, so LibreOffice takes DejaVu Sans. Writing Arial as the theme's complex-script face changes nothing. Not tried with the real Arial installed."
+    },
+    {
+      "id": "kn-lo-rtl-table",
+      "title": "Table in a right-to-left language",
+      "feature": "tables",
+      "sees": "The columns run from left to right: the first column stands at the left",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "lang-rtl",
+          "slide": 1
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 2
+        },
+        {
+          "deck": "combinations",
+          "slide": 1
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "LibreOffice ignores rtl=\"1\" of a:tblPr."
+    },
+    {
+      "id": "kn-lo-cjk-spacing",
+      "title": "Chinese, Japanese and Korean text beside digits or Latin letters",
+      "feature": "languages",
+      "sees": "A narrow space is added between the scripts, so a line can break at another word; names on a timeline that the preview draws bold can be regular",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-languages",
+          "slide": 5
+        },
+        {
+          "deck": "coverage-languages",
+          "slide": 6
+        },
+        {
+          "deck": "coverage-languages",
+          "slide": 9
+        },
+        {
+          "deck": "lang-cjk",
+          "variant": "native",
+          "slide": 4
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-devanagari-size",
+      "title": "Hindi text",
+      "feature": "languages",
+      "sees": "The text is slightly smaller or lighter",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-languages",
+          "slide": 7
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-lo-video-placeholder",
+      "title": "Video named by a path that is not in the deck",
+      "feature": "pictures",
+      "sees": "The frame without the play mark and the file name",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-playback",
+          "slide": 9
+        }
+      ],
+      "firstSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "lastSeen": {
+        "application": "26.8.2.2",
+        "opf": "0.38.4"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open"
+    }
+  ]
+}

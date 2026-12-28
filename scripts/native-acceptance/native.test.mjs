@@ -259,6 +259,12 @@ test('a visible slide without a comparison blocks a summary, while a hidden slid
   result.verbs.probe = { status: 'not-run' };
   writeFileSync(file, JSON.stringify(result));
   writeFileSync(manifest, JSON.stringify(run));
+  const unjudged = await runNative(['impress', ...args], deps);
+  assert.equal(unjudged.exit, 2, 'a run without a judged file proves nothing');
+  assert.match(unjudged.report.error, /no file of this run is judged by its look/u);
+  Object.assign(result, { fonts: 'opf', file: { ...result.file, path: 'q-alpha.pptx' } });
+  writeFileSync(file, JSON.stringify(result));
+  writeFileSync(manifest, JSON.stringify(run));
   const completed = await runNative(['impress', ...args], deps);
   assert.equal(completed.exit, 0, JSON.stringify(completed.report));
 });

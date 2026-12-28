@@ -217,10 +217,16 @@ test('qualification: a feature may record no expectation for an application', ()
   ]);
   assert.deepEqual(expectationsFor(fixture, 'powerpoint'), [{ file: 'footers~static', deck: 'footers', variant: 'static', slide: null, feature: 'other-app', outcome: 'native', kind: 'footer' }]);
   assert.deepEqual(expectationsFor(fixture, 'impress'), []);
-  assert.ok(manifest.features.some((feature) => !feature.targets), 'the manifest has features without targets');
   const keynote = expectationsFor(manifest, 'keynote');
   assert.ok(keynote.some((entry) => entry.file === 'smartart~default' && entry.slide === 1 && entry.outcome === 'picture'));
   assert.ok(keynote.every((entry, index) => index === 0 || keynote[index - 1].file <= entry.file));
+});
+
+test('qualification: every feature records what PowerPoint, Keynote and LibreOffice are expected to make of it', () => {
+  const missing = manifest.features.flatMap((feature) => ['powerpoint', 'keynote', 'impress'].filter((target) => !feature.targets?.[target]).map((target) => `${feature.id} ${target}`));
+  // Not run in these applications yet; the next reviewed run fills them in.
+  const pending = ['COMBINATIONS powerpoint', 'COMBINATIONS keynote'];
+  assert.deepEqual(missing, pending, 'a new feature needs an entry per application, "n/a" with a note where the application has nothing to show');
 });
 
 test('qualification: the smoke tier shows every object kind, a hidden slide, a right-to-left slide, the chart families and the serious known differences', () => {
