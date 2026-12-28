@@ -118,8 +118,8 @@ export function schemaFixes(finding: Finding, document: unknown): FindingFix[] {
       const allowed = Array.isArray(params.allowedValues) ? (params.allowedValues as unknown[]) : [];
       if (!allowed.length || readAt(document, segments) === undefined) return [];
       const current = readAt(document, segments);
-      // OPF 0.38: design.title.position has two values, top and start, which are arrangements, not spellings of each other: the message
-      // lists both and no value is offered for an unknown one (end, beside, middle).
+      // OPF 0.38: design.title.position's values, top, start and bottom, are arrangements, not spellings of each other: the message
+      // lists them and no value is offered for an unknown one (end, beside, middle).
       if (segments.at(-1) === "position" && segments.at(-2) === "title") return [];
       // The near misses first (an alias such as middle to center, an edit distance of two), then the values in the order the schema lists them.
       const values = [...new Set([...nearest(current, allowed, MAX_CHANGES).close, ...allowed])].slice(0, MAX_CHANGES);
@@ -424,7 +424,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     const free = !(isRecord(title) && title.position !== undefined);
     const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(positionAt) }, isRecord(title) ? { op: "add", path: pointerOf([...designAt, "title", "position"]), value } : { op: "add", path: pointerOf([...designAt, "title"]), value: { position: value } }];
     return {
-      help: `design.titleSlide.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, title slides included. For text alignment use align.`,
+      help: `design.titleSlide.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start), under it (bottom) or above it (top) on every slide, title slides included. For text alignment use align.`,
       message: "design.titleSlide.title takes no position; write it at design.title.position",
       exclusive: true,
       dropSuggestions: true,

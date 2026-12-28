@@ -1245,7 +1245,7 @@ Default severity: **info**. Cost: composition. An icon chip is drawn otherwise t
 
 Default severity: **warning**. Cost: composition. A composition.headingGap moves nothing.
 
-**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
+**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), with a hidden title (`design.title.hidden: true`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
 
 ### `opf/arrangement-adapted`
 

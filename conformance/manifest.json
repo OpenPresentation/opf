@@ -389,6 +389,14 @@
       "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
     },
     {
+      "id": "core.valid.key-design-title-placement",
+      "file": "core/valid/key-design-title-placement.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: a slide title under the body (`position: \"bottom\"`), in a narrower column beside it (`width`), and not drawn (`hidden`).",
+      "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/TitlePosition"
+    },
+    {
       "id": "core.valid.key-table-anchor",
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
@@ -1315,6 +1323,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/fontSize" },
       "description": "`design.title.fontSize` in points is greater than 0 and at most 4000.",
       "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
+    },
+    {
+      "id": "core.invalid.key-design-title-width-over-maximum",
+      "file": "core/invalid/key-design-title-width-over-maximum.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/width" },
+      "description": "`design.title.width` is a share of the content width from 0.15 to 0.6.",
+      "basis": "opf.schema.json#/$defs/TitleStyle/properties/width"
     },
     {
       "id": "core.invalid.key-design-title-slide-title-keyword",

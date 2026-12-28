@@ -891,7 +891,7 @@
         },
         "title": {
           "$ref": "#/$defs/TitleStyle",
-          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. One exception to the order: a layout record's rule ranks last, after the theme's, so a rule the slide, the deck or the theme writes replaces it ('none' removes it). On a title slide (a slide whose layout record's type is title or section) each level's design.titleSlide.title field comes before its design.title field. Two fields differ, fontSize and color: there the deck's and the theme's design.title are skipped, so the order is the slide's design.titleSlide.title, the slide's design.title, the layout record's, the deck's design.titleSlide.title, the theme's design.titleSlide.title, then the engine's title slide size or the text color of the title slide's ground. The other fields (fontWeight, letterSpacing, caps, align, rule) reach a title slide from design.title on every level unless design.titleSlide.title sets them on the same level or a nearer one. A slide whose layout record's type is titleOnly (or a slide without a layout and without body content) takes design.title, except the deck's and the theme's fontSize: its title keeps the engine's grown size unless the slide or its layout record sets one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position, width, whether it is hidden, and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. One exception to the order: a layout record's rule ranks last, after the theme's, so a rule the slide, the deck or the theme writes replaces it ('none' removes it). On a title slide (a slide whose layout record's type is title or section) each level's design.titleSlide.title field comes before its design.title field. Three fields differ, fontSize, color and hidden: there the deck's and the theme's design.title are skipped, so the order is the slide's design.titleSlide.title, the slide's design.title, the layout record's, the deck's design.titleSlide.title, the theme's design.titleSlide.title, then the engine's title slide size or the text color of the title slide's ground. The other fields (fontWeight, letterSpacing, caps, align, rule) reach a title slide from design.title on every level unless design.titleSlide.title sets them on the same level or a nearer one. A slide whose layout record's type is titleOnly (or a slide without a layout and without body content) takes design.title, except the deck's and the theme's fontSize and hidden: its title is shown and keeps the engine's grown size unless the slide or its layout record sets one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
           "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
         "titleSlide": {
@@ -901,7 +901,7 @@
         },
         "subtitle": {
           "$ref": "#/$defs/SubtitleStyle",
-          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. A layout record's rule ranks last, as the title's does. On a title slide design.titleSlide.subtitle comes first, in the order design.title gives for the title: for fontSize and color the deck's and the theme's design.subtitle are skipped, and the slide's own applies.",
+          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position, width and hidden (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. A layout record's rule ranks last, as the title's does. On a title slide design.titleSlide.subtitle comes first, in the order design.title gives for the title: for fontSize and color the deck's and the theme's design.subtitle are skipped, and the slide's own applies.",
           "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
         "align": {
@@ -5448,7 +5448,7 @@
     "TitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position.",
+      "description": "The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position, width and hidden.",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -5481,7 +5481,20 @@
         },
         "position": {
           "$ref": "#/$defs/TitlePosition",
-          "description": "Arranges the heading group (tag, title and subtitle) beside the body ('start') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
+          "description": "Arranges the heading group (tag, title and subtitle) beside the body ('start'), under it ('bottom', OPF 0.40) or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor. 'start' sets it beside the body, in a column of two fifths of the content width (or the share width sets; the body takes the rest, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions. A slide without body content, a slide whose blocks name cells of its grid and a portrait canvas keep the title on top. 'bottom' sets the group at the foot of the slide, over the footer and any footnotes, and the body takes the height above it, on a canvas of any shape; the title is still read first. A slide without body content, and a layout that sets its title in one row with a body region, keep the title where they set it. PPTX export: a layout record that sets 'start' gets a slide layout with its title placeholder beside the body."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.15,
+          "maximum": 0.6,
+          "description": "OPF 0.40: the share of the content width a title beside the body takes, from 0.15 to 0.6 (engine default 0.4, two fifths). The body takes the rest, a gap apart. It applies only where position is 'start' and changes nothing where the title stands above or under the body.",
+          "examples": [
+            0.28
+          ]
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "OPF 0.40: true draws no heading group (tag, title and subtitle), so the content takes the whole slide. The title still names the slide in the outline, in navigation, in links and for assistive technology, and PPTX export keeps it as the slide's title, off the slide. Set false to show a title a farther level hides. The deck's and the theme's value do not reach a title slide or a slide whose title stands alone: only the slide's own, or its layout record's, hides that title."
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
@@ -5496,7 +5509,7 @@
     "TitleSlideTitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.titleSlide).",
+      "description": "The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.titleSlide).",
       "properties": {
         "fontSize": {
           "oneOf": [
@@ -5536,8 +5549,8 @@
     },
     "TitlePosition": {
       "type": "string",
-      "enum": ["top", "start"],
-      "description": "Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align."
+      "enum": ["top", "start", "bottom"],
+      "description": "Arranges a slide's heading group beside the body ('start', on the reading side), under it ('bottom') or above it ('top'); for text alignment use align."
     },
     "TitleSlideStyle": {
       "type": "object",
@@ -5558,7 +5571,7 @@
     "SubtitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).",
+      "description": "The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).",
       "properties": {
         "fontSize": {
           "oneOf": [

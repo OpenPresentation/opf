@@ -1524,7 +1524,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   if (subtitleItem) slide.subtitle = headingText(subtitleItem, 'subtitle');
   // OPF 0.38: a foreign file's title placeholder (title or ctrTitle) maps back to design.title: its fields other than the size reach an
   // title slide too, so a centered ctrTitle stays centered on any layout.
-  const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
+  const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck, dimensions) : undefined;
 
   // Heading inference keeps its existing scalar/native metrics. Only remaining
   // ordinary body shapes gain current rich values; tagged recovery is separate.
@@ -2182,14 +2182,17 @@ const PARAGRAPH_ALIGNMENTS = {l: 'start', ctr: 'center', r: 'end'};
 /**
  * OPF 0.38: the heading style a PowerPoint title placeholder of a file OPF did not write maps back to: its alignment, when every
  * paragraph sets the same one (its size stays on the runs), as design.title, for a title and a centered title (ctrTitle) alike. A file OPF
- * wrote restores its design from its provenance instead.
+ * wrote restores its design from its provenance instead. A title that stands off the slide is also `hidden`.
  */
-function titleStyleOf(item, rtl) {
+function titleStyleOf(item, rtl, dimensions) {
   if (!item || !['title', 'ctrTitle'].includes(item.placeholder)) return undefined;
   const aligns = new Set(item.alignments ?? item.paragraphs.map(paragraph => paragraph.align));
   let align = aligns.size === 1 ? [...aligns][0] : undefined;
   if (rtl && align !== 'center') align = align === 'start' ? 'end' : align === 'end' ? 'start' : align;
   const style = align && align !== 'start' ? {align} : {};
+  // OPF 0.40: a title moved off the slide, the usual way to keep a slide's title without showing it, is a hidden title.
+  const box = item.bounds;
+  if (box && (box.y + box.h <= 0 || box.x + box.w <= 0 || box.y >= dimensions.heightInches || box.x >= dimensions.widthInches)) style.hidden = true;
   return Object.keys(style).length ? style : undefined;
 }
 function readParagraphs(txBody) {
@@ -3550,7 +3553,10 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   const composeOptions = { ...slideContext.core.options, fontFamilies: slideContext.composeFonts, textRasterPadding:options.textRasterPadding, ...(typeof options.pictureLuminance === "function" ? {pictureLuminance: options.pictureLuminance} : {}), ...(typeof options.pictureSizes === "function" ? {pictureSizes: options.pictureSizes} : {}) };
   // Core resolves every shared design key once (slide design, deck design, then the layout record's design): the text alignment of
   // each item (item.alignment), and each image item's own fit and treatment (item.image).
-  const geometry = composeSlide(opfSlide, composeOptions);
+  const composed = composeSlide(opfSlide, composeOptions);
+  // OPF 0.40 design.title.hidden: the heading group core composed off the slide is written there, as the slide's title: it names the slide in
+  // the outline, in navigation and for a screen reader, and no program draws it (LibreOffice draws a placeholder marked hidden).
+  const geometry = composed.hiddenHeadings ? {...composed, items: [...composed.hiddenHeadings, ...composed.items]} : composed;
   if (slideIndex === 0) context.firstSlideOptions = composeOptions;
   // RR-81: a list core broke into columns (listColumns) is drawn as one measured list whose lines sit in their columns: each line
   // is its own shape at core's geometry, as in every list, and line names, numbering and provenance run across the columns.
@@ -3577,7 +3583,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     ? {...template, key: `${template.key}\u0000recomposed-native-body`, recomposedBody: {box: nativeBody.box, anchor: nativeBody.anchor, style: {...nativeBody.item.textStyle, fontSize: nativeBody.item.text.fontSize, alignment: nativeBody.item.alignment}}}
     : {...template, key: `${template.key}\u0000native-body:${nativeBody.region}`, nativeBodyRegion: nativeBody.region};
   if (template) context.templateSlides[slideIndex] = {template, areaOptions: {...composeOptions, placements: placedImageBands(opfSlide)}};
-  else if (automatic) context.automaticSlides[slideIndex] = {areaOptions: composeOptions, title: geometry.items.find(item => item.field === 'title'), ...(nativeBody ? {nativeBody} : {})};
+  else if (automatic) context.automaticSlides[slideIndex] = {areaOptions: composeOptions, title: composed.items.find(item => item.field === 'title'), ...(nativeBody ? {nativeBody} : {})};
   // The default footer band (date left, text center, number right): where a footer added natively lands (RR-11).
   if (slideIndex === 0) context.defaultFooterOptions = composeOptions;
   slideContext.zoneBand = zoneBands(composeOptions);

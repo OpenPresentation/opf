@@ -578,7 +578,9 @@ insertZoneLogo(editor, "header", "start");                                 // th
 | Option | Writes | Values |
 | --- | --- | --- |
 | `title.align`, `titleSlide.title.align`, `subtitle.align`, `align` | `design.title.align`, `design.titleSlide.title.align`, `design.subtitle.align`, `design.align` | `start`, `center`, `end` |
-| `title.position` | `design.title.position` | `top`, `start` |
+| `title.position` | `design.title.position` | `top`, `start`, `bottom` |
+| `title.width` | `design.title.width` | `0.15` to `0.6`: the share of the content width a title beside the body takes (`position: "start"`) |
+| `title.hidden` | `design.title.hidden` | `true` draws no title on the slide (it stays in the file, the outline and the reading order), `false` shows an inherited hidden one |
 | `title.fontSize`, `titleSlide.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.titleSlide.title.fontSize` (slides on a title slide layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
 | `list.bullet` | `design.list.bullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `surface` | `design.surface` | `card`, `none` |

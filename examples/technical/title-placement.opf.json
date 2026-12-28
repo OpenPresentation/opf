@@ -1,0 +1,95 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Title placement",
+  "language": "en-US",
+  "description": "Where a slide's title stands (OPF 0.40): under a chart (design.title.position \"bottom\"), in a narrow column beside a list (\"start\" with design.title.width), and not drawn at all over a picture that takes the whole slide (design.title.hidden), while the outline, a screen reader and PowerPoint still have the title. The last slide keeps the title above the body.",
+  "design": {
+    "footer": {
+      "end": {
+        "text": "{{slide.number}}"
+      }
+    }
+  },
+  "slides": [
+    {
+      "title": "Revenue passed $18M in the third quarter",
+      "subtitle": "All regions, in millions of dollars",
+      "chart": {
+        "type": "column",
+        "alt": "Quarterly revenue in millions of dollars: 12, 14, 18 and 21.",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Revenue"
+          ],
+          "rows": [
+            [
+              "Q1",
+              12
+            ],
+            [
+              "Q2",
+              14
+            ],
+            [
+              "Q3",
+              18
+            ],
+            [
+              "Q4",
+              21
+            ]
+          ]
+        }
+      },
+      "design": {
+        "title": {
+          "position": "bottom"
+        }
+      }
+    },
+    {
+      "title": "What changes for customers",
+      "list": [
+        {
+          "text": "One login",
+          "description": "The same account works in every product."
+        },
+        {
+          "text": "One bill",
+          "description": "All products on a single monthly invoice."
+        },
+        {
+          "text": "One support desk",
+          "description": "Any question goes to the same team."
+        }
+      ],
+      "design": {
+        "title": {
+          "position": "start",
+          "width": 0.28
+        }
+      }
+    },
+    {
+      "title": "The new site sits in the hills",
+      "image": {
+        "src": "assets/cover-image.png",
+        "alt": "Low buildings on purple hills under a white sun"
+      },
+      "design": {
+        "title": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "title": "Three things to do before the move",
+      "list": [
+        "Pack your desk by 25 April",
+        "Collect the new badge",
+        "Book a parking space"
+      ]
+    }
+  ]
+}
