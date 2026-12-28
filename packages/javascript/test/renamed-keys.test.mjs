@@ -53,7 +53,7 @@ test('opf fix rewrites a deck that carries every old key, embedded records inclu
   const result = fix(oldDeck());
   assert.equal(result.stopped, 'stable');
   const text = JSON.stringify(result.document);
-  for (const old of ['organizationId', 'languageFamily', 'minFontSizePx', 'maxFontSizePx', 'url', 'tone', 'line']) assert.ok(!text.includes(`"${old}"`), old);
+  for (const old of ['organizationId', 'languageFamily', 'minFontSizePx', 'maxFontSizePx', 'url', 'tone', 'line', 'lineSeries']) assert.ok(!text.includes(`"${old}":`), old);
   assert.equal(result.document.speaker.organization, 'acme');
   assert.equal(result.document.references[0].link, 'https://example.com/report');
   assert.equal(result.document.catalogs.local.fontSchemes.house.scriptGroup, 'complexScript');
@@ -61,7 +61,7 @@ test('opf fix rewrites a deck that carries every old key, embedded records inclu
   assert.deepEqual(result.document.slides[0].composition, { minFontSize: 12, maxFontSize: 30 });
   // FR-15 (0.38) reversed 0.37's verticalAlign to anchor: a cell's verticalAlign is valid as it is.
   assert.equal(result.document.slides[1].table.rows[0][0].style.verticalAlign, 'bottom');
-  assert.deepEqual(result.document.slides[2].chart.lineSeries, ['Margin']);
+  assert.deepEqual(result.document.slides[2].chart.series, [{ name: 'Margin', draw: 'line', axis: 'secondary' }]);
   const left = validate(result.document, { only: ['format'] }).findings.filter((entry) => entry.severity === 'error');
   assert.deepEqual(left.map((entry) => entry.message), []);
   assert.ok(result.applied.every((entry) => entry.changesDrawing !== true), 'no fix changes what a slide draws');
@@ -105,7 +105,7 @@ test('a slide link is not a reference link', () => {
 });
 
 test('renameRecordKeys renames the old keys by place, never copies a record that needs nothing, and leaves authored data alone', () => {
-  const current = { speaker: { organization: 'acme' }, design: { background: { appearance: 'dark' }, fontScheme: { scriptGroup: 'eastAsian' } }, tone: 'formal', slides: [{ chart: { lineSeries: ['A'] } }] };
+  const current = { speaker: { organization: 'acme' }, design: { background: { appearance: 'dark' }, fontScheme: { scriptGroup: 'eastAsian' } }, tone: 'formal', slides: [{ chart: { series: [{ name: 'A', draw: 'line' }] } }] };
   assert.equal(renameRecordKeys(current), current, 'the same object when nothing changes');
   const old = { speaker: { organizationId: 'acme' }, design: { background: { tone: 'dark' }, fontScheme: { languageFamily: 'ea' } }, tone: 'formal', references: [{ url: 'https://a.example' }], extensions: { tone: 'x', lineSeries: [1], verticalAlign: 'top' }, datasets: { d: { rows: [{ line: 1, url: 2 }] } } };
   const next = renameRecordKeys(old);

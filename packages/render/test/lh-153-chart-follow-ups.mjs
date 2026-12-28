@@ -46,7 +46,7 @@ const check = (condition, message) => { assert.ok(condition, message); checks++;
 
 // 3. A combo chart groups each value axis that has no format; a scatter chart groups its Y axis, and its X axis over a span of 1000 or more.
 {
-  const combo = texts(draw({ type: 'combo', lineSeries: ['Orders'], secondaryAxis: ['Orders'], data: { columns: ['Quarter', 'Revenue', 'Orders'], rows: [['Q1', 12400, 5200], ['Q2', 15800, 6100], ['Q3', 21500, 8400]] } }));
+  const combo = texts(draw({ type: 'combo', series: [{ name: 'Orders', draw: 'line', axis: 'secondary' }], data: { columns: ['Quarter', 'Revenue', 'Orders'], rows: [['Q1', 12400, 5200], ['Q2', 15800, 6100], ['Q3', 21500, 8400]] } }));
   check(combo.includes('20,000') && combo.includes('8,000'), `combo primary and secondary axes group (${combo})`);
   const scatter = texts(draw({ type: 'scatter', data: { columns: ['Region', 'Spend', 'Revenue'], rows: [['A', 5000, 12000], ['B', 18000, 26500], ['C', 41000, 62000]] } }));
   check(scatter.includes('40,000') && scatter.includes('60,000'), `scatter axes group (${scatter})`);
@@ -59,7 +59,7 @@ const check = (condition, message) => { assert.ok(condition, message); checks++;
 // 4. A horizontal stacked bar chart's value axis title stands under the tick labels, its category title clear of the row names.
 {
   const data = { columns: ['Region', 'Self-service', 'Chat', 'Phone'], rows: [['North America', 5400, 2100, 900], ['Europe', 4600, 2300, 1300], ['Asia Pacific', 3900, 2800, 1100]] };
-  const svg = draw({ type: 'stacked-bar', axisTitles: { value: 'Requests', category: 'Region' }, data });
+  const svg = draw({ type: 'stacked-bar', axes: { value: { title: 'Requests' }, category: { title: 'Region' } }, data });
   const found = entries(svg), title = found.find((entry) => entry.body === 'Requests'), tick = found.find((entry) => entry.body === '4,000');
   check(title && tick, 'the title and a tick label are drawn');
   const lineHeight = Number(tick['font-size']);

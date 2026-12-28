@@ -48,8 +48,8 @@
             ]
           ]
         },
-        "axisTitles": {
-          "value": "$M"
+        "axes": {
+          "value": { "title": "$M" }
         },
         "colors": [
           "accent5",

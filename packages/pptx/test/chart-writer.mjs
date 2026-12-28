@@ -25,7 +25,7 @@ const covered = {
   'horizontal bars': deck({type: 'bar', data}),
   'colors by category': deck({type: 'column', colorBy: 'category', data: {columns: ['K', 'V'], rows: [['a', 1], ['b', -2], ['c', 3]]}}),
   'authored colors': deck({type: 'column', colors: ['#112233', 'accent3'], data}),
-  'titles, legend and labels': deck({type: 'column', axisTitles: {category: 'Quarter', value: 'USD "m"'}, legend: 'right', dataLabels: 'all', data}),
+  'titles, legend and labels': deck({type: 'column', axes: {category: { title: 'Quarter' }, value: { title: 'USD "m"' }}, legend: 'right', dataLabels: 'all', data}),
   'legend at the bottom': deck({type: 'column', legend: 'bottom', data}),
   'highlight': deck({type: 'column', highlight: {categories: ['Q3']}, data}),
   'number formats': deck({type: 'column', data: {columns: ['K', {name: 'Share', format: '0.0%'}], rows: [['a', 0.25], ['b', 0]]}}),
@@ -36,18 +36,18 @@ const covered = {
 for (const type of ['line', 'line-with-markers', 'area']) Object.assign(covered, {
   [`${type}: blank, zero and negative values`]: deck({type, data}),
   [`${type}: one series`]: deck({type, data: {columns: columns.slice(0, 2), rows: rows.map(row => row.slice(0, 2))}}),
-  [`${type}: legend, titles and labels`]: deck({type, axisTitles: {category: 'Quarter', value: 'USD "m"'}, legend: 'right', dataLabels: 'all', data}),
+  [`${type}: legend, titles and labels`]: deck({type, axes: {category: { title: 'Quarter' }, value: { title: 'USD "m"' }}, legend: 'right', dataLabels: 'all', data}),
   [`${type}: right to left`]: deck({type, data}, {language: 'ar'}),
 });
 // Several chart types in one chart, on one pair of axes or two.
 const plain = {columns: ['Month', 'North', 'South'], rows: [['Jan', 92, 88], ['Feb', 96, 91], ['Mar', null, 95], ['Apr', 98, 97]]};
 const target = {value: 95, label: 'Target 95', stroke: {color: 'accent2', width: 2, dash: 'dash'}};
 const bands = [{to: 90, label: 'Low', color: 'accent3'}, {to: 100, label: 'High'}];
-const combo = {type: 'combo', data: plain, lineSeries: ['South']};
+const combo = {type: 'combo', data: plain, series: [{ name: 'South', draw: 'line' }]};
 Object.assign(covered, {
   'combo, one value axis': deck(combo),
-  'combo, two value axes': deck({...combo, secondaryAxis: ['South'], legend: 'top', dataLabels: 'all', axisTitles: {category: 'Month', value: 'Units', secondary: 'Share & "more"'}}),
-  'combo, right to left': deck({...combo, secondaryAxis: ['South']}, {language: 'ar'}),
+  'combo, two value axes': deck({...combo, series: [{ name: 'South', axis: 'secondary' }], legend: 'top', dataLabels: 'all', axes: {category: { title: 'Month' }, value: { title: 'Units' }, secondary: { title: 'Share & "more"' }}}),
+  'combo, right to left': deck({...combo, series: [{ name: 'South', axis: 'secondary' }]}, {language: 'ar'}),
   'pareto': deck({type: 'pareto', data: {columns: ['Cause', 'Count'], rows: [['a', 40], ['b', 25], ['c', 5]]}}),
   'column with a reference line': deck({type: 'column', data: plain, referenceLines: [target]}),
   'bar with a reference line': deck({type: 'bar', data: plain, referenceLines: [target]}),
@@ -58,7 +58,7 @@ Object.assign(covered, {
   'line with bands and a reference line': deck({type: 'line', data: plain, bands, referenceLines: [target]}),
 });
 // Radar, slices, x and y values, and several levels of categories.
-const axisTitles = {category: 'Across', value: 'Up & "down"'};
+const axes = {category: {title: 'Across'}, value: {title: 'Up & "down"'}};
 const slices = {columns: ['K', 'V'], rows: [['a', 3], ['b <c>', 0], ['c', null], ['d', 5]]};
 const pairs = {columns: ['X', 'North', 'South & <x>'], rows: [[1, 3, 4], [2, null, 5], [4, -2, 0]]};
 const sizes = {columns: ['Name', 'X', 'Y', 'Size'], rows: [['a', 1, 2, 3], ['b', 2, 3, 8]]};
@@ -70,10 +70,10 @@ for (const type of ['pie', 'doughnut']) Object.assign(covered, {
 for (const type of ['radar', 'radar-with-markers', 'filled-radar']) covered[type] = deck({type, data: plain});
 for (const type of ['scatter', 'scatter-straight-lines', 'scatter-straight-lines-with-markers']) Object.assign(covered, {
   [type]: deck({type, data: pairs}),
-  [`${type}: titles, legend and labels`]: deck({type, data: pairs, axisTitles, legend: 'right', dataLabels: 'all'}),
+  [`${type}: titles, legend and labels`]: deck({type, data: pairs, axes, legend: 'right', dataLabels: 'all'}),
 });
 covered.bubble = deck({type: 'bubble', data: sizes});
-covered['bubble: titles and labels'] = deck({type: 'bubble', data: sizes, axisTitles, dataLabels: 'all'});
+covered['bubble: titles and labels'] = deck({type: 'bubble', data: sizes, axes, dataLabels: 'all'});
 covered.stock = deck({type: 'stock', data: {columns: ['Day', 'Open', 'High', 'Low', 'Close'], rows: [['a', 1, 4, 0, 2], ['b', 2, 5, 1, 3]]}});
 covered.bullet = deck({type: 'bullet', data: {columns: ['K', 'V', 'Target'], rows: [['a', 3, 4], ['b', 2, 5]]}});
 // Only a sunburst has levels: PowerPoint's own chart part draws it and this writer's workbook holds its data, one column per level.

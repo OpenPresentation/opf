@@ -9,7 +9,7 @@
 //
 // A chart that carries none of the three fields resolves to `active: false`; nothing below runs and its parts are unchanged.
 import {stripNumeralShape} from './numeral-shapes.js';
-import {CHART_HEADER_MAX_LEGEND, chartLabelsAtFoot, chartOptionSupport, chartOptionTarget, resolveChartOptions, textColorForFill} from '@openpresentation/opf/composition';
+import {CHART_HEADER_MAX_LEGEND, chartLabelsAtFoot, chartOptionSupport, chartOptionTarget, resolveChartOptions, textColorForFill, withAxisTitles} from '@openpresentation/opf/composition';
 
 const INACTIVE = Object.freeze({active: false, axisTitles: {}, diagnostics: []});
 
@@ -172,7 +172,7 @@ function titleString(title) {
 }
 
 /**
- * The options of a parsed classic chart (fast-xml-parser, prefixes kept, attributes plain): `{axisTitles?, legend?, dataLabels?}`
+ * The options of a parsed classic chart (fast-xml-parser, prefixes kept, attributes plain): `{axes?, legend?, dataLabels?}`
  * plus `notes` naming what the three fields cannot express. `defaults` is what an export writes without the field:
  * `{legend: 'right' | undefined}` (a legend at the right of multi-series, pie and doughnut charts) and the chart kind. `layer` says what an
  * export of the LH-81 header row left in the part: `{header, headerLegend}`, and `direct` when its labels are LH-105's direct labels.
@@ -197,7 +197,7 @@ export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCo
     const secondary = titleString(combo?.secondaryValueAxis?.['c:title']);
     if (secondary) axisTitles.secondary = secondary;
   }
-  if (Object.keys(axisTitles).length) out.axisTitles = axisTitles;
+  if (Object.keys(axisTitles).length) out.axes = withAxisTitles(undefined, axisTitles);
 
   // 0.38: a stock chart shows no legend unless chart.legend asks for one.
   const defaultLegend = (circular || seriesCount > 1) && target?.kind !== 'stock';
@@ -328,7 +328,7 @@ function axisTitleText(axis) {
 }
 
 /**
- * The options of a parsed cx:chartSpace: `{axisTitles?, legend?, dataLabels?}` plus `notes`. A chartex export without the option
+ * The options of a parsed cx:chartSpace: `{axes?, legend?, dataLabels?}` plus `notes`. A chartex export without the option
  * writes the construct's defaults (a right legend on a multi-series box-and-whisker chart; category names on a treemap, values
  * on a funnel), so only what differs from them is returned.
  */
@@ -341,7 +341,7 @@ export function chartOptionsFromChartex(space, {type, seriesCount}) {
   const category = axisTitleText(axes.find(axis => String(axis?.id) === '0')), value = axisTitleText(axes.find(axis => String(axis?.id) === '1'));
   if (category) axisTitles.category = category;
   if (value) axisTitles.value = value;
-  if (Object.keys(axisTitles).length) out.axisTitles = axisTitles;
+  if (Object.keys(axisTitles).length) out.axes = withAxisTitles(undefined, axisTitles);
 
   const boxWhisker = type === 'box-and-whisker';
   const legend = chart?.['cx:legend'];

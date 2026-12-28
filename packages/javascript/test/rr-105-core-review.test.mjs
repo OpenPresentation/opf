@@ -37,7 +37,7 @@ test('finding 5: a reference diagnostic names the authored entry when an earlier
 
 // FR-20 (P7): every combo has composed axes, which the export writes; only one with reference lines has a pinned plot.
 test('finding 7: a combo chart without reference lines has composed axes and no pinned plot; with one it has both', () => {
-  const combo = { type: 'combo', data: { columns: ['Quarter', 'Revenue', { name: 'Margin', format: '0%' }], rows: [['Q1', 120, 0.31], ['Q2', 135, 0.34], ['Q3', 150, 0.36]] }, lineSeries: ['Margin'], secondaryAxis: ['Margin'] };
+  const combo = { type: 'combo', data: { columns: ['Quarter', 'Revenue', { name: 'Margin', format: '0%' }], rows: [['Q1', 120, 0.31], ['Q2', 135, 0.34], ['Q3', 150, 0.36]] }, series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }] };
   const chartOf = (chart) => composeSlide({ title: 'Revenue and margin', chart }).items.find((item) => item.field === 'chart').chart;
   const plain = chartOf(combo);
   assert.deepEqual(plain?.valueAxis, { min: 0, max: 200, majorUnit: 50 });

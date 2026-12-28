@@ -77,14 +77,14 @@ for (const type of ['column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter
   assert.doesNotMatch(result.classic, /<c:chart>\s*<c:title>/, `${type}: no generated caption for two series`);
   assert.equal([...result.classic.matchAll(/<c:showVal val="(\d)"\/>/g)].some(match => match[1] === '1'), SMALL.has(type), `${type}: labels are shown on small charts only`);
   assert.equal(result.classic.match(/<c:legendPos val="(\w)"\/>/)?.[1], type === 'scatter' || DIRECT.has(type) ? undefined : HEADER.has(type) ? 't' : 'r', `${type}: default legend`);
-  assert.deepEqual(result.imported.axisTitles, undefined);
+  assert.deepEqual(result.imported.axes, undefined);
   assert.equal(result.imported.legend, undefined, `${type}: the default legend imports as no option`);
   assert.equal(result.imported.dataLabels, undefined, `${type}: hidden labels import as no option`);
   assert.deepEqual(result.diagnostics.filter(d => d.code === 'chart-option-adapted').map(({option, path, phase}) => ({option, path, phase})), type === 'line' ? [0, 1].map(index => ({option: `series.${index}.line.color`, path: `slides.0.charts.0.series.${index}.line.color`, phase: 'import'})) : [], 'Only explicit current native line paint is diagnosed; export options remain unchanged');
 }
 {
   // Inert option values change nothing, byte for byte (`dataLabels: 'none'` on a chart that is not small).
-  const plain = await exportDeck({type: 'area', data}), inert = await exportDeck({type: 'area', data, dataLabels: 'none', axisTitles: {}});
+  const plain = await exportDeck({type: 'area', data}), inert = await exportDeck({type: 'area', data, dataLabels: 'none', axes: {value: {title: ' '}}});
   assert.equal(inert.classic, plain.classic);
   // The stated option is in the chart's data record (opf#1847), the only part it adds.
   assert.deepEqual(Object.keys(inert.entries).filter(name => !/^ppt\/tags\/opfData\d+\.xml$/.test(name)).sort(), Object.keys(plain.entries).sort());
@@ -97,27 +97,27 @@ for (const type of ['column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter
 
 // 2. Axis titles: native c:title on the right axes, XML-escaped, read back.
 {
-  const result = await exportDeck({type: 'column', data, axisTitles: {category: 'Quarter & year', value: 'Revenue <$M>'}});
+  const result = await exportDeck({type: 'column', data, axes: {category: { title: 'Quarter & year' }, value: { title: 'Revenue <$M>' }}});
   await assertWellFormed(result.parts, 'column titles');
   const cat = result.classic.match(/<c:catAx>[\s\S]*?<\/c:catAx>/)[0], val = result.classic.match(/<c:valAx>[\s\S]*?<\/c:valAx>/)[0];
   assert.match(cat, /<c:title>[\s\S]*<a:t>Quarter &amp; year<\/a:t>[\s\S]*<c:overlay val="0"\/>/);
   assert.match(val, /<c:title>[\s\S]*<a:t>Revenue &lt;\$M&gt;<\/a:t>/);
-  assert.deepEqual(result.imported.axisTitles, {category: 'Quarter & year', value: 'Revenue <$M>'});
+  assert.deepEqual(result.imported.axes, {category: {title: 'Quarter & year'}, value: {title: 'Revenue <$M>'}});
   // A bar chart's category axis is c:catAx too (vertical): the OPF category title stays the category axis.
-  const bar = await exportDeck({type: 'bar', data, axisTitles: {category: 'Region', value: 'Sales'}});
+  const bar = await exportDeck({type: 'bar', data, axes: {category: { title: 'Region' }, value: { title: 'Sales' }}});
   assert.match(bar.classic.match(/<c:catAx>[\s\S]*?<\/c:catAx>/)[0], /<a:t>Region<\/a:t>/);
-  assert.deepEqual(bar.imported.axisTitles, {category: 'Region', value: 'Sales'});
+  assert.deepEqual(bar.imported.axes, {category: {title: 'Region'}, value: {title: 'Sales'}});
   // Scatter: both axes are c:valAx, X first.
-  const scatter = await exportDeck({type: 'scatter', data: scatterData, axisTitles: {category: 'Spend', value: 'Revenue'}});
+  const scatter = await exportDeck({type: 'scatter', data: scatterData, axes: {category: { title: 'Spend' }, value: { title: 'Revenue' }}});
   const axes = [...scatter.classic.matchAll(/<c:valAx>[\s\S]*?<\/c:valAx>/g)].map(match => match[0]);
   assert.equal(axes.length, 2);
   assert.match(axes[0], /<a:t>Spend<\/a:t>/);
   assert.match(axes[1], /<a:t>Revenue<\/a:t>/);
-  assert.deepEqual(scatter.imported.axisTitles, {category: 'Spend', value: 'Revenue'});
+  assert.deepEqual(scatter.imported.axes, {category: {title: 'Spend'}, value: {title: 'Revenue'}});
   // A type with no axes adapts and says so.
-  const pie = await exportDeck({type: 'pie', data: pieData, axisTitles: {category: 'x'}});
+  const pie = await exportDeck({type: 'pie', data: pieData, axes: {category: { title: 'x' }}});
   assert.doesNotMatch(pie.classic, /<c:title>/);
-  assert.deepEqual(pie.diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => [d.option, d.path]), [['axisTitles.category', 'slides.0.chart.axisTitles.category']]);
+  assert.deepEqual(pie.diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => [d.option, d.path]), [['axes.category.title', 'slides.0.chart.axes.category.title']]);
 }
 
 // 3. Legend position.
@@ -217,7 +217,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
 
 // 5. Chartex constructs.
 {
-  const waterfall = await exportDeck({type: 'waterfall', data: single, axisTitles: {category: 'Step', value: 'Delta'}, dataLabels: {position: 'inside-end'}});
+  const waterfall = await exportDeck({type: 'waterfall', data: single, axes: {category: { title: 'Step' }, value: { title: 'Delta' }}, dataLabels: {position: 'inside-end'}});
   await assertWellFormed(waterfall.parts, 'waterfall');
   assert.ok(waterfall.chartex, 'a chartex part is written');
   const axes = [...waterfall.chartex.matchAll(/<cx:axis id="(\d)">([\s\S]*?)<\/cx:axis>/g)];
@@ -233,11 +233,11 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
     assert.match(swapped, /<cx:txData><cx:v>Step<\/cx:v>/);
     oldForm[part] = new TextEncoder().encode(swapped);
     const back = (await fromPptx(zipSync(oldForm))).slides[0];
-    assert.deepEqual((back.chart ?? back.blocks?.find(block => block.chart)?.chart).axisTitles, {category: 'Step', value: 'Delta'}, 'txData titles import too');
+    assert.deepEqual((back.chart ?? back.blocks?.find(block => block.chart)?.chart).axes, {category: {title: 'Step'}, value: {title: 'Delta'}}, 'txData titles import too');
   }
   assert.match(waterfall.chartex, /<cx:dataLabels pos="inEnd">[\s\S]*<cx:visibility seriesName="0" categoryName="0" value="1"\/><cx:separator>, <\/cx:separator><\/cx:dataLabels>/);
   assert.equal(waterfall.chartex.indexOf('<cx:dataLabels') < waterfall.chartex.indexOf('<cx:dataId'), true, 'dataLabels precede dataId in the series');
-  assert.deepEqual(waterfall.imported.axisTitles, {category: 'Step', value: 'Delta'});
+  assert.deepEqual(waterfall.imported.axes, {category: {title: 'Step'}, value: {title: 'Delta'}});
   assert.deepEqual(waterfall.imported.dataLabels, {position: 'inside-end'});
   assert.equal(waterfall.imported.type, 'waterfall');
 
@@ -245,7 +245,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   // LH-107: without options a waterfall carries its signed values (and its caption once its value axis goes); they import as no option.
   assert.match(plain.chartex, /<cx:dataLabels pos="outEnd"><cx:numFmt formatCode="&quot;\+&quot;/, 'the default signed labels');
   assert.equal(plain.imported.dataLabels, undefined);
-  assert.deepEqual(plain.imported.axisTitles, undefined, 'the caption is not an axis title');
+  assert.deepEqual(plain.imported.axes, undefined, 'the caption is not an axis title');
   const off = await exportDeck({type: 'waterfall', data: single, dataLabels: 'none'});
   assert.doesNotMatch(off.chartex, /<cx:title>|<cx:dataLabels/, 'dataLabels false: no labels, no caption');
   assert.equal(off.imported.dataLabels, 'none');
@@ -263,11 +263,11 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
     assert.deepEqual(both.imported.dataLabels, {content: ['category', 'value'], separator: ': '});
   }
   // Box and whisker: the only chartex construct with a legend option.
-  const box = await exportDeck({type: 'box-and-whisker', data, legend: 'bottom', axisTitles: {value: 'Spread'}});
+  const box = await exportDeck({type: 'box-and-whisker', data, legend: 'bottom', axes: {value: { title: 'Spread' }}});
   await assertWellFormed(box.parts, 'box');
   assert.match(box.chartex, /<cx:legend pos="b" align="ctr" overlay="0">/);
   assert.equal(box.imported.legend, 'bottom');
-  assert.deepEqual(box.imported.axisTitles, {value: 'Spread'});
+  assert.deepEqual(box.imported.axes, {value: {title: 'Spread'}});
   const boxDefault = await exportDeck({type: 'box-and-whisker', data});
   assert.match(boxDefault.chartex, /<cx:legend pos="r"/);
   assert.equal(boxDefault.imported.legend, undefined);
@@ -295,7 +295,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   };
   for (const legend of ['top', 'bottom', 'left', 'right', 'none']) {
     for (const type of ['column', 'bar', 'line']) {
-      const chart = {type, data, legend, axisTitles: {category: 'Quarter', value: 'Revenue'}, dataLabels: {content: ['category', 'value'], position: type === 'line' ? 'below' : 'inside-end', separator: ' / '}};
+      const chart = {type, data, legend, axes: {category: { title: 'Quarter' }, value: { title: 'Revenue' }}, dataLabels: {content: ['category', 'value'], position: type === 'line' ? 'below' : 'inside-end', separator: ' / '}};
       const svg = toSvg({design: {fontScheme: 'roboto'}, slides: [{title: 'Chart', chart}]}, 1, {trace: true});
       const groups = textGroups(svg).filter(group => group.path?.startsWith('slides.0.chart'));
       const extent = plotExtent(svg);
@@ -308,8 +308,8 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
       assert.equal(side, legend, `${type}/${legend}: the preview draws the legend where asked`);
       assert.equal(nativeSide === undefined ? 'none' : {t: 'top', b: 'bottom', l: 'left', r: 'right'}[nativeSide], side, `${type}/${legend}: the export writes the same side`);
       // Axis titles: the same texts.
-      assert.equal(groups.find(group => group.path === 'slides.0.chart.axisTitles.category')?.text, 'Quarter');
-      assert.equal(groups.find(group => group.path === 'slides.0.chart.axisTitles.value')?.text, 'Revenue');
+      assert.equal(groups.find(group => group.path === 'slides.0.chart.axes.category.title')?.text, 'Quarter');
+      assert.equal(groups.find(group => group.path === 'slides.0.chart.axes.value.title')?.text, 'Revenue');
       assert.match(exported.classic.match(/<c:catAx>[\s\S]*?<\/c:catAx>/)[0], /<a:t>Quarter<\/a:t>/);
       assert.match(exported.classic.match(/<c:valAx>[\s\S]*?<\/c:valAx>/)[0], /<a:t>Revenue<\/a:t>/);
       // Data labels: the preview prints "category / value" for every point; the export shows the same two parts, separated the same way.

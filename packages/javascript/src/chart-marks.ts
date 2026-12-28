@@ -17,6 +17,7 @@
 //
 // An explicit option wins: `dataLabels` and `legend` keep the chart as authored (no default labels, no list, no names), `colors` keeps
 // a waterfall's palette positions. PPTX import does not write these defaults back as options.
+import { chartAxisTitle } from './chart-series.js';
 import {chartAxisScale, chartTextSize, stackCategoryValues, waterfallSteps, type ChartValueAxis} from './chart-axis.js';
 import {chartNumber, numberFormatError, resolveChartData, type ResolvedChartData} from './chart-data.js';
 import {hasNumberFormatSections} from './variables.js';
@@ -125,10 +126,10 @@ export function chartWaterfall(chart: unknown, data: ResolvedChartData, geometry
     const widest = Math.max(0, ...values.map((value, index) => value === null ? 0 : geometry.measure(waterfallLabelText(value, format, roles[index]!, group, geometry.language), fontPx, roles[index] === 'total' ? 700 : 400)));
     if (widest + fontPx * 0.25 > band) labels = false;
   }
-  const titled = record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined;
+  const titled = chartAxisTitle(chart, 'value') !== undefined;
   const valueAxis = !labels || titled;
   const waterfall: ChartLayerWaterfall = {roles, labels, valueAxis, colors: chart.colors === undefined};
-  const caption = valueAxis || geometry.captioned || !usable(box, scale) ? undefined : (record(chart.axisTitles) ? nonBlank(chart.axisTitles.value) : undefined) ?? (label(data.columns[column]) || undefined);
+  const caption = valueAxis || geometry.captioned || !usable(box, scale) ? undefined : chartAxisTitle(chart, 'value') ?? (label(data.columns[column]) || undefined);
   return {waterfall, ...(caption ? {header: captionHeader(caption, geometry)} : {})};
 }
 
@@ -198,7 +199,7 @@ export function chartValueList(chart: unknown, data: ResolvedChartData, geometry
   const listWidth = Math.max(needed, Math.min(area.width * 0.45, needed * 1.5)), between = 2 * fontPx;
   const pieWidth = area.width - listWidth - between;
   if (pieWidth <= 0) return undefined;
-  const header = (record(chart.axisTitles) ? nonBlank(chart.axisTitles.value) : undefined) ?? (label(data.columns[1]) || undefined);
+  const header = chartAxisTitle(chart, 'value') ?? (label(data.columns[1]) || undefined);
   const headerHeight = header ? lineHeight : 0;
   const pitch = Math.min(lineHeight * 2.4, (area.height - headerHeight) / entries.length);
   if (pitch < lineHeight * 1.25) return undefined;
@@ -723,7 +724,7 @@ export function chartStack(chart: unknown, data: ResolvedChartData, layer: Chart
   // LH-142: a horizontal stacked bar chart whose every segment carries its value drops its value axis and gridlines (labels or an axis, not
   // both), unless the chart titles its value axis (a title keeps the axis, as for a small chart). The plot grows by the tick row, so the
   // segments are measured again against it, and the axis stays when one no longer holds its value.
-  if (horizontal && !typeOf(chart).startsWith('100pct') && !(record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined) && labeledEverySegment(data, marks.values)) {
+  if (horizontal && !typeOf(chart).startsWith('100pct') && chartAxisTitle(chart, 'value') === undefined && labeledEverySegment(data, marks.values)) {
     const dropped = horizontalResult(true);
     const again = dropped && stackMarks(chart, data, dropped.valueAxis, plotOf(box, dropped.layer.plot!), {...plotGeometry, box});
     if (dropped && again && labeledEverySegment(data, again.values)) {

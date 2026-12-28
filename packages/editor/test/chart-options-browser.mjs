@@ -105,8 +105,9 @@ try {
   }
   const chartOf = current => current.slides[0].blocks[0].chart;
 
-  await step('category axis title', async () => { await field('Category axis title').fill('Quarter'); await field('Category axis title').press('Enter'); }, current => chartOf(current).axisTitles?.category === 'Quarter');
-  await step('value axis title', async () => { await field('Value axis title').fill('Revenue ($M)'); await field('Value axis title').blur(); }, current => chartOf(current).axisTitles?.value === 'Revenue ($M)');
+  await step('category axis title', async () => { await field('Category axis title').fill('Quarter'); await field('Category axis title').press('Enter'); }, current => chartOf(current).axes?.category?.title === 'Quarter');
+  await step('value axis title', async () => { await field('Value axis title').fill('Revenue ($M)'); await field('Value axis title').blur(); }, current => chartOf(current).axes?.value?.title === 'Revenue ($M)');
+  await step('value axis end', async () => { await field('Value axis from, to maximum').fill('50'); await field('Value axis from, to maximum').blur(); }, current => chartOf(current).axes?.value?.max === 50);
   await step('legend position', () => field('Legend').selectOption('bottom'), current => chartOf(current).legend === 'bottom');
   await step('legend off', () => field('Legend').selectOption('none'), current => chartOf(current).legend === 'none');
   await step('data labels on', () => field('Data labels').check(), current => chartOf(current).dataLabels === 'all');
@@ -179,12 +180,12 @@ try {
   assert.equal(await panel.locator('[data-axis="secondary"]').isHidden(), true, 'no secondary axis title without a secondary axis');
   const comboOf = current => current.slides[2].blocks[0].chart;
   const before = await doc();
-  await step('secondary axis', () => panel.getByLabel('Margin on the secondary axis', { exact: true }).check(), current => JSON.stringify(comboOf(current).secondaryAxis) === '["Margin"]');
+  await step('secondary axis', () => panel.getByLabel('Margin on the secondary axis', { exact: true }).check(), current => comboOf(current).series?.[0]?.name === 'Margin' && comboOf(current).series[0].axis === 'secondary');
   await panel.getByLabel('Margin on the secondary axis', { exact: true }).check();
-  await waitDoc(current => JSON.stringify(comboOf(current).secondaryAxis) === '["Margin"]', 'secondary axis for the title step');
+  await waitDoc(current => comboOf(current).series?.[0]?.name === 'Margin' && comboOf(current).series[0].axis === 'secondary', 'secondary axis for the title step');
   await settle();
   assert.equal(await panel.locator('[data-axis="secondary"]').isHidden(), false, 'the secondary axis title is offered');
-  await step('secondary axis title', async () => { await field('Secondary axis title').fill('Margin'); await field('Secondary axis title').press('Enter'); }, current => comboOf(current).axisTitles?.secondary === 'Margin');
+  await step('secondary axis title', async () => { await field('Secondary axis title').fill('Margin'); await field('Secondary axis title').press('Enter'); }, current => comboOf(current).axes?.secondary?.title === 'Margin');
   await button('Undo').click();
   await waitDoc(current => JSON.stringify(current) === JSON.stringify(before), 'combo reset');
   await settle();

@@ -61,7 +61,7 @@ test('a chart that has data, or no foreign key, is reported as before', () => {
 	const missing = schemaFindings(validate(chartDeck({ type: 'bar' })));
 	assert.equal(missing.length, 1);
 	assert.equal(missing[0].message, "must have required property 'data'");
-	const extra = schemaFindings(validate(chartDeck({ type: 'bar', data: { columns: ['a', 'b'], rows: [['x', 1]] }, series: [] })));
+	const extra = schemaFindings(validate(chartDeck({ type: 'bar', data: { columns: ['a', 'b'], rows: [['x', 1]] }, labels: [] })));
 	assert.equal(extra.length, 1);
 	assert.equal(extra[0].validation.keyword, 'additionalProperties');
 });

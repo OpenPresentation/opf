@@ -82,9 +82,9 @@
     "dataLabels": {
      "position": "inside-end"
     },
-    "axisTitles": {
-     "category": "Terminal",
-     "value": "Minutes"
+    "axes": {
+      "category": { "title": "Terminal" },
+      "value": { "title": "Minutes" }
     },
     "highlight": {
      "categories": [
@@ -276,9 +276,9 @@
        "separator": ": ",
        "position": "inside-end"
       },
-      "axisTitles": {
-       "category": "Terminal",
-       "value": "Minutes"
+      "axes": {
+        "category": { "title": "Terminal" },
+        "value": { "title": "Minutes" }
       },
       "referenceLines": [
        {
@@ -337,9 +337,9 @@
     {
      "chart": {
       "type": "column",
-      "axisTitles": {
-       "category": "Week",
-       "value": "Task completion"
+      "axes": {
+        "category": { "title": "Week" },
+        "value": { "title": "Task completion" }
       },
       "data": {
        "columns": [
@@ -374,8 +374,8 @@
     {
      "chart": {
       "type": "bar",
-      "axisTitles": {
-       "value": "Median task time (min)"
+      "axes": {
+        "value": { "title": "Median task time (min)" }
       },
       "data": {
        "columns": [
@@ -759,8 +759,8 @@
       ]
      ]
     },
-    "axisTitles": {
-     "value": "Weeks"
+    "axes": {
+      "value": { "title": "Weeks" }
     },
     "alt": "Weeks per workstream"
    },
@@ -810,9 +810,9 @@
       ]
      ]
     },
-    "axisTitles": {
-     "value": "Weeks",
-     "category": "Workstream"
+    "axes": {
+      "value": { "title": "Weeks" },
+      "category": { "title": "Workstream" }
     },
     "alt": "Weeks per workstream"
    },
@@ -858,9 +858,9 @@
       ]
      ]
     },
-    "axisTitles": {
-     "value": "Minutes",
-     "category": "Prototype"
+    "axes": {
+      "value": { "title": "Minutes" },
+      "category": { "title": "Prototype" }
     },
     "alt": "Minutes per prototype"
    },

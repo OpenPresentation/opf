@@ -143,12 +143,7 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ],
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
         "referenceLines": [
           {
             "value": 0.25,

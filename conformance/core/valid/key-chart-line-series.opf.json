@@ -23,9 +23,23 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ]
+        "series": [
+          {
+            "name": "Margin",
+            "draw": "line",
+            "axis": "secondary"
+          }
+        ],
+        "axes": {
+          "value": {
+            "title": "Revenue",
+            "min": 0,
+            "max": 20
+          },
+          "secondary": {
+            "title": "Margin"
+          }
+        }
       }
     }
   ]

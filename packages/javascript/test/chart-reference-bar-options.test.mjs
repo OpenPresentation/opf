@@ -13,7 +13,7 @@ test('captured suite03 active bar retains its explicit target beyond ordinary da
 });
 test('active bar legends and axis titles reserve their real edges while targets remain in the plotted value scale',()=>{
  for(const legend of ['none','top','bottom','left','right']){
-  const base=item(chart({legend})),titled=item(chart({legend,axisTitles:{category:'Region',value:'Revenue'}})),p=base.chart.layer?.plot,q=titled.chart.layer?.plot;assert.ok(p&&q,legend);assert.ok(q.left>p.left,legend);assert.ok(q.bottom>p.bottom,legend);assert.equal(titled.chart.layer.references.lines.length,1);
+  const base=item(chart({legend})),titled=item(chart({legend,axes:{category: { title: 'Region' }, value: { title: 'Revenue' }}})),p=base.chart.layer?.plot,q=titled.chart.layer?.plot;assert.ok(p&&q,legend);assert.ok(q.left>p.left,legend);assert.ok(q.bottom>p.bottom,legend);assert.equal(titled.chart.layer.references.lines.length,1);
  }
 });
 test('fixed-frame bar references and plot do not depend on title or subtitle prose',()=>{

@@ -49,9 +49,9 @@
             ]
           ]
         },
-        "axisTitles": {
-          "category": "Quarter",
-          "value": "$M"
+        "axes": {
+          "category": { "title": "Quarter" },
+          "value": { "title": "$M" }
         },
         "legend": "bottom",
         "alt": "Revenue and costs by quarter, on a light slide"
@@ -131,9 +131,9 @@
             ]
           ]
         },
-        "axisTitles": {
-          "category": "Quarter",
-          "value": "$M"
+        "axes": {
+          "category": { "title": "Quarter" },
+          "value": { "title": "$M" }
         },
         "legend": "bottom",
         "alt": "Revenue and costs by quarter, on a dark slide"
