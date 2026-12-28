@@ -181,3 +181,22 @@ export function textInputOffsetAtPoint({doc, win, target, path, source, input, c
   const mirrored = mirrorOffset({doc, win, input, clientX, clientY});
   return clamp(mirrored ?? input.value.length);
 }
+
+/**
+ * Where a range of the text at `path` is drawn: one client rectangle per rendered line, or a rectangle without width for a caret (`start === end`).
+ * Empty when the text is not drawn, or not as its source says.
+ */
+export function textRangeRects({doc, win, target, path, source, start, end}) {
+  const rects = [];
+  for (const line of traceLines(target, path)) {
+    const from = Math.max(start, line.start), to = Math.min(end, line.end);
+    if (from > to || (from === to && start !== end)) continue;
+    const points = lineBoundaries(doc, win, line, source)?.filter((point) => point.offset >= from && point.offset <= to);
+    if (!points?.length) continue;
+    const box = line.node.getBoundingClientRect(), xs = points.map((point) => point.x), left = Math.min(...xs);
+    // A caret at a wrap belongs to the line it starts.
+    if (start === end) rects.length = 0;
+    rects.push({left, top: box.top, width: start === end ? 0 : Math.max(...xs) - left, height: box.height});
+  }
+  return rects;
+}

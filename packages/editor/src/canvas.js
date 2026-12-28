@@ -1,5 +1,6 @@
 import {
   createEditorSession,
+  OPFEditorError,
   mergeCatalogs,
   opfPathToJsonPointer,
   applyJsonPatch,
@@ -11,7 +12,8 @@ import {
   toSvg,
   drawSlide,
 } from "@openpresentation/opf-render/svg";
-import { jsonEqual } from "@openpresentation/opf/patch";
+import { mergeText } from "@openpresentation/opf/diff";
+import { jsonEqual, readPointer, parsePointer, resolveIdPointer, toIdPointer } from "@openpresentation/opf/patch";
 import {
   getEditableFields,
   emptyLike,
@@ -190,6 +192,7 @@ export function createCanvasEditor(container, options = {}) {
   // RR-25: picture tools. A selected picture shows a "Crop picture" button; `cropImage(path)` opens the same layer.
   const imageCropper = options.imageTools === false ? null : createImageCropper(root, overlay, {
     editor,
+    area: options.cropArea,
     beforeOpen: () => commit(),
     getImageElement: (path) => [...preview.querySelectorAll("image[data-opf-path]")].find((node) => node.getAttribute("data-opf-path") === path) ?? null,
     report,
@@ -848,6 +851,12 @@ export function createCanvasEditor(container, options = {}) {
     if (active && active.path === path) return;
     if (active && !commit()) return;
     clearNotice();
+    // CE-10: a part the host's rule keeps from being edited says so instead of taking text that could not be saved.
+    const permission = editor.canEdit?.(path);
+    if (permission && !permission.allowed) {
+      report(new OPFEditorError("edit-not-allowed", permission.reason, { path }));
+      return;
+    }
     layoutHandles.hide();
     blockControls.hide();
     richToolbar.hide();
@@ -976,11 +985,12 @@ export function createCanvasEditor(container, options = {}) {
     } else if (Array.isArray(value) && target?.hasAttribute("data-opf-rich-text")) {
       active = {kind:"rich-text",path,base:JSON.stringify(value),valid:true};
       active.rich = createRichTextInput(root, overlay, {
-        path, value, getTarget, selectAll: !entry?.point,
+        path: () => active?.path ?? path, value, getTarget, selectAll: !entry?.point,
         onInput: queueDraft, onCommit: commit, onCancel: () => (escapeAction === "commit" ? commit() : cancel()), onError: report,
         onFormat(start,end) {
           if (!commit()) return;
-          if(start===end)richToolbar.selectAll(path);else richToolbar.selectRange(path,start,end);
+          const at = selectedPath ?? path;
+          if(start===end)richToolbar.selectAll(at);else richToolbar.selectRange(at,start,end);
         },
       });
       active.input = active.rich.input;
@@ -1185,7 +1195,7 @@ export function createCanvasEditor(container, options = {}) {
     if (!committing && layoutHandles.editingPath) return layoutHandles.commit();
     if (committing || !active) return true;
     if (active.composing || active.rich?.composing) return false;
-    if (JSON.stringify(editor.get(active.path)) !== active.base) {
+    if (!active.shared && JSON.stringify(editor.get(active.path)) !== active.base) {
       report(
         new Error(
           "This content changed elsewhere. Your draft was canceled to preserve the newer edit.",
@@ -1201,19 +1211,21 @@ export function createCanvasEditor(container, options = {}) {
       else if (edit.kind === "text")
         value = parseCanvasValue(edit.input.value, edit.type, edit.originalValue);
       else value = propertyDraft(edit);
+      if (edit.shared && edit.kind !== "properties") value = withTheirs(edit, value);
       let checked;
       if (edit.kind === "text" || edit.kind === "rich-text") {
         const draft = draftDocument(current(), edit.path, value);
         checked = { draft, slideIndex, renderOptions, catalogs: editor.catalogs, drawn: validateRender(draft) };
       }
       committing = true;
-      if ((edit.kind === "text" || edit.kind === "rich-text") && JSON.stringify(value) !== edit.base)
+      if ((edit.kind === "text" || edit.kind === "rich-text") && JSON.stringify(value) !== (edit.shared ? JSON.stringify(editor.get(edit.path)) : edit.base))
         editor.set(edit.path, value, { source: "canvas", rejectInvalid: true });
       if (edit.kind === "properties") {
+        // Fields the person left alone keep what someone else gave them meanwhile.
         const patches = propertyPatches(edit).filter(
-          (patch) =>
+          (patch, index) =>
             JSON.stringify(editor.get(patch.path)) !==
-            JSON.stringify(patch.value),
+            JSON.stringify(patch.value) && !(edit.shared && jsonEqual(patch.value, edit.inputs[index].field.value)),
         );
         if (patches.length)
           editor.applyPatch(patches, {
@@ -1302,8 +1314,42 @@ export function createCanvasEditor(container, options = {}) {
     }
     return null;
   }
-  const unsubscribe = editor.subscribe(() => {
+  /**
+   * Someone else's edit arrived while the person types. The typing goes on: the edit follows its text to where that is now, and when it is
+   * committed what both wrote is put together (`withTheirs`). Only when the text is gone does the edit end. Returns whether it goes on.
+   */
+  function followEdit(before, after) {
+    let path;
+    try {
+      const pointer = resolveIdPointer(after, toIdPointer(before, opfPathToJsonPointer(active.path)));
+      if (readPointer(after, parsePointer(pointer)).found) path = parsePointer(pointer).join(".");
+    } catch { /* the slide or block is gone */ }
+    if (path === undefined) return false;
+    const from = active.path;
+    if (active.kind === "properties") for (const { field } of active.inputs) if (field.path === from || field.path.startsWith(`${from}.`)) field.path = path + field.path.slice(from.length);
+    active.shared = true;
+    active.path = path;
+    slideIndex = Number(/^slides\.(\d+)/.exec(path)?.[1] ?? slideIndex);
+    if (selectedPath === from) selectedPath = path;
+    queueDraft();
+    return true;
+  }
+  /** What the person typed together with what others changed in the same text meanwhile; where they meet, what was typed last (this) stays. */
+  function withTheirs(edit, value) {
+    const base = JSON.parse(edit.base), now = editor.get(edit.path);
+    return jsonEqual(value, base) ? now : jsonEqual(now, base) ? value : mergeText(base, value, now) ?? value;
+  }
+  let known = editor.snapshot().presentation;
+  const unsubscribe = editor.subscribe((event) => {
+    const before = known;
+    known = event.snapshot.presentation;
     if (committing || layoutHandles.editingPath) return;
+    if (active && event.meta?.origin === "remote") {
+      if (followEdit(before, known)) return;
+      report(new Error("Someone else removed the content you were editing."));
+      cancel(false);
+      return;
+    }
     if (active) {
       if (JSON.stringify(editor.get(active.path)) !== active.base) {
         report(
@@ -1384,6 +1430,8 @@ export function createCanvasEditor(container, options = {}) {
     get slideIndex() {
       return slideIndex;
     },
+    /** True while text or a field is being typed on the slide; such an edit goes on when someone else's edit arrives. */
+    get typing() { return !!active; },
     get editingPath() {
       return active?.path ?? layoutHandles.editingPath ?? blockControls.editingPath ?? null;
     },

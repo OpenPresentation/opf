@@ -24,6 +24,8 @@ import {
 const SEVERITY_LABELS = { error: "Error", warning: "Warning", info: "Note" };
 const CATEGORY_LABELS = { format: "Format", references: "References", policy: "Policy", accessibility: "Accessibility", layout: "Layout", content: "Content" };
 const categoryLabel = (category) => CATEGORY_LABELS[category] ?? (category.charAt(0).toUpperCase() + category.slice(1));
+// Decks of more slides than this are checked in steps of about this many milliseconds.
+const STEPPED_SLIDES = 60, STEP_MS = 16;
 const DEFAULT_DELAY = 300;
 const MINIMUMS = { all: "info", warnings: "warning", errors: "error" };
 let panelCounter = 0;
@@ -118,8 +120,9 @@ function summaryText(counts, scopeLabel) {
  * the shown counts), `ignored` (rule ids hidden at the start) and `onIgnoredChange(ids)`.
  *
  * The full `validate(presentation)` runs once the document has been quiet for `delay` milliseconds (default 300) after a session change,
- * and at once on mount and on `refresh()`. `autoRefresh` (default true) turns the re-check after changes off for a host that must wait
- * for its fonts; it then calls `refresh()` itself.
+ * and at once on mount and on `refresh()`; with `deferFirst` the check on mount waits like one after a change, so a host can draw a long
+ * deck first. `autoRefresh` (default true) turns the re-check after changes off for a host that must wait for its fonts; it then calls
+ * `refresh()` itself.
  *
  * `review(presentation, { signal, report, validateOptions })` is an optional hook that returns a `FindingReport` from a hosted reviewer
  * (pptx.dev's review). Its findings join core's in the same list, kept per `Finding.source`; a finding with no source is listed under
@@ -391,6 +394,12 @@ export function createReviewPanel(container, options) {
 
   function renderList() {
     if (destroyed) return;
+    // `deferFirst`: nothing has been checked yet, which is not "no findings".
+    if (!coreReport && !lastAuditError) {
+      counts.textContent = "Checking…";
+      empty.hidden = true;
+      return;
+    }
     const hadFocus = doc.activeElement && list.contains(doc.activeElement) ? { id: doc.activeElement.closest("[data-finding-id]")?.dataset.findingId, fix: doc.activeElement.dataset.fix, tag: doc.activeElement.tagName } : undefined;
     const shown = visible();
     const slideScope = slideOnly.checked ? ` on slide ${(getSlideIndex?.() ?? 0) + 1}` : "";
@@ -467,6 +476,22 @@ export function createReviewPanel(container, options) {
     if (options.autoReview && review) void runHook();
   }
 
+  // A long deck is composed in short steps before it is checked, so the page answers the person meanwhile. A change, a refresh or destroy
+  // replaces `timer` and with it the rest of the steps; the slides already composed are kept for the next check.
+  function checkInSteps() {
+    const deck = editor.snapshot().presentation;
+    if ((deck.slides?.length ?? 0) <= STEPPED_SLIDES) return checkNow();
+    let preparation;
+    try { preparation = checker.prepare(deck, validateOptions(deck)); } catch { return checkNow(); }
+    const next = () => {
+      if (destroyed) return;
+      const until = performance.now() + STEP_MS;
+      if (preparation.step(() => performance.now() >= until)) checkNow();
+      else timer = setTimeout(next, 0);
+    };
+    next();
+  }
+
   function refresh() {
     checker.clear();
     checkNow();
@@ -476,7 +501,7 @@ export function createReviewPanel(container, options) {
   function schedule() {
     if (destroyed) return;
     clearTimeout(timer);
-    timer = setTimeout(checkNow, delay);
+    timer = setTimeout(checkInSteps, delay);
   }
 
   // A change while the hosted review runs drops its result (it was about the old text); one that comes after marks it out of date.
@@ -501,7 +526,10 @@ export function createReviewPanel(container, options) {
     buttons[next]?.focus();
   });
 
-  refresh();
+  if (options.deferFirst) {
+    renderList();
+    schedule();
+  } else refresh();
 
   return {
     element: root,

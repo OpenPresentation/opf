@@ -55,6 +55,8 @@ export function fontGate(fonts) {
   const gate = {
     [GATE]: true,
     pending,
+    // Optional: a handle without it answers `pending` in one go.
+    ...(typeof fonts.prepare === "function" ? { prepare: (presentation, renderOptions) => fonts.prepare(presentation, renderOptions) } : {}),
     async ensure(presentation, { signal, renderOptions } = {}) {
       if (!pending(presentation, renderOptions).length) return;
       try {

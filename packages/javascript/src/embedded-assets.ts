@@ -55,7 +55,8 @@ function longData(document: unknown): Map<string, string> {
 function embeddedSources(document: unknown): { path: string; value: string }[] {
   const found = longData(document);
   if (!found.size) return [];
-  const accepted = new Set(schemaFields(document).filter((field) => field.assetReference).map((field) => field.path));
+  const values = new Set(found.values());
+  const accepted = new Set(schemaFields(document, (text) => values.has(text)).filter((field) => field.assetReference).map((field) => field.path));
   return [...found].filter(([path]) => accepted.has(path)).map(([path, value]) => ({ path, value }));
 }
 
@@ -88,6 +89,8 @@ export interface MoveToAssetsOptions {
   only?: readonly string[];
   /** Leave `assets` where the document has it (an editor keeps the author's order). Default false: `assets` ends up last. */
   keepOrder?: boolean;
+  /** Make the id of a file that is new in `assets` from its name (`logo`, `picture`); `taken` holds the ids in use. Default: the name, with a number when it is taken. */
+  newId?: (name: string, taken: ReadonlySet<string>) => string;
 }
 
 /**
@@ -112,7 +115,7 @@ export function moveToAssetsPatch(document: unknown, options: MoveToAssetsOption
     let id = holders.get(value);
     if (id === undefined) {
       const base = nameOf(document, parsePointer(path), path);
-      id = base === "picture" ? "picture-1" : base;
+      id = options.newId?.(base, taken) ?? (base === "picture" ? "picture-1" : base);
       for (let number = 2; taken.has(id); number++) id = `${base}-${number}`;
       taken.add(id);
       holders.set(value, id);

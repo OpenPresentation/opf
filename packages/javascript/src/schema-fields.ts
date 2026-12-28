@@ -136,8 +136,34 @@ function withAllOf(cursor: Cursor, value: unknown): Cursor[] {
 			.flatMap((branch) => withAllOf(active(branch, value), value)),
 	];
 }
-/** Every value of the document that the presentation schema declares, with its schema and JSON Pointer (`catalogs` is left out). */
-export function schemaFields(document: unknown): SchemaField[] {
+/** The objects and arrays of `document` that hold a string `accepts` takes, at any depth. A plain walk: the schema is not read. */
+function holders(document: unknown, accepts: (text: string) => boolean): Set<unknown> {
+	const holding = new Set<unknown>(), open = new Set<unknown>(), without = new Set<unknown>();
+	const visit = (value: unknown, depth: number): boolean => {
+		if (typeof value === 'string') return accepts(value);
+		if (value === null || typeof value !== 'object' || open.has(value) || without.has(value)) return false;
+		if (holding.has(value)) return true;
+		// Deeper than any deck goes: left to the schema walk, which does not recurse.
+		let found = depth > 500;
+		if (!found) {
+			open.add(value);
+			for (const child of Object.values(value)) if (visit(child, depth + 1)) found = true;
+			open.delete(value);
+		}
+		(found ? holding : without).add(value);
+		return found;
+	};
+	visit(document, 0);
+	return holding;
+}
+/**
+ * Every value of the document that the presentation schema declares, with its schema and JSON Pointer (`catalogs` is left out).
+ * With `accepts`, only the strings it takes and what they stand in: the schema is read on the way to them and nowhere else, so a
+ * long deck with a few such strings costs little.
+ */
+export function schemaFields(document: unknown, accepts?: (text: string) => boolean): SchemaField[] {
+	const holding = accepts && holders(document, accepts);
+	const wanted = (value: unknown): boolean => !accepts || !holding || (typeof value === 'string' ? accepts(value) : holding.has(value));
 	const result: SchemaField[] = [],
 		stack = [
 			{
@@ -184,6 +210,7 @@ export function schemaFields(document: unknown): SchemaField[] {
 		const arrayCursor = cursors.find(cursor => object(cursor.schema.items));
 		if (Array.isArray(entry.value) && arrayCursor)
 			entry.value.forEach((value, index) => {
+				if (!wanted(value)) return;
 				stack.push({
 					value,
 					path: [...entry.path, index],
@@ -198,6 +225,7 @@ export function schemaFields(document: unknown): SchemaField[] {
 		else if (object(entry.value))
 			for (const [key, value] of Object.entries(entry.value)) {
 				if (entry.path.length === 0 && key === 'catalogs') continue;
+				if (!wanted(value)) continue;
 				// Union branches can add only required fields while the properties
 				// remain on the common schema. Retain their actual definition paths.
 				const cursor = childCursor(cursors, key);

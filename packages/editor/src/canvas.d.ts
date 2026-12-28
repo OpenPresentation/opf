@@ -80,6 +80,8 @@ export interface CanvasEditorOptions {
   shapeTools?: boolean;
   /** Picture tools (default true): a selected picture shows a "Crop picture" button that opens the crop and focal point layer. */
   imageTools?: boolean;
+  /** Where the crop tool stands when the slide is too small for it: it fills this element, as a part of the page. Default: a full-screen modal layer. */
+  cropArea?: HTMLElement;
   /** Optional empty host for property forms; defaults to a floating canvas panel. */
   propertiesContainer?: HTMLElement;
   onSelect?: (selection: {

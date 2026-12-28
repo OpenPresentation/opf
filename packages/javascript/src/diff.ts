@@ -10,6 +10,7 @@ import { formatPointer, jsonEqual, type JsonPatchOperation } from "./patch.js";
 import { matchArrays, idOf, DEFAULT_MATCH_THRESHOLD, type MatchedBy, type MatchOptions } from "./diff-match.js";
 
 export { merge } from "./merge.js";
+export { mergeText } from "./merge-text.js";
 export type { MergeConflict, MergeConflictKind, MergeOptions, MergeResult } from "./merge.js";
 export { matchArrays, similarity } from "./diff-match.js";
 export type { ArrayMatch, MatchPair, MatchedBy, MatchOptions } from "./diff-match.js";

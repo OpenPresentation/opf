@@ -3,6 +3,7 @@ import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { pickFace, OPFFontError } from "./font-registry.js";
 import { toSvg } from "./svg.js";
 import { deckInternals } from "./svg-internals.js";
+import { isFrozenWhole } from "./frozen-whole.js";
 export { lazyFontEntries, lazyFontList } from "./lazy-font-list.js";
 
 /**
@@ -203,19 +204,42 @@ function optionsKey(options, presentation) {
 }
 
 /**
+ * What a slide's place in the deck can change about the faces it draws: being first or last, and how many digits its number and the slide
+ * count print. The number itself does not: every digit is drawn in the same face, so adding a slide leaves the ones after it as they were.
+ */
+const place = (index, count) => `${index === 0 ? "first" : ""}${index === count - 1 ? "last" : ""}${String(index + 1).length}/${String(count).length}`;
+
+/**
  * Content keys of a deck for the per-slide caches: `context` is everything a slide's drawing reads besides the slide itself (the deck
- * without its slides, and every slide's section, which furniture can show on other slides; the rule the editor's thumbnail cache
- * uses), `slides[i]` the slide with its number and the slide count. Keys are taken from the content on every call, never from object
- * identity, so a host that changes a deck in place is analyzed right. Undefined for input that is not a plain deck object (JSON
+ * without its slides, and the sections, which furniture can show on other slides), `slides[i]` the slide with the section it is in and
+ * its place (`place`; the exact number and slide count where a token prints them). Keys are taken from the content on every call, and from object
+ * identity only for a document frozen whole, so a host that changes a deck in place is analyzed right. Undefined for input that is not a plain deck object (JSON
  * text, bytes, a deck without a slide list or one JSON cannot write): such input is analyzed whole, as `toSvg` draws it.
  */
 export function deckKeys(presentation) {
   if (presentation === null || typeof presentation !== "object" || ArrayBuffer.isView(presentation) || !Array.isArray(presentation.slides)) return undefined;
+  const known = frozenKeys.get(presentation);
+  if (known) return known;
+  const keys = contentKeys(presentation);
+  if (keys && isFrozenWhole(presentation)) frozenKeys.set(presentation, keys);
+  return keys;
+}
+// The keys of documents that cannot change (an editor's snapshots), which a page asks about many times.
+const frozenKeys = new WeakMap();
+function contentKeys(presentation) {
   try {
     const { slides, ...metadata } = presentation;
+    const count = slides.length, sections = slides.map(slide => slide?.section ?? null);
+    const exact = JSON.stringify(metadata).includes("{{");
+    let section = null;
     return {
-      context: JSON.stringify([metadata, slides.map(slide => slide?.section ?? null)]),
-      slides: slides.map((slide, index) => `${index}/${slides.length}/${JSON.stringify(slide) ?? ""}`),
+      // The sections in order, each named once however many slides it has.
+      context: JSON.stringify([metadata, sections.filter((name, index) => name !== null && name !== sections[index - 1])]),
+      slides: slides.map((slide, index) => {
+        section = sections[index] ?? section;
+        const text = JSON.stringify(slide) ?? "";
+        return `${exact || text.includes("{{") ? `${index}/${count}` : place(index, count)}/${JSON.stringify(section)}/${text}`;
+      }),
     };
   } catch { return undefined; }
 }
@@ -270,7 +294,7 @@ export function createFontAnalysis() {
   let last;
   // The deck behind `keys`, opened (resolved and checked as `toSvg` does) when work is needed or this exact deck was never checked.
   const opener = (presentation, resolveOptions, keys, optionsToken) => {
-    const whole = `${optionsToken}\u0001${keys.context}\u0001${keys.slides.join("\u0001")}`;
+    const whole = `${optionsToken}\u0001${keys.whole ??= `${keys.context}\u0001${keys.slides.join("\u0001")}`}`;
     let deck;
     const open = () => {
       if (!deck && last?.presentation === presentation && last.whole === whole) deck = last.deck;
@@ -287,7 +311,8 @@ export function createFontAnalysis() {
     return { open, check: () => { if (!checked.has(whole)) open(); } };
   };
 
-  function faces(presentation, options = {}, registry) {
+  // `only` (an index) analyzes that one slide and answers for the slides known so far: `prepare` works through a long deck with it.
+  function faces(presentation, options = {}, registry, only) {
     const resolveOptions = resolveOptionsOf(options);
     if (registry) registry = { ...registry, faces: [...registry.faces] };
     const view = registry ? registryView(registry.preserveChosenFamilies ? {...registry, mapFamily: undefined} : registry) : undefined;
@@ -322,7 +347,7 @@ export function createFontAnalysis() {
       const slides = memory(contextOf(tag), keys.slides.length);
       const deck = opener(presentation, resolveOptions, keys, optionsToken);
       const entries = keys.slides.map(slides.get);
-      const missing = entries.flatMap((entry, index) => entry === undefined ? [index] : []);
+      const missing = entries.flatMap((entry, index) => entry === undefined && (only === undefined || index === only) ? [index] : []);
       if (missing.length) {
         // Composition of the slides, then their drawing, as `toSvg` runs them.
         const opened = deck.open();
@@ -346,7 +371,7 @@ export function createFontAnalysis() {
       } else deck.check();
       // In the order one `toSvg` records them: every slide's composition, then every slide's drawing.
       const seen = new Map();
-      for (const phase of ["composed", "drawn"]) for (const entry of entries) for (const [key, face] of entry[phase]) if (!seen.has(key)) seen.set(key, face);
+      for (const phase of ["composed", "drawn"]) for (const entry of entries) if (entry) for (const [key, face] of entry[phase]) if (!seen.has(key)) seen.set(key, face);
       return seen;
     };
     const sorted = seen => [...seen.values()].sort(byFace).map(face => ({ ...face }));
@@ -501,14 +526,14 @@ export function lazyFontNames({lazy, describeFaces, generation, policy = 'none',
  * Pass `analysis` (`createFontAnalysis()`) to keep each slide's faces between calls: then only slides that changed are analyzed.
  * Pass `metrics` (the registry's `textMeasurement`) to include the faces a real-metrics composition measures (RR-105).
  */
-export function lazyFacesNeeded(presentation, renderOptions, { lazy, held, loaded = new Set(), policy = "none", aliases = new Map(), fallbackFamily, analysis, metrics, mapFamily, preserveChosenFamilies, measurementRequests = [] }) {
+export function lazyFacesNeeded(presentation, renderOptions, { lazy, held, loaded = new Set(), policy = "none", aliases = new Map(), fallbackFamily, analysis, metrics, mapFamily, preserveChosenFamilies, measurementRequests = [], only }) {
   const heldFaces = [...held], heldKeys = new Set(heldFaces.map(faceKeyOf));
   const missing = lazy.filter(face => !heldKeys.has(faceKeyOf(face)) && !loaded.has(face.file));
   const pool = [...heldFaces, ...missing].map(face => ({...face, familyGroup: face.familyGroup ?? face.family}));
   // `analysis` (from `createFontAnalysis`) keeps each slide's faces between calls, so a fonts handle redoes only changed slides.
   const drawn = new Set((analysis ?? createFontAnalysis()).faces(presentation, renderOptions, { faces: pool, policy, aliases, fallbackFamily, mapFamily, preserveChosenFamilies,
     // RR-105: with the registry's measurement, the faces real widths ask for too (see `faces`).
-    ...(metrics ? { metrics: { measure: metrics.measure, outlineBounds: metrics.outlineBounds, resolveStyle: metrics.resolveStyle, held: heldFaces } } : {}) }).map(faceKeyOf));
+    ...(metrics ? { metrics: { measure: metrics.measure, outlineBounds: metrics.outlineBounds, resolveStyle: metrics.resolveStyle, held: heldFaces } } : {}) }, only).map(faceKeyOf));
   // Requests already use the exporter's chosen/safe family. Keep them separate
   // from SVG analysis and its cache identity; only actual measurement adds a face.
   for (const request of fontMeasurementRequests(measurementRequests)) if (request.text !== '')

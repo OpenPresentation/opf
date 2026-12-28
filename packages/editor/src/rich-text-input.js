@@ -22,7 +22,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
   function remember() {
     history.splice(historyIndex+1);history.push({value:structuredClone(current),start:input.selectionStart,end:input.selectionEnd});historyIndex++;
   }
-  function fragments() { return [...(getTarget(path)?.querySelectorAll('text[data-opf-text-start],tspan[data-opf-text-start]')??[])]; }
+  function fragments() { return [...(getTarget(path())?.querySelectorAll('text[data-opf-text-start],tspan[data-opf-text-start]')??[])]; }
   function rect(node,start,end) {
     const range=doc.createRange();range.setStart(node.firstChild,start);range.setEnd(node.firstChild,end);return range.getBoundingClientRect();
   }
@@ -38,7 +38,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
         result.push({offset:clampOffset(start+part.index+part.segment.length),x:rtl?box.left:box.right,y:box.top,height:box.height,node});
       }
     }
-    const target=getTarget(path),matrix=target?.getScreenCTM();
+    const target=getTarget(path()),matrix=target?.getScreenCTM();
     if(matrix)for(const line of JSON.parse(target.dataset.opfRichLines??'[]')) {
       if(line.start!==line.end)continue;
       const point=new win.DOMPoint(line.x,line.y).matrixTransform(matrix);
@@ -63,7 +63,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
     const offset=input.selectionDirection==='backward'?start:end;
     // Prefer the beginning of the next fragment at wrapped line boundaries.
     const point=points.findLast(p=>p.offset===offset)??points.reduce((best,p)=>!best||Math.abs(p.offset-offset)<Math.abs(best.offset-offset)?p:best,null);
-    const target=emptyAnchor?{left:emptyAnchor.x,top:emptyAnchor.y,width:1,height:emptyAnchor.height}:getTarget(path)?.getBoundingClientRect();
+    const target=emptyAnchor?{left:emptyAnchor.x,top:emptyAnchor.y,width:1,height:emptyAnchor.height}:getTarget(path())?.getBoundingClientRect();
     const box=point?{left:point.x,top:point.y,width:1,height:point.height,color:point.node?win.getComputedStyle(point.node).fill:undefined}:target;
     if(box) {
       if(start===end)append(box,true);
@@ -90,7 +90,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
     input.setSelectionRange(a,b,'forward');
   }
   function pointerDown(event,entry=false) {
-    if(!entry&&(event.button!==0||!getTarget(path)?.contains(event.target)))return;
+    if(!entry&&(event.button!==0||!getTarget(path())?.contains(event.target)))return;
     event.preventDefault();event.stopPropagation();
     const map=currentMap(),repeat=!entry&&!event.shiftKey&&lastDown&&event.timeStamp-lastDown.time<500&&Math.hypot(event.clientX-lastDown.x,event.clientY-lastDown.y)<5;
     const count=repeat?lastDown.count+1:1;lastDown={time:event.timeStamp,x:event.clientX,y:event.clientY,count};

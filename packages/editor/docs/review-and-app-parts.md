@@ -1,0 +1,137 @@
+# Review, collaboration and parts for apps
+
+What an app that embeds the editor can use beside it. Each part is its own import and works on an editor session (`editor.session`, or `createEditorSession(deck)`).
+
+## Several edits as one
+
+```js
+session.transact((session) => {
+  session.set("/slides/0/title", "Sales grew 14%");
+  session.applyPatch([{ op: "remove", path: "/slides/3" }]);
+}, { label: "Tidy up" });
+```
+
+One undo step and one event. The deck is checked once, at the end; an error takes everything back. `run` may not `await`.
+
+## Decide what a person may edit
+
+```js
+createOpfEditor(element, {
+  document,
+  canEdit: (path, { slide }) => (slide?.id === "legal" ? "The legal slide is written by the legal team." : true),
+});
+session.setEditRule(null); // everything may be edited again
+```
+
+The rule holds for typing, dragging, menus, the source and patches from code. The controls for a refused part are off, with the sentence as their tip. The rule helps people; a server that stores the deck must check what it receives itself. An edit of the app's own passes `{ unrestricted: true }` as its meta.
+
+## Suggested changes, comparison and merging
+
+```js
+import { createProposal, createMerge, deckChanges, changesSummary } from "@openpresentation/opf-editor/changes";
+import { createChangesPanel } from "@openpresentation/opf-editor/changes-panel";
+
+const panel = createChangesPanel(element, { editor: session, goToSlide: (index) => editor.goTo(index) });
+panel.showProposal(createProposal(session, { document: suggested, title: "Shorter titles", author: "Dana" }));
+panel.showComparison({ before: lastWeek, title: "Since last week" });
+panel.showMerge(createMerge(session, { base, theirs }));
+```
+
+- **Suggestions.** Nothing changes until the person accepts, one by one or all at once. Each decision can be undone. `proposal.update({ document })` replaces a suggestion that is still being written.
+- **Comparison.** `changesSummary(deckChanges(before, after))` gives the summary alone: "2 slides added and 1 slide edited."
+- **Merging.** `base` is the version both copies grew out of. What only one person changed goes in; where both changed the same thing, the person picks. Two different kinds of content in one block are one such pick, and the whole merge is one undo step.
+
+Slides and blocks are followed by their `id`, so a moved slide is a move and not a rewrite.
+
+## History
+
+```js
+import { historyPanel } from "@openpresentation/opf-editor/history-panel";
+
+createOpfEditor(element, {
+  document, layout: "studio",
+  studio: { hostPanels: [historyPanel({ versions: { list: () => api.versions(), load: (id) => api.version(id), save: (deck) => api.save(deck) } })] },
+});
+```
+
+The tab lists every step of the session. A click goes back or forward to one. `versions` is optional and adds the versions the app has stored, each to compare or bring back; the panel stores nothing itself. `createHistoryPanel(element, { editor: session })` mounts it anywhere.
+
+## Pictures from the app
+
+```js
+createOpfEditor(element, {
+  document, layout: "studio",
+  assetStore: {
+    search: async ({ text, cursor, signal }) => ({ items: [{ src, thumbnail, title, alt }], cursor: next }),
+    upload: async ({ name, bytes, mediaType }) => ({ src: await api.upload(name, bytes, mediaType) }),
+  },
+});
+```
+
+Insert image and Replace picture then open a finder for these pictures in the place of the right panel. It is not a dialog, so the slide stays usable. Either half may be left out: without `upload`, a file is kept inside the deck.
+
+## Several people, and AI agents, in one deck
+
+The editor takes in other people's edits and shows where everyone is. Your server passes the edits on; the editor talks to no network.
+
+```js
+const session = createEditorSession(deck, { idPaths: true, randomIds: true });
+const editor = createOpfEditor(element, { session, layout: "studio" });
+
+// Out: every edit of this person, undo and redo included, by id. In: everyone else's.
+session.subscribe((event) => { if (event.meta?.origin !== "remote" && event.idPatches?.length) socket.send({ edit: event.idPatches }); });
+socket.on("edit", (patches) => session.applyPatch(patches, { origin: "remote" }));
+// After a long gap, the whole document from the server: only what differs changes.
+socket.on("document", (document) => session.replaceDocument(document, { origin: "remote" }));
+
+// Who is where.
+editor.on("presence", (place) => socket.send({ place })); // { at: "/slides/@intro/title", text: { start, end }, pointer: { x, y } }
+socket.on("people", (list) => editor.setCollaborators(list));
+```
+
+- An edit from elsewhere is no undo step. Undo and redo take back only what this person did; where someone else has changed the same place since, their value stays.
+- What this person is typing goes on when an edit arrives, also when their slide moves. On commit, both edits of one text are kept when they are in different words; where they meet, the text typed last stays.
+- `randomIds` keeps two people who add something at the same moment from making the same id. Give a deck its missing ids (`assignIds`) before it is shared.
+- A collaborator is `{ id, name, color, kind, owner, status, at, text, pointer, holds }`; the first three are needed. People (`kind: "person"`) are drawn with a pointer, a caret and an outline. Agents (`"agent"`) get a dashed frame around each slide or block they hold and a line saying what they do (`reading`, `editing`, `waiting`, `stuck` or `done`). Dots on the slide cards and bars beside the source show the same. More than five on one slide fold into "+3".
+- The server decides the order of edits and checks who may do what: `merge` from `@openpresentation/opf/diff` combines two edits made at the same moment.
+
+## Forms
+
+```js
+import { createObjectForm } from "@openpresentation/opf-editor/object-form";
+import { deckDetailsPanel } from "@openpresentation/opf-editor/deck-details";
+
+createObjectForm(element, { session, path: "/slides/2/blocks/0/chart", first: ["type", "title"] });
+createOpfEditor(element, { document, layout: "studio", studio: { hostPanels: [deckDetailsPanel()] } });
+```
+
+`createObjectForm` makes a form for any object of a deck from the schema: labels in words, choices as lists and an example in each field. `deckDetailsPanel` is a Studio tab for the deck's audience, speakers and brand.
+
+## Where a value comes from
+
+```js
+import { valueOrigin } from "@openpresentation/opf-editor/value-origin";
+
+valueOrigin(session.presentation, 0, "background", { catalogs }); // { value, source: "theme", sourceLabel: "Theme: Aurora", path }
+```
+
+## A deck in a link
+
+```js
+import { createDeckLink, readDeckLink } from "@openpresentation/opf-editor/deck-link";
+
+const link = await createDeckLink(session.presentation, "https://example.com/view"); // null when the deck is too large
+const found = await readDeckLink(location.hash); // { presentation, params } or null
+```
+
+The deck sits after the `#`, which browsers do not send to the server. Anyone with the link can read it.
+
+## Diagrams
+
+```js
+import { editableDiagram, renameDiagramNode, connectDiagramNodes } from "@openpresentation/opf-editor/diagram-edit";
+
+const next = renameDiagramNode(block.diagram, editableDiagram(block.diagram).nodes[0].id, "Pay the invoice");
+```
+
+The Studio edits flowcharts, state diagrams, DOT graphs and PlantUML component, state and use case diagrams on the slide (Enter or a double click). These functions make the same edits from code. Each one changes only the words of the source it is about; a diagram they cannot edit safely is refused with `diagram-text-only`.

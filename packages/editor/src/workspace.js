@@ -7,8 +7,9 @@
 // A host picks a layout: `"full"` (a bar, the source, the slide, the slide row and a side panel are built for it), `"canvas"`, `"source"`,
 // or `slots`, an object of its own elements, one per part, for a host that arranges the page itself. Each part is optional (`panels`).
 // Nothing here fetches anything, stores anything on its own or talks to a service; the host supplies fonts, catalogs and storage.
-import { OPFEditorError, createEditorSession, mergeCatalogs } from "./index.js";
-import { whenFontsReady } from "./font-gate.js";
+import { resolveAssetStore } from "./asset-store.js";
+import { opfPathToJsonPointer, OPFEditorError, createEditorSession, mergeCatalogs } from "./index.js";
+import { fontGate, whenFontsReady } from "./font-gate.js";
 import { createSourcePane } from "./source-pane.js";
 import { createPersistence } from "./persistence.js";
 import { createPersistenceUi } from "./persistence-ui.js";
@@ -23,6 +24,8 @@ import { retainedSlideIndex } from "./slide-retention.js";
 import { createSourceMemory, updateJsonSource } from "./exact-source.js";
 import { continuationOf, pageCount } from "./continuation.js";
 import { withPictureSizes } from "./picture-sizes.js";
+import { toIdPointer } from "@openpresentation/opf/patch";
+import { collaboratorName, createCollaboratorLayer, normalizeCollaborators, peopleBySlide, peopleInSource } from "./collaborators.js";
 import { openOutside, slideIndexOf } from "./view-links.js";
 
 export { THEME_TOKENS, createThemeController, normalizeTheme, normalizeThemeTokens } from "./workspace-theme.js";
@@ -60,8 +63,10 @@ const SOURCE_ONLY_PARTS = new Set(["source", "persistence", "history"]);
 const CHROME_PARTS = ["title", "counter", "expand", "designMenu", "reviewPill", "help", "actions"];
 const needsSlideParts = (parts, slots) => CHROME_PARTS.some((name) => slots[name]) || Object.entries(parts).some(([name, on]) => on && !SOURCE_ONLY_PARTS.has(name) && (name === "present" || Boolean(slots[name])));
 
+// A deck of more slides than this is prepared in steps while it opens, and drawn before its first review, which reads every slide.
+const LONG_DECK = 60;
 const VIEWS = Object.freeze(["slide", "sorter", "outline", "layouts"]);
-const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide"]);
+const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide", "transact", "assignIds"]);
 const STARTER = Object.freeze({ name: "Untitled presentation", slides: [{ id: "slide-1", title: "Untitled slide" }] });
 const MESSAGES = Object.freeze({
   ready: "Ready to edit",
@@ -270,7 +275,7 @@ export function createOpfEditor(element, options = {}) {
 
   // ---- the session ------------------------------------------------------------------------------------------------------------
   const startText = typeof options.document === "string" ? options.document : undefined;
-  const session = options.session ?? createEditorSession(options.document ?? STARTER, { rejectInvalid: true, catalogs: options.catalogs });
+  const session = options.session ?? createEditorSession(options.document ?? STARTER, { rejectInvalid: true, catalogs: options.catalogs, canEdit: options.canEdit });
   const ui = guardSession(session, () => readOnly);
   const hostCatalogs = options.catalogs;
   const catalogs = () => mergeCatalogs(session.catalogs, hostCatalogs);
@@ -463,6 +468,63 @@ export function createOpfEditor(element, options = {}) {
     strip?.setSlide(index);
   }
   // ---- navigation and the refresh loop ----------------------------------------------------------------------------------------
+  // ---- other people and agents in the deck -------------------------------------------------------------------------------------
+  let collaborators = [], collaboratorLayer;
+  /** Who is where belongs to the deck as it is now: drawn again after an edit, a new list and a redrawn slide. */
+  function showCollaborators() {
+    if (destroyed || (!collaborators.length && !collaboratorLayer)) return;
+    const deck = session.snapshot().presentation, people = peopleBySlide(collaborators, deck);
+    slideManager?.setPeople(people);
+    sorter?.setPeople(people);
+    pane?.setDecorations(peopleInSource(collaborators, deck).map(({ path, one }) => ({ path, part: "entry", line: true, kind: one.kind, color: one.color, label: collaboratorName(one) })), { group: "collaborators" });
+    if (!collaboratorLayer && canvas) collaboratorLayer = createCollaboratorLayer(slots.canvas, { read: () => ({ document: session.snapshot().presentation, slideIndex }) });
+    collaboratorLayer?.set(collaborators);
+  }
+  function setCollaborators(list) {
+    collaborators = normalizeCollaborators(list, (color) => win.CSS?.supports?.("color", color) !== false);
+    showCollaborators();
+  }
+  // Where this person is, for the host to send to the others: `presence` events, only when something changed.
+  let ownPlace = "", ownPointer, placeTimer;
+  function reportPlace() {
+    placeTimer = undefined;
+    if (destroyed || !mounted || !listeners.get("presence")?.size) return;
+    const deck = session.snapshot().presentation, editing = canvas?.editingPath, field = doc.activeElement;
+    const path = editing ?? (studioCtl ? studioCtl.selection.at(-1)?.path : selection?.path) ?? `slides.${slideIndex}`;
+    let at;
+    try { at = toIdPointer(deck, path.startsWith("/") ? path : opfPathToJsonPointer(path)); } catch { return; }
+    if (!at.startsWith("/slides/")) return;
+    const text = editing && slots.canvas?.contains(field) && Number.isInteger(field?.selectionStart) ? { start: field.selectionStart, end: field.selectionEnd } : undefined;
+    const detail = Object.freeze({ at, ...(text ? { text: Object.freeze(text) } : {}), ...(ownPointer ? { pointer: ownPointer } : {}) }), key = JSON.stringify(detail);
+    if (key === ownPlace) return;
+    ownPlace = key;
+    emit("presence", detail);
+  }
+  function placeChanged() {
+    if (listeners.get("presence")?.size) placeTimer ??= setTimeout(reportPlace, 50);
+  }
+  function trackPlace() {
+    const area = slots.canvas;
+    const move = (event) => {
+      if (event.pointerType === "touch" || !listeners.get("presence")?.size) return;
+      const box = area.querySelector(".opf-canvas-preview > svg")?.getBoundingClientRect();
+      const x = box?.width ? (event.clientX - box.left) / box.width : -1, y = box?.height ? (event.clientY - box.top) / box.height : -1;
+      const round = (value) => Math.round(value * 1000) / 1000;
+      ownPointer = event.type !== "pointerleave" && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? Object.freeze({ x: round(x), y: round(y) }) : undefined;
+      placeChanged();
+    };
+    // The Studio's own layer lies over the canvas, so the pointer is followed on what holds both.
+    const over = area.parentElement ?? area;
+    for (const type of ["pointermove", "pointerleave"]) over.addEventListener(type, move);
+    doc.addEventListener("selectionchange", placeChanged);
+    cleanups.push(() => {
+      clearTimeout(placeTimer);
+      for (const type of ["pointermove", "pointerleave"]) over.removeEventListener(type, move);
+      doc.removeEventListener("selectionchange", placeChanged);
+    });
+    for (const name of ["selection", "slide", "commit", "cancel", "change", "ready"]) cleanups.push(on(name, placeChanged));
+  }
+
   function renderViews(deck) {
     // Only the slide manager and active sorter consume this cache. A slots host
     // can have a canvas and lazy strip without either; the strip owns its cache.
@@ -471,6 +533,7 @@ export function createOpfEditor(element, options = {}) {
     slideManager?.render();
     if (activeView === "sorter") sorter?.render();
     if (activeView === "outline") outline?.render();
+    showCollaborators();
   }
   // The detail of a `sync` event. Geometry and diagnostics compose the slide, so they are worked out only when a listener asks.
   function syncDetail(deck) {
@@ -664,7 +727,7 @@ export function createOpfEditor(element, options = {}) {
     if (view !== "slide" && canvas && !canvas.commit()) return false;
     const previous = activeView;
     activeView = view;
-    if (view === "sorter" && !sorter && slots.sorter) sorter = createSlideManager(slots.sorter, { ...slideManagerOptions(), variant: "sorter" });
+    if (view === "sorter" && !sorter && slots.sorter) sorter = createSlideManager(slots.sorter, { ...slideManagerOptions(), ...(studioLayout ? { openPanel: (element, onClose) => studioCtl.openSide(element, onClose) } : {}), variant: "sorter" });
     if (view === "outline" && !outline && slots.outline) {
       outline = createOutlineView(slots.outline, {
         editor: ui,
@@ -830,6 +893,7 @@ export function createOpfEditor(element, options = {}) {
         if (value.state === "error") say(value.message);
       },
       handoffContainer: configured.handoffContainer ?? overlay,
+      ...(studioLayout && !configured.handoffContainer ? { openPanel: (element, onClose) => studioCtl.openSide(element, onClose) } : {}),
       mode: exportMode,
       density,
       ...panelAnchor,
@@ -942,6 +1006,11 @@ export function createOpfEditor(element, options = {}) {
         // `slideRetention: "position"` keeps the position (the update clamps it to the deck) instead of following the slide's id.
         if (!canvas || event.type === "catalogs" || options.slideRetention === "position") return;
         const keep = retainedSlideIndex(before, next, canvas.slideIndex);
+        // The canvas itself follows the text being typed when someone else moves its slide: showing the slide again would end the edit.
+        if (event.meta?.origin === "remote" && canvas.typing) {
+          if (keep !== slideIndex) emit("slide", { index: (slideIndex = keep), count: next.length });
+          return;
+        }
         if (keep !== canvas.slideIndex) {
           try {
             canvas.setSlide(keep);
@@ -955,7 +1024,7 @@ export function createOpfEditor(element, options = {}) {
       ...configured,
       readOnly: readOnly && !studioLayout,
       onLink: (link, event) => followLink(link, event),
-      ...(studioLayout ? { textEntry: layout === "playground" ? "click" : "dblclick", targets: layout === "playground" ? "interactive" : "passive", escape: "commit" } : {}),
+      ...(studioLayout ? { textEntry: layout === "playground" ? "click" : "dblclick", targets: layout === "playground" ? "interactive" : "passive", escape: "commit", cropArea: slots.canvas.closest(".opf-studio-canvasarea") ?? undefined } : {}),
       editor: ui,
       fonts,
       continuation: options.continuation !== false,
@@ -1020,6 +1089,7 @@ export function createOpfEditor(element, options = {}) {
           emit("slide", { index: slideIndex, count: slides.length });
           refresh({ snapshot: session.snapshot(), catalogs: session.catalogs, resources: reviewResources });
         }
+        collaboratorLayer?.paint();
         emit("render", event);
         configured.onRender?.(event);
       },
@@ -1125,6 +1195,7 @@ export function createOpfEditor(element, options = {}) {
       },
       // The workspace re-checks after it has redrawn, so the faces are loaded and the checks measure what the canvas shows.
       autoRefresh: false,
+      deferFirst: checkedSnapshot.presentation.slides.length > LONG_DECK,
       ...(hook ? { review: hook } : {}),
       onGoTo: ({ finding, target }) => {
         if (target.slide === null) emit("review-goto", { finding, target });
@@ -1164,13 +1235,40 @@ export function createOpfEditor(element, options = {}) {
     return true;
   }
 
+  // The Studio gives a deck without ids its ids. That happens before anything is drawn or checked, so a long deck is measured once and not
+  // again for its ids; the change is reported once the parts are mounted, when a host's listeners hear changes.
+  let idsAdded;
+  function addIds() {
+    if (layout !== "studio" || options.studio?.assignIds === false || readOnly) return;
+    const stop = session.subscribe((event) => { idsAdded = event; });
+    try { session.assignIds({}, { source: "assign-ids", label: "Add ids" }); } catch { /* a deck that refuses ids keeps index keys */ } finally { stop(); }
+  }
+  // The faces of a long deck, worked out in short steps before the parts ask for them, so the page answers meanwhile; twice when the first
+  // round loads faces, since the deck is then measured with them.
+  async function prepareFonts(handle) {
+    const gate = fontGate(handle);
+    say(MESSAGES.loadingFonts);
+    for (let round = 0; round < 2; round += 1) {
+      const deck = session.snapshot().presentation, preparation = gate.prepare(deck, renderOptions());
+      for (;;) {
+        const until = performance.now() + 16;
+        if (preparation.step(() => performance.now() >= until)) break;
+        await new Promise((resolve) => setTimeout(resolve));
+        if (destroyed) return;
+      }
+      if (!gate.pending(deck, renderOptions()).length) return;
+      try { await gate.ensure(deck, { renderOptions: renderOptions() }); } catch { return; /* the canvas reports it */ }
+      if (destroyed) return;
+    }
+  }
+
   function mountParts() {
     slides = session.presentation.slides ?? [];
     authoredTemplate = session.presentation.template === true;
-    if (parts.canvas && slots.canvas) mountCanvas();
+    if (parts.canvas && slots.canvas) { mountCanvas(); trackPlace(); }
     if (slideParts) thumbnailCache = createThumbnailCache({ toSvg, getOptions: () => ({ ...renderOptions(), fonts, text: "system", trace: false }) });
     mountSlideRow();
-    if (parts.slides && slots.slides) slideManager = createSlideManager(slots.slides, { ...slideManagerOptions(), ...(slots.slideToolbar ? { toolbar: slots.slideToolbar } : {}) });
+    if (parts.slides && slots.slides) slideManager = createSlideManager(slots.slides, { ...slideManagerOptions(), ...(studioLayout ? { openPanel: (element, onClose) => studioCtl.openSide(element, onClose) } : {}), ...(slots.slideToolbar ? { toolbar: slots.slideToolbar } : {}) });
     if (parts.source && slots.source) {
       pane = createSourcePane(slots.source, paneOptions());
       checking = new MutationObserver(() => {
@@ -1224,7 +1322,7 @@ export function createOpfEditor(element, options = {}) {
     }
     if (parts.review && slots.review) mountReview();
     if (parts.design && slots.design) {
-      const configured = typeof options.design === "object" ? options.design : {};
+      const configured = typeof options.design === "object" ? options.design : {}, assetStore = resolveAssetStore(options);
       design = createDesignControls(slots.design, {
         ...configured,
         editor: ui,
@@ -1233,7 +1331,7 @@ export function createOpfEditor(element, options = {}) {
         // LH-126: the image section reads the fit an `auto` fit resolved to from the slide as the canvas draws it (with the fonts).
         getGeometry: (index) => session.composeSlide(index, layoutFor(session.presentation, index)),
         catalogs: hostCatalogs,
-        ...(options.onAddAsset ? { onAddAsset: options.onAddAsset } : {}),
+        ...(assetStore.upload ? { onAddAsset: assetStore.upload } : {}),
         onSelectPath: (path) => {
           canvas?.reveal(path);
         },
@@ -1246,34 +1344,36 @@ export function createOpfEditor(element, options = {}) {
     mountEnvironment();
     if (studioShell && canvas) mountStudio();
     // These come last, so a host hears a change after every part has. The refresh runs for every event, the catalogs' included.
+    const changed = (event) => {
+      if (event.type !== "catalogs") drafting = false;
+      const template = event.snapshot.presentation.template === true;
+      if (template !== authoredTemplate) {
+        authoredTemplate = template;
+        if (variablesMode === "resolved") canvas?.setRenderOptions(renderOptions());
+        mountSlideRow();
+      }
+      if (event.type !== "catalogs") {
+        syncChrome();
+        emit("change", { document: event.snapshot.presentation, canUndo: event.snapshot.canUndo, canRedo: event.snapshot.canRedo, event });
+        // CE-28: the deck's name changed, from whatever changed it (the title, the source, undo, the host).
+        const name = currentDeckName();
+        if (name !== deckName) {
+          const previous = deckName;
+          deckName = name;
+          emit("deckName", { name, previous });
+        }
+        updateDirty();
+      }
+      refresh();
+    };
     cleanups.push(
-      session.subscribe((event) => {
-        if (event.type !== "catalogs") drafting = false;
-        const template = event.snapshot.presentation.template === true;
-        if (template !== authoredTemplate) {
-          authoredTemplate = template;
-          if (variablesMode === "resolved") canvas?.setRenderOptions(renderOptions());
-          mountSlideRow();
-        }
-        if (event.type !== "catalogs") {
-          syncChrome();
-          emit("change", { document: event.snapshot.presentation, canUndo: event.snapshot.canUndo, canRedo: event.snapshot.canRedo, event });
-          // CE-28: the deck's name changed, from whatever changed it (the title, the source, undo, the host).
-          const name = currentDeckName();
-          if (name !== deckName) {
-            const previous = deckName;
-            deckName = name;
-            emit("deckName", { name, previous });
-          }
-          updateDirty();
-        }
-        refresh();
-      }),
+      session.subscribe(changed),
       // An edit of a catalog's record forks it into this deck's own records; tell the person.
       session.subscribe((event) => {
         if (event.meta?.notice) setTimeout(() => !destroyed && say(event.meta.notice));
       }),
     );
+    if (idsAdded) changed({ ...idsAdded, snapshot: session.snapshot() });
   }
 
   // CE-20: the Studio over the parts mounted above (src/studio.js).
@@ -2016,6 +2116,7 @@ export function createOpfEditor(element, options = {}) {
     whenIdle() {
       return lastRefresh;
     },
+    setCollaborators,
     commit() {
       return canvas?.commit() !== false;
     },
@@ -2083,6 +2184,7 @@ export function createOpfEditor(element, options = {}) {
           /* already gone */
         }
       }
+      collaboratorLayer?.destroy();
       studioCtl?.destroy();
       expandButton?.destroy();
       expandCtl?.destroy();
@@ -2175,7 +2277,16 @@ export function createOpfEditor(element, options = {}) {
         return;
       }
       releaseFonts = lease.release;
-      mount(lease.fonts);
+      addIds();
+      if (lease.fonts?.prepare && (session.snapshot().presentation.slides?.length ?? 0) > LONG_DECK) {
+        prepareFonts(lease.fonts).then(() => {
+          if (destroyed) resolve(handle);
+          else mountWith(lease.fonts);
+        }).catch(fail);
+      } else mountWith(lease.fonts);
+    };
+    const mountWith = (arrived) => {
+      mount(arrived);
       emit("mounted", { editor: handle });
       // The first update runs a tick later, so a host that listens after `createOpfEditor` returns hears it. Ready once it is done: the document has
       // been checked against the fonts it needs.

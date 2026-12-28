@@ -339,6 +339,7 @@
 
 /* ---- the center: canvas, source, docks ---------------------------------------------------------------------------------------------- */
 .opf-studio-center {
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -393,7 +394,7 @@
 .opf-studio[data-preset="playground"][data-playground-view="source"] .opf-studio-sourcearea {
   flex: 1 1 0;
 }
-.opf-studio[data-view="layouts"] .opf-studio-center > :not(.opf-studio-layoutsarea) {
+.opf-studio[data-view="layouts"] .opf-studio-center > :not(.opf-studio-layoutsarea, .opf-studio-side) {
   display: none;
 }
 .opf-studio-layoutsarea {
@@ -530,6 +531,130 @@
 .opf-studio[data-overlay="off"] .opf-studio-overlay > *,
 .opf-studio[data-editing="true"] .opf-studio-overlay > :not(.opf-studio-markers) {
   visibility: hidden;
+}
+.opf-studio[data-diagram="true"] .opf-studio-overlay > :not(.opf-studio-markers, .opf-studio-diagram) {
+  visibility: hidden;
+}
+/* The boxes and links of an open diagram: an invisible copy of its drawing, and a button over each part. */
+.opf-studio-diagram {
+  position: absolute;
+  z-index: 5;
+  pointer-events: auto;
+  outline: 1px dashed var(--opf-ui-selection);
+  outline-offset: 6px;
+}
+.opf-studio-diagram-art {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.opf-studio-diagram-art svg {
+  display: block;
+}
+.opf-studio-diagram-art .pele-edge path {
+  stroke-width: 14px;
+  pointer-events: stroke;
+}
+.opf-studio-diagram-part {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+.opf-studio-diagram-part:hover {
+  box-shadow: 0 0 0 2px var(--opf-ui-hover);
+}
+.opf-studio-diagram-part[data-kind="link"][data-labeled="false"]::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--opf-ui-selection);
+  border-radius: 50%;
+  background: var(--opf-ui-surface);
+}
+.opf-studio-diagram-part[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px var(--opf-ui-surface), 0 0 0 3px var(--opf-ui-selection);
+}
+.opf-studio-diagram-part[data-kind="link"][data-labeled="false"][aria-pressed="true"] {
+  border-radius: 50%;
+}
+.opf-studio-diagram-part:focus-visible {
+  outline: 2px dashed var(--opf-ui-ring);
+  outline-offset: 4px;
+}
+.opf-studio-diagram[data-linking="true"] .opf-studio-diagram-part[data-kind="node"] {
+  cursor: crosshair;
+}
+.opf-studio-diagram[data-linking="true"] .opf-studio-diagram-part[data-kind="link"] {
+  visibility: hidden;
+}
+.opf-studio-diagram-input {
+  position: absolute;
+  z-index: 2;
+  min-width: 96px;
+  min-height: 28px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border: 2px solid var(--opf-ui-selection);
+  border-radius: 3px;
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  font: 400 13px/1.2 var(--opf-ui-font);
+  align-content: center;
+  text-align: center;
+  resize: none;
+  field-sizing: content;
+}
+.opf-studio-diagram-bar {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: var(--opf-ui-radius-md);
+  background: var(--opf-ui-surface);
+  box-shadow: var(--opf-ui-shadow-pop);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.opf-studio-diagram-bar[data-below="true"] {
+  top: calc(100% + 14px);
+  bottom: auto;
+}
+.opf-studio-diagram-hint {
+  padding: 0 8px;
+  color: var(--opf-ui-fg);
+  font: 500 13px var(--opf-ui-font);
+}
+.opf-studio-diagram-action {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--opf-ui-radius-sm);
+  background: transparent;
+  color: var(--opf-ui-fg);
+  font: 500 12px var(--opf-ui-font);
+  cursor: pointer;
+}
+.opf-studio-diagram-action:hover {
+  background: var(--opf-ui-muted);
+}
+.opf-studio-diagram-action[aria-disabled="true"] {
+  color: var(--opf-ui-muted-fg);
+  opacity: 0.6;
+  cursor: default;
+}
+.opf-studio[data-density="touch"] .opf-studio-diagram-action {
+  min-height: 44px;
 }
 .opf-studio-layer,
 .opf-studio-dividers {
@@ -827,6 +952,8 @@
   gap: 4px;
   padding: 8px 10px 16px;
 }
+/* Read-only, or a part the person may not edit: the controls cannot be used, so they look it; the notice says why. */
+.opf-studio-design[inert] :is(select, input, textarea, button) { opacity: 0.55; }
 .opf-studio-design-title {
   margin: 4px 0;
   overflow: hidden;
@@ -1105,25 +1232,6 @@
   margin: 4px 0;
   border-top: 1px solid var(--opf-ui-border);
 }
-.opf-studio-dialog {
-  position: absolute;
-  top: 10%;
-  left: 50%;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(560px, calc(100% - 32px));
-  max-height: 80%;
-  padding: 16px;
-  overflow: auto;
-  border: 1px solid var(--opf-ui-border);
-  border-radius: var(--opf-ui-radius-lg);
-  background: var(--opf-ui-surface);
-  color: var(--opf-ui-fg);
-  box-shadow: var(--opf-ui-shadow-pop);
-  translate: -50% 0;
-}
 .opf-studio-dialoghead {
   display: flex;
   align-items: center;
@@ -1132,6 +1240,147 @@
 .opf-studio-dialog-title {
   margin: 0;
   font: 600 15px var(--opf-ui-font);
+}
+/* The side panel: in the place of Design and Review, or at the right of the slide where the right panel is not shown. Nothing here floats
+   over the page. */
+.opf-studio-right[data-side] > :not(.opf-studio-side) {
+  display: none;
+}
+.opf-studio-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px;
+  overflow: auto;
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+}
+.opf-studio-center > .opf-studio-side {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 20;
+  width: min(280px, 100%);
+  box-sizing: border-box;
+  border-left: 1px solid var(--opf-ui-border);
+}
+.opf-studio-side > .opf-handoff {
+  position: static;
+  display: block;
+  padding: 0;
+  background: transparent;
+}
+.opf-studio-side > .opf-handoff > .opf-handoff-dialog {
+  max-height: none;
+  margin: -10px;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.opf-studio-side:is(.opf-sm-dialog, .opf-layout-dialog) {
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+.opf-studio-right > .opf-studio-side:is(.opf-sm-dialog, .opf-layout-dialog) {
+  width: auto;
+  border: 0;
+}
+.opf-studio-side.opf-sm-dialog form {
+  padding: 0;
+}
+.opf-studio-side .opf-layout-preview {
+  grid-template-columns: 1fr;
+}
+.opf-studio-shortcuts .opf-studio-shortcutgroup dl {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.opf-studio-shortcuts .opf-studio-shortcutgroup dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+  max-width: 130px;
+}
+.opf-studio-leave {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.opf-studio-leave p {
+  flex: 1;
+  margin: 0;
+}
+.opf-studio-pictures[data-over="true"] {
+  outline: 2px dashed var(--opf-ui-selection);
+  outline-offset: -6px;
+}
+.opf-studio-pictures-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.opf-studio-pictures-tools > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.opf-studio-pictures-grid {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.opf-studio-pictures-grid[hidden] {
+  display: none;
+}
+.opf-studio-picture {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: var(--opf-ui-radius-sm);
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  font: 400 12px var(--opf-ui-font);
+  text-align: start;
+  cursor: pointer;
+}
+.opf-studio-picture:hover {
+  border-color: var(--opf-ui-border-strong);
+}
+.opf-studio-picture[aria-selected="true"] {
+  border-color: var(--opf-ui-selection);
+  box-shadow: 0 0 0 1px var(--opf-ui-selection);
+}
+.opf-studio-picture img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 2px;
+  background: var(--opf-ui-muted);
+  object-fit: contain;
+}
+.opf-studio-picture span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.opf-studio-pictures-note {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--opf-ui-muted-fg);
+  font: 400 12px/1.4 var(--opf-ui-font);
+}
+.opf-studio-pictures-alt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--opf-ui-fg);
+  font: 500 12px var(--opf-ui-font);
 }
 .opf-studio-shortcutgroup dl {
   display: grid;

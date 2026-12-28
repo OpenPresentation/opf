@@ -208,9 +208,9 @@ async function loadRegistry(entries, options = {}, startup = {}) {
   const aliasTargets = new Map(Object.entries(options.aliases ?? {}).map(([from, to]) => [from.toLowerCase(), to]));
   // Face level (FF-41): the faces the document draws, resolved as the registry resolves them with every vendored face loaded.
   // A document that does not resolve throws what `toSvg` throws for it.
-  const neededLazy = (presentation, callOptions) => lazyFacesNeeded(presentation, renderOptionsFor(callOptions), { lazy, held: registry.describeFaces(callOptions?.preserveChosenFamilies||callOptions?.measurementRequests?.length?{selection:true}:undefined), loaded: lazyLoaded, policy, aliases: aliasTargets, fallbackFamily: options.fallbackFamily, analysis: fontAnalysis,
+  const neededLazy = (presentation, callOptions, only) => lazyFacesNeeded(presentation, renderOptionsFor(callOptions), { lazy, held: registry.describeFaces(callOptions?.preserveChosenFamilies||callOptions?.measurementRequests?.length?{selection:true}:undefined), loaded: lazyLoaded, policy, aliases: aliasTargets, fallbackFamily: options.fallbackFamily, analysis: fontAnalysis,
     metrics: { ...registry.textMeasurement, resolveStyle: registry.previewStyle },
-    mapFamily:callOptions?.mapFamily,preserveChosenFamilies:callOptions?.preserveChosenFamilies,measurementRequests:callOptions?.measurementRequests });
+    mapFamily:callOptions?.mapFamily,preserveChosenFamilies:callOptions?.preserveChosenFamilies,measurementRequests:callOptions?.measurementRequests, only });
   Object.defineProperty(registry,'fontNames',{value:lazyFontNames({lazy,describeFaces:registry.describeFaces,generation:()=>registry.facesGeneration,policy,aliases:aliasTargets,fallbackFamily:options.fallbackFamily})});
   const lazyBaseUrl = () => {
     if (typeof options.lazyFontsBaseUrl !== "string" || !options.lazyFontsBaseUrl)
@@ -265,6 +265,8 @@ async function loadRegistry(entries, options = {}, startup = {}) {
     },
     /** Synchronous: the vendored faces the presentation draws under the registry's policy that are not loaded yet. Empty means `ensureLazyFonts` fetches nothing. `renderOptions` are the `toSvg` options the document resolves with (`catalogs`, ...). */
     pendingLazyFonts: (presentation, renderOptions) => neededLazy(presentation, renderOptions),
+    /** Work out one slide's faces ahead of `pendingLazyFonts`, which then has that slide's answer. */
+    analyzeSlide: (presentation, renderOptions, index) => { neededLazy(presentation, renderOptions, index); },
   });
   /** Names of the script-pack packages loaded so far. */
   Object.defineProperty(registry, "loadedScriptPackages", { get: () => [...scriptPackages], enumerable: true });
@@ -407,6 +409,25 @@ export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options 
     },
     /** Synchronous: the files and script packages `ensure` would fetch. Empty means a render can start now. Throws what `toSvg` throws for a document that does not resolve. */
     pending,
+    /**
+     * Work out which faces a long deck needs in steps, so `pending` and `ensure` do not block the page: `step(stop)` analyzes slides until
+     * `stop()` answers true (asked after each slide) and returns whether nothing is left. It loads nothing and never throws; `pending`
+     * reports a document that does not resolve. Pass a document that does not change meanwhile.
+     */
+    prepare(presentation, renderOptions) {
+      const count = Array.isArray(presentation?.slides) ? presentation.slides.length : 0;
+      let next = 0;
+      return {
+        step(stop = () => false) {
+          while (next < count) {
+            try { registry.analyzeSlide(presentation, renderOptions, next); } catch { next = count; break; }
+            next += 1;
+            if (stop()) break;
+          }
+          return next >= count;
+        },
+      };
+    },
     /** Counters of the font analysis behind `pending` and `ensure` (slides analyzed, strings scanned), for tests and benchmarks. */
     get analysisStats() { return registry.analysisStats; },
     dispose: () => registry.dispose(),

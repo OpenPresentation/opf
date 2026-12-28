@@ -55,6 +55,8 @@ A source-only host (`layout: "source"`, or `slots` with only `source`) loads no 
 
 [docs/embedding.md](docs/embedding.md) lists the layouts, `panels`, `slots` (your own arrangement), every option, the handle, the events and the React bindings; [docs/theming.md](docs/theming.md) is the token contract (surface, text, accent, border, radius and font, light and dark) and the `theme` option. `examples/playground.js` is a thin user of it.
 
+[docs/review-and-app-parts.md](docs/review-and-app-parts.md) covers what an app can add: suggested changes, comparing and merging versions, history, edit rules, the app's own pictures, plain forms, links that carry a deck, and editing diagrams from code.
+
 ## The Studio (CE-20)
 
 `createOpfEditor(element, { layout: "studio" })` is the Presentation and Slide Studio, a Figma Auto Layout-style editor over the same parts: a filmstrip over a layers tree, the slide in a zoomable viewport with selection, drop lines and track dividers, a Design panel bound to the selection, Insert by kind and + Slide by layout, the source as a split synchronized both ways, Present, a context menu, a shortcut sheet (`?`) and one undo history. Slides stay auto-layout: no free positioning. `layout: "playground"` arranges the same editor for first contact, and `editor.setLayout("studio" | "playground")` switches in place.

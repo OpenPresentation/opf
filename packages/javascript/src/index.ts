@@ -51,6 +51,7 @@ export const createValidator: typeof createDeckValidator = () => {
 	const checker = createDeckValidator();
 	return {
 		validate: (input, options) => checker.validate(input, withDefaultCatalog(options)),
+		prepare: (document, options) => checker.prepare(document, withDefaultCatalog(options)),
 		clear: () => checker.clear(),
 		get cache() { return checker.cache; },
 	};
