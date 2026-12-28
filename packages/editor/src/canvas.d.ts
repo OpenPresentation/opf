@@ -32,6 +32,11 @@ export declare function whenFontsReady(
 ): Promise<void>;
 export interface CanvasEditorOptions {
   editor?: EditorSession;
+  /**
+   * Asked after an edit made elsewhere (`origin: "remote"`): true leaves the drawing to the host, which calls `render` once for many such edits.
+   * `createOpfEditor` sets it. Default: the canvas draws after each.
+   */
+  deferRemote?: () => boolean;
   /** FR-03: show the slide read only: no editing targets or handles, and its links work through `onLink`. Default false. */
   readOnly?: boolean;
   /**
