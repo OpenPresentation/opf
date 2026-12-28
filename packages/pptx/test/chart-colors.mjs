@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {toPptx,fromPptx} from '../dist/index.js';
 import {colorHex,themeColorsOf,clrMapOf} from './helpers/scheme-colors.mjs';

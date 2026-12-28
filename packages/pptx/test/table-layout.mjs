@@ -72,7 +72,7 @@ for (const align of ['start', 'center', 'end']) {
         const text = find(svg, 'text').filter(text => text['@_data-opf-path'] === path);
         const rectangle = find(svg, 'rect').find(rect => rect['@_data-opf-path'] === path);
         // RR-96: a scheme color resolves through the master color map and its luminance transforms.
-        const nativeColor = fill => fill['a:srgbClr']?.['@_val'] ?? colorHex({'a:schemeClr': {val: fill['a:schemeClr']['@_val'], ...(fill['a:schemeClr']['a:lumMod'] && {'a:lumMod': {val: fill['a:schemeClr']['a:lumMod']['@_val']}}), ...(fill['a:schemeClr']['a:lumOff'] && {'a:lumOff': {val: fill['a:schemeClr']['a:lumOff']['@_val']}})}}, themeSlots, masterMap);
+        const nativeColor = fill => fill['a:srgbClr']?.['@_val'] ?? colorHex({'a:schemeClr': {val: fill['a:schemeClr']['@_val'], ...Object.fromEntries(Object.entries(fill['a:schemeClr']).filter(([name]) => name.startsWith('a:')).map(([name, value]) => [name, {val: value['@_val']}]))}}, themeSlots, masterMap);
         // DD-23: a plain body cell has no fill in the preview and none in the native table.
         if (rectangle['@_fill'] === 'none') assert.ok(cell['a:tcPr']['a:noFill'] !== undefined && cell['a:tcPr']['a:solidFill'] === undefined, 'Native cell has no fill, as the preview');
         else assert.equal(nativeColor(cell['a:tcPr']['a:solidFill']), rectangle['@_fill'].slice(1), 'Native cell fill matches the theme preview');

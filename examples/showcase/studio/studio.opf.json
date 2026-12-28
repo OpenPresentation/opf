@@ -47,7 +47,15 @@
     {
       "id": "idea",
       "layout": "statement",
-      "title": "Most tools spend their lives on a hook. Ours leave the shelf every nine days."
+      "title": [
+        {
+          "text": "Most tools spend their lives on a hook. Ours leave the shelf "
+        },
+        {
+          "text": "every nine days.",
+          "color": "accent1"
+        }
+      ]
     },
     {
       "id": "part-one",

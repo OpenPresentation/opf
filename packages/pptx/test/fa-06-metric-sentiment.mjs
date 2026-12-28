@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toSvg} from '@openpresentation/opf-render';
 import {colorContrast, metricTrendColor} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
@@ -66,8 +67,8 @@ for (const trend of ['up', 'down', 'flat']) for (const align of ['left', 'center
     if (backdrop === background) assert.equal(color, COLORS[sentiment][background], id);
     // Core's colour for the sentiment; the neutral is the deck's muted text colour, which opf-render hands over as `neutral`.
     assert.equal(`#${color}`, metricTrendColor(trend, {background: backdrop, sentiment, ...(sentiment === 'neutral' && {neutral: `#${MUTED[background]}`})}));
-    // The semantic colours are literal; the neutral is the muted text role, a scheme colour.
-    assert.equal(shape.fillColor.role, sentiment === 'neutral' ? 'tx2' : undefined, `${id}: ${sentiment === 'neutral' ? 'the neutral is the muted text role' : 'the semantic colour is a literal'}`);
+    // The semantic colours are literal; the neutral is the muted text role, a scheme colour (its theme slot on the pill, which stays light).
+    assert.equal(shape.fillColor.role, sentiment === 'neutral' ? (backdrop === background ? 'tx2' : parts.map.tx2 ?? 'dk2') : undefined, `${id}: ${sentiment === 'neutral' ? 'the neutral is the muted text role' : 'the semantic colour is a literal'}`);
     assert.equal(color, fill, `${id}: export and preview agree on the colour`);
     assert.ok(colorContrast(`#${color}`, backdrop) >= 4.5, id);
     // LH-53: the trend word is not drawn in either engine (the arrow carries it); the delta takes the arrow's color.
