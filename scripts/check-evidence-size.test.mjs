@@ -11,10 +11,10 @@ test('docs trees are docs/ and each package docs/', () => {
   assert.equal(docsTree('scripts/docs/x.md'), null);
 });
 
-test('a short Markdown result, a guide and a guide picture pass', () => {
-  const result = evaluate([added('docs/handoff/2026-12-01/README.md'), added('docs/new-guide.md'), added('docs/images/diagrams/flow.svg'), added('docs/images/flow.png')]);
+test('a guide and a guide picture pass', () => {
+  const result = evaluate([added('docs/new-guide.md'), added('docs/images/diagrams/flow.svg'), added('docs/images/flow.png')]);
   assert.deepEqual(result.problems, []);
-  assert.equal(result.added, 400);
+  assert.equal(result.added, 300);
 });
 
 test('evidence folders, archives, decks, images and logs are refused', () => {
@@ -25,9 +25,11 @@ test('evidence folders, archives, decks, images and logs are refused', () => {
     added('docs/programs/shapes/run-2026-12-01/raw.zip'),
     added('packages/render/docs/run.log.gz'),
     added('docs/handoff/2026-12-01/saved.pptx'),
-    added('docs/handoff/2026-12-01/receipt.json'),
+    added('docs/handoff/2026-12-01/README.md'),
+    added('docs/plans/next.md'),
+    added('docs/continuation/mac.md'),
   ]);
-  assert.equal(problems.length, 7, problems.join('\n'));
+  assert.equal(problems.length, 9, problems.join('\n'));
 });
 
 test('files that exist in the base tree are allowed as they are, and deletions never fail', () => {
