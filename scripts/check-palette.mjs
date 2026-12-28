@@ -35,7 +35,7 @@ export const THRESHOLDS = { base: 7, surface: 4.5, accentSpread: 0.08, accentClo
 const FAILING = new Set(["contrast-base", "contrast-surface", "accent-lightness", "pure-neutral", "contrast-band"]);
 
 /** The gallery schemes whose theme draws content on dark1 (light1 is their text): their body band is THRESHOLDS.bodyDark. */
-export const DARK_GROUND_SCHEMES = new Set(["night"]);
+export const DARK_GROUND_SCHEMES = new Set(["night", "midnight"]);
 
 const SLOTS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2"];
 const LINK_SLOTS = ["hyperlink", "followedHyperlink"];

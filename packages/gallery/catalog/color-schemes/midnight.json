@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-color-scheme/v1",
+  "id": "midnight",
+  "name": "Midnight",
+  "accent1": "#CFAF74",
+  "accent2": "#6C94CC",
+  "accent3": "#6E84A8",
+  "accent4": "#C58F73",
+  "accent5": "#9AA3B5",
+  "accent6": "#5B7596",
+  "dark1": "#10182A",
+  "dark2": "#1C2841",
+  "followedHyperlink": "#6E84A8",
+  "hyperlink": "#CFAF74",
+  "light1": "#E9E7E2",
+  "light2": "#CBCDD4",
+  "positive": "#7CC79A",
+  "negative": "#F08A7A",
+  "neutral": "accent5",
+  "highlight": "primary",
+  "summary": "Midnight blue, champagne and ice blue for keynotes and investor events.",
+  "description": "Made for a dark ground: midnight blue slides, a lighter blue for cards and covers, and soft white text. Champagne leads; ice blue is its partner; muted blues and clay fill out charts.",
+  "keywords": [
+    "dark",
+    "keynote",
+    "investor",
+    "premium",
+    "evening"
+  ]
+}
