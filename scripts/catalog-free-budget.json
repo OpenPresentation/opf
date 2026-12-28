@@ -13,9 +13,11 @@
     "format": 110241,
     "ids": 713222,
     "markdown": 765144,
+    "marp": 817930,
     "pagination": 716375,
     "patch": 711386,
     "precompiled": 307299,
+    "reveal": 817375,
     "schema": 142526,
     "schema-engine-ajv": 183123,
     "schema-engine-precompiled": 307328,
@@ -24,6 +26,7 @@
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 156,
     "shape-geometry": 36545,
+    "slidev": 815774,
     "source": 291825,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
@@ -88,6 +91,10 @@
       "minified": 2270707,
       "gzip": 742858
     },
+    "marp": {
+      "minified": 2406917,
+      "gzip": 794106
+    },
     "pagination": {
       "minified": 2124109,
       "gzip": 695509
@@ -103,6 +110,10 @@
     "repo-readme": {
       "minified": 25778,
       "gzip": 9004
+    },
+    "reveal": {
+      "minified": 2404976,
+      "gzip": 793567
     },
     "schema": {
       "minified": 507264,
@@ -135,6 +146,10 @@
     "shape-geometry": {
       "minified": 199657,
       "gzip": 35480
+    },
+    "slidev": {
+      "minified": 2401096,
+      "gzip": 792013
     },
     "source": {
       "minified": 968577,

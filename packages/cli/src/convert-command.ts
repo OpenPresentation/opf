@@ -331,7 +331,7 @@ function explainPeer(error: unknown, target: Target, raster: boolean, raw: strin
 	} catch {
 		// not JSON: no pictures known
 	}
-	const formats: DoctorFormat[] = [...(sourceFormat === "pptx" || sourceFormat === "odp" ? [`${sourceFormat}-import` as const] : []), ...(target.kind === "export" ? [hintFormat(target, raster)] : [])];
+	const formats: DoctorFormat[] = [...(isImport(sourceFormat) && !isSlideTool(sourceFormat) ? [`${sourceFormat}-import` as const] : []), ...(target.kind === "export" ? [hintFormat(target, raster)] : [])];
 	const missing = [...new Set(formats.flatMap((format) => installHint(format, { pictures })?.missing ?? []))];
 	if (!missing.length) return fromApiError(error);
 	const install = installHint(formats.at(-1) as DoctorFormat, { pictures })?.install ?? "";
