@@ -1,6 +1,6 @@
 # OPF Editor
 
-Unfinished prepared shaping work is preserved in the [September 15 roadmap](docs/roadmap-shaping-20260915.md); it is not part of the published runtime.
+Unfinished prepared shaping work is preserved in the [September 15 roadmap](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/packages/editor/docs/roadmap-shaping-20260915.md); it is not part of the published runtime.
 
 ## Embed the editor (CE-06)
 

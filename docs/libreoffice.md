@@ -233,6 +233,6 @@ reproducible by anyone.
 ## Results
 
 The current results and the claim they support are in
-[the v0.33 qualification note](programs/release-readiness/qualification-0.33-libreoffice.md).
+[the v0.33 qualification note](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/release-readiness/qualification-0.33-libreoffice.md).
 
 The qualification runner needs a fresh or empty output directory. It refuses existing files and prior result folders, preserving earlier evidence; choose a new path for each attempt.
