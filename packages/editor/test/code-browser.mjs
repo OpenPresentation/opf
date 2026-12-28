@@ -36,9 +36,10 @@ try {
   await page.addScriptTag({content:bundle});await page.context().setOffline(true);
   const presentation=()=>page.evaluate(()=>editor.presentation);
   const visibleSelection=async input=>{
-    const state=await input.evaluate(node=>({color:getComputedStyle(node).color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length}));
+    const state=await input.evaluate(node=>({color:getComputedStyle(node).color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length,drawn:getComputedStyle(document.querySelector('[data-canvas-editing]')).opacity}));
     assert.equal(state.start,0);assert.equal(state.end,state.length);assert.ok(state.length>0);
-    assert.notEqual(state.color,'rgba(0, 0, 0, 0)');assert.equal(state.selectionColor,state.color,'Selected code must stay visible while its canonical SVG is hidden');
+    // The code is edited on its drawing: the input's own text is transparent and the drawn code, with its colors, stays visible under it.
+    assert.equal(state.color,'rgba(0, 0, 0, 0)');assert.equal(state.selectionColor,state.color);assert.equal(state.drawn,'1','Selected code must stay visible: its canonical SVG is not hidden');
     return state;
   };
   for(const dimensions of [{width:1280,height:720},{width:540,height:960}]) {

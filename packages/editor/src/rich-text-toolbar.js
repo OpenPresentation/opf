@@ -8,14 +8,14 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   const toolbar = doc.createElement('div');
   toolbar.className = 'opf-rich-toolbar';
   toolbar.setAttribute('role','toolbar'); toolbar.setAttribute('aria-label','Text formatting');
-  toolbar.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:8px;border:1px solid #d5cde5;border-radius:8px;background:#fff;color:#332e40;box-shadow:0 4px 20px #28203922;z-index:5;font:12px/1.4 system-ui;pointer-events:auto';
+  toolbar.style.cssText = 'position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:8px;border:1px solid #d9dde3;border-radius:8px;background:#fff;color:#1f2937;box-shadow:0 4px 20px #0f172a22;z-index:5;font:12px/1.4 system-ui;pointer-events:auto';
   root.append(toolbar);
   let selected = null, restoring = false;
   const buttons = new Map();
   const hide = () => {selected = null; toolbar.style.display = 'none';};
   const button = (label, action) => {
     const node = doc.createElement('button'); node.type='button'; node.textContent=label;
-    node.style.cssText='padding:4px 7px;border:1px solid #ded8e8;border-radius:4px;background:#faf9fc;color:inherit;cursor:pointer';
+    node.style.cssText='padding:4px 7px;border:1px solid #d9dde3;border-radius:4px;background:#f6f7f9;color:inherit;cursor:pointer';
     node.addEventListener('mousedown',event=>event.preventDefault());
     node.onclick=()=>{try {action();} catch(error) {report(error);}};
     toolbar.append(node); return node;
@@ -40,7 +40,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     for (const [key,node] of buttons) {
       const values=currentRuns().map(run=>!!run[key]), mixed=values.some(Boolean)&&!values.every(Boolean);
       node.setAttribute('aria-pressed',mixed?'mixed':String(values.every(Boolean)));
-      node.style.background=values.every(Boolean)?'#eae4fa':'#faf9fc';
+      node.style.background=values.every(Boolean)?'#dbe7fe':'#f6f7f9';
     }
     color.value=common('color')??'';size.value=common('fontSize')??'';
     family.value=common('fontFamily')??'';link.value=common('link')??'';fillSlidePicker();
@@ -78,7 +78,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     buttons.set(key,button(label,()=>apply({[key]:!currentRuns().every(run=>!!run[key])})));
   function field(label,type='text') {
     const input=doc.createElement('input');input.type=type;input.setAttribute('aria-label',label);input.placeholder=label;
-    input.style.cssText='width:90px;min-width:0;padding:4px 6px;border:1px solid #ded8e8;border-radius:4px;background:white;color:inherit;font:inherit';
+    input.style.cssText='width:90px;min-width:0;padding:4px 6px;border:1px solid #d9dde3;border-radius:4px;background:white;color:inherit;font:inherit';
     input.onkeydown=event=>{if(event.key==='Enter') {event.preventDefault();input.dispatchEvent(new win.Event('change'));}};
     toolbar.append(input);return input;
   }
@@ -90,7 +90,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   // FR-13: fontWeight, capitals and letterSpacing of the selection.
   function choice(label,options) {
     const select=doc.createElement('select');select.setAttribute('aria-label',label);
-    select.style.cssText='max-width:110px;padding:4px 6px;border:1px solid #ded8e8;border-radius:4px;background:white;color:inherit;font:inherit';
+    select.style.cssText='max-width:110px;padding:4px 6px;border:1px solid #d9dde3;border-radius:4px;background:white;color:inherit;font:inherit';
     for(const [value,text] of [['',label],...options]){const option=doc.createElement('option');option.value=value;option.textContent=text;select.append(option);}
     toolbar.append(select);return select;
   }
@@ -102,7 +102,7 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
   letterSpacing.onchange=()=>{try{const value=letterSpacing.value===''?null:Number(letterSpacing.value);if(value!==null&&!(value>=-0.1&&value<=0.5))throw new Error('Use a letterSpacing from -0.1 to 0.5 em.');apply({letterSpacing:value});}catch(error){report(error);}};
   const link=field('Link URL');link.onchange=()=>{try{if(link.value&&!/^(https?:\/\/|mailto:|tel:|slide:)\S+$/.test(link.value))throw new Error('Use an HTTP, HTTPS, mailto or tel link, or slide:<id>, without spaces.');apply({link:link.value||null});}catch(error){report(error);}};
   // FR-03: a slide picker beside the URL field; choosing a slide links the selection to `slide:<id>` (a slide needs an id to be named).
-  const slidePick=doc.createElement('select');slidePick.setAttribute('aria-label','Link to a slide');slidePick.style.cssText='max-width:130px;padding:4px 6px;border:1px solid #ded8e8;border-radius:4px;background:white;color:inherit;font:inherit';
+  const slidePick=doc.createElement('select');slidePick.setAttribute('aria-label','Link to a slide');slidePick.style.cssText='max-width:130px;padding:4px 6px;border:1px solid #d9dde3;border-radius:4px;background:white;color:inherit;font:inherit';
   toolbar.append(slidePick);
   const fillSlidePicker=()=>{
     slidePick.replaceChildren();

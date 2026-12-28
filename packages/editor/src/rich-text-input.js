@@ -1,3 +1,4 @@
+import {CHIP_STYLE, LINE, isLightColor} from './canvas-look.js';
 import {richTextContent, updateRichTextInput} from './rich-text.js';
 import {textInputMap} from './text-input.js';
 
@@ -12,7 +13,7 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
   actions.style.cssText='position:absolute;bottom:8px;left:8px;display:flex;gap:6px;pointer-events:auto;z-index:4';
   for(const [label,action] of [['Format selection',()=>{const map=currentMap();onFormat(map.toSource(input.selectionStart),map.toSource(input.selectionEnd));}],['Done',onCommit]]) {
     const button=doc.createElement('button');button.type='button';button.textContent=label;
-    button.style.cssText='padding:6px 10px;background:#fff;color:#574774;border:1px solid #d5cce5;border-radius:5px';
+    button.style.cssText=CHIP_STYLE;
     button.onmousedown=event=>event.preventDefault();button.onclick=action;actions.append(button);
   }
   overlay.append(marks,input,actions);
@@ -48,10 +49,11 @@ export function createRichTextInput(root, overlay, {path, value, getTarget, onIn
   }
   function update() {
     if(disposed)return;marks.replaceChildren();
+    marks.toggleAttribute('data-opf-on-dark',isLightColor(getTarget(path)?.querySelector('text')?.getAttribute('fill')));
     const map=currentMap(),origin=root.getBoundingClientRect(),start=map.toSource(input.selectionStart),end=map.toSource(input.selectionEnd);
     const append=(box,caret=false)=>{
       const mark=doc.createElement('div');mark.className=caret?'opf-rich-caret':'opf-rich-range';
-      mark.style.cssText=`position:absolute;left:${box.left-origin.left}px;top:${box.top-origin.top}px;width:${caret?1.5:box.width}px;height:${Math.max(12,box.height)}px;background:${caret?(box.color??'#6551ba'):'#8975d955'}`;
+      mark.style.cssText=`position:absolute;left:${box.left-origin.left}px;top:${box.top-origin.top}px;width:${caret?1.5:box.width}px;height:${Math.max(12,box.height)}px;background:${caret?(box.color??LINE):`color-mix(in srgb,${LINE} 26%,transparent)`}`;
       marks.append(mark);
     };
     if(start!==end)for(const node of fragments()) {

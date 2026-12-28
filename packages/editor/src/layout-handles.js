@@ -1,3 +1,4 @@
+import {ACCENT, accentTint} from './canvas-look.js';
 import {prepareTrackResize} from './layout.js';
 import {getValueAtPath} from './index.js';
 import {pinBlockToRegion} from './layout-templates.js';
@@ -71,9 +72,9 @@ export function createLayoutHandles(root, options) {
       node.title=`${region.name}: ${region.accepts.join(', ')}`;
       node.setAttribute('aria-label',`${region.name} region. Accepts ${region.accepts.join(', ')}. Drop content here.`);
       const box=region.areaBox??region.box;
-      node.style.cssText=`position:absolute;pointer-events:auto;box-sizing:border-box;left:${box.x/geometry.width*100}%;top:${box.y/geometry.height*100}%;width:${box.width/geometry.width*100}%;height:${Math.max(box.height/geometry.height*100,4)}%;border:1px dashed #8170d5;border-radius:4px;background:#8170d510;z-index:1;`;
+      node.style.cssText=`position:absolute;pointer-events:auto;box-sizing:border-box;left:${box.x/geometry.width*100}%;top:${box.y/geometry.height*100}%;width:${box.width/geometry.width*100}%;height:${Math.max(box.height/geometry.height*100,4)}%;border:1px dashed ${ACCENT};border-radius:4px;background:${accentTint(6)};z-index:1;`;
       const label=doc.createElement('span');label.textContent=region.content.length?region.name:'Drop content here';
-      label.style.cssText='position:absolute;left:5px;top:3px;padding:2px 4px;background:#fff;color:#675394;font:11px system-ui;border-radius:3px;pointer-events:none';node.append(label);
+      label.style.cssText='position:absolute;left:5px;top:3px;padding:2px 4px;background:#fff;color:#1d4ed8;font:11px system-ui;border-radius:3px;pointer-events:none';node.append(label);
       node.addEventListener('dragover',event=>{
         if(![...(event.dataTransfer?.types??[])].includes('text/plain'))return;
         event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='move';node.dataset.dropActive='true';
@@ -97,9 +98,9 @@ export function createLayoutHandles(root, options) {
       const menu=()=>{
         const old=node.querySelector('[data-region-menu]');if(old){old.remove();return;}
         const panel=doc.createElement('div');panel.dataset.regionMenu='';
-        panel.style.cssText='position:absolute;left:4px;top:24px;min-width:130px;max-height:160px;overflow:auto;padding:4px;background:#fff;border:1px solid #8170d5;border-radius:4px;box-shadow:0 4px 12px #0002;z-index:9';
+        panel.style.cssText='position:absolute;left:4px;top:24px;min-width:130px;max-height:160px;overflow:auto;padding:4px;background:#fff;border:1px solid #d9dde3;border-radius:4px;box-shadow:0 4px 12px #0002;z-index:9';
         const blocks=editor.presentation.slides[options.slideIndex()]?.blocks??[];
-        blocks.forEach((block,index)=>{if(!regionAccepts(region,block))return;const choice=doc.createElement('button');choice.type='button';choice.textContent=`Block ${index+1}`;choice.style.cssText='display:block;width:100%;padding:4px;text-align:left;border:0;background:#fff;color:#473b66';choice.onclick=event=>{event.stopPropagation();place(index);};panel.append(choice);});
+        blocks.forEach((block,index)=>{if(!regionAccepts(region,block))return;const choice=doc.createElement('button');choice.type='button';choice.textContent=`Block ${index+1}`;choice.style.cssText='display:block;width:100%;padding:4px;text-align:left;border:0;background:#fff;color:#1f2937';choice.onclick=event=>{event.stopPropagation();place(index);};panel.append(choice);});
         if(!panel.children.length)panel.textContent='No compatible blocks';node.append(panel);panel.querySelector('button')?.focus();
       };
       node.addEventListener('click',event=>{if(event.target===node||event.target===label)menu();});
@@ -120,8 +121,8 @@ export function createLayoutHandles(root, options) {
         node.setAttribute('aria-valuetext',`${Math.round(100*track.size/(track.size+next.size))}% of adjacent tracks`);
         node.title='Drag to resize · Arrow keys adjust · Shift adjusts faster · Esc cancels';
         const at=flow.box[axis]+track.offset+track.size+flow.gap/2;
-        node.style.cssText=`position:absolute;pointer-events:auto;touch-action:none;cursor:${vertical?'col':'row'}-resize;box-sizing:border-box;border-radius:5px;background:#8a78d733;outline-offset:2px;${vertical?`left:calc(${at/geometry.width*100}% - 5px);top:${flow.box.y/geometry.height*100}%;width:10px;height:${flow.box.height/geometry.height*100}%`:`top:calc(${at/geometry.height*100}% - 5px);left:${flow.box.x/geometry.width*100}%;height:10px;width:${flow.box.width/geometry.width*100}%`}`;
-        const grip=doc.createElement('span');grip.style.cssText=`position:absolute;border-radius:2px;background:#8170d5;${vertical?'left:4px;top:0;bottom:0;width:2px':'top:4px;left:0;right:0;height:2px'}`;node.append(grip);
+        node.style.cssText=`position:absolute;pointer-events:auto;touch-action:none;cursor:${vertical?'col':'row'}-resize;box-sizing:border-box;border-radius:5px;background:${accentTint(16)};outline-offset:2px;${vertical?`left:calc(${at/geometry.width*100}% - 5px);top:${flow.box.y/geometry.height*100}%;width:10px;height:${flow.box.height/geometry.height*100}%`:`top:calc(${at/geometry.height*100}% - 5px);left:${flow.box.x/geometry.width*100}%;height:10px;width:${flow.box.width/geometry.width*100}%`}`;
+        const grip=doc.createElement('span');grip.style.cssText=`position:absolute;border-radius:2px;background:${ACCENT};${vertical?'left:4px;top:0;bottom:0;width:2px':'top:4px;left:0;right:0;height:2px'}`;node.append(grip);
         node.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();event.stopPropagation();try{begin(flow,boundary,event);}catch(error){options.onError(error);}};
         node.onkeydown=event=>{
           const keys=vertical?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown'];
