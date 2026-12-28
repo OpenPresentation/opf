@@ -1,0 +1,94 @@
+{
+  "references": [
+    {
+      "id": "report",
+      "text": "Annual report"
+    }
+  ],
+  "slides": [
+    {
+      "title": "Quote",
+      "quote": {
+        "text": "Say it plainly.",
+        "attribution": [
+          {
+            "text": "Ada Moreno",
+            "bold": true
+          }
+        ],
+        "role": [
+          "Chief ",
+          {
+            "text": "Science",
+            "italic": true
+          },
+          " Officer"
+        ],
+        "source": [
+          {
+            "text": "The Clear Page",
+            "link": "https://example.com/page"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Metric",
+      "metric": {
+        "value": 42,
+        "unit": "%",
+        "label": [
+          "Net ",
+          {
+            "text": "retention",
+            "bold": true
+          }
+        ],
+        "description": [
+          "Up from 38",
+          {
+            "text": "",
+            "cite": "report"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Timeline",
+      "timeline": {
+        "name": "Plan",
+        "description": [
+          "For ",
+          {
+            "text": "two",
+            "bold": true
+          },
+          " regions"
+        ],
+        "events": [
+          {
+            "when": "Q1",
+            "what": [
+              "Pilot in ",
+              {
+                "text": "Europe",
+                "color": "accent2"
+              }
+            ],
+            "description": [
+              "With ",
+              {
+                "text": "ten teams",
+                "footnote": "Chosen in May."
+              }
+            ]
+          },
+          {
+            "when": "Q2",
+            "what": "Launch"
+          }
+        ]
+      }
+    }
+  ]
+}

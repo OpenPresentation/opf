@@ -476,14 +476,6 @@ export function parseInline(text: string, issue: InlineIssue = () => {}): string
   return segs.map(toRun);
 }
 
-/** Inline text for a field that holds plain text only (a title, a quote, a cell label): formatting is dropped and reported. */
-export function parsePlainInline(text: string, issue: InlineIssue = () => {}): string {
-  const segs = parseInlineSegments(text, issue);
-  if (segs.some((seg) => Object.keys(seg.style).some((key) => key !== "code"))) issue("markdown/formatting-dropped", "This field holds plain text, so bold, italic, links and other formatting in it were dropped.");
-  // Backticks in a plain field stay literal characters, as they were before inline code existed.
-  return segs.map((seg) => (seg.style.code ? codeSpan(seg.text) : seg.text)).join("");
-}
-
 // --- serialization -----------------------------------------------------------------------------
 
 const BLOCK_START = [

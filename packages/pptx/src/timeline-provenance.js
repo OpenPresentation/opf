@@ -1,7 +1,9 @@
 import {XMLParser} from './xml.js';
-import {isValidFormat} from './format-check.js';
+import {checkImportedFormat} from './format-check.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
 import {sourceLineParagraphs} from './text-provenance.js';
+import {cleanBase,taggedPartValue,tagSeparator,mappedLook} from './rich-heading.js';
+import {currentThemeLook} from './document-provenance.js';
 
 const STATUSES=['done','current','planned'];
 const TAG='OPF_TIMELINE_V1',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
@@ -37,7 +39,8 @@ function validateManifest(manifest) {
   return count;
 }
 
-export function importTimelineGroups(shapes,paragraphs,relationships,entries,report) {
+// `readBody` (optional) is the native body reader: with it a label or description of runs keeps its native run formatting as TextRun[].
+export function importTimelineGroups(shapes,paragraphs,relationships,entries,report,readBody,theme) {
   const groups=new Map(),consumed=new Set(),items=[];
   for(const [index,shape]of shapes.entries()){
     const tags=[];let unreadable=false;
@@ -94,13 +97,13 @@ export function importTimelineGroups(shapes,paragraphs,relationships,entries,rep
     for(const [index,status] of statuses)if(status==='current'&&!manifest.blocks&&!rings.has(index))throw Error('Current timeline event without its ring.');
     const result={events:Array.from({length:manifest.eventCount},()=>({}))};
     for(const [index,part]of manifest.parts.entries()){
-      const text=sourceLineParagraphs(ordered[index],paragraphs)[0].text;
+      const lines=ordered[index],text=taggedPartValue(lines,sourceLineParagraphs(lines,paragraphs)[0].text,mappedLook(currentThemeLook(entries,cleanBase(lines[0]?.data.base)),theme),readBody,tagSeparator);
       if(part.eventIndex===undefined)result[part.field]=text;else result.events[part.eventIndex][part.field]=text;
     }
     for(const [index,status] of statuses)result.events[index].status=status;
     for(const [index,duration] of (manifest.durations??[]).entries())if(duration!==null)result.events[index].duration=duration;
     const timeline=manifest.shorthand?result.events:result;
-    if(!isValidFormat({slides:[{timeline}]}))throw Error('Current native text does not form a valid timeline.');
+    if(!checkImportedFormat({slides:[{timeline}]}).valid)throw Error('Current native text does not form a valid timeline.');
     for(const item of group)consumed.add(item.shape);
     items.push({shapes:group.map(item=>item.shape),payload:{type:'timeline',timeline}});
     if(!groupUnchanged(group,paragraphs))report({code:'timeline-import-reflow',message:'Timeline field order, source boundaries and current native text were recovered. Native formatting, positions, marker styling and font theme are not reconstructed; review the reflowed timeline.'});

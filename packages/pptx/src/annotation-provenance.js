@@ -191,8 +191,14 @@ function runArrays(slide) {
     if (!object(host)) return;
     if (Array.isArray(host.blocks)) { host.blocks.forEach((block, index) => visit(block, `${path}.blocks.${index}`)); return; }
     if (Array.isArray(host.text)) found.push({path: `${path}.text`, get: () => host.text, set: value => { host.text = value; }});
-    // FA-10: a quote's text may carry markers too.
-    if (object(host.quote) && Array.isArray(host.quote.text)) found.push({path: `${path}.quote.text`, get: () => host.quote.text, set: value => { host.quote.text = value; }});
+    // FA-10: a quote's texts may carry markers too.
+    const field = (owner, key, at) => { if (object(owner) && Array.isArray(owner[key])) found.push({path: `${at}.${key}`, get: () => owner[key], set: value => { owner[key] = value; }}); };
+    for (const key of ['text', 'attribution', 'role', 'source']) field(host.quote, key, `${path}.quote`);
+    // So may a metric's label and description, and the text of a timeline and its events.
+    for (const key of ['label', 'description']) field(host.metric, key, `${path}.metric`);
+    field(host.timeline, 'description', `${path}.timeline`);
+    const events = Array.isArray(host.timeline) ? host.timeline : host.timeline?.events, eventsPath = Array.isArray(host.timeline) ? `${path}.timeline` : `${path}.timeline.events`;
+    if (Array.isArray(events)) events.forEach((event, index) => { for (const key of ['what', 'description']) field(event, key, `${eventsPath}.${index}`); });
     for (const field of ['bullets', 'list']) if (Array.isArray(host[field])) host[field].forEach((item, index) => {
       if (Array.isArray(item)) found.push({path: `${path}.${field}.${index}`, get: () => host[field][index], set: value => { host[field][index] = value; }});
       else if (object(item)) {
