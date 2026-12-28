@@ -4,7 +4,7 @@ import { type Obj, clone, isRecord, own, report, same } from "../convert/shared.
 import { slideTransition } from "../playback.js";
 import type { Presentation } from "../types.js";
 import { validate } from "../validator.js";
-import { type HtmlElement } from "./html.js";
+import type { HtmlElement } from "./html.js";
 import { linesOf, readDrawing, within } from "./drawn.js";
 import { keep } from "./kept.js";
 import { type Css, type Page, type PageItem, type Part, fontStack, pageOf } from "./page.js";

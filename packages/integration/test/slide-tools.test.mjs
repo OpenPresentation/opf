@@ -52,6 +52,14 @@ test('page numbers keep the words around them',()=>{
  assert.match(texts.slidev,/<SlideCurrentNo \/> \/ <SlidesTotal \/>/);assert.match(texts.reveal,/2 \/ 2/);
 });
 
+test('a Marp page number has the colors of its slide, and an odd page size is a theme in whole pixels',()=>{
+ const saved=save(toMarp,{design:{dimensions:{widthInches:7.5,heightInches:13.333},footer:{end:{text:'{{slide.number}}'}}},slides:[{title:'Dark',design:{background:'#102030'}},{title:'Light',design:{background:'#FFFFFF'}}]});
+ const colors=[...saved.text.matchAll(/section::after \{[^}]*?color: (#[0-9A-Fa-f]{6})/g)].map(([,color])=>color);
+ assert.equal(new Set(colors).size,2,'light on dark, then dark on light');
+ const theme=saved.files.find(file=>/theme\.css$/.test(file.name));
+ assert.match(saved.text,/^theme: opf-720x1280$/m);assert.match(new TextDecoder().decode(theme.bytes),/width: 720px; height: 1280px;/);
+});
+
 test('reveal.js comes from the network with a hash, or from a folder of your own',()=>{
  const deck={slides:[{title:'One'}]},web=save(toReveal,deck).text,own=save(toReveal,deck,{revealPath:'lib/reveal',embedFonts:false});
  assert.match(web,/https:\/\/cdn\.jsdelivr\.net\/npm\/reveal\.js@[\d.]+\/dist\/[^"]+" integrity="sha384-/);

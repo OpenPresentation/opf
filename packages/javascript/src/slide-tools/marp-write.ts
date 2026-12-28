@@ -2,7 +2,7 @@
 import type { Obj } from "../convert/shared.js";
 import type { Presentation } from "../types.js";
 import { fromMarp } from "./marp-read.js";
-import type { Part } from "./page.js";
+import type { Css, Page, Part } from "./page.js";
 import { type Composed, type Tool, type ToSlideToolOptions, type ToSlideToolResult, compose, facts, safeJson, sheet, numbering, zones } from "./write.js";
 import { escapeHtml } from "./page.js";
 
@@ -18,13 +18,15 @@ const tool = (folder: string): Tool => ({
   read: (text) => fromMarp(text, { validate: false }),
   write: (deck, kept) => {
     const named = themed(deck);
-    // Marp takes a slide size other than 16:9 and 4:3 from a theme only.
-    return { text: write(deck, kept), ...(named ? { files: [{ name: `${folder}theme.css`, type: "text/css", bytes: new TextEncoder().encode(`/* @theme ${named} */\n@import "default";\nsection { width: ${deck.width}px; height: ${deck.height}px; }\n`) }] } : {}) };
+    // Marp takes a slide size other than 16:9 and 4:3 from a theme only, in whole pixels.
+    return { text: write(deck, kept), ...(named ? { files: [{ name: `${folder}theme.css`, type: "text/css", bytes: new TextEncoder().encode(`/* @theme ${named} */\n@import "default";\nsection { width: ${Math.round(deck.width)}px; height: ${Math.round(deck.height)}px; }\n`) }] } : {}) };
   },
 });
 
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
-const themed = ({ width, height }: Composed): string | undefined => (near(width / height, 16 / 9) || near(width / height, 4 / 3) ? undefined : `opf-${width}x${height}`);
+const themed = ({ width, height }: Composed): string | undefined => (near(width / height, 16 / 9) || near(width / height, 4 / 3) ? undefined : `opf-${Math.round(width)}x${Math.round(height)}`);
+/** Where the slide number of a page stands, and its look: Marp draws it by itself. */
+const placeOf = (page: Page): Css | undefined => { const kind = (["header", "footer"] as const).find((name) => page[name].some((part) => part.number)); return kind && page.css.get(`${kind} .${page[kind].find((part) => part.number)!.zone}`); };
 const TRANSITIONS: Record<string, string> = { fade: "fade", push: "push", wipe: "wipe", cover: "cover" };
 /** The value most slides share. */
 function common<T>(values: readonly T[]): T | undefined {
@@ -40,7 +42,7 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] })
   const local = slides.map(({ page, transition }) => ({ header: furniture(page.header), footer: furniture(page.footer), paginate: [...page.header, ...page.footer].some((part) => part.number), transition: TRANSITIONS[transition] ?? "" }));
   const shared = { header: common(local.map((entry) => entry.header)) ?? "", footer: common(local.map((entry) => entry.footer)) ?? "", paginate: common(local.map((entry) => entry.paginate)) ?? false, transition: common(local.slice(1).map((entry) => entry.transition)) ?? "" };
   const size = near(width / height, 4 / 3) ? "4:3" : undefined, scale = size === "4:3" ? 960 / width : 1;
-  const numbered = slides.flatMap(({ page }) => [...page.header, ...page.footer].filter((part) => part.number).map((part) => ({ page, part, zone: part.zone, kind: page.header.includes(part) ? "header" : "footer" })))[0], place = numbered?.page.css.get(`${numbered.kind} .${numbered.zone}`);
+  const numbered = slides.flatMap(({ page }) => [...page.header, ...page.footer].filter((part) => part.number).map((part) => ({ page, part })))[0], place = numbered && placeOf(numbered.page);
   const counted = numbered && numbering(numbered.part).map((piece) => (piece === "number" ? "attr(data-marpit-pagination)" : piece === "total" ? "attr(data-marpit-pagination-total)" : `"${piece.text.replace(/["\\]/g, "\\$&")}"`)).join(" ");
   const css = [
     deck.fontFaces,
@@ -60,7 +62,7 @@ function write(deck: Composed, kept: { deck: Obj; slides: (Obj | undefined)[] })
     `opf: ${safeJson(kept.deck)}`,
   ];
   const pages = slides.map(({ page, slide }, index) => {
-    const own = local[index]!, about = kept.slides[index], own_css = sheet(deck.own[index]!, "section");
+    const own = local[index]!, about = kept.slides[index], number = numbered && placeOf(page), moved = Object.entries(number ?? {}).filter(([key, value]) => place?.[key] !== value), own_css = [sheet(deck.own[index]!, "section"), moved.length ? `section::after { ${moved.map(([key, value]) => `${key}: ${value};`).join(" ")} }` : ""].filter(Boolean).join("\n");
     const directives = [
       ...(own.paginate === shared.paginate ? [] : [`_paginate: ${own.paginate ? "true" : "false"}`]), ...(own.header === shared.header ? [] : [`_header: ${scalar(own.header)}`]), ...(own.footer === shared.footer ? [] : [`_footer: ${scalar(own.footer)}`]),
       ...(index > 0 && own.transition !== shared.transition ? [`_transition: ${own.transition || "none"}`] : []), ...(about ? ["_class: opf", `opf: ${safeJson(about)}`] : []),
