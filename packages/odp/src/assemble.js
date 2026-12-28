@@ -400,10 +400,19 @@ function pictureShape(item, size) {
   };
 }
 
-/** Puts a shape the file stacks under content it meets behind the content: a band behind a chart, a panel behind text. */
+/**
+ * Puts the shapes that the file stacks under content they meet behind the content (a band behind a chart, a panel behind text), and with
+ * them the shapes under those: a shape never comes to stand over one it lay under.
+ */
 function layerOf(items, placed) {
-  const content = items.map((item, at) => ({ item, at })).filter(({ item }) => item.box && !placed.has(item)), meet = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-  return (entry, source) => (source?.box && content.some(({ item, at }) => at > items.indexOf(source) && !placed.has(item) && item !== source && meet(item.box, source.box)) ? { ...entry, layer: 'back' } : entry);
+  const boxed = ({ kind, path, box, x1, y1, x2, y2 }) => box ?? path?.box ?? (kind === 'line' ? { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) } : undefined);
+  const meet = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, over = [], back = new Set();
+  for (const item of [...items].reverse()) {
+    const box = boxed(item);
+    if (!box) continue;
+    if (!placed.has(item)) { if (item.kind !== 'text' || hasWords(item)) over.push(box); } else if (over.some((other) => meet(box, other))) { back.add(item); over.push(box); }
+  }
+  return (entry, source) => (back.has(source) ? { ...entry, layer: 'back' } : entry);
 }
 
 /**
@@ -423,7 +432,6 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
     return id;
   };
   const add = (entry, source) => { entries.push(entry); sources.push(source); };
-  const layer = layerOf(read.items, placed);
   // One outline beside a drawing is the slide's text; several are part of what is laid out.
   const laid = !read.items.some((item) => item.kind === 'table' || item.kind === 'chart') ? new Set(laidFrames(read.items)) : new Set();
   for (const item of read.items) {
@@ -463,7 +471,7 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
     if (label) add(label, line);
   }
   // Which items stay with the content is known only now.
-  const order = new Map(read.items.map((item, i) => [item, i]));
+  const layer = layerOf(read.items, placed), order = new Map(read.items.map((item, i) => [item, i]));
   return { entries: entries.map((entry, i) => ({ entry: layer(entry, sources[i]), at: order.get(sources[i]) })).sort((a, b) => a.at - b.at).map(({ entry }) => entry), placed };
 }
 

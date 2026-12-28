@@ -76,4 +76,10 @@ assert.equal((linear.deck.slides[0].design?.background ?? linear.deck.design.bac
 assert.deepEqual(linear.codes, []);
 const round = await open([{ xml: words('One', at(0.5, 0.3, 9, 0.8), 'title') }], { background: 'draw:fill="gradient" draw:fill-gradient-name="G2"' });
 assert.deepEqual(round.codes, ['odp-gradient-adapted']);
+
+// A shape under the words it meets goes behind the content, and takes along what it covered; an empty placeholder holds nothing back.
+const oval = (x, y) => `<draw:ellipse draw:style-name="gr1" ${at(x, y, 2, 1)}/>`, joint = '<draw:line svg:x1="8in" svg:y1="1.5in" svg:x2="9in" svg:y2="1.5in"/>', outline = (text) => words(text, at(1, 2, 4, 2), 'outline');
+const layers = async (text) => (await open([{ xml: words('Stacked', at(0.5, 0.3, 9, 0.8), 'title') + oval(2.5, 4.2) + oval(2, 3.4) + outline(text) + oval(3, 2.5) + joint }])).deck.slides[0].shapes.filter((shape) => shape.shape === 'ellipse').map((shape) => shape.layer);
+assert.deepEqual(await layers('Words'), ['back', 'back', undefined]);
+assert.deepEqual(await layers(''), [undefined, undefined, undefined]);
 console.log('odp-look: ok');
