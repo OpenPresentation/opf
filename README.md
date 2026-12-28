@@ -93,7 +93,40 @@ To save the PowerPoint file from a terminal, also install the [command-line tool
 >
 > [Michael](https://github.com/michaeljgrimm), creator of Open Presentation
 
-This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
+**Version 1 is on the way.** 0.39 is the current release. A few more 0.x releases come first, to finish the format and add the last features. [What that means for you](#on-the-way-to-version-1).
+
+Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
+
+## What a deck looks like
+
+This is a whole deck, in one text file:
+
+```yaml
+name: Q3 review
+language: en-US
+audience: Leadership team
+takeaway: Move two sales hires to the self-serve team.
+slides:
+  - title: Self-serve overtook sales in Q3
+    text: It brought in $3.2M of new revenue, up from $1.1M in Q1.
+    chart:
+      type: column
+      alt: New revenue by quarter. Self-serve passes sales in Q3.
+      data:
+        columns: [Quarter, Self-serve, Sales]
+        rows:
+          - [Q1, 1.1, 2.4]
+          - [Q2, 1.9, 2.5]
+          - [Q3, 3.2, 2.6]
+```
+
+And this is the slide it makes:
+
+<img src="docs/images/readme/text-to-slide.png" alt="Column chart titled Self-serve overtook sales in Q3, with the two Q3 columns in green and the earlier quarters in gray" width="720">
+
+Nothing in the file says where anything goes, how big it is or what color it is. The engine worked that out. It even read "Q3" in the title and highlighted those columns. In PowerPoint the chart is a real chart: choose Edit Data and change a number.
+
+The same deck can be JSON, YAML or Markdown. The file also says who the deck is for and the one thing they should remember, so the next person or agent to edit it knows why it exists.
 
 ## Make a deck three ways
 
@@ -122,7 +155,41 @@ That install covers PowerPoint, PDF and SVG. For PNG, run `opf doctor`: it print
 
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
 
-A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. The [OPF 0.38 explorer](https://www.openpresentation.org/explore/0.38) pairs each preview with the code that produced it.
+A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. Browse every theme, layout and chart at [pptx.gallery](https://www.pptx.gallery).
+
+## What you can make
+
+- **Put on a slide:** Text, lists, [charts](docs/chart-options.md), [tables](docs/chart-table-data.md), big numbers, quotes, timelines, code, [diagrams](docs/diagrams.md), [shapes](docs/shapes.md), [icons](docs/icons.md), [pictures](docs/pictures.md) and video.
+- **Export to:** PowerPoint, PDF, PNG, SVG, a web page that presents itself, or an MP4 video.
+- **Bring in:** An existing PowerPoint file, [Markdown](docs/markdown.md), or [CSV and JSON data](docs/data-import.md).
+- **Reuse:** [Templates with blanks](docs/templates-and-variables.md) that fill from your data, and a catalog of layouts, themes, color schemes, fonts and story outlines.
+- **Check:** [`opf validate`](docs/validate.md) names what is wrong and where, down to text that won't fit, and `opf fix` makes the safe repairs.
+
+## Why the engine does the layout
+
+Asking a model for slides goes wrong in three ways:
+
+- It places boxes by coordinates, and things overlap.
+- It makes HTML or pictures that nobody can edit.
+- It fills a rigid template that breaks when the content doesn't fit.
+
+All three come from making the model do layout. Here the model only says what is on the slide. The engine sizes and places it, and the validator names anything that doesn't fit.
+
+## On the way to version 1
+
+**Today, on 0.x.** A minor release, such as 0.38 to 0.39, can rename or remove part of the format. A patch release, such as 0.39.0 to 0.39.1, never breaks a deck. When you update, `opf fix` rewrites the old names it knows, and the [migration notes](docs/migrations) list what changed:
+
+```sh
+opf fix deck.opf.json -i
+```
+
+**From 1.0.** This is what version 1 will promise. The last two still have to be built:
+
+- **Your decks stay valid.** A deck that is valid in version 1 stays valid in every 1.x release. See [schema versioning](docs/schema-versioning.md).
+- **Your decks keep their look.** A theme you name keeps its colors, fonts and layouts, and so does the default theme. Fixes may still move things slightly. New looks arrive as new themes.
+- **Older tools open newer decks.** A 1.0 tool given a deck written for a later 1.x release draws what it knows and warns about the rest.
+
+**Should you wait?** No. Pin the version you build on and update when it suits you; `opf fix` helps bring older decks along. If a name confuses you or something is missing, [open an issue](https://github.com/OpenPresentation/opf/issues) before 1.0, while it is still easy to change.
 
 ## Why I built this
 
@@ -145,188 +212,79 @@ I also wanted the format to hold the thinking, not only what is on the screen. A
 
 [Michael](https://github.com/michaeljgrimm)
 
-## Why the engine does the layout
+## Free and open source
 
-Asking a model for slides goes wrong in three ways: it places boxes by coordinates and things overlap, it makes HTML or pictures nobody can edit, or it fills a rigid template that breaks when the content doesn't fit. All three come from making the model do layout. With Open Presentation the model only says what is on the slide. The engine sizes and places it, the validator names anything that doesn't fit and where, and the result opens in PowerPoint as real charts, tables and text.
+Everything here is MIT-licensed, for personal and commercial use, with no account, no seat count and no fee per deck. The same engine draws one deck or ten thousand, on your own machines, in a browser or at the edge. It sends no telemetry. The only files it downloads are the pictures and clips your deck links to on the web, and `--offline` turns that off.
 
-Because a deck is plain text, it also lives in git like the rest of your work, and a person or a model can read and write it without guessing.
+This repository has no hosted storage, AI generation or accounts. Those are separate products built on the format, and you don't need any of them to use what is here. Any tool may read and write OPF without adopting our branding.
 
-## What's here, and what isn't
-
-This repository is the open format and the tools that run it on your own machine: the spec and schemas, the default catalog, validation, rendering, PPTX export and import, the embeddable editor, the CLI and the MCP server. Everything here runs locally, in Node, in the browser or at the edge, with no account, no API key and no network calls.
-
-It has no hosted storage, AI generation or compute. Those are separate products built on top of OPF: developer resources and the hosted platform are at [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://pptx.dev), and other SaaS products build on the same format. None of them is needed to use anything in this repository.
-
-## Free at any size
-
-MIT for personal and commercial use: every package and every feature, with no account, no seat count and no fee per deck. The same engine renders one deck or ten thousand on your own machines. Third-party tools may read, write, validate, render and convert Open Presentation Format without adopting any product branding.
-
-Open Presentation is pre-1.0: expect breaking changes between minor versions until 1.0. See [schema versioning](docs/schema-versioning.md).
-
-Stewarded by Data Advantage. Sponsored by [storyd.ai](https://www.storyd.ai), [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://www.pptx.dev). The engine and every package here run without any of them.
+Stewarded by Data Advantage. Sponsored by [storyd.ai](https://www.storyd.ai), [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://www.pptx.dev).
 
 ## For agents
 
-Use the [OPF skill set](docs/agent-skills.md) for authoring, layout, presets, editing, export and schema inspection. `npx @openpresentation/cli skills install` copies all six skills into your project without overwriting customized ones. For LLM authoring, start with [the authoring guide](docs/llm-authoring.md) and [dynamic composition](docs/dynamic-composition.md). Design presets (layouts, themes, color and font schemes, chart types, narratives) are browsable at [pptx.gallery](https://pptx.gallery).
+- **Skills.** `npx @openpresentation/cli skills install` copies the six [OPF skills](docs/agent-skills.md) into your project: writing, layout, design presets, editing, export and schema lookup. It never overwrites one you changed.
+- **MCP server.** Docs, schemas, examples, validation and a live deck viewer, hosted or local. See [the MCP guide](docs/mcp.md).
+- **Writing decks with a model.** Start with [the authoring guide](docs/llm-authoring.md) and the [format card](docs/format-card.md), which fits the format on one page.
 
-## File naming
-
-Open Presentation Format documents are JSON files. Use `*.opf.json` for complete OPF presentation documents, for example `board-review.opf.json` or `deck.opf.json`.
-
-Avoid using bare `*.opf` for OPF JSON. The `.opf` extension is already used by other document and project formats, while `.opf.json` keeps the OPF identity and still makes the underlying JSON format clear to editors, validators, agents, and version-control tooling.
-
-## JavaScript and TypeScript
-
-The canonical JavaScript/TypeScript package is published at [`packages/javascript`](./packages/javascript) as [`@openpresentation/opf`](https://www.npmjs.com/package/@openpresentation/opf). The schema is pre-stable (0.x — expect breaking changes between minor versions until 1.0). Its responsibility is local and format-level only:
-
-- export the canonical schemas from [`spec/`](./spec)
-- register the pptx.gallery catalog of [`@openpresentation/gallery`](./packages/gallery) (a dependency, released with core at the same version) as the Node defaults, as the CLI does; a browser host registers it itself
-- export a typed raw spec file manifest for package-addressable `spec/` content
-- generate TypeScript types, with `Presentation` as the top-level type
-- validate OPF JSON and catalog records locally
-
-In Node (and Bun and Deno) its root also reads and writes files (`convert`, `open`, `save`) and draws them through the optional engines below; in a browser or a worker the same import is a browser-safe build with the same names, where those three reject with `node-only`. Every other entry runs in a browser. It does not generate content with AI, fetch remote catalogs, call hosted APIs, or provide managed services. Render/edit/convert packages live in this repository as separate MIT packages that depend on `@openpresentation/opf`. The format package also exposes pure composition geometry so those packages share layout behavior.
-
-## Toolkit libraries
-
-OPF is seven packages. **Core** (`@openpresentation/opf`) is the format and its API: it reads and writes the text formats (JSON, YAML, Markdown) and validates, and in Node reads and writes files, through the same import. **The gallery** (`@openpresentation/gallery`) is the pptx.gallery catalog of layouts, themes, color and font schemes and the other records, released with the other packages; core depends on it and registers it in Node. **The CLI** (`@openpresentation/cli`) is the `opf` command. **The MCP server** (`@openpresentation/mcp`, `npx -y @openpresentation/mcp`) lets an MCP-native agent learn OPF (docs, schemas, catalog, examples and skills as resources) and validate and convert decks. **Render** (`opf-render`), **PPTX** (`opf-pptx`) and **the editor** (`opf-editor`) are the engines: drawing, PowerPoint and editing, installed as needed. All seven live in this repository (`packages/`) and are released together at one version. See [ecosystem development](docs/ecosystem-development.md) for local builds and verification, and [dynamic composition](docs/dynamic-composition.md) for portable layout rules.
-
-| Package | Role | Boundary |
-|---|---|---|
-| [`packages/javascript`](./packages/javascript) (`@openpresentation/opf`) | Core: format, schemas, validation, composition | The format and its API; reads and writes files in Node and draws through the optional engines |
-| [`packages/gallery`](./packages/gallery) (`@openpresentation/gallery`) | The pptx.gallery catalog | Catalog records only, no runtime dependency; records are authored by pull request here, and a changed drawing or a removed record needs a minor release |
-| [`packages/cli`](./packages/cli) (`@openpresentation/cli`) | `opf` command | Runs core's Node engine: reads and writes files and calls the engines below as optional peers |
-| [`packages/mcp`](./packages/mcp) (`@openpresentation/mcp`) | MCP server and viewer | Docs, schemas, catalog lookup, validation, conversion and `show_deck` for MCP clients |
-| [`packages/render`](./packages/render) (`@openpresentation/opf-render`) | OPF to SVG/PNG/PDF | Local and embeddable rendering library |
-| [`packages/editor`](./packages/editor) (`@openpresentation/opf-editor`) | WYSIWYG bindings/components | Headless editor primitives plus optional UI components |
-| [`packages/pptx`](./packages/pptx) (`@openpresentation/opf-pptx`) | OPF to PPTX and PPTX to OPF | Pure local import/export library for browser and server use where supported |
-
-These packages provide OSS primitives only. Downstream applications own hosting, auth, storage, collaboration, queues, previews, analytics, support, and workflow UX.
-
-## Usage
-
-Install from npm:
+## Use it in your code
 
 ```sh
-pnpm add @openpresentation/opf
-# or: npm install @openpresentation/opf
+npm install @openpresentation/opf @openpresentation/opf-render @openpresentation/opf-pptx
 ```
-
-To work on the packages, clone this repo and build the workspace (all seven packages are in `packages/`; see [CONTRIBUTING](./CONTRIBUTING.md)):
-
-```sh
-pnpm install
-pnpm build
-```
-
-Use the format package from JavaScript or TypeScript:
-
-```ts
-import { presentation, validate } from "@openpresentation/opf";
-import { gallery } from "@openpresentation/gallery";
-
-import type { Presentation } from "@openpresentation/opf";
-
-const deck: Presentation = {
-  name: "Quarterly Review",
-  slides: [{ title: "Quarterly Review", list: ["Revenue", "Product", "Hiring"] }],
-};
-
-const report = validate(deck);
-console.log(report.valid); // no finding has severity "error"
-console.log(report.findings); // every finding: rule id, severity, category, JSON Pointer path, message, fixes
-// Core ships no catalog records; in Node, validate registers the gallery when a call names no catalogs, and a host may name its own.
-console.log(validate({ ...deck, design: { theme: "studio" } }, { catalogs: [gallery] }).valid);
-console.log(Object.keys(gallery.audiences).length);
-```
-
-Convert, open and save files in Node with `@openpresentation/opf`, the same import a browser uses (the engines `@openpresentation/opf-render` and `@openpresentation/opf-pptx` are optional peers, installed as needed; see [OPF files in Node](docs/node.md)):
 
 ```ts
 import * as opf from "@openpresentation/opf";
 
-await opf.convert("deck.opf.md", "deck.pdf");
-const deck = await opf.open("deck.opf.md");
-deck.slides.push({ title: "Q4" });
-await opf.save(deck, "deck.opf.md");
-const { files } = await opf.convert(deck, { format: "pptx" }); // bytes, nothing written
-```
-
-Use focused imports when you only need one surface:
-
-```ts
-import { presentation } from "@openpresentation/opf/schemas";
-import { specFileEntries } from "@openpresentation/opf/spec-files";
-import { validate } from "@openpresentation/opf/validator";
-import type { Presentation } from "@openpresentation/opf/types";
-```
-
-Use raw JSON when an engine or resolver needs package-addressable files:
-
-```ts
-import presentationSchema from "@openpresentation/opf/spec/schemas/opf.schema.json" with {
-  type: "json",
+const deck: opf.Presentation = {
+  name: "Quarterly review",
+  language: "en-US",
+  slides: [{ title: "Revenue grew 18%", text: "Renewals did most of the work." }],
 };
+
+const report = opf.validate(deck);
+console.log(report.valid, report.findings); // each finding says what is wrong and where
+
+await opf.save(deck, "review.opf.yaml");
+await opf.convert(deck, "review.pptx");
 ```
 
-Use the [installable OPF CLI](./packages/cli/README.md) to create, validate, and edit files locally:
+Validation and layout run in a browser too. `open`, `save` and `convert` need Node, Bun or Deno. More: [OPF in Node](docs/node.md), the [package guide](packages/javascript/README.md) and the [live editor](docs/live-editor.md).
+
+Name your files `deck.opf.json`, `deck.opf.yaml` or `deck.opf.md`. Avoid a bare `.opf`, because other programs already use that extension.
+
+## The packages
+
+Seven packages, released together at one version:
+
+| Package | What it does |
+|---|---|
+| [`@openpresentation/opf`](packages/javascript) | The format: schemas, types, validation, layout, and reading and writing files |
+| [`@openpresentation/cli`](packages/cli) | The `opf` command |
+| [`@openpresentation/mcp`](packages/mcp) | The MCP server and the deck viewer |
+| [`@openpresentation/opf-render`](packages/render) | Draws decks as SVG, PNG, PDF, web pages and video |
+| [`@openpresentation/opf-pptx`](packages/pptx) | Writes and reads PowerPoint files |
+| [`@openpresentation/opf-editor`](packages/editor) | An editor you can embed in your own app |
+| [`@openpresentation/gallery`](packages/gallery) | The catalog of layouts, themes, colors, fonts and icons |
+
+## Docs
+
+- **Start:** [your first deck](docs/first-deck/README.md), [developer quickstart](docs/quickstart.md), [how OPF works](docs/how-opf-works.md), [examples](docs/examples.md)
+- **Look things up:** [schema reference](docs/schema-reference.md), [the schema itself](spec/schemas/opf.schema.json), [content on a slide](docs/content-payloads.md), [catalog records](docs/catalog-schema-reference.md), [command line](docs/cli.md)
+- **Design:** [slide design principles](docs/slide-design-principles.md), [how design settings combine](docs/design-resolution.md), [layout rules](docs/dynamic-composition.md), [slide sizes](docs/slide-sizes.md)
+- **More on content:** [SmartArt](docs/smartart.md), [shape effects](docs/shape-effects.md), [footnotes and citations](docs/footnotes-citations-captions.md), [converting content](docs/conversions.md), [YAML](docs/yaml.md)
+- **Build a tool on OPF:** [conformance tests](docs/conformance.md), [governance](docs/governance.md), [optional HTTP API contract](spec/openapi.yaml)
+
+Read them online at [openpresentation.org/docs](https://www.openpresentation.org/docs).
+
+## Work on OPF
 
 ```sh
-pnpm --filter @openpresentation/cli build
-node packages/cli/dist/index.js create deck.opf.json --title "Decision brief"
-node packages/cli/dist/index.js validate deck.opf.json
-node packages/cli/dist/index.js edit deck.opf.json --patch changes.json --in-place
+pnpm install --frozen-lockfile
+pnpm build
 ```
 
-See [CSV and JSON data import](./docs/data-import.md) for editable tables and charts in the editor, CLI, and package API, and [content conversions](./docs/conversions.md) for the pure converters (`@openpresentation/opf/convert`) that change a block's kind, nest list items, restructure a slide and split or merge slides, and [Markdown and outlines](./docs/markdown.md) for the deterministic Markdown dialect (`@openpresentation/opf/markdown`, `opf convert deck.md deck.opf.json`) that reads and writes a whole deck as text.
-
-[OPF as YAML](./docs/yaml.md) describes the strict YAML form of a deck (`@openpresentation/opf/yaml`, `opf convert deck.opf.json deck.opf.yaml`, `.opf.yaml` files in every command, editor autocomplete); JSON stays the canonical form. A deck can equally be a Markdown file, `deck.opf.md`: every command reads and writes it (see [Markdown decks in every command](./docs/markdown.md#markdown-decks-in-every-command)), and `parse` / `stringify` read and write a deck in JSON, YAML or Markdown with one call.
-
-See [Templates and variables](./docs/templates-and-variables.md) for fillable OPF templates: typed variables, `{{id}}` tokens, `opf fill` and `resolveVariables`.
-
-## Layout
-
-| Path | Contents |
-|---|---|
-| [`spec/schemas/opf.schema.json`](./spec/schemas/opf.schema.json) | Canonical JSON Schema for top-level OPF `Presentation` documents. |
-| [`docs/how-opf-works.md`](./docs/how-opf-works.md) | Conceptual introduction: the document model, content shapes, catalog resolution, and the validation philosophy. Start here. |
-| [`docs/slide-design-principles.md`](./docs/slide-design-principles.md) | Timeless principles for slide layout, typography, spacing, visual balance, and reviewing layout defaults. |
-| [`docs/design-resolution.md`](./docs/design-resolution.md) | The design precedence algorithm (slide design → deck design → resolved theme → engine defaults) with worked examples. |
-| [`docs/schema-reference.md`](./docs/schema-reference.md) | Author-facing reference for top-level OPF fields and every presentation schema `$defs` object/type. |
-| [`docs/slide-sizes.md`](./docs/slide-sizes.md) | OPF's slide-size presets in inches, points and EMU, how they compare with PowerPoint's presets, and what PPTX export and import do with them. |
-| [`docs/catalog-schema-reference.md`](./docs/catalog-schema-reference.md) | Author-facing reference for every companion catalog schema. |
-| [`docs/content-payloads.md`](./docs/content-payloads.md) | Author-facing notes for slide and region content payloads, including chart and table object shapes. |
-| [`docs/diagrams.md`](./docs/diagrams.md) | Mermaid, Graphviz DOT and PlantUML diagrams as a content kind: when to use one, the supported families, how the deck styles and sizes them, accessibility, export (native PowerPoint shapes by default) and limits. |
-| [`docs/shapes.md`](./docs/shapes.md) | Shapes: the 187 DrawingML presets as blocks, custom outlines, slide overlays and connectors, and how PowerPoint export and import carry them. |
-| [`docs/shape-effects.md`](./docs/shape-effects.md) | The six shape effects (shadow, glow, reflection, soft edge, blur, 3-D) and how each engine draws them. |
-| [`docs/smartart.md`](./docs/smartart.md) | The pyramid, matrix, cycle, chevrons, process and vertical-process layouts: live SmartArt in PowerPoint where it holds the text, native shapes elsewhere. |
-| [`docs/pictures.md`](./docs/pictures.md) | What a picture's source can be: a library's picture by name, a web address, a file path, a deck asset or embedded data |
-| [`docs/icons.md`](./docs/icons.md) | Icons on list entries, metrics and groups, icon cards, and the Lucide, Tabler, Phosphor, Material Symbols and Health Icons icon sets in `@openpresentation/gallery/icon-sets`. |
-| [`docs/mcp.md`](./docs/mcp.md) | The MCP server (`npx -y @openpresentation/mcp`): tools, resources, and `show_deck`, which opens the OPF viewer in clients such as Claude. |
-| [`docs/footnotes-citations-captions.md`](./docs/footnotes-citations-captions.md) | Citations (`cite`), inline footnotes, the deck `references` list, captions on images, charts, tables and videos, and how every engine draws them. |
-| [`docs/examples.md`](./docs/examples.md) | Guide to the expanded scenario-oriented examples under `examples/gallery/`. |
-| [`docs/live-editor.md`](./docs/live-editor.md) | Browser canvas, live OPF editing, font loading, published packages, and current fidelity limits. |
-| [`docs/release-process.md`](./docs/release-process.md) | Maintainer runbook for the one-click release: gate, tag, trusted npm publishing of all seven packages, verification, GitHub release notes, and the site bumps. |
-| [`docs/governance.md`](./docs/governance.md) | Governance (proposed): the steward, how a spec change is proposed and decided, versioning and stability promises, implementation listings, security, the name and logo, and maintainers. |
-| [`docs/conformance.md`](./docs/conformance.md) | The conformance suite in [`conformance/`](./conformance): valid and invalid documents with expected results, a runner to point at your tool, the levels (Core Reader and Core Writer today) and how to claim one. |
-| [`spec/schemas/*.schema.json`](./spec/schemas) | Companion schemas for catalog records and sub-objects. |
-| [`packages/gallery`](./packages/gallery) (`@openpresentation/gallery`) | The default catalog and layout previews, released with the other packages. |
-| [`spec/openapi.yaml`](./spec/openapi.yaml) | Optional reference OpenAPI contract for downstream services that choose to expose OPF over HTTP. OpenPresentation does not host this API. |
-| [`examples/technical/`](./examples/technical) | Focused OPF fixtures for validator, renderer, catalog-resolution, design, content-payload, and region behavior. |
-| [`examples/gallery/`](./examples/gallery) | Broader OPF example decks organized by industry, function, education, government, presentation type, international, and design/media scenarios. |
-| [`packages/javascript/`](./packages/javascript) | Public pre-stable source for `@openpresentation/opf`. |
-| [`packages/cli/`](./packages/cli) | Installable local CLI for creating, validating, editing, and inspecting OPF. |
-
-## Boundary
-
-The packages here are local-first libraries: no required network calls, hosted callbacks, telemetry or managed infrastructure. Applications that build on them own hosting, auth, storage, collaboration and workflow UX. Future packages in other languages (Python, Go) should follow the same boundary: schemas, types, catalogs, validation and package-addressable assets.
-
-The published `@openpresentation/opf` package carries the schemas, catalogs, reference assets and the optional reference [`spec/openapi.yaml`](./spec/openapi.yaml) from `spec/`, so downstream code can pin one canonical package instead of a separate spec package.
+The install also [restores the pinned fonts, photos and test data](docs/checkout.md). Then read [CONTRIBUTING](CONTRIBUTING.md) and the [release process](docs/release-process.md). Report a security problem [privately](SECURITY.md).
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
-
-## Building from a clone
-
-Run `pnpm install --frozen-lockfile` at the repository root to [restore pinned fonts, photos and test data](docs/checkout.md) before building.
+MIT. See [LICENSE](LICENSE).
