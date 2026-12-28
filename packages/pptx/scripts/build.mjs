@@ -15,6 +15,7 @@ await copyFile(new URL('src/card-provenance.js', root), new URL('card-provenance
 await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-provenance.js', dist));
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
+await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
 await copyFile(new URL('src/text-provenance.js', root), new URL('text-provenance.js', dist));
@@ -25,6 +26,7 @@ await copyFile(new URL('src/native-scalar-fragments.js', root), new URL('native-
 await copyFile(new URL('src/rich-heading.js', root), new URL('rich-heading.js', dist));
 await copyFile(new URL('src/timeline-provenance.js', root), new URL('timeline-provenance.js', dist));
 await copyFile(new URL('src/quote-provenance.js', root), new URL('quote-provenance.js', dist));
+await copyFile(new URL('src/names-import.js', root), new URL('names-import.js', dist));
 await copyFile(new URL('src/furniture-provenance.js', root), new URL('furniture-provenance.js', dist));
 await copyFile(new URL('src/annotation-export.js', root), new URL('annotation-export.js', dist));
 await copyFile(new URL('src/annotation-provenance.js', root), new URL('annotation-provenance.js', dist));

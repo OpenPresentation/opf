@@ -557,6 +557,10 @@ export function readShape(drawn, context) {
       stroke = {color: style.ln.color, ...(width !== undefined ? {width: round(width / EMU_PER_PX / scale)} : {}), ...(stroke ?? {})};
     }
   }
+  // opf#1977: a line that names no paint, on a shape whose style gives none, is not drawn, whatever width or corners it states: Keynote saves
+  // "no outline" that way.
+  const ln = spPr['a:ln'];
+  if (object(ln) && !['a:noFill', 'a:solidFill', 'a:gradFill', 'a:pattFill'].some(key => object(ln[key])) && !(style.ln?.idx > 0)) stroke = undefined;
   if (stroke !== undefined) fields.stroke = stroke;
   if (style.name === undefined) fields.style = 'none';
   else if (style.name !== 'moderate') fields.style = style.name;

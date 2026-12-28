@@ -425,7 +425,7 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
     const reports = [];
     const imported = await fromPptx(saved, {onDiagnostic: item => reports.push(item)});
     const label = dropFallback ? 'SVG only' : 'with fallback';
-    assert.deepEqual(reports.filter(item => /^invalid-|^unsupported-image-(?!crop)/.test(item.code)), [], `${label}: no provenance complaint`);
+    assert.deepEqual(reports.filter(item => /^invalid-|^unsupported-image-/.test(item.code)), [], `${label}: no provenance complaint`);
     assert.equal(imported.organization.logo, wide, `${label}: organization.logo`);
     assert.equal(imported.design.watermark?.src, square, `${label}: design.watermark`);
     assert.equal(imported.slides[1].blocks?.find(block => block.placement)?.image.src, tall, `${label}: placed image (contain)`);
