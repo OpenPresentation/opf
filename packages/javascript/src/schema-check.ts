@@ -13,6 +13,7 @@ import { resolveMetric, type MetricDataDiagnostic } from "./metric-data.js";
 import { MAX_COMPOSITION_DEPTH, resolveCanvasDimensions, resolveSlideDirection } from "./composition.js";
 import { layoutTemplateIssues } from "./layout-template.js";
 import { annotationIssues } from "./annotation-validation.js";
+import { doubleCommentTargets } from "./comments.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
 import { BLOCK_SIZE_KEY } from "./block-size.js";
@@ -740,6 +741,8 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
   issues.push(...annotationIssues(value));
   // FR-03: a `slide:<id>` link names a slide of the document.
   if (slideLinks !== false) issues.push(...slideLinkIssues(value, slideLinks));
+  // opf#1297: a comment is about a block or a slide.
+  for (const path of doubleCommentTargets(value)) issues.push(semanticIssue(path, "a comment names a 'block' or a 'slide', not both"));
 
   return issues;
 }

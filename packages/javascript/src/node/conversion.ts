@@ -187,7 +187,7 @@ function targetOf(output: string | undefined, options: ConvertOptions, flags: bo
 }
 
 /** The options of an export output. A deck output takes none of them. */
-const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height"] as const;
+const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "comments", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height"] as const;
 const given = (value: unknown) => value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0);
 
 /** Which option applies to which format (`opf convert`'s rule), with each option named as the command's flag when `flags` is set. */
@@ -206,6 +206,7 @@ function checkApplicable(source: Source, target: Target, options: ConvertOptions
 	}
 	const format = target.format;
 	if (given(options.raster) && format !== "pdf") throw invalid(`${name("raster")} applies to pdf output.`);
+	if (given(options.comments) && format !== "pptx") throw invalid(`${name("comments")} applies to pptx output: no other output has the deck's comments.`);
 	const pptxOnly = (["charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts"] as const).filter((key) => options[key] !== undefined);
 	if ((pptxOnly.length || options.as !== undefined) && format !== "pptx") throw invalid(`${names("charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as")} apply to pptx output.`);
 	// LH-20: a pictures-only PPTX has no text, fonts, charts or source records.

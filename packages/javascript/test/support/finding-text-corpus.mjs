@@ -113,6 +113,7 @@ export const CASES = [
 	{ name: 'catalog-record-not-in-source', rule: 'opf/catalog-record-not-in-source', input: deck([{ title: 'T', layout: 'my-special' }], { catalogs: { default: { source: gallery.source, layouts: { 'my-special': { name: 'Mine', regions: [{ name: 'title' }] } } } } }), options: withGallery },
 	{ name: 'unused-reference', rule: 'opf/unused-reference', input: deck([{ title: 'T', text: 'x' }], { references: [{ id: 'a', text: 'A' }] }) },
 	{ name: 'unused-dataset', rule: 'opf/unused-dataset', input: deck([{ title: 'T', text: 'x' }], { datasets: { sales: { columns: ['a'], rows: [[1]] } } }) },
+	{ name: 'comment-target-unknown', rule: 'opf/comment-target-unknown', input: deck([{ title: 'T', blocks: [{ id: 'pass', text: 'x' }] }], { comments: [{ block: 'pas', author: 'Dana', text: 'Why?' }] }) },
 	{ name: 'unknown-beat', rule: 'opf/unknown-beat', input: deck([{ title: 'T', beat: 'zzz' }], { narrative: 'classic-story' }), options: withGallery },
 	{ name: 'slide-theme-dimensions', rule: 'opf/slide-theme-dimensions', input: deck([{ title: 'T', text: 'x', design: { theme: 'wide-a4' } }], { design: { theme: 'night' }, catalogs: { custom: { themes: { 'wide-a4': { name: 'A4', dimensions: 'a4' } } } } }), options: withGallery },
 	{ name: 'variable-unknown', rule: 'opf/variable-unknown', input: { ...deck([{ title: '{{nmae}}', text: 'x' }]), variables: { name: { type: 'text', value: 'A' } } } },

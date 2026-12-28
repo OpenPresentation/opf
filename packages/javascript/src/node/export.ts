@@ -115,6 +115,12 @@ export interface ExportOptions {
 	 */
 	embedFonts?: "none" | "open";
 	/**
+	 * `pptx`: write the deck's `comments` as PowerPoint comments, with their replies and resolved marks. Off by default, because a file
+	 * that leaves the team should carry no review notes: the export then says how many it left out (`comments-omitted`). No other format
+	 * has them.
+	 */
+	comments?: boolean;
+	/**
 	 * `pptx`: `native` (the default) writes editable shapes, text and charts. `images` writes each slide as one full-bleed PNG
 	 * picture drawn like the preview (at `scale`, default 2: 2560 x 1440 for the 1280 x 720 reference slide), with the speaker
 	 * notes and the slide's text as the picture's alternative text: a fidelity fallback that needs no fonts and has no editable text.
@@ -298,6 +304,8 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	const as = oneOf("as", options.as, ["native", "images"] as const);
 	const embedFonts = oneOf("embedFonts", options.embedFonts, ["none", "open"] as const);
 	if (options.raster && format !== "pdf") throw invalid("raster applies to format pdf.");
+	if (options.comments !== undefined && typeof options.comments !== "boolean") throw invalid("comments must be true or false.");
+	if (options.comments && format !== "pptx") throw invalid("comments applies to format pptx: no other format has the deck's comments.");
 	if ((charts !== undefined || diagrams !== undefined || provenance !== undefined || images !== undefined || bodyText !== undefined || smartArt !== undefined || slideNumbers !== undefined || typefaces !== undefined || reader !== undefined || embedFonts !== undefined || as !== undefined) && format !== "pptx") throw invalid("charts, diagrams, provenance, images, bodyText, smartArt, slideNumbers, typefaces, reader, embedFonts and as apply to format pptx.");
 	// A pictures-only PPTX has no text, fonts, charts or source records: the options that shape them do not apply.
 	if (as === "images" && (charts !== undefined || diagrams !== undefined || provenance !== undefined || images !== undefined || bodyText !== undefined || smartArt !== undefined || slideNumbers !== undefined || typefaces !== undefined || reader !== undefined || embedFonts !== undefined)) throw invalid("charts, diagrams, provenance, images, bodyText, smartArt, slideNumbers, typefaces, reader and embedFonts do not apply to as: \"images\", where each slide is one picture.");
@@ -561,6 +569,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				...(options.reader ? { reader: options.reader } : {}),
 				// DD-30: the open faces the file names, from the same fonts handle the layout measured with.
 				...(options.embedFonts ? { embedFonts: options.embedFonts } : {}),
+				...(options.comments ? { comments: true } : {}),
 				...(pictures ? { as: "images", scale: options.pictureScale, slideRasterizer } : {}),
 				...(date ? { date } : {}),
 			});

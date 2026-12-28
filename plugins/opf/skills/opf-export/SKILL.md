@@ -79,6 +79,8 @@ Pass the same text measurement provider to preview and PPTX export. Use identica
 
 `reader: 'keynote'` (`--reader keynote`) is for a file that will be read in Keynote: it sets `typefaces: 'safe'` together with `slideNumbers: 'static'` and `smartArt: 'shapes'`, and an option given beside it wins (`--reader keynote --typefaces selected` keeps the brand faces). A bare slide number stays live, and `bodyText: 'native'` is not in the set (Keynote widens a body placeholder past OPF's measured boxes), so add it only on request. It costs a PowerPoint reader of the same file: Arial, Georgia and Courier New replace the deck's faces, slide numbers with words around them are fixed text and there is no live SmartArt, so do not offer it as a generally safer export.
 
+A deck's `comments` (review notes, sometimes with email addresses) stay out of every export, and `pptx/comments-omitted` says how many a PPTX left out. Pass `comments: true` (`--comments`) only when the user wants the file for reviewers: they become PowerPoint comments with their replies.
+
 `as: 'images'` (`--as images`) is a fidelity fallback: one full-bleed PNG per slide, drawn like the PNG preview (`scale` 2 by default), with the speaker notes, hidden slides, sections, and the slide's text as each picture's alternative text. It looks identical everywhere and needs no fonts, but it has no editable text and does not import back as the deck. Say so whenever you offer it.
 
 ## What the PPTX export approximates

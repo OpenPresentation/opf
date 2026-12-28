@@ -303,6 +303,7 @@ See [Templates and variables](./docs/templates-and-variables.md) for fillable OP
 | [`docs/pictures.md`](./docs/pictures.md) | What a picture's source can be: a library's picture by name, a web address, a file path, a deck asset or embedded data |
 | [`docs/icons.md`](./docs/icons.md) | Icons on list entries, metrics and groups, icon cards, and the Lucide, Tabler, Phosphor, Material Symbols and Health Icons icon sets in `@openpresentation/gallery/icon-sets`. |
 | [`docs/mcp.md`](./docs/mcp.md) | The MCP server (`npx -y @openpresentation/mcp`): tools, resources, and `show_deck`, which opens the OPF viewer in clients such as Claude. |
+| [`docs/comments.md`](./docs/comments.md) | Review comments: what they are about, keeping them in place after an edit, PowerPoint comments. |
 | [`docs/footnotes-citations-captions.md`](./docs/footnotes-citations-captions.md) | Citations (`cite`), inline footnotes, the deck `references` list, captions on images, charts, tables and videos, and how every engine draws them. |
 | [`docs/examples.md`](./docs/examples.md) | Guide to the expanded scenario-oriented examples under `examples/gallery/`. |
 | [`docs/live-editor.md`](./docs/live-editor.md) | Browser canvas, live OPF editing, font loading, published packages, and current fidelity limits. |

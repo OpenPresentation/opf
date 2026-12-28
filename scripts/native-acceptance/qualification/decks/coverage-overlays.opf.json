@@ -766,5 +766,12 @@
         }
       ]
     }
+  ],
+  "comments": [
+    {
+      "block": "plan",
+      "author": "Ana Ribeiro",
+      "text": "Can the arrow start closer to this?"
+    }
   ]
 }

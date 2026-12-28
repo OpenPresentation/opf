@@ -70,6 +70,7 @@ export const DOC_SLUGS: readonly string[] = [
 	"chart-options",
 	"chart-table-data",
 	"data-sources",
+	"comments",
 	"footnotes-citations-captions",
 	"templates-and-variables",
 	"data-import",
