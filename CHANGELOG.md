@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- opf#1967: `opf validate` reports shrunken body text sooner. `opf/text-shrunk` (info) appears when text is drawn at 85% of its normal size or less, for example a list at 24 px instead of 32 px; before, only under 70%.
+- opf#1968: importing an unchanged PowerPoint export of slides with cards no longer reports `import/content-card-reflow`. The cards already came back as written. The message stays for slides whose content or design could not be restored.
+
 ## 0.39.0 (2026-12-28)
 
 - A chart's reference line can cross the whole plot: `referenceLines: [{ "value": 60, "label": "Target", "span": "plot" }]` draws it from edge to edge, in the preview and as an editable line in PowerPoint; without `span` it runs between the middles of the first and the last category, as before ([#1630](https://github.com/OpenPresentation/opf/issues/1630)).

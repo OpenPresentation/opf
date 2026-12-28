@@ -36,7 +36,7 @@
 // text and run properties, as a list in the `pyramid` or `matrix` layout (SH-19: OPF's own layouts by their uniqueId). Import never stores a
 // layout part. SH-08: any other SmartArt PowerPoint wrote imports through src/smart-art-import.js (an arrangement's or the list or process
 // layout's list, a Mermaid hierarchy, or its drawing as overlay shapes).
-import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, bindNoBreak, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
+import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, bindNoBreak, clrMapAttributes, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
 import {layoutDefinitionXml, opfLayoutDefinition} from './smart-art-layouts.js';
 import {SMART_ART_LIMITS, drawingSlide, hierarchyDiagram, layoutStem, outlineItems, outlineText, plainText, readSmartArtModel, smartArtForm} from './smart-art-import.js';
 import {XMLParser} from './xml.js';
@@ -237,7 +237,10 @@ const taggedKind = kind => kind === 'flow' ? 'process' : kind === 'vertical-flow
 export function exportPaint(context) {
   const hex = value => `#${String(value).replace(/^#/, '').slice(0, 6).toUpperCase()}`;
   const roles = context.roles;
-  return arrangementPaint(hex(context.colors.accent), hex(roles?.background ?? context.colors.background), hex(roles?.text ?? context.colors.text), colorContrast);
+  const paint = arrangementPaint(hex(context.colors.accent), hex(roles?.background ?? context.colors.background), hex(roles?.text ?? context.colors.text), colorContrast);
+  // The nodes keep their accent on every background style, so their text names its slot (`lt1`, as PowerPoint's own shapes do), not a role.
+  const slot = roles?.map && clrMapAttributes(roles.map)[paint.text.slot];
+  return slot ? {...paint, text: {...paint.text, slot}} : paint;
 }
 
 /**

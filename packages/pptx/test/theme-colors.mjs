@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {unzipDrawn} from './helpers/drawn-colors.mjs';
+import {colorsInXml} from './helpers/scheme-colors.mjs';
 import {XMLValidator} from 'fast-xml-parser';
 import {ENGINE_DEFAULT_COLOR_SCHEME, validate} from '@openpresentation/opf';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
@@ -30,6 +32,7 @@ const themeOf = entries => {
   return {xml, colors, name: xml.match(/<a:theme\b[^>]*\bname="([^"]*)"/)[1], schemeName: xml.match(/<a:clrScheme name="([^"]*)"/)[1],
     family: xml.match(/<thm15:themeFamily\b[^>]*\bname="([^"]*)"/)?.[1]};
 };
+const shownBackground = (bytes, index = 1) => strFromU8(unzipDrawn(new Uint8Array(bytes))[`ppt/slides/slide${index}.xml`]).match(/<p:bg><p:bgPr><a:solidFill>(<a:schemeClr val="[^"]+"\s*(?:\/>|><\/a:schemeClr>))<\/a:solidFill>/)?.[1]?.replace('></a:schemeClr>', '/>');
 const slideXml = (entries, index = 1) => {
   const xml = strFromU8(entries[`ppt/slides/slide${index}.xml`]);
   assert.equal(XMLValidator.validate(xml), true, 'slide XML');
@@ -83,7 +86,8 @@ for (const record of themes) {
   for (const [slot, element] of SLOTS) assert.equal(theme.colors[element], hex(scheme[slot]));
   // The theme background slot is a native theme reference that resolves to the same color.
   const slot = record.background.slot;
-  const background = slideXml(entries).match(/<p:bg><p:bgPr><a:solidFill>(<a:schemeClr val="[^"]+"\/>)<\/a:solidFill>/)?.[1];
+  // A slide that only repeats the master's background leaves it to the master (color-map-follow.mjs): what the slide shows.
+  const background = shownBackground(bytes);
   assert.ok(background, `${record.id} background is a scheme color`);
   assert.equal(resolve(background, theme.colors, clrMapOf(entries)), hex(scheme[slot]));
   const {document, theme: reports} = await importWith(bytes);
@@ -120,7 +124,7 @@ const deck = {
     {title: 'Solid', design: {background: {type: 'solid', color: '#FFFFFF'}}, text: 'Literal background'},
   ],
 };
-const refs = parts(await toPptx(deck));
+const refsBytes = await toPptx(deck), refs = parts(refsBytes);
 const {colors} = themeOf(refs);
 const first = slideXml(refs, 1);
 assert.equal(runFill(first, 'slot'), '<a:schemeClr val="accent2"/>');
@@ -132,28 +136,33 @@ assert.equal(runFill(first, 'variable'), '<a:srgbClr val="B42318"/>');
 assert.equal(runFill(first, 'link'), '<a:schemeClr val="hlink"/>');
 assert.equal(resolve(runFill(first, 'link'), colors), hex(forest.hyperlink));
 for (const text of ['slot', 'role', 'secondary']) assert.equal(resolve(runFill(first, text), colors), {slot: hex(forest.accent2), role: hex(forest.accent1), secondary: hex(forest.dark2)}[text]);
-assert.match(first, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"\/><\/a:solidFill>/, 'classic background slot light1');
+assert.equal(shownBackground(refsBytes), '<a:schemeClr val="bg1"/>', 'classic background slot light1');
 // Default text on a theme background follows the theme: tx1 on the light1 (bg1) background.
 assert.equal(runFill(first, 'Runs'), '<a:schemeClr val="tx1"/>', 'default heading text pairs with the bg1 background');
 assert.equal(resolve(runFill(first, 'Runs'), colors), hex(forest.dark1));
 // FF-24b: a slide with its own color scheme is pinned to literal colors, even
 // where a value coincides with the deck theme (before DD-01 boost and forest-green
-// shared dark1 and light1), so a PowerPoint theme edit never partially recolors it.
+// shared dark1 and light1). Its text is the text role changed to its own color, so it
+// stays readable on each of PowerPoint's background styles (color-map-follow.mjs).
 const second = slideXml(refs, 2);
+const drawnRun = (xml, text) => {
+  const run = [...xml.matchAll(/<a:r>[\s\S]*?<\/a:r>/g)].map(match => match[0]).find(body => body.includes(`<a:t>${text}</a:t>`));
+  assert.match(run, /<a:schemeClr val="tx1">/);
+  return colorsInXml(run, colors, {tx1: 'dk1'})[0].hex;
+};
 assert.equal(runFill(second, 'other'), `<a:srgbClr val="${hex(boost.accent2)}"/>`);
-assert.equal(runFill(second, 'shared'), `<a:srgbClr val="${hex(boost.dark1)}"/>`, 'a coinciding slot stays literal on an override slide');
-assert.equal(runFill(second, 'Override'), `<a:srgbClr val="${hex(boost.dark1)}"/>`, 'default text stays literal on an override slide');
+for (const text of ['shared', 'Override']) assert.equal(drawnRun(second, text), hex(boost.dark1), `${text}: the text of an override slide has its own color`);
 assert.match(second, new RegExp(`<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hex(boost.light1)}"(?:/>|></a:srgbClr>)</a:solidFill>`), 'override slide background stays literal');
-assert.doesNotMatch(second, /<a:schemeClr/, 'no scheme reference at all on an override slide');
+assert.doesNotMatch(second, /<a:schemeClr val="(?!tx1")/, 'no other scheme reference on an override slide');
 // A literal background keeps literal default text.
 const third = slideXml(refs, 3);
 assert.match(third, /<p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"(?:\/>|><\/a:srgbClr>)<\/a:solidFill>/, 'explicit solid backgrounds stay literal');
 // RR-96: default text is the text role (tx1), which is the deck's dark1 here; only the authored background is a literal.
 assert.equal(runFill(third, 'Solid'), '<a:schemeClr val="tx1"/>', 'default text on a literal background is the text role');
 assert.equal(resolve(runFill(third, 'Solid'), colors), hex(forest.dark1));
-// Even an override slide whose scheme equals the deck scheme stays literal.
+// Even an override slide whose scheme equals the deck scheme stays literal, apart from its text.
 const sameOverride = slideXml(parts(await toPptx({design: {colorScheme: 'forest-green'}, slides: [{title: 'Same', subtitle: 'Same', design: {colorScheme: 'forest-green'}, text: [{text: 'pinned', color: 'accent2'}]}]})));
-assert.doesNotMatch(sameOverride, /<a:schemeClr/);
+assert.doesNotMatch(sameOverride, /<a:schemeClr val="(?!tx1")/);
 
 // FF-24b: default text pairs only with an opaque light/dark theme background, and
 // only where the resolved default color is exactly the paired deck slot.
@@ -168,7 +177,9 @@ const minimal = await pairing({theme: 'night', variant: 'dark2'});
 // RR-96: the slide background is always the bg1 role and default text the tx1 role; a dark theme background is carried by the
 // master's clrMap (bg1 = the dark slot, tx1 = light1), not by a different scheme name per slide.
 const minimalMap = clrMapOf(minimal.entries);
-assert.match(minimal.xml, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"\/>/, 'minimal background is the bg1 role');
+const master1 = entries => strFromU8(entries['ppt/slideMasters/slideMaster1.xml']), PLAIN_BACKGROUND = '<p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>';
+assert.doesNotMatch(minimal.xml, /<p:bg>/, 'the slide leaves its background to the master');
+assert.ok(master1(minimal.entries).includes(PLAIN_BACKGROUND), 'minimal background is the bg1 role');
 assert.equal(minimalMap.bg1, 'dk2', 'minimal background is dark2 through the clrMap');
 assert.equal(minimalMap.tx1, 'lt1', 'text on a dark2 background is light1 through the clrMap');
 assert.equal(runFill(minimal.xml, 'Pair'), '<a:schemeClr val="tx1"/>', 'light1 text on a dark2 background');
@@ -178,7 +189,7 @@ assert.equal(runFill(minimal.xml, 'Muted'), '<a:schemeClr val="tx2"/>', 'muted t
 assert.equal(resolve(runFill(minimal.xml, 'Muted'), minimal.colors, minimalMap), hex(nightScheme.light2));
 assert.match(minimal.xml, /<a:buClr><a:schemeClr val="tx1"\/><\/a:buClr>/, 'list markers follow the default text');
 const dark = await pairing({theme: 'studio', variant: 'dark1'});
-assert.match(dark.xml, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"\/>/);
+assert.doesNotMatch(dark.xml, /<p:bg>/);
 assert.equal(clrMapOf(dark.entries).bg1, 'dk1', 'a dark1 variant is dark1 through the clrMap');
 assert.equal(runFill(dark.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
 const classic = await pairing({theme: 'studio'});
@@ -218,13 +229,13 @@ for (const [result, background] of [[dark, 'dk1'], [minimal, 'dk2']]) {
   const master = masterOf(result.entries);
   assert.equal(XMLValidator.validate(master), true);
   assert.deepEqual(Object.fromEntries(Object.entries(clrMapOf(result.entries)).filter(([role]) => /^(bg|tx)\d$/.test(role))), {bg1: background, tx1: 'lt1', bg2: 'dk2', tx2: 'lt2'}, 'the master clrMap is the dark map');
-  assert.match(master, /<p:cSld name="pptx.gallery"><p:spTree>/, 'the master carries no literal background');
+  assert.ok(master.includes(`<p:cSld name="pptx.gallery">${PLAIN_BACKGROUND}<p:spTree>`), 'the master background is the bg1 role');
   const styles = master.match(/<p:txStyles>[\s\S]*<\/p:txStyles>/)[0];
   assert.equal(styles, vendorMaster.match(/<p:txStyles>[\s\S]*<\/p:txStyles>/)[0], 'every title, body and other level is the text role; nothing else changes');
-  assert.match(layoutOf(result.entries), /<p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"\/><\/p:bgRef><\/p:bg>/, 'the layout background is the bg1 role');
+  assert.doesNotMatch(layoutOf(result.entries), /<p:bg>/, 'the layout inherits it');
 }
-assert.doesNotMatch(vendorMaster, /<p:bg>/, 'a light1 deck keeps the vendored master');
-assert.match(layoutOf(classic.entries), /<p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"\/><\/p:bgRef><\/p:bg>/);
+assert.ok(vendorMaster.includes(PLAIN_BACKGROUND), 'a light1 deck draws the same role');
+assert.doesNotMatch(layoutOf(classic.entries), /<p:bg>/);
 // Imported slides keep their own backgrounds; the master background does not leak.
 const darkImport = await importWith(zipSync(dark.entries));
 assert.equal(darkImport.document.design.theme, 'studio');

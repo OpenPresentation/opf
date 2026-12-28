@@ -115,19 +115,21 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // opf#1672 re-pinned slides 6 and 7 once more: a line that starts with a Hebrew or Arabic phrase and goes on after it begins with a left-to-right mark (U+200E),
 // without which Keynote turned the line around. Neither app shows the mark or moves a line (2026-12-24); every other part is the same
 // bytes. Previous '2b8f144ec4cac3d0', '85501d959661ab0a'.
-// The left-to-right slides 6 and 7 of this deck, which opens right-to-left, state rtl="0" on every paragraph (test/ltr-slide-after-rtl.mjs):
-// their titles gained that attribute. Compared part by part, only these two slides and their notes pages differ, and the tags are the
-// same bytes. Previous '1656082cd06ee17e', '4a04fa7870d64ecc'.
 // OPF 0.39 re-pinned slides 2 and 3 and the tags: a list's `items` is `list`, so their line shapes are named slides.N.list. With the name put
 // back the two slides are the same bytes. Previous '07cbb282c1fabbda', '8197247f4ad50a7c' and tags '8dc70d0d8150de50'.
-const SLIDES = ['328cb7d4a68dbd1b', 'b005cbae978cc90c', 'df1da6a6b1ea9c17', '5e25926ef702466f', '5d0a4ca277ac94b7', '708da9b9e9819b72', 'faf18b17cef1a220'];
+// The colors that follow PowerPoint's background styles (color-map-follow.mjs, 2026-12-28) re-pinned every slide and the tags: grays, rules and tints are theme colors with
+// transforms, a slide leaves a background that repeats the deck's to the master, and a metric's value is in the text color. As opened they draw the
+// same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
+// The left-to-right slides 6 and 7 of this deck, which opens right-to-left, state rtl="0" on every paragraph (test/ltr-slide-after-rtl.mjs).
+// Without that step the export gives the previous hashes: '1656082cd06ee17e', '69d273460428a27b'.
+const SLIDES = ['a7a178c303cafe4e', 'c84d10baeae77990', 'af19425312bf0533', 'ea03c065cfd8ed5a', '64cc287e924a10c5', '708da9b9e9819b72', '012d53534b293e15'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
 // FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
-assert.equal(all.digest('hex').slice(0, 16), '2207137dc9cd45c0', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
+assert.equal(all.digest('hex').slice(0, 16), 'c02eb76a23dcd3d4', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(rtlDeck));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

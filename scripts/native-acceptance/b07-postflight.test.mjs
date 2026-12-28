@@ -382,7 +382,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const columnGapInputWorker=Buffer.from(columnGapInputState);assert.equal(columnGapInputWorker.length,93931);assert.equal(digest(columnGapInputWorker),'6f1f6f74cc2e1be05b78687d98fade07e204bf3bdc6f83a2c705fea865a0dcd7');
   let columnGapInputInverse=columnGapInputState;for(const [prior,next]of [...columnGapInputEdits].reverse()){assert.equal(columnGapInputInverse.split(next).length-1,1);columnGapInputInverse=columnGapInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(columnGapInputInverse),themeFontInputWorker,'Twenty-third-stage inverse preserves all twenty-two immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),columnGapInputWorker);
+  // Stage24 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1981: everything follows PowerPoint's background styles)
+  // admits the background-style reference export (145151 B, 6588b2b8...), which differs from the stage-23 input only in how colors are written: the muted grays of the three chart parts are shades of the background color, the 40 slide layouts with a plain background and three slides leave their plain background to the slide master, which now carries it, and the three slide tags hold the fingerprint of that; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-23 worker.
+  const backgroundStyleInputEdits=[
+  [
+    "if($SourceBytes -ne 146438 -or $SourceHash -cne '51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c'",
+    "if($SourceBytes -ne 145151 -or $SourceHash -cne '6588b2b812c13e3cfbfa9e2d7375e66945e0e78e5aa8673f58c9fe20f87f9ad3'"
+  ]
+];
+  let backgroundStyleInputState=columnGapInputState;for(const [prior,next]of backgroundStyleInputEdits){assert.equal(backgroundStyleInputState.split(prior).length-1,1);backgroundStyleInputState=backgroundStyleInputState.replace(prior,next);}
+  const backgroundStyleInputWorker=Buffer.from(backgroundStyleInputState);assert.equal(backgroundStyleInputWorker.length,93931);assert.equal(digest(backgroundStyleInputWorker),'5cac4389ee99be17e54ef54bce875517b28c6a55ec89cb17efbb396c4ba92a46');
+  let backgroundStyleInputInverse=backgroundStyleInputState;for(const [prior,next]of [...backgroundStyleInputEdits].reverse()){assert.equal(backgroundStyleInputInverse.split(next).length-1,1);backgroundStyleInputInverse=backgroundStyleInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(backgroundStyleInputInverse),columnGapInputWorker,'Twenty-fourth-stage inverse preserves all twenty-three immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),backgroundStyleInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

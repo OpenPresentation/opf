@@ -5,7 +5,7 @@
 // and report a chart-option-adapted diagnostic, that fromPptx restores the highlight from the data record, and (parity) that the
 // preview (opf-render) and the export agree on the two colours.
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {chartHighlightColors, ENGINE_DEFAULT_COLOR_SCHEME, textColorForFill} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from '@openpresentation/opf-render';
