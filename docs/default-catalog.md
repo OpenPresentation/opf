@@ -28,7 +28,7 @@ kind and then by id:
 ```
 
 - **`default`** is the catalog bare ids come from. It needs a `source` when it holds records. Omitted: bare ids fall
-  back to the host's default catalog. `"default": false`: no catalog fallback at all, so every bare id must be embedded.
+  back to the host's default catalog. `"default": "none"`: no catalog fallback at all, so every bare id must be embedded.
 - **`custom`** holds the records the document defines itself. It has no source. Forking a catalog record copies it here
   under a new id, so the change of ownership is visible.
 - **Any other name** (lowercase kebab-case) is an extra catalog, identified by its `source`: an HTTPS URL or a `pkg:`
@@ -73,7 +73,7 @@ matched by `source`.
 > **The host-default rule.** The first registered catalog is the default for documents that omit `catalogs.default`:
 > their bare ids resolve in `custom`, then in that catalog. A document whose `default` names a `source` uses the
 > registered catalog with that source, and nothing when the host did not register it, even if it registered others.
-> `"default": false` uses no catalog for bare ids. Without the `catalogs` option the browser build and every engine
+> `"default": "none"` uses no catalog for bare ids. Without the `catalogs` option the browser build and every engine
 > register nothing, so only what the document embeds resolves; in Node, core's file API and `validate`,
 > `createValidator().validate`, `stats`, `paginate`, `embed` and `edit` register `gallery`, as the CLI does. Hosts (the CLI, the editor app, the sites)
 > register `@openpresentation/gallery`; libraries and engines pass the option through.
@@ -117,7 +117,7 @@ resolving again.
 
 The region-list source contract (FA-33) reads catalog record generation `CATALOG_SCHEMA = 4` (exported from core).
 This package compatibility generation is separate from the layout schema URI: layout records retain
-`https://openpresentation.org/schema/opf-layout/v2` and per-kind `schemaVersion: 2`. Generation 4 refuses
+`https://openpresentation.org/schema/opf-layout/v1` and per-kind `schemaVersion: 1`. Generation 4 refuses
 generation-3 Gallery records because `areas`, `columns`, `rows` and the `regions` map no longer validate; like generation 3
 (nested area arrays) it does not introduce a `/v3` schema URI.
 
@@ -304,7 +304,7 @@ are not OPF records and link their catalog index with `Link: <…/<kind>/index.j
 | `audiences` | `audiences` | `opf-audience/v1` | content, `audience` | mirror |
 | `color-schemes` | `colorSchemes` | `opf-color-scheme/v1` | content, `design.colorScheme` | mirror |
 | `font-schemes` | `fontSchemes` | `opf-font-scheme/v1` | content, `design.fontScheme` | mirror |
-| `layouts` | `layouts` | `opf-layout/v2` since 0.19 | content, `Slide.layout` | authored in `packages/gallery` |
+| `layouts` | `layouts` | `opf-layout/v1` | content, `Slide.layout` | authored in `packages/gallery` |
 | `narratives` | `narratives` | `opf-narrative/v1` | content, `narrative` | mirror |
 | `purposes` | `purposes` | `opf-purpose/v1` | content, `purpose` | mirror |
 | `themes` | `themes` | `opf-theme/v1` | content, `design.theme` | mirror |

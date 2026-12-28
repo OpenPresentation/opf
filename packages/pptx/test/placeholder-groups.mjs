@@ -2,7 +2,7 @@
 // every leaf in the box core composition gives it, within 0.5 pt: a chart's graphic frame is the box, and the shapes of a
 // text, list or metric start at the box and stay inside it. The record (groups included) survives an unchanged round trip.
 // test/fixtures/placeholder-groups.opf.json is core's docs/fixtures/placeholder-groups.opf.json (self-contained:
-// catalogs.custom, "default": false); core's scripts/test-placeholder-groups-ecosystem.mjs checks it against the renderer too.
+// catalogs.custom, "default": "none"); core's scripts/test-placeholder-groups-ecosystem.mjs checks it against the renderer too.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';

@@ -356,7 +356,7 @@ The 2026-09-30 spec coverage audit found that the deck logo, `organization.logo`
 
 ### Layout templates and design
 
-An OPF layout record (`opf-layout/v2`) is one ordered list of `regions`, declared once, in reading order, with a `direction` (`row` or `column`) and splits for two dimensions. A region has a `name`, a relative `size` and rules: accepted content kinds, role, flow, capacity and optional bleed. `layoutContent(record)` and `layoutStructure(record)` summarize those regions for hosts; `composeSlide()` reports their binding and boxes in `geometry.regions`. A slide without `layout` uses no record (automatic composition). [Layout templates](layout-templates.md) documents the binding and flow rules.
+An OPF layout record (`opf-layout/v1`) is one ordered list of `regions`, declared once, in reading order, with a `direction` (`row` or `column`) and splits for two dimensions. A region has a `name`, a relative `size` and rules: accepted content kinds, role, flow, capacity and optional bleed. `layoutContent(record)` and `layoutStructure(record)` summarize those regions for hosts; `composeSlide()` reports their binding and boxes in `geometry.regions`. A slide without `layout` uses no record (automatic composition). [Layout templates](layout-templates.md) documents the binding and flow rules.
 
 Only the slide and deck supply the zones of a header or footer. A layout with `design.footer: "none"` hides the deck footer. A slide can restore it by supplying a zone, such as `design.footer.center`. Setting only `fontSize` on the slide changes no zones. A deck can supply zones even if the theme sets that part to `"none"`. Headers work the same way.
 

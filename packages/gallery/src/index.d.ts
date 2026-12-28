@@ -13,7 +13,7 @@ export declare const GALLERY_SOURCE: "https://www.pptx.gallery";
 /**
  * The version of core's catalog record compatibility contract these records target (package.json `opf.catalogSchema`). 4 requires
  * layout records written as `direction` and one ordered `regions` list (FA-33); `areas`, `columns`, `rows` and the `regions` map
- * are gone. Per-kind layout schemaVersion 2 and `opf-layout/v2` are unchanged.
+ * are gone. Every kind's schemaVersion is 1 since OPF 0.40, layouts (`opf-layout/v1`) included.
  */
 export declare const CATALOG_SCHEMA: 4;
 

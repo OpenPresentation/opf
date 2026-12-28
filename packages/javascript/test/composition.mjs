@@ -48,7 +48,7 @@ for (const composition of [{mode:'banana'},{columns:0},{gap:-1},{weights:[0]},{m
  assert.equal(check({slides:[{text:'hello',composition}]}).valid,false,JSON.stringify(composition));
 }
 assert.equal(check({slides:[{text:'hello',composition:{mode:'auto',columns:3}}]}).valid,true);
-assert.equal(validateCatalogRecord('layouts',{$schema:'https://openpresentation.org/schema/opf-layout/v2',id:'dynamic',name:'Dynamic',regions:[{name:'title'},{name:'body',accepts:['text'],flow:'auto'}]}).valid,true);
+assert.equal(validateCatalogRecord('layouts',{$schema:'https://openpresentation.org/schema/opf-layout/v1',id:'dynamic',name:'Dynamic',regions:[{name:'title'},{name:'body',accepts:['text'],flow:'auto'}]}).valid,true);
 console.log('Composition: geometry, preservation, responsive grids, weights, regions, diagnostics and schemas passed.');
 const { resolveCanvasDimensions } = await import('../dist/composition.js');
 assert.deepEqual(resolveCanvasDimensions({preset:'16:9',widthInches:7.5,heightInches:13.333333333333334}),{width:720,height:1280});

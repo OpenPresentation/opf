@@ -385,7 +385,7 @@ export function buildTracker({ root = ROOT } = {}) {
     const ids = uniq([...Object.keys(catalogRecords), ...(g?.items ?? []), ...(g?.legacyItems ?? [])]).sort();
     for (const id of ids) {
       const cat = catalogRecords[id];
-      const v2Layout = type === "layouts" && cat?.record.$schema?.endsWith("opf-layout/v2");
+      const v2Layout = type === "layouts" && cat !== undefined; // every current record: region templates since OPF 0.19
       const audit = v2Layout ? undefined : audits.get(`${type}/${id}`);
       const par = v2Layout ? undefined : parityBy.get(`${type}/${id}`);
       const supportItem = v2Layout ? undefined : supportBy.get(`${type}/${id}`);

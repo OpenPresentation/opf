@@ -246,7 +246,7 @@ A reference is a bare id (`"two-column"`) or `name:id` (`"acme:hero"`), where th
 }
 ```
 
-- `default` is the catalog bare ids come from. Leave it out to use the host's default catalog; `"default": false` turns the fallback off, so every bare id must be embedded.
+- `default` is the catalog bare ids come from. Leave it out to use the host's default catalog; `"default": "none"` turns the fallback off, so every bare id must be embedded.
 - `custom` holds the records the document defines itself. It has no source.
 - Any other name is an extra catalog, identified by its `source` (an HTTPS URL or a `pkg:` reference), and is the prefix its references use.
 - Embedded records carry no `$schema` or `id`: the key is the id.

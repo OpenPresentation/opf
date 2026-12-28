@@ -122,6 +122,18 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
   ...["logo", "watermark", "header", "footer"].map((key) => falseToNone(key, `design.${key}`, inDesign)),
   falseToNone("overlay", "the image background's overlay", (segments, owner) => owner.type === "image" && segments.at(-1) === "background" && segments.at(-2) === "design"),
   {
+    // OPF 0.40: the same word switches the default catalog off.
+    at: (segments) => segments.length === 1 && segments[0] === "catalogs",
+    move: (owner) => owner.default !== false ? undefined : {
+      keys: ["default"],
+      value: { ...owner, default: "none" },
+      id: "false-to-none",
+      title: 'Write "none"',
+      message: 'catalogs.default is "none" when a bare id takes no catalog, not false (OPF 0.40).',
+      help: 'OPF 0.40 writes "off" as "none" here too. A bare id still resolves only in the records the document embeds.',
+    },
+  },
+  {
     // OPF 0.38 (cleanup B, B10): a chart's `dataLabels` true and false are the words "all" and "none".
     at: (segments) => segments.at(-1) === "chart",
     move(owner) {

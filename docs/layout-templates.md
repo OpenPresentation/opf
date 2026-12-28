@@ -6,7 +6,7 @@ regions side by side, left to right; `column` stacks them top to bottom. For two
 a **split**: a nested list that runs the other way. That is the whole format. There is no grid of cell names to keep in
 step with a table of sizes and a table of rules.
 
-A layout record (`https://openpresentation.org/schema/opf-layout/v2`) is an ordinary JSON object. The built-in layouts
+A layout record (`https://openpresentation.org/schema/opf-layout/v1`) is an ordinary JSON object. The built-in layouts
 and a deck's own layouts are records of this one schema; a custom layout is embedded under `catalogs.custom.layouts` (or
 a named catalog group) and referenced by id like any other. This page is the reference for what core implements.
 
@@ -21,7 +21,7 @@ A story on the left and the evidence beside it, a third of the width:
 
 ```json
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "story-and-evidence",
   "name": "Story and evidence",
   "direction": "row",

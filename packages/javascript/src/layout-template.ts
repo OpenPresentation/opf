@@ -1,6 +1,6 @@
 import {isArrangement,isRegionArrangement,isSequenceArrangement,type Arrangement,type RegionArrangement,type SequenceArrangement} from './arrangements.js';
 /**
- * OPF layout templates (`opf-layout/v2`, FA-33): a layout record is one ordered list of regions, nested for two
+ * OPF layout templates (`opf-layout/v1`, FA-33): a layout record is one ordered list of regions, nested for two
  * dimensions. `direction` says whether the record's `regions` are placed side by side (`row`) or stacked (`column`); an
  * entry is a region (`name`, `size`, the content rules) or a split (`direction`, `regions`, `size`) that lays its own
  * regions out the other way. The list is the reading order. This module parses and checks a record and compiles the tree

@@ -212,7 +212,7 @@ export function copySlides(from: unknown, to: unknown, indexes: readonly number[
   /** The target group that holds records of catalog `catalogSource`, creating it when the target has none. */
   const targetGroupFor = (catalogSource: string, sourceGroupName: string): string => {
     for (const [name, value] of Object.entries(rec(target.catalogs))) if (name !== 'custom' && isRec(value) && value.source === catalogSource) return name;
-    if (rec(target.catalogs).default !== false && catalogGroupSource(target, 'default', catalogs) === catalogSource) return 'default';
+    if (rec(target.catalogs).default !== 'none' && catalogGroupSource(target, 'default', catalogs) === catalogSource) return 'default';
     let name = sourceGroupName === 'default' || sourceGroupName === 'custom' ? groupNameFor(catalogSource) : sourceGroupName;
     for (let n = 2; catalogGroupDeclared(target, name) || name === 'default' || name === 'custom'; n++) name = `${sourceGroupName === 'default' ? groupNameFor(catalogSource) : sourceGroupName}-${n}`;
     groups()[name] = { source: catalogSource };

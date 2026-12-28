@@ -253,5 +253,5 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
   }
   // First what only changed its name, then what moved to another place or form (format-moves.ts), as the releases did it.
   const renamed = changed ? Object.fromEntries(entries) : value;
-  return (dictionary ? renamed : movedOwner(renamed, segments)) as T;
+  return (dictionary && segments.length !== 1 ? renamed : movedOwner(renamed, segments)) as T;
 }

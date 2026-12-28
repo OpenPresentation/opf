@@ -21,6 +21,7 @@ const MOVES = [
   ['a footer date\'s format', deck({ text: 'B' }, { design: { footer: { start: { date: true, dateFormat: 'yyyy' } } } }), deck({ text: 'B' }, { design: { footer: { start: { date: { format: 'yyyy' } } } } }), 'fold-into-object'],
   ['a logo switched off', deck({ text: 'B' }, { design: { logo: false } }), deck({ text: 'B' }, { design: { logo: 'none' } }), 'false-to-none'],
   ['a picture background\'s overlay', deck({ text: 'B', design: { background: { type: 'image', src: picture, overlay: false } } }), deck({ text: 'B', design: { background: { type: 'image', src: picture, overlay: 'none' } } }), 'false-to-none'],
+  ['the default catalog switched off', deck({ text: 'B' }, { catalogs: { default: false } }), deck({ text: 'B' }, { catalogs: { default: 'none' } }), 'false-to-none'],
   ['data labels', deck({ chart: { ...chart, dataLabels: true } }), deck({ chart: { ...chart, dataLabels: 'all' } }), 'boolean-to-word'],
   ['a code block\'s marked lines', deck({ code: { source: 'a\nb', language: 'text', highlight: [2] } }), deck({ code: { source: 'a\nb', language: 'text', highlight: { lines: [2] } } }), 'wrap-in-object'],
 ];

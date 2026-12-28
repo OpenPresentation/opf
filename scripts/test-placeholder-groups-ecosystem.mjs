@@ -1,7 +1,7 @@
 // FA-26 cross-engine check (the 0.15 design's Nesting test): explicit nested content groups, and
 // a chart beside a group of its supporting blocks on each side (design.chartPrimary before OPF 0.35), place every leaf in the same box in core composition, the coordinated
 // renderer's SVG and the exporter's native shapes, within 0.5 pt. docs/fixtures/placeholder-groups.opf.json is
-// self-contained (catalogs.custom, "default": false), so no host catalog is registered. It checks the shared geometry
+// self-contained (catalogs.custom, "default": "none"), so no host catalog is registered. It checks the shared geometry
 // contract, not PowerPoint raster parity. The editor's check of the same fixture is opf-editor's test/placeholder-groups.mjs.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';

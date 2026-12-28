@@ -6975,9 +6975,9 @@
                 }
               ]
             },
-            { "const": false }
+            { "const": "none" }
           ],
-          "description": "The catalog bare ids come from: its source and the records of it this document embeds. false turns off the catalog fallback for bare ids.",
+          "description": "The catalog bare ids come from: its source and the records of it this document embeds. \"none\" turns off the catalog fallback for bare ids.",
           "examples": [
             {
               "source": "https://www.pptx.gallery",
@@ -6985,7 +6985,7 @@
                 "two-column": { "name": "Two column", "regions": [{ "name": "title" }, { "direction": "row", "regions": [{ "name": "primary", "accepts": ["text"] }, { "name": "secondary", "accepts": ["text"] }] }] }
               }
             },
-            false
+            "none"
           ]
         },
         "custom": {
@@ -7025,7 +7025,7 @@
         "source": { "$ref": "#/$defs/CatalogSource" },
         "layouts": {
           "$ref": "#/$defs/CatalogRecords",
-          "description": "Layout records keyed by id, each with the fields of https://openpresentation.org/schema/opf-layout/v2. Referenced from Slide.layout."
+          "description": "Layout records keyed by id, each with the fields of https://openpresentation.org/schema/opf-layout/v1. Referenced from Slide.layout."
         },
         "themes": {
           "$ref": "#/$defs/CatalogRecords",

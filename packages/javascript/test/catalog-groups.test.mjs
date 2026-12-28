@@ -82,13 +82,13 @@ describe('references', () => {
     assert.deepEqual(references(report).map(({ ruleId, path, severity }) => ({ ruleId, path, severity })), [{ ruleId: 'opf/undeclared-catalog', path: '/slides/0/layout', severity: 'error' }]);
   });
 
-  test('"default": false and a bare id that is not in custom stay unresolved, even when the host registers a default catalog', () => {
-    const document = deck({ catalogs: { default: false }, slides: [{ layout: 'two-column', title: 'x' }] });
+  test('"default": "none" and a bare id that is not in custom stay unresolved, even when the host registers a default catalog', () => {
+    const document = deck({ catalogs: { default: 'none' }, slides: [{ layout: 'two-column', title: 'x' }] });
     assert.equal(resolveReference(document, 'layouts', 'two-column', { catalogs: [gallery] }), undefined);
     const context = resolveSlideContext(document, 0, { catalogs: [gallery] });
     assert.equal(context.options.layout, undefined);
     assert.deepEqual(context.diagnostics.map((entry) => [entry.code, entry.reference, entry.fallback]), [['unresolved-reference', 'two-column', 'automatic']]);
-    const custom = deck({ catalogs: { default: false, custom: { layouts: { 'two-column': layout('Mine', 'title') } } }, slides: [{ layout: 'two-column', title: 'x' }] });
+    const custom = deck({ catalogs: { default: 'none', custom: { layouts: { 'two-column': layout('Mine', 'title') } } }, slides: [{ layout: 'two-column', title: 'x' }] });
     assert.equal(resolveReference(custom, 'layouts', 'two-column', { catalogs: [gallery] })?.group, 'custom');
   });
 
@@ -144,7 +144,7 @@ describe('references', () => {
     const format = (catalogs) => validate(deck({ catalogs }), { only: ['format'], catalogs: [] }).valid;
     assert.equal(format({ default: { source: GALLERY, layouts: { a: layout('A', 'title') } } }), true);
     assert.equal(format({ default: { layouts: { a: layout('A', 'title') } } }), false, 'default with records needs a source');
-    assert.equal(format({ default: false }), true);
+    assert.equal(format({ default: 'none' }), true);
     assert.equal(format({ custom: { source: GALLERY } }), false, 'custom has no source');
     assert.equal(format({ acme: { layouts: {} } }), false, 'a named group has a source');
     assert.equal(format({ Acme: { source: ACME } }), false, 'group names are kebab-case');
@@ -326,7 +326,7 @@ describe('copySlides', () => {
 
   test('a host-only record is carried into the target, and an acme theme keeps its own schemes', () => {
     const from = deck({ catalogs: { acme: { source: ACME } }, slides: [{ layout: 'chart-left', title: 'x', design: { theme: 'acme:brand' } }] });
-    const result = copySlides(from, deck({ catalogs: { default: false } }), [0], { catalogs: [gallery, acme] });
+    const result = copySlides(from, deck({ catalogs: { default: 'none' } }), [0], { catalogs: [gallery, acme] });
     const group = result.addedGroups.find((entry) => entry.source === GALLERY);
     assert.ok(group, JSON.stringify(result.addedGroups));
     assert.equal(result.document.slides[1].layout, `${group.name}:chart-left`);
@@ -420,10 +420,10 @@ describe('inheritance when catalogs or catalogs.default is missing', () => {
 
   test('copySlides, target default false: the inherited catalog becomes a named group and references are prefixed', () => {
     const from = deck({ slides: [{ layout: 'two-column', title: 'from' }] });
-    const result = copySlides(from, deck({ catalogs: { default: false } }), [0], { catalogs: [gallery] });
+    const result = copySlides(from, deck({ catalogs: { default: 'none' } }), [0], { catalogs: [gallery] });
     assert.equal(result.addedGroups.length, 1);
     assert.equal(result.document.slides[1].layout, `${result.addedGroups[0].name}:two-column`);
-    assert.equal(result.document.catalogs.default, false);
+    assert.equal(result.document.catalogs.default, "none");
     assert.deepEqual(resolveSlideContext(result.document, 1, { catalogs: [] }).diagnostics, []);
   });
 });

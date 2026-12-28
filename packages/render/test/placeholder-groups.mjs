@@ -1,7 +1,7 @@
 // RR-83: explicit nested content groups, including a chart beside a group on each side (design.chartPrimary before OPF 0.35). The preview draws
 // every authored leaf in the box core composition gives it, and
 // the traced SVG puts each text, list, metric and chart where the item box says. test/fixtures/placeholder-groups.opf.json is
-// core's docs/fixtures/placeholder-groups.opf.json (self-contained: catalogs.custom, "default": false); core's
+// core's docs/fixtures/placeholder-groups.opf.json (self-contained: catalogs.custom, "default": "none"); core's
 // scripts/test-placeholder-groups-ecosystem.mjs checks the same fixture against the PPTX exporter.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

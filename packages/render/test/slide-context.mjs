@@ -114,10 +114,10 @@ for (const render of [toSvg, bare.toSvg]) {
   const layouts = report(unlaidOut);
   assert.equal(toSvg(unlaidOut, 1), toSvg({ ...unlaidOut, slides: [slide] }, 1), 'an unknown layout composes automatically');
   assert.deepEqual(layouts.map(fields), [['unresolved-reference', 'layouts', 'no-such-layout', 'slides.0.layout', 'default', GALLERY, 'automatic']]);
-  // With no catalog registered, a gallery id is unresolved too (no source is known), and `"default": false` turns the host
+  // With no catalog registered, a gallery id is unresolved too (no source is known), and `"default": "none"` turns the host
   // default off for the document.
   assert.deepEqual(diagnosticsOf((onDiagnostic) => bare.toSvg(deck({ fontScheme: 'roboto' }), 1, { catalogs: [], onDiagnostic })).map(fields), [['unresolved-reference', 'fontSchemes', 'roboto', 'design.fontScheme', 'default', undefined, 'engine-default']]);
-  assert.deepEqual(report({ ...deck({ fontScheme: 'roboto' }), catalogs: { default: false } }).map(fields), [['unresolved-reference', 'fontSchemes', 'roboto', 'design.fontScheme', 'default', undefined, 'engine-default']]);
+  assert.deepEqual(report({ ...deck({ fontScheme: 'roboto' }), catalogs: { default: 'none' } }).map(fields), [['unresolved-reference', 'fontSchemes', 'roboto', 'design.fontScheme', 'default', undefined, 'engine-default']]);
 }
 
 // strictReferences: the render fails instead of falling back, with core's diagnostics.

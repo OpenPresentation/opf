@@ -312,14 +312,14 @@ _No named properties._
 ## Slide Layout
 
 - File: `spec/schemas/layout.schema.json`
-- Schema id: `https://openpresentation.org/schema/opf-layout/v2`
+- Schema id: `https://openpresentation.org/schema/opf-layout/v1`
 - Type: `object`
 - Required fields: `$schema`, `id`, `name`, `regions`
 - Purpose: Schema for slide-layout records. A layout is one ordered list of regions, declared once, in reading order: 'direction' says whether the record's 'regions' sit side by side (row) or are stacked (column), and each region says which content kinds it takes and how several blocks share it. A split is an entry that nests a second list the other way, which is how a layout gets two dimensions. 'title' and 'subtitle' are reserved heading regions. Engines compile the list into a grid of tracks (the gui...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `$schema` | yes | `const:"https://openpresentation.org/schema/opf-layout/v2"` | Identifies a published record file as a layout template. Required in a published file; an embedded copy omits it. |
+| `$schema` | yes | `const:"https://openpresentation.org/schema/opf-layout/v1"` | Identifies a published record file as a layout template. Required in a published file; an embedded copy omits it. |
 | `id` | yes | `string` | The layout's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without this field. |
 | `name` | yes | `string` | Human-readable layout name, shown in layout pickers and as the PowerPoint layout name. |
 | `summary` | no | `string` | One-sentence positioning of the layout when to reach for it. |

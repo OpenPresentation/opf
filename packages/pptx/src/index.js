@@ -811,7 +811,7 @@ async function readDeck(input, options) {
         if (context.foreignLayout.startsWith('default:')) {
           const found = resolveReference({}, 'layouts', context.foreignLayout, {catalogs: options.catalogs ?? [gallery]});
           const existing = imported.catalogs?.default;
-          if (existing === false || (existing?.source !== undefined && existing.source !== found?.source)) continue;
+          if (existing === 'none' || (existing?.source !== undefined && existing.source !== found?.source)) continue;
           if (found?.source) imported.catalogs = {...imported.catalogs, default: {...imported.catalogs?.default, source: found.source}};
         }
         imported.slides[index].layout = context.foreignLayout;

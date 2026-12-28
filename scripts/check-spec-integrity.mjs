@@ -136,7 +136,7 @@ async function checkCatalogRecordParity() {
       fail(`[a] ${dir}: '${file}' exists on disk but is not listed in index.json records`);
     }
 
-    const expectedRecordSchema = `https://openpresentation.org/schema/opf-${singular}/v${singular === "layout" ? 2 : 1}`;
+    const expectedRecordSchema = `https://openpresentation.org/schema/opf-${singular}/v1`;
     for (const file of diskFiles) {
       const recordPath = path.join(catalogDir, file);
       const record = await readJson(recordPath);
