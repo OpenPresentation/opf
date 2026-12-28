@@ -60,6 +60,12 @@ function parsePart(entries, path, required) {
 
 // ── Lengths and colors ─────────────────────────────────────────────────────────────────────────────────
 const UNIT_POINTS = { pt: 1, in: 72, cm: 72 / 2.54, mm: 72 / 25.4, px: 0.75, pc: 12 };
+/** The room a graphic style keeps between an outline and its text, in points; undefined when it says nothing. */
+function paddingOf(prop) {
+  const all = lengthToPt(prop('fo:padding')), sides = Object.fromEntries(['top', 'right', 'bottom', 'left'].map((side) => [side, lengthToPt(prop(`fo:padding-${side}`)) ?? all]));
+  return Object.values(sides).every((value) => value === undefined) ? undefined : sides;
+}
+
 /** An ODF length in points (officeGenUtils lengthToPt), or undefined; a percentage is no length. */
 export function lengthToPt(value) {
   const match = /^\s*(-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[-+]?\d+)?)\s*(?:(pt|in|cm|mm|px|pc)\s*)?$/i.exec(value ?? '');
@@ -306,21 +312,54 @@ function readTable(index, table, inherited) {
 const ODF_CHART_TYPES = { bar: 'bar', line: 'line', area: 'area', circle: 'pie', ring: 'doughnut', scatter: 'scatter', bubble: 'bubble', radar: 'radar', 'filled-radar': 'filled-radar', stock: 'stock', surface: 'surface' };
 const isBlankOdfValue = (value) => { const v = value.trim(); return v === '' || /^[-+]?(?:1\.#)?nan$/i.test(v); };
 
+/** What each mark of each series is painted with, and whether its value stands at it. */
+function chartPaint(index, elements, count, plotProperty) {
+  return elements.map((series, i) => {
+    const kind = (attr(series, 'chart:class') ?? '').replace(/^chart:/, ''), own = attr(series, 'chart:style-name');
+    const look = (styles) => {
+      const read = (family, key) => styles.map((name) => index.property(name, family, key)).find((value) => value !== undefined), line = kind === 'line' || kind === 'radar' || kind === 'scatter';
+      const shown = read('style:chart-properties', 'chart:data-label-number') ?? plotProperty('chart:data-label-number');
+      return { color: hexColor(line ? read('style:graphic-properties', 'svg:stroke-color') : read('style:graphic-properties', 'draw:fill') === 'none' ? undefined : read('style:graphic-properties', 'draw:fill-color')), label: Boolean(shown && shown !== 'none') };
+    };
+    const points = [];
+    for (const point of childrenNamed(series, 'chart:data-point')) {
+      const style = attr(point, 'chart:style-name'), times = repeats(attr(point, 'chart:repeated'), count - points.length);
+      for (let k = 0; k < times && points.length < count; k++) points.push(style ? look([style, own]) : look([own]));
+    }
+    while (points.length < count) points.push(look([own]));
+    return points;
+  });
+}
+
 export function readOdfChart(doc) {
   const chart = descendants(doc, 'chart:chart')[0];
   if (!chart) return undefined;
   const titleNode = child(chart, 'chart:title');
   const title = titleNode ? descendants(titleNode, 'text:p').map(textOf).join(' ').trim() || undefined : undefined;
+  const legend = child(chart, 'chart:legend');
   const chartIndex = styleIndex([doc]);
   const plotArea = child(chart, 'chart:plot-area');
   const plotProperty = (key) => chartIndex.property(attr(plotArea, 'chart:style-name'), 'style:chart-properties', key);
   const kind = ODF_CHART_TYPES[(attr(chart, 'chart:class') ?? '').replace(/^chart:/, '')];
   const seriesElements = plotArea ? childrenNamed(plotArea, 'chart:series') : [];
   const seriesKinds = seriesElements.map((series) => ODF_CHART_TYPES[(attr(series, 'chart:class') ?? '').replace(/^chart:/, '')] ?? kind);
-  const axisTitle = (dimension) => {
-    const axis = (plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:dimension') === dimension);
+  const axisTitle = (dimension, name) => {
+    const axis = (plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:dimension') === dimension && (name === undefined || attr(a, 'chart:name') === name));
     const node = axis && child(axis, 'chart:title');
     return node ? descendants(node, 'text:p').map(textOf).join(' ').trim() || undefined : undefined;
+  };
+  const axisStyle = (name) => attr((plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:name') === name), 'chart:style-name');
+  /** The number format a chart style writes its labels in. */
+  const numberFormat = (style) => {
+    const name = attr(descendants(doc, 'style:style').find((entry) => attr(entry, 'style:name') === style), 'style:data-style-name'), found = name && ['number:number-style', 'number:percentage-style', 'number:currency-style'].flatMap((tag) => descendants(doc, tag)).find((entry) => attr(entry, 'style:name') === name), number = found && child(found, 'number:number');
+    if (!number) return undefined;
+    const words = (entries) => entries.map((entry) => (entry.name === 'number:text' || entry.name === 'number:currency-symbol' ? textOf(entry) : '')).join(''), parts = elements(found), at = parts.indexOf(number), percent = found.name === 'number:percentage-style', places = attr(number, 'number:decimal-places');
+    return { prefix: words(parts.slice(0, at)), suffix: words(parts.slice(at + 1)).replace(percent ? /^\s?%/ : /^$/, ''), percent, decimals: places === undefined ? undefined : Number(places), grouped: attr(number, 'number:grouping') === 'true', scaled: Number(attr(number, 'number:display-factor') ?? 1) !== 1 };
+  };
+  // The numbers a value axis runs between, where the file sets both.
+  const axisScale = (name) => {
+    const axis = (plotArea ? childrenNamed(plotArea, 'chart:axis') : []).find((a) => attr(a, 'chart:name') === name), [min, max] = ['chart:minimum', 'chart:maximum'].map((key) => Number(chartIndex.property(attr(axis, 'chart:style-name'), 'style:chart-properties', key) ?? Number.NaN));
+    return Number.isFinite(min) && Number.isFinite(max) ? { min, max } : undefined;
   };
   const table = descendants(chart, 'table:table')[0];
   const series = [], labels = [];
@@ -350,14 +389,24 @@ export function readOdfChart(doc) {
       for (const s of series) for (let p = 0; p < labels.length; p++) if (s.values[p] === undefined) s.values[p] = null;
     }
   }
+  // Where the plot stands in the object, without the labels of its axes where the file says so.
+  const region = plotArea && (childrenNamed(plotArea, 'chartooo:coordinate-region')[0] ?? plotArea), area = region && Object.fromEntries(['x', 'y', 'width', 'height'].map((key) => [key, lengthToPt(attr(region, `svg:${key}`))]));
   return {
-    kind, seriesKinds, title, labels, series,
+    // The x values of a scatter chart are a column of their own.
+    skip: kind === 'scatter' ? Math.max(0, series.length - seriesElements.length) : 0, area: area && Object.values(area).every((value) => value !== undefined) && area.width > 0 && area.height > 0 ? area : undefined,
+    kind, seriesKinds, secondary: seriesElements.map((series) => attr(series, 'chart:attached-axis') === 'secondary-y'), title, labels, series,
     // A bar chart draws horizontal bars only with chart:vertical (ODF's "bar" is a column chart otherwise).
     horizontal: plotProperty('chart:vertical') === 'true',
     stacked: plotProperty('chart:stacked') === 'true',
     percentage: plotProperty('chart:percentage') === 'true',
-    markers: (plotProperty('chart:symbol-type') ?? 'none') !== 'none',
-    axisTitles: { x: axisTitle('x'), y: axisTitle('y') },
+    markers: [plotProperty('chart:symbol-type'), ...seriesElements.map((series) => chartIndex.property(attr(series, 'chart:style-name'), 'style:chart-properties', 'chart:symbol-type'))].some((symbol) => symbol && symbol !== 'none'),
+    joined: seriesElements.some((series) => (plotProperty('chart:lines') ?? chartIndex.property(attr(series, 'chart:style-name'), 'style:chart-properties', 'chart:lines')) !== 'false' && chartIndex.property(attr(series, 'chart:style-name'), 'style:graphic-properties', 'draw:stroke') === 'solid'),
+    formats: seriesElements.map((series) => numberFormat(attr(series, 'chart:style-name')) ?? numberFormat(axisStyle(attr(series, 'chart:attached-axis') ?? 'primary-y'))), formatX: numberFormat(axisStyle('primary-x')),
+    scale: axisScale('primary-y'), second: axisScale('secondary-y'),
+    paint: chartPaint(chartIndex, seriesElements, labels.length, plotProperty),
+    // A chart drawn without a legend says so: OPF gives a chart of several series one by itself.
+    legend: legend ? { start: 'left', end: 'right', top: 'top', bottom: 'bottom' }[attr(legend, 'chart:legend-position')] : 'none',
+    axisTitles: { x: axisTitle('x'), y: axisTitle('y'), second: axisTitle('y', 'secondary-y') },
   };
 }
 
@@ -483,7 +532,7 @@ function frameLook(index, styleName) {
   const stroked = prop('draw:stroke') === 'solid' || prop('draw:stroke') === 'dash';
   const stroke = stroked ? { color: hexColor(prop('svg:stroke-color')) ?? '#000000', width: lengthToPt(prop('svg:stroke-width')) } : undefined;
   const anchor = prop('draw:textarea-vertical-align');
-  return { fill, stroke, anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined };
+  return { fill, stroke, padding: paddingOf(prop), anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined };
 }
 
 // LibreOffice writes a connector's route (svg:d) in hundredths of a millimetre on the page.
@@ -577,7 +626,7 @@ function readSlideItems(context, container, out, groupDepth = 0) {
         kind: 'shape', box, id: shapeId(element), geometry, custom: !geometry, path: geometry ? undefined : element.name === 'draw:custom-shape' ? customOutline(element) : outlineOf(element), fill: look?.gradient ?? fill, picture: look?.picture,
         opacity: fill && opacity < 1 ? opacity : undefined, mirror: mirrored(element),
         arrows: { start: !!prop('draw:marker-start'), end: !!prop('draw:marker-end') }, stroke: strokeColor ? { color: strokeColor, width: strokeWidth } : undefined,
-        anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined,
+        padding: paddingOf(prop), anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined,
         textAlign: textAreaAlign(index, styleName), paragraphs: textParagraphs(index, element, inherited),
       });
       continue;

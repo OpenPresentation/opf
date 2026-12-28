@@ -2,6 +2,8 @@
 // text blocks, tables, pictures, charts with their data, decorative shapes as overlay shapes, speaker notes, backgrounds and hidden
 // slides. Every file format's reader hands over the same description: `{ slides, size, meta }`, in points. A slide is
 // `{ items, behind, notes, background, hidden, playback }`; an item's `kind` is text, table, chart, image, video, shape or line.
+import { patternOf } from './chart-numbers.js';
+import { withChartParts } from './chart-parts.js';
 import { readableDocument, schemas, validate } from '@openpresentation/opf';
 import { arrangement } from './arrange.js';
 
@@ -90,36 +92,75 @@ function chartType(chart, kind = chart.kind) {
     case 'area': return stack('area');
     case 'pie': return 'pie';
     case 'doughnut': return 'doughnut';
-    case 'scatter': return 'scatter';
+    case 'scatter': return chart.joined ? (chart.markers ? 'scatter-straight-lines-with-markers' : 'scatter-straight-lines') : 'scatter';
     case 'radar': return chart.markers ? 'radar-with-markers' : 'radar';
     case 'filled-radar': return 'filled-radar';
     default: return undefined;
   }
 }
 
+/** The colors a file gives a chart, where it gives them all: one for each series (or slice), or the few that stand out among the others. */
+function chartColors({ paint, series: columns, skip = 0, labels, kind }, type) {
+  const series = columns.slice(skip);
+  if (!paint || paint.length !== series.length || !labels.length) return {};
+  const slices = kind === 'pie' || kind === 'doughnut', used = paint.map((points, i) => {
+    const colors = points.filter((_, row) => series[i].values[row] !== null).map(({ color }) => color);
+    // A line is one color, whatever point of it stands out.
+    return /line|scatter|radar/.test(type) ? [mostCommon(colors)] : colors;
+  });
+  if (used.some((colors) => !colors.length || colors.some((color) => !color))) return {};
+  if (slices) return series.length === 1 && paint[0].length <= 24 ? { colors: paint[0].map(({ color }, row) => color ?? paint[0].find((point, other) => other !== row && point.color).color) } : {};
+  if (used.every((colors) => new Set(colors).size === 1)) return used.length <= 24 ? { colors: used.map(([color]) => color) } : {};
+  // One series in two colors: the fewer marks are the ones to look at.
+  const [first] = used, tones = [...new Set(first)].sort((a, b) => first.filter((color) => color === a).length - first.filter((color) => color === b).length);
+  if (series.length !== 1 || tones.length !== 2 || !/^(?:column|bar)$/.test(type)) return {};
+  return { highlight: { categories: labels.filter((_, row) => paint[0][row].color === tones[0]).map(String), color: tones[0], mutedColor: tones[1] } };
+}
+
+/** Whether a file writes the values at a chart's marks. Names at the ends of lines are OPF's own way to label a line chart: they are left to it. */
+function chartLabels({ paint, series: columns, skip = 0, ends, partLabels }) {
+  const series = columns.slice(skip);
+  if (partLabels) return { dataLabels: partLabels };
+  if (!paint?.length || ends) return {};
+  const shown = paint.flatMap((points, i) => points.filter((_, row) => series[i]?.values[row] !== null).map(({ label }) => label));
+  return shown.every(Boolean) ? { dataLabels: 'all' } : shown.some(Boolean) ? {} : { dataLabels: 'none' };
+}
+
 function chartBlock(item, diagnose, slideNumber) {
   const { chart } = item;
-  const type = chartType(chart);
+  // Columns with lines over them are one chart in OPF too, with some lines on an axis of their own.
+  const kinds = chart.series.map((_, i) => chart.seriesKinds[i] ?? chart.kind), combo = !chart.horizontal && !chart.stacked && !chart.percentage && kinds.includes('bar') && kinds.includes('line') && kinds.every((kind) => kind === 'bar' || kind === 'line');
+  const type = combo ? 'combo' : chartType(chart);
   if (!type || !chart.series.length || !chart.labels.length) {
     diagnose({ code: 'chart-skipped', slide: slideNumber, message: `Slide ${slideNumber}: a ${chart.kind ?? 'chart'} chart OPF cannot draw, or one with no data, was left out.` });
     return undefined;
   }
-  const mixed = chart.seriesKinds.some((kind) => kind && kind !== chart.kind);
+  const mixed = !combo && chart.seriesKinds.some((kind) => kind && kind !== chart.kind);
   if (mixed) diagnose({ code: 'chart-combo-flattened', slide: slideNumber, message: `Slide ${slideNumber}: a chart that mixes series types was imported as one ${type} chart.` });
+  const column = (name, format, values) => { const pattern = patternOf(format, values); return pattern ? { name, format: pattern } : name; };
   const out = {
     type,
     data: {
-      columns: ['Category', ...chart.series.map((series) => series.name)],
+      columns: [column(chart.categories ?? 'Category', chart.kind === 'scatter' && !chart.skip ? chart.formatX : undefined, chart.labels), ...chart.series.map((series, i) => column(series.name, i < (chart.skip ?? 0) ? chart.formatX : chart.formats?.[i - (chart.skip ?? 0)], series.values))],
       rows: chart.labels.map((label, point) => [label, ...chart.series.map((series) => series.values[point] ?? null)]),
     },
   };
+  if (combo) {
+    const named = (test) => chart.series.filter((_, i) => kinds[i] === 'line' && test(i)).map((series) => series.name), second = named((i) => chart.secondary?.[i]);
+    out.lineSeries = named(() => true);
+    if (second.length) out.secondaryAxis = second;
+  }
   // OPF charts have no title of their own (the slide's title names them): the chart's title is its alternative text.
   const alt = item.alt ?? chart.title;
   if (alt) out.alt = alt;
+  // A pie or a chart of several series names its parts unless the file draws none (then text of its own often does).
+  if (chart.legend && (chart.legend !== 'none' || chart.series.length - (chart.skip ?? 0) > 1 || type === 'pie' || type === 'doughnut')) out.legend = chart.legend;
+  Object.assign(out, chartColors(chart, type), chartLabels(chart, type), chart.marks);
   const titles = {};
   // The X axis carries the categories (a horizontal bar chart's too), and Y the values.
   if (chart.axisTitles.x) titles.category = chart.axisTitles.x;
   if (chart.axisTitles.y) titles.value = chart.axisTitles.y;
+  if (out.secondaryAxis && chart.axisTitles.second) titles.secondary = chart.axisTitles.second;
   if (Object.keys(titles).length && !['pie', 'doughnut', 'scatter', 'radar', 'radar-with-markers', 'filled-radar'].includes(type)) out.axisTitles = titles;
   return { type: 'chart', chart: out };
 }
@@ -194,6 +235,16 @@ function titleLook(item, size) {
   return { family: shared('fontFamily'), style: { ...(shared('fontSize') ? { fontSize: styleSize(shared('fontSize'), size) } : {}), ...(shared('color') ? { color: shared('color') } : {}), ...(shared('bold') !== undefined ? { fontWeight: shared('bold') ? 700 : 400 } : {}), align } };
 }
 
+/** OPF's own room between a shape's outline and its text, in reference pixels. */
+const PADDING = { top: 4.8, end: 9.6, bottom: 4.8, start: 9.6 };
+/** A file's insets (points) as OPF's `padding` in reference pixels: one number when the sides agree, only the sides that differ from OPF's own otherwise. */
+function insetsOf(padding, size) {
+  if (!padding) return undefined;
+  const scale = 720 / Math.min(size.width, size.height), read = Object.entries({ top: padding.top, end: padding.right, bottom: padding.bottom, start: padding.left }).filter(([, value]) => value !== undefined).map(([side, value]) => [side, Math.min(Math.max(Math.round(value * scale * 10) / 10, 0), 200)]);
+  if (read.every(([side, value]) => Math.abs(value - PADDING[side]) < 1)) return undefined;
+  return read.length === 4 && read.every(([, value]) => value === read[0][1]) ? read[0][1] : Object.fromEntries(read);
+}
+
 /** A filled or outlined shape as an overlay shape, in fractions of the slide. */
 function overlayShape(item, size, { inPlace = false } = {}) {
   if (!item.box || !size.width || !size.height) return undefined;
@@ -221,6 +272,8 @@ function overlayShape(item, size, { inPlace = false } = {}) {
     if (align !== 'center') out.align = align;
     // OPF 0.38: the text sits up and down in its shape by verticalAlign (anchor places objects).
     if (item.anchor) out.verticalAlign = item.anchor;
+    const padding = insetsOf(item.padding, size);
+    if (padding !== undefined) out.padding = padding;
   } else if (!inPlace) {
     // Behind the slide's content: a panel, band or mark the text sits on.
     out.layer = 'back';
@@ -315,10 +368,10 @@ function standsOn({ box }, items) {
 /**
  * Whether a slide is drawn rather than written, so that composition would move its words apart: text stands on a shape or picture (a label
  * on a panel, words on a card), several loose text boxes stand side by side, among shapes or without a title, or the slide has more titles than one or more
- * outlines than two columns. Tables and charts have no overlay form, so a slide with one is composed.
+ * outlines than two columns. Tables and charts have no overlay form, so a slide with one is composed, unless words of a chart's own stand at it.
  */
-function isDrawing({ items, behind = [] }, size) {
-  if (items.some((item) => item.kind === 'table' || item.kind === 'chart')) return false;
+function isDrawing({ items, behind = [], beside }, size) {
+  if (items.some((item) => item.kind === 'table' || item.kind === 'chart')) return Boolean(beside);
   if (laidFrames(items).length) return true;
   const loose = items.filter((item) => item.box && hasWords(item) && (item.kind === 'text' ? !PLACEHOLDER_CLASSES.has(item.cls ?? '') : item.kind === 'shape' && !item.fill && !item.stroke));
   const titled = items.some((item) => TITLE_CLASSES.has(item.cls) && hasWords(item));
@@ -347,6 +400,12 @@ function pictureShape(item, size) {
   };
 }
 
+/** Puts a shape the file stacks under content it meets behind the content: a band behind a chart, a panel behind text. */
+function layerOf(items, placed) {
+  const content = items.map((item, at) => ({ item, at })).filter(({ item }) => item.box && !placed.has(item)), meet = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  return (entry, source) => (source?.box && content.some(({ item, at }) => at > items.indexOf(source) && !placed.has(item) && item !== source && meet(item.box, source.box)) ? { ...entry, layer: 'back' } : entry);
+}
+
 /**
  * A diagram slide (one with lines or connectors) keeps its drawing: every text frame that is not a placeholder and every
  * shape becomes an overlay shape where it was, in the order the package stacks them, and a connector glued to two of
@@ -354,7 +413,7 @@ function pictureShape(item, size) {
  * Returns the overlay entries and the items it placed, which the slide's blocks then leave out.
  */
 function diagramOf(read, { size, slideNumber, diagnose, format }) {
-  const placed = new Set(), entries = [], ids = new Map(), boxes = new Map();
+  const placed = new Set(), entries = [], sources = [], ids = new Map(), boxes = new Map();
   for (const item of read.items) if (item.id && item.box) boxes.set(item.id, item.box);
   const referenced = new Set(read.items.filter((item) => item.kind === 'line').flatMap((line) => [line.from, line.to]).filter(Boolean));
   const idFor = (item) => {
@@ -363,6 +422,8 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
     ids.set(item.id, id);
     return id;
   };
+  const add = (entry, source) => { entries.push(entry); sources.push(source); };
+  const layer = layerOf(read.items, placed);
   // One outline beside a drawing is the slide's text; several are part of what is laid out.
   const laid = !read.items.some((item) => item.kind === 'table' || item.kind === 'chart') ? new Set(laidFrames(read.items)) : new Set();
   for (const item of read.items) {
@@ -370,10 +431,10 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
       const shape = overlayShape({ ...item, ...item.look, geometry: 'rect', anchor: item.look?.anchor ?? 'top' }, size, { inPlace: true });
       if (!shape) continue;
       const id = idFor(item);
-      entries.push(id ? { id, ...shape } : shape);
+      add(id ? { id, ...shape } : shape, item);
       placed.add(item);
     } else if (item.kind === 'image' && item.box) {
-      entries.push(pictureShape(item, size));
+      add(pictureShape(item, size), item);
       placed.add(item);
     } else if (item.kind === 'shape' && item.box) {
       const custom = item.custom && !item.path && (item.fill || item.stroke);
@@ -383,7 +444,7 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
       // A freeform with no text leaves nothing to place.
       if (!shape || (custom && !shape.text)) continue;
       const id = idFor(item);
-      entries.push(id ? { id, ...shape } : shape);
+      add(id ? { id, ...shape } : shape, item);
     }
   }
   for (const line of read.items) {
@@ -395,13 +456,15 @@ function diagramOf(read, { size, slideNumber, diagnose, format }) {
     // middle (where a file's glue points are) and the route straight, else drawn where it runs.
     const fromSite = siteAt(boxes.get(line.from), line.x1, line.y1), toSite = siteAt(boxes.get(line.to), line.x2, line.y2);
     if (from && to && from !== to && fromSite !== undefined && toSite !== undefined && (line.route === 'straight' || !line.path)) {
-      entries.push({ connector: { from: { id: from, site: fromSite }, to: { id: to, site: toSite }, route: line.route }, stroke: strokeOf(line.stroke, size, line.stroke) });
-    } else if (line.path) entries.push(routeShape(line, size));
-    else entries.push(lineShape(line, size));
+      add({ connector: { from: { id: from, site: fromSite }, to: { id: to, site: toSite }, route: line.route }, stroke: strokeOf(line.stroke, size, line.stroke) }, line);
+    } else if (line.path) add(routeShape(line, size), line);
+    else add(lineShape(line, size), line);
     const label = connectorLabel(line, size);
-    if (label) entries.push(label);
+    if (label) add(label, line);
   }
-  return { entries, placed };
+  // Which items stay with the content is known only now.
+  const order = new Map(read.items.map((item, i) => [item, i]));
+  return { entries: entries.map((entry, i) => ({ entry: layer(entry, sources[i]), at: order.get(sources[i]) })).sort((a, b) => a.at - b.at).map(({ entry }) => entry), placed };
 }
 
 /** Reading order: top to bottom, then left to right, by each item's box (an item with none keeps its place). */
@@ -416,7 +479,8 @@ function readingOrder(items) {
     .map(({ item }) => item);
 }
 
-function slideOf(read, { size, diagnose, slideNumber, looks, format }) {
+function slideOf(source, { size, diagnose, slideNumber, looks, format }) {
+  const parts = withChartParts(source.items), read = { ...source, items: parts.items, beside: parts.beside };
   const slide = {};
   const blocks = [], shapes = [], frames = [];
   const frame = (name, item) => frames.push({ name, box: item.box, anchor: item.look?.anchor ?? 'top', align: item.paragraphs && mostCommon(item.paragraphs.map((paragraph) => paragraphAlign(paragraph, item))) });
@@ -453,11 +517,12 @@ function slideOf(read, { size, diagnose, slideNumber, looks, format }) {
     if (blocks.length > before) frame(`body-${blocks.length}`, item);
   }
   // Shapes stack in document order, as the package does: later entries on top.
+  const layer = layerOf(read.items, new Set(read.items.filter((item) => item.kind === 'shape' || item.kind === 'line')));
   if (diagram) shapes.push(...diagram.entries);
   else for (const item of read.items) {
     if (item.kind !== 'shape' || (item.custom && !item.path) || !(item.fill || item.stroke)) continue;
     const shape = overlayShape(item, size);
-    if (shape) shapes.push(shape);
+    if (shape) shapes.push(layer(shape, item));
   }
   // Lists one line to a shape (as decks exported line by line are) are one list: adjacent list blocks of the same
   // numbering join.
@@ -467,7 +532,7 @@ function slideOf(read, { size, diagnose, slideNumber, looks, format }) {
     if (block.type === 'list' && last?.type === 'list' && last.numbering === block.numbering) last.list.push(...block.list);
     else joined.push(block);
   }
-  const record = joined.length === blocks.length ? arrangement(frames, size) : undefined;
+  const record = joined.length === blocks.length ? arrangement(frames, size, { keep: (Boolean(diagram) || parts.taken) && joined.length > 0 }) : undefined;
   if (record) {
     looks.arrangement = record;
     joined.forEach((block, i) => {

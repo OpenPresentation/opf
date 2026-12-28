@@ -16,8 +16,9 @@ function pieces(node) {
     if (current.name === 'text') Object.assign(next, { source: current, x: Number(a.x ?? 0), y: Number(a.y ?? 0), lineY: Number(a.y ?? 0) });
     if (current.name === 'tspan') {
       if (a.x !== undefined) next.x = Number(a.x);
-      if (a.y !== undefined) next.y = Number(a.y);
-      if (a.dy !== undefined) next.y += Number(a.dy);
+      if (a.y !== undefined) next.y = next.lineY = Number(a.y);
+      // A step down without a place across is a raised or lowered run; with one it is the next line.
+      if (a.dy !== undefined) { next.y += Number(a.dy); if (a.x !== undefined) next.lineY = next.y; }
     }
     if (current.style) {
       const size = Number(current.style['font-size'] ?? 16);

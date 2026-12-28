@@ -40,3 +40,15 @@ export function formatOf(samples) {
   }
   return undefined;
 }
+
+const quoted = (text = '') => (text && /[#0,.;%"\\]|[a-z]/i.test(text) ? `"${text.replace(/["\\]/g, '')}"` : text);
+/**
+ * A file's number format as an OPF format, or undefined where the plain form of a number says the same: `decimals` undefined writes as many
+ * as the number has. `values` are the numbers it writes.
+ */
+export function patternOf(format, values = []) {
+  if (!format || format.scaled) return undefined;
+  const { prefix = '', suffix = '', percent = false, grouped = false, decimals } = format, numbers = values.filter(Number.isFinite), large = grouped && numbers.some((value) => Math.abs(value) >= 1000);
+  if (!prefix && !suffix && !percent && !large && (!decimals ? decimals === undefined || numbers.every(Number.isInteger) : false)) return undefined;
+  return `${quoted(prefix)}${grouped ? '#,##0' : '0'}${decimals === undefined ? '.##' : decimals ? `.${'0'.repeat(Math.min(decimals, 6))}` : ''}${percent ? '%' : ''}${quoted(suffix)}`;
+}

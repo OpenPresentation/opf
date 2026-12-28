@@ -163,7 +163,7 @@ assert.deepEqual(byType('table'), [{type: 'table', table: {columns: ['Fix', 'Own
 assert.deepEqual(byType('chart'), [{type: 'chart', chart: {
   type: 'stacked-column',
   data: {columns: ['Category', 'Median', 'Worst'], rows: [['Import', 7, 12], ['Review', 5, null]]},
-  alt: 'Days per stage', axisTitles: {category: 'Stage'},
+  alt: 'Days per stage', legend: 'none', dataLabels: 'none', axisTitles: {category: 'Stage'},
 }}]);
 assert.equal(byType('image').length, 1);
 assert.match(byType('image')[0].image.src, /^data:image\/png;base64,/);
@@ -176,7 +176,7 @@ assert.deepEqual(byType('list'), [{type: 'list', list: ['First', 'Second'], numb
 assert.equal(three.title, 'Flow');
 assert.equal(three.blocks, undefined);
 const cm = (value, edge) => round(value / 2.54 / edge);
-const [draft, review, polyline, aside, connector, label, bent, loose, ...rest] = three.shapes;
+const [draft, review, polyline, connector, label, bent, loose, aside, ...rest] = three.shapes;
 assert.deepEqual(rest, []);
 assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', align: 'start', verticalAlign: 'top'});
 // Text keeps its horizontal alignment: a frame's paragraphs align to the start by default (OpenDocument's default),

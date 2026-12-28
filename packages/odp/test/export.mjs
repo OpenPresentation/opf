@@ -128,6 +128,53 @@ await assert.rejects(toOdp(text, { fonts, catalogs, chartMode: 'other' }), (erro
   assert.doesNotMatch(all, /Intos/, 'the stand-in is not named');
 }
 
+// Charts open as they were saved: their legend, axis names, target lines, ranges, colors and number formats are the chart's own again.
+{
+  const quarters = [['Q1', 12, 0.31], ['Q2', 18, 0.35], ['Q3', 24, 0.3]], money = { name: 'Revenue', format: '$0.0' }, share = { name: 'Margin', format: '0%' };
+  const { bytes } = await save({ name: 'Charts', slides: [
+    { title: 'Mix', chart: { type: 'combo', lineSeries: ['Margin'], secondaryAxis: ['Margin'], axisTitles: { category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin' }, data: { columns: ['Quarter', money, share], rows: quarters } } },
+    { title: 'Target', chart: { type: 'column', referenceLines: [{ value: 20, label: 'Target 20' }], colors: ['#C0392B'], data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
+    { title: 'Bars', chart: { type: 'bar', referenceLines: [{ value: 15, label: 'Goal 15' }], data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
+    { title: 'Ranges', chart: { type: 'column', bands: [{ to: 10, label: 'Low' }, { to: 30, label: 'High' }], data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
+    { title: 'Legend', chart: { type: 'column', legend: 'bottom', colors: ['#112233', '#445566'], data: { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 1, 2], ['Q2', 3, 4]] } } },
+    { title: 'Lines', chart: { type: 'line', data: { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 1, 12], ['Q2', 3, 14]] } } },
+    { title: 'Share', chart: { type: 'pie', legend: 'right', data: { columns: ['Region', 'Share'], rows: [['North', 60], ['South', 40]] } } },
+    { title: 'Highlight', chart: { type: 'column', highlight: { categories: ['Q2'], color: '#AA0000', mutedColor: '#BBBBBB' }, data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
+  ] });
+  const back = await fromOdp(bytes), charts = back.slides.map((slide) => slide.blocks.find((block) => block.type === 'chart').chart);
+  assert.equal(validate(back, { catalogs }).valid, true);
+  back.slides.forEach((slide, i) => assert.equal(slide.shapes, undefined, `slide ${i + 1} has no loose pieces`));
+  const [mix, target, bars, ranges, legend, lines, pie, highlight] = charts;
+  assert.equal(mix.type, 'combo');
+  assert.deepEqual([mix.lineSeries, mix.secondaryAxis], [['Margin'], ['Margin']]);
+  assert.deepEqual(mix.axisTitles, { category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin' });
+  assert.deepEqual(mix.data.columns.slice(1), [money, share]);
+  assert.equal(mix.legend, undefined, 'OPF places the legend');
+  assert.deepEqual(target.colors, ['#C0392B']);
+  assert.equal(target.referenceLines.length, 1);
+  assert.equal(target.referenceLines[0].value, 20);
+  assert.equal(bars.referenceLines[0].value, 15);
+  assert.deepEqual(ranges.bands, [{ to: 10, label: 'Low' }, { to: 30, label: 'High' }]);
+  assert.equal(legend.legend, 'bottom');
+  assert.deepEqual(legend.colors, ['#112233', '#445566']);
+  assert.equal(lines.legend, undefined);
+  assert.equal(pie.legend, 'right');
+  assert.deepEqual(highlight.highlight, { categories: ['Q2'], color: '#AA0000', mutedColor: '#BBBBBB' });
+}
+
+// A slide's text stays beside its drawing, and every label of a diagram at its own height.
+{
+  const { bytes } = await save({ name: 'Drawings', slides: [
+    { title: 'Client', blocks: [{ list: ['One call', 'One answer'] }, { diagram: 'sequenceDiagram\n  participant Client\n  participant API\n  Client->>API: Ask\n  API-->>Client: Answer' }] },
+    { title: 'Rollout', diagram: 'timeline\n  section Pilot\n    Q1 : One team\n  section Scale\n    Q2 : All teams' },
+  ] });
+  const back = await fromOdp(bytes), [client, rollout] = back.slides;
+  assert.equal(client.blocks.filter((block) => block.type === 'list').length, 1);
+  assert.match(client.layout, /^custom:arrangement-/, 'the list keeps its place');
+  const heights = ['Pilot', 'Q1', 'One team'].map((words) => rollout.shapes.find((shape) => JSON.stringify(shape.text ?? '').includes(`"${words}"`))?.y);
+  assert.ok(heights[0] < heights[1] && heights[1] < heights[2], `labels stand on lines of their own: ${heights}`);
+}
+
 /** An MP4 header that names one video track of six seconds; toOdp reads no more of it. */
 function minimalMp4() {
   const box = (type, ...parts) => {
