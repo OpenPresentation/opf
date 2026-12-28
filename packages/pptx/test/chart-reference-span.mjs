@@ -72,6 +72,10 @@ test('opf#1944: a value label the full-width line runs through moves above it, b
   assert.deepEqual(moved.map((label) => label.index), [1]);
   assert.ok(moved[0].lift < 0 && moved[0].lift > -0.15 && !moved[0].plate, JSON.stringify(moved));
   assert.deepEqual((await labels()).own.filter((label) => label.lift), [], 'a line under the labels keeps the fill instead');
+  // The line touches only the top of Q4's 70, which has room to come down; Q2's 72 stands on the line and goes above it.
+  const near = await toPptx(deck({ ...chart('plot'), data: { columns: ['Quarter', 'Sales'], rows: [['Q1', 62], ['Q2', 72], ['Q3', 84], ['Q4', 69.5]] }, referenceLines: [{ value: 75, label: 'Target', span: 'plot' }] }));
+  const shifts = [...strFromU8(unzipSync(near)[part]).matchAll(/<c:idx val="(\d+)"\/><c:layout><c:manualLayout><c:x val="0"\/><c:y val="([^"]+)"/g)].map(([, index, lift]) => [index, Math.sign(lift)]);
+  assert.deepEqual(shifts, [['1', -1], ['3', 1]]);
   const back = (await fromPptx(whole.bytes)).slides[0].chart;
   assert.equal(back.dataLabels, 'all');
   assert.deepEqual(back.referenceLines.map(({ value, span }) => [value, span]), [[50, 'plot']]);

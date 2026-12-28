@@ -72,6 +72,9 @@ function blipEffects(effects) {
   return xml;
 }
 
+// Whether a picture's bytes are the exported ones: its PNG's, or its SVG's where PowerPoint kept only that.
+const sameMedia = (manifest, key) => key !== undefined && (key === manifest.media || key === manifest.svg);
+
 // Native blip fill without its package-local relationship id.
 export function blipFillIdentity(blipFill) {
   const {['a:blip']: blip, ...rest} = normalizeCrop(blipFill) ?? {};
@@ -190,8 +193,10 @@ export function placeImages(entries, images, overlays, {metadataFor, fail, fitIm
       if (image.treatment !== undefined) {
         const node = parser.parse(picture)['p:pic'];
         const media = mediaKeyFor ? mediaKeyFor(part, embed) : undefined;
+        // PowerPoint drops the PNG beside an SVG when it saves (opf#1316), so an SVG's picture is known by either.
+        const svg = media === undefined ? undefined : picture.match(/<asvg:svgBlip\b[^>]*r:embed="([^"]+)"/)?.[1], svgKey = svg && mediaKeyFor(part, svg);
         manifests.set(name, {v: 1, role: image.role, slide: image.slide, path: image.path, treatment: image.treatment, properties: node['p:spPr'], blipFill: blipFillIdentity(node['p:blipFill']),
-          ...(media !== undefined ? {media} : {}), ...(media !== undefined && image.src !== undefined ? {src: image.src} : {})});
+          ...(media !== undefined ? {media} : {}), ...(svgKey ? {svg: svgKey} : {}), ...(media !== undefined && image.src !== undefined ? {src: image.src} : {})});
       }
       return picture;
     });
@@ -251,7 +256,7 @@ export function importDecorationPictures({pictures, relationships, entries, medi
     try { manifest = ownTag(picture['p:nvPicPr']?.['p:nvPr']?.['p:custDataLst'], relationships, entries, IMAGE_TAG); } catch { continue; }
     if (manifest?.v !== 1 || manifest.role !== 'overlay' || !object(manifest.treatment) || !/\.design\.decoration\.\d+$/.test(manifest.path)) continue;
     if (canonical(picture['p:spPr']) !== canonical(manifest.properties) || canonical(blipFillIdentity(picture['p:blipFill'])) !== canonical(normalizeCrop(manifest.blipFill))) continue;
-    const own = typeof manifest.media === 'string' && mediaKeyOf(picture) === manifest.media && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
+    const own = typeof manifest.media === 'string' && sameMedia(manifest, mediaKeyOf(picture)) && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
     found.set(picture, {fields: pick(manifest.treatment, OVERLAY_PICTURE_KEYS), ...(own !== undefined ? {src: own} : {})});
   }
   return found;
@@ -299,8 +304,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     return found.overlay;
   };
   const restoredSource = (manifest, picture) => {
-    const key = typeof manifest.media === 'string' ? mediaKeyOf(picture) : undefined;
-    return key !== undefined && key === manifest.media && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
+    return typeof manifest.media === 'string' && sameMedia(manifest, mediaKeyOf(picture)) && recordableImageSource(manifest.src) === manifest.src ? manifest.src : undefined;
   };
   const edges = new Set();
   for (const [index, picture] of pictures.entries()) {
@@ -313,7 +317,7 @@ export function importImages({pictures, shapes, relationships, entries, slideInd
     // RR-94: a plain block (no treatment) carries a tag only for its source and its crop to stay quiet. Once its bytes are another
     // picture's (Change Picture), or it was moved or resized, the tag has nothing to give back: it reads as the ordinary picture.
     const plain = role === 'block' && object(manifest?.treatment) && Object.keys(manifest.treatment).length === 0;
-    if (plain && typeof manifest.media === 'string' && mediaKeyOf(picture) !== manifest.media) continue;
+    if (plain && typeof manifest.media === 'string' && !sameMedia(manifest, mediaKeyOf(picture))) continue;
     const path = role === 'background' ? `${slide}.design.background` : slide;
     try {
       if (manifest?.v !== 1 || manifest.slide !== slide || !['block', 'background', 'overlay'].includes(role) || !object(manifest.treatment)) throw Error('Invalid image manifest.');

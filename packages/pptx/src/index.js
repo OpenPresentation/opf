@@ -95,7 +95,7 @@ import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
 import { webpToPng, svgToPng, readLocalFile, readImageFile } from '#image-fallback';
-import { prepareSvg, svgDataUriBytes, svgRasterScale, attachSvgPictures } from './svg-image.js';
+import { prepareSvg, svgDataUriBytes, svgRasterScale, attachSvgPictures, svgBlipRelationship } from './svg-image.js';
 import { DIAGRAM_UNAVAILABLE, diagramName, diagramPlaceholderName, importDiagramGroups, importDiagrams, mapChartName, tagDiagrams } from './diagram-provenance.js';
 import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramGroups } from './diagram-shapes.js';
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
@@ -781,6 +781,7 @@ async function readDeck(input, options) {
     restored.groups = reconcileLanguage(restored.groups, observedLanguage, report, imported);
     imported = applyDocumentProvenance(imported, restored, checkImportedFormat, reportRestoration);
     dropLanguagesReadFromText(imported, options.catalogs, restored.slides);
+    dropCodeReadFromFonts(imported, options.catalogs);
     slideProvenance = restored.slides;
     restoredGroups = restored.groups;
     statedVariants = restored.variants ?? {};
@@ -885,7 +886,7 @@ const decorationReaders = (cachedPart, slidePaths) => {
     slidePath: index => slidePaths[index], root: path => cachedPart(path)?.['p:sldLayout'], relationshipsPath: relationshipsPathForPart, relationships: parseRelationships,
     theme: (entries, path) => readSlideTheme(path, archive(entries)), colors: nativeColorResolver, bodyFont: theme => theme.fonts?.['a:minorFont']?.['a:latin']?.typeface,
     pictures: (entries, path) => nativePictures(tree(entries, path)), picture: (entries, picture, path, relationships, report) => importPicture(entries, picture, path, relationships, report),
-    treatments: (entries, pictures, relationships) => importDecorationPictures({pictures, relationships, entries, mediaKeyOf: picture => { const bytes = entries[relationships.get(picture?.['p:blipFill']?.['a:blip']?.['r:embed'])?.path]; return bytes ? mediaKey(bytes) : undefined; }}),
+    treatments: (entries, pictures, relationships) => importDecorationPictures({pictures, relationships, entries, mediaKeyOf: picture => pictureKey(entries, relationships, picture)}),
     body: (entries, path, relationships) => nativeBodyReader(path, archive(entries), relationships, () => {}, {inherited: inheritedTextFormatting(path, archive(entries))}),
     boxes: (entries, path) => slideShapeBoxes(path, archive(entries))
   };
@@ -1371,10 +1372,27 @@ function readCoreProperties(entries) {
 // engine default's; heading and body families are never code. Only a package the exporter wrote (it carries OPF tag parts) is
 // read this way; a deck from another tool keeps its runs' font families as they are.
 function importedCodeFamily(imported, catalogs) {
-  const reference = imported.design?.fontScheme;
+  return importedFontFamilies(imported.design?.fontScheme, imported, catalogs).code;
+}
+
+// A slide whose own font scheme sets its headings or body in the code family has no code there (opf#1316): the family is known only once the
+// slide's design is restored, after its text was read.
+function dropCodeReadFromFonts(imported, catalogs) {
+  const deckCode = importedCodeFamily(imported, catalogs);
+  for (const slide of imported.slides) {
+    if (slide.design?.fontScheme === undefined) continue;
+    const families = importedFontFamilies(slide.design.fontScheme, imported, catalogs);
+    for (const [key, role] of [['title', 'heading'], ['subtitle', 'heading'], ['text', 'body']]) {
+      const value = slide[key];
+      if ([deckCode, families.code].includes(families[role]) && Array.isArray(value) && value.length === 1 && value[0]?.code === true && Object.keys(value[0]).length === 2) slide[key] = value[0].text;
+    }
+  }
+}
+
+function importedFontFamilies(reference, imported, catalogs) {
   const id = referenceId(reference);
   const found = id ? resolveReference(imported, "fontSchemes", id, {catalogs: catalogs ?? []}) : undefined;
-  return resolveFontFamilies({...(found ? found.record : ENGINE_DEFAULT_FONT_SCHEME), ...(isPlainObject(reference) ? reference : {})}).code;
+  return resolveFontFamilies({...(found ? found.record : ENGINE_DEFAULT_FONT_SCHEME), ...(isPlainObject(reference) ? reference : {})});
 }
 
 function dimensionsFromPresentation(presentationRoot) {
@@ -1407,7 +1425,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       // The recorded crop, fit and focus are re-derived from the restored background.
       if (diagnostic.code !== 'unsupported-image-crop') options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.design.background`});
     }),
-    mediaKeyOf: picture => { const bytes = entries[relationships.get(picture?.['p:blipFill']?.['a:blip']?.['r:embed'])?.path]; return bytes ? mediaKey(bytes) : undefined; },
+    mediaKeyOf: picture => pictureKey(entries, relationships, picture),
     valid: (kind, value) => isValidFormat({slides: [kind === 'overlay' ? {shapes: [value]} : kind === 'background' ? {design: {background: value}} : {blocks: [value]}]}),
     report: diagnostic => options.onDiagnostic?.(diagnostic)});
   const imageBackground = images.background ?? (background?.type === 'image' && images.backgroundOverlay ? {...background, overlay: images.backgroundOverlay} : background);
@@ -1720,7 +1738,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   }
   // FR-08: a tagged embed picture or card (OPF_EMBED_V1) whose link and picture or title text are as exported is its embed block again; the card's shapes are its drawing.
   const embeds = importEmbeds({pictures: nativeContext.pictures, shapes, paragraphs, relationships, entries, slideIndex,
-    mediaKeyOf: picture => { const bytes = entries[relationships.get(picture?.['p:blipFill']?.['a:blip']?.['r:embed'])?.path]; return bytes ? mediaKey(bytes) : undefined; },
+    mediaKeyOf: picture => pictureKey(entries, relationships, picture),
     readPicture: picture => importPicture(entries, picture, slidePath, relationships, () => {}),
     valid: payload => isValidFormat({slides: [{blocks: [payload]}]}), report: diagnostic => options.onDiagnostic?.(diagnostic)});
   // opf#1865: a tagged clip whose file and picture are as exported is its video block again.
@@ -2094,6 +2112,12 @@ function visualBounds(xfrm) {
   const rotation = Number(xfrm?.rot ?? 0);
   if (!bounds || !Number.isFinite(rotation) || ((rotation % 10800000) + 10800000) % 10800000 !== 5400000) return bounds;
   return { x: bounds.x + bounds.w / 2 - bounds.h / 2, y: bounds.y + bounds.h / 2 - bounds.w / 2, w: bounds.h, h: bounds.w };
+}
+
+// The key of a picture's bytes: its raster's, or its SVG's when that is all the file has (PowerPoint drops the raster beside an SVG).
+function pictureKey(entries, relationships, picture) {
+  const blip = picture?.["p:blipFill"]?.["a:blip"], bytes = entries[relationships.get(blip?.["r:embed"] ?? svgBlipRelationship(blip))?.path];
+  return bytes ? mediaKey(bytes) : undefined;
 }
 
 function importPicture(entries, picture, slidePath, relationships, report, alternatives = []) {
@@ -5170,6 +5194,11 @@ function crossedLabels(chart, chartData, labels, lines, plot, region, axes, text
       // above the topmost line it meets, unless it would leave the chart or cover a reference line's name.
       const over = through.filter(line => line.span === 'plot');
       if (!over.length) return [{row}];
+      // A line that only touches the top of the text: the text comes down by that little where it still stands clear of its bar or point.
+      // Digits end 4.8 px (the label's inset) and the descenders' 0.28 em above it, and are 0.72 em high (measured in PowerPoint).
+      const ink = at - 4.8 - fontPx * 0.28, down = Math.max(...through.map(line => line.y1 + line.strokeWidth / 2)) + 3 * scale - (ink - fontPx * 0.72);
+      const above = position === 'outEnd' && value >= 0 ? 2 * scale : position === 't' ? 5 * scale : Infinity;
+      if (ink + down <= at - above) return down > 0 ? [{row, lift: down / (region.h * 96)}] : [];
       const top = Math.min(...through.map(line => line.y1 - line.strokeWidth / 2)) - 2 * scale - height;
       const meets = other => other && x < other.x + other.width && other.x < x + width && top < other.y + other.height && other.y < top + height;
       const blocked = top < region.y * 96 || lines.some(line => meets(line.labelBox)) || native.some(line => top + 0.5 < line.y1 && line.y1 < top + height - 0.5 && x < line.x2 && line.x1 < x + width);
