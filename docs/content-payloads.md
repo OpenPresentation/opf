@@ -345,6 +345,45 @@ Since 0.38 a table can set its own sizes, in reference pixels (the unit of a cel
 
 Core's `layoutTable` applies both, so the preview and the PPTX export draw the same sizes. In PowerPoint they are the table's own columns and rows (`a:gridCol w`, `a:tr h`), and the two keys come back on import.
 
+### Table styles, icons and gaps
+
+OPF 0.40 draws a table in one of four looks, for one table (`table.style`) or for every table of a deck, a layout record, a slide or a theme (`design.table`):
+
+| Style | What it draws |
+| --- | --- |
+| `"lines"` (the default) | A soft gray header and a thin line under every row. |
+| `"banded"` | A header in the primary color, every other row shaded from the first, no lines. |
+| `"grid"` | A soft gray header and a thin line around every cell. |
+| `"plain"` | No fills, one darker line under the header. |
+
+```json
+{
+  "design": { "table": "banded" },
+  "slides": [
+    {
+      "title": "What each plan includes",
+      "table": {
+        "style": { "preset": "lines", "header": { "fill": "none" } },
+        "highlight": { "columns": ["Pro"] },
+        "columns": ["", "Free", "Pro"],
+        "rows": [
+          ["Slide editor", { "icon": "lucide:check", "alt": "Yes" }, { "icon": "lucide:check", "alt": "Yes" }],
+          ["Live data", { "icon": "lucide:minus", "alt": "No" }, { "icon": "lucide:check", "alt": "Yes" }]
+        ]
+      }
+    }
+  ]
+}
+```
+
+- **Colors of its own.** The object form starts from a `preset` and sets the `fill` (a color or `"none"`) and `color` of the `header` and the `body`. In a banded table the body's `fill` colors the shaded rows only. Each field resolves on its own: the table's `style`, then `design.table` of the slide, its layout record, the deck and the theme. A cell's own `style`, its color scale and a highlight win over the look.
+- **A highlighted column.** `highlight.columns` names columns by their header text: the header cell takes the highlight color, the cells under it its tint. It works beside `rows`.
+- **An icon in a cell.** `{ "icon": "lucide:check", "alt": "Yes" }` is a cell that is only an icon; `alt` says it in words and is required, because the icon is all the cell says. `{ "icon": "lucide:truck", "value": "Shipped" }` puts the icon before the text. An icon that means no (`minus`, `dash`, `x`, `cross`, `close`) is gray, any other takes the primary color where it reads on the cell; `{ "name", "color", "size" }` sets both. A column of icons is centered. An icon draws only when its icon set is registered (see [Icons](icons.md)).
+- **Several lines with their own looks.** `{ "paragraphs": [{ "text": "Pro" }, { "text": "$99 a month", "fontSize": 12 }] }` takes the place of `value`: each entry is a line of its own with its own size (in points), color and `align`. In a header cell the first is bold and the others are regular.
+- **Room between cells.** `"gap": 8` (reference pixels) makes each cell a tile with no lines; an empty first header cell stays blank, and the columns after the first are centered unless they hold numbers.
+
+In PowerPoint every look but plain `lines` is a real table style of the file ("OPF Banded" and so on), so **Banded Rows** and **Header Row** on the Table Design tab work on it. The icons are shapes in one group with their table. PowerPoint has no room between cells, so a gap is a thick line in the color behind the table; over a picture that line shows, and the export says so. An unchanged table comes back on import as written. An edited cell takes its new text, and a table whose banding was switched off comes back without it.
+
 ### Highlighted rows
 
 `table.highlight` names the body rows that carry the message by the text of their first cell, as `chart.highlight` names categories: `"highlight": { "rows": ["Southeast", "Southwest"] }`. The preview and the PPTX export draw those rows on an accent tint of the table surface (15% of the color scheme's `highlight` named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1, core `tableHighlightColor`); a cell with its own `style.fill` keeps it. The export writes the tint as each cell's fill, and import restores the list. A name no row has is the validation error `table-highlight-unknown-name`.
@@ -374,7 +413,7 @@ Use the published Node 24 set (`node scripts/registry-plan.mjs`) and the [compat
 
 A table may carry an `alt` (FA-27), the same text alternative as `Chart.alt`: one or two sentences that say what the table shows (the point and the key numbers), not "a table". The preview names the table with it (a `role="group"` with `aria-label`; the cells stay readable) and the PowerPoint export writes it as the table frame's alternative text (`descr`), which `fromPptx` reads back. `"alt": ""` hides a purely decorative table, as an empty image `alt` does. Unlike a chart, a table needs no `alt`: a screen reader reads a native table cell by cell, so `validate` reports nothing when it is missing, and a table beside a chart still counts as that chart's text alternative. The `alt` is a summary read before the cells, which stay readable text (in PowerPoint too, where `descr` on a table frame does not hide its cells), so it is most useful for a large or dense table.
 
-Core 0.6.0 adds `layoutTable` from `@openpresentation/opf/composition`. It measures scalar and rich cells, keeps short rows compact, and gives wrapped or multiline rows the height they need. When space is constrained it reduces spare row height before shrinking text, and reports overflow when the minimum fitting size cannot fit. Pass the same `scale`, font family, measurement provider and effective `minFontSizePx` to each consumer. The returned row boxes, cell text boxes and fits are shared by the coordinated SVG and PPTX implementations; rich table cells use uniform line advances to match native cell paragraph spacing. Native viewer fidelity remains a separate verification boundary.
+Core 0.6.0 adds `layoutTable` from `@openpresentation/opf/composition`. It measures scalar and rich cells, keeps short rows compact, and gives wrapped or multiline rows the height they need. When space is constrained it reduces spare row height before shrinking text, and reports overflow when the minimum fitting size cannot fit. Pass the same `scale`, font family, measurement provider and effective `minFontSizePx` to each consumer. For a table with a look, a gap, icons or highlighted columns also pass the composed item's `tableLook` as `look` and `tableHighlightColumns` as `highlightColumns`, and take each cell's fill from `tableCellFill`. The returned row boxes, cell text boxes and fits are shared by the coordinated SVG and PPTX implementations; rich table cells use uniform line advances to match native cell paragraph spacing. Native viewer fidelity remains a separate verification boundary.
 
 ## Captions
 

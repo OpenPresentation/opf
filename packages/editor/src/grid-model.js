@@ -16,21 +16,22 @@
 // Both are read as "lines": the header line (when there is one) followed by the body rows. The operations below
 // change lines and columns, keep merged cells whole or refuse with a reason, and return a `{ presentation, patches,
 // changed }` description like table-options.js does. Nothing here touches a DOM.
-import { cellMatchesType, chartNumber, formatDataNumber, inferColumnDeclaration, inlineChartData, inlineTableData, isXYChartType, numberFormatError } from "@openpresentation/opf";
+import { cellMatchesType, cellReading, chartNumber, formatDataNumber, inferColumnDeclaration, inlineChartData, inlineTableData, isCellObject, isXYChartType, numberFormatError } from "@openpresentation/opf";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { datasetUsage, isDatasetRef, linkFields, renameLinkFields, walkDatasetItems, walkMetricLinks } from "./dataset-refs.js";
 import { richTextContent, updateRichTextInput } from "./rich-text.js";
 import { formatGridNumber, isCanonicalNumber, parseDelimited, parseGridNumber, resolveNumberFormat, toDelimited } from "./grid-text.js";
-import { applyTableStyleToTable, readTableStyleOfTable } from "./table-options.js";
+import { applyTableStyleToTable, readTableStyleOfTable, withCellValue } from "./table-options.js";
 import { checkFormat } from "./checks.js";
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const isStyled = (cell) => isObject(cell) && Object.hasOwn(cell, "value");
+// OPF 0.40: a cell object holds a `value`, an `icon`, or both, or `paragraphs`.
+const isStyled = isCellObject;
 // A header may be a DataColumn `{ name, format? }`: its text is `name`.
 const isColumnObject = (cell) => isObject(cell) && Object.hasOwn(cell, "name") && !Object.hasOwn(cell, "value");
-const valueOf = (cell) => (isStyled(cell) ? cell.value : isColumnObject(cell) ? cell.name : cell);
-const withValue = (raw, value) => (isStyled(raw) ? { ...raw, value } : isColumnObject(raw) ? { ...raw, name: value === null || value === undefined ? "" : String(value) } : value);
+const valueOf = (cell) => (isStyled(cell) ? cellReading(cell) : isColumnObject(cell) ? cell.name : cell);
+const withValue = (raw, value) => (isStyled(raw) ? withCellValue(raw, value) : isColumnObject(raw) ? { ...raw, name: value === null || value === undefined ? "" : String(value) } : value);
 const formatOf = (raw) => ((isStyled(raw) || isColumnObject(raw)) && typeof raw.format === "string" ? raw.format : undefined);
 const clone = (value) => structuredClone(value);
 const columnNameOf = (column) => (typeof column === "string" ? column : isObject(column) && typeof column.name === "string" ? column.name : "");
@@ -885,7 +886,7 @@ function setHeader(model, enabled, options) {
       model.lines[0] = model.lines[0].map((raw) => {
         const value = valueOf(raw);
         if (typeof value !== "number" && typeof value !== "boolean") return raw;
-        return isStyled(raw) ? { ...raw, value: String(value) } : String(value);
+        return withValue(raw, String(value));
       });
     } else model.lines.unshift(Array.from({ length: model.width }, () => ""));
     model.hasHeader = true;

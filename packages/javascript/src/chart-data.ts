@@ -9,7 +9,7 @@ import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
 import { formatVariableNumber, numberFormatScaleCommas, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
 import { localizeNumberText } from './numerals.js';
 import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type DataProvenance, type DataSource } from './data-sources.js';
-import { tableRows } from './table.js';
+import { cellReading, tableRows } from './table.js';
 import { tableColorScaleDiagnostics } from './table-color-scale-range.js';
 import { isTimeLabel } from './chart-time-order.js';
 import { chartBandDiagnostics } from './chart-bands.js';
@@ -1373,7 +1373,7 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
     formatDiagnostics(dataset.columns, columnsPath, diagnostics);
     const selection = selectFields(dataset.columns, table.fields, at(base, 'fields'), columnsPath, diagnostics);
     const rows = dataset.rows.map((row: unknown) => selection.indices.map(index => (Array.isArray(row) && index < row.length ? row[index] : null) as DataTableCell));
-    highlightDiagnostics(table, rows, base, diagnostics);
+    highlightDiagnostics(table, selection.columns, rows, base, diagnostics);
     diagnostics.push(...tableColorScaleDiagnostics(table, selection.columns, rows, base, selection.types));
     return { columns: selection.columns as DataTableHeader[], rows, formats: selection.formats, types: selection.types, dataset: id, diagnostics };
   }
@@ -1393,7 +1393,7 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
   bodyRows.forEach((row, rowIndex) => {
     row.cells.forEach((cell, index) => { check(cell, row.object ? at(base, 'rows', rowIndex, 'cells', index) : at(base, 'rows', rowIndex, index)); });
   });
-  highlightDiagnostics(table, rows, base, diagnostics);
+  highlightDiagnostics(table, columns, rows, base, diagnostics);
   diagnostics.push(...tableColorScaleDiagnostics(table, columns, rows, base));
   return { ...(columns ? { columns } : {}), rows, formats, diagnostics };
 }
@@ -1402,12 +1402,22 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
 export function tableKeyText(cell: unknown): string {
   const text = (value: unknown): string => value === null || value === undefined ? '' : typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value)
     : Array.isArray(value) ? value.map(text).join('') : record(value) ? text(value.text ?? value.value) : '';
-  return text(cell).replace(/\s+/g, ' ').trim();
+  return text(cellReading(cell)).replace(/\s+/g, ' ').trim();
 }
 
 /** LH-113: `table.highlight.rows` names body rows by their key (first-column) text; a name no row has is `table-highlight-unknown-name`. */
-function highlightDiagnostics(table: unknown, rows: readonly (readonly unknown[])[], base: string, diagnostics: DataDiagnostic[]): void {
-  if (!record(table) || !record(table.highlight) || !Array.isArray(table.highlight.rows)) return;
+function highlightDiagnostics(table: unknown, columns: readonly unknown[] | undefined, rows: readonly (readonly unknown[])[], base: string, diagnostics: DataDiagnostic[]): void {
+  if (!record(table) || !record(table.highlight)) return;
+  // OPF 0.40: a highlighted column is named by its header text.
+  if (Array.isArray(table.highlight.columns)) {
+    const headers = new Set((columns ?? []).map(header => record(header) && typeof header.name === 'string' ? header.name : tableKeyText(header)).filter(Boolean));
+    table.highlight.columns.forEach((name: unknown, index: number) => {
+      if (typeof name === 'string' && headers.has(name)) return;
+      const shown = [...headers].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ');
+      diagnostics.push({ code: 'table-highlight-unknown-name', severity: 'error', path: at(base, 'highlight', 'columns', index), message: `highlight names column ${JSON.stringify(name)}, which no column has as its header${shown ? `; the columns are ${shown}${headers.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+  }
+  if (!Array.isArray(table.highlight.rows)) return;
   const keys = new Set(rows.map(row => tableKeyText(row[0])));
   table.highlight.rows.forEach((name: unknown, index: number) => {
     if (typeof name === 'string' && keys.has(name)) return;

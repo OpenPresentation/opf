@@ -226,7 +226,8 @@ PowerPoint's slide pictures come from `SaveCopyAs` with ppSaveAsPNG, resampled t
 `Slide.Export` ignores the fonts embedded in the file: it draws a fallback face laid out with the embedded face's metrics, so a
 deck that embeds its fonts looked wrong in the picture although PowerPoint's window and PDF export drew it right (PowerPoint 16.0
 build 20625, 2026-12-06). Runs before NT-33 drew their pictures with `Slide.Export`; that matters only for decks with embedded
-fonts. Details: [apps/powerpoint/README.md](../scripts/native-acceptance/apps/powerpoint/README.md#pictures).
+fonts. It also drops every table style that is not one of PowerPoint's own, so an exported table with a `style` comes out as a black
+grid, while the window, the PDF and a saved or copied picture draw it right (same build, 2026-12-28). Details: [apps/powerpoint/README.md](../scripts/native-acceptance/apps/powerpoint/README.md#pictures).
 
 ## After the release
 

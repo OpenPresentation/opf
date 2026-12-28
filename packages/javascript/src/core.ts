@@ -214,7 +214,7 @@ export type { DataCell, TabularData, ImportedChartData, ImportedChartType, Impor
 // LH-106: the numbering system and number text of the language in effect (one path for every number the engines generate).
 export { formatNumber, formatPercentNumber, localizeDigits, numberLocale, numberingSystemOf, numberingSystemExtension, isSupportedNumberingSystem, supportedNumberingSystems, plainLanguageTag, languageInEffect, numeralScripts, asciiDigits } from './numerals.js';
 export type { NumberLocale } from './numerals.js';
-export { tableRows, rowCells, rowId } from './table.js';
+export { cellContent, cellReading, isCellObject, tableRows, rowCells, rowId } from './table.js';
 export type { TableRowEntry } from './table.js';
 // FR-07: the table color scale and the OKLab mix it uses.
 export { resolveTableColorScale, pinTableColorScale, tableColorScaleText, tableColorScaleOf, tableColorScaleDiagnostics, SCHEME_COLOR_NAMES } from './table-color-scale.js';

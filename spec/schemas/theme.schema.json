@@ -142,6 +142,10 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
           "description": "As design.image of a deck."
         },
+        "table": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TableStyle",
+          "description": "As design.table of a deck."
+        },
         "advance": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Advance",
           "description": "As design.advance of a deck."

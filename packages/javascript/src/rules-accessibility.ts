@@ -6,8 +6,9 @@ import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
 import { tableGrid } from './table.js';
+import { resolveTableLook, tableCellFill, tableCellLook, tableGap } from './table-look.js';
 import { timelineTextColor } from './timeline-status.js';
-import { resolveChartData } from './chart-data.js';
+import { resolveChartData, tableKeyText } from './chart-data.js';
 import type { Finding, FindingFix } from './generated/types/finding.js';
 import type { RuleSlide, ValidationContext, ValidationRule } from './rule-context.js';
 import { languageOfText } from './language-inference.js';
@@ -361,17 +362,27 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			const grid = tableGrid(item.value, item.path);
 			// DD-23: a header cell is drawn on the ground mixed toward the text (core tableHeaderColor), a body cell with no fill of its own on
 			// the ground itself: the card's fill in a card, else the slide (or surface) backdrop.
-			const header = tableHeaderColor(!onSurface && item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text);
+			const ground = !onSurface && item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background;
+			const header = tableHeaderColor(ground, itemDesign.colors.text);
+			// OPF 0.40: the look of the table (table.style, design.table) gives its cells a fill and a text color under their own.
+			const look = item.tableLook, headerRows = Number(grid.hasHeaders), gap = tableGap(item.value);
+			const featured = new Set(item.tableHighlightColumns ?? []);
+			const paint = { ground, text: itemDesign.colors.text, highlight: resolveTextColor('highlight', itemDesign, itemDesign.colors.primary) || itemDesign.colors.primary };
 			for (const row of grid.rows)
 				for (const cell of row) {
-					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
-					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header ? { colors: [header], unknown: false } : backdrop;
+					const cellLook = look || gap ? tableCellLook(look ?? resolveTableLook([]), cell, { headerRows, gap, empty: cell.icon === undefined && tableKeyText(cell.value) === '' }) : undefined;
+					const drawn = cellLook || featured.has(cell.column) ? tableCellFill({ header: cell.header, style: cell.style, ...(cellLook ? { look: cellLook } : {}), ...(featured.has(cell.column) ? { highlighted: true as const } : {}) }, paint) : undefined;
+					const fillRef = drawn ? drawn.hex ?? resolveTextColor(drawn.ref, itemDesign, '') : resolveTextColor(cell.style.fill, itemDesign, '');
+					const cellBackdrop: BackdropSample = fillRef ? { colors: [fillRef], unknown: false } : cell.header && !drawn ? { colors: [header], unknown: false } : backdrop;
 					const cellGround = cellBackdrop === backdrop ? undefined : cellBackdrop.colors[0];
 					const cellPath = pointerOfDotted(cell.valuePath);
 					const stylePath = pointerOfDotted(cell.path) + '/style/color';
 					if (cell.style.color != null) {
 						const color = resolveTextColor(cell.style.color, itemDesign, itemDesign.colors.text, { ground: cellGround });
 						if (color) samples.push({ path: stylePath, color, sizePx: 15, bold: cell.header, backdrop: cellBackdrop, source: 'override', colorPath: stylePath, label: 'Table cell text' });
+					} else if (cellLook?.color !== undefined && !featured.has(cell.column) && tableKeyText(cell.value) !== '') {
+						const color = resolveTextColor(cellLook.color, itemDesign, itemDesign.colors.text, { ground: cellGround });
+						if (color) samples.push({ path: cellPath, color, sizePx: 15, bold: cell.header, backdrop: cellBackdrop, source: 'override', label: 'Table cell text' });
 					}
 					if (Array.isArray(cell.value))
 						cell.value.forEach((run: unknown, index: number) => {

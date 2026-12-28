@@ -90,6 +90,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | shape-studio | `decoration` |
 | slide-studio | `advance`, `transition` |
 | surface-studio | `surface`, `card` |
+| table-studio | `table` |
 | theme-studio | `theme`, `variant` |
 | typography-studio | `title`, `titleSlide`, `subtitle`, `align`, `tag` |
 | watermark-studio | `watermark` |
@@ -158,7 +159,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | social-platform-studio | `Socials` |
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
 | surface-studio | `Surface`, `SurfaceStyle`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow`, `SurfaceBar`, `SurfaceBarRule` |
-| table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder` |
+| table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder`, `TableCellIcon`, `TableStyle`, `TableStylePreset`, `TableSectionStyle` |
 | text-studio | `TextBlockOption`, `TextRun` |
 | theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot`, `ThemeBackground` |
 | timeline-studio | `Timeline`, `TimelineEvent` |

@@ -1,3 +1,4 @@
+import {ungroupTableIcons} from './icons.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
 import {XMLParser} from './xml.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -381,7 +382,8 @@ function nativeListIdentity(entries, path) {
 
 // `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores.
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
-  const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
+  // OPF 0.40: a table and the icons of its cells are read as the importer reads them, on the slide itself (icons.js).
+  const root = parser.parse(ungroupTableIcons(dec.decode(entries[path])))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both

@@ -426,6 +426,15 @@ const chartHighlightUnknownName: RuleText = (finding) => {
 };
 
 const tableHighlightUnknownName: RuleText = (finding) => {
+  const column = match(finding.message, /^highlight names column ("(?:[^"\\]|\\.)*"), which no column has as its header(?:; the columns are (.+))?$/);
+  if (column) {
+    const name = unquote(column[1]);
+    const headers = unquoteList(column[2]);
+    return {
+      message: `${code(`highlight: "${name}"`)} matches no column.${headers.length ? ` Available: ${plainList(headers)}${/\.\.\.$/.test(column[2] ?? "") ? ", …" : ""}.` : ""}`,
+      next: headers.length ? chooseNext(name, headers) : "name a column by its header text, or remove the entry.",
+    };
+  }
   const row = match(finding.message, /^highlight names row ("(?:[^"\\]|\\.)*"), which no body row has as its first cell(?:; the rows are (.+))?$/);
   if (!row) return undefined;
   const name = unquote(row[1]);

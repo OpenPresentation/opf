@@ -28,13 +28,13 @@ const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === k
 /**
  * Every design key a layout record and a deck can both set (dotted down to a style field), which resolves slide, layout record, deck,
  * theme: the shared keys, the variant, header and footer visibility, FR-12's design.icon, and each field of design.title, design.subtitle, design.titleSlide.{title, subtitle}
- * design.tag (its chip one key, compared field by field) and FR-14's design.card. test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
+ * design.tag (its chip one key, compared field by field) and FR-14's design.card and 0.40's design.table (one key, compared field by field). test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
   ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "header", "footer", "decoration", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("titleSlide.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("titleSlide.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
-  ...styleKeys("card", CARD_STYLE_KEYS), "advance", "transition",
+  ...styleKeys("card", CARD_STYLE_KEYS), "advance", "transition", "table",
 ]);
 /**
  * The keys whose winner the 0.38 order changed against 0.37 (slide > deck > theme > record then): the shared keys and the title's align and
@@ -190,6 +190,9 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   // slide does not, and loses its chip whole where the record writes "none" or the deck "none" under a record's chip.
   const outerIcon = deckDesign.icon !== undefined ? { value: deckDesign.icon, from: "deck" as const } : themeDesign.icon !== undefined ? { value: themeDesign.icon, from: "theme" as const } : undefined;
   if (outerIcon && record.icon !== undefined && own.icon === undefined && iconLoses(outerIcon.value, record.icon)) push("icon", outerIcon.value, outerIcon.from, record.icon);
+  // OPF 0.40: design.table resolves field by field as design.icon does (a look written as a word is its `preset`).
+  const outerTable = deckDesign.table ?? themeDesign.table, look = (value: unknown) => (typeof value === "string" ? { preset: value } : value);
+  if (outerTable !== undefined && record.table !== undefined && own.table === undefined && tableLoses(look(outerTable), look(record.table))) push("table", outerTable, deckDesign.table !== undefined ? "deck" : "theme", record.table);
   // opf#1865: design.advance and design.transition are new in 0.39.0, so only validation tells of one that loses a field to the record's.
   for (const [key, short] of Object.entries(PLAYBACK_KEYS)) {
     const fields = (value: unknown): Record<string, unknown> => (typeof value === "string" ? { [short]: value } : isRecord(value) ? value : {});
@@ -210,6 +213,12 @@ function paddingKept(outer: unknown, nearer: unknown): boolean {
 /** Whether every field of a resolved card stroke or shadow object `outer` is still the field of `nearer`. */
 function fieldsKept(outer: unknown, nearer: unknown): boolean {
   return isRecord(outer) && isRecord(nearer) && Object.entries(outer).every(([field, value]) => same(nearer[field], value));
+}
+
+/** Whether a deck's or theme's design.table loses a field to a layout record's: its preset, or a color of the header or the body. */
+function tableLoses(outer: unknown, record: unknown): boolean {
+  if (!isRecord(outer) || !isRecord(record)) return false;
+  return Object.entries(outer).some(([field, value]) => isRecord(value) ? tableLoses(value, record[field]) : record[field] !== undefined && !same(record[field], value));
 }
 
 /** Whether a deck's or theme's design.icon loses a field (or its whole chip) to a layout record's (the record nearer, field by field). */

@@ -15,6 +15,8 @@
 // come back without ids, ids of removed entries are dropped, and ONE finding names how many ids were not restored. A slide whose native
 // structure changed restores none (its block ids are not restored either). A deck with no entry ids records nothing, so its export is
 // byte-for-byte the export it was before ids existed.
+import {cellContent, isCellObject} from '@openpresentation/opf';
+
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const MAX_ENTRY_LISTS = 512;
 export const MAX_ENTRIES = 5000;
@@ -34,7 +36,8 @@ const squash = text => text.replace(/\s+/g, ' ').trim();
 // how it reads, never which row it is.
 const NUMBER_TEXT = /^[\s\d.,%$€£¥+\-–−()]*\d[\s\d.,%$€£¥+\-–−()]*$/;
 function cellText(cell) {
-  const value = object(cell) && Object.hasOwn(cell, 'value') ? cell.value : object(cell) && typeof cell.name === 'string' ? cell.name : cell;
+  // OPF 0.40: a cell of paragraphs reads as its text; an icon alone shows none in the native cell.
+  const value = isCellObject(cell) ? cellContent(cell) : object(cell) && typeof cell.name === 'string' ? cell.name : cell;
   if (value === null || value === undefined || typeof value === 'number' || typeof value === 'boolean') return '#';
   const text = squash(runsText(value));
   return NUMBER_TEXT.test(text) ? '#' : text;
