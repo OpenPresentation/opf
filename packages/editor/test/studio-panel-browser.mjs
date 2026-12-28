@@ -94,7 +94,7 @@ try {
       columns: [revenue, "Internal", "Quarter"], rows: [[12, "private", "Q1"], [24, "hidden", "Q2"]],
       datasource: { src: "./internal.csv" }, query: "Internal!A1",
     } },
-    slides: [{ title: "Sales", blocks: [{ chart: { type: "column", data: ref } }, { table: ref }] }],
+    slides: [{ title: "Sales", blocks: [{ chart: { type: "column", data: ref } }, { table: { data: ref } }] }],
   };
   await ev(doc => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
@@ -112,7 +112,7 @@ try {
   const chartBlock = await copy("b", "Copy block with data");
   assert.deepEqual(chartBlock, { chart: { type: "column", data: { columns: ["Quarter", revenue], rows } } });
   assert.equal(await ev(() => window.c.selectObject("slides.0.blocks.1.table")), true);
-  assert.deepEqual(await copy("c", "Copy table"), ref);
+  assert.deepEqual(await copy("c", "Copy table"), { data: ref });
   const tableBlock = await copy("c", "Copy block with data");
   assert.deepEqual(tableBlock, { table: { columns: ["Quarter", { name: "Revenue", format: "$#,##0" }], rows } });
   assert.deepEqual(await ev(() => window.ed.getDocument()), linked);
