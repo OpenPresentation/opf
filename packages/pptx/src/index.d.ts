@@ -143,7 +143,7 @@ export interface ToPptxOptions {
   /**
    * NT-09: the application the file will be read in, standing for a set of the options below (`readerOptions`); an option set here
    * as well wins over the set. "powerpoint" (the default) sets none, so the file is the default export byte for byte. "keynote" sets
-   * `typefaces: "safe"`, `slideNumberFields: "static"`, `smartArt: "shapes"` and `backgroundOpacity: "mixed"`. `bodyText: "native"` stays an option a caller adds:
+   * `typefaces: "safe"`, `slideNumberFields: "static"`, `smartArt: "shapes"`, `backgroundOpacity: "mixed"` and `mixedCharts: "picture"`. `bodyText: "native"` stays an option a caller adds:
    * Keynote lays a body placeholder out wider than OPF's measured boxes (2 slides worse, 4 better in Keynote 16.0). A bare slide number
    * stays a live field. What it costs a PowerPoint reader of the same file: Arial, Georgia and Courier New replace the deck's faces,
    * slide numbers with words around them are fixed text that PowerPoint does not renumber, and there is no live SmartArt. Any other value throws
@@ -156,6 +156,13 @@ export interface ToPptxOptions {
    * lays it on black. The authored color and opacity stay in OPF's record in the file. Any other value throws `invalid-background-opacity`.
    */
   backgroundOpacity?: "live" | "mixed";
+  /**
+   * How a chart Keynote draws wrong is written: one with bands, a bullet target or reference lines, or a column, bar or line chart whose
+   * highlighted points are series of their own. "live" (default) writes the live chart alone. "picture" also writes a picture of
+   * OPF's preview of it, which Keynote shows; PowerPoint keeps showing and editing the live chart. Other apps may show either.
+   * Without a renderer or rasterizer the live chart stands alone (`chart-picture-unavailable`). Any other value throws `invalid-mixed-charts`.
+   */
+  mixedCharts?: "live" | "picture";
   /**
    * How a footer or header text with words around `{{slide.number}}` (`{{slide.number}} / {{deck.slideCount}}`, `Page {{slide.number}}`)
    * writes its number. "live" (default since RR-102) keeps PowerPoint's slide-number field with the words as fixed runs, in the Slide
@@ -775,6 +782,6 @@ export declare function checkTypefaces(input: Uint8Array | ArrayBuffer | Record<
 export declare const READERS: readonly PptxReader[];
 /**
  * NT-09: the toPptx options `reader` stands for, as a new object: `{}` for "powerpoint"; for "keynote"
- * `{ typefaces: "safe", slideNumberFields: "static", smartArt: "shapes", backgroundOpacity: "mixed" }`. Any other value throws `invalid-reader-option`.
+ * `{ typefaces: "safe", slideNumberFields: "static", smartArt: "shapes", backgroundOpacity: "mixed", mixedCharts: "picture" }`. Any other value throws `invalid-reader-option`.
  */
-export declare function readerOptions(reader: PptxReader): Pick<ToPptxOptions, "typefaces" | "slideNumberFields" | "smartArt" | "backgroundOpacity" | "bodyText">;
+export declare function readerOptions(reader: PptxReader): Pick<ToPptxOptions, "typefaces" | "slideNumberFields" | "smartArt" | "backgroundOpacity" | "mixedCharts" | "bodyText">;

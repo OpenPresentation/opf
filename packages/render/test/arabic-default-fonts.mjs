@@ -57,7 +57,7 @@ for (const language of ['ar', 'fa', 'ur']) {
 // 3. The SVG of the default Arabic deck: the title's Arabic is drawn at 0.95 and the body's at 0.96 of the composed size, in Noto Naskh
 // Arabic, each line pinned to the width the registry measures at the drawn size.
 const fontSizes = svg => [...svg.matchAll(/<text\b([^>]*)>([^<]*)</g)].filter(match => /font-family="Noto Naskh Arabic/.test(match[1]))
-  .map(([, tag, content]) => ({size: Number(/font-size="([\d.]+)"/.exec(tag)[1]), length: Number(/textLength="([\d.]+)"/.exec(tag)?.[1]), weight: Number(/font-weight="(\d+)"/.exec(tag)?.[1] ?? 400), text: content.replace(/[\u2066-\u2069]/g, '')}));
+  .map(([, tag, content]) => ({size: Number(/font-size="([\d.]+)"/.exec(tag)[1]), length: Number(/textLength="([\d.]+)"/.exec(tag)?.[1]), weight: Number(/font-weight="(\d+)"/.exec(tag)?.[1] ?? 400), text: content.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')}));
 {
   // The control deck names the replacement itself, so its drawn sizes are the composed sizes the multiplier scales.
   const control = fontSizes(toSvg(deck('en-US', {design: {fontScheme: 'noto-naskh-arabic'}}), {fonts: prepared})[0]);

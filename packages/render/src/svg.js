@@ -2501,9 +2501,17 @@ function fontStack(family, type) {
 // breaks) of a right-to-left-language deck takes one base direction from
 // paragraphDirection(text, deckDirection), the rule the PPTX export uses for
 // a:pPr rtl. Every wrapped line of a right-to-left paragraph is laid out as a
-// right-to-left isolate, so its lines never differ in direction. Absolute
+// right-to-left embedding, so its lines never differ in direction. Absolute
 // alignment and measured advances are unchanged.
-const RIGHT_TO_LEFT_ISOLATE = "\u2067", POP_DIRECTIONAL_ISOLATE = "\u2069";
+// opf#922: an embedding (U+202B, U+202C), not an isolate (U+2067, U+2069): Safari ignores the isolate marks in SVG text and drew the full
+// stop of a Hebrew line at its right edge. On a line of its own the two give the same order.
+const RIGHT_TO_LEFT_EMBEDDING = "\u202b", POP_DIRECTIONAL_FORMATTING = "\u202c";
+// The left-to-right isolates of a right-to-left line (its numbers) become embeddings too. The right-to-left marks around each keep what
+// an isolate gives: the text beside it, such as the dash of a range, still follows the line's direction.
+function embedNumbers(text) {
+  for (let previous; previous !== text;) { previous = text; text = text.replace(/\u2066([^\u2066-\u2069]*)\u2069/g, "\u200f\u202a$1\u202c\u200f"); }
+  return text;
+}
 // Core owns the rule (paragraphDirection, core #134), so preview and export agree.
 // RR-05: authored alignment is logical for right-to-left text, so `left` is the start edge (drawn at the right of a
 // right-to-left line) and `right` the end edge. Core owns that rule too (physicalAlignment, imported above).
@@ -2555,11 +2563,11 @@ function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, plac
   const value = String(text ?? "");
   const scripts = (style?.lang && bound.scriptFontsFor?.(style.lang)) || bound.scriptFonts;
   rtl = rtl && value !== "";
-  const isolate = content => rtl ? `${RIGHT_TO_LEFT_ISOLATE}${content}${POP_DIRECTIONAL_ISOLATE}` : content;
-  // LH-118: inside a right-to-left line each number is a left-to-right isolate, so "+16%" keeps its sign before its digits (core
+  const isolate = content => rtl ? `${RIGHT_TO_LEFT_EMBEDDING}${content}${POP_DIRECTIONAL_FORMATTING}` : content;
+  // LH-118: inside a right-to-left line each number is a left-to-right unit, so "+16%" keeps its sign before its digits (core
   // isolateNumbers; the PPTX export writes the same numbers as en-US runs).
-  // `numbers` asks for it in a fragment of a flowing right-to-left line, which is one isolate across its fragments.
-  const escaped = text => escapeText(numbers && text ? isolateNumbers(text) : text);
+  // `numbers` asks for it in a fragment of a flowing right-to-left line, which is one embedding across its fragments.
+  const escaped = text => escapeText(numbers && text ? embedNumbers(isolateNumbers(text)) : text);
   const runs = value && scripts ? scripts.plan(value, style) : [{ text: value, own: true }];
   // opf#1472: a tracked line (letter-spacing; a single run draws without textLength) of the line's own face and glyphs replaced at their
   // exact advance flows like the single run it replaces: a rasterizer applies the letter-spacing again inside a positioned tspan's textLength.
@@ -2863,7 +2871,7 @@ function renderRichLines(value,fit,box,bound,config) {
     if(scripted.positioned)fixedAdvance=false;
     // FR-13: small capitals drawn as core measured them.
     const capitals=fragment.kind==='tab'?scripted.content:smallCapsContent(scripted.content,sourceText,fragment.style,adjustedFontSize(fragment.fontSize,scripted.sizeAdjust));
-    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${capitals}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
+    const content=`${edges.first?RIGHT_TO_LEFT_EMBEDDING:''}${capitals}${edges.last?POP_DIRECTIONAL_FORMATTING:''}`;
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
