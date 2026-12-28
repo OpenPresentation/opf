@@ -25,6 +25,8 @@ assert.deepEqual(Object.keys(parts).filter(part => part.endsWith('.mp4')), ['ppt
 assert.deepEqual([1, 2, 3, 4, 5].map(number => (slide(number).match(/<a:videoFile/g) ?? []).length), [1, 1, 0, 1, 0]);
 for (const code of ['views-first-only', 'clip-not-embedded', 'slide-timing-dropped']) assert.ok(codes.includes(code), code);
 assert.match(slide(2), /advTm="3\d\d\d"/); assert.match(slide(3), /<p:transition advClick="0" advTm="4000"\/>/); assert.doesNotMatch(slide(5), /advTm/);
+// PowerPoint drops the customer data of a clip on save when it does not stand where the schema puts it, before extLst.
+for (const number of [1, 2, 4]) assert.match(slide(number), /<a:videoFile [^>]*\/><p:custDataLst>.*?<\/p:custDataLst><p:extLst>/);
 assert.deepEqual((await write()).bytes, bytes, 'the same deck gives the same file');
 
 // opf#1945: a clip without a preview shows the preview's placeholder until it plays: a play badge on the surface, in the clip's own shape.

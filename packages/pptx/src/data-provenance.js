@@ -567,6 +567,44 @@ export function readDataTag(entries, frame, relationships) {
 const validWith = (payload, datasets, datasources) => isValidFormat({slides: [{title: 'Data', ...payload}], ...(datasets ? {datasets} : {}), ...(datasources ? {datasources} : {})});
 const validImportedTable = (table, nativeSource) => checkImportedFormat({slides: [{title: 'Data', table}]}, nativeSource).valid;
 
+const sameList = (left, right) => left.length === right.length && left.every((value, position) => value === right[position]);
+
+/**
+ * The imported chart with its authored columns, mapping and highlight, after an edit that changed only numbers: the same series, formats
+ * and rows. The numbers are the ones the chart now shows; a dataset is not edited, so a chart on one imports its values inline and gets
+ * its highlight back. Undefined after any other edit, whose names may mean something else than at export.
+ */
+function withEditedNumbers(chart, record, datasets) {
+  const reference = isDatasetRef(record.data), xy = XY_TYPES.has(chart.type);
+  const resolved = (data, mapping) => resolveChartData({type: chart.type, data, ...(mapping !== undefined ? {mapping} : {})}, {datasets});
+  const before = resolved(record.data, record.mapping), after = resolved(chart.data, chart.mapping);
+  if (!before?.ok || !after?.ok || before.rows.length !== after.rows.length) return undefined;
+  // An XY part holds no point names and no heading for them, so only its number columns can be compared.
+  const from = xy ? 1 : 0, columns = table => table.columns.slice(from), formats = table => table.formats.slice(from).map(format => format ?? null);
+  const changed = after.rows.filter((row, position) => !sameList(row.slice(from), before.rows[position].slice(from))).length;
+  // A number that is gone may be a deleted series or point, not an edit of its value.
+  if (after.rows.some((row, position) => row.slice(1).some((value, column) => value === null && before.rows[position][column + 1] !== null))) return undefined;
+  if (!sameList(columns(before), columns(after)) || !sameList(formats(before), formats(after))) return undefined;
+  if (xy ? changed > Math.max(1, after.rows.length / 2) : !after.rows.every((row, position) => String(row[0] ?? '') === String(before.rows[position][0] ?? ''))) return undefined;
+  const {mapping: nativeMapping, highlight: _highlight, ...rest} = chart;
+  let data = chart.data, mapping = nativeMapping;
+  if (!reference) {
+    const names = record.data.columns.map(column => object(column) ? column.name : column);
+    data = clone(record.data);
+    mapping = clone(record.mapping);
+    for (const [position, row] of after.rows.entries()) for (let column = 1; column < row.length; column += 1) {
+      if (row[column] === before.rows[position][column]) continue;
+      const source = names.indexOf(after.columns[column]);
+      if (source < 0 || names.lastIndexOf(after.columns[column]) !== source || !Array.isArray(data.rows[position]) || source >= data.rows[position].length) return undefined;
+      data.rows[position][source] = row[column];
+    }
+    const check = resolved(data, mapping);
+    if (!check?.ok || !sameList(columns(check), columns(after)) || !check.rows.every((row, position) => sameList(row.slice(1), after.rows[position].slice(1)))) return undefined;
+  } else if (xy) return undefined;
+  const candidate = {...rest, data, ...(mapping !== undefined ? {mapping} : {}), ...(record.highlight !== undefined ? {highlight: clone(record.highlight)} : {})};
+  return validWith({chart: candidate}) ? candidate : undefined;
+}
+
 /**
  * The authored chart data while the native caches are unchanged: the imported chart (type and options) with the recorded
  * `data` and `mapping`. Otherwise the imported chart, and a diagnostic.
@@ -574,6 +612,12 @@ const validImportedTable = (table, nativeSource) => checkImportedFormat({slides:
 export function restoreChartData(chart, record, evidence, {datasets, datasources, report}) {
   // `evidence` is the current hash, or the hashes of the forms the export may have read the same part in (opf#1431).
   if (![evidence].flat().some(value => record.evidence.includes(value))) {
+    const edited = withEditedNumbers(chart, record, datasets);
+    if (edited) {
+      const kept = [!isDatasetRef(record.data) && 'columns', !isDatasetRef(record.data) && record.mapping !== undefined && 'mapping', record.highlight !== undefined && 'highlight'].filter(Boolean);
+      report({code: 'chart-data-provenance-changed', message: `Numbers of the chart changed after export (for example in Edit Data). The chart imports the numbers it now shows${kept.length ? `; its ${kept.join(', ').replace(/, ([^,]*)$/, ' and $1')} recorded at export ${kept.length > 1 || kept[0] === 'columns' ? 'are' : 'is'} kept, because its series and categories are the same` : ''}.${isDatasetRef(record.data) ? ` The dataset '${record.data.dataset}' is not changed, so the values import inline.` : ''}`});
+      return edited;
+    }
     report({code: 'chart-data-provenance-changed', message: 'The chart\'s cached data or number formats changed after export (for example in Edit Data), so the authored data form, dataset reference, column mapping, column formats and data source recorded at export were not restored; the chart imports the values and formats it now shows.' + (record.highlight ? ' The chart highlight (series and categories named at export) was not restored either: its names refer to the data as exported.' : '')});
     return chart;
   }

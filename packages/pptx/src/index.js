@@ -2084,7 +2084,7 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
     // opf#1847: the stated colors, data labels and legend return while the part shows them as exported (src/chart-look.js).
     let keptLook = [];
     const looked = stored?.options && restored && part && entries[part] ? restore('chart', restored, () => {
-      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping});
+      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping, authored: isDatasetRef(restored.data) ? undefined : restored.data});
       keptLook = kept;
       return {...next, data: restored.data, ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
     }) : restored;
@@ -2357,7 +2357,7 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
   const lists = new Map();
   for (const item of items) {
     const match = /^OPF list (.+) line (\d+)$/.exec(item.name ?? '');
-    if (match && item.kind === 'text' && item.paragraphs?.length === 1) {
+    if (match && item.kind === 'text' && (item.paragraphs?.length === 1 || item.paragraphs?.length > 1 && !item.v2Scalar && !item.paragraphs.some(paragraph => paragraph[V2_CURRENT_RICH]))) {
       if (!lists.has(match[1])) lists.set(match[1], []);
       lists.get(match[1]).push({item, line: Number(match[2])});
     }
@@ -2411,14 +2411,29 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
     };
     const paragraphs = [];
     const recorded = breaks?.get(path), applied = new Set();
-    let bounds, size = 0;
-    for (const {item, line} of entries) {
-      const [paragraph] = item.paragraphs, current = paragraphs.at(-1);
+    let bounds, size = 0, added = [];
+    // Paragraphs typed into the box of one line are entries of their own. They follow the whole entry that line belongs to; where the line
+    // was cut short, the rest of its text moved into them, so the entry's next line continues the last of them.
+    const longest = Math.max(...entries.map(({item}) => item.paragraphs[0].text.length));
+    const flush = () => { paragraphs.push(...added); added = []; };
+    const typed = ({item}, position) => {
+      const lines = item.paragraphs.slice(1).filter(paragraph => paragraph.text.trim() !== '');
+      if (!lines.length) return;
+      added.push(...lines.map(paragraph => ({...paragraph, bullet: true, richText: own(paragraph, textLook)})));
+      const next = entries[position + 1]?.item.paragraphs[0];
+      if (next && !next.bullet && item.paragraphs[0].text.trimEnd().length + 1 + next.text.trimStart().split(/\s/)[0].length <= longest * 0.8) flush();
+    };
+    for (const [position, entry] of entries.entries()) {
+      const {item, line} = entry;
+      const [paragraph] = item.paragraphs;
+      const starts = item.v2Scalar || (unbulleted || (lineRoles && !paragraph.bullet) ? lineRoles?.[line][2] : paragraph.bullet);
+      if (starts) flush();
+      const current = paragraphs.at(-1);
       if(item.v2Scalar){const copy={...paragraph,...unmarked(line)};paragraphs.push(copy);protectedParagraphs.add(copy);size=paragraph.maxFontSize;consumed.add(item);const b=item.visualBounds??item.bounds;if(b){const x=Math.min(bounds?.x??b.x,b.x),y=Math.min(bounds?.y??b.y,b.y);bounds={x,y,w:Math.max((bounds?bounds.x+bounds.w:-Infinity),b.x+b.w)-x,h:Math.max((bounds?bounds.y+bounds.h:-Infinity),b.y+b.h)-y};}continue;}
       if(paragraph[V2_CURRENT_RICH]&&current&&!paragraph.bullet)current[V2_CURRENT_RICH]=true;
       const gap = recorded?.get(line);
       const join = (a, b) => gap === undefined ? joinRich(a, b) : joinWrappedText([a, b], [gap]);
-      if (unbulleted || (lineRoles && !paragraph.bullet) ? lineRoles?.[line][2] : paragraph.bullet) { paragraphs.push({...paragraph, bullet: true, ...unmarked(line), richText: own(paragraph, textLook)}); size = paragraph.maxFontSize; }
+      if (starts) { paragraphs.push({...paragraph, bullet: true, ...unmarked(line), richText: own(paragraph, textLook)}); size = paragraph.maxFontSize; }
       else if (paragraph.text === '') { /* a blank line of the entry: no text, no description */ }
       else if (lineRoles ? lineRoles[line][1] === 'description' : paragraph.maxFontSize < size - 0.01) {
         const text = own(paragraph, descriptionLook) ?? paragraph.text;
@@ -2436,7 +2451,9 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
         bounds = {x, y, w: Math.max((bounds ? bounds.x + bounds.w : -Infinity), b.x + b.w) - x, h: Math.max((bounds ? bounds.y + bounds.h : -Infinity), b.y + b.h) - y};
       }
       consumed.add(item);
+      typed(entry, position);
     }
+    flush();
     if (recorded && [...recorded.keys()].some(line => !applied.has(line)&&!coveredLines.has(line))) report({code: 'list-line-break-changed', message: `A hard line break recorded at export inside the list ${path} no longer has the continuation line it belonged to (a line was edited away, or became an entry), so that break was not restored; the list keeps the lines it has.`});
     if (textLook) for (const paragraph of paragraphs) if(!protectedParagraphs.has(paragraph)&&!paragraph[V2_CURRENT_RICH])paragraph.richText = plain(paragraph.richText);
     if (descriptionLook) for (const paragraph of paragraphs) if (paragraph.description !== undefined&&!paragraph[V2_CURRENT_RICH]) paragraph.description = plain(paragraph.description);

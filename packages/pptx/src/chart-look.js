@@ -141,9 +141,10 @@ function changedColors(chart, stated, recorded, look, mapping) {
 
 /**
  * The imported chart with the keys its record states, each while the part shows it as exported: `{chart, kept}`, `kept` the keys that
- * returned (or, for colors, that the part now shows). `mapping` is the slide's color map. The rest is reported.
+ * returned (or, for colors, that the part now shows). `mapping` is the slide's color map, and `authored` the data a highlight names its
+ * points by, where the chart's own has other names (an XY part holds none). The rest is reported.
  */
-export function restoreChartLook(chart, record, xml, {report, mapping} = {}) {
+export function restoreChartLook(chart, record, xml, {report, mapping, authored} = {}) {
   if (!object(chart) || !object(record?.options)) return {chart, kept: []};
   const {options} = record, look = readChartLook(xml), next = {...chart}, kept = [], changed = [];
   for (const key of ['dataLabels', 'legend']) if (options[key] !== undefined) {
@@ -162,7 +163,7 @@ export function restoreChartLook(chart, record, xml, {report, mapping} = {}) {
     // Points painted one by one have no field of their own on a chart colored by series.
     if (colors && !same && SERIES_COLORED.test(chart.type) && chart.colorBy !== 'category' && canonical(recorded.points) !== canonical(now[1])) changed.push('colors of single points');
   }
-  if (kept.length && !isValidFormat({slides: [{title: 'Data', chart: next}]})) {
+  if (kept.length && !isValidFormat({slides: [{title: 'Data', chart: authored ? {...next, data: authored} : next}]})) {
     report?.({code: 'invalid-data-provenance', message: 'The colors, data labels or legend recorded at export do not form a valid chart; the chart imports what it shows.'});
     return {chart, kept: []};
   }
