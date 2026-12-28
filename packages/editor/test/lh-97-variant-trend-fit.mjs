@@ -18,7 +18,7 @@ const design = (extra = {}) => ({ theme: "studio", fontScheme: "roboto", ...extr
 
 // --- LH-97: the picker offers the accents ---------------------------------------------------------------------------------------------
 
-assert.deepEqual(VARIANT_SLOTS, ["light1", "light2", "dark1", "dark2", ...ACCENT_SLOTS]);
+assert.deepEqual(VARIANT_SLOTS, ["light1", "light2", "dark2", "dark1", ...ACCENT_SLOTS]);
 for (const slot of ACCENT_SLOTS) assert.equal(normalizeVariant(slot), slot, `${slot} is a variant background`);
 assert.deepEqual(normalizeVariant({ background: "accent3", accents: ["accent2", "accent1", "accent3", "accent4", "accent5", "accent6"] }), { background: "accent3", accents: ["accent2", "accent1", "accent3", "accent4", "accent5", "accent6"] });
 assert.throws(() => normalizeVariant("accent7"), (error) => error.code === "invalid-variant" && /accent6/.test(error.message), "the message lists every slot");

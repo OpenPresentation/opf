@@ -105,19 +105,20 @@ test('a value outside the range: its arc stops at the end and its number is prin
   const layout = layoutMetric({ label: 'Utilization', value: '118%' }, box, { gauge: input({ value: 1.18, format: '0%', gauge: { max: 1 } }) });
   assert.equal(layout.gauge.fill, 1);
   assert.equal(layout.parts[0].text, '118%');
-  const drawing = metricGaugeDrawing(layout.gauge, { surface: '#FFFFFF', text: '#000000', primary: '#1F4E79', muted: '#595959', resolve: () => '#C00000' });
+  const drawing = metricGaugeDrawing(layout.gauge, { surface: '#FFFFFF', text: '#000000', primary: '#1F4E79', muted: '#595959', light: '#FFFFFF', resolve: () => '#C00000' });
   assert.deepEqual(drawing.arcs.find((arc) => arc.role === 'value').adjust, { adj1: 180, adj2: 0, adj3: drawing.arcs.find((arc) => arc.role === 'value').adjust.adj3 });
 });
 
 test('the drawing: one center, the track 18% of the radius thick, the value arc 60% of it, the band of the value colors it', () => {
   const gauge = input({ value: 41, gauge: { min: -100, max: 100, bands: [{ to: 0, color: 'accent2' }, { to: 30 }, { to: 100, color: 'accent3' }], target: 40 } });
   const layout = layoutMetric({ label: 'NPS', value: 41 }, box, { gauge });
-  const drawing = metricGaugeDrawing(layout.gauge, { surface: '#FFFFFF', text: '#000000', primary: '#1F4E79', muted: '#595959', resolve: (name) => (name === 'accent3' ? '#2E7D32' : '#C00000') });
+  const drawing = metricGaugeDrawing(layout.gauge, { surface: '#FFFFFF', text: '#000000', primary: '#1F4E79', muted: '#595959', light: '#FFFFFF', resolve: (name) => (name === 'accent3' ? '#2E7D32' : '#C00000') });
   assert.deepEqual(drawing.arcs.map((arc) => [arc.part, arc.adjust.adj1, arc.adjust.adj2]), [['gauge band 1', 180, 270], ['gauge band 2', 270, 297], ['gauge band 3', 297, 0], ['gauge value', 180, 306.9]]);
   const [band] = drawing.arcs, value = drawing.arcs.at(-1);
   assert.equal(band.adjust.adj3, 0.09);
   assert.ok(Math.abs(value.adjust.adj3 * value.frame.width - 0.6 * layout.gauge.thickness) < 1e-3);
   for (const arc of drawing.arcs) assert.ok(Math.abs(arc.frame.x + arc.frame.width / 2 - layout.gauge.center.x) < 1e-6 && Math.abs(arc.frame.y + arc.frame.height / 2 - layout.gauge.center.y) < 1e-6);
+  assert.deepEqual(drawing.arcs.map((arc) => arc.line), [undefined, undefined, undefined, { color: '#FFFFFF', width: layout.gauge.targetWidth }], 'only the value arc has an outline, in light1');
   assert.equal(value.fill, '#2E7D32', 'the value falls in the band that names accent3');
   assert.ok(drawing.target && drawing.ends.map((end) => end.end.text).join(' ') === '-100 100');
 });

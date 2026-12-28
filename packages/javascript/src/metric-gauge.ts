@@ -171,6 +171,8 @@ export interface MetricGaugeColors extends ChartBandColors {
   primary: string;
   /** The secondary text color, for the ends' labels. */
   muted: string;
+  /** The scheme's own light1, on every background: the value arc's outline, as PowerPoint outlines a doughnut's slices. */
+  light: string;
 }
 
 /** One arc of a gauge as PowerPoint's `blockArc` preset: its part name, its square frame, its adjustments (OPF units: degrees, and a fraction of the frame), its fill. */
@@ -183,6 +185,8 @@ export interface MetricGaugeArc {
   /** `adj1` the start angle and `adj2` the end angle (degrees clockwise from east, as DrawingML), `adj3` the thickness as a share of the frame. */
   adjust: { adj1: number; adj2: number; adj3: number };
   fill: string;
+  /** The value arc's outline; the track and the bands have none. */
+  line?: { color: string; width: number };
   /** The preset's outline at that frame and those adjustments (core presetGeometry), as SVG path data relative to the frame's top left. */
   d: string;
 }
@@ -304,7 +308,8 @@ export function metricGaugeDrawing(gauge: MetricGaugeLayout, colors: MetricGauge
   if (last < 1) arcs.push({ part: 'gauge track', role: 'track', frame: frame(r), adjust: segment(last, 1, r, t), fill: metricGaugeTrackFillFor(colors, value).toUpperCase() });
   if (gauge.fill > 0) {
     const inner = t * METRIC_GAUGE_VALUE_SHARE, radius = r - (t - inner) / 2;
-    arcs.push({ part: 'gauge value', role: 'value', frame: frame(radius), adjust: segment(0, gauge.fill, radius, inner), fill: value });
+    arcs.push({ part: 'gauge value', role: 'value', frame: frame(radius), adjust: segment(0, gauge.fill, radius, inner), fill: value,
+      line: { color: colors.light.slice(0, 7).toUpperCase(), width: gauge.targetWidth } });
   }
   const middle = r - t / 2, half = t * METRIC_GAUGE_TARGET_LENGTH / 2;
   const target = gauge.target ? (() => {

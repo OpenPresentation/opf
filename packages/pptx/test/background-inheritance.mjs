@@ -46,18 +46,19 @@ await check(p=>bg(p,master,solid('123456')),{type:'solid',color:'#123456'});
 await check(p=>{bg(p,master,solid('123456'));bg(p,layout,solid('ABCDEF'));},{type:'solid',color:'#ABCDEF'});
 await check(p=>{bg(p,master,solid('123456'));bg(p,layout,solid('ABCDEF'));bg(p,slide,solid('010203'));},{type:'solid',color:'#010203'});
 await check(p=>{bg(p,master,solid('123456'));bg(p,slide,'<p:bgPr><a:noFill/></p:bgPr>');},{type:'solid',color:'#FFFFFF',opacity:0});
-await check(p=>bg(p,slide,scheme('accent1','<a:alpha val="40000"/>')),{type:'solid',color:'#123456',opacity:.4});
+await check(p=>bg(p,slide,scheme('accent1','<a:alpha val="40000"/>')),{type:'solid',color:'accent1',opacity:.4});
+// A translucent theme accent is no color of the deck's scheme, so it stays the color it paints.
 for(const explicit of [false,true])await check(p=>{
   edit(p,theme,x=>x.replace('<a:accent1><a:srgbClr val="123456"/></a:accent1>','<a:accent1><a:srgbClr val="123456"><a:alpha val="20000"/></a:srgbClr></a:accent1>'));
   bg(p,slide,scheme('accent1',explicit?'<a:alpha val="50000"/>':''));
 },{type:'solid',color:'#123456',opacity:explicit?.5:.2});
 // RR-96: a plain bg1 background is the variant's own background: nothing to import (the color map carries it).
 await check(p=>bg(p,master,scheme('bg1')),undefined);
-await check(p=>{bg(p,master,scheme('bg1'));edit(p,master,x=>x.replace(/(<p:clrMap [^>]*)bg1="\w+"/,'$1bg1="accent1"'));},{type:'solid',color:'#123456'});
-await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');edit(p,slide,x=>x.replace(/<p:clrMapOvr>.*?<\/p:clrMapOvr>/s,''));},{type:'solid',color:'#123456'});
-await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'override','accent2');},{type:'solid',color:'#ABCDEF'});
+await check(p=>{bg(p,master,scheme('bg1'));edit(p,master,x=>x.replace(/(<p:clrMap [^>]*)bg1="\w+"/,'$1bg1="accent1"'));},{type:'solid',color:'accent1'});
+await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');edit(p,slide,x=>x.replace(/<p:clrMapOvr>.*?<\/p:clrMapOvr>/s,''));},{type:'solid',color:'accent1'});
+await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'override','accent2');},{type:'solid',color:'accent2'});
 // <a:masterClrMapping/> on a slide states no map of its own, so the layout's override still holds, as PowerPoint draws it (LH-96 writes for that).
-await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'master');},{type:'solid',color:'#123456'});
+await check(p=>{bg(p,master,scheme('bg1'));map(p,layout,'override','accent1');map(p,slide,'master');},{type:'solid',color:'accent1'});
 
 const fillList = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:gradFill><a:gsLst><a:gs pos="0"><a:schemeClr val="accent1"/></a:gs><a:gs pos="100000"><a:schemeClr val="accent2"/></a:gs></a:gsLst><a:lin ang="5400000" scaled="0"/></a:gradFill><a:solidFill><a:srgbClr val="13579B"/></a:solidFill>';
 const setStyles = p => edit(p,theme,x=>x.replace(/<a:fillStyleLst>.*?<\/a:fillStyleLst>/s,`<a:fillStyleLst>${fillList}</a:fillStyleLst>`).replace(/<a:bgFillStyleLst>.*?<\/a:bgFillStyleLst>/s,`<a:bgFillStyleLst>${fillList}</a:bgFillStyleLst>`));
@@ -67,7 +68,7 @@ await check(p=>{
 },{type:'solid',color:'#ABCDEF',opacity:.5});
 for(const index of [0,1000,1,1001,2,1002,3,1003]) {
   const expected = [0,1000].includes(index) ? {type:'solid',color:'#FFFFFF',opacity:0}
-    : index%1000===1 ? {type:'solid',color:'#ABCDEF',opacity:.4}
+    : index%1000===1 ? {type:'solid',color:'accent2',opacity:.4}
     : index%1000===3 ? {type:'solid',color:'#13579B'}
     : {type:'gradient',gradient:{angle:90,stops:[{position:0,color:'#123456'},{position:1,color:'#ABCDEF'}]}};
   await check(p=>{setStyles(p);bg(p,layout,`<p:bgRef idx="${index}"><a:schemeClr val="accent2"><a:alpha val="40000"/></a:schemeClr></p:bgRef>`);}, expected);
@@ -97,7 +98,7 @@ await check(p=>{
   p['ppt/theme/custom-brand.xml']=p[theme];delete p[theme];
   edit(p,'ppt/slideMasters/_rels/slideMaster1.xml.rels',x=>x.replace('../theme/theme1.xml','../theme/custom-brand.xml'));
   edit(p,'[Content_Types].xml',x=>x.replace('/ppt/theme/theme1.xml','/ppt/theme/custom-brand.xml'));
-},{type:'solid',color:'#123456'});
+},{type:'solid',color:'accent1'});
 
 for(const [change,code] of [
   [p=>bg(p,slide,scheme('missing')),'unsupported-background-fill'],
@@ -130,7 +131,7 @@ for (const [operations,opacity] of [
   [[['alpha',40000],['alphaOff',-50000]], 0],
   [[['alphaMod',200000]], 1],
   [[['alpha',40000],['alphaMod',50000],['alphaOff',20000],['alphaMod',50000]], .2],
-]) await check(p=>bg(p,slide,scheme('accent1',transformsXml(operations))),{type:'solid',color:'#123456',...(opacity===1?{}:{opacity})});
+]) await check(p=>bg(p,slide,scheme('accent1',transformsXml(operations))),{type:'solid',color:'accent1',...(opacity===1?{}:{opacity})});
 for (const [hex,operations,expected] of [
   ['000000',[['lumOff',50000]],'#808080'],
   ['FFFFFF',[['lumMod',50000]],'#808080'],

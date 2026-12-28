@@ -394,7 +394,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const backgroundStyleInputWorker=Buffer.from(backgroundStyleInputState);assert.equal(backgroundStyleInputWorker.length,93931);assert.equal(digest(backgroundStyleInputWorker),'5cac4389ee99be17e54ef54bce875517b28c6a55ec89cb17efbb396c4ba92a46');
   let backgroundStyleInputInverse=backgroundStyleInputState;for(const [prior,next]of [...backgroundStyleInputEdits].reverse()){assert.equal(backgroundStyleInputInverse.split(next).length-1,1);backgroundStyleInputInverse=backgroundStyleInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(backgroundStyleInputInverse),columnGapInputWorker,'Twenty-fourth-stage inverse preserves all twenty-three immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),backgroundStyleInputWorker);
+  // Stage25 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; white cards on the light2 background)
+  // admits the light-card reference export (145158 B, 865bffcc...), which differs from the stage-24 input only in the slideLayout11 and slideLayout16 parts, the two layouts drawn on light2, whose overrideClrMapping says bg2="lt1" instead of "lt2"; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-24 worker.
+  const lightCardInputEdits=[
+  [
+    "if($SourceBytes -ne 145151 -or $SourceHash -cne '6588b2b812c13e3cfbfa9e2d7375e66945e0e78e5aa8673f58c9fe20f87f9ad3'",
+    "if($SourceBytes -ne 145158 -or $SourceHash -cne '865bffcce7d227bc863eac86d814ccffd03e32991421290bd8146c98c7e9f965'"
+  ]
+];
+  let lightCardInputState=backgroundStyleInputState;for(const [prior,next]of lightCardInputEdits){assert.equal(lightCardInputState.split(prior).length-1,1);lightCardInputState=lightCardInputState.replace(prior,next);}
+  const lightCardInputWorker=Buffer.from(lightCardInputState);assert.equal(lightCardInputWorker.length,93931);assert.equal(digest(lightCardInputWorker),'b6abe8c96449408e1bd88c75c5c987d4c21ddf3a8296bed2d1b2ced8544f5f4d');
+  let lightCardInputInverse=lightCardInputState;for(const [prior,next]of [...lightCardInputEdits].reverse()){assert.equal(lightCardInputInverse.split(next).length-1,1);lightCardInputInverse=lightCardInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(lightCardInputInverse),backgroundStyleInputWorker,'Twenty-fifth-stage inverse preserves all twenty-four immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),lightCardInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

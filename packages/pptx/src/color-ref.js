@@ -104,9 +104,9 @@ export function markColorContext(context) {
 }
 
 /** {@link colorContext} for text: a named color of the scheme keeps 4.5:1 against the slide or panel, as the preview draws it, or
- * against `ground`, the fill the text stands on where it has one of its own (a table cell, a chip). */
+ * against `ground`, the fill the text stands on where it has one of its own (a table cell, a chip), or the context's `textGround` (a diagram's node). */
 export function textColorContext(context, fallback, ground) {
-  return {...colorContext(context, fallback), namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground};
+  return {...colorContext(context, fallback), namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground ?? context.textGround};
 }
 
 /** The package writer's color: six or eight uppercase hex digits without '#'. */
