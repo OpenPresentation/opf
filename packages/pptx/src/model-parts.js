@@ -50,16 +50,18 @@ const slideNumber = path => Number(/^slides\.(\d+)\./.exec(path)?.[1]);
  * `{path, source, live}`.
  */
 export function planModelMoves(models) {
-  const names = new Map(), arrivals = new Set(), files = [], slides = new Map();
-  for (const [name, {path, source, live}] of models) {
+  const names = new Map(), arrivals = new Set(), files = [], slides = new Map(), cameApart = new Set();
+  for (const [name, {path, source, live, apart}] of models) {
     if (!live) continue;
     const slide = slideNumber(path), own = slides.get(slide) ?? new Map(), count = (own.get(source) ?? 0) + 1;
     if (!files.includes(source)) files.push(source);
     own.set(source, count);
     slides.set(slide, own);
+    if (apart) cameApart.add(`${slide} ${source}`);
     names.set(name, `!!3D model ${files.indexOf(source) + 1}${count > 1 ? `-${count}` : ''}`);
   }
-  for (const [slide, own] of slides) if ([...own.keys()].some(source => slides.get(slide - 1)?.has(source))) arrivals.add(slide);
+  // PowerPoint 16: a Morph that starts at a model in parts keeps it in parts until its end, and then it jumps together.
+  for (const [slide, own] of slides) if ([...own.keys()].some(source => slides.get(slide - 1)?.has(source) && !cameApart.has(`${slide - 1} ${source}`))) arrivals.add(slide);
   return {names, arrivals};
 }
 

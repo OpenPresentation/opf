@@ -9,8 +9,8 @@ import { unpackJson } from "../app/unpack.js";
 const require = createRequire(import.meta.url);
 
 // opf#1633: the viewer's data tables as packed JSON. Core's generated tables (PACKED_SECTIONS) are JavaScript literals in core's
-// dist, which the frame pays for as source text. In the viewer only, each such table is written as the base64 of its JSON text compressed with raw
-// DEFLATE, and the module builds the same value when it loads with fflate's inflateSync (already in the viewer for the PPTX
+// dist, which the frame pays for as source text. In the viewer only, each such table is written as its JSON text compressed with raw DEFLATE, as
+// text (packedText), and the module builds the same value when it loads with fflate's inflateSync (already in the viewer for the PPTX
 // export's zip code) and JSON.parse: no code is generated from a string, so the sandbox's CSP is unaffected.
 //
 // The value must be the same. A table is packed only when its initializer is a literal of JSON values (objects, arrays,
@@ -49,17 +49,33 @@ export function assertJsonTree(value, what) {
 	visit(value, "");
 }
 
-/** The base64 `unpackJson` reads `value` from; throws unless it unpacks to the same value. */
+const DIGITS = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index)).filter((character) => !"\"'<\\".includes(character));
+
+/** The text `unpackBytes` (app/unpack.js) reads `bytes` from: raw DEFLATE, 13 bits in two of 91 characters. */
+export function packedText(bytes) {
+	const packed = deflateRawSync(bytes, { level: 9, memLevel: 9 });
+	let text = "", bits = 0, held = 0;
+	const put = (value) => { text += DIGITS[Math.floor(value / 91)] + DIGITS[value % 91]; };
+	for (const byte of packed) {
+		bits = (bits << 8) | byte;
+		held += 8;
+		if (held >= 13) { held -= 13; put(bits >> held); bits &= (1 << held) - 1; }
+	}
+	if (held) put(bits << (13 - held));
+	return text;
+}
+
+/** The text `unpackJson` reads `value` from; throws unless it unpacks to the same value. */
 export function packedJson(value, what) {
 	assertJsonTree(value, what);
 	const text = JSON.stringify(value);
-	const base64 = deflateRawSync(Buffer.from(text, "utf8"), { level: 9, memLevel: 9 }).toString("base64");
-	const back = unpackJson(base64);
+	const packed = packedText(Buffer.from(text, "utf8"));
+	const back = unpackJson(packed);
 	if (JSON.stringify(back) !== text || !isDeepStrictEqual(back, value)) throw new Error(`app-packed: ${what} does not unpack to the same value.`);
-	return base64;
+	return packed;
 }
 
-/** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
+/** The expression `unpackJson("<text>")` for `value`; throws unless it unpacks to the same value. */
 export const packedExpression = (value, what) => `unpackJson("${packedJson(value, what)}")`;
 
 // The literal a packable initializer may be: JSON values only, written as object and array literals.

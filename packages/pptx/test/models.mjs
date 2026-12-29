@@ -78,4 +78,10 @@ assert.deepEqual(picture.codes.filter(code => code.startsWith('model')), ['model
 const without = await write(views, {models: undefined});
 assert.equal(without.codes.filter(code => code === 'model-not-drawn').length, 4); assert.doesNotMatch(slideOf(without.entries, 1), /am3d/);
 assert.deepEqual(modelsIn((await back(without.bytes)).deck), modelsIn(views), 'the sign is the model again');
+
+// PowerPoint cannot put a model together while the camera moves, so the slide after one in parts has no Morph.
+const together = {...views, slides: [views.slides[2], views.slides[0], views.slides[1]]}, after = await write(together);
+assert.doesNotMatch(slideOf(after.entries, 2), /p159:morph/); assert.match(slideOf(after.entries, 3), /p159:morph/);
+// Playing the model's own animation is no other animation that import would leave out.
+assert.ok(!whole.codes.includes('animation-adapted'));
 console.log('models: the native model, its moves and the way back are right.');

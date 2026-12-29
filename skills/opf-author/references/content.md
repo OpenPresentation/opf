@@ -78,6 +78,14 @@ if (!report.valid) throw new Error(JSON.stringify(report.findings.filter((findin
 console.log(report.findings); // warnings and info: unresolved references, alt text, contrast, overflow
 ```
 
+## 3D models
+
+```json
+{ "model": { "src": "./media/speaker.glb", "alt": "A portable speaker", "view": { "turn": 36, "tilt": 14 }, "labels": { "Battery": "20-hour battery" } } }
+```
+
+The file is a `.glb`. `labels` use the names of its parts. Show the same file on the next slide with another `view` (`zoom`, `at` a part) and the camera moves there by itself. `"apart": "click"` takes it apart when the file has an animation named `apart`; `"auto"` does so when the slide opens. Pages and PowerPoint turn the model live; PDF and pictures show it as the slide first shows it.
+
 ## Tables you can read from the back of the room
 
 A table's text draws at the body size (about 19 pt, next to 24 pt bullets) and the whole table shrinks together toward `composition.minFontSize` when its rows do not fit, so you do not size cells yourself: leave `fontSize` out unless one cell must differ (a run's own `fontSize` is drawn as written). Wrap a cell in `{"value", "style"}` when it needs bold, alignment, padding or a border; `style.bold` makes the whole cell bold, including a number cell that keeps its `format`; a header cell is bold unless its `style.bold` is `false`. `padding` is one number (the same room on every side) or an object of `top`, `bottom`, `start`, `end` in reference pixels (0-200); `left` and `right` were the 0.37 names (`start` is the right edge in a right-to-left deck). Header cells go in `columns` in the same styled form.
