@@ -358,7 +358,7 @@ try {
   await step('select a point edge', async () => {await field('Sits on').selectOption('center');}, current => current.slides[0].shapes[0].at?.edge === 'center', {single: true});
   await shot('chart-point-controls');
   // opf#1954: a table's column, row or cell, the corners, the cut, the group, text on a curve and a picture's shadow.
-  await page.evaluate(() => globalThis.host.session.applyPatch([{op: 'replace', path: '/slides', value: [{title: 'Follow a table', blocks: [{id: 'plans', table: {columns: ['', 'Free', 'Pro'], rows: [['Decks', '3', '9'], ['Price', '0', '19']]}}], shapes: [{shape: 'rect', x: .1, y: .1, width: .2, height: .1, text: 'Best'}, {x: .7, y: .1, width: .2, height: .2, image: {src: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E', alt: 'Logo'}}]}]}]));
+  await page.evaluate(() => globalThis.host.session.applyPatch([{op: 'replace', path: '/slides', value: [{title: 'Follow a table', blocks: [{id: 'plans', table: {columns: ['', 'Free', 'Pro'], rows: [['Decks', '3', '9'], ['Price', '0', '19']]}}], shapes: [{shape: 'rectangle', x: .1, y: .1, width: .2, height: .1, text: 'Best'}, {x: .7, y: .1, width: .2, height: .2, image: {src: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E', alt: 'Logo'}}]}]}]));
   await settle(); await select('slides.0.shapes.0');
   const first = current => current.slides[0].shapes[0];
   await step('attach to a table column', async () => {await field('Follow a table').selectOption('plans');}, current => first(current).at?.column === 0 && first(current).at.width === 1 && first(current).x === undefined, {single: true});
@@ -368,7 +368,7 @@ try {
   await step('sit on a corner', async () => {await field('Sits on').selectOption('top-end');}, current => first(current).at?.edge === 'top-end', {single: true});
   await step('cut at the edges', async () => {await field("Cut at the block's edges").check();}, current => first(current).at?.clip === true, {single: true});
   await step('drawn whole again', async () => {await field("Cut at the block's edges").uncheck();}, current => first(current).at?.clip === undefined, {single: true});
-  await step('text along a curve', async () => {await field('Text curve').selectOption('arch-up');}, current => first(current).textCurve === 'arch-up', {single: true});
+  await step('text along a curve', async () => {await field('Text curve').selectOption('arch-up');}, current => first(current).shape?.textCurve === 'arch-up', {single: true});
   await step('name a group', async () => {await field('Group').fill('badge'); await field('Group').press('Enter');}, current => first(current).group === 'badge', {single: true});
   await shot('table-anchor-controls');
   await select('slides.0.shapes.1');
