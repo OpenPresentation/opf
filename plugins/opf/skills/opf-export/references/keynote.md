@@ -10,7 +10,7 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | What the deck has | What an author sees in Keynote | What to do |
 | --- | --- | --- |
 | Slide number beside footer text | The whole footer shows only the number ("Page 1 of 4" reads "1") | Export with `--slide-numbers static` |
-| Right-to-left table | Only the first column, clipped at the left edge (PowerPoint draws all three) | None measured that keeps PowerPoint's right-to-left table; an opt-in route is undecided |
+| Right-to-left table | All columns are drawn, but the table sits one table width too far left, over what is beside it (PowerPoint draws it in its frame) | None measured that keeps PowerPoint's right-to-left table; an opt-in route is undecided |
 | Extended chart (histogram, Pareto, waterfall, box and whisker, funnel, treemap) | A picture of OPF's preview in the chart's frame, not a live chart | None; the live chart stays for PowerPoint |
 | Bar chart with negative values | Category labels clipped at the frame's left edge (measured on 0.34.0; PowerPoint draws them whole) | Fixed after 0.35.1: the export now writes the plot area as the plot itself, which keeps the labels inside the frame. Not yet checked in Keynote |
 | Sketch outline (`stroke.sketch`: curved, freehand, scribble) | A plain outline (PowerPoint draws it) | None measured |
