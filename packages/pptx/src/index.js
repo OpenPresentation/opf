@@ -9245,7 +9245,7 @@ async function normalizePptxZip(entries, context) {
   }
 
   // opf#509: PowerPoint's equations, over a picture for the apps that have none.
-  if (context.math) await attachMath(context.math.equations, Object.keys(output).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)), {picture: context.math.picture, read: path => decodeText(output[path][0]),
+  if (context.math) await attachMath(context.math.equations, Object.keys(output).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)), {picture: context.math.picture, keynote: context.mixedCharts === 'picture', read: path => decodeText(output[path][0]),
     write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; }, add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
 
   // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.
