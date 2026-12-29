@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gallery } from '@openpresentation/gallery';
 import { resolveSlideContext, validate } from '../dist/index.js';
-import { composeSlide, resolveDesignHints } from '../dist/composition.js';
+import { colorContrast, composeSlide, resolveDesignHints } from '../dist/composition.js';
 
 const photo = { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=', alt: 'A dot.' };
 const themed = (record) => [{ ...gallery, themes: { ...gallery.themes, own: { ...gallery.themes.studio, id: 'own', name: 'Own', ...record } } }];
@@ -93,4 +93,27 @@ test('the schemas take the new settings and refuse others', () => {
   const errors = design => validate(deck([{ blocks: [{ text: 'Body' }] }], { theme: 'studio', ...design }), { catalogs: [gallery] }).findings.filter(entry => entry.severity === 'error');
   assert.deepEqual(errors({ image: { radius: 16 } }), []);
   assert.equal(errors({ image: { radius: -1 } }).length > 0, true);
+});
+
+test('every theme: the heading and the card icons read on light, dark and brand slides', () => {
+  const list = ['Orders', 'Costs', 'Launches'].map((text) => ({ text, description: 'As planned', icon: 'brand:dash' }));
+  const iconSets = { brand: { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'stroke', strokeWidth: 2, icons: { dash: 'M4 12h16' } } };
+  for (const theme of Object.keys(gallery.themes)) for (const background of ['light1', 'light2', 'accent1', 'dark1', 'dark2']) {
+    const { slide, options } = resolveSlideContext({ name: 'T', catalogs: { custom: { iconSets } }, design: { theme }, slides: [{ id: 'a', title: 'Title', subtitle: 'Subtitle', tag: 'Tag', list, design: { background } }] }, 0, { catalogs: [gallery] });
+    const { design, icons = [], steps = [] } = composeSlide(slide, options), where = `${theme} on ${background}`;
+    for (const [field, least] of [['title', 3], ['subtitle', 4.5], ['tag', 4.5]]) {
+      const color = design[field]?.color === undefined ? options.roles.text : options.resolveColor(design[field].color);
+      assert.ok(colorContrast(color, options.roles.background) >= least, `${where}: ${field} ${color}`);
+    }
+    assert.equal(icons.length, 3, where);
+    const ground = steps.some((step) => step.chips?.length) ? options.roles.neutrals.card.hex : options.roles.background;
+    for (const { chip, colors } of icons) assert.ok(colorContrast(colors.glyph.hex, chip.shape === 'none' ? ground : colors.chip.hex) >= 3, `${where}: icon ${colors.glyph.hex}`);
+  }
+});
+
+test('a title color of the deck or the slide is kept as written on a background it can hardly be read on', () => {
+  const drawn = (design, slide = {}) => { const { slide: composed, options } = context(deck([{ blocks: [{ text: 'Body' }], design: { background: 'dark1', ...slide } }], design), 0, themed({ design: { title: { color: 'accent1', fontWeight: 500 } } })); return composeSlide(composed, options).design.title; };
+  assert.deepEqual(drawn({ background: 'light1' }), { fontWeight: 500 });
+  assert.equal(drawn({ title: { color: 'dark2' } }).color, 'dark2');
+  assert.equal(drawn({}, { title: { color: 'dark2' } }).color, 'dark2');
 });

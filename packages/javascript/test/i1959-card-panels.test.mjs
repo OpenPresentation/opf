@@ -65,3 +65,15 @@ test('board: a column of one card stands under its heading, not beside it', () =
     assert.ok(card.y >= heading.y + heading.height, `column ${index + 1}`);
   }
 });
+
+test('board: a column of one card looks like a column of several', () => {
+  const column = (heading, ...cards) => ({ region: 'body', blocks: [{ text: heading }, ...cards.map((text) => ({ text, surface: 'card' }))] });
+  const result = compose({ layout: 'board', title: 'Plan', blocks: [column('Planned', 'New price list', 'Store in Ghent'), column('Running', 'Loyalty pilot'), column('Done', 'Freight contract', 'Team moved')] });
+  const cards = [0, 1, 2].map((index) => result.items.filter((item) => item.path.startsWith(`slides.0.blocks.${index}.`) && item.frameBox));
+  assert.deepEqual(cards.map((list) => list.length), [2, 1, 2]);
+  const eyebrows = [0, 1, 2].map((index) => result.items.find((item) => item.eyebrow && item.path.startsWith(`slides.0.blocks.${index}.`))?.eyebrow);
+  assert.ok(eyebrows.every(Boolean), 'every heading is the small label');
+  assert.equal(new Set(cards.map((list) => Math.round(list[0].frameBox.y))).size, 1, 'the first cards share their top');
+  for (const list of [cards[0], cards[2]]) assert.ok(list[1].frameBox.y >= list[0].frameBox.y + list[0].frameBox.height, 'cards stack');
+  assert.ok(Math.abs(cards[1][0].frameBox.height - cards[0][0].frameBox.height) < 4, `${cards[1][0].frameBox.height} and ${cards[0][0].frameBox.height}`);
+});
