@@ -689,6 +689,15 @@ const assetCycle: RuleText = (finding) => {
   };
 };
 
+const assetDrawing: RuleText = (finding) => {
+  const found = match(finding.message, /^The (light|dark) drawing of asset (".*?") is not drawn\. ([\s\S]+)$/);
+  if (!found) return undefined;
+  return {
+    message: `The ${found[1]} drawing of asset ${code(unquote(found[2]!))} cannot follow the deck's colors, so the asset's ${code("src")} is drawn. ${found[3]}`,
+    next: `use scheme colors such as ${code("var(--accent1)")}, and only paths, rectangles and linear gradients.`,
+  };
+};
+
 const embeddedDataInline: RuleText = (finding) => {
   const found = match(finding.message, /^(?:An|(\d+)) embedded files? \((\d+) characters\)/);
   if (!found) return undefined;
@@ -1004,6 +1013,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
   "opf/asset-cycle": assetCycle,
+  "opf/asset-drawing": assetDrawing,
   "opf/embedded-data-inline": embeddedDataInline,
   "opf/assets-not-last": assetsNotLast,
   "opf/catalog-record": catalogRecord,

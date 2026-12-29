@@ -40,7 +40,7 @@ const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const OPEN_ROOT_KEYS = new Set(["variables", "comments", "madeFrom"]);
 
 /** The keys of a slide or block that hold its words and numbers. */
-const WORD_ROOTS = new Set(["title", "subtitle", "tag", "text", "list", "bullets", "caption", "quote", "metric", "table", "chart", "timeline", "code", "diagram", "notes"]);
+const WORD_ROOTS = new Set(["title", "subtitle", "tag", "text", "list", "bullets", "caption", "quote", "metric", "table", "chart", "timeline", "code", "diagram", "math", "notes"]);
 /** The keys below them that a change of the words may touch. Any other key is part of the look. */
 const WORD_KEYS = new Set([
 	...WORD_ROOTS, "id", "extensions", "label", "description", "value", "unit", "delta", "trend", "sentiment", "attribution", "role", "source", "alt", "cells", "rows", "columns", "name", "data",

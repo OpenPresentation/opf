@@ -948,7 +948,8 @@ function reduceLogo(id: string, logo: LogoReference | { error: string }, path: s
   return context.shape ? { kind: "keep" } : { kind: "omit" };
 }
 
-const skippedKeys = new Set(["extensions"]);
+// opf#509: `{{` is LaTeX in an equation, not a token.
+const skippedKeys = new Set(["extensions", "math"]);
 const skippedRootKeys = new Set(["comments", "variables", "catalogs", "$schema", "template", "madeFrom"]);
 
 /** A group inside a slide: a block that holds `blocks`, at any depth under a slide (never the slide itself). */

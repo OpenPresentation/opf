@@ -1797,6 +1797,38 @@
       "basis": "opf.schema.json#/$defs/Locked"
     },
     {
+      "id": "core.valid.math",
+      "file": "core/valid/math.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Equations that stand alone on a slide and in a block, and equations in a title, a text and a list item.",
+      "basis": "docs/math.md"
+    },
+    {
+      "id": "core.valid.reveal",
+      "file": "core/valid/reveal.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Points, blocks and a chart's series that appear one click at a time, as a string and as an object.",
+      "basis": "docs/reveals.md"
+    },
+    {
+      "id": "core.invalid.math-run-bold",
+      "file": "core/invalid/math-run-bold.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text" },
+      "description": "An equation in a line of text takes only a color and a font size.",
+      "basis": "opf.schema.json#/$defs/TextRun"
+    },
+    {
+      "id": "core.invalid.reveal-step-only",
+      "file": "core/invalid/reveal-step-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/reveal" },
+      "description": "A slide's reveal says what comes with each click.",
+      "basis": "opf.schema.json#/$defs/SlideReveal"
+    },
+    {
       "id": "core.valid.made-from",
       "file": "core/valid/made-from.opf.json",
       "levels": ["reader", "writer"],

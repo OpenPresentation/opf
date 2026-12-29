@@ -1,3 +1,5 @@
+import {isReveal} from './reveals.js';
+import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
 import {XMLParser} from './xml.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -140,7 +142,8 @@ const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof valu
 const STYLE_REFERENCES = ['theme', 'colorScheme', 'fontScheme'];
 const SLIDE_STRUCTURE = ['layout', 'type', 'composition'];
 // Slide fields with no native counterpart, restored from the stored value.
-const SLIDE_METADATA = ['section', 'extensions', 'metadata', 'locked'];
+// `clicks` is no slide key: the signature of the animations the export wrote for `reveal` (src/reveals.js).
+const SLIDE_METADATA = ['section', 'extensions', 'metadata', 'locked', 'reveal'];
 const DESIGN_FIELDS = [...DESIGN_REFERENCES, ...COMPOSITION_HINTS, ...SUPPLEMENT_DESIGN];
 const SLIDE_DESIGN_FIELDS = [...STYLE_REFERENCES, 'background', ...COMPOSITION_HINTS, ...SUPPLEMENT_DESIGN];
 // Importers up to 0.11.6 reject a document tag whose `design` or `metadata`
@@ -436,13 +439,15 @@ function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both
   // are evidence of design.background with the native slide background, so moving or recoloring them is a background edit.
-  const named = (nodes, key) => array(nodes).filter(node => /^OPF background /.test(String(node?.[key]?.['p:cNvPr']?.name ?? '')));
+  // A background drawing is evidence by the number of its shapes the slide shows: they are the layout's, and a save rewrites their outlines.
+  const drawing = shownDrawingShapes(entries, path, part => relationships(entries, part));
+  const named = (nodes, key) => array(nodes).filter(node => { const name = String(node?.[key]?.['p:cNvPr']?.name ?? ''); return /^OPF background /.test(name) && !isDrawingShape(name); });
   const backgroundObjects = [...named(tree?.['p:pic'], 'p:nvPicPr').map(node => ({spPr: node['p:spPr'], blipFill: node['p:blipFill']})),
     ...named(tree?.['p:sp'], 'p:nvSpPr').map(node => ({spPr: node['p:spPr']}))];
   const background = backgroundObjects.length ? {bg: cSld?.['p:bg'] ?? null, objects: backgroundObjects} : cSld?.['p:bg'] ?? null;
   const inherited = background === null ? inheritedBackground(entries, rels) : null;
   const backgroundHash = (form, evidence = inherited ? {inherited: inherited.bg} : background) =>
-    hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
+    hash((drawing ? `drawing ${drawing} ` : '') + canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
@@ -902,7 +907,7 @@ function storable(entries, provenance) {
     const result = {v: 1, slide: index};
     if (record.omittedContent) omit(`slides.${index}.content`, record.omittedContent);
     for (const [path, reason] of record.omittedLists ?? []) omit(path, reason);
-    for (const key of ['id', 'beat', ...SLIDE_STRUCTURE, ...SLIDE_METADATA, 'variant', 'content', 'colors', 'overlays', 'entryIds', 'undrawnIcons', 'lists', 'listRuns', 'listRoles', 'listScalars']) {
+    for (const key of ['id', 'beat', ...SLIDE_STRUCTURE, ...SLIDE_METADATA, 'clicks', 'variant', 'content', 'colors', 'overlays', 'entryIds', 'undrawnIcons', 'lists', 'listRuns', 'listRoles', 'listScalars']) {
       if (record[key] === undefined) continue;
       const value = prepare(`slides.${index}.${key}`, record[key]);
       if (value !== undefined) result[key] = value;
@@ -1505,10 +1510,11 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     }
     const {entry: layoutEntry, structureMatch} = intent.slide(index, entry, (restoreContent(index, entry), entry.record.content !== undefined));
     if (!structureMatch) allStructure = false;
-    layouts.push(layoutEntry);
+    layouts.push(record.clicks === undefined ? layoutEntry : {...layoutEntry, clicks: record.clicks});
     if (record.beat !== undefined) group(`slides.${index}.beat`, [set(at('beat'), clone(record.beat))]);
     reconcileSection(index, record.section);
     if (record.locked === true || record.locked === false || record.locked === 'design') group(`slides.${index}.locked`, [set(at('locked'), record.locked)]);
+    if (isReveal(record.reveal)) group(`slides.${index}.reveal`, [set(at('reveal'), clone(record.reveal))]);
     if (record.extensions !== undefined) group(`slides.${index}.extensions`, [set(at('extensions'), clone(record.extensions))]);
     if (record.metadata && own(record.metadata, 'language')) group(`slides.${index}.language`, [record.metadata.language === null ? remove(at('language')) : set(at('language'), clone(record.metadata.language))]);
     const recordDesign = record.design ?? {};

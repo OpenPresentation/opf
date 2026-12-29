@@ -65,9 +65,9 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | narrative-studio | `beat` |
 | quote-studio | `quote` |
 | shape-studio | `shapes` |
-| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `locked`, `extensions` |
+| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `reveal`, `locked`, `extensions` |
 | table-studio | `table` |
-| text-studio | `text` |
+| text-studio | `text`, `math` |
 | theme-studio | `design` |
 | timeline-studio | `timeline` |
 | typography-studio | `title`, `subtitle`, `tag`, `caption` |
@@ -109,10 +109,10 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | list-studio | `list`, `bullets`, `numbering`, `columns` |
 | metric-studio | `metric` |
 | quote-studio | `quote` |
-| shape-studio | `shape`, `hidden`, `locked` |
+| shape-studio | `shape`, `hidden`, `reveal`, `locked` |
 | surface-studio | `surface` |
 | table-studio | `table` |
-| text-studio | `text` |
+| text-studio | `text`, `math` |
 | timeline-studio | `timeline` |
 | typography-studio | `caption`, `fontWeight`, `letterSpacing`, `caps`, `lineHeight`, `paragraphSpacing` |
 | video-studio | `video`, `views` |
@@ -156,7 +156,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
 | surface-studio | `Surface`, `SurfaceStyle`, `SurfaceImage`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow`, `SurfaceBar`, `SurfaceBarRule` |
 | table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder` |
-| text-studio | `TextBlockOption`, `TextRun` |
+| text-studio | `TextBlockOption`, `TextRun`, `Equation` |
 | theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot` |
 | timeline-studio | `Timeline`, `TimelineEvent` |
 | tone-studio | `Tone` |

@@ -128,6 +128,7 @@ const referenceRules: ValidationRuleInfo[] = [
 		{ standard: SCHEMA },
 	),
 	rule('asset-cycle', 'references', 'error', 'Asset references form a cycle.', 'An asset whose source points back at itself never resolves to a file.', { standard: SCHEMA }),
+	rule('asset-drawing', 'references', 'warning', 'The `drawing` of an asset cannot be drawn in the deck\'s colors.', 'A drawing follows the color scheme and the background of each slide only when every color in it is the name of a scheme color and every element has a native PowerPoint shape that looks the same. With anything else in it the asset\'s `src` is drawn, in its own colors.', { standard: SCHEMA }),
 	rule('embedded-data-inline', 'references', 'warning', 'An embedded file is written inside a slide instead of in `assets`.', 'A picture written into the document as a data URI is thousands of characters nobody can read, in the middle of the words people and tools came for, and it is written again wherever it is used. In `assets`, the last key of the file, it stands once and out of the way. The safe fix moves every embedded file of the document in one step and changes nothing in the drawing.', { standard: SCHEMA, approximations: 'Reports data URIs over 1,000 characters (EMBEDDED_DATA_LIMIT) where an `asset:<id>` reference may stand; `assets`, `icons`, `datasources`, `catalogs` and `extensions` are not checked. One finding for the document, at the first file. The fix names an asset after the first words of its alt text, else after its use (logo, background), else picture-1.' }),
 	rule('assets-not-last', 'references', 'info', '`assets` is not the last key of the document.', 'Files that keep `assets` at the end read from the top: name, design, slides. The order of the keys has no meaning, so this is a note about reading, never about the drawing. The safe fix moves `assets` to the end; `opf format` does too.', { standard: SCHEMA }),
 	rule(
@@ -681,6 +682,28 @@ export const slideTimingRule = rule(
 		approximations: 'The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.',
 	},
 );
+export const revealEmptyRule = rule(
+	'reveal-empty',
+	'content',
+	'warning',
+	'A reveal has no parts to show one at a time.',
+	"`reveal: \"items\"` needs a list, bullets or a timeline, `\"blocks\"` needs blocks, and `\"series\"` or `\"categories\"` need a chart that can be shown in parts. Without them the slide shows everything at once, or the block appears as a whole, which is seldom what was meant.",
+	{
+		standard: 'opf#250: `slideReveal`, the steps every engine plays.',
+		approximations: 'A chart whose data does not resolve is not reported here.',
+	},
+);
+export const mathInvalidRule = rule(
+	'math-invalid',
+	'content',
+	'error',
+	'An equation holds LaTeX that OPF cannot draw.',
+	'`math` reads the part of LaTeX that slides need: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. The finding names the first character OPF cannot read. Until it is fixed the slide shows the LaTeX as it is written, so nothing goes missing silently.',
+	{
+		standard: 'opf#509: the reader every engine draws and exports equations from (docs/math.md lists what it knows).',
+		approximations: 'Only the first mistake of an equation is named.',
+	},
+);
 export const designPrecedenceRule = rule(
 	'design-precedence',
 	'layout',
@@ -851,6 +874,8 @@ const implementedRules: ValidationRuleInfo[] = [
 	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	slideTimingRule,
+	revealEmptyRule,
+	mathInvalidRule,
 	designPrecedenceRule,
 	centeredBodyRule,
 	tightSpacingRule,

@@ -37,6 +37,9 @@ import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
 import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {type ComposedDrawing,composeDrawing,drawingLuminance,parseDrawing} from './drawing.js';
+/** A picture drawn in the deck's colors (an asset's `drawing`): its marks, and the picture an engine draws from them. */
+export {DRAWING_COLORS,composeDrawing,drawingLuminance,drawingProblem,drawingSource,drawingSvg,parseDrawing,type ComposedDrawing,type Drawing,type DrawingColor,type DrawingMark,type DrawingPaint,type DrawingStop} from './drawing.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
@@ -123,6 +126,7 @@ export type {CodeHighlightBand, CodeHighlightColors, CodeHighlightEntry, CodeHig
 export {layoutWatermark} from './watermark.js';
 export type {WatermarkTextLayout, WatermarkTextOptions} from './watermark.js';
 export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitmap, patternRuns, resolvePatternPreset} from './pattern-fills.js';
+import {isMathSign,MATH_DISPLAY_SCALE,MATH_SIGNS,mathBox,slideWithMath,withEquations,type MathBox} from './math-layout.js';
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
 import {highlightDiagram,layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
@@ -429,7 +433,8 @@ export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasuremen
   // Without a host measurement a monospace family is measured on its 0.6 em cells: the proportional estimate is about
   // 15% short for code, so a code line it accepted ran past its panel once drawn in the bundled Roboto Mono.
   const base: MeasureTextWidth = !measurement ? isMonospaceFamily(style.fontFamily) ? measureMonospaceText : measureText : (text, size) => {
-    const width = measurement.measure(text, size, style);
+    // opf#509: no font is asked for the sign that stands for an equation.
+    const width = measurement.measure(isMathSign(text) ? text.replace(MATH_SIGNS, '0') : text, size, style);
     if (!Number.isFinite(width) || width < 0) throw new RangeError('Text measurement must return a finite, nonnegative width.');
     return width;
   };
@@ -1174,6 +1179,8 @@ export interface ComposedImage {
   placement?: ComposedPlacement;
   /** Present when core reads the picture's aspect ratio (a data URI, or an `asset:` reference to one); otherwise call `fitImage` with the host's. */
   picture?: ImageFitPlacement;
+  /** The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of the picture's file. */
+  drawing?: ComposedDrawing;
 }
 /**
  * The slide's picture background (FA-22): the effective `design.background` (the slide's, then the deck's, then
@@ -1207,6 +1214,11 @@ export interface ComposedBackgroundImage {
   picture?: ImageFitPlacement;
   /** LH-158: the background's `textPlacement`, when the author picked where a heading group goes on the picture (SlideComposition.pictureText). */
   textPlacement?: PictureTextPlacement;
+  /**
+   * The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of `src`, or its marks
+   * (parseDrawing) as native shapes.
+   */
+  drawing?: ComposedDrawing;
 }
 /**
  * The deck logo drawn on a cover or section slide, at the top-left of the free area and above the
@@ -1755,13 +1767,14 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; drawing?: (source: string) => ComposedDrawing | undefined; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
   // LH-80 with LH-104: an automatic track is a frame the engine chose to crop the picture into, so `auto` covers it there.
   const decided: ImageFitOption = requested === 'auto' && context.placement?.automatic ? 'cover' : requested;
-  const size = intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
+  const source: unknown = typeof host.image === 'string' ? host.image : record(host.image).src, drawing = typeof source === 'string' ? context.drawing?.(source) : undefined, drawn = drawing && parseDrawing(drawing.svg);
+  const size = drawn ? { width: drawn.width, height: drawn.height, svg: true } : intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
   let box: LayoutBox = { ...frameArea };
   // FR-21: a size on both sides (with no aspectRatio) is the frame itself, `ownFrame`: a round picture sized 300 by 120 is an oval.
   const aspect = context.ownFrame ? undefined : kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
@@ -1785,7 +1798,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
   // E7: a rounded frame that reaches the slide's edge draws no rounded corner on that edge: a bled picture is square where it bleeds.
   const shape = edgeSquaredMask(imageShape(kindName, box, record(host.adjust)), box, context.canvas);
-  const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape };
+  const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape, ...(drawing ? { drawing } : {}) };
   // SH-02: the picture's line takes the whole stroke vocabulary; a stroke without a color is the slide's neutral line (engines' border color).
   const stroke = host.stroke === undefined ? undefined : composeStroke(host.stroke, scale, { width: PICTURE_STROKE_WIDTH, join: 'miter' });
   if (stroke) {
@@ -1827,10 +1840,23 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   return result;
 }
 
+/** The drawing a picture source leads to: its asset's, or the one a library gave for its name (expandPictures with `remember`). */
+function drawingOfSource(source: string, assets: unknown): unknown {
+  const seen = new Set<string>();
+  for (let at: unknown = source; typeof at === 'string';) {
+    if (!at.startsWith('asset:')) return rememberedPicture(at)?.drawing;
+    const id = at.slice(6), entry: unknown = Object.hasOwn(record(assets), id) ? record(assets)[id] : undefined;
+    if (seen.has(id) || record(entry).drawing !== undefined) return record(entry).drawing;
+    seen.add(id);
+    at = typeof entry === 'string' ? entry : record(entry).src;
+  }
+  return undefined;
+}
+
 /** The effective background (slide, deck, theme) when it is a picture; it fills the canvas and moves nothing. A layout variant hides a scheme-based background of the deck and the theme (LH-01), never a picture (LH-103). */
 /** LH-158: the picture backgrounds whose authored record has an `overlay` key. */
 const OVERLAY_KEYED = new WeakSet<ComposedBackgroundImage>();
-function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[]): ComposedBackgroundImage | undefined {
+function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[], drawingOf: (src: string) => ComposedDrawing | undefined): ComposedBackgroundImage | undefined {
   const own = record(slide.design), deck = record(record(presentation).design);
   if (layoutVariantApplies(own, layout, deck, themeBackground)) return undefined;
   const [value, at] = own.background !== undefined ? [own.background, `${path}.design.background`]
@@ -1847,11 +1873,14 @@ function resolveBackgroundImage(slide: Record<string, any>, presentation: unknow
   // LH-158: an `overlay` key (an overlay of the author's, or `false`) leaves no automatic scrim and no panel to place text with.
   if (background.overlay !== undefined) OVERLAY_KEYED.add(result);
   if (background.textPlacement) result.textPlacement = background.textPlacement;
-  const aspect = background.fit === 'tile' ? undefined : intrinsicImageAspect(background.src, record(presentation).assets);
+  const drawing = drawingOf(background.src), drawn = drawing && parseDrawing(drawing.svg);
+  // A drawing is made for the whole slide, so it has no size of its own to tile at.
+  if (drawing) Object.assign(result, { drawing }, background.fit === 'tile' ? { fit: 'cover' } : {});
+  const aspect = result.fit === 'tile' ? undefined : drawn ? drawn.width / drawn.height : intrinsicImageAspect(background.src, record(presentation).assets);
   if (aspect) {
     // LH-84: a portrait picture the author gave no focus keeps its heads (defaultImageFocus).
-    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, background.fit as ImageFit, aspect);
-    result.picture = fitImage(box, background.fit as ImageFit, aspect, result.focus);
+    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, result.fit as ImageFit, aspect);
+    result.picture = fitImage(box, result.fit as ImageFit, aspect, result.focus);
   }
   return result;
 }
@@ -4848,6 +4877,8 @@ export interface RichTextRun {
   cite?: string | string[];
   /** RR-34: an inline footnote for this run (a marker follows the run; the note is listed in the slide's footnote area). */
   footnote?: string | (string | RichTextRun)[];
+  /** opf#509: the run is an equation (LaTeX); its `text` is then the one sign that stands for it (MATH_SIGN). `display`: it is a block of its own. */
+  math?: string; display?: boolean;
 }
 export interface RichTextFragment {
   /**
@@ -4855,7 +4886,9 @@ export interface RichTextFragment {
    * superscript citation/footnote number drawn after a run that cites or carries a footnote (RR-34): it
    * has no source range (`start === end === run.text.length`), so run indexes and offsets never shift.
    */
-  kind?: 'tab' | 'marker';
+  kind?: 'tab' | 'marker' | 'math';
+  /** The equation of a fragment of kind `math`: its size and drawing for 1 em; `fontSize` is the size it is drawn at. */
+  math?: MathBox;
   text: string; runIndex: number; start: number; end: number;
   x: number; width: number; fontSize: number; baselineShift: number;
   /** A marker, superscript or subscript: the size of the text it belongs to, which the exporter writes; PowerPoint itself draws a raised or lowered run at 2/3 of it. `fontSize` is the size drawn here. */
@@ -4921,6 +4954,8 @@ export function runCaps(style: TextStyle, run: Pick<RichTextRun, 'caps'>): TextS
   const { caps: _caps, smallCaps: _small, ...rest } = style;
   return caps === 'all' ? { ...rest, caps: true } : caps === 'small' ? { ...rest, smallCaps: true } : rest;
 }
+/** The space kept free above and below an equation in a line, in em of its size: PowerPoint draws equations a little taller than the preview. */
+const MATH_CLEARANCE = 0.12;
 /** Fit mixed styles without flattening font metrics. Run fontSize is in points. */
 export function fitRichText(input: readonly (string | RichTextRun)[], box: LayoutBox, requestedSize = PROSE_NOMINAL_SIZE, minFontSizePx = 16, options: RichTextOptions = {style:{fontFamily:'sans-serif',fontWeight:400}}): RichTextFit {
   if (![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0)) throw new RangeError('Rich text dimensions and font sizes must be finite and positive.');
@@ -5049,6 +5084,11 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         const text=whole.slice(a,b),normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize;
         const script=entry.run.superscript||entry.run.subscript;
         const size=script?paint(normalSize*0.7):paint(normalSize),nominal=script?{nominalSize:paint(normalSize)}:{},baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
+        if(entry.run.math!==undefined&&text===entry.run.text){
+          const box=mathBox(entry.run.math,entry.run.display===true),mathSize=entry.run.display===true?paint(normalSize*MATH_DISPLAY_SCALE):size,width=box.width*mathSize;
+          result.push({kind:'math',math:box,text,runIndex:entry.runIndex,start:0,end:text.length,x,width,fontSize:mathSize,baselineShift,style:entry.style,run:entry.run});
+          x+=width;continue;
+        }
         const measure=measurerOf(entry.style);
         let cursor=0;
         for(const [index,segment] of text.split('\t').entries()) {
@@ -5116,7 +5156,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
       // FR-13: an authored line spacing's less one em.
       const lead=spacing!==undefined?spacing-1:tight?DISPLAY_LINE_PITCH-1:.22;
       if(paragraphGap&&rangeIndex>0&&/[\r\n]/.test(whole[range.start-1]??''))y+=paragraphGap;
-      const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,base=paragraphSizes[rangeIndex]!,ascent=Math.max(base,...parts.map(part=>part.fontSize-part.baselineShift)),descent=Math.max(base*lead,...parts.map(part=>part.fontSize*lead+part.baselineShift));
+      const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,base=paragraphSizes[rangeIndex]!,ascent=Math.max(base,...parts.map(part=>(part.math?(part.math.ascent+MATH_CLEARANCE)*part.fontSize:part.fontSize)-part.baselineShift)),descent=Math.max(base*lead,...parts.map(part=>part.math?(part.math.descent+MATH_CLEARANCE)*part.fontSize+part.baselineShift:part.fontSize*lead+part.baselineShift));
       // The whitespace that ends a soft-wrapped line hangs at the wrap, fit or not: drawing aligns the line by its glyphs (TextLineSource.hang).
       const advance=parts.reduce((sum,p)=>sum+p.width,0),soft=rangeIndex<ranges.length-1&&!/[\r\n]/.test(whole[range.end]??'\n');
       const hang=soft?hangingAdvance(parts,(kept,index)=>textWidthMeasurer(parts[index]!.style,options.textMeasurement)(kept,parts[index]!.fontSize)):0;
@@ -5192,7 +5232,7 @@ function runLineInk(fit: { richLines: readonly RichTextLine[] }, textMeasurement
     let outline: LayoutBox | null = null;
     for (const fragment of line.fragments) {
       if (fragment.kind === 'tab') continue;
-      const bounds = measureTextOutline(inkText(fragment.text, line), fragment.fontSize, fragment.style, textMeasurement);
+      const bounds = fragment.math ? { x: 0, y: -fragment.math.ascent * fragment.fontSize, width: fragment.width, height: (fragment.math.ascent + fragment.math.descent) * fragment.fontSize } : measureTextOutline(inkText(fragment.text, line), fragment.fontSize, fragment.style, textMeasurement);
       if (!bounds) continue;
       const next: LayoutBox = { ...bounds, x: fragment.x + bounds.x, y: fragment.baselineShift + bounds.y };
       if (!outline) outline = next;
@@ -5986,12 +6026,14 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
   const demand=(cell:typeof cells[number])=>{
     const measure=measureText(cell),size=cellSize(cell)*cellBase(cell)/requested;
     let widest=0,longest=0;
+    // opf#509: an equation is as wide as it is drawn, for the line and for the words.
+    const lineWidth=withEquations(cell.value,measure),wordWidth=withEquations(cell.value,measure);
     for(const line of flatten(cell.value).split(/\r\n|\r|\n/)){
-      longest=Math.max(longest,measure(line.replace(/\t/g,'    '),size));
+      longest=Math.max(longest,lineWidth(line.replace(/\t/g,'    '),size));
       for(const word of proseWords(line).map(entry=>entry.text)){
         if(!word)continue;
         // Text without word spaces (Han, kana, Thai ...) breaks between characters: its smallest piece is one character.
-        widest=Math.max(widest,UNSPACED_SCRIPT.test(word)?Math.max(...[...word].map(character=>measure(character,size))):measure(word,size));
+        widest=Math.max(widest,UNSPACED_SCRIPT.test(word)?Math.max(...[...word].map(character=>wordWidth(character,size))):wordWidth(word,size));
       }
     }
     const padding=horizontalPadding(cell),slack=.5*scale;
@@ -6768,7 +6810,7 @@ function entryBlocks(blocks: readonly unknown[]): boolean {
 // headings where its rows hug their content (CENTER). Siblings keep one size (LH-43). A stacked record (statement, quote, closing)
 // already centers its message.
 /** The slide fields that never hold a body icon: notes, overlays (`shapes`), design and the slide's metadata. */
-const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'design', 'shapes', 'notes', 'section', 'hidden', 'locked', 'composition', 'extensions']);
+const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'design', 'shapes', 'notes', 'section', 'hidden', 'locked', 'reveal', 'composition', 'extensions']);
 /** LH-102: whether a body field of the slide (a list entry, a block, a metric) names an `icon`, read from the fields, not from its text. */
 function bodyIcons(input: unknown): boolean {
   const walk = (value: unknown): boolean => Array.isArray(value) ? value.some(walk)
@@ -7076,6 +7118,9 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   // opf#1865: a slide's `views` compose as the view shown, the first unless the host lowered another (selectViews); the paths stay the author's.
   const views = slideWithViews(input, `slides.${options.slideIndex ?? 0}`);
   if (views) input = views.slide;
+  // opf#509: an equation is one sign of a text to layout, and a block that is an equation a text that holds only that.
+  const math = slideWithMath(input, `slides.${options.slideIndex ?? 0}`), authored = math ? input : undefined;
+  if (math) input = math.slide;
   // OPF 0.38.2: a slide taller than it is wide stacks what its layout sets side by side (stackedLayout).
   const beside = options;
   if ((options.height ?? 720) > (options.width ?? 1280) && options.layout !== undefined) options = { ...options, layout: stackedForSlide(input, options) } as ComposeSlideOptions;
@@ -7096,6 +7141,7 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
     if (!bodyReadability(whole, options).splitValues.size && overflowCount(whole) <= overflowCount(result)) result = whole;
   }
   if (cells) rewritePaths(result, cells.path, authoredObjects(input));
+  if (math) rewritePaths(result, math.path, authoredObjects(authored, authoredObjects(input)));
   if (views) rewritePaths(result, views.path, authoredObjects(input));
   addBlockRules(input, result, options);
   return result;
@@ -7391,6 +7437,10 @@ function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
   if (entry.picture || entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
   return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
 }
+/** How light and dark a picture background is: a drawing's from its own marks, any other picture's as the host measured it. */
+const backgroundLuminance = (background: ComposedBackgroundImage, options: ComposeSlideOptions, ground: string): PictureLuminance | undefined =>
+  background.drawing ? drawingLuminance(background.drawing, ground) : options.pictureLuminance?.(background.src);
+
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -7413,7 +7463,7 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
   if (background.overlay || imageBackground(authored)?.overlay !== undefined) return result;
   const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
   // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
-  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
+  const luminance = background.recolor ? undefined : backgroundLuminance(background, options, roles.background);
   const scrims = pictureScrims({
     path: background.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
     ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
@@ -9201,6 +9251,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const iconRoles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   // FR-12: a ColorRef of the author's (a chip's fill or glyph color, an icon's color) as a hex color, by the host's resolver or the slide's roles.
   const colorOf = (reference: unknown): string | undefined => options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: iconRoles, fallback: '' }) || undefined;
+  /** The drawing a picture's source leads to, in this slide's colors. */
+  const drawingFor = (source: string) => composeDrawing(drawingOfSource(source, record(options.presentation).assets), iconRoles.dark === true, colorOf);
   // LH-14: a list draws icon chips when it is unnumbered and one of its first-level entries has an icon that resolves (RR-105: a nested
   // list too; its nested entries keep their bullets). Such a list is never a badge list, flow or check-mark tiles: its chips take the
   // marker column those draw in.
@@ -9597,7 +9649,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }, item: (host, shape, itemPath) => {
       if (isOverlayPicture(host)) {
         // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` or `path` as its mask.
-        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, ownFrame: true });
+        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, drawing: drawingFor, ownFrame: true });
         // A `path` of the entry's own is the mask no preset draws (`custom`, as edgeSquaredMask writes one).
         if (host.path !== undefined && shape.paths.length) image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: shape.paths.map(entry => entry.d).join(' ') };
         const textStyle = styleFor('image', `${itemPath}.image`);
@@ -9638,8 +9690,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const imageDiagnostics: LayoutDiagnostic[] = [], imageCalloutDiagnostics: LayoutDiagnostic[] = [];
   // A right-to-left deck mirrors placements and edge overlays: `left` is the start side, drawn at the right.
   const mirrorSide = (side: string): string => !rtl ? side : side === 'left' ? 'right' : side === 'right' ? 'left' : side;
-  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics);
-  measuredPicture = backgroundImage !== undefined && typeof options.pictureLuminance === 'function';
+  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics,
+    drawingFor);
+  measuredPicture = backgroundImage !== undefined && (backgroundImage.drawing !== undefined || typeof options.pictureLuminance === 'function');
   const regions = Object.keys(slide).filter(key => regionParts(key)).sort();
   let regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
   const assets = record(options.presentation).assets;
@@ -9670,7 +9723,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // FR-15: the anchor.x of the template region being composed (placeRegion sets it): where its pictures shown whole and videos sit across.
   let regionAnchorX: RegionAnchorX | undefined;
-  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
+  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, drawing: drawingFor, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
   // FA-22 placement. The top-level image nodes are the image blocks of `blocks` (not groups) or the root image; promoted
   // regions have none. The n-th takes its own placement, else the n-th layout image placeholder's (FA-26: image regions are
   // counted in reading order through placeholder groups, and only a top-level one carries a placement). Each band takes its
@@ -14145,8 +14198,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // color, the automatic scrim's color (none under an `overlay` key), the author's overlay (a literal color, each gray seen through it) and
     // the scrim's margin; undefined when the picture is not measured (an estimated run), recolored or faded, or a color is not literal.
     const pictureInput = (background: ComposedBackgroundImage, keyed: boolean): Omit<PictureTextInput, 'places' | 'panel'> | undefined => {
-      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? options.pictureLuminance?.(background.src) : undefined;
       const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? backgroundLuminance(background, options, roles.background) : undefined;
       const hex = (value: unknown) => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value.slice(0, 7) : undefined;
       const picture = background.picture?.image ?? { x: 0, y: 0, width, height }, text = hex(roles.text), base = hex(roles.background);
       if (!grid || !text || !base || !(picture.width > 0 && picture.height > 0)) return undefined;
@@ -17087,3 +17140,6 @@ export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, list
 export { THEME_DESIGN_KEYS, resolveFurnitureContent } from './design-hints.js';
 export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';
+// opf#509: equations, for the engines that draw and write them.
+export { hasMath, isMathSign, lowerMath, MATH_DISPLAY_SCALE, MATH_SIGN, MATH_SIGNS, mathBox, mathEngine, registerMathEngine, slideWithMath, type DrawnMath, type MathBox, type MathEngine } from './math-layout.js';
+export { mathDraws, mathSignToTex, mathToMathML, mathToText, parseMath, type MathNode, type ParsedMath } from './math.js';

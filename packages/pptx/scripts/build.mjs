@@ -18,6 +18,7 @@ await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenan
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
 await copyFile(new URL('src/comments.js', root), new URL('comments.js', dist));
 await copyFile(new URL('src/locks.js', root), new URL('locks.js', dist));
+await copyFile(new URL('src/reveals.js', root), new URL('reveals.js', dist));
 await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
@@ -43,6 +44,7 @@ await copyFile(new URL('src/native-furniture.js', root), new URL('native-furnitu
 await copyFile(new URL('src/native-footer-classification.js', root), new URL('native-footer-classification.js', dist));
 await copyFile(new URL('src/master-furniture.js', root), new URL('master-furniture.js', dist));
 await copyFile(new URL('src/master-decoration.js', root), new URL('master-decoration.js', dist));
+await copyFile(new URL('src/background-drawing.js', root), new URL('background-drawing.js', dist));
 await copyFile(new URL('src/plain-characters-import.js', root), new URL('plain-characters-import.js', dist));
 for (const name of ['template-export.js', 'template-import.js', 'template-layouts.js', 'template-probe.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 await copyFile(new URL('src/chart-workbook.js', root), new URL('chart-workbook.js', dist));
@@ -59,6 +61,8 @@ await copyFile(new URL('src/chart-stock.js', root), new URL('chart-stock.js', di
 await copyFile(new URL('src/chart-error-bars.js', root), new URL('chart-error-bars.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
+// opf#509: equations.
+await copyFile(new URL('src/math.js', root), new URL('math.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
 await copyFile(new URL('src/chart-marks.js', root), new URL('chart-marks.js', dist));

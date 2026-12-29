@@ -4,6 +4,7 @@
 //
 // Engines never see a name. `expandPictures` returns a copy of the deck in which each name is an entry of the deck's `assets`
 // (`asset:opf-maps.us-states`), so previews, exports and rules follow it as they follow any asset, and what the deck writes wins.
+import { parseDrawing } from './drawing.js';
 import { nearIconNames } from './icons.js';
 import { LOGO_SHAPES } from './logos.js';
 import { type PictureName, parsePictureName, rememberPictures } from './picture-names.js';
@@ -24,6 +25,11 @@ export interface LibraryPicture {
   /** The point that stays in view when the picture is cropped, and whether it is dark or light, for a background. */
   focus?: { x: number; y: number };
   appearance?: 'dark' | 'light';
+  /**
+   * The picture as a drawing in the deck's colors: SVG text whose colors are scheme colors (`var(--accent1)`), for light slides and for
+   * dark ones. `src` is what a tool without drawings shows. A drawing suits both kinds of slide, so it has no `appearance`.
+   */
+  drawing?: { light: string; dark?: string };
   credit?: string;
 }
 /** A library: its name, license and pictures. `names` lists every picture when `pictures` holds only the ones asked for. */
@@ -120,9 +126,11 @@ function pictureOf(library: unknown, name: PictureName): PictureResolution {
   // A library is a host's data, not the deck author's: it may point to the web or hold the file, never to a file of this machine.
   const safe = (source: unknown) => typeof source === 'string' && /^(?:https:\/\/|data:image\/)/i.test(source);
   if (!isRec(picture) || !safe(picture.src)) return { ok: false, code: 'picture-unloaded', message: `The picture ${reference} has no https address or embedded file in its library.` };
-  const { png, ...rest } = picture as unknown as LibraryPicture;
+  const { png, drawing, appearance, ...rest } = picture as unknown as LibraryPicture;
+  // A drawing suits light and dark slides, so it leaves the slide's appearance alone.
+  const drawn = isRec(drawing) && parseDrawing(drawing.light) ? { drawing: { light: drawing.light, ...(parseDrawing(drawing.dark) ? { dark: drawing.dark! } : {}) } } : undefined;
   const credit = rest.credit ?? (typeof library.credit === 'string' ? library.credit : undefined);
-  return { ok: true, picture: { ...rest, ...(safe(png) ? { png: png! } : {}), ...(credit ? { credit } : {}), reference, ...name, license: String(library.license ?? '') } };
+  return { ok: true, picture: { ...rest, ...(drawn ?? (appearance ? { appearance } : {})), ...(safe(png) ? { png: png! } : {}), ...(credit ? { credit } : {}), reference, ...name, license: String(library.license ?? '') } };
 }
 
 /** Resolve names, asking each library once for all the pictures it is named for. */
@@ -204,7 +212,7 @@ export async function expandPictures<T>(document: T, options: PictureOptions & {
 
   const resolved = await resolveAll(wanted.map(({ name }) => name), options);
   if (options.remember) rememberPictures([...resolved].map(([reference, answer]) => [reference, answer.ok
-    ? { src: answer.picture.src, ...(answer.picture.appearance ? { appearance: answer.picture.appearance } : {}), ...(answer.picture.focus ? { focus: answer.picture.focus } : {}) }
+    ? { src: answer.picture.src, ...(answer.picture.appearance ? { appearance: answer.picture.appearance } : {}), ...(answer.picture.focus ? { focus: answer.picture.focus } : {}), ...(answer.picture.drawing ? { drawing: answer.picture.drawing } : {}) }
     : undefined] as const));
   const used = new Map<string, ResolvedPicture>(), missing: ExpandedPictures<T>['missing'] = [], entries = new Map<string, string>();
   const assets: Rec = isRec(copy.assets) ? copy.assets : {};
@@ -214,6 +222,7 @@ export async function expandPictures<T>(document: T, options: PictureOptions & {
     ...(picture.title !== undefined ? { title: picture.title } : {}),
     ...(picture.credit !== undefined ? { description: picture.credit } : {}),
     ...(picture.mediaType !== undefined && !(options.raster && picture.png) ? { mediaType: picture.mediaType } : {}),
+    ...(picture.drawing ? { drawing: picture.drawing } : {}),
   });
   const assetFor = (picture: ResolvedPicture): string => {
     const known = entries.get(picture.reference);

@@ -39,7 +39,7 @@ export async function toWebPage(input, { fonts, renderOptions = {}, date, contin
   };
   const draw = (output, view, index) => {
     // The slides share one set of font rules, cut below to the characters that are drawn anywhere.
-    let svg = toSvg(view === undefined ? drawnDeck : selectViews(drawnDeck, { view }), output + 1, { ...renderOptions, live: true, fonts, subsetFonts: false, ...(date ? { date } : {}) });
+    let svg = toSvg(view === undefined ? drawnDeck : selectViews(drawnDeck, { view }), output + 1, { ...renderOptions, live: true, reveals: true, fonts, subsetFonts: false, ...(date ? { date } : {}) });
     drawnFaces(svg, characters);
     svg = svg.replace(/<style>(@font-face[\s\S]*?)<\/style>/g, (_, css) => { for (const rule of css.split("\n")) rules.add(rule); return ""; });
     // The page numbers its clips: where the author keeps them is not the reader's business.

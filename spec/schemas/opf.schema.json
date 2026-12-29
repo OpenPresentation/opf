@@ -307,6 +307,23 @@
               "type": "string",
               "description": "Optional MIME media type when it cannot be inferred from src.",
               "examples": ["image/svg+xml", "image/png", "text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]
+            },
+            "drawing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["light"],
+              "description": "The picture as a drawing in the deck's colors, for a slide background or an image block. Each version is SVG text whose colors are names of the color scheme, written as CSS variables: var(--accent1) to var(--accent6), var(--light1), var(--light2), var(--dark1), var(--dark2), var(--background) and var(--text). The slide's own background shows wherever the drawing has nothing. It holds svg, g, path, rect, defs, linearGradient and stop elements only, without transforms or styles; where a version has anything else, 'src' is drawn.",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "description": "The drawing for slides with a light background, and for dark ones too when 'dark' is absent.",
+                  "examples": ["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 900\"><path d=\"M900 900C1200 800 1400 500 1600 0V900Z\" fill=\"var(--accent1)\" fill-opacity=\"0.2\"/></svg>"]
+                },
+                "dark": {
+                  "type": "string",
+                  "description": "The drawing for slides with a dark background."
+                }
+              }
             }
           }
         }
@@ -1287,6 +1304,67 @@
       "enum": [true, "design", false],
       "description": "What a tool lets people change. true: nothing but the values of the deck's variables. 'design': the words and numbers, but not the look, the kind of content or its place. false: everything, inside a part that is locked. The nearest setting counts: block, group, slide, deck. The editor, the command line and agents refuse a change to a locked part and say why; PowerPoint files carry the lock. Anyone can still take the setting out of the file, so a host that needs real protection checks edits on its own side.",
       "examples": [true, "design"]
+    },
+    "RevealEffect": {
+      "enum": ["fade", "appear", "wipe"],
+      "description": "How a part arrives. Absent: 'fade'. A viewer who asks for less motion sees it appear with no effect.",
+      "examples": ["fade", "wipe"]
+    },
+    "SlideReveal": {
+      "description": "Shows the slide a part at a time while it is presented, one click for each part. 'items' shows the points of its lists and the events of its timelines, a point together with the points nested under it; 'blocks' shows each block in turn; 'series' and 'categories' build its charts. Everything else, the title included, is there from the start. A string is shorthand for { \"by\": value }.\n\nPDFs, pictures, thumbnails and printed pages show the finished slide. On a slide that moves on by itself (design.advance) the steps share its time evenly. A block can set its own 'reveal'.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RevealBy"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by"],
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/RevealBy"
+            },
+            "effect": {
+              "$ref": "#/$defs/RevealEffect"
+            }
+          }
+        }
+      ],
+      "examples": ["items", { "by": "blocks", "effect": "appear" }]
+    },
+    "RevealBy": {
+      "enum": ["items", "blocks", "series", "categories"],
+      "description": "What appears with each click: the points of lists and timelines, blocks, or a chart's series or categories. Column, bar, line, area, radar, scatter and combo charts can appear by series; column, bar, pie and doughnut charts by category. Another chart appears as a whole.",
+      "examples": ["items", "series"]
+    },
+    "BlockReveal": {
+      "description": "When this block appears while its slide is presented, and whether it appears in parts. Without 'by' the block appears as a whole. Without 'step' it takes the next click in the order the slide is written. A string is shorthand for { \"by\": value }. See SlideReveal.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RevealBy"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/RevealBy",
+              "description": "What of the block appears with each click: its points, the blocks of a group, or its chart's series or categories."
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000,
+              "description": "The click that shows the block, or the first part of it. Blocks with the same step appear together. 0: there from the start. Numbers that no block uses are skipped, so no click shows nothing. A block inside a group never appears before the group."
+            },
+            "effect": {
+              "$ref": "#/$defs/RevealEffect"
+            }
+          }
+        }
+      ],
+      "examples": ["items", { "step": 2, "effect": "wipe" }, { "by": "series", "step": 1 }]
     },
     "MadeFrom": {
       "type": "object",
@@ -3777,7 +3855,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram", "math"],
           "description": "Optional full-slide content kind. When omitted, engines infer the kind from root payload fields."
         },
         "beat": {
@@ -3973,6 +4051,10 @@
           ],
           "description": "Full-slide diagram payload: Mermaid, Graphviz DOT or PlantUML source drawn in the deck's fonts and colors. A string is shorthand for { \"source\": value }; object form carries the source syntax and a text alternative. Presence of this field infers type 'diagram'."
         },
+        "math": {
+          "$ref": "#/$defs/Equation",
+          "description": "Full-slide equation, written in LaTeX. Presence of this field infers type 'math'."
+        },
         "caption": {
           "$ref": "#/$defs/Caption",
           "description": "Caption for the slide's root image, chart, table, video, views, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads."
@@ -4019,6 +4101,9 @@
           "$ref": "#/$defs/Locked",
           "description": "Locks this slide: see Locked. A locked slide cannot be deleted or moved. false opens the slide inside a locked deck."
         },
+        "reveal": {
+          "$ref": "#/$defs/SlideReveal"
+        },
         "composition": {
           "$ref": "#/$defs/Composition"
         },
@@ -4041,10 +4126,13 @@
       "required": ["text"]
     },
     "TextAlignBlockOption": {
-      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
+      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', an equation ('math'), a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
       "anyOf": [
         {
           "required": ["text"]
+        },
+        {
+          "required": ["math"]
         },
         {
           "required": ["quote"]
@@ -4224,6 +4312,9 @@
                 "required": ["diagram"]
               },
               {
+                "required": ["math"]
+              },
+              {
                 "required": ["blocks"]
               }
             ]
@@ -4249,7 +4340,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram", "math", "shape", "group"],
           "description": "Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block."
         },
         "text": {
@@ -4346,6 +4437,9 @@
           "$ref": "#/$defs/Locked",
           "description": "Locks this block, or a group with everything in it: see Locked. A locked block cannot be deleted or moved. false opens the block inside a locked slide or group."
         },
+        "reveal": {
+          "$ref": "#/$defs/BlockReveal"
+        },
         "video": {
           "$ref": "#/$defs/VideoPayload",
           "description": "Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPayload.",
@@ -4434,6 +4528,9 @@
             "flowchart LR\n  A[Brief] --> B{Approved?}\n  B -->|yes| C[Build]\n  B -->|no| A",
             { "source": "sequenceDiagram\n  Client->>API: POST /decks\n  API-->>Client: 201 Created", "alt": "The client creates a deck and the API answers 201 Created." }
           ]
+        },
+        "math": {
+          "$ref": "#/$defs/Equation"
         },
         "caption": {
           "$ref": "#/$defs/Caption",
@@ -4687,6 +4784,19 @@
             "required": ["type"],
             "properties": {
               "type": {
+                "const": "math"
+              }
+            }
+          },
+          "then": {
+            "required": ["math"]
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": {
                 "const": "shape"
               }
             }
@@ -4769,6 +4879,9 @@
                 },
                 {
                   "required": ["diagram"]
+                },
+                {
+                  "required": ["math"]
                 }
               ]
             }
@@ -5753,7 +5866,7 @@
       ]
     },
     "TextRun": {
-      "description": "A contiguous run of text. Strings cover unformatted spans; object form adds character formatting.",
+      "description": "A contiguous run of text. Strings cover unformatted spans; object form adds character formatting, or holds an equation ('math') in the line.",
       "oneOf": [
         { "type": "string" },
         {
@@ -5872,8 +5985,36 @@
               "examples": ["Excludes the discontinued hardware line."]
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["math"],
+          "properties": {
+            "math": {
+              "$ref": "#/$defs/Equation"
+            },
+            "color": {
+              "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/ColorTransform" }],
+              "description": "Color of the equation, as a text run's 'color'. Absent: the color of the text around it.",
+              "examples": ["accent1"]
+            },
+            "fontSize": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 4000,
+              "description": "Size of the equation in points, as a text run's 'fontSize'. Absent: the size of the text around it."
+            }
+          }
         }
       ]
+    },
+    "Equation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "An equation in LaTeX, without the $ signs around it: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. Validation names the place of anything else. In JSON each backslash is written twice. A block or slide with it holds the equation alone; { \"math\": \"...\" } among the runs of a text sets it in the line. PowerPoint gets an equation it can edit; other formats draw it.",
+      "examples": ["c = \\frac{1}{50}", "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", "\\begin{aligned} a &= b + c \\\\ &= d \\end{aligned}"]
     },
     "FontWeight": {
       "type": "integer",

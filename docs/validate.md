@@ -289,6 +289,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
+| [`opf/asset-drawing`](#opfasset-drawing) | References | warning | structure | The `drawing` of an asset cannot be drawn in the deck's colors. |
 | [`opf/embedded-data-inline`](#opfembedded-data-inline) | References | warning | structure | An embedded file is written inside a slide instead of in `assets`. |
 | [`opf/assets-not-last`](#opfassets-not-last) | References | info | structure | `assets` is not the last key of the document. |
 | [`opf/catalog-record`](#opfcatalog-record) | References | error | structure | An embedded or registered catalog record is invalid. |
@@ -395,6 +396,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/empty-slide`](#opfempty-slide) | Content | warning | structure | A slide has no content at all. |
 | [`opf/language-tag`](#opflanguage-tag) | Content | warning | structure | A language tag is malformed, uses an unassigned region, is not in canonical case or names a numbering system OPF does not draw. |
 | [`opf/slide-timing`](#opfslide-timing) | Content | error | structure | A slide that moves on by time has no length. |
+| [`opf/reveal-empty`](#opfreveal-empty) | Content | warning | structure | A reveal has no parts to show one at a time. |
+| [`opf/math-invalid`](#opfmath-invalid) | Content | error | structure | An equation holds LaTeX that OPF cannot draw. |
 | [`opf/many-words`](#opfmany-words) | Content | info | structure | A slide carries more than 40 words. |
 | [`opf/chart-dual-axis`](#opfchart-dual-axis) | Content | info | structure | A combo chart plots a series on a secondary value axis. |
 | [`opf/chart-pie-many-slices`](#opfchart-pie-many-slices) | Content | info | structure | A pie or doughnut chart has more than 5 slices. |
@@ -839,6 +842,14 @@ Default severity: **error**. Cost: structure. An `asset:` reference names an ass
 Default severity: **error**. Cost: structure. Asset references form a cycle.
 
 **Why.** An asset whose source points back at itself never resolves to a file.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/asset-drawing`
+
+Default severity: **warning**. Cost: structure. The `drawing` of an asset cannot be drawn in the deck's colors.
+
+**Why.** A drawing follows the color scheme and the background of each slide only when every color in it is the name of a scheme color and every element has a native PowerPoint shape that looks the same. With anything else in it the asset's `src` is drawn, in its own colors.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1753,6 +1764,26 @@ Default severity: **error**. Cost: structure. A slide that moves on by time has 
 **Basis.** opf#1865: the slide's effective design.advance (slide, layout record, deck, theme), its clips in source order.
 
 **Approximations.** The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.
+
+### `opf/reveal-empty`
+
+Default severity: **warning**. Cost: structure. A reveal has no parts to show one at a time.
+
+**Why.** `reveal: "items"` needs a list, bullets or a timeline, `"blocks"` needs blocks, and `"series"` or `"categories"` need a chart that can be shown in parts. Without them the slide shows everything at once, or the block appears as a whole, which is seldom what was meant.
+
+**Basis.** opf#250: `slideReveal`, the steps every engine plays.
+
+**Approximations.** A chart whose data does not resolve is not reported here.
+
+### `opf/math-invalid`
+
+Default severity: **error**. Cost: structure. An equation holds LaTeX that OPF cannot draw.
+
+**Why.** `math` reads the part of LaTeX that slides need: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. The finding names the first character OPF cannot read. Until it is fixed the slide shows the LaTeX as it is written, so nothing goes missing silently.
+
+**Basis.** opf#509: the reader every engine draws and exports equations from (docs/math.md lists what it knows).
+
+**Approximations.** Only the first mistake of an equation is named.
 
 ### `opf/many-words`
 
