@@ -88,7 +88,7 @@ function placeSites(sites: readonly ConnectionSite[], box: LayoutBox, rotate = 0
 
 /**
  * The connection sites of a composed shape (a shape block's `ComposedItem.shape` or an overlay shape's) in slide coordinates: the preset's
- * own (SH-01 `presetGeometry(...).connectionSites` at the frame's size with its adjust values) or a custom path's four edge midpoints, turned
+ * own (SH-01 `presetGeometry(...).connectionSites` at the frame's size with its adjust values) or a custom path's four, turned
  * and flipped with the shape. Undefined while the preset geometry is loading (a browser before `ensureShapes`).
  */
 export function shapeSites(shape: ComposedShape): ConnectionSite[] | undefined {

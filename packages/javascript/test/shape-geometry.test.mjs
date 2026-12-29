@@ -354,11 +354,19 @@ describe("custom outlines", () => {
     assert.deepEqual(geometry.textRect, { x: 0, y: 0, width: 200, height: 100 });
     assert.deepEqual(geometry.connectionSites, [
       { x: 100, y: 0, angle: 270 },
-      { x: 0, y: 50, angle: 180 },
+      { x: 50, y: 50, angle: 180 },
       { x: 100, y: 100, angle: 90 },
-      { x: 200, y: 50, angle: 0 },
+      { x: 150, y: 50, angle: 0 },
     ]);
     assert.deepEqual(geometry.handles, []);
+  });
+
+  test("a connection site lies on the outline, or on the box's edge where the outline leaves the middle free", () => {
+    const at = (path) => customGeometry(path, 100, 100).connectionSites.map(({ x, y }) => [Math.round(x), Math.round(y)]);
+    assert.deepEqual(at("M0 0H1V1H0Z"), [[50, 0], [0, 50], [50, 100], [100, 50]]);
+    assert.deepEqual(at("M0.2 0.1H0.6V0.9H0.2Z"), [[50, 10], [20, 50], [50, 90], [60, 50]]);
+    assert.deepEqual(at("M0 0.5C0 0.2 0.2 0 0.5 0S1 0.2 1 0.5"), [[50, 0], [0, 50], [50, 50], [100, 50]]);
+    assert.deepEqual(at("M0 0H0.3V0.3H0Z"), [[50, 0], [0, 50], [50, 100], [100, 50]]);
   });
 
   test("a viewBox, relative commands, shorthand curves and arcs", () => {

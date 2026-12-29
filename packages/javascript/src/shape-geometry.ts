@@ -777,8 +777,8 @@ function commandData(commands: readonly ShapePathCommand[]): string {
 /**
  * Evaluates an OPF custom outline (`path`): SVG path data in a 0 to 1 box (or in its viewBox), scaled to width by height.
  * The result has the shape of `presetGeometry`'s: one filled and stroked path (arcs as cubic Béziers, so a non-uniform
- * scale stays exact), the whole box as the text rectangle, and the four edge midpoints as connection sites (top, left,
- * bottom, right, as DrawingML's rect).
+ * scale stays exact), the whole box as the text rectangle, and four connection sites (top, left, bottom, right, as
+ * DrawingML's rect), each where the line from that edge's midpoint across the box first meets the outline.
  */
 export function customGeometry(pathData: CustomPathInput, width: number, height: number): ShapeGeometry {
   checkSize(width, height);
@@ -804,14 +804,31 @@ export function customGeometry(pathData: CustomPathInput, width: number, height:
   return {
     paths: [{ d: commandData(commands), fill: "norm", stroke: true, commands }],
     textRect: { x: 0, y: 0, width, height },
-    connectionSites: [
-      { x: width / 2, y: 0, angle: 270 },
-      { x: 0, y: height / 2, angle: 180 },
-      { x: width / 2, y: height, angle: 90 },
-      { x: width, y: height / 2, angle: 0 },
-    ],
+    connectionSites: outlineSites(commands, width, height),
     handles: [],
   };
+}
+
+/** The four sites of a custom outline: a connector to an edge the outline does not reach ends on the outline, not beside it. An outline the line across misses (a hole through the middle) keeps the edge's midpoint. */
+function outlineSites(commands: readonly ShapePathCommand[], width: number, height: number): ShapeGeometry["connectionSites"] {
+  const cx = width / 2;
+  const cy = height / 2;
+  const ys: number[] = [];
+  const xs: number[] = [];
+  for (const line of flattenShapePath(commands, 64)) {
+    line.forEach((a, index) => {
+      // A fill closes an open subpath.
+      const b = line[(index + 1) % line.length]!;
+      if ((a.x - cx) * (b.x - cx) <= 0) ys.push(...(a.x === b.x ? [a.y, b.y] : [a.y + ((cx - a.x) / (b.x - a.x)) * (b.y - a.y)]));
+      if ((a.y - cy) * (b.y - cy) <= 0) xs.push(...(a.y === b.y ? [a.x, b.x] : [a.x + ((cy - a.y) / (b.y - a.y)) * (b.x - a.x)]));
+    });
+  }
+  return [
+    { x: cx, y: ys.length ? Math.min(...ys) : 0, angle: 270 },
+    { x: xs.length ? Math.min(...xs) : 0, y: cy, angle: 180 },
+    { x: cx, y: ys.length ? Math.max(...ys) : height, angle: 90 },
+    { x: xs.length ? Math.max(...xs) : width, y: cy, angle: 0 },
+  ];
 }
 
 // --- helpers for engines and tests ------------------------------------------------------------------------------------
