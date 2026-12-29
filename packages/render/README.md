@@ -146,6 +146,7 @@ A call without `fonts` is not an error. It uses core's deterministic estimate in
 | PNG in Node | `/png` (or the root) | `npm install resvg-napi@0.15.2` (`sharp` too for WebP and rotated JPEG pictures) and the fonts of the pack |
 | PDF in Node (vector, the default) | `/pdf` (or the root) | the fonts of the pack; `sharp` for pictures; `resvg-napi` for the rare element drawn as an image (a filter, a mask) |
 | PDF in Node, `raster: true` | `/pdf` (or the root) | `pdf-lib`, `resvg-napi`, `sharp` and the fonts of the pack |
+| PNG and PDF on an edge server | `/export-edge` with `/raster.wasm` | nothing (`raster: true` needs `pdf-lib`) |
 | PNG and PDF in a browser | `/export-browser` | nothing (`raster: true` needs `pdf-lib`, see below) |
 | Slideshow, `<opf-deck>`, server markup | `/player`, `/element`, `/element/define` | nothing |
 | One HTML page that presents itself | `/web-page` | nothing (the fonts of the pack in Node) |
@@ -164,6 +165,8 @@ Converter ranges: `resvg-napi@0.15.2`, `sharp@^0.35.5`, `pdf-lib@^1.17.1`.
 | `@openpresentation/opf-render/png` | `toPng` | Node |
 | `@openpresentation/opf-render/pdf` | `toPdf` | Node |
 | `@openpresentation/opf-render/export-browser` | `toPng` and `toPdf` for a page (canvas) | browser |
+| `@openpresentation/opf-render/export-edge`, `/raster.wasm` | `toPng`, `toPdf`, `loadRasterizer` and `loadPreviewFonts` for a server with no Node ([guide](../../docs/node.md#exports-without-a-file-system)) | edge servers (Cloudflare Workers) and any JavaScript runtime with WebAssembly |
+| `@openpresentation/opf-render/font-profile` | `readFontProfile`, `fontProfileOptions`, `fontReport`: the fonts an app may load, and what a deck asked for and drew ([guide](../../docs/custom-fonts.md)) | browser and Node |
 | `@openpresentation/opf-render/element`, `/element/define`, `/player` | `toHtml`, `<opf-deck>`, `present` (the HTML output) | browser (`toHtml` also on a server) |
 | `@openpresentation/opf-render/web-page` | `toWebPage` | browser and Node |
 | `@openpresentation/opf-render/video` | `planVideo`, `recordVideo` | `planVideo` in both, `recordVideo` in a browser |
@@ -204,7 +207,7 @@ Installed size, measured on Windows with `npm install --ignore-scripts`, unpacke
 - Repository: `OpenPresentation/opf` (`packages/render`)
 - License: MIT
 - Compatibility target: `@openpresentation/opf`
-- Entry points: root, `/svg`, `/png`, `/pdf`, `/export-browser`, `/fonts-node`, `/fonts-browser`, `/fonts`, `/player`, `/element`, `/element/define`, `/preview-fonts`, `/preview-fonts-node` (see [Install](#install-what-to-add-for-what-rr-63))
+- Entry points: root, `/svg`, `/png`, `/pdf`, `/export-browser`, `/export-edge`, `/raster.wasm`, `/font-profile`, `/fonts-node`, `/fonts-browser`, `/fonts`, `/player`, `/element`, `/element/define`, `/preview-fonts`, `/preview-fonts-node` (see [Install](#install-what-to-add-for-what-rr-63))
 - Public API: `toSvg(opf, slides?, opts)` (every slide, one slide or a selection), `drawSlide(opf, slide, opts)` (`{ svg, geometry }` of one slide, composed once, for an editor), `resolvePresentation(opf, opts)`, `toPng(opf or svg, slides?, opts)`, `toPdf(opf or svgs, slides?, opts)` and `loadFonts(opts)` (`/fonts-node`, `/fonts-browser`)
 - Player and embedding (RR-28): `<opf-deck>` and a slideshow with a speaker view, see [Player and `<opf-deck>`](#player-and-opf-deck-rr-28)
 

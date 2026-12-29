@@ -1,18 +1,17 @@
-// The checked export and import of the Node engine: `convert` and `open` (conversion.ts) chain them with reading and writing
+// The checked export and import of the engine: `convert` and `open` (conversion.ts) chain them with reading and writing
 // files. They throw `OPFApiError`; the public functions turn it into `OPFExportError` or `OPFImportError`.
 import { type Catalog, type Finding, type Presentation, type ValidateOptions, type ValidationReport, validate } from "../core.js";
-import { defaultCatalogs } from "./catalogs.js";
 import { ensureIcons } from "../icons.js";
 import { expandPictures } from "../pictures.js";
 import { isOdp, runImport, runOdpImport } from "./pptx-import.js";
 import { OPFApiError } from "../api-errors.js";
 import { type ExportContinuedSlide, type ExportFile, type ExportFontSummary, type ExportOptions, type ResolvedExportOptions, VERSIONS, resolveExportOptions, runExport } from "./export.js";
-import { listFontDirectories } from "./fonts.js";
-import { ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule, type Renderer, loadOdp, loadPptx, loadRenderer } from "./peers.js";
+import type { EngineHost } from "./host.js";
+import { type Drawing, ODP_PACKAGE, type OdpModule, PPTX_PACKAGE, type Peer, type PptxModule } from "./peers.js";
 import { Reporter } from "./reporter.js";
 
 /** The check a presentation passes before it is exported or after it is imported: format and references, so a contrast warning never blocks a write. */
-export const checkOptions = (catalogs: readonly Catalog[] | undefined): ValidateOptions => ({ only: ["format", "references"], catalogs: catalogs ?? defaultCatalogs() });
+export const checkOptions = (catalogs: readonly Catalog[]): ValidateOptions => ({ only: ["format", "references"], catalogs });
 
 export const firstError = (findings: readonly Finding[]) => {
 	const first = findings.find((found) => found.severity === "error");
@@ -62,22 +61,23 @@ export interface ImportResult {
 /** An export whose options are checked and whose engines and font files are loaded, before any document is read. */
 export interface PreparedExport {
 	options: ResolvedExportOptions;
-	renderer: Renderer;
+	renderer: Drawing;
 	pptx?: Peer<PptxModule>;
 	odp?: Peer<OdpModule>;
 	userFonts: string[];
 	/** Name options as the command's flags (`--slides`, `--fonts`, `--asset-dir`) in messages. */
 	flags: boolean;
+	host: EngineHost;
 }
 
 /** Check the options, then load the engines and list the font directories, so a missing install is reported before the document is looked at. */
-export async function prepareExport(options: ExportOptions, flags = false): Promise<PreparedExport> {
+export async function prepareExport(host: EngineHost, options: ExportOptions, flags = false): Promise<PreparedExport> {
 	const resolved = resolveExportOptions(options);
-	const renderer = await loadRenderer();
-	const pptx = resolved.format === "pptx" ? await loadPptx() : undefined;
-	const odp = resolved.format === "odp" ? await loadOdp() : undefined;
-	const userFonts = resolved.fonts ? [] : await listFontDirectories(resolved.fontFolders, flags ? "--fonts" : "fonts");
-	return { options: resolved, renderer, ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}), userFonts, flags };
+	const renderer = await host.loadRenderer();
+	const pptx = resolved.format === "pptx" ? await host.loadPptx() : undefined;
+	const odp = resolved.format === "odp" ? await host.loadOdp() : undefined;
+	const userFonts = resolved.fonts ? [] : await host.listFonts(resolved.fontFolders, flags ? "--fonts" : "fonts");
+	return { options: resolved, renderer, ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}), userFonts, flags, host };
 }
 
 /**
@@ -86,13 +86,14 @@ export async function prepareExport(options: ExportOptions, flags = false): Prom
  */
 export async function runPreparedExport(prepared: PreparedExport, presentation: Presentation, checked?: readonly Finding[]): Promise<ExportResult> {
 	let initial = checked;
+	const catalogs = prepared.options.catalogs ?? prepared.host.catalogs();
 	// The pictures of libraries the deck names become its assets, so the check and the engines read them as they read any asset.
-	const pictures = await expandPictures(presentation, { catalogs: prepared.options.catalogs ?? defaultCatalogs() });
+	const pictures = await expandPictures(presentation, { catalogs });
 	presentation = pictures.document;
 	// LH-14: the icon sets the deck names load before its check, so validate reports an unknown icon name.
-	await ensureIcons(presentation, { catalogs: prepared.options.catalogs ?? defaultCatalogs() });
+	await ensureIcons(presentation, { catalogs });
 	if (!initial) {
-		const check = validate(presentation, checkOptions(prepared.options.catalogs));
+		const check = validate(presentation, checkOptions(catalogs));
 		if (!check.valid) throw new OPFApiError(`The presentation is not valid OPF: ${firstError(check.findings)}`, "invalid-presentation", { findings: check.findings });
 		initial = check.findings;
 	}
@@ -100,7 +101,7 @@ export async function runPreparedExport(prepared: PreparedExport, presentation: 
 	// opf-pptx reports its own.
 	if (prepared.options.format !== "pptx") reporter.missingPictures(pictures.missing);
 	const { renderer, pptx, odp, userFonts } = prepared;
-	const run = await runExport(presentation, prepared.options, { reporter, renderer, ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}), userFonts, flags: prepared.flags });
+	const run = await runExport(presentation, prepared.options, { reporter, renderer, ...(pptx ? { pptx } : {}), ...(odp ? { odp } : {}), userFonts, flags: prepared.flags, host: prepared.host });
 	if (run.failure) throw new OPFApiError(run.failure.message, "export-failed", { details: { reason: run.failure.code }, findings: reporter.findings });
 	return {
 		files: run.files,
@@ -116,16 +117,17 @@ export async function runPreparedExport(prepared: PreparedExport, presentation: 
 
 /** The peer that reads a file: opf-pptx for a PowerPoint file, opf-odp for an OpenDocument presentation. */
 export type Importer = { format: "pptx"; peer: Peer<PptxModule> } | { format: "odp"; peer: Peer<OdpModule> };
-export const loadImporter = async (format: Importer["format"]): Promise<Importer> => (format === "odp" ? { format, peer: await loadOdp() } : { format, peer: await loadPptx() });
+export const loadImporter = async (host: EngineHost, format: Importer["format"]): Promise<Importer> => (format === "odp" ? { format, peer: await host.loadOdp() } : { format, peer: await host.loadPptx() });
 
 /** Read a PowerPoint file or an OpenDocument presentation and check the presentation (`import-failed`, `invalid-presentation`). `check` is the report of that check. */
-export async function importPresentation(bytes: Uint8Array, options: ImportOptions, loaded?: Importer): Promise<{ result: ImportResult; check: ValidationReport }> {
-	const importer = loaded ?? (await loadImporter(isOdp(bytes) ? "odp" : "pptx"));
+export async function importPresentation(host: EngineHost, bytes: Uint8Array, options: ImportOptions, loaded?: Importer): Promise<{ result: ImportResult; check: ValidationReport }> {
+	const importer = loaded ?? (await loadImporter(host, isOdp(bytes) ? "odp" : "pptx"));
+	const catalogs = options.catalogs ?? host.catalogs();
 	const reporter = new Reporter();
-	const run = importer.format === "odp" ? await runOdpImport(bytes, reporter, importer.peer) : await runImport(bytes, { catalogs: options.catalogs ?? defaultCatalogs(), signals: options.signals === true }, reporter, importer.peer);
+	const run = importer.format === "odp" ? await runOdpImport(bytes, reporter, importer.peer) : await runImport(bytes, { catalogs, signals: options.signals === true }, reporter, importer.peer);
 	if (run.failure || !run.presentation) throw new OPFApiError(run.failure?.message ?? "The file could not be read.", "import-failed", { details: { reason: run.failure?.code }, findings: reporter.findings });
 	// The deck is checked in its JSON form, so a located finding points into the document that would be written.
-	const check = validate(run.presentation, checkOptions(options.catalogs));
+	const check = validate(run.presentation, checkOptions(catalogs));
 	for (const found of check.findings) reporter.addFinding(found);
 	if (!check.valid) throw new OPFApiError(`The imported presentation is not valid OPF: ${firstError(check.findings)}`, "invalid-presentation", { findings: reporter.findings });
 	const read = importer.format === "odp" ? { odp: { package: ODP_PACKAGE, version: importer.peer.version } } : { pptx: { package: PPTX_PACKAGE, version: importer.peer.version } };

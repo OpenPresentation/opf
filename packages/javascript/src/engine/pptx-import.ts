@@ -5,7 +5,6 @@
 // The same file gives the same presentation: nothing is fetched and no clock is read.
 import type { Catalog } from "../core.js";
 import type { Diagnostic, OdpModule, Peer, PptxModule } from "./peers.js";
-import { loadPptx } from "./peers.js";
 import { type Reporter, reportThrown } from "./reporter.js";
 
 export interface ImportRun {
@@ -38,9 +37,8 @@ export async function runOdpImport(bytes: Uint8Array, reporter: Reporter, odp: P
 	}
 }
 
-/** Read a PowerPoint file. Diagnostics (and the error finding of a failure) are added to `reporter`. Throws an `OPFApiError` when opf-pptx is missing or too old. */
-export async function runImport(bytes: Uint8Array, options: { catalogs?: readonly Catalog[]; signals?: boolean }, reporter: Reporter, loaded?: Peer<PptxModule>): Promise<ImportRun> {
-	const pptx = loaded ?? (await loadPptx());
+/** Read a PowerPoint file. Diagnostics (and the error finding of a failure) are added to `reporter`. */
+export async function runImport(bytes: Uint8Array, options: { catalogs?: readonly Catalog[]; signals?: boolean }, reporter: Reporter, pptx: Peer<PptxModule>): Promise<ImportRun> {
 	try {
 		const onDiagnostic = (diagnostic: Diagnostic) => reporter.add("import", diagnostic);
 		const catalogOptions = options.catalogs === undefined ? {} : { catalogs: options.catalogs };

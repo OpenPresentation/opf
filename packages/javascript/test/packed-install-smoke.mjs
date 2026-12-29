@@ -409,7 +409,7 @@ export const report = opf.validate({ name: 'Packed', language: 'en-US', slides: 
         await writeFile(path.join(projectDir, `browser-probe.${label}.mjs`), bundled.outputFiles[0].contents);
         const probe = await import(pathToFileURL(path.join(projectDir, `browser-probe.${label}.mjs`)).href);
         assert.equal(probe.report.valid, false, `${label}: validate rejects a slide whose title is a number`);
-        assert.equal(probe.code, 'node-only', `${label}: convert rejects with node-only`);
+        assert.equal(probe.code, 'node-only', `${label}: convert of a file name rejects with node-only`);
         assert.ok(probe.names.includes('open') && probe.names.includes('parseSlideSelection'), `${label}: the browser build has the same names`);
       }
       // The installed package, run the way Node resolves it under the worker conditions with code generation from strings disallowed
@@ -426,7 +426,7 @@ console.log('validate ran with no code generation');
       }
       const precompiledImport = await writeFile(path.join(projectDir,'precompiled-import.mjs'),`import '@openpresentation/opf/precompiled';\nawait import('./no-codegen.mjs');\n`).then(() => run(process.execPath, ['--disallow-code-generation-from-strings', 'precompiled-import.mjs'], {cwd: projectDir}));
       assert.match(precompiledImport.stdout, /validate ran with no code generation/, '@openpresentation/opf/precompiled: the installed package validates without code generation');
-      console.log('Installed root in a browser and a worker bundle: the browser build (Ajv in the browser, precompiled validators in the worker), whose convert rejects with node-only; validate runs with no code generation under workerd, edge-light and the precompiled import.');
+      console.log('Installed root in a browser and a worker bundle: the browser build (Ajv in the browser, precompiled validators in the worker), whose convert of a file name rejects with node-only; validate runs with no code generation under workerd, edge-light and the precompiled import.');
     }
   }
   for (const file of ['quote-layout.test.mjs','quote-composition.test.mjs','code-layout.test.mjs','code-composition.test.mjs']) {

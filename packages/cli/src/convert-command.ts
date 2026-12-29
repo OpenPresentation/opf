@@ -57,7 +57,7 @@ Flags, each only where its format is involved (otherwise exit 2):
   Markdown output  --drop-unsupported             leave out what the dialect has no syntax for (listed as loss) instead of
                                                   embedding it as YAML in a fence
   pdf, png, svg    --slides <1,3-5>  --include-hidden
-  every export     --date <YYYY-MM-DD>  --fonts <dir>... (.ttf and .otf files)  --asset-dir <dir>  --offline
+  every export     --date <YYYY-MM-DD>  --fonts <dir|profile.json>... (.ttf and .otf files, or a font profile)  --asset-dir <dir>  --offline
                    --paginate                     split every slide that overflows, as opf paginate does. Without it a slide
                                                   of sibling blocks of one kind (eight timelines) that overflows continues on
                                                   further slides between whole blocks (slide-continued, report continued)

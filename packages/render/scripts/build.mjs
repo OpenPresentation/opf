@@ -23,6 +23,14 @@ await (await import("./build-web-page.mjs")).buildVideoPage();
 // RR-63: the lazy converter loader and the PNG and PDF format entries (`/png`, `/pdf`).
 for (const name of ["converters.js","png.js","png.d.ts","pdf.js","pdf.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 
+// CE-02: PNG and PDF on edge servers (`/export-edge`), and the PNG engine as WebAssembly (`/raster.wasm`, committed in wasm/ with its notices).
+for (const name of ["raster-output.js","picture-format.js","raster-wasm.js","raster.wasm.d.ts","export-edge.js","export-edge.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
+await copyFile(new URL("wasm/raster.wasm",root),new URL("raster.wasm",dist));
+await copyFile(new URL("wasm/THIRD_PARTY_NOTICES.txt",root),new URL("raster.wasm.notices.txt",dist));
+
+// opf#1971: font profiles and the font report (`/font-profile`).
+for (const name of ["font-profile.js","font-profile.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
+
 // LH-145: measurePictures, the picture sampler of the automatic scrim (edge-safe core, and the Node decoder).
 for (const name of ["measure-pictures.js","measure-pictures-node.js"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 

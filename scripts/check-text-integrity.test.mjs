@@ -37,6 +37,7 @@ test("existing recognized binary evidence remains distinct from text", () => {
   assert.equal(inspectTextBytes("clip.mp4", Buffer.from("\0\0\0\x20ftypisom", "latin1")).kind, "binaryVideos");
   assert.equal(inspectTextBytes("clip.mp4", Buffer.from("Only a name.")).kind, "text");
   assert.equal(inspectTextBytes("font.ttf", Buffer.from([0, 1, 0, 0])).kind, "binaryFonts");
+  assert.equal(inspectTextBytes("engine.wasm", Buffer.from([0, 97, 115, 109, 1, 0, 0, 0])).kind, "binaryModules");
 });
 
 // MR-11: the imported packages carry JPEG, GIF and WebP fixtures and gzip evidence archives. A .tgz read as text produced

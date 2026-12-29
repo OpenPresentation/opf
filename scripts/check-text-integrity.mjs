@@ -96,6 +96,7 @@ export function inspectTextBytes(file, bytes, { maxOutputLength = 64 * 1024 * 10
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (bytes.subarray(0, 8).equals(pngSignature)) return { kind: "binaryImages" };
   if (path.extname(file).toLowerCase() === ".pptx" && bytes.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4]))) return { kind: "binaryDocuments" };
+  if (path.extname(file).toLowerCase() === ".wasm" && bytes.subarray(0, 8).equals(Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]))) return { kind: "binaryModules" };
   if (path.extname(file).toLowerCase() === ".ttf" && bytes.subarray(0, 4).equals(Buffer.from([0, 1, 0, 0]))) return { kind: "binaryFonts" };
   // MR-11: the imported packages carry other raster images and archives (fixtures, evidence snapshots). They are
   // recognized by their signature, never by their name, so a text file cannot hide behind an extension: a JPEG, GIF
@@ -127,7 +128,7 @@ async function main() {
   const files = (await Promise.all(activeScanTargets().map(collectFiles))).flat().sort();
   const failures = [];
 
-  const counts = { binaryImages: 0, binaryDocuments: 0, binaryFonts: 0, binaryArchives: 0, binaryVideos: 0, compressedText: 0 };
+  const counts = { binaryImages: 0, binaryDocuments: 0, binaryFonts: 0, binaryArchives: 0, binaryVideos: 0, binaryModules: 0, compressedText: 0 };
 
   for (const file of files) {
     const bytes = await readFile(file);
@@ -145,7 +146,7 @@ async function main() {
     process.exit(1);
   }
 
-  process.stdout.write(`${JSON.stringify({ valid: true, files: files.length - counts.binaryImages - counts.binaryDocuments - counts.binaryFonts - counts.binaryArchives - counts.binaryVideos, ...counts }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ valid: true, files: files.length - counts.binaryImages - counts.binaryDocuments - counts.binaryFonts - counts.binaryArchives - counts.binaryVideos - counts.binaryModules, ...counts }, null, 2)}\n`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
