@@ -206,7 +206,7 @@ async function readReport(raw: string, format: DeckFormat, options: ValidateOpti
 		}
 		if (deck !== undefined) {
 			await ensureDiagrams(deck);
-			await ensureShapes(deck);
+			await ensureShapes(deck, { catalogs: options.catalogs ?? CATALOGS });
 			// LH-14: the gallery icon sets load on first use; the ones the deck names load before the check, so unknown names are reported.
 			await ensureIcons(deck, { catalogs: options.catalogs ?? CATALOGS });
 		}
@@ -214,7 +214,7 @@ async function readReport(raw: string, format: DeckFormat, options: ValidateOpti
 	}
 	// A YAML or Markdown deck's diagrams are known once it is read, so it is read again only when that loaded a diagram type.
 	const first = readText(raw, format, options);
-	const loaded = (await ensureDiagrams(first.presentation)).length + (await ensureShapes(first.presentation)).length + (await ensureIcons(first.presentation, { catalogs: options.catalogs ?? CATALOGS })).sets.length;
+	const loaded = (await ensureDiagrams(first.presentation)).length + (await ensureShapes(first.presentation, { catalogs: options.catalogs ?? CATALOGS })).length + (await ensureIcons(first.presentation, { catalogs: options.catalogs ?? CATALOGS })).sets.length;
 	return loaded > 0 ? readText(raw, format, options).report : first.report;
 }
 

@@ -349,7 +349,7 @@ async function writeDeck(input, options) {
   // In a browser core loads each diagram type on demand: load the deck's before anything composes it (a no-op in Node).
   await ensureDiagrams(presentation);
   // SH-02: and the preset geometry when the deck has shapes (a no-op in Node); SH-07: and when it writes its diagrams as shapes.
-  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes'});
+  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes', catalogs: options.catalogs});
   // LH-14: and the icon sets it names (the gallery loads each set on first use) and the SVG files of its icons, when the host reads files.
   await ensureIcons(presentation, {catalogs: options.catalogs, ...(options.readIconSource ? {readSource: options.readIconSource} : {})});
   // LH-20: a pictures-only PPTX is the picture deck of the drawn slides, exported like any deck (src/picture-slides.js).
@@ -7623,10 +7623,10 @@ function nativeFontOptions(style) {
     if(!face || typeof face.family!=='string' || !face.family.trim() || typeof face.bold!=='boolean' || typeof face.italic!=='boolean')
       throw new OPFPptxError('invalid-font-selection','The font provider must supply a family and explicit bold/italic style-link flags.',{path:style.path});
     // FR-13: an asked weight decides the face's bold flag too (the provider picks the nearest face it holds); a named weight face the
-    // provider chose ("Segoe UI Light") already carries its weight.
+    // provider chose ("Segoe UI Light", "Roboto SemiBold") already carries its weight, so the bold flag stays the face's own.
     if(style.requestedWeight!==undefined){
       const named=weightFace(face.family,style.requestedWeight);
-      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:style.requestedWeight>=600,italic:face.italic};
+      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:splitWeightFace(face.family)?face.bold:style.requestedWeight>=600,italic:face.italic};
     }
     return {fontFace:face.family,bold:face.bold,italic:face.italic};
   }

@@ -332,10 +332,10 @@ Three parts of a deck draw from code or data that a browser bundle or an edge Wo
 
 ```js
 import { ensureDiagrams, ensureIcons, ensureShapes } from "@openpresentation/opf/composition";
-await Promise.all([ensureDiagrams(deck), ensureShapes(deck), ensureIcons(deck, { catalogs })]);
+await Promise.all([ensureDiagrams(deck), ensureShapes(deck, { catalogs }), ensureIcons(deck, { catalogs })]);
 ```
 
-`diagramsPending(deck)`, `shapesPending(deck)` and `iconsPending(deck, { catalogs }).sets` list what each would load. The renderer's browser fonts handle loads all three in `ensure` (its `pending` lists `diagram:<type>`, `shapes` and `icons:<set>`), so `<opf-deck>`, the player, browser export and the editor wait for them as they wait for fonts; `toPptx` loads them itself, and the CLI, the MCP and core's Node file API load them before they check or draw a deck. Until a part is loaded it draws a placeholder that is not a finding: a "Loading diagram" box, a shape's frame and text with no outline (a picture mask beyond the four built-in ones as a rectangle), and no icon chip.
+`diagramsPending(deck)`, `shapesPending(deck, { catalogs })` and `iconsPending(deck, { catalogs }).sets` list what each would load. The renderer's browser fonts handle loads all three in `ensure` (its `pending` lists `diagram:<type>`, `shapes` and `icons:<set>`), so `<opf-deck>`, the player, browser export and the editor wait for them as they wait for fonts; `toPptx` loads them itself, and the CLI, the MCP and core's Node file API load them before they check or draw a deck. Until a part is loaded it draws a placeholder that is not a finding: a "Loading diagram" box, a shape's frame and text with no outline (a picture mask beyond the four built-in ones as a rectangle), and no icon chip.
 
 ## A complete small deck
 

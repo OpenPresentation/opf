@@ -377,7 +377,7 @@ export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options 
   };
   const pendingIn = (presentation, renderOptions, faces) => [
     ...diagramsPending(presentation).map((type) => `diagram:${type}`),
-    ...shapesPending(presentation),
+    ...shapesPending(presentation, { catalogs: renderOptions?.catalogs ?? options.renderOptions?.catalogs }),
     // LH-14: an icon set the presentation names that is not loaded yet (a registered loader, such as the gallery's) is pending as `icons:<set>`.
     ...iconsPending(presentation, { catalogs: renderOptions?.catalogs ?? options.renderOptions?.catalogs }).sets.map((set) => `icons:${set}`),
     ...faces().map((face) => face.file),
@@ -404,7 +404,7 @@ export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options 
       const measurements=fontMeasurementRequests(callOptions.measurementRequests);
       const diagrams = await ensureDiagrams(presentation);
       // SH-02: the preset geometry, the first time the deck has a shape (core loads it on demand in a browser).
-      await ensureShapes(presentation);
+      await ensureShapes(presentation, { catalogs: callOptions.catalogs ?? options.renderOptions?.catalogs });
       await ensureIcons(presentation, { catalogs: callOptions.catalogs ?? options.renderOptions?.catalogs });
       const lazy = [], scripts = [];
       let uncovered = [];
