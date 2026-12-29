@@ -1,0 +1,68 @@
+// opf#1541, opf#1494: `mixedCharts: "picture"` (part of `reader: "keynote"`). Keynote draws charts with bands, a target, reference lines or
+// highlighted columns wrong, so such a chart also carries a picture of OPF's preview, as the mc:Fallback of its live form.
+//
+// 1. Only those charts get a picture; a plain chart and a plain combination chart are written as before, and "live" is the default.
+// 2. The live chart and its overlay shapes are the mc:Choice, byte for byte; the picture has the frame's name, alt text and place.
+// 3. The import takes the wrapping off: deck and notes equal those of the export without pictures.
+// 4. Without a rasterizer the live chart stands alone, with chart-picture-unavailable.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {strFromU8, unzipSync} from 'fflate';
+import {loadFonts} from '@openpresentation/opf-render/fonts-node';
+import {toPptx} from './helpers/default-catalog.mjs';
+import {OPFPptxError, fromPptx} from '../dist/index.js';
+import {packageIntegrity} from './helpers/package-integrity.mjs';
+
+const fonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual'});
+const example = JSON.parse(await readFile(new URL('../../../examples/technical/bands-and-bullet.opf.json', import.meta.url), 'utf8'));
+const data = {columns: ['Terminal', 'Wait'], rows: [['North', 42], ['South', 28], ['East', 35], ['West', 31]]};
+const own = {name: 'Terminals', slides: [
+  {title: 'Wait by terminal', chart: {type: 'column', data}},
+  {title: 'North waits longest', chart: {type: 'column', data, highlight: {categories: ['North']}, legend: 'bottom', alt: 'North waits 42 minutes'}},
+  {title: 'Above the goal', chart: {type: 'column', data, referenceLines: [{value: 30, label: 'Goal'}]}},
+  {title: 'Above the goal, as bars', chart: {type: 'bar', data, referenceLines: [{value: 30, label: 'Goal'}]}},
+  {title: 'Visits and wait', chart: {type: 'combo', data: {columns: ['Terminal', 'Visits', 'Wait'], rows: [['North', 90, 42], ['South', 70, 28]]}}},
+]};
+const BLOCK = /<mc:AlternateContent\b[^>]*><mc:Choice xmlns:cx1="[^"]*" Requires="cx1">([\s\S]*?)<\/mc:Choice>(?:<mc:Fallback>([\s\S]*?)<\/mc:Fallback>)?<\/mc:AlternateContent>/g;
+const slideOf = (parts, number) => strFromU8(parts[`ppt/slides/slide${number}.xml`]);
+const nameOf = xml => /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1];
+const read = async bytes => { const notes = []; return {deck: await fromPptx(bytes, {onDiagnostic: note => notes.push(note)}), notes}; };
+const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+
+for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['bands-and-bullet', example, undefined]]) {
+  const live = await toPptx(structuredClone(deck), {fonts, mixedCharts: 'live'}), pictured = await toPptx(structuredClone(deck), {fonts, mixedCharts: 'picture'});
+  assert.ok(Buffer.from(live).equals(Buffer.from(await toPptx(structuredClone(deck), {fonts}))), `${label}: live is the default`);
+  const before = unzipSync(live), after = unzipSync(pictured);
+  assert.deepEqual(packageIntegrity(after), packageIntegrity(before), `${label}: the package is whole`);
+  const withPicture = [];
+  for (let number = 1; number <= deck.slides.length; number++) {
+    const xml = slideOf(after, number), relationships = strFromU8(after[`ppt/slides/_rels/slide${number}.xml.rels`]);
+    let pictures = 0;
+    for (const [, choice, fallback] of xml.matchAll(BLOCK)) {
+      if (fallback === undefined) { assert.match(nameOf(choice), /^OPF chart \d+(?::\d+ | mark )/, 'only an overlay shape has no fallback'); continue; }
+      if (!/drawingml\/2006\/chart"/.test(choice)) continue;
+      pictures++;
+      assert.equal(nameOf(fallback), nameOf(choice));
+      assert.equal(/\sdescr="[^"]*"/.exec(fallback)?.[0], /\sdescr="[^"]*"/.exec(choice)?.[0], 'the same alt text');
+      assert.equal(/<a:xfrm>([\s\S]*?)<\/a:xfrm>/.exec(fallback)[1], /<p:xfrm>([\s\S]*?)<\/p:xfrm>/.exec(choice)[1], 'the same place');
+      const target = new RegExp(`Id="${/r:embed="([^"]+)"/.exec(fallback)[1]}"[^>]*Target="\\.\\./([^"]+)"`).exec(relationships)[1];
+      assert.deepEqual([...after[`ppt/${target}`].subarray(1, 4)], [80, 78, 71], 'a PNG');
+    }
+    if (pictures) withPicture.push(number);
+    assert.equal(xml.replace(BLOCK, (all, choice, fallback) => fallback && !/drawingml\/2006\/chart"/.test(choice) ? all : choice), slideOf(before, number), `${label} ${number}: the live form is unchanged`);
+    const ids = [...xml.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, `${label} ${number}: every object has an id of its own`);
+  }
+  if (expected) assert.deepEqual(withPicture, expected, 'the charts Keynote draws wrong');
+  else assert.ok(withPicture.length > 3, `${label}: bands and bullets get pictures`);
+  assert.deepEqual(await read(pictured), await read(live), `${label}: the import does not see the pictures`);
+}
+
+const notes = [];
+const alone = await toPptx(structuredClone(own), {fonts, mixedCharts: 'picture', svgRasterizer: () => { throw new Error('no canvas'); }, onDiagnostic: note => notes.push(note)});
+assert.equal(notes.filter(note => note.code === 'chart-picture-unavailable').length, 3);
+assert.ok(Buffer.from(alone).equals(Buffer.from(await toPptx(structuredClone(own), {fonts}))), 'the live charts alone');
+const drawn = unzipSync(await toPptx(structuredClone(own), {fonts, reader: 'keynote', svgRasterizer: () => png}));
+assert.equal(Object.keys(drawn).filter(path => path.includes('opf-chart-picture')).length, 3, 'reader "keynote" asks for the pictures');
+await assert.rejects(toPptx(own, {fonts, mixedCharts: 'yes'}), error => error instanceof OPFPptxError && error.code === 'invalid-mixed-charts');
+console.log('mixed charts pictures: ok');

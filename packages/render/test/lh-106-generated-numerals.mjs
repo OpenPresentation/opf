@@ -9,7 +9,7 @@ import {gallery} from '@openpresentation/gallery';
 
 const catalogs = [gallery];
 const deck = (language, value = 1000) => ({language, slides: [{title: 'T', metric: {value, label: 'L'}}, {title: 'T', metric: {value: 999, label: 'L'}}]});
-const drawn = svg => [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(match => match[1].replace(/<[^>]+>/g, '').replace(/[⁦-⁩]/g, ''));
+const drawn = svg => [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map(match => match[1].replace(/<[^>]+>/g, '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ''));
 
 test('LH-106: the digits a slide generates choose its script faces, not only its authored text', () => {
   for (const [language, scripts] of [['ar-SA', ['Arab']], ['fa-IR', ['Arab']], ['bn-BD', ['Beng']], ['ar-AE', []], ['ar-SA-u-nu-latn', []], ['ar-AE-u-nu-arab', ['Arab']], ['hi-IN', []], ['en-US', []]]) {
@@ -47,8 +47,8 @@ test('LH-106: fonts.ensure loads the digits a slide language added in place', as
 test('LH-106: classic chart numbers are left-to-right units in their digits; chartex charts keep Latin digits', () => {
   const pie = {language: 'ar-SA', slides: [{title: 'T', chart: {type: 'pie', alt: 'Shares', data: {columns: ['C', 'V'], rows: [['a', 1], ['b', 3]]}, dataLabels: {content: ['percent']}}}]};
   const svg = toSvg(pie, {catalogs})[0];
-  // The percent sign follows the digits inside one left-to-right isolate, as PowerPoint draws "٢٥%" in a right-to-left deck.
-  assert.ok(svg.includes('⁦٢٥%⁩') && svg.includes('⁦٧٥%⁩'), 'isolated Arabic-Indic percentages');
+  // The percent sign follows the digits inside one left-to-right embedding, as PowerPoint draws "٢٥%" in a right-to-left deck.
+  assert.ok(svg.includes('\u200f\u202a٢٥%\u202c\u200f') && svg.includes('\u200f\u202a٧٥%\u202c\u200f'), 'Arabic-Indic percentages keep their order');
   const waterfall = {language: 'ar-SA', slides: [{title: 'T', chart: {type: 'waterfall', alt: 'Bridge', data: {columns: ['Step', {name: 'Value', format: '#,##0.0'}], rows: [['Start', 1200.5], ['Sales', 450.25], ['Costs', -320.75], ['End', 1330]]}}}]};
   const text = drawn(toSvg(waterfall, {catalogs})[0]);
   for (const label of ['1,200.5', '+450.3', '−320.8', '1,330.0']) assert.ok(text.includes(label), `waterfall ${label} in Latin digits`);

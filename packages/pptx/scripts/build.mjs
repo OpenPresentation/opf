@@ -55,6 +55,7 @@ await copyFile(new URL('src/chart-xy.js', root), new URL('chart-xy.js', dist));
 await copyFile(new URL('src/chart-stock.js', root), new URL('chart-stock.js', dist));
 await copyFile(new URL('src/chart-error-bars.js', root), new URL('chart-error-bars.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
+await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
 await copyFile(new URL('src/chart-marks.js', root), new URL('chart-marks.js', dist));

@@ -69,8 +69,8 @@ assert.equal(typeof core.paragraphDirection,'function','the linked core exports 
     const svg=toSvg({$schema:'https://openpresentation.org/schema/opf/v1',name:'direction',language,design:{fontScheme:'roboto'},slides:[{title:'T',text}]}, 1);
     // The body: any size but the 54 px title (a lone short body grows from its 28 or 32 px start, LH-48).
     const body=/<text [^>]*font-size="(?!54")[0-9.]+"[^>]*>([\s\S]*?)<\/text>/.exec(svg)[1];
-    // The renderer wraps an RTL paragraph in RLI...PDI; no sample text itself ends with PDI.
-    return body.startsWith(RLI)&&body.endsWith(PDI)?'rtl':'ltr';
+    // The renderer wraps an RTL paragraph in RLE...PDF.
+    return body.startsWith(ch(0x202B))&&body.endsWith(ch(0x202C))?'rtl':'ltr';
   };
   for(const [text,expected] of samples){
     assert.equal(core.paragraphDirection(text,'rtl'),expected,'core rule for '+JSON.stringify(text));
@@ -136,7 +136,7 @@ for(const value of classes){
     assert.match(svg,new RegExp(` lang="${value.lang}"`),`${value.id} lang`);
   assert.match(svg,new RegExp(` xml:lang="${value.lang}"`),`${value.id} xml:lang`);
 
-  assert.equal(svg.includes('\u2067'),value.rtl,`${value.id} right-to-left isolates`);
+  assert.equal(svg.includes('\u202b'),value.rtl,`${value.id} right-to-left embeddings`);
   report.push({id:value.id,families});
 }
 
@@ -167,30 +167,30 @@ assert.deepEqual(scriptRuns(latinJapanese).map(([family])=>family),['Noto Sans J
 // Han with a Traditional Chinese language uses the TC face.
 assert.deepEqual(scriptRuns(toSvg(deck('zh-Hant','roboto','Report 季度','Body'), 1, {fonts: fonts})).map(([family])=>family),['Noto Sans TC']);
 
-// Right to left: a line with Arabic letters is one isolate; its runs are placed
+// Right to left: a line with Arabic letters is one embedding (opf#922: Safari ignores isolate marks in SVG text); its runs, each an isolate, are placed
 // from the right edge. A Latin-only line in the same deck keeps its order.
 const arabicMixed=toSvg(deck('ar','roboto','العربية PowerPoint 365.','English only line.'), 1, {fonts: fonts});
 const title=arabicMixed.match(/<text [^>]*font-size="54"[^>]*>(.*?)<\/text>/s)[1];
 const positions=[...title.matchAll(/<tspan [^>]*x="([\d.]+)"[^>]*>\u2067([^<]*)\u2069<\/tspan>/g)].map(match=>[match[2],Number(match[1])]);
 // RR-59 (#175): the Arabic run draws without its trailing space (bidi L1 would put it at the run's right edge), after the space's advance.
 assert.deepEqual(positions.map(([text])=>text),['العربية','PowerPoint 365.']);
-const latinTspan=/<tspan [^>]*>⁧PowerPoint 365\.⁩<\/tspan>/.exec(title)[0];
+const latinTspan=/<tspan [^>]*>\u2067PowerPoint 365\.\u2069<\/tspan>/.exec(title)[0];
 const latinEnd=Number(/ x="([\d.]+)"/.exec(latinTspan)[1])+Number(/textLength="([\d.]+)"/.exec(latinTspan)[1]);
 assert.ok(positions[0][1]-latinEnd>5,`the space between the runs stays in x (${positions[0][1]-latinEnd})`);
 assert.ok(positions[0][1]>positions[1][1],'The first logical run is placed to the right');
 assert.match(arabicMixed,/>English only line\.</);
 
 
-// Direction is per paragraph: every wrapped line of an RTL paragraph is isolated,
+// Direction is per paragraph: every wrapped line of an RTL paragraph is embedded,
 // including lines with only Latin words, and each paragraph decides on its own.
 const paragraphDeck=deck('ar','roboto','Title','مرحبا '+'English words wrap here '.repeat(12)+'\nSecond paragraph in English.');
 const svg=toSvg(paragraphDeck, 1, {fonts: fonts});
 // The body lines: any size but the 54 px title (a lone body grows from its role size when it fills little, LH-48).
 const body=[...svg.matchAll(/<text [^>]*font-size="(?!54")[0-9.]+"[^>]*>([\s\S]*?)<\/text>/g)].map(match=>match[1]);
 assert.ok(body.length>=3,'the RTL paragraph wraps');
-assert.ok(body.slice(0,-1).every(line=>line.includes('\u2067')),'every wrapped line of the RTL paragraph is isolated');
+assert.ok(body.slice(0,-1).every(line=>/[\u202b\u2067]/.test(line)),'every wrapped line of the RTL paragraph is embedded, or isolated run by run');
 assert.ok(body.slice(0,-1).some(line=>!/[؀-ۿ]/.test(line)),'a wrapped RTL-paragraph line holds only Latin words');
-assert.ok(!body.at(-1).includes('\u2067'),'the English paragraph stays left to right');
+assert.ok(!/[\u202b\u2067]/.test(body.at(-1)),'the English paragraph stays left to right');
 const diagnostics=[];toSvg(paragraphDeck, 1,{onDiagnostic:item=>diagnostics.push(item)});
 assert.ok(!diagnostics.some(item=>/^language-preview/.test(item.code)),'no language diagnostic with a resolver');
 
@@ -216,4 +216,4 @@ assert.equal(createScriptFonts({},wrapped).textMeasurement.measure('四半期',2
 const strict=await loadFonts({pack:'base'});
 assert.throws(()=>toSvg(deck('ja','roboto','四半期','Body'), {fonts: strict}),{code:'missing-glyph'});
 assert.throws(()=>toSvg(deck('ja','meiryo','四半期','Body'), {fonts: strict}),{code:'font-unavailable'});
-console.log(`Script fonts passed: ${classes.length} script classes (${report.map(item=>`${item.id}:${item.families.join('/')}`).join(', ')}), mixed-script runs, lang, RTL isolates, estimated stacks, deterministic raster and ${scriptPackages.length} pinned OFL packages.`);
+console.log(`Script fonts passed: ${classes.length} script classes (${report.map(item=>`${item.id}:${item.families.join('/')}`).join(', ')}), mixed-script runs, lang, RTL embeddings, estimated stacks, deterministic raster and ${scriptPackages.length} pinned OFL packages.`);

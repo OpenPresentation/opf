@@ -6,7 +6,7 @@ import {resolvePresentation, toSvg} from '../dist/svg.js';
 // to left, list markers sit at the right, column charts reverse their categories). A left-to-right deck is drawn as before.
 const attribute = (attrs, name) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];
 const texts = svg => [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map(([, attrs, body]) => ({
-  attrs, body: body.replace(/<[^>]*>/g, '').replace(/[⁦-⁩]/g, ''), x: Number(attribute(attrs, 'x')), anchor: attribute(attrs, 'text-anchor'), path: attribute(attrs, 'data-opf-path'),
+  attrs, body: body.replace(/<[^>]*>/g, '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ''), x: Number(attribute(attrs, 'x')), anchor: attribute(attrs, 'text-anchor'), path: attribute(attrs, 'data-opf-path'),
 }));
 const arabic = 'العنصر الأول مع رقم 2026';
 const slides = [

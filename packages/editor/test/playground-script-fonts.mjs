@@ -68,7 +68,7 @@ try {
       const node = [...document.querySelectorAll('#preview [data-canvas-target][data-opf-path="' + path + '"] text, #preview [data-canvas-target][data-opf-path="' + path + '"] tspan')].find(n => n.firstChild?.nodeType === 3 && n.textContent.length > index);
       // Right-to-left lines carry directional isolate marks that are not source characters: index counts source characters.
       let dom = -1, seen = 0;
-      for (let i = 0; i < node.textContent.length && dom < 0; i++) { if (/[\u2066-\u2069]/.test(node.textContent[i])) continue; if (seen++ === index) dom = i; }
+      for (let i = 0; i < node.textContent.length && dom < 0; i++) { if (/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(node.textContent[i])) continue; if (seen++ === index) dom = i; }
       const range = document.createRange();
       range.setStart(node.firstChild, dom); range.setEnd(node.firstChild, dom + 1);
       const box = range.getBoundingClientRect();
