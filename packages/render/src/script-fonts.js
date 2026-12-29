@@ -390,6 +390,8 @@ const scriptMeasurement = Symbol.for("@openpresentation/opf-render/script-measur
  */
 // Internal recording planners need strict coverage probes but may finish recording unsupported text before optional fonts arrive.
 export const fontCoverageProbe = Symbol('opf.font-analysis-coverage');
+/** Where a measurement notes the substitutions it makes: the same answer as `resolveStyle` for a family the text may not be drawn with, not noted. */
+export const fontNameProbe = Symbol("opf.fontNameProbe");
 export function createScriptFonts(profile = {}, measurement, options = {}) {
   const wrapped = measurement?.[scriptMeasurement];
   const inner = wrapped?.inner ?? measurement;
@@ -410,13 +412,14 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
   const resolvedNames = new Map();
   const coverage = new Map();
 
-  const resolveName = (family, style) => {
+  const resolveName = (family, style, standIn = false) => {
     const key = `${family}\u0000${style.fontWeight ?? 400}\u0000${!!style.italic}`;
     if (resolvedNames.has(key)) return resolvedNames.get(key);
     let name = null;
     if (typeof inner?.resolveStyle !== "function") name = family;
     else {
-      try { name = inner.resolveStyle({...style, fontFamily: family}).fontFamily ?? family; }
+      const ask = standIn && inner[fontNameProbe] ? inner[fontNameProbe] : inner.resolveStyle.bind(inner);
+      try { name = ask({...style, fontFamily: family}).fontFamily ?? family; }
       catch (error) { if (!softErrors.has(error?.code)) throw error; }
     }
     resolvedNames.set(key, name);
@@ -521,7 +524,7 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
     const cached = plans.get(cacheKey);
     if (cached) return cached;
     const chain = symbolPreviewFaces(encoding);
-    const resolvedChain = measured ? chain.map(name => resolveName(name, style)).filter((name, index, all) => name && all.indexOf(name) === index) : chain;
+    const resolvedChain = measured ? chain.map(name => resolveName(name, style, name !== style.fontFamily)).filter((name, index, all) => name && all.indexOf(name) === index) : chain;
     const out = [], notes = new Map();
     let foreign = "";
     const flushForeign = () => {
@@ -587,7 +590,7 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
         const bad = new Set(defect.codePoints), replacements = new Map();
         const replacementFor = character => {
           if (!replacements.has(character)) {
-            const family = defect.replacement.map(name => resolveName(name, {...style, fontWeight: own.fontWeight, italic: false})).find(name => name && name !== own.fontFamily && covers(name, character, style));
+            const family = defect.replacement.map(name => resolveName(name, {...style, fontWeight: own.fontWeight, italic: false}, true)).find(name => name && name !== own.fontFamily && covers(name, character, style));
             if (family === undefined) replacements.set(character, null);
             else {
               const advance = inner.measure(character, 1, styled({...style, fontFamily: own.fontFamily, fontWeight: own.fontWeight, italic: own.italic})), natural = inner.measure(character, 1, styled({...style, fontFamily: family, fontWeight: own.fontWeight, italic: false}));
@@ -655,7 +658,7 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
     const runs = itemizeScripts(text, profile).map(run => ({...run, candidates: candidatesFor(run, slots), slotFamily: slotFamilyFor(run, slots)}));
     const pending = new Map();
     const global = [...new Set([...runs.flatMap(run => run.candidates), ...designatedFamilies(fontKey(profile.script ?? "Zzzz", text, profile), serif), ...designatedFamilies("Latn", serif)])];
-    const unique = names => names.map(name => resolveName(name, style)).filter((name, index, all) => name && all.indexOf(name) === index);
+    const unique = names => names.map(name => resolveName(name, style, name !== style.fontFamily)).filter((name, index, all) => name && all.indexOf(name) === index);
     const out = [];
     const push = (text, family, stack, sizeAdjust, ascent) => {
       const own = family === style.fontFamily && (!stack || stack.length === 1);
@@ -688,7 +691,7 @@ export function createScriptFonts(profile = {}, measurement, options = {}) {
       // emoji-default clusters take the emoji face even when the text face has a monochrome glyph for the base character, and the
       // emoji face never draws the run's Latin text or digits.
       const emojiRun = emojiFaces.has(chosen) || hasEmojiPresentation(run.text);
-      const whole = emojiRun ? undefined : run.candidates.map(family => resolveName(family, style)).find(name => name && covers(name, run.text, style));
+      const whole = emojiRun ? undefined : run.candidates.map(family => resolveName(family, style, family !== run.candidates[0])).find(name => name && covers(name, run.text, style));
       if (whole) {
         if (whole !== chosen) noteFallback(pending, chosen, whole, [...run.text].filter(character => !covers(chosen ?? whole, character, style)));
         push(run.text, whole, undefined, adjustOf(whole), ascentOf(whole));

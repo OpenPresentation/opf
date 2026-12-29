@@ -6,7 +6,7 @@
 // fails under --fail-on warning.
 import type { ExpandedPictures } from "../pictures.js";
 import type { Finding, FindingSeverity, ValidationReport } from "../core.js";
-import { pointerOf } from "./files.js";
+import { pointerOf } from "./names.js";
 import type { Diagnostic } from "./peers.js";
 
 const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };

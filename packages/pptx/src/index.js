@@ -465,6 +465,7 @@ async function writeDeck(input, options) {
   // DD-30: embedFonts "open" writes the open faces the package names (src/embed-fonts.js), from the caller's fonts handle.
   context.embedFonts = options.embedFonts === 'open' ? {fonts: options.fonts, presentation, renderOptions: {catalogs: options.catalogs, ...(options.date ? {date: options.date} : {})}, safeTypeface} : undefined;
   context.imageFormat = options.imageFormat ?? "compatible";
+  context.svgRasterizer = options.svgRasterizer;
   // Chartex export mode (FF-22b): 'auto' (default) writes native chartex parts for the constructs the native PowerPoint
   // check confirmed (treemap, histogram, pareto, box-and-whisker, waterfall, funnel) and the clustered column fallback
   // for the unconfirmed map; 'native' writes every supported chartex part; 'fallback' writes clustered columns only.
@@ -7399,7 +7400,9 @@ function chosenFamilyMeasurement(measurement,metadata) {
   // A nominal resolver may return the unchanged request when it has no match.
   // That is not a prepared-name result: preserve the existing drawn-weight retry.
   const nominal=style=>{const found=metadata?.resolveFont?.(style);return Number.isFinite(found?.resolvedWeight)?found:undefined;};
-  const resolveStyle=style=>{try{return measurement.resolveStyle(style);}catch(error){if(unresolved(error)&&nominal(style))return metadata.resolveStyle(style);throw error;}};
+  // A handle that has not loaded a face the chosen family serves (nothing draws it) answers with the nearest one it holds; the name written is the chosen face's.
+  const unloaded=(style,resolved)=>{if(!metadata||typeof style?.fontFamily!=='string'||style.fontFamily.startsWith('+'))return false;const found=nominal(style);return !!found&&found.substitute===false&&Number.isFinite(resolved?.fontWeight)&&(found.resolvedWeight!==resolved.fontWeight||!!found.italic!==!!resolved.italic);};
+  const resolveStyle=style=>{try{const resolved=measurement.resolveStyle(style);return unloaded(style,resolved)?metadata.resolveStyle(style):resolved;}catch(error){if(unresolved(error)&&nominal(style))return metadata.resolveStyle(style);throw error;}};
   const resolveFont = typeof measurement.resolveFont === 'function' ? style => {try{return measurement.resolveFont(style);}catch(error){if(unresolved(error)){const found=nominal(style);if(found)return found;}throw error;}} : undefined;
   const wrapped = {
     measure: (text, size, style) => measurement.measure(text, size, style),
@@ -8403,7 +8406,7 @@ async function normalizePptxZip(entries, context) {
         context.reportDiagnostic?.({code: 'export-lossy', feature: 'image-animation', path: imageSources.get(part) ?? part, message: 'An animated WebP image exports as a still PNG of its first frame (images: compatible); export with images: preserve (--images preserve) to keep the animation for viewers that play WebP.'});
       try {
         if (metadata.width * metadata.height > 40_000_000) throw new Error('Image dimensions exceed the 40 megapixel conversion limit.');
-        const png = await webpToPng(bytes);
+        const png = await webpToPng(bytes, context.svgRasterizer?.webpToPng);
         metadata = rasterMetadata(png);
         if (metadata?.mediaType !== 'image/png') throw new Error('The local decoder did not return a PNG.');
         entries[part] = png;

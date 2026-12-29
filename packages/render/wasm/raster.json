@@ -1,0 +1,7 @@
+{
+  "sources": "4fb6baf848ccab6e02dfd45d877ed4f6e3ac546e6dcc1bb207e42e47bfcd4ec2",
+  "wasm": "e5ad797602713d69f1dc9928868280c06af796dfb30e609248b62d4027694e70",
+  "bytes": 2956724,
+  "resvg": "0.50.0",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+}

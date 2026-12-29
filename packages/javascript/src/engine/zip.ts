@@ -1,7 +1,7 @@
 // A minimal ZIP writer for per-slide SVG and PNG archives. Entries are stored, not deflated, and carry a fixed
 // timestamp, so the archive bytes depend only on the file names and contents (zlib's deflate output can differ between
 // builds, which would make the archive hash host-dependent).
-import { crc32 } from "node:zlib";
+import { concatBytes, crc32 } from "./bytes.js";
 
 const DOS_TIME = 0; // 00:00:00
 const DOS_DATE = ((1980 - 1980) << 9) | (1 << 5) | 1; // 1980-01-01
@@ -51,5 +51,5 @@ export function createZip(entries: { name: string; bytes: Uint8Array }[]): Uint8
 	end.setUint16(10, entries.length, true);
 	end.setUint32(12, size, true);
 	end.setUint32(16, offset, true);
-	return Buffer.concat([...chunks, ...central, new Uint8Array(end.buffer)]);
+	return concatBytes([...chunks, ...central, new Uint8Array(end.buffer)]);
 }

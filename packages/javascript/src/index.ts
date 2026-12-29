@@ -10,7 +10,7 @@
 //   await opf.save(deck, "deck.opf.md");
 //
 // The package's conditional exports give this build to the `node`, `bun` and `deno` conditions and the browser-safe build
-// (./browser.ts, the same names, where `open`, `save` and `convert` reject with `node-only`) to `browser`, `worker`, `workerd`
+// (./browser.ts, the same names, where `open` and `convert` take bytes and decks in memory and a path rejects with `node-only`) to `browser`, `worker`, `workerd`
 // and `default`. This file's declarations are the one type surface of both.
 //
 // Drawing and PowerPoint go through the optional peers @openpresentation/opf-render and @openpresentation/opf-pptx, loaded the
@@ -25,14 +25,15 @@ import type { Presentation } from "./core.js";
 import type { Catalog } from "./catalog-refs.js";
 import { continueOverfull as continueDeck, edit as editDeck, embed as embedRecords, fix as fixDeck, paginate as paginateDeck, stats as deckStats, validate as validateDeck, createValidator as createDeckValidator } from "./core.js";
 import { OPFApiError, asApiError } from "./api-errors.js";
-import type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, OpenOptions, SaveOptions, SaveResult } from "./node/conversion.js";
+import type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, OpenOptions, SaveOptions, SaveResult } from "./engine/conversion.js";
 import { defaultCatalogs } from "./node/catalogs.js";
 import { OPFValidationError } from "./validator.js";
 
 export * from "./core.js";
-export type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, ConvertedFile, OpenOptions, SaveOptions, SaveResult } from "./node/conversion.js";
-export type { ExportFormat } from "./node/export.js";
-export type { FontsHandle } from "./node/peers.js";
+export type { ConvertFormat, ConvertInput, ConvertOptions, ConvertResult, ConvertedFile, InputFormat, OpenOptions, SaveOptions, SaveResult } from "./engine/conversion.js";
+export type { ConvertEngines, ReadPicture } from "./engine/memory.js";
+export type { ExportFormat } from "./engine/export.js";
+export type { FontsHandle } from "./engine/peers.js";
 
 /**
  * The options with the gallery registered when they name no catalogs (an explicit `catalogs: []` registers none). Options that
@@ -69,7 +70,7 @@ export const fix: typeof fixDeck = (document, options) => fixDeck(document, with
 export const edit: typeof editDeck = (deck, patch, options) => editDeck(deck, patch, withDefaultCatalog(options));
 
 /** The Node engine, loaded on the first file call. */
-const engine = () => import("./node/conversion.js");
+const engine = () => import("./node/engine.js");
 
 const rethrow = (error: unknown, fallback: string): never => {
 	if (error instanceof OPFValidationError) throw error;
@@ -92,7 +93,8 @@ const rethrow = (error: unknown, fallback: string): never => {
  * import step and `OPFExportError` for the export step (`peer-not-installed`, `peer-too-old`, `peer-load-failed`,
  * `invalid-presentation`, `no-slides`, `all-slides-hidden`, `export-failed`, `import-failed`).
  *
- * Node only (also Bun and Deno): the browser build of the root rejects with `OPFApiError` `node-only`.
+ * In a browser or a worker: `convert(deck or bytes, { format, engines, fonts, readPicture, from })` returns the bytes; a path, `html` and
+ * `mp4` reject with `node-only`, and a missing engine or font handle with `engine-missing` or `fonts-missing`.
  */
 export async function convert(input: ConvertInput, output: string, options?: ConvertOptions): Promise<ConvertResult>;
 export async function convert(input: ConvertInput, options: ConvertOptions & { format: ConvertFormat }): Promise<ConvertResult>;
@@ -113,7 +115,7 @@ export async function convert(input: ConvertInput, output: string | (ConvertOpti
  * `OPFImportError`; a missing file throws `OPFApiError` `input-not-found`. Warnings are not returned: `validate` reports them,
  * and `convert("deck.pptx", "deck.opf.yaml")` returns what an import could not keep.
  *
- * Node only (also Bun and Deno): the browser build of the root rejects with `OPFApiError` `node-only`.
+ * In a browser or a worker: bytes, with `engines: { pptx }` for a PowerPoint file; a path rejects with `node-only`.
  */
 export async function open(input: string | Uint8Array | ArrayBuffer, options: OpenOptions = {}): Promise<Presentation> {
 	try {
