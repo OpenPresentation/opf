@@ -4,7 +4,7 @@
 // image background, and the design's round-trip deck imports back to the same OPF.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {zipSync} from 'fflate';
+import {strFromU8, zipSync} from 'fflate';
 import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {composeSlide} from '@openpresentation/opf/composition';
