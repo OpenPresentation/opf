@@ -134,6 +134,13 @@ class Reader {
     this.nodes = Array.isArray(gltf.nodes) ? gltf.nodes : [];
     this.parents = this.nodes.map(() => -1);
     this.nodes.forEach((node, index) => { for (const child of node.children ?? []) if (this.nodes[child]) this.parents[child] = index; });
+    // A damaged file may hang a node below itself; every walk up the tree relies on an end.
+    const checked = new Uint8Array(this.nodes.length);
+    for (let index = 0; index < this.nodes.length; index++) {
+      const way: number[] = [];
+      for (let at = index; at >= 0 && checked[at] !== 2; at = this.parents[at]!) { if (checked[at] === 1) throw new RangeError("loop"); checked[at] = 1; way.push(at); }
+      for (const at of way) checked[at] = 2;
+    }
   }
 
   private view(index: number): Uint8Array {
@@ -245,11 +252,9 @@ class Reader {
   private worlds(tracks: readonly Track[], seconds: number): Float64Array[] {
     const moved = this.nodes.map((node) => ({ rotation: node.rotation ?? [0, 0, 0, 1], translation: node.translation ?? [0, 0, 0], scale: node.scale ?? [1, 1, 1], matrix: node.matrix as number[] | undefined }));
     for (const track of tracks) { const own = moved[track.node]; if (own) { (own as Obj)[track.path] = sample(track, seconds); own.matrix = undefined; } }
-    const out: Float64Array[] = new Array(this.nodes.length), busy = new Set<number>();
+    const out: Float64Array[] = new Array(this.nodes.length);
     const world = (index: number): Float64Array => {
       if (out[index]) return out[index]!;
-      if (busy.has(index)) throw new RangeError("loop");
-      busy.add(index);
       const own = moved[index]!, local = own.matrix ? Float64Array.from(own.matrix) : compose(own.rotation, own.translation, own.scale), parent = this.parents[index]!;
       return (out[index] = parent < 0 ? local : multiply(world(parent), local));
     };

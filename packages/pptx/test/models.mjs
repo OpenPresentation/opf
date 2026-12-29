@@ -1,0 +1,81 @@
+// 3D models in PowerPoint: the native model with its picture, Morph between two views, the animation that takes it apart, and the way back.
+import assert from 'node:assert/strict';
+import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {XMLValidator} from 'fast-xml-parser';
+import {prepareModels} from '@openpresentation/opf-render';
+import {fromPptx, toPptx} from '../dist/index.js';
+import {modelFile, modelUri} from '../../javascript/test/support/model-file.mjs';
+
+const read = () => modelFile(), views = {
+  name: 'Device', assets: {device: {src: './media/device.glb', alt: 'The device'}},
+  slides: [
+    {title: 'The device', model: {src: 'asset:device', view: {turn: 30, tilt: 15}}},
+    {title: 'Its lid', layout: 'two-column', blocks: [{text: 'Steel.'}, {model: {src: 'asset:device', view: {turn: -70, tilt: 8, zoom: 2, at: 'Lid'}, labels: {Lid: 'Steel lid'}}}], design: {transition: {type: 'push', duration: 0.8}}},
+    {title: 'What is inside', model: {src: 'asset:device', view: {turn: 36, tilt: 14}, apart: 'click', labels: {Lid: 'Steel lid', Battery: '20-hour battery', Wheel: 'none'}}},
+    {title: 'Words only', text: 'A slide without a model.'},
+    {title: 'By itself', model: {src: 'asset:device', apart: 'auto'}},
+  ],
+};
+const write = async (deck, options = {}) => { const codes = [], bytes = await toPptx(deck, {models: await prepareModels(deck, {read}), onDiagnostic: item => codes.push(item.code), ...options}); return {bytes, codes, entries: unzipSync(bytes)}; };
+const back = async bytes => { const codes = [], deck = await fromPptx(bytes, {onDiagnostic: item => codes.push(item.code)}); return {deck: deck.presentation ?? deck, codes}; };
+const slideOf = (entries, number) => strFromU8(entries[`ppt/slides/slide${number}.xml`]);
+const modelsIn = deck => deck.slides.flatMap(slide => [slide.model, ...(slide.blocks ?? []).map(block => block.model)]).filter(Boolean);
+
+const {bytes, codes, entries} = await write(views);
+assert.deepEqual(codes.filter(code => code.startsWith('model')), ['model-part-missing']);
+assert.deepEqual(Object.keys(entries).filter(path => path.endsWith('.glb')), ['ppt/media/opfModel1.glb'], 'the file is in the package once, which Morph needs');
+assert.match(strFromU8(entries['[Content_Types].xml']), /Extension="glb" ContentType="model\/gltf.binary"/);
+for (let number = 1; number <= 5; number++) {
+  const xml = slideOf(entries, number), relationships = strFromU8(entries[`ppt/slides/_rels/slide${number}.xml.rels`]), ids = [...relationships.matchAll(/\bId="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(XMLValidator.validate(xml), true);
+  assert.equal(new Set(ids).size, ids.length, 'every relationship has its own id');
+  for (const [, id] of xml.matchAll(/r:(?:embed|id|link)="([^"]+)"/g)) assert.ok(ids.includes(id), `${id} is a relationship of slide ${number}`);
+}
+const [first, second, third, plain, last] = [1, 2, 3, 4, 5].map(number => slideOf(entries, number));
+assert.match(first, /<mc:Choice[^>]*Requires="am3d"><p:graphicFrame>.*?name="!!3D model 1" descr="The device".*?<am3d:winViewport\/>.*?<mc:Fallback><p:pic>/s);
+assert.doesNotMatch(plain, /am3d|<p:timing/);
+// The camera: 26 degrees over the height of the slide, so the window of the model sees its part of them.
+const height = Number(/<p:xfrm><a:off[^>]*\/><a:ext cx="\d+" cy="(\d+)"/.exec(first)[1]), fov = 2 * Math.atan(Math.tan(13 * Math.PI / 180) * height / 6858000) * 180 / Math.PI;
+assert.ok(Math.abs(Number(/perspective fov="(\d+)"/.exec(first)[1]) / 60000 - fov) < 0.01);
+assert.match(first, /<am3d:rot ax="900000" ay="19800000"\/>/); assert.match(second, /<am3d:rot ax="480000" ay="4200000"\/>/);
+assert.equal(new Set([first, second, third].map(xml => /meterPerModelUnit n="(\d+)"/.exec(xml)[1])).size, 1, 'the model has one size on every slide');
+// Morph moves the camera; a slide that does not follow one with the model keeps its own way in.
+assert.doesNotMatch(first, /p159:morph/); assert.match(second, /p14:dur="800"><p159:morph option="byObject"\/>.*?<mc:Fallback><p:transition[^>]*><p:push/s); assert.match(third, /p14:dur="1400"><p159:morph/); assert.doesNotMatch(last, /p159:morph/);
+assert.match(second, /name="!!3D model 1"/);
+// The animation, then the labels.
+const shapeId = name => new RegExp(`<p:cNvPr id="(\\d+)" name="${name}`).exec(third)[1];
+assert.match(third, new RegExp(`nodeType="clickEffect".*?dur="1500" fill="hold"/><p:tgtEl><p:spTgt spid="${shapeId('!!3D model 1')}"/>.*?embedded1.*?<p:cond delay="1500"/>.*?nodeType="afterEffect"`, 's'));
+assert.equal([...third.matchAll(/transition="in" filter="fade"/g)].length, 6, 'the line, the dot and the text of two labels appear');
+assert.match(last, /evt="onBegin".*?nodeType="afterEffect".*?embedded1/s); assert.doesNotMatch(first, /<p:timing/);
+
+const whole = await back(bytes);
+assert.deepEqual(whole.codes.filter(code => code.startsWith('model')), []);
+assert.deepEqual(modelsIn(whole.deck), modelsIn(views)); assert.deepEqual(whole.deck.assets, views.assets);
+assert.deepEqual(whole.deck.slides[1].design.transition, {type: 'push', duration: 0.8}, "the deck's own transition comes back from under the Morph");
+assert.equal(whole.deck.slides[2].design?.transition, undefined);
+assert.equal(whole.deck.slides[2].blocks, undefined, 'the labels are not content');
+
+// What was changed in PowerPoint wins.
+const edit = (number, change) => { const parts = {...entries}; parts[`ppt/slides/slide${number}.xml`] = strToU8(change(slideOf(entries, number))); return zipSync(parts); };
+const turned = await back(edit(1, xml => xml.replace('ay="19800000"', 'ay="5400000"')));
+assert.deepEqual(modelsIn(turned.deck)[0].view, {turn: -90, tilt: 15});
+const renamed = await back(edit(3, xml => xml.replace('>20-hour battery<', '>30-hour battery<')));
+assert.deepEqual(modelsIn(renamed.deck)[2].labels, {Lid: 'Steel lid', Battery: '30-hour battery', Wheel: 'none'});
+// A program without 3D models leaves the picture.
+const pictures = await back(edit(1, xml => xml.replace(/<mc:AlternateContent\b[^>]*><mc:Choice[^>]*Requires="am3d">.*?<mc:Fallback>(<p:pic>.*?<\/p:pic>)<\/mc:Fallback><\/mc:AlternateContent>/s, '$1')));
+assert.deepEqual(modelsIn(pictures.deck)[0], views.slides[0].model);
+
+// A model of another author has no record: it comes in with its file.
+const own = await back((await write({name: 'D', slides: [views.slides[0]], assets: views.assets}, {provenance: false})).bytes), [foreign] = modelsIn(own.deck), source = typeof foreign === 'string' ? foreign : foreign.src;
+const file = source.startsWith('asset:') ? own.deck.assets[source.slice(6)] : source;
+assert.equal(typeof file === 'string' ? file : file.src, modelUri()); assert.equal(foreign.view.turn, 30); assert.ok(own.codes.includes('model-adapted'));
+
+// A deck that holds the file gets it back from the package; one without bones, or without a file, says what it shows instead.
+const inside = {name: 'D', slides: [{title: 'T', model: {src: modelUri(), alt: 'The device'}}]}, held = modelsIn((await back((await write(inside)).bytes)).deck)[0];
+assert.equal(held.alt, 'The device');
+const stiff = {name: 'D', slides: [{title: 'T', model: {src: modelUri({bones: false}), alt: 'The device', apart: 'click'}}]}, picture = await write(stiff);
+assert.deepEqual(picture.codes.filter(code => code.startsWith('model')), ['model-adapted']); assert.doesNotMatch(slideOf(picture.entries, 1), /am3d/);
+const without = await write(views, {models: undefined});
+assert.equal(without.codes.filter(code => code === 'model-not-drawn').length, 4); assert.doesNotMatch(slideOf(without.entries, 1), /am3d/);
+assert.deepEqual(modelsIn((await back(without.bytes)).deck), modelsIn(views), 'the sign is the model again');
+console.log('models: the native model, its moves and the way back are right.');

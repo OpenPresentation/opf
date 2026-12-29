@@ -181,6 +181,7 @@
     "test:player": "node test/player-unit.mjs",
     "test:player-browser": "node test/player-browser.mjs artifacts/player",
     "test:playback-browser": "node test/playback-browser.mjs",
+    "test:models-browser": "node test/models-browser.mjs",
     "test:video-browser": "node test/video-browser.mjs",
     "test:web-page-browser": "node test/web-page-browser.mjs",
     "test:preview-a11y-browser": "node test/preview-a11y-browser.mjs",
