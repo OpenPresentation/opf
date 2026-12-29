@@ -480,6 +480,36 @@
           "fontScheme": "lora-figtree",
           "background": "light1",
           "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 0,
+              "fill": "none",
+              "stroke": "none",
+              "bar": {
+                "edge": "top",
+                "width": 3,
+                "color": "text"
+              }
+            },
+            "icon": {
+              "size": 52,
+              "chip": "none"
+            },
+            "tag": {
+              "caps": "small",
+              "letterSpacing": 0.06,
+              "fontWeight": 500
+            },
+            "list": {
+              "style": "rows"
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60,
+                "rule": "none"
+              }
+            }
+          },
           "variants": [
             {
               "id": "light",
@@ -727,7 +757,11 @@
                     "quote"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "surface": "card",
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -908,6 +942,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
+                  "surface": "card",
                   "anchor": {
                     "y": "middle"
                   }
@@ -930,7 +965,6 @@
             "title": {
               "rule": "above"
             },
-            "align": "start",
             "image": {
               "fit": "contain"
             },

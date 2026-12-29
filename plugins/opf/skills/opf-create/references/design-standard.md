@@ -31,9 +31,16 @@ The short version: **name a theme, give every slide a layout, write few words, a
 | `night` | Charcoal slides with off-white text, a lighter panel for cover, statement, quote and closing, one citron accent; the divider is the one bright slide | Talks in a dim room, technical and product subjects, data shown on screens |
 | `gazette` | Paper-cream slides, a deep moss cover and closing, a brick divider; serif headings over a sans body | Reports, essays, annual and field reports, anything that should read like print |
 
+| `boardroom` | Ivory slides, navy and brass, serif titles over a fine rule, square cards | Board papers, investor updates, annual reviews |
+| `sidebar` | The title in a tinted column at the side, the content beside it; petrol and amber | Working papers, analysis, consulting decks |
+| `keynote` | Near-black slides, large light type, thin outlined cards, rounded pictures | Launches and talks on a big screen |
+| `swiss` | Near-white, black and one red; tight bold type under a heavy rule, no cards | Strategy decks, design-led teams |
+| `atelier` | Everything centered; a fine serif, wide capital labels, solid dark cards in oxblood | Brands, hospitality, property, culture |
+| `signal` | Cobalt covers, white raised cards on cool gray, rounded pictures | Product updates, roadmaps, software teams |
+
 The gallery also keeps its earlier themes `minimal` (a dark ground, Aptos), `classic` (a light ground, Tenorite) and `bold` (burnt orange, Impact headings). They were made before this standard, have no showcase deck and are not measured against it: name one when the brief asks for that look.
 
-A deck that names no theme draws as `studio`. Themes are catalog records: check the ids with `search_catalog { kind: "themes" }` before you write one. Each of the three themes in the table has a showcase deck of 14 slides in the OPF repository, `examples/showcase/<theme>/<theme>.opf.json`, which names only the theme and a layout per slide; copy its shapes.
+A deck that names no theme draws as `studio`. Themes are catalog records: check the ids with `search_catalog { kind: "themes" }` before you write one. `studio`, `night` and `gazette` each have a showcase deck of 14 slides in the OPF repository, `examples/showcase/<theme>/<theme>.opf.json`, which names only the theme and a layout per slide; copy its shapes.
 
 ## What a deck of N slides looks like
 

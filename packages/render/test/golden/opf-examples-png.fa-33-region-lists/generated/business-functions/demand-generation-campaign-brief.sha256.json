@@ -2,7 +2,7 @@
   "deck": "generated/business-functions/demand-generation-campaign-brief.opf.json",
   "entries": {
     "generated/business-functions/demand-generation-campaign-brief.opf.json#0": {
-      "sha256": "4983aa9f5af6014e7a2030a8ab58e19050c9dc26526889c4cecc34444d20f97e"
+      "sha256": "d95d1986489d9bde3020cda610945d3140eba95fb4038fc2f354cade8f5dc6a9"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#1": {
       "sha256": "662909acbaf6128c582907fb106f6839943327ba9c4146ff25a342ae485d57b0"
@@ -14,16 +14,16 @@
       "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#4": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#5": {
-      "sha256": "7c0d85192f47f94193aa10e7ccf02a0a67ad4e24bcd3a506a3e533f601581742"
+      "sha256": "2ab9c93d76c7849b5c245f322ecc7a3164d842b132eb70de0c728311a8ae28d2"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#6": {
       "sha256": "3256a0068ecde8b8c0c69f73a827bb870a6d127d9767201e02826f1339839597"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#7": {
-      "sha256": "fde78577d3275d0e2855cf6fdbca0b088ff8de8bac525b6ff4350c5be78f3287"
+      "sha256": "a4c38f67ec0aff49d186b63e6ceaac34d771f3bc28c8e1f86b961e2cf4fe0467"
     }
   }
 }

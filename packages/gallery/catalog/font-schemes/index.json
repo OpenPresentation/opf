@@ -3,7 +3,7 @@
   "kind": "font-schemes",
   "version": "1",
   "description": "Catalog of font schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full font-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "b24ff7842e5a6f49ada8c2d6971c52a63a0455a6593e9863d71155be06535f88",
+  "contentSha256": "f82aaa45918ca2935db1b5d164bc065b32536c7f3a8ad9aa0851c14bd1f3512b",
   "records": [
     {
       "id": "consolas",
@@ -529,6 +529,16 @@
       "id": "figtree",
       "name": "Figtree",
       "file": "figtree.json"
+    },
+    {
+      "id": "inter",
+      "name": "Inter",
+      "file": "inter.json"
+    },
+    {
+      "id": "dm-sans",
+      "name": "DM Sans",
+      "file": "dm-sans.json"
     },
     {
       "id": "source-sans",

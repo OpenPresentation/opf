@@ -2,7 +2,7 @@
   "deck": "generated/business-functions/workplace-occupancy-reset.opf.json",
   "entries": {
     "generated/business-functions/workplace-occupancy-reset.opf.json#0": {
-      "sha256": "e7457c348d7ff74612e4920ec025040dd27ae52b983e80206c604789f1b9c171"
+      "sha256": "b0a41afdc90b5ac0695154e9203f21df750f3afc1d889996a65e13544257c7cb"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#1": {
       "sha256": "4566c7753a8e42b97fa5716005c6a20e1a909007e9a1484394e7422e22eedd8e"
@@ -11,16 +11,16 @@
       "sha256": "94fad7d89a604c5dbebdb26be3ce07224acb0944ba8558c902a0f7879f19af63"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#3": {
-      "sha256": "0c3dd76d3bb091e6f130f639960501ad910b40cc1b2baafd539d92f49675a07e"
+      "sha256": "1bc287bfe2a78c863cc5418cef988fb11160695a8acf18dfea04b1079bc4b1e6"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#4": {
-      "sha256": "d0d0b646dc6881f46dc58ce3b4b06f5bcb46c3df8d66a0789138c923c6c5caf6"
+      "sha256": "9624dde33085c643cb2e1a07665a8c3c491916a48796175b150a36895fe69228"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#5": {
-      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
+      "sha256": "1e0950f162388fa1ae9783c16bad8f1b8f3348ce87750f63b3501e050ad7feaa"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#6": {
-      "sha256": "335d86547c8e6d978fb00212e085a2f8458eea4ebf9b9c5643673578cabb8a91"
+      "sha256": "a423980f139ff3c221287bfba802ef2a65303b293f1b354290c3dd825284f0a4"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#7": {
       "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
@@ -35,7 +35,7 @@
       "sha256": "22155bb5ab4bd7b881f73b7b493699bd8e645fece74c30f6b4b510725bfa7210"
     },
     "generated/business-functions/workplace-occupancy-reset.opf.json#11": {
-      "sha256": "99fc2e473552ca2695bdf9e18cb82c8a3b466e5a729d74b81d8bf22a8b6170b5"
+      "sha256": "644faf8f6c517ebb36f30c9e82a443fc4aefa7736897e61ce3f5fc2af1605bf5"
     }
   }
 }

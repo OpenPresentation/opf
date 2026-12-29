@@ -1,5 +1,6 @@
 // DD-08: the starter deck, the one source for `opf create`, the MCP server's `open_editor` and the first-deck tutorial.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { STARTER_NAME, STARTER_TITLE, starterDeck, validate } from "../dist/index.js";
@@ -34,13 +35,23 @@ test("the starter is seven slides on studio that name a layout each and set no d
 	assert.doesNotMatch(JSON.stringify(deck), /#[0-9a-f]{6}\b/iu, "no color is written into the deck");
 });
 
-test("the starter's words stay between 15 and 36 a slide, and no slide has a picture yet", () => {
+test("the starter's words stay between 15 and 36 a slide, and the first three slides show a photograph of packages/photos", () => {
 	const deck = starterDeck();
 	for (const slide of deck.slides) {
 		const count = words(slide);
 		assert.ok(count >= 15 && count <= 36, `${slide.id} has ${count} words`);
 	}
-	assert.doesNotMatch(JSON.stringify(deck), /"image"/u, "core bundles no photographs");
+	const manifest = JSON.parse(readFileSync(new URL("../../photos/photos.manifest.json", import.meta.url), "utf8")), records = manifest.photos ?? manifest;
+	const pictures = deck.slides.map((slide) => (slide.blocks ?? []).filter((block) => block.image).map((block) => block.image));
+	assert.deepEqual(pictures.map((list) => list.length), [1, 1, 1, 0, 0, 0, 0]);
+	for (const [image] of pictures.slice(0, 3)) {
+		const [, id, hash] = image.src.match(/^https:\/\/media\.opf\.gallery\/starter-photos\/([a-z-]+)\.([0-9a-f]{12})\.jpg$/u), record = records.find((photo) => photo.id === id);
+		assert.ok(record.sha256.startsWith(hash), `${id}: the unchanged file of the package`);
+		assert.deepEqual([image.alt, image.focus], [record.alt, record.focal.portrait], id);
+	}
+	const plain = starterDeck({ pictures: false });
+	assert.doesNotMatch(JSON.stringify(plain), /"image"|https:\/\/media/u, "a host that loads no pictures leaves them out");
+	assert.deepEqual(plain.slides.map((slide) => slide.title), deck.slides.map((slide) => slide.title));
 });
 
 test("a title names the deck and its cover, a name only the deck, and every call returns a new deck", () => {

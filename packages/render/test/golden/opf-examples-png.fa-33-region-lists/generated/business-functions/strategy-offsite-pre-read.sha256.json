@@ -2,22 +2,22 @@
   "deck": "generated/business-functions/strategy-offsite-pre-read.opf.json",
   "entries": {
     "generated/business-functions/strategy-offsite-pre-read.opf.json#0": {
-      "sha256": "9d5e4781dbb3f1393473e40a2469439e8395d732fc8b8a56ebae22ea4a0a2640"
+      "sha256": "d2a653f98f338cd282dca81ac40e31d1e29ffa2664f99fa68539658afa2b3df6"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#1": {
       "sha256": "20095359a9c5b6072aa7e47d0298df6aa23851fc6189196e5473629a3940994f"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#2": {
-      "sha256": "e77478b7179e1b042592de02c7148c7c201e6e5620e0df45fab5dcebf7683400"
+      "sha256": "f100d3dc1c32bc973012c9920d68a7ab329b21816e65ab42e310fc93e5c2dae4"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#3": {
-      "sha256": "4054076d6395c9ad83f2b000e5382663cfa9d14dfbef9d8facce77e89434c186"
+      "sha256": "ab92f1e82c1794c7da88ec53f87891f9c83b0aaf6a54777e5a7a3df11471ea53"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#4": {
-      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
+      "sha256": "1e0950f162388fa1ae9783c16bad8f1b8f3348ce87750f63b3501e050ad7feaa"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#5": {
-      "sha256": "de78bdbb85c9fb3f4b05034e34adb7deebe2035727465b159d22e2064a29b456"
+      "sha256": "d335628d208d51e8df9a23ee3d52254458e49eba19ebf4328523242fe40804b1"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#6": {
       "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
@@ -26,7 +26,7 @@
       "sha256": "4b710ccbcb670b1c3d21dacfeed9a48e5fa92c612f686c076670e087b4a1ddf9"
     },
     "generated/business-functions/strategy-offsite-pre-read.opf.json#8": {
-      "sha256": "1cca0c7ec9dbc9346c7de4e9567aec0ff51dbf85c519bea1a57f2d7c75650007"
+      "sha256": "696285036eb681b4c5960226c26958bb2043f80eecbb14f446f9d9e90dfe3762"
     }
   }
 }

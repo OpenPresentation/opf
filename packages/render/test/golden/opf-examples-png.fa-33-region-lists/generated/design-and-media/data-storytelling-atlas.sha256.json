@@ -2,7 +2,7 @@
   "deck": "generated/design-and-media/data-storytelling-atlas.opf.json",
   "entries": {
     "generated/design-and-media/data-storytelling-atlas.opf.json#0": {
-      "sha256": "7a0befd835c1dceff9f5314753c97ddeb2b91221fb38bd1bde4e52d44a06d3e8"
+      "sha256": "ce6390f940d68618186335a3c6cf2620e165eea620e1989a5cb774769f797acc"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#1": {
       "sha256": "b44687c46e82aa8c66239715e72affef9b751975b84e00e65bfa064962e5ee00"
@@ -17,13 +17,13 @@
       "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#5": {
-      "sha256": "1efe8360f96b8d1f50a91ac931874e1b88cf7e66220f4be0b6b6ccf46bdca1ca"
+      "sha256": "c5d866038183b40c73487c884bcf3e157a08a955f4655dbc1677f387eaf23723"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#6": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#7": {
-      "sha256": "5d4adda6050f287e5827588f6604c5157bd7e0cb71967f4b1648520f001aa78d"
+      "sha256": "dec00b581c4e1ad6904ffaf3699588b91f764ee71b01823a0c4feea458f4e518"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#8": {
       "sha256": "f6b59afad434f325c0a281b762cb1373df456f46f5929ab9533f730d220ae896"
@@ -32,10 +32,10 @@
       "sha256": "957c2bd84504ac5380bdf908eecce73663cd812a9d284b35f4a7fc1c57ef159f"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#10": {
-      "sha256": "1e7929a13558194192201cf7ef68c759cfab9ce7b22701775fdae17cb195fa2a"
+      "sha256": "ac3a7c731580914afa7746b10af3085a77f22927552872ee7c1a550c37d38a93"
     },
     "generated/design-and-media/data-storytelling-atlas.opf.json#11": {
-      "sha256": "488d69e6dea84fa7624aa512b7409fd8ade9bb008a0f41da05160ff5ecd35ec0"
+      "sha256": "0ab7ad647feb7a0c4a524e753a5016627f39f78018fe53e66e284e1c47799c7f"
     }
   }
 }

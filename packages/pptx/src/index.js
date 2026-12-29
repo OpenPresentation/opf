@@ -54,7 +54,7 @@ import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, wit
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
 import {attachHeadingTags,importHeadingGroups} from './heading-provenance.js';
 import {writeThemeFontReferences} from './theme-font-references.js';
-import {cleanBase,headingValue,joinRichLines,mappedLook} from './rich-heading.js';
+import {cleanBase,headingValue,joinRichLines,mappedLook,settleHeadingLook} from './rich-heading.js';
 import {attachPlainTextTags,importPlainTextGroups} from './text-provenance.js';
 import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} from './native-language-provenance.js';
 import {attachTimelineTags,timelineManifest,importTimelineGroups} from './timeline-provenance.js';
@@ -361,7 +361,7 @@ async function writeDeck(input, options) {
   // In a browser core loads each diagram type on demand: load the deck's before anything composes it (a no-op in Node).
   await ensureDiagrams(presentation);
   // SH-02: and the preset geometry when the deck has shapes (a no-op in Node); SH-07: and when it writes its diagrams as shapes.
-  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes'});
+  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes', catalogs: options.catalogs});
   // LH-14: and the icon sets it names (the gallery loads each set on first use) and the SVG files of its icons, when the host reads files.
   await ensureIcons(presentation, {catalogs: options.catalogs, ...(options.readIconSource ? {readSource: options.readIconSource} : {})});
   // opf#509: the engine that measures and draws equations, from opf-render (an optional peer).
@@ -977,8 +977,14 @@ async function readPackage(entries, options) {
   applyShapes(imported, furnitureContexts, restoredGroups, slideProvenance, options.onDiagnostic);
   applyRunColors(imported, slideProvenance, restoredGroups, report, options, furnitureContexts);
   settleShapes(imported, furnitureContexts, options);
-  const records = furnitureContexts.map((_, index) => { const {options: core} = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}); return [core.layout?.design, core.themeDesign]; });
-  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => resolveDecoration(undefined, records[index][0], imported.design, records[index][1])?.entries ?? []);
+  const contexts = furnitureContexts.map((_, index) => resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}));
+  const records = contexts.map(({options: core}) => [core.layout?.design, core.themeDesign]);
+  settleHeadingLook(imported, contexts);
+  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => {
+    const {source, entries = []} = resolveDecoration(undefined, records[index][0], imported.design, records[index][1]) ?? {};
+    // opf#1961: the decoration of a theme with its titles beside the body is not drawn where a slide's content crosses it, as core composes the slide.
+    return source === 'theme' && records[index][1].title?.position === 'start' && !composeSlide(contexts[index].slide, contexts[index].options).decoration ? [] : entries;
+  });
   restoreSlotFills(imported, slideProvenance, options);
   restoreDeckBackgroundStyle(imported, entries, presentationRels);
   dropImpliedVariants(imported, options, statedVariants);
@@ -4111,7 +4117,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (nativePlans.some(plan => plan.item === item)) {
       // RR-88: the first native body is the Body placeholder; every further one is an ordinary native text box at its region.
       const plan = nativePlans.find(plan => plan.item === item);
-      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
+      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml, listMarker});
       context.nativeBodies.set(body.objectName, body.defaults);
       if (plan === nativeBody && !plan.carded) context.placeholderBindings.set(body.objectName, {slide: slideIndex, region: nativeBody.region, object: 'body'});
     } else if(['text','title','subtitle','tag'].includes(item.field)&&(item.text?.placement||item.text?.sourceLines)&&!item.text.richLines) {
@@ -4244,7 +4250,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
     const paint = value => ({color: normalizeHex(value), transparency: /^#[0-9a-f]{8}$/i.test(value) ? (1 - parseInt(value.slice(7), 16) / 255) * 100 : 0});
     const card = entry.surface === 'card', name = surfaceName(path);
     const fill = card ? slideContext.roles.neutrals?.card?.hex ?? `#${slideContext.colors.surface}` : `#${surfaceContext?.colors.background ?? slideContext.colors.surface}`;
-    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: 8 * Math.min(widthInches, heightInches) / 720,
+    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: entry.radius !== undefined ? entry.radius / 96 : 8 * Math.min(widthInches, heightInches) / 720,
       fill: paint(fill), line: card ? {...paint(slideContext.roles.neutrals?.cardBorder?.hex ?? `#${slideContext.colors.border}`), width: .75} : {type: 'none'}, objectName: name});
     context.surfaceTags.set(name, {v: 1, path, role: entry.surface});
     return;
@@ -4556,7 +4562,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
         // FR-12: a marker's own color (core entry.marker.paint: design.list.bullet's color, a level's numbering color, a number chip's digit color).
-        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
+        if(first&&!markerless)context.listMarkers.set(objectName,{...listMarker(entry.marker,context,options),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels||entry.plain&&level?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
@@ -7937,6 +7943,8 @@ function missingFaceError(error, style, measurement, drawn) {
   return improved;
 }
 
+// FR-12: how a list's bullet or number is written over the paragraph's own: its face, size (points) and color.
+const listMarker=(marker,context,options)=>({fontFamily:bulletFontFamily(marker,options),fontSize:marker.fontSize*.75,color:pptxColor(context.textColor),...(marker.paint?{colorXml:paintXml(marker.paint,context)}:{})});
 // DD-29 (opf#1636): the a:buFont of a character bullet. A bullet the marker's face lacks (■ in Figtree) is written in the face the
 // preview draws it in (opf-render's bulletFace: Arial, then the glyph fallback chain), so PowerPoint draws the same glyph instead of a face
 // of its own choosing. A number, a bullet its face has, and a measurement without bulletFace keep the marker's family.
@@ -8059,10 +8067,10 @@ function nativeFontOptions(style) {
     if(!face || typeof face.family!=='string' || !face.family.trim() || typeof face.bold!=='boolean' || typeof face.italic!=='boolean')
       throw new OPFPptxError('invalid-font-selection','The font provider must supply a family and explicit bold/italic style-link flags.',{path:style.path});
     // FR-13: an asked weight decides the face's bold flag too (the provider picks the nearest face it holds); a named weight face the
-    // provider chose ("Segoe UI Light") already carries its weight.
+    // provider chose ("Segoe UI Light", "Roboto SemiBold") already carries its weight, so the bold flag stays the face's own.
     if(style.requestedWeight!==undefined){
       const named=weightFace(face.family,style.requestedWeight);
-      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:style.requestedWeight>=600,italic:face.italic};
+      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:splitWeightFace(face.family)?face.bold:style.requestedWeight>=600,italic:face.italic};
     }
     return {fontFace:face.family,bold:face.bold,italic:face.italic};
   }
@@ -9330,7 +9338,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
       // Native bullets otherwise inherit the first rich run's size, font and
       // color, which can differ from the measured list marker.
       xml=xml.replace(/<p:sp>([\s\S]*?)<\/p:sp>/g,(shape)=>{
-        const marker=context.listMarkers.get(shape.match(/name="(OPF list [^"]* line \d+)"/)?.[1]);
+        const marker=context.listMarkers.get(shape.match(/name="(OPF list [^"]* line \d+|OPF native body [^"]*)"/)?.[1]);
         if(!marker)return shape;
         if(marker.picture&&bulletRelationship)return shape.replace(/<a:buChar\b[^>]*\/>/g,`<a:buBlip><a:blip r:embed="${bulletRelationship}"/></a:buBlip>`);
         const family=marker.fontFamily.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));

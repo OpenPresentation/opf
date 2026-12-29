@@ -16,6 +16,8 @@ import { loadShapeGeometry, shapeGeometry } from '#shape-engine';
 import { blockSettings, presetOfShape, shapeNameOf } from './block-settings.js';
 import { TEXT_CURVES, type ComposedTextCurve, type TextCurve } from './text-curve.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
+import { resolveReference, type CatalogOptions } from './catalog-refs.js';
+import { resolveDesignRecords } from './design-records.js';
 
 /** The 187 DrawingML preset names (ECMA-376 ST_ShapeType), without loading their geometry. */
 export const SHAPE_PRESETS: readonly string[] = PRESET_NAMES;
@@ -44,14 +46,17 @@ function adjustmentsOf(preset: string, width = 100, height = 100): Record<string
   return shapeGeometry()?.presetAdjustments(preset, width, height);
 }
 
+/** Whether a card or surface style has a bar along an edge (`bar`, not `none`). */
+const hasBar = (style: unknown): boolean => { const bar = record(style).bar; return bar !== undefined && bar !== null && bar !== 'none'; };
+
 /**
  * SH-02: what a deck needs loaded before it composes in a browser or an edge runtime: `['shapes']` when it has a shape block or a
  * picture masked by a preset beyond the four built-in masks, or a tag chip of such a preset (OPF 0.38), and the preset geometry is not loaded,
  * else nothing. Node, Bun and Deno
  * load the geometry with core, so this is always empty there. With `diagrams` (SH-07: a PPTX export with `diagrams: "shapes"`, which fits
- * a diagram's node outlines to presets and reads their connection sites), a diagram needs the geometry too.
+ * a diagram's node outlines to presets and reads their connection sites), a diagram needs the geometry too. Pass `catalogs` as to the composing call, so a theme or a layout that draws such outlines (a card bar, a decoration) counts.
  */
-export function shapesPending(input: unknown, options: { diagrams?: boolean } = {}): string[] {
+export function shapesPending(input: unknown, options: { diagrams?: boolean } & CatalogOptions = {}): string[] {
   if (shapeGeometry()) return [];
   const needs = (value: unknown, depth: number): boolean => {
     if (depth > 64 || value === null || typeof value !== 'object') return false;
@@ -63,18 +68,31 @@ export function shapesPending(input: unknown, options: { diagrams?: boolean } = 
     // SH-04: a connector's route is a connector preset evaluated by the engine, and its ends' sites come from the geometry.
     if (node.connector !== undefined) return true;
     if (options.diagrams && node.diagram !== undefined) return true;
+    if (hasBar(node.surface)) return true;
     return Object.entries(node).some(([key, item]) => key !== 'extensions' && needs(item, depth + 1));
   };
-  // OPF 0.38 (F5): a tag chip (design.tag.chip) of the deck or of an embedded theme or layout record with a preset beyond the built-in
-  // masks; a slide's own chip is found above (an object with a `shape`).
-  const chipShape = (design: unknown): boolean => beyondBuiltIn(record(record(record(design).tag).chip).shape);
-  const records = Object.values(record(record(input).catalogs)).flatMap((group) => [...Object.values(record(record(group).themes)), ...Object.values(record(record(group).layouts))]);
-  if (chipShape(record(input).design) || records.some((entry) => chipShape(record(entry).design))) return ['shapes'];
-  return needs(record(input).slides, 0) ? ['shapes'] : [];
+  // OPF 0.38 (F5): a tag chip (design.tag.chip) with a preset beyond the built-in masks. opf#1960: the same for a card and an icon chip; a
+  // card's bar (a line along one edge, cut to the corner) and a decoration are outlines the engine evaluates.
+  const designNeeds = (value: unknown): boolean => {
+    const design = record(value), card = record(design.card);
+    return beyondBuiltIn(record(record(design.tag).chip).shape) || beyondBuiltIn(record(record(design.icon).chip).shape) || beyondBuiltIn(card.shape)
+      || hasBar(card) || record(card.fill).gradient !== undefined || typeof record(card.stroke).sketch === 'string' || needs(design.decoration, 0);
+  };
+  const recordNeeds = (value: unknown): boolean => designNeeds(record(value).design) || needs(record(value).regions, 0);
+  const deck = record(input), slides = Array.isArray(deck.slides) ? deck.slides : [];
+  const embedded = Object.values(record(deck.catalogs)).flatMap((group) => [...Object.values(record(record(group).themes)), ...Object.values(record(record(group).layouts))]);
+  if (designNeeds(deck.design) || slides.some((slide) => designNeeds(record(slide).design)) || embedded.some(recordNeeds) || needs(slides, 0)) return ['shapes'];
+  // The theme and the layouts the slides name, from the catalogs of the call (the engine's own theme needs none of these).
+  const catalogs = { catalogs: options.catalogs }, layouts = new Set(slides.map((slide) => record(slide).layout).filter((name): name is string => typeof name === 'string'));
+  try {
+    if (slides.some((slide, index) => (index === 0 || record(record(slide).design).theme !== undefined) && designNeeds(resolveDesignRecords(input, index, catalogs).theme.design))) return ['shapes'];
+    if ([...layouts].some((name) => recordNeeds(resolveReference(input, 'layouts', name, catalogs)?.record))) return ['shapes'];
+  } catch { /* a reference or a catalog that cannot be read is reported where the deck is composed */ }
+  return [];
 }
 
 /** SH-02: load the preset geometry when the deck needs it (shapesPending); returns what it loaded. Await it before composing in a browser. */
-export async function ensureShapes(input: unknown, options: { diagrams?: boolean } = {}): Promise<string[]> {
+export async function ensureShapes(input: unknown, options: { diagrams?: boolean } & CatalogOptions = {}): Promise<string[]> {
   const pending = shapesPending(input, options);
   if (pending.length) await loadShapeGeometry();
   return pending;
@@ -578,6 +596,25 @@ const paddingOf = (value: unknown, scale: number, rtl = false) => {
   return { top: side('top'), right: side('right'), bottom: side('bottom'), left: side('left') };
 };
 
+/** The geometry's number as its path data writes it. */
+const frameNumber = (value: number) => String(Math.round(value * 1000) / 1000 || 0);
+/**
+ * opf#1960: a rectangle or a rounded rectangle as the preset geometry evaluates it (its path data, its text rectangle and its avLst), without
+ * the geometry module. Cards and layout panels are these two, and a theme can ask for them on slides that hold no shape block, so a browser
+ * draws and exports them right away, the same as Node (test/shape-browser-engine.mjs compares the two). Undefined for any other preset.
+ */
+export function plainFrame(preset: string | undefined, w: number, h: number, adjust: Record<string, number>): { geometry: ShapeGeometry; avLst: Record<string, number> } | undefined {
+  if (preset !== 'rect' && preset !== 'roundRect') return undefined;
+  const n = frameNumber, r = preset === 'rect' ? 0 : Math.min(w, h) * Math.min(50000, Math.max(0, Math.round((adjust.adj ?? 0.16667) * 100000))) / 100000, inset = r * 0.29289;
+  const arc = (x: number, y: number) => `A${n(r)} ${n(r)} 0 0 1 ${n(x)} ${n(y)}`;
+  const d = preset === 'rect' ? `M0 0 L${n(w)} 0 L${n(w)} ${n(h)} L0 ${n(h)} Z`
+    : `M0 ${n(r)} ${arc(r, 0)} L${n(w - r)} 0 ${arc(w, r)} L${n(w)} ${n(h - r)} ${arc(w - r, h)} L${n(r)} ${n(h)} ${arc(0, h - r)} Z`;
+  return {
+    geometry: { paths: [{ d, fill: 'norm', stroke: true, commands: [['M', 0, r], ['Z']] }], textRect: { x: inset, y: inset, width: w - 2 * inset, height: h - 2 * inset }, connectionSites: [], handles: [] },
+    avLst: preset === 'roundRect' && adjust.adj !== undefined ? { adj: Math.round(adjust.adj * 100000) } : {},
+  };
+}
+
 /**
  * The geometry and look of a shape block in its `region` (the cell): the frame (the block's `aspectRatio`, else the preset's
  * aspect, as the largest centered box; `fill: true` in `options` takes the whole region), the evaluated paths, the text rectangle
@@ -601,7 +638,10 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   let geometry: ShapeGeometry;
   const engine = shapeGeometry();
   // In a browser before ensureShapes the geometry is loading: the shape keeps its frame and text, with no outline yet (`loading`).
-  if (!engine) geometry = { paths: [], textRect: { x: 0, y: 0, width: w, height: h }, connectionSites: [], handles: [] };
+  // A plain rectangle or rounded rectangle (a card or a panel, which a theme can ask for on any slide) needs none of it: plainFrame.
+  const plain = !engine && record(host.fill ?? {}).gradient === undefined && typeof record(host.stroke).sketch !== 'string' ? plainFrame(preset, w, h, adjust) : undefined;
+  if (plain) geometry = plain.geometry;
+  else if (!engine) geometry = { paths: [], textRect: { x: 0, y: 0, width: w, height: h }, connectionSites: [], handles: [] };
   else {
     try { geometry = preset ? engine.presetGeometry(preset, w, h, adjust) : engine.customGeometry(custom!, w, h); }
     catch { geometry = engine.presetGeometry('rect', w, h); }
@@ -657,7 +697,7 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   if (look.shadow && host.shadow === undefined) effects.shadow = look.shadow;
   for (const key of SHAPE_EFFECT_KEYS) if (host[key] !== undefined) effects[key] = host[key];
   const result: ComposedShape = {
-    region: { ...region }, box, ...(preset ? { preset } : { custom }), adjust, avLst: preset && engine ? engine.adjustToDrawingML(preset, adjust) : {}, ...(engine ? {} : { loading: true as const }), paths,
+    region: { ...region }, box, ...(preset ? { preset } : { custom }), adjust, avLst: preset && engine ? engine.adjustToDrawingML(preset, adjust) : plain?.avLst ?? {}, ...(engine || plain ? {} : { loading: true as const }), paths,
     ...(gradientBox ? { gradientBox } : {}), ...(outlineGradient ? { shapeGradient: outlineGradient } : {}), textRect, padding, textBox,
     anchor: pick(host.verticalAlign, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, ...(textCurve ? { textCurve } : {}), ...(cut ? { clipped: true as const } : {}), style, ...(look.ref ? { styleRef: look.ref } : {}),
     fill, ...(stroke ? { stroke } : {}), textColor: look.text, ...(shapeBackdrop(fill) !== undefined ? { textBackdrop: shapeBackdrop(fill) } : {}), textBold: look.bold,

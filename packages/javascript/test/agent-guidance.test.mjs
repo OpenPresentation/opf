@@ -106,7 +106,7 @@ test('an unknown layout id is never pointed at an unrelated near spelling', () =
 	const [title] = references(validate(layoutDeck('title'), { catalogs: [gallery] }));
 	assert.equal(gallery.layouts.title, undefined, 'title stays unknown: no alias');
 	assert.deepEqual(title.suggestions, []);
-	assert.doesNotMatch(title.help, /table/);
+	assert.doesNotMatch(title.help, /table|tiles/);
 	assert.ok(title.help.startsWith("No layout is named like 'title'. Without the layout key the slide composes automatically from its content; search_catalog (the OPF MCP server), opf catalog layouts and pptx.gallery list the layouts that exist. "), title.help);
 	const text = describeFinding(title, { document: layoutDeck('title') });
 	assert.doesNotMatch(text.next, /table/);

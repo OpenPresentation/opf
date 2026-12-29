@@ -1,5 +1,6 @@
 // RR-105 (opf#1127): native wrapped titles need the same two-sided 1% safety margin as native bodies. Core balances titles, so
 // their native box may need narrowing to keep PowerPoint from taking up a word. No font size, source text or alignment changes.
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {unzipSync, strFromU8} from 'fflate';
 import {resolveSlideContext} from '@openpresentation/opf';
@@ -30,7 +31,8 @@ let unsafeBefore = 0;
 // DD-07b: the example decks that name no font scheme are composed on the Aptos scheme (onAptos), the default the PowerPoint witnesses
 // below were measured on; studio's Figtree, the default now, breaks their lines differently.
 for (const {file, deck: example} of examples) {
-  const deck = onAptos(example);
+  // The layout sampler's cover title keeps the size its breaks were measured at: the default theme sets cover titles smaller (opf#1960).
+  const deck = file.endsWith('layout-sampler.opf.json') ? bare(onAptos(example)) : onAptos(example);
   if (needsScripts(deck.slides)) await fonts.ensure(deck);
   for (const index of deck.slides.keys()) {
     const {context, geometry} = compose(deck, index);

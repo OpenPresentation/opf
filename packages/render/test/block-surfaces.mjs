@@ -50,7 +50,7 @@ for (const design of [{theme: 'gazette'}, {theme: 'gazette', variant: 'dark1'}])
   assert.ok(region && region.toUpperCase().includes(panel.fill.toUpperCase()), `${label(2)}: the region surface`);
   checked += 3;
 }
-// Without the new keys nothing changes: no surface element is drawn.
-for (const svg of toSvg({name: 'Plain', design: {theme: 'gazette', surface: 'card'}, slides: [{title: 'Two', blocks: [{text: 'One'}, {text: 'Two'}]}]}, {trace: true, catalogs: [defaultCatalog]})) assert.equal(svg.includes('data-opf-surface'), false);
+// Without the new keys, in the theme too, nothing changes: no surface element is drawn.
+for (const svg of toSvg({name: 'Plain', design: {theme: 'custom:plain', surface: 'card'}, catalogs: {custom: {themes: {plain: {name: 'Plain'}}}}, slides: [{title: 'Two', blocks: [{text: 'One'}, {text: 'Two'}]}]}, {trace: true, catalogs: [defaultCatalog]})) assert.equal(svg.includes('data-opf-surface'), false);
 assert.equal(checked, 12);
 console.log(`block surfaces: ${checked} slides`);

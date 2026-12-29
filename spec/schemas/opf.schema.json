@@ -8337,15 +8337,19 @@
     "DesignImage": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "description": "How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit) and the corner radius (radius). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
       "properties": {
         "fit": {
           "type": "string",
           "enum": ["cover", "contain", "stretch", "auto"],
           "description": "Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportions, centered across and placed down the cell by the region's anchor (top by default), 'stretch' scales it to the frame exactly, 'auto' covers when the crop keeps at least 85% of the picture's width or height (its proportions read from the file, EXIF orientation applied) and contains otherwise; an SVG, or a picture whose size cannot be read from the document, is contained. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.image.fit, then 'cover'; a slide composed with no layout shows its pictures whole ('contain') instead. Backgrounds set their own fit."
+        },
+        "radius": {
+          "$ref": "#/$defs/SurfaceRadius",
+          "description": "The corner radius, in reference pixels at a 720-pixel short edge, of the picture of an image block that sets no shape of its own (OPF 0.40). 0 is a square corner, the default. A corner on the slide's edge stays square, and so does an SVG shown whole. A block's own shape wins, 'rectangle' included. PPTX: the picture's roundRect geometry."
         }
       },
-      "examples": [{ "fit": "contain" }, { "fit": "auto" }]
+      "examples": [{ "fit": "contain" }, { "fit": "cover", "radius": 16 }]
     },
     "Advance": {
       "description": "When a slide moves on. A string is shorthand for { \"on\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",

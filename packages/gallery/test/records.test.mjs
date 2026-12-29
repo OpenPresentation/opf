@@ -19,11 +19,11 @@ const catalogRoot = path.join(root, "catalog");
 const LAYOUT_IDS = [
   "cover", "cover-top", "cover-middle", "cover-split", "section", "section-centered", "section-picture", "agenda", "agenda-beside", "statement", "closing",
   "text", "list", "list-beside", "quote", "two-column", "three-column",
-  "pillars", "comparison", "process", "timeline", "faq", "pyramid", "inverted-pyramid", "matrix", "cycle", "chevrons", "vertical-process", "org-chart", "hierarchy", "venn",
+  "pillars", "comparison", "board", "process", "timeline", "faq", "pyramid", "inverted-pyramid", "matrix", "cycle", "chevrons", "vertical-process", "org-chart", "hierarchy", "venn",
   "stairs", "hub", "nested-circles", "linked-rings", "converging", "honeycomb", "path", "funnel",
   "metrics", "metrics-beside", "numbers", "scorecard",
   "image", "image-beside", "gallery", "chart", "chart-beside", "chart-under-title", "table", "table-beside", "code",
-  "hero", "dashboard", "team", "logos",
+  "hero", "dashboard", "tiles", "team", "logos",
 ];
 
 test("every record is valid against the published core's companion schema", async () => {
@@ -42,7 +42,7 @@ test("every record is valid against the published core's companion schema", asyn
 
 const hasTitle = (list) => list.some((entry) => (entry.regions ? hasTitle(entry.regions) : entry.name === "title"));
 
-test("the layouts are the 56 intent templates, in six groups, each passing core's template rules", async () => {
+test("the layouts are the 58 intent templates, in six groups, each passing core's template rules", async () => {
   const { index, records } = await readSnapshotKind(catalogRoot, "layouts");
   assert.deepEqual(records.map((record) => record.id), LAYOUT_IDS);
   for (const record of records) {
@@ -85,7 +85,7 @@ test("the repository and the package are MIT", () => {
 
 test("every theme offers its variants: light and dark maps over its one color scheme", async () => {
   const { records } = await readSnapshotKind(catalogRoot, "themes");
-  assert.deepEqual(records.map((record) => record.id), ["studio", "night", "gazette", "minimal", "classic", "bold"], "the wave 1 themes (DD-04) and, after them, minimal, classic and bold (removed in DD-07, restored at the owner's request on 2026-12-18); light and dark are variants of each theme");
+  assert.deepEqual(records.map((record) => record.id), ["studio", "night", "gazette", "minimal", "classic", "bold", "boardroom", "sidebar", "keynote", "swiss", "atelier", "signal"], "the wave 1 themes (DD-04) and, after them, minimal, classic and bold (removed in DD-07, restored at the owner's request on 2026-12-18) and the six business themes of opf#1961; light and dark are variants of each theme");
   const accents = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
   for (const theme of records) {
     const { variants } = theme;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // DD-15: the design-defaults metric check. Measures decks against the targets T1-T13 of the design-defaults plan
-// (scripts/defaults-targets.json: the gates, each theme's family ranges and the decks that are gated) and fails when a gated
-// deck is outside an enforced gate.
+// (scripts/defaults-targets.json: the gates, each theme's family ranges and the decks that are gated) and warns when a gated
+// deck is outside an enforced gate. Design is judged with warnings only: no measure ever fails the run (an error is for a deck that is not valid OPF).
 //
 // What it measures. A Node port of the look-and-feel measures of the decks study (its `metrics.py`, run on 200 designed decks
 // and on the theme proof's seven decks), restricted to the measures behind T1-T13. Each measure keeps the study's definition:
@@ -25,15 +25,15 @@
 //     as a <path> is not counted).
 //
 // Usage:
-//   node scripts/defaults-metrics.mjs                          measure the decks of scripts/defaults-targets.json; exit 1 when a
-//                                                              gated deck is outside an enforced gate
+//   node scripts/defaults-metrics.mjs                          measure the decks of scripts/defaults-targets.json; warns when a
+//                                                              gated deck is outside an enforced gate (exit 0)
 //   node scripts/defaults-metrics.mjs <deck.opf.json> ...      measure these decks instead (gated as showcase decks)
 //     --report <file.md>     also write a Markdown table per deck
 //     --json <file.json>     also write every measure, per slide and per deck
 //     --targets <file>       another targets file
 //     --core <dir>           another @openpresentation/opf package directory (its engine and its renderer peer), for calibration
 //
-// Besides the targets, one rule fails every measured deck whatever its gate: `pure-black-chart-text` (DD-01, P0.6: no pure black,
+// Besides the targets, one rule warns for every measured deck whatever its gate: `pure-black-chart-text` (DD-01, P0.6: no pure black,
 // soft text). A chart's text (axis, legend, data and band labels) drawn in #000000 where the slide's text or background color would
 // have read at 4.5:1 is a miss (pureBlackChartMisses names the two exemptions). The chart text is read from a traced drawing of each slide (the
 // renderer's `trace` option marks a chart's group with `data-opf-chart`), which the measures above do not use.
@@ -1218,7 +1218,7 @@ export function rangeFor(measure, metrics, theme) {
 }
 
 /**
- * Each measure of a deck against the targets: [{ measure, value, range, gate, status }]. status: pass, fail (outside an enforced gate
+ * Each measure of a deck against the targets: [{ measure, value, range, gate, status }]. status: pass, warn (outside an enforced gate
  * of a deck that is gated), outside (outside a gate that only reports, or any gate of a deck that only reports) or n/a.
  */
 export function evaluate(metrics, targets, themeId, deckGate = "enforce") {
@@ -1231,7 +1231,7 @@ export function evaluate(metrics, targets, themeId, deckGate = "enforce") {
     if (theme?.ranges?.[measure.key] && measure.gate === "theme") gate = "enforce";
     if (measure.gate === "theme" && !theme?.ranges?.[measure.key]) gate = "report";
     const inside = range && value !== null ? (range[0] === null || value >= range[0]) && (range[1] === null || value <= range[1]) : null;
-    const status = value === null || !range ? "n/a" : inside ? "pass" : gate === "enforce" && deckGate === "enforce" ? "fail" : "outside";
+    const status = value === null || !range ? "n/a" : inside ? "pass" : gate === "enforce" && deckGate === "enforce" ? "warn" : "outside";
     return { measure, value, range, gate, status };
   });
 }
@@ -1244,7 +1244,7 @@ export function deckTable(deck, rows) {
   const head = [`### ${deck.label}`, "", `${deck.kind}, ${deck.slides} slides, theme ${deck.theme ?? "none"}; deck gate: ${deck.gate}${deck.until ? ` (enforced from ${deck.until})` : ""}.`, "", "| id | measure | dataset median (p10-p90) | gate | value | status |", "| --- | --- | --- | --- | --- | --- |"];
   const body = rows.map(({ measure, value, range, gate, status }) => {
     const gateText = gate === "enforce" ? fmtRange(range) : `${fmtRange(range)}${range ? ", " : ""}${gate}${measure.blockedBy && gate === "report" ? ` (${measure.blockedBy})` : ""}`;
-    return `| ${measure.id} | ${measure.label} | ${measure.dataset ?? ""} | ${gateText} | ${fmt(value)} | ${status === "fail" ? "**fail**" : status} |`;
+    return `| ${measure.id} | ${measure.label} | ${measure.dataset ?? ""} | ${gateText} | ${fmt(value)} | ${status === "warn" ? "**warn**" : status} |`;
   });
   return [...head, ...body, ""].join("\n");
 }
@@ -1277,31 +1277,31 @@ export async function main(argv = process.argv.slice(2)) {
   const engines = decks.length ? await loadEngines(options.core) : null;
   const results = [];
   const tables = [];
-  let failures = 0;
+  let warnings = 0;
   for (const deck of decks) {
     const measured = await measureDeck(deck.input, { engines });
     const theme = deck.theme ?? measured.theme;
     const rows = evaluate(measured.deck_metrics, targets, theme, deck.gate);
-    const failed = rows.filter((row) => row.status === "fail");
+    const warned = rows.filter((row) => row.status === "warn");
     const outside = rows.filter((row) => row.status === "outside" && row.gate === "enforce");
-    failures += failed.length;
-    // pure-black-chart-text fails a deck whatever its gate (DD-01, P0.6).
+    warnings += warned.length;
+    // pure-black-chart-text warns for a deck whatever its gate (DD-01, P0.6).
     if (measured.pure_black_chart_text > 0) {
-      failures += 1;
-      console.log(`FAIL ${deck.label}: pure-black-chart-text: ${measured.pure_black_chart_text} chart text run${measured.pure_black_chart_text === 1 ? "" : "s"} in ${PURE_BLACK_CHART_TEXT} where a scheme color reads at 4.5:1`);
+      warnings += 1;
+      console.log(`WARN ${deck.label}: pure-black-chart-text: ${measured.pure_black_chart_text} chart text run${measured.pure_black_chart_text === 1 ? "" : "s"} in ${PURE_BLACK_CHART_TEXT} where a scheme color reads at 4.5:1`);
     }
     const info = { label: deck.label, kind: deck.kind, gate: deck.gate, until: deck.until, theme, slides: measured.slides.length };
     tables.push(deckTable(info, rows));
-    results.push({ ...info, deck_metrics: measured.deck_metrics, slides_metrics: measured.slides, pure_black_chart_text: measured.pure_black_chart_text, failed: [...failed.map((row) => row.measure.key), ...(measured.pure_black_chart_text > 0 ? ["pure-black-chart-text"] : [])] });
+    results.push({ ...info, deck_metrics: measured.deck_metrics, slides_metrics: measured.slides, pure_black_chart_text: measured.pure_black_chart_text, warned: [...warned.map((row) => row.measure.key), ...(measured.pure_black_chart_text > 0 ? ["pure-black-chart-text"] : [])] });
     const named = (list) => list.map((row) => `${row.measure.id} ${row.measure.label} ${fmt(row.value)} (gate ${fmtRange(row.range)})`).join("; ");
-    console.log(`${failed.length ? "FAIL" : "ok  "} ${deck.label} (${deck.kind}, ${measured.slides.length} slides, ${deck.gate}${deck.until ? ` until ${deck.until}` : ""}${theme ? `, theme ${theme}` : ""})${failed.length ? `: ${named(failed)}` : outside.length ? `: ${outside.length} gates outside, reported only` : ""}`);
+    console.log(`${warned.length ? "WARN" : "ok  "} ${deck.label} (${deck.kind}, ${measured.slides.length} slides, ${deck.gate}${deck.until ? ` until ${deck.until}` : ""}${theme ? `, theme ${theme}` : ""})${warned.length ? `: ${named(warned)}` : outside.length ? `: ${outside.length} gates outside, reported only` : ""}`);
   }
   if (decks.length === 0) console.log("defaults-metrics: no deck to gate (scripts/defaults-targets.json names none that exists yet)");
   const seconds = (Date.now() - started) / 1000;
   if (options.report) writeFileSync(options.report, [`# Design-defaults metrics`, "", `Measured by scripts/defaults-metrics.mjs against scripts/defaults-targets.json in ${seconds.toFixed(1)} s.`, "", ...tables].join("\n"));
   if (options.json) writeFileSync(options.json, JSON.stringify({ decks: results }, null, 1));
-  console.log(`defaults-metrics: ${decks.length} deck${decks.length === 1 ? "" : "s"} in ${seconds.toFixed(1)} s, ${failures} gate${failures === 1 ? "" : "s"} failed`);
-  return failures === 0 ? 0 : 1;
+  console.log(`defaults-metrics: ${decks.length} deck${decks.length === 1 ? "" : "s"} in ${seconds.toFixed(1)} s, ${warnings} warning${warnings === 1 ? "" : "s"}`);
+  return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

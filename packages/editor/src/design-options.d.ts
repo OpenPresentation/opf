@@ -15,6 +15,7 @@ export type DesignOptionId =
   | "list.nodeStyle"
   | "surface"
   | "image.fit"
+  | "image.radius"
   | "accentFont"
   | "logo"
   | "watermark"

@@ -1,6 +1,7 @@
 // LH-14 in the preview: core's icons on their chips. A monochrome glyph is SVG paths in core's glyph color (a stroke icon stroked with
 // round caps and joins, unfilled) over a circle in core's chip color, at core's geometry; a multicolor SVG icon is an <image> with no
 // chip; a slide without icons draws none. Traced icons name their field, not data-opf-path.
+import { bare } from './bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {gallery} from '@openpresentation/gallery';
 import { galleryIconSets as gallerySets } from '@openpresentation/gallery/icon-sets';
@@ -11,14 +12,14 @@ import {resolveSlideContext} from '@openpresentation/opf';
 import {toSvg} from '../dist/index.js';
 
 const MULTI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="10" fill="#f00"/><rect x="5" width="5" height="10" fill="#00f"/></svg>';
-const deck = {
+const deck = bare({
   name: 'Icons', language: 'en', design: {background: 'light1'}, icons: {multi: MULTI},
   slides: [
     {title: 'What is new', list: [{text: 'Offline mode', description: 'Keep working without a connection.', icon: 'lucide:wifi-off'}, {text: 'Faster search', description: 'Results in 200 ms.', icon: 'lucide:search'}]},
     {title: 'Partners', blocks: [{icon: 'multi', blocks: [{text: 'Gold'}, {text: 'Co-selling and joint roadmaps.'}]}, {icon: 'lucide:handshake', blocks: [{text: 'Referral'}, {text: 'A share of first-year revenue.'}]}]},
     {title: 'Plain', list: ['One', 'Two']},
   ],
-};
+});
 await ensureIcons(deck, {catalogs: [gallery, galleryIconSets]});
 const [first, second, plain] = toSvg(deck, {catalogs: [gallery], trace: true});
 const context = resolveSlideContext(deck, 0, {catalogs: [gallery]}), composed = composeSlide(context.slide, context.options);

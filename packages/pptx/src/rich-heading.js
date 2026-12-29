@@ -9,7 +9,7 @@
 import {readBackgroundColor} from './background.js';
 import {splitWeightFace} from './font-weights.js';
 import {rejoinDetachedSpace} from './content-topology.js';
-import {isWrappedInQuoteMarks, unwrapQuoteMarks} from '@openpresentation/opf/composition';
+import {isWrappedInQuoteMarks, resolveDesignHints, unwrapQuoteMarks} from '@openpresentation/opf/composition';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 // The run properties that describe how a heading looks. `link` and `text` are never defaults.
@@ -189,4 +189,25 @@ export function cleanBase(raw) {
   if (Number.isFinite(raw.fontSize) && raw.fontSize > 0 && raw.fontSize < 10000) base.fontSize = raw.fontSize;
   if (typeof raw.fontFamily === 'string' && raw.fontFamily.length > 0 && raw.fontFamily.length <= 200) base.fontFamily = raw.fontFamily;
   return Object.keys(base).length ? base : undefined;
+}
+
+/**
+ * A title, subtitle or tag whose every run carries the capitals or the letter spacing that the slide's design (its own, its layout record's,
+ * the deck's or the theme's) gives that heading already is written without them, as plain text where nothing else is left on its runs.
+ */
+export function settleHeadingLook(imported, contexts) {
+  imported.slides.forEach((slide, index) => {
+    const fields = ['title', 'subtitle', 'tag'].filter(field => Array.isArray(slide[field]) && slide[field].some(run => run?.caps !== undefined || run?.letterSpacing !== undefined));
+    if (!fields.length) return;
+    const {layout, themeDesign} = contexts[index].options, design = resolveDesignHints({slide, layout, theme: {design: themeDesign}, presentation: imported, slideIndex: index});
+    for (const field of fields) {
+      const look = design[field] ?? {}, runs = slide[field].map(run => typeof run === 'string' ? {text: run} : {...run});
+      const shown = runs.filter(run => run.text.trim());
+      for (const [key, same] of [['caps', (a, b) => a === b], ['letterSpacing', (a, b) => Math.abs(a - b) < .0051]]) {
+        if (look[key] !== undefined && shown.length && shown.every(run => run[key] !== undefined && same(run[key], look[key]))) for (const run of runs) delete run[key];
+      }
+      const plain = runs.map(run => Object.keys(run).length === 1 ? run.text : run);
+      slide[field] = plain.every(run => typeof run === 'string') ? plain.join('') : plain;
+    }
+  });
 }

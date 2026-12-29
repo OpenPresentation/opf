@@ -2,7 +2,7 @@
   "deck": "generated/design-and-media/video-demo-sales-narrative.opf.json",
   "entries": {
     "generated/design-and-media/video-demo-sales-narrative.opf.json#0": {
-      "sha256": "566eebaf80b312779a0272fb1bd5f48a7c1f148a11c1ce92ca48189b6c9eed0e"
+      "sha256": "6a1486e661d6e86d29e3d1ea71fdb374da0dde6a7e922e1aab01615aa401c369"
     },
     "generated/design-and-media/video-demo-sales-narrative.opf.json#1": {
       "sha256": "c9ead053aa83d1f0901b772a5486b5c63ed4e2523c8d5e8b767363f794079181"
@@ -11,19 +11,19 @@
       "sha256": "b78cc86d2f8e667211305f750c04b8b6a557547f90422d03383b7bf547805d5d"
     },
     "generated/design-and-media/video-demo-sales-narrative.opf.json#3": {
-      "sha256": "3c9f0f687bf6823ca3f628f9ce784dcea19913bedb9d78f076db883e8e07efb1"
+      "sha256": "e4f6d6d9ed0417de6588c36541896bb1dfccff6f7e03a2f621df5e7a40bcba95"
     },
     "generated/design-and-media/video-demo-sales-narrative.opf.json#4": {
-      "sha256": "03085ffb1c61ff7dc99d654d4ef3762aa1766b3e8cdad4e2f6939ff41dbe5e02"
+      "sha256": "95169db02661cffa9164b1cc10f41730a68c598ac41b2e794ea87163cdf4f1b5"
     },
     "generated/design-and-media/video-demo-sales-narrative.opf.json#5": {
-      "sha256": "34549ae82ddf0136cc7d1326512dfec23be3bba20349dd90e7151f1d114ac589"
+      "sha256": "62dd652fdb329153fe5928becb2797e5941dd828bfb1be37cf1af5275db58125"
     },
     "generated/design-and-media/video-demo-sales-narrative.opf.json#6": {
       "sha256": "db4358c84259b40370ce0eb09a675592a7cca6a644caf7ec1d2dcc2c04368004"
     },
     "generated/design-and-media/video-demo-sales-narrative.opf.json#7": {
-      "sha256": "21ae3b1f87baa2c9c6bc5fde7e198602df65c5bfc3bd380538330887d2436dc1"
+      "sha256": "f1aa01006ed066a1a677c6bbb78d26d6f47da05413c4cad310456937c42816f8"
     }
   }
 }

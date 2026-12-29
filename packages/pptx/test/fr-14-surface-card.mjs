@@ -1,3 +1,4 @@
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
@@ -33,9 +34,9 @@ for (const design of [{surface: 'card'}, {}]) {
   assert.deepEqual(word[0], object[0], `${JSON.stringify(design)}: the word and the object export the same frames`);
 }
 // A deck with cards: plain groups are one card each.
-const plain = await frames(deck(undefined, {surface: 'card'}));
+const plain = await frames(bare(deck(undefined, {surface: 'card', theme: undefined})));
 const cardsOfFirst = (await (async () => {
-  const zip = unzipSync(await toPptx(deck(undefined, {surface: 'card'}), {fonts}));
+  const zip = unzipSync(await toPptx(bare(deck(undefined, {surface: 'card', theme: undefined})), {fonts}));
   return [...new TextDecoder().decode(zip['ppt/slides/slide1.xml']).matchAll(/name="(OPF card[^"]*)"/g)].map(([, name]) => name);
 })());
 assert.equal(plain[0].length, 0, 'no surface frames: the design\'s cards');
