@@ -70,12 +70,12 @@ export interface EditorChange {
 }
 
 export interface EditorEvent {
-  /** `catalogs`: the registered catalogs changed (`setCatalogs`); the document did not. */
-  type: "patch" | "undo" | "redo" | "restore" | "catalogs";
+  /** `catalogs`: the registered catalogs changed (`setCatalogs`); `permissions`: the rule for what may be edited did (`setEditRule`). The document did not. */
+  type: "patch" | "undo" | "redo" | "restore" | "catalogs" | "permissions";
   patches: JsonPatchOperation[];
   inversePatches?: JsonPatchOperation[];
   redoPatches?: JsonPatchOperation[];
-  /** With the session option `idPaths`: the id-addressed form of `patches`, `inversePatches` and `redoPatches` (see `EditorChange`). `[]` for `restore` and `catalogs`. */
+  /** With the session option `idPaths`: the id-addressed form of `patches`, `inversePatches` and `redoPatches` (see `EditorChange`). `[]` for `restore`, `catalogs` and `permissions`. */
   idPatches?: JsonPatchOperation[];
   idInversePatches?: JsonPatchOperation[];
   idRedoPatches?: JsonPatchOperation[];
@@ -103,6 +103,15 @@ export interface ApplyPatchOptions {
   expectHash?: string;
 }
 
+/**
+ * The host's rule for which parts of the deck may be edited. `path` is the JSON Pointer of one part (`/slides/2/title`), `context` what is
+ * there: the document, and the slide and block the path is in. Return `true` to allow, `false` to refuse, or a sentence that says why not,
+ * which the person sees. Adding, removing and reordering slides or blocks asks about the list (`/slides`); removing a part asks about
+ * everything in it. The rule guides people in the editor; a server that stores the deck must check what it receives itself.
+ */
+export type CanEdit = (path: string, context: { document: unknown; slide?: Record<string, unknown>; slideIndex?: number; block?: Record<string, unknown> }) => boolean | string;
+export interface EditPermission { allowed: boolean; reason?: string }
+
 export interface EditorSession {
   paginateSlide(slideIndex: number, options?: PaginationOptions & EditorDiagnosticOptions, meta?: Record<string, unknown>): { change: EditorChange | null; pagination: PaginationResult };
   /** Composes the slide with `{{slide.number}}`, `{{slide.section}}` and `{{deck.slideCount}}` substituted for `options.slideNumber` and `options.slideCount` (default: its place in the open deck and the deck's slide count); the document keeps the tokens. */
@@ -127,8 +136,21 @@ export interface EditorSession {
    * Apply JSON Patch operations as one undoable change. `options.validated` hands in a validation the caller already computed off the main
    * thread (the source pane's worker): it is used only when `document` equals the patched document exactly and `catalogs` is the session's
    * current `catalogs` list (the same object); otherwise the session validates the document itself. It is never stored in `meta` or the history.
+   * With `meta.origin: "remote"` it is an edit from elsewhere (another person's, from a server): no undo step, no question to `canEdit`, and what the
+   * person is typing goes on. Listeners get it as a `patch` event with that meta, so a host does not send it back.
    */
   applyPatch(operations: JsonPatchOperation[], meta?: Record<string, unknown>, options?: ApplyPatchOptions): EditorChange;
+  /**
+   * Make several edits as one: one undo step and one event. `run` receives the session and edits it as usual; each edit sees the ones
+   * before it. The document is checked once, at the end, so edits that are only valid together can be made. An error, thrown by `run` or by
+   * that check, takes all of them back. Returns the change, or `null` when nothing changed. `run` must finish before it returns (no
+   * `await`), and cannot undo, redo, restore or change the catalogs or the edit rule. A `transact` inside another joins it and returns `null`.
+   */
+  transact(run: (session: EditorSession) => void, meta?: Record<string, unknown>): EditorChange | null;
+  /** Whether the edit rule allows changing the part at `path`; `reason` says why not. An edit it refuses throws an `OPFEditorError` with code `edit-not-allowed`, the refused `path` and the reason as its message. */
+  canEdit(path: string | string[]): EditPermission;
+  /** Replace the edit rule (`null`: everything may be edited) and emit one `permissions` event. A host's own edit passes `meta.unrestricted: true` to skip the rule. */
+  setEditRule(canEdit: CanEdit | null | undefined, meta?: Record<string, unknown>): void;
   /** The content hash of the open document (core's `documentHash`: `sha256:` and 64 hex digits, independent of key order). Use it as `applyPatch`'s `expectHash`. */
   documentHash(): string;
   /**
@@ -149,6 +171,10 @@ export interface EditorSession {
   exportHistory(): EditorHistory;
   /** Replace the document and, optionally, the history in one step (one `restore` event). A history that does not replay against the document throws `invalid-history` before anything changes. */
   restoreState(state: { presentation: unknown; undo?: EditorHistoryEntry[]; redo?: EditorHistoryEntry[] }, meta?: Record<string, unknown>): EditorChange;
+  /**
+   * Take back the last step made in this session. An edit applied with `meta.origin: "remote"` is no step: it stays, and the steps made before it are
+   * fitted to the document as it is now. A step of which nothing is left, since someone else changed the same place, is passed over; null when none is left.
+   */
   undo(meta?: Record<string, unknown>): EditorChange | null;
   redo(meta?: Record<string, unknown>): EditorChange | null;
 }
@@ -156,6 +182,8 @@ export interface EditorSession {
 export interface CreateEditorSessionOptions {
   /** Keep an unnamed starter’s deck name in sync with inline or patch edits to its opening title until an explicit rename or replacement. */
   nameFromOpeningTitle?: boolean;
+  /** The rule for which parts may be edited (default: all of them). See `CanEdit`; `setEditRule` changes it later. */
+  canEdit?: CanEdit | null;
   /** Refuse every edit whose result has an error finding (the default per edit is `meta.rejectInvalid`). */
   rejectInvalid?: boolean;
   /** The host's catalogs (for example `[gallery]` from `@openpresentation/gallery`): resolution, validation, pickers, embedding. */
@@ -166,6 +194,12 @@ export interface CreateEditorSessionOptions {
    * instead of by indexes that move. Default false (the events are unchanged); it costs one extra walk of each patch.
    */
   idPaths?: boolean;
+  /**
+   * End the ids of new slides, blocks, groups and shapes in random letters (`slide-k3f09x2a`), for decks several people edit at once: counted ids
+   * (`slide-5`, the default) would clash when two people add something at the same moment. It holds for every session on the page once one asks for it.
+   * `assignIds` still counts: everyone who gives the same deck its missing ids gives it the same ones.
+   */
+  randomIds?: boolean;
 }
 
 export interface CatalogOption {

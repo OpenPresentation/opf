@@ -106,6 +106,8 @@ export interface SourceDecoration {
   label?: string;
   /** Put the class on every line the range touches (a `.cm-line`) instead of marking the text. */
   line?: boolean;
+  /** With `line`: a CSS color the lines get as `--opf-decoration-color`; the first line also gets `label` as `data-label`. */
+  color?: string;
 }
 
 /** A host decoration as drawn now (`getDecorations`). */

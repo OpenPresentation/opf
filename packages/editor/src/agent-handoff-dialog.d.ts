@@ -11,6 +11,8 @@ export interface AgentHandoffDialogOptions {
   agentGuideUrl?: string;
   /** `"touch"` makes the controls 40px. Default `"comfortable"` (32px). */
   density?: "comfortable" | "touch";
+  /** A part of the page instead of a modal: no scrim, no held focus. The container decides where it stands. */
+  inline?: boolean;
   /** Called once after the dialog closes (Close, X, Escape or a click on the scrim) and focus has been returned. Not called by `destroy()`. */
   onClose?: () => void;
   /** The author switched the target. */

@@ -1,0 +1,49 @@
+/* The Changes panel (src/changes-panel.js): suggested changes, version comparison and merging. Only --opf-ui-* tokens. */
+.opf-changes { display: flex; flex-direction: column; min-height: 0; height: 100%; box-sizing: border-box; color: var(--opf-ui-fg); font: 13px/1.45 var(--opf-ui-font); text-align: start; }
+.opf-changes *,
+.opf-changes *::before { box-sizing: border-box; }
+.opf-changes :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+.opf-changes ul { list-style: none; }
+.opf-changes-title { flex: none; padding: 12px 14px 0 !important; font-size: 13px; font-weight: 600; outline: 0; }
+.opf-changes-summary { flex: none; padding: 4px 14px 8px !important; color: var(--opf-ui-muted-fg); }
+.opf-changes-error:empty { display: none; }
+.opf-changes-error { flex: none; padding: 0 14px 8px !important; color: var(--opf-ui-danger); }
+.opf-changes-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+.opf-changes-part { padding: 12px 14px 0 !important; font-size: 13px; font-weight: 600; }
+.opf-changes-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 14px; border-top: 1px solid var(--opf-ui-border); }
+.opf-changes-row:first-child { border-top: 0; }
+.opf-changes-label { font-weight: 500; }
+.opf-changes button { font: inherit; color: inherit; cursor: pointer; }
+.opf-changes-go { align-self: flex-start; padding: 0; border: 0; background: none; text-align: start; }
+.opf-changes-go:hover { text-decoration: underline; }
+.opf-changes button:focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 1px; border-radius: var(--opf-ui-radius); }
+.opf-changes :is(del, ins) { padding-inline-start: 8px; border-inline-start: 2px solid var(--opf-ui-border-strong); overflow-wrap: anywhere; }
+.opf-changes del { color: var(--opf-ui-muted-fg); text-decoration: line-through; }
+.opf-changes ins { border-color: var(--opf-ui-accent); text-decoration: none; }
+.opf-changes-actions { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.opf-changes-button { min-height: 28px; padding: 0 10px; border: 1px solid var(--opf-ui-border); border-radius: var(--opf-ui-radius); background: transparent; font-size: 12px !important; font-weight: 500 !important; }
+.opf-changes-button:hover:not(:disabled) { background: var(--opf-ui-muted); border-color: var(--opf-ui-border-strong); }
+.opf-changes-button:disabled { opacity: 0.6; cursor: default; }
+.opf-changes .opf-changes-primary { border-color: var(--opf-ui-accent); background: var(--opf-ui-accent); color: var(--opf-ui-accent-fg); font-weight: 600 !important; }
+.opf-changes .opf-changes-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--opf-ui-accent) 88%, var(--opf-ui-fg)); }
+.opf-changes-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--opf-ui-muted-fg); }
+.opf-changes-row:is([data-status="rejected"], [data-status="outdated"]) .opf-changes-label { color: var(--opf-ui-muted-fg); }
+.opf-changes-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.opf-changes-choice { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; text-align: start; overflow-wrap: anywhere; }
+.opf-changes-choice[aria-pressed="true"] { border-color: var(--opf-ui-accent); background: color-mix(in srgb, var(--opf-ui-accent) 16%, transparent); }
+.opf-changes-side { font: 400 11px/1.4 var(--opf-ui-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--opf-ui-muted-fg); }
+.opf-changes-foot { flex: none; display: flex; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--opf-ui-border); }
+.opf-changes-foot:empty { display: none; }
+.opf-changes-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { .opf-changes-button { min-height: 44px; } }
+.opf-changes-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opf-history-root { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.opf-history-root > [hidden] { display: none; }
+.opf-history-compare { display: flex; flex-direction: column; min-height: 0; height: 100%; color: var(--opf-ui-fg); font: 13px/1.45 var(--opf-ui-font); }
+.opf-history-compare > .opf-changes-button { align-self: flex-start; margin: 12px 14px 0; color: inherit; cursor: pointer; }
+.opf-history-step { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; padding: 7px 14px; border: 0; background: none; text-align: start; }
+.opf-history-step:hover { background: var(--opf-ui-muted); }
+.opf-history-step[aria-current="step"] { background: color-mix(in srgb, var(--opf-ui-accent) 12%, transparent); }
+.opf-history-step[data-undone="true"] .opf-changes-label { color: var(--opf-ui-muted-fg); }
+.opf-history-step .opf-changes-status { flex: none; }
+.opf-history-foot { padding: 8px 14px; }
