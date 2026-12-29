@@ -1,0 +1,17 @@
+{
+  "deck": "technical/title-placement.opf.json",
+  "entries": {
+    "technical/title-placement.opf.json#0": {
+      "sha256": "eb4615f369fc52692317c9094c2af155002b160f67786d784543e2e632242120"
+    },
+    "technical/title-placement.opf.json#1": {
+      "sha256": "050488a6cb1b34f3e18e4e3b5e06bc30ad1ef5b3a6bb5a2451935ec4c7cc2a77"
+    },
+    "technical/title-placement.opf.json#2": {
+      "sha256": "230dd92d3d56347f779b415ae967fab5cbe95ec8be1607e4e2c241dfb8afea76"
+    },
+    "technical/title-placement.opf.json#3": {
+      "sha256": "28fc18f18214b17c458a43b6edc6c984856ab323ac1328de5bccffcf22d3e277"
+    }
+  }
+}
