@@ -49,7 +49,9 @@ Slide 2 is locked: only its variables can be filled in. Nothing was written. Use
 
 An exported file carries the locks. PowerPoint then refuses to move, resize or restyle a locked object, and with `true` to type in it.
 PowerPoint has no lock for a whole slide, so there a locked slide can be deleted, and the cells of a table and the data of a chart
-can be changed. Import gives `locked` back on the deck, its slides and its blocks. PDF, pictures, web pages and other formats have no locks.
+can be changed. Import gives `locked` back on the deck, its slides and its blocks. A PowerPoint template that keeps its slides carries them the same way. Marp, Slidev and reveal.js files keep `locked` as data, so
+it comes back when OPF opens the file, but those tools do not enforce it. LibreOffice files, PDF, pictures, web pages and video have no locks
+([what each format keeps](export-formats.md)).
 
 ## In code
 

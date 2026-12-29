@@ -62,6 +62,8 @@ opf/math-invalid  /slides/0/math  The equation cannot be drawn: OPF does not kno
 | Marp, Slidev | `$…$` in the text, which they set themselves; an equation that stands alone is a picture |
 | reveal.js | The drawn equation |
 
+[What each file format keeps](export-formats.md) has the same for reveals, comments and locks.
+
 Opening a PowerPoint file reads its equations as `math`, also from files that OPF did not write. Spaces that draw nothing can go: `c = 0.02` comes back as `c=0.02`. What OPF cannot write in LaTeX comes in as words, and the import says so (`math-equation-flattened`).
 
 ## In code
