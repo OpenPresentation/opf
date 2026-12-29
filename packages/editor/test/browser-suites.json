@@ -346,6 +346,10 @@
           "command": "node test/design-menu-browser.mjs"
         },
         {
+          "id": "browser:library",
+          "command": "node test/library-browser.mjs"
+        },
+        {
           "id": "browser:review-pill",
           "command": "node test/review-pill-browser.mjs"
         },
@@ -416,6 +420,10 @@
         {
           "id": "browser:edit-rule",
           "command": "node test/edit-rule-browser.mjs"
+        },
+        {
+          "id": "browser:locks",
+          "command": "node test/locks-browser.mjs"
         },
         {
           "id": "browser:diagram-canvas",

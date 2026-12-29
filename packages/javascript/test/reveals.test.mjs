@@ -42,6 +42,20 @@ test('series and categories build a chart; its axes are there from the start', (
 	assert.deepEqual(clicks({ blocks: [{ chart: chart('funnel'), reveal: 'series' }] }), [['0.blocks.0']]);
 });
 
+test('a shape that points at a chart value comes with the series or category of that value', () => {
+	const at = (by, own, more = []) => slideReveal(deck({ blocks: [{ id: 'c', chart: chart() }], shapes: [{ id: 's', shape: 'rectangle', at: { block: 'c', ...own } }, ...more], reveal: by }), 0);
+	const step = (reveal, index = 0) => revealPlace(reveal, `slides.0.shapes.${index}`)?.step;
+	assert.equal(step(at('series', { point: 'Q1', series: 'South' })), 2);
+	assert.equal(step(at('series', { point: 'Q3' })), 1, 'the first series without a name');
+	assert.equal(step(at('categories', { point: 'Q3', series: 'North' })), 3);
+	assert.equal(step(at('categories', { point: 1 })), 2);
+	assert.equal(step(at('series', {})), undefined, 'a shape beside the whole chart is there with it');
+	assert.equal(step(at('series', { point: 'Q9' })), undefined);
+	assert.equal(step(at('categories', { point: 'Q2' }, [{ connector: { from: 's', to: 'c' } }]), 1), 2, 'its connector comes with it');
+	const own = slideReveal(deck({ blocks: [{ id: 'c', chart: chart(), reveal: { by: 'series', step: 2 } }, { text: 'a', reveal: { step: 1 } }], shapes: [{ shape: 'rectangle', at: { block: 'c', point: 'Q1', series: 'South' } }] }), 0);
+	assert.equal(step(own), 3, 'after the axes of a chart with a click of its own');
+});
+
 test('a block sets its own click, parts and effect', () => {
 	assert.deepEqual(clicks({ blocks: [{ text: 'a', reveal: { step: 2 } }, { text: 'b', reveal: { step: 1, effect: 'wipe' } }, { text: 'c', reveal: { step: 2 } }, { text: 'd' }] }), [['0.blocks.1 wipe'], ['0.blocks.0', '0.blocks.2']]);
 	assert.deepEqual(clicks({ blocks: [{ text: 'a', reveal: { step: 10 } }, { text: 'b', reveal: { step: 70 } }] }), [['0.blocks.0'], ['0.blocks.1']], 'numbers nobody uses are closed up');

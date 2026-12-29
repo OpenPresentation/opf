@@ -68,3 +68,26 @@ test('LH-152: a root label before a list is its eyebrow, except in a layout whos
   // Two labels in a row, or a label before another label, are no eyebrows.
   assert.deepEqual(composeSlide({ title: 'Labels', blocks: [{ blocks: [{ text: 'North' }, { text: 'South' }, { text: 'East' }] }] }).items.filter((entry) => entry.eyebrow), []);
 });
+
+test('a label before a group that starts with a label of its own: both are drawn, one under the other', () => {
+  const list = { list: ['with', 'points'] }, body = { text: 'A longer paragraph that explains what the points below are about.' };
+  const nested = { blocks: [{ text: 'Deeper' }, list] };
+  for (const [name, blocks] of Object.entries({
+    list: [{ text: 'In a group' }, list],
+    paragraph: [{ text: 'In a group' }, body],
+    three: [{ text: 'In a group' }, body, list],
+    nested: [{ text: 'In a group' }, nested],
+    row: [{ blocks: [{ text: 'Left side' }, list] }, { blocks: [{ text: 'Right side' }, list] }],
+  })) {
+    const { items } = composeSlide({ title: 'Plan', blocks: [{ text: 'Always here' }, { blocks }] }, { width: 1280, height: 720 });
+    const texts = JSON.stringify(items.map(({ value }) => value)), labels = items.filter(({ eyebrow }) => eyebrow);
+    for (const words of JSON.stringify({ blocks, first: 'Always here' }).matchAll(/"(?:text|first)":"([^"]+)"/g)) assert.ok(texts.includes(words[1]), `${name}: "${words[1]}" is on the slide`);
+    assert.equal(labels[0].value, 'Always here', `${name}: it is read first`);
+    const bodies = items.slice(1);
+    for (const [index, a] of bodies.entries()) for (const b of bodies.slice(index + 1)) {
+      const across = Math.min(a.box.x + a.box.width, b.box.x + b.box.width) - Math.max(a.box.x, b.box.x), down = Math.min(a.box.y + a.box.height, b.box.y + b.box.height) - Math.max(a.box.y, b.box.y);
+      assert.ok(across < 1 || down < 1, `${name}: ${a.path} and ${b.path} do not overlap`);
+    }
+    assert.ok(labels[0].box.y >= items[0].box.y + items[0].box.height, `${name}: the first label is under the title`);
+  }
+});

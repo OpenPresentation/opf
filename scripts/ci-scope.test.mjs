@@ -515,7 +515,7 @@ test('legs: every package has a plan for both tiers, a skipped job has no legs, 
     assert.deepEqual(legsFor(id, 'full').map((leg) => leg.name), [id], `${id} has one leg named like the job`);
   }
   assert.deepEqual(legsFor('render', 'full').map((leg) => leg.name), ['render (tests 1/5)', 'render (tests 2/5)', 'render (tests 3/5)', 'render (tests 4/5)', 'render (tests 5/5)', 'render (browser)']);
-  assert.deepEqual(legsFor('editor', 'full').map((leg) => leg.name), ['editor (tests 1/2)', 'editor (tests 2/2)', 'editor (playground 1/4)', 'editor (playground 2/4)', 'editor (playground 3/4)', 'editor (playground 4/4)', 'editor (browser 1/4)', 'editor (browser 2/4)', 'editor (browser 3/4)', 'editor (browser 4/4)']);
+  assert.deepEqual(legsFor('editor', 'full').map((leg) => leg.name), ['editor (tests 1/2)', 'editor (tests 2/2)', 'editor (playground 1/4)', 'editor (playground 2/4)', 'editor (playground 3/4)', 'editor (playground 4/4)', 'editor (browser 1/5)', 'editor (browser 2/5)', 'editor (browser 3/5)', 'editor (browser 4/5)', 'editor (browser 5/5)']);
   assert.deepEqual(legsFor('pptx', 'full').map((leg) => leg.name), ['pptx (tests 1/8)', 'pptx (tests 2/8)', 'pptx (tests 3/8)', 'pptx (tests 4/8)', 'pptx (tests 5/8)', 'pptx (tests 6/8)', 'pptx (tests 7/8)', 'pptx (tests 8/8)', 'pptx (browser)']);
   assert.deepEqual(legsFor('pptx', 'contract').map((leg) => `${leg.index}/${leg.count}`), ['1/7', '2/7', '3/7', '4/7', '5/7', '6/7', '7/7']);
   assert.deepEqual(legsFor('lint', 'full').map((leg) => leg.name), ['lint (static)', 'lint (checks 1/2)', 'lint (checks 2/2)']);
@@ -561,10 +561,10 @@ test('legs follow the decision: only jobs that run have legs, forced runs have e
   const forced = targetScope(['scripts/run-tests.mjs']);
   assert.equal(forced.legs.filter((leg) => leg.job === 'render').length, 6);
   // opf#1319: the editor's playground legs run when the editor itself changed, not in a forced run (nightly.yml runs them).
-  assert.deepEqual(forced.legs.filter((leg) => leg.job === 'editor').map((leg) => leg.kind), ['tests', 'tests', 'browser', 'browser', 'browser', 'browser']);
+  assert.deepEqual(forced.legs.filter((leg) => leg.job === 'editor').map((leg) => leg.kind), ['tests', 'tests', 'browser', 'browser', 'browser', 'browser', 'browser']);
   assert.deepEqual(targetScope(['docs/programs/a.md'], { event: 'push' }).legs.filter((leg) => leg.kind === 'playground'), []);
   for (const files of [['packages/editor/src/a.js'], ['packages/editor/test/browser-suites.json', 'scripts/run-tests.mjs']]) {
-    assert.deepEqual(targetScope(files).legs.filter((leg) => leg.job === 'editor').map((leg) => leg.kind), ['tests', 'tests', 'playground', 'playground', 'playground', 'playground', 'browser', 'browser', 'browser', 'browser'], files.join());
+    assert.deepEqual(targetScope(files).legs.filter((leg) => leg.job === 'editor').map((leg) => leg.kind), ['tests', 'tests', 'playground', 'playground', 'playground', 'playground', 'browser', 'browser', 'browser', 'browser', 'browser'], files.join());
   }
   assert.equal(targetScope(['packages/javascript/src/a.ts']).legs.some((leg) => leg.kind === 'playground'), false, 'a dependent never ran them');
   assert.deepEqual(gatesOf(forced), GATE_JOBS.filter((job) => job !== 'audit'), 'every short job but the audit');

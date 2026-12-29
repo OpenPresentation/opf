@@ -68,7 +68,7 @@ const LONG_DECK = 60;
 // #1966, for edits made elsewhere, in milliseconds: the shown slide draws again after at least this long, and the rest of the editor catches up after this long.
 const MIN_REDRAW = 50, CATCH_UP = 200;
 const VIEWS = Object.freeze(["slide", "sorter", "outline", "layouts"]);
-const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide", "transact", "assignIds"]);
+const MUTATORS = new Set(["set", "setGroupComposition", "setCatalog", "setCatalogs", "applyPatch", "replaceDocument", "restoreState", "undo", "redo", "setComposition", "paginateSlide", "transact", "assignIds", "setLock"]);
 const STARTER = Object.freeze({ name: "Untitled presentation", slides: [{ id: "slide-1", title: "Untitled slide" }] });
 const MESSAGES = Object.freeze({
   ready: "Ready to edit",

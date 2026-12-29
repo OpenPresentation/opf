@@ -37,26 +37,26 @@ const inches = box => ({x: box.x / 96, y: box.y / 96, w: Math.max(0.001, box.wid
  * neutral), `grid` (the gridline neutral), `surface` (the backdrop, #RRGGBB), `slice(row)` and `series(j)`; `font` the body face, `size`
  * the chart text size in points, `scale` the slide's pixel scale, `tags` the export's tag map.
  */
-export function addChartMarks(slide, layer, phase, {chart, paint, font, size, scale, rtl = false, tags, ofSeries}) {
+export function addChartMarks(slide, layer, phase, {chart, paint, font, size, scale, rtl = false, tags, ofPart}) {
   if (!layer) return;
   let count = 0;
   const name = role => `${chart} mark ${phase} ${++count} ${role}`;
-  // `series`: the mark is a part of one series, which can arrive on its own (opf#250).
-  const tag = (objectName, role, series) => { tags.set(objectName, {v: 1, chart, role}); if (series !== undefined) ofSeries?.(objectName, series); };
-  const text = (value, box, role, {color, bold = false, align = 'left', fontSize = size, series}) => {
+  // `part`: the series or category the mark belongs to, which can arrive on its own (opf#250).
+  const tag = (objectName, role, part) => { tags.set(objectName, {v: 1, chart, role}); if (part) ofPart?.(objectName, part); };
+  const text = (value, box, role, {color, bold = false, align = 'left', fontSize = size, part}) => {
     const objectName = name(role);
     slide.addText(String(value), {...inches(box), objectName, isTextBox: true, margin: 0, fontFace: font, fontSize, color, bold, align, valign: 'middle', fit: 'none', wrap: false, paraSpaceAfter: 0, lineSpacingMultiple: 1});
-    tag(objectName, role, series);
+    tag(objectName, role, part);
   };
-  const rect = (box, role, fill, series) => {
+  const rect = (box, role, fill, part) => {
     const objectName = name(role);
     slide.addShape('rect', {...inches(box), objectName, fill: {color: hex(fill)}, line: {type: 'none'}});
-    tag(objectName, role, series);
+    tag(objectName, role, part);
   };
-  const line = (x1, y1, x2, y2, role, color, dash) => {
+  const line = (x1, y1, x2, y2, role, color, dash, part) => {
     const objectName = name(role);
     slide.addShape('line', {objectName, x: x1 / 96, y: y1 / 96, w: Math.max(0, (x2 - x1) / 96), h: Math.max(0, (y2 - y1) / 96), line: {color: hex(color), width: scale, ...(dash ? {dashType: 'dash'} : {})}});
-    tag(objectName, role);
+    tag(objectName, role, part);
   };
   const start = rtl ? 'right' : 'left', end = rtl ? 'left' : 'right';
   if (phase === 'under') {
@@ -75,29 +75,29 @@ export function addChartMarks(slide, layer, phase, {chart, paint, font, size, sc
     const emphasis = list.rows.some(row => row.bold);
     if (list.header) text(list.header.text, list.header.box, 'list-header', {color: paint.chartText, align: end});
     list.rows.forEach((row, index) => {
-      const box = row.box, middle = box.y + box.height / 2;
-      if (index) line(box.x, box.y, box.x + box.width, box.y, 'list-rule', paint.grid, false);
-      rect({x: rtl ? box.x + box.width - list.swatch : box.x, y: middle - list.swatch / 2, width: list.swatch, height: list.swatch}, 'list-swatch', paint.slice(row.row));
+      const box = row.box, middle = box.y + box.height / 2, part = {category: row.row};
+      if (index) line(box.x, box.y, box.x + box.width, box.y, 'list-rule', paint.grid, false, part);
+      rect({x: rtl ? box.x + box.width - list.swatch : box.x, y: middle - list.swatch / 2, width: list.swatch, height: list.swatch}, 'list-swatch', paint.slice(row.row), part);
       const color = row.bold || !emphasis ? paint.text : paint.chartText;
       const inner = {x: box.x + (rtl ? 0 : list.swatch + list.gap), y: box.y, width: Math.max(1, box.width - list.swatch - list.gap), height: box.height};
-      text(row.value, inner, 'list-value', {color, bold: row.bold === true, align: end});
-      text(row.name, inner, 'list-name', {color, bold: row.bold === true, align: start});
+      text(row.value, inner, 'list-value', {color, bold: row.bold === true, align: end, part});
+      text(row.name, inner, 'list-name', {color, bold: row.bold === true, align: start, part});
     });
   }
   // LH-125: a doughnut's hole holds the focused slice's value, large and bold in the slice's color, with its category under it.
   const hole = list?.hole;
   if (hole) {
-    text(hole.value.text, hole.value.box, 'hole-value', {color: paint.hole(hole.row), bold: true, align: 'center', fontSize: hole.value.size * 0.75});
-    if (hole.name) text(hole.name.text, hole.name.box, 'hole-name', {color: paint.chartText, align: 'center'});
+    text(hole.value.text, hole.value.box, 'hole-value', {color: paint.hole(hole.row), bold: true, align: 'center', fontSize: hole.value.size * 0.75, part: {category: hole.row}});
+    if (hole.name) text(hole.name.text, hole.name.box, 'hole-name', {color: paint.chartText, align: 'center', part: {category: hole.row}});
   }
   // LH-125: the values at the ends of an edge-to-edge stacked area, inside the band, in the text color that contrasts with its fill.
-  for (const end of layer.stack?.ends ?? []) text(end.text, end.box, 'stack-end', {color: paint.onSeries(end.series), align: end.align, series: end.series});
+  for (const end of layer.stack?.ends ?? []) text(end.text, end.box, 'stack-end', {color: paint.onSeries(end.series), align: end.align, part: {series: end.series}});
   const names = layer.stack?.names;
   for (const entry of names?.entries ?? []) {
     const middle = entry.box.y + entry.box.height / 2, swatch = names.swatch, gap = size * 4 / 3 * 0.4;
-    rect({x: rtl ? entry.box.x + entry.box.width - swatch : entry.box.x, y: middle - swatch / 2, width: swatch, height: swatch}, 'stack-swatch', paint.series(entry.series), entry.series);
+    rect({x: rtl ? entry.box.x + entry.box.width - swatch : entry.box.x, y: middle - swatch / 2, width: swatch, height: swatch}, 'stack-swatch', paint.series(entry.series), {series: entry.series});
     text(entry.name, {x: rtl ? entry.box.x : entry.box.x + swatch + gap, y: entry.box.y, width: Math.max(1, entry.box.width - swatch - gap), height: entry.box.height}, 'stack-name',
-      {color: entry.bold ? paint.text : paint.chartText, bold: entry.bold === true, align: start, series: entry.series});
+      {color: entry.bold ? paint.text : paint.chartText, bold: entry.bold === true, align: start, part: {series: entry.series}});
   }
 }
 
