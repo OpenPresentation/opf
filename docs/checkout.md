@@ -13,7 +13,7 @@ Run `pnpm install --frozen-lockfile` from the workspace root. The private worksp
 
 ## Data and provenance
 
-[The asset lock](../scripts/assets.lock) names an immutable [source commit](https://github.com/OpenPresentation/opf/tree/c705937b24cc3bfc5117cd671cfdc1606470b71e) followed by SHA-256 and path for each file. The first restore fetches that snapshot into a temporary bare Git repository and reads only named blobs. It discards that repository afterward. This costs a one-time shallow transfer per clean workspace and requires GitHub access. No extra service, release credentials or branch is needed. A repeat restore with all files present verifies local hashes offline. A mismatch stops the restore. Save edits elsewhere before removing a mismatched cache file.
+[The asset lock](../scripts/assets.lock) names an immutable [source commit](https://github.com/OpenPresentation/opf/tree/c705937b24cc3bfc5117cd671cfdc1606470b71e) followed by SHA-256 and path for each file. The first restore fetches that snapshot into a temporary bare Git repository and reads only named blobs. It discards that repository afterward. This costs a one-time shallow transfer per clean workspace and requires GitHub access. [A second lock](../scripts/assets-2026-12.lock) does the same for files that were finished after that commit, from [its own source commit](https://github.com/OpenPresentation/opf/tree/1007d92525fffafe7aee53c894e9c3eaafdb79c1). No extra service, release credentials or branch is needed. A repeat restore with all files present verifies local hashes offline. A mismatch stops the restore. Save edits elsewhere before removing a mismatched cache file.
 
 Ignored local copies use the original paths so existing relative links inside decks, evidence, scripts and tests still work.
 
@@ -23,6 +23,7 @@ Ignored local copies use the original paths so existing relative links inside de
 | Renderer fonts and photographs | All 131 original TTFs and 63 JPEGs, plus 24 example copies. The renderer and photo packages keep their manifests, license texts and original bytes. |
 | Integration, package and script fixtures | The frozen 0.37 corpus, selected large measurements, raster images, native saves and regression data. |
 | Published gallery comparison | The 684 gallery snippets from `de1ddff`. Standalone registry checks restore this one input on first use when the workspace install was skipped. |
+| Finished records of December 2026 (second lock) | The native test summaries of releases 0.38.0 to 0.39.1, the PowerPoint files saved by earlier releases, the two video clips of the playback example and the photographs of the gallery previews. |
 | Historical render baselines | Previous example and template hashes. The active example and template sets and review notes remain tracked. |
 | Gallery icon sets | The existing generator recreates Lucide, Tabler, Phosphor, Material Symbols and Health Icons from the pinned npm packages. The index, notices and catalog hashes stay tracked. |
 

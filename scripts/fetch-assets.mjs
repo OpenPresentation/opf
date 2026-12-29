@@ -11,6 +11,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const remote = 'https://github.com/OpenPresentation/opf.git';
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
+// Every lock pins its own source commit: a file goes into the lock whose commit holds its exact bytes.
+export const LOCKS = ['assets.lock', 'assets-2026-12.lock'];
+
 export function parseLock(text) {
   const [ref, ...lines] = text.trimEnd().split(/\r?\n/);
   if (!/^[a-f0-9]{40}$/.test(ref)) throw new Error('Expected a pinned source commit');
@@ -81,10 +84,12 @@ export function reportLinks(markdown, original) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const lock = parseLock(readFileSync(new URL('assets.lock', import.meta.url), 'utf8'));
   const fidelity = process.argv.includes('--fidelity');
-  if (fidelity) lock.files = new Map([...lock.files].filter(([file]) => file.startsWith('docs/')));
-  restore(lock, root);
+  for (const name of LOCKS) {
+    const lock = parseLock(readFileSync(new URL(name, import.meta.url), 'utf8'));
+    if (fidelity) lock.files = new Map([...lock.files].filter(([file]) => file.startsWith('docs/')));
+    restore(lock, root);
+  }
   // Keep the existing local reader paths. Generate JSON in dependency order, without
   // refreshing the tracked Markdown summaries (CI must still catch stale summaries).
   for (const name of ['font', 'gallery']) {
