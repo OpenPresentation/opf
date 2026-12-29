@@ -143,7 +143,7 @@ export default {
 - **Pictures** in a data URI need nothing. For any other source `readPicture` is asked; one it does not answer is left out and reported
   in `findings`. Nothing is downloaded otherwise.
 - **LibreOffice files** take their engine the same way: `engines.odp`, `import * as odp from "@openpresentation/opf-odp"`.
-- **Bytes** are read as what `from` says: `"pptx"`, `"odp"` (without `from`, one of these two by its content), `"json"`, `"yaml"` or `"markdown"`. `open(bytes, { from, engines: { pptx } })`
+- **Bytes** are read as what `from` says: `"pptx"` (a template too), `"odp"` (without `from`, one of these two by its content), `"json"`, `"yaml"` or `"markdown"`. `open(bytes, { from, engines: { pptx } })`
   gives the deck. The text of a deck is never guessed.
 - **In a page**, pass `import * as render from "@openpresentation/opf-render/export-browser"` and the handle of its `/preview-fonts`; the
   page's canvas draws the PNG, so there is no `rasterizer`.
