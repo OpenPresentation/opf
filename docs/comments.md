@@ -53,7 +53,7 @@ Two functions of `@openpresentation/opf` keep comments in place:
 ## PowerPoint files and other exports
 
 **An export leaves comments out**, so that review notes and email addresses do not reach an audience by accident. A web page, its
-offline package, a PDF, pictures, a video, a LibreOffice file and a Marp, Slidev or reveal.js deck never have them. A PowerPoint export reports how many it left out
+offline package, a PDF, pictures, a video, a LibreOffice file and a Marp, Slidev or reveal.js deck never have them, and neither does a PowerPoint template ([what each format keeps](export-formats.md)). A PowerPoint export reports how many it left out
 (`comments-omitted`), and writes them when asked:
 
 ```bash

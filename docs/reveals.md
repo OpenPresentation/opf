@@ -65,6 +65,8 @@ A block can set its own click with `step`. Blocks with the same `step` come toge
 | PDF, pictures, thumbnails, `<opf-deck>`, print | The finished slide |
 | LibreOffice (`.odp`), Marp, Slidev, reveal.js | The finished slide. The three Markdown and web tools keep `reveal` in the file as data |
 
+[What each file format keeps](export-formats.md) has the same for equations, comments and locks.
+
 ## Back from PowerPoint
 
 Opening a PowerPoint file reads its entrance animations as `reveal`, also from files that OPF did not write. A deck that OPF saved gives back what you wrote, unless someone changed the animations in between.
