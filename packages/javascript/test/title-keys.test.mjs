@@ -54,7 +54,7 @@ test('a custom layout record with type section takes design.titleSlide', () => {
 });
 
 test("no bleed: the deck's design.title.fontSize never reaches a title slide; design.titleSlide.title.fontSize sizes every title slide and no supporting slide", () => {
-  assert.deepEqual([...TITLE_SLIDE_OWN_FIELDS], ['fontSize', 'color']);
+  assert.deepEqual([...TITLE_SLIDE_OWN_FIELDS], ['fontSize', 'color', 'hidden']);
   const small = { design: { title: { fontSize: 28 } } };
   for (const id of TITLE_SLIDES) assert.equal(title(compose({ layout: id, title: 'Revenue grew in every region' }, { presentation: small })).requestedSize, undefined, id);
   assert.equal(title(compose({ layout: 'text', title: 'Revenue grew', blocks: [list] }, { presentation: small })).requestedSize?.size, 28);
@@ -139,7 +139,7 @@ test('behavior change: a deck title.position "top" no longer overrides matrix, c
   }
   // On a supporting record that sets no position, the deck's value reaches it.
   assert.equal(resolveDesignHints({ presentation: { design: { title: { position: 'start' } } }, layout: gallery.layouts.text }).title.position, 'start');
-  assert.deepEqual([...TITLE_POSITIONS], ['top', 'start']);
+  assert.deepEqual([...TITLE_POSITIONS], ['top', 'start', 'bottom']);
 });
 
 test("the title rule: above or below, its length, width, color and gap; a layout record's rule keeps LH-130's guard", () => {
@@ -470,7 +470,7 @@ test('the validator: position under design.titleSlide.title names design.title.p
   const findingAt = (design, prefix) => validate(deck([{ title: 'T', list: ['a'], design }])).findings.find((finding) => finding.path.startsWith(prefix));
   const titleSlide = findingAt({ titleSlide: { title: { position: 'start' } } }, '/slides/0/design/titleSlide/title');
   assert.match(titleSlide.message, /design\.title\.position/);
-  assert.match(titleSlide.help, /beside the body \(start\) or above it \(top\)/);
+  assert.match(titleSlide.help, /beside the body \(start\), under it \(bottom\) or above it \(top\)/);
   assert.ok(!titleSlide.fixes.some((entry) => entry.safe), 'a move to design.title.position changes supporting slides, so it is not safe');
   for (const value of ['end', 'beside', 'middle']) {
     const unknown = findingAt({ title: { position: value } }, '/slides/0/design/title/position');
@@ -655,10 +655,10 @@ test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect 
   assert.equal(cases, 21 * ids.length);
 });
 
-test('TitleSlideTitleStyle keeps the keys of TitleStyle apart from position', () => {
+test('TitleSlideTitleStyle keeps the keys of TitleStyle apart from position, width and hidden, which place the heading group', () => {
   const schema = JSON.parse(readFileSync(new URL('../../../spec/schemas/opf.schema.json', import.meta.url), 'utf8'));
   const keys = (name) => Object.keys(schema.$defs[name].properties).sort();
-  assert.deepEqual(keys('TitleSlideTitleStyle'), keys('TitleStyle').filter((key) => key !== 'position'));
+  assert.deepEqual(keys('TitleSlideTitleStyle'), keys('TitleStyle').filter((key) => !['position', 'width', 'hidden'].includes(key)));
 });
 
 // The four gallery layouts that carried contentBox: false since RR-20 (surface: "none" after FR-14) set no surface now. In the single

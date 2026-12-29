@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "accentFont", "logo", "watermark", "decoration"],
+    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "accentFont", "logo", "watermark", "decoration"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -74,6 +74,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
     return resolved.enum ?? resolved.oneOf?.find((branch) => branch.enum)?.enum;
   };
   for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], enumOf(fieldSchema(option.id)), `${option.id} values follow the schema`);
+  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "number")) assert.deepEqual([option.min, option.max], [fieldSchema(option.id).minimum, fieldSchema(option.id).maximum], option.id);
   // FR-19: the size options' keywords and their largest number are the schema's.
   for (const size of DESIGN_OPTIONS.filter((entry) => entry.type === "size")) {
     assert.deepEqual([...size.values], fieldSchema(size.id).oneOf[0].enum, size.id);
@@ -205,6 +206,25 @@ for (const entry of cases) {
   setDesignOption(editor, "title.position", "top", { slideIndex: 1 });
   assert.equal(svg(editor.presentation, 1), list, "top on the slide wins over the deck's start");
   assert.throws(() => setDesignOption(editor, "title.position", "left"), (error) => error.code === "invalid-design-value");
+}
+
+// OPF 0.40: title.width takes a share in its range, title.hidden true or false, each beside the title's other fields.
+{
+  const editor = session();
+  setDesignOption(editor, "title.position", "start", { slideIndex: 2 });
+  setDesignOption(editor, "title.width", 0.28, { slideIndex: 2 });
+  assert.deepEqual(editor.presentation.slides[2].design.title, { position: "start", width: 0.28 });
+  for (const bad of [0.1, 0.7, "0.28", NaN]) assert.throws(() => setDesignOption(editor, "title.width", bad), (error) => error.code === "invalid-design-value", String(bad));
+  setDesignOption(editor, "title.width", null, { slideIndex: 2 });
+  setDesignOption(editor, "title.position", "bottom", { slideIndex: 2 });
+  assert.deepEqual(editor.presentation.slides[2].design.title, { position: "bottom" });
+  setDesignOption(editor, "title.hidden", true);
+  assert.deepEqual(getDesignOption(editor.presentation, "title.hidden", { slideIndex: 2 }), { value: true, scope: "deck", inherited: true });
+  setDesignOption(editor, "title.hidden", false, { slideIndex: 2 });
+  assert.deepEqual(editor.presentation.slides[2].design.title, { position: "bottom", hidden: false });
+  setDesignOption(editor, "title.hidden", null, { slideIndex: 2 });
+  assert.deepEqual(editor.presentation.slides[2].design.title, { position: "bottom" });
+  assert.throws(() => setDesignOption(editor, "title.hidden", "yes"), (error) => error.code === "invalid-design-value");
 }
 
 // FR-19, OPF 0.38 title.fontSize and titleSlide.title.fontSize: auto or points, per deck or slide; one field of its object is written, and
