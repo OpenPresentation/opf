@@ -204,6 +204,22 @@
       "description": "Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run cites is the warning opf/unused-reference. referencesSlide() turns the cited references into an ordinary list slide.",
       "examples": [[{ "id": "gartner-2026", "text": "Gartner, Market Guide for Presentation Tooling, 2026", "link": "https://www.gartner.com" }]]
     },
+    "comments": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Comment" },
+      "description": "Review comments on the deck, a slide or a block, with their replies. Comments are never drawn: no picture, PDF, video or web page shows them, and a PPTX carries them only when the export asks for them ('comments: true'). Their text is plain: '{{tokens}}' in it are not filled and it does not count as deck content.",
+      "examples": [
+        [
+          {
+            "block": "pass-rate",
+            "author": "Dana",
+            "created": "2026-12-21T09:00:00Z",
+            "text": "Where does 94% come from?",
+            "replies": [{ "author": "Sam", "created": "2026-12-21T10:30:00Z", "text": "Friday, from the nightly run." }]
+          }
+        ]
+      ]
+    },
     "datasets": {
       "$ref": "#/$defs/Datasets",
       "description": "Optional shared data tables, keyed by id. A chart ('chart.data': { \"dataset\": \"<id>\" }) or a table ('table': { \"dataset\": \"<id>\" }) references one instead of holding its own copy; engines inline the reference before composing, rendering or exporting. A dataset nothing references is the warning opf/unused-dataset. A dataset says where it came from with 'datasource', 'query', 'retrieved', 'version', 'sha256' and 'generator' (see 'datasources'). See docs/chart-table-data.md."
@@ -6111,6 +6127,100 @@
           "pattern": "^(https?://|mailto:|tel:)\\S+$",
           "description": "Optional link for the reference: an http(s) URL, a 'mailto:' address or a 'tel:' number. A references slide links its entry to it.",
           "examples": ["https://acme.com/reports/2026"]
+        }
+      }
+    },
+    "Comment": {
+      "type": "object",
+      "description": "A review comment. 'block' or 'slide' says what it is about, never both; with neither it is about the whole deck. When the block is removed, moveComments (core) moves the comment to its slide. A target no slide or block has is the warning opf/comment-target-unknown.",
+      "additionalProperties": false,
+      "required": ["author", "text"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'.",
+          "examples": ["c1"]
+        },
+        "block": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the block, nested group or overlay shape the comment is about.",
+          "examples": ["pass-rate"]
+        },
+        "slide": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the slide the comment is about.",
+          "examples": ["results"]
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the person who wrote the comment, as it is shown.",
+          "examples": ["Dana", "Sam Okoye"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in."
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the comment was written: an ISO 8601 date-time. Never read from a clock by an engine.",
+          "examples": ["2026-12-21T09:00:00Z"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The comment, as plain text. Line breaks are kept."
+        },
+        "replies": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CommentReply" },
+          "description": "The answers, oldest first."
+        },
+        "resolved": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the comment is settled. A resolved comment stays in the file until someone deletes it."
+        }
+      }
+    },
+    "CommentReply": {
+      "type": "object",
+      "description": "An answer to a comment.",
+      "additionalProperties": false,
+      "required": ["author", "text"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'.",
+          "examples": ["r1"]
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the person who wrote the reply, as it is shown.",
+          "examples": ["Dana", "Sam Okoye"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in."
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the reply was written: an ISO 8601 date-time. Never read from a clock by an engine.",
+          "examples": ["2026-12-21T09:00:00Z"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reply, as plain text. Line breaks are kept."
         }
       }
     },

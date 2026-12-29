@@ -65,3 +65,12 @@ test('reveal.js comes from the network with a hash, or from a folder of your own
  assert.match(web,/https:\/\/cdn\.jsdelivr\.net\/npm\/reveal\.js@[\d.]+\/dist\/[^"]+" integrity="sha384-/);
  assert.doesNotMatch(own.text,/https:\/\/cdn/);assert.match(own.text,/lib\/reveal\//);assert.ok(!own.files.some(file=>/ttf|woff/.test(file.name)));
 });
+
+test('review comments stay out of the file, and the report says so',()=>{
+ for(const [tool,write,read] of tools){
+  const saved=save(write,{slides:[{id:'one',title:'One'}],comments:[{slide:'one',author:'Dana Reyes',email:'dana@example.com',text:'Not for the audience'}]});
+  assert.doesNotMatch(saved.text,/Dana|dana@|audience/,tool);
+  assert.ok(saved.loss.includes('comments'),tool);
+  assert.equal(read(saved.text).presentation.comments,undefined,tool);
+ }
+});

@@ -29,6 +29,7 @@ import { validationDefinition } from './validation-definitions.js';
 import { unusedReferenceWarnings } from './annotation-validation.js';
 import { describeDurationRange, durationOutsideNarrative, durationRangeInverted, resolveNarrative, unknownBeatReferences } from './narrative-plan.js';
 import { chartNumberFixesByCell, repairNumberFormatQuotes, suggestCellTypeFix, unusedDatasets, type ChartNumberFix } from './chart-data.js';
+import { unknownCommentTargets } from './comments.js';
 import { isRecord, pathFor, visitContentPayloads } from './content-walk.js';
 import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
@@ -1115,6 +1116,20 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				help: 'Reference the dataset from chart.data or table.data so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
 				definition: schemas.presentation.$id + '#/$defs/Dataset',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/Dataset'],
+			}),
+		);
+	// opf#1297: a comment whose block or slide is gone.
+	for (const { pointer: path, kind, id, ids } of unknownCommentTargets(document))
+		findings.push(
+			finding('opf/comment-target-unknown', {
+				path,
+				message: `This comment is about the ${kind} ${JSON.stringify(id)}, which the document does not have.`,
+				help: `Name the id of a ${kind} of this document, or remove '${kind}' to make it a comment on the whole deck.`,
+				definition: schemas.presentation.$id + '#/$defs/Comment',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/Comment'],
+				...(ids.length
+					? { suggestions: ids.slice().sort((a, b) => distance(id, a) - distance(id, b) || (a < b ? -1 : a > b ? 1 : 0)).slice(0, 5).map((value) => ({ value, label: value, origin: 'document' as const, definition: `${schemas.presentation.$id}#/$defs/Comment` })) }
+					: {}),
 			}),
 		);
 	// LH-14: an icon that resolves nowhere (a set or name not found, with the nearest names) and an SVG that cannot be an icon. A registered

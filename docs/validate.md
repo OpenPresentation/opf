@@ -299,6 +299,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
 | [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
+| [`opf/comment-target-unknown`](#opfcomment-target-unknown) | References | warning | structure | A comment is about a block or slide the document does not have. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
 | [`opf/unknown-beat`](#opfunknown-beat) | References | warning | structure | A slide names a beat its narrative does not define. |
@@ -925,6 +926,14 @@ Default severity: **warning**. Cost: structure. A list's or group's icon look ha
 Default severity: **warning**. Cost: structure. A dataset is never used.
 
 **Why.** A dataset no chart or table references is not drawn anywhere.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/comment-target-unknown`
+
+Default severity: **warning**. Cost: structure. A comment is about a block or slide the document does not have.
+
+**Why.** A comment names its block or slide by `id`. When nothing has that id, a tool cannot show where the comment belongs. The slides draw the same.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

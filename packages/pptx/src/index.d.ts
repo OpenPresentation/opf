@@ -233,6 +233,13 @@ export interface ToPptxOptions {
    */
   provenance?: "full" | "references-only" | false;
   /**
+   * Write the deck's `comments` as PowerPoint comments, with their replies and resolved marks, on the slide or the
+   * object they are about (a comment about the whole deck goes on the first slide). Default false: a file that leaves
+   * the team carries no review notes, and the `comments-omitted` diagnostic says how many were left out. Import always
+   * reads the comments of a file.
+   */
+  comments?: boolean;
+  /**
    * Literal footer text: "native" (default) keeps the first eligible one-line footer text bound to PowerPoint's Footer
    * placeholder. "shape" omits only that slide-local ftr binding, retaining its measured editable text shape, locks,
    * formatting, geometry, paint order and provenance. It stays on the slide, including when repeated. Live slide-number

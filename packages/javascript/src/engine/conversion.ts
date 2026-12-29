@@ -239,7 +239,7 @@ function targetOf(output: string | undefined, options: ConvertOptions, flags: bo
 }
 
 /** The options of an export output. A deck output takes none of them. */
-const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height", "revealPath"] as const;
+const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "comments", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height", "revealPath"] as const;
 const given = (value: unknown) => value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0);
 
 /** Which option applies to which format (`opf convert`'s rule), with each option named as the command's flag when `flags` is set. */
@@ -263,6 +263,7 @@ function checkApplicable(source: Source, target: Target, options: ConvertOptions
 	const pptxOnly = (["charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts"] as const).filter((key) => options[key] !== undefined && !(key === "embedFonts" && isSlideTool(format)));
 	if (options.revealPath !== undefined && format !== "reveal") throw invalid(`${name("revealPath")} applies to reveal output.`);
 	if (pptxOnly.length && !isPowerPoint(format)) throw invalid(`${names("charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts")} apply to pptx and potx output.`);
+	if (given(options.comments) && format !== "pptx") throw invalid(`${name("comments")} applies to pptx output: no other output has the deck's comments.`);
 	if (options.as !== undefined && format !== "pptx") throw invalid(`${name("as")} applies to pptx output.`);
 	// LH-20: a pictures-only PPTX has no text, fonts, charts or source records.
 	if (options.as === "images" && pptxOnly.length) throw invalid(`${names(...pptxOnly)} ${pptxOnly.length === 1 ? "does" : "do"} not apply to ${flags ? "--as images" : 'as: "images"'}, where each slide is one picture.`);
