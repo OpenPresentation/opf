@@ -9886,7 +9886,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       });
     }).filter(piece => /\S/u.test(piece.text));
     const reversed = text.directions?.[0] === 'rtl';
-    shape.curve = placeOnCurve(kind, inner, size, first.height, first.width, reversed ? pieces.map(piece => ({ ...piece, x: first.width - piece.x - piece.width })) : pieces, alignment);
+    // The ink of the line, for the wave (text-curve.ts), from the outlines of the host's fonts where it has them.
+    const outlines = kind === 'wave' && options.textMeasurement?.outlineBounds, bounds = outlines ? first.fragments.filter(fragment => /\S/u.test(fragment.text)).map(fragment => ({ at: fragment.x, box: outlines(fragment.text, fragment.fontSize, fragment.style) })) : [];
+    const ink = bounds.length && !reversed && bounds.every(entry => entry.box && entry.box.height > 0) ? {
+      top: Math.max(...bounds.map(({ box }) => -box!.y)), bottom: Math.max(...bounds.map(({ box }) => box!.y + box!.height)),
+      left: Math.min(...bounds.map(({ at, box }) => at + box!.x)), right: Math.max(...bounds.map(({ at, box }) => at + box!.x + box!.width)),
+    } : undefined;
+    shape.curve = placeOnCurve(kind, inner, size, first.height, first.width, reversed ? pieces.map(piece => ({ ...piece, x: first.width - piece.x - piece.width })) : pieces, alignment, ink);
     shape.textArea = { ...inner };
     if (overflow) sink.push({ code: 'text-overflow', path: textPath, message: 'The text does not fit along its curve at the readable minimum size; make the shape larger, shorten the text or lower its padding.' });
     else if (written && size < start - FONT_GRID_EPSILON) sink.push({ code: 'text-overflow', path: textPath, message: `The text does not fit along its curve at its written size of ${pointSize(start)} pt, so it is drawn at ${pointSize(size)} pt; make the shape larger, shorten the text or lower its padding.` });

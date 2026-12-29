@@ -81,6 +81,18 @@ test('text runs along each curve inside the frame, as one line', () => {
   assert.ok(round.shape.curve.warp.box.height > round.shape.curve.warp.box.width, 'a wide frame stands on its side before the turn');
 });
 
+// opf#2038: PowerPoint stretches the ink of the letters, not their line height, to the 60% of the effect's frame that the wave leaves.
+test('the frame of a wave follows the ink of its letters', () => {
+  const frame = { x: .2, y: .3, width: .4, height: .4 }, wave = (text, extra) => overlays([{ text: 'Body' }], [{ shape: { name: 'rectangle', textCurve: 'wave' }, ...frame, text: [{ text, fontSize: 30 }] }], extra)[0].shape.curve;
+  const size = 40, [low, tall, deep] = ['xxxx', 'HHHH', 'Hgpy'].map(text => wave(text).warp);
+  near(low.box.height * .6, .54 * size); near(tall.box.height * .6, .73 * size); near(deep.box.height * .6, .93 * size);
+  near(tall.box.y, low.box.y - (.72 - .53) * size - (tall.box.height - low.box.height) * .2, 'both stand on one baseline');
+  const slide = { title: 'Plans', blocks: [{ text: 'Body' }], shapes: [{ shape: { name: 'rectangle', textCurve: 'wave' }, ...frame, text: [{ text: 'Hg', fontSize: 30 }] }] };
+  const textMeasurement = { measure: (text, fontSize) => [...text].length * fontSize / 2, outlineBounds: (text, fontSize) => ({ x: 2, y: -.7 * fontSize, width: [...text].length * fontSize / 2 - 5, height: .9 * fontSize }) };
+  const { curve } = composeSlide(slide, { slideIndex: 0, presentation: { slides: [slide] }, textMeasurement }).overlayShapes[0].shape;
+  near(curve.warp.box.height * .6, .9 * size, 'the measured ink'); near(curve.warp.box.width, size - 5, 'across too');
+});
+
 test('a picture has a shadow; a surface picture has none', () => {
   const item = compose({ title: 'Photo', blocks: [{ image: { ...photo.image, shadow: 'soft' } }] }).items.find(entry => entry.field === 'image');
   assert.equal(item.image.effects.shadow, 'soft');
