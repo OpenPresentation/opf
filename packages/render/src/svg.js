@@ -21,6 +21,7 @@ import {
   embedCardLayout,
   embedSite,
   embedTitle,
+  deckForThisVersion,
   embedValue,
   hasContentVariables,
   isTemplate,
@@ -172,6 +173,9 @@ function resolveTemplateInput(presentation, options) {
   }
   return result.presentation;
 }
+
+// A file for a later version of OPF is drawn as this version can: what it does not know is left out or becomes a labeled box (core).
+const readableHere = (input) => deckForThisVersion(parseInput(input)).presentation;
 
 // The boundary check is the format check only (schema and the cross-field rules a schema cannot say), plus the layout records the
 // document embeds: composition cannot read a layout record with a reserved region name, a size outside 0 to 100 or regions nested
@@ -756,7 +760,7 @@ export function resolvePresentation(input, options = {}, { slides } = {}) {
 // `wanted(count)` names the 0-based slides to bind (CE-20): a slide is composed on its own, so drawing one slide of a long deck binds that slide
 // only, and the others are left undefined. Without it every slide is bound.
 function resolveDeck(input, options, wanted) {
-  const presentation = resolveTemplateInput(parseInput(input), options);
+  const presentation = resolveTemplateInput(readableHere(input), options);
   if (options.validate !== false) {
     assertValidBoundary(presentation, options);
   }
@@ -3268,7 +3272,7 @@ deckInternals.variablesIdle = (input, variables) =>
   isPlainObject(input) && (variables === undefined || variables === false || (isPlainObject(variables) && !Object.keys(variables).length)) && !isTemplate(input) && !hasContentVariables(input);
 deckInternals.openDeck = (input, options = {}) => {
   const drawn = normalizeOptions(options);
-  const presentation = resolveTemplateInput(parseInput(input), drawn);
+  const presentation = resolveTemplateInput(readableHere(input), drawn);
   if (drawn.validate !== false) assertValidBoundary(presentation, drawn);
   const resolved = { presentation, engineDefaults, slides: [] }, measurements = [];
   return {

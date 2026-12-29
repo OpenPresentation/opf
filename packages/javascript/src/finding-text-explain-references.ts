@@ -40,6 +40,16 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { design: { dimensions: { widthInches: 0.5, heightInches: 60 } }, slides: [{ title: "Poster" }] },
     { design: { dimensions: { widthInches: 13.333, heightInches: 7.5 } }, slides: [{ title: "Poster" }] },
   ),
+  "opf/newer-version": ex(
+    "Open the file with a tool for the version it names in `opf`. A tool of an earlier version draws the rest and keeps the new part in the file.",
+    { opf: "1.99", slides: [{ title: "Welcome", somethingNew: true }] },
+    { slides: [{ title: "Welcome" }] },
+  ),
+  "opf/unsupported-version": ex(
+    "Open the file with a tool for the version it names in `opf`.",
+    { opf: "2.0", slides: [{ title: "Welcome" }] },
+    { opf: "1.0", slides: [{ title: "Welcome" }] },
+  ),
   "opf/undeclared-catalog": ex(
     "Declare the catalog group under `catalogs` (with its source), or write the reference without the group prefix.",
     { slides: [{ title: "Welcome", layout: "acme:hero" }] },

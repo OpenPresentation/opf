@@ -48,7 +48,7 @@ import {attachCardTags,importCardFrames} from './card-provenance.js';
 import {attachSurfaceTags,importSurfaceShapes,surfaceName} from './surface-provenance.js';
 import {attachMediaTags,importMediaGroups,mediaCaption,mediaFrameRecord,mediaTextFingerprint} from './media-provenance.js';
 import {embedName, groupEmbedCards, importEmbeds, isEmbedCardGroup, tagEmbeds} from './embed-provenance.js';
-import {embedCardLayout, embedSite, embedTitle, embedValue, hasLocks, readableDocument} from '@openpresentation/opf';
+import {embedCardLayout, embedSite, embedTitle, embedValue, deckForThisVersion, hasLocks, readableDocument} from '@openpresentation/opf';
 // RR-34: captions and footnote areas as tagged text boxes; citation markers round-trip through the tags and the marker runs.
 import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, withoutTrailingCharacters} from './annotation-export.js';
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
@@ -354,7 +354,8 @@ async function writeDeck(input, options) {
   // The document as given, before the deck-wide variable pass: the furniture manifest records the authored header and footer text.
   // The pictures it names from registered libraries are entries of its assets from here on.
   const {document: authored, missing: missingPictures} = await expandPictures(parseInput(input), {catalogs: options.catalogs});
-  let presentation = firstViews(resolveTemplateInput(authored, options), options);
+  // A file for a later version of OPF is written as this version can draw it (validation names what that leaves out).
+  let presentation = firstViews(resolveTemplateInput(deckForThisVersion(authored).presentation, options), options);
   assertValidBoundary(presentation);
   options[COMMENTED_DECK] = authored;
   for (const {path, code, message, suggestions} of missingPictures) options.onDiagnostic?.({code, path: path.slice(1).replaceAll('/', '.'), message: `${message}${suggestions ? ` Did you mean ${suggestions.slice(0, 3).join(', ')}?` : ''}`});

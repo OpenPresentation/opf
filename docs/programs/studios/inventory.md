@@ -36,7 +36,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | catalog-studio | `catalogs` |
 | data-source-studio | `datasources` |
 | dataset-studio | `datasets` |
-| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `locked`, `extensions` |
+| deck-studio | `$schema`, `opf`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `keywords`, `design`, `slides`, `comments`, `locked`, `extensions` |
 | icon-set-studio | `icons` |
 | language-studio | `language` |
 | narrative-studio | `narrative` |

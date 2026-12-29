@@ -113,6 +113,12 @@ export interface YamlResult {
   ok: boolean;
 }
 
+/** `opf: 1.10` without quotes: the version of the format is text (1.10 is not 1.1), so the root key keeps the digits as written. */
+export function versionAsText(root: unknown): void {
+  if (!(root instanceof YAMLMap)) return;
+  for (const { key, value } of root.items) if (key instanceof Scalar && key.value === "opf" && value instanceof Scalar && typeof value.value === "number" && value.source !== undefined) value.value = value.source;
+}
+
 /** Read a YAML mapping (JSON-compatible data only: no anchors, no tags, no duplicate keys). Offsets are relative to `base`. */
 export function readYamlMapping(text: string, base: number, ctx: Ctx, rule: string, context: Range): YamlResult {
   const keys = new Map<string, Range>();
@@ -138,6 +144,7 @@ export function readYamlMapping(text: string, base: number, ctx: Ctx, rule: stri
     const name = key instanceof Scalar ? String(key.value) : undefined;
     if (name !== undefined && key?.range) keys.set(name, { start: base + key.range[0], end: base + ((pair.value as ParsedNode | null)?.range?.[1] ?? key.range[1]) });
   }
+  versionAsText(doc.contents);
   let value: unknown;
   try {
     value = doc.toJS({ maxAliasCount: 0 });
