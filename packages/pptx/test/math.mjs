@@ -40,7 +40,7 @@ for (const tex of ['\\begin{cases} x^2 & \\text{if }x\\ge0 \\\\ -x & \\text{othe
 }
 {
   const [tex] = ['\\begin{cases} x^2 & \\text{if }x\\ge0 \\\\ -x & \\text{otherwise} \\end{cases}'], all = unzipSync(await write({name: 'Cases', slides: [{title: 'T', math: tex}]})), name = 'ppt/slides/slide1.xml';
-  const xml = strFromU8(all[name]), joined = xml.replace(/\u2003\u2003<\/m:t><\/m:r><m:r><m:rPr><m:nor\/><\/m:rPr>[\s\S]*?<m:t>/g, '\u2003\u2003');
+  const xml = strFromU8(all[name]), joined = xml.replace(/\u2003<\/m:t><\/m:r><m:r><m:rPr><m:nor\/><\/m:rPr>[\s\S]*?<m:t>/g, '\u2003');
   assert.notEqual(joined, xml);
   assert.deepEqual(found((await fromPptx(zipSync({...all, [name]: strToU8(joined)}))).slides), [tex]);
 }

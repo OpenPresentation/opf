@@ -120,8 +120,8 @@ function ommlOf(root, display, attributes, fill = '', face = '') {
       case 'table': {
         if (node.kind === 'cases') {
           // PowerPoint centers the columns of a matrix whatever it says, so the lines are set under each other: every other & is a place where
-          // they line up. The gap before the condition is two em spaces, which PowerPoint draws half as wide.
-          const mark = run('&', 'normal'), gap = run('\u2003\u2003', undefined, true);
+          // they line up. The gap before the condition is an em, as in LaTeX.
+          const mark = run('&', 'normal'), gap = run('\u2003', undefined, true);
           return `<m:eqArr><m:eqArrPr>${control}</m:eqArrPr>${node.rows.map(cells => e(mark + cells.map(cell => one(cell, false)).join(mark + mark + gap))).join('')}</m:eqArr>`;
         }
         if (node.kind === 'matrix') {
