@@ -6797,10 +6797,26 @@ export function composeLayoutAreas(layout: unknown, options: LayoutAreasOptions 
   });
   return { contentBox: { ...result.contentBox }, areas };
 }
+/** The least contrast of a theme's title color against the slide: a title is large text (WCAG 1.4.3). */
+const HEADING_MIN_CONTRAST = 3;
 /** Every shared design key of a slide, resolved over the slide, the layout record, the deck and the theme, as composeSlide reads them. */
 function slideHints(slide: Record<string, any>, options: ComposeSlideOptions): ResolvedDesignHints {
   const layoutGiven = options.layout !== undefined && options.layout !== null && typeof options.layout === 'object';
-  return resolveDesignHints({ slide, layout: record(options.layout), theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, type: layoutGiven ? layoutType(options.layout) : slideHasBody(slide) ? 'content' : 'titleOnly' });
+  const hints = resolveDesignHints({ slide, layout: record(options.layout), theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, type: layoutGiven ? layoutType(options.layout) : slideHasBody(slide) ? 'content' : 'titleOnly' });
+  // A theme's title, subtitle and tag colors are for every slide of a deck: on a background where one can't be read (a title under 3:1, the
+  // smaller two under 4.5:1), the heading takes its default color. A color of the deck, layout or slide is kept as written.
+  const ground = normalizeHexColor(options.roles?.background);
+  if (ground && options.resolveColor) for (const [field, least] of [['title', HEADING_MIN_CONTRAST], ['subtitle', CARD_TEXT_MIN_CONTRAST], ['tag', CARD_TEXT_MIN_CONTRAST]] as const) {
+    const look = hints[field];
+    if (look?.color === undefined || hints.sources[`${field}.color`] !== 'theme') continue;
+    const hex = normalizeHexColor(options.resolveColor(look.color));
+    if (hex === undefined || (colorContrast(hex, ground) ?? Infinity) >= least) continue;
+    const { color: _color, ...rest } = look;
+    (hints as unknown as Record<string, unknown>)[field] = rest;
+    delete hints.sources[`${field}.color`];
+    delete hints.paths[`${field}.color`];
+  }
+  return hints;
 }
 /**
  * OPF 0.40: how a slide's heading group leaves the slide its body is composed from: `hidden` (design.title.hidden: nothing of the group is
@@ -10565,7 +10581,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const scan = (blocks: unknown[], base: string, nested: boolean, depth: number, arranged: boolean, shared = false, carded = false): void => {
       const flowed: { host: Record<string, any>; index: number }[] = blocks.flatMap((block: unknown, index: number) => (!nested && placedBlocks.has(index)) || emptyHost(record(block)) ? [] : [{ host: record(block), index }]);
       // A group that a label before it already names keeps that one: its own first label then heads the block after it.
-      if (nested && !arranged && !eyebrowOf.has(base) && flowed.length >= 3 && label(flowed[0]!.host) && !flowed.slice(1).some(entry => label(entry.host))) mark(`${base}.blocks.${flowed[0]!.index}`, base, flowed[0]!.host.text);
+      // opf#1959: a short heading over cards (a column of a board) is their label with one card too, as its neighbors' are.
+      const overCards = flowed.length === 2 && record(flowed[1]!.host).surface === 'card' && flowed[1]!.host.text !== undefined;
+      if (nested && !arranged && !eyebrowOf.has(base) && (flowed.length >= 3 || overCards) && label(flowed[0]!.host) && !flowed.slice(1).some(entry => label(entry.host))) mark(`${base}.blocks.${flowed[0]!.index}`, base, flowed[0]!.host.text);
       else if (!(nested ? arranged : pinned)) for (let at = 0; at + 1 < flowed.length; at++) {
         const first = flowed[at]!, next = flowed[at + 1]!;
         // A heading the author set in runs (bold, a color) on a card stays the heading it was written as.
@@ -12146,13 +12164,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     && node.children.some(child => !child.children && child.field === 'image')
     && ['mode', 'weights', 'columns', 'anchor', 'distribute'].every(key => record(node.composition)[key] === undefined);
   // opf#1959: a heading over its cards (a board's column) stacks, also with one card: a card beside its heading reads as a column of its own.
-  const cardColumn = (node: Pending): boolean => !!node.children && node.children.length > 1 && !node.synthetic && !node.orient && node.children.every((child, index) => !child.children && child.field === 'text' && onCard(child) === index > 0)
+  // `headed`: the heading is the label over the cards (an eyebrow, no block of its own).
+  const cardColumn = (node: Pending, headed = false): boolean => !!node.children && node.children.length > (headed ? 0 : 1) && !node.synthetic && !node.orient && node.children.every((child, index) => !child.children && child.field === 'text' && onCard(child) === (index > 0 || headed))
     && ['mode', 'weights', 'columns', 'distribute'].every(key => record(node.composition)[key] === undefined);
+  const labeledColumn = (node: Pending, box: LayoutBox): boolean => box.width < width / 2 && node.eyebrow !== undefined && cardColumn(node, true);
   // FR-14 D3: `stack` makes a group on a card stack its blocks unless it writes how to arrange them.
   const groupSettings = (node: Pending, settings: Composition, box: LayoutBox, stack?: (composition: Composition | undefined) => Composition | undefined): Composition => {
     const own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : stack ? stack(node.composition) : node.composition);
     if (placedAtNeed.has(node) && !node.orient && modeFor(own) === 'auto') return { ...own, mode: 'column' };
-    if (modeFor(own) === 'auto' && cardColumn(node)) return { ...own, mode: 'column' };
+    if (modeFor(own) === 'auto' && (cardColumn(node) || labeledColumn(node, box))) return { ...own, mode: 'column' };
     if (modeFor(own) === 'auto' && pictureCard(node)) { packedColumns.add(node.children!); return { ...own, mode: 'column' }; }
     return own;
   };
@@ -13042,6 +13062,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const chipOfGroup = groupChip(node, inner.width), iconBand = chipOfGroup * (1 + ICON_CHIP_GAP), top = iconBand ? { ...inner, y: inner.y + iconBand, height: Math.max(scale, inner.height - iconBand) } : inner;
       const brow = node.eyebrow ? groupEyebrow(node, inner.width) : undefined, first = items.length;
       const under = brow ? { ...top, y: top.y + brow.band, height: Math.max(scale, top.height - brow.band) } : top;
+      // opf#1959: the only card of a labeled column is as tall as its text, as a card in a longer column is, not as tall as its neighbors' stack.
+      if (node.children.length === 1 && labeledColumn(node, box)) {
+        const card = node.children[0]!;
+        stackShare.set(card, { ...under, height: under.height / 2 });
+        under.height = Math.min(under.height, naturalHeight(card, under.width, true, undefined, own));
+        contentSized.add(card);
+      }
       insideEmphasis ||= emphasized;
       if (ownCard) insideCard = acceptedBox(frame ?? box);
       const between = node.gap ?? groupGap(own, box, nodesOf(node));
@@ -17444,7 +17471,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, bare, entry.icon.cx, entry.icon.cy, entry.icon.diameter, false, undefined, { shape: 'none' });
         const own = record(record(values[entry.index]).icon).color, hex = own === undefined ? undefined : normalizeHexColor(colorOf(own)), paint: IconPaint = hex ? { hex, role: 'ref', ref: own } : entry.icon.paint!;
         icons.at(-1)!.colors = { chip: paint, glyph: paint };
-      } else if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card, card ? undefined : behindIcon([item]));
+      } else if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card, card ? cardGround ?? iconRoles.background : behindIcon([item]));
     }
   }
   for (const item of items) {

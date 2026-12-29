@@ -12,7 +12,10 @@ const compose = (theme, background, slide, design = {}) => {
   const { roles, resolveColor } = context.options, card = gallery.themes[theme].design?.card ?? {};
   // What an entry's card is drawn in: the theme's own fill or background for its cards, no fill at all, or the slide's card neutral.
   const cardGround = card.fill === 'none' ? roles.background : resolveColor(card.fill ?? card.variant) || roles.neutrals.card.hex;
-  return { composed: composeSlide(context.slide, context.options), ground: cardGround };
+  const composed = composeSlide(context.slide, context.options);
+  // The cards an icon list draws of its own (its entries' tiles) are in the slide's card neutral, whatever fill the theme gives its cards.
+  const tiles = composed.steps?.some((step) => step.chips?.length);
+  return { composed, ground: tiles ? roles.neutrals.card.hex : cardGround };
 };
 const text = { list: ['Plant the beans along the south fence once the last frost has passed', 'Water before nine in the morning, never in the heat of the afternoon', 'Meet at the shed on the first Sunday of every month'] };
 const chips = { list: ['Gates', 'Posts', 'Tread'].map((label) => ({ text: label, description: 'Checked each spring.', icon: 'mark' })) };
