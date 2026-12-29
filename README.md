@@ -161,7 +161,7 @@ A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark
 
 - **Put on a slide:** Text, lists, [charts](docs/chart-options.md), [tables](docs/chart-table-data.md), big numbers, quotes, timelines, code, [diagrams](docs/diagrams.md), [shapes](docs/shapes.md), [icons](docs/icons.md), [pictures](docs/pictures.md) and video.
 - **Export to:** PowerPoint, PDF, PNG, SVG, a web page that presents itself, or an MP4 video.
-- **Bring in:** An existing PowerPoint file, [Markdown](docs/markdown.md), or [CSV and JSON data](docs/data-import.md).
+- **Bring in:** An existing PowerPoint file, [Markdown](docs/markdown.md), a [Marp, Slidev or reveal.js deck](docs/marp-slidev-reveal.md), or [CSV and JSON data](docs/data-import.md).
 - **Reuse:** [Templates with blanks](docs/templates-and-variables.md) that fill from your data, and a catalog of layouts, themes, color schemes, fonts and story outlines.
 - **Check:** [`opf validate`](docs/validate.md) names what is wrong and where, down to text that won't fit, and `opf fix` makes the safe repairs.
 

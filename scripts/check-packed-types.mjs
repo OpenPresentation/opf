@@ -81,6 +81,9 @@ import {paginate} from '@openpresentation/opf/pagination';
 import {ingest} from '@openpresentation/opf/data';
 import {convertContent, type ConvertedContent} from '@openpresentation/opf/convert';
 import {fromMarkdown, toMarkdown} from '@openpresentation/opf/markdown';
+import {fromMarp, type FromMarpResult} from '@openpresentation/opf/marp';
+import {fromSlidev} from '@openpresentation/opf/slidev';
+import {fromReveal} from '@openpresentation/opf/reveal';
 import {fromYaml, toYaml, OPFYamlError, type YamlFinding} from '@openpresentation/opf/yaml';
 import {describeField, catalogKindAt, type FieldInfo, type FieldChild} from '@openpresentation/opf/schema';
 import {analyzeJsonSyntax, locate, pathAt, type SyntaxProblem, type TextRange} from '@openpresentation/opf/source';
@@ -122,6 +125,8 @@ const markdownResult = fromMarkdown('# Typed\\n');
 const slides: Presentation['slides'] = markdownResult.presentation.slides;
 const firstMarkdownFinding: Finding | undefined = markdownResult.findings[0];
 const markdown: string = toMarkdown(deck).markdown;
+const slideTools: FromMarpResult[] = [fromMarp('# Typed'), fromSlidev('# Typed'), fromReveal('<section><h1>Typed</h1></section>')];
+void slideTools;
 // @ts-expect-error unsupported mode must be rejected
 toMarkdown(deck, {unsupported: 'maybe'});
 void slides; void firstMarkdownFinding; void firstFinding; void markdown;

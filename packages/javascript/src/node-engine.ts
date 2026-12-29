@@ -16,6 +16,7 @@ export { ODP_PACKAGE, PEER_RANGES, PPTX_PACKAGE, RENDER_PACKAGE, type Diagnostic
 export { type ImportRun, isOdp, runOdpImport } from "./engine/pptx-import.js";
 export { type ReportFinding, Reporter, type Source, finishReport, reaches, reportThrown } from "./engine/reporter.js";
 export { type AssetProblem, assetRoot, iconSourceReader, localAssetProblems } from "./node/assets.js";
+export { type SlideToolFormat, fitsSlideTool, isMarpText, isSlideTool, slideToolOf } from "./engine/slide-tool-names.js";
 export { createZip } from "./engine/zip.js";
 export { type MeasuringFonts, type MeasuringFontsOptions, type PaginateDeckOptions, type PaginatedDeck, measuringFonts, missingFontPackages, paginateDeck } from "./node/paginate.js";
 export { RENDER_EXTRAS, locatePackage } from "./node/peers.js";

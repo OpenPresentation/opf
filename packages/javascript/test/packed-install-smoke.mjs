@@ -333,6 +333,20 @@ assert.throws(()=>toMarkdown({slides:'x'}),OPFMarkdownError);
 console.log('Installed Markdown: dialect conversion, round trip and located errors work offline.');
 `);
     const markdown=await run(process.execPath,['markdown.mjs'],{cwd:projectDir});process.stdout.write(markdown.stdout);
+    for(const tool of ['marp','slidev','reveal']){assertTarIncludes(files,`package/dist/${tool}.js`);assertTarIncludes(files,`package/dist/${tool}.d.ts`);}
+    await writeFile(path.join(projectDir,'slide-tools.mjs'),`
+import assert from 'node:assert/strict';
+import {fromMarp} from '@openpresentation/opf/marp';
+import {fromSlidev} from '@openpresentation/opf/slidev';
+import {fromReveal} from '@openpresentation/opf/reveal';
+globalThis.fetch=()=>{throw new Error('Offline slide tool conversion must not fetch');};
+const wanted=[{title:'One',list:['x','y']},{title:'Two'}],source='# One\\n\\n- x\\n- y\\n\\n---\\n\\n# Two\\n';
+assert.deepEqual(fromMarp(source).presentation.slides,wanted);
+assert.deepEqual(fromSlidev('---\\nlayout: default\\n---\\n\\n'+source).presentation.slides,wanted);
+assert.deepEqual(fromReveal('<div class="slides"><section><h1>One</h1><ul><li>x</li><li>y</li></ul></section><section><h1>Two</h1></section></div>').presentation.slides.map(({title,list})=>({title,...(list?{list}:{})})),wanted);
+console.log('Installed Marp, Slidev and reveal.js modules: decks open offline.');
+`);
+    const slideTools=await run(process.execPath,['slide-tools.mjs'],{cwd:projectDir});process.stdout.write(slideTools.stdout);
     assertTarIncludes(files,'package/dist/yaml.js');assertTarIncludes(files,'package/dist/yaml.d.ts');
     await writeFile(path.join(projectDir,'yaml.mjs'),`
 import assert from 'node:assert/strict';

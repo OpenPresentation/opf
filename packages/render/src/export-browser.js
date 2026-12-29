@@ -2,7 +2,8 @@ import { svgsToVectorPdf } from "./pdf-vector.js";
 import { OPFRenderError, packageName, toSvg } from "./svg.js";
 import { slideArguments, slideSources } from "./slide-sources.js";
 import { sniffImage } from "./picture-format.js";
-export { sniffImage, toSvg };
+export { sniffImage };
+export { drawSlide, resolvePresentation, toSvg } from "./svg.js";
 
 // RR-23: PNG and PDF output in a browser. `toPng` and `toPdf` of the root entry need Node (resvg, sharp); this entry
 // has the same two names for a page. It uses the same vector PDF converter as Node (fontkit, bidi-js and pako, all pure
