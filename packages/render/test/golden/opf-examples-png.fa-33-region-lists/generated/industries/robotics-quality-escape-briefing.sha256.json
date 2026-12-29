@@ -2,7 +2,7 @@
   "deck": "generated/industries/robotics-quality-escape-briefing.opf.json",
   "entries": {
     "generated/industries/robotics-quality-escape-briefing.opf.json#0": {
-      "sha256": "41dc4d0164fa989217aaf20e49511dcf9e966cabcb354fa846d85c5e7665b2e4"
+      "sha256": "d7b5d3c8970734da41a700a994c1638ecf04362229bebd09238e468354d060d7"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#1": {
       "sha256": "4309193b910402a8085bbef1b08d44a24fe3a86292fcf3b56812213a1f654031"
@@ -11,16 +11,16 @@
       "sha256": "bcafc9e4700552f0e5b639cf0fb27c2d50001aebd4f59cddd25e26708298c701"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#3": {
-      "sha256": "3d37d497e138c3000bbb5bec1efa4070de379f3c0167d90f499d32db896d7608"
+      "sha256": "4474012ea85d1fd65b4674ca869ddabfe4055d514636abd3a1ab1f89c0be5020"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#4": {
       "sha256": "78f8a9131696b5027eb08705a38bab7053440071a5c873daac059154ca45f7c2"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#5": {
-      "sha256": "061ecd7ebcd10dd172ec044368f64ad3f7308c28f5cb1864262b4b696c6437d7"
+      "sha256": "e52e2752f78f975d1ee2255a4b110ed4c7e6de22131541f8b16ad9523e6f49e4"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#6": {
-      "sha256": "8b6811c79e22660acbde31a5ea627531ece2fc6f420124c6e212054a877ca88d"
+      "sha256": "b00c15aaf77a3772e3775edff8372a180170914603fc0884dbb5e8d966047ce1"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#7": {
       "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
@@ -35,7 +35,7 @@
       "sha256": "4febd79194f570825f5d6737b6cd5c82770cb4c5f0ebc2cf4be1d5caaa669d91"
     },
     "generated/industries/robotics-quality-escape-briefing.opf.json#11": {
-      "sha256": "8e5b644db73fd4d8a6d2cb03bd4921dacef83691a34566ec278f31fa44dc8edb"
+      "sha256": "dbeec074ad5a36812e9ac16d5a85ce092f2bdb6b3403ef1dc613a4955d9313cd"
     }
   }
 }

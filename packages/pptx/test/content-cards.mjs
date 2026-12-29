@@ -1,3 +1,4 @@
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {unzipSync as unzipExact,zipSync} from 'fflate';
 import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
@@ -10,7 +11,7 @@ const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseT
 let cases=0;
 for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(const cards of [true,false])for(const alpha of [false,true]){
   const metric={value:42,unit:'ms',label:'Latency',trend:'up'};
-  const deck={design:{surface:cards?'card':'none',fontScheme:'roboto',background:'#FFFFFF',colorScheme:{id:'cool-horizon',light2:alpha?'#F8FAFC80':'#F8FAFC',accent5:alpha?'#64748B80':'#64748B'},dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{title:'Editable cards',composition:{mode:'row'},blocks:[{text:'Exact'},{metric}]}]},before=structuredClone(deck);
+  const deck=bare({design:{surface:cards?'card':'none',fontScheme:'roboto',background:'#FFFFFF',colorScheme:{id:'cool-horizon',light2:alpha?'#F8FAFC80':'#F8FAFC',accent5:alpha?'#64748B80':'#64748B'},dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{title:'Editable cards',composition:{mode:'row'},blocks:[{text:'Exact'},{metric}]}]}),before=structuredClone(deck);
   const resolved=resolvePresentation(deck,options).slides[0],geometry=resolved.geometry,border=resolved.design.roles.neutrals.border.hex.slice(1).toUpperCase();
   const bytes=await toPptx(deck,options),zip=unzipSync(bytes),xml=new TextDecoder().decode(zip['ppt/slides/slide1.xml']);
   const theme=themeColorsOf(new TextDecoder().decode(zip['ppt/theme/theme1.xml'])),map=clrMapOf(new TextDecoder().decode(zip['ppt/slideMasters/slideMaster1.xml']));
@@ -42,7 +43,7 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
 const localFalse={design:{surface:'card'},slides:[{design:{surface:'none'},text:'No frame'}]};
 const off=unzipSync(await toPptx(localFalse));assert.ok(!new TextDecoder().decode(off['ppt/slides/slide1.xml']).includes('OPF card '));
 // Edited and read again below, so the parts keep the exact colors the card's record holds.
-const tagged=unzipExact(await toPptx({design:{surface:'card'},slides:[{metric:{value:42,label:'Native source'}}]}));
+const tagged=unzipExact(await toPptx(bare({design:{surface:'card'},slides:[{metric:{value:42,label:'Native source'}}]})));
 const originalXml=new TextDecoder().decode(tagged['ppt/slides/slide1.xml']);
 for(const [name,edit,expected]of [
   ['name-only',shape=>shape.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/,''),'PowerPoint shape: OPF card'],

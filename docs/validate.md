@@ -27,7 +27,7 @@ const report = validate(presentation);           // a parsed presentation
 const fromText = validate(fileText);             // strict JSON text: also syntax, duplicate keys and line/column
 validate(presentation, { only: ['format'] });    // the cheap check: schema and semantic rules only
 validate(presentation, { ignore: ['layout'] });  // everything except the checks that build slide layouts
-validate(presentation, { contracts, severity: { 'opf/text-contrast': 'error' } }); // house rules
+validate(presentation, { contracts, severity: { 'opf/text-contrast': 'info' } }); // house rules
 ```
 
 ## Categories
@@ -38,12 +38,12 @@ Every finding has one of six categories. They say what kind of question the find
 | --- | --- | --- | --- |
 | `format` | Is it well-formed OPF? | yes | JSON syntax, duplicate keys, schema, a citation of an unknown reference, an unknown dataset, a required variable with no value (a warning in a template), a `name:id` prefix that names no catalog group |
 | `references` | Does everything it points at resolve? | missing or circular asset, invalid catalog record; a reference that resolves nowhere and an unused dataset are warnings | `asset:` references, catalog references, citations and datasets nobody uses |
-| `policy` | Does it follow the host's house rules? | the host sets it (default `error`) | "only these layouts", brand fonts: the `contracts` option |
+| `policy` | Does it follow the host's house rules? | the host sets it (default `warning`) | "only these layouts", brand fonts: the `contracts` option |
 | `accessibility` | Can everyone read it? | no: warning and info | contrast, alt text, slide titles, reading order, link text, language |
 | `layout` | Will it present as authored? | no: warning | overflow, minimum type size, image resolution, fonts outside the scheme |
 | `content` | Is anything left unfinished? | no: warning and info | placeholder text, an empty slide, a chart value that is text |
 
-`valid` keeps meaning "correct OPF": it is true when no finding has severity `error`, and by default only `format`, `references` and `policy` can produce one. A low-contrast deck is still a valid deck. A team promotes the rules it cares about with `severity`.
+`valid` keeps meaning "correct OPF": it is true when no finding has severity `error`, and by default only `format` and `references` can produce one. Design, style and brand findings are warnings or info: a low-contrast deck, or one outside the house rules, is still a valid deck. A team that wants its checks to stop on them says so, with `severity` or `--fail-on warning`.
 
 Every rule is listed, with its category, default severity, cost and the basis it rests on, in [Rules](#rules) below. A rule stays in core only when it has a measurable basis (a standard such as WCAG 2.2, a print-preflight check, or a number computed from the layout); judgments that need an audience and a purpose, such as how many fonts or words a deck should have, are not rules here.
 
@@ -80,7 +80,7 @@ A document the schema rejects is not audited: its accessibility, layout and cont
 validate(presentation, {
   only: ['format', 'opf/missing-alt-text'],       // run just these rules or categories
   ignore: ['layout'],                             // do not run these
-  severity: { 'opf/text-contrast': 'error', content: 'off' }, // per rule or category: error, warning, info or off
+  severity: { 'opf/text-contrast': 'info', content: 'off' }, // per rule or category: error, warning, info or off
   ignorePaths: [{ rule: 'opf/text-contrast', path: '/slides/3' }], // an accepted exception, by JSON Pointer prefix
   catalogs: [gallery, acmeCatalog],               // the catalogs the host registered (the first is the default); nothing is fetched
   contracts,                                      // host policy (below)
@@ -312,7 +312,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-translation-duplicate`](#opfvariable-translation-duplicate) | References | warning | structure | Two translations of a variable have the same language tag. |
 | [`opf/variable-translation-unused`](#opfvariable-translation-unused) | References | warning | structure | A translation of a variable is never drawn. |
 | [`opf/variable-reference-unknown`](#opfvariable-reference-unknown) | References | warning | structure | A `var:` color names a variable that is not declared. |
-| [`opf/contract`](#opfcontract) | Policy | error | structure | A field is outside the values a host policy allows. |
+| [`opf/contract`](#opfcontract) | Policy | warning | structure | A field is outside the values a host policy allows. |
 | [`opf/text-contrast`](#opftext-contrast) | Accessibility | warning | composition | Text color has too little contrast against the background it sits on. |
 | [`opf/text-on-image`](#opftext-on-image) | Accessibility | info | composition | Text sits on a background picture: a note when core draws its automatic scrim behind it, a warning when the text is too faint over every color the picture can show, otherwise its contrast cannot be guaranteed. |
 | [`opf/missing-alt-text`](#opfmissing-alt-text) | Accessibility | warning | structure | A picture has no alt text and is not marked decorative. |
@@ -1050,9 +1050,9 @@ Default severity: **warning**. Cost: structure. A `var:` color names a variable 
 
 ### `opf/contract`
 
-Default severity: **error**. Cost: structure. A field is outside the values a host policy allows.
+Default severity: **warning**. Cost: structure. A field is outside the values a host policy allows.
 
-**Why.** A host that needs brand layouts, fonts or other fixed choices states them as contracts. The default severity is error; a contract can set its own. Document metadata never installs policy.
+**Why.** A host that needs brand layouts, fonts or other fixed choices states them as contracts. The default severity is warning, since the deck is still valid OPF; a contract can set its own. Document metadata never installs policy.
 
 **Approximations.** Only the `contracts` option supplies policy, and it checks existing fields: a contract does not require an omitted field or insert a default.
 

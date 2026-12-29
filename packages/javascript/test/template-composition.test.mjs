@@ -80,11 +80,11 @@ describe('the grid flow by count', () => {
 });
 
 describe('tracks', () => {
-  test('relative column sizes share the width, two gaps apart; auto rows take what their content needs', () => {
+  test('relative column sizes share the width, one gap apart beside a card; auto rows take what their content needs', () => {
     const result = compose({ title: 'Chart', blocks: [{ chart: { type: 'pie', data: { columns: ['k', 'v'], rows: [['a', 1]] } } }, text('Takeaway')] }, layouts['chart-beside']);
     const chart = region(result, 'body').box, notes = region(result, 'aside').box, gap = 720 / 30;
     assert.ok(near(chart.width / notes.width, 3 / 2, 1e-6));
-    assert.ok(near(chart.width + notes.width + 2 * gap, result.contentBox.width, 1e-6), 'two columns without cards stand two gaps apart');
+    assert.ok(near(chart.width + notes.width + gap, result.contentBox.width, 1e-6), 'a column on a card stands one gap apart');
     const title = result.headingAreas[0].box;
     const heading = result.items.find((item) => item.field === 'title');
     assert.ok(near(title.height, heading.box.height, 1e-6), 'the auto title row is as tall as the title');
@@ -317,7 +317,7 @@ describe('anchor', () => {
 describe('design keys: theme level and precedence', () => {
   test('the six keys a theme may carry rank below the layout and the deck, as every design key and heading style field', () => {
     // OPF 0.38: one order for every design key and style field (title, titleSlide, subtitle, tag): slide, layout record, deck, theme.
-    assert.deepEqual([...THEME_DESIGN_KEYS], ['align', 'surface', 'imageFit', 'listBullet', 'listStyle', 'nodeStyle']);
+    assert.deepEqual([...THEME_DESIGN_KEYS], ['align', 'surface', 'imageFit', 'imageRadius', 'listBullet', 'listStyle', 'nodeStyle']);
     const layout = { design: { surface: 'none', title: { align: 'end' } } };
     const theme = { design: { surface: 'card', title: { align: 'center' }, mirror: true } };
     const fromLayout = resolveDesignHints({ layout, theme, presentation: { design: { surface: 'card' } } });

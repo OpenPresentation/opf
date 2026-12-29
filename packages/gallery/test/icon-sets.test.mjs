@@ -122,7 +122,7 @@ test("Health Icons keep the holes their source cuts with the even-odd rule", asy
 test("the catalog carries no icon data: the icon sets are an entry of their own, code only, over static files, and every icon's path data reads", async () => {
   assert.equal(gallery.iconSets, undefined, "the catalog names no icon set: a host that does not register galleryIconSets carries none");
   assert.ok(!read("dist/index.js").includes("import("), "the catalog module imports nothing");
-  assert.ok(read("dist/index.js").length < 400_000, "the catalog module stays small");
+  assert.ok(read("dist/index.js").length < 450_000, "the catalog module stays small");
   // RR-63: the icon-set entry is code only; the data is dist/icons/, 32 icons to a file, read through load.
   // (12 KB: the loader with its whole-set fallback and fetchIcons; one icon set is 0.3 to 0.8 MB of path data.)
   for (const file of ["icon-sets.js", "icon-set-ids.js", "icon-files.js", "icon-files-node.js"]) assert.ok(read(`dist/${file}`).length < 12_000, `dist/${file} holds no icon data`);

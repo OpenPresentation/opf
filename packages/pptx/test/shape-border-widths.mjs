@@ -1,3 +1,4 @@
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {toSvg} from '@openpresentation/opf-render';
@@ -16,7 +17,7 @@ const shapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape])
   width: shape.match(/<a:ln(?: w="(\d+)")?>/)?.[1],
   hasLine: /<a:ln[ >]/.test(shape),
 }));
-const deck = dimensions => ({
+const deck = dimensions => bare({
   design: {surface: 'card', fontScheme: 'roboto', dimensions},
   slides: [
     {title: 'Card', metric: {value: 42, label: 'Latency'}},

@@ -9,7 +9,7 @@ import {chartTextSizeDefault, readTemplateBaseline, schemeNeutralsDerived, color
 import { pixelHash } from './golden-store.mjs';
 import { featureDecks, fixture, layouts, paginatedDecks, templateDeck } from './layout-template-fixture.mjs';
 
-// OPF 0.19 (RR-81): SVG and PNG goldens of the 56 built-in layout templates, each with 1 to 6 blocks of short and of long
+// OPF 0.19 (RR-81): SVG and PNG goldens of the 58 built-in layout templates, each with 1 to 6 blocks of short and of long
 // content (test/layout-template-fixture.mjs, the slides core's composition goldens compose) and the feature slides (lists
 // in columns, bled regions beside cards, mirrored templates) and the pages core's paginate makes of every sample slide
 // that overflows (the paginated group), at 1280 x 720 with bundled
@@ -30,7 +30,7 @@ const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const started = performance.now();
 
 const ids = Object.keys(layouts);
-assert.equal(ids.length, 56, 'the built-in set has 56 layouts (DD-09 added six, LH-200 four, opf#1957 eight)');
+assert.equal(ids.length, 58, 'the built-in set has 58 layouts (DD-09 added six, LH-200 four, opf#1957 eight, opf#1959 two)');
 const next = {
   version: 1,
   source: { fixture: '@openpresentation/gallery layouts (see layout-template-fixture.mjs)', sha256: sha256(JSON.stringify(fixture)), templates: ids.length },
@@ -75,5 +75,5 @@ if (update || promote) {
   for (const key of ['version', 'format', 'scale', 'systemFonts', 'trace']) assert.equal(next[key], previous[key], `Template golden ${key} changed`);
   assert.deepEqual(Object.keys(next.entries), Object.keys(previous.entries), 'Template golden keys changed');
   assert.deepEqual(changed.map(({ key }) => key), [], `Template goldens moved (${changed.length} slides); run --update and review artifacts/template-goldens.`);
-  console.log(`Template goldens passed: ${Object.keys(next.entries).length} slides, 48 templates (${((performance.now() - started) / 1000).toFixed(1)} s).`);
+  console.log(`Template goldens passed: ${Object.keys(next.entries).length} slides, 58 templates (${((performance.now() - started) / 1000).toFixed(1)} s).`);
 }

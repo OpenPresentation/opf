@@ -8,6 +8,35 @@
   "fontScheme": "aptos",
   "background": "dark2",
   "dimensions": "widescreen",
+  "design": {
+    "card": {
+      "radius": 0,
+      "fill": "none",
+      "stroke": "none",
+      "padding": 0
+    },
+    "icon": {
+      "size": 48,
+      "chip": "none"
+    },
+    "title": {
+      "fontWeight": 400
+    },
+    "tag": {
+      "caps": "none",
+      "letterSpacing": 0,
+      "fontWeight": 400
+    },
+    "list": {
+      "bullet": "none"
+    },
+    "titleSlide": {
+      "title": {
+        "fontSize": 60,
+        "fontWeight": 400
+      }
+    }
+  },
   "variants": [
     {
       "id": "light",

@@ -815,9 +815,11 @@ const KIND_SINGULAR: Record<CatalogKind, string> = { layouts: 'layout', themes: 
 
 /**
  * The records an unresolved reference may have meant: within the edit distance the schema's did-you-mean uses and a plausible respelling
- * (relatedName), so `two-colum` names `two-column` but `title` does not name `table`.
+ * (relatedName), so `two-colum` names `two-column` but `title` does not name `table`. `title` is a word of the format, not a respelling of
+ * `tiles`.
  */
 function nearMisses(reference: string, candidates: string[]): string[] {
+	if (reference === 'title') return [];
 	return candidates.filter((value) => distance(reference, value) <= Math.max(2, Math.floor(reference.length / 4)) && relatedName(reference, value));
 }
 
@@ -1301,7 +1303,7 @@ export function contractFindings(document: unknown, contracts: readonly Contract
 				);
 				findings.push(
 					finding('opf/contract', {
-						severity: contract.severity ?? 'error',
+						severity: contract.severity ?? 'warning',
 						path,
 						message,
 						help: `Use one of the configured values: ${values.allowed}. This is an explicit host policy; no source was changed.`,

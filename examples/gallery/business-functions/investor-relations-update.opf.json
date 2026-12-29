@@ -314,6 +314,36 @@
           "fontScheme": "redhat",
           "background": "dark1",
           "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 0,
+              "stroke": "none",
+              "bar": {
+                "edge": "top",
+                "width": 4
+              }
+            },
+            "icon": {
+              "size": 64,
+              "chip": "none"
+            },
+            "tag": {
+              "caps": "all",
+              "letterSpacing": 0.12,
+              "fontWeight": 400
+            },
+            "list": {
+              "bullet": {
+                "character": "–",
+                "color": "primary"
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
           "variants": [
             {
               "id": "dark",
@@ -471,6 +501,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
+                  "surface": "card",
                   "anchor": {
                     "y": "middle"
                   }
@@ -621,7 +652,6 @@
             "title": {
               "rule": "above"
             },
-            "align": "start",
             "image": {
               "fit": "contain"
             },

@@ -41,10 +41,10 @@ const agenda = {slides: [{layout: 'agenda', design: {surface: 'card'}, title: 'W
 const [agendaSvg] = toSvg(agenda, {trace: true}), {geometry} = resolvePresentation(agenda).slides[0];
 const card = geometry.items.find((item) => item.frameBox)?.frameBox;
 assert.ok(card && geometry.steps?.length, 'the agenda has a card and badges');
-const cardAt = rects(agendaSvg).find((rect) => Number(rect.x) === card.x && Number(rect.y) === card.y && Number(rect.width) === card.width)?.at;
+const cardAt = agendaSvg.indexOf('<g data-opf-surface="slides.0.blocks.0"');
 const circles = [...agendaSvg.matchAll(/<circle\b/g)].map((match) => match.index);
 assert.equal(circles.length, geometry.steps[0].badges.length);
-assert.ok(cardAt !== undefined && circles.every((at) => at > cardAt), 'every badge is drawn after (over) its card');
+assert.ok(cardAt >= 0 && circles.every((at) => at > cardAt), 'every badge is drawn after (over) its card');
 // Without cards the badges stay under the content, before the first text.
 const [plainSvg] = toSvg({slides: [{...agenda.slides[0], design: undefined}]}, {trace: true});
 assert.ok(plainSvg.indexOf('<circle') < plainSvg.indexOf('data-opf-path="slides.0.blocks.0'), 'without a card the badges come before the list');

@@ -218,7 +218,8 @@ describe("the deck's and the theme's design.title.color and fontSize do not reac
     const plain = compose({ design: deck, slides }, 2).design;
     assert.deepEqual([plain.title.color, plain.title.fontSize, plain.subtitle.color, plain.subtitle.fontSize], ['light1', 60, 'light2', 24]);
     const bare = compose({ design: { theme: 'studio', title: { color: 'primary', fontSize: 30 } }, slides }, 2).design;
-    assert.deepEqual([bare.title?.color, bare.title?.fontSize], [undefined, undefined]);
+    // The size is the theme's own design.titleSlide.title.
+    assert.deepEqual([bare.title?.color, bare.title?.fontSize, bare.paths['title.fontSize']], [undefined, 60, 'design.theme']);
     // Content slides are unchanged: the slide's own value, else the deck's design.title.
     assert.deepEqual([compose({ design: deck, slides }, 3).design.title.color, compose({ design: deck, slides: [{ title: 'T', list: ['a'] }] }, 0).design.title.color], ['accent3', 'primary']);
     // On the slide's own level design.titleSlide.title still comes before design.title.

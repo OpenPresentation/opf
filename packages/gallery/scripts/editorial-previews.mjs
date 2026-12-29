@@ -1,6 +1,6 @@
 // The sample slide of every layout: what the layout previews (previews/layouts/ and previews/layouts-dark/) draw.
 //
-// DD-12: one invented subject for all 56 layouts, written as a real deck would be: the season report of the Brindle Coast
+// DD-12: one invented subject for all 58 layouts, written as a real deck would be: the season report of the Brindle Coast
 // Path Trust, a volunteer body that keeps a 96 km coastal footpath open. The trust, its places, its people and every
 // number are invented. Each slide names its layout and fills the layout's regions with content of the kind the layout is
 // for (groups, icons, metrics, sentences of real length, a photograph in every layout that has a picture region), at the
@@ -36,6 +36,8 @@ function photo(id, cut = 'landscape') {
 const entry = (text, description, extra = {}) => ({ list: [{ text, description, ...extra }] });
 // A heading over a sentence under an icon, as one group.
 const group = (icon, heading, body) => ({ icon, blocks: [{ text: heading }, { text: body }] });
+// A board column: its heading over its cards.
+const column = (heading, ...cards) => ({ blocks: [{ text: heading }, ...cards.map((text) => ({ text, surface: 'card' }))] });
 const metric = (value, label, description, extra = {}) => ({ metric: { value, label, ...(description ? { description } : {}), ...extra } });
 
 const WALKERS_BY_MONTH = { chart: {
@@ -228,6 +230,14 @@ const SLIDES = {
     title: 'Where a repair is worth a Saturday',
     blocks: [{ region: 'body', list: ['Busy', 'Unsafe', 'Fixable by hand'] }],
   }),
+  board: () => ({
+    title: 'Repairs on the path this autumn',
+    blocks: [
+      { region: 'body', ...column('Planned', 'Route posts, Harl dunes', 'Cliff fence, Scar Cove') },
+      { region: 'body', ...column('Under way', 'Boardwalk, Kell Wood', 'Steps, Tern Head') },
+      { region: 'body', ...column('Finished', 'Stile, Otter Burn', 'Drain, Monks\' Stair', 'Gate, Skerry Harbor') },
+    ],
+  }),
   stairs: () => ({
     title: 'How a walker becomes a warden',
     blocks: [{ region: 'body', list: ['Walks the path', 'Reports damage', 'Joins a Saturday', 'Adopts a section'] }],
@@ -393,6 +403,15 @@ const SLIDES = {
       { region: 'lead', ...metric('1,940', 'Volunteer hours') },
       { region: 'body', chart: { ...WALKERS_BY_MONTH.chart, type: 'line' } },
       { region: 'body', table: { columns: ['Gate', { name: 'Walkers', format: '#,##0' }], rows: [['Scar Cove', 13800], ['Skerry Harbor', 11900], ['Tern Head', 9200], ['Harlmouth', 6300]] } },
+    ],
+  }),
+  tiles: () => ({
+    title: 'What the season gave the path',
+    blocks: [
+      { region: 'lead', ...metric('41,200', 'Walkers counted', 'Up 12% on 2025') },
+      { region: 'second', ...metric('86', 'Volunteers') },
+      { region: 'third', ...metric('7', 'Repairs finished') },
+      { region: 'body', text: 'August was the busiest month at all four gates.' },
     ],
   }),
   team: () => ({

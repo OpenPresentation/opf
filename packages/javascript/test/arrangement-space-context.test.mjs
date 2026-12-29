@@ -24,7 +24,8 @@ test('centered Arabic arrangement wrapping never measures its trailing space in 
  delete constrained.slides[1].title; // Isolate arrangement measurement; actual titles remain covered by the public integration test.
  constrained.slides[1].composition={minFontSize:24,maxFontSize:30};
  const context=resolveSlideContext(constrained,1,{catalogs:[gallery],fonts:{textMeasurement:{measure}}});
- const geometry=composeSlide(context.slide,context.options);
+ // Without the default theme's larger bullet, whose own character is measured in the Latin slot.
+ const geometry=composeSlide(context.slide,{...context.options,themeDesign:undefined});
  assert.equal(geometry.arrangements.length,1,'The actual flow arrangement is composed');
  // 2026-11-13: composeSlide asks the host once per string, size and style in a call (compose-measurement-memo.test.mjs). The line breaker
  // measured the displayed word before the trimmed fragment, so trimming's second request is answered from the memo instead of reaching

@@ -3,7 +3,7 @@
 import { gallery } from '@openpresentation/gallery';
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { CARD_RADIUS, composeSlide, layoutFurniture } from '../dist/composition.js';
+import { composeSlide, layoutFurniture } from '../dist/composition.js';
 import { resolveSlideContext } from '../dist/index.js';
 
 const metricSizes = (result, role) => result.items.filter((item) => item.metricLayout).map((item) => item.metricLayout.parts.find((part) => part.role === role && part.visible)?.fit.fontSize).filter((size) => size !== undefined);
@@ -79,7 +79,7 @@ describe('LH-74: a picture alone on a card fills the card', () => {
     const deck = { design: { background: 'dark2' }, slides: [{ layout: 'team', ...slide }] }, context = resolveSlideContext(deck, 0, { catalogs: [gallery] });
     return composeSlide(context.slide, context.options);
   };
-  test('the picture is the card: its box is the card, rounded to the card radius, with no card and no line', () => {
+  test('the picture is the card: its box is the card, rounded to the default theme card radius, with no card and no line', () => {
     const result = compose(gallerySlide());
     const images = result.items.filter((item) => item.field === 'image');
     assert.equal(images.length, 5);
@@ -89,7 +89,7 @@ describe('LH-74: a picture alone on a card fills the card', () => {
       assert.deepEqual(item.image.box, item.image.region);
       assert.equal(item.image.shape.kind, 'roundRect');
       const side = Math.min(item.box.width, item.box.height), radius = side * item.image.shape.adjust.adj / 100000;
-      assert.ok(Math.abs(radius - CARD_RADIUS) < .01, `radius ${radius}`);
+      assert.ok(Math.abs(radius - 16) < .01, `radius ${radius}`);
       assert.equal(item.image.stroke, undefined);
     }
   });

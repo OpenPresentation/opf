@@ -1,0 +1,102 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "tiles",
+  "name": "Tiles",
+  "summary": "One large tile and up to four smaller ones.",
+  "keywords": [
+    "Mixed"
+  ],
+  "direction": "column",
+  "regions": [
+    {
+      "name": "title"
+    },
+    {
+      "direction": "row",
+      "regions": [
+        {
+          "name": "lead",
+          "size": 5,
+          "accepts": [
+            "metric",
+            "text",
+            "quote",
+            "image",
+            "group"
+          ],
+          "max": 1,
+          "surface": "emphasis",
+          "anchor": {
+            "y": "middle"
+          }
+        },
+        {
+          "direction": "column",
+          "size": 7,
+          "regions": [
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "image",
+                    "group"
+                  ],
+                  "role": "supporting",
+                  "max": 1,
+                  "surface": "card",
+                  "anchor": {
+                    "y": "middle"
+                  }
+                },
+                {
+                  "name": "third",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "image",
+                    "group"
+                  ],
+                  "role": "supporting",
+                  "max": 1,
+                  "surface": "card",
+                  "anchor": {
+                    "y": "middle"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "quote",
+                "image",
+                "group"
+              ],
+              "role": "supporting",
+              "max": 2,
+              "surface": "card",
+              "anchor": {
+                "y": "middle"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "description": "Give the most important number or message the large tile and set up to four supporting facts beside it. Keep each small tile to one number or one sentence.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/tiles.svg"
+  }
+}

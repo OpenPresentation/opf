@@ -398,6 +398,55 @@ export function layoutColorVariant(layout: unknown, deck: LayoutVariantDeck = { 
   return value;
 }
 
+/** opf#1961: the kinds of slide a theme record may give a background of their own (`backgrounds`). */
+export const THEME_BACKGROUND_KINDS = ['cover', 'section', 'quote', 'closing'] as const;
+export type ThemeBackgroundKind = typeof THEME_BACKGROUND_KINDS[number];
+
+/**
+ * opf#1961: the kind of slide a layout makes, for a theme's `backgrounds`: `quote`, `closing`, `section` or `cover` by the layout's name (the
+ * name itself, or the name and a suffix such as `cover-split`), else by the record: a `surface` variant (the statement) is a quote, the type
+ * `title` a cover and the type `section` a section.
+ */
+export function layoutBackgroundKind(reference: unknown, layout: unknown): ThemeBackgroundKind | undefined {
+  const name = typeof reference === 'string' ? reference.slice(reference.lastIndexOf(':') + 1) : '';
+  const named = THEME_BACKGROUND_KINDS.find(kind => name === kind || name.startsWith(`${kind}-`));
+  if (named) return named;
+  if (layoutVariantKind(layout) === 'surface') return 'quote';
+  const type = layout && typeof layout === 'object' ? (layout as { type?: unknown }).type : undefined;
+  return type === 'title' ? 'cover' : type === 'section' ? 'section' : undefined;
+}
+
+/** opf#1961: the background a theme's `backgrounds` gives a slide with this layout, or undefined when it names none for the slide's kind. */
+export function themeKindBackground(reference: unknown, layout: unknown, theme: unknown): ColorVariant | string | undefined {
+  const backgrounds = theme && typeof theme === 'object' ? (theme as { backgrounds?: unknown }).backgrounds : undefined;
+  if (!layout || typeof layout !== 'object' || !backgrounds || typeof backgrounds !== 'object') return undefined;
+  const kind = layoutBackgroundKind(reference, layout), variant = kind && (backgrounds as Record<string, unknown>)[kind];
+  return normalizeColorVariant(variant) ? variant as ColorVariant | string : undefined;
+}
+
+/**
+ * opf#1961: the layout record as a slide of a deck with this theme uses it: where the theme's `backgrounds` names the layout's kind, that
+ * variant stands in for the layout's own `design.variant` and ranks where it does (below the slide's variant and background, and never over
+ * a fixed background of the deck or the theme). The record itself otherwise; it is never changed in place.
+ */
+export function withThemeBackground<T>(reference: unknown, layout: T, theme: unknown): T {
+  const variant = themeKindBackground(reference, layout, theme);
+  if (variant === undefined) return layout;
+  const design = (layout as { design?: unknown }).design;
+  return { ...layout, design: { ...(design && typeof design === 'object' ? design : {}), variant } };
+}
+
+/**
+ * opf#1961: the theme's `design` as a slide with this layout takes it: a slide on a background of the theme's `backgrounds` draws none of
+ * the theme's own `decoration`, which is made for the theme's `background`. The slide's, the layout record's and the deck's still draw.
+ */
+export function themeDesignFor(reference: unknown, layout: unknown, theme: unknown): unknown {
+  const design = theme && typeof theme === 'object' ? (theme as { design?: unknown }).design : undefined;
+  if (!design || typeof design !== 'object' || !('decoration' in design) || themeKindBackground(reference, layout, theme) === undefined) return design;
+  const { decoration: _decoration, ...rest } = design as Record<string, unknown>;
+  return rest;
+}
+
 /** LH-164: what a layout record's `design.variant` is: a tone-relative `surface` (the statement, the quote), a `brand`, a variant as written, or undefined when it names none. */
 export function layoutVariantKind(layout: unknown): 'surface' | 'brand' | 'variant' | undefined {
   const value = layoutVariantValue(layout);

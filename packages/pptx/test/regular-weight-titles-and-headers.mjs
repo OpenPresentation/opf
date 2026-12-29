@@ -1,4 +1,5 @@
 // Engine defect P3: a title run the author wrote `bold: false` says b="0" where its layout placeholder is bold (archive controls on the exported XML).
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {unzipSync, strFromU8} from 'fflate';
@@ -13,10 +14,10 @@ const weights = (properties, attribute = 'b') => properties.map(item => item.mat
 /** The font weight of the text element (or run) whose content begins with `word`, read from its own opening tag. */
 const weightOf = (svg, word) => [...(svg.match(new RegExp(`<(?:tspan|text)\\b[^>]*>${word}`)) ?? [''])[0].matchAll(/font-weight="(\d+)"/g)].at(-1)?.[1];
 
-const deck = {name: 'Regular weight', language: 'en-US', slides: [
+const deck = bare({name: 'Regular weight', language: 'en-US', slides: [
   {title: [{text: 'A regular weight title', bold: false}], tag: [{text: 'Quarterly review', bold: false}], subtitle: [{text: 'A regular subtitle', bold: false}], text: 'Body line.'},
   {title: 'A bold title', tag: 'A bold tag', text: 'Body line.'},
-  {title: [{text: 'Mixed ', bold: false}, {text: 'weights', bold: true}]}]};
+  {title: [{text: 'Mixed ', bold: false}, {text: 'weights', bold: true}]}]});
 
 for (const mode of ['default', 'native']) {
   test(`P3 (${mode} body text): a regular title run states b="0" under the layout's bold placeholder, a bold one b="1"`, async () => {

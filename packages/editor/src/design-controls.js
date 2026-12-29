@@ -1236,6 +1236,18 @@ export function createDesignControls(container, options = {}) {
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
     enumField("image.fit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
+    const imageRadius = numberField("opt-image-radius", "Picture corners", {
+      min: 0,
+      max: 200,
+      step: 2,
+      help: "The corner radius of pictures that name no shape, in slide pixels; unset, 0",
+      onCommit: (value) => run(() => setDesignOption(editor, "image.radius", value, scoped()), value === null ? "Picture corners removed." : "Picture corners changed."),
+    });
+    body.append(imageRadius.wrap);
+    syncs.push(() => {
+      const radius = getDesignOption(editor.presentation, "image.radius", scoped());
+      imageRadius.set(typeof radius.value === "number" ? String(radius.value) : "", sourceNote(radius.scope, radius.value !== undefined));
+    });
     enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");
   }
 

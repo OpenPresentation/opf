@@ -2813,11 +2813,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
+- Purpose: How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit) and the corner radius (radius). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `fit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
+| `radius` | no | `ref:SurfaceRadius` | The corner radius, in reference pixels at a 720-pixel short edge, of the picture of an image block that sets no shape of its own (OPF 0.40). 0 is a square corner, the default. A corner on the slide's edge stays square... |
 
 
 ### Advance

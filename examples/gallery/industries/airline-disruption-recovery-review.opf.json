@@ -424,6 +424,35 @@
           "fontScheme": "figtree",
           "background": "light1",
           "dimensions": "widescreen",
+          "design": {
+            "card": {
+              "radius": 16,
+              "stroke": "none"
+            },
+            "icon": {
+              "size": 56,
+              "chip": {
+                "shape": "roundedRectangle",
+                "fill": "primary"
+              }
+            },
+            "tag": {
+              "caps": "none",
+              "letterSpacing": 0,
+              "fontWeight": 600
+            },
+            "list": {
+              "bullet": {
+                "color": "primary",
+                "size": 1.2
+              }
+            },
+            "titleSlide": {
+              "title": {
+                "fontSize": 60
+              }
+            }
+          },
           "variants": [
             {
               "id": "light",
@@ -843,6 +872,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
+                  "surface": "card",
                   "anchor": {
                     "y": "middle"
                   }
@@ -865,7 +895,6 @@
             "title": {
               "rule": "above"
             },
-            "align": "start",
             "image": {
               "fit": "contain"
             },

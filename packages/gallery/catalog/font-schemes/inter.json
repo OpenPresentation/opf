@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-font-scheme/v1",
+  "id": "inter",
+  "name": "Inter",
+  "scriptGroup": "latin",
+  "languages": [],
+  "heading": "Inter",
+  "body": "Inter",
+  "textSample": "Plain, tight and exact",
+  "type": "sans-serif",
+  "summary": "Inter for both headings and body text.",
+  "description": "Inter is a neutral sans drawn for screens; tight bold headings and even body text come from one family.",
+  "keywords": [
+    "latin",
+    "one-family",
+    "sans-heading",
+    "sans-body",
+    "neo-grotesque"
+  ]
+}
