@@ -25,6 +25,19 @@ session.setEditRule(null); // everything may be edited again
 
 The rule holds for typing, dragging, menus, the source and patches from code. The controls for a refused part are off, with the sentence as their tip. The rule helps people; a server that stores the deck must check what it receives itself. An edit of the app's own passes `{ unrestricted: true }` as its meta.
 
+### Locks
+
+A deck can carry its own rule: [`locked`](../../../docs/locks.md) on the deck, a slide or a block. The editor follows it without any setup, the same way as `canEdit`. In the Studio people set and remove it with the padlock beside the name of what is selected, or from the right-click menu; a padlock in the layers and a badge on the slide card show what is locked.
+
+```js
+session.setLock("/slides/1", true);      // or "design", false (open inside a locked part), undefined (no lock of its own)
+session.lockAt("/slides/1/blocks/0");    // { lock: true, lockedBy: "/slides/1" }
+```
+
+- Unlocking is an undo step of its own. Undo takes back a person's own steps, also on a part they locked afterwards.
+- Edits from elsewhere (`origin: "remote"`) are not refused: the server that passes them on checks them with `checkLocks`.
+- To keep some people from unlocking, refuse the path in `canEdit`: `(path) => !path.endsWith("/locked") || "Only the author can unlock this."`
+
 ## Suggested changes, comparison and merging
 
 ```js

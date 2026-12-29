@@ -35,7 +35,7 @@ const ready = {
   selectedKeys: () => ['/slides/@a/blocks/@b'], primaryKey: () => '/slides/@a/blocks/@b',
   selectedNodes: () => [{ kind: 'block', type: 'text', key: '/slides/@a/blocks/@b', children: [] }], primaryNode: () => ({ kind: 'block', type: 'text', key: '/slides/@a/blocks/@b', children: [] }),
   slideScope: () => false, hasClipboard: () => true, canUndo: () => true, canRedo: () => true, slideCount: () => 3, groupBeside: () => true,
-  canPlaceInRegions: () => true, canReleaseRegions: () => 'not in regions', canEditLayout: () => true, textTarget: () => 'slides.0.blocks.0.text',
+  canPlaceInRegions: () => true, canReleaseRegions: () => 'not in regions', canEditLayout: () => true, canLock: () => true, textTarget: () => 'slides.0.blocks.0.text',
   canInsert: () => true, canConvert: (kind) => (kind === 'list' ? true : 'no'), hasSibling: () => true,
 };
 const expectKey = (combo, id, scope = 'canvas') => {

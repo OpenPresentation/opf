@@ -6,7 +6,7 @@ import { OPFIdError, assignIds, documentHash, toIdPatch } from "@openpresentatio
 import { assetIdMaker, collectReservedPresentationIds, useRandomIds } from "./presentation-ids.js";
 import { diff } from "@openpresentation/opf/diff";
 import { composeSlide } from "@openpresentation/opf/composition";
-import { EMBEDDED_DATA_LIMIT, catalogKinds, embeddedData, moveToAssetsPatch, resolveSlideContext, stats } from "@openpresentation/opf";
+import { EMBEDDED_DATA_LIMIT, catalogKinds, checkLocks, embeddedData, hasLocks, lockAt, lockRefusal, moveToAssetsPatch, resolveSlideContext, stats } from "@openpresentation/opf";
 import { checkFormat, errorFindings } from "./checks.js";
 import { forkEditedRecords, forkNotice, listCatalogRecords, mergeCatalogs } from "./catalogs.js";
 import { recordSessionSnapshot } from "./session-snapshots.js";
@@ -165,6 +165,10 @@ function newEmbeddedData(before, next, patches) {
   return embeddedData(next).map(({ path }) => path).filter((path) => !known.has(at(next, path)));
 }
 
+// The one key of the deck, a slide or a block that is its lock.
+const LOCK_PATH = /^(?:\/slides\/\d+(?:\/blocks\/\d+)*)?\/locked$/u;
+const lockList = (document) => { const of = (part) => [part?.locked, ...(part?.blocks ?? []).map(of)]; return [document?.locked, ...(document?.slides ?? []).map(of)]; };
+
 export function createEditorSession(input, options = {}) {
   let presentation = parseInput(input);
   // The host's registered catalogs (FA-23): one list, handed to every core call, the renderer and the exporter.
@@ -200,6 +204,15 @@ export function createEditorSession(input, options = {}) {
     const refused = meta?.unrestricted === true ? null : rule.refusal(before, next);
     if (refused) throw new OPFEditorError("edit-not-allowed", refused.reason, refused);
   };
+  // The deck's own locks (docs/locks.md) hold for every edit, whichever control made it, except for a step that does nothing but change locks
+  // (`setLock`), a fill, which only gives the variables their values, and another deck opened in the place of this one.
+  const assertUnlocked = (before, edit, patches, meta) => {
+    if (meta?.unrestricted === true || meta?.locks === false || (meta?.replaceDocument === true && meta.source !== "history") || patches.every((patch) => patch.op === "test" || LOCK_PATH.test(patch.path) && patch.op !== "move")) return;
+    const refused = checkLocks(before, edit);
+    if (refused) throw new OPFEditorError("edit-not-allowed", refused.message, { path: refused.path, reason: refused.message, lock: refused.lock, lockedBy: refused.lockedBy });
+  };
+  // Undo and redo go back over the person's own steps, which the locks of that moment allowed. A lock that someone else set since holds for them too.
+  let locksFromElsewhere = false;
 
   function emit(event) {
     snapshotCache = undefined;
@@ -236,6 +249,7 @@ export function createEditorSession(input, options = {}) {
     const ids = idForms({ patches: [before, patches], inversePatches: [next, inversePatches] });
     const change = () => ({ patches: clonePatchOperations(patches), inversePatches: clonePatchOperations(inversePatches), ...ids, validation });
     if (patches.some((patch) => patch.op !== "test")) {
+      locksFromElsewhere ||= hasLocks(next) && !jsonEqual(lockList(before), lockList(next));
       if (next?.name !== before?.name) followOpeningTitle = false;
       presentation = next;
       validation = nextValidation;
@@ -258,6 +272,7 @@ export function createEditorSession(input, options = {}) {
     const [forth, back, backName] = direction === "undo" ? [entry.inversePatches, entry.patches, "redoPatches"] : [entry.patches, entry.inversePatches, "inversePatches"];
     const next = applyJsonPatch(presentation, forth);
     assertAllowed(presentation, next, entry.meta?.unrestricted ? entry.meta : meta);
+    if (locksFromElsewhere) assertUnlocked(presentation, next, forth, entry.meta);
     const nextValidation = check(next);
     const ids = idForms({ patches: [presentation, forth], [backName]: [next, back] });
     presentation = next;
@@ -282,6 +297,7 @@ export function createEditorSession(input, options = {}) {
     }
     // What the person changed is asked about; what follows from it below (a forked record, a file moved to `assets`) is not.
     assertAllowed(before, next, meta);
+    assertUnlocked(before, patches, patches, meta);
     // Owner rule (FA-23): an edit of a record under catalogs.default or a named group forks it into catalogs.custom (every reference
     // follows, the original is dropped), in this same undo step. Catalog updates and moves change catalog records on purpose.
     let forks = [];
@@ -309,7 +325,7 @@ export function createEditorSession(input, options = {}) {
       const updated = next.slides?.[0];
       if (opening?.id === updated?.id && !jsonEqual(opening?.title, updated?.title)) {
         const name = slideTitle(updated).replace(/\s+/gu, " ").trim();
-        if (name && name !== next.name && (meta.unrestricted === true || rule.allows(next, "/name").allowed)) {
+        if (name && name !== next.name && (meta.unrestricted === true || rule.allows(next, "/name").allowed && !lockRefusal(next, "/name"))) {
           const rename = { op: "add", path: "/name", value: name };
           const renamed = applyPatchWithInverse(next, [rename]);
           next = renamed.presentation;
@@ -477,11 +493,30 @@ export function createEditorSession(input, options = {}) {
     },
     transact,
     /**
-     * Whether the host's rule lets a person edit the part at `path`: `{ allowed, reason? }`. Controls ask this to switch themselves off;
-     * an edit the rule refuses throws `edit-not-allowed` whichever way it is made. Without a rule everything is allowed.
+     * Whether the host's rule and the deck's locks let a person edit the part at `path`: `{ allowed, reason?, lock?, lockedBy? }`. Controls ask
+     * this to switch themselves off; an edit that is refused throws `edit-not-allowed` whichever way it is made. `change` says what the
+     * control does: "change" (default), "remove", "move" or "copy" the part, or "add" to the list at `path`.
      */
-    canEdit(path) {
-      return rule.allows(presentation, normalizePatchPath(path));
+    canEdit(path, { change = "change" } = {}) {
+      const pointer = normalizePatchPath(path), answer = rule.allows(presentation, pointer);
+      const refused = answer.allowed && change !== "copy" ? lockRefusal(presentation, pointer, change) : undefined;
+      return refused ? { allowed: false, reason: refused.message, lock: refused.lock, lockedBy: refused.lockedBy } : answer;
+    },
+    /** The lock that holds at `path` (`""` is the deck): `{ lock, lockedBy }`, or undefined for an open part. */
+    lockAt(path) {
+      return lockAt(presentation, normalizePatchPath(path));
+    },
+    /**
+     * Lock or unlock the deck (`""`), a slide or a block as one undoable step: `true`, `"design"`, `false` (open inside a locked part) or
+     * `undefined` (no setting of its own). The host's rule is asked about the part's `locked`. Returns the change, or null when it was so already.
+     */
+    setLock(path, lock, meta = {}) {
+      const pointer = normalizePatchPath(path), at = `${pointer}/locked`;
+      if (!LOCK_PATH.test(at) || !readPointer(presentation, parsePointer(pointer)).found) throw new OPFEditorError("not-lockable", "Only the deck, a slide or a block has a lock.", { path: pointer });
+      if (![true, "design", false, undefined].includes(lock)) throw new OPFEditorError("invalid-lock", 'A lock is true, "design", false or undefined.');
+      const had = readPointer(presentation, parsePointer(at));
+      if (had.value === lock) return null;
+      return commitPatch([lock === undefined ? { op: "remove", path: at } : { op: had.found ? "replace" : "add", path: at, value: lock }], { source: "lock", ...meta });
     },
     /** Replace the host's rule (for example when the person's role changes; `null` allows everything). Emits one `permissions` event. */
     setEditRule(canEdit, meta = {}) {

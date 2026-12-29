@@ -21,6 +21,7 @@ const ICONS = {
   delete: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
   hide: "M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2.1-2.7 3.4M6.6 7.7C4.4 9.1 3 11.2 2.5 12c1 1.8 4.5 6 9.5 6 1.3 0 2.5-.3 3.6-.8M9.9 10a3 3 0 0 0 4.1 4.1",
   show: "M2.5 12c1-1.8 4.5-6 9.5-6s8.5 4.2 9.5 6c-1 1.8-4.5 6-9.5 6s-8.5-4.2-9.5-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+  lock: "M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM7.5 11V7.5a4.5 4.5 0 0 1 9 0V11",
   more: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
@@ -168,7 +169,7 @@ export function createSlideManager(container, options) {
   function slideCard(presentation, slide, index, slideCount) {
     const selected = selection.has(index);
     const title = slideTitle(slide) || "Untitled slide";
-    const hidden = slide.hidden === true;
+    const hidden = slide.hidden === true, lock = slide.locked === true || slide.locked === "design" ? slide.locked : undefined;
     // WCAG 2.5.3 (label in name): the card has no aria-label. Its name is its own content (the number, the title and the "Hidden" badge;
     // the thumbnail is aria-hidden), so the name always contains the visible text. The position and the selection are the description.
     const position = `Slide ${index + 1} of ${slideCount}${selected && selection.size > 1 ? ", selected" : ""}`;
@@ -177,7 +178,7 @@ export function createSlideManager(container, options) {
     // LH-99: a slide the export continues on further pages is a stack of pages with its page count; it stays one card, at its index.
     let pages = 1;
     try { pages = Math.max(1, Math.trunc(Number(options.pagesOf?.(presentation, index) ?? 1)) || 1); } catch { pages = 1; }
-    const state = [title, hidden, position, selected, index === current(), index === focusIndex, pages, html], kept = drawn.get(index);
+    const state = [title, hidden, lock, position, selected, index === current(), index === focusIndex, pages, html], kept = drawn.get(index);
     // The same card again, unless a host has filled an empty thumbnail since (Studio does, as the cards scroll in) or a drag has marked it.
     if (kept && kept.button.className === "slide-card" && (html !== "" || !kept.thumbnail.hasChildNodes()) && state.every((value, at) => value === kept.state[at])) return kept.button;
     const button = el("button", {
@@ -195,6 +196,11 @@ export function createSlideManager(container, options) {
     const label = el("span", { class: "thumbnail-title", text: slideTitle(slide) || "Untitled slide" });
     const content = el("span", { class: "thumbnail-content", draggable: "true" }, thumbnail, label);
     if (hidden) content.append(" ", el("span", { class: "slide-badge", text: "Hidden" }));
+    if (lock) {
+      const mark = el("span", { class: "slide-lock", role: "img", "aria-label": lock === "design" ? "Design locked" : "Locked", title: lock === "design" ? "Design locked" : "Locked" });
+      mark.append(icon("lock"));
+      number.append(" ", mark);
+    }
     if (pages > 1) {
       button.dataset.pages = String(pages);
       content.append(" ", el("span", { class: "slide-badge slide-pages", text: `${pages} pages` }));
@@ -719,8 +725,8 @@ export function createSlideManager(container, options) {
     toolbarButtons.delete.setAttribute("aria-label", many ? `Delete ${list.length} slides` : "Delete slide");
     toolbarButtons.delete.title = toolbarButtons.delete.getAttribute("aria-label");
     // CE-10: off where the host's rule refuses it, with the reason as the tip.
-    const locked = (paths) => paths.map((path) => editor.canEdit?.(path)).find((answer) => answer?.allowed === false)?.reason;
-    const noDelete = locked(["/slides", ...list.map((index) => `/slides/${index}`)]), noHide = locked(list.map((index) => `/slides/${index}/hidden`)), noAdd = locked(["/slides"]);
+    const locked = (paths, change) => paths.map((path) => editor.canEdit?.(path, { change })).find((answer) => answer?.allowed === false)?.reason;
+    const noDelete = locked(["/slides"], "copy") ?? locked(list.map((index) => `/slides/${index}`), "remove"), noHide = locked(list.map((index) => `/slides/${index}/hidden`)), noAdd = locked(["/slides"], "add");
     toolbarButtons.delete.disabled = list.length >= count() || Boolean(noDelete);
     if (noDelete) toolbarButtons.delete.title = noDelete;
     toolbarButtons.duplicate.disabled = Boolean(noAdd);

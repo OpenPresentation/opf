@@ -184,7 +184,7 @@ export type { ApplyPatchOptions, PatchResult } from './patch.js';
 // CE-04, CE-05: ids and id-addressed paths, the document hash behind `expectHash`, and what a patch reads and writes.
 export { assignIds, documentHash, idToken, isIdToken, OPFIdError, resolveIdPatch, resolveIdPointer, toIdPatch, toIdPointer, touches } from './ids.js';
 export type { AssignedId, AssignIdsContext, AssignIdsOptions, AssignIdsResult, IdErrorCode, PatchScope, PatchScopeKind, PatchTouch } from './ids.js';
-export { checkLocks, hasLocks, lockAt, OPFLockError } from './locks.js';
+export { checkLocks, hasLocks, lockAt, lockRefusal, OPFLockError } from './locks.js';
 export type { EffectiveLock, LockedChange, LockLevel, LockRefusal } from './locks.js';
 export { locateComments, moveComments } from './comments.js';
 export type { LocatedComment, MoveCommentsOptions } from './comments.js';

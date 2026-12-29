@@ -418,6 +418,10 @@
           "command": "node test/edit-rule-browser.mjs"
         },
         {
+          "id": "browser:locks",
+          "command": "node test/locks-browser.mjs"
+        },
+        {
           "id": "browser:diagram-canvas",
           "command": "node test/diagram-canvas-browser.mjs"
         },

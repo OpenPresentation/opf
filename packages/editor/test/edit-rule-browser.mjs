@@ -29,7 +29,7 @@ try {
   for (const id of ["studio.delete", "studio.cut", "studio.duplicate", "studio.move.later", "studio.group", "studio.text.edit", "studio.convert.quote", "studio.insert.chart", "studio.slide.delete", "studio.slide.hide"])
     assert.deepEqual(await state(id), [false, reason], id);
   for (const id of ["studio.copy", "studio.slide.new", "studio.zoom.in"]) assert.equal((await state(id))[0] || id === "studio.zoom.in", true, id);
-  const design = page.locator(".opf-studio [inert]").filter({ has: page.locator("h2") });
+  const design = page.locator(".opf-studio-design-body[inert]");
   assert.ok(await design.count() >= 1, "the Design panel is off");
   assert.match(await page.locator("body").innerText(), /Only the legal team edits this slide\./u);
   if (shot) await page.screenshot({ path: `${shot}/rule-studio.png` });

@@ -1,7 +1,7 @@
 // opf#1434: locks on a deck, a slide or a block, and the check that refuses an edit of a locked part.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyPatch, checkLocks, edit, hasLocks, lockAt, OPFLockError, validate } from '../dist/index.js';
+import { applyPatch, checkLocks, edit, hasLocks, lockAt, lockRefusal, OPFLockError, validate } from '../dist/index.js';
 
 const offer = (locks = {}) => ({
 	name: 'Offer',
@@ -109,6 +109,16 @@ test('a design lock lets the words change, not the look', () => {
 	]) assert.deepEqual(check(deck, patch)?.slice(0, 2), ['change', path], JSON.stringify(patch));
 	assert.deepEqual(check(deck, remove('/slides/1/blocks/0'))?.[0], 'remove');
 	assert.match(checkLocks(deck, [add('/slides/1/layout', 'hero')]).message, /^Slide 2 is locked in its design: its words can change, but not its look\.$/);
+});
+
+test('lockRefusal answers for a control before the edit is made', () => {
+	const deck = offer({ terms: 'design', total: true }), ask = (...args) => lockRefusal(deck, ...args)?.change;
+	assert.deepEqual([ask('/slides/1/title'), ask('/slides/1/blocks/1/list/0/text'), ask('/slides/1/blocks/0'), ask('/slides/1/layout')], [undefined, undefined, 'change', 'change']);
+	assert.deepEqual([ask('/slides/1', 'move'), ask('/slides/2', 'move'), ask('/slides/2', 'remove'), ask('/slides/0', 'remove')], ['move', undefined, 'remove', undefined]);
+	assert.deepEqual([ask('/slides', 'add'), ask('/slides/1/blocks', 'add'), ask('/slides/1/locked'), ask('/variables/client')], [undefined, 'add', 'unlock', undefined]);
+	const locked = offer({ deck: true });
+	assert.equal(lockRefusal(locked, '/slides/2', 'remove').message, 'The deck is locked: nothing in it can be deleted.');
+	assert.equal(lockRefusal(locked, '/slides', 'add').message, 'The deck is locked: slides cannot be added.');
 });
 
 test('edit refuses a locked part, applies nothing, and takes `unlock`', () => {
