@@ -95,11 +95,14 @@ export {choosePictureText,scorePictureText,CALM_PICTURE_SPREAD,SALIENT_LIMIT,PAN
 import {numericText} from './number-text.js';
 import {CYCLE_RING_MARGIN,cycleFrame,cycleLoop,cycleNodes,cycleRing,type ArrangementArrow} from './arrangements.js';
 import {ARRANGEMENT_CARDS_MAX,ARRANGEMENT_GROWTH,ARRANGEMENT_LINE_POINTS,ARRANGEMENT_MAX,ARRANGEMENT_TEXT_MARGIN,CARD_TEXT_MARGIN,cardNodes,MATRIX_ENTRIES,matrixNodes,matrixQuadrants,matrixSquare,nodeWidthAt,pyramidFrame,pyramidNodes,pyramidSteps,PYRAMID_STEP_HEIGHT_TALL, PYRAMID_STEPS_ASPECT,SMART_ART_DOMAIN,smartArtScript,smartArtUnavailable,SMART_ART_NAMES,type Arrangement,type ArrangementNode} from './arrangements.js';
+import {isListDiagram,type ListDiagram} from './arrangements.js';
+import {convergingGeometry,DIAGRAM_PHASE_KINDS,diagramFocus,funnelGeometry,honeycombGeometry,hubGeometry,LIST_DIAGRAM_MIN,mirrorDiagram,nestedGeometry,NODE_PALE,groundTint,nodePaints,pathGeometry,ringBand,ringsGeometry,stairsGeometry,type DiagramDrawing,type DiagramGeometry,type DiagramLabel,type DiagramNode,type DiagramShape} from './list-diagrams.js';
 import {isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_LINES_MAX} from './linear-arrangements.js';
 import type {OpfLayoutRecipe} from './smart-art-layout.js';
 export {MM_PER_PX,SMART_ART_OPF_DOMAIN,opfSmartArtUnavailable,type OpfSmartArtCandidate,OPF_LAYOUT_DESIGNS,OPF_LAYOUT_KIND,OPF_LAYOUT_MAX,TEXT_ONLY_LABELS,compositeLayoutDefinition,evaluateLayoutDefinition,layoutArrangement,opfLayoutGeometry,presetTextRect,turnedShapeBox,type LayoutAlgorithm,type LayoutBranch,type LayoutChild,type LayoutChoose,type LayoutConstraint,type LayoutDefinition,type LayoutForEach,type LayoutNodeDefinition,type LayoutPresOf,type LayoutShape,type LayoutShapeType,type LayoutStyle,type LayoutTable,type OpfLayoutDesign,type OpfLayoutRecipe} from './smart-art-layout.js';
 export {CYCLE_ARROW,CYCLE_ARROW_ADJUST,CYCLE_ARROW_LIGHTEN,CYCLE_DIAMETER,CYCLE_RADIUS,CYCLE_RING_MARGIN,CYCLE_RING_NODE,CYCLE_TWO,cycleAspect,cycleFrame,cycleLoop,cycleNodes,cycleRing,rightArrowPoints,type ArrangementArrow} from './arrangements.js';
-export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isRegionArrangement,isSequenceArrangement,ARRANGEMENT_CARDS_MAX,CARD_TEXT_MARGIN,MATRIX_ENTRIES,PYRAMID_STEPS_ASPECT,PYRAMID_STEPS_SHARE,PYRAMID_STEP_HEIGHT,cardNodes,matrixQuadrants,pyramidSteps,smartArtScript,ARRANGEMENT_GROWTH,ARRANGEMENT_LINE_POINTS,ARRANGEMENT_MAX,ARRANGEMENT_TEXT_MARGIN,MATRIX_BACKGROUND_LIGHTEN,MATRIX_GAP,MATRIX_INSET,MATRIX_QUADRANT,PYRAMID_MAX_ASPECT,PYRAMID_TEXT_WIDTH,ROUND_RECT_ADJUST,SMART_ART_DOMAIN,SMART_ART_LAYOUTS,arrangementText,HIERARCHY_CARD_OPACITY,arrangementPaint,matrixNodes,matrixSquare,nodeWidthAt,pyramidFrame,pyramidNodes,smartArtUnavailable,SMART_ART_NAMES,type Arrangement,type LiveArrangement,type RegionArrangement,type SequenceArrangement,type ArrangementColor,type ArrangementNode,type ArrangementPaint,type SmartArtCandidate} from './arrangements.js';
+export {DIAGRAM_PHASE_KINDS,LIST_DIAGRAM_MIN,NODE_STYLES,ringBand,type DiagramDrawing,type DiagramLabel,type DiagramShape,type NodeStyle} from './list-diagrams.js';
+export {LIST_DIAGRAMS,isListDiagram,type ListDiagram,ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isRegionArrangement,isSequenceArrangement,ARRANGEMENT_CARDS_MAX,CARD_TEXT_MARGIN,MATRIX_ENTRIES,PYRAMID_STEPS_ASPECT,PYRAMID_STEPS_SHARE,PYRAMID_STEP_HEIGHT,cardNodes,matrixQuadrants,pyramidSteps,smartArtScript,ARRANGEMENT_GROWTH,ARRANGEMENT_LINE_POINTS,ARRANGEMENT_MAX,ARRANGEMENT_TEXT_MARGIN,MATRIX_BACKGROUND_LIGHTEN,MATRIX_GAP,MATRIX_INSET,MATRIX_QUADRANT,PYRAMID_MAX_ASPECT,PYRAMID_TEXT_WIDTH,ROUND_RECT_ADJUST,SMART_ART_DOMAIN,SMART_ART_LAYOUTS,arrangementText,HIERARCHY_CARD_OPACITY,arrangementPaint,matrixNodes,matrixSquare,nodeWidthAt,pyramidFrame,pyramidNodes,smartArtUnavailable,SMART_ART_NAMES,type Arrangement,type LiveArrangement,type RegionArrangement,type SequenceArrangement,type ArrangementColor,type ArrangementNode,type ArrangementPaint,type SmartArtCandidate} from './arrangements.js';
 export {ARROW_ADJUST,CHEVRON_ADJUST,FLOW_ROUND_ADJUST,LINEAR_ARRANGEMENTS,LINEAR_TEXT_MARGINS,SMART_ART_SCALES,chevronNodes,flowNodes,isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_ARROW_LENGTH,OPF_ARROW_ROOM,OPF_ARROW_THICKNESS,OPF_CHEVRON_DEPTH,OPF_COLUMN_ARROW_LENGTH,OPF_COLUMN_ARROW_THICKNESS,OPF_COLUMN_ROOM,OPF_LINES_MAX,verticalFlowNodes,type LinearArrangement,type LinearGeometry} from './linear-arrangements.js';
 export {emphasisSurface, blockSurfaceColors, blockSurfaceLayers, type BlockSurfaceLayer, EMPHASIS_TEXT_MIN_CONTRAST, EMPHASIS_SURFACE_MIN_CONTRAST} from './color.js';
 export type {EmphasisSurface} from './color.js';
@@ -137,6 +140,7 @@ import {highlightDiagram,layoutDiagram,type ComposedDiagram,type DiagramIssue,ty
 import type {DiagramHighlight} from './diagram-highlight.js';
 import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {shapeGeometry} from '#shape-engine';
+import {curvePieces,curveRoom,placeOnCurve} from './text-curve.js';
 import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_EFFECT_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,resolveDecoration,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
@@ -906,6 +910,14 @@ export interface ComposedArrangement {
    * PPTX export writes OPF's SmartArt layout definition of it.
    */
   layout?: OpfLayoutRecipe;
+  /**
+   * opf#1957: the shapes and extra texts of a diagram whose nodes have paints of their own (list-diagrams.ts): a diagram SmartArt has no
+   * layout for, or any diagram whose list sets `design.list.nodeStyle` or an entry's color, highlight, phase, icon, picture or
+   * description. Engines draw it in place of `background`, `connectors`, `nodes` and `arrows`, and the PPTX export writes native shapes.
+   */
+  drawing?: DiagramDrawing;
+  /** opf#1957: the pictures of the entries (`image`), drawn over their nodes as a quote's photo is. */
+  pictures?: QuotePhoto[];
 }
 /**
  * LH-07: one numbered circle of a sequence (`ComposedSteps.badges`); `path` is the step's block (`row`) or list entry (`column`).
@@ -1118,6 +1130,8 @@ export interface ImageShape {
   /** DrawingML avLst guide values the block set (for example adj), in 1/100000 units or 60000ths of a degree. */
   adjust: Record<string, number>;
   path: string;
+  /** The outline the picture's line follows where it is not the whole mask: a picture cut along a block's edge (`at.clip`) has no line on the cut. */
+  line?: string;
 }
 /** One overlay, shared by image backgrounds and image blocks: drawn directly above its picture, beneath content. */
 export interface ComposedOverlay {
@@ -1166,6 +1180,8 @@ export interface ComposedImageCallout {
   path: string; text: string; box: LayoutBox; textBox: LayoutBox; textStyle: TextStyle; fit: TextFit | RichTextFit;
 }
 export interface ComposedImage {
+  /** The picture's shadow (`image.shadow`) as a shape's effect, along the outline of its mask, with the scale of its lengths (canvas pixels per reference pixel). */
+  effects?: { shadow: unknown; scale: number };
   /** LH-34: text over the visible frame; physical coordinates, independent of pixel masks and RTL. */
   callouts?: ComposedImageCallout[];
   /** Visible contained picture bounds when known, else its composed frame. */
@@ -1574,7 +1590,7 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
 /** SH-02: the payload a composed shape item reports: the block's shape keys and its text (FR-13: and its text's typography, as an overlay's). */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'path', 'adjust', 'fill', 'stroke', 'opacity', 'aspectRatio', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS, 'text', 'align', 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
+const SHAPE_PAYLOAD_KEYS = ['shape', 'path', 'adjust', 'fill', 'stroke', 'opacity', 'aspectRatio', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'textCurve', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS, 'text', 'align', 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -1832,6 +1848,8 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   if (overlay) result.overlay = overlay;
   if (context.placement) result.placement = context.placement;
   if (picture) result.picture = picture;
+  const shadow = record(host.image).shadow;
+  if (shadow !== undefined) result.effects = { shadow, scale };
   const callouts = record(host.image).callouts;
   if (callouts !== undefined && context.callout) {
     // A document being edited may hold a callout validation refuses (or one whose panel is too far away to place): composition reports it
@@ -5530,7 +5548,13 @@ export interface ListEntryLayout {
    * LH-14: the entry's icon chip (`ListFitOptions.icons`): a circle of `diameter` centered at (`cx`, `cy`) in the marker column, centered
    * on the first line's capitals, in place of the bullet. Composition draws the entry's `icon` in it (SlideComposition.icons).
    */
-  icon?:{cx:number;cy:number;diameter:number};
+  icon?:{cx:number;cy:number;diameter:number;
+    /** opf#1957: the icon stands on its diagram's node without a chip, its glyph in this color. */
+    paint?:IconPaint};
+  /** opf#1957: the entry's text color, label and description, on its diagram's node (SlideComposition.arrangements); absent, the list's own colors. */
+  paint?:IconPaint;
+  /** opf#1957: the entry's alignment in its box where it differs from its diagram's (ComposedArrangement.align). */
+  align?:'start'|'center';
   /**
    * LH-133: the entry's label is a term (a ruled row of a glossary, `ListFitOptions.pairs: "term"`): it draws in the accent, the tag's color
    * on its backdrop (the text color where the primary reads under 4.5:1).
@@ -7880,6 +7904,8 @@ function guardedCore(input: unknown, options: ComposeSlideOptions): SlideComposi
  */
 function withCards(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
   if ((options as Record<symbol, unknown>)[NO_DRAWING] === true || (options as Record<symbol, unknown>)[NO_STEPS] === true || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true) return result;
+  // opf#1957: a layout's diagram draws its entries' icons and descriptions on their nodes.
+  if (result.arrangements?.some(arrangement => arrangement.drawing)) return result;
   // Only a slide that may draw them is composed again: a body of one list whose entries all carry an icon, groups that all carry one, or
   // short paragraphs at the root of an automatic slide.
   const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), blocks = record(input).blocks, iconed = (value: unknown) => iconName(record(value).icon) !== undefined;
@@ -9767,7 +9793,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (iconName(host.icon) === undefined) return undefined;
     const icon = resolvedIcon(host.icon), at = `${hostPath}.icon`;
     if (!icon) return undefined;
-    const value = host.text, hasText = !(value === undefined || value === '' || (Array.isArray(value) && value.length === 0));
+    // Text on a curve leaves the middle of the shape to its icon.
+    const value = host.text, hasText = !shape.textCurve && !(value === undefined || value === '' || (Array.isArray(value) && value.length === 0));
     if (hasText && shape.textDirection !== 'horizontal') {
       sink.push({ code: 'icon-dropped', path: at, message: 'The icon is not drawn: a shape with vertical or stacked text has no room for it beside the text. Draw the text horizontally, or put the icon on a shape of its own.' });
       return undefined;
@@ -9805,9 +9832,44 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       ...(icon.parts ? { parts: icon.parts.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * unit) } : {}) })) } : {}),
       ...(icon.picture ? { picture: icon.picture } : {}), colors: { chip: glyph, glyph } };
   };
+  // Text on a curve (`textCurve`): one line, at its written size or else the largest size from the display size down that fits along the curve,
+  // never under the floor (a finding then). Core places every letter (shape.curve); the fit holds the line the letters come from.
+  const fitCurvedText = (shape: ComposedShape, value: unknown, textPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[], alignment: 'left' | 'center' | 'right'): RichTextFit | undefined => {
+    const line = (text: string) => text.replace(/\s*[\r\n]+\s*/gu, ' ');
+    const runs = (Array.isArray(value) ? value : [value]).map(run => typeof run === 'string' ? line(run) : { ...record(run), text: line(String(record(run).text ?? '')) }) as RichText & unknown[];
+    if (shape.textBold) boldLabels.add(textPath);
+    const kind = shape.textCurve!, inner = shape.textBox, plainText = contentText('text', runs) ?? '';
+    const written = writtenRunSizes(runs), floor = snapFontSizeUp((minFontSizePx ?? 16) * scale);
+    const start = written ? Math.max(...written.sizes, ...(written.unsized ? [contentNominalSize('text') * scale] : [])) : Math.max(floor, LONE_DISPLAY_SIZES.text * scale);
+    const lowest = Math.min(start, floor), room = { x: 0, y: 0, width: 1e6, height: 1e6 };
+    const at = (size: number) => fitContent('text', written ? scaleRunSizes(runs, size / start) : runs, plainText, room, size, Math.min(size, 1), textPath, undefined, 'left') as RichTextFit;
+    let size = start, text = at(size);
+    const fits = () => text.richLines.length === 1 && text.richLines[0]!.width <= curveRoom(kind, inner, size, text.richLines[0]!.height) + .01;
+    for (let trial = 0; trial < 96 && !fits() && size > lowest + FONT_GRID_EPSILON; trial++) text = at(size = Math.max(lowest, gridFontSize(size - scale, lowest)));
+    const overflow = !fits();
+    const first = text.richLines[0];
+    if (!first) return undefined;
+    const pieces = first.fragments.filter(fragment => fragment.kind !== 'tab').flatMap(fragment => {
+      const measure = textWidthMeasurer(fragment.style, options.textMeasurement), whole = measure(fragment.text, fragment.fontSize) || 1, index = first.fragments.indexOf(fragment);
+      let read = '', from = 0;
+      return curvePieces(fragment.text).map(piece => {
+        read += piece;
+        const to = measure(read, fragment.fontSize) * fragment.width / whole, placed = { text: piece, fragment: index, x: fragment.x + from, width: to - from };
+        from = to;
+        return placed;
+      });
+    }).filter(piece => /\S/u.test(piece.text));
+    const reversed = text.directions?.[0] === 'rtl';
+    shape.curve = placeOnCurve(kind, inner, size, first.height, first.width, reversed ? pieces.map(piece => ({ ...piece, x: first.width - piece.x - piece.width })) : pieces, alignment);
+    shape.textArea = { ...inner };
+    if (overflow) sink.push({ code: 'text-overflow', path: textPath, message: 'The text does not fit along its curve at the readable minimum size; make the shape larger, shorten the text or lower its padding.' });
+    else if (written && size < start - FONT_GRID_EPSILON) sink.push({ code: 'text-overflow', path: textPath, message: `The text does not fit along its curve at its written size of ${pointSize(start)} pt, so it is drawn at ${pointSize(size)} pt; make the shape larger, shorten the text or lower its padding.` });
+    return { ...text, overflow };
+  };
   const fitShapeText = (shape: ComposedShape, value: unknown, textPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[], cap = Infinity, alignment: 'left' | 'center' | 'right' = 'center'): TextFit | RichTextFit | undefined => {
     delete shape.textWrap;
     if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) return undefined;
+    if (shape.textCurve) return fitCurvedText(shape, value, textPath, minFontSizePx, sink, alignment);
     const drawn = shape.textDirection === 'stacked' ? stackedText(value) : value;
     // SH-11: a style with bold text (intense) is measured bold, as both engines draw it, so PowerPoint wraps it where the preview does.
     if (shape.textBold) boldLabels.add(textPath);
@@ -9919,7 +9981,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const alignShapeIcons = (entries: readonly ComposedItem[]): void => {
     for (const entry of entries) {
       const icon = entry.shapeIcon, shape = entry.shape, text = entry.text;
-      if (!icon || !shape || !text || (shape.textDirection ?? 'horizontal') !== 'horizontal') continue;
+      if (!icon || !shape || !text || shape.textCurve || (shape.textDirection ?? 'horizontal') !== 'horizontal') continue;
       const glyphs = 'richLines' in text ? (text as RichTextFit).richLines.map(line => line.hang && line.advance !== undefined ? line.advance - line.hang : line.width)
         : text.placement?.lines.length ? text.placement.lines.map(line => line.width - (line.hang ?? 0)) : ((text as SourceTextFit).sourceLines ?? []).map(line => line.width);
       if (!glyphs.length) continue;
@@ -9934,7 +9996,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
   };
   const evenShapeText = (entries: readonly ComposedItem[]): void => {
-    const sized = entries.filter(item => item.field === 'shape' && item.shape && item.text && shapeTexts.has(item.path)
+    const sized = entries.filter(item => item.field === 'shape' && item.shape && !item.shape.textCurve && item.text && shapeTexts.has(item.path)
       && !writtenRunSizes(item.shape.textDirection === 'stacked' ? stackedText(shapeTexts.get(item.path)!.value) : shapeTexts.get(item.path)!.value));
     // The shape's own path (a block's `slides.0.blocks.2`, an overlay's `slides.0.shapes.1`) less its index.
     const parentOf = (item: ComposedItem) => shapeTexts.get(item.path)!.textPath.replace(/\.text$/, '').replace(/\.\d+$/, '');
@@ -9981,12 +10043,21 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const measure = textWidthMeasurer(resolveTextStyle({fontFamily: options.fontFamilies?.body ?? 'sans-serif', fontWeight: 400, italic: false, path: item.path}, options.textMeasurement), options.textMeasurement);
       const language = quoteLanguage(options.presentation, options.slideIndex);
       return chartPointGeometry(item.value, item.chart!, reference, {box: item.box, scale, minFontSizePx: minFontPx(item.composition), measure, direction: rtl ? 'rtl' : 'ltr', ...(language !== undefined ? {language} : {})}, options.presentation);
+    }, table: item => {
+      try { return layoutTable(item.value, item.box, { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), ...(rtl ? { direction: 'rtl' as const } : {}), ...tableSizing(item) }); } catch { return undefined; }
     }, item: (host, shape, itemPath) => {
       if (isOverlayPicture(host)) {
         // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` or `path` as its mask.
         const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, drawing: drawingFor, ownFrame: true });
         // A `path` of the entry's own is the mask no preset draws (`custom`, as edgeSquaredMask writes one).
-        if (host.path !== undefined && shape.paths.length) image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: shape.paths.map(entry => entry.d).join(' ') };
+        // A picture cut along its block's edges (at.clip) takes the cut outline of its mask.
+        if (shape.clipped) {
+          const outline = (paths: ComposedShape['paths']) => paths.map(entry => entry.d).join(' ');
+          image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: outline(shape.paths.filter(entry => entry.fill !== 'none')), line: outline(shape.paths.filter(entry => entry.stroke)) };
+          // The sketched line was drawn along the whole mask.
+          if (image.stroke?.sketched) { const { sketch: _sketch, sketched: _sketched, ...plain } = image.stroke; image.stroke = plain; }
+        }
+        else if (host.path !== undefined && shape.paths.length) image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: shape.paths.map(entry => entry.d).join(' ') };
         const textStyle = styleFor('image', `${itemPath}.image`);
         return { textStyle, composition, picture: { path: `${itemPath}.image`, field: 'image', type: 'image', value: host.image, payload: imagePayload(source), box: { ...image.region }, image, textStyle, composition, alignment: 'center' as const } };
       }
@@ -11002,7 +11073,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // its badge above its text, in the height it asks for (naturalHeight) and in its cell (placeNode), so the badge never costs a row or
   // a neighbor its room. OPF 0.35: a short lone list of a `steps` region (stepProcesses: its region's name to the list's path) is drawn
   // as Basic Process once placed, in its region's whole cell (stepProcessCells), when the process holds it (arrangedLists).
-  const stepUnits = new WeakSet<Pending>(), stepPaths = new Set<string>(), stepProcesses = new Map<string, string>(), stepProcessCells = new Map<string, LayoutBox>();
+  const stepUnits = new WeakSet<Pending>(), stepPaths = new Set<string>(), stepProcesses = new Map<string, string>(), dressedSteps = new Set<string>(), stepProcessCells = new Map<string, LayoutBox>();
   const isStepProcess = (path: string) => [...stepProcesses.values()].includes(path);
   const stepBand = (size: number) => STEP_BADGE * size * (1 + STEP_BADGE_GAP);
   // OPF 0.38.2: the steps a slide taller than it is wide stacks (stackedLayout) keep their badges beside their text, in a column at the
@@ -13969,6 +14040,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!unit || unit.children || unit.caption !== undefined || (unit.field !== 'list' && unit.field !== 'bullets') || unit.payload.numbering !== undefined) return undefined;
     const values = Array.isArray(unit.value) ? unit.value as unknown[] : [];
     if (values.length < STEP_PROCESS_MIN || values.length > STEP_PROCESS_MAX) return undefined;
+    // opf#1957: entries that all carry an icon, or that carry a look, a picture or a phase of their own, are drawn on the process's boxes
+    // whatever their length; descriptions alone stay steps beside badges.
+    const objects = values.map(value => typeof value === 'object' && value !== null && !Array.isArray(value) ? record(value) : {});
+    if (objects.every(object => (object.level ?? 0) === 0) && (objects.every(object => resolvedIcon(object.icon)) || objects.some(object => object.color !== undefined || object.highlight === true || object.image !== undefined || (typeof object.phase === 'string' && object.phase !== '')))) { dressedSteps.add(unit.path); return unit; }
     return values.every(value => {
       const object = record(value), text = flatten(typeof value === 'object' && value !== null && !Array.isArray(value) ? object.text : value).trim();
       return (object.level ?? 0) === 0 && object.description === undefined && iconName(object.icon) === undefined && text.length > 0 && text.length <= STEP_PROCESS_CHARACTERS && text.split(/\s+/u).length <= 2;
@@ -15944,7 +16019,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   //   each entry beside its level (start-aligned), or four quadrants filling the region (centered);
   // - `cards`: a matrix of other than four entries is a grid of cards (cardGridColumns), start-aligned, reported `arrangement-adapted`.
   // When none holds the entries at the floor, the list stays as it was and `arrangement-adapted` says so. Each entry is a list column.
-  type ArrangementDesign = { design: ComposedArrangement['design']; frame: LayoutBox; nodes: ArrangementNode[]; margin: number; align: 'center' | 'start'; paint: 'primary' | 'card'; text: 'node' | 'slide'; background?: LayoutBox; lineWidth: number; margins?: [number, number, number, number]; arrows?: ArrangementArrow[]; connectors?: NativeTreeConnector[]; largest?: true; last?: true; refit?: (need: number) => { nodes: ArrangementNode[]; arrows: ArrangementArrow[] } | undefined; layout?: OpfLayoutRecipe; fitNodes?: (size:number)=>ArrangementNode[]|undefined; minimumSize?:number; adaptation?:string; instead?:string };
+  // opf#1957: the smallest text of a diagram whose entries carry more than a label, and the largest, as shares of a list's role size.
+  const DIAGRAM_FLOOR = .72, DIAGRAM_GROWTH = 1.25, DIAGRAM_GROWTH_DESCRIBED = 1.05, DIAGRAM_CHEVRON_ASPECT = .62;
+  type DesignNode = DiagramNode;
+  type ArrangementDesign = { geometry?: (size: number) => DiagramGeometry | undefined; design: ComposedArrangement['design']; frame: LayoutBox; nodes: ArrangementNode[]; margin: number; align: 'center' | 'start'; paint: 'primary' | 'card'; text: 'node' | 'slide'; background?: LayoutBox; lineWidth: number; margins?: [number, number, number, number]; arrows?: ArrangementArrow[]; connectors?: NativeTreeConnector[]; largest?: true; last?: true; refit?: (need: number) => { nodes: ArrangementNode[]; arrows: ArrangementArrow[] } | undefined; layout?: OpfLayoutRecipe; fitNodes?:(size:number)=>ArrangementNode[]|undefined; minimumSize?:number; adaptation?:string; instead?:string };
   const fallbackListAreas = new Map<string, LayoutBox>();
   // OPF 0.35: `candidate` is a `steps` region's short list (stepProcess), fitted as a plain list: drawn only at that size or larger, and on
   // failure left to the caller, with no finding.
@@ -15954,14 +16032,28 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const values = item.value as ListValue[], fit = item.text as ListFit, base = fit.fontSize, count = values.length;
     const tree=kind==='org-chart'||kind==='hierarchy',measured=tree||kind==='venn';
     // A Venn's overlap label is its last entry (arrangedLists checks it); the entries before it are the sets.
+    // opf#1957: `dressed`, the diagram's nodes have paints or content of their own: OPF's own drawing (ComposedArrangement.drawing), never live SmartArt.
+    const diagram = isListDiagram(kind) ? kind : undefined, entries = values.map(value => record(value)), nodeStyle = hints.nodeStyle;
+    const described = !candidate && entries.some(entry => entry.description !== undefined);
+    const mediaOf = entries.map(entry => candidate ? undefined : entry.image !== undefined ? 'image' as const : resolvedIcon(entry.icon) ? 'icon' as const : undefined), media = mediaOf.some(Boolean);
+    const phased = !candidate && DIAGRAM_PHASE_KINDS.includes(kind) && entries.some(entry => typeof entry.phase === 'string' && entry.phase !== '');
+    const colorsOf = entries.map(entry => { const hex = entry.color === undefined ? undefined : normalizeHexColor(colorOf(entry.color)); return { ...(hex ? { color: { hex, ref: entry.color } } : {}), ...(entry.highlight === true ? { highlight: true } : {}) }; });
+    const dressed = diagram !== undefined || described || media || phased || (nodeStyle !== undefined && nodeStyle !== 'filled') || colorsOf.some(look => look.color !== undefined || look.highlight !== undefined);
+    // The entries set bold: labels over descriptions, the entry a diagram singles out, and the labels that stand on a diagram's rings, parts or stops.
+    const focus = diagramFocus(kind, count), strongAll = described || ['nested-circles', 'linked-rings', 'path', 'funnel'].includes(kind);
+    // The phases' bar and names take a band under the nodes.
+    const outerArea = area, phaseText = Math.min(LIST_NOMINAL_SIZE * scale, .075 * area.height), phaseBand = phased ? gap * .75 + 6 * scale + phaseText * 1.6 : 0;
+    if (phased) area = { ...area, height: area.height - phaseBand };
     const overlapAt=kind==='venn'&&record(values[count-1]).overlap===true?count-1:-1,sets=overlapAt<0?count:count-1;
     const listOptions: ListFitOptions = { ...richOptions(styleFor(item.field, item.path)), bullet: 'none' };
     const single = (index: number, box: LayoutBox, size: number): ListFit => {
       const own0 = `${item.path}.0`, ownPath = `${item.path}.${index}`, marker = listOptions.citationMarker;
       const entryOptions: ListFitOptions = marker ? { ...listOptions, citationMarker: (run: string) => marker(run === own0 || run.startsWith(`${own0}.`) ? ownPath + run.slice(own0.length) : run) } : listOptions;
       const value=tree&&typeof values[index]==='object'&&!Array.isArray(values[index])?{...record(values[index]),level:0}:values[index]!;
-      const own = fitList([value as ListValue], box, size, size, entryOptions), object = typeof values[index] === 'object' && !Array.isArray(values[index]);
-      return { ...own, listEntries: own.listEntries.map(entry => ({ ...entry, index, ...(tree?{level:Number(record(values[index]).level??0)}:{}), textPath: `${item.path}.${index}${object ? '.text' : ''}` })) };
+      // A strong label is a heading list's (bold): a step larger over a description and for the singled-out entry, else at the list's size.
+      const strong = dressed && (strongAll || index === focus), larger = described || index === focus;
+      const own = fitList([value as ListValue], box, size, size, strong ? { ...entryOptions, heading: true, headingAlone: true, ...(larger ? {} : { headingMax: size }) } : entryOptions), object = typeof values[index] === 'object' && !Array.isArray(values[index]);
+      return { ...own, listEntries: own.listEntries.map(entry => ({ ...entry, index, ...(tree?{level:Number(record(values[index]).level??0)}:{}), textPath: `${item.path}.${index}${object ? '.text' : ''}`, ...(entry.description ? { descriptionPath: `${item.path}.${index}.description` } : {}) })) };
     };
     // Where each line starts in the entry's runs: the same breaks at another width give the same string.
     const breaks = (entry: ListEntryLayout | undefined) => entry?.text.richLines.map(line => line.fragments.length ? `${line.fragments[0]!.runIndex}:${line.fragments[0]!.start}` : '-').join(',');
@@ -15976,22 +16068,36 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // SH-19: `check` also fits every entry 4% narrower and wider (SMART_ART_DOMAIN.slack), so the export knows whether PowerPoint, which
     // measures its own fonts, breaks the same lines: always for PowerPoint's design, once for OPF's chosen design (its layout definition).
     const place = (design: ArrangementDesign, size: number, check = design.design === 'smartart') => {
-      const margin = design.margin * size, columns: ComposedListColumn[] = [], lines: number[] = [], stable: boolean[] = [];
+      const margin = design.margin * size, columns: ComposedListColumn[] = [], lines: number[] = [], stable: boolean[] = [], placedMedia: { index: number; box: LayoutBox }[] = [], tall: number[] = [];
       // SH-17: a chevron's margin is larger at its start (a design with one margin keeps SH-09's arithmetic, so its text lies exactly where it did).
       const [left, top, right, bottom] = (design.margins ?? [design.margin, design.margin, design.margin, design.margin]).map(share => share * size) as [number, number, number, number];
       const less = (length: number, start: number, end: number) => design.margins ? length - start - end : length - 2 * margin;
       for (let index = 0; index < count; index++) {
-        const node = design.nodes[index]!, inner = { x: node.textBox.x + left, y: node.textBox.y + top, width: less(node.textBox.width, left, right), height: less(node.textBox.height, top, bottom) };
+        const node: DesignNode = design.nodes[index]!, inner = { x: node.textBox.x + left, y: node.textBox.y + top, width: less(node.textBox.width, left, right), height: less(node.textBox.height, top, bottom) };
+        // opf#1957: an entry's icon or picture stands over its text in its node, or before it where the text starts at the node's edge; a
+        // path's stands in its stop, in place of the number.
+        const kindOf = mediaOf[index], stop = diagram === 'path', aside = !stop && (node.beside === true || node.start === true);
+        const side = !kindOf || stop ? 0 : aside ? 1.7 * size : (kindOf === 'image' ? 3.6 : 2.1) * size, over = side && !aside ? side + .45 * size : 0;
+        if (side && aside) { inner.width -= side + .5 * size; if (!rtl) inner.x += side + .5 * size; }
         if (inner.width <= 0 || inner.height <= 0) return undefined;
-        const probe = single(index, { ...inner, height: 1e5 }, size), entry = probe.listEntries[0];
-        if (!entry || probe.overflow || entry.text.height > inner.height + 1e-6) return undefined;
-        const box = { x: inner.x, y: inner.y + (inner.height - entry.text.height) / 2, width: inner.width, height: entry.text.height };
+        const probe = single(index, { ...inner, height: 1e5 }, size), entry = probe.listEntries[0], block = !entry ? 0 : dressed ? probe.height : entry.text.height;
+        if (!entry || probe.overflow || over + block > inner.height + 1e-6) return undefined;
+        const lead = node.anchor === 'top' ? 0 : node.anchor === 'bottom' ? inner.height - over - block : (inner.height - over - block) / 2;
+        const box = { x: inner.x, y: inner.y + lead + over, width: inner.width, height: block };
         const text = single(index, box, size), placed = text.listEntries[0];
-        if (!placed || text.overflow || cutsWord(placed)) return undefined;
+        if (!placed || text.overflow || cutsWord(placed) || (placed.description && blockCutsWord({ ...placed, text: placed.description }))) return undefined;
+        const centered = design.align === 'center' && node.start !== true;
+        if (side) {
+          const width = Math.max(0, ...placed.text.richLines.map(line => line.width));
+          const at = aside ? { x: rtl ? inner.x + inner.width + .5 * size : inner.x - side - .5 * size, y: box.y + block / 2 - side / 2 } : { x: centered ? inner.x + (inner.width - side) / 2 : rtl ? inner.x + inner.width - side : inner.x, y: box.y - over };
+          if (!node.beside && !aside && width >= 0 && Math.min(nodeWidthAt(node, at.y), nodeWidthAt(node, at.y + side)) < side) return undefined;
+          placedMedia.push({ index, box: { ...at, width: side, height: side } });
+        } else if (kindOf && stop) { const share = kindOf === 'image' ? .92 : .56, reach = node.box.width * share; placedMedia.push({ index, box: { x: node.box.x + (node.box.width - reach) / 2, y: node.box.y + (node.box.height - reach) / 2, width: reach, height: reach } }); }
+        tall.push(over + block);
         if(kind==='venn'&&sets>=5&&design.design!=='smartart'&&placed.text.richLines.some(line=>line.fragments.map(fragment=>fragment.text).join('').trim().length>70))return undefined;
         // A centered line is centered without the space it broke at (PowerPoint's wrap drops it): the space is left out of its last
         // fragment and width.
-        if (design.align === 'center') placed.text.richLines = placed.text.richLines.map(line => {
+        const trimmed = (lines: RichTextFit['richLines']) => lines.map(line => {
           const last = line.fragments.at(-1), trail = last && last.kind === undefined ? /\s+$/u.exec(last.text)?.[0] : undefined;
           if (!trail || trail.length === last!.text.length) return line;
           // A space that hangs (RR-17) is already out of the line's width; the fragments still hold it.
@@ -16000,10 +16106,19 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           const cut = measure(last!.text, last!.fontSize) - measure(text, last!.fontSize), drawn = line.fragments.reduce((sum, fragment) => sum + fragment.width, 0);
           return { ...line, width: Math.max(0, Math.min(line.width, drawn - cut)), fragments: [...line.fragments.slice(0, -1), { ...last!, text, end: last!.end - trail.length, width: Math.max(0, last!.width - cut) }] };
         });
+        if (centered) {
+          placed.text.richLines = trimmed(placed.text.richLines);
+          if (placed.description) placed.description.richLines = trimmed(placed.description.richLines);
+        }
+        if (centered !== (design.align === 'center')) placed.align = centered ? 'center' : 'start';
         // The ink of every line (cap height over the baseline to the descenders) stays inside the node's outline, inset by the margin: a
         // pyramid level narrows toward its top, a quadrant at its corners. Text beside its level has no outline to keep to.
         if (!node.beside) for (const line of placed.text.richLines) {
           const baseline = placed.textBox.y + line.baseline, room = less(Math.min(nodeWidthAt(node, baseline - .72 * size), nodeWidthAt(node, baseline + .22 * size)), left, right);
+          if (line.width > room + 1e-6) return undefined;
+        }
+        if (!node.beside && placed.description) for (const line of placed.description.richLines) {
+          const baseline = placed.descriptionBox!.y + line.baseline, room = less(Math.min(nodeWidthAt(node, baseline - .72 * size), nodeWidthAt(node, baseline + .22 * size)), left, right);
           if (line.width > room + 1e-6) return undefined;
         }
         const own = breaks(placed), widths = !check ? [] : [1 - SMART_ART_DOMAIN.slack, 1 + SMART_ART_DOMAIN.slack].map(share => breaks(single(index, { ...inner, width: inner.width * share, height: 1e5 }, size).listEntries[0]));
@@ -16015,9 +16130,81 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const ink = columns.reduce((sum, column) => sum + column.text.listEntries[0]!.text.richLines.reduce((all, line) => all + line.width * size, 0), 0) / Math.max(1e-6, design.frame.width * design.frame.height);
       // SH-19: the widest line of any entry (SMART_ART_DOMAIN.lineWidth).
       const widest = Math.max(0, ...columns.flatMap(column => column.text.listEntries[0]!.text.richLines.map(line => line.width)));
-      return { columns, margin, margins: [left, top, right, bottom] as [number, number, number, number], lines, stable, fill, ink, widest };
+      return { columns, media: placedMedia, tall: Math.max(0, ...tall), margin, margins: [left, top, right, bottom] as [number, number, number, number], lines, stable, fill, ink, widest };
     };
-    const role = LIST_NOMINAL_SIZE * scale, floor = measured || candidate ? base : Math.min(base, role), step = 4 / 3 * scale, top = Math.min(capOf(item.composition),Math.max(base, snapFontSizeDown(role * ARRANGEMENT_GROWTH)));
+    // opf#1957: the shapes of a dressed diagram in their paint order, the entries' text colors and their icons and pictures.
+    const dressedDrawing = (design: ArrangementDesign, placedMedia: readonly { index: number; box: LayoutBox }[], size: number): Pick<ComposedArrangement, 'drawing' | 'pictures'> => {
+      const geometry = drawnWith.get(design.nodes), roles = { primary: iconRoles.primary, background: iconRoles.background, text: iconRoles.text }, paints = nodePaints(kind, design.nodes.length, colorsOf, nodeStyle, roles);
+      const primary: IconPaint = { hex: roles.primary, role: 'primary' }, background: IconPaint = { hex: roles.background, role: 'bg1' }, text: IconPaint = { hex: roles.text, role: 'tx1' }, tint = (share: number) => groundTint(primary, share, roles.background);
+      const shapes: DiagramShape[] = [], labels: DiagramLabel[] = [], line = (color: IconPaint, width = design.lineWidth) => ({ color, width }), own = (index: number) => nodeStyle !== undefined || colorsOf[index]?.color !== undefined || colorsOf[index]?.highlight === true;
+      const ringPaint = (index: number): IconPaint => own(index) ? paints[index]!.fill ?? paints[index]!.base : tint([0, .35, .6][index % 3]!);
+      const mark = (entry: DiagramGeometry['marks'][number]) => {
+        const color = entry.tone === 'link' ? tint(.4) : entry.tone === 'road' ? tint(NODE_PALE) : entry.tone === 'dash' ? background : entry.tone === 'ring' ? ringPaint(entry.index) : text, width = entry.width ?? (entry.tone === 'link' ? 4 : 1.5) * scale;
+        shapes.push({ role: 'mark', index: entry.index, box: entry.box, ...(entry.points ? { points: entry.points } : {}), ...(entry.commands ? { commands: entry.commands } : {}), ...(entry.preset ? { preset: entry.preset, fill: color } : { line: { color, width, ...(entry.tone === 'dash' ? { dash: [4 * width, 3 * width] as [number, number] } : {}), ...(entry.tone === 'road' ? { round: true as const } : {}) } }) });
+      };
+      if (design.background) shapes.push({ role: 'mark', index: 0, box: design.background, points: [[design.background.x + design.background.width / 2, design.background.y], [design.background.x + design.background.width, design.background.y + design.background.height / 2], [design.background.x + design.background.width / 2, design.background.y + design.background.height], [design.background.x, design.background.y + design.background.height / 2]], fill: tint(.8) });
+      for (const edge of design.connectors ?? []) { const xs = edge.points.map(([x]) => x), ys = edge.points.map(([, y]) => y); shapes.push({ role: 'mark', index: edge.child, points: edge.points.map(([x, y]): [number, number] => [x, y]), box: { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }, line: line(primary) }); }
+      for (const entry of geometry?.marks ?? []) if (!entry.over) mark(entry);
+      design.nodes.forEach((node: DesignNode, index) => {
+        const paint = paints[index]!, plain = !own(index), entryPath = index < count ? `${item.path}.${index}${typeof values[index] === 'object' && !Array.isArray(values[index]) ? '.text' : ''}` : undefined;
+        const at = { role: 'node' as const, index, ...(entryPath ? { path: entryPath } : {}), box: node.box, preset: node.preset, adjust: node.adjust, ...(node.radius !== undefined ? { radius: node.radius } : {}), ...(node.points ? { points: node.points } : {}), ...(node.commands ? { commands: node.commands } : {}), ...(node.flip ? { flip: node.flip } : {}), ...(node.flipV ? { flipV: node.flipV } : {}) };
+        const wide = 2.5 * scale;
+        let ink: IconPaint | undefined = node.beside ? undefined : paint.ink;
+        if (diagram === 'linked-rings') { shapes.push({ ...at, line: line(ringPaint(index), ringBand(node.box)) }); ink = undefined; }
+        else if (node.overlap) { shapes.push({ ...at, fill: background, line: line(primary) }); ink = text; }
+        else if (kind === 'venn' && node.preset === 'ellipse') { shapes.push({ ...at, ...(paint.fill ? { fill: paint.fill, opacity: .5 } : {}), line: line(paint.line!, paint.fill ? design.lineWidth : wide) }); ink = undefined; }
+        else if (kind === 'hierarchy') {
+          if (node.background) shapes.push({ ...at, role: 'mark', box: node.background, fill: paint.base, line: line(background) });
+          shapes.push({ ...at, fill: plain || !paint.fill ? background : paint.fill, line: line(paint.base) });
+          if (plain || !paint.fill) ink = text;
+        } else if (design.paint === 'card' && plain) {
+          const neutrals = (iconRoles as Partial<Pick<ResolvedColorRoles, 'neutrals'>>).neutrals, card = neutrals?.card.hex ?? roles.background, border = neutrals?.cardBorder.hex ?? roles.text;
+          shapes.push({ ...at, fill: { hex: card, role: 'ref', ref: card }, line: line({ hex: border, role: 'ref', ref: border }) }); ink = undefined;
+        } else shapes.push({ ...at, ...(paint.fill ? { fill: paint.fill } : {}), line: line(paint.line!, !paint.fill || (diagram === 'hub' && paint.line !== undefined && paint.line.role !== 'bg1') ? wide : design.lineWidth) });
+        for (const arrow of design.arrows?.filter(entry => entry.index === node.index) ?? []) shapes.push({ role: 'mark', index, box: arrow.box, arrow, fill: tint(.4) });
+        const placedEntry = placed.columns[index]?.text.listEntries[0];
+        if (placedEntry && ink) placedEntry.paint = ink;
+      });
+      for (const entry of geometry?.marks ?? []) if (entry.over) mark(entry);
+      // The icons (drawn with the slide's own, without a chip) and the pictures.
+      const pictures: QuotePhoto[] = [];
+      for (const entry of placedMedia) {
+        if (mediaOf[entry.index] === 'image') { pictures.push({ path: `${item.path}.${entry.index}.image`, value: entries[entry.index]!.image, box: roundBox(entry.box), shape: diagram === 'path' ? imageShape('ellipse', entry.box) : imageShape('roundRect', entry.box, { adj: .1 }) }); continue; }
+        const target = placed.columns[entry.index]?.text.listEntries[0], onNode = design.nodes[entry.index]!.beside !== true || diagram === 'path';
+        const color = onNode && diagram !== 'linked-rings' ? kind === 'venn' ? text : kind === 'hierarchy' || design.paint === 'card' ? target?.paint ?? paints[entry.index]!.base : paints[entry.index]!.ink : paints[entry.index]!.base;
+        if (target) target.icon = { cx: entry.box.x + entry.box.width / 2, cy: entry.box.y + entry.box.height / 2, diameter: entry.box.width, paint: color };
+      }
+      // A path's numbers, and the phases' bars and names.
+      for (const stop of geometry?.numbers ?? []) if (!mediaOf[stop.index]) {
+        const fontSize = snapFontSizeDown(stop.radius * .95);
+        labels.push({ role: 'number', index: stop.index, text: localizeDigits(String(stop.index + 1), languageInEffect(options.presentation, options.slideIndex)), fontSize, baseline: round(stop.cy + .35 * fontSize), box: roundBox({ x: stop.cx - stop.radius, y: stop.cy - .61 * fontSize, width: 2 * stop.radius, height: 1.22 * fontSize }), color: paints[stop.index]!.ink });
+      }
+      if (phased) {
+        const under = Math.max(...design.nodes.map(node => node.box.y + node.box.height)) + gap * .5, bar = 6 * scale, style = { ...styleFor(item.field, item.path), fontWeight: 700 }, measure = textWidthMeasurer(style, options.textMeasurement);
+        for (let from = 0; from < count;) {
+          const name = entries[from]!.phase;
+          let to = from;
+          while (to + 1 < count && entries[to + 1]!.phase === name) to++;
+          if (typeof name === 'string' && name !== '') {
+            const boxes = design.nodes.slice(from, to + 1).map(node => node.box), next = design.nodes[to + 1]?.box, apart = gap * .3;
+            // Each bar ends a little before the next phase's first node, whose point a chevron reaches into.
+            const x = Math.max(Math.min(...boxes.map(box => box.x)), rtl && next ? next.x + next.width + apart : -Infinity), width = Math.min(Math.max(...boxes.map(box => box.x + box.width)), !rtl && next ? next.x - apart : Infinity) - x;
+            let fontSize = snapFontSizeDown(Math.min(phaseText, size));
+            const wide = measure(name, fontSize);
+            if (wide > width) fontSize = Math.max(minFontPx(composition), snapFontSizeDown(fontSize * width / wide));
+            shapes.push({ role: 'mark', index: from, preset: 'roundRect', adjust: 50000, radius: bar / 2, box: roundBox({ x, y: under, width, height: bar }), fill: colorsOf[from]!.color ? paints[from]!.base : primary });
+            const y = under + bar + .25 * fontSize;
+            labels.push({ role: 'phase', index: from, text: name, fontSize, box: roundBox({ x, y, width, height: 1.22 * fontSize }), baseline: round(y + .96 * fontSize), color: text });
+          }
+          from = to + 1;
+        }
+      }
+      return { drawing: { shapes, labels }, ...(pictures.length ? { pictures } : {}) };
+    };
+    // opf#1957: a diagram of OPF's own, and any diagram whose entries carry more than a label, may set them down to DIAGRAM_FLOOR of the role size.
+    const role = LIST_NOMINAL_SIZE * scale, roomy = diagram !== undefined || described || media;
+    const floor = roomy ? Math.min(base, Math.max(snapFontSizeDown(DIAGRAM_FLOOR * role), minFontPx(composition))) : measured || candidate ? base : Math.min(base, role), step = 4 / 3 * scale;
+    const top = roomy ? Math.max(floor, Math.min(capOf(item.composition), snapFontSizeDown(role * (described ? DIAGRAM_GROWTH_DESCRIBED : DIAGRAM_GROWTH)))) : Math.min(capOf(item.composition),Math.max(base, snapFontSizeDown(role * ARRANGEMENT_GROWTH)));
     // The largest size at which a design holds every entry; for the SmartArt design one whose line breaks all hold (PowerPoint breaks them
     // alike) when there is one.
     const sized = (design: ArrangementDesign) => {
@@ -16033,8 +16220,30 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       }
     };
     const primaryLine = ARRANGEMENT_LINE_POINTS / .75 * scale, radius = CARD_RADIUS * scale;
-    const designs: ArrangementDesign[] = [];
-    if (kind === 'pyramid') {
+    let designs: ArrangementDesign[] = [];
+    // opf#1957: the geometry each set of nodes came with (its marks, its stops' numbers).
+    const drawnWith = new Map<ArrangementNode[], DiagramGeometry>();
+    if (diagram) {
+      const shape = (geometry: DiagramGeometry | undefined): ArrangementNode[] | undefined => { if (!geometry?.nodes.length) return undefined; const own = rtl ? mirrorDiagram(area, geometry) : geometry; drawnWith.set(own.nodes, own); return own.nodes; };
+      const measure = (size: number) => (index: number, width: number) => {
+        const probe = single(index, { x: 0, y: 0, width, height: 1e5 }, size), entry = probe.listEntries[0];
+        if (!entry || probe.overflow || cutsWord(entry)) return undefined;
+        return { width: Math.max(1, ...entry.text.richLines.map(line => line.width), ...(entry.description?.richLines ?? []).map(line => line.width)) * 1.002 + 1, height: probe.height };
+      };
+      const add = (geometry: (size: number) => DiagramGeometry | undefined, more: Partial<ArrangementDesign> = {}) => designs.push({ design: 'opf', frame: area, nodes: [], margin: ARRANGEMENT_TEXT_MARGIN[diagram], align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine, largest: true, fitNodes: size => shape(geometry(size)), ...more });
+      const close = 8 * scale;
+      if (diagram === 'stairs') for (const lowest of [.24, .34, .46]) add(() => stairsGeometry(area, count, 6 * scale, radius, lowest));
+      else if (diagram === 'hub') add(() => hubGeometry(area, count, gap));
+      else if (diagram === 'nested-circles') add(size => {
+        const base = nestedGeometry(area, count, gap), widths = base.nodes.map((node, index) => (mediaOf[index] ? 2.2 * size : 0) + (measure(size)(index, Math.max(1, node.textBox.width - (mediaOf[index] ? 2.2 * size : 0)))?.width ?? node.textBox.width));
+        return nestedGeometry(area, count, gap, Math.min(base.nodes[0]!.textBox.width, Math.max(...widths)));
+      }, { align: 'start', text: 'slide' });
+      else if (diagram === 'linked-rings') add(() => ringsGeometry(area, count), { text: 'slide' });
+      else if (diagram === 'converging') add(() => convergingGeometry(area, count, gap, radius));
+      else if (diagram === 'honeycomb') add(() => honeycombGeometry(area, count));
+      else if (diagram === 'path') add(size => pathGeometry(area, count, gap, measure(size)), { text: 'slide' });
+      else for (const narrow of [.24, .34, .46]) add(() => funnelGeometry(area, count, close, narrow));
+    } else if (kind === 'pyramid') {
       const frame = pyramidFrame(area), stepHeight = height > width ? PYRAMID_STEP_HEIGHT_TALL : undefined;
       designs.push({ design: 'smartart', frame, nodes: pyramidNodes(frame, count, pyramidDirection), margin: ARRANGEMENT_TEXT_MARGIN.pyramid, align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine });
       designs.push({ design: 'opf', frame: area, nodes: pyramidSteps(area, count, gap / 2, radius, pyramidDirection, 0, undefined, stepHeight), margin: 0, align: 'start', paint: 'primary', text: 'slide', lineWidth: primaryLine, layout: { design: 'pyramid-steps', area, gap: gap / 2, radius, ...(stepHeight === undefined ? {} : { stepHeight }) } });
@@ -16130,14 +16339,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // OPF's in one to four rows (columns, a vertical flow), whichever holds the entries at the largest size (one line on a tie).
       const own = linearNodes(kind, area, count, rtl), margins = linearMargins(kind, rtl);
       designs.push({ design: 'smartart', frame: area, nodes: own.nodes, ...(own.arrows.length ? { arrows: own.arrows } : {}), margin: ARRANGEMENT_TEXT_MARGIN[kind], margins, align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine });
+      // opf#1957: entries with a look or content of their own stay in one row while that holds them.
       // Each is sized in its tallest geometry, then its nodes take the height of the text (refit).
       // The compact designs (closer rooms, smaller arrows) only when none of PowerPoint's proportions holds the entries (`last`).
-      for (const compact of [false, true]) for (let lines = 1; lines <= Math.min(OPF_LINES_MAX, count); lines++) {
+      for (const compact of [false, true]) for (let lines = 1; lines <= (phased ? 1 : Math.min(OPF_LINES_MAX, count)); lines++) {
         // C03: chevrons never wrap to a last row of one chevron (five stages are 3 + 2, not 2 + 2 + 1; four are 2 + 2 or one row).
         if (kind === 'chevrons' && lines > 1 && Math.floor(count / lines) === 1) continue;
         const opf = linearDesign(kind, area, count, gap, rtl, lines, undefined, compact);
         if (opf) designs.push({ design: 'opf', frame: area, nodes: opf.nodes, ...(opf.arrows.length ? { arrows: opf.arrows } : {}), margin: ARRANGEMENT_TEXT_MARGIN[kind], margins: linearMargins(kind, rtl, true), align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine, largest: true,
-          refit: need => linearDesign(kind, area, count, gap, rtl, lines, need, compact), ...(compact ? { last: true as const } : {}),
+          refit: need => linearDesign(kind, area, count, gap, rtl, lines, need, compact), ...(compact || (dressed && !candidate && lines > 1) ? { last: true as const } : {}),
           layout: { design: kind === 'chevrons' ? 'chevron-rows' : kind === 'process' ? 'flow-rows' : 'vertical-flow-columns', area, gap, rtl, lines, ...(compact ? { compact: true } : {}) } });
       }
     } else if (count === MATRIX_ENTRIES) {
@@ -16155,6 +16365,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // PowerPoint's design only where the PPTX export can write it as live SmartArt (SMART_ART_DOMAIN); outside it OPF's own design, and
     // PowerPoint's geometry again (as native shapes) when OPF's does not hold the entries either. Of the card grids, the largest text.
+    // opf#1957: a dressed diagram is OPF's own drawing; of a row or a column, the one that fills the region.
+    if (dressed && !diagram) {
+      const own = isLinearArrangement(kind) && !candidate ? designs.filter(design => design.design !== 'smartart') : designs;
+      designs = own.map(design => ({ ...design, ...(design.design === 'smartart' ? { design: 'opf' as const } : {}) }));
+    }
     const script = smartArtScript(values.map(value => flatten(typeof value === 'object' && value !== null && !Array.isArray(value) ? record(value).text : value)));
     let chosen: { design: ArrangementDesign; placed: NonNullable<ReturnType<typeof place>>; size: number } | undefined, outside: typeof chosen, skipped: string | undefined, strip: typeof chosen;
     // C03, VPR-1: the share of the region OPF's row or column design covers once its nodes take the height of their text (refit), and
@@ -16166,7 +16381,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     const refitCover = (result: NonNullable<typeof chosen>) => {
       if (!result.design.refit) return covers(result.design.nodes);
-      const shapes = result.design.refit(Math.max(...result.placed.columns.map(column => column.box.height)) + result.placed.margins[1] + result.placed.margins[3]);
+      const shapes = result.design.refit(result.placed.tall + result.placed.margins[1] + result.placed.margins[3]);
       return covers(shapes?.nodes ?? result.design.nodes);
     };
     for (const design of designs) {
@@ -16195,6 +16410,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!chosen && outside) { chosen = outside; skipped = undefined; }
     if (!chosen && candidate) return undefined;
     if (!chosen) {
+      // A list with more than labels keeps the form it has without the diagram (cards, rows), as a list no diagram holds.
+      if (roomy) {
+        diagnostics.push({ code: 'arrangement-adapted', path: item.path, message: `The entries of the ${kind === 'chevrons' ? 'row of chevrons' : kind.replace('-', ' ')} do not fit its ${SMART_ART_NAMES[kind].nodes}${described || media ? ' with their descriptions, icons or pictures' : ''}, so they are drawn as a list.` });
+        if (!described && !media) { fillRegionWithList(item, outerArea, top); fallbackListAreas.set(item.path, outerArea); }
+        return undefined;
+      }
       diagnostics.push({ code: 'arrangement-adapted', path: item.path, message: `The entries of the ${kind === 'chevrons' ? 'row of chevrons' : kind.replace('-', ' ')} do not fit its ${SMART_ART_NAMES[kind].nodes} at the list's size, so they are drawn as a list.` });
       fillRegionWithList(item, area, top);
       fallbackListAreas.set(item.path, area);
@@ -16205,7 +16426,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // SH-17: OPF's own row or column, its text sized in the tallest geometry, takes the height that text needs (one height for all
     // nodes, PowerPoint's proportion at least), centered in the region.
     if (design.refit) {
-      const need = Math.max(...placed.columns.map(column => column.box.height)) + placed.margins[1] + placed.margins[3], shapes = design.refit(need);
+      // opf#1957: a dressed row of chevrons is at least DIAGRAM_CHEVRON_ASPECT of a chevron's width tall, so the row does not read as a strip.
+      const least = dressed && kind === 'chevrons' ? DIAGRAM_CHEVRON_ASPECT * design.nodes[0]!.box.width : 0;
+      const need = Math.max(least, placed.tall * (described || media ? 1.12 : 1) + placed.margins[1] + placed.margins[3]), shapes = design.refit(need);
       const next = shapes ? { ...design, nodes: shapes.nodes, ...(shapes.arrows.length ? { arrows: shapes.arrows } : {}), ...(design.layout ? { layout: { ...design.layout, need } } : {}) } : undefined, again = next ? place(next, size) : undefined;
       if (next && again) { design = next; placed = again; }
     }
@@ -16223,6 +16446,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     if (design.layout) placed = place(design, size, true) ?? placed;
     if(design.adaptation)diagnostics.push({code:'arrangement-adapted',path:item.path,message:design.adaptation});
+    const dress = dressed ? dressedDrawing(design, placed.media, size) : undefined;
     item.listColumns = placed.columns;
     item.text = mergeListColumns(placed.columns);
     item.alignment = design.align === 'center' ? 'center' : rtl ? 'right' : 'left';
@@ -16231,7 +16455,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     return { kind: arrangement, design: design.design, region: item.region ?? '', path: item.path, frame: { ...design.frame }, ...(design.background ? { background: design.background } : {}),
       nodes: design.nodes.map((node, index) => ({ ...node, ...(textPaths[index] !== undefined ? { path: textPaths[index] } : {}) })), fontSize: size, textMargin: placed.margin,
       ...(design.margins ? { margins: placed.margins } : {}), ...(design.arrows ? { arrows: design.arrows } : {}), ...(design.connectors?{connectors:design.connectors}:{}),
-      align: design.align, paint: design.paint, text: design.text, lineWidth: design.lineWidth, ...(design.layout ? { layout: design.layout } : {}), smartArt: { lines: placed.lines, stable: placed.stable, ...(isLinearArrangement(kind) || design.layout ? { fill: +placed.fill.toFixed(4), ink: +placed.ink.toFixed(4) } : {}), widest: +placed.widest.toFixed(2) }, ...(design.design === 'opf' && (design.instead || skipped) ? { instead: design.instead ?? skipped } : {}) };
+      ...(dress ?? {}),
+      align: design.align, paint: design.paint, text: design.text, lineWidth: design.lineWidth, ...(design.layout && !dressed ? { layout: design.layout } : {}), smartArt: { lines: placed.lines, stable: placed.stable, ...(isLinearArrangement(kind) || design.layout ? { fill: +placed.fill.toFixed(4), ink: +placed.ink.toFixed(4) } : {}), widest: +placed.widest.toFixed(2) }, ...(dressed ? { instead: diagram ? `PowerPoint has no SmartArt layout for ${SMART_ART_NAMES[diagram].layout}` : 'its nodes have their own colors, phases, icons, pictures or descriptions' } : design.design === 'opf' && (design.instead || skipped) ? { instead: design.instead ?? skipped } : {}) };
   };
   // SH-18 review: a region whose arrangement holds two or more list blocks (each block an entry of its own, a list inside it) draws the
   // blocks as the arrangement's entries, the same way for every count and for the three arrangements: a cycle's blocks on cards on OPF's
@@ -16349,7 +16574,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (short) {
         const item = items.find(entry => entry.path === short && entry.region === region.name), area = stepProcessCells.get(region.name);
         if (!item || !area || item.listColumns || item.caption || item.frameBox || !item.text || !('listEntries' in item.text) || item.text.overflow) continue;
-        const arranged = arrangedList(item, 'process', area, true);
+        const arranged = arrangedList(item, 'process', area, !dressedSteps.has(short));
         if (!arranged) { stepProcessMissed = true; continue; }
         result.push(arranged);
         const composed = templateRegions.find(entry => entry.name === region.name);
@@ -16376,10 +16601,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const topology=tree?arrangementTree(values):undefined;
       // An assistant is an org chart's and the label of the overlap a Venn's; a Venn's `sets` are its entries other than that label.
       const overlaps = values.filter(value => record(value).overlap === true).length, sets = values.length - overlaps;
+      // opf#1957: an entry's description, icon, picture, color and phase are drawn on its node; a list that does not fit with them stays a list.
+      const least = isListDiagram(kind) ? LIST_DIAGRAM_MIN[kind] : 1;
       const reason = topology&&!topology.ok?topology.reason:item.payload.numbering !== undefined ? 'a numbered list' : !tree&&values.some(value => (record(value).level ?? 0) !== 0) ? 'nested entries'
         : region.arrangement !== 'org-chart' && values.some(value => record(value).assistant === true) ? 'an assistant (org chart only)'
         : region.arrangement !== 'venn' && overlaps ? 'an overlap label (Venn only)' : overlaps > 1 ? 'more than one overlap label' : overlaps && record(values.at(-1)).overlap !== true ? 'an overlap label that is not last' : overlaps && sets < 2 ? 'an overlap label with fewer than two sets'
-        : values.some(value => record(value).description !== undefined) ? 'descriptions' : values.some(value => iconName(record(value).icon) !== undefined) ? 'icons'
+        : values.length < least ? `fewer than ${least} entries`
           : kind !== 'matrix' && sets > ARRANGEMENT_MAX[kind] ? `more than ${ARRANGEMENT_MAX[kind]} ${SMART_ART_NAMES[kind].nodes}` : values.length > ARRANGEMENT_CARDS_MAX ? `more than ${ARRANGEMENT_CARDS_MAX} entries` : undefined;
       if (reason) { diagnostics.push({ code: 'arrangement-adapted', path: item.path, message: `${kind === 'chevrons' ? 'A row of chevrons' : `A ${kind.replace('-', ' ')}`} draws a list of one level of short entries; this list has ${reason}, so it is drawn as a list.` }); continue; }
       const area = templateRegions.find(entry => entry.name === region.name)?.box ?? item.box;
@@ -17031,7 +17258,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-165: an icon card's chip is drawn with or without the rule `icons` (resolvedIcon), solid in the primary with the glyph in the color
       // that reads on it (iconColors' dark pair) on light and dark slides alike: a light tint would barely show on the card surface.
       const card = cardLists.has(item.path), icon = (card ? resolvedIcon : iconFor)(record(values[entry.index]).icon);
-      if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card, card ? undefined : behindIcon([item]));
+      // opf#1957: an icon on a diagram's node has no chip: its glyph is in the color the node's text reads in, unless the icon sets its own.
+      const bare = entry.icon.paint === undefined ? undefined : resolvedIcon(record(values[entry.index]).icon);
+      if (bare) {
+        addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, bare, entry.icon.cx, entry.icon.cy, entry.icon.diameter, false, undefined, { shape: 'none' });
+        const own = record(record(values[entry.index]).icon).color, hex = own === undefined ? undefined : normalizeHexColor(colorOf(own)), paint: IconPaint = hex ? { hex, role: 'ref', ref: own } : entry.icon.paint!;
+        icons.at(-1)!.colors = { chip: paint, glyph: paint };
+      } else if (icon) addIcon(`${item.path}.${entry.index}.icon`, `${item.path}.${entry.index}`, icon, entry.icon.cx, entry.icon.cy, entry.icon.diameter, card ? !slideDark : item.emphasis === true, card ? iconRoles.background : undefined, undefined, card, card ? undefined : behindIcon([item]));
     }
   }
   for (const pending of pendingIcons) {

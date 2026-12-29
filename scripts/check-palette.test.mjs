@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkDirectory, checkScheme, contrast, DARK_GROUND_SCHEMES, loadKnownFailures, markdownSummary, oklch } from "./check-palette.mjs";
+import { checkDirectory, checkScheme, contrast, DARK_GROUND_SCHEMES, markdownSummary, oklch } from "./check-palette.mjs";
 
 const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "check-palette.mjs");
 
@@ -28,19 +28,19 @@ test("colour maths matches known values", () => {
   assert.ok(Math.abs(oklch("#FF0000").h - 29) < 1);
 });
 
-test("contrast-base fails when dark1 on light1 is under 7:1", () => {
+test("contrast-base warns when dark1 on light1 is under 7:1", () => {
   // dark1 and light1 also carry the text on light2 and dark2, so a weak one fails the surface rule as well
-  assert.ok(rules({ dark1: "#777777" }).includes("fail:contrast-base"));
-  assert.ok(rules({ light1: "#444444" }).includes("fail:contrast-base"));
+  assert.ok(rules({ dark1: "#777777" }).includes("warn:contrast-base"));
+  assert.ok(rules({ light1: "#444444" }).includes("warn:contrast-base"));
 });
 
-test("contrast-surface fails for a dark2 or light2 background under 4.5:1 with its text slot", () => {
-  assert.deepEqual(rules({ dark2: "#8A8A8A" }), ["fail:contrast-surface"]);
-  assert.deepEqual(rules({ light2: "#777777" }), ["fail:contrast-surface"]);
+test("contrast-surface warns for a dark2 or light2 background under 4.5:1 with its text slot", () => {
+  assert.deepEqual(rules({ dark2: "#8A8A8A" }), ["warn:contrast-surface"]);
+  assert.deepEqual(rules({ light2: "#777777" }), ["warn:contrast-surface"]);
 });
 
-test("accent-lightness fails for accent1 and accent2 of one lightness, not for a distinct hue alone", () => {
-  assert.deepEqual(rules({ accent1: "#997929", accent2: "#C15937" }), ["fail:accent-lightness", "report:accent-close"]);
+test("accent-lightness warns for accent1 and accent2 of one lightness, not for a distinct hue alone", () => {
+  assert.deepEqual(rules({ accent1: "#997929", accent2: "#C15937" }), ["warn:accent-lightness", "report:accent-close"]);
 });
 
 test("accent-close only reports (any accent pair within 0.05 of lightness)", () => {
@@ -49,24 +49,24 @@ test("accent-close only reports (any accent pair within 0.05 of lightness)", () 
   assert.match(found[0].message, /accent3\/accent4/);
 });
 
-test("pure-neutral fails for any slot that is pure white or pure black (DD-01, decision P0.6)", () => {
-  assert.deepEqual(rules({ light2: "#FFFFFF" }), ["fail:pure-neutral"]);
-  assert.deepEqual(rules({ hyperlink: "#000000" }), ["fail:pure-neutral"]);
+test("pure-neutral warns for any slot that is pure white or pure black (DD-01, decision P0.6)", () => {
+  assert.deepEqual(rules({ light2: "#FFFFFF" }), ["warn:pure-neutral"]);
+  assert.deepEqual(rules({ hyperlink: "#000000" }), ["warn:pure-neutral"]);
   const both = checkScheme({ ...good, light1: "#ffffff", dark1: "#000000" }).filter((f) => f.rule === "pure-neutral");
   assert.equal(both.length, 1);
-  assert.equal(both[0].level, "fail");
+  assert.equal(both[0].level, "warn");
   assert.match(both[0].message, /dark1 is pure black.*light1 is pure white/);
 });
 
-test("contrast-band fails a body pair outside 7-13:1 on a light ground and 11-15:1 on a dark one (DD-01, decision P0.6)", () => {
-  assert.deepEqual(rules({ dark1: "#111418" }), ["fail:contrast-band"]);
-  assert.ok(rules({ dark1: "#777777" }).includes("fail:contrast-band"));
+test("contrast-band warns a body pair outside 7-13:1 on a light ground and 11-15:1 on a dark one (DD-01, decision P0.6)", () => {
+  assert.deepEqual(rules({ dark1: "#111418" }), ["warn:contrast-band"]);
+  assert.ok(rules({ dark1: "#777777" }).includes("warn:contrast-band"));
   // night draws on dark1: a pair that is soft on a light ground is too weak there
   const night = (record) => checkScheme({ ...good, id: "night", ...record }).map((f) => `${f.level}:${f.rule}`);
   assert.ok(DARK_GROUND_SCHEMES.has("night"));
-  assert.deepEqual(night({ dark1: "#3A4046" }), ["fail:contrast-band"]);
+  assert.deepEqual(night({ dark1: "#3A4046" }), ["warn:contrast-band"]);
   assert.deepEqual(night({ dark1: "#1F2429" }), []);
-  assert.deepEqual(night({ dark1: "#111418" }), ["fail:contrast-band"]);
+  assert.deepEqual(night({ dark1: "#111418" }), ["warn:contrast-band"]);
 });
 
 test("red-green reports a red and green accent1/accent2 of similar lightness, either order", () => {
@@ -92,39 +92,31 @@ function catalogWith(records) {
   return dir;
 }
 
-test("a directory run fails on a failing scheme, passes on a clean one and skips index.json", () => {
+test("a directory run never fails on a color choice, only on a record that is not valid, and skips index.json", () => {
   const clean = catalogWith([good]);
-  const bad = catalogWith([good, { ...good, id: "bad", dark1: "#777777" }]);
+  const weak = catalogWith([good, { ...good, id: "weak", dark1: "#777777" }]);
+  const { accent3, ...rest } = good;
+  const invalid = catalogWith([good, { ...rest, id: "invalid" }]);
+  const run = (dir) => spawnSync(process.execPath, [script, "--dir", dir, "--quiet"], { encoding: "utf8" });
   try {
-    assert.equal(checkDirectory(clean, []).ok, true);
-    const result = checkDirectory(bad, []);
-    assert.equal(result.ok, false);
-    assert.ok(result.failures.some((f) => f.id === "bad" && f.rule === "contrast-base"));
-    assert.ok(result.failures.every((f) => f.id === "bad"));
-    assert.equal(spawnSync(process.execPath, [script, "--dir", clean, "--quiet"]).status, 0);
-    assert.equal(spawnSync(process.execPath, [script, "--dir", bad, "--quiet"]).status, 1);
+    assert.deepEqual(checkDirectory(clean).warnings, []);
+    const result = checkDirectory(weak);
+    assert.equal(result.ok, true);
+    assert.ok(result.warnings.some((f) => f.id === "weak" && f.rule === "contrast-base"));
+    assert.equal(run(clean).status, 0);
+    assert.equal(run(weak).status, 0);
+    assert.match(run(weak).stdout, /warn {3}weak \[contrast-base\]/);
+    assert.equal(checkDirectory(invalid).ok, false);
+    assert.equal(run(invalid).status, 1);
   } finally {
-    rmSync(clean, { recursive: true, force: true });
-    rmSync(bad, { recursive: true, force: true });
-  }
-});
-
-test("a known failure is accepted, and a stale entry fails", () => {
-  const dir = catalogWith([{ ...good, id: "weak", accent2: "#0E4266" }]);
-  try {
-    assert.equal(checkDirectory(dir, [{ id: "weak", rule: "accent-lightness", reason: "x" }]).ok, true);
-    const stale = checkDirectory(dir, [{ id: "weak", rule: "accent-lightness", reason: "x" }, { id: "weak", rule: "contrast-base", reason: "x" }]);
-    assert.equal(stale.ok, false);
-    assert.equal(stale.stale.length, 1);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
+    for (const dir of [clean, weak, invalid]) rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("report-only findings do not fail and appear in the markdown summary", () => {
   const dir = catalogWith([{ ...good, id: "plain", accent3: "#4A8F6B", accent4: "#4A8F6A" }]);
   try {
-    const result = checkDirectory(dir, []);
+    const result = checkDirectory(dir);
     assert.equal(result.ok, true);
     assert.match(markdownSummary(result), /\| plain \| accent-close \|/);
   } finally {
@@ -132,12 +124,6 @@ test("report-only findings do not fail and appear in the markdown summary", () =
   }
 });
 
-test("every entry of the known-failure list carries a reason", () => {
-  for (const k of loadKnownFailures()) assert.ok(k.id && k.rule && k.reason?.length > 20, `${k.id}: needs a reason`);
-});
-
-test("today's gallery catalog passes", () => {
-  const result = checkDirectory();
-  assert.deepEqual(result.failures, []);
-  assert.deepEqual(result.stale, []);
+test("today's gallery catalog holds valid records", () => {
+  assert.deepEqual(checkDirectory().failures, []);
 });

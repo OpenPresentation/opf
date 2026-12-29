@@ -1,6 +1,7 @@
 import { isTitleRule, mergeTitleRules, type RulePosition } from './title-rule.js';
 import { isShapeName, surfaceSettings } from './block-settings.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
+import { NODE_STYLES, type NodeStyle } from './list-diagrams.js';
 
 /** Repeated content and its source. Style fields cascade separately. Only a slide or deck supplies zones. */
 export function resolveFurnitureContent(slide: unknown, layout: unknown, deck: unknown, theme: unknown) {
@@ -13,14 +14,14 @@ export function resolveFurnitureContent(slide: unknown, layout: unknown, deck: u
 }
 
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
-export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'imageRadius', 'listBullet', 'listStyle', 'mirror'] as const;
+export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'imageRadius', 'listBullet', 'listStyle', 'nodeStyle', 'mirror'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /**
  * OPF 0.38 (cleanup B): where a design object writes each shared key, as its path of keys. 0.37's flat keys moved into objects: listBullet
  * is design.list.bullet, listStyle design.list.style, imageFit design.image.fit. `opf fix` moves the old key (MOVED_DESIGN_KEYS); the engine reads only these paths.
  */
 export const DESIGN_HINT_PATHS: Readonly<Record<DesignHintKey, readonly string[]>> = Object.freeze({
-  align: ['align'], surface: ['surface'], imageFit: ['image', 'fit'], imageRadius: ['image', 'radius'], listBullet: ['list', 'bullet'], listStyle: ['list', 'style'], mirror: ['mirror'],
+  align: ['align'], surface: ['surface'], imageFit: ['image', 'fit'], imageRadius: ['image', 'radius'], listBullet: ['list', 'bullet'], listStyle: ['list', 'style'], nodeStyle: ['list', 'nodeStyle'], mirror: ['mirror'],
 });
 /** The dotted path of a shared key in a design object: `list.bullet` for listBullet. */
 export const designHintPath = (key: DesignHintKey): string => DESIGN_HINT_PATHS[key].join('.');
@@ -39,7 +40,7 @@ export const MOVED_DESIGN_KEYS: Readonly<Record<string, readonly [string, string
  * The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. The style objects
  * (design.title, design.subtitle, design.tag and design.titleSlide's title and subtitle) are theme keys too.
  */
-export const THEME_DESIGN_KEYS = ['align', 'surface', 'imageFit', 'imageRadius', 'listBullet', 'listStyle'] as const;
+export const THEME_DESIGN_KEYS = ['align', 'surface', 'imageFit', 'imageRadius', 'listBullet', 'listStyle', 'nodeStyle'] as const;
 /**
  * The design keys OPF 0.35 removed: `contentDirection` and `chartPrimary`. The engine composes the slide; a specific arrangement is the
  * slide's `composition` (mode, weights), or in a layout record a region's `flow`. A deck, slide, theme or layout `design` that still sets
@@ -298,6 +299,8 @@ export interface DesignHints {
   listBullet?: ListBulletType | ListBulletObject;
   /** LH-08: how list entries are arranged: stacked (`stack`) or as ruled rows (`rows`). Absent: automatic (rows for a list of short labels with descriptions). */
   listStyle?: 'stack' | 'rows';
+  /** opf#1957: how a diagram drawn from a list fills its nodes (design.list.nodeStyle). Absent: each diagram's own look (filled for most). */
+  nodeStyle?: NodeStyle;
   /** A layout template drawn mirrored: each row's cells and the column sizes reversed (OPF 0.19). Logical, so a right-to-left deck mirrors on top. */
   mirror?: boolean;
   /**
@@ -414,7 +417,7 @@ const ALIGNMENTS = ['start', 'center', 'end'];
 /** The largest corner radius of a card or a picture, in reference pixels (the schema's SurfaceRadius). */
 const SURFACE_RADIUS_MAX = 200;
 const VALUES: { [K in DesignHintKey]: readonly unknown[] | 'boolean' | ((value: unknown) => boolean) } = {
-  align: ALIGNMENTS, surface: DESIGN_SURFACES, imageFit: ['cover', 'contain', 'stretch', 'auto'], imageRadius: value => finite(value) && value >= 0 && value <= SURFACE_RADIUS_MAX, listBullet: isListBullet, listStyle: ['stack', 'rows'], mirror: 'boolean',
+  align: ALIGNMENTS, surface: DESIGN_SURFACES, imageFit: ['cover', 'contain', 'stretch', 'auto'], imageRadius: value => finite(value) && value >= 0 && value <= SURFACE_RADIUS_MAX, listBullet: isListBullet, listStyle: ['stack', 'rows'], nodeStyle: NODE_STYLES, mirror: 'boolean',
 };
 const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 /** A value the schema allows for the key; anything else is skipped, so the next level answers. */

@@ -13,7 +13,7 @@
  * The text fitter comes from composition (`composeOverlayShapes`' `item` callback), so this module imports composition's types only.
  */
 import { blockSettings } from './block-settings.js';
-import type { ComposedItem, LayoutBox, SlideComposition } from './composition.js';
+import type { ComposedItem, LayoutBox, SlideComposition, TableLayout } from './composition.js';
 import { isGridCell } from './grid-cells.js';
 import { connectorEndId, connectorEndSite } from './connector-end.js';
 import {selectChartPoint,type ChartPointGeometry,type ChartPointMissing} from './chart-point-anchors.js';
@@ -45,7 +45,7 @@ export const CONNECTOR_STANDOFF = 24;
 /** An `at` shape's default shorter side: this share of the block's shorter side. */
 export const OVERLAY_ANCHOR_SHARE = 0.15;
 /** The edges of `at`. */
-export const OVERLAY_EDGES = ['top', 'bottom', 'start', 'end', 'center'] as const;
+export const OVERLAY_EDGES = ['top', 'bottom', 'start', 'end', 'center', 'top-start', 'top-end', 'bottom-start', 'bottom-end'] as const;
 export type OverlayEdge = typeof OVERLAY_EDGES[number];
 
 /** Whether a `shapes` entry is a connector (it has `connector`); every other entry is an overlay shape. */
@@ -295,7 +295,9 @@ export interface ComposedOverlayShape extends ComposedItem {
   index: number;
   id?: string;
   /** For a shape placed by `at`: the block it follows (its id, the composed path of what it attaches to) and the physical edge. */
-  attachedTo?: { id: string; ref: string; edge: 'top' | 'bottom' | 'left' | 'right' | 'center'; chartPoint?: Omit<ChartPointGeometry,'ok'> };
+  attachedTo?: { id: string; ref: string; edge: 'top' | 'bottom' | 'left' | 'right' | 'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'; chartPoint?: Omit<ChartPointGeometry,'ok'>; /** The table column, row or cell it follows (`at.column`, `at.row`): its box. */ cell?: LayoutBox };
+  /** The entry's `group`: the entries of one name are drawn together, and PPTX writes them as one native group. */
+  group?: string;
   /** `front` (the default): over the slide, after its content and furniture; `back`: behind it, after the background and watermark, before the content. */
   layer: OverlayLayer;
   /** An entry with `image`: the picture engines draw in place of the shape, an image item (`field` image) in the shape's frame, masked by its preset. */
@@ -353,6 +355,8 @@ export interface ComposedConnector {
   alt?: string;
   decorative?: true;
   hidden?: true;
+  /** As on an overlay shape. */
+  group?: string;
 }
 /** An entry of `SlideComposition.overlayShapes`, in draw order. */
 export type ComposedOverlayEntry = ComposedOverlayShape | ComposedConnector;
@@ -376,7 +380,7 @@ export function slideBlockIds(slide: unknown, slidePath: string): Map<string, st
 }
 
 /** A composed block an overlay attaches to: the item path (or group path), its visible box and its connection sites. */
-interface BlockTarget { chart?: ComposedItem; ref: string; target: 'block' | 'group'; box: LayoutBox; sites: () => ConnectionSite[] | undefined }
+interface BlockTarget { chart?: ComposedItem; table?: ComposedItem; ref: string; target: 'block' | 'group'; box: LayoutBox; sites: () => ConnectionSite[] | undefined }
 function blockTarget(composition: SlideComposition, blockPath: string): BlockTarget | undefined {
   const group = composition.groups.find(entry => entry.path === blockPath);
   const prefix = `${blockPath}.`;
@@ -393,7 +397,8 @@ function blockTarget(composition: SlideComposition, blockPath: string): BlockTar
   const boxes = items.map(visible), x = Math.min(...boxes.map(box => box.x)), y = Math.min(...boxes.map(box => box.y));
   const box = { x: round(x), y: round(y), width: round(Math.max(...boxes.map(entry => entry.x + entry.width)) - x), height: round(Math.max(...boxes.map(entry => entry.y + entry.height)) - y) };
   const chart = items.find(item => item.field === 'chart' && item.chart);
-  return { ref: first.path, target: 'block', box, sites: () => rectSites(box), ...(chart ? {chart} : {}) };
+  const table = items.find(item => item.field === 'table');
+  return { ref: first.path, target: 'block', box, sites: () => rectSites(box), ...(chart ? {chart} : {}), ...(table ? {table} : {}) };
 }
 
 /** What composition gives an overlay shape item besides its geometry: the fitted text (in `shape.textBox`), its style and the composition settings. */
@@ -405,7 +410,7 @@ export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | '
  * the slide is left out (validation reports opf/shape-anchor-missing and opf/connector-end-missing). `item` fits an overlay shape's text
  * as composition fits a shape block's.
  */
-export function composeOverlayShapes(slide: unknown, composition: SlideComposition, context: { path: string; entryPath?: (index: number) => string; scale: number; rtl: boolean; point: (item: ComposedItem, reference: unknown) => ChartPointGeometry | ChartPointMissing; item: (host: Rec, shape: ComposedShape, path: string) => OverlayShapeItemFields }): ComposedOverlayEntry[] {
+export function composeOverlayShapes(slide: unknown, composition: SlideComposition, context: { path: string; entryPath?: (index: number) => string; scale: number; rtl: boolean; point: (item: ComposedItem, reference: unknown) => ChartPointGeometry | ChartPointMissing; table: (item: ComposedItem) => TableLayout | undefined; item: (host: Rec, shape: ComposedShape, path: string) => OverlayShapeItemFields }): ComposedOverlayEntry[] {
   const entries = Array.isArray(record(slide).shapes) ? record(slide).shapes as unknown[] : [];
   if (!entries.length) return [];
   const { scale, rtl } = context, width = composition.width, height = composition.height;
@@ -427,6 +432,12 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
         const result = block.chart ? context.point(block.chart, at) : {ok: false as const, field: 'point' as const, reason: 'The referenced block has no composed chart.'};
         if (!result.ok) composition.diagnostics.push({code: 'shape-anchor-missing', path: `${path}.at.${result.field}`, message: result.reason});
         return result.ok ? result : undefined;
+      }, cell: (block, at) => {
+        const layout = block.table && context.table(block.table);
+        const result = layout ? tableCellBox(layout, at) : {field: at.column !== undefined ? 'column' as const : 'row' as const, reason: 'The referenced block has no composed table.'};
+        if (!('reason' in result)) return result;
+        composition.diagnostics.push({code: 'shape-anchor-missing', path: `${path}.at.${result.field}`, message: result.reason});
+        return undefined;
       } });
     } catch (error) {
       // A frame too far off the slide to place (an edit in progress, or validation skipped) is reported and the shape left out:
@@ -436,13 +447,17 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
       return;
     }
     if (!placed) return;
-    const shape = composeShape(host, placed.box, { scale, aspect: 0, rtl });
+    const shape = composeShape(host, placed.box, { scale, aspect: 0, rtl, ...(placed.clip ? { clip: placed.clip } : {}) });
+    if (shape.clipped && !shape.paths.length) {
+      composition.diagnostics.push({ code: 'shape-off-slide', path, message: `This shape is cut along the edges of '${placed.attachedTo!.id}' (at.clip) and lies wholly outside it, so nothing of it is drawn. Move it with at.offset, or remove clip.` });
+      return;
+    }
     // A shape wholly outside the slide draws nothing: usually a percent or a pixel written where a fraction belongs.
     if (host.hidden !== true && outsideCanvas(placed.box, { width, height }, typeof host.rotate === 'number' && host.rotate % 180 !== 0))
       composition.diagnostics.push({ code: 'shape-off-slide', path, message: placed.attachedTo ? `This shape lies wholly outside the slide where it is attached to '${placed.attachedTo.id}', so nothing of it is drawn.` : `This shape lies wholly outside the slide (x ${host.x}, y ${host.y}), so nothing of it is drawn. x and y are fractions of the slide: 0.2 is 20% of its width, and 20 is twenty slide widths away.` });
     const item: ComposedOverlayShape = {
       kind: 'shape', index, ...(nonEmpty(host.id) ? { id: host.id } : {}), path, field: 'shape', type: 'shape', value: host.text, payload: host, box: { ...shape.box }, shape,
-      alignment: 'center', ...context.item(host, shape, path), ...(placed.attachedTo ? { attachedTo: placed.attachedTo } : {}), layer: host.layer === 'back' ? 'back' : 'front',
+      alignment: 'center', ...context.item(host, shape, path), ...(placed.attachedTo ? { attachedTo: placed.attachedTo } : {}), layer: host.layer === 'back' ? 'back' : 'front', ...(nonEmpty(host.group) ? { group: host.group } : {}),
     };
     shapes.set(index, item);
     if (nonEmpty(host.id) && !shapeIds.has(host.id)) shapeIds.set(host.id, index);
@@ -478,9 +493,62 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
       adjust: geometry.adjust, avLst: geometry.avLst, paths, bounds: geometry.bounds,
       from: end(fromId!, from, chosen.from, fromSites), to: end(toId!, to, chosen.to, toSites),
       ...(stroke ? { stroke } : {}), ...(typeof host.alt === 'string' ? { alt: host.alt } : {}), ...(host.decorative === true ? { decorative: true as const } : {}), ...(host.hidden === true ? { hidden: true as const } : {}),
+      ...(nonEmpty(host.group) ? { group: host.group } : {}),
     });
   });
-  return out;
+  return groupedOrder(out);
+}
+
+/** The layer an entry is drawn in: a connector is always in front. */
+const layerOf = (entry: ComposedOverlayEntry): OverlayLayer => entry.kind === 'shape' ? entry.layer : 'front';
+/** The entries with the members of each `group` together, at the place of the topmost one: a native group holds one place in the slide's order. */
+function groupedOrder(entries: ComposedOverlayEntry[]): ComposedOverlayEntry[] {
+  const key = (entry: ComposedOverlayEntry) => `${layerOf(entry)}:${entry.group}`, members = new Map<string, ComposedOverlayEntry[]>();
+  for (const entry of entries) if (entry.group !== undefined) members.set(key(entry), [...members.get(key(entry)) ?? [], entry]);
+  if (!members.size) return entries;
+  return entries.flatMap(entry => {
+    if (entry.group === undefined) return [entry];
+    const group = members.get(key(entry))!;
+    return group[group.length - 1] === entry ? group : [];
+  });
+}
+
+/** A cell's text as `at.column` and `at.row` name it. */
+const cellText = (value: unknown): string => typeof value === 'string' ? value : typeof value === 'number' || typeof value === 'boolean' ? String(value)
+  : Array.isArray(value) ? value.map(cellText).join('') : value !== null && typeof value === 'object' ? cellText(record(value).text ?? record(value).value) : '';
+/**
+ * The box `at.column` and `at.row` name in a laid out table: a column (its header included), a body row, or the one cell of both. A name is
+ * the exact text of the column's header or of the row's first cell; a number counts columns, or rows after the header, from 0. A name that
+ * is missing or not unique is never guessed.
+ */
+export function tableCellBox(layout: TableLayout, at: Rec): LayoutBox | { field: 'column' | 'row'; reason: string } {
+  const cells = layout.rows.flatMap(row => row.cells), body = layout.rows.filter(row => row.cells.length && !row.cells.every(cell => cell.header));
+  const find = (key: unknown, names: string[], count: number, field: 'column' | 'row'): number | { field: 'column' | 'row'; reason: string } => {
+    if (typeof key === 'number') return Number.isSafeInteger(key) && key >= 0 && key < count ? key : { field, reason: `The table has no ${field} ${key}; its ${field}s count from 0 to ${count - 1}.` };
+    const found = names.flatMap((name, index) => name === key ? [index] : []);
+    return found.length === 1 ? found[0]! : { field, reason: found.length ? `More than one ${field} of the table is named '${key}'; use its number, counted from 0.` : `The table has no ${field} named '${key}'${names.some(Boolean) ? `; it has ${names.filter(Boolean).map(name => `'${name}'`).join(', ')}` : ''}.` };
+  };
+  let column: number | undefined, row: number | undefined;
+  if (at.column !== undefined) {
+    const names = Array.from({ length: layout.columnCount }, (_, index) => cellText(cells.find(cell => cell.header && cell.column === index)?.value));
+    const found = find(at.column, names, layout.columnCount, 'column');
+    if (typeof found !== 'number') return found;
+    column = found;
+  }
+  if (at.row !== undefined) {
+    const found = find(at.row, body.map(entry => cellText(entry.cells.find(cell => cell.column === 0)?.value)), body.length, 'row');
+    if (typeof found !== 'number') return found;
+    row = layout.rows.indexOf(body[found]!);
+  }
+  const first = layout.rows[0]!.box, last = layout.rows[layout.rows.length - 1]!.box;
+  if (row !== undefined && column === undefined) return { ...layout.rows[row]!.box };
+  // A merged cell is one target: the cell that covers the place, with all of its rows and columns.
+  const covering = row !== undefined && cells.find(cell => cell.row <= row! && row! < cell.row + cell.rowSpan && cell.column <= column! && column! < cell.column + cell.colSpan);
+  if (covering) return { ...covering.box };
+  const before = layout.columnWidths.slice(0, column!).reduce((sum, width) => sum + width, 0), width = layout.columnWidths[column!]!;
+  // In a right-to-left deck the first column is the rightmost one.
+  const mirrored = cells.some(cell => cell.column > 0 && cell.box.x + cell.box.width <= first.x + layout.columnWidths[0]! * .5) || (layout.columnCount > 1 && (cells.find(cell => cell.column === 0 && cell.colSpan === 1)?.box.x ?? first.x) > first.x + .5);
+  return { x: round(mirrored ? first.x + first.width - before - width : first.x + before), y: first.y, width: round(width), height: round(last.y + last.height - first.y) };
 }
 
 /**
@@ -494,7 +562,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
  */
 export const OVERLAY_SIZE_MAX = Number.MAX_VALUE;
 
-function overlayBox(host: Rec, context: { path: string; width: number; height: number; scale: number; rtl: boolean; blockOf: (id: string) => BlockTarget | undefined; point: (block: BlockTarget, at: Rec) => ChartPointGeometry | undefined }): { box: LayoutBox; attachedTo?: ComposedOverlayShape['attachedTo'] } | undefined {
+function overlayBox(host: Rec, context: { path: string; width: number; height: number; scale: number; rtl: boolean; blockOf: (id: string) => BlockTarget | undefined; point: (block: BlockTarget, at: Rec) => ChartPointGeometry | undefined; cell: (block: BlockTarget, at: Rec) => LayoutBox | undefined }): { box: LayoutBox; clip?: LayoutBox; attachedTo?: ComposedOverlayShape['attachedTo'] } | undefined {
   const { width, height, scale, rtl } = context;
   const fractions = ['x', 'y', 'width', 'height'].map(key => finite(host[key], key === 'x' || key === 'y' ? -Number.MAX_VALUE : 0, key === 'x' || key === 'y' ? Number.MAX_VALUE : OVERLAY_SIZE_MAX));
   const hasFractions = ['x', 'y', 'width', 'height'].some(key => host[key] !== undefined), hasAt = host.at !== undefined;
@@ -510,7 +578,11 @@ function overlayBox(host: Rec, context: { path: string; width: number; height: n
   if (!block) return undefined;
   const point = at.point !== undefined || at.series !== undefined ? context.point(block, at) : undefined;
   if ((at.point !== undefined || at.series !== undefined) && !point) return undefined;
-  const target = point?.box ?? block.box;
+  const cell = at.column !== undefined || at.row !== undefined ? context.cell(block, at) : undefined;
+  if ((at.column !== undefined || at.row !== undefined) && !cell) return undefined;
+  const target = point?.box ?? cell ?? block.box;
+  // `clip` cuts the shape along the edges of its block, the whole table or chart also where the shape follows a part of it.
+  const clip = at.clip === true ? { clip: { ...block.box } } : {};
   const preset = typeof host.shape === 'string' && isPresetShape(host.shape) ? host.shape : host.path !== undefined ? undefined : 'rect';
   const aspect = presetAspect(preset);
   // One unit per key: `width` and `height` are fractions of the target (the block's box, or a chart mark's bounds), `widthPx` and
@@ -531,13 +603,20 @@ function overlayBox(host: Rec, context: { path: string; width: number; height: n
     // moved inside it along each axis, so its text stays readable; one larger than the slide keeps its centered place.
     const inside = (start: number, size: number, room: number): number => size <= room ? Math.min(Math.max(start, 0), room - size) : start;
     const x = inside(point.position.x + point.normal.x * offset - w! / 2, w!, width), y = inside(point.position.y + point.normal.y * offset - h! / 2, h!, height);
-    return {box: representablePositionBox({x, y, width: w!, height: h!}, context.path), attachedTo: {id: at.block, ref: block.chart!.path, edge: 'center', chartPoint}};
+    return {box: representablePositionBox({x, y, width: w!, height: h!}, context.path), attachedTo: {id: at.block, ref: block.chart!.path, edge: 'center', chartPoint}, ...clip};
+  }
+  const attached = { id: at.block, ref: block.ref, ...(cell ? { cell } : {}) };
+  // A corner carries the shape's center; the offset moves it away from the block along both axes (inward when negative).
+  if (at.edge.includes('-')) {
+    const [vertical, side] = at.edge.split('-') as ['top' | 'bottom', 'start' | 'end'], left = (side === 'start') !== rtl;
+    const cx = left ? target.x - offset : target.x + target.width + offset, cy = vertical === 'top' ? target.y - offset : target.y + target.height + offset;
+    return { box: representablePositionBox({ x: cx - w! / 2, y: cy - h! / 2, width: w!, height: h! }, context.path), attachedTo: { ...attached, edge: `${vertical}-${left ? 'left' : 'right'}` }, ...clip };
   }
   const edge = at.edge === 'start' ? (rtl ? 'right' : 'left') : at.edge === 'end' ? (rtl ? 'left' : 'right') : at.edge as 'top' | 'bottom' | 'center';
   const middleX = target.x + (target.width - w!) / 2, middleY = target.y + (target.height - h!) / 2;
   const [x, y] = edge === 'top' ? [middleX, target.y - offset - h!] : edge === 'bottom' ? [middleX, target.y + target.height + offset]
     : edge === 'left' ? [target.x - offset - w!, middleY] : edge === 'right' ? [target.x + target.width + offset, middleY] : [middleX, middleY];
-  return { box: representablePositionBox({ x, y, width: w!, height: h! }, context.path), attachedTo: { id: at.block, ref: block.ref, edge } };
+  return { box: representablePositionBox({ x, y, width: w!, height: h! }, context.path), attachedTo: { ...attached, edge }, ...clip };
 }
 
 // A common-engine exact-representation check, not PowerPoint's coordinate maximum.
@@ -587,9 +666,9 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 /** The keys of an entry that a connector or a picture may have no use for; a key no entry has is the schema's finding. */
 const ENTRY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'image', 'shape', 'text', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'icon', 'align']);
 /** What a connector takes: its line is written inside `connector`. */
-const CONNECTOR_KEYS: ReadonlySet<string> = new Set(['id', 'connector', 'hidden', 'extensions']);
+const CONNECTOR_KEYS: ReadonlySet<string> = new Set(['id', 'connector', 'hidden', 'group', 'extensions']);
 /** What an overlay picture (`image`) takes; every other key says something a picture has no part for. */
-const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'hidden', 'extensions']);
+const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'hidden', 'group', 'extensions']);
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
 
@@ -690,6 +769,10 @@ export function overlayIssues(slide: unknown, slidePath: string, presentation?: 
     else if (anchored && nonEmpty(block) && (record(host.at).point !== undefined || record(host.at).series !== undefined)) {
       const source = payloadOf(block), selected = selectChartPoint(source.chart, host.at, presentation);
       if (!selected.ok) issues.push({ path: `${at}/at/${selected.field}`, code: 'shape-anchor-missing', message: selected.reason, params: { id: block, point: record(host.at).point, series: record(host.at).series } });
+    } else if (anchored && nonEmpty(block)) {
+      // A named column or row is looked up in the laid out table (tableCellBox); that the block is a table is known here.
+      const field = ['column', 'row'].find(key => record(host.at)[key] !== undefined);
+      if (field && payloadOf(block).table === undefined) issues.push({ path: `${at}/at/${field}`, code: 'shape-anchor-missing', message: `at.${field} follows a ${field} of a table, and block '${block}' is not a table; the shape is not drawn`, params: { id: block, field } });
     }
   });
   return issues;

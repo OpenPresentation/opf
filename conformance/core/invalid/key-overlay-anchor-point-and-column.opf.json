@@ -1,0 +1,44 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A chart point and a table column",
+  "slides": [
+    {
+      "title": "Both",
+      "blocks": [
+        {
+          "id": "plans",
+          "table": {
+            "columns": [
+              "",
+              "Free",
+              "Pro"
+            ],
+            "rows": [
+              [
+                "Decks",
+                "3",
+                "9"
+              ],
+              [
+                "Price",
+                "$0",
+                "$19"
+              ]
+            ]
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": "rectangle",
+          "at": {
+            "block": "plans",
+            "column": "Pro",
+            "point": 0,
+            "edge": "center"
+          }
+        }
+      ]
+    }
+  ]
+}

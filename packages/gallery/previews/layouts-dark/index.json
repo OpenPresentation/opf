@@ -164,6 +164,46 @@
       "bytes": 2010
     },
     {
+      "id": "stairs",
+      "file": "stairs.svg",
+      "bytes": 2881
+    },
+    {
+      "id": "hub",
+      "file": "hub.svg",
+      "bytes": 4416
+    },
+    {
+      "id": "nested-circles",
+      "file": "nested-circles.svg",
+      "bytes": 3137
+    },
+    {
+      "id": "linked-rings",
+      "file": "linked-rings.svg",
+      "bytes": 2127
+    },
+    {
+      "id": "converging",
+      "file": "converging.svg",
+      "bytes": 2440
+    },
+    {
+      "id": "honeycomb",
+      "file": "honeycomb.svg",
+      "bytes": 3579
+    },
+    {
+      "id": "path",
+      "file": "path.svg",
+      "bytes": 4065
+    },
+    {
+      "id": "funnel",
+      "file": "funnel.svg",
+      "bytes": 2213
+    },
+    {
       "id": "metrics",
       "file": "metrics.svg",
       "bytes": 3441

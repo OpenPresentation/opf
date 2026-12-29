@@ -52,7 +52,9 @@ const ADDED = new Set(["three-column", "pyramid", "inverted-pyramid", "matrix", 
   // LH-200: four heading and cover records (test/lh-200-records.test.mjs).
   "section-centered", "cover-top", "cover-middle", "chart-under-title",
   // opf#1959: columns of cards, and one large tile beside smaller ones (test/board-tiles.test.mjs).
-  "board", "tiles"]);
+  "board", "tiles",
+  // OPF 0.40: eight more diagrams from a list (core list-diagrams.test.mjs).
+  "stairs", "hub", "nested-circles", "linked-rings", "converging", "honeycomb", "path", "funnel"]);
 /** The generic column layouts take any content: their regions list every kind, which no other record does (WI-3). */
 const EVERY_KIND = new Set(["two-column", "three-column"]);
 /** Every content kind the regions accept, written out so editors can name the keys of a region (WI-3). */

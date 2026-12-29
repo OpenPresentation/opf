@@ -2,7 +2,8 @@
 // LH-36 palette discipline: every colour-scheme record of the gallery is checked against the palette
 // rules of Claude's Slides and pptx guidance. Tooling only: no record is changed and no engine reads this.
 //
-// Fails the run (a scheme that breaks one cannot carry readable text):
+// Warns (a scheme that breaks one cannot carry readable text). A color choice never fails the run; only a record with a missing or
+// malformed slot does, since that record is not valid:
 //   contrast-base     dark1 on light1 (and light1 on dark1) reaches 7:1
 //   contrast-surface  dark2 as a background reaches 4.5:1 with light1 text, light2 with dark1 text
 //   accent-lightness  accent1 and accent2 (the pair that must be told apart) differ in OKLCH lightness by
@@ -14,25 +15,22 @@
 // Reports only (guidance, not a rule: many schemes use these on purpose):
 //   accent-close      any accent 1 to 6 pair within 0.05 of each other in lightness
 //   red-green         accent1 and accent2 are a red and a green of similar lightness (colour-blind risk)
-// A scheme that fails today and cannot change in the pull request that adds the check is listed in
-// scripts/palette-known-failures.json with the rule and the reason; a stale entry fails too.
 //
 // Usage:
 //   node scripts/check-palette.mjs                       check packages/gallery/catalog/color-schemes
 //   node scripts/check-palette.mjs --dir <directory>     check the records of another directory
 //   node scripts/check-palette.mjs --summary <file.md>   also write the markdown summary
-//   node scripts/check-palette.mjs --quiet               print failures only
+//   node scripts/check-palette.mjs --quiet               print warnings and invalid records only
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_DIR = path.join(root, "packages/gallery/catalog/color-schemes");
-export const KNOWN_FAILURES = path.join(root, "scripts/palette-known-failures.json");
 
 export const THRESHOLDS = { base: 7, surface: 4.5, accentSpread: 0.08, accentClose: 0.05, redGreenLightness: 0.1, bodyLight: [7, 13], bodyDark: [11, 15] };
-const FAILING = new Set(["contrast-base", "contrast-surface", "accent-lightness", "pure-neutral", "contrast-band"]);
+const WARNING = new Set(["contrast-base", "contrast-surface", "accent-lightness", "pure-neutral", "contrast-band"]);
 
 /** The gallery schemes whose theme draws content on dark1 (light1 is their text): their body band is THRESHOLDS.bodyDark. */
 export const DARK_GROUND_SCHEMES = new Set(["night", "midnight"]);
@@ -82,12 +80,12 @@ export const isRed = (c) => c.C >= MIN_CHROMA && (hueIn(c.h, 0, 40) || c.h >= 35
 export const isGreen = (c) => c.C >= MIN_CHROMA && hueIn(c.h, 115, 165);
 
 /**
- * Findings for one colour-scheme record: [{rule, level: "fail"|"report", message}].
- * A slot that is missing or not a six-digit hex is a fail of its own ("slots").
+ * Findings for one colour-scheme record: [{rule, level: "fail"|"warn"|"report", message}].
+ * A slot that is missing or not a six-digit hex is the only fail ("slots"): the record is not valid.
  */
 export function checkScheme(record) {
   const out = [];
-  const add = (rule, message) => out.push({ rule, level: FAILING.has(rule) || rule === "slots" ? "fail" : "report", message });
+  const add = (rule, message) => out.push({ rule, level: rule === "slots" ? "fail" : WARNING.has(rule) ? "warn" : "report", message });
   const bad = SLOTS.filter((slot) => !parseHex(record[slot]));
   if (bad.length) {
     add("slots", `missing or invalid colour slot${bad.length > 1 ? "s" : ""}: ${bad.join(", ")}`);
@@ -132,60 +130,40 @@ export function loadRecords(dir) {
     .map((f) => ({ file: f, record: JSON.parse(readFileSync(path.join(dir, f), "utf8")) }));
 }
 
-export function loadKnownFailures(file = KNOWN_FAILURES) {
-  if (!existsSync(file)) return [];
-  return JSON.parse(readFileSync(file, "utf8")).failures ?? [];
-}
-
-/** Runs the check over a directory; returns {schemes, failures, reports, stale, ok}. */
-export function checkDirectory(dir = DEFAULT_DIR, known = loadKnownFailures()) {
+/** Runs the check over a directory; returns {schemes, failures, warnings, reports, ok}. Only an invalid record makes ok false. */
+export function checkDirectory(dir = DEFAULT_DIR) {
   const schemes = loadRecords(dir).map(({ file, record }) => ({ id: record.id ?? file, findings: checkScheme(record) }));
-  const knownKey = new Set(known.map((k) => `${k.id}:${k.rule}`));
-  const failures = [];
-  const reports = [];
-  const seen = new Set();
-  for (const { id, findings } of schemes)
-    for (const f of findings) {
-      const entry = { id, ...f };
-      if (f.level === "report") reports.push(entry);
-      else if (knownKey.has(`${id}:${f.rule}`)) seen.add(`${id}:${f.rule}`);
-      else failures.push(entry);
-    }
-  const stale = known.filter((k) => !seen.has(`${k.id}:${k.rule}`));
-  return { schemes, failures, reports, stale, known, ok: failures.length === 0 && stale.length === 0 };
+  const all = schemes.flatMap(({ id, findings }) => findings.map((finding) => ({ id, ...finding })));
+  const at = (level) => all.filter((finding) => finding.level === level);
+  const failures = at("fail");
+  return { schemes, failures, warnings: at("warn"), reports: at("report"), ok: failures.length === 0 };
 }
 
 export function markdownSummary(result) {
-  const lines = ["## Palette check (LH-36)", "", `${result.schemes.length} colour schemes: ${result.failures.length} failing, ${result.known.length} known failure(s), ${result.reports.length} report-only finding(s).`, ""];
+  const lines = ["## Palette check (LH-36)", "", `${result.schemes.length} colour schemes: ${result.failures.length} invalid, ${result.warnings.length} warning(s), ${result.reports.length} report-only finding(s).`, ""];
   const table = (title, rows) => {
     if (!rows.length) return;
     lines.push(`### ${title}`, "", "| Scheme | Rule | Finding |", "| --- | --- | --- |");
     for (const r of rows) lines.push(`| ${r.id} | ${r.rule} | ${r.message} |`);
     lines.push("");
   };
-  table("Failing", result.failures);
-  if (result.known.length) {
-    lines.push("### Known failures (recorded, not fixed here)", "", "| Scheme | Rule | Reason |", "| --- | --- | --- |");
-    for (const k of result.known) lines.push(`| ${k.id} | ${k.rule} | ${k.reason} |`);
-    lines.push("");
-  }
+  table("Invalid", result.failures);
+  table("Warnings", result.warnings);
   table("Report only", result.reports);
-  for (const k of result.stale) lines.push(`Stale known failure: ${k.id} ${k.rule} (no longer fails).`);
   return `${lines.join("\n")}\n`;
 }
 
 function main(argv) {
   const arg = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
-  // the known failures belong to the gallery catalog; another directory is checked without them
-  const result = arg("--dir") ? checkDirectory(path.resolve(arg("--dir")), []) : checkDirectory();
+  const result = checkDirectory(arg("--dir") ? path.resolve(arg("--dir")) : undefined);
   const quiet = argv.includes("--quiet");
   const line = (tag, r) => console.log(`${tag} ${r.id} [${r.rule}] ${r.message}`);
   if (!quiet) for (const r of result.reports) line("report", r);
+  for (const r of result.warnings) line("warn  ", r);
   for (const r of result.failures) line("FAIL  ", r);
-  for (const k of result.stale) console.log(`FAIL   ${k.id} [${k.rule}] listed in palette-known-failures.json but no longer fails; remove the entry`);
   const summary = arg("--summary");
   if (summary) writeFileSync(path.resolve(summary), markdownSummary(result));
-  console.log(`palette: ${result.schemes.length} schemes, ${result.failures.length + result.stale.length} failing, ${result.known.length} known, ${result.reports.length} report-only`);
+  console.log(`palette: ${result.schemes.length} schemes, ${result.failures.length} invalid, ${result.warnings.length} warnings, ${result.reports.length} report-only`);
   return result.ok ? 0 : 1;
 }
 

@@ -1,0 +1,26 @@
+{
+  "deck": "technical/overlay-shape-options.opf.json",
+  "entries": {
+    "technical/overlay-shape-options.opf.json#0": {
+      "sha256": "ab90121eebddccf7a01c4ce60bdfd47b1b3744def2057abdf43a30a86d5e3f48"
+    },
+    "technical/overlay-shape-options.opf.json#1": {
+      "sha256": "2eecc00cb227d3e9470d35d46e529f5f160d1806dcb41205395a937d2067052a"
+    },
+    "technical/overlay-shape-options.opf.json#2": {
+      "sha256": "e14791cf394063ee0033adc285182697bad952b18a8f31e0dd3389e86077203b"
+    },
+    "technical/overlay-shape-options.opf.json#3": {
+      "sha256": "f25f010aec32a4da0da9a8d75a397b3ae382cf6b8975cd54aa7dc16d94dfcb60"
+    },
+    "technical/overlay-shape-options.opf.json#4": {
+      "sha256": "65d8eda8c8b9d394f2e38bf4d1e8e0e901170f18a1ca4fbaf998dea25e34dd73"
+    },
+    "technical/overlay-shape-options.opf.json#5": {
+      "sha256": "a41d15ac54ac4c718e5ee19b29652ec69b7814d6d520be5a2110d0720fbf6f0a"
+    },
+    "technical/overlay-shape-options.opf.json#6": {
+      "sha256": "81dad48bf1e1c074bcaea87abc1a3fef36044d7e8b1fbc656af5bb6b4f274033"
+    }
+  }
+}

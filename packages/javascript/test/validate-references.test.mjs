@@ -196,10 +196,10 @@ test('explicit contracts provide policy fixes while metadata never supplies poli
 			catalogs: [gallery],
 		});
 	const result = checkAll(document, options);
-	assert.equal(result.valid, false);
+	assert.equal(result.valid, true);
 	assert.equal(result.schemaValid, true);
-	assert.equal(result.counts.error, 1);
-	assert.equal(result.counts.warning, 1);
+	assert.equal(result.counts.error, 0);
+	assert.equal(result.counts.warning, 2);
 	// Findings are ordered by slide, so the finding about the extension (no slide) comes first.
 	const layoutFinding = result.findings.find((entry) => entry.path === '/slides/0/layout');
 	assert.match(
@@ -208,7 +208,7 @@ test('explicit contracts provide policy fixes while metadata never supplies poli
 	);
 	assert.equal(layoutFinding.suggestions[0].origin, 'contract');
 	assert.equal(layoutFinding.category, 'policy');
-	assert.equal(layoutFinding.severity, 'error');
+	assert.equal(layoutFinding.severity, 'warning');
 	assert.equal(result.findings.find((entry) => entry.path === '/extensions/a~1b~0').severity, 'warning');
 	assert.equal(checkAll(document, { catalogs: [gallery] }).valid, true);
 });

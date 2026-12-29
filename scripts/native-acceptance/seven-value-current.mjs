@@ -76,9 +76,11 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // (colors that follow the background styles are theme colors with transforms, and a slide leaves a background that repeats the deck's to the master; every color is as before when the file opens), `decks` and `decks['all-seven']` are byte-identical. Previous: 31e101597a68a20f375beb07bd98d4c65a40f31897120a06815cc5b852c1b00f, 194374 bytes.
 // White cards on the light2 background (2026-12-28): the fixture's `source` review record and `entries` export hashes moved (the two slide layouts drawn on light2 say bg2="lt1"
 // in their color map, nothing else), `decks` and `decks['all-seven']` are byte-identical. Previous: 43b9fba7e83a37f5b12915b937ce9acc40866b7daef8b56be239670f20d9393e, 196042 bytes.
-// Board and tiles layouts and Studio's own type (2026-12-29): the fixture's `source` review record and `entries` export hashes moved (layout parts only), `decks` is unchanged.
-// Previous: 2471e03a2e751f0c019ef6d4d374d8248360cabbacc4a14d797a93ba082f47c1, 196259 bytes.
-export const CURRENT_SEVEN_FIXTURE_SHA256='a86c6f4d8cad852c8c0d7fee9f0c97878c89c9025809383a03036d74133c8ea2';
+// Eight list diagram layouts (opf#1957): the fixture's `source` note and `entries` export hashes moved (every file carries eight more slide layouts),
+// `decks` and `decks['all-seven']` are byte-identical. Previous: 2471e03a2e751f0c019ef6d4d374d8248360cabbacc4a14d797a93ba082f47c1, 196259 bytes.
+// Board and tiles layouts, the studio theme's own type and the closing layout without its own alignment (opf#1959 to 1961, 2026-12-29): the fixture's
+// `source` review record and `entries` export hashes moved (layout parts and the studio theme only), `decks` is unchanged. Previous: ec152e0eae421e5522eb401e06f915a9c2e8bf96c404912c9d29be3889708457, 199491 bytes.
+export const CURRENT_SEVEN_FIXTURE_SHA256='94fc8f4811891da409ee8a692a985d1ba58ed602e328fda00975b3d81359cd59';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));

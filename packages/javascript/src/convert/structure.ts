@@ -176,7 +176,7 @@ export interface PromoteImageOptions {
 /** What a background keeps of a picture's settings (FA-22): the rest of the treatment vocabulary has no place on a background. */
 const BACKGROUND_KEYS = ["alt", "fit", "focus", "opacity", "recolor", "overlay"] as const;
 /** The settings a content picture has, as a report names what a design slot cannot hold. */
-const TREATMENT_KEYS = ["fit", "focus", "aspectRatio", "shape", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"] as const;
+const TREATMENT_KEYS = ["fit", "focus", "aspectRatio", "shape", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", "shadow"] as const;
 
 function imageBlock(payload: Json): { asset: Obj; treatments: Obj } {
   if (!isRecord(payload)) throw refuse("Choose an image block.");

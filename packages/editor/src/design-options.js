@@ -68,6 +68,7 @@ const ENUMS = Object.freeze({
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
   "list.bullet": ["character", "image", "none"],
+  "list.nodeStyle": ["filled", "pale", "outline", "tints"],
   "image.fit": ["cover", "contain", "stretch", "auto"],
   surface: ["card", "none"],
 });
@@ -102,6 +103,7 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
   { id: "list.bullet", label: "List bullets", type: "enum", values: ENUMS["list.bullet"], scopes: ["deck", "slide"], path: "design.list.bullet" },
+  { id: "list.nodeStyle", label: "Diagram shapes", type: "enum", values: ENUMS["list.nodeStyle"], scopes: ["deck", "slide"], path: "design.list.nodeStyle" },
   { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
   { id: "image.fit", label: "Image fit", type: "enum", values: ENUMS["image.fit"], scopes: ["deck", "slide"], path: "design.image.fit" },
   { id: "image.radius", label: "Picture corners", type: "number", min: 0, max: IMAGE_RADIUS_MAX, scopes: ["deck", "slide"], path: "design.image.radius" },

@@ -204,7 +204,10 @@ const centeredBody: ValidationRule = {
 			const lone = (item: ComposedItem) => body.length === 1 || (item.region !== undefined && body.filter((other) => other.region === item.region).length === 1);
 			let worst: { item: ComposedItem; lines: number; characters: number } | undefined;
 			let count = 0;
+			// A list drawn as a diagram centers each entry in its own node.
+			const drawn = new Set(composition.arrangements?.map((arrangement) => arrangement.path));
 			for (const item of body) {
+				if (drawn.has(item.path)) continue;
 				if (item.alignment !== 'center' || !['text', 'list', 'bullets'].includes(item.field) || !item.text) continue;
 				const lines = item.text.lines.length, characters = itemText(item).trim().length;
 				// A short note wraps in a narrow cell without being running text.

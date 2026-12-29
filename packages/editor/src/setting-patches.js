@@ -9,7 +9,7 @@ const isObject = (value) => Boolean(value) && typeof value === "object" && !Arra
 /** The key that says which shape or picture it is; alone it is written as the short form. */
 const SHORT = { shape: "name", image: "src" };
 
-const BLOCK_PICTURE = ["fit", "focus", "aspectRatio", "shape", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"];
+const BLOCK_PICTURE = ["fit", "focus", "aspectRatio", "shape", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", "shadow"];
 /** What an image block says of its place and look, not of the one picture in it: a new picture keeps it. */
 export const pictureSettings = (image) => Object.fromEntries(Object.entries(image && typeof image === "object" ? image : {}).filter(([key]) => BLOCK_PICTURE.includes(key)));
 

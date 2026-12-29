@@ -3341,7 +3341,7 @@
     "OverlayShape": {
       "type": "object",
       "additionalProperties": false,
-      "description": "An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry holds one of 'shape', 'image' and 'connector', with its settings inside; an entry with none of them is a rectangle. 'image' makes it a picture placed freely, such as a logo or a photo behind the text: it takes no text. 'connector' makes it a connector between two blocks or overlay shapes: beside it stand only 'id', 'hidden' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a native p:cxnSp glued to the shapes at its ends, so it follows them when they are moved in PowerPoint. A shape or a picture has exactly one placement, 'x', 'y', 'width' and 'height' (fractions of the slide) or 'at' (against a block, so it follows the block wherever composition puts it); PPTX export writes a shape as a native p:sp.",
+      "description": "An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry holds one of 'shape', 'image' and 'connector', with its settings inside; an entry with none of them is a rectangle. 'image' makes it a picture placed freely, such as a logo or a photo behind the text: it takes no text. 'connector' makes it a connector between two blocks or overlay shapes: beside it stand only 'id', 'hidden', 'group' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a native p:cxnSp glued to the shapes at its ends, so it follows them when they are moved in PowerPoint. A shape or a picture has exactly one placement, 'x', 'y', 'width' and 'height' (fractions of the slide) or 'at' (against a block, so it follows the block wherever composition puts it); PPTX export writes a shape as a native p:sp.",
       "properties": {
         "id": {
           "type": "string",
@@ -3428,6 +3428,12 @@
           "type": "boolean",
           "description": "Keep the shape in the file but do not draw it (p:cNvPr hidden). A link on a hidden shape is a validation finding (opf/shape-link-hidden)."
         },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name of a group: the entries of one slide with the same name are drawn together, at the place of the last of them, and PPTX export writes them as one PowerPoint group, so they are selected and moved as one object. Shapes, pictures and connectors can be members. An entry with 'layer' 'back' groups only with others behind the content.",
+          "examples": ["target"]
+        },
         "extensions": {
           "type": "object",
           "description": "Custom data passthrough for agent workflows; ignored by the engine but preserved across read/write round-trips."
@@ -3494,15 +3500,19 @@
             "bottom",
             "start",
             "end",
-            "center"
+            "center",
+            "top-start",
+            "top-end",
+            "bottom-start",
+            "bottom-end"
           ],
-          "description": "The edge of the block the shape sits outside of, or its center."
+          "description": "The edge of the block the shape sits outside of, its center, or a corner that carries the shape's center ('top-end' is the top right corner in a left-to-right deck)."
         },
         "offset": {
           "type": "number",
           "minimum": -720,
           "maximum": 720,
-          "description": "The gap between the block's edge and the shape, in reference pixels at a 720-pixel short edge; a negative offset overlaps the block. Default 0. Ignored for 'center'."
+          "description": "The gap between the block's edge and the shape, in reference pixels at a 720-pixel short edge; a negative offset overlaps the block. At a corner it moves the shape's center that far away from the block along both axes, or into the block when negative. Default 0. Ignored for 'center'."
         },
         "width": {
           "type": "number",
@@ -3553,6 +3563,20 @@
             }
           ],
           "description": "Exact unique plotted value-column name or zero-based plotted-series index; omission selects the first plotted series. Requires point. Scatter X is not a value series."
+        },
+        "column": {
+          "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 0 }],
+          "description": "Of a table block: the column the shape follows, by the exact text of its header or counted from 0. Alone it is the whole column with its header; with 'row' it is the one cell. The shape is placed and sized against that part of the table instead of the whole table.",
+          "examples": ["Pro", 2]
+        },
+        "row": {
+          "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 0 }],
+          "description": "Of a table block: the row the shape follows, by the exact text of its first cell or counted from 0 after the header. Alone it is the whole row; with 'column' it is the one cell.",
+          "examples": ["Price a month", 0]
+        },
+        "clip": {
+          "type": "boolean",
+          "description": "Cut the shape along the edges of the block (of the whole block, also with 'column', 'row' or 'point'), as a ribbon across a picture's corner. The cut edge has no line. PPTX export writes the cut outline, and the shape and its text stay editable. Default false."
         }
       },
       "examples": [
@@ -3580,6 +3604,21 @@
           "edge": "end",
           "widthPx": 80,
           "heightPx": 80
+        },
+        {
+          "block": "plans",
+          "column": "Pro",
+          "edge": "center",
+          "width": 1,
+          "height": 1
+        },
+        {
+          "block": "team-photo",
+          "edge": "top-end",
+          "offset": -88,
+          "clip": true,
+          "widthPx": 460,
+          "heightPx": 60
         }
       ],
       "dependentRequired": {
@@ -3589,7 +3628,9 @@
       },
       "allOf": [
         { "not": { "required": ["width", "widthPx"] } },
-        { "not": { "required": ["height", "heightPx"] } }
+        { "not": { "required": ["height", "heightPx"] } },
+        { "not": { "required": ["point", "column"] } },
+        { "not": { "required": ["point", "row"] } }
       ]
     },
     "Connector": {
@@ -4775,6 +4816,11 @@
           "enum": ["horizontal", "vertical", "vertical270", "stacked"],
           "description": "Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal."
         },
+        "textCurve": {
+          "type": "string",
+          "enum": ["circle", "arch-up", "arch-down", "wave"],
+          "description": "Run the text along a curve inside the shape's frame, as one line: around a 'circle' (centered text has its middle at the top), over an arch ('arch-up'), under one ('arch-down') or along a 'wave'. The text takes the largest size that fits along the curve, unless its runs set one; textDirection and verticalAlign do not apply. PPTX export writes PowerPoint's own text effect, so the words stay editable."
+        },
         "alt": {
           "type": "string",
           "description": "Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read."
@@ -4897,6 +4943,10 @@
           "maximum": 1,
           "description": "The picture's opacity, exported as a native alphaModFix; the stroke and the overlay keep their own. Default 1."
         },
+        "shadow": {
+          "$ref": "#/$defs/Shadow",
+          "description": "The picture's shadow, along the outline of its mask: 'soft', 'hard' or its own values, as a shape's."
+        },
         "recolor": {
           "$ref": "#/$defs/ImageRecolor",
           "description": "Grayscale or duotone treatment of the picture's pixels."
@@ -5012,6 +5062,10 @@
             },
             "opacity": {
               "$ref": "#/$defs/Picture/properties/opacity"
+            },
+            "shadow": {
+              "$ref": "#/$defs/Shadow",
+              "description": "The picture's shadow, along the outline of its mask: 'soft', 'hard' or its own values, as a shape's."
             },
             "recolor": {
               "$ref": "#/$defs/Picture/properties/recolor"
@@ -5576,13 +5630,34 @@
             },
             "icon": {
               "$ref": "#/$defs/NamedIcon",
-              "description": "An icon drawn on a chip at the start of the entry, in place of its bullet: \"<set>:<name>\" (\"lucide:truck\"), a name from the deck's icons, or an SVG source, or { name, color, size, chip }; each field of its look left out comes from the list's `icon`, the groups around it and design.icon, else the default. The list's chips share one column as wide as its largest chip. Drawn on first-level entries of an unnumbered list. Where the slide is tight the chips are drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit they are not drawn (finding opf/icon-dropped). See docs/icons.md."
+              "description": "An icon drawn on a chip at the start of the entry, in place of its bullet: \"<set>:<name>\" (\"lucide:truck\"), a name from the deck's icons, or an SVG source, or { name, color, size, chip }; each field of its look left out comes from the list's `icon`, the groups around it and design.icon, else the default. The list's chips share one column as wide as its largest chip. Drawn on first-level entries of an unnumbered list; in a diagram it stands on the entry's node without a chip, in the color of the node's text. Where the slide is tight the chips are drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit they are not drawn (finding opf/icon-dropped). See docs/icons.md."
             },
             "start": {
               "type": "integer",
               "minimum": 1,
               "maximum": 32767,
               "description": "Restart the list's numbering at this number for this item (counted at its level); the entries after it continue from it. Only meaningful when the payload has `numbering`. Paginated continuation pages use it to keep the numbers of the whole list."
+            },
+            "color": {
+              "$ref": "#/$defs/ColorRef",
+              "description": "The color of the entry's own node in a diagram (a layout such as process, cycle or hub), in place of the primary: `design.list.nodeStyle` fills, lightens or outlines it as it does the other nodes, and the text on it takes the slide color that reads best there. A list that is not drawn as a diagram ignores it.",
+              "examples": ["accent2", "#B45309"]
+            },
+            "highlight": {
+              "type": "boolean",
+              "description": "Diagrams only: fills the entry's node with the full color while `design.list.nodeStyle` draws the other nodes pale, outlined or in tints.",
+              "examples": [true]
+            },
+            "phase": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The phase the entry belongs to, drawn by the process, chevrons and stairs layouts: neighboring entries with the same phase share one bar with its name under them.",
+              "examples": ["Warehouse", "Delivery"]
+            },
+            "image": {
+              "$ref": "#/$defs/PlainImage",
+              "description": "A picture drawn with the entry in a diagram (a layout such as process, cycle or hub), over its text and cropped to a square. It replaces the entry's icon there. A list that is not drawn as a diagram ignores it.",
+              "examples": [{ "src": "asset:portrait", "alt": "Portrait of Ana Ruiz" }]
             }
           }
         }
@@ -8016,7 +8091,7 @@
     "DesignList": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet) and the arrangement of the entries (style). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "description": "How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet), the arrangement of the entries (style) and the fill of a diagram's nodes (nodeStyle). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
       "properties": {
         "bullet": {
           "$ref": "#/$defs/ListBullet",
@@ -8026,9 +8101,14 @@
           "type": "string",
           "enum": ["stack", "rows"],
           "description": "How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's border neutral, 1 reference pixel), 0.8 em between rows and no bullet (a numbered list keeps its numbers); when every entry has a description and sits at the first level, the labels are bold and, when the widest fits 40% of the list's width on one line, sit in a column beside their descriptions, first baselines aligned, else each description sits under its label. Both engines draw the rules (PowerPoint: native lines). Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.list.style. Without one, a list of two or more first-level entries that each pair a short label (3 words or fewer, no full stop) with a description is drawn as rows when that sets no block of the slide smaller, and every other list is stacked."
+        },
+        "nodeStyle": {
+          "type": "string",
+          "enum": ["filled", "pale", "outline", "tints"],
+          "description": "How a diagram drawn from a list (a layout such as process, chevrons, cycle, pyramid or hub) fills its nodes: 'filled' in the full color, 'pale' in a light tint of it, 'outline' as an outline without a fill, 'tints' from a light tint on the first node to the full color on the last. An entry's `highlight` gives its node the full color, and its `color` replaces the primary there. Absent: filled, except where a diagram has a look of its own (hub and honeycomb: a filled center among pale nodes; nested-circles, converging and funnel: tints). Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.list.nodeStyle. Lists drawn as lists ignore it."
         }
       },
-      "examples": [{ "bullet": "none" }, { "bullet": { "character": "–", "color": "accent1" } }, { "style": "rows" }]
+      "examples": [{ "bullet": "none" }, { "bullet": { "character": "–", "color": "accent1" } }, { "style": "rows" }, { "nodeStyle": "pale" }]
     },
     "DesignImage": {
       "type": "object",

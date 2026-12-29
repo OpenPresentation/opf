@@ -12,6 +12,7 @@
 // The package writer writes the shape with its runs (escaping, languages and run links stay its job); writeShapeBlocks then replaces its
 // p:spPr, a:bodyPr and p:cNvPr in the finished slide part, before RR-96 turns the literal scheme colors into a:schemeClr (with
 // a:lumMod and a:lumOff for the lighter and darker colors, theme-colors.js addTransformedColors).
+import { shapeSites } from '@openpresentation/opf/composition';
 import { effectsXml } from './effects.js';
 import { writeFrameAlt } from './frame-alt.js';
 
@@ -90,6 +91,15 @@ const pairs = values => {
   return list.flatMap((value, index) => index % 2 ? [] : [[value, list[index + 1]]]);
 };
 
+// A shape cut along its block's edge (core shape.clipped) as the outline geometryXml writes: the cut paths with the uncut shape's connection
+// sites and the text rectangle, both in the frame before its flips (PowerPoint mirrors them with the geometry).
+function cutGeometry(shape) {
+  const { box, textRect: at, flipH, flipV } = shape;
+  const x = at.x - box.x, y = at.y - box.y;
+  const sites = shapeSites({ ...shape, rotate: 0, flipH: false, flipV: false })?.map(site => ({ ...site, x: site.x - box.x, y: site.y - box.y }));
+  return { box, paths: shape.paths, sites, textFrame: { x: flipH ? box.width - x - at.width : x, y: flipV ? box.height - y - at.height : y, width: at.width, height: at.height } };
+}
+
 /** a:prstGeom with core's DrawingML adjust values, or a:custGeom of a custom path (core's paths, frame-relative, in EMU). */
 export function geometryXml(shape) {
   if (shape.preset) {
@@ -115,7 +125,13 @@ export function geometryXml(shape) {
     const fill = path.fill === 'norm' ? '' : ` fill="${path.fill}"`;
     return `<a:path w="${emu(width)}" h="${emu(height)}"${fill}${path.stroke ? '' : ' stroke="0"'}>${xml}</a:path>`;
   }).join('');
-  return `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="l" t="t" r="r" b="b"/><a:pathLst>${paths}</a:pathLst></a:custGeom>`;
+  // `sites` and `textFrame` (a cut shape's): the preset's own connection sites, which a connector names by index, and where its text sits, in the frame.
+  // Each is a guide, a share of the frame, as PowerPoint writes a freeform's: LibreOffice draws no text in a rectangle of plain numbers.
+  const guides = [], guide = (name, value, of, size) => { guides.push(`<a:gd name="${name}" fmla="*/ ${emu(value)} ${of} ${Math.max(1, emu(size))}"/>`); return name; };
+  const site = ({ x: sx, y: sy, angle }, index) => `<a:cxn ang="${Math.round((((angle % 360) + 360) % 360) * 60000)}"><a:pos x="${guide(`siteX${index}`, sx, 'w', width)}" y="${guide(`siteY${index}`, sy, 'h', height)}"/></a:cxn>`;
+  const sites = shape.sites?.length ? `<a:cxnLst>${shape.sites.map(site).join('')}</a:cxnLst>` : '<a:cxnLst/>';
+  const rect = shape.textFrame ? `<a:rect l="${guide('textL', shape.textFrame.x, 'w', width)}" t="${guide('textT', shape.textFrame.y, 'h', height)}" r="${guide('textR', shape.textFrame.x + shape.textFrame.width, 'w', width)}" b="${guide('textB', shape.textFrame.y + shape.textFrame.height, 'h', height)}"/>` : '<a:rect l="l" t="t" r="r" b="b"/>';
+  return `<a:custGeom><a:avLst/>${guides.length ? `<a:gdLst>${guides.join('')}</a:gdLst>` : '<a:gdLst/>'}<a:ahLst/>${sites}${rect}<a:pathLst>${paths}</a:pathLst></a:custGeom>`;
 }
 
 // An SVG elliptical arc (axis-aligned, as core's custom paths are) as cubic Béziers.
@@ -162,7 +178,7 @@ export function styleXml(ref, paint, context) {
 
 /** The finished parts of a shape: p:spPr, p:style and a:bodyPr, recorded by name for writeShapeBlocks. */
 export function shapeBlockRecord(shape, paint, context) {
-  const geometry = geometryXml(shape), box = shape.box;
+  const geometry = geometryXml(shape.clipped ? cutGeometry(shape) : shape), box = shape.box;
   const xfrm = `<a:xfrm${shape.rotate ? ` rot="${Math.round(shape.rotate * 60000)}"` : ''}${shape.flipH ? ' flipH="1"' : ''}${shape.flipV ? ' flipV="1"' : ''}><a:off x="${emu(box.x)}" y="${emu(box.y)}"/><a:ext cx="${emu(box.width)}" cy="${emu(box.height)}"/></a:xfrm>`;
   const effects = drawEffects(shape, paint) || '<a:effectLst/>';
   const spPr = `<p:spPr>${xfrm}${geometry}${fillXml(shape.fill, paint, context)}${lineXml(shape.stroke, paint, context, shape.box, shape.paths)}${effects}</p:spPr>`;
@@ -171,6 +187,28 @@ export function shapeBlockRecord(shape, paint, context) {
   const anchor = { top: 't', middle: 'ctr', bottom: 'b' }[shape.anchor] ?? 'ctr';
   const bodyPr = `<a:bodyPr rot="0" spcFirstLastPara="0" vertOverflow="overflow" horzOverflow="overflow" vert="${vert}" wrap="${shape.textWrap === 'none' ? 'none' : 'square'}" lIns="${emu(insets.left)}" tIns="${emu(insets.top)}" rIns="${emu(insets.right)}" bIns="${emu(insets.bottom)}" numCol="1" spcCol="0" rtlCol="0" fromWordArt="0" anchor="${anchor}" anchorCtr="${shape.textWrap === 'none' ? 1 : 0}" forceAA="0" compatLnSpc="1"><a:prstTxWarp prst="textNoShape"><a:avLst/></a:prstTxWarp><a:noAutofit/></a:bodyPr>`;
   return { spPr, style: styleXml(shape.styleRef, paint, context), bodyPr, alt: shape.alt, decorative: shape.decorative === true, hidden: shape.hidden === true };
+}
+
+/** The native name of the text of a shape whose text runs along a curve: a shape of its own, in one group with the shape. */
+export const curvedTextName = path => `OPF curved text ${path}`;
+
+/**
+ * The text of a shape along a curve (core shape.curve) as a shape of its own with PowerPoint's text effect (a:prstTxWarp), recorded by
+ * name for writeShapeBlocks: LibreOffice drops the fill of a shape whose own text has one. It is turned with the shape, about its center.
+ */
+export function curvedTextRecord(shape) {
+  const { warp } = shape.curve, { box } = shape, rotate = ((shape.rotate ?? 0) + (shape.flipV ? 180 : 0) + (warp.rotate ?? 0)) % 360;
+  const angle = (shape.rotate ?? 0) * Math.PI / 180, cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const dx = warp.box.x + warp.box.width / 2 - cx, dy = warp.box.y + warp.box.height / 2 - cy;
+  const x = cx + dx * Math.cos(angle) - dy * Math.sin(angle) - warp.box.width / 2, y = cy + dx * Math.sin(angle) + dy * Math.cos(angle) - warp.box.height / 2;
+  const gd = Object.entries(warp.avLst).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('');
+  return {
+    textBox: true,
+    spPr: `<p:spPr><a:xfrm${rotate ? ` rot="${Math.round(rotate * 60000)}"` : ''}><a:off x="${emu(x)}" y="${emu(y)}"/><a:ext cx="${emu(warp.box.width)}" cy="${emu(warp.box.height)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>`,
+    style: '',
+    bodyPr: `<a:bodyPr rot="0" spcFirstLastPara="0" vertOverflow="overflow" horzOverflow="overflow" vert="horz" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" numCol="1" spcCol="0" rtlCol="0" anchor="ctr" anchorCtr="0" compatLnSpc="1"><a:prstTxWarp prst="${warp.preset}">${gd ? `<a:avLst>${gd}</a:avLst>` : '<a:avLst/>'}</a:prstTxWarp><a:noAutofit/></a:bodyPr>`,
+    hidden: shape.hidden === true,
+  };
 }
 
 const HYPERLINK = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
@@ -221,7 +259,8 @@ export function writeShapeBlocks(xml, records) {
     // No text: an empty body keeps the shape's text editable in PowerPoint at its anchor and insets.
     if (!/<p:txBody>/.test(next)) next = next.replace(/<\/p:sp>$/, () => `<p:txBody>${record.bodyPr}<a:lstStyle/><a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody></p:sp>`);
     // A shape is a shape, not a text box: the package writer marks text frames txBox="1".
-    next = next.replace(/<p:cNvSpPr txBox="1"/, '<p:cNvSpPr');
+    // Text along a curve is a frame of its own beside its shape, so it stays one.
+    if (!record.textBox) next = next.replace(/<p:cNvSpPr txBox="1"/, '<p:cNvSpPr');
     if (record.hidden) next = next.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (match, attributes, close) => /\bhidden=/.test(attributes) ? match : `<p:cNvPr${attributes} hidden="1"${close}>`);
     if (record.decorative) next = writeFrameAlt(next, '');
     else if (record.alt !== undefined && record.alt !== '') next = writeFrameAlt(next, record.alt);

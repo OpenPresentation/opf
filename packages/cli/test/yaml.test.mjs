@@ -250,7 +250,7 @@ describe("decks read from YAML by every command", () => {
     assert.equal(JSON.parse(broken.stdout).findings[0].ruleId, "yaml/duplicate-key");
     assert.equal(JSON.parse(broken.stdout).schemaValid, null);
     const config = write("check-config.json", JSON.stringify({ contracts: [{ path: "/slides/0/layout", allowedValues: ["title"] }] }));
-    assert.equal(run(["validate", "check.opf.yaml", "--config", config]).status, 1, "a JSON config applies to a YAML deck");
+    assert.equal(run(["validate", "check.opf.yaml", "--config", config, "--only", "policy", "--fail-on", "warning"]).status, 1, "a JSON config applies to a YAML deck");
     write("picture.opf.yaml", "name: Picture\nslides:\n  - title: Picture\n    image:\n      src: https://example.com/a.png\n");
     const full = JSON.parse(run(["validate", "picture.opf.yaml"]).stdout);
     assert.ok(full.findings.length > 0);

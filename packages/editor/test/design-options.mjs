@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
+    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -106,6 +106,8 @@ const cases = [
   { option: "list.bullet", value: "image", slide: 1, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/list", value: { bullet: "image" } }, preview: true },
   // list.bullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
   { option: "list.bullet", value: "none", slide: 1, patch: { op: "add", path: "/design/list", value: { bullet: "none" } }, preview: true },
+  // OPF 0.40: the look of the shapes a list is drawn as in a diagram layout.
+  { option: "list.nodeStyle", value: "pale", slide: 1, patch: { op: "add", path: "/design/list", value: { nodeStyle: "pale" } } },
 ];
 for (const entry of cases) {
   const editor = session();

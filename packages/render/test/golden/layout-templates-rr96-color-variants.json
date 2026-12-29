@@ -2,8 +2,8 @@
  "version": 1,
  "source": {
   "fixture": "@openpresentation/gallery layouts (see layout-template-fixture.mjs)",
-  "sha256": "eac40b7e727e694b802193d0faf4a0e0b4b722cb7d64704e61c0e701f136b5c1",
-  "templates": 50
+  "sha256": "8e328b80ae8aae0fb6294bfc1fe600632f3e5367f970bd3bb56c265ef925d871",
+  "templates": 58
  },
  "format": "svg-pixels-sha256",
  "scale": 0.25,
@@ -1545,6 +1545,390 @@
   "venn 6 long": {
    "svg": "576f00bcdec2bdc19098e5ea11ef7eb70458fd5a972f16fee0837d9fdbf58242",
    "png": "5198a3887a14e77803b9b2d264738364c3ac97a84bfab23e9c5feeb5e6a68b65"
+  },
+  "stairs 1 short": {
+   "svg": "04fbb0336d9fc83c1bd51a9380d616a6cdcbe26ed0a33244300a4566cb9724e7",
+   "png": "13c8e342c13632ae65aa676347808bda6a0e9b5399c28911340f538b98b36421"
+  },
+  "stairs 2 short": {
+   "svg": "269ba6f85079322ba905a501ae0ebaeb838e2b2c111a6b45b6895f90f113612c",
+   "png": "05798c827020644fbb6ba5e3f8ac275c5d0d11fe6a974108820e272ab791b3be"
+  },
+  "stairs 3 short": {
+   "svg": "f0eaa33fde5a803d1971d242b5adc5e599460fe3db8f134a257885ad90789898",
+   "png": "b99af2158644283d8a0d94479a677f1c20bb3addf7e6f102da50f053b9b21d69"
+  },
+  "stairs 4 short": {
+   "svg": "d774974ff63ebe3728f226bfa29b118c4d4ddd05535ccffa8e60dc83b1d272a3",
+   "png": "59b5a296d075cc2731b65de5da38ae6e3afa2b3277639dd0b0a5947f4fdcd97a"
+  },
+  "stairs 5 short": {
+   "svg": "649b57f3f84d64e391af18d05675626703fc3d967f4b9e8b6eafc3a5f61752fb",
+   "png": "ba68858ade65f92a52ebb86efc08a9b19572f3c58ec7f78fb1d4a0eaa4c144a9"
+  },
+  "stairs 6 short": {
+   "svg": "adff09022456994fe933187a01a2fa38923fe739d9e5cbae9bf0982170cb4278",
+   "png": "e1c226c04c99746e13e54ea0bacbb7ccb6749851deb7af81d4ccdce59c8d75c4"
+  },
+  "stairs 1 long": {
+   "svg": "7978d6cc2fe846fa86fb8f004d5340f45602ac9e866ddd45ef06c15492e9d054",
+   "png": "58f2f4fca4562b955de3d75344f7e49c2b0f1416f300d1ef77c9a62515aa467f"
+  },
+  "stairs 2 long": {
+   "svg": "1fe245dd1d1cfe5965a2c787fd5e87dc32a0616d92c4e4fdfafa3aa644c0bd93",
+   "png": "5113b348ea0d573b07652a47a46422a3855d579882017bdbfd86ab9512c3efe3"
+  },
+  "stairs 3 long": {
+   "svg": "d5e298ac8a9ca0ceb73706149cd92f53c5ef4fdfd88da7e535b1aa2a5ebf4722",
+   "png": "cad189a1f5703be4a252223297905176bbe86892ec9da9bb438c60b559ea6411"
+  },
+  "stairs 4 long": {
+   "svg": "105d2f02c07773addfa1a4d5eefd7c65e19ccf5a4283c0d7fd7989750f98c47f",
+   "png": "7f81eaf5ccb698057af348f4c4a9924b2ae87f32d28527eabefbbcb1d56749d8"
+  },
+  "stairs 5 long": {
+   "svg": "1b5348d91cfca3e36befbf91ea2aa442b30423e1e98b8750ad81ddea6a208e8a",
+   "png": "0cfabb86853fc65e87748c38c4fb01b46468e47ccbcfc521a7199362d2fae997"
+  },
+  "stairs 6 long": {
+   "svg": "65e6d247a40f9105411b96608f50afa0bc0ac08cb49a51cdd4c5a0ece1100f0e",
+   "png": "f3b65e0f7693fab663c15ea2cbd7fda349702fea06564ee94a62cb7269d19801"
+  },
+  "hub 1 short": {
+   "svg": "06098f85ab7e5a67102c43450f5697346bc0abfa39de67ca141bb06cfb1e0a8c",
+   "png": "54dcd2300a1805240d2d8b2627627f7edb707e406bdfbf5498bb42e125e21584"
+  },
+  "hub 2 short": {
+   "svg": "f11618f7be9b52b3165fcbbba5eef52fe4beba460f7327ae27a0b92dd19ab468",
+   "png": "8e565b67ebaddcff95bfc1e350b4884e3763e9c2ca92667b84f550f66d2b210e"
+  },
+  "hub 3 short": {
+   "svg": "fe58b2a7201a3871c11966cec55861e848605712abea7b5b84eabb6da3c6d3d4",
+   "png": "dd36f64dd17f3c60aff5379876001c92464a34f7d7f94ea2edcdaad3eaa997b7"
+  },
+  "hub 4 short": {
+   "svg": "3fd8705e0ffe562e123b7469161836c7cc86a3c197eb3e77169e7c33885176b2",
+   "png": "b1e9efcda1ca380de96411494577a7a1b56a26258c81a8f12863a4cf6b9f019a"
+  },
+  "hub 5 short": {
+   "svg": "9f09c81fd9a8246c3a60ff2c681a564f618587f00545113d13aa7cfd91049d09",
+   "png": "cfeaae4cf0050b6231e77f9e95a8eb383aeae7716624c71fa9bd26d4b0b58f06"
+  },
+  "hub 6 short": {
+   "svg": "5c1c318538d4af0c65f998992bded436ac8467225e631ac5e2d30a65a3ea80b4",
+   "png": "7d81d11c1ee2dbb91a15983f967d95552ff0d7a7c426f82ff6a4209ba09f18ae"
+  },
+  "hub 1 long": {
+   "svg": "b3f07b17a1494d56d567b4b1bd7677a5091b206cedfbbf63018c2c7bbfc3c597",
+   "png": "5d8345dbb3a79e324ad41de065ab67bc52672c5a18ae971b491ea959b3a55de3"
+  },
+  "hub 2 long": {
+   "svg": "6538a614ec44638b31ab637e04bac35a946760c1a02f61ee794253c7106afba8",
+   "png": "4863d12c464502e85fa72d5aee49d76d64540708d3fe759a551658e74c8b8ff1"
+  },
+  "hub 3 long": {
+   "svg": "e4c26be6cc1069ea435efa4939a71d8b098e0a40fab15fe0edd17019d8c71565",
+   "png": "c5a13fe011a092e44ace9a000ed1a465fed430ec03c340a13ce2d8764478b379"
+  },
+  "hub 4 long": {
+   "svg": "53d5fdc4c25a2da75eafe0d1b1582c7d34c3fcfe1946a659767762bc47d4e113",
+   "png": "1dc419e96a71f362d46b04e5d9a341c31108d48f7c23bf8ec8107812c7536299"
+  },
+  "hub 5 long": {
+   "svg": "a01cb5d095d8ec2b4711a4f9a65d5b71976328b8531956996296c5ae9e7ef54c",
+   "png": "cb2665c72bbcf02f434f1c107dc8cd921e9f1dd05d44929c46e07b302a94e8c1"
+  },
+  "hub 6 long": {
+   "svg": "241f04a09610b615bc8865ce4dfe293bf7839c55add50aa9d71362cb0de4fd41",
+   "png": "cd3de6eddf06eb439801c35da39326ba410072c65659a519cba094bb37acc9f9"
+  },
+  "nested-circles 1 short": {
+   "svg": "fec8f8c61ffd78cf756bb1ac9a485e1fb8539632bdfd66b221094ede90191b89",
+   "png": "73441339501060b0cefda4e85c7fea550a8f369eda805810db7c82566c31d906"
+  },
+  "nested-circles 2 short": {
+   "svg": "f65b7ad1fe7b14d4c67535351efe87d2913649fc8ab9e47550495fa90bcee13f",
+   "png": "2ac87223b2f8cb1f88a88d651c5e20e6092746da80e8bd452da4c5ce28a874e9"
+  },
+  "nested-circles 3 short": {
+   "svg": "01f82594d0e3ddd635a3a70128fe08aab6a68aa9ba8d2d9a93ac97303803bd69",
+   "png": "3d0cc052e9e8f11f101085b09950672b169e18a48b01ad915915acdc412cdb29"
+  },
+  "nested-circles 4 short": {
+   "svg": "5f116e7979b8ed99b5421b37e8531f409e4d521a7e5040cf248388040298a618",
+   "png": "207b7749e28abd2b70dfbfff28c19165263b88946a52ae01f32e7f46c26a7a93"
+  },
+  "nested-circles 5 short": {
+   "svg": "67725da13dcbcb47f4a4ed3d4d2e583a448bd3e90e37af13ab83567631b47522",
+   "png": "90e6b59393f31d33dde1285e994f7472814d4ce29cc0a0fee555087bf45bfa9e"
+  },
+  "nested-circles 6 short": {
+   "svg": "f2fc8e604d5ddeb6f2f511af4503bfb8e6820adb007b441bdc0473553738022e",
+   "png": "801d1c5ee52ddb180c2325324d5b6377ddf998c0df8ae7eaeaeba99d2e1ffa25"
+  },
+  "nested-circles 1 long": {
+   "svg": "e605b20c730efbcd4f448b1cb7f936d65b88cb16f7b9f60de4a824abf36da59d",
+   "png": "600f47aea32b965a7920024cab862f22e545aa1e45b8ba01804b278199d1d129"
+  },
+  "nested-circles 2 long": {
+   "svg": "7d6ecb0a5cffd3ab3a08893de5ce66a636558808d0b36362cba788ed3fcce723",
+   "png": "e0bcac23ff842a7364fbcfa7197dc0e6e0331e8c00e4cce05a80e9088bb2b9a7"
+  },
+  "nested-circles 3 long": {
+   "svg": "29ea6e6c3a939a406e18d6dc4caf86f4a5802469c9f5b2828e9a1e35175c2a5f",
+   "png": "152b656f8cd6a35eb015d411cf246fa0d504976f5b2d69b2288ff482429d3775"
+  },
+  "nested-circles 4 long": {
+   "svg": "5798e14188dece45e99ce72842a8e79007b6505149ed57d657fc5fdc26fb25ac",
+   "png": "9bb93db97616af79a62d69fce994e5a72f229517c6359929549b5b2e78de506d"
+  },
+  "nested-circles 5 long": {
+   "svg": "cc858223dff743218b3291118142fef1bae6e709d6b2d579bf56cd1fe61e4643",
+   "png": "379d58c709e04cb18cf81930bbb1609584f5ffdd360a85cb64b3b59abd6f41c2"
+  },
+  "nested-circles 6 long": {
+   "svg": "8b1fc7427b49aaad9a624fa923fdebe491b653e80e6e723b6281001cf038212e",
+   "png": "79f0e3735aec62913de2a0cefeb1e5a362a1580bf0d0f3baf3e3e8cb1da4c790"
+  },
+  "linked-rings 1 short": {
+   "svg": "d32fae89acd8e34213f02c455a989ad6d1b204f2196c0de2dd394227cc1505c5",
+   "png": "e58f66ad443e683e6f5d6c77d6ea4682b4528eccdad5ada5afb0b6e278c70503"
+  },
+  "linked-rings 2 short": {
+   "svg": "50015cefd20fab3705c4da9356390183700596da4a3f5b0ff6ecab835a9ce96c",
+   "png": "b7bc91e738f276e030eb41da8fb173bc12183efb928303d6ac27940bdfe6659c"
+  },
+  "linked-rings 3 short": {
+   "svg": "a4cc412facffa9dc569917be0929e18785782f5a2bbdce42e2a8ec875fc205ee",
+   "png": "93b9de7591cb8a6d61472ccd86d275c5012cabc43bf62562dad98db508e44c9a"
+  },
+  "linked-rings 4 short": {
+   "svg": "0ec358cdcd15d1cd5167457cb7b8ea92d54bde4a4344495274798ea2f5d1a3f9",
+   "png": "5b4271747a3876857e1fa9486e0095094b895dc13b33a63b087d009918ab8f8b"
+  },
+  "linked-rings 5 short": {
+   "svg": "cc1e622abf3e169fedc886e4beda6ad20ff7219376876428f4335814bace094a",
+   "png": "85d04148b4855750c8269a2faf71527a8cbc2f7f1639a16ad61aa93c8b07f534"
+  },
+  "linked-rings 6 short": {
+   "svg": "71ddb2d38a71c7f87f0e2248a12936c65bb473b1befd23e61bdb93fb3195d9dd",
+   "png": "8e24c74569a9bf4647113df74774cd38f95d521cb07f8cfec9a85710c441b58d"
+  },
+  "linked-rings 1 long": {
+   "svg": "e13b0eebeae5dffefb1c2b446a220c8db4487ee2543428bb0f161899e667ca55",
+   "png": "7660ace2ef41291b89dbf3d4321e13cf77d679414c9d969883c28a4a908d33a3"
+  },
+  "linked-rings 2 long": {
+   "svg": "f8cd083f092421f3d86a82b3a11de0591115483b1a19db8db7a4576ecd06877b",
+   "png": "0d92c98cd5a6c3bd48a9ec0b67047801c275ee5b829e8d4fcd278f859477085d"
+  },
+  "linked-rings 3 long": {
+   "svg": "8a6d871cf9273a39b80bbd24cf49039925935282d506d433ce14b7834509d060",
+   "png": "8ec27ed04577fb3fb8963874718139891466d792060dcf6ee9032a7e0af03a1a"
+  },
+  "linked-rings 4 long": {
+   "svg": "ba2e6db6dc7e00ec4f7032da92435c45bee55effa1e84bacb0f3a1436d2c598f",
+   "png": "bc813d63fcee4c57e686b9a22c6a4bfc8ace88fa3528034487c2c390326a1219"
+  },
+  "linked-rings 5 long": {
+   "svg": "fcb84fa3253c66f979a75d5d976cf0953d912d43a6e88f7be3246a13072790d1",
+   "png": "01c8808945c6e90ee7eff72cf0e4acc6ea1069148a0c3584fd6bd08be8be0c0b"
+  },
+  "linked-rings 6 long": {
+   "svg": "285bf77fd96a4f6bc97be4bf9f334963469eccb6b396feba3737627d0eb497f6",
+   "png": "bbdf4b508917aea7ed8514e71464582b896cc1201c60cea37f7cb64c24360dbb"
+  },
+  "converging 1 short": {
+   "svg": "f2432badfa8e2cdb392248078fe4379ae6ebbde4f60cd74accf8e1f21583f367",
+   "png": "6260b0ce6bb1b2d1ebd8614c7c99fb998a78cd02f640ba6eb3b147bf656ecdc9"
+  },
+  "converging 2 short": {
+   "svg": "9d838513eea343f519daddee92e149a0e4600460185555b05e87ad4a3e270a52",
+   "png": "b1cac26bcc5b2e24bb844eeb21bc78bd24f47f977cbb881ab6bb1e8e310f044a"
+  },
+  "converging 3 short": {
+   "svg": "97bd0c2d1cc62e23d11bfa3947d1b123ba4d7029dd4f130acf98fbad2c0c54d5",
+   "png": "940e8ce032e885b6bdc2216bb1876420a7b30c0c3a0e4921d443634ce45a5bc8"
+  },
+  "converging 4 short": {
+   "svg": "80b68d89d00282e4be267fb1ea4d6c4ae74e6bfc0d214cab66a972b854dc51be",
+   "png": "a0d3b2b18245ce18ab976c02c5864857b6422e2f7fd7498b360161d11efe3a6f"
+  },
+  "converging 5 short": {
+   "svg": "37c4121669964d184e53011995b1a01590ebcf857fc99aaa58cc4f953094fc65",
+   "png": "46e36ff14e8199ade4cdb4212857b7b8d7d0b98ffd212418fbed255155b89083"
+  },
+  "converging 6 short": {
+   "svg": "e9d275f27593c6a1928befb46d9278485bfb5802daed774c0b3c74fad9c42292",
+   "png": "09014dc7e9a19cacc81724a1308122cd7920170e2f19f3a36cd967230b166586"
+  },
+  "converging 1 long": {
+   "svg": "66d068c743ea36be523f8c1e8cdba5056de3b83ebd22958f543d442591d22a2e",
+   "png": "976aea04cbb8a705e825d6464f397db63fcc4b7e95d5078fd62c4587d14dc6bd"
+  },
+  "converging 2 long": {
+   "svg": "59ab10ca55d95b2e43cbf43d77faf19902aa5088b50e8d4537c4b7dd7d6be7e2",
+   "png": "d7a4b6ee03f9b4bad023ac2e5169eaad721ef058d83aca9ac24c6f41525b049b"
+  },
+  "converging 3 long": {
+   "svg": "061f8fc89af9cd47361930654451639b0089b4e49a01845e472904d6b1a1d37c",
+   "png": "d2b04e6834a67736c95ad4da8d563e9cfc499df5a2c1cefb90e4036444f520b9"
+  },
+  "converging 4 long": {
+   "svg": "0ca2cd886dfa0eb45d0a8c3123eeb7d3eb043ee7f2ee9889367c599609501af5",
+   "png": "afacd4d26401383b8d98ceff608987afc286dd6fec6d28d20c28d375b0bfb405"
+  },
+  "converging 5 long": {
+   "svg": "3675ec13da8a1b757fb4e420e5c5bc2dad576cda6c8579b4902571c7c4a49279",
+   "png": "c63e1287d0bfe092eb88e3a57330c8d8901e35503801e621841879abb1f99a38"
+  },
+  "converging 6 long": {
+   "svg": "c0390df66413ad698a04d0e80c92d0cb1bf10a5cc0d4adea3820dbb5dd4c33dd",
+   "png": "e5e5f3cbad887f12e5bcd2afb84380f578ab13fc3a2f20a49ae9e15fb31586c1"
+  },
+  "honeycomb 1 short": {
+   "svg": "e68e53075ebd3d2b7888d2f9f9d5d5e545946baa45e15ecd643fcd6a013a75fb",
+   "png": "97c5294a52b704c7f955dbab13d6cf1ed0700a1d36e21db84af728999296592f"
+  },
+  "honeycomb 2 short": {
+   "svg": "c0c398d5cc6582bacbfc721c0768e7468128b63e9a0aeda2ed9b5e48bbf6bb19",
+   "png": "0f2e3f0747fdc90d1b2389f25d77878004fab237399cd4455f45fbbdccfa15bd"
+  },
+  "honeycomb 3 short": {
+   "svg": "dcdb5bf8b5572b225acd0be73e1ef3433ab8a39ed71a9bcb74e44fce882880cb",
+   "png": "f3001bd6878fde00a9b9456739a301888a353380a0af650cb9c556088bb0c656"
+  },
+  "honeycomb 4 short": {
+   "svg": "9882c77170bb39edbe529174807b205be30ef9fd99342094d8ab1a012b905c86",
+   "png": "cb392d4fe4404465c744e677694ad9d010b699b684fa4cbcd9ba865248434609"
+  },
+  "honeycomb 5 short": {
+   "svg": "b7976c92eb368ad5b4d8aa05d5549f753b4d12818f7eb86c39ccd9748b5b3384",
+   "png": "7c62aae72d24541814e0338a5a4632c8593500fdce9aff09eee78e60530db378"
+  },
+  "honeycomb 6 short": {
+   "svg": "552f2de74fd21d80eaa271d597ebbae71fcee141997bf0390e0e67cd11343956",
+   "png": "5b0845a8d060eb69fd40fc33e185040dc3a6a3c552a3ec9d7ad1bf58c8a59574"
+  },
+  "honeycomb 1 long": {
+   "svg": "4a042ce1a62cfd044bb7356acbbe4e867a0e7e6136192c7affcfc2aa4a99e734",
+   "png": "0087ffff00d37d40efeda735c56e3ae9cfa292ce6ee4995c75a0c0b2a7f31ff5"
+  },
+  "honeycomb 2 long": {
+   "svg": "e9f3d435ea59db872d0170fbbb708b25ee2cda620364155f8db31d0eb7119bd2",
+   "png": "8870225db18e8e8aea7c0a43dd1599582969a225fdc972cf4ac34e55f6ffa57d"
+  },
+  "honeycomb 3 long": {
+   "svg": "b1ee611c96409917f9cfaab5a85cd30f5213585023068e3048b782656084bbd5",
+   "png": "12170f9fbe96ef02de1bc38454b57411447087165305a3228369e36644a74888"
+  },
+  "honeycomb 4 long": {
+   "svg": "18412c9061a3bfddff3869b8ba0647337c037ad34e5ee7cde5ee1159cb7bbae4",
+   "png": "b75c32b78e530ead41be9670bd46727511a9b4d5cdbc12c36661b0555cf67971"
+  },
+  "honeycomb 5 long": {
+   "svg": "65b77780b056429137124dca0651e7cccc5bb6276032ff16c91f4ecde2754d14",
+   "png": "f02df13be9ed7e73f34467ed4683bde47213f76ad355a17576ad8ce27fd25ea7"
+  },
+  "honeycomb 6 long": {
+   "svg": "58f1cca0e4084779e1e9032e281670233572ecfba73fc4c3f7901e4045097e89",
+   "png": "bab6e895ec44c401338fa7fb6926cb3f003cdb356861ce780f17b68949fd8b46"
+  },
+  "path 1 short": {
+   "svg": "b707820d31e08ee32918d978f67728e30991d7c2f699b8c8b71bbe227e7b52aa",
+   "png": "a88c76b2b5cb7093b445357ff0e2592258476bfc397d7f8d2563c2f93aa1bd25"
+  },
+  "path 2 short": {
+   "svg": "5b234d48d3e5a021d0a537cdd91c0de771abe8a04e8168b5c91c7313568634d5",
+   "png": "bb156ca69875e5bc18c24f79a4066dde22066492024a0c240d91634da8d4d348"
+  },
+  "path 3 short": {
+   "svg": "da31111a422040d7132591e516f7f8d4044377e274e44eb7dd0747b95e7808d3",
+   "png": "f21b76b89c3dae3c43b8e9c65b6fa8fb997bbc2ef18ef8d4f60686018a71f6b1"
+  },
+  "path 4 short": {
+   "svg": "c2fad6369be48c35e1aed72b37e43f1f12c95b4e1e974c19faa921d6b0ca7997",
+   "png": "037bddfdf79e3866d6c7f1e89948fb7faad8e41d928209761901ef1032a36a4b"
+  },
+  "path 5 short": {
+   "svg": "448246e9dbf46458bd5c821b2134ff011e5e9db6df6b343b159517240b72ef4b",
+   "png": "5c45512dec9caae98139f0ecf891e446f9427e701359c7be6fd2fd8131b2cde1"
+  },
+  "path 6 short": {
+   "svg": "3bf2b6598d9df429457ea5d2da8bf4f34d5b1a67d0c292c788ab558bec74d2b2",
+   "png": "bad0bc8593658b45b0b7f5a2d52e47372e90935782761c96b94a60191b4e2b78"
+  },
+  "path 1 long": {
+   "svg": "b3170ed6e5185ef144c1bb5950a454022a7c6af068d6aafa11f401f844132f96",
+   "png": "198918fb701c17dc1534f751f0ae63a8bbf37d135724ddc94b967feb86253efa"
+  },
+  "path 2 long": {
+   "svg": "277b47c9e6106d4d9cb6b450b5e5180e0cb812044ae3a0280b6f8b01db2f71a1",
+   "png": "a72b721135497dfb8ac48f67eb7bde129c92adeba7a020644db637ea36225e92"
+  },
+  "path 3 long": {
+   "svg": "361d57f4074c5b12f7d6a9120fa80b29264f7fe1eb612a4d1f8dbda9682aa7b4",
+   "png": "0b466ae003c54075de9074873769fb19d77eb28e73087598eed742a08acc4445"
+  },
+  "path 4 long": {
+   "svg": "be95a1fda4952cc6eabd76392202b06d4a8faee74a997398b8fde82f496897b2",
+   "png": "c53bb75cd30c7e0122b1930c79c88bde0df1f8fbc09169643ac9cea1b113fb81"
+  },
+  "path 5 long": {
+   "svg": "dc0181560bbaea29788af6ef4d3e6bdb6f919c05249d9e3f31ead235124520b2",
+   "png": "faed950d63099f2ade39e8ff7f0e84b65b7b98681ed97e24e0add78c67a0fc8b"
+  },
+  "path 6 long": {
+   "svg": "6a458a9121093d532e5ba6076908b08cc955314290402dc6fb2d4d186b964e0f",
+   "png": "d17186c5de9d76274f22e03a4e6e5bf56958900558b70540a60dfeecc011929a"
+  },
+  "funnel 1 short": {
+   "svg": "f75ca0c3ddb8d9deb6e21a2bc6f96022ec77205706ebbec9aa0afecd1405d404",
+   "png": "d5afeb3cb78fccf8babcf3f4d3f0c0e79e9234fdfad5afc13969920c8eda1009"
+  },
+  "funnel 2 short": {
+   "svg": "88e5419a868b955010b201da86df885238017c377a52c7e33fcfd8eb3018c40c",
+   "png": "083464bd6dd7d0c8065b5b35f82986fe65858461469f166af8baaf84229bbeb3"
+  },
+  "funnel 3 short": {
+   "svg": "0909900e8d85b7b44dee78fde7c32b04ce57cf89ff416d6bb6dcc1223f61381d",
+   "png": "e96732497c4f20a13c20828871568f29b7c0c70cafc1ee0c7443ff46d186a4c0"
+  },
+  "funnel 4 short": {
+   "svg": "a1772a45d8531139c1942ff7ee4476573bdac0005c2afc60e9fd55808a8751d8",
+   "png": "d1d20ee92dde09797ddda55098872227435f6aa04369d2b962da9597fd1cbbfd"
+  },
+  "funnel 5 short": {
+   "svg": "01ffb5be2cec1831bc176ddc2dd60c16c317a1c8df38cf702dab0d88852bc292",
+   "png": "4c0589539ab4eaf6d8c6292001c68730d0d66e292c6ba19839d57f657a3272c0"
+  },
+  "funnel 6 short": {
+   "svg": "08c38c43fe0c3c6a53a6230f88ac64075ebcce6f168e8894b6ea1eded7ddc016",
+   "png": "f00017a5db1adab40691f023cc518dd3641cded70e254fa31dfd1a6f6258d1c9"
+  },
+  "funnel 1 long": {
+   "svg": "0e2cfc83196b659da9bb8582a6ad314eff85fa9e72016ce25ae6d11df76a00a4",
+   "png": "141fefc4b9e5dc94027f29100a5dc7460a67479b9668e509ff5934b45ced7064"
+  },
+  "funnel 2 long": {
+   "svg": "cf15be3826cb8eff6e496b1723df9beffda64acd376a3d7d84e6156a60a98338",
+   "png": "75a494e2e34575eeab2c49bacbe8cdc61e5b1399fdea13e0688e545218070583"
+  },
+  "funnel 3 long": {
+   "svg": "e49b006e7bb29740a901ae616fa1a41c3811db1d28f5eeca08fcbc2f66d1d531",
+   "png": "cb9f752efccc1d829ce31d680f65bc524150206d2a8e9f16f98ca7ae554f0381"
+  },
+  "funnel 4 long": {
+   "svg": "38918555c82f1815effcb0e4e4b9a6305de4d8fed672c5f161eff8f3c45e7401",
+   "png": "f8a34c72782f780d110ac58fe354516ba43cd5d2e408d6bd9e2b4a7b267d3dd9"
+  },
+  "funnel 5 long": {
+   "svg": "ff394a70bf8a2e8841e9c35eb9ceeb93cf3505bb7096cc2f35b3dfaf9cf38351",
+   "png": "07a0ef328d40c094bc534628ae35d735c80156d1835668b4ea3b615429df84fa"
+  },
+  "funnel 6 long": {
+   "svg": "8e04a7825c57803ab6d00bf7249e54bc1cd4d01cb7be5a0edc22ef2ba589d629",
+   "png": "4227c8bb777482746a33e6a4f3a22eeb4a65d51b09d2d0220ac3166e0ae9ad98"
   },
   "metrics 1 short": {
    "svg": "385a582d7be29808bc79394f0faa4307da4fc484e007e2cadc3a044587e5b6b9",
@@ -3417,6 +3801,454 @@
   "paginated venn 6 long page 6": {
    "svg": "ce53675866c48d58ac7fa9b42a995d76ceafef3ada64b5eb89ca567ad1ed1bba",
    "png": "8148ee87815e0dbf1018626cb305f8178e767bc23caa02221667f4e28c5ba5b0"
+  },
+  "paginated stairs 4 long page 1": {
+   "svg": "41839ff8af4250461f73e1f29fc857b140c34576a7c358cde804ee515c860df7",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 4 long page 2": {
+   "svg": "68f854abba2872dc6aceaebe6dcfd93cf6bb2aafeba1b0f563c02bcaee655c79",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 4 long page 3": {
+   "svg": "32e32007dbaf9d6943ed975fbbb3435f0d8055f5c9560fbe929b9f98e50de2b1",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 4 long page 4": {
+   "svg": "7fa8a1b10785c14e0355b1b975e5b28a14069311f79bfc2701fae1c31f8b4018",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 5 long page 1": {
+   "svg": "dcff9c2d7a84fcca94c910baa80f624dfd6fe95c63a3e5c43d55df38e6c0488c",
+   "png": "1302ae422b42c1666d7b6e4a160344c20a701e659631a364e095af4c087136c1"
+  },
+  "paginated stairs 5 long page 2": {
+   "svg": "5f0bc8ecd4f056129fbf668a01ea703a10d490a4b7a1c18ee15ff9f82e0dcbe7",
+   "png": "171ad740b69a26652e928484dba8d4033f39513cdce1a97549c62899ef622bd1"
+  },
+  "paginated stairs 5 long page 3": {
+   "svg": "5cc5864d0a5fabca2ceef1879063d58a35de0b8ad28b06aeceadff400b585c5e",
+   "png": "171ad740b69a26652e928484dba8d4033f39513cdce1a97549c62899ef622bd1"
+  },
+  "paginated stairs 5 long page 4": {
+   "svg": "e638f75bd9091a889fb30928eaaefd341398845ffb9206ff539b9293778cdde0",
+   "png": "171ad740b69a26652e928484dba8d4033f39513cdce1a97549c62899ef622bd1"
+  },
+  "paginated stairs 6 long page 1": {
+   "svg": "41839ff8af4250461f73e1f29fc857b140c34576a7c358cde804ee515c860df7",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 6 long page 2": {
+   "svg": "68f854abba2872dc6aceaebe6dcfd93cf6bb2aafeba1b0f563c02bcaee655c79",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 6 long page 3": {
+   "svg": "32e32007dbaf9d6943ed975fbbb3435f0d8055f5c9560fbe929b9f98e50de2b1",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 6 long page 4": {
+   "svg": "7fa8a1b10785c14e0355b1b975e5b28a14069311f79bfc2701fae1c31f8b4018",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 6 long page 5": {
+   "svg": "80cceeecacc8ca686a9d92212c41786fecff8f7ee356769ce241aec49f691e64",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated stairs 6 long page 6": {
+   "svg": "d3e3776ea4b9f7fd57d8a00d60ef218988e95b4f76fe9d518f85b170b7d2fe7d",
+   "png": "ed2ca77dcdf25daf13355f116d48bdc443e541051c945d7330651fbd284c3b19"
+  },
+  "paginated hub 4 long page 1": {
+   "svg": "2682939e5af12d93a502c6fd188e2c2cc5b033620fc30855a3b6412afe268258",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 4 long page 2": {
+   "svg": "b9b15a8ccfe26e168d8ce8e5f13c387df3288abc42d3cabffba5c07b8044ef27",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 4 long page 3": {
+   "svg": "3f321cdf8e1fa30fda6ddd7eec70d19b2c2c2000981122e459c7e0589aa0a4a9",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 4 long page 4": {
+   "svg": "5f5941b5fbe42afb2ca0834a1edd768808f15e2b0374890fb623a2d02e7cacde",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 5 long page 1": {
+   "svg": "2ee1a7312f737fb54ead017f7b954ce8a6240b55fe5a7327f7f5d9361c491459",
+   "png": "371b2fa92ae0edd380dd26ef818bc249ebf7172d10c790a2afaf9702cd00da96"
+  },
+  "paginated hub 5 long page 2": {
+   "svg": "bc53768dd808d6f53846c5008177593d5381c4c7570aea45bca29772b239ac0d",
+   "png": "5d8345dbb3a79e324ad41de065ab67bc52672c5a18ae971b491ea959b3a55de3"
+  },
+  "paginated hub 5 long page 3": {
+   "svg": "c658a53a802286e406b2d3440b88a2da4a8d0719273ac8b37635ff4e1c73b55e",
+   "png": "5d8345dbb3a79e324ad41de065ab67bc52672c5a18ae971b491ea959b3a55de3"
+  },
+  "paginated hub 5 long page 4": {
+   "svg": "eeb1c02c6ccd0f9ebab685a1882e482139d23add89ad6cbf9b0ebb16bddec2af",
+   "png": "5d8345dbb3a79e324ad41de065ab67bc52672c5a18ae971b491ea959b3a55de3"
+  },
+  "paginated hub 6 long page 1": {
+   "svg": "2682939e5af12d93a502c6fd188e2c2cc5b033620fc30855a3b6412afe268258",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 6 long page 2": {
+   "svg": "b9b15a8ccfe26e168d8ce8e5f13c387df3288abc42d3cabffba5c07b8044ef27",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 6 long page 3": {
+   "svg": "3f321cdf8e1fa30fda6ddd7eec70d19b2c2c2000981122e459c7e0589aa0a4a9",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 6 long page 4": {
+   "svg": "5f5941b5fbe42afb2ca0834a1edd768808f15e2b0374890fb623a2d02e7cacde",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 6 long page 5": {
+   "svg": "813832c5a1f98a534bba15badf4c8aad5d7c77cce08ea6065e2f46866d5bdb1d",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated hub 6 long page 6": {
+   "svg": "ba5018e2e84028b00f17bdaf68c06b627c392124573415f0a845f0a1d06e008c",
+   "png": "096554ba694df5ab657ad309b35490efa93a1fd1a5c472aaf00a7093adccc10d"
+  },
+  "paginated nested-circles 4 long page 1": {
+   "svg": "a83b4de3fb13466a8e48f3bfa9b115eefa6c1ab23318d51e3c910b199b3de321",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 4 long page 2": {
+   "svg": "767a848bfc52211fd36fb0cbdc0c7cf3bdb87d5af89be72e9a60b10e6c88bb86",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 4 long page 3": {
+   "svg": "de1911172f413c578207a58d1746bfd877bd97928cb6a1180b52bb17478f2fa8",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 4 long page 4": {
+   "svg": "5a9484b68559ad7e11fae5f7e92c495cb6db186c37b126682719874a93ac844f",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 5 long page 1": {
+   "svg": "1be78a038336a188b92db5a3a655052fd04e666107750f7ddf78b7fb8fbb62b4",
+   "png": "8babb4e73b960a7964e31b6d6ff173e8b640ba051fe2518a0d4fa8a39ba37021"
+  },
+  "paginated nested-circles 5 long page 2": {
+   "svg": "84436a9eaf04f25ac49b443e4fc43db40318d53a3b78b0f3be3a61d9967e5b39",
+   "png": "c299d7478afa38b8fda2f51f40c92a1098e370b188973af5aacbc04efef6b9fd"
+  },
+  "paginated nested-circles 5 long page 3": {
+   "svg": "a36aba25a900f77d89be2839313c6f24ac517c92c616e70f3a700a33e8fd77c6",
+   "png": "c299d7478afa38b8fda2f51f40c92a1098e370b188973af5aacbc04efef6b9fd"
+  },
+  "paginated nested-circles 5 long page 4": {
+   "svg": "8f94211141db6cc921559b6fd24220be185bc475b41d356a255adf4ae61308e2",
+   "png": "c299d7478afa38b8fda2f51f40c92a1098e370b188973af5aacbc04efef6b9fd"
+  },
+  "paginated nested-circles 6 long page 1": {
+   "svg": "a83b4de3fb13466a8e48f3bfa9b115eefa6c1ab23318d51e3c910b199b3de321",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 6 long page 2": {
+   "svg": "767a848bfc52211fd36fb0cbdc0c7cf3bdb87d5af89be72e9a60b10e6c88bb86",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 6 long page 3": {
+   "svg": "de1911172f413c578207a58d1746bfd877bd97928cb6a1180b52bb17478f2fa8",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 6 long page 4": {
+   "svg": "5a9484b68559ad7e11fae5f7e92c495cb6db186c37b126682719874a93ac844f",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 6 long page 5": {
+   "svg": "07eda5245fe91eb856b4fd0eba9cf9f583623068c36354396e7f728f3c7079fb",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated nested-circles 6 long page 6": {
+   "svg": "fdb77edace6a5940bf4a7dfd0aaf28f1af1e2d04c62d2344f0c1648f5c35aae1",
+   "png": "abe0d94f3ab845c516453b6a9caa7ce669c84e388e96feb44d76e066fb2a53cd"
+  },
+  "paginated linked-rings 4 long page 1": {
+   "svg": "4e955ee89ee79648ff6ed6719381e9ae428d2299b0c01755fdd65d3f3152d05e",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 4 long page 2": {
+   "svg": "276629074112ec8d4c603a3d38d975e83d5a30f579930a61029bd745e3df8766",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 4 long page 3": {
+   "svg": "73de827f615b475f964bf20992c5f35d840b507d76b7f6094845c87910c8dc0a",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 4 long page 4": {
+   "svg": "259c223df591d3eab6fa5be0b7398678c4b7ace4a487177f7b91a6d29bed32ce",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 5 long page 1": {
+   "svg": "85fbaf9c923d558d12ac0c6214512fea3ce92414e98686c4523e6ed96c336465",
+   "png": "c7b90640ecc0c44206773a7cfffc7cdc4efa45d329fed0bca97fb79f0c8a816c"
+  },
+  "paginated linked-rings 5 long page 2": {
+   "svg": "656005ba6b4876935773a1b32a51cd1f5be1372d2f33ff1cf2da2aa47b9c8c1f",
+   "png": "b0a407c81f676f763659c9891430ee81591f4c3550bf7a6505091092b77585fc"
+  },
+  "paginated linked-rings 5 long page 3": {
+   "svg": "99586f401337eed088f49a680c1956593c17e9375ab0e710bae45c97b4b3b828",
+   "png": "b0a407c81f676f763659c9891430ee81591f4c3550bf7a6505091092b77585fc"
+  },
+  "paginated linked-rings 5 long page 4": {
+   "svg": "6fcf0e2451f8ad9d5e306eee5ef6fce7c0ba156211d6d135cb46a36b4daa2054",
+   "png": "b0a407c81f676f763659c9891430ee81591f4c3550bf7a6505091092b77585fc"
+  },
+  "paginated linked-rings 6 long page 1": {
+   "svg": "4e955ee89ee79648ff6ed6719381e9ae428d2299b0c01755fdd65d3f3152d05e",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 6 long page 2": {
+   "svg": "276629074112ec8d4c603a3d38d975e83d5a30f579930a61029bd745e3df8766",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 6 long page 3": {
+   "svg": "73de827f615b475f964bf20992c5f35d840b507d76b7f6094845c87910c8dc0a",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 6 long page 4": {
+   "svg": "259c223df591d3eab6fa5be0b7398678c4b7ace4a487177f7b91a6d29bed32ce",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 6 long page 5": {
+   "svg": "62443985a37f1872b974c9b7109f9014cc83d70a29877a74a1193176c9a53009",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated linked-rings 6 long page 6": {
+   "svg": "27d3444da432421db558e26e7cf0aa49afa2653cd3fed9b09c4c5e6a9f09675d",
+   "png": "0abcdb3bce27ff18c00efdef49ea62a5d0d3f0c0481c6da5dabf4b2d22c42e36"
+  },
+  "paginated converging 4 long page 1": {
+   "svg": "2105b11e0efafa994263ad6f6a5dc0d3362a18684f676c71e5a198ace7f537d1",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 4 long page 2": {
+   "svg": "fbd54a60aa9bdc40d2736a06bdea01e4a4ba0ceeb6332291b1d1bc6ca5e4b8ec",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 4 long page 3": {
+   "svg": "064c6af8241addc58aaf278af10bf50301679a3aed4d09f001837b552e4fb95b",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 4 long page 4": {
+   "svg": "41af40b4f30faa250250df155b12e5cdf48817abfe5c0522da961324caadb12c",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 5 long page 1": {
+   "svg": "8d444b5bb9f9d31dd83152f0982bbb739f875b54aa630a46685e91b6b03d6513",
+   "png": "57e518c3e4c823ab76a74f15b64bb538f11776babe7809ece5e975f516c8ca70"
+  },
+  "paginated converging 5 long page 2": {
+   "svg": "7d46c735e991fc9b2ac1aa7d7b161e18184c301032c4bd78d09b2e28c8e79549",
+   "png": "ef3569ea49aed7fb98ff8ef5743220b46d69ff46ab5618a5b0d468e71eb1a73a"
+  },
+  "paginated converging 5 long page 3": {
+   "svg": "0bb57369602c02474a3a6d023593b833d815393dc766125d14e625d9a2bed61d",
+   "png": "ef3569ea49aed7fb98ff8ef5743220b46d69ff46ab5618a5b0d468e71eb1a73a"
+  },
+  "paginated converging 5 long page 4": {
+   "svg": "badb1ab5d2d561a1f10ad10258ad028daac3cb7c0aea0c0c26d39c6afc2c9b2b",
+   "png": "ef3569ea49aed7fb98ff8ef5743220b46d69ff46ab5618a5b0d468e71eb1a73a"
+  },
+  "paginated converging 6 long page 1": {
+   "svg": "2105b11e0efafa994263ad6f6a5dc0d3362a18684f676c71e5a198ace7f537d1",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 6 long page 2": {
+   "svg": "fbd54a60aa9bdc40d2736a06bdea01e4a4ba0ceeb6332291b1d1bc6ca5e4b8ec",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 6 long page 3": {
+   "svg": "064c6af8241addc58aaf278af10bf50301679a3aed4d09f001837b552e4fb95b",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 6 long page 4": {
+   "svg": "41af40b4f30faa250250df155b12e5cdf48817abfe5c0522da961324caadb12c",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 6 long page 5": {
+   "svg": "a38ef21cd6bd84b023b740218e41cb34eacebea7ac7d1c49e493aa4d03486b36",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated converging 6 long page 6": {
+   "svg": "b809ec08d29b32c6e4c760deb475c54530777c1a9661497ecebdc82be72d02c5",
+   "png": "aa6750efea50b44367a908447ec01c3bc843b3210aa4acddb79795d66c478cbb"
+  },
+  "paginated honeycomb 4 long page 1": {
+   "svg": "8ebacfd7259cfece96a83878b1492b74e80ce5033bf2ef0a19f3c8b97b22550c",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 4 long page 2": {
+   "svg": "9134f9ccde2b4cdd028c79618aa19f673a9409e353cced58c11e562112d0fb17",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 4 long page 3": {
+   "svg": "154d07910fb00d6d7ba15720913948626cd6654cd8cc66c36b9a090961fb67d6",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 4 long page 4": {
+   "svg": "707f0344c6d6aa12b62bd3d8da87e067d02be174a8404dadb20a926f85f3b258",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 5 long page 1": {
+   "svg": "d8e036db0b816a343f4471d1d42bf3847888675567259da09dc236fe4d16441c",
+   "png": "5cfba493658d64f38b2565f1337e77d055284521b875ba0fe335534897c1d3ba"
+  },
+  "paginated honeycomb 5 long page 2": {
+   "svg": "076d3122c03ed732a695d6c6877b9bd6fd4db5df27a80cbb887f384b4ef9a960",
+   "png": "731e0f1bea6867f3228cc843323c18392a2fc3816f1a10cea14e51a1a79e66a1"
+  },
+  "paginated honeycomb 5 long page 3": {
+   "svg": "4aee39948cb62b3689caa6a8f00b5f5223d47f8267ca7169802e45a1b991278a",
+   "png": "731e0f1bea6867f3228cc843323c18392a2fc3816f1a10cea14e51a1a79e66a1"
+  },
+  "paginated honeycomb 5 long page 4": {
+   "svg": "82232843c79ef08a171c39320ea22b9c03a640fd5ef7b1d6afb8601dfe2479d9",
+   "png": "731e0f1bea6867f3228cc843323c18392a2fc3816f1a10cea14e51a1a79e66a1"
+  },
+  "paginated honeycomb 6 long page 1": {
+   "svg": "8ebacfd7259cfece96a83878b1492b74e80ce5033bf2ef0a19f3c8b97b22550c",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 6 long page 2": {
+   "svg": "9134f9ccde2b4cdd028c79618aa19f673a9409e353cced58c11e562112d0fb17",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 6 long page 3": {
+   "svg": "154d07910fb00d6d7ba15720913948626cd6654cd8cc66c36b9a090961fb67d6",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 6 long page 4": {
+   "svg": "707f0344c6d6aa12b62bd3d8da87e067d02be174a8404dadb20a926f85f3b258",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 6 long page 5": {
+   "svg": "3f0be37b0d9f8742a176c5bd2477d31006a23bcb1cff7bd751e9d4dfd2a31620",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated honeycomb 6 long page 6": {
+   "svg": "a7f28a8d02def1d160c3a0fc86a9a5a95a58770c2f71993035f8e3f9c87fb68a",
+   "png": "88164634ee2eca006d29335e61df64b0d9db72a0c8f29e19ce1a14c92480dfd6"
+  },
+  "paginated path 4 long page 1": {
+   "svg": "d4009248f8a39e680c522f8f87b0c17430af367e42571d4e142136761799ab16",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 4 long page 2": {
+   "svg": "5dc5563b713902b663c8109a3bbb3853bb6bba2565352dbbb0e998c6102dbcf4",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 4 long page 3": {
+   "svg": "11dafb146db3edc8b5e00e43dccf26c99c52e76d8f72d2bcc58555ce5c9c3fac",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 4 long page 4": {
+   "svg": "537f8b10f051455030b4a79937b4ca18c2216dd7275889000fb4d329511a9aac",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 5 long page 1": {
+   "svg": "1303bb45df9b5b7b5a2193442afbff87bfb692f20e80fa6479445da29a75baf3",
+   "png": "a12ac49022d07215ad8f4e34cea4fb9479abbb7b5f51027b02411b6e2ea60552"
+  },
+  "paginated path 5 long page 2": {
+   "svg": "e4840caf16a6dab0daada8e1a350f0de37668479b48a80981f1d739f68866887",
+   "png": "3d0cfd66220804431912509e8d2f79a65f5193a1b41c18b554857930fad15b30"
+  },
+  "paginated path 5 long page 3": {
+   "svg": "428c8cf31bb540595d8296fb7a86498782bef3b5a06700f4d775fe457dcdc2cf",
+   "png": "3d0cfd66220804431912509e8d2f79a65f5193a1b41c18b554857930fad15b30"
+  },
+  "paginated path 5 long page 4": {
+   "svg": "6b573e5a590ec0c24cd31d3569d34d432b07c66c86442304815f48e80651273b",
+   "png": "3d0cfd66220804431912509e8d2f79a65f5193a1b41c18b554857930fad15b30"
+  },
+  "paginated path 6 long page 1": {
+   "svg": "d4009248f8a39e680c522f8f87b0c17430af367e42571d4e142136761799ab16",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 6 long page 2": {
+   "svg": "5dc5563b713902b663c8109a3bbb3853bb6bba2565352dbbb0e998c6102dbcf4",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 6 long page 3": {
+   "svg": "11dafb146db3edc8b5e00e43dccf26c99c52e76d8f72d2bcc58555ce5c9c3fac",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 6 long page 4": {
+   "svg": "537f8b10f051455030b4a79937b4ca18c2216dd7275889000fb4d329511a9aac",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 6 long page 5": {
+   "svg": "c81a8eed9e26bc3c60a7b3f755ba33184ea4d0f261daf1ef18eb106b1191c83e",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated path 6 long page 6": {
+   "svg": "03614b0849b648fcc4ae70d101103b3cf7e6ae270a3171b66d50ebb2fce4b5ce",
+   "png": "36417d91c964a20f737caa3900ecc7aa1225d20f8a75a56ded8e943f28c4b9a6"
+  },
+  "paginated funnel 4 long page 1": {
+   "svg": "88631f218511ed7983239cfe76fcb1865ce1fbbdb5adf79e365647c141d21d02",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 4 long page 2": {
+   "svg": "a5cb54489648892d375f83d66659b0f93b0e61e51a9f9af5f396d946e8c417be",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 4 long page 3": {
+   "svg": "5ba45506060c6fa875a1d51c8632abc16b8abcfb13ee27113a31f5a2275fab2a",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 4 long page 4": {
+   "svg": "215bda152ff67d1b1e4fa01785ad7dd9b25b96c74369320be65f9194bbfb2667",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 5 long page 1": {
+   "svg": "63353a916869bf3af19113d8a091e1fa28fa103a6387b1161f63eb83db95b0b5",
+   "png": "704bb8c04412ed98bf464e426a4972773a9e9b0677f0dec429dd073edf1df129"
+  },
+  "paginated funnel 5 long page 2": {
+   "svg": "a9b1446e5f361e3724f425a16b0b18bd9bb53b3c30cc5b67895d0e97aeda6beb",
+   "png": "225d2003c91e2ac12d7aec99f909e6a1a7ee6a7f637dd78843f84bdf922d49b9"
+  },
+  "paginated funnel 5 long page 3": {
+   "svg": "180eb1bffc9c19324d57461d4c32d8e1eebbd22b3354300f46acf0bea737c1bb",
+   "png": "225d2003c91e2ac12d7aec99f909e6a1a7ee6a7f637dd78843f84bdf922d49b9"
+  },
+  "paginated funnel 5 long page 4": {
+   "svg": "37f2414a13416943266c11932fffb4eb31406c633476ef36513b04ab54b4dad7",
+   "png": "225d2003c91e2ac12d7aec99f909e6a1a7ee6a7f637dd78843f84bdf922d49b9"
+  },
+  "paginated funnel 6 long page 1": {
+   "svg": "88631f218511ed7983239cfe76fcb1865ce1fbbdb5adf79e365647c141d21d02",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 6 long page 2": {
+   "svg": "a5cb54489648892d375f83d66659b0f93b0e61e51a9f9af5f396d946e8c417be",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 6 long page 3": {
+   "svg": "5ba45506060c6fa875a1d51c8632abc16b8abcfb13ee27113a31f5a2275fab2a",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 6 long page 4": {
+   "svg": "215bda152ff67d1b1e4fa01785ad7dd9b25b96c74369320be65f9194bbfb2667",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 6 long page 5": {
+   "svg": "dd950b005d8c216d467c4c69222fa3594c3f0172764933d3de7d0458cf26b974",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
+  },
+  "paginated funnel 6 long page 6": {
+   "svg": "f6bed91645bb813316df8314183f3e3fa123e4bff3c3010cebc9131c0ffca514",
+   "png": "8e04f1546dc211866b347f064934d1310d6f277bafe545d080e6a418bd34f49d"
   },
   "paginated table 4 long page 1": {
    "svg": "36ad2a98ca48708e8f2369ee498221c49c7d4020c6355ae755189da7aa7e81c7",

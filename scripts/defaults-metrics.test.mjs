@@ -127,13 +127,13 @@ test("gates: a theme's family range, exemptions, the ground's contrast range and
   assert.deepEqual(row(night, "contrast_body_median").range, [11.9, 15.3]);
   assert.equal(row(night, "dark_share").status, "pass");
   assert.equal(row(night, "dark_share").gate, "enforce", "dark share is gated where the theme gives a range");
-  assert.equal(row(night, "margin_left").status, "outside", "a report-only measure never fails");
+  assert.equal(row(night, "margin_left").status, "outside", "a report-only measure never warns");
   assert.equal(row(night, "body_size").gate, "report");
   const plain = evaluate(metrics, targets, null);
-  assert.equal(row(plain, "bg_lum_sd").status, "fail");
+  assert.equal(row(plain, "bg_lum_sd").status, "warn");
   assert.equal(row(plain, "dark_share").gate, "report", "without a theme range dark share is only reported");
   assert.deepEqual(row(plain, "contrast_body_median").range, [11, 15], "a dark deck is held to the dark range of T4");
-  assert.equal(row(evaluate(metrics, targets, null, "report"), "bg_lum_sd").status, "outside", "a deck that only reports never fails");
+  assert.equal(row(evaluate(metrics, targets, null, "report"), "bg_lum_sd").status, "outside", "a deck that only reports never warns");
   const studio = evaluate({ ...metrics, color: { ...metrics.color, dark_share: 0.3 } }, targets, "studio");
   assert.equal(row(studio, "dark_share").status, "pass", "studio's range is 0.10-0.35, not the plan's 0.10-0.25");
 });

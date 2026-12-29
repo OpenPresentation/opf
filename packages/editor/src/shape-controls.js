@@ -8,10 +8,11 @@
 import { SHAPE_STYLES } from "@openpresentation/opf/composition";
 import { COLOR_NAMES, PATTERN_PRESETS } from "./background-options.js";
 import { flatSettings } from "./setting-patches.js";
+import { imageShadowChoice, setImageTreatment } from "./image-options.js";
 import { createShapePicker, shapeThumbnailNode } from "./shape-picker.js";
 import { loadShapeEngine, shapeEngine } from "./shape-engine.js";
 import { readShape, readShapeAdjust, setShapeAdjust, setShapePreset, setShapeProperties, shapeLabel } from "./shape-options.js";
-import { CONNECTOR_ROUTES, setOverlayAnchor, listChartPointTargets, detachOverlay, listConnectionEnds, moveOverlayLayer, readOverlay, removeOverlay, repeatOverlay, setConnector, setOverlayFrame, slideIsRtl } from "./shape-overlays.js";
+import { CONNECTOR_ROUTES, OVERLAY_ANCHOR_EDGES, setOverlayAnchor, listChartPointTargets, listTableCellTargets, detachOverlay, listConnectionEnds, moveOverlayLayer, readOverlay, removeOverlay, repeatOverlay, setConnector, setOverlayFrame, slideIsRtl } from "./shape-overlays.js";
 import { slideLinkOptions } from "./slide-link-options.js";
 
 // The groups open when the section does; the rest open on a click.
@@ -376,7 +377,9 @@ export function createShapeControls(ctx) {
   } });
   const direction = selectField("shape-text-direction", "Text direction", { empty: "Horizontal (default)", onChange: (value) => commit({ textDirection: value === "" ? null : value }, "Text direction changed.") });
   direction.setOptions([{ value: "vertical", label: "Vertical (turned 90 degrees)" }, { value: "vertical270", label: "Vertical (turned 270 degrees)" }, { value: "stacked", label: "Stacked letters" }]);
-  const textGroup = group("Text", "shape-text-group", text.wrap, align.wrap, anchor.wrap, padding.wrap, direction.wrap);
+  const curve = selectField("shape-text-curve", "Text curve", { empty: "None", help: "Runs the text along a curve inside the shape, as one line", onChange: (value) => commit({ textCurve: value === "" ? null : value }, "Text curve changed.") });
+  curve.setOptions([{ value: "circle", label: "Circle" }, { value: "arch-up", label: "Arch up" }, { value: "arch-down", label: "Arch down" }, { value: "wave", label: "Wave" }]);
+  const textGroup = group("Text", "shape-text-group", text.wrap, align.wrap, anchor.wrap, padding.wrap, direction.wrap, curve.wrap);
 
   // --- accessibility and links -----------------------------------------------------------------------------------------------------------
   const alt = textField("shape-alt", "Alt text", { help: "Read by screen readers. Without it the shape's text is read.", onCommit: (value) => commit({ alt: value }, value.trim() === "" ? "Alt text removed." : "Alt text changed.") });
@@ -409,9 +412,24 @@ export function createShapeControls(ctx) {
   }});
   const pointChoice = selectField("shape-anchor-point", "Chart point", {onChange: value => {if (value !== "") changeAnchor({point: Number(value)}, "Chart point changed.");}});
   const seriesChoice = selectField("shape-anchor-series", "Chart series", {onChange: value => {if (value !== "") changeAnchor({series: Number(value)}, "Chart series changed.");}});
-  const pointEdge = selectField("shape-anchor-edge", "Point edge", {onChange: value => changeAnchor({edge: value}, "Point edge changed.")});
-  pointEdge.setOptions(["end", "start", "top", "bottom", "center"].map(value => ({value, label: cap(value)})));
-  const pointFields = h("div", {"data-role": "shape-chart-point-fields"}, pointChoice.wrap, seriesChoice.wrap, pointEdge.wrap);
+  const pointFields = h("div", {"data-role": "shape-chart-point-fields"}, pointChoice.wrap, seriesChoice.wrap);
+  // A table's column, row or cell: both empty is the whole table.
+  const tableTarget = selectField("shape-anchor-table", "Follow a table", {empty: "Choose a table", help: "The shape covers a column, a row or a cell and follows it when the table changes.", onChange: value => {
+    if (!value) return;
+    run(() => setOverlayAnchor(editor, path, {block: value, column: 0, edge: "center", width: 1, height: 1}), "Table anchor set.");
+  }});
+  const cellField = (key, label) => selectField(`shape-anchor-${key}`, label, {empty: `Every ${key}`, onChange: value => {
+    const {[key]: _was, ...rest} = readOverlay(editor.presentation, path)?.entry.at ?? {};
+    if (rest.block) run(() => setOverlayAnchor(editor, path, value === "" ? rest : {...rest, [key]: Number(value)}), `${label} changed.`);
+  }});
+  const columnChoice = cellField("column", "Table column"), rowChoice = cellField("row", "Table row");
+  const cellFields = h("div", {"data-role": "shape-table-cell-fields"}, columnChoice.wrap, rowChoice.wrap);
+  const anchorEdge = selectField("shape-anchor-edge", "Sits on", {help: "The edge or corner of its block, chart mark or table cell that the shape is centered on", onChange: value => changeAnchor({edge: value}, "Place on the block changed.")});
+  anchorEdge.setOptions(OVERLAY_ANCHOR_EDGES.map(value => ({value, label: cap(value.replace("-", " "))})));
+  const clipField = checkField("shape-anchor-clip", "Cut at the block's edges", {help: "Only the part inside the block is drawn, as a ribbon across a corner", onChange: checked => {
+    const {clip: _was, ...rest} = readOverlay(editor.presentation, path)?.entry.at ?? {};
+    if (rest.block) run(() => setOverlayAnchor(editor, path, checked ? {...rest, clip: true} : rest), checked ? "Cut at the block's edges." : "Drawn whole.");
+  }});
   const anchorInfo = h("p", { class: "opf-dc-hint", "data-role": "shape-anchor-info" });
   const anchorOffset = numberField("shape-anchor-offset", "Offset", { min: -720, max: 720, step: 1, help: "Reference pixels from the block's edge (negative overlaps it)", onCommit: (value) => { if (value !== null) place({ offset: value }, "Offset changed."); } });
   // One unit per field: a share of the target (the block, or a chart mark), or reference pixels. Setting one clears the other.
@@ -429,13 +447,15 @@ export function createShapeControls(ctx) {
   }, { quiet: true, title: "Keep the shape where it is, with its own x, y, width and height" });
   free.dataset.role = "shape-free";
   const fractionBox = h("div", { class: "opf-sc-row", "data-role": "shape-frame-fields" }, frameX.wrap, frameY.wrap, frameWidth.wrap, frameHeight.wrap);
-  const anchorBox = h("div", { "data-role": "shape-anchor-fields" }, anchorInfo, anchorOffset.wrap, anchorWidth.wrap, anchorHeight.wrap, anchorWidthPx.wrap, anchorHeightPx.wrap, free);
+  const anchorBox = h("div", { "data-role": "shape-anchor-fields" }, anchorInfo, anchorEdge.wrap, anchorOffset.wrap, anchorWidth.wrap, anchorHeight.wrap, anchorWidthPx.wrap, anchorHeightPx.wrap, clipField.wrap, free);
   const layerField = selectField("shape-layer", "Layer", { empty: "In front of the content", help: "Behind the content (above the background) or in front of it", onChange: (value) => place2({ layer: value === "" ? null : value }, "Layer changed.") });
   layerField.setOptions([{ value: "back", label: "Behind the content" }]);
   const place2 = (fields, done) => run(() => setShapeProperties(editor, path, fields), done);
   const fitField = selectField("shape-picture-fit", "Picture fit", { empty: "Cover the frame", help: "How the picture fills its frame", onChange: (value) => place2({ fit: value === "" ? null : value }, "Picture fit changed.") });
   fitField.setOptions([{ value: "contain", label: "Show the whole picture" }, { value: "stretch", label: "Stretch to the frame" }]);
-  const placementGroup = group("Place on the slide", "shape-placement-group", fractionBox, chartTarget.wrap, pointFields, anchorBox, layerField.wrap, fitField.wrap);
+  const pictureShadow = selectField("shape-picture-shadow", "Picture shadow", { empty: "None", onChange: (value) => run(() => setImageTreatment(editor, path, { shadow: value === "" ? null : value }), "Picture shadow changed.") });
+  const groupField = textField("shape-group-name", "Group", { help: "The shapes, pictures and connectors of a slide that share a group name are one object in PowerPoint. Clear to take this one out.", onCommit: (value) => place2({ group: value }, value.trim() === "" ? "Out of its group." : "Group set.") });
+  const placementGroup = group("Place on the slide", "shape-placement-group", fractionBox, chartTarget.wrap, pointFields, tableTarget.wrap, cellFields, anchorBox, layerField.wrap, fitField.wrap, pictureShadow.wrap);
 
   const layer = (label, where, role) => {
     const control = button(label, () => run(() => { const change = moveOverlayLayer(editor, path, where); if (change.changed) reselect?.(change.path); return change; }, `${label}.`), { quiet: true });
@@ -455,7 +475,7 @@ export function createShapeControls(ctx) {
     reselect?.(`slides.${slideIndex}.title`);
   }, { quiet: true, title: "Draw this shape behind the content of every slide, written once" });
   repeat.dataset.role = "overlay-repeat";
-  const stackGroup = group("Stacking", "shape-stack-group", h("div", { class: "opf-sc-row", "data-role": "overlay-layers" }, ...layerButtons), repeat, remove);
+  const stackGroup = group("Stacking", "shape-stack-group", groupField.wrap, h("div", { class: "opf-sc-row", "data-role": "overlay-layers" }, ...layerButtons), repeat, remove);
 
   // --- a connector: its route and ends -------------------------------------------------------------------------------------------------------
   const connectorChange = (change, done) => run(() => setConnector(editor, path, change), done);
@@ -485,6 +505,7 @@ export function createShapeControls(ctx) {
     connectorGroup.hidden = !connector;
     placementGroup.hidden = !overlay || connector;
     fitField.wrap.hidden = !picture;
+    pictureShadow.wrap.hidden = !picture;
     stackGroup.hidden = !overlay;
     repeat.hidden = connector;
     aspect.wrap.hidden = overlay;
@@ -566,13 +587,24 @@ export function createShapeControls(ctx) {
       };
       loadChoice(pointChoice, target.points, entry.at.point, 0);
       loadChoice(seriesChoice, target.series, entry.at.series, 0);
-      pointEdge.set(entry.at.edge);
+    }
+    const tables = listTableCellTargets(editor.presentation, overlay.slideIndex), table = tables.find(choice => choice.id === entry.at?.block);
+    tableTarget.setOptions(tables.map(choice => ({value: choice.id, label: `${choice.label} (${choice.id})`})));
+    tableTarget.wrap.hidden = !tables.length;
+    tableTarget.set(table?.id ?? "");
+    cellFields.hidden = !table;
+    if (table) for (const [field, values, own] of [[columnChoice, table.columns, entry.at.column], [rowChoice, table.rows, entry.at.row]]) {
+      field.setOptions(values.map(value => ({value: String(value.index), label: `${value.name || "(empty)"} [${value.index}]`})));
+      const index = typeof own === "number" ? own : own === undefined ? undefined : values.find(value => value.name === own)?.index;
+      field.set(index === undefined ? "" : String(index), own !== undefined && index === undefined ? `${own} is missing` : "");
     }
     const anchored = overlay.placement === "at";
     fractionBox.hidden = anchored;
     anchorBox.hidden = !anchored;
     if (anchored) {
       anchorInfo.textContent = point ? `Following point ${entry.at.point} in ${entry.at.block}, ${entry.at.edge}. Offsets follow the mark’s outward direction.` : `Attached to ${entry.at.block}, ${entry.at.edge}. It follows the block when composition moves it.`;
+      anchorEdge.set(entry.at.edge);
+      clipField.set(entry.at.clip === true);
       anchorOffset.set(show(entry.at.offset ?? 0));
       anchorWidth.set(show(entry.at.width));
       anchorHeight.set(show(entry.at.height));
@@ -598,6 +630,12 @@ export function createShapeControls(ctx) {
     const block = connector ? flatSettings(overlay.entry) : found.block;
     if (overlay) loadPlacement(overlay);
     if (connector) loadConnector(overlay);
+    groupField.set(show(overlay?.entry.group));
+    if (found?.picture) {
+      const cast = imageShadowChoice(isObject(block.image) ? block.image.shadow : undefined);
+      pictureShadow.setOptions(cast.options);
+      pictureShadow.set(cast.value);
+    }
     if (found) {
       // The preset and its thumbnail (once the geometry has loaded).
       if (found.picture) fitField.set(block.fit === "cover" ? "" : (block.fit ?? ""));
@@ -672,6 +710,7 @@ export function createShapeControls(ctx) {
     align.set(block.align === "center" ? "" : (block.align ?? ""));
     anchor.set(block.verticalAlign === "middle" ? "" : (block.verticalAlign ?? ""));
     padding.set(isObject(block.padding) ? [block.padding.top ?? 4.8, block.padding.end ?? 9.6, block.padding.bottom ?? 4.8, block.padding.start ?? 9.6].join(" ") : show(block.padding));
+    curve.set(block.textCurve ?? "");
     direction.set(block.textDirection === "horizontal" ? "" : (block.textDirection ?? ""));
     alt.set(show(block.alt));
     decorative.set(block.decorative === true);

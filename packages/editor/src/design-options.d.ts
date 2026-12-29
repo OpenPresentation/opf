@@ -12,6 +12,7 @@ export type DesignOptionId =
   | "subtitle.fontSize"
   | "align"
   | "list.bullet"
+  | "list.nodeStyle"
   | "surface"
   | "image.fit"
   | "image.radius"

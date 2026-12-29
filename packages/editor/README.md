@@ -585,6 +585,7 @@ insertZoneLogo(editor, "header", "start");                                 // th
 | `title.hidden` | `design.title.hidden` | `true` draws no title on the slide (it stays in the file, the outline and the reading order), `false` shows an inherited hidden one |
 | `title.fontSize`, `titleSlide.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.titleSlide.title.fontSize` (slides on a title slide layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
 | `list.bullet` | `design.list.bullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
+| `list.nodeStyle` | `design.list.nodeStyle` | `filled`, `pale`, `outline`, `tints`: the shapes of a list drawn as a diagram |
 | `surface` | `design.surface` | `card`, `none` |
 | `image.fit` | `design.image.fit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |
 | `image.radius` | `design.image.radius` | 0 to 200 slide pixels: the corners of pictures that name no shape |

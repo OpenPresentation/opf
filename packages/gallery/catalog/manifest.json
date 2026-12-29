@@ -64,11 +64,11 @@
     },
     "layouts": {
       "mode": "mirror",
-      "records": 50,
-      "contentSha256": "1884dde2946d4db08a9bfbe24c4cbe8275f2365f05964288dad8fb921547d08c",
+      "records": 58,
+      "contentSha256": "78b4617283dbe7b26a058fd7946bb2d9efeed7580900317505961cd145e576b6",
       "gallery": {
-        "records": 50,
-        "contentSha256": "1884dde2946d4db08a9bfbe24c4cbe8275f2365f05964288dad8fb921547d08c"
+        "records": 58,
+        "contentSha256": "78b4617283dbe7b26a058fd7946bb2d9efeed7580900317505961cd145e576b6"
       }
     },
     "narratives": {

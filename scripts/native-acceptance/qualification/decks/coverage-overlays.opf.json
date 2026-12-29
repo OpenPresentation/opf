@@ -786,6 +786,7 @@
           "image": {
             "src": "./assets/context-photo.png",
             "alt": "",
+            "shadow": "soft",
             "stroke": {
               "color": "light1",
               "width": 4

@@ -1,6 +1,6 @@
 // The sample slide of every layout: what the layout previews (previews/layouts/ and previews/layouts-dark/) draw.
 //
-// DD-12: one invented subject for all 50 layouts, written as a real deck would be: the season report of the Brindle Coast
+// DD-12: one invented subject for all 58 layouts, written as a real deck would be: the season report of the Brindle Coast
 // Path Trust, a volunteer body that keeps a 96 km coastal footpath open. The trust, its places, its people and every
 // number are invented. Each slide names its layout and fills the layout's regions with content of the kind the layout is
 // for (groups, icons, metrics, sentences of real length, a photograph in every layout that has a picture region), at the
@@ -237,6 +237,38 @@ const SLIDES = {
       { region: 'body', ...column('Under way', 'Boardwalk, Kell Wood', 'Steps, Tern Head') },
       { region: 'body', ...column('Finished', 'Stile, Otter Burn', 'Drain, Monks\' Stair', 'Gate, Skerry Harbor') },
     ],
+  }),
+  stairs: () => ({
+    title: 'How a walker becomes a warden',
+    blocks: [{ region: 'body', list: ['Walks the path', 'Reports damage', 'Joins a Saturday', 'Adopts a section'] }],
+  }),
+  hub: () => ({
+    title: 'Everyone who keeps the path open',
+    blocks: [{ region: 'body', list: ['Path trust', 'Wardens', 'Farmers', 'Council', 'Schools', 'Donors'] }],
+  }),
+  'nested-circles': () => ({
+    title: 'Who walks the path, and who works on it',
+    blocks: [{ region: 'body', list: [{ text: 'Walkers', description: '41,200 counted in 2026' }, { text: 'Members', description: '1,150 households' }, { text: 'Volunteers', description: '86 people' }] }],
+  }),
+  'linked-rings': () => ({
+    title: 'Three groups, one open path',
+    blocks: [{ region: 'body', list: ['Wardens', 'Farmers', 'Council'] }],
+  }),
+  converging: () => ({
+    title: 'What goes into the repair plan',
+    blocks: [{ region: 'body', list: ['Warden reports', 'Gate counts', 'Site surveys', 'Repair plan'] }],
+  }),
+  honeycomb: () => ({
+    title: 'What a warden looks after',
+    blocks: [{ region: 'body', list: ['Section', 'Gates', 'Signs', 'Steps', 'Drains', 'Hedges', 'Bridges'] }],
+  }),
+  path: () => ({
+    title: 'The road to a reopened Scar Cove',
+    blocks: [{ region: 'body', list: ['Survey', 'Permits', 'Timber', 'New steps', 'Reopening'] }],
+  }),
+  funnel: () => ({
+    title: 'From a report to a finished repair',
+    blocks: [{ region: 'body', list: ['212 reports', '64 surveyed', '19 costed', '7 repaired'] }],
   }),
   metrics: () => ({
     title: 'The 2026 season in three measures',

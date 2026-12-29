@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Layout sampler",
   "language": "en",
-  "description": "All 50 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
+  "description": "All 58 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
   "design": {
     "background": "light1",
     "footer": {
@@ -1816,6 +1816,147 @@
         }
       ],
       "id": "layout-tiles"
+    },
+    {
+      "layout": "stairs",
+      "title": "How a walker becomes a warden",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Walks the path",
+            "Reports damage",
+            "Joins a Saturday",
+            "Adopts a section"
+          ]
+        }
+      ],
+      "id": "layout-stairs"
+    },
+    {
+      "layout": "hub",
+      "title": "Everyone who keeps the path open",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Path trust",
+            "Wardens",
+            "Farmers",
+            "Council",
+            "Schools",
+            "Donors"
+          ]
+        }
+      ],
+      "id": "layout-hub"
+    },
+    {
+      "layout": "nested-circles",
+      "title": "Who walks the path, and who works on it",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            {
+              "text": "Walkers",
+              "description": "41,200 counted in 2026"
+            },
+            {
+              "text": "Members",
+              "description": "1,150 households"
+            },
+            {
+              "text": "Volunteers",
+              "description": "86 people"
+            }
+          ]
+        }
+      ],
+      "id": "layout-nested-circles"
+    },
+    {
+      "layout": "linked-rings",
+      "title": "Three groups, one open path",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Wardens",
+            "Farmers",
+            "Council"
+          ]
+        }
+      ],
+      "id": "layout-linked-rings"
+    },
+    {
+      "layout": "converging",
+      "title": "What goes into the repair plan",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Warden reports",
+            "Gate counts",
+            "Site surveys",
+            "Repair plan"
+          ]
+        }
+      ],
+      "id": "layout-converging"
+    },
+    {
+      "layout": "honeycomb",
+      "title": "What a warden looks after",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Section",
+            "Gates",
+            "Signs",
+            "Steps",
+            "Drains",
+            "Hedges",
+            "Bridges"
+          ]
+        }
+      ],
+      "id": "layout-honeycomb"
+    },
+    {
+      "layout": "path",
+      "title": "The road to a reopened Scar Cove",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "Survey",
+            "Permits",
+            "Timber",
+            "New steps",
+            "Reopening"
+          ]
+        }
+      ],
+      "id": "layout-path"
+    },
+    {
+      "layout": "funnel",
+      "title": "From a report to a finished repair",
+      "blocks": [
+        {
+          "region": "body",
+          "list": [
+            "212 reports",
+            "64 surveyed",
+            "19 costed",
+            "7 repaired"
+          ]
+        }
+      ],
+      "id": "layout-funnel"
     }
   ],
   "catalogs": {
@@ -3762,6 +3903,211 @@
           "description": "Give the most important number or message the large tile and set up to four supporting facts beside it. Keep each small tile to one number or one sentence.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/tiles.svg"
+          }
+        },
+        "stairs": {
+          "name": "Stairs",
+          "summary": "Steps that rise to a goal, the first at the bottom.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "stairs"
+            }
+          ],
+          "description": "Show 2 to 8 stages that each stand higher than the one before, such as levels of trust or maturity. Write one short list entry per step, the lowest first.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/stairs.svg"
+          }
+        },
+        "hub": {
+          "name": "Hub and spoke",
+          "summary": "A center and what it connects, the first entry in the middle.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": {
+                "y": "middle"
+              }
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "hub"
+            }
+          ],
+          "description": "Show 2 to 7 parts around one center, such as teams on a platform. Write the center as the first list entry and one entry for each part. The title stands beside the diagram.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/hub.svg"
+          }
+        },
+        "nested-circles": {
+          "name": "Nested circles",
+          "summary": "Circles inside each other, from the whole to its core.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "nested-circles"
+            }
+          ],
+          "description": "Show 2 to 5 parts that each lie inside the one before, such as a market and the share you can reach. Write the largest first; a description holds its figure. The sizes show the order, not the amounts.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/nested-circles.svg"
+          }
+        },
+        "linked-rings": {
+          "name": "Linked rings",
+          "summary": "Two to five rings in a chain, for parts that depend on each other.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "linked-rings"
+            }
+          ],
+          "description": "Show 2 to 5 parts that belong together, such as teams with one goal. Write one or two words per ring.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/linked-rings.svg"
+          }
+        },
+        "converging": {
+          "name": "Converging",
+          "summary": "Several inputs that flow into one result, the last entry.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "converging"
+            }
+          ],
+          "description": "Show 2 to 5 sources, causes or teams that lead to one result. Write each source as a list entry and the result as the last one.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/converging.svg"
+          }
+        },
+        "honeycomb": {
+          "name": "Honeycomb",
+          "summary": "Cells around a center, the first entry in the middle.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "honeycomb"
+            }
+          ],
+          "description": "Show 2 to 6 parts packed around one idea, such as what a product covers. Write the center as the first list entry.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/honeycomb.svg"
+          }
+        },
+        "path": {
+          "name": "Path",
+          "summary": "A winding road with a numbered stop for each entry.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "path"
+            }
+          ],
+          "description": "Show 2 to 7 milestones on the way to a goal. Write one short list entry per stop, in order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/path.svg"
+          }
+        },
+        "funnel": {
+          "name": "Funnel",
+          "summary": "Stages that narrow, the widest first.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "funnel"
+            }
+          ],
+          "description": "Show 2 to 6 stages that fewer reach each time, such as from visitor to customer. Write one short list entry per stage. The widths show the order, not the amounts.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/funnel.svg"
           }
         }
       }

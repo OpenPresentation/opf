@@ -14,6 +14,7 @@ import { colorContrast } from './color.js';
 import type { CustomPathInput, ShapeAdjustment, ShapeGeometry, ShapePath, ShapePathFill } from './shape-geometry.js';
 import { loadShapeGeometry, shapeGeometry } from '#shape-engine';
 import { blockSettings, presetOfShape, shapeNameOf } from './block-settings.js';
+import { TEXT_CURVES, type ComposedTextCurve, type TextCurve } from './text-curve.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 import { resolveReference, type CatalogOptions } from './catalog-refs.js';
 import { resolveDesignRecords } from './design-records.js';
@@ -556,6 +557,12 @@ export interface ComposedShape {
    */
   textWrap?: 'none';
   textDirection: 'horizontal' | 'vertical' | 'vertical270' | 'stacked';
+  /** The curve the text runs along (`textCurve`): the text is one line inside the frame less the insets, and its direction and anchor do not apply. */
+  textCurve?: TextCurve;
+  /** With `textCurve` and text: every letter's place on the curve, and the PowerPoint text effect that draws the same (text-curve.ts). */
+  curve?: ComposedTextCurve;
+  /** True when `at.clip` cut the outline: `paths` are the cut outline, which engines draw in place of the preset's or the custom path's own. */
+  clipped?: true;
   style: ShapeStyleName;
   /** The style's PowerPoint references (absent for style none). */
   styleRef?: ShapeStyleLook['ref'];
@@ -613,7 +620,7 @@ export function plainFrame(preset: string | undefined, w: number, h: number, adj
  * aspect, as the largest centered box; `fill: true` in `options` takes the whole region), the evaluated paths, the text rectangle
  * and insets, and the effective fill, stroke, text color and effects. Text is fitted by composition in `textBox`.
  */
-export function composeShape(host: Rec, region: Box, options: { scale: number; aspect?: number; anchorY?: 'top' | 'middle' | 'bottom'; rtl?: boolean }): ComposedShape {
+export function composeShape(host: Rec, region: Box, options: { scale: number; aspect?: number; anchorY?: 'top' | 'middle' | 'bottom'; rtl?: boolean; clip?: Box }): ComposedShape {
   const { scale } = options;
   host = blockSettings(host);
   const preset = typeof host.shape === 'string' && isPresetShape(host.shape) ? host.shape : host.path !== undefined ? undefined : 'rect';
@@ -639,6 +646,11 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
     try { geometry = preset ? engine.presetGeometry(preset, w, h, adjust) : engine.customGeometry(custom!, w, h); }
     catch { geometry = engine.presetGeometry('rect', w, h); }
   }
+  const flipH = host.flip === 'horizontal' || host.flip === 'both', flipV = host.flip === 'vertical' || host.flip === 'both';
+  const rotate = typeof host.rotate === 'number' && Number.isFinite(host.rotate) && host.rotate % 360 !== 0 ? round(((host.rotate % 360) + 360) % 360) : undefined;
+  // `at.clip` (options.clip): the outline is cut in the shape's own frame before anything is measured on it, so a gradient spans what is drawn.
+  const cut = options.clip && engine ? engine.clipShapePaths(geometry.paths, box, { rotate, flipH, flipV }, options.clip) : undefined;
+  if (cut) geometry = { ...geometry, paths: cut };
   const paths = geometry.paths.map(path => pathIn(path, box));
   // A gradient spans the bounds of the shape's filled paths (gradientBox). A shape gradient's contours are an outline scaled about the
   // center of those bounds: each filled path's own outline, or for UNION_SHAPE_GRADIENTS the outline of all the filled paths together. The
@@ -646,7 +658,7 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   // and every custom path's shape gradient as its circle gradient instead (CIRCLE_SHAPE_GRADIENTS). Both lists were measured on
   // PowerPoint 365; the engines draw what PowerPoint draws.
   const fillSpec = record(host.fill ?? {}).gradient;
-  const outlineGradient = record(fillSpec).type === 'shape' && engine ? (!preset || CIRCLE_SHAPE_GRADIENTS.has(preset) ? 'circle' as const : 'outline' as const) : undefined;
+  const outlineGradient = record(fillSpec).type === 'shape' && engine ? (!preset || cut || CIRCLE_SHAPE_GRADIENTS.has(preset) ? 'circle' as const : 'outline' as const) : undefined;
   const flat = fillSpec !== undefined && engine ? geometry.paths.map(path => engine.flattenShapePath(path.commands, 16).map(ring => ring.map(point => [box.x + point.x, box.y + point.y] as [number, number]))) : undefined;
   const filledRings = flat ? geometry.paths.flatMap((path, index) => path.fill !== 'none' ? flat[index]! : []) : [];
   const gradientBox = flat ? boundsOf((filledRings.length ? filledRings : flat.flat()).flat()) : undefined;
@@ -658,31 +670,38 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   }
   // PowerPoint flips a shape's text rectangle with its geometry (flipH mirrors it left to right, flipV top to bottom; the glyphs are not
   // mirrored), so the text sits in the mirrored rectangle. The PPTX export writes the flip on the frame and leaves the placement to PowerPoint.
-  const flipH = host.flip === 'horizontal' || host.flip === 'both', flipV = host.flip === 'vertical' || host.flip === 'both';
   const own = geometry.textRect;
-  const textRect = { x: round(box.x + (flipH ? w - own.x - own.width : own.x)), y: round(box.y + (flipV ? h - own.y - own.height : own.y)), width: round(own.width), height: round(own.height) };
+  let textRect = { x: round(box.x + (flipH ? w - own.x - own.width : own.x)), y: round(box.y + (flipV ? h - own.y - own.height : own.y)), width: round(own.width), height: round(own.height) };
+  // A cut shape that is not turned keeps its text in what is left of its text rectangle.
+  if (cut && rotate === undefined) {
+    const clip = options.clip!, left = Math.max(textRect.x, clip.x), top = Math.max(textRect.y, clip.y), right = Math.min(textRect.x + textRect.width, clip.x + clip.width), bottom = Math.min(textRect.y + textRect.height, clip.y + clip.height);
+    if (right > left && bottom > top) textRect = { x: round(left), y: round(top), width: round(right - left), height: round(bottom - top) };
+  }
   const padding = paddingOf(host.padding, scale, options.rtl);
-  const inner = { x: textRect.x + padding.left, y: textRect.y + padding.top, width: Math.max(scale, textRect.width - padding.left - padding.right), height: Math.max(scale, textRect.height - padding.top - padding.bottom) };
-  const textDirection = pick(host.textDirection, ['horizontal', 'vertical', 'vertical270', 'stacked'] as const, 'horizontal');
+  const textCurve = (TEXT_CURVES as readonly unknown[]).includes(host.textCurve) ? host.textCurve as TextCurve : undefined;
+  // Text on a curve follows the shape's frame, so a circle's text runs inside its edge; every other text sits in the preset's text rectangle.
+  const textFrame = textCurve ? box : textRect;
+  const inner = { x: textFrame.x + padding.left, y: textFrame.y + padding.top, width: Math.max(scale, textFrame.width - padding.left - padding.right), height: Math.max(scale, textFrame.height - padding.top - padding.bottom) };
+  const textDirection = textCurve ? 'horizontal' as const : pick(host.textDirection, ['horizontal', 'vertical', 'vertical270', 'stacked'] as const, 'horizontal');
   const turned = textDirection === 'vertical' || textDirection === 'vertical270';
   const textBox = turned ? { x: round(inner.x + (inner.width - inner.height) / 2), y: round(inner.y + (inner.height - inner.width) / 2), width: round(inner.height), height: round(inner.width) } : { x: round(inner.x), y: round(inner.y), width: round(inner.width), height: round(inner.height) };
   const style = pick(host.style, SHAPE_STYLES, DEFAULT_SHAPE_STYLE);
   const look = shapeStyleLook(style);
   const opacity = finite(host.opacity, 0, 1);
   const fill = composeFill(host.fill ?? look.fill, opacity) ?? composeFill(look.fill, opacity) ?? { type: 'none' as const };
-  const stroke = composeStroke(host.stroke, scale, look.stroke ? { ...look.stroke, join: 'miter' } : host.stroke !== undefined ? { color: style === 'none' ? 'text' : { color: 'accent1', darken: 0.5 }, width: SHAPE_STROKE_WIDTH, join: 'miter' } : undefined);
+  let stroke = composeStroke(host.stroke, scale, look.stroke ? { ...look.stroke, join: 'miter' } : host.stroke !== undefined ? { color: style === 'none' ? 'text' : { color: 'accent1', darken: 0.5 }, width: SHAPE_STROKE_WIDTH, join: 'miter' } : undefined);
+  // A cut line's ends are where the block's edge cut it, not ends an arrowhead belongs on.
+  if (cut && stroke) { const { start: _start, end: _end, ...plain } = stroke; stroke = plain; }
   sketchStroke(stroke, paths, box, scale);
   const effects: NonNullable<ComposedShape['effects']> = {};
   if (look.shadow && host.shadow === undefined) effects.shadow = look.shadow;
   for (const key of SHAPE_EFFECT_KEYS) if (host[key] !== undefined) effects[key] = host[key];
-  const rotate = typeof host.rotate === 'number' && Number.isFinite(host.rotate) && host.rotate % 360 !== 0 ? round(((host.rotate % 360) + 360) % 360) : undefined;
-  const flip = host.flip;
   const result: ComposedShape = {
     region: { ...region }, box, ...(preset ? { preset } : { custom }), adjust, avLst: preset && engine ? engine.adjustToDrawingML(preset, adjust) : plain?.avLst ?? {}, ...(engine || plain ? {} : { loading: true as const }), paths,
     ...(gradientBox ? { gradientBox } : {}), ...(outlineGradient ? { shapeGradient: outlineGradient } : {}), textRect, padding, textBox,
-    anchor: pick(host.verticalAlign, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, style, ...(look.ref ? { styleRef: look.ref } : {}),
+    anchor: pick(host.verticalAlign, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, ...(textCurve ? { textCurve } : {}), ...(cut ? { clipped: true as const } : {}), style, ...(look.ref ? { styleRef: look.ref } : {}),
     fill, ...(stroke ? { stroke } : {}), textColor: look.text, ...(shapeBackdrop(fill) !== undefined ? { textBackdrop: shapeBackdrop(fill) } : {}), textBold: look.bold,
-    ...(rotate !== undefined ? { rotate } : {}), ...(flip === 'horizontal' || flip === 'both' ? { flipH: true } : {}), ...(flip === 'vertical' || flip === 'both' ? { flipV: true } : {}),
+    ...(rotate !== undefined ? { rotate } : {}), ...(flipH ? { flipH: true } : {}), ...(flipV ? { flipV: true } : {}),
     ...(typeof host.alt === 'string' ? { alt: host.alt } : {}), ...(host.decorative === true ? { decorative: true as const } : {}), ...(host.hidden === true ? { hidden: true as const } : {}),
     ...(typeof host.link === 'string' && /^(https?:\/\/|mailto:|tel:|slide:)\S+$/.test(host.link) ? { link: host.link } : {}),
     ...(Object.keys(effects).length ? { effects, effectScale: scale } : {}),
