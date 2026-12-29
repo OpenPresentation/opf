@@ -406,7 +406,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const lightCardInputWorker=Buffer.from(lightCardInputState);assert.equal(lightCardInputWorker.length,93931);assert.equal(digest(lightCardInputWorker),'b6abe8c96449408e1bd88c75c5c987d4c21ddf3a8296bed2d1b2ced8544f5f4d');
   let lightCardInputInverse=lightCardInputState;for(const [prior,next]of [...lightCardInputEdits].reverse()){assert.equal(lightCardInputInverse.split(next).length-1,1);lightCardInputInverse=lightCardInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(lightCardInputInverse),backgroundStyleInputWorker,'Twenty-fifth-stage inverse preserves all twenty-four immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),lightCardInputWorker);
+  // Stage26 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1960: Studio's own type and the board and tiles layouts)
+  // admits the reference export with 50 slide layouts (149276 B, 76e4c3fa...), which differs from the stage-25 input only in the layout parts, their tags and the numbers that point to them; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-25 worker.
+  const boardLayoutInputEdits=[
+  [
+    "if($SourceBytes -ne 145158 -or $SourceHash -cne '865bffcce7d227bc863eac86d814ccffd03e32991421290bd8146c98c7e9f965'",
+    "if($SourceBytes -ne 149276 -or $SourceHash -cne '76e4c3fa7b348223d27e39e2f86f237cb2ef6caa1c923a4bfc0da1f6a4de5bab'"
+  ]
+];
+  let boardLayoutInputState=lightCardInputState;for(const [prior,next]of boardLayoutInputEdits){assert.equal(boardLayoutInputState.split(prior).length-1,1);boardLayoutInputState=boardLayoutInputState.replace(prior,next);}
+  const boardLayoutInputWorker=Buffer.from(boardLayoutInputState);assert.equal(boardLayoutInputWorker.length,93931);assert.equal(digest(boardLayoutInputWorker),'a73585dee9a879de3c42c6dd47f26f078e73a5926a9020ec169e0c7dfc8fb542');
+  let boardLayoutInputInverse=boardLayoutInputState;for(const [prior,next]of [...boardLayoutInputEdits].reverse()){assert.equal(boardLayoutInputInverse.split(next).length-1,1);boardLayoutInputInverse=boardLayoutInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(boardLayoutInputInverse),lightCardInputWorker,'The stage-26 inverse preserves all twenty-five immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),boardLayoutInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

@@ -41,7 +41,7 @@ const wire=e=>Buffer.from(e.stages.map(row=>JSON.stringify(row)).join('\n')+'\n'
 // test-fixtures/reference-name/reference-native-lines.pptx; its PowerPoint run is recorded under test-fixtures/reference-name/measurement
 // and checked by reference-name-measurement.test.mjs). Any export change fails here: re-measure in PowerPoint and re-seal with
 // scripts/native-acceptance/reference-name-reseal.mjs (see its header) instead of widening this assertion.
-const CURRENT_EXPORT=Object.freeze({bytes:145158,sha256:'865bffcce7d227bc863eac86d814ccffd03e32991421290bd8146c98c7e9f965'});
+const CURRENT_EXPORT=Object.freeze({bytes:149276,sha256:'76e4c3fa7b348223d27e39e2f86f237cb2ef6caa1c923a4bfc0da1f6a4de5bab'});
 let current;
 function currentFixture(){current??=(async()=>{
  const deck=structuredClone(source),renderOptions={catalogs:[gallery]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck,renderOptions});await fonts.ensure(deck,{renderOptions});
