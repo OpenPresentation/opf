@@ -2,10 +2,10 @@
   "deck": "technical/columns.opf.json",
   "entries": {
     "technical/columns.opf.json#0": {
-      "sha256": "07a0107fbb0040321cb50063d89293e6ecc48dd2c397e1f45dec62b4a4f295c3"
+      "sha256": "8d41c3aa89daf3a2b1f37d229e5da78b783088a6fdd801ccdf1e1e282df64ee2"
     },
     "technical/columns.opf.json#1": {
-      "sha256": "c8d36bd862214fa78b8a3b78cb1aa11cc34c9c8ce1f11d419a005a713212bed0"
+      "sha256": "898c964afad65c4b57f0c498d0052d8f6baa254f4704375a1a13c23b9b7acb99"
     }
   }
 }

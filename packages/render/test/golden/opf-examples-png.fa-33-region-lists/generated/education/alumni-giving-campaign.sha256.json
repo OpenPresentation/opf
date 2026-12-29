@@ -2,7 +2,7 @@
   "deck": "generated/education/alumni-giving-campaign.opf.json",
   "entries": {
     "generated/education/alumni-giving-campaign.opf.json#0": {
-      "sha256": "31f8627c83cc99e9a6d773561cec77299eb7524a561dd0dc4fc5439ae2f1ea27"
+      "sha256": "0e0544f94a11c7d37542517e904e4170d786a3e013c7c646859894f2213e6bf9"
     },
     "generated/education/alumni-giving-campaign.opf.json#1": {
       "sha256": "b44687c46e82aa8c66239715e72affef9b751975b84e00e65bfa064962e5ee00"
@@ -17,16 +17,16 @@
       "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/education/alumni-giving-campaign.opf.json#5": {
-      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
+      "sha256": "bd07398f3a8da061a4c4efc66ada1963171c8f2e155c194e60ae8bd14a9cf69a"
     },
     "generated/education/alumni-giving-campaign.opf.json#6": {
-      "sha256": "acb101791b336ec26144c6ee18e3cbeb2b24f1f864cf1670f6256538cb4f650a"
+      "sha256": "de30a84d7294a9f90e8b54c98eda8550898721bcccae6e1d63fea79830e10dcc"
     },
     "generated/education/alumni-giving-campaign.opf.json#7": {
       "sha256": "9706281add14eadd9e52d29ae4178fdcda51b502e1ec6f5124e3a595d7b51b60"
     },
     "generated/education/alumni-giving-campaign.opf.json#8": {
-      "sha256": "afc05a904466d987a525f89e9dcaad9edc5eefbe62c44ced5300c3a55a9d2a2a"
+      "sha256": "7850d400e609f9f135687ed70f50c53c509215bc4095ffceb3b6cb2766ac7efd"
     }
   }
 }

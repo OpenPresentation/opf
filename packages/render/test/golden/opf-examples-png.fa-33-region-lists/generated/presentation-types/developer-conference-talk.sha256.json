@@ -2,7 +2,7 @@
   "deck": "generated/presentation-types/developer-conference-talk.opf.json",
   "entries": {
     "generated/presentation-types/developer-conference-talk.opf.json#0": {
-      "sha256": "dbb6654e1fde863cda560caaf81e81d6cb94e8cf6da8cda031b11f604c4b9940"
+      "sha256": "99ecfbf798923a29d9f92d68e667e5b6e1d9f7f83da559d95ba7dcf4e8c4c278"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#1": {
       "sha256": "0ae46bf32ab2e0b2702bd17bd91dfb6cb81895a99f363a9e0439929785757b07"
@@ -11,16 +11,16 @@
       "sha256": "0aca60bbcc885dfc1701b463c6f5053cfdbf0220882f21e99d318d24cd0b1da1"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#3": {
-      "sha256": "bef083c605a90c16a04b8aea94c4b37e34743adb169ac78e8051401933dfa9c7"
+      "sha256": "0579b38da86fec6c31049b90c949fd8e35e804eb83a4eac26e63758c68a6a39a"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#4": {
       "sha256": "cb2cb6e0ad3c76cb662629537b10d8dda84b9de7ea3b4688e6a1377ec88938c1"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#5": {
-      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
+      "sha256": "60d97a3c699620b87dbbf483c03fbbfe115f12661283165e0251be811eb2235b"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#6": {
-      "sha256": "5d4adda6050f287e5827588f6604c5157bd7e0cb71967f4b1648520f001aa78d"
+      "sha256": "dec00b581c4e1ad6904ffaf3699588b91f764ee71b01823a0c4feea458f4e518"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#7": {
       "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
@@ -35,7 +35,7 @@
       "sha256": "e5e41187add982c170257d1dcc908248dccd2c63ffcf70f4cf79416291916ec2"
     },
     "generated/presentation-types/developer-conference-talk.opf.json#11": {
-      "sha256": "f077f4bff56dd3cedf26526d1fd7994ac0383cde526cfb7d57242fcc21484da6"
+      "sha256": "3a05e41d7659f4e7e43ed34299d1d9918d93f1fb82b7e0f92107c923a86e5f45"
     }
   }
 }

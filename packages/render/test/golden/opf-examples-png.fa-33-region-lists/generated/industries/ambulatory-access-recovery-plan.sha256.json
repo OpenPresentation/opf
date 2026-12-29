@@ -2,7 +2,7 @@
   "deck": "generated/industries/ambulatory-access-recovery-plan.opf.json",
   "entries": {
     "generated/industries/ambulatory-access-recovery-plan.opf.json#0": {
-      "sha256": "55f8dbdbe065960be010ea6e51a7fa05de7aa2fedf793c79fee97a23f9d9f93c"
+      "sha256": "cd7d0107854472fdfc42dbe24070bd587cad8b2bc5c3157bdd13a091600db2c4"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#1": {
       "sha256": "707b0f9a7782e73b9bfcf60a564a19cbdcd25c4138ea157cb89cf61db99b4ce3"
@@ -14,22 +14,22 @@
       "sha256": "b6a166c8b5bdb92f80c89a026c21d618215366ac09eeb8a28219126eddd3bb27"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#4": {
-      "sha256": "783e365d8a69737158e09cf57dddac3641a3f3c9a02087b414af39c251ee1001"
+      "sha256": "852af1f8cb579e667b107529a48fee2181687a30ef3e39ed1f3599fcef0e7acc"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#5": {
-      "sha256": "03085ffb1c61ff7dc99d654d4ef3762aa1766b3e8cdad4e2f6939ff41dbe5e02"
+      "sha256": "95169db02661cffa9164b1cc10f41730a68c598ac41b2e794ea87163cdf4f1b5"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#6": {
-      "sha256": "721f3612852c297d8b9671fe527975b370caa30d99e80e1f4146ab99d37950b7"
+      "sha256": "3b25769a13edd5db77f615378efbf076e770a41b6107248bf309319e9bd56ad8"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#7": {
       "sha256": "37072e26e3d6108e6a5ead8b300d58016495281e5c36fdbb163a4ced2f57578f"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#8": {
-      "sha256": "0f82b3d1ec7d95b437a735451ccbf6cfb9a10459ba2ed3f4e5bd86f9403cdca6"
+      "sha256": "8d6067fddfb4a9f605c52569239a59bc36aff1649e5a21a724af6a39626d9b10"
     },
     "generated/industries/ambulatory-access-recovery-plan.opf.json#9": {
-      "sha256": "03c654e7a902497ce55c200bb2cd008bfdb692c91568ef4cd65717b1b0028d3f"
+      "sha256": "be6b1fab599c6147083df1306f7c5547287a8dd73dc0803c0c16ad8d6ab2594c"
     }
   }
 }

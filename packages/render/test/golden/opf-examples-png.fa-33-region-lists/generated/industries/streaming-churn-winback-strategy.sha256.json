@@ -2,25 +2,25 @@
   "deck": "generated/industries/streaming-churn-winback-strategy.opf.json",
   "entries": {
     "generated/industries/streaming-churn-winback-strategy.opf.json#0": {
-      "sha256": "0e38b0d986960876913cad242b9ba6640d6b4e296cfe6387e0475524eaf0b826"
+      "sha256": "8dbe73c371cb29efba8a79f46b08277e3a5fa7fa9c6672bebe469659d97ee286"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#1": {
       "sha256": "8b2f7cc3248a7d73efb680a55e9b3cf3b161d9da125d0a24eb7901b6f0fdb8bf"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#2": {
-      "sha256": "cea950ab311f567fa1ee6724894e146e92b245abf90e08e4a68e594fb608d5c0"
+      "sha256": "606f74869761a373a78bad88b75813662301197dd3790fa06f2f83274206dae7"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#3": {
-      "sha256": "d64bbf41954bd724413171693136dbeea7f2b2abaecf530c326ebd2b728e3471"
+      "sha256": "4136228d930df1e5beac876e2bfd0215d45824f803fc09ea782898b280195a36"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#4": {
       "sha256": "19bd82e67f720f4f5c4a848d6df0480ab80b94109e3a52bafdf449f03dc22ae6"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#5": {
-      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
+      "sha256": "60d97a3c699620b87dbbf483c03fbbfe115f12661283165e0251be811eb2235b"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#6": {
-      "sha256": "9fdeace1e1ceca4bc2352e8e039087db53b80cb467de126b28f249e628f7fb8d"
+      "sha256": "93ab6c274131910925ca997e5e2e7d9f7b6094c12e027cadf9ebda4e38f541b4"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#7": {
       "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
@@ -29,7 +29,7 @@
       "sha256": "c2d8531d5c379ee539bc360d70c40acca8c472a9ef047bb3ca8b92ded61f7fd3"
     },
     "generated/industries/streaming-churn-winback-strategy.opf.json#9": {
-      "sha256": "c299ea5d2adc9cfa07cad551fef8d7522fbf4be49baecae149bbc8af87d550a5"
+      "sha256": "bc0d147f476bfcb397b78190d8d1bdd1fbd30e4926d10e4b51680f3b8a420920"
     }
   }
 }

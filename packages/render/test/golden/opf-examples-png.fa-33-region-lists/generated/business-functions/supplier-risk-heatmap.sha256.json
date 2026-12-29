@@ -2,7 +2,7 @@
   "deck": "generated/business-functions/supplier-risk-heatmap.opf.json",
   "entries": {
     "generated/business-functions/supplier-risk-heatmap.opf.json#0": {
-      "sha256": "65e21ddb789470c2efce9b2981ceede2320bf2d0c1e33df6a7beda1adb2f4385"
+      "sha256": "2bb8f92cedae2e1f2f6601a48ad2563df3be4da8eb561114484f76ef78eeeeab"
     },
     "generated/business-functions/supplier-risk-heatmap.opf.json#1": {
       "sha256": "d95f49a293175fdab45f362b8239eefd457cdca88bf88ccad8f8b5b335fe1b5c"
@@ -11,19 +11,19 @@
       "sha256": "af0e10162451a774d01c78fd9b8f4151a4ef55983e4700f07002d1730ed38c40"
     },
     "generated/business-functions/supplier-risk-heatmap.opf.json#3": {
-      "sha256": "3c9f0f687bf6823ca3f628f9ce784dcea19913bedb9d78f076db883e8e07efb1"
+      "sha256": "e4f6d6d9ed0417de6588c36541896bb1dfccff6f7e03a2f621df5e7a40bcba95"
     },
     "generated/business-functions/supplier-risk-heatmap.opf.json#4": {
-      "sha256": "03085ffb1c61ff7dc99d654d4ef3762aa1766b3e8cdad4e2f6939ff41dbe5e02"
+      "sha256": "95169db02661cffa9164b1cc10f41730a68c598ac41b2e794ea87163cdf4f1b5"
     },
     "generated/business-functions/supplier-risk-heatmap.opf.json#5": {
-      "sha256": "34549ae82ddf0136cc7d1326512dfec23be3bba20349dd90e7151f1d114ac589"
+      "sha256": "62dd652fdb329153fe5928becb2797e5941dd828bfb1be37cf1af5275db58125"
     },
     "generated/business-functions/supplier-risk-heatmap.opf.json#6": {
       "sha256": "37072e26e3d6108e6a5ead8b300d58016495281e5c36fdbb163a4ced2f57578f"
     },
     "generated/business-functions/supplier-risk-heatmap.opf.json#7": {
-      "sha256": "9f3ea8941bfa9e6c3c1c7f626a37eaa3f7ef6910d197f5df2519c8fb4f2c3a90"
+      "sha256": "8ea8cf085fdb686493fffd60d018216c9eb6f1f6a0c382b59035a36aba020845"
     }
   }
 }
