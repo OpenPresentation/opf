@@ -963,9 +963,9 @@
             "Signups"
           ]
         },
-        "axisTitles": {
-          "category": "Month",
-          "value": "People"
+        "axes": {
+          "category": { "title": "Month" },
+          "value": { "title": "People" }
         }
       }
     },
@@ -1009,9 +1009,9 @@
             "Velocity"
           ]
         },
-        "axisTitles": {
-          "category": "Team size",
-          "value": "Points per sprint"
+        "axes": {
+          "category": { "title": "Team size" },
+          "value": { "title": "Points per sprint" }
         }
       }
     },
@@ -1129,16 +1129,11 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ],
-        "axisTitles": {
-          "category": "Quarter",
-          "value": "Revenue ($M)",
-          "secondary": "Margin"
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
+        "axes": {
+          "category": { "title": "Quarter" },
+          "value": { "title": "Revenue ($M)" },
+          "secondary": { "title": "Margin" }
         },
         "referenceLines": [
           {
@@ -1241,9 +1236,9 @@
         "dataLabels": {
           "position": "inside-end"
         },
-        "axisTitles": {
-          "category": "Terminal",
-          "value": "Minutes"
+        "axes": {
+          "category": { "title": "Terminal" },
+          "value": { "title": "Minutes" }
         },
         "highlight": {
           "categories": [
@@ -1796,12 +1791,7 @@
             ]
           ]
         },
-        "lineSeries": [
-          "Margin"
-        ],
-        "secondaryAxis": [
-          "Margin"
-        ]
+        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }]
       }
     },
     {
@@ -2506,6 +2496,256 @@
             "span": "categories"
           }
         ]
+      }
+    },
+    {
+      "id": "axis-ends-column",
+      "title": "The revenue axis ends at the $40M goal",
+      "chart": {
+        "type": "column",
+        "alt": "Revenue rises from 12 to 26, on an axis from 0 to 40.",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Revenue",
+            "Costs"
+          ],
+          "rows": [
+            [
+              "Q1",
+              12,
+              9
+            ],
+            [
+              "Q2",
+              18,
+              13
+            ],
+            [
+              "Q3",
+              21,
+              14
+            ],
+            [
+              "Q4",
+              26,
+              17
+            ]
+          ]
+        },
+        "axes": {
+          "category": {
+            "title": "Quarter"
+          },
+          "value": {
+            "title": "$M",
+            "min": 0,
+            "max": 40
+          }
+        }
+      }
+    },
+    {
+      "id": "axis-ends-line",
+      "title": "A line axis can start above zero",
+      "chart": {
+        "type": "line-with-markers",
+        "alt": "Satisfaction moves between 71 and 78 on an axis from 60 to 90.",
+        "data": {
+          "columns": [
+            "Month",
+            "Satisfaction"
+          ],
+          "rows": [
+            [
+              "Jan",
+              71
+            ],
+            [
+              "Feb",
+              74
+            ],
+            [
+              "Mar",
+              73
+            ],
+            [
+              "Apr",
+              78
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "min": 60,
+            "max": 90
+          }
+        }
+      }
+    },
+    {
+      "id": "axis-ends-combo",
+      "title": "Each axis of a combo chart has its own ends",
+      "chart": {
+        "type": "combo",
+        "alt": "Revenue and costs as columns up to 30, margin as a line up to 50%.",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Revenue",
+            "Costs",
+            {
+              "name": "Margin",
+              "format": "0%"
+            }
+          ],
+          "rows": [
+            [
+              "Q1",
+              12,
+              9,
+              0.25
+            ],
+            [
+              "Q2",
+              18,
+              13,
+              0.28
+            ],
+            [
+              "Q3",
+              21,
+              14,
+              0.33
+            ],
+            [
+              "Q4",
+              26,
+              17,
+              0.35
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "title": "$M",
+            "min": 0,
+            "max": 30
+          },
+          "secondary": {
+            "title": "Margin",
+            "min": 0,
+            "max": 0.5
+          }
+        },
+        "series": [
+          {
+            "name": "Margin",
+            "draw": "line",
+            "axis": "secondary"
+          },
+          {
+            "name": "Costs",
+            "draw": "column",
+            "axis": "value"
+          }
+        ]
+      }
+    },
+    {
+      "id": "axis-ends-scatter",
+      "title": "Both axes of a scatter chart are fixed",
+      "chart": {
+        "type": "scatter",
+        "alt": "Five stores by orders and wait.",
+        "data": {
+          "columns": [
+            "Store",
+            "Orders",
+            "Wait"
+          ],
+          "rows": [
+            [
+              "North",
+              90,
+              4
+            ],
+            [
+              "South",
+              58,
+              6
+            ],
+            [
+              "West",
+              120,
+              7
+            ],
+            [
+              "Central",
+              145,
+              3
+            ],
+            [
+              "East",
+              80,
+              5
+            ]
+          ]
+        },
+        "axes": {
+          "category": {
+            "title": "Orders per hour",
+            "min": 0,
+            "max": 200
+          },
+          "value": {
+            "title": "Wait in minutes",
+            "min": 0,
+            "max": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "axis-ends-bar",
+      "title": "A bar axis with only its end fixed",
+      "chart": {
+        "type": "bar",
+        "alt": "Revenue by quarter on an axis that ends at 50.",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Revenue",
+            "Costs"
+          ],
+          "rows": [
+            [
+              "Q1",
+              12,
+              9
+            ],
+            [
+              "Q2",
+              18,
+              13
+            ],
+            [
+              "Q3",
+              21,
+              14
+            ],
+            [
+              "Q4",
+              26,
+              17
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "max": 50
+          }
+        }
       }
     }
   ]

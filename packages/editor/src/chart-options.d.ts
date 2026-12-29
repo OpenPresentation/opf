@@ -15,6 +15,8 @@ export declare const CHART_COLOR_SLOTS: readonly ["accent1", "accent2", "accent3
 export interface ChartOptionFields {
   /** `secondary`: the type can title a secondary value axis (combo charts). */
   axisTitles: { category: boolean; value: boolean; secondary: boolean };
+  /** The axes whose start and end can be fixed. */
+  axisLimits: { category: boolean; value: boolean; secondary: boolean };
   legend: boolean;
   dataLabels: {
     supported: boolean;
@@ -51,6 +53,8 @@ export interface ChartOptionState {
   /** True when the chart is marked decorative (alt is the empty string). */
   decorative: boolean;
   axisTitles: { category: string; value: string; secondary: string };
+  /** The fixed ends of each axis; `null` is chosen from the data. */
+  axisLimits: Record<"category" | "value" | "secondary", { min: number | null; max: number | null }>;
   legend: ChartLegendChoice;
   dataLabels: { on: boolean; explicit: boolean; content: ChartLabelContent[]; position: ChartLabelPosition | "auto"; separator: string };
   /** The series and categories `chart.highlight` names (empty lists when it is absent). */
@@ -64,6 +68,8 @@ export interface ChartOptionChange {
   /** true marks the chart decorative (alt ""); false removes an empty alt. */
   decorative?: boolean;
   axisTitles?: { category?: string; value?: string; secondary?: string };
+  /** Fix where an axis starts or ends, in the data's unit; `null` leaves the end to the data. */
+  axisLimits?: Partial<Record<"category" | "value" | "secondary", { min?: number | null; max?: number | null }>>;
   /** Combo charts: the series drawn as lines, by name (at least one, and not every series). */
   lineSeries?: string[];
   /** Combo charts: the line series on the secondary value axis, by name. */

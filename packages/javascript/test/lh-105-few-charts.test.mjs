@@ -56,7 +56,7 @@ describe("time order (emphasis only where the order means something)", () => {
     assert.equal(of([["Lead", 42], ["Qualified", 30], ["Won", 9]], "Stage").emphasis, undefined, "pipeline stages");
     assert.equal(of([["North", 4], ["East", 6]], "Region").emphasis, undefined, "regions");
     assert.equal(of([["Baseline", 4], ["Pilot", 6]], "Period").emphasis, 1, "the column name says time");
-    const titled = { type: "column", data: { columns: ["Stage", "Count"], rows: [["Before", 4], ["After", 6]] }, axisTitles: { category: "Period" } };
+    const titled = { type: "column", data: { columns: ["Stage", "Count"], rows: [["Before", 4], ["After", 6]] }, axes: { category: { title: "Period" } } };
     assert.equal(smallChart(titled, resolveChartData(titled), geometry).emphasis, 1, "the category axis title says time");
   });
 });
@@ -196,7 +196,7 @@ describe("direct labels on line charts", () => {
   };
 
   test("two to four series are named at their line ends, in series order, and the header keeps only its caption", () => {
-    const chart = { type: "line", data: lines(["Plan", "Actual", "Forecast"], (index, row) => 100 + row * (8 + index * 4)), axisTitles: { value: "Revenue ($M)" } };
+    const chart = { type: "line", data: lines(["Plan", "Actual", "Forecast"], (index, row) => 100 + row * (8 + index * 4)), axes: { value: { title: "Revenue ($M)" } } };
     const result = end(chart);
     assert.ok(result);
     const { layer } = result;
@@ -292,11 +292,11 @@ describe("validator info findings", () => {
 
   test("opf/chart-dual-axis reports a combo chart with a secondary axis, as info", () => {
     const data = { columns: ["Quarter", "Revenue", "Margin"], rows: [["Q1", 12, 0.31], ["Q2", 15, 0.34]] };
-    const [finding] = found(deck({ type: "combo", data, lineSeries: ["Margin"], secondaryAxis: ["Margin"] }), "chart-dual-axis");
+    const [finding] = found(deck({ type: "combo", data, series: [{ name: "Margin", draw: "line", axis: "secondary" }] }), "chart-dual-axis");
     assert.equal(finding.severity, "info");
     assert.equal(finding.category, "content");
     assert.match(finding.message, /"Margin" on a second value axis/);
-    assert.equal(found(deck({ type: "combo", data, lineSeries: ["Margin"] }), "chart-dual-axis").length, 0);
+    assert.equal(found(deck({ type: "combo", data, series: [{ name: "Margin", draw: "line" }] }), "chart-dual-axis").length, 0);
   });
 
   test("opf/chart-pie-many-slices reports more than five slices, as info", () => {

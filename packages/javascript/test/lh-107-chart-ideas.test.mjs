@@ -44,7 +44,7 @@ describe("LH-107: waterfall roles", () => {
     assert.equal(plain.waterfall.labels, false);
     assert.equal(plain.waterfall.valueAxis, true, "no labels: the axis stays");
     assert.equal(plain.header, undefined);
-    assert.equal(layerOf({ title: "Bridge", chart: waterfall({ axisTitles: { value: "$M" } }) }).waterfall.valueAxis, true, "a value axis title keeps the axis");
+    assert.equal(layerOf({ title: "Bridge", chart: waterfall({ axes: { value: { title: "$M" } } }) }).waterfall.valueAxis, true, "a value axis title keeps the axis");
     assert.equal(layerOf({ title: "Bridge", chart: waterfall({ colors: ["accent2"] }) }).waterfall.colors, false, "authored colors keep their positions");
   });
 });

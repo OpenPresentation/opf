@@ -95,7 +95,7 @@ describe("LH-142: labels or an axis, not both", () => {
     const tight = layerOf({ title: "Tight", chart: bars({}, [["North America", 5400, 2100, 90], ["Europe", 4600, 2300, 130]]) });
     assert.ok(tight.stack.values.some((row) => row.some((fits) => !fits)), "a hairline segment has no label");
     assert.equal(tight.stack.valueAxis, undefined);
-    assert.equal(layerOf({ title: "Titled", chart: bars({ axisTitles: { value: "Requests" } }) }).stack.valueAxis, undefined, "a value axis title keeps the axis");
+    assert.equal(layerOf({ title: "Titled", chart: bars({ axes: { value: { title: "Requests" } } }) }).stack.valueAxis, undefined, "a value axis title keeps the axis");
     assert.equal(layerOf({ title: "Share", chart: bars({}, regions, "100pct-stacked-bar") }).stack.valueAxis, undefined, "a share axis stays");
     assert.equal(layerOf({ title: "Columns", chart: bars({}, regions, "stacked-column") }).stack?.valueAxis, undefined, "columns are not changed");
     assert.equal(layerOf({ title: "Own labels", chart: bars({ dataLabels: "none" }) }).stack, undefined, "an explicit option keeps the chart as authored");

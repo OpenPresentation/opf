@@ -13,7 +13,7 @@ const slides = [
   {title: 'One size', chart: bubble()},
   {title: 'Three sizes', chart: bubble({data: sized})},
   {title: 'Beside text', text: 'A line of text above the chart.', chart: bubble()},
-  {title: 'Axis titles', chart: bubble({axisTitles: {category: 'Reach', value: 'Return'}})},
+  {title: 'Axis titles', chart: bubble({axes: {category: { title: 'Reach' }, value: { title: 'Return' }}})},
   {title: 'Small charts', blocks: [{chart: bubble()}, {chart: bubble()}, {chart: bubble()}]},
 ];
 const deck = {language: 'en-US', slides}, parts = unzipSync(await toPptx(deck));

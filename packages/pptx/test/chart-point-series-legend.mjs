@@ -14,7 +14,7 @@ import {joinPointSeries, splitPointSeries, POINT_SERIES_URI} from '../dist/chart
 const decoder = new TextDecoder(), encoder = new TextEncoder();
 const charts = {
   bar: {type: 'bar', data: {columns: ['Terminal', 'Wait', 'Target'], rows: [['North', 42, 30], ['South', 28, 30], ['East', 35, 30]]},
-    mapping: {category: 'Terminal', series: ['Wait']}, legend: 'bottom', dataLabels: {position: 'inside-end'}, axisTitles: {category: 'Terminal', value: 'Minutes'},
+    mapping: {category: 'Terminal', series: ['Wait']}, legend: 'bottom', dataLabels: {position: 'inside-end'}, axes: {category: { title: 'Terminal' }, value: { title: 'Minutes' }},
     highlight: {categories: ['North']}, referenceLines: [{value: 30, label: 'Target 30 min', stroke: {color: 'accent2', dash: 'dot'}}]},
   column: {type: 'column', data: {columns: ['Terminal', 'Wait'], rows: [['North', 42], ['South', 28], ['East', 35], ['West', 31]]}, legend: 'bottom',
     dataLabels: {position: 'outside-end'}, highlight: {categories: ['North', 'East']}, referenceLines: [{value: 30, label: 'Target', stroke: {color: 'accent2', dash: 'dash'}}]},
@@ -167,7 +167,7 @@ for (const key of ['noLegend', 'twoSeries', 'pie', 'stackedLine', 'stackedPlainL
   assert.deepEqual(chart.highlight, charts.bar.highlight);
   assert.equal(chart.legend, 'bottom');
   assert.deepEqual(chart.dataLabels, charts.bar.dataLabels);
-  assert.deepEqual(chart.axisTitles, charts.bar.axisTitles);
+  assert.deepEqual(chart.axes, charts.bar.axes);
   assert.equal(chart.referenceLines?.length, 1);
   assert.equal(chart.referenceLines[0].label, 'Target 30 min');
   assert.ok(!diagnostics.some(d => /chart-point-series|chart-data-provenance|chart-reference/.test(d.code)), JSON.stringify(diagnostics.map(d => d.code)));

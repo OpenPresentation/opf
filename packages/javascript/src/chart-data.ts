@@ -4,6 +4,7 @@
 // value is a number (or a gap) in exactly the same cases everywhere. See docs/chart-table-data.md.
 //
 // Browser-safe and synchronous: no file access, no network, no fonts or DOM.
+import { chartSeriesEntries, type ChartSeriesEntry } from './chart-series.js';
 import { chartOptionTarget } from './chart-options.js';
 import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
 import { formatVariableNumber, numberFormatScaleCommas, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
@@ -958,39 +959,41 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     series = [x];
     x = undefined;
   }
-  // FA-15: a combo chart draws its series as clustered columns, except the ones `lineSeries` names (default: the last series),
-  // which are lines with markers; `secondaryAxis` moves line series to a secondary value axis. Column series come first, then
+  // OPF 0.40: the entries of `chart.series` by the column they name. A name the data does not have is an error on every chart type.
+  const named = new Map<number, ChartSeriesEntry>();
+  for (const entry of chartSeriesEntries(chart)) {
+    const path = at(base, 'series', entry.index, 'name');
+    const column = known(entry.name, path);
+    if (column === undefined) continue;
+    if (!series.includes(column)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `${JSON.stringify(entry.name)} is not a plotted series of the chart; the entry is ignored` });
+    else if (named.has(column)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(entry.name)} is listed twice; the first entry counts` });
+    else named.set(column, entry);
+  }
+  // FA-15: a combo chart draws its series as clustered columns, except the ones an entry of `series` draws as a line (default: the last series),
+  // which are lines with markers; `axis: "secondary"` moves a line series to a secondary value axis. Column series come first, then
   // the primary-axis lines, then the secondary-axis lines (one native chart group each, so the PPTX series order is this order).
   let combo: ChartComboSeries[] | undefined;
   if (record(chart) && chartOptionTarget(chart.type)?.kind === 'combo') {
-    const listed = (option: 'lineSeries' | 'secondaryAxis', problem: (column: number) => string | undefined): Set<number> => {
-      const found = new Set<number>();
-      const value = chart[option];
-      if (!Array.isArray(value)) return found;
-      value.forEach((name: unknown, index: number) => {
-        const path = at(base, option, index);
-        const column = known(name, path);
-        if (column === undefined) return;
-        const reason = problem(column);
-        if (reason) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `${JSON.stringify(name)} ${reason}` });
-        else found.add(column);
-      });
-      return found;
-    };
-    const notPlotted = 'is not a plotted series of the chart';
-    const lines = listed('lineSeries', column => series.includes(column) ? undefined : `${notPlotted}; it is not drawn as a line`);
-    if (chart.lineSeries === undefined && series.length >= 2) lines.add(series[series.length - 1]!);
+    const drawn = chartSeriesEntries(chart).some(entry => entry.draw === 'line');
+    const lines = new Set([...named].filter(([, entry]) => entry.draw === 'line').map(([column]) => column));
+    if (!drawn && series.length >= 2) {
+      const last = series.filter(column => named.get(column)?.draw !== 'column').at(-1);
+      if (last !== undefined) lines.add(last);
+    }
     if (series.length && series.every(column => lines.has(column))) {
       lines.delete(series[0]!);
-      diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, chart.lineSeries === undefined ? 'type' : 'lineSeries'), message: series.length === 1
+      diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, drawn ? 'series' : 'type'), message: series.length === 1
         ? `a combo chart needs at least two series, one drawn as columns and one as a line; its one series ${JSON.stringify(names[series[0]!])} is drawn as columns`
         : `a combo chart keeps at least one column series; ${JSON.stringify(names[series[0]!])} is drawn as columns, not as a line` });
     } else if (series.length === 1) {
       diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, 'type'), message: `a combo chart needs at least two series, one drawn as columns and one as a line; its one series ${JSON.stringify(names[series[0]!])} is drawn as columns` });
     }
-    const secondary = listed('secondaryAxis', column => !series.includes(column)
-      ? `${notPlotted}; it has no axis to move to`
-      : !lines.has(column) ? 'is drawn as columns; only a line series can use the secondary axis, so it stays on the primary axis' : undefined);
+    const secondary = new Set<number>();
+    for (const [column, entry] of named) {
+      if (entry.axis !== 'secondary') continue;
+      if (lines.has(column)) secondary.add(column);
+      else diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(base, 'series', entry.index, 'axis'), message: `${JSON.stringify(entry.name)} is drawn as columns; only a line series can use the secondary axis, so it stays on the primary axis` });
+    }
     const bars = series.filter(column => !lines.has(column));
     const primaryLines = series.filter(column => lines.has(column) && !secondary.has(column));
     const secondaryLines = series.filter(column => lines.has(column) && secondary.has(column));

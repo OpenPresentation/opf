@@ -9,7 +9,7 @@
 
 import type { JsonPatchOperation } from './generated/types/finding.js';
 
-/** The keys of the Chart.js and ECharts shapes that an OPF chart does not have. */
+/** The keys of the Chart.js and ECharts shapes that hold values an OPF chart keeps in `data` (its own `series`, since 0.40, holds looks). */
 export const FOREIGN_CHART_KEYS: readonly string[] = ['categories', 'series', 'labels', 'datasets'];
 
 /** The Chart definition an agent reads next. */

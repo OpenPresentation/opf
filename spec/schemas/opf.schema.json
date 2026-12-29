@@ -6329,7 +6329,7 @@
         "type": {
           "type": "string",
           "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pie", "radar", "radar-with-markers", "scatter", "scatter-straight-lines", "scatter-straight-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
-          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, area and their stacked and 100% stacked forms, radar) draw one mark per category and series. Circular charts (pie, doughnut) draw one slice per category. XY charts plot each row at its X value (see 'mapping.x'): 'scatter' draws a marker at each point; 'scatter-straight-lines' joins the points with straight lines in row order and draws no markers, and 'scatter-straight-lines-with-markers' draws the same lines with a marker at each point; either draws a connected scatter, or, with two rows at each change sharing the X value, a step outline; 'bubble' draws each point as a bubble whose area is its size (see 'mapping.size'). 'combo' draws clustered columns with line series (see 'lineSeries' and 'secondaryAxis'). 'bullet' draws one thin bar per category against its target tick (see 'mapping.target' and 'bands'). 'stock' draws one open-high-low-close candlestick per row (see 'mapping.series'). The Office 2016 constructs (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker, world) draw their own shapes (a sunburst's rings: see 'mapping.levels'). The per-type rules live with each key: 'mapping' and its keys say which columns a type reads, and each option says which types draw it and which warning every other type reports.",
+          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, area and their stacked and 100% stacked forms, radar) draw one mark per category and series. Circular charts (pie, doughnut) draw one slice per category. XY charts plot each row at its X value (see 'mapping.x'): 'scatter' draws a marker at each point; 'scatter-straight-lines' joins the points with straight lines in row order and draws no markers, and 'scatter-straight-lines-with-markers' draws the same lines with a marker at each point; either draws a connected scatter, or, with two rows at each change sharing the X value, a step outline; 'bubble' draws each point as a bubble whose area is its size (see 'mapping.size'). 'combo' draws clustered columns with line series (see 'series'). 'bullet' draws one thin bar per category against its target tick (see 'mapping.target' and 'bands'). 'stock' draws one open-high-low-close candlestick per row (see 'mapping.series'). The Office 2016 constructs (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker, world) draw their own shapes (a sunburst's rings: see 'mapping.levels'). The per-type rules live with each key: 'mapping' and its keys say which columns a type reads, and each option says which types draw it and which warning every other type reports.",
           "examples": ["column", "bar", "line", "pie", "doughnut", "area", "scatter", "radar", "waterfall", "funnel", "treemap", "stacked-column", "combo"]
         },
         "data": {
@@ -6343,21 +6343,13 @@
           "$ref": "#/$defs/ChartMapping",
           "description": "Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet's target, a stacked chart's offset, a sunburst's levels). Absent keeps the positional rule (first column the category, then the X column on an XY chart, every other column a series), with the defaults each key of ChartMapping states."
         },
-        "lineSeries": {
+        "series": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": { "$ref": "#/$defs/ChartSeries" },
           "minItems": 1,
-          "uniqueItems": true,
-          "description": "Combo charts only (type 'combo'): the plotted series, by column name, that are drawn as lines with markers; every other plotted series is drawn as clustered columns. Absent: the last plotted series is the line. A combo chart keeps at least one column series, so a list that names every series draws the first one as columns. Column series are drawn, exported and listed in the legend first, then the line series on the primary axis, then those on the secondary axis, each in plotted order. A name that is not a column is a 'chart-mapping-unknown-column' error; a column that is not plotted is a 'chart-mapping-adapted' warning. On any other chart type it is ignored with a 'chart-option-adapted' warning.",
-          "examples": [["Margin"]]
-        },
-        "secondaryAxis": {
-          "type": "array",
-          "items": { "type": "string" },
-          "minItems": 1,
-          "uniqueItems": true,
-          "description": "Combo charts only: line series, by column name, plotted against a secondary value axis at the end of the plot (the right; the left in a right-to-left deck, where the category axis runs from the right). That axis has its own scale, and its tick labels use the number format of the first secondary series' column (DataColumn.format), for example '0%' for a margin. Absent: every series shares the primary value axis at the start of the plot (the left; the right in a right-to-left deck). A name that is not a line series (see 'lineSeries') stays on the primary axis with a 'chart-mapping-adapted' warning; an unknown column is a 'chart-mapping-unknown-column' error. On any other chart type it is ignored with a 'chart-option-adapted' warning.",
-          "examples": [["Margin"]]
+          "maxItems": 24,
+          "description": "How single series are drawn, one entry per series that needs one; a series without an entry keeps the chart type's own look. The order of the entries means nothing: 'mapping.series' orders the plotted columns. An entry whose name is not a column is a 'chart-mapping-unknown-column' error; one whose column is not plotted, and a second entry for one column, are ignored with a 'chart-mapping-adapted' warning.",
+          "examples": [[{ "name": "Margin", "draw": "line", "axis": "secondary" }]]
         },
         "referenceLines": {
           "type": "array",
@@ -6372,9 +6364,9 @@
           "description": "Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest first, unless a band names its own. Bar, column, line and area charts (and their stacked forms) and the bullet chart draw them; other chart types ignore them with a 'chart-bands-unsupported' warning. In PowerPoint a chart with bands has fixed value-axis bounds, so a value typed beyond them in Edit Data does not rescale the chart.",
           "examples": [[{ "to": 0.6, "label": "Poor" }, { "to": 0.85, "label": "Fair" }, { "to": 1, "label": "Good" }], [{ "to": 10, "label": "Within target", "color": "accent3" }, { "to": 20, "label": "Over target" }]]
         },
-        "axisTitles": {
-          "$ref": "#/$defs/ChartAxisTitles",
-          "description": "Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble, and the histogram, pareto, waterfall and box-and-whisker constructs; the funnel construct takes a category title only; a combo chart also takes 'secondary' when it plots a series on the secondary axis); a title on a type without that axis (pie, doughnut, radar, treemap, sunburst, world) is dropped with a 'chart-option-adapted' warning by renderers and exporters."
+        "axes": {
+          "$ref": "#/$defs/ChartAxes",
+          "description": "The axes of the chart, one entry per axis: its title and, on an axis of numbers, where it starts and ends. Absent: no titles, and ends chosen from the data. A setting the chart type has no axis for (a title on a pie, a 'min' on an axis of names) is ignored with a 'chart-option-adapted' warning."
         },
         "legend": {
           "type": "string",
@@ -6485,27 +6477,62 @@
       ],
       "examples": [2, { "percent": 100 }, { "column": "Margin" }]
     },
-    "ChartAxisTitles": {
+    "ChartAxes": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Titles for the axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of a scatter chart); 'value' is the other axis; 'secondary' is the secondary value axis of a combo chart.",
+      "minProperties": 1,
+      "description": "The axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of an XY chart); 'value' is the other axis; 'secondary' is the second value axis of a combo chart.",
       "properties": {
-        "category": {
+        "category": { "$ref": "#/$defs/ChartAxis", "description": "The category (X) axis. It takes 'min' and 'max' on the XY types only (scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble), where it is an axis of numbers.", "examples": [{ "title": "Quarter" }] },
+        "value": { "$ref": "#/$defs/ChartAxis", "description": "The value (Y) axis. On a combo chart, the value axis at the start of the plot.", "examples": [{ "title": "Revenue ($M)" }, { "title": "Revenue ($M)", "min": 0, "max": 12 }] },
+        "secondary": { "$ref": "#/$defs/ChartAxis", "description": "Combo charts only: the second value axis, at the end of the plot (the right; the left in a right-to-left deck). It is drawn when a line series has 'axis' \"secondary\"; without one, its settings are ignored with a 'chart-option-adapted' warning.", "examples": [{ "title": "Margin (%)" }] }
+      },
+      "examples": [{ "category": { "title": "Quarter" }, "value": { "title": "Revenue ($M)", "min": 0, "max": 12 }, "secondary": { "title": "Margin" } }]
+    },
+    "ChartAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "One axis of a chart.",
+      "properties": {
+        "title": {
           "type": "string",
-          "description": "Title of the category (X) axis.",
-          "examples": ["Quarter", "Region"]
+          "description": "The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the funnel construct takes a category title only. A type without that axis (pie, doughnut, radar, treemap, sunburst, world) ignores it with a 'chart-option-adapted' warning.",
+          "examples": ["Revenue ($M)"]
         },
-        "value": {
-          "type": "string",
-          "description": "Title of the value (Y) axis. On a combo chart, the primary value axis (at the start of the plot).",
-          "examples": ["Revenue ($M)", "Customers"]
+        "min": {
+          "type": "number",
+          "description": "The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the category axis of XY charts; a 100% stacked type and any other type ignore it with a 'chart-option-adapted' warning. An axis always holds its data, so a 'min' above the lowest plotted value (above zero, where columns, bars or areas are measured from it) is not used, with the same warning.",
+          "examples": [0, 50]
         },
-        "secondary": {
-          "type": "string",
-          "description": "Combo charts only: title of the secondary value axis at the end of the plot (the right; the left in a right-to-left deck), drawn rotated like the primary value axis title. Dropped with a 'chart-option-adapted' diagnostic on any other chart type and on a combo chart without 'secondaryAxis'.",
-          "examples": ["Margin (%)"]
+        "max": {
+          "type": "number",
+          "description": "The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each is a 'chart-option-adapted' warning. Two charts with the same 'min' and 'max' can be compared by height.",
+          "examples": [12, 100]
         }
-      }
+      },
+      "examples": [{ "title": "Revenue ($M)", "min": 0, "max": 12 }]
+    },
+    "ChartSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "description": "How one series of a chart is drawn.",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The series: the name of its data column, matched exactly.", "examples": ["Margin"] },
+        "draw": {
+          "type": "string",
+          "enum": ["column", "line"],
+          "description": "Combo charts only (type 'combo'): whether the series is drawn as clustered columns or as a line with markers. Absent on every series: the last plotted series is the line (the last one that is not 'column') and the others are columns. When any entry says 'line', every series without one is drawn as columns. A combo chart keeps at least one column series, so when every series is a line the first is drawn as columns. Column series are drawn, exported and listed in the legend first, then the lines on the value axis, then those on the secondary axis, each in plotted order. On any other chart type it is ignored with a 'chart-option-adapted' warning."
+        },
+        "axis": {
+          "type": "string",
+          "enum": ["value", "secondary"],
+          "default": "value",
+          "description": "Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number format of its first series' column, for example '0%' for a margin. A column series stays on the value axis with a 'chart-mapping-adapted' warning. On any other chart type it is ignored with a 'chart-option-adapted' warning."
+        }
+      },
+      "examples": [{ "name": "Margin", "draw": "line", "axis": "secondary" }]
     },
     "ChartHighlight": {
       "type": "object",

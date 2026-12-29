@@ -158,8 +158,8 @@ for (const type of ['pie', 'doughnut']) {
 
 // 10. Deterministic bytes, and a highlight on a chart with explicit option fields still draws them.
 {
-  const first = render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: 'all' });
-  assert.equal(first, render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: 'all' }));
+  const first = render({ highlight: { series: ['North'] }, legend: 'bottom', axes: { value: { title: 'Revenue' } }, dataLabels: 'all' });
+  assert.equal(first, render({ highlight: { series: ['North'] }, legend: 'bottom', axes: { value: { title: 'Revenue' } }, dataLabels: 'all' }));
   assert.match(first, /Revenue/);
   assert.deepEqual([...new Set(colorsOf(first, /\.data\.rows\.\d\.1$/))], [expected.accent]);
 }

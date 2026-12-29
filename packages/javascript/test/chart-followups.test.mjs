@@ -46,7 +46,7 @@ describe("LH-92: ring names", () => {
 
 describe("LH-93: one plot height across siblings", () => {
   test("a category axis title on one sibling no longer makes its plot shorter than the other's", () => {
-    const result = composeSlide({ title: "Two", blocks: [{ chart: chartOf({ axisTitles: { category: "Fiscal quarter" } }) }, { chart: chartOf({}, ["Current", "Baseline"], 10) }] });
+    const result = composeSlide({ title: "Two", blocks: [{ chart: chartOf({ axes: { category: { title: "Fiscal quarter" } } }) }, { chart: chartOf({}, ["Current", "Baseline"], 10) }] });
     const [a, b] = charts(result).map(plotOf);
     assert.ok(a && b, "both get a plot");
     assert.ok(Math.abs(a.height - b.height) < 1e-6, "one height");
@@ -73,7 +73,7 @@ describe("LH-93: one plot height across siblings", () => {
   });
 
   test("right to left, the plots mirror and keep one height", () => {
-    const result = composeSlide({ title: "Two", blocks: [{ chart: chartOf({ axisTitles: { value: "Revenue ($M)" } }) }, { chart: chartOf({}, ["Current", "Baseline"], 10) }] }, { direction: "rtl" });
+    const result = composeSlide({ title: "Two", blocks: [{ chart: chartOf({ axes: { value: { title: "Revenue ($M)" } } }) }, { chart: chartOf({}, ["Current", "Baseline"], 10) }] }, { direction: "rtl" });
     const plots = charts(result).map(plotOf);
     assert.ok(plots.every(Boolean) && Math.abs(plots[0].height - plots[1].height) < 1e-6);
     // The value tick labels sit at the right of a right-to-left plot: the right inset is the wider one.
@@ -85,7 +85,7 @@ describe("LH-93: one plot height across siblings", () => {
     const box = (y, height) => ({ x: 0, y, width: 600, height });
     const measure = (text, size) => text.length * size * 0.5;
     const items = [
-      { value: chartOf({ axisTitles: { category: "Fiscal quarter" } }), box: box(0, 300), chart: { valueAxis: { min: 0, max: 50, majorUnit: 10 } } },
+      { value: chartOf({ axes: { category: { title: "Fiscal quarter" } } }), box: box(0, 300), chart: { valueAxis: { min: 0, max: 50, majorUnit: 10 } } },
       { value: chartOf(), box: box(320, 400), chart: { valueAxis: { min: 0, max: 50, majorUnit: 10 } } },
     ];
     shareSiblingPlots([items], () => ({ scale: 1, measure }));

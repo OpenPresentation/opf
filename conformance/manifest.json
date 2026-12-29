@@ -505,8 +505,8 @@
       "file": "core/valid/key-chart-line-series.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A combo chart names the columns it draws as lines with `lineSeries`.",
-      "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+      "description": "A combo chart says how single series are drawn in `series`, and names and fixes its axes in `axes`.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/series"
     },
     {
       "id": "core.valid.key-chart-reference-line-dash-presets",
@@ -1409,8 +1409,16 @@
       "file": "core/invalid/key-chart-line-series-old.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/chart/line" },
-      "description": "0.36 spelling: a combo chart names the columns it draws as lines with `lineSeries`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
+      "description": "0.36 spelling: a combo chart names the columns it draws as lines with `line`. OPF 0.40 writes `series: [{ name, draw: \"line\" }]`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/series"
+    },
+    {
+      "id": "core.invalid.key-chart-axes-old",
+      "file": "core/invalid/key-chart-axes-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/axisTitles" },
+      "description": "0.39 spelling: a chart names its axes in `axisTitles`. OPF 0.40 writes the title inside each axis of `axes`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/axes"
     },
     {
       "id": "core.invalid.key-content-alignment-old",

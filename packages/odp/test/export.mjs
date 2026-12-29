@@ -135,7 +135,7 @@ await assert.rejects(toOdp(text, { fonts, catalogs, chartMode: 'other' }), (erro
 {
   const quarters = [['Q1', 12, 0.31], ['Q2', 18, 0.35], ['Q3', 24, 0.3]], money = { name: 'Revenue', format: '$0.0' }, share = { name: 'Margin', format: '0%' };
   const { bytes } = await save({ name: 'Charts', slides: [
-    { title: 'Mix', chart: { type: 'combo', lineSeries: ['Margin'], secondaryAxis: ['Margin'], axisTitles: { category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin' }, data: { columns: ['Quarter', money, share], rows: quarters } } },
+    { title: 'Mix', chart: { type: 'combo', series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }], axes: { category: { title: 'Quarter' }, value: { title: 'Revenue ($M)' }, secondary: { title: 'Margin' } }, data: { columns: ['Quarter', money, share], rows: quarters } } },
     { title: 'Target', chart: { type: 'column', referenceLines: [{ value: 20, label: 'Target 20' }], colors: ['#C0392B'], data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
     { title: 'Bars', chart: { type: 'bar', referenceLines: [{ value: 15, label: 'Goal 15' }], data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
     { title: 'Ranges', chart: { type: 'column', bands: [{ to: 10, label: 'Low' }, { to: 30, label: 'High' }], data: { columns: ['Quarter', 'Revenue'], rows: quarters.map(([name, value]) => [name, value]) } } },
@@ -149,8 +149,8 @@ await assert.rejects(toOdp(text, { fonts, catalogs, chartMode: 'other' }), (erro
   back.slides.forEach((slide, i) => assert.equal(slide.shapes, undefined, `slide ${i + 1} has no loose pieces`));
   const [mix, target, bars, ranges, legend, lines, pie, highlight] = charts;
   assert.equal(mix.type, 'combo');
-  assert.deepEqual([mix.lineSeries, mix.secondaryAxis], [['Margin'], ['Margin']]);
-  assert.deepEqual(mix.axisTitles, { category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin' });
+  assert.deepEqual(mix.series, [{ name: 'Margin', draw: 'line', axis: 'secondary' }]);
+  assert.deepEqual(mix.axes, { category: { title: 'Quarter' }, value: { title: 'Revenue ($M)' }, secondary: { title: 'Margin' } });
   assert.deepEqual(mix.data.columns.slice(1), [money, share]);
   assert.equal(mix.legend, undefined, 'OPF places the legend');
   assert.deepEqual(target.colors, ['#C0392B']);

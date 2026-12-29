@@ -44,7 +44,7 @@ const textsAt = (svg, path) => [...svg.matchAll(/<g\b([^>]*data-opf-source-text=
 
 // 2. Secondary axis: ticks at the right in the Margin format, its own scale; the primary ticks keep the Revenue format.
 {
-  const { svg } = render({ secondaryAxis: ["Margin"] });
+  const { svg } = render({ series: [{ name: "Margin", axis: "secondary" }] });
   const ticks = textsAt(svg, "slides.0.chart");
   const percent = ticks.filter((tick) => /^\d+%$/.test(tick.text));
   const dollars = ticks.filter((tick) => /^\$/.test(tick.text));
@@ -64,7 +64,7 @@ const textsAt = (svg, path) => [...svg.matchAll(/<g\b([^>]*data-opf-source-text=
 // 3. Column series first: a line named in the middle of the data is drawn after the columns, traced to its authored column.
 {
   const data = { columns: ["Quarter", "A", "B", "C"], rows: [["Q1", 1, 2, 3], ["Q2", 2, 3, 4]] };
-  const svg = toSvg({ design: { fontScheme: "roboto" }, slides: [{ title: "Order", chart: { type: "combo", data, lineSeries: ["A"] } }] }, 1, { trace: true });
+  const svg = toSvg({ design: { fontScheme: "roboto" }, slides: [{ title: "Order", chart: { type: "combo", data, series: [{ name: "A", draw: "line" }] } }] }, 1, { trace: true });
   const line = marks(svg, "polyline").find((polyline) => polyline["data-opf-path"] === "slides.0.chart.data.columns.1");
   assert.ok(line, "the line traces to its authored column A");
   const bars = marks(svg, "rect").filter((rect) => /\.data\.rows\.\d\.[23]$/.test(rect["data-opf-path"] ?? ""));
@@ -73,20 +73,20 @@ const textsAt = (svg, path) => [...svg.matchAll(/<g\b([^>]*data-opf-source-text=
 
 // 4. Axis titles: the secondary title is drawn rotated at the right, and only when the chart has a secondary axis.
 {
-  const titled = render({ secondaryAxis: ["Margin"], axisTitles: { category: "Quarter", value: "Revenue ($M)", secondary: "Margin" } });
-  const secondary = textsAt(titled.svg, "slides.0.chart.axisTitles.secondary");
-  const value = textsAt(titled.svg, "slides.0.chart.axisTitles.value");
+  const titled = render({ series: [{ name: "Margin", axis: "secondary" }], axes: { category: { title: "Quarter" }, value: { title: "Revenue ($M)" }, secondary: { title: "Margin" } } });
+  const secondary = textsAt(titled.svg, "slides.0.chart.axes.secondary.title");
+  const value = textsAt(titled.svg, "slides.0.chart.axes.value.title");
   assert.equal(secondary.length, 1);
   assert.equal(value.length, 1);
-  assert.match(titled.svg, /<g transform="rotate\(-90 [^"]+\)">[\s\S]*?data-opf-path="slides\.0\.chart\.axisTitles\.secondary"/, "the secondary title is rotated");
-  const untitled = render({ axisTitles: { secondary: "Margin" }, legend: "bottom" });
-  assert.equal(textsAt(untitled.svg, "slides.0.chart.axisTitles.secondary").length, 0, "no secondary axis, no secondary title");
-  assert.ok(untitled.diagnostics.some((diagnostic) => diagnostic.code === "chart-option-adapted" && diagnostic.option === "axisTitles.secondary"));
+  assert.match(titled.svg, /<g transform="rotate\(-90 [^"]+\)">[\s\S]*?data-opf-path="slides\.0\.chart\.axes\.secondary\.title"/, "the secondary title is rotated");
+  const untitled = render({ axes: { secondary: { title: "Margin" } }, legend: "bottom" });
+  assert.equal(textsAt(untitled.svg, "slides.0.chart.axes.secondary.title").length, 0, "no secondary axis, no secondary title");
+  assert.ok(untitled.diagnostics.some((diagnostic) => diagnostic.code === "chart-option-adapted" && diagnostic.option === "axes.secondary.title"));
 }
 
 // 5. Data labels: columns outside-end in the Revenue format, line points above in the Margin format.
 {
-  const { svg } = render({ secondaryAxis: ["Margin"], dataLabels: "all" });
+  const { svg } = render({ series: [{ name: "Margin", axis: "secondary" }], dataLabels: "all" });
   assert.deepEqual(textsAt(svg, "slides.0.chart.data.rows.0.1").map((label) => label.text), ["$12.4"]);
   assert.deepEqual(textsAt(svg, "slides.0.chart.data.rows.0.2").map((label) => label.text), ["31%"]);
 }
@@ -95,7 +95,7 @@ const textsAt = (svg, path) => [...svg.matchAll(/<g\b([^>]*data-opf-source-text=
 {
   const bottom = render({ legend: "bottom" });
   assert.ok(marks(bottom.svg, "rect").some((rect) => rect["data-opf-path"] === "slides.0.chart.data.columns.1"), "the bottom legend keeps the column key");
-  const rtl = toSvg({ ...deck({ secondaryAxis: ["Margin"] }), language: "ar" }, 1, { trace: true });
+  const rtl = toSvg({ ...deck({ series: [{ name: "Margin", axis: "secondary" }] }), language: "ar" }, 1, { trace: true });
   const ticks = textsAt(rtl, "slides.0.chart");
   const percent = ticks.filter((tick) => /^\d+%$/.test(tick.text)), dollars = ticks.filter((tick) => /^\$/.test(tick.text));
   if (percent.length && dollars.length) assert.ok(Math.max(...percent.map((tick) => tick.x)) < Math.min(...dollars.map((tick) => tick.x)), "right to left, the secondary axis is at the left");

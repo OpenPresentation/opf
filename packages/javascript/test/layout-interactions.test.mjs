@@ -64,7 +64,7 @@ test('LH-81 and LH-33 with LH-93: siblings with headers of one and two rows shar
   // together, its legend on a second row. Sharing their value axis (LH-33), they also share one plot top, baseline and height.
   const quarters = (names, shift = 0) => ({ columns: ['Quarter', ...names], rows: [['Q1', 40 - shift, 31], ['Q2', 52 - shift, 38], ['Q3', 61 - shift, 44], ['Q4', 73 - shift, 52]].map((row) => row.slice(0, names.length + 1)) });
   const slide = { title: 'Revenue', blocks: [
-    { chart: { type: 'line', data: quarters(['Revenue', 'Plan for the fiscal year']), axisTitles: { value: 'Revenue ($M) for every region' } } },
+    { chart: { type: 'line', data: quarters(['Revenue', 'Plan for the fiscal year']), axes: { value: { title: 'Revenue ($M) for every region' } } } },
     { chart: { type: 'line', data: quarters(['Revenue', 'Plan for the fiscal year'], 12) } }] };
   const charts = composeSlide(slide, {}).items.filter((item) => item.field === 'chart');
   const plots = charts.map((item) => item.chart.layer.plot && { top: item.box.y + item.chart.layer.plot.top, height: item.box.height - item.chart.layer.plot.top - item.chart.layer.plot.bottom });
@@ -304,7 +304,7 @@ test('LH-105 with LH-93, LH-81 and LH-03: sibling line charts named at their lin
   // header legend (LH-105); the shared plot moves the line ends, so the names are placed again against it.
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
   const lines = (shift) => ({ type: 'line', data: { columns: ['Month', 'Plan', 'Actual'], rows: months.map((month, row) => [month, 40 + row * 4 - shift, 38 + row * 6 - shift]) } });
-  const slide = { title: 'Two regions', blocks: [{ chart: { ...lines(0), axisTitles: { value: 'Revenue ($M) for every region' } } }, { chart: lines(12) }] };
+  const slide = { title: 'Two regions', blocks: [{ chart: { ...lines(0), axes: { value: { title: 'Revenue ($M) for every region' } } } }, { chart: lines(12) }] };
   const charts = composeSlide(slide, {}).items.filter((item) => item.field === 'chart');
   for (const item of charts) {
     const { layer, valueAxis } = item.chart;
