@@ -1,7 +1,7 @@
 {
   "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated.",
   "entries": {
-    "browser": 915998,
+    "browser": 973971,
     "composition": 455139,
     "convert": 731287,
     "data": 27749,
@@ -13,9 +13,11 @@
     "format": 110241,
     "ids": 713222,
     "markdown": 765144,
+    "marp": 817930,
     "pagination": 716375,
     "patch": 711386,
     "precompiled": 307299,
+    "reveal": 817375,
     "schema": 142526,
     "schema-engine-ajv": 183123,
     "schema-engine-precompiled": 307328,
@@ -24,6 +26,7 @@
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 156,
     "shape-geometry": 36545,
+    "slidev": 815774,
     "source": 291825,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
@@ -33,8 +36,8 @@
   },
   "measured": {
     "browser": {
-      "minified": 2714378,
-      "gzip": 889318
+      "minified": 2862631,
+      "gzip": 945602
     },
     "composition": {
       "minified": 1246456,
@@ -88,6 +91,10 @@
       "minified": 2270707,
       "gzip": 742858
     },
+    "marp": {
+      "minified": 2406917,
+      "gzip": 794106
+    },
     "pagination": {
       "minified": 2124109,
       "gzip": 695509
@@ -103,6 +110,10 @@
     "repo-readme": {
       "minified": 25778,
       "gzip": 9004
+    },
+    "reveal": {
+      "minified": 2404976,
+      "gzip": 793567
     },
     "schema": {
       "minified": 507264,
@@ -135,6 +146,10 @@
     "shape-geometry": {
       "minified": 199657,
       "gzip": 35480
+    },
+    "slidev": {
+      "minified": 2401096,
+      "gzip": 792013
     },
     "source": {
       "minified": 968577,

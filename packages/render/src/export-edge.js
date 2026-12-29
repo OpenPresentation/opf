@@ -8,7 +8,7 @@ import { loadPreviewFonts as loadFontRoot } from "./preview-fonts.js";
 import { rasterOutput } from "./raster-output.js";
 import { OPFRenderError, toSvg } from "./svg.js";
 export { loadRasterizer } from "./raster-wasm.js";
-export { toSvg };
+export { drawSlide, resolvePresentation, toSvg } from "./svg.js";
 
 /**
  * The fonts handle, as `loadFonts` of `/fonts-browser` gives it and with its options, where there is no document: the faces are kept as

@@ -2,7 +2,7 @@ import type { SlideSelection, SvgSlide, ToPdfOptions, ToSvgOptions, MeasurePictu
 import type { BrowserFontsHandle, loadFonts as loadBrowserFonts } from "./fonts-browser.js";
 export type { BrowserFontInput, BrowserFontsHandle } from "./fonts-browser.js";
 export type { PdfDiagnostic, PdfMetadata } from "./index.js";
-export { toSvg } from "./svg.js";
+export { drawSlide, resolvePresentation, toSvg } from "./svg.js";
 
 /** A face the rasterizer draws text with: the family its text names and the bytes of a TTF or OTF file. */
 export interface RasterFace { family: string; data: Uint8Array }

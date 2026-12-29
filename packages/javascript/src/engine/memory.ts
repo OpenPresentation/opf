@@ -46,6 +46,8 @@ function drawing({ render, rasterizer, pdfLib }: ConvertEngines): Drawing {
 			module: {
 				...(module.OPFRenderError ? { OPFRenderError: module.OPFRenderError } : {}),
 				toSvg: module.toSvg,
+				// What a Marp, Slidev or reveal.js deck is read from.
+				...(module.drawSlide && module.resolvePresentation ? { drawSlide: module.drawSlide, resolvePresentation: module.resolvePresentation } : {}),
 				toPng: withOwn(module.toPng) as RenderModule["toPng"],
 				toPdf: withOwn(module.toPdf) as RenderModule["toPdf"],
 				// An edge server measures and decodes pictures with the PNG engine; without it every scrim is sized for any picture.

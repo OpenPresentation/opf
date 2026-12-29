@@ -143,7 +143,7 @@ export default {
 - **Pictures** in a data URI need nothing. For any other source `readPicture` is asked; one it does not answer is left out and reported
   in `findings`. Nothing is downloaded otherwise.
 - **LibreOffice files** take their engine the same way: `engines.odp`, `import * as odp from "@openpresentation/opf-odp"`.
-- **Bytes** are read as what `from` says: `"pptx"` (a template too), `"odp"` (without `from`, one of these two by its content), `"json"`, `"yaml"` or `"markdown"`. `open(bytes, { from, engines: { pptx } })`
+- **Bytes** are read as what `from` says: `"pptx"` (a template too), `"odp"` (without `from`, one of these two by its content), `"marp"`, `"slidev"`, `"reveal"`, `"json"`, `"yaml"` or `"markdown"`. `open(bytes, { from, engines: { pptx } })`
   gives the deck. The text of a deck is never guessed.
 - **In a page**, pass `import * as render from "@openpresentation/opf-render/export-browser"` and the handle of its `/preview-fonts`; the
   page's canvas draws the PNG, so there is no `rasterizer`.
@@ -202,6 +202,7 @@ await opf.convert("deck.opf.md", "slides.zip", { format: "svg" });
 | `.odp`, `.otp`, ODP bytes | imported through opf-odp |
 | `.potx`, `.potm`, their bytes | a deck that starts from the template, through opf-pptx; `templateSlides: "keep"` keeps its sample slides |
 | `.ppsx`, `.pptm`, `.ppsm` | imported as a `.pptx`, without macros |
+| `.marp.md`, `.slidev.md`, `.reveal.html` | a [Marp, Slidev or reveal.js deck](marp-slidev-reveal.md); also a `.md` file whose front matter says `marp: true`, and any `.md` or `.html` with `from: "marp"`, `"slidev"` or `"reveal"` |
 | `.opf.md` | a Markdown deck |
 | `.yaml`, `.yml` | a YAML deck |
 | `.json` | a JSON deck |
@@ -214,6 +215,7 @@ await opf.convert("deck.opf.md", "slides.zip", { format: "svg" });
 | `.zip` with `format: "html"` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
 | `.png`, `.svg` | one file per slide, named after the output: `slides/deck.png` gives `slides/deck-1.png`, `-2`, ... (the numbers are the deck's slide numbers, padded with zeros to the width of the largest number written: `deck-01.png` from ten slides, `deck-001.png` from a hundred; `slides: "2,5"` gives `deck-2.png` and `deck-5.png`). When one slide is selected (or the deck has one), it is written to the output name itself, as `opf convert deck.opf.json slide.png --slides 2` does. With `{n}` in the output (`"slides/slide-{n}.png"`) the files are always numbered, even for one slide, and `{n}` is the slide number padded by the same rule. `{n}` is the only placeholder: any other `{key}`, and `{n}` in a `.pdf`, `.pptx`, `.zip` or deck-form output, rejects with `invalid-option`. |
 | `.zip` | one archive of the slides, its entries named as the plain `.png` and `.svg` files above (`slides.zip` holds `slides-1.png`, ...; always numbered; the archive's own name takes no `{n}`). The slides are PNG unless `format: "svg"`. |
+| `.marp.md`, `.slidev.md`, `.reveal.html` | the deck for that tool, with its pictures, clips and typefaces in files beside it; `revealPath` names your own copy of reveal.js |
 | `.opf.md`, `.yaml`, `.yml`, `.json` | the deck in that form |
 
 Any other extension, and a plain `.md` file, rejects with `invalid-option`, which names the supported extensions. A `format`

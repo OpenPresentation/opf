@@ -18,27 +18,28 @@ import { type ExportFile, type ExportFormat, type ExportOptions, checkDate, chec
 import type { EngineHost, HostFiles } from "./host.js";
 import type { ConvertEngines, ReadPicture } from "./memory.js";
 import { checkOutputPattern, deckStemOr, expandOutputPattern, extensionOf, padNumber } from "./names.js";
+import { type SlideToolFormat, fitsSlideTool, isMarpText, isSlideTool, slideToolOf } from "./slide-tool-names.js";
 import { type ExportResult, type ImportResult, type Importer, type PreparedExport, checkOptions, firstError, importPresentation, loadImporter, prepareExport, runPreparedExport } from "./pipeline.js";
 import { isOdp } from "./pptx-import.js";
 import { createZip } from "./zip.js";
 
 /** What the bytes of a file are. */
-export type InputFormat = "pptx" | "odp" | DeckFormat;
+export type InputFormat = "pptx" | "odp" | SlideToolFormat | DeckFormat;
 
 /** What `convert` makes: an export format, or a deck form. */
 export type ConvertFormat = ExportFormat | DeckFormat;
 
-/** What `convert` reads: a file path (`.pptx`, `.potx`, `.ppsx`, `.pptm`, `.odp`, `.otp`, `.opf.md`, `.yaml`/`.yml`, `.json`), a deck, or the bytes of a file (a `.pptx`, `.potx` or `.odp` unless `from` says otherwise). */
+/** What `convert` reads: a file path (`.pptx`, `.potx`, `.ppsx`, `.pptm`, `.odp`, `.otp`, `.marp.md`, `.slidev.md`, `.reveal.html`, `.opf.md`, `.yaml`/`.yml`, `.json`), a deck, or the bytes of a file (a `.pptx`, `.potx` or `.odp` unless `from` says otherwise). */
 export type ConvertInput = string | Presentation | Uint8Array | ArrayBuffer;
 
 export interface ConvertOptions extends Omit<ExportOptions, "format"> {
 	/**
 	 * What to make. With an output path the path's extension names it, and `format` is needed only for a `.zip` (the slides in
 	 * it: `png`, the default, or `svg`); a `format` that disagrees with the extension is refused. Without an output path it is
-	 * required: `pdf`, `pptx`, `potx`, `odp`, `png`, `svg`, `json`, `yaml` or `markdown`.
+	 * required: `pdf`, `pptx`, `potx`, `odp`, `marp`, `slidev`, `reveal`, `png`, `svg`, `json`, `yaml` or `markdown`.
 	 */
 	format?: ConvertFormat;
-	/** What the bytes given as the input are: `pptx` or `odp` (told apart by their content when left out), or a deck's `json`, `yaml` or `markdown` text. A path's extension says it, so it is for bytes only. */
+	/** What the bytes given as the input are: `pptx` or `odp` (told apart by their content when left out), a `marp`, `slidev` or `reveal` deck, or a deck's `json`, `yaml` or `markdown` text. A path's extension says it, so for a file it is only for a plain `.md` or `.html`: the slide tool it is a deck of. A Markdown file whose front matter has `marp: true` says it itself. */
 	from?: InputFormat;
 	/**
 	 * The engines, as modules the caller imported. A browser or a worker needs them for every output but a deck's own forms; in Node an engine left
@@ -94,7 +95,7 @@ export interface ConvertResult {
 }
 
 export interface OpenOptions {
-	/** What bytes are: `pptx` (the default), `json`, `yaml` or `markdown`. For bytes only. */
+	/** What bytes are: `pptx` or `odp` (without `from`, one of the two by their content), `marp`, `slidev`, `reveal`, `json`, `yaml` or `markdown`. For a plain `.md` or `.html` file: the slide tool it is a deck of (see `convert`). */
 	from?: InputFormat;
 	/** `{ pptx }`: opf-pptx as a module the caller imported. A browser or a worker needs it to open a PowerPoint file. */
 	engines?: Pick<ConvertEngines, "pptx">;
@@ -134,11 +135,11 @@ export interface ConversionPlan {
 }
 
 const EXPORT_EXTENSIONS: Record<string, ExportFormat> = { ".pdf": "pdf", ".pptx": "pptx", ".potx": "potx", ".odp": "odp", ".png": "png", ".svg": "svg", ".html": "html", ".htm": "html", ".mp4": "mp4" };
-const FORMATS: readonly ConvertFormat[] = ["pdf", "pptx", "potx", "odp", "png", "svg", "html", "mp4", "json", "yaml", "markdown"];
+const FORMATS: readonly ConvertFormat[] = ["pdf", "pptx", "potx", "odp", "png", "svg", "html", "mp4", "marp", "slidev", "reveal", "json", "yaml", "markdown"];
 export const DECK_MEDIA: Record<DeckFormat, string> = { json: "application/json", yaml: "application/yaml", markdown: "text/markdown" };
 const ZIP_MEDIA = "application/zip";
-const INPUTS = ".pptx, .potx, .ppsx, .pptm, .odp, .otp, .opf.md, .yaml, .yml or .json";
-const OUTPUTS = ".pdf, .pptx, .potx, .odp, .png, .svg, .html, .mp4, .zip, .opf.md, .yaml, .yml or .json";
+const INPUTS = ".pptx, .potx, .ppsx, .pptm, .odp, .otp, .marp.md, .slidev.md, .reveal.html, .opf.md, .yaml, .yml or .json";
+const OUTPUTS = ".pdf, .pptx, .potx, .odp, .png, .svg, .html, .mp4, .marp.md, .slidev.md, .reveal.html, .zip, .opf.md, .yaml, .yml or .json";
 export const DECKS = ".opf.md, .yaml, .yml or .json";
 
 const invalid = (message: string, details?: Record<string, unknown>) => new OPFApiError(message, "invalid-option", details ? { details } : {});
@@ -149,12 +150,12 @@ export function deckFileFormat(file: string): DeckFormat | undefined {
 	return format !== "json" ? format : /\.json$/i.test(file) ? "json" : undefined;
 }
 
-/** The presentation file a name stands for that `convert` and `open` import: PowerPoint's `.pptx`, `.potx` (a template) and `.ppsx` (a show), each also with macros (`.pptm`, `.potm`, `.ppsm`), or OpenDocument's `.odp` and `.otp` (a template). */
-export const importFormatOf = (file: string): Importer["format"] | undefined => (/\.(pptx|potx|ppsx|pptm|potm|ppsm)$/i.test(file) ? "pptx" : /\.o[dt]p$/i.test(file) ? "odp" : undefined);
+/** The presentation file a name stands for that `convert` and `open` import: PowerPoint's `.pptx`, `.potx` (a template) and `.ppsx` (a show), each also with macros (`.pptm`, `.potm`, `.ppsm`), OpenDocument's `.odp` and `.otp` (a template), or a slide tool's deck by its double name (`.marp.md`, `.slidev.md`, `.reveal.html`). */
+export const importFormatOf = (file: string): Importer["format"] | undefined => (/\.(pptx|potx|ppsx|pptm|potm|ppsm)$/i.test(file) ? "pptx" : /\.o[dt]p$/i.test(file) ? "odp" : slideToolOf(file));
 
 /** The export format a file name stands for (`.pdf`, `.pptx`, `.potx`, `.odp`, `.png`, `.svg`, any case), else undefined. `opf convert` reads its output name with this rule. */
 export function exportFormatOf(file: string): ExportFormat | undefined {
-	return EXPORT_EXTENSIONS[extensionOf(file)];
+	return slideToolOf(file) ?? EXPORT_EXTENSIONS[extensionOf(file)];
 }
 
 /** The base name of a deck file without its deck, PowerPoint or LibreOffice extension: `deck.opf.md` and `deck.pptx` both give `deck`. */
@@ -162,8 +163,8 @@ function fileStem(file: string, path: HostFiles["path"]): string {
 	return (
 		path
 			.basename(file)
-			.replace(/\.opf\.(md|json|ya?ml)$/i, "")
-			.replace(/\.(json|ya?ml|p[po][ts][xm]|odp|otp)$/i, "") || "deck"
+			.replace(/\.opf\.(md|json|ya?ml)$|\.(marp|slidev)\.md$|\.reveal\.html?$/i, "")
+			.replace(/\.(json|ya?ml|p[po][ts][xm]|odp|otp|md|html?)$/i, "") || "deck"
 	);
 }
 
@@ -174,16 +175,31 @@ const bytesOf = (input: unknown): Uint8Array | undefined => (input instanceof Ui
 /** What `bytes` are, by `from`; without it they are a presentation file, PowerPoint's or OpenDocument's by their content; a deck's text is never guessed. */
 function bytesSource(bytes: Uint8Array, from: unknown): Source {
 	if (from === undefined) return { kind: "file", format: isOdp(bytes) ? "odp" : "pptx", bytes };
-	if (from === "pptx" || from === "odp") return { kind: "file", format: from, bytes };
-	if (!DECK_FORMATS.includes(from as DeckFormat)) throw invalid(`from must be one of: pptx, odp, ${DECK_FORMATS.join(", ")}.`);
+	if (from === "pptx" || from === "odp" || (typeof from === "string" && isSlideTool(from))) return { kind: "file", format: from, bytes };
+	if (!DECK_FORMATS.includes(from as DeckFormat)) throw invalid(`from must be one of: pptx, odp, marp, slidev, reveal, ${DECK_FORMATS.join(", ")}.`);
 	return { kind: "deck", format: from as DeckFormat, bytes };
+}
+
+const NOT_BYTES = "from names what bytes are; for a file it is only for a plain .md or .html that is a marp, slidev or reveal deck.";
+
+function slideToolFile(file: string, from: SlideToolFormat, flags: boolean): SlideToolFormat {
+	if (!fitsSlideTool(file, from)) throw invalid(`${flags ? "--from" : "from"} ${from} reads a ${from === "reveal" ? ".html" : ".md"} file; ${file} is none.`, { path: file });
+	return from;
+}
+
+/** A plain Markdown file whose front matter says `marp: true` is a Marp deck. Any other `.md` name is refused by its name, and so is a file that cannot be read. */
+async function marpFile(host: EngineHost, input: unknown): Promise<"marp" | undefined> {
+	if (!host.files || typeof input !== "string" || !/\.md$/i.test(input) || slideToolOf(input) || deckFileFormat(input)) return undefined;
+	const bytes = await host.files.read(input).catch(() => undefined);
+	return bytes && isMarpText(textOf(bytes)) ? "marp" : undefined;
 }
 
 function sourceOf(input: unknown, from: unknown, flags: boolean): Source {
 	const bytes = bytesOf(input);
 	if (bytes) return bytesSource(bytes, from);
-	if (from !== undefined) throw invalid("from names what bytes are; the input is not bytes.");
+	if (from !== undefined && !(typeof input === "string" && typeof from === "string" && isSlideTool(from))) throw invalid(NOT_BYTES);
 	if (typeof input === "string") {
+		if (from !== undefined) return { kind: "file", format: slideToolFile(input, from as SlideToolFormat, flags) };
 		const file = importFormatOf(input);
 		if (file) return { kind: "file", format: file };
 		const format = deckFileFormat(input);
@@ -211,7 +227,8 @@ function targetOf(output: string | undefined, options: ConvertOptions, flags: bo
 		checkOutputPattern(output, false);
 		return { kind: "export", format: format ?? "png", zip: true };
 	}
-	const exported = exportFormatOf(output);
+	// A plain .md or .html is a deck of the slide tool that `format` names.
+	const exported = format !== undefined && isSlideTool(format) && slideToolOf(output) === undefined && fitsSlideTool(output, format) ? format : exportFormatOf(output);
 	const deck = exported ? undefined : deckFileFormat(output);
 	const named: ConvertFormat | undefined = exported ?? deck;
 	if (!named) throw invalid(`${flags ? "opf convert" : "convert"} writes ${OUTPUTS} files; ${output} is none of them.`, { path: output });
@@ -222,7 +239,7 @@ function targetOf(output: string | undefined, options: ConvertOptions, flags: bo
 }
 
 /** The options of an export output. A deck output takes none of them. */
-const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height"] as const;
+const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height", "revealPath"] as const;
 const given = (value: unknown) => value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0);
 
 /** Which option applies to which format (`opf convert`'s rule), with each option named as the command's flag when `flags` is set. */
@@ -238,12 +255,13 @@ function checkApplicable(source: Source, target: Target, options: ConvertOptions
 	if (options.templateSlides !== undefined && target.format !== "potx" && !(source.kind === "file" && source.format === "pptx")) throw invalid(`${name("templateSlides")} applies to a PowerPoint template (.potx), as input or output.`);
 	if (target.kind === "deck") {
 		const extra = EXPORT_ONLY.filter((key) => given(options[key]));
-		if (extra.length) throw invalid(`${names(...extra)} ${extra.length === 1 ? "applies" : "apply"} to export outputs (pdf, pptx, potx, odp, png, svg, html, mp4), not to a deck written as ${target.format}.`);
+		if (extra.length) throw invalid(`${names(...extra)} ${extra.length === 1 ? "applies" : "apply"} to export outputs (pdf, pptx, potx, odp, png, svg, html, mp4, marp, slidev, reveal), not to a deck written as ${target.format}.`);
 		return;
 	}
 	const format = target.format;
 	if (given(options.raster) && format !== "pdf") throw invalid(`${name("raster")} applies to pdf output.`);
-	const pptxOnly = (["charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts"] as const).filter((key) => options[key] !== undefined);
+	const pptxOnly = (["charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts"] as const).filter((key) => options[key] !== undefined && !(key === "embedFonts" && isSlideTool(format)));
+	if (options.revealPath !== undefined && format !== "reveal") throw invalid(`${name("revealPath")} applies to reveal output.`);
 	if (pptxOnly.length && !isPowerPoint(format)) throw invalid(`${names("charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts")} apply to pptx and potx output.`);
 	if (options.as !== undefined && format !== "pptx") throw invalid(`${name("as")} applies to pptx output.`);
 	// LH-20: a pictures-only PPTX has no text, fonts, charts or source records.
@@ -303,7 +321,7 @@ function stemOfDeck(presentation: Presentation): string {
 export async function planConversion(host: EngineHost, input: ConvertInput, output: string | undefined, options: ConvertOptions = {}, flags = false): Promise<ConversionPlan> {
 	if (!options || typeof options !== "object") throw invalid("convert takes options as an object.");
 	checkRenamedOptions(options);
-	const source = sourceOf(input, options.from, flags);
+	const source = sourceOf(input, options.from ?? (await marpFile(host, input)), flags);
 	const target = targetOf(output, options, flags);
 	checkApplicable(source, target, options, flags);
 	const catalogs = options.catalogs ?? host.catalogs();
@@ -359,6 +377,7 @@ export async function planConversion(host: EngineHost, input: ConvertInput, outp
 	}
 
 	// Without an output path the files are named as the commands name them: by `name`, else the deck, else the input file.
+	if (output !== undefined && prepared && isSlideTool(target.format)) prepared.options = { ...prepared.options, name: fileStem(output, path) };
 	if (output === undefined && prepared) prepared.options = { ...prepared.options, name: options.name ?? deckStemOr(presentation, inputFile === undefined ? "deck" : fileStem(inputFile, path)) };
 	const exported = await inStep(OPFExportError, "export-failed", () => runPreparedExport(prepared as PreparedExport, presentation, findings));
 	const drawn = exported.files;
@@ -374,6 +393,8 @@ export async function planConversion(host: EngineHost, input: ConvertInput, outp
 	if (output === undefined) return done(drawn.map((file) => ({ name: file.name, type: file.type, bytes: file.bytes, ...facts(file) })));
 
 	const single = (file: ExportFile) => done([{ name: path.basename(output), path: output, type: file.type, bytes: file.bytes, ...facts(file) }]);
+	// The files a Marp, Slidev or reveal.js deck names stand beside it.
+	if (isSlideTool(target.format)) return done(drawn.map((file, index) => (index ? { name: file.name, path: path.join(path.dirname(output), file.name), type: file.type, bytes: file.bytes } : { name: path.basename(output), path: output, type: file.type, bytes: file.bytes })));
 	if (target.format === "pdf" || isPresentationFile(target.format) || target.format === "html" || target.format === "mp4") return single(drawn[0] as ExportFile);
 	// One file per slide, numbered to the width of the largest slide number written (`1` to `9`, `01` to `99`, `001`...).
 	const largest = Math.max(...drawn.map((file) => file.slide ?? 0));
@@ -410,12 +431,13 @@ export const resultOf = (plan: ConversionPlan): ConvertResult => ({ files: plan.
 export async function openDeck(host: EngineHost, input: string | Uint8Array | ArrayBuffer, options: OpenOptions = {}): Promise<Presentation> {
 	const catalogs = options.catalogs ?? host.catalogs();
 	const given = bytesOf(input);
-	if (!given && options.from !== undefined) throw invalid("from names what bytes are; the input is not bytes.");
+	const tool = given ? undefined : (options.from ?? (await marpFile(host, input)));
+	if (tool !== undefined && !(typeof input === "string" && isSlideTool(tool))) throw invalid(NOT_BYTES);
 	if (!given && (typeof input !== "string" || !input)) throw invalid("open takes a file path or the bytes of a file.");
 	const file = input as string;
-	const named = given ? undefined : importFormatOf(file);
+	const named = given ? undefined : tool ? slideToolFile(file, tool as SlideToolFormat, false) : importFormatOf(file);
 	const source: Source | { kind: "deck"; format: undefined } = given ? bytesSource(given, options.from) : named ? { kind: "file", format: named } : { kind: "deck", format: deckFileFormat(file) as DeckFormat };
-	if (source.kind === "deck" && !source.format) throw invalid(`open reads ${DECKS}, .pptx, .potx, .ppsx, .pptm, .odp and .otp files; ${file} is none of them.`, { path: file });
+	if (source.kind === "deck" && !source.format) throw invalid(`open reads ${DECKS}, .pptx, .potx, .ppsx, .pptm, .odp, .otp, .marp.md, .slidev.md and .reveal.html files; ${file} is none of them.`, { path: file });
 	const bytes = given ?? (await (host.files as HostFiles).read(file));
 	if (source.kind === "file") return (await inStep(OPFImportError, "import-failed", async () => importPresentation(host, bytes, { catalogs, templateSlides: options.templateSlides }, await loadImporter(host, source.format)))).result.presentation;
 	const { presentation, format: _format, ...report }: DeckReport = readDeckReport(textOf(bytes), { format: (source as { format: DeckFormat }).format, catalogs, validate: checkOptions(catalogs) }, "open");
