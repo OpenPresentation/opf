@@ -379,6 +379,30 @@ To make the preview taller in a wide inspector, increase the bar height.
 }
 ```
 
+## Diagram code
+
+The Diagram Studio shows the diagram's own text (Mermaid, Graphviz DOT or PlantUML) with real lines above the deck's source, and the slide redraws after each pause in typing. Text that cannot be drawn stays in the box with the line and what to fix, and the deck keeps the last text that can. The type menu starts another diagram, and the buttons add a line. A Studio panel has the same box between its controls and the inspector.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-diagram-code` | root | The section with the type menu, the code and its message. |
+| `.opf-diagram-code-about` | class | The language the text is written in, and the link to its guide. |
+| `.opf-diagram-code-text` | class | The frame around the code. |
+| `.opf-diagram-code-problem` | class | The line that cannot be read. |
+| `.opf-diagram-code-add` | class | The buttons that add a line. |
+| `.opf-diagram-code-status` | class | What to fix; empty while the code can be drawn. |
+| `data-problem` | attribute | On the root while the code cannot be drawn. |
+| `--opf-ui-code-bg` | token | The background of the code. |
+| `--opf-ui-warn` | token | The frame and the underline of code that cannot be drawn. |
+
+To give long diagrams more room, raise the height of the code.
+
+```css
+.opf-diagram-code .opf-diagram-code-text {
+  max-height: 520px;
+}
+```
+
 ## Studio finder
 
 When embedding an object Studio on a page that disallows compiling JavaScript from strings, import

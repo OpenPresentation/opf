@@ -1919,6 +1919,157 @@
   display: none;
 }
 
+/* The code of a diagram in the Diagram Studio, above the deck's source. */
+.opf-ws-source.opf-has-diagram-code {
+  flex-direction: column;
+}
+
+.opf-diagram-code {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--opf-ui-bg);
+  color: var(--opf-ui-fg);
+  font: 13px var(--opf-ui-font);
+}
+
+.opf-diagram-code[hidden],
+.opf-diagram-code [hidden],
+.opf-diagram-code-status:empty {
+  display: none;
+}
+
+.opf-ws-source > .opf-diagram-code {
+  max-height: 65%;
+  border-bottom: 1px solid var(--opf-ui-border);
+}
+
+.opf-object-panel > .opf-diagram-code {
+  margin-block: 10px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 8px;
+}
+
+.opf-diagram-code > header,
+.opf-diagram-code-add {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.opf-diagram-code > header strong {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.opf-diagram-code :is(select, button) {
+  min-height: var(--opf-ui-control-h);
+  padding: 4px 10px;
+  border: 1px solid var(--opf-ui-border-strong);
+  border-radius: 6px;
+  background: var(--opf-ui-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.opf-diagram-code :is(select, button):disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.opf-diagram-code :is(select, button, a):focus-visible {
+  outline: 2px solid var(--opf-ui-accent);
+  outline-offset: 1px;
+}
+
+.opf-diagram-code-about {
+  flex: none;
+  margin: 0;
+  color: var(--opf-ui-muted-fg);
+  line-height: 1.45;
+}
+
+.opf-diagram-code-about a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.opf-diagram-code-text {
+  display: flex;
+  flex: 0 1 auto;
+  min-height: 96px;
+  max-height: 340px;
+  border: 1px solid var(--opf-ui-border-strong);
+  border-radius: 6px;
+  background: var(--opf-ui-code-bg);
+  overflow: hidden;
+}
+
+.opf-diagram-code-text:focus-within {
+  border-color: var(--opf-ui-accent);
+}
+
+.opf-diagram-code[data-problem] .opf-diagram-code-text {
+  border-color: var(--opf-ui-warn);
+}
+
+.opf-diagram-code-text > .cm-editor {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--opf-ui-fg);
+}
+
+.opf-diagram-code-text .cm-editor.cm-focused {
+  outline: none;
+}
+
+.opf-diagram-code-text .cm-scroller {
+  font: 13px / 1.6 var(--opf-ui-mono);
+}
+
+.opf-diagram-code-text .cm-content {
+  caret-color: var(--opf-ui-fg);
+}
+
+.opf-diagram-code-text .cm-gutters {
+  border: 0;
+  background: transparent;
+  color: var(--opf-ui-muted-fg);
+}
+
+.opf-diagram-code-problem {
+  text-decoration: underline wavy var(--opf-ui-warn);
+  text-underline-offset: 3px;
+}
+
+.opf-diagram-code-status {
+  flex: none;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .opf-ws-body > .opf-ws-source.opf-has-diagram-code {
+    height: auto;
+  }
+
+  .opf-ws-source > .opf-diagram-code {
+    flex: none;
+    max-height: none;
+  }
+
+  .opf-ws-source.opf-has-diagram-code > .opf-ws-source-host {
+    flex: none;
+    height: 40vh;
+  }
+}
+
 .opf-chart-options {
   margin: 8px 0;
   padding: 8px 0;
