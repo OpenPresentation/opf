@@ -3,7 +3,7 @@
 // still picture gives way to it without a jump.
 import { MODEL_FOV, modelAxes } from "@openpresentation/opf/model-file";
 import { deflate } from "pako";
-import { MODEL_LIGHT } from "./model-light.js";
+import { MODEL_LIGHT, MODEL_MIRROR } from "./model-light.js";
 
 /** How strong the room and the lamp shine; the live view uses the same. */
 export const ROOM_STRENGTH = 0.62;
@@ -27,6 +27,17 @@ function room(x, y, z, roughness) {
   const at = Math.min(levels.length - 1, Math.max(0, roughness * (levels.length - 1))), low = Math.min(levels.length - 2, Math.floor(at)), part = at - low;
   return lightAt(levels[low], x, y, z) * (1 - part) + (part > 0 ? lightAt(levels[low + 1], x, y, z) * part : 0);
 }
+
+const mirrors = Float32Array.from(atob(MODEL_MIRROR), (char) => char.charCodeAt(0) / 255);
+/** The two mirror shares of a surface of that roughness, seen under that angle (1 is straight on). */
+function mirrorShare(roughness, facing, out) {
+  const u = Math.min(15, Math.max(0, roughness * 16 - 0.5)), v = Math.min(15, Math.max(0, facing * 16 - 0.5)), x = Math.min(14, u | 0), y = Math.min(14, v | 0), fx = u - x, fy = v - y;
+  for (let part = 0; part < 2; part++) {
+    const at = (y * 16 + x) * 2 + part;
+    out[part] = (mirrors[at] * (1 - fx) + mirrors[at + 2] * fx) * (1 - fy) + (mirrors[at + 32] * (1 - fx) + mirrors[at + 34] * fx) * fy;
+  }
+}
+const shares = new Float64Array(2);
 
 const toLinear = Float32Array.from({ length: 256 }, (_, value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 const GAMMA = Float32Array.from({ length: 4097 }, (_, at) => { const value = (at / 4096) ** 2; return (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055) * 255; });
@@ -65,12 +76,13 @@ function shade(material, nx, ny, nz, vx, vy, vz, u, v, tint) {
     let rx = 2 * facing * nx - vx, ry = 2 * facing * ny - vy, rz = 2 * facing * nz - vz;
     rx += (nx - rx) * bend; ry += (ny - ry) * bend; rz += (nz - rz) * bend;
     const length = Math.hypot(rx, ry, rz) || 1, mirrored = room(rx / length, ry / length, rz / length, rough) * ROOM_STRENGTH;
-    const r0 = 1 - rough, r1 = -0.0275 * rough + 0.0425, a004 = Math.min(r0 * r0, 2 ** (-9.28 * facing)) * r0 + r1, fab0 = -1.04 * a004 - 0.572 * rough + 1.04, fab1 = 1.04 * a004 + 0.022 * rough;
-    const ess = fab0 + fab1, ems = 1 - ess, mirror = (f0, diffuse) => {
-      const single = f0 * fab0 + fab1, average = f0 + (1 - f0) * 0.047619, multi = (single * average) / (1 - ems * average) * ems;
-      return mirrored * single + multi * around + diffuse * (1 - Math.min(1, single + multi)) * around;
-    };
-    let lr = mirror(f0r, dr), lg = mirror(f0g, dg), lb = mirror(f0b, db);
+    mirrorShare(rough, facing, shares);
+    const fab0 = shares[0], fab1 = shares[1], ems = 1 - fab0 - fab1;
+    const single = (f0) => f0 * fab0 + fab1, multi = (f0) => { const average = f0 + (1 - f0) * 0.047619; return ((single(f0) * average) / (1 - ems * average)) * ems; };
+    // As a plastic and as a metal, in the share the material is one.
+    const plastic1 = single(0.04), plastic2 = multi(0.04), left = 1 - plastic1 - plastic2;
+    const mirror = (own, diffuse) => mirrored * (plastic1 * (1 - metallic) + single(own) * metallic) + (plastic2 * (1 - metallic) + multi(own) * metallic + diffuse * left) * around;
+    let lr = mirror(r, dr), lg = mirror(g, dg), lb = mirror(b, db);
     // The lamp.
     const [sx, sy, sz] = LAMP_DIRECTION, lit = nx * sx + ny * sy + nz * sz;
     if (lit > 0) {
@@ -82,8 +94,9 @@ function shade(material, nx, ny, nz, vx, vy, vz, u, v, tint) {
       lr += light * (dr / Math.PI + glint(f0r)); lg += light * (dg / Math.PI + glint(f0g)); lb += light * (db / Math.PI + glint(f0b));
     }
     if (material.clearcoat > 0) {
-      const coat = Math.max(0.0525, material.clearcoatRoughness), c0 = 1 - coat, c1 = -0.0275 * coat + 0.0425, c004 = Math.min(c0 * c0, 2 ** (-9.28 * facing)) * c0 + c1;
-      const own = 0.04 * (-1.04 * c004 - 0.572 * coat + 1.04) + 1.04 * c004 + 0.022 * coat, over = own * room(2 * facing * nx - vx, 2 * facing * ny - vy, 2 * facing * nz - vz, coat) * ROOM_STRENGTH * material.clearcoat;
+      const coat = Math.max(0.0525, material.clearcoatRoughness);
+      mirrorShare(coat, facing, shares);
+      const over = (0.04 * shares[0] + shares[1]) * room(2 * facing * nx - vx, 2 * facing * ny - vy, 2 * facing * nz - vz, coat) * ROOM_STRENGTH * material.clearcoat;
       const under = 1 - material.clearcoat * (0.04 + 0.96 * 2 ** ((-5.55473 * facing - 6.98316) * facing));
       lr = lr * under + over; lg = lg * under + over; lb = lb * under + over;
     }
@@ -108,6 +121,16 @@ function shade(material, nx, ny, nz, vx, vy, vz, u, v, tint) {
  * `seen(point)` says whether a point of the model is in sight, or hidden behind another part.
  */
 export function drawModel(posed, camera, frame, slideHeight, scale = 2) {
+  return paint(posed, camera, frame, slideHeight, scale, SAMPLES);
+}
+
+/** `drawModel(...).seen` alone, for a view that is drawn elsewhere: quick enough for a model that moves. */
+export function modelSight(posed, camera, frame, slideHeight, scale = 0.5) {
+  return paint(posed, camera, frame, slideHeight, scale, 0);
+}
+
+function paint(posed, camera, frame, slideHeight, scale, quality) {
+  const SAMPLES = quality || 1;
   const width = Math.max(1, Math.round(frame.width * scale)), height = Math.max(1, Math.round(frame.height * scale)), W = width * SAMPLES, H = height * SAMPLES;
   const { right, up, back } = modelAxes(camera), { target, distance } = camera, eye = target.map((value, axis) => value + back[axis] * distance);
   const focalX = (slideHeight / 2 / Math.tan((MODEL_FOV * Math.PI) / 360)) * (W / frame.width), focalY = focalX * ((H / frame.height) / (W / frame.width)), near = distance * 0.02;
@@ -158,6 +181,16 @@ export function drawModel(posed, camera, frame, slideHeight, scale = 2) {
       cover(points, a, b, c, first + at / 3);
     }
   });
+  const slack = 0.02 * Math.hypot(...posed.bounds.max.map((value, axis) => value - posed.bounds.min[axis]));
+  const seen = (point) => {
+    const from = point.map((value, axis) => value - target[axis]), along = (axis) => axis[0] * from[0] + axis[1] * from[1] + axis[2] * from[2], depth = distance - along(back);
+    const x = Math.round(W / 2 + (along(right) * focalX) / depth), y = Math.round(H / 2 - (along(up) * focalY) / depth);
+    if (depth < near || x < 0 || y < 0 || x >= W || y >= H) return false;
+    // Nothing nearer in the samples around it: a label sits on the edge of its part.
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const sx = x + dx, sy = y + dy; if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue; const closeness = nearest[sy * W + sx]; if (!closeness || 1 / closeness > depth - slack) return true; }
+    return false;
+  };
+  if (!quality) return seen;
   const meshOf = (id) => { let low = 0, high = starts.length - 1; while (low < high) { const middle = (low + high + 1) >> 1; if (starts[middle] <= id) low = middle; else high = middle - 1; } return low; };
   const tint = [1, 1, 1];
   // The color of a triangle under a point of the picture.
@@ -210,15 +243,6 @@ export function drawModel(posed, camera, frame, slideHeight, scale = 2) {
     if (alpha <= 0) continue;
     data[at] = Math.min(255, Math.round(color[at] / alpha)); data[at + 1] = Math.min(255, Math.round(color[at + 1] / alpha)); data[at + 2] = Math.min(255, Math.round(color[at + 2] / alpha)); data[at + 3] = Math.round(alpha * 255);
   }
-  const slack = 0.02 * Math.hypot(...posed.bounds.max.map((value, axis) => value - posed.bounds.min[axis]));
-  const seen = (point) => {
-    const from = point.map((value, axis) => value - target[axis]), along = (axis) => axis[0] * from[0] + axis[1] * from[1] + axis[2] * from[2], depth = distance - along(back);
-    const x = Math.round(W / 2 + (along(right) * focalX) / depth), y = Math.round(H / 2 - (along(up) * focalY) / depth);
-    if (depth < near || x < 0 || y < 0 || x >= W || y >= H) return false;
-    // Nothing nearer in the samples around it: a label sits on the edge of its part.
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const sx = x + dx, sy = y + dy; if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue; const closeness = nearest[sy * W + sx]; if (!closeness || 1 / closeness > depth - slack) return true; }
-    return false;
-  };
   return { width, height, data, seen };
 }
 

@@ -18,8 +18,7 @@ export { drawSlide, resolvePresentation, toSvg } from "./svg.js";
 
 /** The deck's 3D model files, read before `toSvg` draws them (its `models` option); a canvas reads the pictures on them. */
 export async function prepareModels(deck, options = {}) {
-  const [{ prepareModels: prepare }, { decodeWithCanvas }] = await Promise.all([import("./models.js"), import("./measure-pictures.js")]);
-  return prepare(deck, { ...options, decode: options.decode ?? decodeWithCanvas });
+  return (await import("./export-browser-models.js")).prepareModels(deck, options);
 }
 
 const DEFAULT_DIMENSIONS = { width: 1280, height: 720 };

@@ -101,6 +101,10 @@
       "types": "./dist/models.d.ts",
       "default": "./dist/models.js"
     },
+    "./live-models": {
+      "types": "./dist/live-models.d.ts",
+      "default": "./dist/live-models.js"
+    },
     "./element": {
       "types": "./dist/element.d.ts",
       "default": "./dist/element.js"

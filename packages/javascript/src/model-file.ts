@@ -2,7 +2,11 @@
  * Reads a 3D model file (binary glTF 2.0, `.glb`) without a graphics card: its parts, its shape whole or taken apart, and where the camera
  * stands for a view. The still picture, the PowerPoint export and the live view all use this camera, so they show the same thing.
  */
-import { MODEL_LABEL_ROOM, type ModelValue, type ModelViewValue } from "./model.js";
+import { MODEL_LABEL, MODEL_LABEL_ROOM, modelValue, placeModelLabels, type ModelValue, type ModelViewValue } from "./model.js";
+
+// What a live view needs from the content kind, so that it loads this entry alone.
+export { MODEL_LABEL, modelValue, placeModelLabels };
+export type { ModelLabelInput, ModelLabelPlace, ModelValue, ModelViewValue } from "./model.js";
 
 /** The camera's angle of view over the height of the slide, in degrees. */
 export const MODEL_FOV = 26;
