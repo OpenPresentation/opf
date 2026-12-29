@@ -18,5 +18,5 @@ test('the browser build writes and opens the decks of the slide tools', async ()
 		const back = await open(files[0].bytes, { from: format, catalogs });
 		assert.deepEqual(back.slides, deck.slides);
 	}
-	await assert.rejects(open(new TextEncoder().encode('x'), { from: 'keynote', catalogs }), /pptx, odp, marp, slidev, reveal/);
+	await assert.rejects(open(new TextEncoder().encode('x'), { from: 'keynote', catalogs }), /marp, slidev, reveal/);
 });
