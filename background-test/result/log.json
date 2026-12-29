@@ -1,0 +1,322 @@
+﻿[
+    {
+        "deck":  "all",
+        "slide":  1,
+        "layout":  "Title Only 2",
+        "style":  1,
+        "layoutShapes":  8,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  2,
+        "layout":  "Title Only 3",
+        "style":  0,
+        "layoutShapes":  12,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  3,
+        "layout":  "Title Only 4",
+        "style":  0,
+        "layoutShapes":  14,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  4,
+        "layout":  "Title Only 5",
+        "style":  0,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  5,
+        "layout":  "Title Only 6",
+        "style":  1,
+        "layoutShapes":  9,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  6,
+        "layout":  "Title Only 7",
+        "style":  0,
+        "layoutShapes":  15,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  7,
+        "layout":  "Title Only 8",
+        "style":  0,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  8,
+        "layout":  "Title Only 9",
+        "style":  0,
+        "layoutShapes":  5,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  9,
+        "layout":  "Title Only 10",
+        "style":  1,
+        "layoutShapes":  4,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  10,
+        "layout":  "Title Only 11",
+        "style":  0,
+        "layoutShapes":  20,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  11,
+        "layout":  "Title Only 12",
+        "style":  0,
+        "layoutShapes":  10,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  12,
+        "layout":  "Title Only 13",
+        "style":  0,
+        "layoutShapes":  9,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  13,
+        "layout":  "Title Only 14",
+        "style":  1,
+        "layoutShapes":  24,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  14,
+        "layout":  "Title Only 15",
+        "style":  0,
+        "layoutShapes":  7,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  15,
+        "layout":  "Title Only 16",
+        "style":  0,
+        "layoutShapes":  16,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  16,
+        "layout":  "Title Only 17",
+        "style":  0,
+        "layoutShapes":  25,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  17,
+        "layout":  "Title Only 18",
+        "style":  1,
+        "layoutShapes":  11,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  18,
+        "layout":  "Title Only 19",
+        "style":  0,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  19,
+        "layout":  "Title Only 20",
+        "style":  0,
+        "layoutShapes":  34,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  20,
+        "layout":  "Title Only 21",
+        "style":  0,
+        "layoutShapes":  8,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  21,
+        "layout":  "Title Only 22",
+        "style":  1,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  22,
+        "layout":  "Title Only 23",
+        "style":  0,
+        "layoutShapes":  12,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  23,
+        "layout":  "Title Only 24",
+        "style":  0,
+        "layoutShapes":  10,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "all",
+        "slide":  24,
+        "layout":  "Title Only 25",
+        "style":  0,
+        "layoutShapes":  14,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "deck",
+        "slide":  1,
+        "layout":  "Title Only 2",
+        "style":  1,
+        "layoutShapes":  9,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "deck",
+        "slide":  2,
+        "layout":  "Title Only 3",
+        "style":  0,
+        "layoutShapes":  10,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "deck",
+        "slide":  3,
+        "layout":  "Title Only 2",
+        "style":  1,
+        "layoutShapes":  9,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "deck",
+        "slide":  4,
+        "layout":  "Title Only",
+        "style":  0,
+        "layoutShapes":  0,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  1,
+        "layout":  "Title Only",
+        "style":  0,
+        "layoutShapes":  0,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  2,
+        "layout":  "Title Only",
+        "style":  0,
+        "layoutShapes":  0,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  3,
+        "layout":  "Title Only",
+        "style":  1,
+        "layoutShapes":  0,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  4,
+        "layout":  "Title Only 2",
+        "style":  0,
+        "layoutShapes":  10,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  5,
+        "layout":  "Title Only 3",
+        "style":  1,
+        "layoutShapes":  8,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  6,
+        "layout":  "Title Only 4",
+        "style":  0,
+        "layoutShapes":  8,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  7,
+        "layout":  "Title Only 5",
+        "style":  0,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "mixed",
+        "slide":  8,
+        "layout":  "Title Only",
+        "style":  0,
+        "layoutShapes":  0,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "43",
+        "slide":  1,
+        "layout":  "Title Only 2",
+        "style":  1,
+        "layoutShapes":  9,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "43",
+        "slide":  2,
+        "layout":  "Title Only 3",
+        "style":  0,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "916",
+        "slide":  1,
+        "layout":  "Title Only 2",
+        "style":  1,
+        "layoutShapes":  9,
+        "masterShapes":  0
+    },
+    {
+        "deck":  "916",
+        "slide":  2,
+        "layout":  "Title Only 3",
+        "style":  0,
+        "layoutShapes":  13,
+        "masterShapes":  0
+    }
+]
