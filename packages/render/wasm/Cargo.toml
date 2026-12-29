@@ -1,0 +1,28 @@
+[package]
+name = "opf-raster"
+version = "1.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "resvg as a small WebAssembly module: an SVG and font bytes in, PNG or RGBA bytes out."
+
+[lib]
+crate-type = ["cdylib"]
+
+# The versions resvg-napi 0.15.2 (the Node PNG engine) is built from, so both draw the same pixels. Move them together.
+[dependencies]
+resvg = { version = "=0.50.0", default-features = false, features = ["text", "raster-images"] }
+svgtypes = "=0.16.2"
+# The picture decoders resvg itself draws with, for the pictures a PDF or a PowerPoint file needs as pixels.
+gif = { version = "=0.14.2", default-features = false }
+image-webp = "=0.2.5"
+png = "=0.18.1"
+zune-core = "=0.5.6"
+zune-jpeg = { version = "=0.5.15", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -19,7 +19,7 @@ const image = async name => new Uint8Array(await readFile(new URL(`./fixtures/im
 const uri = (bytes, type = 'image/png') => `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
 const wideBytes = await image('wide.png'), tallBytes = await image('tall.png'), squareBytes = await image('square.png'), jpgBytes = await image('wide.jpg');
 const wide = uri(wideBytes), tall = uri(tallBytes), square = uri(squareBytes), jpg = uri(jpgBytes, 'image/jpeg');
-const light = {type: 'solid', color: '#FFFFFF'}, dark = {type: 'solid', color: '#0B1220'};
+const light = '#FFFFFF', dark = '#0B1220';
 
 const decoder = new TextDecoder();
 const open = async (deck, options = {}) => {

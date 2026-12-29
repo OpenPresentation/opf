@@ -10,7 +10,7 @@ import { toPptx } from '../dist/index.js';
 
 const scheme = { dark1: '#101820', light1: '#FFFFFF', dark2: '#2A3440', light2: '#E8E4DC', accent1: '#1F5AA6', accent2: '#4A7A3A', accent3: '#B05A2A', accent4: '#7A4A9A', accent5: '#C0C8D0', accent6: '#5A8A9A', hyperlink: '#1F5AA6', followedHyperlink: '#7A4A9A' };
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const slide = (shapes, blocks) => ({ title: 'Flow', blocks: blocks ?? [{ id: 'plan', shape: 'roundRect', text: 'Plan' }, { id: 'ship', shape: 'ellipse', text: 'Ship' }], shapes });
+const slide = (shapes, blocks) => ({ title: 'Flow', blocks: blocks ?? [{ id: 'plan', shape: 'roundedRectangle', text: 'Plan' }, { id: 'ship', shape: 'ellipse', text: 'Ship' }], shapes });
 const deck = (shapes, blocks) => ({ name: 'Overlays', language: 'en-US', extensions: {fixture: {colorSchemeName: 'Test'}}, design: { colorScheme: scheme }, slides: [slide(shapes, blocks)] });
 const decode = bytes => new TextDecoder().decode(bytes);
 const emu = px => Math.round(px * 9525);
@@ -25,7 +25,7 @@ const overlay = (shapes, blocks) => composeSlide(slide(shapes, blocks), { presen
 
 // An elbow between two shape blocks: one p:cxnSp, core's frame and preset with its adj1, the line with its arrowhead, glued to both.
 {
-  const shapes = [{ id: 'link', connector: { from: 'plan', to: 'ship', route: 'elbow' }, stroke: { width: 3, dash: 'dash', end: { type: 'triangle' } } }];
+  const shapes = [{ id: 'link', connector: { from: 'plan', to: 'ship', route: 'elbow', stroke: { width: 3, dash: 'dash', end: { type: 'triangle' } } } }];
   const [composed] = overlay(shapes);
   const { xml, ids, connectors } = await exported(shapes);
   assert.equal(connectors.length, 1);
@@ -44,7 +44,7 @@ const overlay = (shapes, blocks) => composeSlide(slide(shapes, blocks), { presen
 
 // A frame turned a quarter (an elbow that leaves its start vertically) and flipped (a line running left or up) keeps core's rot and flips.
 {
-  const blocks = [{ id: 'a', shape: 'rect', text: 'A' }, { id: 'b', shape: 'rect', text: 'B' }];
+  const blocks = [{ id: 'a', shape: 'rectangle', text: 'A' }, { id: 'b', shape: 'rectangle', text: 'B' }];
   for (const [route, fromSite, toSite] of [['elbow', 2, 2], ['straight', 1, 3], ['curved', 0, 2]]) {
     const shapes = [{ connector: { from: { id: 'b', site: fromSite }, to: { id: 'a', site: toSite }, route } }];
     const [composed] = overlay(shapes, blocks);
@@ -60,9 +60,9 @@ const overlay = (shapes, blocks) => composeSlide(slide(shapes, blocks), { presen
 {
   const blocks = [{ id: 'photo', image: { src: PNG, alt: 'A picture' } }, { id: 'note', text: 'A line of text' }];
   const shapes = [
-    { id: 'label', shape: 'roundRect', text: 'Label', x: 0.7, y: 0.1, width: 0.2, height: 0.1, style: 'subtle' },
+    { id: 'label', shape: { name: 'roundedRectangle', style: 'subtle' }, text: 'Label', x: 0.7, y: 0.1, width: 0.2, height: 0.1 },
     { connector: { from: 'label', to: 'photo', route: 'elbow' } },
-    { connector: { from: 'label', to: 'note', route: 'straight' }, alt: 'Label to note' },
+    { connector: { from: 'label', to: 'note', route: 'straight', alt: 'Label to note' } },
   ];
   const { xml, ids, connectors } = await exported(shapes, blocks);
   assert.match(xml, /<p:sp>(?:(?!<\/p:sp>)[\s\S])*name="OPF shape slides\.0\.shapes\.0"(?:(?!<\/p:sp>)[\s\S])*<a:prstGeom prst="roundRect">/);
@@ -78,8 +78,8 @@ const overlay = (shapes, blocks) => composeSlide(slide(shapes, blocks), { presen
 {
   const shapes = [
     { connector: { from: 'plan', to: 'ship' }, hidden: true },
-    { connector: { from: 'plan', to: 'ship' }, decorative: true },
-    { connector: { from: 'plan', to: 'ship', route: 'curved' }, stroke: { sketch: 'curved' } },
+    { connector: { from: 'plan', to: 'ship', decorative: true } },
+    { connector: { from: 'plan', to: 'ship', route: 'curved', stroke: { sketch: 'curved' } } },
   ];
   const { connectors } = await exported(shapes);
   assert.match(connectors[0], /<p:cNvPr id="\d+" name="[^"]+" hidden="1"/);
@@ -98,7 +98,7 @@ console.log('sh-04 overlays (pptx): ok');
 
 // The back layer is written before the content shapes, the front layer after them; a connector glued to a back shape keeps its glue.
 {
-  const shapes = [{ id: 'panel', layer: 'back', shape: 'rect', x: 0, y: 0.2, width: 1, height: 0.6 }, { connector: { from: 'panel', to: 'ship' } }, { id: 'badge', shape: 'ellipse', x: 0.1, y: 0.1, width: 0.05, height: 0.08 }];
+  const shapes = [{ id: 'panel', layer: 'back', shape: 'rectangle', x: 0, y: 0.2, width: 1, height: 0.6 }, { connector: { from: 'panel', to: 'ship' } }, { id: 'badge', shape: 'ellipse', x: 0.1, y: 0.1, width: 0.05, height: 0.08 }];
   const { xml, ids, connectors } = await exported(shapes);
   const at = (name) => xml.indexOf(`name="${name}"`);
   assert.ok(at('OPF shape slides.0.shapes.0') < at('OPF shape slides.0.blocks.0.shape'));

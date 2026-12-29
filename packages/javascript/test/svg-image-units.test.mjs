@@ -26,7 +26,7 @@ test('viewBox supplies relative or missing dimensions without guessing a viewpor
   assert.equal(intrinsicImageAspect('https://example.org/logo.svg'), undefined, 'no image fetch is added');
 });
 test('actual composition places equivalent mixed-unit and pixel SVGs identically', () => {
-  const image = source => composeSlide({image: source, fit: 'contain'}).items.find(item => item.field === 'image').image;
+  const image = source => composeSlide({image: { src: source, fit: 'contain' }}).items.find(item => item.field === 'image').image;
   const mixed = image(svg('width="2in" height="72pt"'));
   const pixels = image(svg('width="192px" height="96px"'));
   assert.deepEqual(mixed, pixels);

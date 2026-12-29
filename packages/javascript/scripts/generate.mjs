@@ -273,7 +273,9 @@ async function generatePresetGeometry() {
   ];
   await fs.writeFile(path.join(generatedRoot, "preset-geometry.ts"), lines.join("\n"));
   // SH-02: the preset names alone, which composition and validation read without loading the geometry (#shape-engine).
-  const names = [generatedHeader("spec/reference/preset-geometry.json"), `export const PRESET_NAMES: readonly string[] = Object.freeze(${JSON.stringify(Object.keys(table.shapes))});`, ""];
+  const names = [generatedHeader("spec/reference/preset-geometry.json"), `export const PRESET_NAMES: readonly string[] = Object.freeze(${JSON.stringify(Object.keys(table.shapes))});`,
+    // OPF 0.40: the shape names the format spells out, each with its preset (spec/reference/shape-names.json).
+    `export const PRESET_OF_NAME: Readonly<Record<string, string>> = Object.freeze(${JSON.stringify((await readJson(path.join(specRoot, "reference", "shape-names.json"))).shapes)});`, ""];
   await fs.writeFile(path.join(generatedRoot, "preset-names.ts"), names.join("\n"));
 }
 

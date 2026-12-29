@@ -132,10 +132,7 @@
       "themes": {
         "classic": {
           "name": "Classic",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "colorScheme": "cool-horizon",
           "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
           "fontScheme": "tenorite",
@@ -240,8 +237,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Georgia",
-          "minor": "Georgia",
+          "heading": "Georgia",
+          "body": "Georgia",
           "textSample": "Warm digital serif",
           "type": "serif",
           "description": "Georgia is a serif OPF font scheme for Latin presentations, using Georgia for both headings and body text."
@@ -251,8 +248,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
+          "heading": "Tenorite Display",
+          "body": "Tenorite",
           "textSample": "Rounded modern tone",
           "type": "sans-serif",
           "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
@@ -351,10 +348,7 @@
       "themes": {
         "harbor-theme": {
           "name": "Harbor theme",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "colorScheme": "cool-horizon",
           "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
           "fontScheme": "tenorite",
@@ -435,8 +429,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Georgia",
-          "minor": "Georgia",
+          "heading": "Georgia",
+          "body": "Georgia",
           "textSample": "Warm digital serif",
           "type": "serif",
           "description": "Georgia is a serif OPF font scheme for Latin presentations, using Georgia for both headings and body text."

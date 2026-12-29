@@ -2,6 +2,7 @@
 // grid and back, and move an image between the content and the slide's design (background or
 // watermark). They work on one slide object with paths relative to it and return the new slide; the host
 // turns the difference into a patch. Pure; every result is validated as OPF. Internal module.
+import { backgroundSettings } from "../block-settings.js";
 import { IMAGE_SOURCE } from "../image-source.js";
 import { cellBlocks, cellsInReadingOrder, gridCellSpan, isGridCell } from "../grid-cells.js";
 import { BLOCK_SIZE_KEY } from "../block-size.js";
@@ -163,7 +164,7 @@ export function moveRegion(slide: unknown, from: string, to: string, options: { 
 
 // --- images between content and design ---------------------------------------------------------
 
-/** The design slot an image can move to or from. Placing an image beside the content is not a move: set the block's `placement`. */
+/** The design slot an image can move to or from. Placing an image beside the content is not a move: set the picture's `placement`. */
 export type ImageTarget = "background" | "watermark";
 export interface PromoteImageOptions {
   /** Watermark: opacity from 0 to 1 (default 0.1). */
@@ -172,16 +173,18 @@ export interface PromoteImageOptions {
   replace?: boolean;
 }
 
-/** Image block keys a background keeps (FA-22): the rest of the treatment vocabulary has no place on a background. */
-const BACKGROUND_KEYS = ["fit", "focus", "opacity", "overlay"] as const;
-const TREATMENT_KEYS = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
+/** What a background keeps of a picture's settings (FA-22): the rest of the treatment vocabulary has no place on a background. */
+const BACKGROUND_KEYS = ["alt", "fit", "focus", "opacity", "recolor", "overlay"] as const;
+/** The settings a content picture has, as a report names what a design slot cannot hold. */
+const TREATMENT_KEYS = ["fit", "focus", "aspectRatio", "shape", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"] as const;
 
 function imageBlock(payload: Json): { asset: Obj; treatments: Obj } {
   if (!isRecord(payload)) throw refuse("Choose an image block.");
-  const keys = Object.keys(payload).filter((key) => key !== "id" && key !== "extensions" && key !== "type" && key !== "region" && !(TREATMENT_KEYS as readonly string[]).includes(key));
+  const keys = Object.keys(payload).filter((key) => key !== "id" && key !== "extensions" && key !== "type" && key !== "region" && key !== BLOCK_SIZE_KEY);
   if (keys.length !== 1 || keys[0] !== "image") throw refuse("Choose a block that holds only an image.");
-  const treatments = Object.fromEntries(TREATMENT_KEYS.filter((key) => payload[key] !== undefined).map((key) => [key, payload[key]]));
-  return { asset: isRecord(payload.image) ? payload.image : { src: payload.image }, treatments };
+  const asset = isRecord(payload.image) ? payload.image : { src: payload.image };
+  const treatments = Object.fromEntries([...TREATMENT_KEYS.map((key) => [key, asset[key]]), [BLOCK_SIZE_KEY, payload[BLOCK_SIZE_KEY]]].filter(([, value]) => value !== undefined));
+  return { asset, treatments };
 }
 
 /** Remove the payload at `path` from a slide, dropping any group or `blocks` array it leaves empty. */
@@ -205,7 +208,7 @@ function removePayload(slide: Obj, path: SlidePath): void {
 /**
  * Move the image block at `path` out of the content and into the slide's design as its background or
  * watermark. The block is removed (and any group it leaves empty). A background keeps the alt text and the
- * block's fit, focus, opacity and overlay; asset details and treatments a design slot cannot hold are reported.
+ * picture's fit, focus, opacity, recolor and overlay; asset details and treatments a design slot cannot hold are reported.
  * Refuses when the slide already sets that slot, unless `replace` is true.
  */
 export function promoteImage(slide: unknown, path: SlidePath, to: ImageTarget, options: PromoteImageOptions = {}): StructureChange {
@@ -219,10 +222,11 @@ export function promoteImage(slide: unknown, path: SlidePath, to: ImageTarget, o
   const loss = new Loss();
   const extras = ["title", "description", "mediaType", "format", "callouts"].filter((key) => asset[key] !== undefined);
   const alt = typeof asset.alt === "string" && asset.alt !== "" ? asset.alt : undefined;
-  const kept = to === "background" ? BACKGROUND_KEYS.filter((key) => treatments[key] !== undefined) : [];
+  const kept = to === "background" ? BACKGROUND_KEYS.filter((key) => key !== "alt" && treatments[key] !== undefined) : [];
   const dropped = Object.keys(treatments).filter((key) => !(kept as readonly string[]).includes(key));
   if (to === "background") {
-    design.background = { type: "image", src: asset.src, ...(alt ? { alt } : {}), ...Object.fromEntries(kept.map((key) => [key, treatments[key]])) };
+    const settings = { ...(alt ? { alt } : {}), ...Object.fromEntries(kept.map((key) => [key, treatments[key]])) };
+    design.background = !Object.keys(settings).length && IMAGE_SOURCE.test(asset.src) ? asset.src : { image: Object.keys(settings).length ? { src: asset.src, ...settings } : asset.src };
   } else {
     const opacity = options.opacity ?? 0.1;
     if (typeof opacity !== "number" || !(opacity >= 0 && opacity <= 1)) throw refuse("Watermark opacity must be between 0 and 1.", { opacity });
@@ -244,7 +248,7 @@ export function promoteImage(slide: unknown, path: SlidePath, to: ImageTarget, o
 /**
  * Move a slide's background image or watermark back into its content as an image block, added after the
  * existing blocks (or at `index`, or in the free cell named by `region` on a slide that places its blocks in cells). A
- * background's alt text, fit, focus, opacity and overlay move onto the block; a tile fit and a watermark's
+ * background's alt text, fit, focus, opacity, recolor and overlay move into the block's picture; a tile fit and a watermark's
  * opacity cannot be kept and are reported.
  */
 export function demoteImage(slide: unknown, from: ImageTarget, options: { index?: number; region?: string } = {}): StructureChange {
@@ -257,10 +261,10 @@ export function demoteImage(slide: unknown, from: ImageTarget, options: { index?
   let asset: Obj;
   let treatments: Obj = {};
   if (from === "background") {
-    const picture = typeof value === "string" && IMAGE_SOURCE.test(value) ? { type: "image", src: value } : value;
-    if (!isRecord(picture) || picture.type !== "image" || typeof picture.src !== "string") throw refuse("This slide's background is not an image.");
-    asset = { src: picture.src, ...(typeof picture.alt === "string" ? { alt: picture.alt } : {}) };
-    treatments = Object.fromEntries(BACKGROUND_KEYS.filter((key) => picture[key] !== undefined && !(key === "fit" && picture.fit === "tile")).map((key) => [key, picture[key]]));
+    const picture = backgroundSettings(value);
+    if (picture?.type !== "image") throw refuse("This slide's background is not an image.");
+    treatments = Object.fromEntries(BACKGROUND_KEYS.filter((key) => picture[key] !== undefined && !(key === "fit" && picture.fit === "tile") && !(key === "overlay" && picture.overlay === "none")).map((key) => [key, picture[key]]));
+    asset = { src: picture.src, ...treatments };
     if (picture.fit === "tile") loss.note("background tile fit");
   } else {
     if (typeof value === "string") asset = { src: value };
@@ -270,7 +274,7 @@ export function demoteImage(slide: unknown, from: ImageTarget, options: { index?
       if (opacity !== undefined) loss.note("watermark opacity");
     } else throw refuse("This watermark has no image of its own.");
   }
-  const block: Obj = { image: Object.keys(asset).length === 1 ? asset.src : asset, ...treatments };
+  const block: Obj = { image: Object.keys(asset).length === 1 ? asset.src : asset };
   delete design[from];
   if (!Object.keys(design).length) delete next.design;
   const placed = cellBlocks(next);

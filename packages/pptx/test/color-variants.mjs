@@ -55,32 +55,32 @@ const open = async (document) => {
 {
   const {text, theme, master, override} = await open(deck('dark1', slides));
   const dark = text('ppt/slides/slide1.xml');
-  assert.match(dark, /<p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"/, 'the slide background is bg1');
+  assert.doesNotMatch(dark, /<p:bg>/, 'a slide with the deck variant takes the master background');
+  assert.match(text('ppt/slideMasters/slideMaster1.xml'), /<p:bg>[\s\S]*?<a:schemeClr val="bg1"/, 'the master background is bg1');
+  // DD-28: the chart text, gridline, axis line and table rules lie between the text and the background: roles whose transforms give core's
+  // neutrals on this map (color-map-follow.mjs checks what they give on the others).
+  const drawn = (xml, map) => { assert.doesNotMatch(xml, /srgbClr/, 'a neutral is no literal'); return colorsInXml(xml, theme, map)[0].hex; };
+  const neutrals = background => resolveColorRoles(FORMER_COLOR_SCHEME, {variant: {background}}).neutrals;
+  const gridlines = xml => xml.match(/<c:majorGridlines>[\s\S]*?<\/c:majorGridlines>/)[0];
+  const axisLine = xml => xml.match(/<c:catAx>[\s\S]*?<c:spPr>([\s\S]*?)<\/c:spPr>/)[1];
   const chart = text('ppt/charts/chart1.xml');
-  const chartColors = colorsInXml(chart, theme, master);
-  assert.ok(chartColors.filter(color => color.role === 'tx1').length >= 1, 'chart text is the text slot');
-  // DD-28: on a dark slide the gridline, axis line and table rules are tx1 laid over bg1 (core's dark neutrals), opaque literals.
-  const darkNeutrals = resolveColorRoles(FORMER_COLOR_SCHEME, {variant: {background: 'dark1'}}).neutrals;
-  const gridlines = chart.match(/<c:majorGridlines>[\s\S]*?<\/c:majorGridlines>/)[0];
-  assert.match(gridlines, new RegExp(`<a:srgbClr val="${darkNeutrals.gridline.hex.slice(1)}"/>`), 'the dark gridline is the literal tint of the text');
-  assert.match(chart, new RegExp(`<a:srgbClr val="${darkNeutrals.axisLine.hex.slice(1)}"/>`), 'the dark axis line is the literal tint of the text');
-  // On a light map the gridline is still a derived neutral (a luminance transform of a map role).
-  const lightChart = (await open(deck('light1', slides))).text('ppt/charts/chart1.xml');
-  const lightGridlines = lightChart.match(/<c:majorGridlines>[\s\S]*?<\/c:majorGridlines>/)[0];
-  assert.match(lightGridlines, /<a:schemeClr val="(?:tx1|bg1)">(?:<a:lum(?:Mod|Off) val="\d+"\/>)+/, 'the light gridline is a derived neutral (a luminance transform of a map role)');
-  assert.doesNotMatch(lightGridlines, /srgbClr/, 'the light gridline is not a literal');
+  assert.equal(drawn(gridlines(chart), master), neutrals('dark1').gridline.hex.slice(1), 'the dark gridline');
+  assert.equal(drawn(axisLine(chart), master), neutrals('dark1').axisLine.hex.slice(1), 'the dark axis line');
+  const light = await open(deck('light1', slides)), lightChart = light.text('ppt/charts/chart1.xml');
+  assert.equal(drawn(gridlines(lightChart), light.master), neutrals('light1').gridline.hex.slice(1), 'the light gridline');
+  assert.ok(colorsInXml(text('ppt/slides/slide2.xml'), theme, master).some(color => color.role && color.hex === neutrals('dark1').border.hex.slice(1)), 'dark table lines');
   const lightText = colorsInXml(text('ppt/slides/slide3.xml'), theme, {...master, ...override(3)}).find(color => color.role === 'tx1');
   assert.equal(lightText.hex, theme.dk1, 'on the light slide tx1 resolves to the dark text slot');
   const darkText = colorsInXml(dark, theme, master).find(color => color.role === 'tx1');
   assert.equal(darkText.hex, theme.lt1, 'on the dark slide tx1 resolves to the light text slot');
-  assert.match(text('ppt/slides/slide2.xml'), new RegExp(`<a:srgbClr val="${darkNeutrals.border.hex.slice(1)}"/>`), 'dark table lines are the literal tint of the text');
 }
 
-// 4. Literals the document wrote stay literal, and a slide with its own color scheme is pinned.
+// 4. Literals the document wrote stay literal, and so do the background and accents of a slide with its own color scheme.
 {
   const {text} = await open(deck('dark1', [{title: 'Literal', subtitle: 'Literal', text: [{text: 'Pinned', color: '#123456'}]}, {title: 'Own scheme', design: {colorScheme: {id: 'own', accent1: '#C0392B'}}, text: 'x'}]));
   assert.match(text('ppt/slides/slide1.xml'), /<a:srgbClr val="123456"\/>/, 'a literal hex color stays sRGB');
-  assert.doesNotMatch(text('ppt/slides/slide2.xml'), /<a:schemeClr val="(?:tx1|bg1|accent1)"/, 'a slide with its own color scheme has no scheme colors');
+  assert.doesNotMatch(text('ppt/slides/slide2.xml'), /<a:schemeClr val="(?:bg1|accent1)"/, 'a slide with its own color scheme keeps its background and accents literal');
+  assert.match(text('ppt/slides/slide2.xml'), /<a:schemeClr val="tx1"/, 'its text is the text role, so that it reads when the slide gets a background style');
 }
 
 // 5. Round trip: the deck variant, the accent order and each slide's variant come back; a deck without a variant gains none.
@@ -116,17 +116,18 @@ const open = async (document) => {
   assert.ok(diagnostics.some(d => d.code === 'unsupported-color-map'), 'the unsupported map is reported');
 }
 
-// 7. A picture background with a tone gets the preview's scrim (core's automatic scrim, LH-02): the tone variant's bg1 under the text, directly
+// 7. A picture background with a tone gets the preview's scrim (core's automatic scrim, LH-02): the tone variant's background under the text, directly
 // above the picture and below the content.
 {
   const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-  const toned = tone => deck(undefined, [{title: 'Cover', text: 'Readable', design: {background: {type: 'image', src, alt: 'A picture', ...(tone ? {appearance: tone} : {})}}}]);
+  const toned = tone => deck(undefined, [{title: 'Cover', text: 'Readable', design: {background: { image: { src, alt: 'A picture' }, ...(tone ? {appearance: tone} : {}) }}}]);
   const scrim = xml => xml.match(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*name="OPF background tone[\s\S]*?<\/p:sp>/)?.[0];
   for (const [tone, slot, dark] of [['dark', 'dk1', true], ['light', 'lt1', false]]) {
     const {text, theme, override, master} = await open(toned(tone));
     const xml = text('ppt/slides/slide1.xml'), shape = scrim(xml);
     assert.ok(shape, `${tone}: the scrim shape`);
-    assert.match(shape, /<a:gradFill rotWithShape="1"><a:gsLst>(<a:gs pos="\d+"><a:schemeClr val="bg1"><a:alpha val="\d+"\/><\/a:schemeClr><\/a:gs>)+<\/a:gsLst><a:lin ang="(0|5400000)" scaled="0"\/><\/a:gradFill>/, `${tone}: a gradient of bg1 with alpha stops`);
+    // The picture under it keeps its colors on every background style, so the scrim and the text on it name their slots.
+    assert.match(shape, new RegExp(`<a:gradFill rotWithShape="1"><a:gsLst>(<a:gs pos="\\d+"><a:schemeClr val="${slot}"><a:alpha val="\\d+"/></a:schemeClr></a:gs>)+</a:gsLst><a:lin ang="(0|5400000)" scaled="0"/></a:gradFill>`), `${tone}: a gradient of the tone's background slot with alpha stops`);
     assert.match(shape, /<a:off x="0" y="0"\/>/, `${tone}: from the slide edge`);
     // The light tone's map is the deck's own on the default light1 ground (DD-07b), so that slide needs no override.
     assert.equal((override(1) ?? master).bg1, slot, `${tone}: the slide map is the tone's`);
@@ -137,7 +138,7 @@ const open = async (document) => {
     assert.equal(imported.slides[0].design.variant, undefined, `${tone}: the tone states the variant`);
     assert.equal(JSON.stringify(imported.slides[0]).includes('OPF background tone'), false, `${tone}: the scrim is no content`);
   }
-  const own = deck(undefined, [{title: 'Cover', text: 'Readable', design: {background: {type: 'image', src, alt: 'A picture', appearance: 'dark', overlay: {color: 'dark1', opacity: 0.5}}}}]);
+  const own = deck(undefined, [{title: 'Cover', text: 'Readable', design: {background: { image: { src, alt: 'A picture', overlay: {color: 'dark1', opacity: 0.5} }, appearance: 'dark' }}}]);
   assert.equal(scrim((await open(own)).text('ppt/slides/slide1.xml')), undefined, 'an overlay of its own replaces the scrim');
   assert.equal(scrim((await open(toned(undefined))).text('ppt/slides/slide1.xml')), undefined, 'no tone, no scrim');
 }

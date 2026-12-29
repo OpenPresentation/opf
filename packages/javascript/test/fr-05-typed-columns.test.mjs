@@ -228,7 +228,7 @@ describe('what engines do with the keys', () => {
   });
 
   test('an inline copy of a dataset keeps the declarations for a chart and leaves a table header a DataColumn', () => {
-    const document = deck({}, { chart: undefined, table: { dataset: 'revenue', fields: ['Month', 'Revenue'] } });
+    const document = deck({}, { chart: undefined, table: { data: { dataset: 'revenue', fields: ['Month', 'Revenue'] } } });
     const inlined = inlineDatasets(document);
     assert.deepEqual(inlined.slides[0].table.columns, ['Month', { name: 'Revenue', format: '$#,##0' }]);
     assert.equal(run(inlined).valid, true);

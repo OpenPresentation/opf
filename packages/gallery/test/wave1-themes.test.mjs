@@ -41,8 +41,8 @@ for (const id of WAVE_1) {
     const grounds = theme.variants.map((variant) => normalizeColorVariant(variant.variant)?.background);
     assert.ok(grounds.some((slot) => slot?.startsWith("light")), `${id}: a light variant`);
     assert.ok(grounds.some((slot) => slot?.startsWith("dark")), `${id}: a dark variant`);
-    assert.equal(theme.background.type, "theme");
-    assert.ok(grounds.includes(theme.background.slot), `${id}: a variant on the theme's own ground ${theme.background.slot}`);
+    assert.equal(typeof theme.background, "string", `${id}: its background is a slot of its scheme`);
+    assert.ok(grounds.includes(theme.background), `${id}: a variant on the theme's own ground ${theme.background}`);
   });
 
   test(`a deck naming theme ${id} by id resolves with the gallery registered`, () => {

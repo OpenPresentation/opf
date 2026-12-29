@@ -13,7 +13,7 @@ const bullets = xml => [...xml.matchAll(/<a:buFont typeface="([^"]*)"\/><a:buCha
 
 // Noto Sans Math has no en dash, the second level's marker: the bullet is Arial in the PPTX and Arimo in the preview.
 {
-  const deck = {name: 'Bullets', design: {fontScheme: {major: 'Noto Sans Math', minor: 'Noto Sans Math'}}, slides: [{title: 'List', list: ['One', {text: 'Nested', level: 1}, 'Three']}]};
+  const deck = {name: 'Bullets', design: {fontScheme: {heading: 'Noto Sans Math', body: 'Noto Sans Math'}}, slides: [{title: 'List', list: ['One', {text: 'Nested', level: 1}, 'Three']}]};
   const fonts = await loadFonts({...office, presentation: deck});
   assert.deepEqual(bullets(await slideXml(deck, fonts)), [['&#x2022;', 'Noto Sans Math'], ['&#x2013;', 'Arial'], ['&#x2022;', 'Noto Sans Math']]);
   const markers = [...toSvg(deck, 1, {fonts}).matchAll(/<text([^>]*)>([^<]*)</g)].filter(match => match[1].includes('aria-hidden="true"')).map(match => [match[2], /font-family="([^",]*)/.exec(match[1])[1]]);
@@ -22,14 +22,14 @@ const bullets = xml => [...xml.matchAll(/<a:buFont typeface="([^"]*)"\/><a:buCha
 
 // A bullet every face has keeps the marker's family.
 {
-  const deck = {name: 'Plain bullets', design: {fontScheme: {major: 'Figtree', minor: 'Figtree'}}, slides: [{title: 'List', list: ['One', {text: 'Nested', level: 1}]}]};
+  const deck = {name: 'Plain bullets', design: {fontScheme: {heading: 'Figtree', body: 'Figtree'}}, slides: [{title: 'List', list: ['One', {text: 'Nested', level: 1}]}]};
   const fonts = await loadFonts({...office, presentation: deck});
   assert.deepEqual(bullets(await slideXml(deck, fonts)).map(([, family]) => family), ['Figtree', 'Figtree']);
 }
 
 // Symbols a run's face lacks export in every family the probe measured: the runs keep their font name.
 for (const family of ['Figtree', 'Roboto', 'Lato', 'Aptos']) {
-  const deck = {name: 'Symbols', design: {fontScheme: {major: family, minor: family}}, slides: [{title: 'Status ✓', text: ['✓ Done ≈ 40% → ★ ■ ✔ ♦']}]};
+  const deck = {name: 'Symbols', design: {fontScheme: {heading: family, body: family}}, slides: [{title: 'Status ✓', text: ['✓ Done ≈ 40% → ★ ■ ✔ ♦']}]};
   const fonts = await loadFonts({...office, presentation: deck});
   const xml = await slideXml(deck, fonts);
   const typefaces = new Set([...xml.matchAll(/<a:latin typeface="([^"]*)"/g)].map(match => match[1]));

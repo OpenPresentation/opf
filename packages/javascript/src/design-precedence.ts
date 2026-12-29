@@ -14,6 +14,7 @@
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf } from "./finding-text-util.js";
 import { CARD_STYLE_KEYS, DESIGN_HINT_KEYS, designHintPath, FLAT_TITLE_KEYS, layoutType, MOVED_DESIGN_KEYS, resolveDesignHints, resolveFurnitureContent, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
+import { shapeNameOf } from "./block-settings.js";
 import { layoutVariantApplies } from "./color.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 import { layoutDefault, slideTheme } from "./title-keys.js";
@@ -34,7 +35,7 @@ const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === k
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
   ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "header", "footer", "decoration", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("titleSlide.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("titleSlide.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
-  ...styleKeys("card", CARD_STYLE_KEYS), "advance", "transition", "table",
+  ...styleKeys("card", CARD_STYLE_KEYS.filter((key) => key !== "adjust")), "advance", "transition", "table",
 ]);
 /**
  * The keys whose winner the 0.38 order changed against 0.37 (slide > deck > theme > record then): the shared keys and the title's align and
@@ -84,12 +85,16 @@ export function legacyMarkers(document: unknown): boolean {
   return walk(document, [], 0);
 }
 
-/** Whether `fix` keeps a deck's 0.37 values: `writtenFor` names a version up to 0.37, or the deck carries a 0.37 key. Throws on a version it cannot read. */
-export function keepsLegacyOrder(document: unknown, writtenFor: string | undefined): boolean {
-  if (writtenFor === undefined) return legacyMarkers(document);
+/** The minor version of a `writtenFor` such as "0.37" or "0.37.1". Throws on a version it cannot read. */
+export function writtenForMinor(writtenFor: string): number {
   const match = /^0\.(\d+)(?:\.\d+)?$/.exec(writtenFor);
   if (!match) throw new TypeError(`fix: writtenFor must be an OPF version such as "0.37" (got ${JSON.stringify(writtenFor)}).`);
-  return Number(match[1]) <= 37 || legacyMarkers(document);
+  return Number(match[1]);
+}
+
+/** Whether `fix` keeps a deck's 0.37 values: `writtenFor` names a version up to 0.37, or the deck carries a 0.37 key. Throws on a version it cannot read. */
+export function keepsLegacyOrder(document: unknown, writtenFor: string | undefined): boolean {
+  return writtenFor !== undefined && writtenForMinor(writtenFor) <= 37 || legacyMarkers(document);
 }
 
 /** A design as the order reads it: its keys with a 0.37 spelling read as the current key, and the flat title keys read into design.title. */
@@ -115,9 +120,16 @@ function designOf(owner: unknown, layout = false): Record<string, unknown> {
 }
 
 /** A value at a dotted key (a style field, or a chip field), undefined where a level is missing. */
-const resolvedValue = (resolved: unknown, key: string): unknown => key.split(".").reduce<unknown>((value, segment) => (isRecord(value) ? value[segment] : undefined), resolved);
+const valueAt = (resolved: unknown, key: string): unknown => key.split(".").reduce<unknown>((value, segment) => (isRecord(value) ? value[segment] : undefined), resolved);
+/** The same, with a card's outline as a document writes it: a shape name, or { name, adjust }. */
+const resolvedValue = (resolved: unknown, key: string): unknown => {
+  const value = valueAt(resolved, key);
+  if (key !== "card.shape" || typeof value !== "string") return value;
+  const adjust = valueAt(resolved, "card.adjust");
+  return adjust === undefined ? shapeNameOf(value) : { name: shapeNameOf(value), adjust };
+};
 /** The resolved fields the order decides on a slide: the shared keys, then each field of the resolved title, subtitle and tag (the chip by field). */
-const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS, true), ...styleKeys("card", CARD_STYLE_KEYS)]);
+const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS, true), ...styleKeys("card", CARD_STYLE_KEYS.filter((key) => key !== "adjust"))]);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const resolve = (document: unknown, kind: "layouts" | "themes", reference: string, options: CatalogOptions) => {
   try { return resolveReference(document, kind, reference, options); } catch { return undefined; }

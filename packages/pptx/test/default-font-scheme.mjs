@@ -20,8 +20,8 @@ const parts = async (presentation) => unzipSync(new Uint8Array(await toPptx(pres
 const themePair = entries => {
   const xml = strFromU8(entries[theme]);
   return {
-    major: xml.match(/<a:majorFont><a:latin typeface="([^"]*)"/)?.[1],
-    minor: xml.match(/<a:minorFont><a:latin typeface="([^"]*)"/)?.[1],
+    heading: xml.match(/<a:majorFont><a:latin typeface="([^"]*)"/)?.[1],
+    body: xml.match(/<a:minorFont><a:latin typeface="([^"]*)"/)?.[1],
   };
 };
 const slideFaces = entries => new Set(Object.entries(entries)
@@ -35,12 +35,12 @@ const bareThemes = {custom: {themes: {bare: {name: 'Bare'}}}};
 
 // A custom theme without a font scheme reaches the last resort: the engine default.
 const bare = await parts({name: 'No font scheme', design: {theme: 'bare'}, catalogs: bareThemes, slides: [textSlide]});
-assert.deepEqual(themePair(bare), {major: 'Figtree', minor: 'Figtree'});
+assert.deepEqual(themePair(bare), {heading: 'Figtree', body: 'Figtree'});
 assert.deepEqual([...slideFaces(bare)].sort(), ['Figtree']);
 
 // Parity with core: core pagination measures the same deck in exactly the families exported here.
-assert.equal(ENGINE_DEFAULT_FONT_SCHEME.major, 'Figtree');
-assert.equal(ENGINE_DEFAULT_FONT_SCHEME.minor, 'Figtree');
+assert.equal(ENGINE_DEFAULT_FONT_SCHEME.heading, 'Figtree');
+assert.equal(ENGINE_DEFAULT_FONT_SCHEME.body, 'Figtree');
 {
   const measured = new Set();
   paginate(
@@ -51,16 +51,16 @@ assert.equal(ENGINE_DEFAULT_FONT_SCHEME.minor, 'Figtree');
 }
 
 // No design at all: the engine default supplies the same pair.
-assert.deepEqual(themePair(await parts({name: 'Defaults', slides: [textSlide]})), {major: 'Figtree', minor: 'Figtree'});
+assert.deepEqual(themePair(await parts({name: 'Defaults', slides: [textSlide]})), {heading: 'Figtree', body: 'Figtree'});
 
 // An explicit scheme always wins over the last resort.
 const roboto = await parts({name: 'Roboto', design: {theme: 'bare', fontScheme: 'roboto'}, catalogs: bareThemes, slides: [textSlide]});
-assert.deepEqual(themePair(roboto), {major: 'Roboto', minor: 'Roboto'});
+assert.deepEqual(themePair(roboto), {heading: 'Roboto', body: 'Roboto'});
 
 // Code runs follow the scheme's code role, else the documented Roboto Mono fallback.
 const codeFaces = async fontScheme => slideFaces(await parts({name: 'Code font', design: {fontScheme}, slides: [codeSlide]}));
 const fallback = await codeFaces('aptos');
-assert.equal(resolveFontFamilies({major: 'Aptos Display', minor: 'Aptos'}).code, 'Roboto Mono');
+assert.equal(resolveFontFamilies({heading: 'Aptos Display', body: 'Aptos'}).code, 'Roboto Mono');
 assert.ok(fallback.has('Roboto Mono') && !fallback.has('Consolas'));
 const consolas = await codeFaces({id: 'consolas', code: 'Consolas'});
 assert.deepEqual([...consolas], ['Consolas'], 'A Consolas scheme with a Consolas code role exports only Consolas');
@@ -76,10 +76,10 @@ console.log(JSON.stringify({test: 'default-font-scheme', passed: true, lastResor
 const unknownCases = [
   ['string id', {design: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'design.fontScheme'],
   ['object id', {design: {fontScheme: {id: 'no-such-scheme'}}}, ['Figtree'], 'design.fontScheme.id'],
-  ['object id with a family pair', {design: {fontScheme: {id: 'no-such-scheme', major: 'Inter', minor: 'Inter'}}}, ['Inter'], 'design.fontScheme.id'],
+  ['object id with a family pair', {design: {fontScheme: {id: 'no-such-scheme', heading: 'Inter', body: 'Inter'}}}, ['Inter'], 'design.fontScheme.id'],
   ['slide design', {slideDesign: {fontScheme: 'no-such-scheme'}}, ['Figtree'], 'slides.0.design.fontScheme'],
   ['theme record', {design: {theme: 'bare-unknown'}, catalogs: {custom: {themes: {'bare-unknown': {name: 'Bare', fontScheme: 'no-such-scheme'}}}}}, ['Figtree'], 'catalogs.custom.themes.bare-unknown.fontScheme'],
-  ['inline scheme without id', {design: {fontScheme: {major: 'Inter', minor: 'Inter'}}}, ['Inter'], undefined],
+  ['inline scheme without id', {design: {fontScheme: {heading: 'Inter', body: 'Inter'}}}, ['Inter'], undefined],
   ['inline code role without id', {design: {fontScheme: {code: 'JetBrains Mono'}}}, ['Figtree'], undefined],
 ];
 const unknownDeck = ({design, slideDesign, catalogs: embedded}) => ({name: 'Unknown font scheme', ...(design ? {design} : {}), ...(embedded ? {catalogs: embedded} : {}), slides: [{id: 't', title: 'Title', text: 'Body', ...(slideDesign ? {design: slideDesign} : {})}, {id: 'u', title: 'Second', text: 'Body'}]});

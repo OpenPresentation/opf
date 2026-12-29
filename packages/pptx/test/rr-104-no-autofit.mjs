@@ -37,7 +37,7 @@ const probe = {
     {title: 'A long list', list: Array.from({length: 30}, (_, index) => `Point ${index + 1}: ${words(14)}`)},
     {title: 'Long prose', text: words(500)},
     {title: 'A dense table', table: {columns: ['A', 'B', 'C'], rows: Array.from({length: 30}, (_, index) => [`r${index}`, words(3), words(4)])}},
-    {title: 'Shape text', blocks: [{shape: 'roundRect', text: words(60)}]}
+    {title: 'Shape text', blocks: [{shape: 'roundedRectangle', text: words(60)}]}
   ]
 };
 

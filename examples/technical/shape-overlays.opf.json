@@ -22,38 +22,36 @@
       "shapes": [
         {
           "id": "record",
-          "shape": "wedgeRectCallout",
+          "shape": {
+            "name": "rectangleCallout",
+            "adjust": {
+              "adj1": 0.35,
+              "adj2": 0.9
+            },
+            "style": "subtle"
+          },
           "text": "Record quarter",
           "x": 0.06,
           "y": 0.26,
           "width": 0.2,
-          "height": 0.1,
-          "style": "subtle",
-          "adjust": {
-            "adj1": 0.35,
-            "adj2": 0.9
-          }
+          "height": 0.1
         },
         {
           "id": "new",
-          "shape": "star12",
+          "shape": { "name": "star12", "fill": "accent2", "stroke": "none" },
           "text": "New",
           "x": 0.86,
           "y": 0.05,
           "width": 0.1,
-          "height": 0.16,
-          "fill": "accent2",
-          "stroke": "none"
+          "height": 0.16
         },
         {
-          "shape": "ellipse",
+          "shape": { "name": "ellipse", "style": "intense", "alt": "Page badge 1" },
           "text": "1",
           "x": 0.9,
           "y": 0.84,
           "width": 0.05,
-          "height": 0.09,
-          "style": "intense",
-          "alt": "Page badge 1"
+          "height": 0.09
         }
       ]
     },
@@ -75,7 +73,14 @@
       "shapes": [
         {
           "id": "badge",
-          "shape": "ellipse",
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2",
+            "stroke": {
+              "color": "light1",
+              "width": 3
+            }
+          },
           "text": "4K",
           "at": {
             "block": "photo",
@@ -83,15 +88,10 @@
             "offset": -96,
             "widthPx": 72,
             "heightPx": 72
-          },
-          "fill": "accent2",
-          "stroke": {
-            "color": "light1",
-            "width": 3
           }
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "style": "subtle" },
           "text": "Shot on location",
           "at": {
             "block": "photo",
@@ -99,41 +99,38 @@
             "offset": -56,
             "width": 0.4,
             "heightPx": 40
-          },
-          "style": "subtle"
+          }
         },
         {
-          "shape": "rightArrow",
+          "shape": { "name": "rightArrow", "fill": "accent1" },
           "at": {
             "block": "notes",
             "edge": "start",
             "offset": 8,
             "widthPx": 36,
             "heightPx": 24
-          },
-          "fill": "accent1"
+          }
         },
         {
           "id": "sunrise",
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "style": "subtle" },
           "text": "Sunrise",
           "x": 0.76,
           "y": 0.22,
           "width": 0.16,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": "sunrise",
             "to": "photo",
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 2,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
+            "route": "elbow",
+            "stroke": {
+              "width": 2,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         }
@@ -144,44 +141,40 @@
       "blocks": [
         {
           "id": "plan",
-          "shape": "roundRect",
-          "text": "Plan",
-          "aspectRatio": 1.6
+          "shape": { "name": "roundedRectangle", "aspectRatio": 1.6 },
+          "text": "Plan"
         },
         {
           "id": "build",
-          "shape": "roundRect",
-          "text": "Build",
-          "aspectRatio": 1.6
+          "shape": { "name": "roundedRectangle", "aspectRatio": 1.6 },
+          "text": "Build"
         },
         {
           "id": "ship",
-          "shape": "ellipse",
-          "text": "Ship",
-          "aspectRatio": 1
+          "shape": { "name": "ellipse", "aspectRatio": 1 },
+          "text": "Ship"
         }
       ],
       "shapes": [
         {
           "id": "review",
-          "shape": "flowChartDecision",
+          "shape": { "name": "flowChartDecision", "style": "subtle" },
           "text": "Review",
           "x": 0.4,
           "y": 0.8,
           "width": 0.2,
-          "height": 0.14,
-          "style": "subtle"
+          "height": 0.14
         },
         {
           "connector": {
             "from": "plan",
             "to": "build",
-            "route": "straight"
-          },
-          "stroke": {
-            "width": 3,
-            "end": {
-              "type": "triangle"
+            "route": "straight",
+            "stroke": {
+              "width": 3,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         },
@@ -189,14 +182,14 @@
           "connector": {
             "from": "build",
             "to": "ship",
-            "route": "straight"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent1",
-            "end": {
-              "type": "stealth",
-              "length": "large"
+            "route": "straight",
+            "stroke": {
+              "width": 3,
+              "color": "accent1",
+              "end": {
+                "type": "stealth",
+                "length": "large"
+              }
             }
           }
         },
@@ -204,41 +197,41 @@
           "connector": {
             "from": "build",
             "to": "review",
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 2,
-            "dash": "dash",
-            "end": {
-              "type": "triangle"
+            "route": "elbow",
+            "stroke": {
+              "width": 2,
+              "dash": "dash",
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         },
         {
           "connector": {
             "from": {
-              "id": "review",
-              "site": 1
-            },
+                "id": "review",
+                "site": 1
+              },
             "to": {
-              "id": "plan",
-              "site": 2
+                "id": "plan",
+                "site": 2
+              },
+            "route": "curved",
+            "stroke": {
+              "width": 2,
+              "color": "accent2",
+              "start": {
+                "type": "oval",
+                "width": "small",
+                "length": "small"
+              },
+              "end": {
+                "type": "arrow"
+              }
             },
-            "route": "curved"
-          },
-          "stroke": {
-            "width": 2,
-            "color": "accent2",
-            "start": {
-              "type": "oval",
-              "width": "small",
-              "length": "small"
-            },
-            "end": {
-              "type": "arrow"
-            }
-          },
-          "alt": "Review sends the work back to planning"
+            "alt": "Review sends the work back to planning"
+          }
         }
       ],
       "composition": {
@@ -250,19 +243,19 @@
       "blocks": [
         {
           "id": "source",
-          "shape": "rect",
+          "shape": "rectangle",
           "text": "Source"
         },
         {
           "blocks": [
             {
               "id": "upper",
-              "shape": "roundRect",
+              "shape": "roundedRectangle",
               "text": "Upper"
             },
             {
               "id": "lower",
-              "shape": "roundRect",
+              "shape": "roundedRectangle",
               "text": "Lower"
             }
           ],
@@ -276,12 +269,12 @@
           "connector": {
             "from": "source",
             "to": "upper",
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 2,
-            "end": {
-              "type": "triangle"
+            "route": "elbow",
+            "stroke": {
+              "width": 2,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         },
@@ -289,34 +282,34 @@
           "connector": {
             "from": "source",
             "to": "lower",
-            "route": "curved"
-          },
-          "stroke": {
-            "width": 2,
-            "end": {
-              "type": "triangle"
+            "route": "curved",
+            "stroke": {
+              "width": 2,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         },
         {
           "connector": {
             "from": {
-              "id": "upper",
-              "site": 3
-            },
+                "id": "upper",
+                "site": 3
+              },
             "to": {
-              "id": "lower",
-              "site": 3
-            },
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "diamond",
-              "width": "large",
-              "length": "large"
+                "id": "lower",
+                "site": 3
+              },
+            "route": "elbow",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "diamond",
+                "width": "large",
+                "length": "large"
+              }
             }
           }
         }
@@ -327,409 +320,389 @@
       "shapes": [
         {
           "id": "r0a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.04,
           "y": 0.3,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r0b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.16,
           "y": 0.3,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r0a",
-              "site": 3
-            },
+                "id": "r0a",
+                "site": 3
+              },
             "to": {
-              "id": "r0b",
-              "site": 1
+                "id": "r0b",
+                "site": 1
+              },
+            "route": "straight",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "straight"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "straight, facing"
+            "alt": "straight, facing"
+          }
         },
         {
           "id": "r1a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.23,
           "y": 0.26,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r1b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.33,
           "y": 0.38,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": "r1a",
             "to": "r1b",
-            "route": "straight"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "straight, diagonal"
+            "route": "straight",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
+            },
+            "alt": "straight, diagonal"
+          }
         },
         {
           "id": "r2a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.42,
           "y": 0.26,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r2b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.54,
           "y": 0.38,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r2a",
-              "site": 3
-            },
+                "id": "r2a",
+                "site": 3
+              },
             "to": {
-              "id": "r2b",
-              "site": 1
+                "id": "r2b",
+                "site": 1
+              },
+            "route": "elbow",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "elbow Z"
+            "alt": "elbow Z"
+          }
         },
         {
           "id": "r3a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.62,
           "y": 0.26,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r3b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.72,
           "y": 0.38,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r3a",
-              "site": 3
-            },
+                "id": "r3a",
+                "site": 3
+              },
             "to": {
-              "id": "r3b",
-              "site": 3
+                "id": "r3b",
+                "site": 3
+              },
+            "route": "elbow",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "elbow U"
+            "alt": "elbow U"
+          }
         },
         {
           "id": "r4a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.81,
           "y": 0.26,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r4b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.91,
           "y": 0.4,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r4a",
-              "site": 3
-            },
+                "id": "r4a",
+                "site": 3
+              },
             "to": {
-              "id": "r4b",
-              "site": 0
+                "id": "r4b",
+                "site": 0
+              },
+            "route": "elbow",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "elbow L"
+            "alt": "elbow L"
+          }
         },
         {
           "id": "r5a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.04,
           "y": 0.62,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r5b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.16,
           "y": 0.76,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r5a",
-              "site": 3
-            },
+                "id": "r5a",
+                "site": 3
+              },
             "to": {
-              "id": "r5b",
-              "site": 1
+                "id": "r5b",
+                "site": 1
+              },
+            "route": "curved",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "curved"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "curved Z"
+            "alt": "curved Z"
+          }
         },
         {
           "id": "r6a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.23,
           "y": 0.62,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r6b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.33,
           "y": 0.76,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r6a",
-              "site": 3
-            },
+                "id": "r6a",
+                "site": 3
+              },
             "to": {
-              "id": "r6b",
-              "site": 3
+                "id": "r6b",
+                "site": 3
+              },
+            "route": "curved",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "curved"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "curved U"
+            "alt": "curved U"
+          }
         },
         {
           "id": "r7a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.42,
           "y": 0.62,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r7b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.54,
           "y": 0.78,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r7a",
-              "site": 3
-            },
+                "id": "r7a",
+                "site": 3
+              },
             "to": {
-              "id": "r7b",
-              "site": 0
+                "id": "r7b",
+                "site": 0
+              },
+            "route": "curved",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "curved"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "curved L"
+            "alt": "curved L"
+          }
         },
         {
           "id": "r8a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.62,
           "y": 0.6,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r8b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.72,
           "y": 0.8,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r8a",
-              "site": 2
-            },
+                "id": "r8a",
+                "site": 2
+              },
             "to": {
-              "id": "r8b",
-              "site": 0
+                "id": "r8b",
+                "site": 0
+              },
+            "route": "elbow",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "elbow"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "elbow down"
+            "alt": "elbow down"
+          }
         },
         {
           "id": "r9a",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.81,
           "y": 0.8,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "id": "r9b",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "style": "subtle" },
           "x": 0.91,
           "y": 0.6,
           "width": 0.06,
-          "height": 0.08,
-          "style": "subtle"
+          "height": 0.08
         },
         {
           "connector": {
             "from": {
-              "id": "r9a",
-              "site": 0
-            },
+                "id": "r9a",
+                "site": 0
+              },
             "to": {
-              "id": "r9b",
-              "site": 2
+                "id": "r9b",
+                "site": 2
+              },
+            "route": "curved",
+            "stroke": {
+              "width": 3,
+              "color": "accent2",
+              "end": {
+                "type": "triangle"
+              }
             },
-            "route": "curved"
-          },
-          "stroke": {
-            "width": 3,
-            "color": "accent2",
-            "end": {
-              "type": "triangle"
-            }
-          },
-          "alt": "curved up"
+            "alt": "curved up"
+          }
         },
         {
           "connector": {
             "from": {
-              "id": "r2a",
-              "site": 2
-            },
+                "id": "r2a",
+                "site": 2
+              },
             "to": {
-              "id": "r2b",
-              "site": 0
+                "id": "r2b",
+                "site": 0
+              },
+            "route": "elbow",
+            "adjust": {
+              "adj1": 0.25
             },
-            "route": "elbow"
-          },
-          "adjust": {
-            "adj1": 0.25
-          },
-          "stroke": {
-            "width": 2,
-            "color": "light1",
-            "dash": "sysDot"
-          },
-          "alt": "elbow with an authored adjust"
+            "stroke": {
+              "width": 2,
+              "color": "light1",
+              "dash": "sysDot"
+            },
+            "alt": "elbow with an authored adjust"
+          }
         }
       ]
     },
@@ -752,32 +725,31 @@
         {
           "id": "panel",
           "layer": "back",
-          "shape": "roundRect",
+          "shape": {
+            "name": "roundedRectangle",
+            "adjust": {
+              "adj": 0.06
+            },
+            "fill": "light2",
+            "stroke": "none",
+            "decorative": true
+          },
           "x": 0.02,
           "y": 0.22,
           "width": 0.96,
-          "height": 0.7,
-          "fill": "light2",
-          "stroke": "none",
-          "adjust": {
-            "adj": 0.06
-          },
-          "decorative": true
+          "height": 0.7
         },
         {
           "id": "stripe",
           "layer": "back",
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "accent1", "stroke": "none", "decorative": true },
           "x": 0.02,
           "y": 0.22,
           "width": 0.008,
-          "height": 0.7,
-          "fill": "accent1",
-          "stroke": "none",
-          "decorative": true
+          "height": 0.7
         },
         {
-          "shape": "ellipse",
+          "shape": { "name": "ellipse", "fill": "light1", "stroke": "none" },
           "text": "New",
           "at": {
             "block": "growth",
@@ -785,9 +757,7 @@
             "offset": -20,
             "widthPx": 80,
             "heightPx": 80
-          },
-          "fill": "light1",
-          "stroke": "none"
+          }
         }
       ]
     }

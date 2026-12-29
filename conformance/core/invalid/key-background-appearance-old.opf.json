@@ -1,8 +1,7 @@
 {
   "design": {
     "background": {
-      "type": "image",
-      "src": "https://example.com/hero.jpg",
+      "image": "https://example.com/hero.jpg",
       "tone": "dark"
     }
   },

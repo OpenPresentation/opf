@@ -661,22 +661,22 @@ export function inlineDatasets<T>(document: T): T {
       const inline = inlinedData(payload.chart.data, datasets);
       if (inline) payload.chart.data = inline;
     }
-    if (record(payload.table) && isDatasetRef(payload.table)) payload.table = inlineTable(payload.table, datasets) ?? payload.table;
+    if (record(payload.table) && isDatasetRef(payload.table.data)) payload.table = inlineTable(payload.table, datasets) ?? payload.table;
   });
   return copy as T;
 }
 
 /** The inline form of a dataset-backed table (`{ columns, rows }`), or undefined when the id or a field is unknown. */
 function inlineTable(table: Record<string, any>, datasets: Record<string, unknown>): Record<string, unknown> | undefined {
-  const inline = inlinedData(table, datasets, true);
+  const inline = inlinedData(table.data, datasets, true);
   if (!inline) return undefined;
-  const { dataset: _dataset, fields: _fields, ...rest } = table;
+  const { data: _data, ...rest } = table;
   return { ...rest, columns: inline.columns, rows: inline.rows };
 }
 
 /** A table in inline form: a dataset-backed table is copied from the document's dataset; anything else is returned as is. */
 export function inlineTableData<T>(table: T, document?: unknown): T {
-  if (!record(table) || !isDatasetRef(table)) return table;
+  if (!record(table) || !isDatasetRef(table.data)) return table;
   return (inlineTable(table, datasetsOf(document)) ?? table) as T;
 }
 
@@ -711,7 +711,7 @@ export function unusedDatasets(document: unknown): string[] {
   const used = new Set<string>();
   visitDataPayloads(document, payload => {
     if (record(payload.chart) && isDatasetRef(payload.chart.data)) used.add(payload.chart.data.dataset);
-    if (record(payload.table) && isDatasetRef(payload.table)) used.add(payload.table.dataset);
+    if (record(payload.table) && isDatasetRef(payload.table.data)) used.add(payload.table.data.dataset);
     // FR-06: a metric computed from a dataset uses it.
     if (record(payload.metric) && record(payload.metric.data) && typeof payload.metric.data.dataset === 'string') used.add(payload.metric.data.dataset);
   });
@@ -1361,17 +1361,17 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
   const base = options.path ?? '';
   const diagnostics: DataDiagnostic[] = [];
   if (!record(table)) return { rows: [], formats: [], diagnostics };
-  if (isDatasetRef(table)) {
-    const id = table.dataset;
+  if (isDatasetRef(table.data)) {
+    const id = table.data.dataset;
     const datasets = datasetsOf(document);
     const dataset = own(datasets, id) ? datasets[id] : undefined;
     if (!record(dataset) || !Array.isArray(dataset.columns) || !Array.isArray(dataset.rows)) {
-      diagnostics.push({ code: 'dataset-unknown', severity: 'error', path: at(base, 'dataset'), message: `unknown dataset '${id}'; add it to the top-level datasets map` });
+      diagnostics.push({ code: 'dataset-unknown', severity: 'error', path: at(base, 'data', 'dataset'), message: `unknown dataset '${id}'; add it to the top-level datasets map` });
       return { rows: [], formats: [], dataset: id, diagnostics };
     }
     const columnsPath = at('/datasets', id, 'columns');
     formatDiagnostics(dataset.columns, columnsPath, diagnostics);
-    const selection = selectFields(dataset.columns, table.fields, at(base, 'fields'), columnsPath, diagnostics);
+    const selection = selectFields(dataset.columns, table.data.fields, at(base, 'data', 'fields'), columnsPath, diagnostics);
     const rows = dataset.rows.map((row: unknown) => selection.indices.map(index => (Array.isArray(row) && index < row.length ? row[index] : null) as DataTableCell));
     highlightDiagnostics(table, selection.columns, rows, base, diagnostics);
     diagnostics.push(...tableColorScaleDiagnostics(table, selection.columns, rows, base, selection.types));

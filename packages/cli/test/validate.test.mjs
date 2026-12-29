@@ -16,7 +16,7 @@ const write = (name, value) => {
   writeFileSync(path.join(dir, name), typeof value === "string" ? value : JSON.stringify(value, null, 2));
   return name;
 };
-const white = { background: { type: "solid", color: "#FFFFFF" } };
+const white = { background: "#FFFFFF" };
 // One warning (low contrast), one info (no chart text) and no errors.
 const deck = { name: "Validate", language: "en-US", design: white, slides: [
   { title: "Revenue", text: [{ text: "faint", color: "#CCCCCC" }, " and normal"] },

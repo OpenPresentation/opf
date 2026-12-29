@@ -37,7 +37,7 @@ const GALLERY = defaultCatalog.source;
 for (const render of [toSvg, bare.toSvg]) {
   const { families, fonts } = recorder();
   render(deck(undefined), { fonts });
-  assert.ok(families.has(ENGINE_DEFAULT_FONT_SCHEME.minor) && families.has(ENGINE_DEFAULT_FONT_SCHEME.major), `the engine default scheme is measured: ${[...families]}`);
+  assert.ok(families.has(ENGINE_DEFAULT_FONT_SCHEME.body) && families.has(ENGINE_DEFAULT_FONT_SCHEME.heading), `the engine default scheme is measured: ${[...families]}`);
   assert.ok(!families.has('Roboto'));
 }
 // A slide font scheme beats the deck's, for that slide only.
@@ -67,7 +67,7 @@ for (const render of [toSvg, bare.toSvg]) {
 // that catalog is the first (the host default), and as `acme:id` when the document's `acme` group names that catalog's source.
 {
   const source = 'https://catalog.example/font-schemes';
-  const hostCatalog = { source, fontSchemes: { 'host-serif': { name: 'Host serif', type: 'serif', major: 'Tinos', minor: 'Tinos' } } };
+  const hostCatalog = { source, fontSchemes: { 'host-serif': { name: 'Host serif', type: 'serif', heading: 'Tinos', body: 'Tinos' } } };
   const asDefault = recorder();
   toSvg(deck({ fontScheme: 'host-serif' }), { fonts: asDefault.fonts, catalogs: [hostCatalog] });
   assert.ok(asDefault.families.has('Tinos'), `a host default font scheme is measured: ${[...asDefault.families]}`);
@@ -89,7 +89,7 @@ for (const render of [toSvg, bare.toSvg]) {
   ]) {
     const { families, fonts } = recorder();
     const diagnostics = diagnosticsOf((onDiagnostic) => toSvg(presentation, 1, { fonts, catalogs: registered, onDiagnostic }));
-    assert.ok(!families.has('Tinos') && families.has(ENGINE_DEFAULT_FONT_SCHEME.minor), `${name}: the engine default is measured: ${[...families]}`);
+    assert.ok(!families.has('Tinos') && families.has(ENGINE_DEFAULT_FONT_SCHEME.body), `${name}: the engine default is measured: ${[...families]}`);
     assert.deepEqual(diagnostics.map((item) => [item.code, item.kind, item.reference, item.path, item.group, item.source, item.fallback]), [['unresolved-reference', 'fontSchemes', 'acme:host-serif', 'design.fontScheme', 'acme', groupSource, 'engine-default']], name);
   }
 }
@@ -114,10 +114,10 @@ for (const render of [toSvg, bare.toSvg]) {
   const layouts = report(unlaidOut);
   assert.equal(toSvg(unlaidOut, 1), toSvg({ ...unlaidOut, slides: [slide] }, 1), 'an unknown layout composes automatically');
   assert.deepEqual(layouts.map(fields), [['unresolved-reference', 'layouts', 'no-such-layout', 'slides.0.layout', 'default', GALLERY, 'automatic']]);
-  // With no catalog registered, a gallery id is unresolved too (no source is known), and `"default": false` turns the host
+  // With no catalog registered, a gallery id is unresolved too (no source is known), and `"default": "none"` turns the host
   // default off for the document.
   assert.deepEqual(diagnosticsOf((onDiagnostic) => bare.toSvg(deck({ fontScheme: 'roboto' }), 1, { catalogs: [], onDiagnostic })).map(fields), [['unresolved-reference', 'fontSchemes', 'roboto', 'design.fontScheme', 'default', undefined, 'engine-default']]);
-  assert.deepEqual(report({ ...deck({ fontScheme: 'roboto' }), catalogs: { default: false } }).map(fields), [['unresolved-reference', 'fontSchemes', 'roboto', 'design.fontScheme', 'default', undefined, 'engine-default']]);
+  assert.deepEqual(report({ ...deck({ fontScheme: 'roboto' }), catalogs: { default: 'none' } }).map(fields), [['unresolved-reference', 'fontSchemes', 'roboto', 'design.fontScheme', 'default', undefined, 'engine-default']]);
 }
 
 // strictReferences: the render fails instead of falling back, with core's diagnostics.

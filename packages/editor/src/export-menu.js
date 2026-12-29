@@ -356,10 +356,13 @@ export function createExportMenu(container, options = {}) {
     const target = options.handoffTarget ?? "pptx";
     if (options.onAgentHandoff) { options.onAgentHandoff({ document, target }); return; }
     handoffDialog?.destroy();
-    handoffDialog = createAgentHandoffDialog(options.handoffContainer ?? doc.body, {
+    // `openPanel(element, onClose)` stands it in the host's side panel; without it, it is a modal dialog.
+    const holder = options.openPanel ? el(doc, "div") : null, side = holder && options.openPanel(holder, () => { const open = handoffDialog; handoffDialog = undefined; open?.destroy(); });
+    handoffDialog = createAgentHandoffDialog(holder ?? options.handoffContainer ?? doc.body, {
+      inline: Boolean(holder),
       document, target, density, fileName: options.handoffFileName, specUrl: options.specUrl, agentGuideUrl: options.agentGuideUrl,
       onDownload: options.onDownload ? (download) => options.onDownload(download) : undefined,
-      onClose: () => { handoffDialog = undefined; },
+      onClose: () => { handoffDialog = undefined; side?.close(); },
     });
   }
 

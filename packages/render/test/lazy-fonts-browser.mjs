@@ -33,23 +33,23 @@ const fontRequests = [];
 // FF-43: the open replacement families that policy rows route to. Each pair is a font scheme (heading, body); the browser loads the
 // replacement family's whole vendored family on demand, from hash-pinned files, and paints exactly what it measured.
 const REPLACEMENT_PAIRS = [
-  {name: 'segoe-franklin', major: 'Segoe UI Semibold', minor: 'Franklin Gothic Book', families: ['Red Hat Display', 'Barlow']},
-  {name: 'trebuchet-century', major: 'Trebuchet MS', minor: 'Century Gothic', families: ['Figtree', 'Work Sans']},
-  {name: 'garamond-narrow', major: 'Garamond', minor: 'Arial Narrow', families: ['EB Garamond', 'Archivo Narrow']},
-  {name: 'bookman-impact', major: 'Bookman Old Style', minor: 'Impact', families: ['Libre Caslon Text', 'Anton']},
-  {name: 'rockwell-tahoma', major: 'Rockwell', minor: 'Tahoma', families: ['Bitter', 'Red Hat Text']},
+  {name: 'segoe-franklin', heading: 'Segoe UI Semibold', body: 'Franklin Gothic Book', families: ['Red Hat Display', 'Barlow']},
+  {name: 'trebuchet-century', heading: 'Trebuchet MS', body: 'Century Gothic', families: ['Figtree', 'Work Sans']},
+  {name: 'garamond-narrow', heading: 'Garamond', body: 'Arial Narrow', families: ['EB Garamond', 'Archivo Narrow']},
+  {name: 'bookman-impact', heading: 'Bookman Old Style', body: 'Impact', families: ['Libre Caslon Text', 'Anton']},
+  {name: 'rockwell-tahoma', heading: 'Rockwell', body: 'Tahoma', families: ['Bitter', 'Red Hat Text']},
 ];
 // FF-41: the face a family draws at a weight (upright), the nearest one, ties to the lighter, as the registry picks it.
 const nearestFile = (family, weight) => vendoredFaces(family).filter(face => !face.italic).sort((a, b) => Math.abs(a.weight - weight) - Math.abs(b.weight - weight) || a.weight - b.weight)[0].file;
 const vendoredFaces = family => BUNDLED_FONT_MANIFEST.packages.filter(pkg => pkg.vendored).flatMap(pkg => pkg.faces.filter(face => face.family === family).map(face => ({file: `${pkg.vendored}/${face.file}`, weight: face.weight, italic: face.italic})));
 const pairDeck = pair => ({
   design: {fontScheme: pair.name},
-  catalogs: {custom: {fontSchemes: {[pair.name]: {name: pair.name, app: 'powerpoint', scriptGroup: 'latin', languages: [], major: pair.major, minor: pair.minor, textSample: 'x', type: 'sans-serif'}}}},
+  catalogs: {custom: {fontSchemes: {[pair.name]: {name: pair.name, app: 'powerpoint', scriptGroup: 'latin', languages: [], heading: pair.heading, body: pair.body, textSample: 'x', type: 'sans-serif'}}}},
   name: pair.name,
   slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'}],
 });
 // DD-07b: the Aptos decks name the Aptos scheme (the default until then; studio's Figtree is the default now), whose Intos faces this checks.
-const APTOS = {fontScheme: {major: 'Aptos Display', minor: 'Aptos'}};
+const APTOS = {fontScheme: {heading: 'Aptos Display', body: 'Aptos'}};
 const decks = {
   ...Object.fromEntries(REPLACEMENT_PAIRS.map(pair => [pair.name, pairDeck(pair)])),
   aptos: {name: 'Aptos deck', design: APTOS, slides: [{id: 'a', title: 'Quarterly operating review', text: 'Revenue grew in every region, led by the enterprise segment.'}]},
@@ -105,7 +105,7 @@ try {
       documentFaces: [...document.fonts].map(face => `${face.family.replace(/^"|"$/g, '')}|${Number(face.weight)}|${face.style === 'italic'}`).sort(),
       drawn: [...new Set(runs.map(run => run.family))], runs,
       resolved: registry.resolveFont({fontFamily: 'Aptos', fontWeight: 400}).resolvedFamily,
-      ...(window.decks[name].catalogs ? (() => { const record = Object.values(window.decks[name].catalogs.custom.fontSchemes)[0]; return {resolvedMajor: registry.resolveFont({fontFamily: record.major, fontWeight: 400}).resolvedFamily, resolvedMinor: registry.resolveFont({fontFamily: record.minor, fontWeight: 400}).resolvedFamily}; })() : {}),
+      ...(window.decks[name].catalogs ? (() => { const record = Object.values(window.decks[name].catalogs.custom.fontSchemes)[0]; return {resolvedMajor: registry.resolveFont({fontFamily: record.heading, fontWeight: 400}).resolvedFamily, resolvedMinor: registry.resolveFont({fontFamily: record.body, fontWeight: 400}).resolvedFamily}; })() : {}),
     };
   }, name);
 
@@ -171,8 +171,8 @@ try {
     for (const file of expected) { const face = pair.families.flatMap(vendoredFaces).find(item => item.file === file); const family = pair.families.find(name => vendoredFaces(name).some(item => item.file === file)); assert.ok(drawn.documentFaces.includes(`${family}|${face.weight}|${face.italic}`), `${file} is a loaded document face`); }
     assert.ok(drawn.runs.length > 0);
     for (const run of drawn.runs) { assert.ok(run.painted, `${pair.name}: ${run.family} is loaded`); assert.ok(Math.abs(run.natural - run.accepted) < 0.1, `${pair.name}: ${run.family} advance ${run.natural} differs from accepted ${run.accepted}`); }
-    assert.equal(drawn.resolvedMajor, pair.families[0], `${pair.name}: ${pair.major} resolves to ${pair.families[0]}`);
-    assert.equal(drawn.resolvedMinor, pair.families[1], `${pair.name}: ${pair.minor} resolves to ${pair.families[1]}`);
+    assert.equal(drawn.resolvedMajor, pair.families[0], `${pair.name}: ${pair.heading} resolves to ${pair.families[0]}`);
+    assert.equal(drawn.resolvedMinor, pair.families[1], `${pair.name}: ${pair.body} resolves to ${pair.families[1]}`);
     pairReport.push({pair: pair.name, files: loaded.length, drawn: drawn.drawn, runs: drawn.runs.length});
     await page.locator('main svg').screenshot({path: path.join(outputDirectory, `${pair.name}.png`)});
   }

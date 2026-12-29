@@ -38,12 +38,12 @@ const fillXml = fill => `<a:fill>${fill === undefined ? '<a:noFill/>' : solidFil
 /**
  * The style of a look: `{id, name, xml, bandRow}`. `parts` gives the header, the shaded and the unshaded body rows as `{fill, color}` in the
  * package writer's color form (`fill` undefined: none); `lines` the edges drawn (left, right, top, bottom, insideH, insideV, and `header`, the
- * one under the header row), each as `{width, fill, dash}`. Every edge is stated: PowerPoint draws a black grid for one a style leaves out.
+ * one under the header row), each as `{width, fill, dash}`. `finish` writes the colors of the finished parts. Every edge is stated: PowerPoint draws a black grid for one a style leaves out.
  */
-export function tableStyle(name, {header, shaded, body}, lines, banded) {
-  const parts = `<a:wholeTbl>${textXml(body.color)}<a:tcStyle>${linesXml(lines, ['left', 'right', 'top', 'bottom', 'insideH', 'insideV'])}${fillXml(body.fill)}</a:tcStyle></a:wholeTbl>`
+export function tableStyle(name, {header, shaded, body}, lines, banded, finish = parts => parts) {
+  const parts = finish(`<a:wholeTbl>${textXml(body.color)}<a:tcStyle>${linesXml(lines, ['left', 'right', 'top', 'bottom', 'insideH', 'insideV'])}${fillXml(body.fill)}</a:tcStyle></a:wholeTbl>`
     + (banded ? `<a:band1H>${textXml(shaded.color)}<a:tcStyle><a:tcBdr/>${fillXml(shaded.fill)}</a:tcStyle></a:band1H>` : '')
-    + `<a:firstRow>${textXml(header.color, true)}<a:tcStyle>${linesXml({bottom: lines.header}, ['bottom'])}${fillXml(header.fill)}</a:tcStyle></a:firstRow>`;
+    + `<a:firstRow>${textXml(header.color, true)}<a:tcStyle>${linesXml({bottom: lines.header}, ['bottom'])}${fillXml(header.fill)}</a:tcStyle></a:firstRow>`);
   return {id: styleId(name + parts), name, parts, bandRow: banded};
 }
 

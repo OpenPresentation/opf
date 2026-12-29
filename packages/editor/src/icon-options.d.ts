@@ -84,7 +84,7 @@ export declare function removeIcon(editor: EditorSession, path: string, meta?: R
  */
 export type IconChipValue = { shape?: string; fill?: unknown; color?: unknown; size?: number } | "none";
 /** FR-12: the chip shapes the picker offers. */
-export declare const ICON_CHIP_SHAPES: readonly { value: "ellipse" | "roundRect" | "rect" | "none"; label: string }[];
+export declare const ICON_CHIP_SHAPES: readonly { value: "ellipse" | "roundedRectangle" | "rectangle" | "none"; label: string }[];
 export interface PreparedIconChip extends Omit<PreparedIcon, "icon" | "name"> {
   /** The chip the target has afterwards (null: none). */
   chip: IconChipValue | null;

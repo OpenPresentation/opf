@@ -19,11 +19,11 @@ const near = (actual, expected, label) => {
 // 1. An outline icon (two subpaths, lines and curves interleaved) on a 24 by 24 grid survives export and import in command order.
 {
   const icon = {d: 'M4 6 L12 2 C16 2 20 5 20 10 L20 18 Q20 22 16 22 L8 22 C5 22 4 20 4 17 Z M9 11 L15 11 L12 16 Z', viewBox: '0 0 24 24'};
-  const deck = {name: 'Icon outline', slides: [{title: 'An outline icon', shapes: [{x: 0.4, y: 0.3, width: 0.2, height: 0.35, path: icon, fill: 'none', stroke: {color: 'accent1', width: 2}}]}]};
+  const deck = {name: 'Icon outline', slides: [{title: 'An outline icon', shapes: [{x: 0.4, y: 0.3, width: 0.2, height: 0.35, shape: {path: icon, fill: 'none', stroke: {color: 'accent1', width: 2}}}]}]};
   for (const provenance of [undefined, false]) {
     const diagnostics = [];
     const imported = await fromPptx(await toPptx(deck, provenance === false ? {provenance: false} : {}), {onDiagnostic: item => diagnostics.push(item)});
-    const [shape] = imported.slides[0].shapes;
+    const [{shape}] = imported.slides[0].shapes;
     const d = typeof shape.path === 'string' ? shape.path : shape.path.d;
     // The export writes the quadratic curve as a cubic one (DrawingML has both; the writer uses one); the order is what matters.
     assert.match(commands(d), /^MLCL[QC]LCZMLLZ$/i, `provenance ${provenance}: the commands keep their order and both subpaths`);
@@ -51,7 +51,7 @@ const near = (actual, expected, label) => {
   assert.deepEqual(read.parts.map(part => [part.fill, part.stroke]), [[true, false], [false, true]], 'the fill and stroke modes of each a:path');
 
   // A one-slide PowerPoint deck with that geometry: the exporter's own package with the shape's geometry replaced by PowerPoint's.
-  const source = {name: 'PowerPoint geometry', slides: [{title: 'Two paths', shapes: [{x: 0.3, y: 0.3, width: 0.3, height: 0.3, path: 'M0 0 L1 0 L1 1 Z', fill: 'accent2', stroke: {color: 'accent1', width: 2}}]}]};
+  const source = {name: 'PowerPoint geometry', slides: [{title: 'Two paths', shapes: [{x: 0.3, y: 0.3, width: 0.3, height: 0.3, shape: { path: 'M0 0 L1 0 L1 1 Z', fill: 'accent2', stroke: {color: 'accent1', width: 2} }}]}]};
   const files = unzipSync(await toPptx(source, {provenance: false}));
   const slidePath = Object.keys(files).find(name => /^ppt\/slides\/slide\d+\.xml$/.test(name));
   const xml = strFromU8(files[slidePath]);
@@ -64,7 +64,7 @@ const near = (actual, expected, label) => {
   const reported = diagnostics.filter(item => item.code === 'shape-property-dropped');
   // Two paths that paint differently (one only filled, one only stroked) are one OPF path that paints both: the difference is reported.
   assert.deepEqual(reported.map(item => item.property), ['custom path fill or stroke mode'], 'only the mixed paint mode is reported');
-  const d = typeof shapes[0].path === 'string' ? shapes[0].path : shapes[0].path.d;
+  const d = typeof shapes[0].shape.path === 'string' ? shapes[0].shape.path : shapes[0].shape.path.d;
   // The quadratic curve stays quadratic; the half-turn arc becomes two cubic segments (one per quarter turn).
   assert.match(commands(d), /^MLQLZMCCL$/i, 'every command of both paths in document order');
   near(numbers(d).slice(0, 4), [0, 0.5, 0.5, 0], 'the first subpath starts where PowerPoint put it');
@@ -74,8 +74,8 @@ const near = (actual, expected, label) => {
 //    without an outline, whatever the shape's own fill and line say.
 {
   const source = {name: 'Modes', slides: [{title: 'Modes', shapes: [
-    {x: 0.1, y: 0.3, width: 0.3, height: 0.3, path: 'M0 0 L1 0 L1 1 Z', fill: 'accent2', stroke: {color: 'accent1', width: 2}},
-    {x: 0.6, y: 0.3, width: 0.3, height: 0.3, path: 'M0 0 L1 0 L1 1 Z', fill: 'accent2', stroke: {color: 'accent1', width: 2}}
+    {x: 0.1, y: 0.3, width: 0.3, height: 0.3, shape: { path: 'M0 0 L1 0 L1 1 Z', fill: 'accent2', stroke: {color: 'accent1', width: 2} }},
+    {x: 0.6, y: 0.3, width: 0.3, height: 0.3, shape: { path: 'M0 0 L1 0 L1 1 Z', fill: 'accent2', stroke: {color: 'accent1', width: 2} }}
   ]}]};
   const files = unzipSync(await toPptx(source, {provenance: false}));
   const slidePath = Object.keys(files).find(name => /^ppt\/slides\/slide\d+\.xml$/.test(name));
@@ -83,7 +83,7 @@ const near = (actual, expected, label) => {
   files[slidePath] = strToU8(strFromU8(files[slidePath]).replace(/<a:path\b([^>]*)>/g, (_match, attributes) => `<a:path${attributes.replace(/\s(fill|stroke)="[^"]*"/g, '')} ${count++ === 0 ? 'fill="none"' : 'stroke="0"'}>`));
   assert.equal(count, 2);
   const imported = await fromPptx(zipSync(files));
-  const [outline, filled] = imported.slides[0].shapes;
+  const [outline, filled] = imported.slides[0].shapes.map(entry => entry.shape);
   assert.equal(outline.fill, 'none', 'fill="none" imports as an outline');
   assert.deepEqual(outline.stroke?.color, 'accent1', 'the outline keeps its line');
   assert.equal(filled.stroke, 'none', 'stroke="0" imports without an outline');

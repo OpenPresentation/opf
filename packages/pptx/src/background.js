@@ -33,13 +33,13 @@ export const nativePatternPreset = preset => presetPatterns.has(preset) ? preset
 // The SVG preview paints the pattern background color and foreground marks,
 // defaulting to white and the slide text color. Other engine-defined presets
 // have no DrawingML equivalent; like the preview, only their background color remains.
+// `background` is core's backgroundSettings of the written background.
 // `resolve(reference)` turns a ColorRef (a `var:` variable, a color-scheme slot or
 // role name) into a hex color, as for table fills and run colors; literals pass
 // through. `scheme(reference, hex)` names the theme color for an authored slot/role
 // reference whose drawn color the deck theme holds exactly (FF-24); solid, gradient
 // and pattern colors then become a:schemeClr, keeping any background opacity as alpha.
 export function nativeBackgroundFill(background, {width, height}, fallback = 'FFFFFF', foreground = '000000', scheme = () => undefined, resolve = value => value) {
-  if (typeof background === 'string' && /^#[\da-f]{3}(?:[\da-f]{3}(?:[\da-f]{2})?)?$/i.test(background)) background = {type: 'solid', color: background};
   if (!background || typeof background !== 'object') return null;
   const opacity = background.opacity ?? 1;
   const paint = (value, base) => {
@@ -57,7 +57,12 @@ export function nativeBackgroundFill(background, {width, height}, fallback = 'FF
   }
   if (background.type !== 'gradient') return null;
   const stops = background.gradient?.stops ?? [];
-  const radians = turn(background.gradient?.angle ?? 0) * Math.PI / 180;
+  if ((background.gradient.type ?? 'linear') !== 'linear') {
+    // A round or rectangle gradient spreads from the middle of the slide (a shape gradient's outline is the slide's rectangle).
+    const spread = [...stops].sort((a, b) => a.position - b.position).map(stop => `<a:gs pos="${Math.round(clamp(stop.position) * 100000)}">${paint(stop.color, fallback)}</a:gs>`).join('');
+    return `<a:gradFill rotWithShape="1"><a:gsLst>${spread}</a:gsLst><a:path path="${background.gradient.type === 'radial' ? 'circle' : 'rect'}"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`;
+  }
+  const radians = turn(background.gradient.angle) * Math.PI / 180;
   const c = Math.cos(radians), s = Math.sin(radians), span = Math.abs(c) + Math.abs(s);
   const angle = Math.round(turn(Math.atan2(s / height, c / width) * 180 / Math.PI) * 60000) % 21600000;
   let prior = 0;
@@ -68,6 +73,18 @@ export function nativeBackgroundFill(background, {width, height}, fallback = 'FF
     return `<a:gs pos="${position}">${paint(stop.color, fallback)}</a:gs>`;
   }).join('');
   return `<a:gradFill rotWithShape="0"><a:gsLst>${nativeStops}</a:gsLst><a:lin ang="${angle}" scaled="0"/></a:gradFill>`;
+}
+
+/**
+ * opf#1418: a background fill without transparency: each see-through color is mixed with white, which the preview and PowerPoint lay the
+ * slide on. Keynote lays it on black, so it draws the same fill much darker. The fill must name its see-through colors by value.
+ */
+export function opaqueBackgroundFill(fill) {
+  return fill?.replace(/<a:srgbClr val="([\dA-F]{6})"><a:alpha val="(\d+)"\/><\/a:srgbClr>/gi, (_, hex, amount) => {
+    const alpha = clamp(Number(amount) / 100000);
+    const mixed = hex.match(/../g).map(channel => Math.round(parseInt(channel, 16) * alpha + 255 * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase();
+    return `<a:srgbClr val="${mixed}"></a:srgbClr>`;
+  });
 }
 
 const rectXml = (name, rect = {}) => `<a:${name}${['l', 't', 'r', 'b'].filter(key => rect[key]).map(key => ` ${key}="${rect[key]}"`).join('')}/>`;
@@ -112,13 +129,24 @@ export function nativeImageBackgroundFill(relationshipId, image, {fit = 'cover',
 // Internal metadata supplied by the ordered XML reader. A Symbol cannot collide
 // with a document attribute, and repeated transforms keep their original order.
 export const colorTransforms = Symbol('DrawingML color transforms');
-const transformNames = new Set(['a:alpha', 'a:alphaMod', 'a:alphaOff', 'a:lum', 'a:lumMod', 'a:lumOff']);
+const transformNames = new Set(['a:alpha', 'a:alphaMod', 'a:alphaOff', 'a:lum', 'a:lumMod', 'a:lumOff', 'a:hue', 'a:hueOff', 'a:sat', 'a:satMod']);
 function luminanceColor(hex) {
   const rgb = hex.match(/../g).map(value => parseInt(value, 16) / 255);
   const max = Math.max(...rgb), min = Math.min(...rgb), l = (max + min) / 2, delta = max - min;
   // Retain hue/saturation across consecutive luminance changes, even when an
   // intermediate luminance clips to black or white.
   return {l, saturation: delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1)), direction: rgb.map(c => delta ? (c - l) / delta : 0)};
+}
+// Each channel's distance from the lightness for a hue in degrees, as a share of the chroma.
+function hueDirection(degrees) {
+  const hue = ((degrees % 360) + 360) % 360 / 60;
+  // The channel is full within 60 degrees of its own hue (red 0, green 120, blue 240) and falls to nothing over the next 60.
+  return [0, 2, 4].map(own => { const away = Math.abs(((hue - own + 9) % 6) - 3); return clamp(2 - away) - .5; });
+}
+// The hue in degrees of a color's channel directions.
+function directionHue([r, g, b]) {
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  return d === 0 ? 0 : 60 * (max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
 }
 function luminanceHex({l, saturation, direction}) {
   const chroma = (1 - Math.abs(2 * l - 1)) * saturation;
@@ -130,9 +158,9 @@ export function readBackgroundColor(node, context = {}, seen = new Set()) {
   const kind = kinds[0], c = node[kind];
   if (Array.isArray(c) || Object.keys(c).some(k => !['val', 'lastClr'].includes(k) && !transformNames.has(k))) return null;
   const entries = Object.entries(c).filter(([key]) => key.startsWith('a:'));
-  // The legacy object shape is safe for one transform only. Never guess the
-  // order of repeated/interleaved operations after an unordered parser.
-  const transforms = c[colorTransforms] ?? (entries.length <= 1 && entries.every(([,value]) => !Array.isArray(value)) ? entries : null);
+  // A parser without the order symbol still lists different transforms in the order the file has them; it groups a repeated one into an
+  // array, whose place among the others is lost, so that is never guessed.
+  const transforms = c[colorTransforms] ?? (entries.every(([,value]) => !Array.isArray(value)) ? entries : null);
   if (!transforms) return null;
   let resolved;
   if (kind === 'a:schemeClr') {
@@ -156,8 +184,13 @@ export function readBackgroundColor(node, context = {}, seen = new Set()) {
     if (!/^[+-]?\d+$/.test(raw ?? '')) return null;
     const value = Number(raw) / 100000;
     if (!Number.isFinite(value)) return null;
+    // An absolute hue in 60000ths of a degree, and a multiplied saturation, as the exporter writes for a gray (color-map-follow.js).
+    if (name === 'a:hue') luminance.direction = hueDirection(value * 100000 / 60000);
+    if (name === 'a:hueOff') luminance.direction = hueDirection(directionHue(luminance.direction) + value * 100000 / 60000);
+    if (name === 'a:sat') luminance.saturation = clamp(value);
+    if (name === 'a:satMod') luminance.saturation = clamp(luminance.saturation * value);
     if ((name === 'a:alpha' || name === 'a:lum') && (value < 0 || value > 1)) return null;
-    if (name === 'a:alphaMod' && value < 0) return null;
+    if ((name === 'a:alphaMod' || name === 'a:satMod') && value < 0) return null;
     if (name === 'a:alphaOff' && Math.abs(value) > 1) return null;
     if (name === 'a:alpha') alpha = value;
     if (name === 'a:alphaMod') alpha = clamp(alpha * value);
@@ -185,13 +218,22 @@ function readNativePattern(pattern, report, context) {
 }
 
 // The OPF slot an `a:schemeClr` with no color transform stands for through the color map (`bg1` stays the role), or undefined.
-// (OPF's theme-slot background is one of the four light and dark slots; an accent keeps its resolved color.)
+// (OPF's theme-slot background is one of the four light and dark slots; an accent is a solid background in that accent, see plainAccentSlot.)
 const SLOT_NAMES_BY_OOXML = {lt1: 'light1', dk1: 'dark1', lt2: 'light2', dk2: 'dark2'};
 function plainSchemeSlot(fill, context) {
   const node = fill?.['a:schemeClr'];
   if (!node || Array.isArray(node) || Object.keys(node).some(key => key.startsWith('a:'))) return undefined;
   if (node.val === 'bg1') return !context.mapping?.bg1 || SLOT_NAMES_BY_OOXML[context.mapping.bg1] ? 'bg1' : undefined;
   return SLOT_NAMES_BY_OOXML[context.mapping?.[node.val] ?? node.val];
+}
+
+// An accent with no color transform but its opacity stays the accent, so the background follows a change of color scheme. Only
+// where the deck's own scheme (`context.deckColors`) has the color it paints: under another master or a theme override the name means another color.
+function plainAccentSlot(fill, hex, context) {
+  const node = fill?.['a:schemeClr'];
+  if (!node || Array.isArray(node) || Object.keys(node).some(key => key.startsWith('a:') && !key.startsWith('a:alpha'))) return undefined;
+  const slot = context.mapping?.[node.val] ?? node.val;
+  return /^accent[1-6]$/.test(slot) && context.deckColors?.[slot]?.toUpperCase() === hex.slice(1).toUpperCase() ? slot : undefined;
 }
 
 export function readNativeBackground(properties, {width, height}, report = () => {}, context = {}) {
@@ -204,7 +246,7 @@ export function readNativeBackground(properties, {width, height}, report = () =>
     const slot = plainSchemeSlot(properties['a:solidFill'], context);
     if (slot === 'bg1' && solid.alpha === 1) return undefined;
     if (slot && slot !== 'bg1') return {type: 'theme', slot, ...(solid.alpha === 1 ? {} : {opacity: solid.alpha})};
-    return {type: 'solid', color: solid.hex, ...(solid.alpha === 1 ? {} : {opacity: solid.alpha})};
+    return {type: 'solid', color: plainAccentSlot(properties['a:solidFill'], solid.hex, context) ?? solid.hex, ...(solid.alpha === 1 ? {} : {opacity: solid.alpha})};
   }
   if (properties['a:pattFill']) return readNativePattern(properties['a:pattFill'], report, context);
   if (properties['a:blipFill'] && context.image) return context.image(properties['a:blipFill']);
@@ -214,10 +256,19 @@ export function readNativeBackground(properties, {width, height}, report = () =>
     return undefined;
   }
   const unsupported = () => {
-    report({code: 'unsupported-background-gradient', message: 'This native gradient uses geometry or color transforms outside the OPF linear-gradient contract; its background was not imported.'});
+    report({code: 'unsupported-background-gradient', message: 'This native gradient uses geometry or color transforms that an OPF background gradient does not have; its background was not imported.'});
     return undefined;
   };
-  const lin = gradient['a:lin'];
+  const lin = gradient['a:lin'], spread = gradient['a:path'];
+  // Round and rectangle gradients from the middle of the slide; one from a corner or another point has no OPF form.
+  if (spread && !lin && ['circle', 'rect'].includes(spread.path) && ['l', 't', 'r', 'b'].every(side => Number(spread['a:fillToRect']?.[side] ?? 0) === 50000)
+    && !(gradient.flip && gradient.flip !== 'none') && Object.values(gradient['a:tileRect'] ?? {}).every(value => Number(value) === 0)) {
+    const stops = list(gradient['a:gsLst']?.['a:gs']).map(stop => {
+      const c = readBackgroundColor(stop, context), position = Number(stop.pos) / 100000;
+      return c && position >= 0 && position <= 1 ? {...c, position} : null;
+    });
+    return stops.length < 2 || stops.some(stop => !stop) ? unsupported() : gradientOf({type: spread.path === 'circle' ? 'radial' : 'rectangle'}, stops);
+  }
   if (!lin || gradient['a:path'] || (gradient.flip && gradient.flip !== 'none')
     || Object.values(gradient['a:tileRect'] ?? {}).some(value => Number(value) !== 0)) return unsupported();
   let radians = Number(lin.ang ?? 0) / 60000 * Math.PI / 180;
@@ -235,8 +286,13 @@ export function readNativeBackground(properties, {width, height}, report = () =>
   });
   // The schema needs at least two stops (DrawingML does too).
   if (stops.length < 2 || stops.some(stop => !stop)) return unsupported();
+  return gradientOf({angle}, stops);
+}
+
+// A gradient background from its stops as read; an alpha that all of them share is the background's opacity.
+function gradientOf(kind, stops) {
   const alpha = stops[0].alpha, uniform = stops.every(stop => stop.alpha === alpha);
-  return {type: 'gradient', gradient: {angle, stops: stops.map(stop => ({position: stop.position,
+  return {type: 'gradient', gradient: {...kind, stops: stops.map(stop => ({position: stop.position,
     color: stop.hex + (!uniform && stop.alpha !== 1 ? Math.round(stop.alpha * 255).toString(16).padStart(2, '0').toUpperCase() : '')}))},
     ...(uniform && alpha !== 1 ? {opacity: alpha} : {})};
 }

@@ -21,7 +21,7 @@ const emu = px => Math.round(px * 9525);
 // A preset with adjust values: one native shape at core's frame, the preset and its avLst in DrawingML units, the moderate style's fill,
 // line and references, and the text in its own body: centered, middle-anchored, PowerPoint's insets, no autofit.
 {
-  const blocks = [{ shape: 'roundRect', adjust: { adj: 0.3 }, text: 'Plan' }];
+  const blocks = [{ shape: { name: 'roundedRectangle', adjust: { adj: 0.3 } }, text: 'Plan' }];
   const item = composeSlide(deck(blocks).slides[0], { presentation: deck(blocks) }).items.find(entry => entry.field === 'shape');
   const { shapes } = await exported(blocks);
   assert.equal(shapes.length, 1);
@@ -43,10 +43,19 @@ const emu = px => Math.round(px * 9525);
 // Every stroke property, a gradient fill, rotation and flip, the text anchor, insets and direction.
 {
   const { shapes } = await exported([
-    { shape: 'rect', style: 'none', rotate: 30, flip: 'both', fill: { gradient: { type: 'linear', angle: 45, stops: [{ color: 'accent1', position: 0 }, { color: '#FFFFFF80', position: 1 }] } },
+    { shape: {
+      name: 'rectangle',
+      fill: { gradient: { type: 'linear', angle: 45, stops: [{ color: 'accent1', position: 0 }, { color: '#FFFFFF80', position: 1 }] } },
       stroke: { color: 'accent2', width: 4, dash: 'longDashDot', cap: 'round', join: 'miter', miterLimit: 4, compound: 'thickThin', align: 'inside', sketch: 'freehand' },
-      text: 'Up', verticalAlign: 'bottom', padding: { top: 2, end: 3, bottom: 4, start: 5 }, textDirection: 'vertical270' },
-    { shape: 'arc', fill: 'none', stroke: { color: 'accent3', width: 2, dash: [4, 2, 1], start: { type: 'oval', width: 'small' }, end: { type: 'stealth', length: 'large' } } },
+      style: 'none',
+      rotate: 30,
+      flip: 'both',
+      verticalAlign: 'bottom',
+      padding: { top: 2, end: 3, bottom: 4, start: 5 },
+      textDirection: 'vertical270'
+    },
+      text: 'Up' },
+    { shape: { name: 'arc', fill: 'none', stroke: { color: 'accent3', width: 2, dash: [4, 2, 1], start: { type: 'oval', width: 'small' }, end: { type: 'stealth', length: 'large' } } } },
   ]);
   const [rect, arc] = shapes;
   assert.match(rect, /<a:xfrm rot="1800000" flipH="1" flipV="1">/);
@@ -64,12 +73,12 @@ const emu = px => Math.round(px * 9525);
 // A custom path is a:custGeom in the frame's own units; a pattern fill is a:pattFill.
 // A space core never breaks at (a figure and its unit) is a no-break space in the shape's text, so PowerPoint wraps as the preview.
 {
-  const { shapes } = await exported([{ shape: 'rect', text: 'Anchored at the top with 16 px insets' }]);
+  const { shapes } = await exported([{ shape: 'rectangle', text: 'Anchored at the top with 16 px insets' }]);
   assert.match(shapes[0], /16 px/);
 }
 
 {
-  const { shapes } = await exported([{ path: 'M0 0 L1 0 L0.5 1 Z', fill: { pattern: { preset: 'ltUpDiag', foregroundColor: 'accent1', backgroundColor: 'light1' } } }]);
+  const { shapes } = await exported([{ shape: { path: 'M0 0 L1 0 L0.5 1 Z', fill: { pattern: { preset: 'ltUpDiag', foregroundColor: 'accent1', backgroundColor: 'light1' } } } }]);
   const [shape] = shapes;
   assert.match(shape, /<a:custGeom><a:avLst\/><a:gdLst\/><a:ahLst\/><a:cxnLst\/><a:rect l="l" t="t" r="r" b="b"\/><a:pathLst><a:path w="\d+" h="\d+"><a:moveTo><a:pt x="0" y="0"\/><\/a:moveTo><a:lnTo>/);
   assert.match(shape, /<a:close\/><\/a:path><\/a:pathLst><\/a:custGeom>/);
@@ -79,8 +88,8 @@ const emu = px => Math.round(px * 9525);
 // Accessibility and the click link: descr, the decorative extension, hidden, and a:hlinkClick with its external relationship.
 {
   const { shapes, rels } = await exported([
-    { shape: 'rect', alt: 'A box', link: 'https://example.com/pricing', text: 'Pricing' },
-    { shape: 'ellipse', decorative: true },
+    { shape: { name: 'rectangle', alt: 'A box', link: 'https://example.com/pricing' }, text: 'Pricing' },
+    { shape: { name: 'ellipse', decorative: true } },
     { shape: 'star5', hidden: true },
   ]);
   const [linked, decorative, hidden] = shapes;
@@ -96,7 +105,7 @@ const emu = px => Math.round(px * 9525);
 // Lighter and darker colors: the base scheme color with a:lumMod and a:lumOff, also on a literal base.
 {
   const { shapes } = await exported([
-    { shape: 'rect', fill: { color: 'accent2', lighten: 0.4 }, stroke: { color: { color: '#0F4C81', darken: 0.25 }, width: 2 } },
+    { shape: { name: 'rectangle', fill: { color: 'accent2', lighten: 0.4 }, stroke: { color: { color: '#0F4C81', darken: 0.25 }, width: 2 } } },
   ]);
   assert.match(shapes[0], /<a:solidFill><a:schemeClr val="accent2"><a:lumMod val="60000"\/><a:lumOff val="40000"\/><\/a:schemeClr><\/a:solidFill>/);
   assert.match(shapes[0], /<a:srgbClr val="0F4C81"><a:lumMod val="75000"\/><\/a:srgbClr>/);
@@ -105,7 +114,7 @@ const emu = px => Math.round(px * 9525);
 // A picture's stroke (renamed from border) is an a:ln with the same vocabulary, on its preset mask.
 {
   const uri = `data:image/png;base64,${(await readFile(new URL('fixtures/images/square.png', import.meta.url))).toString('base64')}`;
-  const { slide } = await exported([{ image: uri, shape: 'hexagon', stroke: { color: 'accent1', width: 3, dash: 'sysDash', join: 'round' } }]);
+  const { slide } = await exported([{ image: { src: uri, shape: 'hexagon', stroke: { color: 'accent1', width: 3, dash: 'sysDash', join: 'round' } } }]);
   const picture = slide.match(/<p:pic>[\s\S]*?<\/p:pic>/)[0];
   assert.match(picture, /<a:prstGeom prst="hexagon">/);
   assert.match(picture, /<a:ln w="28575" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="accent1"\/?>(<\/a:schemeClr>)?<\/a:solidFill><a:prstDash val="sysDash"\/><a:round\/><\/a:ln>/);

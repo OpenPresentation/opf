@@ -7,8 +7,8 @@
   "languages": [
     "km"
   ],
-  "major": "Khmer UI",
-  "minor": "Khmer UI",
+  "heading": "Khmer UI",
+  "body": "Khmer UI",
   "textSample": "ភាសាខ្មែរពិតជាស្រស់ស្អាត",
   "type": "sans-serif",
   "description": "Khmer UI is a sans serif OPF font scheme for complex script presentations, using Khmer UI for both headings and body text."

@@ -3,6 +3,9 @@ import { defineConfig } from "tsup";
 const entry = {
   deck: "src/deck.ts",
   markdown: "src/markdown.ts",
+  marp: "src/marp.ts",
+  slidev: "src/slidev.ts",
+  reveal: "src/reveal.ts",
   yaml: "src/yaml.ts",
   schema: "src/schema-navigation.ts",
   source: "src/source.ts",
@@ -26,9 +29,9 @@ const entry = {
   examples: "src/examples.ts",
   docs: "src/docs.ts",
   "repo-readme": "src/repo-readme.ts",
-  // RR-70: the root has two builds. `index` (the `node`, `bun` and `deno` conditions) is core plus the file API, whose
-  // engine (src/node/) it loads on the first call; `browser` (`browser`, `worker`, `workerd`, `default`) has the same names,
-  // with file functions that reject with `node-only`. `node-engine` is the CLI's internal engine (`./internal/engine`, node
+  // RR-70: the root has two builds. `index` (the `node`, `bun` and `deno` conditions) is core plus the file API;
+  // `browser` (`browser`, `worker`, `workerd`, `default`) has the same names and converts from memory only. Both load the engine (src/engine/)
+  // on the first call, over a host: src/node/ or src/engine/memory.ts. `node-engine` is the CLI's internal engine (`./internal/engine`, node
   // condition only). No other entry imports them.
   browser: "src/browser.ts",
   "node-engine": "src/node-engine.ts",

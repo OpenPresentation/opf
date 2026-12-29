@@ -20,7 +20,7 @@ test('callouts belong to content image payloads, not logos, videos or reusable r
 test('one through nine callouts use physical fractions of the visible image frame across fit, masks, scale and direction',()=>{
   for(const count of [1,2,3,9])for(const scale of [.5,1,2])for(const direction of ['ltr','rtl'])for(const fit of ['contain','cover','stretch']){
     const values=Array.from({length:count},(_,index)=>({text:`Label ${index+1}`,x:(index%3)/3,y:Math.floor(index/3)/3,width:1/3,height:1/3}));
-    const out=image(slide(values,{fit,shape:'roundRect'}),{width:1280*scale,height:720*scale,direction});
+    const out=image(slide(values,{fit,shape:'roundedRectangle'}),{width:1280*scale,height:720*scale,direction});
     assert.equal(out.callouts.length,count);const frame=out.calloutFrame;assert.deepEqual(frame,fit==='contain'?out.picture.image:out.box);
     for(const [index,label]of out.callouts.entries())for(const key of ['x','y','width','height']){
       const expected=key==='x'?frame.x+frame.width*values[index].x:key==='y'?frame.y+frame.height*values[index].y:frame[key]*values[index][key];near(label.box[key],expected);
@@ -55,7 +55,7 @@ test('signed annotation origins intentionally cross image/slide edges without ch
  }assert.deepEqual(boxes[0],boxes[1],'physical image coordinates do not mirror in RTL');
  for(const value of [-1e300,1e300]){const result=composeSlide(slide([{...values[0],x:value}]),{width:1280,height:720});assert.deepEqual(result.items.find(item=>item.image).image.callouts,[]);assert.ok(result.diagnostics.some(d=>d.code==='unresolved-content'&&/too far/.test(d.message)));}
  assert.equal(check({slides:[slide(values,{focus:{x:-.1,y:.5}})]}).valid,false,'normalized image focus stays bounded');
- const gradient=position=>({slides:[{shapes:[{shape:'rect',x:0,y:0,width:.2,height:.2,fill:{gradient:{stops:[{position,color:'#000000'},{position:1,color:'#FFFFFF'}]}}}]}]});
+ const gradient=position=>({slides:[{shapes:[{shape:{ name: 'rectangle', fill: {gradient:{stops:[{position,color:'#000000'},{position:1,color:'#FFFFFF'}]}} },x:0,y:0,width:.2,height:.2}]}]});
  assert.equal(check(gradient(0)).valid,true);assert.equal(check(gradient(-.1)).valid,false,'gradient stops stay bounded');
 });
 

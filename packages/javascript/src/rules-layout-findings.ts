@@ -8,6 +8,7 @@ import {
 	type SlideComposition,
 	TABLE_NOMINAL_SIZE,
 	layoutTable,
+	minFontPx,
 } from './composition.js';
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
@@ -73,7 +74,7 @@ function fittedSize(item: ComposedItem, slide: RuleSlide, document: Rec): number
 	if (item.field === 'code') return body(item.codeLayout?.parts);
 	if (item.field === 'table') {
 		try {
-			const table = layoutTable(item.value, item.box, { scale: canvasScale(slide.composition!), minFontSizePx: item.composition.minFontSizePx, fontFamily: slide.design.fonts.body, textMeasurement: slide.measurement, path: item.path, presentation: document, ...(item.tableHighlightColumns ? { highlightColumns: item.tableHighlightColumns } : {}), ...(item.tableLook ? { look: item.tableLook } : {}) });
+			const table = layoutTable(item.value, item.box, { scale: canvasScale(slide.composition!), minFontSizePx: minFontPx(item.composition), fontFamily: slide.design.fonts.body, textMeasurement: slide.measurement, path: item.path, presentation: document, ...(item.tableHighlightColumns ? { highlightColumns: item.tableHighlightColumns } : {}), ...(item.tableLook ? { look: item.tableLook } : {}) });
 			if (table.overflow) return undefined;
 			const sizes = table.rows.flatMap((row) => row.cells.filter((cell) => !cell.header).map((cell) => cell.fit.fontSize));
 			return sizes.length ? Math.min(...sizes) : undefined;
@@ -112,13 +113,13 @@ const textShrunk: ValidationRule = {
 				const size = fittedSize(item, slide, context.document);
 				if (size === undefined) continue;
 				const ratio = size / (role * scale);
-				if (ratio >= SHRUNK_RATIO - 1e-6) continue;
+				if (ratio > SHRUNK_RATIO + 1e-6) continue;
 				count++;
 				if (!worst || ratio < worst.ratio) worst = { item, size, role, ratio };
 			}
 			if (!worst) continue;
 			const sizePx = round(worst.size / scale);
-			const others = count > 1 ? ` ${count - 1} more block${count === 2 ? '' : 's'} on this slide ${count === 2 ? 'is' : 'are'} also below ${SHRUNK_RATIO * 100}% of the role size.` : '';
+			const others = count > 1 ? ` ${count - 1} more block${count === 2 ? '' : 's'} on this slide ${count === 2 ? 'is' : 'are'} also at ${SHRUNK_RATIO * 100}% of the role size or less.` : '';
 			context.report(textShrunkRule, {
 				path: pointerOfDotted(worst.item.path),
 				slide,

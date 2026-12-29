@@ -105,6 +105,6 @@ test("every theme offers its variants: light and dark maps over its one color sc
     }
     const backgrounds = variants.map((variant) => normalizeColorVariant(variant.variant).background);
     assert.ok(backgrounds.some((slot) => slot.startsWith("light")) && backgrounds.some((slot) => slot.startsWith("dark")), `${theme.id}: a light and a dark variant`);
-    assert.ok(backgrounds.includes(theme.background.slot), `${theme.id}: one variant is the theme's own background ${theme.background.slot}`);
+    assert.ok(backgrounds.includes(theme.background), `${theme.id}: one variant is the theme's own background ${theme.background}`);
   }
 });

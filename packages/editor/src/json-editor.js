@@ -768,7 +768,11 @@ function mountJsonCodeEditor(parent, options) {
         const spec = { opf: { id, className: item.className, title: item.title, line: Boolean(item.line), data: item.data } };
         if (item.line) {
           const last = view.state.doc.lineAt(b).number;
-          for (let number = view.state.doc.lineAt(a).number; number <= last; number++) ranges.push(Decoration.line({ class: item.className, ...spec }).range(view.state.doc.line(number).from));
+          const first = view.state.doc.lineAt(a).number, style = item.color ? { style: `--opf-decoration-color: ${item.color}` } : undefined;
+          for (let number = first; number <= last; number++) {
+            const attributes = item.label && number === first ? { ...style, "data-label": item.label } : style;
+            ranges.push(Decoration.line({ class: item.className, attributes, ...spec }).range(view.state.doc.line(number).from));
+          }
         } else if (b > a) {
           ranges.push(Decoration.mark({ class: item.className, attributes: item.title ? { title: item.title } : undefined, ...spec }).range(a, b));
         }

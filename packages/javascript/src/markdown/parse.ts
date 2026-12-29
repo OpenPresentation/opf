@@ -58,8 +58,9 @@ function listMarker(text: string): { indent: number; marker: string; content: st
 }
 
 /** Whether the line at `i` starts a block, and so ends a paragraph. */
-function interrupts(lines: Line[], i: number): boolean {
+function interrupts(lines: Line[], i: number, foreign = false): boolean {
   const text = lines[i]!.text;
+  if (foreign && NOTES.test(text)) return false;
   if (BLANK.test(text) || fenceStart(text) || (HEADING.test(text) && !/^ {0,3}#{7}/.test(text)) || QUOTE.test(text) || COMMENT.test(text) || NOTES.test(text) || SEPARATOR.test(text)) return true;
   if (tableStart(lines, i)) return true;
   if (IMAGE.test(text) && /^ {0,3}!\[(?:[^\]\\]|\\.)*\]\(.*\)[ \t]*$/.test(text)) return true;
@@ -281,6 +282,8 @@ class SlideParser {
     private readonly ctx: Ctx,
     private readonly lines: Line[],
     private readonly path: string,
+    /** Markdown of another slide tool: no OPF options, notes or fence kinds, and numbered lists keep their numbers. */
+    private readonly foreign = false,
   ) {}
 
   private issueAt(range: Range): InlineIssue {
@@ -296,7 +299,19 @@ class SlideParser {
   }
 
   run(): Obj {
-    const { lines, ctx } = this;
+    this.read();
+    if (this.pending) this.ctx.error("options-orphan", "A block options comment is not followed by a block.", "Put the <!-- block: ... --> comment directly before the block it describes.", this.pending.range, this.path);
+    return this.finish();
+  }
+
+  /** The blocks in order, for a caller that arranges them itself. */
+  readBlocks(): ParsedBlock[] {
+    this.read();
+    return this.blocks.map(({ payload, range, parts }) => ({ payload, range, ...(parts ? { parts } : {}) }));
+  }
+
+  private read(): void {
+    const { lines } = this;
     while (this.i < lines.length) {
       const start = this.i;
       const line = lines[start]!;
@@ -304,8 +319,8 @@ class SlideParser {
         this.i++;
         continue;
       }
-      if (COMMENT.test(line.text)) this.comment();
-      else if (NOTES.test(line.text)) this.parseNotes();
+      if (!this.foreign && COMMENT.test(line.text)) this.comment();
+      else if (!this.foreign && NOTES.test(line.text)) this.parseNotes();
       else if (fenceStart(line.text)) this.fence();
       else if (HEADING.test(line.text) && !/^ {0,3}#{7}/.test(line.text)) this.heading();
       else if (QUOTE.test(line.text)) this.quote();
@@ -316,8 +331,6 @@ class SlideParser {
       else this.paragraph();
       if (this.i === start) this.i++;
     }
-    if (this.pending) ctx.error("options-orphan", "A block options comment is not followed by a block.", "Put the <!-- block: ... --> comment directly before the block it describes.", this.pending.range, this.path);
-    return this.finish();
   }
 
   private add(block: Block): void {
@@ -427,7 +440,7 @@ class SlideParser {
     const first = this.i;
     const rows: string[] = [];
     do rows.push(lines[this.i++]!.text);
-    while (this.i < lines.length && !interrupts(lines, this.i));
+    while (this.i < lines.length && !interrupts(lines, this.i, this.foreign));
     const range = lineRange(lines[first]!, lines[this.i - 1]!);
     this.native("text", this.inline(joinParagraph(rows), range), range);
   }
@@ -507,7 +520,7 @@ class SlideParser {
         continue;
       }
       const current = entries.at(-1);
-      if (!current || interrupts(lines, i)) break;
+      if (!current || interrupts(lines, i, this.foreign)) break;
       const description = /^([ \t]+):[ \t]+(.*)$/.exec(text);
       if (description && indentWidth(description[1]!) > current.indent && !current.description) current.description = [description[2]!.trim()];
       else if (current.description) current.description.push(text.trim());
@@ -520,7 +533,7 @@ class SlideParser {
     let end = last;
     while (end > first && BLANK.test(lines[end]!.text)) end--;
     const range = lineRange(lines[first]!, lines[end]!);
-    if (numbered) ctx.warn("numbered-list", "Numbers in a list are not kept: the Markdown dialect does not read them as `numbering`, so each item became a bullet.", "Add `numbering` to the slide or block in an opf-slide or opf-block fence (docs/numbered-lists.md), write the numbers into the text, or use a bulleted list.", range, this.path);
+    if (numbered && !this.foreign) ctx.warn("numbered-list", "Numbers in a list are not kept: the Markdown dialect does not read them as `numbering`, so each item became a bullet.", "Add `numbering` to the slide or block in an opf-slide or opf-block fence (docs/numbered-lists.md), write the numbers into the text, or use a bulleted list.", range, this.path);
     const levels = levelsFromIndents(entries.map((entry) => entry.indent));
     const items = entries.map((entry, k) => {
       const text = this.inline(joinParagraph(entry.rows), range);
@@ -533,6 +546,14 @@ class SlideParser {
       return out;
     });
     this.native("list", items, range, entries.map((entry) => lineRange(lines[entry.first]!, lines[entry.last]!)));
+    if (this.foreign && numbered) {
+      const ordered = entries.map((entry) => /^[ \t]*(\d+)[.)]/.exec(lines[entry.first]!.text)?.[1]);
+      // One entry for each level: numbers where the level's first item has one.
+      const spec = Array.from({ length: Math.max(...levels) + 1 }, (_, level) => (ordered[levels.indexOf(level)] === undefined ? "none" : "numbers"));
+      const start = Number(ordered[0]);
+      const first = start > 1 && start <= 32767 ? { style: "numbers", start } : spec[0];
+      this.blocks.at(-1)!.payload.numbering = spec.length === 1 || spec.every((style) => style === "numbers") ? first : [first, ...spec.slice(1)];
+    }
   }
 
   // --- tables ----------------------------------------------------------------------------------
@@ -602,7 +623,9 @@ class SlideParser {
     const info = open.info;
     const word = /^[^\s{]*/.exec(info)![0];
     const rest = info.slice(word.length).trim();
-    if (word === "chart") this.chart(rest, bodyText, range);
+    if (this.foreign && (word === "mermaid" || word === "dot" || word === "plantuml")) this.diagram(word, "", bodyText, range);
+    else if (this.foreign) this.native("code", foreignCode(info, bodyText), range);
+    else if (word === "chart") this.chart(rest, bodyText, range);
     else if (word === "metric") this.metric(body, range);
     else if (word === "timeline") this.timeline(rest, body, range);
     else if (word === "mermaid" || word === "dot" || word === "plantuml") this.diagram(word, rest, bodyText, range);
@@ -814,7 +837,7 @@ class SlideParser {
     // layout, or a region of the slide's layout (OPF 0.19); layout region names are never cell words.
     const content = this.blocks;
     const [only] = content;
-    if (content.length === 1 && only?.key !== undefined && only.options?.id === undefined && only.options?.type === undefined && only.options?.region === undefined && isContentKey(only.key) && Object.keys(only.payload).length === 1) {
+    if (content.length === 1 && only?.key !== undefined && only.options?.id === undefined && only.options?.type === undefined && only.options?.region === undefined && isContentKey(only.key) && Object.keys(only.payload).length === 1 && fitsSlideRoot(only.key, only.payload[only.key])) {
       slide[only.key] = only.payload[only.key];
       ctx.ranges.set(`${path}/${only.key}`, only.range);
       for (const [k, part] of (only.parts ?? []).entries()) ctx.ranges.set(`${path}/${only.key}/${k}`, part);
@@ -837,8 +860,26 @@ class SlideParser {
   }
 }
 
+/** A code fence of another tool: ```ts [file.ts] {2,4-6|all} title="file.ts" holds the language, the file and the first marked lines. */
+function foreignCode(info: string, source: string): string | Obj {
+  const language = /^[A-Za-z0-9_+#.-]+/.exec(info)?.[0], rest = info.slice(language?.length ?? 0);
+  const filename = /\btitle="([^"]+)"/.exec(rest)?.[1] ?? /\[([^\]{}]+)\]/.exec(rest)?.[1]?.trim();
+  const count = source.split("\n").length;
+  const marked = (/\{([^{}:]*)\}/.exec(rest)?.[1] ?? "").split("|").find((step) => /\d/.test(step)) ?? "";
+  const lines = marked.split(",").flatMap((part): (number | [number, number])[] => {
+    const [, a, b] = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part) ?? [];
+    const from = Number(a), to = Number(b ?? a);
+    if (!from || from > count || to < from) return [];
+    return b === undefined || from === to ? [from] : [[from, Math.min(to, count)]];
+  });
+  if (!language && !filename && !lines.length) return source;
+  return { source, ...(language ? { language } : {}), ...(filename ? { filename } : {}), ...(lines.length ? { highlight: { lines } } : {}) };
+}
+
 const CONTENT = new Set(["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
 const isContentKey = (key: string): boolean => CONTENT.has(key);
+/** A slide's own `image` takes no `placement` or `portrait` (they place the picture beside other blocks), so such a picture stays a block. */
+export const fitsSlideRoot = (key: string, value: unknown): boolean => key !== "image" || !isRecord(value) || (value.placement === undefined && value.portrait === undefined);
 
 function splitRow(text: string): string[] {
   let s = text.trim();
@@ -858,6 +899,16 @@ function splitRow(text: string): string[] {
   if (cell.trim() !== "" || !/\|\s*$/.test(text)) cells.push(cell.trim());
   return cells;
 }
+
+/** One block read from Markdown: its payload and where it stands in the source. */
+export interface ParsedBlock {
+  payload: Obj;
+  range: Range;
+  parts?: Range[];
+}
+
+/** The blocks of Markdown written for another slide tool (`marp`, `slidev`), whose headings the caller has taken out. */
+export const parseForeignBlocks = (ctx: Ctx, lines: Line[], path: string): ParsedBlock[] => new SlideParser(ctx, lines, path, true).readBlocks();
 
 /** Parse the lines of one slide segment. Ranges for the slide, its fields and its blocks are recorded in `ctx.ranges`. */
 export function parseSlide(ctx: Ctx, lines: Line[], index: number): Obj {

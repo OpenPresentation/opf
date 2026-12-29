@@ -1,5 +1,6 @@
 // opf#1865: PowerPoint's own playback. A clip whose file the exporter has becomes a native video (a picture with a media part), and
 // `design.advance` and `design.transition` become the slide's timing and transition. Works on the finished package parts, by shape name.
+import {svgBlipRelationship} from './svg-image.js';
 import {strFromU8, strToU8} from 'fflate';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {XMLParser} from './xml.js';
@@ -77,10 +78,13 @@ export function timingXml(clips) {
 }
 
 // In `full` provenance the picture of a clip carries OPF_CLIP_V1: {v, path, video (the authored value), assets? (the registry entries it names),
-// clip and poster (the keys of the embedded file and of its picture)}. Import restores the block while both files are the exported ones.
+// clip and poster (the keys of the embedded file and of its picture), vector? (the key of that picture's SVG)}. Import restores the block while both files are the exported ones.
 export const CLIP_TAG = 'OPF_CLIP_V1';
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+// The SVG of a picture that carries one beside its PNG.
+const vector = picture => /<asvg:svgBlip\b[^>]*r:embed="([^"]+)"/.exec(picture)?.[1];
 
 /** Tag the clips' pictures. `records` maps a shape name to `{v, path, video, assets?}`; `keyFor(part, relationship id)` is the key of a file. */
 export function tagClips(entries, records, keyFor) {
@@ -89,7 +93,7 @@ export function tagClips(entries, records, keyFor) {
   for (const part of Object.keys(entries).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)).sort())
     for (const [picture] of strFromU8(entries[part]).matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)) {
       const name = /<p:cNvPr\b[^>]*\bname="([^"]+)"/.exec(picture)?.[1], record = records.get(name);
-      if (record) found.set(name, {...record, clip: keyFor(part, /<p14:media\b[^>]*r:embed="([^"]+)"/.exec(picture)[1]), poster: keyFor(part, /<a:blip\b[^>]*r:embed="([^"]+)"/.exec(picture)[1])});
+      if (record) found.set(name, {...record, clip: keyFor(part, /<p14:media\b[^>]*r:embed="([^"]+)"/.exec(picture)[1]), poster: keyFor(part, /<a:blip\b[^>]*r:embed="([^"]+)"/.exec(picture)[1]), ...(vector(picture) ? {vector: keyFor(part, vector(picture))} : {})});
     }
   attachTextTags(entries, found, CLIP_TAG, 'opfClip', 'clip', {pictures: true});
 }
@@ -110,9 +114,12 @@ export function importClips({pictures, registry = {}, relationships, entries, sl
     if (!tag.length) continue;
     let record;
     try { record = tag.length === 1 ? decodeTextTag(tag[0].val) : undefined; } catch { /* reported below */ }
-    const media = array(own['p:extLst']?.['p:ext']).map(entry => entry['p14:media']?.['r:embed']).find(Boolean), poster = picture['p:blipFill']?.['a:blip']?.['r:embed'];
+    const media = array(own['p:extLst']?.['p:ext']).map(entry => entry['p14:media']?.['r:embed']).find(Boolean), blip = picture['p:blipFill']?.['a:blip'], poster = blip?.['r:embed'];
+    // A PowerPoint save keeps a clip's SVG picture and drops the PNG beside it.
+    const drawing = svgBlipRelationship(blip);
+    const samePoster = () => poster ? keyOf(poster) === record.poster : Boolean(drawing) && record.vector !== undefined && keyOf(drawing) === record.vector;
     const payload = record && {type: 'video', video: record.video};
-    const reason = record?.v !== 1 || !valid(payload, record.assets ?? {}) ? 'its record is not valid' : !media || keyOf(media) !== record.clip ? 'its clip was replaced' : keyOf(poster) !== record.poster ? 'its picture was replaced'
+    const reason = record?.v !== 1 || !valid(payload, record.assets ?? {}) ? 'its record is not valid' : !media || keyOf(media) !== record.clip ? 'its clip was replaced' : !samePoster() ? 'its picture was replaced'
       : Object.entries(record.assets ?? {}).some(([id, asset]) => Object.hasOwn(registry, id) && JSON.stringify(registry[id]) !== JSON.stringify(asset)) ? 'its stored assets conflict with another video' : undefined;
     if (reason) { report({code: 'clip-provenance-changed', path: `slides.${slideIndex}.pictures.${index}`, message: `A video was imported as a picture because ${reason}.`}); continue; }
     found.pictures.set(index, payload);

@@ -81,7 +81,11 @@ export function picturePlaces(presentation: unknown): PicturePlace[] {
     for (const [key, child] of Object.entries(value)) {
       if (NOT_PICTURES.has(key)) continue;
       if (key === 'logo') logo(value, path);
-      else if ((key === 'background' || PICTURE_KEYS.has(key)) && hasSource(child)) add(key, value, key, path);
+      else if (key === 'background') {
+        // A background is an image source itself or holds the picture in `image`: both are the place 'background', which takes the picture's appearance.
+        if (typeof child === 'string') add(key, value, key, path);
+        else if (isRec(child) && hasSource(child.image)) { add(key, child, 'image', `${path}/background`); continue; }
+      } else if (PICTURE_KEYS.has(key) && hasSource(child)) add(key, value, key, path);
       visit(child, `${path}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`);
     }
   };
@@ -228,8 +232,9 @@ export async function expandPictures<T>(document: T, options: PictureOptions & {
     if (place.key === 'asset') { const entry = entryOf(picture); holder[place.name] = isRec(value) ? { ...entry, ...value, src: entry.src } : entry; continue; }
     const src = assetFor(picture);
     if (place.key === 'background') {
-      const own: Rec = isRec(value) ? value : { type: 'image' };
-      holder[place.name] = { ...(picture.focus ? { focus: picture.focus } : {}), ...(picture.appearance ? { appearance: picture.appearance } : {}), ...own, src };
+      const image = { ...(picture.focus ? { focus: picture.focus } : {}), ...(isRec(value) ? value : {}), src }, appearance = picture.appearance ? { appearance: picture.appearance } : {};
+      if (place.name === 'background') holder.background = { image, ...appearance };
+      else Object.assign(holder, { image, ...appearance, ...(holder.appearance !== undefined ? { appearance: holder.appearance } : {}) });
     } else holder[place.name] = isRec(value) ? { ...value, src } : src;
   }
   if (used.size) copy.assets = assets;

@@ -24,7 +24,7 @@ const split = await (async () => {
 })();
 const orange = [230, 120, 20], orangeUri = await solid(orange);
 const COLORS = { dark1: '#101820', light1: '#F4F1EA', dark2: '#2B3A4A', light2: '#E4DED2', accent1: '#1F5AA6', accent2: '#C2410C', accent3: '#15803D', accent4: '#7C3AED', accent5: '#C0C8D0', accent6: '#0E7490', hyperlink: '#1F5AA6', followedHyperlink: '#7C3AED' };
-const deckWith = (block, design = {}, slide = {}) => ({ design: { colorScheme: { ...COLORS }, ...design }, slides: [{ title: 'Treatment', blocks: [{ type: 'image', image: orangeUri, ...block }, { type: 'text', text: 'Copy beside the picture.' }], ...slide }] });
+const deckWith = (picture, design = {}, slide = {}) => ({ design: { colorScheme: { ...COLORS }, ...design }, slides: [{ title: 'Treatment', blocks: [{ type: 'image', image: { src: orangeUri, ...picture } }, { type: 'text', text: 'Copy beside the picture.' }], ...slide }] });
 const imageOf = (deck, index = 0) => {
   const context = resolveSlideContext(deck, index, {});
   return composeSlide(deck.slides[index], context.options).items.find(item => item.field === 'image');
@@ -36,7 +36,7 @@ let checked = 0;
 
 // Fit: contain (the default with no layout, WI-3), cover and stretch draw in the frame (item.image.box) with the matching preserveAspectRatio.
 for (const [fit, aspect] of [[undefined, 'xMidYMid meet'], ['cover', 'xMidYMid slice'], ['contain', 'xMidYMid meet'], ['stretch', 'none']]) {
-  const deck = deckWith({ image: split, ...(fit ? { fit } : {}) });
+  const deck = deckWith({ src: split, ...(fit ? { fit } : {}) });
   const item = imageOf(deck), svg = toSvg(deck, 1, { trace: true });
   const tag = imageTag(svg);
   assert.equal(item.image.fit, fit ?? 'contain');
@@ -46,12 +46,12 @@ for (const [fit, aspect] of [[undefined, 'xMidYMid meet'], ['cover', 'xMidYMid s
   checked++;
 }
 // design.imageFit is the default for blocks without fit.
-assert.equal(attr(imageTag(toSvg(deckWith({ image: split }, { image: { fit: 'contain' } }), 1)), 'preserveAspectRatio'), 'xMidYMid meet');
+assert.equal(attr(imageTag(toSvg(deckWith({ src: split }, { image: { fit: 'contain' } }), 1)), 'preserveAspectRatio'), 'xMidYMid meet');
 checked++;
 
 // Focus: a cover crop away from the center places the whole picture by core's fit math and clips it to the frame.
 {
-  const deck = deckWith({ image: split, fit: 'cover', focus: { x: 0, y: 0.5 } });
+  const deck = deckWith({ src: split, fit: 'cover', focus: { x: 0, y: 0.5 } });
   const item = imageOf(deck), svg = toSvg(deck, 1);
   const frame = item.image.box, placement = item.image.picture ?? fitImage(frame, 'cover', 2, { x: 0, y: 0.5 });
   const viewport = element(svg, 'svg', 'overflow="hidden"');
@@ -80,7 +80,7 @@ checked++;
 // A picture the host's imageResolver supplies: core cannot read it at compose time (no item.image.picture), so the renderer
 // places it with core's intrinsicImageAspect of the resolved source and the same fit math.
 {
-  const deck = deckWith({ image: './split.png', fit: 'cover', focus: { x: 0, y: 0.5 } });
+  const deck = deckWith({ src: './split.png', fit: 'cover', focus: { x: 0, y: 0.5 } });
   const item = imageOf(deck);
   assert.equal(item.image.picture, undefined, 'core reads no aspect from a relative path');
   const tag = imageTag(toSvg(deck, 1, { imageResolver: src => src === './split.png' ? split : undefined }));
@@ -93,9 +93,9 @@ checked++;
 
 // Masks use exactly the core outline in a clipPath around the picture; rectangles need none. The rounded picture is inset: a band
 // bled to the slide's edges has every corner on an edge and is drawn square (E7).
-const inset = { placement: { edge: 'start', size: 0.5, inset: true } };
-for (const shape of ['roundRect', 'ellipse', 'hexagon', 'star5']) {
-  const deck = deckWith({ shape, ...(shape === 'roundRect' ? inset : {}) });
+const inset = { placement: { edge: 'start', size: 0.5, inset: 57.6 } };
+for (const shape of ['roundedRectangle', 'ellipse', 'hexagon', 'star5']) {
+  const deck = deckWith({ shape, ...(shape === 'roundedRectangle' ? inset : {}) });
   const item = imageOf(deck), svg = toSvg(deck, 1);
   const id = `opf-s1-image-${item.path.replace(/[^A-Za-z0-9]+/g, '-')}-clip`;
   const clip = svg.match(new RegExp(`<clipPath id="${id}"><path d="([^"]+)"/></clipPath>`));
@@ -105,15 +105,15 @@ for (const shape of ['roundRect', 'ellipse', 'hexagon', 'star5']) {
 }
 assert.doesNotMatch(toSvg(deckWith({}), 1), /clipPath/);
 {
-  const item = imageOf(deckWith({ shape: 'roundRect' }));
+  const item = imageOf(deckWith({ shape: 'roundedRectangle' }));
   assert.equal(item.image.shape.preset, 'rect', 'a bled rounded band is square');
-  assert.doesNotMatch(toSvg(deckWith({ shape: 'roundRect' }), 1), /clipPath/);
+  assert.doesNotMatch(toSvg(deckWith({ shape: 'roundedRectangle' }), 1), /clipPath/);
   checked++;
 }
 
 // Border: centered stroke on the same outline, width scaled with the canvas; alpha as stroke-opacity.
 {
-  const deck = deckWith({ shape: 'roundRect', ...inset, stroke: { color: '#10182080', width: 12 } }, { dimensions: { widthInches: 20, heightInches: 11.25 } });
+  const deck = deckWith({ shape: 'roundedRectangle', stroke: { color: '#10182080', width: 12 }, ...inset }, { dimensions: { widthInches: 20, heightInches: 11.25 } });
   const item = imageOf(deck), stroke = element(toSvg(deck, 1), 'path', 'stroke=');
   assert.equal(attr(stroke, 'd'), item.image.shape.path);
   assert.equal(attr(stroke, 'stroke'), '#101820');
@@ -139,7 +139,7 @@ const luma = (0.299 * orange[0] + 0.587 * orange[1] + 0.114 * orange[2]) / 255;
   const dark = [0x1f, 0x5a, 0xa6], light = [0xf4, 0xf1, 0xea];
   duo.forEach((channel, i) => assert.ok(Math.abs(channel - (dark[i] + (light[i] - dark[i]) * luma)) <= 1, `duotone ${i}: ${channel}`));
   // Opacity blends the pixels over what lies beneath (a white slide background here).
-  const faint = await framePixel(deckWith({ opacity: 0.25 }, { background: { type: 'solid', color: '#FFFFFF' } }));
+  const faint = await framePixel(deckWith({ opacity: 0.25 }, { background: '#FFFFFF' }));
   faint.forEach((channel, i) => assert.ok(Math.abs(channel - (255 + (orange[i] - 255) * 0.25)) <= 1, `opacity ${i}: ${channel}`));
   const svg = toSvg(deckWith({ recolor: 'grayscale', opacity: 0.12345 }), 1);
   assert.match(svg, /<g filter="url\(#opf-s1-image-[A-Za-z0-9-]+-recolor\)" opacity="0\.12345"><image /);
@@ -167,13 +167,13 @@ const luma = (0.299 * orange[0] + 0.587 * orange[1] + 0.114 * orange[2]) / 255;
   const diagnostics = [];
   const svg = toSvg(deckWith({ shape: 'ellipse', overlay: { color: '#000000', opacity: 0.5, edge: 'top' } }), 1, { onDiagnostic: entry => diagnostics.push(entry) });
   assert.doesNotMatch(svg, /fill-opacity/);
-  assert.ok(diagnostics.some(entry => entry.code === 'unsupported-image-treatment' && entry.path === 'slides.0.blocks.0.overlay.edge'), JSON.stringify(diagnostics));
+  assert.ok(diagnostics.some(entry => entry.code === 'unsupported-image-treatment' && entry.path === 'slides.0.blocks.0.image.overlay.edge'), JSON.stringify(diagnostics));
   checked++;
 }
 
 // Placement: the picture fills its band edge to edge, the copy composes beside it, and the trace names the edge.
 {
-  const deck = deckWith({ image: split, placement: { edge: 'start', size: 0.45 } });
+  const deck = deckWith({ src: split, placement: { edge: 'start', size: 0.45 } });
   const item = imageOf(deck), svg = toSvg(deck, 1, { trace: true });
   assert.deepEqual(item.image.region, { x: 0, y: 0, width: 576, height: 720 });
   assert.deepEqual(item.image.box, item.image.region);
@@ -181,16 +181,16 @@ const luma = (0.299 * orange[0] + 0.587 * orange[1] + 0.114 * orange[2]) / 255;
   const title = composeSlide(deck.slides[0], resolveSlideContext(deck, 0, {}).options).items.find(entry => entry.field === 'title');
   assert.ok(title.box.x >= 576, `the title composes in the remaining 55%: ${JSON.stringify(title.box)}`);
   // Inset: the band minus the slide padding.
-  const inset = imageOf(deckWith({ placement: { edge: 'end', size: 0.5, inset: true } }));
+  const inset = imageOf(deckWith({ placement: { edge: 'end', size: 0.5, inset: 57.6 } }));
   assert.ok(inset.image.box.x > inset.image.region.x && inset.image.box.width < inset.image.region.width);
   checked += 2;
 }
 
 // Alt text comes from the Asset; an unresolved source draws the placeholder without treatments.
 {
-  assert.match(toSvg(deckWith({ image: { src: orangeUri, alt: 'Harbor at dusk' } }), 1), /aria-label="Harbor at dusk"/);
+  assert.match(toSvg(deckWith({ src: orangeUri, alt: 'Harbor at dusk' }), 1), /aria-label="Harbor at dusk"/);
   const diagnostics = [];
-  const svg = toSvg({ slides: [{ title: 'Missing', blocks: [{ type: 'image', image: 'asset:missing', shape: 'ellipse', stroke: { color: '#000000', width: 4 }, overlay: { color: '#000000', opacity: 0.5 } }] }] }, 1, { onDiagnostic: entry => diagnostics.push(entry) });
+  const svg = toSvg({ slides: [{ title: 'Missing', blocks: [{ type: 'image', image: { src: 'asset:missing', shape: 'ellipse', stroke: { color: '#000000', width: 4 }, overlay: { color: '#000000', opacity: 0.5 } } }] }] }, 1, { onDiagnostic: entry => diagnostics.push(entry) });
   assert.doesNotMatch(svg, /clipPath|fill-opacity|stroke-miterlimit/);
   assert.ok(diagnostics.some(entry => entry.code === 'unresolved-asset' && entry.path === 'slides.0.blocks.0.image'), JSON.stringify(diagnostics));
   checked += 2;

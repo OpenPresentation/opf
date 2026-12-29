@@ -14,7 +14,7 @@ import { layoutSelectionAdapter } from "./layout-adapter.js";
 import { createGesture, createHistory } from "./studio-kit/gesture.js";
 
 /** The `$schema` of a layout record; core's catalog validation expects it. */
-export const LAYOUT_SCHEMA = "https://openpresentation.org/schema/opf-layout/v2";
+export const LAYOUT_SCHEMA = "https://openpresentation.org/schema/opf-layout/v1";
 export const LAYOUT_TOOLS = Object.freeze(["select", "split-row", "split-column", "insert", "heading", "hand"]);
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 

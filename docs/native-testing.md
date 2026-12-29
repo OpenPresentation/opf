@@ -85,14 +85,15 @@ its sheet when it is new), and the report counts the slides whose export changed
 ## Before a Keynote run
 
 - The checkout is the commit you mean to test, installed and built (`pnpm install --frozen-lockfile`, `pnpm build:packages`).
-- The owner starts Keynote. The run never starts, activates or quits Keynote.
+- Keynote runs, with no document open. The owner or the agent on the Mac starts it before the run (the owner allowed the agent
+  to on 2026-12-28); an agent quits Keynote only when it started it. The run itself never starts, activates or quits Keynote.
 - The screen stays unlocked for the whole run.
 - No other Keynote document is open; `check` refuses when one is.
 - Keynote has room for the run. Keynote keeps two file descriptors open for every document it imports (on its remote-assets
   cache) and never closes them while it runs; on 2026-11-27 a Keynote started two days before stopped importing after about
   890 documents. `check` reads the count with `lsof` (no Apple event) and refuses when the planned files would take it past
-  1,500 descriptors, with a warning past 1,000. The owner quits and reopens Keynote before a release tier that follows a long
-  Keynote session.
+  1,500 descriptors, with a warning past 1,000. Whoever started Keynote quits and reopens it before a release tier that
+  follows a long Keynote session.
 - If Keynote refuses an import anyway, the run stops at that file (exit 2): Keynote may show one alert ("<file>.pptx can't be
   imported"), which only the owner dismisses; the run never dismisses alerts. The same after a permission or write error on
   `render` or `resave`: the document is closed and no further file is sent.
@@ -269,7 +270,7 @@ units before raising the budget.
 
 | Who | Does |
 | --- | --- |
-| The owner | Starts Keynote on the Mac, answers macOS permission prompts, keeps the screen unlocked, accepts an OPF defect in writing when it should not block, and provides the license and install for PowerPoint for Mac |
-| An agent on the Mac | Checks out and builds the candidate, reads Keynote's Warnings window, runs `pnpm native keynote`, reviews every new item, writes the known records and issues, reports the result on the release's tracking issue, and after the release writes and commits the Keynote summary |
+| The owner | Answers macOS permission prompts, keeps the screen unlocked, accepts an OPF defect in writing when it should not block, and provides the license and install for PowerPoint for Mac |
+| An agent on the Mac | Checks out and builds the candidate, starts Keynote when it is not running, reads Keynote's Warnings window, runs `pnpm native keynote`, reviews every new item, writes the known records and issues, reports the result on the release's tracking issue, and after the release writes and commits the Keynote summary |
 | The release supervisor on Windows | Runs the PowerPoint pass on the owner's Windows computer and applies the gate before the real run |
 | CI | Runs the Impress leg in `nightly.yml` and the tests of the pure parts (`pnpm check:native`) without any application |

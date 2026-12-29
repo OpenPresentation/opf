@@ -85,17 +85,17 @@ for (const [direction, text, language] of [['ltr', words.en, 'en-US'], ['rtl', w
     const own = [{ ...message, design: { variant: 'dark1' } }, { ...message, design: { background: '#112233' } }, { ...message, design: { background: 'light2' } }];
     const deck = deckOf(own, undefined, language);
     for (const index of own.keys()) assert.equal(surface(deck, index), undefined, `slide ${index + 1} sets its own surface`);
-    for (const background of ['#0B1020', { type: 'solid', color: '#7A1F3D' }, { type: 'solid', color: 'var:brand' }, 'https://example.com/bg.jpg']) {
+    for (const background of ['#0B1020', '#7A1F3D', 'var:brand', 'https://example.com/bg.jpg']) {
       const fixed = { ...deckOf([message], { background }, language), variables: { brand: '#5B2333' } };
       assert.equal(surface(fixed, 0), undefined, `a fixed deck background (${JSON.stringify(background)})`);
     }
-    for (const background of [{ type: 'solid', color: 'accent2' }, { type: 'solid', color: 'primary' }]) assert.equal(surface(deckOf([message], { background }, language), 0), undefined, `a chosen scheme color (${JSON.stringify(background)})`);
+    for (const background of ['accent2', 'primary']) assert.equal(surface(deckOf([message], { background }, language), 0), undefined, `a chosen scheme color (${JSON.stringify(background)})`);
     // The neutral theme slots are the deck's plain surface: they yield, as they do to a layout's variant (LH-103).
-    for (const background of ['light1', 'light2', { type: 'theme', slot: 'light1' }]) assert.equal(surface(deckOf([message], { background }, language), 0)?.kind, 'display-message', JSON.stringify(background));
+    for (const background of ['light1', 'light2', 'light1']) assert.equal(surface(deckOf([message], { background }, language), 0)?.kind, 'display-message', JSON.stringify(background));
   });
 
   test(`LH-164 (${direction}): a deliberately dark deck keeps its background`, () => {
-    for (const design of [{ background: 'dark1' }, { background: 'dark2' }, { background: { type: 'theme', slot: 'dark1' } }, { variant: 'dark1' }, { theme: 'night' }]) assert.equal(surface(deckOf([message], design, language), 0), undefined, JSON.stringify(design));
+    for (const design of [{ background: 'dark1' }, { background: 'dark2' }, { background: 'dark1' }, { variant: 'dark1' }, { theme: 'night' }]) assert.equal(surface(deckOf([message], design, language), 0), undefined, JSON.stringify(design));
     // The engine default (no theme, no background) is no choice of the deck's; a light theme and a light deck take it.
     assert.equal(surface(deckOf([message], undefined, language), 0)?.kind, 'display-message');
     assert.equal(surface(deckOf([message], { theme: 'studio' }, language), 0)?.kind, 'display-message');

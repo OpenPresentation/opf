@@ -1,15 +1,16 @@
 // Backgrounds (RR-06, FA-22/FA-23): every background form the schema has, with validation that explains itself.
-// A background is a theme slot, a solid color, a linear gradient, an image or a pattern, at the deck or on one slide. It is
-// the only canvas fill and never moves content. The image form is flat (OPF 0.15): `{ type: "image", src, alt, fit, focus,
-// opacity, recolor, overlay, textPlacement }`; an image source string (`asset:`, `https://`, `data:`, `./`, `../`) is the cover-image shorthand.
+// A background is a theme slot, a color, a gradient, a picture or a pattern, at the deck or on one slide. It is the only canvas fill
+// and never moves content. It is written as a shape's fill is (OPF 0.40): a string (a color, or an image source, which is a cover
+// picture), or an object with `color`, `gradient`, `pattern` or `image`; a picture's own settings are inside `image`.
 // `setBackground` is one undoable patch through the `backgrounds` switch, so the preview, export and Undo behave like every
 // other dimension.
+import { backgroundSettings } from "@openpresentation/opf/composition";
 import { prepareDimensionSwitch, switchDimension } from "./switches.js";
 import { fail } from "./edit-helpers.js";
 import { normalizeFocus, normalizeOverlay, normalizeRecolor } from "./image-options.js";
 
 export const BACKGROUND_TYPES = Object.freeze(["theme", "solid", "gradient", "image", "pattern"]);
-export const THEME_BACKGROUND_SLOTS = Object.freeze(["light1", "light2", "dark1", "dark2"]);
+export const THEME_BACKGROUND_SLOTS = Object.freeze(["light1", "light2", "dark2", "dark1"]);
 export const IMAGE_BACKGROUND_FITS = Object.freeze(["cover", "contain", "stretch", "tile"]);
 /** LH-158: where a cover's or section's heading group goes on a picture background (the schema's `textPlacement`). */
 export const TEXT_PLACEMENTS = Object.freeze(["top-start", "top-center", "middle-start", "middle-center", "bottom-start", "bottom-center", "panel"]);
@@ -53,29 +54,41 @@ function opacityOf(spec) {
   return spec.opacity;
 }
 
+/** The keys of a background object, each a kind of background of its own. */
+const KINDS = Object.freeze({ color: "solid", gradient: "gradient", pattern: "pattern", image: "image" });
+const GRADIENT_TYPES = ["linear", "radial", "rectangle", "shape"];
+const APPEARANCES = ["dark", "light"];
+
 /**
- * Validate a background description and return the value to store: a theme slot or a plain hex color stays
- * the shorthand string; everything else is the object form. Throws `invalid-background` with a sentence a
- * person can act on. Gradient stops are sorted by position (at least two); radial gradients are not part
- * of the schema.
+ * Validate a background, written as the deck writes it, and return the value to store in its shortest form: a color or an image source
+ * with nothing else to say is a string (a theme slot stays `{ color }`, because the slot's name alone is the theme's own background).
+ * Throws `invalid-background` with a sentence a person can act on. Gradient stops are sorted by position (at least two).
  */
 export function normalizeBackground(spec) {
   if (typeof spec === "string") {
-    if (THEME_BACKGROUND_SLOTS.includes(spec)) return spec;
-    if (HEX.test(spec)) return spec.toUpperCase();
-    if (IMAGE_SOURCE.test(spec.trim())) return spec.trim();
-    throw fail("invalid-background", `A background shorthand is a theme slot (${THEME_BACKGROUND_SLOTS.join(", ")}), a hex color, or an image source starting with asset:, https://, data:, ./ or ../.`, { spec });
+    const text = spec.trim();
+    if (isColorRef(text)) return HEX.test(text) ? text.toUpperCase() : text;
+    if (IMAGE_SOURCE.test(text)) return text;
+    throw fail("invalid-background", `A background written as a string is a color (a theme slot such as ${THEME_BACKGROUND_SLOTS.join(", ")}, another color name, a hex color or var:<id>) or an image source starting with asset:, https://, data:, ./ or ../.`, { spec });
   }
-  if (!isObject(spec)) throw fail("invalid-background", "Describe the background as { type, ... } or a theme slot / hex shorthand.", { spec });
+  if (!isObject(spec)) throw fail("invalid-background", "A background is a color, an image source, or an object with color, gradient, pattern or image.", { spec });
+  const kinds = Object.keys(KINDS).filter((key) => spec[key] !== undefined);
+  if (kinds.length !== 1) throw fail("invalid-background", "A background object has one of color, gradient, pattern or image.", { spec });
+  const kind = kinds[0];
+  const known = { color: ["opacity", "lighten", "darken"], gradient: ["opacity", "appearance"], pattern: ["opacity"], image: ["appearance", "textPlacement"] }[kind];
+  const unknown = Object.keys(spec).find((key) => key !== kind && spec[key] !== undefined && spec[key] !== null && spec[key] !== "" && !known.includes(key));
+  if (unknown) throw fail("invalid-background", `A background with ${kind} has no "${unknown}"${kind === "image" && unknown === "opacity" ? "; a picture's opacity goes inside image" : ""}.`, { spec });
   const opacity = opacityOf(spec);
   const withOpacity = (value) => (opacity === undefined ? value : { ...value, opacity });
-  switch (spec.type) {
-    case "theme":
-      if (!THEME_BACKGROUND_SLOTS.includes(spec.slot)) throw fail("invalid-background", `A theme background names a slot: ${THEME_BACKGROUND_SLOTS.join(", ")}.`, { spec });
-      return spec.slot;
-    case "solid": {
-      const color = colorRef(spec.color, "A solid background color");
-      return opacity === undefined && HEX.test(color) ? color : withOpacity({ type: "solid", color });
+  const appearance = spec.appearance === undefined || spec.appearance === null || spec.appearance === "" ? undefined : spec.appearance;
+  if (appearance !== undefined && !APPEARANCES.includes(appearance)) throw fail("invalid-background", "A background's appearance is dark or light.", { spec });
+  const look = appearance === undefined ? {} : { appearance };
+  switch (kind) {
+    case "color": {
+      const color = colorRef(spec.color, "A background color");
+      const tint = Object.fromEntries(["lighten", "darken"].filter((key) => spec[key] !== undefined && spec[key] !== null).map((key) => [key, spec[key]]));
+      if (Object.keys(tint).length) return { color, ...tint };
+      return opacity === undefined && !THEME_BACKGROUND_SLOTS.includes(color) ? color : withOpacity({ color });
     }
     case "gradient": {
       const gradient = spec.gradient;
@@ -84,20 +97,24 @@ export function normalizeBackground(spec) {
         if (!isObject(stop)) throw fail("invalid-background", `Stop ${index + 1} needs a color and a position.`, { spec });
         const position = typeof stop.position === "string" && stop.position.trim() !== "" ? Number(stop.position) : stop.position;
         if (typeof position !== "number" || !(position >= 0 && position <= 1)) throw fail("invalid-background", `Stop ${index + 1}: the position is a number from 0 (start) to 1 (end).`, { spec });
-        return { color: colorRef(stop.color, `Stop ${index + 1}: the color`), position };
+        return { ...stop, color: colorRef(stop.color, `Stop ${index + 1}: the color`), position };
       });
       stops.sort((a, b) => a.position - b.position);
-      const angle = gradient.angle === undefined || gradient.angle === null || gradient.angle === "" ? undefined : Number(gradient.angle);
+      const type = gradient.type === undefined || gradient.type === null || gradient.type === "" || gradient.type === "linear" ? undefined : gradient.type;
+      if (type !== undefined && !GRADIENT_TYPES.includes(type)) throw fail("invalid-background", `A gradient's type is one of ${GRADIENT_TYPES.join(", ")}.`, { spec });
+      // Only a linear gradient has an angle.
+      const angle = type !== undefined || gradient.angle === undefined || gradient.angle === null || gradient.angle === "" ? undefined : Number(gradient.angle);
       if (angle !== undefined && !Number.isFinite(angle)) throw fail("invalid-background", "The gradient angle is a number of degrees (0 is left to right, 90 top to bottom).", { spec });
-      return withOpacity({ type: "gradient", gradient: { ...(angle === undefined ? {} : { angle }), stops } });
+      return withOpacity({ gradient: { ...(type === undefined ? {} : { type }), ...(angle === undefined ? {} : { angle }), stops }, ...look });
     }
     case "image": {
-      if (typeof spec.src !== "string" || !spec.src.trim()) throw fail("invalid-background", "An image background needs an image: choose a file or enter a source.", { spec });
-      const src = spec.src.trim();
+      const picture = isObject(spec.image) ? spec.image : { src: spec.image };
+      if (typeof picture.src !== "string" || !picture.src.trim()) throw fail("invalid-background", "An image background needs an image: choose a file or enter a source.", { spec });
+      const src = picture.src.trim();
       if (!IMAGE_SOURCE.test(src)) throw fail("invalid-background", "An image source is an asset: reference, an https:// address, a data URI, a file path or a library picture (opf-backgrounds:dune).", { spec });
-      const fit = spec.fit === "" || spec.fit === null ? undefined : spec.fit;
+      const fit = picture.fit === "" || picture.fit === null ? undefined : picture.fit;
       if (fit !== undefined && !IMAGE_BACKGROUND_FITS.includes(fit)) throw fail("invalid-background", `Image fit is one of ${IMAGE_BACKGROUND_FITS.join(", ")}.`, { spec });
-      const alt = typeof spec.alt === "string" && spec.alt.trim() ? spec.alt.trim() : undefined;
+      const alt = typeof picture.alt === "string" && picture.alt.trim() ? picture.alt.trim() : undefined;
       const wrap = (call) => {
         try {
           return call();
@@ -105,27 +122,28 @@ export function normalizeBackground(spec) {
           throw fail("invalid-background", error.message, { spec });
         }
       };
-      const focus = spec.focus === undefined || spec.focus === null ? undefined : wrap(() => normalizeFocus(spec.focus));
+      const focus = picture.focus === undefined || picture.focus === null ? undefined : wrap(() => normalizeFocus(picture.focus));
+      const faded = opacityOf(picture);
       // LH-02: `"none"` turns off core's automatic scrim behind text on the picture.
-      const overlay = spec.overlay === undefined || spec.overlay === null ? undefined : spec.overlay === "none" ? "none" : wrap(() => normalizeOverlay(spec.overlay));
-      const recolor = spec.recolor === undefined || spec.recolor === null || spec.recolor === "" ? undefined : wrap(() => normalizeRecolor(spec.recolor));
+      const overlay = picture.overlay === undefined || picture.overlay === null ? undefined : picture.overlay === "none" ? "none" : wrap(() => normalizeOverlay(picture.overlay));
+      const recolor = picture.recolor === undefined || picture.recolor === null || picture.recolor === "" ? undefined : wrap(() => normalizeRecolor(picture.recolor));
       // LH-158: where the heading group goes on the picture; absent, core picks it from the measured picture.
       const textPlacement = spec.textPlacement === undefined || spec.textPlacement === null || spec.textPlacement === "" ? undefined : spec.textPlacement;
       if (textPlacement !== undefined && !TEXT_PLACEMENTS.includes(textPlacement)) throw fail("invalid-background", `Text placement is one of ${TEXT_PLACEMENTS.join(", ")}.`, { spec });
-      const value = { type: "image", src, ...(alt ? { alt } : {}), ...(fit ? { fit } : {}), ...(focus ? { focus } : {}), ...(opacity === undefined ? {} : { opacity }), ...(recolor ? { recolor } : {}), ...(overlay !== undefined ? { overlay } : {}), ...(textPlacement ? { textPlacement } : {}) };
-      // A cover image with nothing else is the shorthand string.
-      return Object.keys(value).length === 2 ? src : value;
+      const image = { src, ...(alt ? { alt } : {}), ...(fit ? { fit } : {}), ...(focus ? { focus } : {}), ...(faded === undefined ? {} : { opacity: faded }), ...(recolor ? { recolor } : {}), ...(overlay !== undefined ? { overlay } : {}) };
+      const beside = { ...look, ...(textPlacement ? { textPlacement } : {}) };
+      const plain = Object.keys(image).length === 1;
+      // A cover picture with nothing else is the source string.
+      return plain && !Object.keys(beside).length ? src : { image: plain ? src : image, ...beside };
     }
-    case "pattern": {
+    default: {
       const pattern = spec.pattern;
       if (!isObject(pattern) || typeof pattern.preset !== "string" || !pattern.preset.trim()) throw fail("invalid-background", "A pattern background needs a preset.", { spec });
       const out = { preset: pattern.preset.trim() };
       if (pattern.foregroundColor) out.foregroundColor = colorRef(pattern.foregroundColor, "The pattern foreground color");
       if (pattern.backgroundColor) out.backgroundColor = colorRef(pattern.backgroundColor, "The pattern background color");
-      return withOpacity({ type: "pattern", pattern: out });
+      return withOpacity({ pattern: out });
     }
-    default:
-      throw fail("invalid-background", `Background type is one of ${BACKGROUND_TYPES.join(", ")}.`, { spec });
   }
 }
 
@@ -139,28 +157,27 @@ export function setBackground(editor, spec, options = {}) {
   return switchDimension(editor, "backgrounds", spec === null ? null : normalizeBackground(spec), options);
 }
 
+const stated = (settings) => Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
+
 /**
  * The background that applies at a scope as a flat description for a form:
- * `{ type, slot?, color?, opacity?, angle?, stops?, src?, alt?, fit?, focus?, recolor?, overlay?, preset?, foregroundColor?, backgroundColor?, scope, value }`.
- * `type` is undefined when nothing is set; `scope` is "slide" when the slide sets its own, else "deck".
+ * `{ type, slot?, color?, lighten?, darken?, opacity?, gradientType?, angle?, stops?, src?, alt?, fit?, focus?, recolor?, overlay?, textPlacement?, appearance?, preset?, foregroundColor?, backgroundColor?, scope, value }`.
+ * `type` says which kind it is ("theme", "solid", "gradient", "image" or "pattern"; undefined when nothing is set), `value` is what the deck
+ * holds, and `scope` is "slide" when the slide sets its own, else "deck".
  */
 export function readBackground(presentation, { slideIndex } = {}) {
   const own = slideIndex === undefined ? undefined : presentation.slides?.[slideIndex]?.design?.background;
   const value = own !== undefined ? own : presentation.design?.background;
   const scope = own !== undefined ? "slide" : "deck";
   if (value === undefined) return { scope };
-  if (typeof value === "string") {
-    if (THEME_BACKGROUND_SLOTS.includes(value)) return { type: "theme", slot: value, scope, value };
-    if (IMAGE_SOURCE.test(value)) return { type: "image", src: value, fit: "cover", scope, value };
-    return { type: "solid", color: value, scope, value };
+  const { type, ...settings } = structuredClone(backgroundSettings(value) ?? {});
+  const said = { type, scope, value };
+  if (type === "solid" && isObject(settings.color)) return { ...said, ...settings.color };
+  if (type === "gradient") {
+    const { type: gradientType, angle, stops } = settings.gradient;
+    return { ...said, ...stated({ opacity: settings.opacity, appearance: settings.appearance, gradientType, angle: gradientType === undefined || gradientType === "linear" ? angle : undefined }), stops: stops ?? [] };
   }
-  if (!isObject(value)) return { scope, value };
-  const base = { type: value.type, opacity: value.opacity, scope, value };
-  if (value.type === "theme") return { ...base, slot: value.slot };
-  if (value.type === "solid") return { ...base, color: value.color };
-  if (value.type === "gradient") return { ...base, angle: value.gradient?.angle, stops: structuredClone(value.gradient?.stops ?? []) };
-  if (value.type === "image") return { ...base, src: value.src, alt: value.alt, fit: value.fit, focus: value.focus && { ...value.focus }, recolor: value.recolor && structuredClone(value.recolor), overlay: value.overlay === "none" ? "none" : value.overlay && { ...value.overlay }, textPlacement: value.textPlacement };
-  if (value.type === "pattern") return { ...base, preset: value.pattern?.preset, foregroundColor: value.pattern?.foregroundColor, backgroundColor: value.pattern?.backgroundColor };
-  return base;
+  if (type === "pattern") return { ...said, ...stated({ opacity: settings.opacity }), ...settings.pattern };
+  if (type === "image" && settings.fit === undefined) settings.fit = "cover";
+  return { ...said, ...settings };
 }
-

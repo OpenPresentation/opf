@@ -1,5 +1,5 @@
 /**
- * Shape blocks (shapes SH-02): a block that draws a DrawingML preset (`shape: "chevron"`) or a custom outline (`path`), with a fill,
+ * Shape blocks (shapes SH-02): a block that draws a DrawingML preset (`shape: "chevron"`) or a custom outline (`shape: { path }`), with a fill,
  * a stroke, a theme style and optional text inside its text rectangle. Core resolves everything both engines draw from: the frame,
  * the evaluated geometry (SH-01's `presetGeometry`, in slide coordinates), the effective fill and stroke (the author's, else the
  * style's), the text rectangle with its insets, and the effects to hand to SH-03. Engines resolve the ColorRefs and draw: the
@@ -7,10 +7,13 @@
  *
  * The same stroke vocabulary is a picture's line (`stroke` on an image block, renamed from `border`), and the preset masks of
  * image blocks come from the same geometry (`presetMask`).
+ *
+ * Everything here reads a block through blockSettings: one flat record, `shape` a DrawingML preset.
  */
 import { colorContrast } from './color.js';
 import type { CustomPathInput, ShapeAdjustment, ShapeGeometry, ShapePath, ShapePathFill } from './shape-geometry.js';
 import { loadShapeGeometry, shapeGeometry } from '#shape-engine';
+import { blockSettings, presetOfShape, shapeNameOf } from './block-settings.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** The 187 DrawingML preset names (ECMA-376 ST_ShapeType), without loading their geometry. */
@@ -32,6 +35,8 @@ const builtInAdjustments = (preset: string, width: number, height: number): Reco
   if (preset === 'hexagon') return { adj: { default: 0.25, min: 0, max: Math.round(0.5 * width / Math.max(ss, 1e-9) * 1e5) / 1e5, unit: 'fraction' }, vf: { default: 1.1547, min: null, max: null, unit: 'fraction' } };
   return {};
 };
+/** Whether a written `shape` (a name or { name, adjust }) is an outline core does not draw by itself. */
+const beyondBuiltIn = (shape: unknown): boolean => { const name = typeof shape === 'string' ? shape : record(shape).name; return name !== undefined && !BUILT_IN.has(presetOfShape(name) ?? 'rect'); };
 /** The adjust values of a preset (built-in masks without the geometry); undefined while the geometry is still loading. */
 function adjustmentsOf(preset: string, width = 100, height = 100): Record<string, ShapeAdjustment> | undefined {
   if (BUILT_IN.has(preset)) return builtInAdjustments(preset, width, height);
@@ -51,18 +56,17 @@ export function shapesPending(input: unknown, options: { diagrams?: boolean } = 
     if (depth > 64 || value === null || typeof value !== 'object') return false;
     if (Array.isArray(value)) return value.some((item) => needs(item, depth + 1));
     const node = value as Rec;
-    if (node.image === undefined && !Array.isArray(node.blocks) && (typeof node.shape === 'string' || node.path !== undefined || node.type === 'shape')) return true;
+    // A picture ({ src, ... }) needs it for a mask beyond the built-in ones, and for a sketched line (stroke.sketch), which the engine computes.
+    if (node.src !== undefined) return beyondBuiltIn(node.shape) || typeof record(node.stroke).sketch === 'string';
+    if (node.image === undefined && !Array.isArray(node.blocks) && (node.shape !== undefined || node.path !== undefined || node.type === 'shape')) return true;
     // SH-04: a connector's route is a connector preset evaluated by the engine, and its ends' sites come from the geometry.
     if (node.connector !== undefined) return true;
     if (options.diagrams && node.diagram !== undefined) return true;
-    if (node.image !== undefined && typeof node.shape === 'string' && !BUILT_IN.has(node.shape)) return true;
-    // A sketched line (stroke.sketch, on a picture too) is computed by the engine.
-    if (node.image !== undefined && typeof record(node.stroke).sketch === 'string') return true;
     return Object.entries(node).some(([key, item]) => key !== 'extensions' && needs(item, depth + 1));
   };
   // OPF 0.38 (F5): a tag chip (design.tag.chip) of the deck or of an embedded theme or layout record with a preset beyond the built-in
   // masks; a slide's own chip is found above (an object with a `shape`).
-  const chipShape = (design: unknown): boolean => { const shape = record(record(record(design).tag).chip).shape; return typeof shape === 'string' && !BUILT_IN.has(shape); };
+  const chipShape = (design: unknown): boolean => beyondBuiltIn(record(record(record(design).tag).chip).shape);
   const records = Object.values(record(record(input).catalogs)).flatMap((group) => [...Object.values(record(record(group).themes)), ...Object.values(record(record(group).layouts))]);
   if (chipShape(record(input).design) || records.some((entry) => chipShape(record(entry).design))) return ['shapes'];
   return needs(record(input).slides, 0) ? ['shapes'] : [];
@@ -88,8 +92,6 @@ export type ShapeStyleName = typeof SHAPE_STYLES[number];
 export const DEFAULT_SHAPE_STYLE: ShapeStyleName = 'moderate';
 /** The six effect keys (SH-03 draws them). */
 export const SHAPE_EFFECT_KEYS = ['shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur'] as const;
-/** Keys only a shape block takes (an image block also takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio`). */
-export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS] as const;
 /** FR-17: the logical alignment of a shape's text from its `align` (start is the left in a left-to-right deck: composition's `left`); a shape's text is centered by default. */
 export const shapeTextAlignment = (host: Rec): 'left' | 'center' | 'right' => host.align === 'start' ? 'left' : host.align === 'end' ? 'right' : 'center';
 /** A line's default width on a shape: 1 point, PowerPoint's default line, in reference pixels. */
@@ -137,17 +139,18 @@ function boundsOf(points: [number, number][]): Box | undefined {
   return { x: round(x), y: round(y), width: round(Math.max(...xs) - x), height: round(Math.max(...ys) - y) };
 }
 
-/** The default frame aspect (width / height) of a preset: 1 for the round and regular shapes, 2 for horizontal arrows and bands, 0.5 for vertical ones, 1.5 otherwise. */
-export function presetAspect(preset: string | undefined): number {
-  if (!preset) return 1;
+/** The default frame aspect (width / height) of a shape, by its name in the format or its DrawingML preset: 1 for the round and regular shapes, 2 for horizontal arrows and bands, 0.5 for vertical ones, 1.5 otherwise. */
+export function presetAspect(name: string | undefined): number {
+  if (!name) return 1;
+  const preset = presetOfShape(name) ?? name;
   return SQUARE.test(preset) ? 1 : WIDE.test(preset) ? 2 : TALL.test(preset) ? 0.5 : SHAPE_DEFAULT_ASPECT;
 }
 
-/** Whether a payload is a shape block: it names a preset with no `image`, or a custom `path`, and is no group. */
+/** Whether a payload is a shape block: it has a `shape` and no `image`, and is no group. Also true of its blockSettings. */
 export function isShapeBlock(host: unknown): boolean {
   const value = record(host);
   if (Array.isArray(value.blocks) || value.image !== undefined) return false;
-  return value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined;
+  return value.type === 'shape' || value.shape !== undefined || value.path !== undefined;
 }
 
 /** SVG path data (absolute commands, as SH-01 writes them) moved by dx, dy. Arc radii and flags stay; only points move. */
@@ -297,24 +300,26 @@ export interface ShapeIssue { path: string; code: 'shape-adjust-unknown' | 'shap
 /**
  * The findings of one block's preset and adjust values, and of a link on a hidden shape: an adjust name the preset does not have, a
  * value outside the preset's range (checked at the default square size; a range that depends on the size is checked there too), and
- * `link` with `hidden: true`. `at` builds a JSON Pointer under the block.
+ * `link` with `hidden: true`. `host` is a block or an overlay entry as written; `at` builds a JSON Pointer under it. `owner` says where a
+ * frame that is no block (a surface, a card, a connector) keeps its `adjust`.
  */
-export function shapeIssues(host: unknown, at: (...keys: string[]) => string): ShapeIssue[] {
-  const value = record(host), issues: ShapeIssue[] = [];
+export function shapeIssues(host: unknown, at: (...keys: string[]) => string, owner?: readonly string[]): ShapeIssue[] {
+  const value = blockSettings(host), issues: ShapeIssue[] = [];
+  const inside = owner ?? (value.image !== undefined ? ['image', 'shape'] : ['shape']);
   const preset = typeof value.shape === 'string' ? value.shape : value.image !== undefined ? 'rect' : undefined;
   const adjust = record(value.adjust);
   if (Object.keys(adjust).length) {
     if (value.path !== undefined && value.shape === undefined) {
-      for (const name of Object.keys(adjust)) issues.push({ path: at('adjust', name), code: 'shape-adjust-unknown', message: `adjust '${name}' has no effect on a custom path; adjust values belong to presets`, params: { name, shape: 'path', known: [] } });
+      for (const name of Object.keys(adjust)) issues.push({ path: at(...inside, 'adjust', name), code: 'shape-adjust-unknown', message: `adjust '${name}' has no effect on a custom path; adjust values belong to presets`, params: { name, shape: 'path', known: [] } });
     } else if (preset && isPresetShape(preset) && adjustmentsOf(preset)) {
       // While the geometry is loading (a browser before ensureShapes), a preset's adjust values are not checked: no finding either way.
       const known = adjustmentsOf(preset)!;
       for (const [name, number] of Object.entries(adjust)) {
         const spec = known[name];
-        if (!spec) { issues.push({ path: at('adjust', name), code: 'shape-adjust-unknown', message: `${preset} has no adjust value '${name}'${Object.keys(known).length ? `; it has ${Object.keys(known).join(', ')}` : '; it has none'}`, params: { name, shape: preset, known: Object.keys(known) } }); continue; }
+        if (!spec) { issues.push({ path: at(...inside, 'adjust', name), code: 'shape-adjust-unknown', message: `${shapeNameOf(preset)} has no adjust value '${name}'${Object.keys(known).length ? `; it has ${Object.keys(known).join(', ')}` : '; it has none'}`, params: { name, shape: shapeNameOf(preset), known: Object.keys(known) } }); continue; }
         if (typeof number !== 'number') continue;
         if ((spec.min !== null && number < spec.min - 1e-9) || (spec.max !== null && number > spec.max + 1e-9))
-          issues.push({ path: at('adjust', name), code: 'shape-adjust-range', message: `${preset} adjust '${name}' is ${number}, outside ${spec.min ?? '-∞'} to ${spec.max ?? '∞'} (${spec.unit === 'degrees' ? 'degrees' : 'a fraction'}); the default ${spec.default} is drawn`, params: { name, shape: preset, value: number, min: spec.min, max: spec.max, default: spec.default, unit: spec.unit } });
+          issues.push({ path: at(...inside, 'adjust', name), code: 'shape-adjust-range', message: `${shapeNameOf(preset)} adjust '${name}' is ${number}, outside ${spec.min ?? '-∞'} to ${spec.max ?? '∞'} (${spec.unit === 'degrees' ? 'degrees' : 'a fraction'}); the default ${spec.default} is drawn`, params: { name, shape: shapeNameOf(preset), value: number, min: spec.min, max: spec.max, default: spec.default, unit: spec.unit } });
       }
     }
   }
@@ -322,9 +327,9 @@ export function shapeIssues(host: unknown, at: (...keys: string[]) => string): S
     const extent = pathExtent(typeof value.path === 'string' ? value.path : String(record(value.path).d));
     const width = extent?.width ?? 0, height = extent?.height ?? 0;
     if (extent && Math.max(width, height) > PATH_UNITS_EXTENT)
-      issues.push({ path: at('path'), code: 'shape-path-units', message: `the path spans ${Number(width.toPrecision(3))} by ${Number(height.toPrecision(3))} units, but a path without a viewBox is drawn in a 0 to 1 box`, params: { width, height, limit: PATH_UNITS_EXTENT } });
+      issues.push({ path: at(...inside, 'path'), code: 'shape-path-units', message: `the path spans ${Number(width.toPrecision(3))} by ${Number(height.toPrecision(3))} units, but a path without a viewBox is drawn in a 0 to 1 box`, params: { width, height, limit: PATH_UNITS_EXTENT } });
   }
-  if (value.hidden === true && typeof value.link === 'string') issues.push({ path: at('link'), code: 'shape-link-hidden', message: 'a hidden shape is not drawn, so its link cannot be clicked', params: {} });
+  if (value.hidden === true && typeof value.link === 'string') issues.push({ path: at(...inside, 'link'), code: 'shape-link-hidden', message: 'a hidden shape is not drawn, so its link cannot be clicked', params: {} });
   return issues;
 }
 
@@ -573,6 +578,7 @@ const paddingOf = (value: unknown, scale: number, rtl = false) => {
  */
 export function composeShape(host: Rec, region: Box, options: { scale: number; aspect?: number; anchorY?: 'top' | 'middle' | 'bottom'; rtl?: boolean }): ComposedShape {
   const { scale } = options;
+  host = blockSettings(host);
   const preset = typeof host.shape === 'string' && isPresetShape(host.shape) ? host.shape : host.path !== undefined ? undefined : 'rect';
   const custom = preset === undefined ? host.path as CustomPathInput : undefined;
   const aspect = finite(host.aspectRatio, Number.MIN_VALUE, 10) ?? options.aspect ?? presetAspect(preset);

@@ -12,7 +12,7 @@
     {
       "id": "feature-grid",
       "title": "What members share",
-      "design": { "icon": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
+      "design": { "icon": { "chip": { "shape": "roundedRectangle", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
       "list": [
         { "text": "Tool library", "description": "Borrow a tiller for the weekend.", "icon": "lucide:wrench" },
         { "text": "Seed swap", "description": "Trade the varieties that thrived.", "icon": "lucide:sprout" },
@@ -71,21 +71,17 @@
       "text": "The shed opens at nine and closes at one. Bring your member card and return borrowed tools by the next Saturday.",
       "shapes": [
         {
-          "shape": "ellipse",
+          "shape": { "name": "ellipse", "fill": "light1", "stroke": "none", "alt": "Calendar" },
           "icon": { "name": "lucide:calendar", "color": "accent1" },
-          "fill": "light1",
-          "stroke": "none",
           "x": 0.82,
           "y": 0.08,
           "width": 0.1,
-          "height": 0.178,
-          "alt": "Calendar"
+          "height": 0.178
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "style": "subtle" },
           "icon": "lucide:sun",
           "text": "Open in all weather",
-          "style": "subtle",
           "x": 0.06,
           "y": 0.78,
           "width": 0.32,
@@ -130,7 +126,7 @@
           }
         }
       },
-      "fontSchemes": {"aptos":{"name":"Aptos","app":"powerpoint","scriptGroup":"latin","languages":[],"major":"Aptos Display","minor":"Aptos","textSample":"Modern clean design","type":"sans-serif","description":"Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."}}
+      "fontSchemes": {"aptos":{"name":"Aptos","app":"powerpoint","scriptGroup":"latin","languages":[],"heading":"Aptos Display","body":"Aptos","textSample":"Modern clean design","type":"sans-serif","description":"Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."}}
     }
   }
 }

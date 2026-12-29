@@ -2,7 +2,7 @@
 // (core chart-layer.ts); this asserts the native parts the export writes for them, that the preview draws the same colours, and that
 // fromPptx does not write the defaults back as options.
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {chartEmphasisColors, chartPaletteForFill, chartSeriesPalette, composeSlide} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from '@openpresentation/opf-render';

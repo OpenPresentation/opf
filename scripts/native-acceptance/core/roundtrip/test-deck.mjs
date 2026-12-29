@@ -99,15 +99,15 @@ export function diagramDataXml(texts, loTypeId = '') {
 export const diagramLayoutXml = (uniqueId, title = '') => `<dgm:layoutDef ${DGM} uniqueId="${xmlText(uniqueId)}"><dgm:title val="${xmlText(title)}"/></dgm:layoutDef>`;
 export const alternate = (choice, fallback) => `<mc:AlternateContent><mc:Choice Requires="p14">${choice}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`;
 
-/** A chart part: { type: "lineChart", grouping: "stacked", series: [{ name, points }], legend: true }. */
-export function chartXml({ type = 'barChart', grouping = 'clustered', barDir, series = [{ name: 'A', points: 3 }], legend = true }) {
-  const ser = series
+/** A chart part: { type: "lineChart", grouping: "stacked", series: [{ name, points, order? }], legend: true }, or groups: [{ type, grouping, barDir, series }] for a combination. */
+export function chartXml({ type = 'barChart', grouping = 'clustered', barDir, series = [{ name: 'A', points: 3 }], groups = [{ type, grouping, barDir, series }], legend = true }) {
+  const ser = (list) => list
     .map(
       (entry, index) =>
-        `<c:ser><c:idx val="${index}"/><c:tx><c:strRef><c:strCache><c:pt idx="0"><c:v>${xmlText(entry.name)}</c:v></c:pt></c:strCache></c:strRef></c:tx><c:val><c:numRef><c:numCache><c:ptCount val="${entry.points}"/>${Array.from({ length: entry.points }, (_, point) => `<c:pt idx="${point}"><c:v>${point}</c:v></c:pt>`).join('')}</c:numCache></c:numRef></c:val></c:ser>`,
+        `<c:ser><c:idx val="${entry.order ?? index}"/><c:order val="${entry.order ?? index}"/><c:tx><c:strRef><c:strCache><c:pt idx="0"><c:v>${xmlText(entry.name)}</c:v></c:pt></c:strCache></c:strRef></c:tx><c:val><c:numRef><c:numCache><c:ptCount val="${entry.points}"/>${Array.from({ length: entry.points }, (_, point) => `<c:pt idx="${point}"><c:v>${point}</c:v></c:pt>`).join('')}</c:numCache></c:numRef></c:val></c:ser>`,
     )
     .join('');
-  return `<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:${type}>${barDir ? `<c:barDir val="${barDir}"/>` : ''}<c:grouping val="${grouping}"/>${ser}</c:${type}></c:plotArea>${legend ? '<c:legend><c:legendPos val="r"/></c:legend>' : ''}</c:chart></c:chartSpace>`;
+  return `<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea>${groups.map((group) => `<c:${group.type}>${group.barDir ? `<c:barDir val="${group.barDir}"/>` : ''}<c:grouping val="${group.grouping ?? 'clustered'}"/>${ser(group.series)}</c:${group.type}>`).join('')}</c:plotArea>${legend ? '<c:legend><c:legendPos val="r"/></c:legend>' : ''}</c:chart></c:chartSpace>`;
 }
 
 const rels = (entries) =>

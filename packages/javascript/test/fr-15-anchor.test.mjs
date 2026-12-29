@@ -14,8 +14,8 @@ import { fix, validate } from '../dist/index.js';
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const presentation = { assets: { portrait: png } };
 const list = ['Plan the work', 'Ship the pilot', 'Measure the result'];
-const portrait = { image: { src: 'asset:portrait', alt: 'A portrait' }, aspectRatio: 0.75 };
-const circle = { shape: 'ellipse', aspectRatio: 1, fill: 'accent1' };
+const portrait = { image: { src: 'asset:portrait', alt: 'A portrait', aspectRatio: 0.75 } };
+const circle = { shape: { name: 'ellipse', aspectRatio: 1, fill: 'accent1' } };
 const item = (result, path) => result.items.find((entry) => entry.path === path);
 const middle = (box) => box.y + box.height / 2;
 const near = (a, b, tolerance = 1.5) => Math.abs(a - b) <= tolerance;
@@ -155,9 +155,9 @@ test('validate warns where a key has no effect and names the key that would work
   assert.deepEqual(warnings({ composition: { mode: 'column', weights: [1, 2], distribute: 'between' }, blocks: [text('a'), text('b')] }), ['opf/distribute-ignored /slides/0/composition/distribute']);
   assert.deepEqual(warnings({ composition: { mode: 'grid', columns: 2, distribute: 'between' }, blocks: [text('a'), text('b'), text('c'), text('d')] }), ['opf/distribute-ignored /slides/0/composition/distribute']);
   assert.deepEqual(warnings({ composition: { mode: 'row', tracks: 'shared' }, blocks: [text('a'), text('b')] }), ['opf/tracks-ignored /slides/0/composition/tracks']);
-  assert.deepEqual(warnings({ blocks: [{ image: { src: 'asset:portrait', alt: 'A portrait' }, placement: 'left', anchor: { y: 'middle' } }, text('a')] }).filter((entry) => entry.startsWith('opf/anchor-ignored')), ['opf/anchor-ignored /slides/0/blocks/0/anchor']);
+  assert.deepEqual(warnings({ blocks: [{ image: { src: 'asset:portrait', alt: 'A portrait', placement: 'left' }, anchor: { y: 'middle' } }, text('a')] }).filter((entry) => entry.startsWith('opf/anchor-ignored')), ['opf/anchor-ignored /slides/0/blocks/0/anchor']);
   // A shape's anchor places the shape: in a row cell taller than the shape, y moves it, so nothing is reported.
-  assert.deepEqual(warnings({ composition: { mode: 'row' }, blocks: [{ shape: 'rect', text: 'a', anchor: { x: 'end', y: 'bottom' } }, text('b')] }), []);
+  assert.deepEqual(warnings({ composition: { mode: 'row' }, blocks: [{ shape: 'rectangle', text: 'a', anchor: { x: 'end', y: 'bottom' } }, text('b')] }), []);
   // Found by composition: text across a column (its own anchor x, or its container's where nothing moves), groups of one block each.
   assert.deepEqual(warnings({ composition: { mode: 'column' }, blocks: [{ text: 'a', anchor: { x: 'end' } }, text('b')] }), ['opf/anchor-ignored /slides/0/blocks/0/anchor/x']);
   assert.deepEqual(warnings({ composition: { mode: 'column', anchor: { x: 'end' } }, blocks: [text('a'), text('b')] }), ['opf/anchor-ignored /slides/0/composition/anchor/x']);
@@ -203,18 +203,18 @@ test('a lone text anchored up or down keeps its display size (FR-15 defect: dist
 const legacyDeck = () => ({ name: 'Old', catalogs: { custom: { layouts: {
   low: { name: 'Low', anchor: 'bottom', regions: [{ name: 'title' }, { direction: 'row', anchor: 'middle', regions: [{ name: 'left', anchor: 'top' }, { name: 'right' }] }] },
 } } }, slides: [
-  { title: 'Shapes and cells', blocks: [{ shape: 'rect', text: 'hi', anchor: 'bottom' }, { table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } }],
-    shapes: [{ shape: 'rect', x: 0.6, y: 0.6, width: 0.3, height: 0.3, text: 'Note', anchor: 'bottom' }] },
+  { title: 'Shapes and cells', blocks: [{ shape: 'rectangle', text: 'hi', anchor: 'bottom' }, { table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } }],
+    shapes: [{ shape: 'rectangle', x: 0.6, y: 0.6, width: 0.3, height: 0.3, text: 'Note', anchor: 'bottom' }] },
   { title: 'A layout', layout: 'low', blocks: [{ region: 'left', text: 'One' }, { region: 'right', text: 'Two' }] },
 ] });
 
 test('opf fix reads a 0.37 anchor string by where it is written: verticalAlign on a box that holds text, { y } on a layout', () => {
   const result = fix(legacyDeck()), doc = result.document, [shapes, layout] = doc.slides, record = doc.catalogs.custom.layouts.low;
   assert.equal(result.stopped, 'stable');
-  assert.equal(shapes.blocks[0].verticalAlign, 'bottom');
+  assert.deepEqual(shapes.blocks[0].shape, { name: 'rectangle', verticalAlign: 'bottom' });
   assert.equal(shapes.blocks[0].anchor, undefined, 'a shape block keeps no anchor: the 0.37 string placed its text');
   assert.equal(shapes.blocks[1].table.rows[0][0].style.verticalAlign, 'top');
-  assert.equal(shapes.shapes[0].verticalAlign, 'bottom');
+  assert.deepEqual(shapes.shapes[0].shape, { name: 'rectangle', verticalAlign: 'bottom' });
   assert.deepEqual(record.anchor, { y: 'bottom' });
   assert.deepEqual(record.regions[1].anchor, { y: 'middle' });
   assert.deepEqual(record.regions[1].regions[0].anchor, { y: 'top' });
@@ -253,9 +253,9 @@ test("the other direction's middle word is rewritten; the draft keys get no rewr
 });
 
 test('verticalAlign places the text in a shape block, an overlay shape and a table cell; the shape and its box stay where they are', () => {
-  const slide = (y) => compose({ title: 'Text low', blocks: [{ shape: 'rect', text: 'In the shape', ...(y ? { verticalAlign: y } : {}) },
+  const slide = (y) => compose({ title: 'Text low', blocks: [{ shape: 'rectangle', text: 'In the shape', ...(y ? { verticalAlign: y } : {}) },
     { table: { columns: ['A'], rows: [[{ value: 'In the cell', style: y ? { verticalAlign: y } : {} }]] } }],
-    shapes: [{ shape: 'rect', x: 0.6, y: 0.1, width: 0.3, height: 0.25, text: 'Overlay', ...(y ? { verticalAlign: y } : {}) }] });
+    shapes: [{ shape: 'rectangle', x: 0.6, y: 0.1, width: 0.3, height: 0.25, text: 'Overlay', ...(y ? { verticalAlign: y } : {}) }] });
   const plain = slide(), top = slide('top'), bottom = slide('bottom');
   const shapeOf = (result) => item(result, 'slides.0.blocks.0.shape');
   assert.deepEqual(shapeOf(bottom).box, shapeOf(plain).box, 'the shape does not move');
@@ -272,7 +272,7 @@ test('verticalAlign places the text in a shape block, an overlay shape and a tab
 });
 
 test('anchor places a shape block in its cell, both directions (x end, y bottom)', () => {
-  const row = (anchor) => compose({ title: 'Placed', composition: { mode: 'row' }, blocks: [{ shape: 'ellipse', aspectRatio: 1, text: 'Mark', ...(anchor ? { anchor } : {}) }, { text: 'A note beside the mark.' }] });
+  const row = (anchor) => compose({ title: 'Placed', composition: { mode: 'row' }, blocks: [{ shape: { name: 'ellipse', aspectRatio: 1 }, text: 'Mark', ...(anchor ? { anchor } : {}) }, { text: 'A note beside the mark.' }] });
   const plain = item(row(), 'slides.0.blocks.0.shape').box, placed = item(row({ x: 'end', y: 'bottom' }), 'slides.0.blocks.0.shape').box;
   const body = row().contentBox;
   assert.ok(near(placed.y + placed.height, body.y + body.height), 'at the foot of the cell');
@@ -281,7 +281,7 @@ test('anchor places a shape block in its cell, both directions (x end, y bottom)
 });
 
 test('an anchor on a shape block whose box fills its cell is reported (anchor-ignored), naming the block and pointing to verticalAlign', () => {
-  const findings = validate({ slides: [{ title: 'Fills', composition: { mode: 'row' }, blocks: [{ id: 'banner', shape: 'rect', aspectRatio: 3, text: 'a', anchor: { x: 'end' } }, { text: 'b' }] }] }).findings
+  const findings = validate({ slides: [{ title: 'Fills', composition: { mode: 'row' }, blocks: [{ id: 'banner', shape: { name: 'rectangle', aspectRatio: 3 }, text: 'a', anchor: { x: 'end' } }, { text: 'b' }] }] }).findings
     .filter((finding) => finding.ruleId === 'opf/anchor-ignored');
   assert.deepEqual(findings.map((finding) => finding.path), ['/slides/0/blocks/0/anchor']);
   assert.match(findings[0].message, /the shape "banner"/);
@@ -375,19 +375,19 @@ test('another anchor on a cell or an overlay points to verticalAlign with no fix
   const cell = findings({ table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: { y: 'top' } } }]] } });
   assert.deepEqual(cell.map((finding) => [finding.path, (finding.fixes ?? []).map((entry) => entry.id)]), [['/slides/0/table/rows/0/0/style/anchor', []]]);
   assert.match(cell[0].help, /verticalAlign/);
-  const overlay = findings({ shapes: [{ shape: 'rect', x: 0.1, y: 0.1, width: 0.2, height: 0.2, text: 'Note', anchor: 'center' }] });
+  const overlay = findings({ shapes: [{ shape: 'rectangle', x: 0.1, y: 0.1, width: 0.2, height: 0.2, text: 'Note', anchor: 'center' }] });
   assert.deepEqual(overlay.map((finding) => [finding.path, (finding.fixes ?? []).map((entry) => entry.id)]), [['/slides/0/shapes/0/anchor', []]], 'no move into extensions');
   assert.match(overlay[0].help, /verticalAlign/);
-  const centered = { name: 'Center', slides: [{ title: 'T', blocks: [{ shape: 'rect', text: 'Plan', verticalAlign: 'center' }] }] };
+  const centered = { name: 'Center', slides: [{ title: 'T', blocks: [{ shape: { name: 'rectangle', verticalAlign: 'center' }, text: 'Plan' }] }] };
   const found = validate(centered).findings.filter((finding) => finding.severity === 'error');
-  assert.deepEqual(found.map((finding) => [finding.path, finding.fixes.map((entry) => [entry.id, entry.safe])]), [['/slides/0/blocks/0/verticalAlign', [['change-to:middle', true]]]]);
-  assert.equal(fix(centered).document.slides[0].blocks[0].verticalAlign, 'middle');
+  assert.deepEqual(found.map((finding) => [finding.path, finding.fixes.map((entry) => [entry.id, entry.safe])]), [['/slides/0/blocks/0/shape/verticalAlign', [['change-to:middle', true]]]]);
+  assert.equal(fix(centered).document.slides[0].blocks[0].shape.verticalAlign, 'middle');
 });
 
 test("a 0.37 record imported as written (a cell's or a shape's string anchor) fails validate with a message that names opf fix", () => {
   const deck = { name: 'From a 0.37 file', slides: [
     { title: 'Cell', table: { columns: ['A'], rows: [[{ value: 'x', style: { anchor: 'top' } }]] } },
-    { title: 'Shape', blocks: [{ shape: 'roundRect', text: 'Plan', anchor: 'bottom' }] },
+    { title: 'Shape', blocks: [{ shape: 'roundedRectangle', text: 'Plan', anchor: 'bottom' }] },
   ] };
   const errors = validate(deck).findings.filter((finding) => finding.severity === 'error');
   assert.deepEqual(errors.map((finding) => finding.path), ['/slides/0/table/rows/0/0/style/anchor', '/slides/1/blocks/0/anchor']);

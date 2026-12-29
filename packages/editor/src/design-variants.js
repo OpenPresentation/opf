@@ -18,7 +18,7 @@ const sameOrder = (accents) => accents.every((slot, index) => slot === ACCENT_SL
 /** For each of the four background slots (an accent background takes its text from the scheme, see {@link variantSwatches}): the slots the variant maps to the text, the alternate surface and the secondary text (the schema's ColorVariant table). */
 export const VARIANT_MAPS = Object.freeze({
   light1: Object.freeze({ bg1: "light1", tx1: "dark1", bg2: "light2", tx2: "dark2", dark: false }),
-  light2: Object.freeze({ bg1: "light2", tx1: "dark1", bg2: "light2", tx2: "dark2", dark: false }),
+  light2: Object.freeze({ bg1: "light2", tx1: "dark1", bg2: "light1", tx2: "dark2", dark: false }),
   dark1: Object.freeze({ bg1: "dark1", tx1: "light1", bg2: "dark2", tx2: "light2", dark: true }),
   dark2: Object.freeze({ bg1: "dark2", tx1: "light1", bg2: "dark2", tx2: "light2", dark: true }),
 });
@@ -96,7 +96,7 @@ export function readDesignVariant(presentation, options = {}) {
 }
 
 /**
- * The variants as swatches built from the deck's own scheme slots at a scope: for each of `light1`, `light2`, `dark1` and `dark2`
+ * The variants as swatches built from the deck's own scheme slots at a scope: for each of `light1`, `light2`, `dark2` and `dark1`
  * (PowerPoint's Variants gallery) and then `accent1` to `accent6` (LH-97: an accent can be the slide background) the colors of its
  * background, text, alternate surface and first three accents (in the effective accent order), and whether it is the effective one,
  * which includes a variant a layout decides. The text and surface come from core's `colorMapFor` (an accent takes the light or the dark
@@ -119,14 +119,17 @@ export function variantSwatches(presentation, options = {}) {
   });
 }
 
-/** Slides whose own design hides a deck-level variant: their own `variant`, or a theme-slot background that decides the slide's variant (or a tone). */
+/** Whether a background is one plain color (a theme slot or a solid color), which is painted instead of the variant's own background. A picture, gradient or pattern is not. */
+const isPlainBackground = (background) => typeof background === "string" || (isObject(background) && background.color !== undefined);
+
+/** Slides whose own design hides a deck-level variant: their own `variant`, a plain background color, or a background with a tone. */
 function shadowedSlides(presentation) {
   const hidden = [];
   (presentation.slides ?? []).forEach((slide, index) => {
     const design = slide?.design;
     if (!isObject(design)) return;
     const background = design.background;
-    const decides = design.variant !== undefined || background === "light1" || background === "light2" || background === "dark1" || background === "dark2" || (isObject(background) && (background.type === "theme" || background.appearance !== undefined));
+    const decides = design.variant !== undefined || isPlainBackground(background) || (isObject(background) && background.appearance !== undefined);
     if (decides) hidden.push(index);
   });
   return hidden;
@@ -137,6 +140,10 @@ function shadowedSlides(presentation) {
  * accents? }`, or `null` to remove the variant at that scope (a slide then follows the deck). `{ accents }` alone keeps the scope's
  * (or else the effective) background. Deck scope: `clearSlideOverrides` also removes the slides' own variants that would hide the
  * change; `shadowed` lists the slides whose own variant or background would still hide it.
+ *
+ * Choosing a background also removes the plain color the same scope sets as its own `background`: that color would stay on the slide
+ * while the text turned to the new variant's, unreadable on it. A picture, gradient or pattern stays. `keepBackground: true` leaves the
+ * color too. The accent order alone (`{ accents }`) and `null` never touch the background.
  */
 export function prepareDesignVariant(presentation, value, options = {}) {
   if (!isObject(presentation)) throw fail("invalid-input", "Design variants need an OPF document object.");
@@ -152,7 +159,10 @@ export function prepareDesignVariant(presentation, value, options = {}) {
     }
     stored = normalizeVariant(spec);
   }
-  const patches = designPatches(presentation, base, { variant: stored });
+  const picksBackground = typeof value === "string" || (isObject(value) && value.background !== undefined);
+  const own = getValueAtPath(presentation, [...base, "design", "background"]);
+  const replaces = picksBackground && options.keepBackground !== true && isPlainBackground(own);
+  const patches = designPatches(presentation, base, { variant: stored, ...(replaces ? { background: null } : {}) });
   let shadowed = [];
   if (scope === "deck") {
     shadowed = shadowedSlides(presentation);

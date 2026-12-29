@@ -14,8 +14,8 @@ import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
 
 const before = JSON.parse(await readFile(new URL('fixtures/image-treatments-0.14.json', import.meta.url), 'utf8'));
 const hero = {src: `data:image/png;base64,${(await readFile(new URL('fixtures/images/treatment-hero.png', import.meta.url))).toString('base64')}`, alt: 'Project-authored posterized landscape with a sun', mediaType: 'image/png'};
-const block = fields => ({type: 'image', image: 'asset:hero', ...fields});
-const background = fields => ({type: 'image', src: 'asset:hero', ...fields});
+const block = fields => ({type: 'image', image: {src: 'asset:hero', ...fields}});
+const background = fields => ({image: {src: 'asset:hero', ...fields}});
 const heading = id => ({title: id.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('-'), subtitle: `pptx.gallery image-treatments/${id}`});
 // The 0.15 form of each reference slide: core's docs/fixtures/image-treatments.opf.json at FA-22 (codex/fa-22-backgrounds-images
 // 94535d4b), with the 0.14 slide-level image it replaces on the right.
@@ -24,14 +24,14 @@ const SLIDES = {
   'text-overlay': {design: {background: background({overlay: {color: 'dark1', opacity: 0.55}})}},
   'side-by-side': {blocks: [block({fit: 'cover', placement: {edge: 'start', size: 0.46}})]},                           // left 0.46 crop
   'caption-overlay': {blocks: [block({fit: 'cover', overlay: {color: 'dark1', opacity: 0.75, edge: 'bottom', size: 0.25}})]},
-  'masked-shape': {blocks: [block({fit: 'cover', aspectRatio: 1.1547, shape: 'hexagon', placement: {edge: 'end', inset: true}})]},
-  'circular-crop': {blocks: [block({fit: 'cover', shape: 'ellipse', placement: {edge: 'start', size: 0.4, inset: true}})]},
-  'rounded-card': {blocks: [block({fit: 'cover', shape: 'roundRect', adjust: { adj: 0.05 }, stroke: {color: 'accent5', width: 1}})]},
+  'masked-shape': {blocks: [block({fit: 'cover', shape: 'hexagon', aspectRatio: 1.1547, placement: {edge: 'end', inset: 57.6}})]},
+  'circular-crop': {blocks: [block({fit: 'cover', shape: 'ellipse', placement: {edge: 'start', size: 0.4, inset: 57.6}})]},
+  'rounded-card': {blocks: [block({fit: 'cover', shape: {name: 'roundedRectangle', adjust: {adj: 0.05}}, stroke: {color: 'accent5', width: 1}})]},
   duotone: {design: {background: background({recolor: {dark: 'accent1', light: 'light1'}})}},                     // background, crop, duotone
   'background-blur': {design: {surface: 'card', background: background({overlay: {color: 'light1', opacity: 0.4}})}},
   'image-strip': {blocks: [block({fit: 'cover', placement: {edge: 'bottom', size: 0.3}})]},
   'collage-grid': {design: {image: { fit: 'cover' }}, composition: {mode: 'grid', columns: 2}, blocks: [block({}), block({}), block({}), block({})]},
-  'device-frame': {blocks: [block({fit: 'cover', aspectRatio: 0.5, shape: 'roundRect', adjust: { adj: 0.12 }, stroke: {color: 'dark1', width: 12}, placement: {edge: 'end', inset: true}})]},
+  'device-frame': {blocks: [block({fit: 'cover', shape: {name: 'roundedRectangle', adjust: {adj: 0.12}}, aspectRatio: 0.5, stroke: {color: 'dark1', width: 12}, placement: {edge: 'end', inset: 57.6}})]},
   'cutout-subject': {blocks: [block({fit: 'contain', placement: {edge: 'end'}})]},
   watermark: {blocks: [block({fit: 'contain', opacity: 0.1, recolor: 'grayscale'})]},
   'cinematic-crop': {design: {background: 'dark1'}, blocks: [block({fit: 'cover', aspectRatio: 2.39})]}
@@ -93,7 +93,7 @@ deck.slides.forEach((slide, index) => {
   const expected = before[slide.id];
   const pictures = [...xml.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].map(([p]) => flat.parse(p)['p:pic']);
   if (CHANGED[slide.id]) { assert.equal(pictures.length, 1, slide.id); changed++; return; }
-  const backgroundSlide = slide.design?.background?.type === 'image';
+  const backgroundSlide = slide.design?.background?.image !== undefined;
   // Paint order: the picture, then its overlay directly above it, as in 0.14. A background without alt text is the native
   // slide background fill, beneath everything (0.14 drew it as the first picture); a placed block follows the headings, in
   // core's item order as the preview draws it (the band and the headings never overlap, so the drawing is unchanged).
@@ -102,7 +102,7 @@ deck.slides.forEach((slide, index) => {
     .map(entry => entry.replace(/^pic:OPF image \d+$/, slide.id === 'collage-grid' ? 'pic:OPF image' : `pic:OPF slide image slides.${index}`).replace(/^sp:OPF image \d+ overlay$/, `sp:OPF slide image overlay slides.${index}`))
     // LH-02: core's automatic scrim of a picture background with no overlay is new since 0.14 (picture-scrim.mjs checks it).
     .filter(entry => !/^sp:OPF background (scrim|tone (dark|light)) /.test(entry));
-  const placed = slide.blocks?.some(entry => entry.placement);
+  const placed = slide.blocks?.some(entry => entry.image?.placement);
   const headingsFirst = list => placed ? [...list.filter(entry => /OPF heading/.test(entry)), ...list.filter(entry => !/OPF heading/.test(entry))] : list;
   const was = expected.order.map(entry => entry.replace(/^pic:OPF image \d+$/, 'pic:OPF image')).filter(entry => !(backgroundSlide && entry.startsWith('pic:')));
   assert.deepEqual(order, headingsFirst(was), `${slide.id}: paint order`);

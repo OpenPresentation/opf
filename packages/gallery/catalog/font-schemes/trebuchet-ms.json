@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Trebuchet MS",
-  "minor": "Trebuchet MS",
+  "heading": "Trebuchet MS",
+  "body": "Trebuchet MS",
   "textSample": "Casual web style",
   "type": "sans-serif",
   "description": "Trebuchet MS is a sans serif OPF font scheme for Latin presentations, using Trebuchet MS for both headings and body text."

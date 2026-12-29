@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import {defaultCatalog, toPng, toSvg} from './catalog-harness.mjs';
 
 const fonts = await loadFonts({pack: 'office'});
-const white = {type: 'solid', color: '#FFFFFF'};
+const white = '#FFFFFF';
 const render = (deck, diagnostics = []) => toSvg(deck, 1, {fonts, trace: true, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
 const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([, , attrs]) => attrs.includes(`data-opf-path="${path}"`));
 

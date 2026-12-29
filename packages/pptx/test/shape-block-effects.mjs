@@ -14,11 +14,11 @@ async function shapes(blocks, dimensions) {
 }
 
 {
-  const [shape] = await shapes([{ shape: 'roundRect', text: 'Plain' }]);
+  const [shape] = await shapes([{ shape: 'roundedRectangle', text: 'Plain' }]);
   assert.match(shape, /<\/a:ln><a:effectLst\/><\/p:spPr>/, 'no effects: an empty list right after the line');
 }
 {
-  const [shape] = await shapes([{ shape: 'roundRect', text: 'All', shadow: 'soft', innerShadow: { opacity: 0.5 }, glow: { color: { color: 'accent2', lighten: 0.4 }, opacity: 0.6, radius: 10 }, softEdge: 4, reflection: { opacity: 0.4, size: 0.5 }, blur: 2 }]);
+  const [shape] = await shapes([{ shape: { name: 'roundedRectangle', shadow: 'soft', innerShadow: { opacity: 0.5 }, glow: { color: { color: 'accent2', lighten: 0.4 }, opacity: 0.6, radius: 10 }, softEdge: 4, reflection: { opacity: 0.4, size: 0.5 }, blur: 2 }, text: 'All' }]);
   const list = shape.match(/<\/a:ln>(<a:effectLst>[\s\S]*?<\/a:effectLst>)<\/p:spPr>/)?.[1];
   assert.ok(list, 'the effects sit in p:spPr right after a:ln');
   assert.deepEqual([...list.matchAll(/<a:(blur|glow|innerShdw|outerShdw|reflection|softEdge)\b/g)].map(match => match[1]), ['blur', 'glow', 'innerShdw', 'outerShdw', 'reflection', 'softEdge']);
@@ -28,7 +28,7 @@ async function shapes(blocks, dimensions) {
 }
 {
   // A 15-inch short edge (2560 x 1440 canvas pixels) doubles every length.
-  const [shape] = await shapes([{ shape: 'ellipse', glow: { radius: 10 } }], { widthInches: 80 / 3, heightInches: 15 });
+  const [shape] = await shapes([{ shape: { name: 'ellipse', glow: { radius: 10 } } }], { widthInches: 80 / 3, heightInches: 15 });
   assert.match(shape, /<a:glow rad="190500">/);
 }
 console.log('shape-block-effects: ok');

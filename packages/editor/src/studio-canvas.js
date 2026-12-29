@@ -221,7 +221,7 @@ export function createStudioCanvas({ dom, elements, canvas, adapter, studio }) {
       const flow = s.flowOf(owner.key);
       const drawn = flow ? drawnTracks(flow) : null;
       const row = container.direction !== "column";
-      const draggable = container.resizable && !studio.readOnly && Boolean(flow);
+      const draggable = container.resizable && !studio.readOnly && !studio.lockReason() && Boolean(flow);
       container.tracks.slice(0, -1).forEach((track, index) => {
         const next = container.tracks[index + 1];
         const pair = trackPairBounds(track, next);
@@ -303,7 +303,7 @@ export function createStudioCanvas({ dom, elements, canvas, adapter, studio }) {
     }
     const keys = studio.selectedKeys();
     const nodes = keys.map((key) => scene().node(key)).filter(Boolean);
-    if (!studio.readOnly && nodes.length && nodes.every((node) => node.can.move)) {
+    if (!studio.readOnly && nodes.length && nodes.every((node) => node.can.move) && !studio.lockReason("studio.move")) {
       drag.press(event, { keys });
       try { frame.setPointerCapture?.(event.pointerId); } catch { /* a pointer that cannot be captured (a synthetic one) */ }
     }
@@ -371,6 +371,8 @@ export function createStudioCanvas({ dom, elements, canvas, adapter, studio }) {
     if (studio.readOnly) return null;
     const keys = press.payload.keys.filter((key) => scene().node(key)?.can.move);
     if (!keys.length) return null;
+    const locked = studio.lockReason("studio.move");
+    if (locked) { studio.announce(locked); return null; }
     const first = scene().node(keys[0]);
     const ghost = dragGhost(dom, root, keys.length > 1 ? `${keys.length} blocks` : chipText(first));
     for (const key of keys) boxEl(key)?.classList.add("is-dragging");

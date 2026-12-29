@@ -108,7 +108,7 @@ assert.equal(validate(complexImport, {only: ['format']}).valid, true);
 // The title is a plain text box, so it is drawn in the theme's body font and says so.
 assert.deepEqual(complexImport.slides[0].title, [{ text: "Complex PPTX", fontFamily: "Calibri" }]);
 // SH-05: a PowerPoint shape that draws something is an overlay shape (it was a "PowerPoint shape:" text block before).
-assert.deepEqual(complexImport.slides[0].shapes.map(({ shape, fill, stroke }) => ({ shape, fill, stroke })), [{ shape: 'rect', fill: '#FFAA00', stroke: { color: '#C2410C' } }], 'a PowerPoint shape imports as an overlay shape');
+assert.deepEqual(complexImport.slides[0].shapes.map(({ shape: { name, fill, stroke } }) => ({ shape: { name, fill, stroke } })), [{ shape: { name: 'rectangle', fill: '#FFAA00', stroke: { color: '#C2410C' } } }], 'a PowerPoint shape imports as an overlay shape');
 
 assert.equal(runtimePolicy.requiredNetworkCalls, false);
 assert.equal(runtimePolicy.requiredLibreOfficeDependency, false);

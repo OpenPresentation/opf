@@ -21,16 +21,16 @@ const escapeXml = value => String(value).replace(/[&<>"']/g, char => ({'&': '&am
 // Calibri/Arial respectively.
 export const PITCH_FAMILY = Object.freeze({monospace: 49, serif: 18, 'sans-serif': 34});
 
-// family -> pitchFamily. A scheme's type describes its major/minor families,
-// not inline heading/body overrides. Each slide's resolved scheme wins, then
+// family -> pitchFamily. A scheme's type describes its own heading and body
+// families (core fontSchemeFamilies), not inline overrides. Each slide's resolved scheme wins, then
 // catalog records where every record agrees, then the code role (monospace).
 // Families with no known type keep the written value.
 export function fontPitchFamilies(slideFonts, records) {
   const pitch = new Map();
-  const typed = record => [record?.major, record?.minor].filter(family => typeof family === 'string' && family).map(family => [family, PITCH_FAMILY[record.type]]);
-  for (const fonts of slideFonts) for (const [family, value] of typed(fonts.scheme)) if (value !== undefined && !pitch.has(family)) pitch.set(family, value);
+  const typed = (families, type) => families.filter(family => typeof family === 'string' && family).map(family => [family, PITCH_FAMILY[type]]);
+  for (const fonts of slideFonts) for (const [family, value] of typed(fonts.scheme?.families ?? [], fonts.scheme?.type)) if (value !== undefined && !pitch.has(family)) pitch.set(family, value);
   const catalog = new Map();
-  for (const record of records) for (const [family, value] of typed(record)) catalog.set(family, catalog.has(family) && catalog.get(family) !== value ? undefined : value);
+  for (const record of records) for (const [family, value] of typed([record?.heading, record?.body], record?.type)) catalog.set(family, catalog.has(family) && catalog.get(family) !== value ? undefined : value);
   for (const [family, value] of catalog) if (value !== undefined && !pitch.has(family)) pitch.set(family, value);
   for (const fonts of slideFonts) if (fonts.code && !pitch.has(fonts.code)) pitch.set(fonts.code, PITCH_FAMILY.monospace);
   return pitch;

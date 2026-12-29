@@ -1,6 +1,6 @@
 // Each media snippet is a payload, including its own framing and caption.
 // Keep named assets separate from references, including IDs containing dots.
-const imageKeys = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", "size"];
+const imageKeys = ["size"];
 export function mediaObjects(deck, index, family) {
   const result = [];
   if (!family || family === "asset") {
@@ -51,8 +51,8 @@ const morning = studioLandscape();
 const evening = studioLandscape(true);
 export const mediaStarters = {
   image: [
-    ["Lake at sunrise", example("The morning crossing", { image: "asset:lake", fit: "contain" }, { lake: morning })],
-    ["Evening portrait", example("After sunset", { image: "asset:lake", fit: "cover", shape: "ellipse", aspectRatio: 1, focus: { x: 0.6, y: 0.5 } }, { lake: evening })],
+    ["Lake at sunrise", example("The morning crossing", { image: { src: "asset:lake", fit: "contain" } }, { lake: morning })],
+    ["Evening portrait", example("After sunset", { image: { src: "asset:lake", fit: "cover", shape: "ellipse", aspectRatio: 1, focus: { x: 0.6, y: 0.5 } } }, { lake: evening })],
   ],
   video: [
     ["Sales pitch", example("A reusable pitch", { video: sales })],
@@ -63,9 +63,9 @@ export const mediaStarters = {
     ["Link card", example("Learn the format", { embed: { title: "OpenPresentation", src: "https://www.openpresentation.org/" } })],
   ],
   asset: [
-    ["Shared picture", { ...example("One picture in two frames", { image: "asset:lake.pm", fit: "contain" }, { "lake.pm": evening }),
-      slides: [{ title: "Evening crossing", blocks: [{ image: "asset:lake.pm", fit: "contain" }] },
-        { title: "The return trip", blocks: [{ image: "asset:lake.pm", shape: "ellipse", fit: "cover", aspectRatio: 1 }] }] }],
+    ["Shared picture", { ...example("One picture in two frames", { image: { src: "asset:lake.pm", fit: "contain" } }, { "lake.pm": evening }),
+      slides: [{ title: "Evening crossing", blocks: [{ image: { src: "asset:lake.pm", fit: "contain" } }] },
+        { title: "The return trip", blocks: [{ image: { src: "asset:lake.pm", shape: "ellipse", fit: "cover", aspectRatio: 1 } }] }] }],
     ["Video reference", example("Briefing", { video: "asset:sales" }, { sales })],
   ],
 };

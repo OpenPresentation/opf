@@ -9,8 +9,8 @@ import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs'
 
 const photo = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#7A8C6E"/><rect y="50" width="160" height="40" fill="#2E4A2A"/></svg>').toString('base64')}`;
 const deck = (slide, design = {}) => ({name: 'Picture tags', language: 'en-US', design, slides: [slide]});
-const section = {layout: 'section', tag: 'Part 2', title: 'Where we go next', subtitle: 'Three bets for 2027', design: {background: {type: 'image', src: photo}}};
-const cover = {layout: 'cover', tag: 'Board review', title: 'Shipping, rebuilt', subtitle: 'The harbor plan', design: {background: {type: 'image', src: photo}}};
+const section = {layout: 'section', tag: 'Part 2', title: 'Where we go next', subtitle: 'Three bets for 2027', design: {background: photo}};
+const cover = {layout: 'cover', tag: 'Board review', title: 'Shipping, rebuilt', subtitle: 'The harbor plan', design: {background: photo}};
 const plain = {...section, design: {}};
 
 // The fill of each traced text item of the preview, by field.

@@ -1,7 +1,8 @@
 // Named colors on a dark slide (#1732): the preview and the export draw one and the same lifted color, text at 4.5:1 and marks at 3:1
 // against the slide, and a run comes back from PowerPoint with its name.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {validate} from '@openpresentation/opf';
 import {colorContrast} from '@openpresentation/opf/composition';
@@ -34,7 +35,7 @@ assert.deepEqual(document.slides[0].text?.map?.(run => run.color) ?? document.sl
 // Text on a fill of its own (a shape, a table cell) is read against that fill, not against the dark slide.
 const FILL = '#FFFFFF', words = [{text: 'Up ', color: 'positive'}, {text: 'down', color: 'negative'}];
 const filled = {name: 'On fills', language: 'en-US', design: deck.design, slides: [
-  {title: 'Shape', shapes: [{shape: 'rect', x: .1, y: .4, width: .4, height: .25, fill: FILL, text: words}]},
+  {title: 'Shape', shapes: [{shape: { name: 'rectangle', fill: FILL }, x: .1, y: .4, width: .4, height: .25, text: words}]},
   {title: 'Cell', table: {columns: ['Name', 'State'], rows: [['A', {value: words, style: {fill: FILL}}], ['B', {value: words}]]}},
 ]};
 const filledBytes = await toPptx(filled, {catalogs}), filledZip = unzipSync(new Uint8Array(filledBytes));

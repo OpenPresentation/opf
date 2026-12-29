@@ -5,7 +5,7 @@ import {composeSlide} from '../dist/composition.js';
 
 const slide = shapes => ({blocks: [{id: 'target', text: 'The launch begins in March.'}], shapes});
 const document = shapes => ({slides: [slide(shapes)]});
-const shape = at => ({shape: 'rect', at: {block: 'target', edge: 'center', ...at}});
+const shape = at => ({shape: 'rectangle', at: {block: 'target', edge: 'center', ...at}});
 const compose = shapes => composeSlide(slide(shapes), {width: 1280, height: 720});
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.001, `${actual} versus ${expected}`);
 

@@ -17,7 +17,7 @@ let checked = 0;
 
 // A missing background image: one warning at the background's path naming the src; the slide still draws.
 {
-  const deck = { name: 'Missing background', slides: [{ title: 'Hello', design: { background: { type: 'image', src: './assets/missing.jpg' } } }] };
+  const deck = { name: 'Missing background', slides: [{ title: 'Hello', design: { background: './assets/missing.jpg' } }] };
   const { svg, unresolved } = collect(deck);
   assert.equal(unresolved.length, 1);
   const [found] = unresolved;
@@ -63,7 +63,7 @@ let checked = 0;
 {
   const deck = {
     name: 'Furniture', organization: { id: 'x', name: 'X', logo: { src: 'assets/logo.png' } }, design: { watermark: { src: 'assets/wm.png' } },
-    slides: [{ title: 'One', design: { background: { type: 'image', src: 'asset:ghost' } } }, { title: 'Two', image: { src: `data:image/bmp;base64,${'A'.repeat(500)}` } }]
+    slides: [{ title: 'One', design: { background: 'asset:ghost' } }, { title: 'Two', image: { src: `data:image/bmp;base64,${'A'.repeat(500)}` } }]
   };
   const first = collect(deck);
   const byPath = Object.fromEntries(first.unresolved.map(found => [found.path, found]));

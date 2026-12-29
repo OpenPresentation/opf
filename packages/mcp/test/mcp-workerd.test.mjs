@@ -107,7 +107,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// The bar of a surface and a card (#1782), the place of linked pictures (#1777) and the other 0.39 fixes, measured on 2026-12-26
 	// (vetoable): 9,180,750 exact bytes (no MCP source changed); back to 3% above, rounded up to 1,000 bytes: 9,457,000. The minified
 	// (5,905,108 against 6,046,000) and gzip (1,543,176 against 1,545,000) ceilings still hold.
-	assert.ok(lean.bytes < 9_457_000, `${lean.bytes} unminified bytes`);
+	// 0.40 (settings inside shape, image and connector, backgrounds as fills, and the table of moved settings): 9,526,621 exact bytes,
+	// most of it validators; back to 3% above, rounded up to 1,000 bytes: 9,813,000.
+	assert.ok(lean.bytes < 9_813_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;

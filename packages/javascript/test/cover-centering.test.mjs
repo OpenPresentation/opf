@@ -149,7 +149,7 @@ test('placed image bands: the cover centers inside the free area', () => {
   };
   const padding = 0.08 * 720;
   for (const [edge, region] of Object.entries(regions)) {
-    const result = composeSlide({title: 'Cover beside a photo', subtitle: 'Centered in what is left', blocks: [{image: photo, placement: {edge}}]}, {layout: titleSubtitle});
+    const result = composeSlide({title: 'Cover beside a photo', subtitle: 'Centered in what is left', blocks: [{image: { src: photo, placement: {edge} }}]}, {layout: titleSubtitle});
     assert.deepEqual(byField(result, 'image').box, region, edge);
     const area = {
       left: edge === 'start' ? region.width : 0, right: edge === 'end' ? region.x : 1280,
@@ -164,7 +164,7 @@ test('placed image bands: the cover centers inside the free area', () => {
     }
   }
   // A background image reserves no area; the cover centers on the whole slide.
-  const background = composeSlide({title: 'Cover on a photo', subtitle: 'Full bleed', design: {background: {type: 'image', src: photo}}}, {layout: titleSubtitle});
+  const background = composeSlide({title: 'Cover on a photo', subtitle: 'Full bleed', design: {background: photo}}, {layout: titleSubtitle});
   const {top, bottom} = headingGroup(background);
   assert.ok(Math.abs((top + bottom) / 2 - 360) < 1e-6);
 });
@@ -174,7 +174,7 @@ test('a flowed image is body and keeps the content origin; a placed image is not
   const padding = 0.08 * 720;
   const flowed = composeSlide({title: 'Image slide', subtitle: 'Not a cover', image: {src: photo, alt: 'Harbor'}}, {layout});
   assert.ok(Math.abs(byField(flowed, 'title').box.y - padding) < 1e-6);
-  const placed = composeSlide({title: 'Image slide', subtitle: 'A cover beside it', blocks: [{image: {src: photo, alt: 'Harbor'}, placement: {edge: 'start', size: 0.5}}]});
+  const placed = composeSlide({title: 'Image slide', subtitle: 'A cover beside it', blocks: [{image: { src: photo, alt: 'Harbor', placement: {edge: 'start', size: 0.5} }}]});
   assert.ok(byField(placed, 'title').box.y > padding + 1);
   assert.deepEqual(byField(placed, 'image').box, {x: 0, y: 0, width: 640, height: 720});
   assert.equal(placed.items.filter(item => item.field === 'image').length, 1);

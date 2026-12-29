@@ -18,7 +18,7 @@ function sourceRanges(part) {
 test('furniture preserves inherited/local sources, whitespace and generated metadata at both floors',()=>{
   for(const [width,height] of [[1280,720],[720,1280]])for(const minFontSizePx of [16,32])for(const textMeasurement of [undefined,outlined]){
     const presentation={design:{header:{start:{text:' A\t B \r\n\r\n'},center:{text:' Primary '},end:{text:'{{slide.section}}'}},footer:{start:{text:''},center:{date:' 2026-09-10 '},end:{text:'{{slide.number}}'}}}};
-    const slide={section:'Current section',composition:{minFontSizePx,overflow:'error'},text:'Body'};
+    const slide={section:'Current section',composition:{minFontSize:minFontSizePx*.75,overflow:'error'},text:'Body'};
     const before=structuredClone({presentation,slide}),options={width,height,presentation,slideIndex:4,slideNumber:11,textMeasurement,fontFamilies:{body:'Fixture'}};
     const geometry=composeSlide(slide,options),layout=geometry.furniture;
     assert.deepEqual({presentation,slide},before);assert.deepEqual(geometry.diagnostics,[]);

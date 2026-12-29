@@ -35,8 +35,8 @@ test('five schema-valid route fixtures preserve corpus text, explicit upright st
   const deck=source.decks[name],route=source.fontRoutes[name];
   assert.equal(validate(deck),true,JSON.stringify(validate.errors));
   assert.equal(deck.slides.length,3);
-  assert.equal(deck.design.fontScheme.complexScript.major,route.requestedNativeFamily);
-  assert.equal(deck.design.fontScheme.complexScript.minor,route.requestedNativeFamily);
+  assert.equal(deck.design.fontScheme.complexScript.heading,route.requestedNativeFamily);
+  assert.equal(deck.design.fontScheme.complexScript.body,route.requestedNativeFamily);
   assert.equal(route.referenceMeasurement.sha256,null);assert.equal(route.physicalNativeFace,null);
   assert.equal(route.nativeAcceptance,false);assert.equal(route.productionCoefficientsSelected,false);
   assert.ok(route.controls.some(control=>control.id==='numbers'));
@@ -91,7 +91,7 @@ test('measurement rows keep point sizes and upright weights through shared rich-
  const {fitRichText}=await import(new URL('./dist/composition.js',pathToFileURL(corePeer.resolve('@openpresentation/opf/package.json'))).href);
  const source=await loadFontRouteSource(selectFontRoutes('all'));
  for(const deck of Object.values(source.decks))for(const slide of deck.slides){
-  const fit=fitRichText(slide.text,{x:0,y:0,width:1100,height:550},25,16,{style:{fontFamily:deck.design.fontScheme.minor,fontWeight:400}});
+  const fit=fitRichText(slide.text,{x:0,y:0,width:1100,height:550},25,16,{style:{fontFamily:deck.design.fontScheme.body,fontWeight:400}});
   assert.equal(fit.overflow,false);assert.equal(fit.fontSize,25);
   assert.equal(fit.richLines.length,rows(slide).length);
   for(const [index,line]of fit.richLines.entries())for(const fragment of line.fragments){

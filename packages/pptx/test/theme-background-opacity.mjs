@@ -5,6 +5,7 @@ import { validate } from '@openpresentation/opf';
 import { gallery } from '@openpresentation/gallery';
 import { toSvg } from '@openpresentation/opf-render';
 import { toPptx, fromPptx } from '../dist/index.js';
+import { unzipDrawn } from './helpers/drawn-colors.mjs';
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '', parseAttributeValue: false });
 const catalogs = [gallery], options = { catalogs };
@@ -16,7 +17,7 @@ const deck = background => ({
 let cases = 0;
 for (const [slot, color] of Object.entries(slots)) {
   for (const opacity of [undefined, 0, .25, .5, 1]) {
-    const background = { type: 'theme', slot, ...(opacity === undefined ? {} : { opacity }) };
+    const background = { color: slot, ...(opacity === undefined ? {} : { opacity }) };
     const source = deck(background), before = structuredClone(source);
     assert.equal(validate(source, { catalogs, only: ['format'] }).schemaValid, true);
     const svg = parser.parse(toSvg(source, 1, options)).svg;
@@ -25,7 +26,8 @@ for (const [slot, color] of Object.entries(slots)) {
     assert.equal(Number(backgrounds[0].opacity), opacity ?? 1, 'the public SVG retains actual background opacity');
 
     const bytes = await toPptx(source, options), parts = unzipSync(bytes);
-    const xml = strFromU8(parts['ppt/slides/slide1.xml']);
+    // The background the slide shows: its own, or the master's where it only repeats that.
+    const xml = strFromU8(unzipDrawn(new Uint8Array(bytes))['ppt/slides/slide1.xml']);
     const native = parser.parse(xml)['p:sld']['p:cSld']['p:bg']['p:bgPr']['a:solidFill'];
     const scheme = native['a:schemeClr'];
     assert.ok(scheme, 'opacity does not rasterize the background or replace its native theme reference');
@@ -50,7 +52,7 @@ for (const [slot, color] of Object.entries(slots)) {
   }
 }
 for (const opacity of [-.01, 1.01, '0.25', null, false, {}, []]) {
-  await assert.rejects(toPptx(deck({ type: 'theme', slot: 'dark1', opacity }), options), error => error.code === 'invalid-opf');
+  await assert.rejects(toPptx(deck({ color: 'dark1', opacity }), options), error => error.code === 'invalid-opf');
 }
 await assert.rejects(toPptx(deck({ type: 'theme', slot: 'dark1', opacity: .25, opactiy: .25 }), options), error => error.code === 'invalid-opf');
 console.log(`Theme background opacity: ${cases} public SVG/native-fill/authored controls, four native-only imports/alpha edits, and eight strict export refusals passed; no Office execution.`);

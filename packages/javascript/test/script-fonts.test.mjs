@@ -26,7 +26,7 @@ const asDocumentLanguage = (language) => {
 // Noto for CJK, Arabic, Hebrew, Devanagari and Thai). The resolver only
 // returns family names; PowerPoint-target catalog names such as Meiryo appear
 // here as strings and no font binary is loaded or bundled.
-const carlito = {major: 'Carlito', minor: 'Carlito'};
+const carlito = {heading: 'Carlito', body: 'Carlito'};
 const deck = (language, fontScheme = carlito, extra = {}) => ({
   slides: [{title: 'Script fonts'}],
   ...(language === undefined ? {} : {language: asDocumentLanguage(language)}),
@@ -157,7 +157,7 @@ describe('script classes', () => {
   test('the theme supplement of a latin-slot script names the chosen cs scheme, not the language default (FF-46, opf#375)', () => {
     // The native FF-46 deck chose Ebrima over the default of its day, Nyala. Since 0.35 Ebrima is the Amharic default, so these decks
     // choose Nyala over Ebrima: the same assertions with the two names swapped.
-    const nyala = (extra = {}) => ({major: 'Nyala', minor: 'Nyala', scriptGroup: 'complexScript', ...extra});
+    const nyala = (extra = {}) => ({heading: 'Nyala', body: 'Nyala', scriptGroup: 'complexScript', ...extra});
     // A deck language with no script font in the scheme keeps the catalog default (Ebrima), as before.
     assert.deepEqual(resolveScriptFonts(deck('amharic')).supplement, {script: 'Ethi', heading: 'Ebrima', body: 'Ebrima'});
     // The design selects a cs scheme that serves the language: the Ethi entry names that family, in both slots.
@@ -174,7 +174,7 @@ describe('script classes', () => {
     const byId = resolveScriptFonts(deck('amharic', nyalaId, {catalogs: {custom: {fontSchemes: {[nyalaId]: nyalaRecord}}}}));
     assert.deepEqual(byId.supplement, {script: 'Ethi', heading: 'Nyala', body: 'Nyala'});
     // A heading and body that differ are kept apart.
-    const pair = resolveScriptFonts(deck('amharic', nyala({major: 'Nyala', minor: 'Ebrima'})));
+    const pair = resolveScriptFonts(deck('amharic', nyala({heading: 'Nyala', body: 'Ebrima'})));
     assert.deepEqual(pair.supplement, {script: 'Ethi', heading: 'Nyala', body: 'Ebrima'});
     // Catalog schemes: the author-chosen scheme wins over the language's own, for either app.
     assert.deepEqual(resolveScriptFonts(deck('amharic', 'noto-sans-ethiopic')).supplement, {script: 'Ethi', heading: 'Noto Sans Ethiopic', body: 'Noto Sans Ethiopic'});
@@ -193,8 +193,8 @@ describe('script classes', () => {
   });
 
   test('an explicit complexScript slot is the deck\'s choice for a latin-slot script: an inline deck in the form of the native FF-46 run (opf#375)', () => {
-    // The form of scripts-40-amharic-ebrima (that deck chose Ebrima, which is the Amharic default since 0.35, so this one chooses Nyala): inline = (family) => ({major: family, minor: family, complexScript: {major: family, minor: family}}), language am.
-    const inline = (family, slot = 'complexScript') => ({major: family, minor: family, [slot]: {major: family, minor: family}});
+    // The form of scripts-40-amharic-ebrima (that deck chose Ebrima, which is the Amharic default since 0.35, so this one chooses Nyala): inline = (family) => ({heading: family, body: family, complexScript: {heading: family, body: family}}), language am.
+    const inline = (family, slot = 'complexScript') => ({heading: family, body: family, [slot]: {heading: family, body: family}});
     for (const language of ['am', 'amharic', 'am-ET']) {
       const resolved = resolveScriptFonts(deck(language, inline('Nyala')));
       assert.equal(resolved.script, 'Ethi');
@@ -204,13 +204,13 @@ describe('script classes', () => {
       assert.deepEqual(resolved.supplement, {script: 'Ethi', heading: 'Nyala', body: 'Nyala'}, language);
     }
     // Heading and body are kept apart; a slot with one side falls back to the other (core's pair rule).
-    const split = resolveScriptFonts(deck('amharic', {major: 'Nyala', minor: 'Nyala', complexScript: {major: 'Nyala', minor: 'Ebrima'}}));
+    const split = resolveScriptFonts(deck('amharic', {heading: 'Nyala', body: 'Nyala', complexScript: {heading: 'Nyala', body: 'Ebrima'}}));
     assert.deepEqual(split.supplement, {script: 'Ethi', heading: 'Nyala', body: 'Ebrima'});
     // Armenian and Georgian are the same class.
     assert.deepEqual(resolveScriptFonts(deck('armenian', inline('Nyala'))).supplement, {script: 'Armn', heading: 'Nyala', body: 'Nyala'});
     assert.deepEqual(resolveScriptFonts(deck('georgian', inline('Nyala'))).supplement, {script: 'Geor', heading: 'Nyala', body: 'Nyala'});
     // A catalog record that carries a complexScript slot is the same choice.
-    const record = {major: 'Carlito', minor: 'Carlito', complexScript: {major: 'Nyala', minor: 'Nyala'}};
+    const record = {heading: 'Carlito', body: 'Carlito', complexScript: {heading: 'Nyala', body: 'Nyala'}};
     assert.deepEqual(resolveScriptFonts(deck('amharic', 'brand-ethiopic', {catalogs: {custom: {fontSchemes: {'brand-ethiopic': record}}}})).supplement, {script: 'Ethi', heading: 'Nyala', body: 'Nyala'});
     // An explicit East Asian slot (the MS Gothic form) is not a choice for Ethiopic, Armenian or Georgian text.
     for (const [language, script, family] of [['amharic', 'Ethi', 'Ebrima'], ['armenian', 'Armn', 'Sylfaen'], ['georgian', 'Geor', 'Sylfaen']]) {
@@ -221,7 +221,7 @@ describe('script classes', () => {
   });
 
   test('East Asian and complex-script supplements follow the resolved slot, including an explicit slot (inline MS Gothic form, opf#375)', () => {
-    const inline = (family, slot) => ({major: family, minor: family, [slot]: {major: family, minor: family}});
+    const inline = (family, slot) => ({heading: family, body: family, [slot]: {heading: family, body: family}});
     // scripts-xx MS Gothic: inline eastAsian slot, one deck per East Asian language. The entry named is the slot's family.
     for (const [language, script] of [['japanese', 'Jpan'], ['korean', 'Hang'], ['chinese-simplified', 'Hans'], ['chinese-traditional', 'Hant']]) {
       const resolved = resolveScriptFonts(deck(language, inline('MS Gothic', 'eastAsian')));
@@ -252,7 +252,7 @@ describe('script classes', () => {
 
   test('scriptGroup: eastAsian is the ea slot and complexScript the cs slot; the short names are no longer read', () => {
     assert.deepEqual(['latin', 'ea', 'eastAsian', 'cs', 'complexScript', 'arabic', undefined, 3].map(normalizeScriptGroup), ['latin', undefined, 'ea', undefined, 'cs', undefined, undefined, undefined]);
-    const base = {major: 'Ebrima', minor: 'Nyala'};
+    const base = {heading: 'Ebrima', body: 'Nyala'};
     for (const [short, long, language, slot] of [['ea', 'eastAsian', 'japanese', 'eastAsian'], ['cs', 'complexScript', 'arabic', 'complexScript']]) {
       const withShort = resolveScriptFonts(deck(language, {...base, scriptGroup: short}));
       const withLong = resolveScriptFonts(deck(language, {...base, scriptGroup: long}));
@@ -268,12 +268,12 @@ describe('script classes', () => {
 
   test('a scheme that does not choose a family for the script leaves the language supplement alone (FF-46, opf#375)', () => {
     const ebrima = {script: 'Ethi', heading: 'Ebrima', body: 'Ebrima'};
-    const base = {major: 'Nyala', minor: 'Nyala'};
+    const base = {heading: 'Nyala', body: 'Nyala'};
     // A latin scheme, an ea scheme, a cs scheme for another language and an explicit East Asian slot name no family for Ethiopic text.
     assert.deepEqual(resolveScriptFonts(deck('amharic', base)).supplement, ebrima);
     assert.deepEqual(resolveScriptFonts(deck('amharic', {...base, scriptGroup: 'eastAsian'})).supplement, ebrima);
     assert.deepEqual(resolveScriptFonts(deck('amharic', {...base, scriptGroup: 'complexScript', languages: ['ar']})).supplement, ebrima);
-    assert.deepEqual(resolveScriptFonts(deck('amharic', {...base, eastAsian: {major: 'Nyala', minor: 'Nyala'}})).supplement, ebrima);
+    assert.deepEqual(resolveScriptFonts(deck('amharic', {...base, eastAsian: {heading: 'Nyala', body: 'Nyala'}})).supplement, ebrima);
     assert.deepEqual(resolveScriptFonts(deck('amharic', 'calibri')).supplement, ebrima);
     // A complex-script language still reads its supplement from its own slot, which already follows the scheme.
     assert.deepEqual(resolveScriptFonts(deck('arabic', {...base, scriptGroup: 'complexScript'})).supplement, {script: 'Arab', heading: 'Nyala', body: 'Nyala'});
@@ -292,7 +292,7 @@ describe('script classes', () => {
       const expected = serves ? scheme : ownScheme;
       const label = `${language.id} on ${scheme.id} (${app})`;
       assert.equal(resolved.sources.complexScript === 'schemeFamily', serves, label);
-      assert.deepEqual(resolved.supplement, {script: language.script, heading: expected.major, body: expected.minor}, label);
+      assert.deepEqual(resolved.supplement, {script: language.script, heading: expected.heading, body: expected.body}, label);
     }
   });
 
@@ -303,7 +303,7 @@ describe('script classes', () => {
     assert.equal(tibetan.lang, 'bo-Tibt-CN');
     assert.deepEqual(tibetan.sources, {eastAsian: 'latin', complexScript: 'latin'});
     assert.equal(tibetan.supplement, undefined);
-    const explicit = resolveScriptFonts(deck('bo-Tibt-CN', {...carlito, complexScript: {major: 'Noto Serif Tibetan'}}));
+    const explicit = resolveScriptFonts(deck('bo-Tibt-CN', {...carlito, complexScript: {heading: 'Noto Serif Tibetan'}}));
     assert.deepEqual(explicit.supplement, {script: 'Tibt', heading: 'Noto Serif Tibetan', body: 'Noto Serif Tibetan'});
   });
 
@@ -379,8 +379,8 @@ describe('language tags', () => {
 });
 
 describe('precedence', () => {
-  test('explicit design slots win over the language, per major/minor with fallback', () => {
-    const fontScheme = {id: 'aptos', eastAsian: {minor: 'Noto Sans JP'}, complexScript: {major: 'Noto Sans Arabic', minor: 'Noto Naskh Arabic'}};
+  test('explicit design slots win over the language, heading and body apart, with fallback', () => {
+    const fontScheme = {id: 'aptos', eastAsian: {body: 'Noto Sans JP'}, complexScript: {heading: 'Noto Sans Arabic', body: 'Noto Naskh Arabic'}};
     const inLatinDeck = resolveScriptFonts(deck('english', fontScheme));
     assert.deepEqual(inLatinDeck.heading, {latin: 'Aptos Display', eastAsian: 'Noto Sans JP', complexScript: 'Noto Sans Arabic'});
     assert.deepEqual(inLatinDeck.body, {latin: 'Aptos', eastAsian: 'Noto Sans JP', complexScript: 'Noto Naskh Arabic'});
@@ -393,7 +393,7 @@ describe('precedence', () => {
   test('scheme languages are BCP-47 tags of the vocabulary, never names or catalog ids', () => {
     const tags = new Set(LANGUAGES.map((entry) => entry.tag));
     for (const scheme of fontSchemes) for (const entry of scheme.languages ?? []) assert.ok(tags.has(entry), `${scheme.id}: '${entry}' is not a vocabulary tag`);
-    const ebrima = {major: 'Ebrima', minor: 'Ebrima', scriptGroup: 'complexScript'};
+    const ebrima = {heading: 'Ebrima', body: 'Ebrima', scriptGroup: 'complexScript'};
     assert.equal(resolveScriptFonts(deck('amharic', {...ebrima, languages: ['am']})).sources.complexScript, 'schemeFamily');
     assert.equal(resolveScriptFonts(deck('amharic', {...ebrima, languages: ['Amharic']})).sources.complexScript, 'latin', 'a language name is not a tag');
     assert.equal(resolveScriptFonts(deck('amharic', {...ebrima, languages: ['amharic']})).sources.complexScript, 'latin', 'a catalog id is not a tag');
@@ -414,7 +414,7 @@ describe('precedence', () => {
     assert.equal(traditional.eastAsian, 'Microsoft YaHei', 'scheme languages are tags');
     assert.equal(traditional.sources.eastAsian, 'schemeFamily');
     assert.equal(resolveScriptFonts(deck('pa-Guru', 'raavi')).sources.complexScript, 'schemeFamily', 'raavi lists pa-Guru');
-    const unlisted = resolveScriptFonts(deck('korean', {major: 'Noto Sans JP', minor: 'Noto Sans JP', scriptGroup: 'eastAsian'}));
+    const unlisted = resolveScriptFonts(deck('korean', {heading: 'Noto Sans JP', body: 'Noto Sans JP', scriptGroup: 'eastAsian'}));
     assert.equal(unlisted.eastAsian, 'Noto Sans JP', 'an empty languages list admits every language');
     assert.equal(unlisted.sources.eastAsian, 'schemeFamily');
     const arabicInMeiryo = resolveScriptFonts(deck('arabic', 'meiryo'));
@@ -422,7 +422,7 @@ describe('precedence', () => {
   });
 
   test('catalog font-scheme records may carry script slots', () => {
-    const record = {major: 'Carlito', minor: 'Carlito', eastAsian: {major: 'Noto Sans SC', minor: 'Noto Sans SC'}};
+    const record = {heading: 'Carlito', body: 'Carlito', eastAsian: {heading: 'Noto Sans SC', body: 'Noto Sans SC'}};
     const resolved = resolveScriptFonts(deck('korean', 'brand-sans', {catalogs: {custom: {fontSchemes: {'brand-sans': record}}}}));
     assert.equal(resolved.eastAsian, 'Noto Sans SC');
     assert.equal(resolved.sources.eastAsian, 'fontScheme');
@@ -446,7 +446,7 @@ describe('precedence', () => {
   });
 
   test('slide design overrides the deck font scheme per field', () => {
-    const document = deck('japanese', 'aptos', {slides: [{title: 'Deck'}, {title: 'Slide', design: {fontScheme: {major: 'Carlito', minor: 'Carlito', eastAsian: {major: 'Noto Sans JP'}}}}]});
+    const document = deck('japanese', 'aptos', {slides: [{title: 'Deck'}, {title: 'Slide', design: {fontScheme: {heading: 'Carlito', body: 'Carlito', eastAsian: {heading: 'Noto Sans JP'}}}}]});
     assert.equal(resolveScriptFonts(document).body.latin, 'Aptos');
     const slide = resolveScriptFonts(document, {slideIndex: 1});
     assert.deepEqual(slide.body, {latin: 'Carlito', eastAsian: 'Noto Sans JP', complexScript: 'Carlito'});
@@ -479,7 +479,7 @@ describe('precedence', () => {
   });
 
   test('resolution is pure and does not mutate the document', () => {
-    const document = deck('arabic', {id: 'aptos', complexScript: {minor: 'Noto Naskh Arabic'}});
+    const document = deck('arabic', {id: 'aptos', complexScript: {body: 'Noto Naskh Arabic'}});
     const before = structuredClone(document);
     resolveScriptFonts(document, {app: 'google-slides'});
     assert.deepEqual(document, before);
@@ -506,7 +506,7 @@ describe('the language vocabulary', () => {
       assert.deepEqual([entry.script, entry.direction, entry.ooxmlLang], [record.script, record.direction, record.ooxmlLang], record.id);
       for (const [app, key] of [['powerpoint', 'fontScheme'], ['google', 'googleFontScheme']]) {
         const scheme = schemeById.get(record[key] ?? record.fontScheme);
-        assert.deepEqual(entry.fonts[app], {major: scheme.major, minor: scheme.minor}, `${record.id} ${app}`);
+        assert.deepEqual(entry.fonts[app], {heading: scheme.heading, body: scheme.body}, `${record.id} ${app}`);
       }
     }
   });
@@ -527,8 +527,8 @@ describe('the language vocabulary', () => {
         const scheme = schemeById.get(app === 'google-slides' ? record.googleFontScheme : record.fontScheme);
         assert.ok(scheme, `${record.id} names a font scheme of the default catalog`);
         if (resolved.scriptRole !== 'latin') {
-          assert.equal(resolved.body[resolved.scriptRole], scheme.minor, record.id);
-          assert.equal(resolved.heading[resolved.scriptRole], scheme.major, record.id);
+          assert.equal(resolved.body[resolved.scriptRole], scheme.body, record.id);
+          assert.equal(resolved.heading[resolved.scriptRole], scheme.heading, record.id);
           assert.equal(resolved.sources[resolved.scriptRole], 'language', record.id);
         }
         for (const family of Object.values(resolved.body)) assert.ok(family.length > 0, record.id);
@@ -539,9 +539,9 @@ describe('the language vocabulary', () => {
 
 describe('schema', () => {
   test('design font schemes accept eastAsian and complexScript slots', () => {
-    const document = deck('japanese', {id: 'aptos', eastAsian: {major: 'Noto Sans JP', minor: 'Noto Sans JP'}, complexScript: {minor: 'Noto Naskh Arabic'}});
+    const document = deck('japanese', {id: 'aptos', eastAsian: {heading: 'Noto Sans JP', body: 'Noto Sans JP'}, complexScript: {body: 'Noto Naskh Arabic'}});
     assert.equal(check(document).valid, true, JSON.stringify(errorsOf(check(document))));
-    for (const bad of [{eastAsian: {}}, {eastAsian: {major: 'Noto Sans JP', typeface: 'x'}}, {complexScript: 'Noto Naskh Arabic'}]) {
+    for (const bad of [{eastAsian: {}}, {eastAsian: {heading: 'Noto Sans JP', typeface: 'x'}}, {complexScript: 'Noto Naskh Arabic'}]) {
       assert.equal(check(deck('japanese', {id: 'aptos', ...bad})).valid, false, JSON.stringify(bad));
     }
   });

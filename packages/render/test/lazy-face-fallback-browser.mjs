@@ -36,7 +36,7 @@ const requests = {lazy: [], pack: []}, unexpected = [];
 
 const deck = (name, {title, text = title, scheme, language}) => ({$schema: 'https://openpresentation.org/schema/opf/v1', name, ...(language ? {language} : {}), ...(scheme ? {design: {fontScheme: scheme}} : {}), slides: [{id: 'a', title, text}]});
 // DD-07b: the aptos-* decks name the Aptos scheme (the default until then; studio's Figtree is the default now), whose lazy Intos primary they check.
-const APTOS = {major: 'Aptos Display', minor: 'Aptos'};
+const APTOS = {heading: 'Aptos Display', body: 'Aptos'};
 // [name, deck, expected families drawn (subset), expected script packages]
 const cases = [
   ['aptos-japanese', deck('Aptos japanese', {title: 'Q3 レビュー', text: 'Revenue grew 12% 日本語です', scheme: APTOS, language: 'ja'}), ['Intos Display', 'Intos', 'Noto Sans JP'], ['noto-sans-jp']],

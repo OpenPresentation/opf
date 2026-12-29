@@ -307,7 +307,7 @@ export function pictureScrims(input: ScrimInput): ComposedScrim[] {
   const { opacity, contrast: reached } = scrimOpacity(input.texts, color, input.pixels ?? ramp);
   if (opacity <= 0) return [];
   return shapes.map(({ solid, ...shape }) => ({
-    path: input.pixels ? input.path : `${input.path}.overlay`, color, opacity, ...shape,
+    path: input.pixels ? input.path : `${input.path}.image.overlay`, color, opacity, ...shape,
     box: { x: r2(shape.box.x), y: r2(shape.box.y), width: r2(shape.box.width), height: r2(shape.box.height) },
     text: { x: r2(shape.text.x), y: r2(shape.text.y), width: r2(shape.text.width), height: r2(shape.text.height) },
     stops: scrimStops(shape.box, shape.axis, solid, opacity), contrast: reached, target: SCRIM_TARGET_CONTRAST,

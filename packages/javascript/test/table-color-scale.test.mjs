@@ -189,7 +189,7 @@ describe('the scale in the table layout (FR-07)', () => {
 
   test('a dataset-backed table is scaled by the dataset column names after fields', () => {
     const presentation = { datasets: { sales: { columns: ['Region', 'Q1', 'Q2'], rows: [['EMEA', 1, 9], ['APAC', 3, 5]] } } };
-    const layout = layoutTable({ dataset: 'sales', fields: ['Region', 'Q2'], colorScale: { columns: ['Q2'] } }, box, { colorScale: colors, presentation });
+    const layout = layoutTable({ data: { dataset: 'sales', fields: ['Region', 'Q2'] }, colorScale: { columns: ['Q2'] } }, box, { colorScale: colors, presentation });
     assert.deepEqual(layout.rows.flatMap((row) => row.cells).filter((cell) => cell.scaled).map((cell) => [cell.row, cell.column, cell.scaled.fill]), [[1, 1, '#0000FF'], [2, 1, '#FFFFFF']]);
   });
 });
@@ -258,9 +258,9 @@ describe('the rules (FR-07)', () => {
 
   test('a dataset-backed table names dataset columns after fields', () => {
     const datasets = { sales: { columns: ['Region', 'Q1', 'Q2'], rows: [['EMEA', 1, 2]] } };
-    const make = (table) => ({ name: 'Scale', datasets, slides: [{ title: 'T', table: { dataset: 'sales', ...table } }] });
+    const make = (table) => ({ name: 'Scale', datasets, slides: [{ title: 'T', table: { data: { dataset: 'sales' }, ...table } }] });
     assert.deepEqual(validate(make({ colorScale: { columns: ['Q2'] } })).findings.filter((finding) => finding.ruleId.includes('color-scale')), []);
-    const hidden = validate(make({ fields: ['Region', 'Q1'], colorScale: { columns: ['Q2'] } })).findings.filter((finding) => finding.ruleId.includes('color-scale'));
+    const hidden = validate(make({ data: { dataset: 'sales', fields: ['Region', 'Q1'] }, colorScale: { columns: ['Q2'] } })).findings.filter((finding) => finding.ruleId.includes('color-scale'));
     assert.deepEqual(hidden.map((finding) => [finding.ruleId, finding.path]), [['opf/table-color-scale-unknown-column', '/slides/0/table/colorScale/columns/0']]);
   });
 });
@@ -331,23 +331,23 @@ describe('typed dataset columns (FR-07, FR-05)', () => {
   const shadedColumns = (table) => [...new Set(layoutTable(table, box, { colorScale: colors, presentation }).rows.flatMap((row) => row.cells).filter((cell) => cell.scaled).map((cell) => cell.column))];
 
   test('a column declared as text or boolean is never shaded, even when its cells look numeric', () => {
-    assert.deepEqual(shadedColumns({ dataset: 'sales', colorScale: { columns: ['Code', 'Flag', 'Q1'] } }), [2]);
+    assert.deepEqual(shadedColumns({ data: { dataset: 'sales' }, colorScale: { columns: ['Code', 'Flag', 'Q1'] } }), [2]);
     // The range comes from the shaded column only: the Code numbers (101 to 205) do not widen it.
-    const layout = layoutTable({ dataset: 'sales', colorScale: { columns: ['Code', 'Q1'] } }, box, { colorScale: colors, presentation });
+    const layout = layoutTable({ data: { dataset: 'sales' }, colorScale: { columns: ['Code', 'Q1'] } }, box, { colorScale: colors, presentation });
     const fills = layout.rows.flatMap((row) => row.cells).filter((cell) => cell.scaled).map((cell) => cell.scaled.fill);
     assert.equal(fills[0], '#FFFFFF');
     assert.equal(fills[1], '#0000FF');
   });
 
   test('a number column with a format or a unit is shaded by its numeric value; an undeclared column by its cells', () => {
-    assert.deepEqual(shadedColumns({ dataset: 'sales', colorScale: { columns: ['Q1'] } }), [2]);
-    assert.deepEqual(shadedColumns({ dataset: 'sales', colorScale: { columns: ['Q2'] } }), [4]);
-    assert.deepEqual(shadedColumns({ dataset: 'sales', colorScale: { columns: ['Q1', 'Q2'] } }), [2, 4]);
-    assert.deepEqual(shadedColumns({ dataset: 'sales', fields: ['Region', 'Q2'], colorScale: { columns: ['Q2'] } }), [1], 'after fields');
+    assert.deepEqual(shadedColumns({ data: { dataset: 'sales' }, colorScale: { columns: ['Q1'] } }), [2]);
+    assert.deepEqual(shadedColumns({ data: { dataset: 'sales' }, colorScale: { columns: ['Q2'] } }), [4]);
+    assert.deepEqual(shadedColumns({ data: { dataset: 'sales' }, colorScale: { columns: ['Q1', 'Q2'] } }), [2, 4]);
+    assert.deepEqual(shadedColumns({ data: { dataset: 'sales', fields: ['Region', 'Q2'] }, colorScale: { columns: ['Q2'] } }), [1], 'after fields');
   });
 
   test('naming only a column of another type gets the finding a non-numeric column gets: no numbers; an unknown name is still an error', () => {
-    const deck = (colorScale) => ({ name: 'T', datasets: presentation.datasets, slides: [{ title: 'T', table: { dataset: 'sales', colorScale } }] });
+    const deck = (colorScale) => ({ name: 'T', datasets: presentation.datasets, slides: [{ title: 'T', table: { data: { dataset: 'sales' }, colorScale } }] });
     const rules = (colorScale) => validate(deck(colorScale)).findings.filter((finding) => finding.ruleId.includes('color-scale')).map((finding) => [finding.ruleId, finding.severity, finding.path]);
     assert.deepEqual(rules({ columns: ['Code'] }), [['opf/table-color-scale-no-data', 'warning', '/slides/0/table/colorScale']]);
     assert.deepEqual(rules({ columns: ['Flag'] }), [['opf/table-color-scale-no-data', 'warning', '/slides/0/table/colorScale']]);

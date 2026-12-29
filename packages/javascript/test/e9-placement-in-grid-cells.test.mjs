@@ -9,7 +9,7 @@ import { check, errorsOf } from './support/validation.mjs';
 import { composeSlide } from '../dist/composition.js';
 
 const PICTURE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-const picture = (region, placement) => ({ region, image: { src: PICTURE, alt: 'A harbor at dusk' }, placement });
+const picture = (region, placement) => ({ region, image: { src: PICTURE, alt: 'A harbor at dusk', placement } });
 const list = (region) => ({ region, list: ['Check the tide table', 'Load the morning ferry', 'Close the harbor gate'] });
 const deck = (slide) => ({ slides: [slide] });
 const overlaps = (a, b) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
@@ -25,13 +25,13 @@ test('a placed picture whose cell does not lie along its edge, runs only part of
   for (const [cell, edge, other] of [['end', 'start', 'start'], ['top:start', 'start', 'center+end'], ['start', 'top', 'center+end'], ['start+center+end', 'start', 'start+center+end']]) {
     const found = errorsOf(check(deck({ title: 'Harbor routine', blocks: [picture(cell, { edge }), list(other)] }))).filter((finding) => finding.ruleId === 'opf/image-placement-invalid');
     assert.equal(found.length, 1, `${cell} on the ${edge} edge`);
-    assert.equal(found[0].path, '/slides/0/blocks/0/placement/edge');
+    assert.equal(found[0].path, '/slides/0/blocks/0/image/placement/edge');
     assert.match(found[0].message, new RegExp(`'${cell.replace(/[+]/g, '\\+')}'`), 'the message names the cell');
     assert.match(found[0].message, new RegExp(`${edge} edge`), 'the message names the edge');
   }
   // A placed picture inside a group, and two on one edge, stay errors as before.
-  const grouped = errorsOf(check(deck({ title: 'T', blocks: [{ region: 'start', blocks: [{ image: { src: PICTURE, alt: 'a' }, placement: { edge: 'start' } }, { text: 'x' }] }, list('center+end')] })));
-  assert.deepEqual(grouped.map((finding) => [finding.ruleId, finding.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/blocks/0/placement']]);
+  const grouped = errorsOf(check(deck({ title: 'T', blocks: [{ region: 'start', blocks: [{ image: { src: PICTURE, alt: 'a', placement: { edge: 'start' } } }, { text: 'x' }] }, list('center+end')] })));
+  assert.deepEqual(grouped.map((finding) => [finding.ruleId, finding.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/blocks/0/image/placement']]);
 });
 
 test('the band takes its edge and the other cells compose beside it, the band\'s columns or rows given away (E9)', () => {

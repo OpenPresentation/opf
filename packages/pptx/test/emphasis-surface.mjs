@@ -7,7 +7,7 @@ import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs'
 
 // LH-06: the PPTX draws the emphasis surface as the preview does: a tagged card frame (`OPF card <path>`, no line) at core's box and radius
 // in core's emphasisSurface fill, under the items on it, whose text is written in the surface's roles. The frame is recognized on import
-// as decoration (content-card-reflow), the text comes back as ordinary text and an authored emphasis comes back on its block.
+// as decoration, the text comes back as ordinary text and an authored emphasis comes back on its block.
 const decoder = new TextDecoder();
 const long = 'Easton University Library should focus the next cycle on shifting the library from stacks-first to research services first.';
 const slides = [
@@ -49,7 +49,7 @@ for (const design of [{theme: 'studio'}, {theme: 'studio', variant: 'dark1'}]) {
   const diagnostics = [];
   const imported = await fromPptx(await toPptx(deck), {onDiagnostic: entry => diagnostics.push(entry.code)});
   assert.equal(imported.slides.length, slides.length);
-  assert.ok(diagnostics.includes('content-card-reflow'));
+  assert.ok(!diagnostics.includes('content-card-reflow'), 'the frames return with their content (opf#1968)');
   assert.ok(!diagnostics.includes('invalid-card-provenance'));
   // The authored emphasis (surface: "emphasis") comes back through the content topology; the automatic ones are not written back.
   assert.equal(imported.slides[2].blocks[1].surface, 'emphasis');

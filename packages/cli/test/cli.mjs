@@ -126,13 +126,13 @@ try {
   assert.equal(shared.datasets.revenue.datasource.src,'data.csv');
   run(['ingest','data.csv','--as','table','--into','data-deck.json','--dataset','revenue','--in-place']);
   const withDataset=JSON.parse(await readFile(path.join(temp,'data-deck.json'),'utf8'));
-  assert.deepEqual(withDataset.slides.at(-1).table,{dataset:'revenue'});
+  assert.deepEqual(withDataset.slides.at(-1).table,{data:{dataset:'revenue'}});
   // FR-05: the new columns declare what their cells say.
   assert.deepEqual(withDataset.datasets.revenue.columns,[{name:'Quarter',type:'date',role:'dimension'},{name:'Revenue',type:'number',role:'measure'},{name:'Cost',type:'number',role:'measure'}]);
   run(['ingest','data.csv','--as','table','--dataset','bad id'],{status:2});
   // Re-importing into an existing dataset keeps each same-named column's format, and the data source only describes the new
   // origin: the old query of another file is dropped, and data from stdin has no file data source.
-  await writeFile(path.join(temp,'formatted-deck.json'),JSON.stringify({name:'Formatted',datasets:{revenue:{title:'Revenue',columns:['Quarter',{name:'Revenue',format:'$#,##0'},{name:'Dropped',format:'0%'}],rows:[['Q0',1,0.5]],datasource:{src:'book.xlsx',description:'Finance export'},query:'Sheet1!A1:C2'}},slides:[{title:'Uses it',table:{dataset:'revenue'}}]}));
+  await writeFile(path.join(temp,'formatted-deck.json'),JSON.stringify({name:'Formatted',datasets:{revenue:{title:'Revenue',columns:['Quarter',{name:'Revenue',format:'$#,##0'},{name:'Dropped',format:'0%'}],rows:[['Q0',1,0.5]],datasource:{src:'book.xlsx',description:'Finance export'},query:'Sheet1!A1:C2'}},slides:[{title:'Uses it',table:{data:{dataset:'revenue'}}}]}));
   const refreshed=run(['ingest','data.csv','--as','chart','--series','["Revenue"]','--dataset','revenue','--into','formatted-deck.json']).json;
   assert.deepEqual(refreshed.datasets.revenue.columns,['Quarter',{name:'Revenue',format:'$#,##0'}]);
   assert.equal(refreshed.datasets.revenue.title,'Revenue');

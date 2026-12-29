@@ -7,4 +7,4 @@ export const FORMER_COLOR_SCHEME = Object.freeze({
 });
 export const FORMER_DESIGN = Object.freeze({background: 'dark2', colorScheme: FORMER_COLOR_SCHEME});
 // The former default font scheme, Aptos Display over Aptos (previewed in the vendored Intos families), named inline so no catalog is needed.
-export const APTOS_FONT_SCHEME = Object.freeze({major: 'Aptos Display', minor: 'Aptos'});
+export const APTOS_FONT_SCHEME = Object.freeze({heading: 'Aptos Display', body: 'Aptos'});

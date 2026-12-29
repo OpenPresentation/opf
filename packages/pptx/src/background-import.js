@@ -68,7 +68,7 @@ export function readSlideTheme(slidePath, {part, relationships, bytes}) {
   return {chain, colors, mapping, masterMapping, fonts, format, formatPath, parsedPart};
 }
 
-export function importBackground(slidePath, dimensions, archive, report) {
+export function importBackground(slidePath, dimensions, archive, report, deckColors) {
   const {chain, colors, mapping, format, formatPath, parsedPart} = readSlideTheme(slidePath, archive);
   const owner = chain.find(item => item.root?.['p:cSld']?.['p:bg'] !== undefined);
   const background = owner?.root['p:cSld']['p:bg'];
@@ -78,7 +78,7 @@ export function importBackground(slidePath, dimensions, archive, report) {
     return undefined;
   };
   // Picture relationships belong to the part that holds the fill.
-  const context = {colors, mapping, image: fill => readImageBackground(fill, owner.path, archive, dimensions, report, {colors, mapping})};
+  const context = {colors, mapping, deckColors, image: fill => readImageBackground(fill, owner.path, archive, dimensions, report, {colors, mapping})};
   if (background['p:bgPr']) return readNativeBackground(background['p:bgPr'], dimensions, report, context);
   const reference = background['p:bgRef'];
   if (!/^\d+$/.test(reference?.idx ?? '')) return unsupported();
@@ -95,6 +95,10 @@ export function importBackground(slidePath, dimensions, archive, report) {
   const styles = children(fmt, index < 1000 ? 'a:fillStyleLst' : 'a:bgFillStyleLst')?.filter(node => Object.keys(node).some(k => k !== '#text' && k !== ':@'));
   const style = styles?.[index < 1000 ? index - 1 : index - 1001];
   if (!style) return unsupported();
+  // The first style of an Office theme is the referenced color itself, as PowerPoint writes a background style: that is read as the solid fill of
+  // the same color, so a plain bg1 is the variant's own background here too.
+  const plain = drawingObject([style])['a:solidFill']?.['a:schemeClr'];
+  if (plain?.val === 'phClr' && Object.keys(plain).every(key => key === 'val')) return readNativeBackground({'a:solidFill': Object.fromEntries(Object.entries(reference).filter(([key]) => key.startsWith('a:')))}, dimensions, report, context);
   context.placeholder = readBackgroundColor(reference, context);
   context.image = fill => readImageBackground(fill, formatPath, archive, dimensions, report, {colors, mapping});
   return readNativeBackground(drawingObject([style]), dimensions, report, context);

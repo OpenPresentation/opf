@@ -92,19 +92,20 @@ export function backgroundControls({ path, value }, editor, select, fields) {
   const set = (spec) => setBackground(editor.session, spec, scope);
   // Keep authored appearance, transforms and any other unedited properties.
   const patch = (props) => editor.session.set(path, { ...value, ...props }, { rejectInvalid: true });
-  if (state.type === "theme") select("Theme slot", THEME_BACKGROUND_SLOTS, state.slot, (slot) =>
-    typeof value === "string" ? set(slot) : patch({ slot }));
+  if (state.type === "theme") select("Theme slot", THEME_BACKGROUND_SLOTS, state.slot, set);
   if (state.type === "solid") {
     const color = typeof state.color === "string" ? state.color : "Custom";
     select("Background color", options(COLOR_NAMES, color), color, (next) => {
-      if (next !== "Custom") set({ type: "solid", color: next, opacity: state.opacity });
+      if (next !== "Custom") set({ color: next, opacity: state.opacity });
     });
     fields?.([["color", "Custom color", color === "Custom" ? "" : color]], ({ color }) =>
-      set({ type: "solid", color, opacity: state.opacity }));
+      set({ color, opacity: state.opacity }));
   }
   if (state.type === "gradient") {
-    const angle = state.angle ?? 0;
-    select("Gradient angle", options([0, 45, 90, 135, 180, 225, 270, 315], angle), String(angle), (next) =>
+    select("Gradient type", ["linear", "radial", "rectangle"], state.gradientType ?? "linear", (type) =>
+      set({ ...value, gradient: { ...value.gradient, type } }));
+    const angle = state.angle ?? 90;
+    if (!state.gradientType || state.gradientType === "linear") select("Gradient angle", options([0, 45, 90, 135, 180, 225, 270, 315], angle), String(angle), (next) =>
       patch({ gradient: { ...value.gradient, angle: Number(next) } }));
     for (const [index, stop] of state.stops.entries()) {
       const color = typeof stop.color === "string" ? stop.color : "Custom";
@@ -115,8 +116,12 @@ export function backgroundControls({ path, value }, editor, select, fields) {
   }
   if (state.type === "pattern") select("Pattern", options(PATTERN_PRESETS, value.pattern.preset), value.pattern.preset, (preset) =>
     patch({ pattern: { ...value.pattern, preset } }));
-  if (state.type === "image") select("Image fit", IMAGE_BACKGROUND_FITS, state.fit ?? "cover", (fit) =>
-    typeof value === "string" ? set({ type: "image", src: value, fit }) : patch({ fit }));
-  if (typeof value === "object") select("Background opacity", options([0.25, 0.5, 0.75, 1], state.opacity ?? 1), String(state.opacity ?? 1), (next) =>
+  // A picture's own settings are inside `image`; the other kinds have their opacity beside them.
+  const picture = state.type !== "image" ? undefined : typeof value === "string" ? { src: value } : typeof value.image === "string" ? { src: value.image } : value.image;
+  const patchPicture = (props) => set({ ...(typeof value === "string" ? {} : value), image: { ...picture, ...props } });
+  if (picture) select("Image fit", IMAGE_BACKGROUND_FITS, state.fit, (fit) => patchPicture({ fit }));
+  if (picture) select("Background opacity", options([0.25, 0.5, 0.75, 1], state.opacity ?? 1), String(state.opacity ?? 1), (next) =>
+    patchPicture({ opacity: Number(next) }));
+  else if (typeof value === "object" && value.lighten === undefined && value.darken === undefined) select("Background opacity", options([0.25, 0.5, 0.75, 1], state.opacity ?? 1), String(state.opacity ?? 1), (next) =>
     patch({ opacity: Number(next) }));
 }

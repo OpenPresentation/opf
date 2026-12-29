@@ -1,10 +1,12 @@
 // CE-29: the Design quick menu. A toolbar button that opens the editor's one panel (src/panel.js, shared with Find and Export) with the deck-level
-// design choices people reach for most, one section at a time behind a segmented switch: Theme, Colors (color scheme), Fonts (font scheme) and,
+// design choices people reach for most, one section at a time behind a segmented switch: Theme, Colors (color scheme), Background (the four
+// background styles of PowerPoint: light 1, light 2, dark 2, dark 1, which flip the text and surfaces with them), Fonts (font scheme) and,
 // for the current slide, its Layout. It is for small embeds that have no room for the full Design panel (`design-controls.js`); a host that has
 // one passes `onOpenPanel` and the menu adds a "More design options…" row for it.
 //
 // The choices come from the same place the panel's pickers do: core's catalog records through `listSwitchOptions` / `currentSwitchValue`, and every
-// choice is applied with `switchDimension` (`switches.js`) as ONE validated, undoable edit with `meta.source: "design-menu"`. Nothing else writes the
+// choice is applied with `switchDimension` (`switches.js`; a background with `setDesignVariant`) as ONE validated, undoable edit with
+// `meta.source: "design-menu"`. Nothing else writes the
 // document, except the foot's Undo, which is the session's undo of that edit. The panel is a `role="dialog"`; the switch is a `tablist` (arrow keys
 // move, the shown section is its `tabpanel`); each section's choices are a `role="menu"` of `menuitemradio` rows (arrow keys move, in a grid by
 // rows and columns, Enter or Space applies). It stays open after a choice so people can try several. The font section lists the schemes for the
@@ -13,6 +15,8 @@
 import { normalizeScriptGroup } from "@openpresentation/opf";
 import { resolveScriptFonts } from "@openpresentation/opf/composition";
 import { el, icon as lucide } from "./export-dom.js";
+import { VARIANT_BACKGROUND_SLOTS } from "./color-slots.js";
+import { readDesignVariant, setDesignVariant, variantSwatches } from "./design-variants.js";
 import { normalizeIcons, resolveIcon } from "./icons.js";
 import { PANEL_SHEET_QUERY, claimPanel, createPanelFrame, panelLabel, placePanel, releasePanel, shown, tabWithin } from "./panel.js";
 import { currentSwitchValue, listSwitchOptions, switchDimension } from "./switches.js";
@@ -22,6 +26,7 @@ const SOURCE = "design-menu";
 const SECTIONS = Object.freeze([
   { key: "theme", dimension: "themes", labelKey: "theme" },
   { key: "colors", dimension: "color-schemes", labelKey: "colors" },
+  { key: "background", labelKey: "background" },
   { key: "fonts", dimension: "font-schemes", labelKey: "fonts" },
   { key: "layout", dimension: "layouts", labelKey: "layout", slide: true },
 ]);
@@ -34,6 +39,11 @@ const DEFAULT_LABELS = {
   title: "Design",
   theme: "Theme",
   colors: "Colors",
+  background: "Background",
+  /** The four background styles, by scheme slot. */
+  backgrounds: { light1: "Light 1", light2: "Light 2", dark2: "Dark 2", dark1: "Dark 1" },
+  /** The foot's line on the Background section. */
+  backgroundHint: "Text, cards and charts switch between dark and light with the background.",
   fonts: "Fonts",
   layout: "This slide: Layout",
   /** The layout section's tab. */
@@ -43,8 +53,8 @@ const DEFAULT_LABELS = {
   menuItem: "Design…",
   close: "Close",
   empty: "No design choices are available. Register a catalog to offer themes, colors, fonts and layouts.",
-  /** The small label over a section's choices. `kind` is "theme", "colors" or "layout"; `slide` is 0-based. */
-  count: (kind, count, slide) => (kind === "layout" ? `Slide ${String(slide + 1).padStart(2, "0")} · ${count} layouts` : `${kind === "theme" ? "Theme" : "Color scheme"} · ${count}`),
+  /** The small label over a section's choices. `kind` is "theme", "colors", "background" or "layout"; `slide` is 0-based. */
+  count: (kind, count, slide) => (kind === "layout" ? `Slide ${String(slide + 1).padStart(2, "0")} · ${count} layouts` : `${{ theme: "Theme", background: "Background style" }[kind] ?? "Color scheme"} · ${count}`),
   filterFonts: "Filter fonts",
   filterPlaceholder: (count) => `Filter ${count} fonts`,
   noFonts: (query) => `No font matches “${query}”.`,
@@ -55,8 +65,8 @@ const DEFAULT_LABELS = {
   themeHint: "A theme sets colors, fonts and backgrounds together. Each choice is one undo step.",
   undo: "Undo",
   undone: "Undone.",
-  /** `kind` is "theme", "colors", "fonts" or "layout". */
-  applied: (kind, name) => `${{ theme: "Theme", colors: "Colors", fonts: "Fonts", layout: "Layout" }[kind] ?? kind} set to ${name}.`,
+  /** `kind` is "theme", "colors", "background", "fonts" or "layout". */
+  applied: (kind, name) => `${{ theme: "Theme", colors: "Colors", background: "Background", fonts: "Fonts", layout: "Layout" }[kind] ?? kind} set to ${name}.`,
   already: (name) => `${name} is already set. Nothing changed.`,
   shadowed: (count) => `${count === 1 ? "1 slide keeps" : `${count} slides keep`} its own.`,
 };
@@ -173,7 +183,7 @@ export function createDesignMenu(container, options = {}) {
     tabs.append(tab);
     return { ...spec, group, list, tab, value, heading, rows: new Map(), signature: undefined, count: 0 };
   });
-  const fontSection = sections[2];
+  const fontSection = sections.find((section) => section.key === "fonts");
   menu.append(moreRow);
   /** The section the panel shows, remembered from one opening to the next. */
   let active = "theme";
@@ -243,6 +253,19 @@ export function createDesignMenu(container, options = {}) {
       paint(el(doc, "span", { class: "opf-design-menu-thumb-title" }), ink), line(), line(),
       paint(el(doc, "span", { class: "opf-design-menu-thumb-accent" }), cssColor(scheme.accent1))), cssColor(scheme[slot]));
   }
+  // The same small slide on one of the four background styles: the deck's own background, text and surface colors there and its first accent.
+  function backgroundThumb(swatch) {
+    const line = () => paint(el(doc, "span", { class: "opf-design-menu-thumb-line" }), cssColor(swatch.text));
+    return paint(el(doc, "span", { class: "opf-design-menu-thumb", "aria-hidden": "true" },
+      paint(el(doc, "span", { class: "opf-design-menu-thumb-title" }), cssColor(swatch.text)), line(), line(),
+      paint(el(doc, "span", { class: "opf-design-menu-thumb-accent" }), cssColor(swatch.accents?.[0]))), cssColor(swatch.background));
+  }
+  // The background styles as choices like the catalog's: the slot, its label and the colors it stands for in this deck.
+  function backgroundEntries(deck) {
+    const swatches = variantSwatches(deck, { catalogs: catalogsNow() });
+    return VARIANT_BACKGROUND_SLOTS.map((slot) => swatches.find((swatch) => swatch.slot === slot)).filter((swatch) => swatch?.background)
+      .map((swatch) => ({ id: swatch.slot, label: labels.backgrounds?.[swatch.slot] ?? DEFAULT_LABELS.backgrounds[swatch.slot], record: swatch }));
+  }
   // A schematic of a layout from its record: the title as a bar, each region as a block, nested regions in their own direction, sized by
   // their share. What a region holds shapes its block: a picture, chart, table or diagram fills it in the accent, metrics are three accent
   // tiles, a group of cards three tiles, a list or text three lines, a supporting region is quiet.
@@ -280,14 +303,15 @@ export function createDesignMenu(container, options = {}) {
       const strip = el(doc, "span", { class: "opf-design-menu-swatches", "aria-hidden": "true" });
       for (const slot of ["accent1", "accent2", "accent3", "accent4"]) if (cssColor(record[slot])) strip.append(paint(el(doc, "span", { class: "opf-design-menu-swatch" }), record[slot]));
       parts.push(strip.childElementCount ? strip : null, name);
-    } else if (section.key === "fonts") parts.push(el(doc, "span", { class: "opf-design-menu-sample", "aria-hidden": "true", text: "Ag" }), name);
+    } else if (section.key === "background") parts.push(backgroundThumb(record), name);
+    else if (section.key === "fonts") parts.push(el(doc, "span", { class: "opf-design-menu-sample", "aria-hidden": "true", text: "Ag" }), name);
     else parts.push(layoutThumb(record), name);
     const tip = [record.summary, record.description].find((text) => typeof text === "string" && text) ?? "";
     const row = el(doc, "button", { type: "button", class: "opf-panel-row opf-design-menu-item", role: "menuitemradio", "aria-checked": "false", "aria-labelledby": nameId, "aria-describedby": sub ? sub.id : undefined, tabindex: "-1", "data-section": section.key, "data-value": option.id, title: tip || false },
       ...parts, el(doc, "span", { class: "opf-panel-check opf-design-menu-check" }, icon(doc, "Check", 14, icons.check)));
-    if (section.key === "fonts" && typeof record.major === "string" && record.major) {
-      row.dataset.major = record.major;
-      for (const node of row.querySelectorAll(".opf-design-menu-label, .opf-design-menu-sample")) node.style.fontFamily = faceOf(record.major);
+    if (section.key === "fonts" && typeof record.heading === "string" && record.heading) {
+      row.dataset.heading = record.heading;
+      for (const node of row.querySelectorAll(".opf-design-menu-label, .opf-design-menu-sample")) node.style.fontFamily = faceOf(record.heading);
     }
     row.addEventListener("click", () => choose(section, option));
     return row;
@@ -296,6 +320,7 @@ export function createDesignMenu(container, options = {}) {
   // The current value of a section. An unset color or font scheme is the one the theme brings.
   function currentOf(deck, section, options) {
     if (section.key === "layout") return currentSwitchValue(deck, "layouts", { slideIndex: slideNow(), catalogs: catalogsNow() }).value;
+    if (section.key === "background") return readDesignVariant(deck, { catalogs: catalogsNow() }).background;
     const own = currentSwitchValue(deck, section.dimension, { catalogs: catalogsNow() }).value;
     if (own !== undefined || section.key === "theme") return own;
     const theme = currentSwitchValue(deck, "themes", { catalogs: catalogsNow() }).value;
@@ -381,7 +406,8 @@ export function createDesignMenu(container, options = {}) {
     const deck = deckNow();
     const catalogs = catalogsNow();
     const lists = {};
-    for (const section of sections) lists[section.key] = listSwitchOptions(deck, section.dimension, { catalogs });
+    // The background styles are the color scheme's, so they are offered where color schemes are (a catalog is registered).
+    for (const section of sections) lists[section.key] = section.key === "background" ? (lists.colors.length ? backgroundEntries(deck) : []) : listSwitchOptions(deck, section.dimension, { catalogs });
     // Colors and fonts are read before the theme rows are drawn, so a theme shows the scheme it brings and names its fonts.
     for (const entry of lists.colors) schemeRecords.set(entry.id, { ...entry.record, label: entry.label });
     for (const entry of lists.fonts) fontRecords.set(entry.id, entry);
@@ -401,7 +427,7 @@ export function createDesignMenu(container, options = {}) {
       any = true;
       // "In use" is the scheme in use when the panel opened: a choice moves the check, not the rows.
       if (section.key === "fonts" && fontsInUse === null) fontsInUse = current;
-      const signature = JSON.stringify([entries.map((entry) => [entry.id, entry.label, section.key === "theme" ? [idOf(entry.record?.colorScheme), idOf(entry.record?.fontScheme)] : undefined]), section.key === "fonts" ? fontsInUse : undefined]);
+      const signature = JSON.stringify([entries.map((entry) => [entry.id, entry.label, section.key === "theme" ? [idOf(entry.record?.colorScheme), idOf(entry.record?.fontScheme)] : section.key === "background" ? [entry.record.background, entry.record.text, entry.record.accents[0]] : undefined]), section.key === "fonts" ? fontsInUse : undefined]);
       if (signature !== section.signature) {
         section.signature = signature;
         section.rows = new Map(entries.map((entry, index) => [entry.id, buildRow(section, entry, index)]));
@@ -428,7 +454,7 @@ export function createDesignMenu(container, options = {}) {
 
   // The foot: what the last choice did, with Undo; else the open section's hint (the deck's language on Fonts).
   function paintFoot() {
-    const hint = active === "theme" ? labels.themeHint : active === "fonts" && language.name ? labels.fontsFor(language.name) : "";
+    const hint = active === "theme" ? labels.themeHint : active === "background" ? labels.backgroundHint : active === "fonts" && language.name ? labels.fontsFor(language.name) : "";
     frame.note.textContent = status || hint;
     undoButton.hidden = !(status && undoable);
     frame.foot.hidden = !frame.note.textContent;
@@ -447,7 +473,9 @@ export function createDesignMenu(container, options = {}) {
     }
     applying = true;
     try {
-      const change = switchDimension(editor, section.dimension, option.id, {
+      // A reordered accent order (`design.variant.accents`) stays when only the background changes.
+      const accents = section.key === "background" ? readDesignVariant(editor.presentation, { catalogs: catalogsNow() }).own?.accents : undefined;
+      const change = section.key === "background" ? setDesignVariant(editor, accents ? { background: option.id, accents } : option.id, { catalogs: catalogsNow(), meta: { source: SOURCE } }) : switchDimension(editor, section.dimension, option.id, {
         catalogs: catalogsNow(),
         ...(section.slide ? { slideIndex: slideNow() } : {}),
         meta: { source: SOURCE },
@@ -608,7 +636,7 @@ export function createDesignMenu(container, options = {}) {
     const list = items();
     const index = list.indexOf(doc.activeElement);
     if (index < 0) return;
-    // In a grid (Colors, Layout) Up and Down move by a row and Left and Right by one; in a list Left and Right do nothing.
+    // In a grid (Colors, Background, Layout) Up and Down move by a row and Left and Right by one; in a list Left and Right do nothing.
     const grid = win.getComputedStyle(activeSection().list).display === "grid";
     const columns = grid ? win.getComputedStyle(activeSection().list).gridTemplateColumns.split(" ").length : 1;
     const rtl = win.getComputedStyle(popover).direction === "rtl";

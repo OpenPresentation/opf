@@ -1,5 +1,5 @@
 // Where charts and tables use a shared dataset (RR-54). A top-level `datasets` entry is referenced by a chart as
-// `chart.data = { dataset, fields? }` and by a table as `table = { dataset, fields? }`. These helpers find those
+// `chart.data = { dataset, fields? }` and by a table as `table.data = { dataset, fields? }`. These helpers find those
 // references anywhere in a document (slides and nested blocks), so the data grid can say how many items
 // share a dataset and keep their `fields` and `mapping` names in step when a column is renamed.
 
@@ -11,15 +11,15 @@ export const isDatasetRef = (value) => isObject(value) && typeof value.dataset =
 /**
  * Visit every chart and table that references a dataset. `visit({ kind, id, parts, item, refParts, ref })`:
  * `item` is the chart or table object, `parts` its path, and `ref` the object that holds `dataset` and `fields`
- * (`chart.data` for a chart, the table itself for a table) at `refParts`.
+ * (the item's `data`) at `refParts`.
  */
 export function walkDatasetItems(presentation, visit) {
   if (!isObject(presentation) || !Array.isArray(presentation.slides)) return;
   const walk = (payload, base, depth, ancestors) => {
     if (isObject(payload.chart) && isDatasetRef(payload.chart.data))
       visit({ kind: "chart", id: payload.chart.data.dataset, parts: [...base, "chart"], item: payload.chart, refParts: [...base, "chart", "data"], ref: payload.chart.data });
-    if (isObject(payload.table) && isDatasetRef(payload.table))
-      visit({ kind: "table", id: payload.table.dataset, parts: [...base, "table"], item: payload.table, refParts: [...base, "table"], ref: payload.table });
+    if (isObject(payload.table) && isDatasetRef(payload.table.data))
+      visit({ kind: "table", id: payload.table.data.dataset, parts: [...base, "table"], item: payload.table, refParts: [...base, "table", "data"], ref: payload.table.data });
     if (depth >= 32 || ancestors.includes(payload) || !Array.isArray(payload.blocks)) return;
     const nested = [...ancestors, payload];
     payload.blocks.forEach((block, index) => {

@@ -44,7 +44,7 @@ test('design.card gives every card a bar, and a card takes it off or changes a f
 test('a bar takes at most a quarter of its surface, and a card of another shape draws none', () => {
   const deck = card => compose({title: 'Cards', design: {surface: 'card', card}, blocks: cards});
   assert.equal(bars(deck({shape: 'ellipse', bar: {color: 'accent1'}})).filter(Boolean).length, 0);
-  for (const bar of bars(deck({shape: 'rect', stroke: 'none', bar: {width: 40}}))) near(bar.box.width, 40);
+  for (const bar of bars(deck({shape: { name: 'rectangle', stroke: 'none' }, bar: {width: 40}}))) near(bar.box.width, 40);
   const small = compose({title: 'Small', blocks: [{text: 'x', size: {widthPx: 60, heightPx: 60}, surface: {preset: 'card', stroke: 'none', padding: 0, bar: {width: 40}}}, {text: 'y'}]});
   for (const [index, bar] of bars(small).entries()) if (bar) assert.ok(bar.box.width <= small.blockSurfaces[index].box.width / 4 + .01);
 });
@@ -54,5 +54,5 @@ test('the format check takes the bar on a box and refuses it with another shape'
   for (const bar of ['none', {edge: 'start'}, {width: 6}, {color: 'accent1'}, {edge: 'bottom', width: 12, color: '#112233'}]) assert.equal(check({preset: 'card', bar}), true, JSON.stringify(bar));
   for (const bar of [{}, 'left', {edge: 'left'}, {width: 0}, {size: 4}]) assert.equal(check({preset: 'card', bar}), false, JSON.stringify(bar));
   assert.equal(check({shape: 'ellipse', bar: {width: 6}}), false);
-  assert.equal(check({shape: 'rect', bar: {width: 6}}), true);
+  assert.equal(check({shape: 'rectangle', bar: {width: 6}}), true);
 });

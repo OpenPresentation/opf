@@ -8,7 +8,7 @@ import {toPptx} from '../dist/index.js';
 const scheme = {id: 'test-scheme', accent1: '#7B241C', accent2: '#1B4F72', accent3: '#27AE60', accent4: '#8E44AD', accent5: '#F39C12', accent6: '#16A085', dark1: '#111827', dark2: '#334155', light1: '#FFFFFF', light2: '#F8FAFC'};
 const wide = {columns: ['Quarter', ...Array.from({length: 8}, (_, i) => `S${i + 1}`)], rows: [['Q1', ...Array.from({length: 8}, (_, i) => 10 + i)], ['Q2', ...Array.from({length: 8}, (_, i) => 20 - i)]]};
 const small = {columns: ['Quarter', 'A', 'B'], rows: [['Q1', 120, 480], ['Q2', 300, 760]]};
-const light = {type: 'solid', color: '#FFFFFF'};
+const light = '#FFFFFF';
 const deckOf = (chart, design = {colorScheme: scheme, background: light}) => ({name: 'Palette', language: 'en-US', design, slides: [{title: 'T', chart}]});
 const chartXml = async (chart, design) => strFromU8(unzipSync(await toPptx(deckOf(chart, design)))['ppt/charts/chart1.xml']);
 const themeXml = async (chart, design) => strFromU8(unzipSync(await toPptx(deckOf(chart, design)))['ppt/theme/theme1.xml']);
@@ -27,11 +27,12 @@ let checked = 0;
   const found = fills(xml);
   assert.equal(found.length, 8);
   // On the light panel the accents with 3:1 contrast keep their colour and are theme colours; accent3 (#27AE60) and accent5 need a darker
-  // shade there, which is sRGB. LH-94: accent2 stands 11 L* from accent1 only moved, so it is sRGB too.
-  assert.deepEqual(found.slice(0, 6).map((fill) => (/^accent\d$/.test(fill) ? fill : 'srgb')), ['accent1', 'srgb', 'srgb', 'accent4', 'srgb', 'accent6']);
+  // shade there: accent3's is the accent with its luminance changed, accent5's is more than that and sRGB. LH-94: accent2 stands 11 L* from accent1 only moved, so it is sRGB too.
+  assert.deepEqual(found.slice(0, 6).map((fill) => (/^accent\d$/.test(fill) ? fill : 'srgb')), ['accent1', 'srgb', 'accent3', 'accent4', 'srgb', 'accent6']);
   for (const fill of found) assert.match(fill, /^(?:accent\d|[0-9A-F]{6})$/);
   assert.ok(!found.includes('2874A6'), 'the cool-horizon palette is gone');
-  assert.ok(found.slice(6).every((fill) => /^[0-9A-F]{6}$/.test(fill)), 'tints are sRGB');
+  const colors = [...xml.matchAll(/<c:ser>[\s\S]*?<c:spPr>\s*<a:solidFill>([\s\S]*?)<\/a:solidFill>/g)].map((match) => match[1]);
+  assert.ok(colors.slice(6).every((color) => /^<a:srgbClr|<a:lumMod /.test(color)), 'tints are sRGB, or their accent with its luminance changed');
   // The theme holds the scheme's accents the schemeClr values refer to.
   const theme = await themeXml({type: 'column', data: wide});
   assert.match(theme, /<a:accent1><a:srgbClr val="7B241C"\/><\/a:accent1>/);
@@ -63,7 +64,7 @@ let checked = 0;
   const document = {name: 'Pinned', language: 'en-US', slides: [{title: 'T', design: {colorScheme: scheme, background: light}, chart: {type: 'column', data: small}}]};
   const xml = strFromU8(unzipSync(await toPptx(document))['ppt/charts/chart1.xml']);
   assert.ok(fills(xml).every((fill) => /^[0-9A-F]{6}$/.test(fill)), `slide-scoped schemes stay sRGB: ${fills(xml)}`);
-  const dark = await chartXml({type: 'column', data: small}, {colorScheme: {...scheme, id: 'dark-test', dark2: '#1B1B1B', light2: '#1B1B1B', light1: '#FFFFFF', dark1: '#FFFFFF'}, background: {type: 'solid', color: '#000000'}});
+  const dark = await chartXml({type: 'column', data: small}, {colorScheme: {...scheme, id: 'dark-test', dark2: '#1B1B1B', light2: '#1B1B1B', light1: '#FFFFFF', dark1: '#FFFFFF'}, background: '#000000'});
   assert.ok(fills(dark).some((fill) => /^[0-9A-F]{6}$/.test(fill)), 'a colour lightened for a dark panel is sRGB');
   checked += 2;
 }

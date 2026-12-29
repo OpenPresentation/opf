@@ -31,7 +31,7 @@ const charts=[
 let compared=0,anchoredCount=0;
 for(const [name,chart] of charts)for(const language of ['en-US','ar']){
  const slide=shapes=>({...base,language,slides:[{title:'Where the revenue comes from',blocks:[{id:'chart',chart}],...(shapes?{shapes}:{})}]});
- const anchored=slide([{shape:'ellipse',fill:'none',at:{block:'chart',point:1,series:0,edge:'center',widthPx:40,heightPx:40}}]);
+ const anchored=slide([{shape:{ name: 'ellipse', fill: 'none' },at:{block:'chart',point:1,series:0,edge:'center',widthPx:40,heightPx:40}}]);
  const geometry=resolvePresentation(anchored).slides[0].geometry;
  // A chart composition gives no layer (a pie with a legend of the author's) takes no anchor and reports it; it still never moves.
  const placed=Boolean(geometry.overlayShapes?.[0]?.attachedTo?.chartPoint);

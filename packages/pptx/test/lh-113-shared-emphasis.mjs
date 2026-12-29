@@ -1,17 +1,21 @@
 // LH-113, LH-115: shared emphasis and row alignment in the PPTX export and import. Composition decides them (core chart-focus.ts,
 // chart-rows.ts); this asserts the native parts the export writes, their parity with the preview, and what import restores.
 import assert from 'node:assert/strict';
-import {unzipSync, zipSync} from 'fflate';
+import {strFromU8, unzipSync, zipSync} from 'fflate';
 import {toSvg} from '@openpresentation/opf-render';
 import {toPptx, fromPptx} from '../dist/index.js';
+import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 
 const decoder = new TextDecoder(), encoder = new TextEncoder();
 const deckOf = (slide) => ({design: {fontScheme: 'roboto'}, slides: [slide]});
 const attrs = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const pricing = {columns: ['Region', 'Our price', 'Change'], rows: [['Northeast', '$42', 'Hold'], ['Southeast', '$38', '+3%'], ['Southwest', '$36', '+3%']]};
 const tableOf = (document) => document.slides[0].table ?? document.slides[0].blocks?.find((block) => block.table)?.table;
-// The fill of each native table row's first cell, as the srgb literal or scheme name it writes.
-const rowFills = (xml) => [...xml.matchAll(/<a:tr\b[\s\S]*?<\/a:tr>/g)].map(([row]) => { const cell = row.match(/<a:tcPr\b[\s\S]*?<\/a:tcPr>/)[0]; const fill = cell.match(/<\/a:lnB>\s*<a:solidFill>\s*<a:(srgbClr|schemeClr) val="(\w+)"/); return fill ? fill[2] : undefined; });
+// The color the fill of each native table row's first cell draws, however it is written (a literal or a theme color with transforms).
+const rowFills = (entries) => {
+  const xml = strFromU8(entries['ppt/slides/slide1.xml']), theme = themeColorsOf(strFromU8(entries['ppt/theme/theme1.xml'])), map = {...clrMapOf(strFromU8(entries['ppt/slideMasters/slideMaster1.xml'])), ...clrMapOf(xml)};
+  return [...xml.matchAll(/<a:tr\b[\s\S]*?<\/a:tr>/g)].map(([row]) => { const cell = row.match(/<a:tcPr\b[\s\S]*?<\/a:tcPr>/)[0], fill = cell.match(/<\/a:lnB>\s*(<a:solidFill>[\s\S]*?<\/a:solidFill>)/); return fill ? colorsInXml(fill[1], theme, map)[0].hex : undefined; });
+};
 let checks = 0;
 
 // 1. An authored highlight: the tint as the cells' fill, the preview's color; import restores the list, also after a native edit elsewhere.
@@ -20,7 +24,7 @@ let checks = 0;
   const bytes = await toPptx(document), entries = unzipSync(bytes), xml = decoder.decode(entries['ppt/slides/slide1.xml']);
   const svg = toSvg(document, 1, {trace: true});
   const preview = attrs(svg.match(/<rect\b([^>]*data-opf-path="slides\.0\.blocks\.0\.table\.rows\.2\.0"[^>]*)>/)[1]).fill.replace('#', '').toUpperCase();
-  const fills = rowFills(xml);
+  const fills = rowFills(entries);
   assert.equal(fills[3], preview, 'the preview tint');
   assert.notEqual(fills[2], preview, 'a plain row keeps the surface');
   assert.equal(fills.filter((fill) => fill === preview).length, 1);
@@ -36,10 +40,10 @@ let checks = 0;
 // 2. A highlight from the slide's text, and the tint core computes from the deck's roles.
 {
   const document = deckOf({title: 'Regional pricing review', blocks: [{text: 'Prices rise 3% in the two regions where we trail competitors.'}, {table: pricing}]});
-  const bytes = await toPptx(document), xml = decoder.decode(unzipSync(bytes)['ppt/slides/slide1.xml']);
-  const fills = rowFills(xml);
+  const bytes = await toPptx(document);
+  const fills = rowFills(unzipSync(bytes));
   assert.equal(fills[2], fills[3]);
-  assert.match(fills[2], /^[0-9A-F]{6}$/, 'a literal tint');
+  assert.match(fills[2], /^[0-9A-F]{6}$/, 'a tint');
   assert.notEqual(fills[1], fills[2]);
   assert.equal(tableOf(await fromPptx(bytes)).highlight, undefined, 'a derived highlight is not written back');
   checks += 3;

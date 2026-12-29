@@ -260,7 +260,7 @@ export const softWrappedLines = item => {
 function blockKind(block) {
   if (typeof block.type === 'string' && block.type !== 'group') return CONTENT_KINDS.includes(block.type) || block.type === EMBED ? block.type : null;
   // SH-02: a preset with no picture, or a custom path, is a shape block (its text is inside it).
-  if (block.image === undefined && (typeof block.shape === 'string' || block.path !== undefined)) return 'shape';
+  if (block.image === undefined && (block.shape !== undefined || block.path !== undefined)) return 'shape';
   for (const field of ROOT_PAYLOAD_FIELDS) if (block[field] !== undefined) return kindOfField(field);
   return block[EMBED] !== undefined ? EMBED : null;
 }
@@ -760,7 +760,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.al !== undefined && (payload.text !== undefined || payload.quote !== undefined || payload.metric !== undefined)) payload.align = leaf.node.al;
     if (leaf.node.rule !== undefined) payload.rule = clone(leaf.node.rule);
     if (leaf.node.columns !== undefined && (payload.list || payload.bullets)) payload.columns = leaf.node.columns;
-    if (leaf.node.size !== undefined && (typeof payload.shape === 'string' || payload.path !== undefined) && payload.image === undefined) payload[BLOCK_SIZE_KEY] = clone(leaf.node.size);
+    if (leaf.node.size !== undefined && (payload.shape !== undefined || payload.path !== undefined) && payload.image === undefined) payload[BLOCK_SIZE_KEY] = clone(leaf.node.size);
     return payload;
   };
   const build = item => {

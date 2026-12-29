@@ -32,7 +32,8 @@ OPF 0.37 or earlier: the fix then keeps the deck's and theme's design values (al
 list.style, mirror, design.title.align and design.title.position) on the slides whose layout record sets the key itself (since 0.38 the
 record beats the deck), by writing them on the slide; each is one applied fix that changes the drawing. It does so without the flag when
 the deck carries a key only 0.37 wrote (titleAlignment, titlePosition, contentAlignment, contentBox, a title region's boolean rule); a deck written for 0.38 looks the
-same as a 0.37 one otherwise, and opf validate reports each such value as opf/design-precedence. A fix that is not marked safe (such as a new text color) is never
+same as a 0.37 one otherwise, and opf validate reports each such value as opf/design-precedence. --written-for 0.36 (or
+earlier) also converts composition.minFontSize and maxFontSize, which were reference pixels then, to points. A fix that is not marked safe (such as a new text color) is never
 applied, and a fix you write
 yourself (set the language, write alt text) is never counted: its finding stays in the report, with its fixes, for you to
 choose. The deck goes to stdout, the output, or back to the input with -i (an input with nothing to fix is not rewritten). It
@@ -53,7 +54,7 @@ Examples:
 };
 
 /** The versions --written-for takes: every OPF release since the design keys (0.19) up to this one. */
-const WRITTEN_FOR = Array.from({ length: 20 }, (_, index) => `0.${19 + index}`);
+const WRITTEN_FOR = Array.from({ length: 21 }, (_, index) => `0.${19 + index}`);
 
 /** A remaining finding that carries patch fixes, none of them safe: what a person has to choose. */
 interface UnsafeOnly {

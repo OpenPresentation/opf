@@ -1,8 +1,9 @@
 /**
  * The shape catalog (shapes SH-06): the 187 DrawingML presets as PowerPoint's Insert > Shapes gallery groups them, with the common words people search by. Pure data and functions, no geometry: the editor's shape picker and the MCP's
  * `search_shapes` draw their thumbnails from `presetGeometry` (`@openpresentation/opf/shape-geometry`) and `shapeThumbnail` here.
- * Edge-safe (no Node import). The names are DrawingML's own (ECMA-376 `ST_ShapeType`).
+ * Edge-safe (no Node import). `name` is the name a deck writes; `preset` is DrawingML's own (ECMA-376 `ST_ShapeType`), which 28 names spell out.
  */
+import { shapeNameOf } from "./block-settings.js";
 import type { ShapeGeometry } from "./shape-geometry.js";
 
 /** The groups of PowerPoint's Insert > Shapes gallery, in its order (Recently Used is a host's own list). */
@@ -20,14 +21,16 @@ export const SHAPE_CATEGORIES = [
 export type ShapeCategoryId = (typeof SHAPE_CATEGORIES)[number]["id"];
 
 export interface ShapeCatalogEntry {
-  /** The DrawingML preset name, the value of a shape block's `shape`. */
+  /** The name of the shape in a deck: a shape block's `shape` (`roundedRectangle`). */
   name: string;
+  /** The DrawingML preset it draws, the name PowerPoint files use (`roundRect`). */
+  preset: string;
   category: ShapeCategoryId;
   /** Common words people search by ('speech bubble', 'cylinder', 'cog'), besides the words of the two names. */
   keywords: readonly string[];
 }
 
-// [name, category, keywords], in the order of PowerPoint's gallery.
+// [preset, category, keywords], in the order of PowerPoint's gallery.
 const ROWS: readonly (readonly [string, ShapeCategoryId] | readonly [string, ShapeCategoryId, string])[] = [
   ["line", "lines", "straight line"],
   ["lineInv", "lines", "straight line inverse diagonal"],
@@ -229,7 +232,7 @@ const split = (text: string): string[] =>
 
 /** The catalog, in the order of PowerPoint's gallery (each group in turn). */
 export const SHAPE_CATALOG: readonly ShapeCatalogEntry[] = Object.freeze(
-  ROWS.map((row) => Object.freeze({ name: row[0], category: row[1], keywords: Object.freeze(row[2] ? row[2].split(" ") : []) })),
+  ROWS.map((row) => Object.freeze({ name: shapeNameOf(row[0]), preset: row[0], category: row[1], keywords: Object.freeze(row[2] ? row[2].split(" ") : []) })),
 );
 
 const BY_NAME = new Map(SHAPE_CATALOG.map((entry) => [entry.name, entry]));
@@ -239,16 +242,16 @@ const WORDS = new Map(
     return [
       entry.name,
       {
-        name: split(entry.name),
+        name: [...new Set([...split(entry.name), ...split(entry.preset)])],
         keywords: entry.keywords.flatMap(split),
         category: [...split(category.id), ...split(category.title)],
-        joined: entry.name.toLowerCase(),
+        joined: [...new Set([entry.name.toLowerCase(), entry.preset.toLowerCase()])],
       },
     ] as const;
   }),
 );
 
-/** The catalog entry of a preset name, or undefined. */
+/** The catalog entry of a shape name, or undefined. */
 export function shapeCatalogEntry(name: string): ShapeCatalogEntry | undefined {
   return BY_NAME.get(name);
 }
@@ -282,14 +285,14 @@ function wordScore(word: string, fields: NonNullable<ReturnType<typeof WORDS.get
       score(fields.name, 10, 6),
       score(fields.keywords, 5, 3),
       score(fields.category, 2, 1),
-      fields.joined.includes(form) ? 1 : 0,
+      fields.joined.some((name) => name.includes(form)) ? 1 : 0,
     );
   }
   return best;
 }
 
 /**
- * Search the presets by DrawingML name (`rightArrow`) and common words (`speech bubble`, `arrow`, `star`,
+ * Search the shapes by name (`rightArrow`), DrawingML name (`roundRect`) and common words (`speech bubble`, `arrow`, `star`,
  * `flowchart`, `database`). Every word of the query must match: a whole name word ranks above a prefix, a name above a
  * keyword above the group's title, and a query that is a preset's own name comes first. A plural matches its singular. An empty query
  * lists the catalog (or the group) in the gallery's order.
@@ -315,8 +318,8 @@ export function searchShapeCatalog(query = "", options: ShapeSearchOptions = {})
       }
       if (!total) continue;
       score = total;
-      if (joined === fields.joined) score += 100;
-      else if (joined.length > 2 && fields.joined.startsWith(joined)) score += 20;
+      if (fields.joined.includes(joined)) score += 100;
+      else if (joined.length > 2 && fields.joined.some((name) => name.startsWith(joined))) score += 20;
     }
     found.push({ entry, score });
   }

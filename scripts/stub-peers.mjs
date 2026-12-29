@@ -33,6 +33,8 @@ const PPTX = [
   ...LOG,
   'export const toPptx = async (deck, options) => (log("toPptx", options), new Uint8Array([0x50, 0x4b]));',
   'export const fromPptx = async () => ({});',
+  'export const toPotx = async (deck, options) => (log("toPotx", options), new Uint8Array([0x50, 0x4b]));',
+  'export const fromPotx = async () => ({});',
   'export const inventoryTypefaces = () => [];',
 ];
 

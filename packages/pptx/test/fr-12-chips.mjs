@@ -12,7 +12,7 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}}, list: [
+    {title: 'What members share', design: {icon: {chip: {shape: 'roundedRectangle', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}}, list: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
       {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: {name: 'lucide:sprout', chip: {fill: 'accent2', color: 'light1'}}},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.', icon: 'lucide:hammer'},
@@ -27,8 +27,8 @@ const deck = {
       numbering: [{style: 'numbers', suffix: 'none', chip: {shape: 'ellipse'}}, 'none']},
     {title: 'Order of work', list: ['Measure', 'Cut', 'Sand'], numbering: {color: 'accent2'}},
     {title: 'Open every Saturday', text: 'The shed opens at nine and closes at one.', shapes: [
-      {shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
-      {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
+      {shape: { name: 'ellipse', fill: 'light1', stroke: 'none', alt: 'Calendar' }, icon: {name: 'lucide:calendar', color: 'accent1'}, x: .82, y: .08, width: .1, height: .178},
+      {shape: { name: 'roundedRectangle', style: 'subtle' }, icon: 'lucide:sun', text: 'Open in all weather', x: .06, y: .78, width: .32, height: .12},
     ]},
     {title: 'Find the shed', icon: {name: 'lucide:map-pin', color: 'accent2', size: 56}, text: 'Behind the library, past the community garden.'},
     {title: 'Join the club', icon: {name: 'lucide:users', size: 64, chip: {shape: 'ellipse', fill: 'accent2', color: 'light1'}}, text: 'Sign up at the front desk.'},
@@ -98,7 +98,7 @@ checks += 10;
 // #1698: a number badge's soft default (core numberBadgeColors) is the primary's theme slot with its luminance and saturation transforms,
 // never a literal, and its number has no period. The import gives the chip back as written: no default color and no default suffix; a
 // period the author asked for stays.
-const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2', 'light1', 'dark1'].map((color, index) => ({title: `On ${color}`, design: {background: {type: 'solid', color}}, list: ['Plan', 'Write'], numbering: {...(index === 3 ? {suffix: 'period'} : {}), chip: {shape: 'roundRect'}}}))};
+const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2', 'light1', 'dark1'].map((color, index) => ({title: `On ${color}`, design: {background: color}, list: ['Plan', 'Write'], numbering: {...(index === 3 ? {suffix: 'period'} : {}), chip: {shape: 'roundedRectangle'}}}))};
 const groundBytes = await toPptx(grounds, {catalogs: [gallery]});
 const groundFiles = unzipSync(groundBytes), groundSlide = index => strFromU8(groundFiles[`ppt/slides/slide${index}.xml`]);
 for (const index of [1, 2, 3, 4]) {

@@ -41,7 +41,7 @@ for (const fill of ['contain', 'cover', 'stretch']) {
 // Every place an image appears.
 {
   const deck = {organization: {id: 'acme', name: 'Acme', logo: base64(rect)}, design: {watermark: {src: base64(rect), opacity: .1}, header: {end: {image: {src: base64(rect), alt: 'Header'}}},
-    list: { bullet: 'image' }, background: {type: 'image', src: base64(rect)}}, slides: [{title: 'Cover', layout: 'title'}, {title: 'Items', blocks: [{type: 'image', image: base64(rect), placement: {edge: 'end'}}, {list: ['One', 'Two']}]}]};
+    list: { bullet: 'image' }, background: base64(rect)}, slides: [{title: 'Cover', layout: 'title'}, {title: 'Items', blocks: [{type: 'image', image: { src: base64(rect), placement: {edge: 'end'} }}, {list: ['One', 'Two']}]}]};
   const diagnostics = [];
   const slides = toSvg(deck, {trace: true, strictAssets: true, onDiagnostic: item => diagnostics.push(item)});
   assert.deepEqual(diagnostics.filter(item => item.code === 'unresolved-asset'), []);
@@ -79,7 +79,7 @@ for (const text of [`<svg ${NS} viewBox="0 0 10 5"><rect width="10" height="5"/>
 
 // PNG output draws the SVG (resvg, deterministic): the green rectangle is in the picture.
 {
-  const deck = {design: {dimensions: {widthInches: 4, heightInches: 2}, background: {type: 'solid', color: '#FFFFFF'}}, slides: [{image: {src: base64(rect), alt: 'Chart'}}]};
+  const deck = {design: {dimensions: {widthInches: 4, heightInches: 2}, background: '#FFFFFF'}, slides: [{image: {src: base64(rect), alt: 'Chart'}}]};
   const [svg] = toSvg(deck, {strictAssets: true});
   const png = await toPng(svg);
   const {data, info} = await sharp(png).ensureAlpha().raw().toBuffer({resolveWithObject: true});
@@ -93,7 +93,7 @@ for (const text of [`<svg ${NS} viewBox="0 0 10 5"><rect width="10" height="5"/>
 // The text of an SVG picture is drawn in PNG output, with the render's fonts (raster-images.js prepares the nested document).
 {
   const label = `<svg ${NS} width="200" height="80"><text x="10" y="60" font-family="Roboto" font-size="64" font-weight="700" fill="#000000">Hi</text></svg>`;
-  const deck = {design: {dimensions: {widthInches: 4, heightInches: 2}, background: {type: 'solid', color: '#FFFFFF'}}, slides: [{image: base64(label)}]};
+  const deck = {design: {dimensions: {widthInches: 4, heightInches: 2}, background: '#FFFFFF'}, slides: [{image: base64(label)}]};
   const [svg] = toSvg(deck, {strictAssets: true});
   const {data} = await sharp(await toPng(svg)).ensureAlpha().raw().toBuffer({resolveWithObject: true});
   let dark = 0;

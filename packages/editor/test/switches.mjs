@@ -122,7 +122,7 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
   editor.undo();
   assert.deepEqual(measuredFamilies(editor.presentation, 1), ["Georgia"]);
   // An inline object value is replaced by the bare id: its overrides belong to the old scheme.
-  const custom = session({ ...baseDeck(), design: { fontScheme: { id: "aptos", major: "Override Display", minor: "Override Text" } } });
+  const custom = session({ ...baseDeck(), design: { fontScheme: { id: "aptos", heading: "Override Display", body: "Override Text" } } });
   assert.deepEqual(measuredFamilies(custom.presentation, 0), ["Override Display", "Override Text"]);
   switchDimension(custom, "font-schemes", "georgia");
   assert.equal(custom.get("design.fontScheme"), "georgia");
@@ -134,8 +134,8 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
   const editor = session();
   switchDimension(editor, "image-treatments", { fit: "contain", placement: { edge: "start", size: 0.4 } }, { path: "slides.2.blocks.2" });
   const removed = switchDimension(editor, "image-treatments", { fit: null }, { path: "slides.2.blocks.2" });
-  assert.deepEqual(removed.patches, [{ op: "remove", path: "/slides/2/blocks/2/fit" }]);
-  assert.deepEqual(editor.get("slides.2.blocks.2.placement"), { edge: "start", size: 0.4 });
+  assert.deepEqual(removed.patches, [{ op: "remove", path: "/slides/2/blocks/2/image/fit" }]);
+  assert.deepEqual(editor.get("slides.2.blocks.2.image.placement"), { edge: "start", size: 0.4 });
 }
 
 // Themes: the default lets the theme's own schemes apply so fonts follow; bundle:false changes only the reference.
@@ -153,16 +153,16 @@ assert.deepEqual(summary, ALL_DIMENSIONS);
 // Gallery records: an item's own record is added inline in the same undoable transaction.
 {
   const editor = session();
-  const record = { id: "team-mono", name: "Team Mono", major: "Inter", minor: "Inter", code: "JetBrains Mono" };
+  const record = { id: "team-mono", name: "Team Mono", heading: "Inter", body: "Inter", code: "JetBrains Mono" };
   assert.throws(() => switchDimension(editor, "font-schemes", "team-mono"), (error) => error.code === "unknown-catalog-id");
   const change = switchDimension(editor, "font-schemes", "team-mono", { record });
   assert.deepEqual(change.patches.map((patch) => [patch.op, patch.path]), [["add", "/catalogs"], ["replace", "/design/fontScheme"]]);
-  assert.equal(editor.get("catalogs.custom.fontSchemes.team-mono.major"), "Inter");
+  assert.equal(editor.get("catalogs.custom.fontSchemes.team-mono.heading"), "Inter");
   assert.deepEqual(fontFamiliesOf(editor.presentation, 0), { heading: "Inter", body: "Inter", code: "JetBrains Mono" });
   assert.deepEqual(measuredFamilies(editor.presentation, 0), ["Inter"]);
   // With embedded records present, the host catalog's ids stay available and new records join the custom group.
   switchDimension(editor, "font-schemes", "georgia");
-  const second = switchDimension(editor, "font-schemes", "team-serif", { record: { id: "team-serif", name: "Team Serif", major: "Lora", minor: "Lora" } });
+  const second = switchDimension(editor, "font-schemes", "team-serif", { record: { id: "team-serif", name: "Team Serif", heading: "Lora", body: "Lora" } });
   assert.deepEqual(second.patches.map((patch) => patch.path), ["/catalogs/custom/fontSchemes/team-serif", "/design/fontScheme"]);
   assert.deepEqual(measuredFamilies(editor.presentation, 0), ["Lora"]);
   assert.throws(() => switchDimension(editor, "font-schemes", "other", { record }), (error) => error.code === "record-id-mismatch");

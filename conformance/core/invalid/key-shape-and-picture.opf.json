@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Both",
+  "language": "en",
+  "slides": [
+    {
+      "title": "Harbor",
+      "blocks": [
+        {
+          "image": "https://example.com/harbor.jpg",
+          "shape": "ellipse"
+        }
+      ]
+    }
+  ]
+}

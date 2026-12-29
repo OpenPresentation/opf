@@ -128,10 +128,10 @@ const SALES = '"datasets":{"sales":{"columns":["Quarter","Revenue",{"name":"Cost
 const XREF = [
   ['asset:', '{"assets":{"logo":{"src":"logo.png"},"photo":"./p.jpg"},"slides":[{"image":"|"}]}', ['asset:logo', 'asset:photo']],
   ['asset: in an image object', '{"assets":{"logo":{"src":"logo.png"}},"slides":[{"image":{"src":"|","alt":"x"}}]}', ['asset:logo']],
-  ['asset: in a design background', '{"assets":{"logo":"a.png"},"slides":[],"design":{"background":{"type":"image","src":"|"}}}', ['asset:logo']],
+  ['asset: in a design background', '{"assets":{"logo":"a.png"},"slides":[],"design":{"background":{"image":{"src":"|"}}}}', ['asset:logo']],
   ['dataset', `{${SALES},"slides":[{"chart":{"type":"bar","data":{"dataset":"|"}}}]}`, ['sales', 'pipeline']],
-  ['dataset of a table', `{${SALES},"slides":[{"table":{"dataset":"|"}}]}`, ['sales', 'pipeline']],
-  ['dataset columns of a table', `{${SALES},"slides":[{"table":{"dataset":"sales","fields":["|"]}}]}`, ['Quarter', 'Revenue', 'Costs']],
+  ['dataset of a table', `{${SALES},"slides":[{"table":{"data":{"dataset":"|"}}}]}`, ['sales', 'pipeline']],
+  ['dataset columns of a table', `{${SALES},"slides":[{"table":{"data":{"dataset":"sales","fields":["|"]}}}]}`, ['Quarter', 'Revenue', 'Costs']],
   ['dataset columns of a chart', `{${SALES},"slides":[{"chart":{"type":"bar","data":{"dataset":"sales","fields":["Quarter","|"]}}}]}`, ['Quarter', 'Revenue', 'Costs']],
   ['dataset column of a chart mapping', `{${SALES},"slides":[{"chart":{"type":"bar","data":{"dataset":"sales"},"mapping":{"category":"|"}}}]}`, ['Quarter', 'Revenue', 'Costs']],
   ['cite', '{"references":[{"id":"smith2020","text":"Smith"},{"id":"lee2021","text":"Lee"}],"slides":[{"title":[{"text":"x","cite":"|"}]}]}', ['smith2020', 'lee2021']],
@@ -140,7 +140,7 @@ const XREF = [
   ['region', '{"slides":[{"layout":"two-column","blocks":[{"region":"|"}]}]}', ['first', 'second']],
   ['region: a cell of a slide without a layout', '{"slides":[{"blocks":[{"region":"|"}]}]}', ['top', 'middle', 'bottom', 'start', 'center', 'end', 'top:start']],
   ['var:', '{"variables":{"brand":{"type":"color","value":"#123456"},"hero":{"type":"image","value":"a.png"}},"slides":[{"title":[{"text":"x","color":"|"}]}]}', ['var:brand']],
-  ['var: in a design color', '{"variables":{"brand":"#123456"},"slides":[],"design":{"background":{"type":"solid","color":"|"}}}', ['var:brand', 'accent1']],
+  ['var: in a design color', '{"variables":{"brand":"#123456"},"slides":[],"design":{"background":{"color":"|"}}}', ['var:brand', 'accent1']],
 ];
 export const jsonXrefs = [
   ...XREF.map(([field, doc, has], index) => [`J-VAL-X${index + 1}`, 'R-CMP-19', `cross reference ${field}`, 'json', doc, [K('Control+Space')], { popup: { open: 1, has } }]),
@@ -152,7 +152,7 @@ export const jsonXrefs = [
   ['J-VAL-X30', 'R-CMP-19', 'the documentation panel describes the selected reference', 'json', '{"assets":{"logo":{"src":"logo.png","title":"Logo"}},"slides":[{"image":"|"}]}', [K('Control+Space')], { docs: { shown: true, has: ['asset:logo', 'asset'] } }],
   ['J-VAL-X31', 'R-A11Y-02', 'accepting a reference says what was inserted', 'json', '{"assets":{"logo":"logo.png"},"slides":[{"image":"|"}]}', [K('Control+Space'), K('Enter')], { live: 'Inserted asset:logo' }],
   ['J-VAL-X15', 'R-CMP-19', 'only the asset ids of the document, not the other kinds', 'json', '{"assets":{"logo":"a.png"},"references":[{"id":"r1","text":"R"}],"slides":[{"image":"|"}]}', [K('Control+Space')], { popup: { open: 1, has: ['asset:logo'], not: ['r1'] } }],
-  ['J-VAL-X16', 'R-CMP-19', 'columns come from the dataset the field names, not another', 'json', `{${SALES},"slides":[{"table":{"dataset":"pipeline","fields":["|"]}}]}`, [K('Control+Space')], { popup: { open: 1, has: ['Stage'], not: ['Revenue'] } }],
+  ['J-VAL-X16', 'R-CMP-19', 'columns come from the dataset the field names, not another', 'json', `{${SALES},"slides":[{"table":{"data":{"dataset":"pipeline","fields":["|"]}}}]}`, [K('Control+Space')], { popup: { open: 1, has: ['Stage'], not: ['Revenue'] } }],
   ['J-VAL-X17', 'R-CMP-19', 'image variables are offered where an image goes, color variables where a color does', 'json', '{"variables":{"brand":{"type":"color","value":"#123456"},"hero":{"type":"image","value":"a.png"}},"slides":[{"image":"|"}]}', [K('Control+Space')], { popup: { open: 1, has: ['var:hero'], not: ['var:brand'] } }],
   ['J-VAL-X18', 'R-CMP-19', 'a typed prefix filters the ids and Tab inserts the quoted id', 'json', '{"assets":{"logo":"a.png","photo":"b.png"},"slides":[{"image":"|"}]}', [T('pho'), K('Tab')], { text: '{"assets":{"logo":"a.png","photo":"b.png"},"slides":[{"image":"asset:photo"|}]}', deck: { '/slides/0/image': 'asset:photo' } }],
   ['J-VAL-X19', 'R-CMP-19', 'a cite id inside a list is inserted in its own quotes', 'json', '{"references":[{"id":"smith2020","text":"Smith"}],"slides":[{"title":[{"text":"x","cite":["|"]}]}]}', [K('Control+Space'), K('Enter')], { has: '"cite":["smith2020"]' }],

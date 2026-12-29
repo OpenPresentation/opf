@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {toPptx,fromPptx} from '../dist/index.js';
 import {colorHex,themeColorsOf,clrMapOf} from './helpers/scheme-colors.mjs';
@@ -27,7 +27,7 @@ for(const fixture of cases)for(const type of ['column','bar','line','area','pie'
  const circular=['pie','doughnut'].includes(type);
  const data={columns:circular?['Quarter','Current']:['Quarter','Current','Baseline'],rows:circular?[['Q1',2],['Q2',3]]:[['Q1',2,1],['Q2',3,2]]};
  // LH-03: `dataLabels: 'none'` keeps the value axis of a small chart (two series of two points).
- const input={design:{background:fixture.background,colorScheme:{id:'cool-horizon',dark1:fixture.text,light1:fixture.text,text:fixture.text,dark2:fixture.surface,light2:fixture.surface}},slides:[{chart:{type,data,dataLabels:'none'}}]},original=structuredClone(input);
+ const input={design:{background:fixture.background,colorScheme:{id:'cool-horizon',dark1:fixture.text,light1:fixture.text,dark2:fixture.surface,light2:fixture.surface}},slides:[{chart:{type,data,dataLabels:'none'}}]},original=structuredClone(input);
  const bytes=await toPptx(input),entries=unzipSync(bytes),xml=new TextDecoder().decode(entries['ppt/charts/chart1.xml']),root=parser.parse(xml)['c:chartSpace'];
  scheme=schemeOf(entries);
  assert.ok(Object.hasOwn(root['c:spPr'],'a:noFill'),`${type}: the chart area is unfilled (no panel)`);
@@ -51,7 +51,7 @@ for(const fixture of cases)for(const type of ['column','bar','line','area','pie'
  const palette=chartSeriesPalette(ENGINE_DEFAULT_COLOR_SCHEME);
  const lightness=hex=>{const c=[1,3,5].map(i=>Number.parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);const y=.2126729*c[0]+.7151522*c[1]+.072175*c[2];return 116*(y>216/24389?Math.cbrt(y):(24389/27*y+16)/116)-16;};
  for(const surface of ['#334155','#1B1B1B','#011842']){
-  const input={design:{background:surface,colorScheme:{id:'cool-horizon',dark1:'#FFFFFF',light1:'#FFFFFF',text:'#FFFFFF',dark2:surface,light2:surface}},slides:[{chart:{type:'column',data:{columns:['Quarter','Current','Baseline','Third'],rows:[['Q1',2,1,3],['Q2',3,2,1]]}}}]};
+  const input={design:{background:surface,colorScheme:{id:'cool-horizon',dark1:'#FFFFFF',light1:'#FFFFFF',dark2:surface,light2:surface}},slides:[{chart:{type:'column',data:{columns:['Quarter','Current','Baseline','Third'],rows:[['Q1',2,1,3],['Q2',3,2,1]]}}}]};
   const entries=unzipSync(await toPptx(input)),root=parser.parse(new TextDecoder().decode(entries['ppt/charts/chart1.xml']))['c:chartSpace'];
   scheme=schemeOf(entries);
   const fills=find(root,'c:ser').map(ser=>'#'+paintColors(array(ser['c:spPr'])[0]['a:solidFill'])[0]);

@@ -6,16 +6,16 @@ const catalogs=[defaultCatalog];
 const deck={organization:{id:'acme',name:'Acme'},design:{header:{start:{text:'Confidential'},center:{text:'{{slide.section}}'},end:{text:'{{organization.name}}'}},footer:{start:{text:'{{slide.number}}'},center:{date:'2026-09-07'},end:{text:'Review'}}},slides:[{title:'Slide',section:'Results'}]};
 const svg=toSvg(deck, 1,{trace:true});for(const text of ['Confidential','Results','Acme','2026-09-07','Review','design.header.start'])assert.ok(svg.includes(text),text);
 const hidden=toSvg({...deck,slides:[{title:'Slide',design:{header:'none',footer:'none'}}]}, 1);assert.ok(!hidden.includes('Confidential'));assert.ok(!hidden.includes('Review'));
-for(const angle of [0,90,180]){const svg=toSvg({design:{background:{type:'gradient',gradient:{angle,stops:[{position:0,color:'#FF0000'},{position:1,color:'#0000FF'}]},opacity:.4}},slides:[{title:'Gradient'}]}, 1);assert.match(svg,/opacity="0.4"/);assert.ok(svg.includes(angle===0?'x1="0%"':angle===90?'y1="0%"':'x1="100%"'));}
+for(const angle of [0,90,180]){const svg=toSvg({design:{background:{ gradient: {angle,stops:[{position:0,color:'#FF0000'},{position:1,color:'#0000FF'}]}, opacity: .4 }},slides:[{title:'Gradient'}]}, 1);assert.match(svg,/opacity="0.4"/);assert.ok(svg.includes(angle===0?'x1="0%"':angle===90?'y1="0%"':'x1="100%"'));}
 for(const preset of ['pct5','ltHorz','diagStripe','wdUpDiag','openDmnd','wave']){
- const diagnostics=[],svg=toSvg({design:{background:{type:'pattern',pattern:{preset,foregroundColor:'#123456'}}},slides:[{}]}, 1,{onDiagnostic:d=>diagnostics.push(d)});
+ const diagnostics=[],svg=toSvg({design:{background:{ pattern: {preset,foregroundColor:'#123456'} }},slides:[{}]}, 1,{onDiagnostic:d=>diagnostics.push(d)});
  assert.match(svg,/<pattern[^>]*>[^]*#123456[^]*<\/pattern>/,preset);assert.deepEqual(diagnostics,[],preset);
 }
-const stripe=preset=>toSvg({design:{background:{type:'pattern',pattern:{preset}}},slides:[{}]}, 1).match(/<pattern[^]*<\/pattern>/)[0];
+const stripe=preset=>toSvg({design:{background:{ pattern: {preset} }},slides:[{}]}, 1).match(/<pattern[^]*<\/pattern>/)[0];
 assert.equal(stripe('wdUpDiag'),stripe('diagStripe'),'PPTX export writes diagStripe as wdUpDiag; the preview draws both alike');
-const unknown=[];toSvg({design:{background:{type:'pattern',pattern:{preset:'engineDots'}}},slides:[{}]}, 1,{onDiagnostic:d=>unknown.push(d.code)});assert.deepEqual(unknown,['unsupported-pattern']);
+const unknown=[];toSvg({design:{background:{ pattern: {preset:'engineDots'} }},slides:[{}]}, 1,{onDiagnostic:d=>unknown.push(d.code)});assert.deepEqual(unknown,['unsupported-pattern']);
 const raster='data:image/png;base64,iVBORw0KGgo=';
-assert.match(toSvg({design:{background:{type:'image',src:raster},watermark:{src:raster,opacity:.12}},slides:[{}]}, 1),/xMidYMid slice/);
+assert.match(toSvg({design:{background:raster,watermark:{src:raster,opacity:.12}},slides:[{}]}, 1),/xMidYMid slice/);
 console.log('Design preview: header/footer zones, inheritance suppression, angles, opacity, patterns, image background and watermark passed.');
 
 assert.match(toSvg({design:{title:{ align: 'end' },align:'center',surface:'card'},slides:[{title:'Right',text:'Center'}]}, 1),/text-anchor="end"/);
@@ -29,7 +29,7 @@ assert.match(toSvg({design:{title:{ align: 'end' },align:'center',surface:'card'
   const anchors=svg=>Object.fromEntries([...svg.matchAll(/<text\b[^>]*>/g)].map(m=>m[0]).filter(tag=>/data-opf-path="slides\.0\.(title|subtitle|tag|text)"/.test(tag)).map(tag=>[tag.match(/data-opf-path="slides\.0\.(\w+)"/)[1],tag.match(/text-anchor="(\w+)"/)?.[1]??'start']));
   // opf#1322 (2026-11-13): the body stays under the display size. A tracked display line that was measured with real faces is start-anchored
   // at core's own x (test/display-anchor-browser.mjs), so its anchor attribute no longer names its alignment.
-  const slide={tag:'Tag',title:'Title',subtitle:'Subtitle',text:'Body',composition:{maxFontSizePx:54}};
+  const slide={tag:'Tag',title:'Title',subtitle:'Subtitle',text:'Body',composition:{maxFontSize:40.5}};
   for(const options of [{},{fonts: prepared}]){
     assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',align:'center'},slides:[slide]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'start',subtitle:'start',text:'middle'});
     assert.deepEqual(anchors(toSvg({design:{fontScheme:'roboto',align:'end',title:{ align: 'center' }},slides:[{...slide,design:{title:{ align: 'end' },align:'start'}}]}, 1,{...options,trace:true,catalogs})),{tag:'start',title:'end',subtitle:'start',text:'start'});

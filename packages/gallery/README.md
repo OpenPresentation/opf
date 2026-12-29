@@ -10,13 +10,13 @@ never fetch records: a host registers the catalogs it trusts, and this package i
 default.
 
 **2.x is the catalog of OPF 0.19.** Its layouts are the 30 OPF 0.19 layouts named by intent, written as templates
-(`opf-layout/v2`). 1.x holds the 278 OPF 0.18 layouts. 2.0.0 changed the layouts with no migration path: see
+(`opf-layout/v1`). 1.x holds the 278 OPF 0.18 layouts. 2.0.0 changed the layouts with no migration path: see
 [Layouts](#layouts) and the [changelog](CHANGELOG.md).
 
 Gallery 5.x advances the overall catalog compatibility contract to `4`: a layout record is `direction` and one ordered
 list of `regions`, nested for two dimensions, and `areas`, `columns`, `rows` and the `regions` map are gone (FA-33, no
-migration path). Those versions predate the shared OPF release line. The per-kind layout schema version remains
-`2` and its URI remains `opf-layout/v2`; those identifiers are distinct from the overall catalog contract.
+migration path). Those versions predate the shared OPF release line. Every kind's record schema is version `1`, layouts
+(`opf-layout/v1`) included; that number is distinct from the overall catalog contract.
 
 ## Use
 
@@ -42,7 +42,7 @@ registers later.
 | --- | --- |
 | `gallery` | The content records by kind and then by id, without `$schema`, `id` or `x-*` members, with `source: "https://www.pptx.gallery"` |
 | `GALLERY_SOURCE` | `https://www.pptx.gallery`, the `source` of a document's `catalogs.default` |
-| `CATALOG_SCHEMA` | The overall catalog compatibility contract (also `opf.catalogSchema` in `package.json`): `4` requires layouts written as `direction` and an ordered `regions` list; layouts retain per-kind schema version `2` and `opf-layout/v2` |
+| `CATALOG_SCHEMA` | The overall catalog compatibility contract (also `opf.catalogSchema` in `package.json`): `5` (OPF 0.40) requires font schemes that name `heading` and `body` (4 and earlier wrote `major` and `minor`) and layouts written as `direction` and an ordered `regions` list; every kind's record schema is version `1` |
 | `catalogDisplay` | Display metadata for pickers: `chartTypes`, `languages` and `socialPlatforms` by id |
 | `catalogIndexes` | Each kind's `index.json`: the record summaries and their content hash (a layout's entry also has its `summary` and `group`) |
 | `catalogManifest` | The pptx.gallery commit the 1.x records were taken from, and a content hash per kind |
@@ -142,7 +142,7 @@ applies to every region under it unless the region sets its own, and an omitted 
 
 ```json
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "hero",
   "name": "Hero",
   "direction": "column",
@@ -191,7 +191,7 @@ removed id that no fragment declares fails; a declared id that did not change wa
 
 All records are written here, in `catalog/`, and reviewed as code:
 
-- **Layouts** (`catalog/layouts/`): one short `opf-layout/v2` record per layout (`direction` and an ordered `regions` list).
+- **Layouts** (`catalog/layouts/`): one short `opf-layout/v1` record per layout (`direction` and an ordered `regions` list).
 - **Themes** carry `variants` (below), written with the theme records.
 - **The other kinds** (color and font schemes, narratives, audiences, purposes, tones and the display kinds) began as a
   snapshot of the catalog pptx.gallery published at `https://www.pptx.gallery/<kind>/index.json`; the pptx.gallery commit is
@@ -211,7 +211,7 @@ value to `design.variant`. There is no separate dark theme: the `dark` theme of 
 
 ## Contributing a layout
 
-1. Write the record in `catalog/layouts/<id>.json` (`$schema` `https://openpresentation.org/schema/opf-layout/v2`,
+1. Write the record in `catalog/layouts/<id>.json` (`$schema` `https://openpresentation.org/schema/opf-layout/v1`,
    `id`, `name`, `summary`, `keywords` with its group, `direction`, `regions` and any `design`; see [The record](#the-record)) and add its
    entry (`id`, `name`, `summary`, `group`, `file`) to `catalog/layouts/index.json` in picker order. A new layout gets a
    new id; an existing id never changes meaning.

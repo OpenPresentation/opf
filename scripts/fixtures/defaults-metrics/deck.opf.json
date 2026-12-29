@@ -7,10 +7,7 @@
   "design": {
     "colorScheme": "kiln",
     "fontScheme": "kiln-type",
-    "background": {
-      "type": "theme",
-      "slot": "light1"
-    }
+    "background": "light1"
   },
   "catalogs": {
     "custom": {
@@ -34,8 +31,8 @@
       "fontSchemes": {
         "kiln-type": {
           "name": "Kiln type",
-          "major": "Figtree",
-          "minor": "Figtree"
+          "heading": "Figtree",
+          "body": "Figtree"
         }
       }
     }
@@ -46,10 +43,7 @@
       "title": "Autumn firing",
       "subtitle": "Harbor Kiln Studio",
       "design": {
-        "background": {
-          "type": "theme",
-          "slot": "dark2"
-        }
+        "background": "dark2"
       }
     },
     {
@@ -77,10 +71,7 @@
       "id": "close",
       "title": "See you at the opening",
       "design": {
-        "background": {
-          "type": "theme",
-          "slot": "dark2"
-        }
+        "background": "dark2"
       }
     }
   ]

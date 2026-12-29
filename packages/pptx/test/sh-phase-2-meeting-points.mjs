@@ -19,9 +19,9 @@ let checked = 0;
 for (const [label, slide] of [
   ['alone', {title: 'Review', diagram: FLOW}],
   ['with overlays', {title: 'Review', blocks: [{id: 'note', text: 'Approved by the board.'}, {id: 'flow', diagram: FLOW}], shapes: [
-    {shape: 'rect', layer: 'back', x: 0.02, y: 0.02, width: 0.2, height: 0.1, fill: 'accent2'},
+    {shape: { name: 'rectangle', fill: 'accent2' }, layer: 'back', x: 0.02, y: 0.02, width: 0.2, height: 0.1},
     {id: 'badge', shape: 'ellipse', text: '1', x: 0.85, y: 0.05, width: 0.08, height: 0.12},
-    {id: 'stamp', shape: 'roundRect', text: 'OK', x: 0.85, y: 0.3, width: 0.1, height: 0.08},
+    {id: 'stamp', shape: 'roundedRectangle', text: 'OK', x: 0.85, y: 0.3, width: 0.1, height: 0.08},
     {connector: {from: 'badge', to: 'stamp', route: 'straight'}}
   ]}]
 ]) {
@@ -39,7 +39,7 @@ for (const [label, slide] of [
   else {
     assert.equal(overlays.length, 4, 'with overlays: the four overlays, and nothing of the diagram');
     assert.equal(overlays.filter(entry => entry.connector).length, 1, 'with overlays: one connector, the overlay\'s own');
-    assert.equal(overlays.find(entry => !entry.connector && entry.layer === 'back')?.shape, 'rect', 'with overlays: the back shape keeps its layer');
+    assert.equal(overlays.find(entry => !entry.connector && entry.layer === 'back')?.shape.name, 'rectangle', 'with overlays: the back shape keeps its layer');
   }
   checked++;
 }
@@ -62,7 +62,7 @@ for (const [label, slide] of [
 // ---- 3. One connector writer: an overlay connector and a glued diagram edge are the same p:cxnSp shape.
 {
   const deck = {slides: [{title: 'Review', diagram: FLOW, shapes: [
-    {id: 'a', shape: 'rect', x: 0.05, y: 0.8, width: 0.1, height: 0.1}, {id: 'b', shape: 'rect', x: 0.3, y: 0.8, width: 0.1, height: 0.1},
+    {id: 'a', shape: 'rectangle', x: 0.05, y: 0.8, width: 0.1, height: 0.1}, {id: 'b', shape: 'rectangle', x: 0.3, y: 0.8, width: 0.1, height: 0.1},
     {connector: {from: 'a', to: 'b'}}
   ]}]};
   const xml = strFromU8(unzipSync(await toPptx(deck, FIXED))['ppt/slides/slide1.xml']);

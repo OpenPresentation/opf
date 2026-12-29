@@ -18,7 +18,7 @@ const RESIDUAL = {Roboto: 1.24 / 48.75, 'Arial Black': .49 / 40.5, 'Aptos Displa
 const CASES = [['Impact', 'The pilot pays back in one quarter'], ['Bookman Old Style', 'A smaller pilot. Pilot plan.'], ['Roboto', 'One smaller pilot with two teams'],
   ['Arial Black', 'A clearer plan for the harbor'], ['Aptos Display', 'A smaller pilot. A clearer decision.'], ['Montserrat', 'A smaller pilot hamburg quay']];
 const deck = {...sampler, slides: [...CASES, ['Georgia', 'Quarterly growth in every region']].map(([face, title], index) => ({...sampler.slides[0], id: `tight-${index + 1}`, title,
-  design: {...sampler.slides[0].design, fontScheme: {major: face, minor: 'Aptos'}}}))};
+  design: {...sampler.slides[0].design, fontScheme: {heading: face, body: 'Aptos'}}}))};
 await fonts.ensure(deck);
 const diagnostics = [];
 const bytes = new Uint8Array(await toPptx(deck, {fonts, onDiagnostic: value => diagnostics.push(value)}));

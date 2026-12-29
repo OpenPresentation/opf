@@ -42,8 +42,8 @@
     {
       "key": "source",
       "path": "source.opf.json",
-      "bytes": 5498,
-      "sha256": "b7fbb3c3698f840640158221bbed8fcfad962a65ee5836a7ee2bff166cd1ad9b"
+      "bytes": 5500,
+      "sha256": "cade7d357c55578d8b5d791a4dd1b93bc0ee12b3a9d39a19a70f0f6c6e914a43"
     },
     {
       "key": "rendererPreview",

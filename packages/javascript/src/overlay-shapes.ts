@@ -12,6 +12,7 @@
  *
  * The text fitter comes from composition (`composeOverlayShapes`' `item` callback), so this module imports composition's types only.
  */
+import { blockSettings } from './block-settings.js';
 import type { ComposedItem, LayoutBox, SlideComposition } from './composition.js';
 import { isGridCell } from './grid-cells.js';
 import { connectorEndId, connectorEndSite } from './connector-end.js';
@@ -417,7 +418,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
   const shapes = new Map<number, ComposedOverlayShape>();
   const shapeIds = new Map<string, number>();
   entries.forEach((entry, index) => {
-    const host = record(entry);
+    const host = blockSettings(entry);
     if (!Object.keys(host).length || isOverlayConnector(host)) return;
     const path = context.entryPath?.(index) ?? `${context.path}.shapes.${index}`;
     let placed: ReturnType<typeof overlayBox>;
@@ -455,7 +456,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
   };
   const out: ComposedOverlayEntry[] = [];
   entries.forEach((entry, index) => {
-    const host = record(entry);
+    const host = blockSettings(entry);
     if (shapes.has(index)) { out.push(shapes.get(index)!); return; }
     if (!isOverlayConnector(host)) return;
     const connector = record(host.connector), fromId = connectorEndId(connector.from), toId = connectorEndId(connector.to), from = endOf(fromId), to = endOf(toId);
@@ -583,11 +584,12 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 
 // --- validation -----------------------------------------------------------------------------------------------------
 
-/** The keys of the overlay vocabulary that only an overlay shape takes (a connector takes id, connector, adjust, stroke, alt, decorative, hidden and extensions). */
-const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'image', 'fit', 'focus', 'recolor', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'link']);
+/** The keys of an entry that a connector or a picture may have no use for; a key no entry has is the schema's finding. */
+const ENTRY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'image', 'shape', 'text', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'icon', 'align']);
+/** What a connector takes: its line is written inside `connector`. */
+const CONNECTOR_KEYS: ReadonlySet<string> = new Set(['id', 'connector', 'hidden', 'extensions']);
 /** What an overlay picture (`image`) takes; every other key says something a picture has no part for. */
-const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'shape', 'adjust', 'path', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden', 'extensions']);
-const PICTURE_ONLY_KEYS = ['fit', 'focus', 'recolor'] as const;
+const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'hidden', 'extensions']);
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
 
@@ -606,7 +608,7 @@ function siteCount(id: string, slide: Rec, blockPaths: Map<string, string>, over
   if (path === undefined) return undefined;
   let node: unknown = slide;
   for (const segment of path.slice(slidePath.length + 1).split(".")) node = node !== null && typeof node === "object" ? (node as Rec)[segment] : undefined;
-  const host = record(node);
+  const host = blockSettings(node);
   return Array.isArray(host.blocks) ? 4 : count(host);
 }
 
@@ -644,14 +646,14 @@ export function overlayIssues(slide: unknown, slidePath: string, presentation?: 
   for (const entry of entries) {
     const host = record(entry);
     if (!nonEmpty(host.id)) continue;
-    if (isOverlayConnector(host)) connectors.add(host.id); else if (!overlays.has(host.id)) overlays.set(host.id, host);
+    if (isOverlayConnector(host)) connectors.add(host.id); else if (!overlays.has(host.id)) overlays.set(host.id, blockSettings(entry));
   }
   const known = [...blockPaths.keys(), ...overlays.keys()];
   entries.forEach((entry, index) => {
     const host = record(entry), at = `${entriesPath}/${index}`;
     if (!Object.keys(host).length) return;
     if (isOverlayConnector(host)) {
-      for (const key of Object.keys(host)) if (SHAPE_ONLY_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a connector; a connector takes only id, connector, adjust, stroke, alt, decorative, hidden and extensions`, params: { field: key } });
+      for (const key of Object.keys(host)) if (ENTRY_KEYS.has(key) && !CONNECTOR_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a connector; an entry with connector takes only ${[...CONNECTOR_KEYS].join(', ')}`, params: { field: key } });
       const connector = record(host.connector);
       for (const side of ['from', 'to'] as const) {
         const id = connectorEndId(connector[side]);
@@ -668,9 +670,8 @@ export function overlayIssues(slide: unknown, slidePath: string, presentation?: 
       return;
     }
     if (isOverlayPicture(host)) {
-      for (const key of Object.keys(host)) if (!PICTURE_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a picture; an entry with image takes only ${[...PICTURE_KEYS].join(', ')}`, params: { field: key } });
-      if (record(host.image).callouts !== undefined) issues.push({ path: `${at}/image/callouts`, message: 'callouts are drawn on image blocks only; put the words in overlay shapes of their own', params: { field: 'callouts' } });
-    } else for (const key of PICTURE_ONLY_KEYS) if (host[key] !== undefined) issues.push({ path: `${at}/${key}`, message: `${key} applies to a picture; add image, or remove ${key}`, params: { field: key } });
+      for (const key of Object.keys(host)) if (ENTRY_KEYS.has(key) && !PICTURE_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a picture; an entry with image takes only ${[...PICTURE_KEYS].join(', ')}`, params: { field: key } });
+    }
     const fractions = ['x', 'y', 'width', 'height'].filter(key => host[key] !== undefined), anchored = host.at !== undefined;
     const missing = fractions.length ? ['x', 'y', 'width', 'height'].filter(key => host[key] === undefined) : [];
     for (const key of ['x', 'y']) if (typeof host[key] === 'number' && !Number.isFinite(host[key])) issues.push({ path: `${at}/${key}`, message: `an overlay shape's ${key} must be a finite fraction of the slide`, params: { key } });

@@ -9,7 +9,7 @@ import { toPptx, fromPptx } from '../dist/index.js';
 import { colorHex, schemeRole, themeColorsOf, clrMapOf } from './helpers/scheme-colors.mjs';
 
 // This suite runs against the linked coordinated core; a core without image block treatment geometry is a pinning error.
-assert.ok(composeSlide({ title: 'probe', blocks: [{ type: 'image', image: 'x', shape: 'ellipse' }] }).items.find(item => item.field === 'image')?.image?.shape,
+assert.ok(composeSlide({ title: 'probe', blocks: [{ type: 'image', image: { src: 'x', shape: 'ellipse' } }] }).items.find(item => item.field === 'image')?.image?.shape,
   'Linked core composition has no image block treatment geometry; pin a core with the FA-22 image blocks.');
 const parser = new XMLParser({ignoreAttributes:false, attributeNamePrefix:'', parseTagValue:false});
 const array = value => value == null ? [] : Array.isArray(value) ? value : [value];
@@ -17,7 +17,7 @@ const decode = bytes => new TextDecoder().decode(bytes);
 const uri = `data:image/png;base64,${(await readFile(new URL('fixtures/images/square.png', import.meta.url))).toString('base64')}`;
 const scheme = { dark1: '#101820', light1: '#F4F1EA', dark2: '#2A3440', light2: '#E8E4DC', accent1: '#1F5AA6', accent2: '#4A7A3A', accent3: '#B05A2A', accent4: '#7A4A9A', accent5: '#C0C8D0', accent6: '#5A8A9A', hyperlink: '#1F5AA6', followedHyperlink: '#7A4A9A' };
 const deckFor = (treatment, design = {}) => ({ extensions: {fixture: {colorSchemeName: 'Custom'}}, design: { colorScheme: scheme, ...design },
-  slides: [{ title: 'Treatment', blocks: [{ type: 'image', image: uri, ...treatment }, { type: 'text', text: 'Body' }] }] });
+  slides: [{ title: 'Treatment', blocks: [{ type: 'image', image: { src: uri, ...treatment } }, { type: 'text', text: 'Body' }] }] });
 const geometryOf = (deck, width = 1280, height = 720) => composeSlide(deck.slides[0], { width, height, presentation: deck }).items.find(item => item.field === 'image').image;
 async function exported(deck) {
   const bytes = await toPptx(deck, { imageFormat: 'preserve', strictAssets: true });
@@ -33,22 +33,23 @@ const guides = geometry => Object.fromEntries(array(geometry['a:avLst']?.['a:gd'
 let checked = 0;
 
 // Masks: the picture's preset geometry and guides equal core's normalized shape, at core's frame.
-for (const [shape, extra] of [['roundRect', { adjust: { adj: 0.12 } }], ['ellipse', {}], ['hexagon', {}], ['rect', {}], ['star5', {}]]) {
-  const deck = deckFor({ placement: { edge: 'end', inset: true }, shape, ...extra });
+for (const [preset, mask] of [['roundRect', { name: 'roundedRectangle', adjust: { adj: 0.12 } }], ['ellipse', 'ellipse'], ['hexagon', 'hexagon'], ['rect', 'rectangle'], ['star5', 'star5']]) {
+  const deck = deckFor({ placement: { edge: 'end', inset: 57.6 }, shape: mask });
   const geometry = geometryOf(deck);
   const { picture } = await exported(deck);
-  const preset = picture['p:spPr']['a:prstGeom'];
-  assert.equal(preset.prst, geometry.shape.preset, shape);
-  assert.deepEqual(guides(preset), geometry.shape.adjust, shape);
+  const written = picture['p:spPr']['a:prstGeom'];
+  assert.equal(written.prst, preset);
+  assert.equal(geometry.shape.preset, preset);
+  assert.deepEqual(guides(written), geometry.shape.adjust, preset);
   const xfrm = picture['p:spPr']['a:xfrm'];
   assert.deepEqual([xfrm['a:off'].x, xfrm['a:off'].y, xfrm['a:ext'].cx, xfrm['a:ext'].cy].map(Number),
-    [geometry.box.x, geometry.box.y, geometry.box.width, geometry.box.height].map(v => Math.round(v / 96 * 914400)), shape);
+    [geometry.box.x, geometry.box.y, geometry.box.width, geometry.box.height].map(v => Math.round(v / 96 * 914400)), preset);
   checked++;
 }
 
 // Border: centered solid line on the picture; width in EMU from scaled reference pixels, alpha from #RRGGBBAA.
 {
-  const deck = deckFor({ placement: { edge: 'start' }, shape: 'roundRect', stroke: { color: '#10182080', width: 12 } }, { dimensions: { widthInches: 20, heightInches: 11.25 } });
+  const deck = deckFor({ placement: { edge: 'start' }, shape: 'roundedRectangle', stroke: { color: '#10182080', width: 12 } }, { dimensions: { widthInches: 20, heightInches: 11.25 } });
   const geometry = geometryOf(deck, 1920, 1080);
   const line = (await exported(deck)).picture['p:spPr']['a:ln'];
   assert.equal(Number(line.w), Math.round(geometry.stroke.width / 96 * 914400));
@@ -81,7 +82,7 @@ for (const [shape, extra] of [['roundRect', { adjust: { adj: 0.12 } }], ['ellips
 
 // Overlay: one native shape directly above the picture, in the frame's shape or an edge band.
 {
-  const deck = deckFor({ placement: { edge: 'end', inset: true }, shape: 'ellipse', overlay: { color: '#00000080', opacity: 0.5 } });
+  const deck = deckFor({ placement: { edge: 'end', inset: 57.6 }, shape: 'ellipse', overlay: { color: '#00000080', opacity: 0.5 } });
   const geometry = geometryOf(deck);
   const { overlay, entries } = await exported(deck);
   assert.equal(overlay['p:spPr']['a:prstGeom'].prst, 'ellipse');
@@ -92,33 +93,32 @@ for (const [shape, extra] of [['roundRect', { adjust: { adj: 0.12 } }], ['ellips
   const picture = names.findIndex(name => /^OPF image \d+$/.test(name));
   assert.equal(names[picture + 1], `${names[picture]} overlay`, 'the overlay lies directly above its picture');
   assert.ok(names.slice(picture + 2).some(name => /^OPF text /.test(name)) || xml.lastIndexOf('<p:sp>') > xml.indexOf(' overlay"'), 'the body follows');
-  const bandDeck = deckFor({ placement: { edge: 'top', inset: true }, overlay: { color: 'dark1', opacity: 0.75, edge: 'bottom', size: 0.25 } });
+  const bandDeck = deckFor({ placement: { edge: 'top', inset: 57.6 }, overlay: { color: 'dark1', opacity: 0.75, edge: 'bottom', size: 0.25 } });
   const bandExport = await exported(bandDeck), band = bandExport.overlay;
   const bandGeometry = geometryOf(bandDeck).overlay;
   assert.equal(band['p:spPr']['a:prstGeom'].prst, 'rect');
   assert.equal(Number(band['p:spPr']['a:xfrm']['a:off'].y), Math.round(bandGeometry.box.y / 96 * 914400));
-  // dark1 is tx1 in this deck's light map (DD-07b: the default ground is studio's light1), so the overlay is that scheme color.
-  assert.equal(schemeRole(band['p:spPr']['a:solidFill']), 'tx1');
+  // The band stands on a picture, which stays on every background style, so it names the theme slot dark1 and not the role tx1.
+  assert.equal(schemeRole(band['p:spPr']['a:solidFill']), 'dk1');
   assert.equal(bandExport.hexOf(band['p:spPr']['a:solidFill']), '101820');
   assert.equal(geometry.overlay.shape.preset, 'ellipse');
   checked += 2;
 }
 
 // Round trip: every treatment field returns while the native objects are unchanged.
-const full = { placement: { edge: 'end', size: 0.46, inset: true }, aspectRatio: 0.5, shape: 'roundRect', adjust: { adj: 0.12 }, fit: 'cover', focus: { x: 0.3, y: 0.6 },
-  stroke: { color: 'dark1', width: 12 }, opacity: 0.8, recolor: { dark: 'accent1', light: 'light1' }, overlay: { color: '#000000', opacity: 0.2 } };
+const full = { placement: { edge: 'end', size: 0.46, inset: 57.6 }, shape: { name: 'roundedRectangle', adjust: { adj: 0.12 } }, aspectRatio: 0.5, stroke: { color: 'dark1', width: 12 }, opacity: 0.8, fit: 'cover', focus: { x: 0.3, y: 0.6 }, recolor: { dark: 'accent1', light: 'light1' }, overlay: { color: '#000000', opacity: 0.2 } };
 {
   const deck = deckFor(full);
-  deck.slides[0].blocks[0].image = { src: uri, alt: 'Phone' };
+  deck.slides[0].blocks[0].image.alt = 'Phone';
   const { bytes, picture } = await exported(deck);
   assert.equal(picture['p:nvPicPr']['p:cNvPr'].descr, 'Phone');
   for (const provenance of ['full', false]) {
     const diagnostics = [];
     const source = provenance === false ? await toPptx(deck, { imageFormat: 'preserve', strictAssets: true, provenance: false }) : bytes;
     const imported = await fromPptx(source, { onDiagnostic: d => diagnostics.push(d) });
-    const { image, type, ...treatment } = imported.slides[0].blocks[0];
+    const { image: { src, alt, ...treatment }, type, ...others } = imported.slides[0].blocks[0];
     assert.equal(type, 'image');
-    assert.deepEqual(image, { src: uri, alt: 'Phone' });
+    assert.deepEqual([src, alt, others], [uri, 'Phone', {}]);
     assert.deepEqual(treatment, full, `provenance ${provenance}`);
     assert.equal(diagnostics.some(d => /image-provenance|image-crop/.test(d.code)), false, JSON.stringify(diagnostics));
     assert.equal(JSON.stringify(imported.slides[0].blocks).includes('PowerPoint shape'), false, 'overlay not imported as content');
@@ -137,13 +137,13 @@ const full = { placement: { edge: 'end', size: 0.46, inset: true }, aspectRatio:
   const diagnostics = [];
   const imported = await fromPptx(zipSync(edited), { onDiagnostic: d => diagnostics.push(d) });
   const block = imported.slides[0].blocks.find(entry => entry.type === 'image');
-  assert.equal(block.overlay, undefined);
-  assert.equal(block.shape, 'roundRect');
+  assert.equal(block.image.overlay, undefined);
+  assert.equal(block.image.shape.name, 'roundedRectangle');
   assert.ok(diagnostics.some(d => d.code === 'invalid-image-provenance'));
   const recolored = { ...entries, [path]: new TextEncoder().encode(xml.replace('<a:alphaModFix amt="80000"/>', '<a:alphaModFix amt="60000"/>')) };
   const plain = await fromPptx(zipSync(recolored), { onDiagnostic: () => {} });
   const ordinary = plain.slides[0].blocks.find(entry => entry.type === 'image');
-  assert.equal(ordinary.shape, undefined);
+  assert.equal(ordinary.image.shape, undefined);
   checked += 2;
 }
 
@@ -152,7 +152,7 @@ const full = { placement: { edge: 'end', size: 0.46, inset: true }, aspectRatio:
   const deck = deckFor({ shape: 'ellipse', overlay: { color: 'dark1', opacity: 0.5, edge: 'bottom' } });
   const diagnostics = [];
   const bytes = await toPptx(deck, { imageFormat: 'preserve', onDiagnostic: d => diagnostics.push(d) });
-  assert.ok(diagnostics.some(d => d.code === 'unsupported-image-treatment' && d.path === 'slides.0.blocks.0.overlay.edge'));
+  assert.ok(diagnostics.some(d => d.code === 'unsupported-image-treatment' && d.path === 'slides.0.blocks.0.image.overlay.edge'));
   assert.doesNotMatch(decode(unzipSync(bytes)['ppt/slides/slide1.xml']), / overlay"/);
   checked++;
 }

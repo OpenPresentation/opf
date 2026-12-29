@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Impact",
-  "minor": "Grandview",
+  "heading": "Impact",
+  "body": "Grandview",
   "textSample": "Strong bold headline",
   "type": "sans-serif",
   "description": "Impact is a sans serif OPF font scheme for Latin presentations, using Impact for headings with Grandview for body text."

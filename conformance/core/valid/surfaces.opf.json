@@ -46,7 +46,7 @@
         {
           "surface": {
             "variant": "accent1",
-            "shape": "rect",
+            "shape": "rectangle",
             "shadow": {
               "blur": 8,
               "distance": 2
@@ -68,15 +68,17 @@
       "blocks": [
         {
           "surface": {
-            "image": "https://example.com/field.png",
-            "fit": "cover",
-            "focus": {
-              "x": 0.5,
-              "y": 0.4
-            },
-            "overlay": {
-              "color": "dark1",
-              "opacity": 0.6
+            "image": {
+              "src": "https://example.com/field.png",
+              "fit": "cover",
+              "focus": {
+                "x": 0.5,
+                "y": 0.4
+              },
+              "overlay": {
+                "color": "dark1",
+                "opacity": 0.6
+              }
             }
           },
           "text": "North office"

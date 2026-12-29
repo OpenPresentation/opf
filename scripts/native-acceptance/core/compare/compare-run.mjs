@@ -78,10 +78,10 @@ export async function compareResult(result, { fileDir, runDir, previews, copy = 
 }
 
 /**
- * Fills `compare` in every result.json of a run directory and writes each back after validating it.
+ * Fills `compare` in every result.json of a run directory (or in those `only(result)` accepts) and writes each back after validating it.
  * Returns { files, compared, unpaired, scores: { "<fileId>": [score|null per slide] } }.
  */
-export async function compareRun(runDir, { preview, pattern = DEFAULT_PATTERN, options = {}, log = () => {} } = {}) {
+export async function compareRun(runDir, { preview, pattern = DEFAULT_PATTERN, options = {}, only = () => true, log = () => {} } = {}) {
   if (!preview) throw new Error('compareRun: pass the preview root (options.preview)');
   const run = readJson(path.join(runDir, 'run.json'));
   const checked = validateRun(run);
@@ -91,6 +91,7 @@ export async function compareRun(runDir, { preview, pattern = DEFAULT_PATTERN, o
   for (const entry of run.files) {
     const resultFile = path.join(runDir, entry.result);
     const result = readJson(resultFile);
+    if (!only(result)) continue;
     const previews = previewPictures(preview, result.file.deck, pattern);
     const compared = await compareResult(result, { fileDir: path.dirname(resultFile), runDir, previews, copy, options });
     const valid = validateResult(compared);

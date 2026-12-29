@@ -9,7 +9,7 @@ const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const deck=(slide)=>({name:'Placement',language:'en-US',slides:[{title:'Launch plan',blocks:[{id:'note',text:'Three regions go live in March.'}],...slide}]});
 const errors=doc=>validate(doc,{only:['format']}).findings.filter(f=>f.severity==='error');
 const offSlide=doc=>validate(doc).findings.filter(f=>f.ruleId==='opf/shape-off-slide');
-const shape=frame=>deck({shapes:[{shape:'rect',text:'Draft',width:0.2,height:0.1,...frame}]});
+const shape=({rotate,...frame})=>deck({shapes:[{shape:rotate===undefined?'rectangle':{name:'rectangle',rotate},text:'Draft',width:0.2,height:0.1,...frame}]});
 
 test('a shape or callout wholly outside the slide is a warning; one that straddles an edge is not',()=>{
  for(const frame of [{x:20,y:30},{x:1,y:0.2},{x:-0.2,y:0.2},{x:0.2,y:1},{x:0.2,y:-0.1},{x:1.5,y:0.2}]){
@@ -25,7 +25,7 @@ test('a shape or callout wholly outside the slide is a warning; one that straddl
  assert.equal(offSlide(shape({x:1.002,y:0.4})).length,1);assert.deepEqual(offSlide(shape({x:1.002,y:0.4,rotate:45})),[]);assert.equal(offSlide(shape({x:3,y:0.4,rotate:45})).length,1);
  assert.deepEqual(offSlide(shape({x:20,y:30,hidden:true})),[]);
  // An anchored shape is judged where composition puts it.
- assert.deepEqual(offSlide(deck({shapes:[{shape:'rect',at:{block:'note',edge:'top',widthPx:40,heightPx:20}}]})),[]);
+ assert.deepEqual(offSlide(deck({shapes:[{shape:'rectangle',at:{block:'note',edge:'top',widthPx:40,heightPx:20}}]})),[]);
 });
 
 test('an image callout wholly outside the slide is reported at the callout',()=>{

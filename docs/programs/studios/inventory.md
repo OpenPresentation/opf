@@ -103,17 +103,14 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | code-studio | `code` |
 | composition-studio | `region`, `size`, `align`, `anchor`, `composition`, `rule` |
 | diagram-studio | `diagram` |
-| effect-studio | `shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`, `opacity` |
 | embed-studio | `embed` |
-| fill-studio | `fill` |
 | group-studio | `id`, `extensions`, `type`, `blocks` |
 | icon-studio | `icon` |
-| image-studio | `image`, `fit`, `focus`, `aspectRatio`, `recolor`, `overlay`, `placement`, `portrait` |
+| image-studio | `image` |
 | list-studio | `list`, `bullets`, `numbering`, `columns` |
 | metric-studio | `metric` |
 | quote-studio | `quote` |
-| shape-studio | `shape`, `path`, `style`, `rotate`, `flip`, `adjust`, `verticalAlign`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` |
-| stroke-studio | `stroke` |
+| shape-studio | `shape`, `hidden` |
 | surface-studio | `surface` |
 | table-studio | `table` |
 | text-studio | `text` |
@@ -127,7 +124,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | --- | --- |
 | asset-studio | `Assets`, `Asset` |
 | audience-studio | `Audience` |
-| background-studio | `BackgroundShortcut`, `Background`, `SolidBackground`, `GradientBackground`, `ImageBackground`, `PatternBackground` |
+| background-studio | `BackgroundShortcut`, `Background`, `ColorBackground`, `GradientBackground`, `ImageBackground`, `BackgroundImage`, `PatternBackground` |
 | catalog-studio | `Catalogs`, `CatalogGroup`, `CatalogSource`, `CatalogRecords`, `CatalogReference` |
 | chart-studio | `ChartLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxisTitles`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
 | code-studio | `Code` |
@@ -146,7 +143,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | group-studio | `ContentPayload` |
 | icon-studio | `IconLookBlockOption`, `IconReference`, `IconStyle`, `Icon`, `NamedIcon`, `DesignIcon`, `ShapeIcon`, `MarkReference`, `MarkIcon`, `Chip`, `ChipStyle` |
 | icon-set-studio | `Icons` |
-| image-studio | `ImagePayload`, `ImageCallout`, `ImageSource`, `ImageFocus`, `Overlay`, `ImagePlacement`, `ImageRecolor`, `ImageBlockOption`, `DesignImage` |
+| image-studio | `ImagePayload`, `Picture`, `PlainImage`, `OverlayImage`, `ImageCallout`, `ImageSource`, `ImageFocus`, `Overlay`, `ImagePlacement`, `ImageRecolor`, `DesignImage` |
 | language-studio | `Language`, `LanguageTag` |
 | list-studio | `ListItem`, `BulletItem`, `NumberingStyle`, `Numbering`, `NumberingSpec`, `ListBullet`, `DesignList`, `ListBulletStyle` |
 | logo-studio | `OrganizationLogo`, `LogoSource` |
@@ -154,14 +151,14 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | purpose-studio | `Purpose` |
 | quote-studio | `Quote` |
 | reference-studio | `Reference` |
-| shape-studio | `ShapePreset`, `ShapePath`, `ShapeAdjust`, `OverlayShape`, `DecorationShape`, `OverlayAnchor`, `ImageOrShapeBlockOption`, `ShapeBlockOption` |
+| shape-studio | `ShapePreset`, `Shape`, `ShapePayload`, `FrameShape`, `ShapePath`, `ShapeAdjust`, `OverlayShape`, `DecorationShape`, `OverlayAnchor`, `ImageOrShapeBlockOption`, `ShapeBlockOption` |
 | slide-studio | `Slide`, `Advance`, `Transition` |
 | social-platform-studio | `Socials` |
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
-| surface-studio | `Surface`, `SurfaceStyle`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow`, `SurfaceBar`, `SurfaceBarRule` |
+| surface-studio | `Surface`, `SurfaceStyle`, `SurfaceImage`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow`, `SurfaceBar`, `SurfaceBarRule` |
 | table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder`, `TableCellIcon`, `TableStyle`, `TableStylePreset`, `TableSectionStyle` |
 | text-studio | `TextBlockOption`, `TextRun` |
-| theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot`, `ThemeBackground` |
+| theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot` |
 | timeline-studio | `Timeline`, `TimelineEvent` |
 | tone-studio | `Tone` |
 | typography-studio | `TextSpacingOption`, `TextAlignBlockOption`, `FontWeight`, `LetterSpacing`, `TextCaps`, `LineHeight`, `ParagraphSpacing`, `TitleStyle`, `TitleSlideTitleStyle`, `TitlePosition`, `TitleSlideStyle`, `SubtitleStyle`, `TitleRule`, `TagStyle`, `Caption` |

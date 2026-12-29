@@ -1,0 +1,12 @@
+{
+  "datasources": {
+    "warehouse": {
+      "connector": "postgres"
+    }
+  },
+  "slides": [
+    {
+      "title": "Hello"
+    }
+  ]
+}

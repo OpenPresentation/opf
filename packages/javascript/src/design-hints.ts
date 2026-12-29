@@ -1,4 +1,5 @@
 import { isTitleRule, mergeTitleRules, type RulePosition } from './title-rule.js';
+import { isShapeName, surfaceSettings } from './block-settings.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** Repeated content and its source. Style fields cascade separately. Only a slide or deck supplies zones. */
@@ -137,8 +138,9 @@ export const HEADER_FOOTER_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'let
  * `radius`, the rounded box's corner in reference pixels.
  */
 export const CARD_STYLE_KEYS = ['shape', 'adjust', 'radius', 'fill', 'stroke', 'opacity', 'shadow', 'bar', 'padding', 'variant'] as const;
-/** FR-14: design.card as a document writes it (and as resolveDesignHints resolves it); every field optional. */
+/** FR-14: design.card as resolveDesignHints resolves it; every field optional. A document writes `adjust` inside `shape` ({ name, adjust }). */
 export interface CardStyle {
+  /** The DrawingML preset of the card's shape. */
   shape?: string;
   adjust?: Record<string, number>;
   /** The rounded box's corner radius in reference pixels at a 720-pixel short edge. */
@@ -193,7 +195,7 @@ export function mergeCardLine(far: unknown, near: unknown): unknown {
  */
 export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, level: number) => void): CardStyle | undefined {
   const card: Record<string, unknown> = {};
-  const own = levels.map(level => object(level));
+  const own = levels.map((level): Record<string, unknown> => surfaceSettings(level));
   for (const key of ['fill', 'opacity', 'variant', 'shape'] as const) {
     const index = own.findIndex(level => level[key] !== undefined && cardValueAllowed(key, level[key]));
     if (index >= 0) { card[key] = own[index]![key]; at?.(key, index); }
@@ -420,7 +422,7 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
     case 'rule': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && isTitleRule(value);
     // OPF 0.38: the tag's chip (the schema's Chip): "none", or an object, its shape a preset, its colors as given.
-    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape))));
+    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || isShapeName((value as { shape?: unknown }).shape))));
     default: return false;
   }
 }

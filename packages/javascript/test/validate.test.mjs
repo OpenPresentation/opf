@@ -29,7 +29,7 @@ const countingMeasurement = () => {
 	const counter = { calls: 0 };
 	return { counter, measurement: { measure: (text, size) => (counter.calls++, text.length * size * 0.5) } };
 };
-const tight = deck([{ title: 'T', composition: { minFontSizePx: 16 }, blocks: [{ text: 'word '.repeat(300) }, { text: 'b' }] }]);
+const tight = deck([{ title: 'T', composition: { minFontSize: 12 }, blocks: [{ text: 'word '.repeat(300) }, { text: 'b' }] }]);
 
 describe('validate is lazy: only what the rules you ask for need is built', () => {
 	test("only: ['format'] builds no layout", () => {
@@ -154,7 +154,7 @@ describe('text input is strict JSON', () => {
 
 describe('the report', () => {
 	test('valid means no error finding, and a low-contrast, overflowing or untitled deck is still valid', () => {
-		const faint = deck([{ text: [{ text: 'faint', color: '#DDDDDD' }] }], { design: { background: { type: 'solid', color: '#FFFFFF' } } });
+		const faint = deck([{ text: [{ text: 'faint', color: '#DDDDDD' }] }], { design: { background: '#FFFFFF' } });
 		const report = validate(faint);
 		assert.equal(report.valid, true);
 		assert.ok(ids(report).includes('opf/text-contrast') && ids(report).includes('opf/missing-slide-title'));
@@ -185,7 +185,7 @@ describe('the report', () => {
 	});
 
 	test('validate never mutates its input and is deterministic', () => {
-		const input = freeze(deck([{ text: [{ text: 'faint', color: '#CCCCCC' }], image: 'asset:nope' }], { language: undefined, design: { background: { type: 'solid', color: '#FFFFFF' } } }));
+		const input = freeze(deck([{ text: [{ text: 'faint', color: '#CCCCCC' }], image: 'asset:nope' }], { language: undefined, design: { background: '#FFFFFF' } }));
 		const options = freeze({ contracts: [{ path: '/slides/*/title', allowedValues: ['x'] }], catalogs: [{ source: 'pkg:@host/layouts', layouts: { mine: { name: 'Mine', regions: [{name: 'title', size: 1}] } } }] });
 		assert.deepEqual(validate(input, options), validate(input, options));
 	});
@@ -216,7 +216,7 @@ describe('every finding validates against the published finding schema', () => {
 	test('a report of every kind of finding validates, and unknown fields in a finding do not', () => {
 		const documents = [
 			deck([{ title: 'Revenue grew', text: 'ok' }]),
-			deck([{ text: [{ text: 'faint', color: '#CCCCCC' }], image: 'asset:nope' }, { id: 's', title: 'Hello {{who}}', text: 'Lorem ipsum' }], { language: undefined, design: { background: { type: 'solid', color: '#FFFFFF' } } }),
+			deck([{ text: [{ text: 'faint', color: '#CCCCCC' }], image: 'asset:nope' }, { id: 's', title: 'Hello {{who}}', text: 'Lorem ipsum' }], { language: undefined, design: { background: '#FFFFFF' } }),
 			{ slides: [{ title: 5 }] },
 			deck([{ title: 'T', chart: { type: 'column', data: { columns: ['Q', 'R'], rows: [['Q1', '12%'], ['Q2', '8%']] } } }]),
 			deck([{ title: 'T' }], { variables: { who: { type: 'text', label: 'Who' } } }),

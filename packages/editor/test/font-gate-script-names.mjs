@@ -78,7 +78,7 @@ const nameDeck = (name, sample) => ({
   $schema: "https://openpresentation.org/schema/opf/v1",
   name: `Script name fixture ${name} ${sample.id}`,
   ...(sample.language ? { language: sample.language } : {}),
-  design: { fontScheme: { id: "x-script-name-fixture", major: name, minor: name, eastAsian: { major: name, minor: name }, complexScript: { major: name, minor: name } } },
+  design: { fontScheme: { id: "x-script-name-fixture", heading: name, body: name, eastAsian: { heading: name, body: name }, complexScript: { heading: name, body: name } } },
   // LH-188: the subtitle keeps the slide a content slide, so the text is set at its role size in both faces (a one-message slide grows
   // its text as far as each face's widths allow, which the size comparison below does not measure).
   slides: [{ id: "a", title: sample.text, subtitle: sample.text, text: [{ text: sample.text }, { text: sample.text, bold: true }] }],

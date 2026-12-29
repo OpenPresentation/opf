@@ -51,7 +51,7 @@ test('timeline rejects irreducible fields and invalid inputs with bounded attemp
 
 test('composition measures nested timelines and pagination preserves atomic event order and metadata',()=>{
   const events=Array.from({length:8},(_,i)=>({when:`Q${i+1}`,what:`Milestone ${i+1}`,description:'Keep every label inside its allocated space and preserve every source detail.'}));
-  const slide={title:'Readable timeline',timeline:{name:'Plan',description:'Keep this context.',events},composition:{minFontSizePx:32,overflow:'error'}},before=structuredClone(slide);
+  const slide={title:'Readable timeline',timeline:{name:'Plan',description:'Keep this context.',events},composition:{minFontSize:24,overflow:'error'}},before=structuredClone(slide);
   assert.throws(()=>composeSlide(slide,{explain:true}),error=>error instanceof OPFCompositionError&&error.diagnostics.some(d=>d.path.includes('.timeline.')));
   const paged=paginateSlide(slide,{minFontSizePx:32});assert.ok(paged.slides.length>1);
   assert.deepEqual(paged.slides.flatMap(page=>page.timeline.events),events);
@@ -59,11 +59,11 @@ test('composition measures nested timelines and pagination preserves atomic even
   const ranges=paged.pages.flatMap(page=>page.mappings).filter(mapping=>mapping.sourcePath.endsWith('.timeline')).map(mapping=>mapping.range);
   assert.equal(ranges[0].start,0);assert.equal(ranges.at(-1).end,8);for(let i=1;i<ranges.length;i++)assert.equal(ranges[i-1].end,ranges[i].start);
   assert.deepEqual(slide,before);
-  const nested={composition:{minFontSizePx:32,overflow:'error',mode:'row',weights:[1,2]},blocks:[{blocks:[{timeline:[{what:'One event'}]}],composition:{minFontSizePx:8}},{text:'Keep the human layout.'}]};
+  const nested={composition:{minFontSize:24,overflow:'error',mode:'row',weights:[1,2]},blocks:[{blocks:[{timeline:[{what:'One event'}]}],composition:{minFontSize:6}},{text:'Keep the human layout.'}]};
   const copy=structuredClone(nested),geometry=composeSlide(nested,{width:1440,height:1000,explain:true}),item=geometry.items.find(item=>item.timelineLayout);
-  assert.equal(item.composition.minFontSizePx,8);assert.ok(item.timelineLayout.parts.every(part=>part.fit.fontSize>=8*1000/720));assert.deepEqual(nested,copy);
-  const inherited=structuredClone(nested);delete inherited.blocks[0].composition.minFontSizePx;
+  assert.equal(item.composition.minFontSize,6);assert.ok(item.timelineLayout.parts.every(part=>part.fit.fontSize>=8*1000/720));assert.deepEqual(nested,copy);
+  const inherited=structuredClone(nested);delete inherited.blocks[0].composition.minFontSize;
   const inheritedItem=composeSlide(inherited,{width:1440,height:1000}).items.find(item=>item.timelineLayout);
-  assert.equal(inheritedItem.composition.minFontSizePx,32);assert.ok(inheritedItem.timelineLayout.parts.every(part=>part.fit.fontSize>=32*1000/720));
+  assert.equal(inheritedItem.composition.minFontSize,24);assert.ok(inheritedItem.timelineLayout.parts.every(part=>part.fit.fontSize>=32*1000/720));
   assert.throws(()=>paginateSlide({timeline:{name:'Irreducible '.repeat(1000),events:[{what:'One'}]}},{minFontSizePx:32,maxSlides:5}),OPFPaginationError);
 });

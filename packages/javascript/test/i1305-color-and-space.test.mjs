@@ -6,7 +6,7 @@ import { resolveSlideContext, validate } from '../dist/index.js';
 import { composeSlide } from '../dist/composition.js';
 
 const deck = (design, slide) => ({ name: 'x', language: 'en-US', design, slides: [{ title: 'Title', blocks: [{ text: 'Some text.' }], ...slide }] });
-const gradient = (...colors) => ({ type: 'gradient', gradient: { angle: 90, stops: colors.map((color, index) => ({ color, position: index / (colors.length - 1) })) } });
+const gradient = (...colors) => ({ gradient: { angle: 90, stops: colors.map((color, index) => ({ color, position: index / (colors.length - 1) })) } });
 const contrast = (doc) => validate(doc).findings.filter((finding) => finding.ruleId === 'opf/text-contrast').map((finding) => finding.path);
 
 test('#1305: a gradient without an appearance takes the one its colors imply', () => {

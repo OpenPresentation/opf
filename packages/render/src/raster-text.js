@@ -18,9 +18,9 @@
 //   - each grapheme is its own <text x y>. The KOR forms of the punctuation stay resvg's default forms.
 // Any other text is left byte-identical, and so is a <text> the rewrite cannot lay out (right-to-left content, letter-spacing,
 // per-character x lists, dx/dy/rotate, relative units).
-import { readFile } from "node:fs/promises";
 import { create } from "fontkit";
 import { disabledFeaturesFor } from "./font-compatibility.js";
+import { nodeFileSystem } from "./font-files.js";
 import { openTypeLanguage } from "./script-fonts.js";
 import { sha256Bytes } from "./sha256.js";
 
@@ -35,7 +35,8 @@ const STRETCH = { "ultra-condensed": 1, "extra-condensed": 2, condensed: 3, "sem
 // Attributes that position or size a text element or a span: never copied to a piece.
 const POSITIONAL = new Set(["x", "y", "dx", "dy", "rotate", "textLength", "lengthAdjust", "text-anchor", "baseline-shift", "id"]);
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
-const faceCache = new Map();
+// By font file path, and by the bytes of a face a host without files gives.
+const faceCache = new Map(), dataCache = new WeakMap();
 
 /** `svg` without the textLength of each <text> and <tspan> that holds a complex script (see the file comment). */
 export function dropScriptTextLength(svg) {
@@ -307,15 +308,16 @@ function startTag(name, attributes, changes) {
 async function loadFaces(files) {
   const faces = [];
   for (const file of files) {
-    if (!faceCache.has(file)) faceCache.set(file, readFace(file).catch(() => null));
-    const face = await faceCache.get(file);
+    const [cache, key] = typeof file === "string" ? [faceCache, file] : [dataCache, file.data];
+    if (!cache.has(key)) cache.set(key, readFace(file).catch(() => null));
+    const face = await cache.get(key);
     if (face) faces.push(face);
   }
   return faces;
 }
 
 async function readFace(file) {
-  const data = new Uint8Array(await readFile(file));
+  const data = typeof file === "string" ? new Uint8Array(await (await nodeFileSystem()).readFile(file)) : file.data;
   const font = create(data);
   if (!font?.layout || !font.unitsPerEm) return null;
   const records = font.name?.records ?? {};

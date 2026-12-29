@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-render",
-  "version": "0.39.0",
+  "version": "0.39.1",
   "description": "Deterministic local OPF renderer for SVG, PNG, and PDF output.",
   "license": "MIT",
   "type": "module",
@@ -51,6 +51,18 @@
     "./export-browser": {
       "types": "./dist/export-browser.d.ts",
       "default": "./dist/export-browser.js"
+    },
+    "./export-edge": {
+      "types": "./dist/export-edge.d.ts",
+      "default": "./dist/export-edge.js"
+    },
+    "./font-profile": {
+      "types": "./dist/font-profile.d.ts",
+      "default": "./dist/font-profile.js"
+    },
+    "./raster.wasm": {
+      "types": "./dist/raster.wasm.d.ts",
+      "default": "./dist/raster.wasm"
     },
     "./png": {
       "types": "./dist/png.d.ts",
@@ -111,6 +123,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:raster-wasm": "node scripts/build-raster-wasm.mjs",
     "build:deps": "pnpm --filter \"@openpresentation/opf-render^...\" --fail-if-no-match run build",
     "typecheck": "node scripts/check-syntax.mjs src test scripts",
     "validate": "node scripts/validate-package.mjs",

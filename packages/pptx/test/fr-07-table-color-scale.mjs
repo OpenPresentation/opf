@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {strFromU8, strToU8, unzipSync as unzipRaw, zipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
+import {clrMapOf, colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx, fromPptx} from '../dist/index.js';
@@ -16,7 +18,7 @@ const deck = () => ({
   slides: [
     {title: 'Win rate', table: {columns: ['Region', 'Q1', 'Q2'], rows: [{id: 'r-1', cells: ['EMEA', 0.2, 0.3]}, ['APAC', 0.1, 0.4], ['AMER', 'n/a', {value: 0.25, style: {fill: '#FF00FF'}}]], colorScale: {columns: ['Q1', 'Q2'], min: 0, max: 0.4}}},
     {title: 'Change', table: {columns: ['Product', 'YoY'], rows: [['Core', 0.12], ['Add-ons', -0.08], ['Services', 0]], colorScale: {columns: ['YoY'], colors: ['accent2', 'surface', 'accent1'], center: 0}}},
-    {title: 'Dataset', table: {dataset: 'sales', colorScale: {columns: ['Q1']}}},
+    {title: 'Dataset', table: {data: {dataset: 'sales'}, colorScale: {columns: ['Q1']}}},
   ],
   datasets: {sales: {columns: ['Region', 'Q1'], rows: [['EMEA', 1], ['APAC', 9]]}},
 });
@@ -24,7 +26,7 @@ const exportDeck = async source => toPptx(source, {catalogs: [gallery], fonts: a
 const importDeck = async (bytes, diagnostics = []) => fromPptx(bytes, {catalogs: [gallery], onDiagnostic: d => diagnostics.push(d)});
 const dataRecords = bytes => Object.entries(unzipSync(bytes)).filter(([name]) => /^ppt\/tags\/opfData\d+\.xml$/.test(name)).map(([, data]) => JSON.parse(Buffer.from(/val="([0-9A-Fa-f]+)"/.exec(strFromU8(data))[1], 'hex').toString('utf8')));
 const editPart = (bytes, part, change) => {
-  const parts = unzipSync(bytes), before = strFromU8(parts[part]), after = change(before);
+  const parts = unzipRaw(bytes), before = strFromU8(parts[part]), after = change(before, parts);
   assert.notEqual(after, before, `${part} changed`);
   parts[part] = strToU8(after);
   return zipSync(parts);
@@ -50,7 +52,7 @@ test('the scale returns on import and the shaded cells carry no fill of their ow
   assert.deepEqual(back.slides[0].table.rows.map(row => (Array.isArray(row) ? row : row.cells)), [['EMEA', 0.2, 0.3], ['APAC', 0.1, 0.4], ['AMER', 'n/a', {value: 0.25, style: {fill: '#FF00FF'}}]]);
   assert.equal(back.slides[0].table.rows[0].id, 'r-1');
   assert.deepEqual(back.slides[1].table.colorScale, deck().slides[1].table.colorScale);
-  assert.deepEqual(back.slides[2].table, {dataset: 'sales', colorScale: {columns: ['Q1']}});
+  assert.deepEqual(back.slides[2].table, {data: {dataset: 'sales'}, colorScale: {columns: ['Q1']}});
   assert.deepEqual(diagnostics.filter(d => /color-scale|data-provenance/.test(d.code)), []);
 });
 
@@ -94,7 +96,12 @@ test('a refilled shaded cell: every shaded cell comes back with its fill, the re
   const [record] = dataRecords(bytes).filter(entry => entry.kind === 'table');
   const evidence = record.colorScale.evidence;
   const [, , refilledFill] = evidence[0];
-  const edited = editPart(bytes, 'ppt/slides/slide1.xml', xml => xml.replace(`<a:srgbClr val="${refilledFill}"/>`, '<a:srgbClr val="123456"/>'));
+  const edited = editPart(bytes, 'ppt/slides/slide1.xml', (xml, parts) => {
+    // The first color of the slide that draws the cell's fill, however it is written (a literal, or a theme color with transforms).
+    const theme = themeColorsOf(strFromU8(parts['ppt/theme/theme1.xml'])), map = {...clrMapOf(strFromU8(parts['ppt/slideMasters/slideMaster1.xml'])), ...clrMapOf(xml)};
+    let done = false;
+    return xml.replace(/<a:(srgbClr|schemeClr) val="\w+"(?:\/>|>[\s\S]*?<\/a:\1>)/g, color => done || colorsInXml(color, theme, map)[0].hex !== refilledFill ? color : (done = true, '<a:srgbClr val="123456"/>'));
+  });
   const diagnostics = [];
   const back = await importDeck(edited, diagnostics);
   const table = back.slides[0].table;

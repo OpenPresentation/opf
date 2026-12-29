@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {pictureData} from './helpers/inline-pictures.mjs';
 import {readFileSync} from 'node:fs';
 import {unzipSync, zipSync, strToU8} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
@@ -24,7 +25,7 @@ const deck = {
       {surface: 'emphasis', text: 'Switch: everyone moves on one date.'},
     ]},
     {title: 'Where the pilot runs', blocks: [
-      {surface: {image: photo, fit: 'cover', overlay: {color: 'dark1', opacity: 0.6}, padding: 32}, blocks: [{text: 'North office'}, {text: 'Forty people and one shared desk.'}]},
+      {surface: {image: { src: photo, fit: 'cover', overlay: {color: 'dark1', opacity: 0.6} }, padding: 32}, blocks: [{text: 'North office'}, {text: 'Forty people and one shared desk.'}]},
       {text: 'We picked the office with the most handoffs.'},
     ]},
     {title: 'What we decide', layout: 'with-panel', blocks: [{text: 'Keep the pilot running.'}, {region: 'aside', text: 'Owner: the operations lead.'}]},
@@ -68,11 +69,16 @@ const back = await fromPptx(bytes, {onDiagnostic: (issue) => issues.push(issue)}
 assert.deepEqual(issues.filter((issue) => issue.code === 'invalid-surface-provenance'), []);
 assert.deepEqual(back.slides[0].blocks.map((block) => block.surface), deck.slides[0].blocks.map((block) => block.surface));
 assert.equal(back.slides[1].blocks.length, 2, 'the picture and the scrim are no blocks');
-assert.equal(back.slides[1].blocks[0].surface.overlay.opacity, 0.6);
+assert.equal(back.slides[1].blocks[0].surface.image.overlay.opacity, 0.6);
 assert.equal(back.slides[1].blocks[0].surface.padding, 32);
-assert.equal(back.slides[1].blocks[0].surface.image, photo, 'an inline picture comes back from its media part');
+assert.equal(pictureData(back, back.slides[1].blocks[0].surface.image.src), photo, 'an inline picture comes back from its media part');
 assert.equal(back.slides[2].blocks.length, 2);
 assert.deepEqual(back.catalogs.custom.layouts['with-panel'].regions[1].regions[1].surface, {fill: 'accent2', padding: 24});
+
+// A surface with an outline of its own keeps its line, fill and shadow beside it.
+const outlined = [{shape: 'rectangle', stroke: {color: 'accent1', width: 2, dash: 'dash'}, padding: 20}, {shape: {name: 'roundedRectangle', adjust: {adj: 0.25}}, fill: 'light2', shadow: 'soft', padding: 20}];
+const outlinedBack = await fromPptx(await toPptx({design: deck.design, slides: [{title: 'Outlines', composition: {mode: 'row'}, blocks: outlined.map(surface => ({surface, blocks: [{text: 'Switch'}, {text: 'Everyone moves on one date.'}]}))}]}, {fonts}));
+assert.deepEqual(outlinedBack.slides[0].blocks.map((block) => block.surface), outlined);
 
 // A renamed surface shape is an ordinary shape again, and reported.
 const renamed = {...zip, 'ppt/slides/slide1.xml': strToU8(decode('ppt/slides/slide1.xml').replace('name="OPF shape slides.0.blocks.0.surface"', 'name="My frame"'))};

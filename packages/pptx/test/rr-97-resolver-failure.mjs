@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {strFromU8, unzipSync} from 'fflate';
+import {unzipDrawn} from './helpers/drawn-colors.mjs';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {toPptx, OPFPptxError} from '../dist/index.js';
 
@@ -59,16 +60,16 @@ async function run(deck, options = {}) {
   return {bytes, entries: unzipSync(bytes), diagnostics};
 }
 const unresolved = diagnostics => diagnostics.filter(issue => issue.code === 'unresolved-asset');
-const light = {type: 'solid', color: '#FFFFFF'};
+const light = '#FFFFFF';
 let checks = 0;
 
 // Every picture use: one warning at its path, the resolver's message, "left out", a valid package.
 const uses = [
   ['slides.0.image', {slides: [{title: 'Image', image: MISSING}]}, /Image unavailable/],
   ['slides.0.quote.photo', {slides: [{quote: {text: 'Ship it.', attribution: 'Priya Raman', photo: {src: MISSING, alt: 'Priya Raman'}}}]}, /Image unavailable/],
-  ['slides.0.design.background', {slides: [{title: 'Background', design: {background: {type: 'image', src: MISSING}}}]}],
-  ['slides.0.design.background', {slides: [{title: 'Background', design: {background: {type: 'image', src: MISSING, alt: 'A harbour at dawn'}}}]}],
-  ['design.background', {design: {background: {type: 'image', src: MISSING}}, slides: [{title: 'Background'}]}],
+  ['slides.0.design.background', {slides: [{title: 'Background', design: {background: MISSING}}]}],
+  ['slides.0.design.background', {slides: [{title: 'Background', design: {background: { image: { src: MISSING, alt: 'A harbour at dawn' } }}}]}],
+  ['design.background', {design: {background: MISSING}, slides: [{title: 'Background'}]}],
   ['design.watermark', {design: {watermark: {src: MISSING, opacity: 0.2}}, slides: [{title: 'Watermark'}]}],
   ['organization.logo', {organization: {id: 'acme', name: 'Acme', role: 'primary', logo: MISSING}, design: {background: light}, slides: [{title: 'Cover', layout: 'cover'}]}, /Image unavailable/],
   ['design.footer.start.image', {design: {footer: {start: {image: MISSING}}}, slides: [{title: 'Footer', text: 'Body'}]}, /Image unavailable/],
@@ -92,16 +93,17 @@ for (const [at, deck, shows] of uses) {
 }
 
 // A missing background image keeps the background the slide would otherwise have: a theme variant color or the solid fill.
-for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
-  const withImage = {slides: [{title: 'Harbour', design: {background: {type: 'image', src: MISSING}}}]};
+for (const base of ['#123456', undefined]) {
+  const withImage = {slides: [{title: 'Harbour', design: {background: MISSING}}]};
   const without = {slides: [{title: 'Harbour'}]};
   if (base) { withImage.design = {background: base}; without.design = {background: base}; }
   const a = await run(withImage), b = await run(without);
-  const bg = entries => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(entries['ppt/slides/slide1.xml']))?.[0];
-  assert.ok(bg(a.entries), 'the slide has a background');
-  assert.match(bg(a.entries), /<a:solidFill>/, 'the fallback background is a solid fill');
-  assert.doesNotMatch(bg(a.entries), /blip/i, 'no blip in the fallback background');
-  if (base) assert.equal(bg(a.entries), bg(b.entries), 'a missing background image leaves the fill the slide would have had');
+  // What the slide shows: its own background, or the master's where it only repeats that.
+  const bg = result => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(unzipDrawn(new Uint8Array(result.bytes))['ppt/slides/slide1.xml']))?.[0];
+  assert.ok(bg(a), 'the slide has a background');
+  assert.match(bg(a), /<a:solidFill>/, 'the fallback background is a solid fill');
+  assert.doesNotMatch(bg(a), /blip/i, 'no blip in the fallback background');
+  if (base) assert.equal(bg(a), bg(b), 'a missing background image leaves the fill the slide would have had');
   assert.equal(unresolved(a.diagnostics).length, 1);
   checkPackage(a.entries, 'background fallback');
   checks++;
@@ -110,31 +112,32 @@ for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
 // The variant's color is what the slide shows: a dark variant stays dark (the literal canvas color core falls back to for a picture is
 // white, which sat behind the light text), whichever of the slide, the deck or an alt-text picture carries the missing image.
 {
-  const bg = entries => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(entries['ppt/slides/slide1.xml']))?.[0];
-  const image = {type: 'image', src: MISSING}, design = {theme: 'studio', variant: 'dark1'};
+  // What the slide shows: its own background, or the master's where it only repeats that.
+  const bg = result => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(unzipDrawn(new Uint8Array(result.bytes))['ppt/slides/slide1.xml']))?.[0];
+  const image = {image: MISSING}, design = {theme: 'studio', variant: 'dark1'};
   const plain = await run({design, slides: [{title: 'Dark'}]});
-  assert.match(bg(plain.entries), /schemeClr val="bg1"/);
+  assert.match(bg(plain), /schemeClr val="bg1"/);
   for (const [label, deck] of [
     ['slide image', {design, slides: [{title: 'Dark', design: {background: image}}]}],
-    ['slide image with alt', {design, slides: [{title: 'Dark', design: {background: {...image, alt: 'A harbour'}}}]}],
+    ['slide image with alt', {design, slides: [{title: 'Dark', design: {background: {image: {src: MISSING, alt: 'A harbour'}}}}]}],
     ['deck image', {design: {...design, background: image}, slides: [{title: 'Dark'}]}],
   ]) {
     const result = await run(deck);
-    assert.equal(bg(result.entries), bg(plain.entries), `${label}: the dark variant background survives`);
+    assert.equal(bg(result), bg(plain), `${label}: the dark variant background survives`);
     assert.equal(unresolved(result.diagnostics).length, 1);
     checkPackage(result.entries, label);
   }
   // A slide picture over a deck gradient falls back to the deck's gradient.
-  const gradient = {type: 'gradient', gradient: {angle: 0, stops: [{position: 0, color: '#000000'}, {position: 1, color: '#FFFFFF'}]}};
+  const gradient = {gradient: {angle: 0, stops: [{position: 0, color: '#000000'}, {position: 1, color: '#FFFFFF'}]}};
   const over = await run({design: {...design, background: gradient}, slides: [{title: 'Dark', design: {background: image}}]});
   const direct = await run({design: {...design, background: gradient}, slides: [{title: 'Dark'}]});
-  assert.equal(bg(over.entries), bg(direct.entries), 'the deck gradient is the fallback');
+  assert.equal(bg(over), bg(direct), 'the deck gradient is the fallback');
   checks++;
 }
 
 // Several uses of one missing image: one warning each, one package.
 {
-  const {entries, diagnostics} = await run({design: {background: {type: 'image', src: MISSING}, watermark: {src: MISSING}}, slides: [{title: 'One', image: MISSING}, {title: 'Two', image: MISSING}]});
+  const {entries, diagnostics} = await run({design: {background: MISSING, watermark: {src: MISSING}}, slides: [{title: 'One', image: MISSING}, {title: 'Two', image: MISSING}]});
   assert.deepEqual(unresolved(diagnostics).map(issue => issue.path).sort(), ['design.background', 'design.background', 'design.watermark', 'design.watermark', 'slides.0.image', 'slides.1.image']);
   assert.ok(unresolved(diagnostics).every(issue => issue.reason === 'resolver-failed'));
   checkPackage(entries, 'several uses');
@@ -144,7 +147,7 @@ for (const base of [{type: 'solid', color: '#123456'}, undefined]) {
 // A resolvable image is unchanged: the resolver's bytes export exactly as the same bytes as a data URI do, with no diagnostic.
 {
   const uri = `data:image/png;base64,${Buffer.from(png).toString('base64')}`;
-  const make = src => ({slides: [{title: 'Picture', image: src, design: {background: {type: 'image', src}}}]});
+  const make = src => ({slides: [{title: 'Picture', image: src, design: {background: src}}]});
   const viaResolver = await run(make('ok.png'));
   const diagnostics = [];
   const direct = unzipSync(await toPptx(make(uri), {catalogs: [defaultCatalog], onDiagnostic: issue => diagnostics.push(issue)}));

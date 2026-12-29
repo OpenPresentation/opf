@@ -48,7 +48,7 @@ describe("basic presentation validation entry points", () => {
   test("a catalog record is checked with validateCatalogRecord, and the report carries the findings", () => {
     const record = { $schema: "https://openpresentation.org/schema/opf-theme/v1", id: "custom", name: "Custom" };
     assert.equal(validateCatalogRecord("themes", record).valid, true);
-    const broken = validateCatalogRecord("themes", { ...record, background: "light1" });
+    const broken = validateCatalogRecord("themes", { ...record, design: "dark1" });
     assert.equal(broken.valid, false);
     assert.equal(broken.schemaValid, false);
     assert.ok(broken.findings.every((entry) => entry.category === "format" && entry.severity === "error"));

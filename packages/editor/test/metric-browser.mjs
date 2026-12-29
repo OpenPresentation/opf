@@ -104,10 +104,11 @@ try {
     const input=page.getByRole('textbox',{name:'Edit description inline',exact:true});
     const selection=await input.evaluate(node=>{
       const style=getComputedStyle(node),svg=document.querySelector('#canvas svg');
-      return {color:style.color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length,alignment:style.textAlign,lineHeight:parseFloat(style.lineHeight),width:parseFloat(style.width),scale:svg.getBoundingClientRect().width/svg.viewBox.baseVal.width};
+      return {drawn:getComputedStyle(document.querySelector('[data-canvas-editing]')).opacity,color:style.color,selectionColor:getComputedStyle(node,'::selection').color,start:node.selectionStart,end:node.selectionEnd,length:node.value.length,alignment:style.textAlign,lineHeight:parseFloat(style.lineHeight),width:parseFloat(style.width),scale:svg.getBoundingClientRect().width/svg.viewBox.baseVal.width};
     });
     assert.equal(selection.start,0);assert.equal(selection.end,selection.length);
-    assert.notEqual(selection.color,'rgba(0, 0, 0, 0)');assert.equal(selection.color,selection.selectionColor);
+    // The text is edited on its drawing: the input's own is transparent and the drawn one stays visible under it.
+    assert.equal(selection.color,'rgba(0, 0, 0, 0)');assert.equal(selection.color,selection.selectionColor);assert.equal(selection.drawn,'1');
     assert.equal(selection.alignment,side);
     const part=geometry.parts.find(p=>p.role==='description');
     assert.ok(Math.abs(selection.lineHeight/selection.scale-part.fit.lineHeight)<.01);
@@ -121,7 +122,7 @@ try {
     await edit('slides.0.metric.delta','1');assert.equal((await presentation()).slides[0].metric.delta,1);
     await edit('slides.0.metric.unit','seconds');await edit('slides.0.metric.label','New\tLabel  ');
     const beforePagination=await presentation();
-    await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSizePx,24);
+    await page.getByRole('button',{name:'Paginate',exact:true}).click();assert.equal((await presentation()).slides[0].composition.minFontSize,18);
     await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await presentation(),beforePagination);
     await page.getByRole('button',{name:'Redo',exact:true}).click();const accepted=await presentation();
     await page.getByRole('button',{name:'Export',exact:true}).click();await page.waitForFunction(()=>lastExport||failures.length);
@@ -129,7 +130,7 @@ try {
     const bytes=await page.evaluate(()=>Array.from(lastExport));assert.ok(bytes.length>1000);
     await page.getByRole('button',{name:'Import',exact:true}).click();await page.waitForFunction(()=>lastImport||failures.length);
     {const imported=await presentation();/* opf-pptx with content topology (spec-gap P1) returns the root metric payload as slides.0.metric; earlier releases return one metric block. */assert.deepEqual(imported.slides[0].metric??imported.slides[0].blocks?.[0]?.metric,accepted.slides[0].metric);assert.ok(imported.slides[0].metric!==undefined||imported.slides[0].blocks.length===1);}
-    assert.deepEqual((await page.evaluate(()=>diagnostics)).map(d=>d.code),cards?['content-card-reflow']:[],'an unedited export imports back with its metric exact: no metric reflow (only the card frame, which is decoration, is not rebuilt)');
+    assert.deepEqual((await page.evaluate(()=>diagnostics)).map(d=>d.code),[],'an unedited export imports back with its metric and card exact: no reflow is reported');
     await page.getByRole('button',{name:'Undo',exact:true}).click();assert.deepEqual(await presentation(),accepted);
     assert.deepEqual(await page.evaluate(()=>failures),[]);
     if(screenshotBase&&alignment==='center')await page.locator('#canvas').screenshot({path:screenshotBase+`.${dimensions.width}-accepted.png`});

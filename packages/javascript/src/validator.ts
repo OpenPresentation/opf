@@ -19,6 +19,7 @@ import { validateAgainstSchema, type SchemaCheckResult } from './schema-check.js
 import { removedKeyRepair, schemaFixes } from './schema-fixes.js';
 import { staleCopyCause, staleCopyFix, staleLayoutCopy, type StaleLayoutCopy } from './stale-records.js';
 import { buildSlides } from './rule-slides.js';
+import { isDeepFrozen } from './deep-frozen.js';
 import { ValidationCompositionCache, type ValidationCacheInfo } from './validation-cache.js';
 import type { Presentation } from './types.js';
 import {
@@ -405,9 +406,17 @@ function validateInput(input: unknown, options: ValidateOptions, cache?: Validat
 
 export type { ValidationCacheInfo } from './validation-cache.js';
 
+export interface ValidationPreparation { step(stop?: () => boolean): boolean }
+
 export interface Validator {
 	/** Same complete report as validate; only equivalent derived slide compositions can be reused. */
 	validate(input: unknown, options?: ValidateOptions): ValidationReport;
+	/**
+	 * Compose the slides of a parsed document ahead of `validate`, in steps, so a long deck does not block a page: `step(stop)` works until
+	 * `stop()` answers true (asked after each slide) and returns whether nothing is left. A `validate` of the same document with equal
+	 * options then reuses the work. Preparing never reports or throws: `validate` does. A later `validate`, `prepare` or `clear` ends it.
+	 */
+	prepare(document: unknown, options?: ValidateOptions): ValidationPreparation;
 	/** Invalidate after a host changes resources/measurement behavior behind an unchanged function identity. */
 	clear(): void;
 	/** Bounded logical retention, not engine-specific heap usage. */
@@ -416,8 +425,8 @@ export interface Validator {
 
 /**
  * A validator owned by one editing/review session. Every call runs the full selected checks and reconstructs findings,
- * fixes and source locations. Only detached, equivalent composition data is retained (64 slides / 8 MiB logical budget,
- * including at most 2 MiB of shared exact keys); oversized/opaque inputs and failed compositions stay cold.
+ * fixes and source locations. Only detached, equivalent composition data is retained (the deck's slides, up to 2,000, within a logical
+ * budget of 8 MiB that grows with the deck to at most 96 MiB, shared exact keys included); oversized/opaque inputs and failed compositions stay cold.
  *
  * Measurement callbacks and lazy catalog loaders must be deterministic until clear() (or their identity changes).
  * Call clear() after fonts/icons/diagram engines load or a callback's backing resources change. Plain validate is always cold.
@@ -432,6 +441,27 @@ export function createValidator(): Validator {
 				return report;
 			} catch (error) { cache.clear(); throw error; }
 		},
+		prepare(document, options = {}) {
+			let left: ReturnType<typeof buildSlides> = [];
+			try {
+				if (isObject(document) && Array.isArray(document.slides)) {
+					const run = resolveOptions(options), memo = cache.begin(document as Rec, run.options);
+					if (memo) left = buildSlides(document as Rec, run.options, memo);
+				}
+			} catch { left = []; }
+			const current = cache.generation;
+			let next = 0;
+			return {
+				step(stop = () => false) {
+					while (next < left.length && cache.generation === current) {
+						try { void left[next]!.composition; } catch { /* validate reports it */ }
+						next += 1;
+						if (stop()) break;
+					}
+					return next >= left.length || cache.generation !== current;
+				},
+			};
+		},
 		clear: () => cache.clear(),
 		get cache() { return cache.info; },
 	};
@@ -442,9 +472,14 @@ export function createValidator(): Validator {
  */
 export function assertValid(value: unknown, options: ValidateOptions = {}): asserts value is Presentation {
 	if (typeof value === 'string') throw new TypeError('assertValid takes a parsed presentation. Use validate(text) for JSON text.');
+	// A document frozen whole (an editor's snapshot) that passed the format check passes it again.
+	const formatOnly = options.only?.length === 1 && options.only[0] === 'format' && Object.keys(options).length === 1;
+	if (formatOnly && typeof value === 'object' && value !== null && passedFormat.has(value)) return;
 	const report = validate(value, options);
 	if (!report.valid) throw new OPFValidationError(report);
+	if (formatOnly && typeof value === 'object' && value !== null && isDeepFrozen(value)) passedFormat.add(value);
 }
+const passedFormat = new WeakSet<object>();
 
 /** A finding with what replaced its removed key (removedKeyRepair): the help, the fixes and, for a slide's cell key, no near-miss names. */
 function withRepair(finding: Finding, removed: NonNullable<ReturnType<typeof removedKeyRepair>>): Finding {

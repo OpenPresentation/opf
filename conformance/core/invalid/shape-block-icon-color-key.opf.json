@@ -1,1 +1,15 @@
-{"slides":[{"title":"Book","blocks":[{"shape":"roundRect","text":"Book a slot","icon":"lucide:clock","iconColor":"accent2"}]}]}
+{
+  "slides": [
+    {
+      "title": "Book",
+      "blocks": [
+        {
+          "shape": "roundedRectangle",
+          "text": "Book a slot",
+          "icon": "lucide:clock",
+          "iconColor": "accent2"
+        }
+      ]
+    }
+  ]
+}

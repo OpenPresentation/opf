@@ -12,7 +12,7 @@ const body = 'Revenue grew by 26 % in the last year and reached $4.8 M across 12
 const arabic = 'ارتفعت الإيرادات ٢٦ ٪ إلى 4.8 مليون دولار في السنة الأخيرة.';
 // The title is one natively wrapped paragraph on Aptos, the scheme the test was written for (DD-07b: the engine default is Figtree, on which
 // the title takes fixed lines), so the deck names it.
-const deck = { design: { fontScheme: { major: 'Aptos Display', minor: 'Aptos' } }, slides: [{ title, blocks: [{ type: 'text', text: body }, { type: 'table', table: { columns: ['Metric', 'Value'], rows: [['Growth', '26 % up'], ['Revenue', '$4.8 M total'], ['Note', 'plain words only']] } }] }] };
+const deck = { design: { fontScheme: { heading: 'Aptos Display', body: 'Aptos' } }, slides: [{ title, blocks: [{ type: 'text', text: body }, { type: 'table', table: { columns: ['Metric', 'Value'], rows: [['Growth', '26 % up'], ['Revenue', '$4.8 M total'], ['Note', 'plain words only']] } }] }] };
 const slideXml = async (document, options) => new TextDecoder().decode(unzipSync(await toPptx(document, options))['ppt/slides/slide1.xml']);
 const texts = xml => [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(match => match[1]);
 const bound = text => text.replaceAll(' %', `${NBSP}%`).replaceAll(' M ', `${NBSP}M `).replaceAll(' km ', `${NBSP}km `).replaceAll(' ,', `${NBSP},`).replaceAll(' ٪', `${NBSP}٪`);

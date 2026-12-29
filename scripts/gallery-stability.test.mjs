@@ -28,6 +28,7 @@ const release = (version, edit = () => {}, catalogSchema = built.CATALOG_SCHEMA)
   edit(gallery, catalogDisplay);
   return { version, module: { gallery, catalogDisplay, CATALOG_SCHEMA: catalogSchema } };
 };
+const SCHEMA = built.CATALOG_SCHEMA;
 const baseline = { version: "5.0.0", module: built };
 const config = { default: "opf", targets: { opf: "CHANGELOG.md", gallery: "packages/gallery/CHANGELOG.md" }, codePaths: [] };
 const fragment = (slug, front, body = "Changed records.") => parseFragment(`${slug}.md`, `---\ntype: changed\npackages: [gallery]\n${front}\n---\n${body}\n`, config);
@@ -93,7 +94,7 @@ test("color and font scheme changes are caught, through the themes that use them
   assert.deepEqual(verdict.undeclared.map((change) => change.key).sort(), ["colorSchemes:studio", "themes:studio"], "the studio theme uses the studio color scheme, so it draws differently too and must be declared");
   const declare = fragment("mr-99-color", 'drawing: ["colorSchemes:studio", "themes:studio"]');
   assert.equal(judge(color, [declare]).ok, true);
-  const font = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.major = "Georgia"; }), engines);
+  const font = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.heading = "Georgia"; }), engines);
   assert.ok(font.kinds.fontSchemes.changed.some((change) => change.id === "aptos"), "a family change is a change even when the raster falls back to the same face");
   assert.equal(judge(font, []).ok, false);
 });
@@ -139,18 +140,18 @@ test("a declared id that did not change warns and does not fail", async () => {
 });
 
 test("a CATALOG_SCHEMA change is a new baseline: nothing fails, and the release is a minor one", async () => {
-  const result = await compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.layouts.hero; moveTwoColumn(gallery); }, 5), engines);
-  assert.deepEqual(result.schema, { previous: 4, candidate: 5 });
+  const result = await compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.layouts.hero; moveTwoColumn(gallery); }, SCHEMA + 1), engines);
+  assert.deepEqual(result.schema, { previous: SCHEMA, candidate: SCHEMA + 1 });
   assert.equal(result.schemaChanged, true);
   const verdict = judge(result, []);
   assert.equal(verdict.ok, true, verdict.problems.join("\n"));
   assert.equal(verdict.baseline, true);
   assert.ok(result.kinds.layouts.removed.includes("hero"), "the removals are still listed for the record");
-  assert.match(formatResult(result, verdict, minimumBump({ stability: result })), /new baseline: CATALOG_SCHEMA 4 -> 5/);
+  assert.match(formatResult(result, verdict, minimumBump({ stability: result })), new RegExp(`new baseline: CATALOG_SCHEMA ${SCHEMA} -> ${SCHEMA + 1}`));
   const bump = minimumBump({ stability: result });
   assert.equal(bump.bump, "minor");
-  assert.match(bump.reasons.join(), /CATALOG_SCHEMA 4 -> 5/);
-  assert.equal(minimumBump({ stability: await compareReleases(baseline, release("0.26.1", () => {}, 3), engines) }).bump, "minor", "a lower schema is a change too");
+  assert.match(bump.reasons.join(), new RegExp(`CATALOG_SCHEMA ${SCHEMA} -> ${SCHEMA + 1}`));
+  assert.equal(minimumBump({ stability: await compareReleases(baseline, release("0.26.1", () => {}, SCHEMA - 1), engines) }).bump, "minor", "a lower schema is a change too");
 });
 
 test("gateVersion lets a declared drawing change ship in a patch, and the version must rise", async () => {
@@ -313,7 +314,7 @@ test("the command: an undeclared change exits 1, a declared one 0, with the mini
 });
 
 test("the command: a schema change passes as a new baseline and asks for a minor", async () => {
-  const run = await runMain("cmd-schema", { edit: move, schema: 5 });
+  const run = await runMain("cmd-schema", { edit: move, schema: SCHEMA + 1 });
   assert.equal(run.code, 0, run.output);
   assert.equal(run.json.result.schemaChanged, true);
   assert.equal(run.json.bump.bump, "minor");

@@ -1,0 +1,33 @@
+{
+  "description": "The shape names OPF spells out, each with the DrawingML preset (ECMA-376 ST_ShapeType) it draws. Every other shape name of the format is the DrawingML preset's own name.",
+  "shapes": {
+    "rectangle": "rect",
+    "roundedRectangle": "roundRect",
+    "roundedOneCorner": "round1Rect",
+    "roundedSameSide": "round2SameRect",
+    "roundedDiagonal": "round2DiagRect",
+    "snippedOneCorner": "snip1Rect",
+    "snippedSameSide": "snip2SameRect",
+    "snippedDiagonal": "snip2DiagRect",
+    "snippedAndRounded": "snipRoundRect",
+    "lineInverse": "lineInv",
+    "straightConnector": "straightConnector1",
+    "rightTriangle": "rtTriangle",
+    "unevenTrapezoid": "nonIsoscelesTrapezoid",
+    "pentagonArrow": "homePlate",
+    "prohibited": "noSmoking",
+    "cylinder": "can",
+    "explosion1": "irregularSeal1",
+    "explosion2": "irregularSeal2",
+    "diagonalStripe": "diagStripe",
+    "lShape": "corner",
+    "uTurnArrow": "uturnArrow",
+    "ribbonDown": "ribbon",
+    "ribbonUp": "ribbon2",
+    "curvedRibbonDown": "ellipseRibbon",
+    "curvedRibbonUp": "ellipseRibbon2",
+    "rectangleCallout": "wedgeRectCallout",
+    "roundedRectangleCallout": "wedgeRoundRectCallout",
+    "ellipseCallout": "wedgeEllipseCallout"
+  }
+}

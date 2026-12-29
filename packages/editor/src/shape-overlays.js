@@ -4,11 +4,13 @@
 // as for any other edit; the `prepare...` forms return the patch without a session. Stacking is the array order (later is on top). A connector end names a
 // block or overlay by its `id`: connecting two things that have none gives them one, in the same patch, so one undo takes both back. Editing a shape's own
 // properties (fill, line, text) is shape-options.js, which also takes an overlay shape's path. Plain JS with no DOM and no Node imports.
-import { SHAPE_PRESETS, presetAspect, resolveChartData, chartDrawPlan, resolveSlideDirection } from "@openpresentation/opf/composition";
+import { SHAPE_NAMES, presetAspect, resolveChartData, chartDrawPlan, resolveSlideDirection } from "@openpresentation/opf/composition";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
-import { collectReservedPresentationIds } from "./presentation-ids.js";
+import { collectReservedPresentationIds, nameOrNewId } from "./presentation-ids.js";
+import { shapeNameIn } from "./setting-patches.js";
+import { shapeEntry } from "./shape-options.js";
 
 const OVERLAY = /^slides\.(0|[1-9][0-9]*)\.shapes\.(0|[1-9][0-9]*)(?:\.|$)/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -92,7 +94,7 @@ function applyPrepared(editor, result, meta, source) {
  */
 export function prepareOverlayInsert(presentation, options) {
   const preset = options?.shape;
-  if (typeof preset !== "string" || !SHAPE_PRESETS.includes(preset)) throw bad(`${JSON.stringify(preset)} is not a preset shape (searchShapes finds one).`, { shape: preset });
+  if (typeof preset !== "string" || !SHAPE_NAMES.includes(preset)) throw bad(`${JSON.stringify(preset)} is not a preset shape (searchShapes finds one).`, { shape: preset });
   const slideIndex = options.slideIndex;
   const slide = presentation.slides?.[slideIndex];
   if (!Number.isInteger(slideIndex) || !isObject(slide)) throw bad("Say which slide the shape goes on: slideIndex.", { slideIndex });
@@ -112,7 +114,8 @@ export function prepareOverlayInsert(presentation, options) {
     // Gallery insertion stays visible by default; an authored center is placement, not a clamp request.
     frame = { x: options.center == null ? Math.min(1 - width, Math.max(0, x)) : x, y: options.center == null ? Math.min(1 - height, Math.max(0, y)) : y, width, height };
   }
-  const entry = { shape: preset, x: rounded(frame.x), y: rounded(frame.y), width: rounded(frame.width), height: rounded(frame.height), ...(isObject(options.block) ? structuredClone(options.block) : {}) };
+  const { shape, image, ...block } = shapeEntry(preset, options.block);
+  const entry = { ...(image === undefined ? { shape } : { image }), x: rounded(frame.x), y: rounded(frame.y), width: rounded(frame.width), height: rounded(frame.height), ...block };
   const existing = Array.isArray(slide.shapes) ? slide.shapes.length : 0;
   const patches = existing ? [{ op: "add", path: opfPathToJsonPointer(["slides", String(slideIndex), "shapes", String(existing)]), value: entry }] : [{ op: "add", path: opfPathToJsonPointer(["slides", String(slideIndex), "shapes"]), value: [entry] }];
   return { ...prepared(presentation, patches, `slides.${slideIndex}.shapes.${existing}`), shape: preset, frame: { x: entry.x, y: entry.y, width: entry.width, height: entry.height } };
@@ -343,7 +346,7 @@ export function listConnectionEnds(presentation, slideIndex) {
   const label = (entry, fallback) => {
     for (const key of ["text", "title", "heading"]) if (typeof entry?.[key] === "string" && entry[key].trim()) return entry[key].trim().replace(/\s+/g, " ").slice(0, 32);
     if (entry?.metric?.label) return String(entry.metric.label).slice(0, 32);
-    if (typeof entry?.shape === "string") return entry.shape;
+    if (shapeNameIn(entry)) return shapeNameIn(entry);
     if (typeof entry?.chart === "object") return "chart";
     if (entry?.image !== undefined) return typeof entry.image?.alt === "string" && entry.image.alt.trim() ? entry.image.alt.trim().slice(0, 32) : "picture";
     return fallback;
@@ -368,8 +371,7 @@ function freeId(presentation, base, taken) {
   const used = new Set([...collectReservedPresentationIds(presentation), ...taken]);
   for (const slide of presentation.slides ?? []) for (const entry of slide?.shapes ?? []) if (typeof entry?.id === "string") used.add(entry.id);
   const stem = String(base).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "shape";
-  if (!used.has(stem)) return stem;
-  for (let n = 2; ; n += 1) if (!used.has(`${stem}-${n}`)) return `${stem}-${n}`;
+  return nameOrNewId(stem, used);
 }
 
 /** The id of the end at `path`, and the patch that gives it one when it has none (`taken`: ids this patch list already adds). */
@@ -379,9 +381,9 @@ function endId(presentation, ref, taken) {
   if (!isObject(entry)) throw bad(`${ref} is not a block or an overlay shape.`, { path: ref });
   if (isObject(entry.connector)) throw bad("A connector cannot end on another connector.", { path: ref });
   if (typeof entry.id === "string" && entry.id) return { id: entry.id, patches: [] };
-  // From the thing's own words ("Review gate" is review-gate), else its preset (wedgeRectCallout is wedge-rect-callout).
+  // From the thing's own words ("Review gate" is review-gate), else its preset (rectangleCallout is rectangle-callout).
   const words = typeof entry.text === "string" ? entry.text : Array.isArray(entry.text) ? entry.text.map((run) => (typeof run === "string" ? run : (run?.text ?? ""))).join("") : "";
-  const base = words.trim() ? words.trim().split(/\s+/).slice(0, 3).join(" ") : typeof entry.shape === "string" ? entry.shape.replace(/([a-z])([A-Z])/g, "$1-$2") : entry.image !== undefined ? "picture" : parts.at(-2) === "shapes" ? "shape" : "block";
+  const base = words.trim() ? words.trim().split(/\s+/).slice(0, 3).join(" ") : shapeNameIn(entry) ? shapeNameIn(entry).replace(/([a-z])([A-Z])/g, "$1-$2") : entry.image !== undefined ? "picture" : parts.at(-2) === "shapes" ? "shape" : "block";
   const id = freeId(presentation, base, taken);
   taken.add(id);
   return { id, patches: [{ op: "add", path: opfPathToJsonPointer([...parts, "id"]), value: id }] };
@@ -415,7 +417,7 @@ export function prepareConnect(presentation, options) {
   const from = endId(presentation, fromPath, taken);
   const to = endId(presentation, toPath, taken);
   const existing = Array.isArray(slide.shapes) ? slide.shapes.length : 0;
-  const entry = { connector: { from: from.id, to: to.id, ...(route === "straight" ? {} : { route }) }, ...(isObject(options.stroke) || options.stroke === "none" ? { stroke: structuredClone(options.stroke) } : {}) };
+  const entry = { connector: { from: from.id, to: to.id, ...(route === "straight" ? {} : { route }), ...(isObject(options.stroke) || options.stroke === "none" ? { stroke: structuredClone(options.stroke) } : {}) } };
   const patches = [...from.patches, ...to.patches];
   patches.push(existing ? { op: "add", path: opfPathToJsonPointer(["slides", String(slideIndex), "shapes", String(existing)]), value: entry } : { op: "add", path: opfPathToJsonPointer(["slides", String(slideIndex), "shapes"]), value: [entry] });
   return { ...prepared(presentation, patches, `slides.${slideIndex}.shapes.${existing}`), from: from.id, to: to.id };

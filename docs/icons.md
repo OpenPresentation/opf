@@ -138,7 +138,7 @@ a solid `fill` and the glyph's `color` on it, or `"none"` (the glyph alone). `"n
 draws one again only by setting `shape`. At one level the icon's `color` wins over its chip's.
 
 ```json
-{ "design": { "icon": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
+{ "design": { "icon": { "chip": { "shape": "roundedRectangle", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
   "list": [{ "text": "Tool library", "icon": "lucide:wrench" }, { "text": "Seed swap", "icon": { "name": "lucide:sprout", "chip": { "fill": "accent2" } } }] }
 ```
 

@@ -134,6 +134,12 @@ function fanElements(gradient, outline, id, box, helpers, mode, alpha) {
   return { defs: defs.join(""), body: shapes.join("") };
 }
 
+/** A slide background's round or rectangle gradient (format `Gradient`; `shape` is the slide's own rectangle) over the frame `box`: { defs, elements }. */
+export function gradientBackdrop(gradient, id, box, helpers) {
+  const paint = fillPaint({ type: "gradient", gradient: { ...gradient, type: gradient.type === "radial" ? "radial" : "rectangle" } }, "norm", id, box, helpers);
+  return paint.fan ? { defs: paint.fan.defs, elements: paint.fan.body } : { defs: paint.defs, elements: helpers.tag("rect", { ...HIDDEN, ...box, fill: paint.fill }) };
+}
+
 // The stops of a gradient sampled as PowerPoint mixes them (sampleStops), from offset 0 to 1.
 function sampledStops(gradient, helpers, mode, alpha, exactOffsets = true) {
   const stopsAt = new Map();

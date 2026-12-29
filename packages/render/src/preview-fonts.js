@@ -59,8 +59,8 @@ export function loadPreviewFonts(root, options = {}) {
   const faces = previewBaseFaces();
   const { startup, rest } = splitStartupFaces(faces, { startup: (face) => face.family === "Roboto" && face.weight === 400 && !face.italic });
   const entry = (face) => ({ url: base + face.file, family: face.family, weight: face.weight, italic: face.italic, license: face.license, sha256: face.sha256 });
+  const own = options.registryOptions?.faces ?? [];
   const promise = loadFonts({
-    faces: startup.map(entry),
     substitutionPolicy: "visual",
     fallbackFamily: "Roboto",
     scriptBaseUrl: `${base}scripts/`,
@@ -70,6 +70,8 @@ export function loadPreviewFonts(root, options = {}) {
     ...(options.fetch ? { fetch: options.fetch } : {}),
     ...(options.signal ? { signal: options.signal } : {}),
     ...options.registryOptions,
+    // A host's own faces (a font profile's) join the startup face; its own Roboto Regular takes that one's place.
+    faces: [...own, ...startup.filter((face) => !own.some((item) => item.family === face.family && (item.weight ?? 400) === face.weight && !item.italic)).map(entry)],
   });
   if (shareable) {
     shared.set(base, promise);

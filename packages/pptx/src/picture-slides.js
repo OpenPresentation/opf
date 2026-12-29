@@ -77,7 +77,6 @@ export function slideText(slide) {
     for (const field of ['chart', 'image', 'diagram']) {
       const value = payload[field];
       if (isObject(value) && typeof value.alt === 'string') lines.push(value.alt);
-      else if (field === 'image' && typeof payload.alt === 'string') lines.push(payload.alt);
     }
     lines.push(runsText(isObject(payload.caption) ? payload.caption.text : payload.caption));
   }
@@ -122,7 +121,7 @@ export async function pictureDeck(presentation, rasterize) {
       ...(slide.hidden === true ? {hidden: true} : {}),
       ...(typeof slide.section === 'string' ? {section: slide.section} : {}),
       ...(slide.notes !== undefined ? {notes: slide.notes} : {}),
-      design: {background: {type: 'image', src: `data:image/png;base64,${base64(png)}`, fit: 'stretch', alt: slideText(slide) || `Slide ${index + 1}`}},
+      design: {background: {image: {src: `data:image/png;base64,${base64(png)}`, fit: 'stretch', alt: slideText(slide) || `Slide ${index + 1}`}}},
     };
     slides.push(picture);
   }

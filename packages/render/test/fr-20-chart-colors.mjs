@@ -8,7 +8,7 @@ import { resolvePresentation, toSvg } from './catalog-harness.mjs';
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const PASTELS = ['#F4C2C2', '#C9E4CA', '#C6D8F0', '#F6E3B4'];
 const data = { columns: ['Shelf', 'Loans'], rows: [['Atlases', 14], ['Poetry', 22], ['Cookbooks', 37], ['Mysteries', 45]] };
-const WHITE = { background: { type: 'solid', color: '#FFFFFF' } };
+const WHITE = { background: '#FFFFFF' };
 const deck = (chart, design = WHITE) => ({ design, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: 'none', ...chart } }] });
 const render = (chart, design) => toSvg(deck(chart, design), 1, { trace: true });
 function barFills(svg) {
@@ -129,7 +129,7 @@ let checks = 0;
 // color that reads on every stop (core chartTextColor), not the one chosen for the light background color the variant names.
 {
   const stops = ['#1F2933', '#46525E'];
-  const document = { design: { variant: 'light1', background: { type: 'gradient', gradient: { angle: 0, stops: stops.map((color, index) => ({ color, position: index })) } } }, slides: [{ title: 'Chart', chart: { type: 'column', legend: 'bottom', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] } } }] };
+  const document = { design: { variant: 'light1', background: { gradient: { angle: 0, stops: stops.map((color, index) => ({ color, position: index })) } } }, slides: [{ title: 'Chart', chart: { type: 'column', legend: 'bottom', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] } } }] };
   const svg = toSvg(document, 1, { trace: true });
   const fills = [...new Set([...svg.matchAll(/<text\b([^>]*)>/g)].map(([, attrs]) => attributesOf(attrs)).filter((text) => /^slides\.0\.chart\./.test(text['data-opf-path'] ?? '')).map((text) => text.fill?.toUpperCase()))];
   assert.ok(fills.length > 0, 'the chart draws text');
@@ -144,14 +144,14 @@ let checks = 0;
   const stops = ['#F8F5EF', '#29343C'];
   const onSlide = (background, colorContrast) => ({ design: { variant: 'light1', background }, slides: [{ title: 'Chart', chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: 'none', colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] });
   const fillsOf = (svg) => [...new Set([...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)].map(([, , attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill?.toUpperCase()))];
-  const gradient = { type: 'gradient', gradient: { angle: 0, stops: stops.map((color, position) => ({ color, position })) } };
+  const gradient = { gradient: { angle: 0, stops: stops.map((color, position) => ({ color, position })) } };
   const backdrop = slideChartBackdrop({ kind: 'gradient', stops: stops.map((color, position) => ({ color, position })) });
   assert.deepEqual(fillsOf(toSvg(onSlide(gradient, 'adjust'), 1, { trace: true })), [...new Set(['#FDE68A', '#FBCFE8'].map((color) => chartColorForBackdrop(backdrop, color).toUpperCase()))], 'adjust shades against every color of the slide gradient');
-  const picture = { type: 'image', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover' };
+  const picture = { image: { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover' } };
   assert.deepEqual(fillsOf(toSvg(onSlide(picture, 'adjust'), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'adjust keeps the colors as written on a slide picture it cannot measure');
   // No shade reaches 3:1 on every color of a light-to-dark gradient: the two series stay as written and apart (release lead, 2026-12-19).
   assert.deepEqual(fillsOf(toSvg(onSlide(gradient, 'adjust'), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'two series on a light-to-dark slide gradient stay distinct');
-  const sand = { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#F8F5EF', position: 0 }, { color: '#C9C2B4', position: 1 }] } };
+  const sand = { gradient: { angle: 0, stops: [{ color: '#F8F5EF', position: 0 }, { color: '#C9C2B4', position: 1 }] } };
   const sandShades = fillsOf(toSvg(onSlide(sand, 'adjust'), 1, { trace: true }));
   assert.equal(sandShades.length, 2);
   assert.ok(sandShades.every((color) => !['#FDE68A', '#FBCFE8'].includes(color)), 'where a shade holds it is drawn');

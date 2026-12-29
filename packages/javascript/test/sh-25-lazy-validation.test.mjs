@@ -19,7 +19,7 @@ const anchored = (point) => ({
     {
       title: "Cost comparison",
       blocks: [{ id: "costs", chart }],
-      shapes: [{ shape: "ellipse", fill: "none", at: { block: "costs", edge: "end", point, widthPx: 60, heightPx: 60 } }],
+      shapes: [{ shape: { name: "ellipse", fill: "none" }, at: { block: "costs", edge: "end", point, widthPx: 60, heightPx: 60 } }],
     },
   ],
 });

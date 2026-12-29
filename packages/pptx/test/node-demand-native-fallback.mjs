@@ -5,7 +5,7 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {catalogs,toPptx,toSvg} from './helpers/default-catalog.mjs';
 // A selected color face holds its manifest-declared Noto Emoji400 raster companion; exact order/count stays strict.
 const policy={pack:'office',substitutionPolicy:'visual'};
-const scheme=family=>({major:family,minor:family});
+const scheme=family=>({heading:family,body:family});
 const documents=[
  {name:'Latin-only emoji roles',design:{fontScheme:scheme('Segoe UI Emoji')},slides:[{title:'Latin only',text:'Body text'}]},
  {name:'Mixed emoji roles',design:{fontScheme:scheme('Segoe UI Emoji')},slides:[{title:'A launch 🚀',text:'Body 👍 text'}]},

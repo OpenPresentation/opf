@@ -20,7 +20,7 @@ import {
 
 // RR-29, RR-55: the headless model behind the Review panel (the DOM panel is covered by test/review-panel-browser.mjs). The findings are
 // core's `validate(presentation)`; a hosted reviewer's `FindingReport` merges in by `Finding.source`.
-const white = { background: { type: "solid", color: "#FFFFFF" } };
+const white = { background: "#FFFFFF" };
 const source = () => ({
   name: "Review",
   language: "en-US",

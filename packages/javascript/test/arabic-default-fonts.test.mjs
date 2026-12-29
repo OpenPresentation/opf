@@ -29,11 +29,11 @@ describe("the Arabic, Persian and Urdu default fonts (v0.35)", () => {
       // The Latin slots keep the deck's own scheme (the engine default, Figtree).
       assert.deepEqual([resolved.heading.latin, resolved.body.latin], ["Figtree", "Figtree"]);
       // The vocabulary and the gallery's language record say the same thing: the record names the scheme with these families.
-      assert.deepEqual(LANGUAGES.find((entry) => entry.tag === tag).fonts.powerpoint, { major: "Times New Roman", minor: "Arial" });
+      assert.deepEqual(LANGUAGES.find((entry) => entry.tag === tag).fonts.powerpoint, { heading: "Times New Roman", body: "Arial" });
       const language = catalogDisplay.languages[record];
       assert.equal(language.fontScheme, "times-new-roman-arial");
       const scheme = gallery.fontSchemes[language.fontScheme];
-      assert.deepEqual([scheme.major, scheme.minor, scheme.scriptGroup], ["Times New Roman", "Arial", "complexScript"]);
+      assert.deepEqual([scheme.heading, scheme.body, scheme.scriptGroup], ["Times New Roman", "Arial", "complexScript"]);
       assert.ok(scheme.languages.includes(tag));
     });
   }

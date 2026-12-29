@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "pyramid",
   "name": "Pyramid",
   "summary": "Levels that build on each other, as a pyramid, the first at the top.",

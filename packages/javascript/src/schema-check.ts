@@ -14,7 +14,8 @@ import { MAX_COMPOSITION_DEPTH, resolveCanvasDimensions, resolveSlideDirection }
 import { layoutTemplateIssues } from "./layout-template.js";
 import { annotationIssues } from "./annotation-validation.js";
 import { slideLinkIssues } from "./slide-links.js";
-import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
+import { isPlacedPicture, shapeNameOf } from "./block-settings.js";
+import { isShapeBlock, shapeIssues } from "./shape-block.js";
 import { BLOCK_SIZE_KEY } from "./block-size.js";
 import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, decorationIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
@@ -197,11 +198,11 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
 
 // RR-34: payload kinds whose blocks may carry a caption.
 const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "views", "embed", "diagram"]);
-// FA-22: fit, focus, the image treatments and placement belong to image payloads only (LH-132: and a person's `portrait`).
-const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
-// SH-02: the image options a shape block also takes (FR-21: and its size), and the keys only a shape block takes.
-const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity", BLOCK_SIZE_KEY]);
-const shapeOptionFields = SHAPE_BLOCK_KEYS.filter((field) => field !== "path");
+// `size` belongs to a picture or a shape. A picture's outline is written inside it (`image.shape`), so `shape` beside another payload is a mistake.
+const imageOptionFields = ["shape", BLOCK_SIZE_KEY] as const;
+// SH-02: what a shape block takes of those, and the block key only a shape block takes.
+const shapeImageFields = new Set<string>(imageOptionFields), imageSizeOnly = new Set<string>([BLOCK_SIZE_KEY]);
+const shapeOptionFields = ["hidden"] as const;
 
 function isSchemaName(value: unknown): value is SchemaName {
   return typeof value === "string" && hasOwn(schemas, value);
@@ -351,9 +352,10 @@ function validateContentPayload(
   const hasBlocks = hasOwn(value, "blocks");
   // RR-34: a caption belongs to exactly one image, chart, table, video, views, embed or diagram payload of this host.
   const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, views, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
-  // FA-22: image options on anything but an image payload, and a placement anywhere but a top-level block.
+  const picture = isRecord(value.image) ? value.image : {};
+  // FA-22: size or a shape on a payload that takes none, and a placement anywhere but a top-level block.
   const imageOptionIssues = (reason: string, params: Record<string, unknown> = {}, except: ReadonlySet<string> = new Set()) => {
-    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${shapeImageFields.has(field) ? "an image or shape block" : "an image payload"}; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
+    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${field === "shape" ? "a shape block" : "an image or shape block"}; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
   };
   // SH-02: shape options on anything but a shape block.
   const shapeOptionIssues = (reason: string, params: Record<string, unknown> = {}) => {
@@ -376,30 +378,29 @@ function validateContentPayload(
   // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
   // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
   // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
-  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect); those of a card
+  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundedRectangle); those of a card
   // that takes its shape from design.card are checked against that shape (cardCornerWarnings).
   if (hasOwn(value, "surface") && !options.slideRoot) {
     const surface = value.surface, at = pathFor(path, "surface");
     const ignored = (reason: string, why: string) => issues.push(semanticIssue(at, `surface is not drawn: ${why}`, { code: "surface-ignored", reason }));
     if (options.onEmphasis && surface !== "none") ignored("emphasis", "the block is inside a block or group on the emphasis surface, and nothing on that surface takes a surface of its own");
     else if (surface !== "none" && isShapeBlock(value)) ignored("shape", "a shape block draws its own fill and outline");
-    else if (surface !== "none" && hasOwn(value, "placement")) ignored("placement", "a placed block is drawn at the slide's edge, on no surface");
+    else if (surface !== "none" && hasOwn(picture, "placement")) ignored("placement", "a placed block is drawn at the slide's edge, on no surface");
     if (isRecord(surface)) {
       if (hasOwn(surface, "opacity") && (surface.fill === "none" || (!hasOwn(surface, "fill") && !hasOwn(surface, "variant") && !hasOwn(surface, "preset"))))
         issues.push(semanticIssue(pathFor(at, "opacity"), surface.fill === "none" ? "opacity changes nothing: it is the opacity of the surface's fill, and this surface's fill is 'none'" : "opacity changes nothing: it is the opacity of the surface's fill, and this surface has none (no fill, variant or preset)", { code: "surface-ignored", reason: "opacity" }));
-      const frame = { shape: typeof surface.shape === "string" ? surface.shape : "roundRect", ...(surface.adjust !== undefined && !cardTakesShape(surface) ? { adjust: surface.adjust } : {}) };
-      for (const issue of shapeIssues(frame, (...keys) => keys.reduce((point, key) => pathFor(point, key), at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
+      for (const issue of shapeIssues({ shape: surface.shape ?? "roundedRectangle" }, (...keys) => keys.reduce((point, key) => pathFor(point, key), at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
     }
   }
-  if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
-    issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
+  if (hasOwn(picture, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(pathFor(path, "image"), "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
   }
   // FR-21: a placed picture's band along the slide edge is its frame, so it takes no size.
-  if (hasOwn(value, "placement") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+  if (hasOwn(picture, "placement") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a placed picture: its band along the slide edge is its frame. Remove ${BLOCK_SIZE_KEY}, or remove placement to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY }));
   }
   // FR-21: a person's portrait takes the size its card gives it (LH-132), so it takes no size of its own either.
-  if (hasOwn(value, "portrait") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+  if (hasOwn(picture, "portrait") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a person's portrait: the person's card sizes it. Remove ${BLOCK_SIZE_KEY}, or remove portrait to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY, beside: "portrait" }));
   }
   if (hasBlocks || explicitType === "group") {
@@ -418,9 +419,9 @@ function validateContentPayload(
     if (options.slideRoot && Array.isArray(value.blocks)) {
       const edges = new Map<unknown, number>();
       value.blocks.forEach((block, index) => {
-        const edge = isRecord(block) && isRecord(block.placement) ? block.placement.edge : undefined;
+        const edge = isRecord(block) && isRecord(block.image) && isRecord(block.image.placement) ? block.image.placement.edge : undefined;
         if (edge === undefined) return;
-        if (edges.has(edge)) issues.push(semanticIssue(`${pathFor(path, "blocks")}/${index}/placement/edge`, `blocks ${edges.get(edge)} and ${index} are both placed on the ${String(edge)} edge; a slide edge takes at most one placed image`, { code: "image-placement-invalid", edge, blocks: [edges.get(edge), index] }));
+        if (edges.has(edge)) issues.push(semanticIssue(`${pathFor(path, "blocks")}/${index}/image/placement/edge`, `blocks ${edges.get(edge)} and ${index} are both placed on the ${String(edge)} edge; a slide edge takes at most one placed image`, { code: "image-placement-invalid", edge, blocks: [edges.get(edge), index] }));
         else edges.set(edge, index);
       });
     }
@@ -463,7 +464,7 @@ function validateContentPayload(
   const spec = contentKindSpecs[resolvedKind];
   if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "quote" || resolvedKind === "shape" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || resolvedKind === "text" ? "a list and bullets keep their bullets at the start edge, so they take no align" : `this payload is '${resolvedKind}', which has no text of its own to align`, { type: resolvedKind }));
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
-  if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
+  imageOptionIssues(resolvedKind === "image" ? "to cut the picture to a shape, write the shape inside image" : `this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : resolvedKind === "image" ? imageSizeOnly : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
   // FR-12, OPF 0.38: an `icon` with no name sets the look of the icons of a list, a metric or a group (a group's blocks are checked above);
   // nothing else draws one.
@@ -570,9 +571,9 @@ function validateSlideCells(slide: Record<string, unknown>, slidePath: string): 
       : `a slide places every block in a cell of its grid or none: give this block a 'region' cell too (the other blocks use ${cells.map((cell) => `'${cell}'`).join(", ")})`, { cells }));
   }
   for (const { block, index } of placed) {
-    const edge = isRecord(block.placement) ? block.placement.edge : undefined;
+    const edge = isRecord(block.image) && isRecord(block.image.placement) ? block.image.placement.edge : undefined;
     const conflict = hasOwn(block, "image") && !Array.isArray(block.blocks) && typeof edge === "string" ? placedCellConflict(String(block.region), edge) : undefined;
-    if (conflict) issues.push(semanticIssue(pathFor(pathFor(pathFor(pathFor(slidePath, "blocks"), String(index)), "placement"), "edge"), conflict.message, { code: "image-placement-invalid", cell: block.region, edge, reason: conflict.reason }));
+    if (conflict) issues.push(semanticIssue(`${pathFor(pathFor(slidePath, "blocks"), String(index))}/image/placement/edge`, conflict.message, { code: "image-placement-invalid", cell: block.region, edge, reason: conflict.reason }));
   }
   for (let left = 0; left < cells.length; left += 1) {
     for (let right = left + 1; right < cells.length; right += 1) {
@@ -704,8 +705,8 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
           else documentIds.set(entry.id, "payload");
         }
         // SH-02's checks of a shape: adjust names and ranges, and a link on a hidden shape.
-        const checked = isOverlayConnector(entry) ? (isRecord(entry.adjust) ? { shape: connectorAdjustPreset(entry), adjust: entry.adjust } : undefined) : entry;
-        if (checked) for (const issue of shapeIssues(checked, (...keys) => keys.reduce((at, key) => pathFor(at, key), entryPath))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
+        const checked = isOverlayConnector(entry) ? { shape: { name: connectorAdjustPreset(entry), adjust: isRecord(entry.connector) ? entry.connector.adjust : undefined } } : entry;
+        for (const issue of shapeIssues(checked, (...keys) => keys.reduce((at, key) => pathFor(at, key), entryPath), isOverlayConnector(entry) ? ["connector"] : undefined)) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
       });
       for (const issue of overlayIssues(slide, slidePath, value, canvasForOverlays(slide, index))) issues.push(semanticIssue(issue.path, issue.message, { ...(issue.code ? { code: issue.code } : {}), ...issue.params }));
       issues.push(...decorationSemanticIssues(slide.design, `${slidePath}/design`, canvasForDecoration(slide.design, index)));
@@ -1025,10 +1026,12 @@ function variableReferenceWarnings(value: Record<string, unknown>): ValidationIs
       richText(entry.description, pathFor(entryPath, "description"));
     });
   };
-  // Solid, gradient-stop and pattern colors of a design's background are ColorRef positions.
+  // The color, gradient-stop and pattern colors of a design's background are ColorRef positions.
   const backgroundColors = (background: unknown, path: string): void => {
+    if (typeof background === "string" && background.startsWith("var:")) { colorRef(background, path); return; }
     if (!isRecord(background)) return;
-    colorRef(background.color, pathFor(path, "color"));
+    if (background.lighten !== undefined || background.darken !== undefined) colorRef(background, path);
+    else colorRef(background.color, pathFor(path, "color"));
     const stops = isRecord(background.gradient) ? background.gradient.stops : undefined;
     if (Array.isArray(stops)) stops.forEach((stop, index) => { if (isRecord(stop)) colorRef(stop.color, `${path}/gradient/stops/${index}/color`); });
     if (isRecord(background.pattern)) {
@@ -1144,15 +1147,15 @@ function slideDesignHints(document: Record<string, unknown>, slide: Record<strin
 }
 
 /** Whether a surface object is a card with no shape of its own, so design.card's shape is the one it is drawn with (surfacePresetStyle). */
-const cardTakesShape = (surface: Record<string, unknown>): boolean => surface.preset === "card" && typeof surface.shape !== "string";
+const cardTakesShape = (surface: Record<string, unknown>): boolean => surface.preset === "card" && surface.shape === undefined;
 
 /** Where a design source writes the card's shape, as the messages name it. */
 const cardShapeLevels = { slide: "the slide's design.card", layout: "the slide's layout record", deck: "the deck's design.card", theme: "the theme" } as const;
 
 /**
  * A card corner written at one level of the design under a shape written at another: the schema sees each object on its own, so only the
- * resolved card shows that a `radius` rounds nothing (it applies to the rounded box alone, opf/surface-ignored) or that an `adjust` value
- * is not one the shape has (opf/shape-adjust-unknown, opf/shape-adjust-range). It reads the slide's design.card, the deck's where the deck's
+ * resolved card shows that a `radius` rounds nothing (it applies to the rounded box alone, opf/surface-ignored). The `adjust` values of the
+ * card's own shape are checked with it (opf/shape-adjust-unknown, opf/shape-adjust-range). It reads the slide's design.card, the deck's where the deck's
  * corner is the one drawn, and the `preset: "card"` surfaces of the slide's blocks. Two things are choices, not conflicts, and are not reported: a
  * corner that a nearer level's shape or corner replaces, and one a layout record or a theme writes.
  */
@@ -1164,13 +1167,13 @@ function cardCornerWarnings(document: Record<string, unknown>, slide: Record<str
     const known = typeof shape === "string" ? shape : "roundRect";
     if (corner.radius !== undefined && known !== "roundRect") {
       const source = hints().sources["card.shape"] as keyof typeof cardShapeLevels;
-      issues.push(semanticIssue(pathFor(at, "radius"), `radius changes nothing: it rounds the corners of a roundRect card, and this card's shape is ${known} (set by ${cardShapeLevels[source]})`, { code: "surface-ignored", reason: "radius", shape: known, source }));
+      issues.push(semanticIssue(pathFor(at, "radius"), `radius changes nothing: it rounds the corners of a roundedRectangle card, and this card's shape is ${shapeNameOf(known)} (set by ${cardShapeLevels[source]})`, { code: "surface-ignored", reason: "radius", shape: shapeNameOf(known), source }));
     }
-    if (corner.adjust !== undefined)
-      for (const issue of shapeIssues({ shape: known, adjust: corner.adjust }, (...keys) => keys.reduce(pathFor, at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
+    if (corner.shape !== undefined)
+      for (const issue of shapeIssues({ shape: corner.shape }, (...keys) => keys.reduce(pathFor, at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
   };
   const own = cardOf(slide), shared = cardOf(document);
-  const hasCorner = (card: Record<string, unknown> | undefined): card is Record<string, unknown> => card !== undefined && (card.radius !== undefined || card.adjust !== undefined);
+  const hasCorner = (card: Record<string, unknown> | undefined): card is Record<string, unknown> => card !== undefined && (card.radius !== undefined || isRecord(card.shape));
   if (hasCorner(own)) check(own, `/slides/${index}/design/card`);
   // The deck's corner is drawn where no nearer level writes one or a shape; then its shape is the deck's own or the theme's.
   else if (hasCorner(shared)) {
@@ -1184,8 +1187,8 @@ function cardCornerWarnings(document: Record<string, unknown>, slide: Record<str
     const inside = emphasized.some((at) => path.startsWith(`${at}/`));
     if (payload.surface === "emphasis") emphasized.push(path);
     const surface = payload.surface;
-    if (inside || !isRecord(surface) || !cardTakesShape(surface) || isShapeBlock(payload) || payload.placement !== undefined) return;
-    if (surface.radius !== undefined || surface.adjust !== undefined) check(surface, pathFor(path, "surface"));
+    if (inside || !isRecord(surface) || !cardTakesShape(surface) || isShapeBlock(payload) || isPlacedPicture(payload)) return;
+    if (surface.radius !== undefined) check(surface, pathFor(path, "surface"));
   });
   return issues;
 }
@@ -1357,7 +1360,7 @@ function dataUnionErrors(errors: ErrorObject[], value: unknown): ErrorObject[] {
     const prefix = `${union.instancePath}/`;
     kept = [...kept.filter((error) => error.instancePath !== union.instancePath && !error.instancePath.startsWith(prefix)), ...branchErrors];
   }
-  const exclusions = kept.filter((error) => error.keyword === "false schema" && /\/table\/(rows|columns|fields)$/.test(error.instancePath) && /\/(then|else)\/properties\/(rows|columns|fields)\//.test(`${error.schemaPath}/`));
+  const exclusions = kept.filter((error) => error.keyword === "false schema" && /\/table\/(rows|columns)$/.test(error.instancePath) && /\/then\/properties\/(rows|columns)\//.test(`${error.schemaPath}/`));
   if (!exclusions.length) return kept;
   const tables = new Set(exclusions.map((error) => error.instancePath.replace(/\/[^/]+$/, "")));
   return kept
@@ -1365,7 +1368,7 @@ function dataUnionErrors(errors: ErrorObject[], value: unknown): ErrorObject[] {
     .map((error) => {
       if (!exclusions.includes(error)) return error;
       const field = error.instancePath.slice(error.instancePath.lastIndexOf("/") + 1);
-      return { ...error, message: field === "fields" ? "'fields' applies only to a dataset-backed table; add 'dataset' or remove 'fields'" : datasetTableMessage(field) };
+      return { ...error, message: datasetTableMessage(field) };
     });
 }
 

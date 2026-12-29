@@ -30,9 +30,9 @@
     "background": "light1",
     "colorScheme": {
       "id": "fixture-scheme",
-      "primary": "#0F766E",
-      "secondary": "#0F172A",
-      "accent": "#F59E0B"
+      "accent1": "#0F766E",
+      "accent2": "#0F172A",
+      "accent3": "#F59E0B"
     },
     "fontScheme": {
       "id": "fixture-fonts",
@@ -141,8 +141,8 @@
       "fontSchemes": {
         "fixture-fonts": {
           "name": "Fixture Fonts",
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         }
       },
       "audiences": {

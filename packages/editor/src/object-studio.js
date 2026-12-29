@@ -134,11 +134,8 @@ function schemeAdapter(kind, dimension, label) {
     }
     const overrides = typeof value === "string" ? { id: value } : value;
     if (kind === "font-scheme") {
-      const families = [...new Set(choices.flatMap((c) => [c.record.major, c.record.minor, c.record.code]).filter((face) => typeof face === "string"))].sort();
-      for (const [role, label, pair] of [["heading", "Heading face", "major"], ["body", "Body face", "minor"], ["code", "Code face"], ["accent", "Accent face"]]) {
-        // OPF roles take priority over the PowerPoint pair. Preserve a deck's
-        // existing pair when editing its role, and edit a bare pair in place.
-        const key = pair && !overrides[role] && overrides[pair] ? pair : role;
+      const families = [...new Set(choices.flatMap((c) => [c.record.heading, c.record.body, c.record.accent, c.record.code]).filter((face) => typeof face === "string"))].sort();
+      for (const [key, label] of [["heading", "Heading face"], ["body", "Body face"], ["code", "Code face"], ["accent", "Accent face"]]) {
         const face = overrides[key];
         if (face != null && typeof face !== "string") continue;
         const names = [...new Set(["Inherit", ...(face ? [face] : []), ...families])];

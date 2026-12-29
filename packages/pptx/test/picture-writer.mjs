@@ -13,11 +13,11 @@ const deck = (slide, extra = {}) => ({name: 'Picture writer', ...extra, slides: 
 
 const covered = {
   'PNG': deck({image: {src: png, alt: 'A "square" & <more>'}}),
-  'JPEG, cropped': deck({blocks: [{image: {src: jpeg, alt: 'Wide'}, fit: 'cover'}, {text: 'Beside'}]}),
+  'JPEG, cropped': deck({blocks: [{image: { src: jpeg, alt: 'Wide', fit: 'cover' }}, {text: 'Beside'}]}),
   'decorative': deck({image: {src: png, alt: ''}}),
   'SVG': deck({image: {src: svg, alt: 'Vector'}}),
   'the same picture twice, and another': deck({blocks: [{image: {src: png, alt: 'One'}}, {image: {src: png, alt: 'Two'}}, {image: {src: tall, alt: 'Three'}}]}),
-  'shape, outline and recolor': deck({blocks: [{type: 'image', image: {src: png, alt: 'Styled'}, shape: 'roundRect', adjust: {adj: 0.1}, stroke: {color: 'accent1', width: 2}}, {text: 'Beside'}]}),
+  'shape, outline and recolor': deck({blocks: [{type: 'image', image: { src: png, alt: 'Styled', shape: { name: 'roundedRectangle', adjust: {adj: 0.1} }, stroke: {color: 'accent1', width: 2} }}, {text: 'Beside'}]}),
   'quote photo': deck({quote: {text: 'Said so', attribution: 'Someone', photo: {src: png}}}),
 };
 

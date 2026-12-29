@@ -27,7 +27,9 @@ async function read(parts = original) {
 }
 const {deck, diagnostics: reported} = await read();
 // opf#1479: the two pictures whose description is OPF's object name are reported; the sealed fingerprint predates that.
-const diagnostics = reported.filter(value => value.code !== 'generated-alt-dropped');
+// opf#1480: so are the slides whose blocks come back from the shape names.
+const added = ['generated-alt-dropped', 'structure-from-names'], diagnostics = reported.filter(value => !added.includes(value.code));
+assert.deepEqual(reported.filter(value => value.code === 'structure-from-names').map(value => value.path), Array.from({length: 17}, (_, index) => `slides.${index}`));
 assert.deepEqual(reported.filter(value => value.code === 'generated-alt-dropped').map(value => value.path), ['slides.7.pictures.0', 'slides.8.pictures.0']);
 const historical = historicalKeynoteVocabulary(deck);
 assert.equal(createHash('sha256').update(await readFile(new URL(manifest.file, directory))).digest('hex'), manifest.sha256, 'Sealed native bytes stay unchanged');
@@ -44,8 +46,9 @@ assert.equal(entries(deck).numbering, undefined, 'Character bullets never become
 // import hashes the previous pin, e47c2298b2a104e4e057c5fa525a5530b2d74b0b938d4b493fb1833d76f1442a.
 // DD-07b: studio's light1 is the engine default ground, so the master's default map is implied again and the import states no variant; the
 // whole import hashes the pin from before I1.
+// opf#1480: re-pinned for one reviewed change, titles, the subtitle, two lists and a metric come back from the shape names Keynote kept.
 assert.equal(historical.design?.variant, undefined);
-assert.equal(hash(JSON.stringify({...historical, slides: historical.slides.slice(0, 16)})), 'e47c2298b2a104e4e057c5fa525a5530b2d74b0b938d4b493fb1833d76f1442a');
+assert.equal(hash(JSON.stringify({...historical, slides: historical.slides.slice(0, 16)})), 'a1774d75c10e5350f5c551a00e142f56197d8a511a08f88d4cbfa5d91f9da27c');
 assert.equal(hash(JSON.stringify(diagnostics)), 'db2fa6bd5a00ab2921d77b514e1efb3331b005dd55d6978da374bee721541fc2');
 assert.equal(diagnostics.length, 21, 'All existing adaptations and the precise current K11 paint gap remain explicit');
 assert.deepEqual(diagnostics.filter(value => value.path === 'slides.10.charts.0.series.0.line.color'), [{

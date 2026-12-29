@@ -53,7 +53,7 @@ describe("font policy table", () => {
     const families = new Set();
     for (const scheme of fontSchemes) {
       const roles = resolveFontFamilies(scheme);
-      for (const family of [scheme.major, scheme.minor, roles.heading, roles.body, roles.code]) if (family) families.add(family);
+      for (const family of [scheme.heading, scheme.body, roles.heading, roles.body, roles.code]) if (family) families.add(family);
     }
     const defaults = resolveFontFamilies(ENGINE_DEFAULT_FONT_SCHEME);
     for (const family of Object.values(defaults)) families.add(family);

@@ -49,14 +49,14 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", blocks: [{ chart: CHART, caption: "Source: finance" }] },
   ),
   "opf/image-option-unsupported-payload": ex(
-    "Remove the image option, or move it onto an image block. Options such as `fit`, `shape` and `overlay` describe how a picture is drawn.",
-    { title: "Revenue", chart: CHART, fit: "cover" },
-    { title: "Revenue", image: IMG("team"), fit: "cover" },
+    "Remove the option, or move it onto an image or shape block. To cut a picture to an outline, write `shape` inside `image`.",
+    { title: "Revenue", blocks: [{ image: IMG("team"), shape: "ellipse" }] },
+    { title: "Revenue", blocks: [{ image: { ...IMG("team"), shape: "ellipse" } }] },
   ),
   "opf/chip-unsupported-payload": ex(
     "Put the icon look on the list, metric or group whose icons it styles, or remove it. A shape's icon has no chip; its color is `icon.color`.",
-    { title: "Plan", blocks: [{ text: "Launch in March", icon: { chip: { shape: "roundRect" } } }] },
-    { title: "Plan", blocks: [{ list: ["Launch in March", "Grow in April"], icon: { chip: { shape: "roundRect" } } }] },
+    { title: "Plan", blocks: [{ text: "Launch in March", icon: { chip: { shape: "roundedRectangle" } } }] },
+    { title: "Plan", blocks: [{ list: ["Launch in March", "Grow in April"], icon: { chip: { shape: "roundedRectangle" } } }] },
   ),
   "opf/align-unsupported-payload": ex(
     "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
@@ -74,9 +74,9 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Plan", blocks: [{ text: [{ text: "Fast ", align: "center" }, "and calm"] }] },
   ),
   "opf/shape-option-unsupported-payload": ex(
-    "Remove the shape option, or make the block a shape block with `shape` (a preset such as roundRect) or `path`. Options such as `fill`, `style` and `rotate` describe how a shape is drawn.",
-    { title: "Plan", blocks: [{ text: "Launch", fill: "accent2" }] },
-    { title: "Plan", blocks: [{ shape: "roundRect", text: "Launch", fill: "accent2" }] },
+    "Remove `hidden`, or make the block a shape (`\"shape\": \"roundedRectangle\"`). Only a shape can stay in the file without being drawn.",
+    { title: "Plan", blocks: [{ text: "Launch", hidden: true }] },
+    { title: "Plan", blocks: [{ shape: "roundedRectangle", text: "Launch", hidden: true }] },
   ),
   "opf/text-option-unsupported-payload": ex(
     "Move the typography option onto a block with text (or a list, for `fontWeight`, `letterSpacing` and `caps`), or onto a run of that text. A picture, chart, table or metric has no text for it to set.",
@@ -84,14 +84,14 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", blocks: [{ chart: CHART }, { text: "Up 12% on the year", fontWeight: 300 }] },
   ),
   "opf/shape-adjust-unknown": ex(
-    "Use an adjust name the preset has (docs/shapes.md lists them; roundRect has `adj`, rightArrow `adj1` and `adj2`), or remove it.",
-    { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj1: 0.3 } }] },
-    { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.3 } }] },
+    "Use an adjust name the preset has (docs/shapes.md lists them; roundedRectangle has `adj`, rightArrow `adj1` and `adj2`), or remove it.",
+    { title: "Plan", blocks: [{ shape: { name: "roundedRectangle", adjust: { adj1: 0.3 } } }] },
+    { title: "Plan", blocks: [{ shape: { name: "roundedRectangle", adjust: { adj: 0.3 } } }] },
   ),
   "opf/shape-adjust-range": ex(
-    "Set the adjust value inside its handle's range: roundRect's corner `adj` runs from 0 to 0.5 of the shorter side.",
-    { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.8 } }] },
-    { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.5 } }] },
+    "Set the adjust value inside its handle's range: roundedRectangle's corner `adj` runs from 0 to 0.5 of the shorter side.",
+    { title: "Plan", blocks: [{ shape: { name: "roundedRectangle", adjust: { adj: 0.8 } } }] },
+    { title: "Plan", blocks: [{ shape: { name: "roundedRectangle", adjust: { adj: 0.5 } } }] },
   ),
   "opf/surface-ignored": ex(
     "Write a surface only where it is drawn: not inside the emphasis surface, on a shape block or on a placed picture.",
@@ -100,8 +100,8 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/shape-link-hidden": ex(
     "Show the shape, or drop its link: a hidden shape cannot be clicked.",
-    { title: "Plan", blocks: [{ shape: "rect", text: "Pricing", link: "https://example.com/pricing", hidden: true }] },
-    { title: "Plan", blocks: [{ shape: "rect", text: "Pricing", link: "https://example.com/pricing" }] },
+    { title: "Plan", blocks: [{ shape: { name: "rectangle", link: "https://example.com/pricing" }, text: "Pricing", hidden: true }] },
+    { title: "Plan", blocks: [{ shape: { name: "rectangle", link: "https://example.com/pricing" }, text: "Pricing" }] },
   ),
   "opf/shape-path-units": ex(
     "Write the path in the 0 to 1 box, or give it a `viewBox` for the grid it is drawn on.",
@@ -120,13 +120,13 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/connector-end-missing": ex(
     "Name a block or an overlay shape of the slide in `from` and `to` (give it an `id`).",
-    { title: "Plan", blocks: [{ id: "plan", shape: "roundRect", text: "Plan" }, { id: "ship", shape: "roundRect", text: "Ship" }], shapes: [{ connector: { from: "plan", to: "shipping", route: "elbow" } }] },
-    { title: "Plan", blocks: [{ id: "plan", shape: "roundRect", text: "Plan" }, { id: "ship", shape: "roundRect", text: "Ship" }], shapes: [{ connector: { from: "plan", to: "ship", route: "elbow" } }] },
+    { title: "Plan", blocks: [{ id: "plan", shape: "roundedRectangle", text: "Plan" }, { id: "ship", shape: "roundedRectangle", text: "Ship" }], shapes: [{ connector: { from: "plan", to: "shipping", route: "elbow" } }] },
+    { title: "Plan", blocks: [{ id: "plan", shape: "roundedRectangle", text: "Plan" }, { id: "ship", shape: "roundedRectangle", text: "Ship" }], shapes: [{ connector: { from: "plan", to: "ship", route: "elbow" } }] },
   ),
   "opf/image-placement-invalid": ex(
     "Use `placement` on a top-level block of the slide, with one placed image per slide edge.",
-    { title: "Team", blocks: [{ image: IMG("a"), placement: { edge: "start" } }, { image: IMG("b"), placement: { edge: "start" } }] },
-    { title: "Team", blocks: [{ image: IMG("a"), placement: { edge: "start" } }, { image: IMG("b"), placement: { edge: "end" } }] },
+    { title: "Team", blocks: [{ image: { ...IMG("a"), placement: { edge: "start" } } }, { image: { ...IMG("b"), placement: { edge: "start" } } }] },
+    { title: "Team", blocks: [{ image: { ...IMG("a"), placement: { edge: "start" } } }, { image: { ...IMG("b"), placement: { edge: "end" } } }] },
   ),
   "opf/layout-placeholder-group": ex(
     "Flatten the group so it nests at most three levels, and keep the headings (title, subtitle, tag) at the record's top level. Layout records written for current versions use `regions`. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
@@ -140,18 +140,18 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/datasource-unknown": ex(
     "Name a data source that exists under `datasources`, add the one the dataset asks for, or write the data source inline as an object such as `{ \"src\": \"./data.csv\" }`. A string `datasource` is only ever an id.",
-    { datasources: { warehouse: { connector: "postgres" } }, datasets: { sales: { datasource: "wharehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
-    { datasources: { warehouse: { connector: "postgres" } }, datasets: { sales: { datasource: "warehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
+    { datasources: { warehouse: { kind: "postgres" } }, datasets: { sales: { datasource: "wharehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
+    { datasources: { warehouse: { kind: "postgres" } }, datasets: { sales: { datasource: "warehouse", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
   ),
   "opf/dataset-field-unknown": ex(
     "Name only columns the dataset has. The message lists them.",
-    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales", fields: ["Regon"] } }] },
-    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales", fields: ["Region"] } }] },
+    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales", fields: ["Regon"] } } }] },
+    { datasets: { sales: { columns: ["Region", "Revenue"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales", fields: ["Region"] } } }] },
   ),
   "opf/data-column-duplicate": ex(
     "Rename one of the columns so every name is unique. Series, mappings and fields address columns by name.",
-    { datasets: { sales: { columns: ["Region", "Region"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
-    { datasets: { sales: { columns: ["Region", "Region-2"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
+    { datasets: { sales: { columns: ["Region", "Region"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
+    { datasets: { sales: { columns: ["Region", "Region-2"], rows: [["EMEA", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
   ),
   "opf/chart-mapping-unknown-column": ex(
     "Name a column the chart data has in `mapping`. The message lists them.",

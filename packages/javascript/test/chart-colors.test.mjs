@@ -78,7 +78,7 @@ describe('schema', () => {
 });
 
 describe('the accessibility rules read chart.colors', () => {
-	const white = { type: 'solid', color: '#FFFFFF' };
+	const white = '#FFFFFF';
 	const deck = (colors, extra = {}) => ({
 		name: 'Colors',
 		language: 'en-US',
@@ -210,7 +210,7 @@ describe('FR-20: colorBy', () => {
 });
 
 describe('FR-20: the rule says what is drawn', () => {
-	const white = { type: 'solid', color: '#FFFFFF' };
+	const white = '#FFFFFF';
 	const deck = (chart) => ({ name: 'Colors', language: 'en-US', design: { background: white, colorScheme: { id: 'test', ...scheme } }, slides: [{ title: 'T', chart: { type: 'column', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, ...chart } }] });
 	const found = (document) => validate(document, { only: ['chart-color-contrast'] }).findings;
 	test('as written by default, adjusted with colorContrast adjust, and the highlight color too', () => {
@@ -233,7 +233,7 @@ describe('FR-20: the rule says what is drawn', () => {
 
 	test('a chart on a gradient is measured against every color of the gradient under it', () => {
 		const dark = '#1F2933';
-		const gradient = (end) => ({ name: 'Colors', language: 'en-US', design: { background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: dark, position: 0 }, { color: end, position: 1 }] } }, colorScheme: { id: 'test', ...scheme } }, slides: [{ title: 'T', chart: { type: 'column', alt: 'Loans.', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, colors: ['#8FD3E8', '#F7B267'] } }] });
+		const gradient = (end) => ({ name: 'Colors', language: 'en-US', design: { background: { gradient: { angle: 0, stops: [{ color: dark, position: 0 }, { color: end, position: 1 }] } }, colorScheme: { id: 'test', ...scheme } }, slides: [{ title: 'T', chart: { type: 'column', alt: 'Loans.', data: { columns: ['Q', 'A', 'B'], rows: [['Q1', 1, 2]] }, colors: ['#8FD3E8', '#F7B267'] } }] });
 		assert.equal(found(gradient('#323F4B')).length, 0);
 		const light = found(gradient('#E5E7EB'));
 		assert.ok(light.length >= 1);
@@ -280,7 +280,7 @@ describe('FR-20: the rule says what is drawn', () => {
 			assert.match(dark[0].message, /the slide background \(#[0-9A-F]{6}\)/);
 		}
 		// A dark variant over a gradient: the least contrasting point of the gradient under the chart, as on the example's slide 4.
-		const gradient = { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#1F2933', position: 0 }, { color: '#46525E', position: 1 }] } };
+		const gradient = { gradient: { angle: 0, stops: [{ color: '#1F2933', position: 0 }, { color: '#46525E', position: 1 }] } };
 		const onGradient = found(deckOf({ variant: 'light1' }, { variant: 'dark1', background: gradient }));
 		assert.deepEqual(onGradient.map((entry) => entry.path), ['/slides/0/chart/colors/0']);
 		assert.match(onGradient[0].message, /under the chart/);

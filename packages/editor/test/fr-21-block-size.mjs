@@ -12,7 +12,7 @@ const deck = () => ({
   name: "Sizes",
   language: "en-US",
   slides: [
-    { title: "Our team lead", blocks: [{ composition: { mode: "column" }, blocks: [{ image: { src: png, alt: "A portrait of the team lead" }, shape: "ellipse" }, { text: "Ada Park leads the field team." }] }, { text: "Beside" }] },
+    { title: "Our team lead", blocks: [{ composition: { mode: "column" }, blocks: [{ image: { src: png, alt: "A portrait of the team lead", shape: "ellipse" } }, { text: "Ada Park leads the field team." }] }, { text: "Beside" }] },
     { title: "Steps", blocks: [{ shape: "rightArrow", text: "Step three" }, { text: "The third step ships the plan." }] },
   ],
 });
@@ -55,14 +55,14 @@ for (const value of [{ width: 1.2 }, { widthPx: 2000 }, { width: 0.5, widthPx: 1
 
 // A placed picture takes no size: the document check refuses the edit.
 {
-  const editor = createEditorSession({ name: "Placed", language: "en-US", slides: [{ title: "Field", blocks: [{ image: { src: png, alt: "A field" }, placement: { edge: "start" } }, { text: "Beside" }] }] });
+  const editor = createEditorSession({ name: "Placed", language: "en-US", slides: [{ title: "Field", blocks: [{ image: { src: png, alt: "A field", placement: { edge: "start" } } }, { text: "Beside" }] }] });
   assert.throws(() => setImageTreatment(editor, "slides.0.blocks.0", { size: { widthPx: 150 } }));
   assert.equal(editor.get("slides.0.blocks.0.size"), undefined);
 }
 
 // A person's portrait takes no size either: its card sizes it.
 {
-  const editor = createEditorSession({ name: "Team", language: "en-US", slides: [{ title: "Team", blocks: [{ blocks: [{ image: { src: png, alt: "Ada Park" }, portrait: "top" }, { text: "Ada Park" }] }, { blocks: [{ image: { src: png, alt: "Ben Ito" } }, { text: "Ben Ito" }] }] }] });
+  const editor = createEditorSession({ name: "Team", language: "en-US", slides: [{ title: "Team", blocks: [{ blocks: [{ image: { src: png, alt: "Ada Park", portrait: "top" } }, { text: "Ada Park" }] }, { blocks: [{ image: { src: png, alt: "Ben Ito" } }, { text: "Ben Ito" }] }] }] });
   assert.throws(() => setImageTreatment(editor, "slides.0.blocks.0.blocks.0", { size: { widthPx: 150 } }));
   assert.equal(editor.get("slides.0.blocks.0.blocks.0.size"), undefined);
 }
@@ -75,7 +75,7 @@ for (const value of [{ width: 1.2 }, { widthPx: 2000 }, { width: 0.5, widthPx: 1
   assert.deepEqual(editor.get(`${path}.size`), { width: 0.6 });
   setShapePreset(editor, path, "chevron");
   setShapeProperties(editor, path, { fill: "accent2", rotate: 10 });
-  assert.deepEqual(editor.get(path), { shape: "chevron", text: "Step three", size: { width: 0.6 }, fill: "accent2", rotate: 10 });
+  assert.deepEqual(editor.get(path), { shape: { name: "chevron", fill: "accent2", rotate: 10 }, text: "Step three", size: { width: 0.6 } });
   editor.undo();
   editor.undo();
   assert.deepEqual(editor.get(path), { shape: "rightArrow", text: "Step three", size: { width: 0.6 } });

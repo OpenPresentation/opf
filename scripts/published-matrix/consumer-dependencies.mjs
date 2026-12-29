@@ -9,7 +9,9 @@ export function catalogGenerationForCore(core) {
   if (major === 0 && minor >= 20 && minor <= 24) return 3;
   // MR-34: the shared line (docs/programs/monorepo/README.md, D14, D16): all six packages carry one version from 0.26.0, and the
   // catalog generation stays 4 until a release declares a new one (CATALOG_SCHEMA in packages/gallery).
-  if (major === 0 && minor >= 25) return 4;
+  if (major === 0 && minor >= 25 && minor <= 39) return 4;
+  // OPF 0.40 changes the record schemas (font schemes name heading and body).
+  if (major === 0 && minor >= 40) return 5;
   assert.fail(`No reviewed catalog generation for core ${core}`);
 }
 

@@ -6,7 +6,7 @@ import { convert } from '../dist/index.js';
 const { strFromU8, unzipSync } = createRequire(createRequire(import.meta.url).resolve('@openpresentation/opf-pptx'))('fflate');
 
 const deck = {
-  design: { fontScheme: { major: 'Tw Cen MT', minor: 'Tw Cen MT' } },
+  design: { fontScheme: { heading: 'Tw Cen MT', body: 'Tw Cen MT' } },
   slides: [{ title: 'Own font', text: [{ text: 'One word ' }, { text: 'in another', fontFamily: 'Proxima Nova' }, { text: ' 😀' }] }],
 };
 const notes = (result) => result.findings.filter((finding) => finding.ruleId === 'fonts/font-substituted').map((finding) => [finding.requested, finding.resolved]);

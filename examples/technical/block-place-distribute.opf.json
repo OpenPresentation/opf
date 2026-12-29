@@ -19,10 +19,10 @@
         {
           "image": {
             "src": "asset:portrait-a",
-            "alt": "A placeholder portrait"
-          },
-          "aspectRatio": 0.8,
-          "fit": "contain"
+            "alt": "A placeholder portrait",
+            "fit": "contain",
+            "aspectRatio": 0.8
+          }
         },
         {
           "list": [
@@ -46,10 +46,10 @@
         {
           "image": {
             "src": "asset:portrait-b",
-            "alt": "A second placeholder portrait"
-          },
-          "aspectRatio": 0.8,
-          "fit": "contain"
+            "alt": "A second placeholder portrait",
+            "fit": "contain",
+            "aspectRatio": 0.8
+          }
         },
         {
           "blocks": [

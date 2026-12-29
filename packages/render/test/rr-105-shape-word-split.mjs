@@ -6,7 +6,7 @@ import { composeSlide } from '@openpresentation/opf/composition';
 import { loadFonts } from '../dist/fonts-node.js';
 import { toSvg } from '../dist/index.js';
 
-const triangle = (text) => ({ shape: 'triangle', fill: 'none', stroke: { color: 'dark2', width: 10 }, text });
+const triangle = (text) => ({ shape: { name: 'triangle', fill: 'none', stroke: { color: 'dark2', width: 10 } }, text });
 const deck = { language: 'en-US', design: { background: 'light1' }, slides: [{ title: 'Shapes', composition: { mode: 'grid', columns: 6 }, blocks: ['Mitered', 'Rounded', 'Beveled', 'Mitre', 'Arcs', 'Joins'].map(triangle) }] };
 const fonts = await loadFonts({ pack: 'office' });
 const svg = toSvg(deck, 1, { fonts, trace: true });

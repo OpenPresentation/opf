@@ -65,8 +65,8 @@ checks += 5;
   const edited = edit(saved, (name, xml) => name !== 'ppt/slides/slide1.xml' ? xml : xml.replace(/<a:tcPr\b[^>]*>[\s\S]*?<\/a:tcPr>/g, properties => {
     if (!first) return properties;
     first = false;
-    // DD-23: the header's fill is the soft band, an sRGB literal (core tableHeaderColor).
-    return properties.replace(/<a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>(?![\s\S]*<a:solidFill>)/, '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>');
+    // DD-23: the header's fill is the soft band (core tableHeaderColor), the last fill of the cell.
+    return properties.replace(/<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<\/a:solidFill>(?![\s\S]*<a:solidFill>)/, '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill>');
   }));
   const diagnostics = [];
   const result = await read(edited, diagnostics);

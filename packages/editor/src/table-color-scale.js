@@ -1,9 +1,9 @@
 // The table color scale (FR-07): which columns of a table are shaded by value and between which scheme colors. A table is
-// `{ columns, rows, colorScale? }`, or `{ dataset, fields?, colorScale? }`. These helpers read the scale as form state and edit it as one
+// `{ columns, rows, colorScale? }`, or `{ data: { dataset, fields? }, colorScale? }`. These helpers read the scale as form state and edit it as one
 // validated, undoable patch, so the canvas re-shades at once and Undo restores the table. Colors are scheme names only (the scale follows
 // the deck's colors); the numbers a column holds decide which columns are offered. A cell's own fill is not part of the scale: a cell with a
 // `style.fill` keeps it (see `scaledCell`, which a cell inspector asks to say "Shaded by the color scale"). Nothing here invents text.
-import { resolveTableData } from "@openpresentation/opf";
+import { isDatasetRef, resolveTableData } from "@openpresentation/opf";
 import { SCHEME_COLOR_NAMES } from "@openpresentation/opf/composition";
 import { getValueAtPath, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
@@ -30,7 +30,7 @@ export function parseTablePath(path) {
 
 function tableAt(presentation, tablePath) {
   const table = getValueAtPath(presentation, splitOpfPath(tablePath));
-  if (!isObject(table) || !(Array.isArray(table.rows) || typeof table.dataset === "string")) throw fail("table-not-found", "Choose a table (a path ending in .table).", { tablePath });
+  if (!isObject(table) || !(Array.isArray(table.rows) || isDatasetRef(table.data))) throw fail("table-not-found", "Choose a table (a path ending in .table).", { tablePath });
   return table;
 }
 

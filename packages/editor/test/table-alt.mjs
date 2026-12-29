@@ -66,7 +66,7 @@ assert.deepEqual(readTableAlt({ ...table, alt: "" }), { alt: "", decorative: tru
 
 // A table that shows a shared dataset takes an alt too (it is the table's, not the data's); a non-table path is refused.
 {
-  const document = { name: "Dataset", language: "en-US", datasets: { revenue: { columns: ["Region", "Q4"], rows: [["North America", 18.1]] } }, slides: [{ id: "t", title: "Revenue", table: { dataset: "revenue" } }] };
+  const document = { name: "Dataset", language: "en-US", datasets: { revenue: { columns: ["Region", "Q4"], rows: [["North America", 18.1]] } }, slides: [{ id: "t", title: "Revenue", table: { data: { dataset: "revenue" } } }] };
   const editor = createEditorSession(document, { rejectInvalid: true });
   setTableAlt(editor, T, { alt: "Q4 by region." });
   assert.equal(editor.get(`${T}.alt`), "Q4 by region.");

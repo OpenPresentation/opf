@@ -34,6 +34,9 @@ assert.deepEqual(['banded', 'grid', 'plain', 'tiles'].map(name => styleOf(name)[
 for (const name of ['banded', 'grid', 'plain']) for (const cell of cellsOf(name)) assert.doesNotMatch(cell, /<a:ln[LRTB]\b|<a:solidFill>|<a:noFill/, name);
 assert.match(slide('banded'), /<a:tblPr firstRow="1" bandRow="1">/);
 assert.match(styleOf('banded')[2], /<a:band1H>[\s\S]*<a:firstRow>[\s\S]*<a:schemeClr val="accent1"\/>/);
+// The colors follow PowerPoint's background styles: grays are transforms of the text or background, and text on a fill that stays names its slot.
+for (const name of ['banded', 'grid', 'plain', 'tiles']) assert.doesNotMatch(styleOf(name)[2], /<a:srgbClr val="(?!FFFFFF|000000)/, name);
+assert.doesNotMatch(styleOf('plain')[2] + styleOf('banded')[2], /<a:firstRow><a:tcTxStyle b="on"><a:fontRef idx="minor"\/><a:schemeClr val="bg1"/);
 // Every edge is stated: PowerPoint draws a black grid for one a style leaves out.
 for (const name of ['banded', 'grid', 'plain', 'tiles']) for (const edge of ['left', 'right', 'top', 'bottom', 'insideH', 'insideV']) assert.match(styleOf(name)[2], new RegExp(`<a:wholeTbl>[\\s\\S]*<a:${edge}><a:ln\\b[\\s\\S]*</a:wholeTbl>`), `${name} ${edge}`);
 assert.match(slide('tiles'), /b="0"[^>]*>(?:(?!<a:t>)[\s\S])*<a:t>\$0 a month/, 'the line under a header is regular over the bold of the style');
@@ -104,6 +107,6 @@ assert.deepEqual([restyled.rows[0][2].alt, textOf(restyled.rows[1][2]), restyled
 
 // A gap over a picture is reported.
 const notes = [];
-await toPptx({name: 'Gap', slides: [{title: 'Over a gradient', design: {background: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#FFFFFF', position: 0}, {color: '#CCDDFF', position: 1}]}}}, table: tables.tiles}]}, {catalogs, onDiagnostic: note => notes.push(note)});
+await toPptx({name: 'Gap', slides: [{title: 'Over a gradient', design: {background: {gradient: {angle: 90, stops: [{color: '#FFFFFF', position: 0}, {color: '#CCDDFF', position: 1}]}}}, table: tables.tiles}]}, {catalogs, onDiagnostic: note => notes.push(note)});
 assert.deepEqual(notes.filter(note => note.feature === 'table-gap-ground').map(note => note.code), ['export-lossy']);
 console.log('table looks passed: table styles, a highlighted column, a gap, grouped icons, and the round trip after edits.');

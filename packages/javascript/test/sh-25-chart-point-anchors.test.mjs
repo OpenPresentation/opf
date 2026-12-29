@@ -3,7 +3,7 @@ import test from 'node:test';
 import {overlayIssues,composeSlide}from'../dist/composition.js';
 import {validate}from'../dist/index.js';
 const chart={type:'column',data:{columns:['Country','Cost ($B)','Other'],rows:[['United States',20,30],['France',8,15]]}};
-const slide=at=>({blocks:[{id:'costs',chart}],shapes:[{shape:'ellipse',fill:'none',at:{block:'costs',edge:'end',widthPx:80,heightPx:80,...at}}]});
+const slide=at=>({blocks:[{id:'costs',chart}],shapes:[{shape:{ name: 'ellipse', fill: 'none' },at:{block:'costs',edge:'end',widthPx:80,heightPx:80,...at}}]});
 const issues=(at,value=slide(at))=>overlayIssues(value,'/slides/0');
 test('point references accept exact unique labels or zero-based indexes, with an omitted first series',()=>{
  for(const at of [{point:'United States'},{point:0,series:0},{point:'France',series:'Other'},{point:1,series:1}]){
@@ -58,7 +58,7 @@ test('FR-20 (E5): a horizontal bar chart with options (legend, colors, highlight
 });
 test('a callout anchored to a point near the slide edge is moved inside the slide; one wider than the slide keeps its place',()=>{
  const line={type:'line',data:{columns:['Quarter','Margin'],rows:[['Q1',5],['Q2',13],['Q3',9],['Q4',10]]}};
- const input=w=>({blocks:[{id:'costs',chart:line}],shapes:[{shape:'rect',fill:'none',stroke:'none',text:'10% in our biggest quarter',at:{block:'costs',edge:'bottom',point:'Q4',offset:30,widthPx:w,heightPx:30}}]});
+ const input=w=>({blocks:[{id:'costs',chart:line}],shapes:[{shape:{ name: 'rectangle', fill: 'none', stroke: 'none' },text:'10% in our biggest quarter',at:{block:'costs',edge:'bottom',point:'Q4',offset:30,widthPx:w,heightPx:30}}]});
  for(const scale of [.75,1,1.5]){
   const result=composed(input(600),{width:1280*scale,height:720*scale}),overlay=result.overlayShapes[0],point=overlay.attachedTo.chartPoint;
   assert.ok(point.position.x+300*scale>1280*scale,'the centered frame would cross the right edge');

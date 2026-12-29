@@ -4,45 +4,22 @@
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { pictureSizesFrom } from "../image-aspect.js";
+import { OPFApiError } from "../api-errors.js";
 import { localAssetSources } from "../stats.js";
 import { fetchRemote, REMOTE_LIMITS, RemoteAssetError, type RemoteOptions } from "./remote-assets.js";
-import type { Reporter } from "./reporter.js";
+import { AssetError, type ImageResolver, MAX_PICTURE_BYTES as MAX_BYTES, type Outcome, PICTURE_TYPES as MEDIA, looksLike, pictureOf, pictureReader, shown } from "../engine/images.js";
+import type { Reporter } from "../engine/reporter.js";
 
-const MEDIA: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml" };
-const MAX_BYTES = 32 * 1024 * 1024;
-
-const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) => signature.every((value, index) => bytes[offset + index] === value);
-function looksLike(type: string, bytes: Uint8Array) {
-	switch (type) {
-		case "image/png":
-			return startsWith(bytes, [0x89, 0x50, 0x4e, 0x47]);
-		case "image/jpeg":
-			return startsWith(bytes, [0xff, 0xd8, 0xff]);
-		case "image/gif":
-			return startsWith(bytes, [0x47, 0x49, 0x46, 0x38]);
-		case "image/webp":
-			return startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8);
-		default:
-			return /<svg[\s>]/i.test(new TextDecoder().decode(bytes.subarray(0, 4096)));
+/** The folder a deck's relative picture paths resolve against, absolute; `invalid-option` when it is not a readable folder. */
+export function assetRoot(directory: string | undefined, flags = false): string | undefined {
+	if (directory === undefined) return undefined;
+	const resolved = path.resolve(directory);
+	try {
+		if (!statSync(resolved).isDirectory()) throw new Error("not a directory");
+	} catch (error) {
+		throw new OPFApiError(`${flags ? "--asset-dir" : "assetDir"} ${directory} is not a readable directory (${(error as NodeJS.ErrnoException).code ?? (error as Error).message}).`, "invalid-option");
 	}
-}
-
-export interface ResolvedImage {
-	bytes: Uint8Array;
-	mediaType: string;
-}
-type Outcome = { image: ResolvedImage } | { skipped: true } | { problem: "blocked" | "missing"; reason: string };
-
-/** Raised by the PPTX resolver for a local image that cannot be read: opf-pptx would otherwise read the path itself, outside the asset directory. */
-export class AssetError extends Error {
-	readonly code = "asset-unresolved";
-	constructor(
-		message: string,
-		readonly details: { path: string },
-	) {
-		super(message);
-	}
+	return resolved;
 }
 
 /**
@@ -54,11 +31,9 @@ export function isForeignShare(base: string, file: string, paths: Pick<typeof pa
 	return /^[\\/]{2}/.test(root) && root.toLowerCase() !== paths.parse(base).root.toLowerCase();
 }
 
-export function createImageResolver(root: string | undefined, reporter: Reporter, passDirectory = "pass --asset-dir") {
+export function createImageResolver(root: string | undefined, reporter: Reporter, passDirectory = "pass --asset-dir"): ImageResolver {
 	const base = root === undefined ? undefined : realpathSync(root);
 	const cache = new Map<string, Outcome>();
-	const sizes = new Map<string, { width: number; height: number; svg?: boolean } | undefined>();
-	const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
 	function load(source: string): Outcome {
 		// Schemes (https:, data:, asset:) are never read here: `prefetch` has the pictures at https addresses, the engines handle the rest.
 		if (/^[a-z][a-z0-9+.-]*:/i.test(source) && !/^file:/i.test(source) && !/^[a-z]:[\\/]/i.test(source)) return { skipped: true };
@@ -86,24 +61,8 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 		if (!looksLike(mediaType, bytes)) return { problem: "blocked", reason: `the content is not a ${mediaType} image.` };
 		return { image: { bytes, mediaType } };
 	}
-	function read(source: string): Outcome {
-		let outcome = cache.get(source);
-		if (!outcome) {
-			outcome = load(source);
-			cache.set(source, outcome);
-		}
-		return outcome;
-	}
-	/** What a downloaded file is, by its bytes: a server's media type is not trusted, and a page (a sign-in, an error) is not a picture. */
-	const pictureOf = (bytes: Uint8Array): Outcome => {
-		const mediaType = Object.values(MEDIA).find((type) => looksLike(type, bytes));
-		return mediaType && !/^\s*(?:<!doctype html|<html\b)/i.test(new TextDecoder().decode(bytes.subarray(0, 512))) ? { image: { bytes, mediaType } } : { problem: "blocked", reason: "the address does not lead to a PNG, JPEG, GIF, WebP or SVG picture." };
-	};
-	const sizeOf = pictureSizesFrom((source) => {
-		const outcome = read(source);
-		return "image" in outcome ? { data: outcome.image.bytes, mediaType: outcome.image.mediaType } : null;
-	});
 	return {
+		...pictureReader({ load, cache, reporter, passDirectory }),
 		/**
 		 * opf#1865: download the pictures at web addresses, so the synchronous resolvers below have them. An address that cannot be used is
 		 * kept with its reason and reported where the picture is drawn. `offline` downloads nothing and says so.
@@ -150,42 +109,6 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 			if (relative.startsWith("..") || path.isAbsolute(relative)) throw new AssetError(`The clip "${shown(source)}" is outside the asset directory ${base}.`, { path: source });
 			if (!info.isFile() || info.size > REMOTE_LIMITS.video) throw new AssetError(`The clip "${shown(source)}" is larger than ${REMOTE_LIMITS.video / 1024 / 1024} MB.`, { path: source });
 			return new Uint8Array(readFileSync(real));
-		},
-		/** The reason a local source cannot be read (`missing`: no such file; `blocked`: outside the folder, not an image, too large), or undefined when it can, or is not a local file. */
-		check: (source: string): { problem: "blocked" | "missing"; reason: string } | undefined => {
-			const outcome = read(source);
-			return "problem" in outcome ? outcome : undefined;
-		},
-		/** opf#1865: a picture that was read, as a file of an offline package. */
-		picture: (source: string): ResolvedImage | undefined => {
-			const outcome = read(source);
-			return "image" in outcome ? outcome.image : undefined;
-		},
-		/** opf-render: a data URI string, or null for the placeholder (a missing file is reported by the renderer as unresolved-asset). */
-		forSvg: (source: string | undefined, context: { path: string }): string | null => {
-			if (!source) return null;
-			const outcome = read(source);
-			if ("image" in outcome) return `data:${outcome.image.mediaType};base64,${Buffer.from(outcome.image.bytes).toString("base64")}`;
-			if ("problem" in outcome && outcome.problem === "blocked") reporter.add("cli", { code: "asset-blocked", path: context.path, message: `Image "${shown(source)}" was not read: ${outcome.reason}` });
-			return null;
-		},
-		/** LH-145: the same data URI as `forSvg` for `measurePictures`, without reporting a file that cannot be read (the draw does). */
-		forMeasure: (source: string | undefined): string | null => {
-			if (!source) return null;
-			const outcome = read(source);
-			return "image" in outcome ? `data:${outcome.image.mediaType};base64,${Buffer.from(outcome.image.bytes).toString("base64")}` : null;
-		},
-		/** opf#1777: the pixel size of a picture that was read, for `pictureSizes`: the same number for the preview and the PowerPoint file. */
-		size: (source: string): { width: number; height: number; svg?: boolean } | undefined => {
-			if (!sizes.has(source)) sizes.set(source, sizeOf(source));
-			return sizes.get(source);
-		},
-		/** opf-pptx: bytes and media type; null for URLs and references it handles itself. An unreadable local file throws asset-unresolved: opf-pptx before 0.24.1 stops the export, 0.24.1 and later leave the image out with a warning. */
-		forPptx: (source: string, context: { path: string }) => {
-			const outcome = read(source);
-			if ("image" in outcome) return { data: outcome.image.bytes, mediaType: outcome.image.mediaType };
-			if ("skipped" in outcome) return null;
-			throw new AssetError(`Image "${shown(source)}" was not read: ${outcome.reason} Fix the path, embed the image as a data URI, or ${passDirectory}.`, { path: context.path });
 		},
 	};
 }
