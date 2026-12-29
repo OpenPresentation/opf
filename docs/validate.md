@@ -272,7 +272,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/number-format-invalid`](#opfnumber-format-invalid) | Format | error | structure | A number format cannot be read. |
 | [`opf/variable-invalid-value`](#opfvariable-invalid-value) | Format | error | structure | A variable value does not match its declared type. |
 | [`opf/variable-unknown-builtin`](#opfvariable-unknown-builtin) | Format | error | structure | A token names a built-in variable that does not exist. |
-| [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row the table does not have. |
+| [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row or column the table does not have. |
 | [`opf/table-color-scale-unknown-column`](#opftable-color-scale-unknown-column) | Format | error | structure | A table color scale names a column the table does not have. |
 | [`opf/chart-highlight-unknown-name`](#opfchart-highlight-unknown-name) | Format | error | structure | A chart highlight names a series or category the chart does not have. |
 | [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | Format | error | structure | A diagram highlight names a node, set or link the diagram does not have. |
@@ -289,6 +289,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
 | [`opf/asset-cycle`](#opfasset-cycle) | References | error | structure | Asset references form a cycle. |
+| [`opf/asset-drawing`](#opfasset-drawing) | References | warning | structure | The `drawing` of an asset cannot be drawn in the deck's colors. |
 | [`opf/embedded-data-inline`](#opfembedded-data-inline) | References | warning | structure | An embedded file is written inside a slide instead of in `assets`. |
 | [`opf/assets-not-last`](#opfassets-not-last) | References | info | structure | `assets` is not the last key of the document. |
 | [`opf/catalog-record`](#opfcatalog-record) | References | error | structure | An embedded or registered catalog record is invalid. |
@@ -701,9 +702,9 @@ Default severity: **error**. Cost: structure. A token names a built-in variable 
 
 ### `opf/table-highlight-unknown-name`
 
-Default severity: **error**. Cost: structure. A table highlight names a row the table does not have.
+Default severity: **error**. Cost: structure. A table highlight names a row or column the table does not have.
 
-**Why.** `table.highlight` emphasizes body rows by their first-column text; a name that matches no row highlights nothing, so the table is not drawn as authored.
+**Why.** `table.highlight` emphasizes body rows by their first-column text and columns by their header text; a name that matches none highlights nothing, so the table is not drawn as authored.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -839,6 +840,14 @@ Default severity: **error**. Cost: structure. An `asset:` reference names an ass
 Default severity: **error**. Cost: structure. Asset references form a cycle.
 
 **Why.** An asset whose source points back at itself never resolves to a file.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/asset-drawing`
+
+Default severity: **warning**. Cost: structure. The `drawing` of an asset cannot be drawn in the deck's colors.
+
+**Why.** A drawing follows the color scheme and the background of each slide only when every color in it is the name of a scheme color and every element has a native PowerPoint shape that looks the same. With anything else in it the asset's `src` is drawn, in its own colors.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

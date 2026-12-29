@@ -2125,9 +2125,13 @@ export const TABLE_HEADER_MIX = 0.08;
  * same color. An unresolved ground is white, an unresolved text color the ground's best contrast partner.
  */
 export function tableHeaderColor(ground: string, text: string): string {
+  return tableGroundMix(ground, text, TABLE_HEADER_MIX);
+}
+/** The ground a table sits on mixed `share` of the way toward the text color, as tableHeaderColor does: a shaded row, a tile. */
+export function tableGroundMix(ground: string, text: string, share: number): string {
   const fill = (normalizeHexColor(ground) ?? '#FFFFFF').slice(0, 7);
   const ink = (normalizeHexColor(text) ?? textColorForFill(fill, '#000000')).slice(0, 7);
-  return mixChannels(opaqueChannels(fill)!, opaqueChannels(ink) ?? [0, 0, 0], TABLE_HEADER_MIX);
+  return mixChannels(opaqueChannels(fill)!, opaqueChannels(ink) ?? [0, 0, 0], share);
 }
 
 // --------------------------------------------------------------- highlighted table rows (LH-113)

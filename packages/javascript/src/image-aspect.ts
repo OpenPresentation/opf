@@ -149,9 +149,15 @@ function readDimensions(source: string): Dimensions | undefined {
 /** The pixel size of a picture whose size is readable (SVG: its user-unit size): an embedded one, or one the host read (`withPictureSizes`). */
 export function intrinsicImageSize(value: unknown, assets?: unknown): (Dimensions & { svg: boolean }) | undefined {
   let source = sourceOf(value);
-  for (let hop = 0; source?.startsWith('asset:') && hop < 8; hop++) source = sourceOf(isRecord(assets) ? assets[source.slice(6)] : undefined);
+  let drawn: Dimensions | undefined;
+  for (let hop = 0; source?.startsWith('asset:') && hop < 8; hop++) {
+    const asset: unknown = isRecord(assets) ? assets[source.slice(6)] : undefined, drawing = isRecord(asset) ? asset.drawing : undefined;
+    // An asset with a drawing (drawing.ts) has the drawing's proportions while its file is not read.
+    if (isRecord(drawing) && typeof drawing.light === 'string') drawn ??= svgDimensions(drawing.light);
+    source = sourceOf(asset);
+  }
   if (!source || source.startsWith('asset:')) return undefined;
-  if (!source.startsWith('data:')) return hostSize(source);
+  if (!source.startsWith('data:')) return hostSize(source) ?? (drawn && { ...drawn, svg: true });
   if (!cache.has(source)) {
     if (cache.size >= CACHE_ENTRIES) cache.delete(cache.keys().next().value as string);
     cache.set(source, readDimensions(source));

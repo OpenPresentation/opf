@@ -1,3 +1,5 @@
+import {ungroupTableIcons} from './icons.js';
+import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
 import {XMLParser} from './xml.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -133,7 +135,8 @@ export const BRAND_ASSETS = Object.freeze(['logo']);
 export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
 // OPF 0.38 (cleanup B): design.list and design.image (0.37: listBullet, listStyle, imageFit) are keys older importers do not know, so
 // they are stored under supplement; a 0.37 file's stored flat key is moved on read through core's renameRecordKeys.
-export const GROUPED_HINTS = Object.freeze(['list', 'image']);
+// OPF 0.40: design.table (the look of every table) is stored the same way.
+export const GROUPED_HINTS = Object.freeze(['list', 'image', 'table']);
 const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS, ...GROUPED_HINTS]);
 // A logo reference names an organization's logo, which 'references-only' mode does not store: the reference stays out with it.
 const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof value === 'string';
@@ -431,18 +434,21 @@ function inheritedBackground(entries, rels) {
 // `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores,
 // and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
-  const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
+  // OPF 0.40: a table and the icons of its cells are read as the importer reads them, on the slide itself (icons.js).
+  const root = parser.parse(ungroupTableIcons(dec.decode(entries[path])))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
   const rels = relationships(entries, path);
   // FA-23: an image background with alt text is a back picture and its overlay is a shape (src/image-provenance.js); both
   // are evidence of design.background with the native slide background, so moving or recoloring them is a background edit.
-  const named = (nodes, key) => array(nodes).filter(node => /^OPF background /.test(String(node?.[key]?.['p:cNvPr']?.name ?? '')));
+  // A background drawing is evidence by the number of its shapes the slide shows: they are the layout's, and a save rewrites their outlines.
+  const drawing = shownDrawingShapes(entries, path, part => relationships(entries, part));
+  const named = (nodes, key) => array(nodes).filter(node => { const name = String(node?.[key]?.['p:cNvPr']?.name ?? ''); return /^OPF background /.test(name) && !isDrawingShape(name); });
   const backgroundObjects = [...named(tree?.['p:pic'], 'p:nvPicPr').map(node => ({spPr: node['p:spPr'], blipFill: node['p:blipFill']})),
     ...named(tree?.['p:sp'], 'p:nvSpPr').map(node => ({spPr: node['p:spPr']}))];
   const background = backgroundObjects.length ? {bg: cSld?.['p:bg'] ?? null, objects: backgroundObjects} : cSld?.['p:bg'] ?? null;
   const inherited = background === null ? inheritedBackground(entries, rels) : null;
   const backgroundHash = (form, evidence = inherited ? {inherited: inherited.bg} : background) =>
-    hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
+    hash((drawing ? `drawing ${drawing} ` : '') + canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),

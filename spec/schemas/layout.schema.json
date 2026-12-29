@@ -485,6 +485,10 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
           "description": "As design.image of a deck: fit is the default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
         },
+        "table": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TableStyle",
+          "description": "As design.table of a deck: how the tables of the slides using this layout are drawn, below the slide's design.table and above the deck's and the theme's."
+        },
         "advance": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Advance",
           "description": "As design.advance of a deck."

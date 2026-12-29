@@ -10,7 +10,8 @@ export {nativeTreeGeometry,opfTreeGeometry,type NativeTreeKind,type NativeTreeNo
 export {arrangementTree,type ArrangementTreeNode,type ArrangementTreeResult} from './tree-arrangement.js';
 export {vennNodes,type VennBox,type VennNode} from './venn-arrangement.js';
 import {timelineDurationFractions,timelineLabelRows} from './timeline-duration.js';
-import {tableGrid,type TableCellStyle} from './table.js';
+import {tableGrid,type TableCellStyle,type TableGridCell} from './table.js';
+import {absentIcon,plainLines,resolveTableLook,tableCellFill,tableCellLook,tableGap,type TableCellLook,type TableLook} from './table-look.js';
 import {inlineChartData,inlineTableData,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText,type DataTableCell} from './chart-data.js';
 import {bulletPlot} from './chart-bullet.js';
 import {placeBandLabels, placeBandLabelsBeside} from './chart-band-labels.js';
@@ -26,7 +27,7 @@ import {chartPlotInset,shareSiblingPlots} from './chart-plot.js';
 import {alignBarRows,besideEachOther,horizontalBarType,sameKeys,tableRowKeys} from './chart-rows.js';
 import {chartEndLabels,chartSliceLabels,refreshEndLabels} from './chart-direct-labels.js';
 import {resolveTableColorScale,type TableColorScaleColors} from './table-color-scale.js';
-import {chartSlideFocus,slideFocusSources,tableHighlightRows,tableSlideFocus,type FocusSource} from './chart-focus.js';
+import {chartSlideFocus,slideFocusSources,tableHighlightColumns,tableHighlightRows,tableSlideFocus,type FocusSource} from './chart-focus.js';
 import {chartDoughnut,restackForRows,chartStack,chartReferences,chartValueList,chartWaterfall,horizontalBarPlot,placeReferences,refreshChartMarks} from './chart-marks.js';
 import {chartReferenceSources} from './chart-references.js';
 import {chartHistogram} from './chart-histogram.js';
@@ -36,7 +37,10 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize,withPictureSizes,type PictureSizes} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {designIconLevels,designTableLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,mergeCardLine,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {type ComposedDrawing,composeDrawing,drawingLuminance,parseDrawing} from './drawing.js';
+/** A picture drawn in the deck's colors (an asset's `drawing`): its marks, and the picture an engine draws from them. */
+export {DRAWING_COLORS,composeDrawing,drawingLuminance,drawingProblem,drawingSource,drawingSvg,parseDrawing,type ComposedDrawing,type Drawing,type DrawingColor,type DrawingMark,type DrawingPaint,type DrawingStop} from './drawing.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
@@ -77,9 +81,10 @@ export type {LogoShape,LogoVariant,ResolvedLogo,ResolveLogoOptions} from './logo
 export {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,type FurnitureField} from './furniture-fields.js';
 export {DATE_NAMES,DATE_NAMES_MISSING,DATE_NAME_SOURCE,DATE_PATTERNS} from './date-name-data.js';
 export {ENGLISH_DATE_NAMES,dateNamesOf,longDatePattern,type DateNames} from './date-names.js';
-export {tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
+export {resolveTableLook,tableCellFill,tableCellLook,tableGap,type TableCellFill,type TableCellLook,type TableLook,type TablePaint,type TableSectionLook,type TableStylePreset} from './table-look.js';
+export {cellContent,cellReading,tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
 import {legible, luminance as legibleLuminance, normalize as legibleHex} from './legible-color.js';
-import {applyColorTransform,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
+import {applyColorTransform,tableGroundMix,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
 import {pictureScrims,SCRIM_MARGIN,SCRIM_TARGET_CONTRAST,type ComposedScrim,type PictureLuminance,type ScrimBox,type ScrimEdge} from './picture-scrim.js';
 export {pictureScrims,luminanceGrid,scrimOpacity,scrimGeometry,sampledGrays,sampledWeight,grayOfLuminance,SCRIM_TARGET_CONTRAST,SCRIM_MARGIN,SCRIM_FADE,type ComposedScrim,type PictureLuminance,type PictureWeights,type ScrimEdge} from './picture-scrim.js';
 import {choosePictureText,scorePictureText,PICTURE_PANEL_SHARES,PICTURE_TEXT_COLUMNS,PICTURE_TEXT_PLACEMENTS,type PictureText,type PictureTextAlignment,type PictureTextAnchor,type PictureTextCandidate,type PictureTextInput,type PictureTextPlacement} from './picture-text.js';
@@ -773,6 +778,10 @@ export interface ComposedItem {
    * rows the slide's texts name (chart-focus.ts `tableSlideFocus`). Engines pass it to `layoutTable` (`TableLayoutOptions.highlight`).
    */
   tableHighlight?: number[];
+  /** OPF 0.40: the columns `table.highlight.columns` names, by index: engines pass it to layoutTable as `highlightColumns`. */
+  tableHighlightColumns?: number[];
+  /** OPF 0.40: the table's style with the slide's, layout's, deck's and theme's design.table under it; absent for the `lines` look. */
+  tableLook?: TableLook;
 }
 /**
  * LH-06: the one contrasting surface of a slide. `path` is the block or group drawn on it (every item under that path carries
@@ -930,6 +939,8 @@ export interface ComposedIcon {
    */
   /** FR-16: the slide's heading mark (`slide.icon`). */
   mark?: true;
+  /** OPF 0.40: what the icon says, where it stands for text (an icon in a table cell). */
+  alt?: string;
   chip: { cx: number; cy: number; radius: number; shape?: string; path?: string };
   box: LayoutBox;
   parts?: IconPart[];
@@ -1174,6 +1185,8 @@ export interface ComposedImage {
   placement?: ComposedPlacement;
   /** Present when core reads the picture's aspect ratio (a data URI, or an `asset:` reference to one); otherwise call `fitImage` with the host's. */
   picture?: ImageFitPlacement;
+  /** The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of the picture's file. */
+  drawing?: ComposedDrawing;
 }
 /**
  * The slide's picture background (FA-22): the effective `design.background` (the slide's, then the deck's, then
@@ -1207,6 +1220,11 @@ export interface ComposedBackgroundImage {
   picture?: ImageFitPlacement;
   /** LH-158: the background's `textPlacement`, when the author picked where a heading group goes on the picture (SlideComposition.pictureText). */
   textPlacement?: PictureTextPlacement;
+  /**
+   * The asset's `drawing` for this slide, in the slide's colors. An engine draws it (drawingSource) in place of `src`, or its marks
+   * (parseDrawing) as native shapes.
+   */
+  drawing?: ComposedDrawing;
 }
 /**
  * The deck logo drawn on a cover or section slide, at the top-left of the free area and above the
@@ -1755,13 +1773,14 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; drawing?: (source: string) => ComposedDrawing | undefined; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
   // LH-80 with LH-104: an automatic track is a frame the engine chose to crop the picture into, so `auto` covers it there.
   const decided: ImageFitOption = requested === 'auto' && context.placement?.automatic ? 'cover' : requested;
-  const size = intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
+  const source: unknown = typeof host.image === 'string' ? host.image : record(host.image).src, drawing = typeof source === 'string' ? context.drawing?.(source) : undefined, drawn = drawing && parseDrawing(drawing.svg);
+  const size = drawn ? { width: drawn.width, height: drawn.height, svg: true } : intrinsicImageSize(host.image, context.assets), pictureAspect = size ? size.width / size.height : undefined;
   let box: LayoutBox = { ...frameArea };
   // FR-21: a size on both sides (with no aspectRatio) is the frame itself, `ownFrame`: a round picture sized 300 by 120 is an oval.
   const aspect = context.ownFrame ? undefined : kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
@@ -1785,7 +1804,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
   // E7: a rounded frame that reaches the slide's edge draws no rounded corner on that edge: a bled picture is square where it bleeds.
   const shape = edgeSquaredMask(imageShape(kindName, box, record(host.adjust)), box, context.canvas);
-  const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape };
+  const result: ComposedImage = { region: roundBox(region), box, fit, ...(requested === 'auto' ? { autoFit: true as const } : {}), focus, shape, ...(drawing ? { drawing } : {}) };
   // SH-02: the picture's line takes the whole stroke vocabulary; a stroke without a color is the slide's neutral line (engines' border color).
   const stroke = host.stroke === undefined ? undefined : composeStroke(host.stroke, scale, { width: PICTURE_STROKE_WIDTH, join: 'miter' });
   if (stroke) {
@@ -1827,10 +1846,23 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   return result;
 }
 
+/** The drawing a picture source leads to: its asset's, or the one a library gave for its name (expandPictures with `remember`). */
+function drawingOfSource(source: string, assets: unknown): unknown {
+  const seen = new Set<string>();
+  for (let at: unknown = source; typeof at === 'string';) {
+    if (!at.startsWith('asset:')) return rememberedPicture(at)?.drawing;
+    const id = at.slice(6), entry: unknown = Object.hasOwn(record(assets), id) ? record(assets)[id] : undefined;
+    if (seen.has(id) || record(entry).drawing !== undefined) return record(entry).drawing;
+    seen.add(id);
+    at = typeof entry === 'string' ? entry : record(entry).src;
+  }
+  return undefined;
+}
+
 /** The effective background (slide, deck, theme) when it is a picture; it fills the canvas and moves nothing. A layout variant hides a scheme-based background of the deck and the theme (LH-01), never a picture (LH-103). */
 /** LH-158: the picture backgrounds whose authored record has an `overlay` key. */
 const OVERLAY_KEYED = new WeakSet<ComposedBackgroundImage>();
-function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[]): ComposedBackgroundImage | undefined {
+function resolveBackgroundImage(slide: Record<string, any>, presentation: unknown, themeBackground: unknown, layout: unknown, width: number, height: number, path: string, mirrorSide: (side: string) => string, diagnostics: LayoutDiagnostic[], drawingOf: (src: string) => ComposedDrawing | undefined): ComposedBackgroundImage | undefined {
   const own = record(slide.design), deck = record(record(presentation).design);
   if (layoutVariantApplies(own, layout, deck, themeBackground)) return undefined;
   const [value, at] = own.background !== undefined ? [own.background, `${path}.design.background`]
@@ -1847,11 +1879,14 @@ function resolveBackgroundImage(slide: Record<string, any>, presentation: unknow
   // LH-158: an `overlay` key (an overlay of the author's, or `false`) leaves no automatic scrim and no panel to place text with.
   if (background.overlay !== undefined) OVERLAY_KEYED.add(result);
   if (background.textPlacement) result.textPlacement = background.textPlacement;
-  const aspect = background.fit === 'tile' ? undefined : intrinsicImageAspect(background.src, record(presentation).assets);
+  const drawing = drawingOf(background.src), drawn = drawing && parseDrawing(drawing.svg);
+  // A drawing is made for the whole slide, so it has no size of its own to tile at.
+  if (drawing) Object.assign(result, { drawing }, background.fit === 'tile' ? { fit: 'cover' } : {});
+  const aspect = result.fit === 'tile' ? undefined : drawn ? drawn.width / drawn.height : intrinsicImageAspect(background.src, record(presentation).assets);
   if (aspect) {
     // LH-84: a portrait picture the author gave no focus keeps its heads (defaultImageFocus).
-    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, background.fit as ImageFit, aspect);
-    result.picture = fitImage(box, background.fit as ImageFit, aspect, result.focus);
+    if (authoredFocus(backgroundFocus(value)) === undefined) result.focus = defaultImageFocus(box, result.fit as ImageFit, aspect);
+    result.picture = fitImage(box, result.fit as ImageFit, aspect, result.focus);
   }
   return result;
 }
@@ -5816,6 +5851,10 @@ function contentText(field: string, value: unknown): string | undefined {
 }
 /** LH-117: the share of a column's body cells that must read as numbers (numericText) for the column to align as numbers. */
 export const TABLE_NUMERIC_SHARE = 0.75;
+/** OPF 0.40: an icon in a table cell is this many times the size of the table's text high; the room between it and the text after it, as a share of its side. */
+const TABLE_ICON_TEXT = 1.15, TABLE_ICON_GAP = 0.4;
+/** OPF 0.40: how far an icon that says "no" (absentIcon) is mixed from the cell's fill toward the text color. */
+const TABLE_ABSENT_ICON_MIX = 0.6;
 export interface TableLayoutOptions {
   /** LH-106: the language in effect (the slide's, else the deck's), whose numbering system a number cell is shown in. */
   language?: string;
@@ -5844,6 +5883,10 @@ export interface TableLayoutOptions {
   rowHeight?: number;
   /** LH-113: the body rows (0-based, after the header) drawn on the highlight tint (`ComposedItem.tableHighlight`); their cells are `highlighted`. */
   highlight?: readonly number[];
+  /** OPF 0.40: the grid columns drawn highlighted (`ComposedItem.tableHighlightColumns`): the header cell in the highlight color, the body cells on its tint. */
+  highlightColumns?: readonly number[];
+  /** OPF 0.40: the table's style with design.table under it (`ComposedItem.tableLook`); absent, the table's own `style` alone. */
+  look?: TableLook;
   /**
    * FR-07: how the scheme names of `table.colorScale` resolve (the effective color scheme), with the scheme's text and background colors.
    * With it a table that has a color scale gives each number cell of the named columns its fill and text color (`TableCellLayout.scaled`).
@@ -5867,10 +5910,18 @@ export interface TableCellLayout {
   fit: TextFit | RichTextFit;
   /** Paragraph direction of the cell text; present only in a right-to-left deck. */
   direction?: TextDirection;
-  /** LH-113: a body cell of a highlighted row: without a fill of its own it takes the highlight tint (core `tableHighlightColor`). */
+  /** LH-113: a body cell of a highlighted row or column: without a fill of its own it takes the highlight tint (core `tableHighlightColor`). OPF 0.40: a header cell of a highlighted column takes the highlight color itself. */
   highlighted?: true;
   /** FR-07: the fill and the text color the table's color scale gives this number cell (`#RRGGBB`). A fill of the cell's own wins and has none here; it also wins over the highlight tint. */
   scaled?: {fill: string; text: string};
+  /** OPF 0.40: what the table's look gives the cell under its own style (`tableCellFill` and the engines read it); absent, the table draws as always. */
+  look?: TableCellLook;
+  /** OPF 0.40: in a table with a `gap`, the box the cell's fill covers: `box` less half a gap on every side it shares. */
+  tile?: LayoutBox;
+  /** OPF 0.40: the insets of the text in reference pixels, where the gap or an icon adds to the cell's own. */
+  inset?: Record<'top' | 'right' | 'bottom' | 'left', number>;
+  /** OPF 0.40: the cell's icon: where it is drawn, the `icon` as written, what it says, and its path. */
+  icon?: { box: LayoutBox; value: unknown; path: string; alt?: string };
 }
 export interface TableRowLayout { box: LayoutBox; cells: TableCellLayout[] }
 export interface TableLayout {
@@ -5944,13 +5995,27 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
   const headerRows=Number(grid.hasHeaders),highlighted=new Set(options.highlight??[]);
   // FR-07: the color scale's fill and text color of each shaded number cell (body row, column).
   const scaleOf=options.colorScale?resolveTableColorScale(inline,options.colorScale,resolveTableData(value,options.presentation).types):undefined;
+  // OPF 0.40: the table's look, its gap and its icons. An icon is a little larger than the text it stands in or before.
+  const look=options.look??resolveTableLook([record(inline).style]),gap=tableGap(inline),looked=gap>0||!plainLines(look);
+  const highlightedColumns=new Set(options.highlightColumns??[]);
+  const lastColumn=(cell:TableGridCell)=>cell.column+cell.colSpan===grid.columnCount,startSide=options.direction==='rtl'?'right' as const:'left' as const,endSide=options.direction==='rtl'?'left' as const:'right' as const;
+  const iconSide=(cell:TableGridCell)=>{const own=record(cell.icon).size;return typeof own==='number'&&Number.isFinite(own)&&own>0?own:requested/scale*TABLE_ICON_TEXT;};
+  const iconOnly=(cell:TableGridCell)=>cell.icon!==undefined&&(cell.value===null||cell.value===undefined);
+  // A column whose cells are mostly icons alone centers them, its header and the rest of its cells.
+  const iconColumns=new Set(Array.from({length:grid.columnCount},(_,column)=>column).filter(column=>{
+    const body=grid.rows.flat().filter(cell=>!cell.header&&cell.column===column&&cell.colSpan===1);
+    return body.filter(iconOnly).length>=Math.max(1,TABLE_NUMERIC_SHARE*body.length);
+  }));
   const cells=grid.rows.flat().map(cell=>{
     const padding={...TABLE_CELL_PADDING,...cell.style.padding};
+    const paired=cell.icon!==undefined&&!iconOnly(cell);
+    if(gap){if(cell.row>0)padding.top+=gap/2;if(cell.row+cell.rowSpan<grid.rowCount)padding.bottom+=gap/2;if(cell.column>0)padding[startSide]+=gap/2;if(!lastColumn(cell))padding[endSide]+=gap/2;}
+    if(paired)padding[startSide]+=iconSide(cell)*(1+TABLE_ICON_GAP);
     const width=0;
     const style={fontFamily:options.fontFamily??'sans-serif',fontWeight:(cell.style.bold??cell.header)?700:400,italic:false,path:cell.valuePath};
     const numericDefault = cell.colSpan === 1 && numericColumns.has(cell.column);
-    const alignment = cell.style.align ?? (cell.header ? undefined : columnAlign.get(cell.column)) ?? options.alignment ?? (numericDefault ? (options.direction === 'rtl' ? 'left' : 'right') : 'left');
-    return {...cell,padding,width,textStyle:style,alignment};
+    const alignment = cell.style.align ?? (cell.header ? undefined : columnAlign.get(cell.column)) ?? options.alignment ?? (numericDefault ? (options.direction === 'rtl' ? 'left' : 'right') : iconOnly(cell) || iconColumns.has(cell.column) || (gap > 0 && cell.column > 0) ? 'center' : 'left');
+    return {...cell,padding,adjusted:gap>0||paired,width,textStyle:style,alignment};
   });
   const columnWidths=Array<number>(columnCount).fill(box.width/columnCount);
   // FR-25 (0.38): the authored sizes, in reference pixels. A fixed column keeps its width (never grown by the table's spare width);
@@ -5967,7 +6032,7 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
   const cellLeast=(cell:typeof cells[number])=>{const written=writtenOf.get(cell);return written?Math.min(minimum,...written.sizes,...(written.unsized?[requested]:[])):minimum;};
   const cellMinimum=(cell:typeof cells[number])=>Array.isArray(cell.value)?richMinimum(cell.value,requested,minimum,true):minimum;
   // A rich cell laid out at the trial size `size` (requested-relative): its base is drawn at `size` of `cellBase`, its runs at `size / requested` of their own size.
-  const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,uniformLineHeight:true,...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
+  const richCell=(cell:typeof cells[number],textBox:LayoutBox,size:number,direction?:TextDirection)=>richTextLayouter(cell.value as readonly (string|RichTextRun)[],textBox,cellBase(cell),{style:cell.textStyle,...(options.codeFontFamily?{codeFontFamily:options.codeFontFamily}:{}),textMeasurement:options.textMeasurement,...(cell.paragraphs?{paragraphAlign:true}:{uniformLineHeight:true}),...(direction?{direction}:{})},cellLeast(cell))(size*cellBase(cell)/requested);
   // RR-90: every cell is set at one trial size (the table shrinks together toward the floor, see the loop below). A run's own
   // fontSize stays relative to the nominal size, so `requested` is the reference and `trial` the size the cells are drawn at.
   let trial=requested;
@@ -5995,6 +6060,8 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
       }
     }
     const padding=horizontalPadding(cell),slack=.5*scale;
+    // OPF 0.40: a cell that is only an icon is at least as wide as it.
+    if(iconOnly(cell)){const wide=iconSide(cell)*scale+padding;return {min:wide,max:wide};}
     return {min:widest>0?widest+padding+slack:padding,max:Math.max(longest+padding+slack,padding)};
   };
   let naturalWidth=0,minimumWidth=0;
@@ -6039,7 +6106,27 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     const fit=Array.isArray(cell.value)
       ?richCell(cell,textBox,size)
       :fitText(flatten(cell.value),textBox,size,size,textWidthMeasurer(resolveTextStyle(cell.textStyle,options.textMeasurement),options.textMeasurement));
-    return textHeight(fit)+(cell.padding.top+cell.padding.bottom)*scale;
+    return Math.max(textHeight(fit),cell.icon!==undefined?iconSide(cell)*scale:0)+(cell.padding.top+cell.padding.bottom)*scale;
+  };
+  // OPF 0.40: a tile is the cell less half the gap on every side it shares.
+  const tileOf=(cell:TableGridCell,cellBox:LayoutBox):LayoutBox=>{
+    const half=gap*scale/2,first=options.direction==='rtl'?lastColumn(cell):cell.column===0,last=options.direction==='rtl'?cell.column===0:lastColumn(cell);
+    const left=first?0:half,right=last?0:half,top=cell.row===0?0:half,bottom=cell.row+cell.rowSpan===grid.rowCount?0:half;
+    return {x:cellBox.x+left,y:cellBox.y+top,width:Math.max(0,cellBox.width-left-right),height:Math.max(0,cellBox.height-top-bottom)};
+  };
+  // The icon alone, where the cell's text would be; or before the text, beside the start of its widest line, in the room the inset keeps.
+  const iconBox=(cell:typeof cells[number],cellBox:LayoutBox,textBox:LayoutBox,fit:TextFit|RichTextFit,height:number):LayoutBox=>{
+    const alone=iconOnly(cell),side=Math.min(iconSide(cell)*scale,cellBox.height,cellBox.width),factor=cell.alignment==='center'?.5:cell.alignment==='right'?1:0;
+    const inner=cellBox.height-(cell.padding.top+cell.padding.bottom)*scale,at=cell.style.anchor==='top'?side/2:cell.style.anchor==='bottom'?inner-side/2:inner/2;
+    const middle=alone?cellBox.y+cell.padding.top*scale+at:textBox.y+height/2;
+    let from:number;
+    if(alone)from=(textBox.width-side)*factor;
+    else {
+      const measure=measureText(cell),widest=Math.max(0,...('richLines' in fit?fit.richLines.map(line=>line.width):fit.lines.map(line=>measure(line.trimEnd(),fit.fontSize))));
+      from=(textBox.width-Math.min(widest,textBox.width))*factor-side*(1+TABLE_ICON_GAP);
+    }
+    // `from` runs from the start edge of the text: the right edge in a right-to-left table.
+    return {x:options.direction==='rtl'?textBox.x+textBox.width-from-side:textBox.x+from,y:middle-side/2,width:side,height:side};
   };
   const place=():TableLayout=>{
   const natural=Array(grid.rowCount).fill(0) as number[],needed=Array(grid.rowCount).fill(0) as number[];
@@ -6078,7 +6165,8 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     const offset=cell.style.anchor==='bottom'?Math.max(0,available-height):cell.style.anchor==='top'?0:Math.max(0,(available-height)/2);
     const textBox={x:cellBox.x+cell.padding.left*scale,y:cellBox.y+cell.padding.top*scale+offset,width:Math.max(scale,cell.width),height:Math.max(scale,available-offset)};
     overflow ||= cell.width<=0||available<=0||fit.overflow;
-    rows[cell.row]!.cells.push({value:cell.value,input:cell.input,path:cell.valuePath,sourcePath:cell.path,style:cell.style,alignment:cell.alignment,row:cell.row,column:cell.column,rowSpan:cell.rowSpan,colSpan:cell.colSpan,header:cell.header,rich:Array.isArray(cell.value),box:cellBox,textBox,textStyle:resolveTextStyle(cell.textStyle,options.textMeasurement),fit,...(fit.directions?{direction:fit.directions[0]}:{}),...(!cell.header&&highlighted.has(cell.row-headerRows)?{highlighted:true as const}:{}),...(()=>{const scaled=cell.header?undefined:scaleOf?.at(cell.row-headerRows,cell.column);return scaled?{scaled:{fill:scaled.fill,text:scaled.text}}:{};})()});
+    rows[cell.row]!.cells.push({value:cell.value,input:cell.input,path:cell.valuePath,sourcePath:cell.path,style:cell.style,alignment:cell.alignment,row:cell.row,column:cell.column,rowSpan:cell.rowSpan,colSpan:cell.colSpan,header:cell.header,rich:Array.isArray(cell.value),box:cellBox,textBox,textStyle:resolveTextStyle(cell.textStyle,options.textMeasurement),fit,...(fit.directions?{direction:fit.directions[0]}:{}),...((!cell.header&&highlighted.has(cell.row-headerRows))||highlightedColumns.has(cell.column)?{highlighted:true as const}:{}),...(()=>{const scaled=cell.header?undefined:scaleOf?.at(cell.row-headerRows,cell.column);return scaled?{scaled:{fill:scaled.fill,text:scaled.text}}:{};})(),
+      ...(looked?{look:tableCellLook(look,cell,{headerRows,gap,rtl:options.direction==='rtl',empty:!iconOnly(cell)&&flatten(cell.value).trim()===''})}:{}),...(gap?{tile:tileOf(cell,cellBox)}:{}),...(cell.adjusted?{inset:{...cell.padding}}:{}),...(cell.icon!==undefined?{icon:{box:iconBox(cell,cellBox,textBox,fit,height),value:cell.icon,path:`${cell.path}.icon`,...(cell.alt!==undefined?{alt:cell.alt}:{})}}:{})});
   }
   overflow ||= sum(heights)>box.height+.01;
   return {rows,columnCount,height:sum(heights),overflow,columnWidths:[...columnWidths],splitsWords:false,naturalWidth,minimumWidth,naturalHeight:naturalTotal};
@@ -7391,6 +7479,10 @@ function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
   if (entry.picture || entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
   return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
 }
+/** How light and dark a picture background is: a drawing's from its own marks, any other picture's as the host measured it. */
+const backgroundLuminance = (background: ComposedBackgroundImage, options: ComposeSlideOptions, ground: string): PictureLuminance | undefined =>
+  background.drawing ? drawingLuminance(background.drawing, ground) : options.pictureLuminance?.(background.src);
+
 /**
  * LH-02: the automatic scrims of a picture background (picture-scrim.ts) over the slide's final geometry; they change no box or size. They
  * cover every item drawn straight on the picture (not a picture, video, code panel or table, which draw on fills of their own, nor an
@@ -7413,7 +7505,7 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
   if (background.overlay || imageBackground(authored)?.overlay !== undefined) return result;
   const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
   // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
-  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
+  const luminance = background.recolor ? undefined : backgroundLuminance(background, options, roles.background);
   const scrims = pictureScrims({
     path: background.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
     ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
@@ -8642,6 +8734,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const hints = slideHints(slide, options);
   // FR-12: design.icon's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
   const designIcons = designIconLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
+  const tableLevels = designTableLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign } });
   // FR-12 with FR-16: the look of the slide's mark (`slide.icon`, OPF 0.38 { name, color, size, chip }). The mark has no chip unless its own
   // `chip` sets a `shape`; only then do the fields its look leaves out come from design.icon, field by field. Without a shape only the
   // mark's own color and size apply, so a deck-wide icon style (design.icon) cannot recolor or resize a chipless mark.
@@ -9201,6 +9294,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const iconRoles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   // FR-12: a ColorRef of the author's (a chip's fill or glyph color, an icon's color) as a hex color, by the host's resolver or the slide's roles.
   const colorOf = (reference: unknown): string | undefined => options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: iconRoles, fallback: '' }) || undefined;
+  /** The drawing a picture's source leads to, in this slide's colors. */
+  const drawingFor = (source: string) => composeDrawing(drawingOfSource(source, record(options.presentation).assets), iconRoles.dark === true, colorOf);
   // LH-14: a list draws icon chips when it is unnumbered and one of its first-level entries has an icon that resolves (RR-105: a nested
   // list too; its nested entries keep their bullets). Such a list is never a badge list, flow or check-mark tiles: its chips take the
   // marker column those draw in.
@@ -9597,7 +9692,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }, item: (host, shape, itemPath) => {
       if (isOverlayPicture(host)) {
         // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` or `path` as its mask.
-        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, ownFrame: true });
+        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, drawing: drawingFor, ownFrame: true });
         // A `path` of the entry's own is the mask no preset draws (`custom`, as edgeSquaredMask writes one).
         if (host.path !== undefined && shape.paths.length) image.shape = { kind: 'custom', preset: 'custom', adjust: {}, path: shape.paths.map(entry => entry.d).join(' ') };
         const textStyle = styleFor('image', `${itemPath}.image`);
@@ -9638,8 +9733,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const imageDiagnostics: LayoutDiagnostic[] = [], imageCalloutDiagnostics: LayoutDiagnostic[] = [];
   // A right-to-left deck mirrors placements and edge overlays: `left` is the start side, drawn at the right.
   const mirrorSide = (side: string): string => !rtl ? side : side === 'left' ? 'right' : side === 'right' ? 'left' : side;
-  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics);
-  measuredPicture = backgroundImage !== undefined && typeof options.pictureLuminance === 'function';
+  const backgroundImage = resolveBackgroundImage(slide, options.presentation, options.themeBackground, options.layout, width, height, path, mirrorSide, imageDiagnostics,
+    drawingFor);
+  measuredPicture = backgroundImage !== undefined && (backgroundImage.drawing !== undefined || typeof options.pictureLuminance === 'function');
   const regions = Object.keys(slide).filter(key => regionParts(key)).sort();
   let regionTracks = cellTracks(regions.map(key => regionParts(key)!), backgroundImage === undefined);
   const assets = record(options.presentation).assets;
@@ -9670,7 +9766,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // FR-15: the anchor.x of the template region being composed (placeRegion sets it): where its pictures shown whole and videos sit across.
   let regionAnchorX: RegionAnchorX | undefined;
-  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
+  const imageContext = (placement?: ComposedPlacement, anchor?: RegionAnchor, settings: Composition = composition) => ({ callout: (text: string, box: LayoutBox, at: string) => fitImageCallout(text, box, at, settings), fit: hints.imageFit ?? (!placement && autoComposition() ? 'contain' as const : undefined), scale, mirrorSide, diagnostics: imageDiagnostics, assets, drawing: drawingFor, canvas: { width, height }, ...(placement ? { placement } : {}), ...(anchor ? { anchor } : {}), ...(anchor && regionAnchorX ? { anchorX: regionAnchorX, rtl } : {}) });
   // FA-22 placement. The top-level image nodes are the image blocks of `blocks` (not groups) or the root image; promoted
   // regions have none. The n-th takes its own placement, else the n-th layout image placeholder's (FA-26: image regions are
   // counted in reading order through placeholder groups, and only a top-level one carries a placement). Each band takes its
@@ -14145,8 +14241,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // color, the automatic scrim's color (none under an `overlay` key), the author's overlay (a literal color, each gray seen through it) and
     // the scrim's margin; undefined when the picture is not measured (an estimated run), recolored or faded, or a color is not literal.
     const pictureInput = (background: ComposedBackgroundImage, keyed: boolean): Omit<PictureTextInput, 'places' | 'panel'> | undefined => {
-      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? options.pictureLuminance?.(background.src) : undefined;
       const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+      const grid = !background.recolor && !(background.opacity !== undefined && background.opacity < 1) ? backgroundLuminance(background, options, roles.background) : undefined;
       const hex = (value: unknown) => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value.slice(0, 7) : undefined;
       const picture = background.picture?.image ?? { x: 0, y: 0, width, height }, text = hex(roles.text), base = hex(roles.background);
       if (!grid || !text || !base || !(picture.width > 0 && picture.height > 0)) return undefined;
@@ -15248,6 +15344,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const highlight = table.highlight !== undefined ? tableHighlightRows(table.highlight, resolved.rows) : tableSlideFocus(item.value, resolved.rows,
       resolved.rows.map(row => row.map((cell, column) => tableKeyText(tableCellDisplayValue(cell, resolved.formats[column])))), {sources: focusSources(), ...(language !== undefined ? {language} : {})});
     if (highlight?.length) item.tableHighlight = highlight;
+    const featured = tableHighlightColumns(table.highlight, resolved.columns), look = resolveTableLook([table.style, ...tableLevels]);
+    if (featured.length) item.tableHighlightColumns = featured;
+    if (!plainLines(look)) item.tableLook = look;
   }
   // LH-115: a horizontal bar chart beside a table of the same keys in the same order draws each bar on its table row (chart-rows.ts).
   const rounded = (box: LayoutBox): LayoutBox => ({ x: round(box.x), y: round(box.y), width: round(box.width), height: round(box.height) });
@@ -16571,6 +16670,26 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const outer = under.map(item => pending.carded ? item.box : item.frameBox ?? item.box);
     const left = Math.min(...outer.map(box => box.x)), right = Math.max(...outer.map(box => box.x + box.width)), top = Math.min(...outer.map(box => box.y));
     addIcon(pending.path, pending.owner, pending.icon, rtl ? right - r : left + r, top - lift - r, pending.diameter, placed.some(item => item.emphasis === true));
+  }
+  // OPF 0.40: the icons in table cells, with no chip, over the cell they stand in: the primary where it reads on the cell, a gray of
+  // the text color for one that says "no" (absentIcon), or the color the cell writes.
+  for (const item of items) {
+    if (item.field !== 'table' || !documentIcons({ table: item.value }).length) continue;
+    let layout: TableLayout;
+    try { layout = layoutTable(item.value, rounded(item.box), { scale, minFontSizePx: minFontPx(item.composition), fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, presentation: options.presentation, ...numberLanguage(options), path: item.path, ...(rtl ? { direction: 'rtl' as const } : {}), ...(item.tableHighlight ? { highlight: item.tableHighlight } : {}), ...(item.tableHighlightColumns ? { highlightColumns: item.tableHighlightColumns } : {}), ...(item.tableLook ? { look: item.tableLook } : {}), ...tableSizing(item) }); } catch { continue; }
+    const seat = item.frameBox ? cardGround ?? iconRoles.background : item.emphasis ? iconRoles.primary : iconRoles.background;
+    const paint = { ground: seat, text: item.emphasis ? iconRoles.background : iconRoles.text, highlight: colorOf('highlight') ?? iconRoles.primary };
+    for (const cell of layout.rows.flatMap(row => row.cells)) {
+      const icon = cell.icon && resolvedIcon(cell.icon.value);
+      if (!cell.icon || !icon) continue;
+      const box = roundBox(cell.icon.box), fill = tableCellFill(cell, paint), ground = (fill.hex ?? (fill.ref === undefined ? undefined : colorOf(fill.ref))) ?? seat;
+      const own = record(cell.icon.value).color, muted = own === undefined && !cell.header && absentIcon(icon.reference);
+      const look: IconChipSpec = { shape: 'none', ...(own !== undefined ? { color: own } : {}) };
+      const glyph: IconPaint = muted ? { hex: tableGroundMix(ground, paint.text, TABLE_ABSENT_ICON_MIX), role: 'tx1' } : chipColors(iconColors(iconRoles, slideDark), look, iconRoles, colorOf, ground).glyph;
+      icons.push({ path: cell.icon.path, owner: cell.sourcePath, reference: icon.reference, ...(cell.icon.alt !== undefined ? { alt: cell.icon.alt } : {}), chip: { cx: round(box.x + box.width / 2), cy: round(box.y + box.height / 2), radius: 0, shape: 'none' }, box,
+        ...(icon.parts ? { parts: icon.parts.map(part => ({ ...part, commands: placeIconCommands(part.commands, box), ...(part.stroke !== undefined ? { stroke: round(part.stroke * box.width / ICON_VIEWBOX) } : {}) })) } : {}),
+        ...(icon.picture ? { picture: icon.picture } : {}), colors: { chip: glyph, glyph } });
+    }
   }
   // FR-16: the slide's heading mark, where its heading group finally sits: no chip; a one-color icon fills its square in the primary (the
   // text color where the primary reads under 3:1 on the slide), a multicolor SVG is contained in its box in its own colors. FR-12: a slide
