@@ -10437,7 +10437,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const sharedBy = (composition: unknown) => record(composition).tracks === 'shared';
     const scan = (blocks: unknown[], base: string, nested: boolean, depth: number, arranged: boolean, shared = false, carded = false): void => {
       const flowed: { host: Record<string, any>; index: number }[] = blocks.flatMap((block: unknown, index: number) => (!nested && placedBlocks.has(index)) || emptyHost(record(block)) ? [] : [{ host: record(block), index }]);
-      if (nested && !arranged && flowed.length >= 3 && label(flowed[0]!.host) && !flowed.slice(1).some(entry => label(entry.host))) mark(`${base}.blocks.${flowed[0]!.index}`, base, flowed[0]!.host.text);
+      // A group that a label before it already names keeps that one: its own first label then heads the block after it.
+      if (nested && !arranged && !eyebrowOf.has(base) && flowed.length >= 3 && label(flowed[0]!.host) && !flowed.slice(1).some(entry => label(entry.host))) mark(`${base}.blocks.${flowed[0]!.index}`, base, flowed[0]!.host.text);
       else if (!(nested ? arranged : pinned)) for (let at = 0; at + 1 < flowed.length; at++) {
         const first = flowed[at]!, next = flowed[at + 1]!;
         // A heading the author set in runs (bold, a color) on a card stays the heading it was written as.
@@ -17201,6 +17202,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
 
   // LH-50: each eyebrow over its paragraph's final box (passes above may have centered, shared or moved it), in the band the paragraph left
   // for it, at the paragraph's alignment and width; it is listed before its paragraph (reading order) and carries `eyebrow`.
+  // `labels`: the eyebrows over an item so far, the innermost first.
+  const labels = new Map<ComposedItem, ComposedItem[]>();
   for (const [owner, eyebrow] of eyebrowsOf) {
     const at = items.indexOf(owner);
     if (at < 0) continue;
@@ -17208,18 +17211,21 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const box = { x: owner.box.x, y: owner.box.y - band, width: owner.box.width, height }, fit = fitEyebrow(eyebrow, box, paragraph, owner.alignment);
     items.splice(at, 0, { path: eyebrow.path, field: 'text', type: 'text', value: eyebrow.value, payload: { type: 'text', text: eyebrow.value }, box, text: fit, textStyle: styleFor('text', eyebrow.path), composition: owner.composition, alignment: owner.alignment ?? alignmentFor('text'),
       eyebrow: true, ...(owner.frameBox ? { frameBox: owner.frameBox } : {}), ...(owner.region !== undefined ? { region: owner.region } : {}), ...(owner.emphasis ? { emphasis: true as const } : {}), ...(owner.blockSurface !== undefined ? { blockSurface: owner.blockSurface } : {}) });
+    labels.set(owner, [items[at]!]);
   }
   // LH-152: each group's eyebrow over the span its items finally cover (their cards included), in the band the group left above them.
+  // A label at the start of the group keeps its place, and the group's own stands over it, in the room both left (an inner group comes first).
   // LH-131 with LH-152: a group drawn on one card of its own takes its eyebrow inside that card, over its blocks' boxes, with the card's
   // frame (or the emphasis surface) as its backdrop, as a paragraph's eyebrow on a card does.
   for (const { members, eyebrow, size, band, carded } of groupEyebrows) {
-    const placedMembers = members.filter(item => items.includes(item));
-    if (!placedMembers.length) continue;
+    const own = members.filter(item => items.includes(item)), placedMembers = own.flatMap(item => [...(labels.get(item) ?? []), item]);
+    if (!own.length) continue;
     const at = Math.min(...placedMembers.map(item => items.indexOf(item))), outer = placedMembers.map(item => carded ? item.box : item.frameBox ?? item.box);
     const x = Math.min(...outer.map(box => box.x)), right = Math.max(...outer.map(box => box.x + box.width)), top = Math.min(...outer.map(box => box.y));
-    const box = { x, y: top - band, width: right - x, height: band - gap * EYEBROW_GAP }, alignment = alignmentFor('text'), fit = fitEyebrow(eyebrow, box, size, alignment), lead = items[at]!;
+    const box = { x, y: top - band, width: right - x, height: band - gap * EYEBROW_GAP }, alignment = alignmentFor('text'), fit = fitEyebrow(eyebrow, box, size, alignment), lead = own.reduce((first, item) => items.indexOf(item) < items.indexOf(first) ? item : first);
     items.splice(at, 0, { path: eyebrow.path, field: 'text', type: 'text', value: eyebrow.value, payload: { type: 'text', text: eyebrow.value }, box, text: fit, textStyle: styleFor('text', eyebrow.path), composition: lead.composition, alignment,
       eyebrow: true, ...(lead.region !== undefined ? { region: lead.region } : {}), ...(carded && lead.frameBox ? { frameBox: lead.frameBox } : {}), ...(carded && lead.emphasis ? { emphasis: true as const } : {}), ...(carded && lead.blockSurface !== undefined ? { blockSurface: lead.blockSurface } : {}) });
+    for (const item of own) labels.set(item, [...(labels.get(item) ?? []), items[at]!]);
   }
   // LH-14: the icons, over the items' final boxes. A list entry's chip is the one fitList placed in its marker column; a metric's sits
   // above its visible parts, by the metric's alignment (centered, or at the start of a start-aligned metric); a group's sits at the start

@@ -19,6 +19,7 @@ import { VARIANT_BACKGROUND_SLOTS } from "./color-slots.js";
 import { readDesignVariant, setDesignVariant, variantSwatches } from "./design-variants.js";
 import { normalizeIcons, resolveIcon } from "./icons.js";
 import { PANEL_SHEET_QUERY, claimPanel, createPanelFrame, panelLabel, placePanel, releasePanel, shown, tabWithin } from "./panel.js";
+import { cssColor, faceOf, layoutThumb, paint, recordId as idOf, swatches, themeThumb } from "./record-preview.js";
 import { currentSwitchValue, listSwitchOptions, switchDimension } from "./switches.js";
 
 const SOURCE = "design-menu";
@@ -88,20 +89,12 @@ const ICON_NAMES = Object.values(ICON_KEYS);
 let counter = 0;
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const HEX = /^#[0-9a-f]{3,8}$/i;
 
 // An inline Lucide icon (ISC license; the path data is inlined, nothing is fetched). Decorative: the control that holds it carries the name.
 // `given` is the host's replacement from `options.icons` (see src/icons.js); the part's own names are trigger, close and check.
 function icon(doc, name, size, given) {
   return resolveIcon(doc, given, ICONS[name], { name: ICON_KEYS[name], size });
 }
-
-const idOf = (reference) => (isObject(reference) ? reference.id : reference);
-const cssColor = (value) => (typeof value === "string" && HEX.test(value) ? value : undefined);
-const paint = (node, color) => {
-  if (color) node.style.backgroundColor = color;
-  return node;
-};
 
 /**
  * Mount the Design quick menu in `container`. See `design-menu.d.ts` for every option. Returns
@@ -238,21 +231,6 @@ export function createDesignMenu(container, options = {}) {
   // ---- rows ---------------------------------------------------------------------------------------------------------------------------
   const schemeRecords = new Map();
   const fontRecords = new Map();
-  // A font scheme's sample and name ask for its own heading face: the browser draws it where this computer has it or the editor loaded it,
-  // and the UI font otherwise. The menu loads no font file.
-  const faceOf = (family) => `"${family.replace(/["\\]/g, "")}", var(--opf-ui-font)`;
-
-  // A small slide in the theme's own colors: its background, a title bar, two lines of text and an accent.
-  function themeThumb(record) {
-    const scheme = schemeRecords.get(idOf(record.colorScheme)) ?? {};
-    const slot = typeof record.background?.slot === "string" ? record.background.slot : "light1";
-    const dark = /^dark/.test(slot);
-    const ink = cssColor(scheme[dark ? "light1" : "dark1"]);
-    const line = () => paint(el(doc, "span", { class: "opf-design-menu-thumb-line" }), ink);
-    return paint(el(doc, "span", { class: "opf-design-menu-thumb", "aria-hidden": "true" },
-      paint(el(doc, "span", { class: "opf-design-menu-thumb-title" }), ink), line(), line(),
-      paint(el(doc, "span", { class: "opf-design-menu-thumb-accent" }), cssColor(scheme.accent1))), cssColor(scheme[slot]));
-  }
   // The same small slide on one of the four background styles: the deck's own background, text and surface colors there and its first accent.
   function backgroundThumb(swatch) {
     const line = () => paint(el(doc, "span", { class: "opf-design-menu-thumb-line" }), cssColor(swatch.text));
@@ -266,29 +244,6 @@ export function createDesignMenu(container, options = {}) {
     return VARIANT_BACKGROUND_SLOTS.map((slot) => swatches.find((swatch) => swatch.slot === slot)).filter((swatch) => swatch?.background)
       .map((swatch) => ({ id: swatch.slot, label: labels.backgrounds?.[swatch.slot] ?? DEFAULT_LABELS.backgrounds[swatch.slot], record: swatch }));
   }
-  // A schematic of a layout from its record: the title as a bar, each region as a block, nested regions in their own direction, sized by
-  // their share. What a region holds shapes its block: a picture, chart, table or diagram fills it in the accent, metrics are three accent
-  // tiles, a group of cards three tiles, a list or text three lines, a supporting region is quiet.
-  function layoutThumb(record) {
-    const block = (region) => {
-      if (Array.isArray(region.regions)) return el(doc, "span", { class: "opf-design-menu-thumb-row", "data-direction": region.direction === "column" ? "column" : "row", style: grow(region) }, ...region.regions.filter(isObject).map(block));
-      const accepts = Array.isArray(region.accepts) ? region.accepts : [];
-      const first = accepts[0];
-      const shape = region.role === "media" || ["image", "video", "chart", "table", "diagram", "code", "timeline"].includes(first) ? "fill"
-        : first === "metric" ? "metrics" : accepts.includes("group") && (accepts.includes("metric") || accepts.includes("image")) ? "tiles"
-        : first === "list" || first === "text" || first === "quote" ? "lines" : "fill";
-      const parts = shape === "metrics" || shape === "tiles" || shape === "lines" ? [0, 1, 2].map(() => el(doc, "span", { class: "opf-design-menu-thumb-part" })) : [];
-      return el(doc, "span", { class: "opf-design-menu-thumb-block", "data-shape": shape, "data-tone": shape === "fill" && first !== "text" ? "accent" : region.role === "supporting" ? "quiet" : "plain", style: grow(region) }, ...parts);
-    };
-    const grow = (region) => (typeof region.share === "number" && region.share > 0 ? `flex-grow:${region.share}` : region.size === "auto" || region.role === "supporting" ? "flex-grow:0.5" : undefined);
-    const regions = (Array.isArray(record.regions) ? record.regions : []).filter(isObject);
-    const title = regions.find((region) => region.name === "title");
-    const rest = regions.filter((region) => region !== title);
-    return el(doc, "span", { class: "opf-design-menu-thumb", "aria-hidden": "true", "data-section": "layout" },
-      title ? el(doc, "span", { class: "opf-design-menu-thumb-title", "data-alone": rest.length ? undefined : "true" }) : null,
-      rest.length ? el(doc, "span", { class: "opf-design-menu-thumb-row", "data-direction": record.direction === "row" ? "row" : "column" }, ...rest.map(block)) : null);
-  }
-
   function buildRow(section, option, index) {
     const record = isObject(option.record) ? option.record : {};
     const nameId = `${id}-${section.key}-${index}`;
@@ -298,14 +253,13 @@ export function createDesignMenu(container, options = {}) {
     if (section.key === "theme") {
       const words = [schemeRecords.get(idOf(record.colorScheme)), fontRecords.get(idOf(record.fontScheme))].map((entry) => entry?.label).filter(Boolean).join(" · ");
       sub = words ? el(doc, "span", { class: "opf-design-menu-sub", id: `${nameId}-sub`, text: words }) : null;
-      parts.push(themeThumb(record), el(doc, "span", { class: "opf-design-menu-names" }, name, sub));
+      parts.push(themeThumb(doc, record, schemeRecords.get(idOf(record.colorScheme))), el(doc, "span", { class: "opf-design-menu-names" }, name, sub));
     } else if (section.key === "colors") {
-      const strip = el(doc, "span", { class: "opf-design-menu-swatches", "aria-hidden": "true" });
-      for (const slot of ["accent1", "accent2", "accent3", "accent4"]) if (cssColor(record[slot])) strip.append(paint(el(doc, "span", { class: "opf-design-menu-swatch" }), record[slot]));
+      const strip = swatches(doc, record);
       parts.push(strip.childElementCount ? strip : null, name);
     } else if (section.key === "background") parts.push(backgroundThumb(record), name);
     else if (section.key === "fonts") parts.push(el(doc, "span", { class: "opf-design-menu-sample", "aria-hidden": "true", text: "Ag" }), name);
-    else parts.push(layoutThumb(record), name);
+    else parts.push(layoutThumb(doc, record), name);
     const tip = [record.summary, record.description].find((text) => typeof text === "string" && text) ?? "";
     const row = el(doc, "button", { type: "button", class: "opf-panel-row opf-design-menu-item", role: "menuitemradio", "aria-checked": "false", "aria-labelledby": nameId, "aria-describedby": sub ? sub.id : undefined, tabindex: "-1", "data-section": section.key, "data-value": option.id, title: tip || false },
       ...parts, el(doc, "span", { class: "opf-panel-check opf-design-menu-check" }, icon(doc, "Check", 14, icons.check)));

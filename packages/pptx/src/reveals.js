@@ -35,7 +35,7 @@ export function animatedSteps(xml, presentation, index, {drawn = [], parts = new
   const steps = reveal.steps.map(() => ({targets: []})), paths = new Map(drawn.flatMap(({path, names}) => names.map(name => [name, path])));
   const placeOf = name => {
     const part = parts.get(name), path = part?.path ?? paths.get(name) ?? PATH.exec(name)?.[0];
-    return path === undefined ? undefined : revealPlace(reveal, path, part?.series === undefined ? undefined : {series: part.series});
+    return path === undefined ? undefined : revealPlace(reveal, path, part?.mark);
   };
   for (const object of slideObjects(xml)) {
     const places = [object.name, ...object.inside].map(placeOf).filter(Boolean), place = places.sort((a, b) => a.step - b.step)[0], path = paths.get(object.name);

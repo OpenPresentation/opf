@@ -379,6 +379,14 @@
       "types": "./dist/design-menu.d.ts",
       "default": "./dist/design-menu.js"
     },
+    "./library": {
+      "types": "./dist/library.d.ts",
+      "default": "./dist/library.js"
+    },
+    "./library-panel": {
+      "types": "./dist/library-panel.d.ts",
+      "default": "./dist/library-panel.js"
+    },
     "./slide-navigator": {
       "types": "./dist/slide-navigator.d.ts",
       "default": "./dist/slide-navigator.js"
