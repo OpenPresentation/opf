@@ -428,6 +428,30 @@ To give the changes more room, widen the space between them.
 }
 ```
 
+## Comments
+
+`commentsPanel` and `createCommentsPanel` from `@openpresentation/opf-editor/comments-panel` list the review comments. The panel shares its buttons and list with the Changes panel; the markers lie over the slide.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-comments` | root | The panel. |
+| `.opf-comments-new` | class | The form for a new comment. |
+| `.opf-comments-thread` | class | One comment with its replies and buttons. |
+| `.opf-comment-markers` | class | The layer over the slide that holds the markers. |
+| `.opf-comment-marker` | class | A marker beside a part with open comments. |
+| `data-status` | attribute | On a comment: `open` or `resolved`. |
+| `data-about` | attribute | On a marker: `slide` or `block`. |
+| `--opf-ui-accent` | token | The bar beside the comment that was opened, and a marker under the pointer. |
+
+Fill the markers so that they stand out.
+
+```css
+.opf-comment-marker {
+  background: var(--opf-ui-accent);
+  color: var(--opf-ui-accent-fg);
+}
+```
+
 ## Collaborators
 
 `editor.setCollaborators(list)` draws the other people and AI agents in the deck over the slide, on the slide cards and beside the source.

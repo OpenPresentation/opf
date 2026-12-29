@@ -45,6 +45,12 @@ export function valueText(value, limit = 80) {
   return letters.length > limit ? `${letters.slice(0, limit - 1).join("").trimEnd()}…` : text;
 }
 
+/** A slide's block in words: `Chart "Sales by region"`, or `Chart` when it has no short text. */
+export function blockName(block, limit = 32) {
+  const key = contentKeyOf(block), text = valueText(block?.[key], limit);
+  return `${capital(CONTENT[key] ?? "block")}${text ? ` "${text}"` : ""}`;
+}
+
 /** One change in words: `{ label, before, after }`, such as `{ label: "Title changed", before: "Sales", after: "Sales in 2026" }`. */
 export function describeChange(change) {
   const tokens = parsePointer(change.path), last = tokens.at(-1);
