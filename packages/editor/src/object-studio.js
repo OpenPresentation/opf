@@ -86,6 +86,9 @@ function fieldsFor(target, editor, fields, object, entries) {
   });
 }
 
+// Text with formatting is edited on the canvas; a plain input would drop its formatting, so it gets none.
+const plainField = (key, label, value) => (Array.isArray(value) ? [] : [[key, label, value]]);
+
 // Design references are scoped to the deck or one slide. Their stored value can
 // be a bare catalog id or an inline override. Never materialize inherited values
 // into the source merely by opening a Studio or changing another role.
@@ -279,7 +282,7 @@ export const contentStudios = Object.freeze({
     if (current) select("Trend", ["none", ...METRIC_TRENDS], current.trend ?? "none", (next) =>
       setMetricTrend(editor.session, owner, next === "none" ? null : next));
     const metric = typeof target.value === "object" ? target.value : { value: target.value };
-    fieldsFor(target, editor, fields, metric, [["label", "Metric label", metric.label], ["unit", "Unit", metric.unit]]);
+    fieldsFor(target, editor, fields, metric, [...plainField("label", "Metric label", metric.label), ["unit", "Unit", metric.unit]]);
   }),
   diagram: contentAdapter("diagram", (target, editor, select, fields) => {
     const diagram = typeof target.value === "string" ? { source: target.value } : target.value;
@@ -295,19 +298,21 @@ export const contentStudios = Object.freeze({
   }),
   quote: contentAdapter("quote", (target, editor, select, fields) => {
     const quote = typeof target.value === "string" ? { text: target.value } : target.value;
-    const entries = [["attribution", "Attribution", quote.attribution], ["role", "Role", quote.role]];
-    if (typeof quote.text === "string") entries.unshift(["text", "Quotation", quote.text, true]);
-    fieldsFor(target, editor, fields, quote, entries);
+    fieldsFor(target, editor, fields, quote, [
+      ...(typeof quote.text === "string" ? [["text", "Quotation", quote.text, true]] : []),
+      ...plainField("attribution", "Attribution", quote.attribution),
+      ...plainField("role", "Role", quote.role),
+    ]);
   }),
   timeline: contentAdapter("timeline", ({ path, value }, editor, select, fields) => {
     const events = Array.isArray(value) ? value : value.events;
     fields?.(events.flatMap((event, i) => [
       ["when" + i, "Date " + (i + 1), event.when],
-      ["what" + i, "Event " + (i + 1), event.what],
+      ...plainField("what" + i, "Event " + (i + 1), event.what),
       ["status" + i, "Status " + (i + 1), event.status, ["", "done", "current", "planned"]],
     ]), (values) => {
       const updated = events.map((event, i) => {
-        const next = { ...event, what: values["what" + i] };
+        const next = { ...event, what: values["what" + i] ?? event.what };
         if (values["when" + i]) next.when = values["when" + i];
         else if (event.when) delete next.when;
         const progress = values["status" + i];

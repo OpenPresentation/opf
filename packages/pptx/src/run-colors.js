@@ -7,7 +7,7 @@
 // so a color edited in PowerPoint keeps its edited value and nothing is invented.
 //
 // 1. Provenance (full mode): OPF_SLIDE_V1 `colors` = {n, at: [[slot, reference], ...]}. The slots are the text runs of the
-//    slide's content in a fixed order (slideRunSlots: text runs, list item and description runs; regions by name, then
+//    slide's content in a fixed order (slideRunSlots: text runs, list item and description runs, the runs of a quote, metric or timeline; regions by name, then
 //    blocks and groups in order, or the root payload). `n` is how many slots the authored slide had; the record is used only
 //    when the imported slide has exactly that many, so a run can never be matched to another. It holds reference names
 //    only, never words.
@@ -50,13 +50,20 @@ export function slideRunSlots(slide, scalarValues = null, scalarIndexes = null) 
     if (Array.isArray(value)) for (const run of value) slots.push(object(run) ? run : null);
     else if (typeof value === 'string') slots.push(null);
   };
+  const texts = (owner, fields) => { if (object(owner)) for (const field of fields) if (Array.isArray(owner[field])) runs(owner[field]); };
   // FA-10: the heading group (tag, title, subtitle) comes first, when it is TextRun[].
   for (const field of ['tag', 'title', 'subtitle']) if (Array.isArray(slide[field])) runs(slide[field]);
   for (const leaf of leaves(slide)) {
     for (const field of ROOT_PAYLOAD_FIELDS) {
       const value = leaf[field];
       if (field === 'text') { if (Array.isArray(value)) runs(value); }
-      else if (field === 'quote') { if (object(value) && Array.isArray(value.text)) runs(value.text); }
+      else if (field === 'quote') texts(value, ['text', 'attribution', 'role', 'source']);
+      else if (field === 'metric') texts(value, ['label', 'description']);
+      else if (field === 'timeline') {
+        texts(value, ['description']);
+        const events = Array.isArray(value) ? value : value?.events;
+        if (Array.isArray(events)) for (const event of events) texts(event, ['what', 'description']);
+      }
       else if ((field === 'list' || field === 'bullets') && Array.isArray(value)) {
         for (const item of value) {
           if (Array.isArray(item) || typeof item === 'string') runs(item);

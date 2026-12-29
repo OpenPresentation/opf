@@ -11,6 +11,7 @@ import { checkFormat } from "./checks.js";
 import { collectReservedPresentationIds, nameOrNewId } from "./presentation-ids.js";
 import { shapeNameIn } from "./setting-patches.js";
 import { shapeEntry } from "./shape-options.js";
+import { richTextContent } from "./rich-text.js";
 
 const OVERLAY = /^slides\.(0|[1-9][0-9]*)\.shapes\.(0|[1-9][0-9]*)(?:\.|$)/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -359,7 +360,7 @@ export function listConnectionEnds(presentation, slideIndex) {
   if (!isObject(slide)) return out;
   const label = (entry, fallback) => {
     for (const key of ["text", "title", "heading"]) if (typeof entry?.[key] === "string" && entry[key].trim()) return entry[key].trim().replace(/\s+/g, " ").slice(0, 32);
-    if (entry?.metric?.label) return String(entry.metric.label).slice(0, 32);
+    if (entry?.metric?.label?.length) return richTextContent(entry.metric.label).slice(0, 32);
     if (shapeNameIn(entry)) return shapeNameIn(entry);
     if (typeof entry?.chart === "object") return "chart";
     if (entry?.image !== undefined) return typeof entry.image?.alt === "string" && entry.image.alt.trim() ? entry.image.alt.trim().slice(0, 32) : "picture";

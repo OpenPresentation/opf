@@ -84,7 +84,6 @@ const markdown: Record<string, RuleText> = {
     next: "add `numbering` to the slide in an `opf-slide` fence (see docs/numbered-lists.md), write the numbers into the text, or use a bulleted list.",
   }),
   "markdown/table-ragged": (finding) => keep(finding, "give every row the same number of cells as the header."),
-  "markdown/formatting-dropped": (finding) => keep(finding, "use a plain string here, or put the field in an `opf-slide` fence."),
   "markdown/front-matter": wholeHelp,
   "markdown/front-matter-not-mapping": wholeHelp,
   "markdown/opf-slide": wholeHelp,
@@ -172,5 +171,4 @@ export const SOURCE_EXPLAIN: Readonly<Record<string, ExplainEntry>> = {
   "markdown/empty-slide": entry("format", "warning", "Two `---` lines in a row gave an empty slide.", "The empty slide was skipped.", "Remove the extra `---`, or write `<!-- slide -->` to keep it."),
   "markdown/numbered-list": entry("format", "warning", "List numbers are not kept.", "The dialect does not read numbers as `numbering`, so each item became a bullet.", "Add `numbering` in an `opf-slide` fence, or use a bulleted list.", "1. one\n2. two", "```opf-slide\nitems:\n  - one\n  - two\nnumbering: decimal\n```"),
   "markdown/table-ragged": entry("format", "warning", "A table row has a different number of cells than the header.", "Missing cells are empty.", "Give every row the same number of cells."),
-  "markdown/formatting-dropped": entry("format", "warning", "Inline formatting was dropped.", "The field takes a plain string.", "Use plain text here, or put the field in an `opf-slide` fence."),
 };
