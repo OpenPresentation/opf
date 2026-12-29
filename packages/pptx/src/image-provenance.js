@@ -55,12 +55,16 @@ export const imageOverlayName = pictureName => `${pictureName} overlay`;
 export const backgroundImageName = slide => `OPF background ${slide}`;
 export const backgroundOverlayName = slide => `OPF background overlay ${slide}`;
 
+// The four connection sites of a picture's frame (top, left, bottom, right), as core attaches a connector to a picture: an outline of its
+// own has none in the file unless it states them, and a connector names a site by its index.
+const frameSites = ({width, height}) => [{x: width / 2, y: 0, angle: 270}, {x: 0, y: height / 2, angle: 180}, {x: width / 2, y: height, angle: 90}, {x: width, y: height / 2, angle: 0}];
+
 // DrawingML for the shared treatment: preset geometry (core guide values), a centered solid line, and blip
 // recolor/alpha effects applied in that order.
 // E7: a mask no preset draws (core's `custom`, a bled rounded picture squared at the slide's edge) is a:custGeom of its outline in `frame`
 // (slide pixels), which PowerPoint scales to the picture's frame.
 // A picture cut along its block's edge (core shape.line) is filled along the cut outline and lined along what is left of its own.
-const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, paths: shape.line === undefined ? [{d: shape.path, fill: 'norm', stroke: true}] : [{d: shape.path, fill: 'norm', stroke: false}, ...(shape.line ? [{d: shape.line, fill: 'none', stroke: true}] : [])]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
+const presetXml = (shape, frame) => shape?.preset === 'custom' && frame ? geometryXml({box: frame, ...(shape.line === undefined ? {sites: frameSites(frame)} : {}), paths: shape.line === undefined ? [{d: shape.path, fill: 'norm', stroke: true}] : [{d: shape.path, fill: 'norm', stroke: false}, ...(shape.line ? [{d: shape.line, fill: 'none', stroke: true}] : [])]}) : `<a:prstGeom prst="${shape?.preset ?? 'rect'}"><a:avLst>${Object.entries(shape?.adjust ?? {}).map(([name, value]) => `<a:gd name="${name}" fmla="val ${value}"/>`).join('')}</a:avLst></a:prstGeom>`;
 const colorXml = ({hex, alpha}, extraAlpha = 1) => {
   const value = Math.round(alpha * extraAlpha * 100000);
   return `<a:srgbClr val="${hex}">${value < 100000 ? `<a:alpha val="${value}"/>` : ''}</a:srgbClr>`;
