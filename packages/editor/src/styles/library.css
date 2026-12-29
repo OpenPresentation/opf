@@ -1,0 +1,106 @@
+/* CE-22: the library browser (src/library-panel.js). The drawings of a theme, color scheme and layout are in design-menu.css. */
+.opf-library,
+.opf-library * { box-sizing: border-box; }
+.opf-library [hidden] { display: none; }
+
+.opf-library {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  color: var(--opf-ui-fg);
+  font: 14px/1.4 var(--opf-ui-font);
+}
+.opf-library button,
+.opf-library select {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: var(--opf-ui-radius);
+  background: var(--opf-ui-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.opf-library button:hover:not(:disabled) { background: var(--opf-ui-muted); }
+.opf-library button:disabled { cursor: not-allowed; opacity: 0.6; }
+.opf-library :focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 2px; }
+
+/* In a tab of the Studio, which has no space of its own around a host's panel. */
+.opf-studio-tabpanel .opf-library { padding: 14px 16px; }
+
+.opf-library-kinds { display: flex; flex: none; flex-wrap: wrap; gap: 6px; }
+.opf-library-kinds button[aria-pressed="true"] { border-color: var(--opf-ui-ring); background: var(--opf-ui-muted); font-weight: 600; }
+.opf-library-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.opf-library-search {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--opf-ui-border-strong);
+  border-radius: var(--opf-ui-radius);
+  background: var(--opf-ui-bg);
+  color: inherit;
+  font: 16px var(--opf-ui-font);
+}
+.opf-library-field { display: flex; align-items: center; gap: 8px; color: var(--opf-ui-muted-fg); }
+.opf-library-field select { max-width: 220px; color: var(--opf-ui-fg); }
+.opf-library-count { flex: none; margin: 0; color: var(--opf-ui-muted-fg); font-size: 13px; }
+
+.opf-library-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  grid-auto-rows: max-content;
+  gap: 12px;
+  min-height: 0;
+  padding: 3px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.opf-library-results:empty { display: none; }
+.opf-library .opf-library-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 10px 12px;
+  border-radius: var(--opf-ui-radius-md);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.opf-library-card[aria-pressed="true"] { border-color: var(--opf-ui-ring); box-shadow: 0 0 0 1px var(--opf-ui-ring); }
+.opf-library-card strong { font-weight: 600; }
+.opf-library-card small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--opf-ui-muted-fg);
+  font-size: 13px;
+}
+.opf-library-card .opf-design-menu-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 6px;
+  padding: 9%;
+  gap: 8%;
+}
+.opf-library-card .opf-design-menu-thumb-title { height: 12%; }
+.opf-library-card .opf-design-menu-thumb-line { height: 5%; }
+.opf-library-card .opf-design-menu-thumb-accent { width: 22%; height: 6%; }
+.opf-library-card .opf-design-menu-thumb[data-section="layout"] { padding: 6%; gap: 6%; }
+.opf-library-card .opf-design-menu-swatches { width: 100%; margin-bottom: 6px; }
+.opf-library-card .opf-design-menu-swatch { flex: 1; height: 44px; }
+.opf-library-card .opf-design-menu-thumb-side > .opf-design-menu-thumb-title { height: 10%; min-height: 6px; }
+.opf-library-image { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 6px; border: 1px solid var(--opf-ui-border); border-radius: var(--opf-ui-radius-sm); object-fit: contain; }
+.opf-library-type { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; padding: 10px; border-radius: var(--opf-ui-radius-sm); background: var(--opf-ui-muted-2); font-size: 14px; }
+.opf-library-type > :first-child { font-size: 32px; line-height: 1.1; }
+.opf-library-foot { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+
+@media (pointer: coarse) {
+  .opf-library button,
+  .opf-library select,
+  .opf-library-search { min-height: 44px; }
+}

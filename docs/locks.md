@@ -34,7 +34,7 @@ protection checks edits on its own side with `checkLocks`.
 
 ## Who refuses
 
-The editor, the command line and agents refuse a change to a locked part and say why:
+The editor, the command line and agents refuse a change to a locked part and say why. In the editor's Studio, the padlock in the Design panel locks and unlocks what is selected.
 
 ```text
 $ opf edit offer.opf.json --patch patch.json -i
@@ -56,12 +56,13 @@ it comes back when OPF opens the file, but those tools do not enforce it. LibreO
 ## In code
 
 ```js
-import { checkLocks, edit, lockAt } from '@openpresentation/opf';
+import { checkLocks, edit, lockAt, lockRefusal } from '@openpresentation/opf';
 
 const refusal = checkLocks(deck, patch); // or the edited deck
 // { path: "/slides/1/title", lockedBy: "/slides/1", lock: true, change: "change", message: "Slide 2 is locked: ..." }
 
 lockAt(deck, '/slides/1/blocks/0');      // { lock: true, lockedBy: "/slides/1" }
+lockRefusal(deck, '/slides/1', 'remove'); // for a control that switches itself off: 'change', 'add', 'remove' or 'move'
 edit(deck, patch);                       // throws OPFLockError with the same refusal
 edit(deck, patch, { unlock: true });     // applies it
 ```

@@ -6,6 +6,7 @@
 import { chartDrawPlan } from "./chart-fallback.js";
 import { chartOptionTarget } from "./chart-options.js";
 import { resolveChartData } from "./chart-data.js";
+import { selectChartPoint } from "./chart-point-anchors.js";
 import { MAX_COMPOSITION_DEPTH } from "./composition.js";
 
 type Rec = Record<string, unknown>;
@@ -116,15 +117,18 @@ function unitsOf(slide: Rec, base: string, document: unknown): Unit[] {
 
 type Placed = { step: number; target: RevealTarget };
 
-/** The overlay shapes of a slide that point at a part that waits: a shape comes with the block it is placed against, a connector with the later of its two ends. */
-function attachedShapes(slide: Rec, base: string, placed: readonly Placed[]): Placed[] {
+/**
+ * The overlay shapes of a slide that point at a part that waits: a shape comes with the block it is placed against, or with the series or
+ * category of the chart value it points at, and a connector with the later of its two ends.
+ */
+function attachedShapes(slide: Rec, base: string, placed: readonly Placed[], document: unknown): Placed[] {
   const shapes = Array.isArray(slide.shapes) ? slide.shapes : [], out: Placed[] = [];
   if (!shapes.length || !placed.length) return out;
-  const paths = new Map<string, string>();
+  const paths = new Map<string, string>(), nodes = new Map<string, Rec>();
   const walk = (blocks: unknown, path: string, depth: number) => {
     if (Array.isArray(blocks) && depth <= MAX_COMPOSITION_DEPTH) blocks.forEach((block, index) => {
       if (!isRecord(block)) return;
-      if (typeof block.id === "string") paths.set(block.id, `${path}.blocks.${index}`);
+      if (typeof block.id === "string") { paths.set(block.id, `${path}.blocks.${index}`); nodes.set(block.id, block); }
       walk(block.blocks, `${path}.blocks.${index}`, depth + 1);
     });
   };
@@ -137,14 +141,21 @@ function attachedShapes(slide: Rec, base: string, placed: readonly Placed[]): Pl
     for (const entry of [...placed, ...out]) if (entry.target.kind === "block" && (path === entry.target.path || path.startsWith(`${entry.target.path}.`)) && entry.target.path.length > (best?.target.path.length ?? -1)) best = entry;
     return best;
   };
-  const add = (index: number, ends: readonly unknown[]) => {
-    const at = ends.map(place).filter((entry) => entry !== undefined).sort((a, b) => b.step - a.step)[0];
+  // The series or category of a chart that the value a shape points at is drawn with.
+  const mark = (at: Rec): Placed | undefined => {
+    const path = typeof at.block === "string" ? paths.get(at.block) : undefined, parts = path === undefined ? [] : placed.filter((entry) => entry.target.path === `${path}.chart`);
+    if (at.point === undefined || !parts.length) return undefined;
+    const point = selectChartPoint(nodes.get(at.block as string)!.chart, at, document);
+    return point.ok ? parts.find(({ target }) => target.index === (target.kind === "series" ? point.series : point.row)) : undefined;
+  };
+  const add = (index: number, ends: readonly (Placed | undefined)[]) => {
+    const at = ends.filter((entry) => entry !== undefined).sort((a, b) => b.step - a.step)[0];
     if (at) out.push({ step: at.step, target: { path: `${base}.shapes.${index}`, kind: "block", effect: at.target.effect } });
   };
   const end = (value: unknown) => (isRecord(value) ? value.id : value);
   // The shapes first: a connector may join two of them.
-  shapes.forEach((shape, index) => { if (isRecord(shape) && isRecord(shape.at)) add(index, [shape.at.block]); });
-  shapes.forEach((shape, index) => { if (isRecord(shape) && isRecord(shape.connector)) add(index, [end(shape.connector.from), end(shape.connector.to)]); });
+  shapes.forEach((shape, index) => { if (isRecord(shape) && isRecord(shape.at)) add(index, [place(shape.at.block), mark(shape.at)]); });
+  shapes.forEach((shape, index) => { if (isRecord(shape) && isRecord(shape.connector)) add(index, [place(end(shape.connector.from)), place(end(shape.connector.to))]); });
   return out;
 }
 
@@ -170,7 +181,7 @@ export function slideReveal(presentation: unknown, index: number): SlideReveal {
     }
     next = Math.max(next, first + count);
   }
-  for (const entry of attachedShapes(slide, `slides.${index}`, placed)) placed.push(entry);
+  for (const entry of attachedShapes(slide, `slides.${index}`, placed, presentation)) placed.push(entry);
   const steps: RevealStep[] = [];
   for (const step of [...new Set(placed.map((entry) => entry.step))].sort((a, b) => a - b)) steps.push({ targets: placed.filter((entry) => entry.step === step).map((entry) => entry.target) });
   return { steps };

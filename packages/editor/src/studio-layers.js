@@ -56,6 +56,8 @@ export function createStudioLayers(container, { dom, adapter, studio }) {
       label.append(el("span", `${p}-row-text`, { text: node.kind === "slide" ? studio.slideLabel(node) : node.label }));
       if (node.findings.length) label.append(el("span", `${p}-row-badge`, { text: String(node.findings.length), title: node.findings.map((finding) => finding.message).join("\n"), "aria-label": `${node.findings.length} finding${node.findings.length === 1 ? "" : "s"}` }));
       if (node.hidden) { const hidden = el("span", `${p}-row-hidden`, { title: "Hidden slide" }); hidden.append(dom.icon("EyeOff", 14)); label.append(hidden); }
+      const lock = node.kind === "slide" || node.kind === "block" || node.kind === "group" ? studio.ownLock(node.path) : undefined;
+      if (lock) { const mark = el("span", `${p}-row-lock`, { role: "img", title: lock === "design" ? "Design locked" : "Locked", "aria-label": lock === "design" ? "Design locked" : "Locked" }); mark.append(dom.icon("Lock", 14)); label.append(mark); }
       li.append(label);
       items.push(li);
       rows.push({ row: li, key: node.key, node, level, expandable, expanded });

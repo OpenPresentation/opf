@@ -110,7 +110,8 @@ export interface ApplyPatchOptions {
  * everything in it. The rule guides people in the editor; a server that stores the deck must check what it receives itself.
  */
 export type CanEdit = (path: string, context: { document: unknown; slide?: Record<string, unknown>; slideIndex?: number; block?: Record<string, unknown> }) => boolean | string;
-export interface EditPermission { allowed: boolean; reason?: string }
+/** `lock` and `lockedBy` (the pointer of the deck `""`, slide or block that has it) are set when a lock of the deck refuses the edit. */
+export interface EditPermission { allowed: boolean; reason?: string; lock?: true | "design"; lockedBy?: string }
 
 export interface EditorSession {
   paginateSlide(slideIndex: number, options?: PaginationOptions & EditorDiagnosticOptions, meta?: Record<string, unknown>): { change: EditorChange | null; pagination: PaginationResult };
@@ -148,7 +149,15 @@ export interface EditorSession {
    */
   transact(run: (session: EditorSession) => void, meta?: Record<string, unknown>): EditorChange | null;
   /** Whether the edit rule allows changing the part at `path`; `reason` says why not. An edit it refuses throws an `OPFEditorError` with code `edit-not-allowed`, the refused `path` and the reason as its message. */
-  canEdit(path: string | string[]): EditPermission;
+  canEdit(path: string, options?: { change?: "change" | "add" | "remove" | "move" | "copy" }): EditPermission;
+  /** The lock that holds at `path` (`""` is the deck), or undefined for an open part. */
+  lockAt(path: string): { lock: true | "design"; lockedBy: string } | undefined;
+  /**
+   * Lock or unlock the deck (`""`), a slide or a block as one undoable step: `true`, `"design"` (only words and numbers change), `false` (open
+   * inside a locked part) or `undefined` (no setting of its own). Returns the change, or null when it was so already. Other edits of a locked
+   * part throw `edit-not-allowed`; `meta.unrestricted` makes one anyway, and an edit from elsewhere (`meta.origin: "remote"`) is taken as it is.
+   */
+  setLock(path: string, lock: boolean | "design" | undefined, meta?: Record<string, unknown>): EditorChange | null;
   /** Replace the edit rule (`null`: everything may be edited) and emit one `permissions` event. A host's own edit passes `meta.unrestricted: true` to skip the rule. */
   setEditRule(canEdit: CanEdit | null | undefined, meta?: Record<string, unknown>): void;
   /** The content hash of the open document (core's `documentHash`: `sha256:` and 64 hex digits, independent of key order). Use it as `applyPatch`'s `expectHash`. */
