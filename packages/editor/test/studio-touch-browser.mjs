@@ -36,13 +36,14 @@ try {
     try {
       assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'the page has a coarse pointer');
       assert.equal(await page.evaluate(() => document.querySelector('.opf-studio').dataset.width), 'medium');
-      assert.equal(await page.locator('.opf-studio-rail').isVisible(), true, 'the left panel is a rail of Slides and Layers');
+      assert.equal(await page.locator('.opf-studio-rail').isVisible(), true, 'the left panel is a rail with Slides');
       const audit = await page.evaluate(touchAudit);
       const small = audit.small.filter((entry) => !/opf-studio-box|opf-studio-divider/.test(entry));
       assert.deepEqual(small, [], 'every control is at least 44px');
-      await page.locator('.opf-studio-rail [data-panel=layers]').tap();
-      assert.equal(await page.locator('.opf-studio-layers').isVisible(), true, 'the rail opens the layers as an overlay');
-      await page.locator('.opf-studio-rail [data-panel=layers]').tap();
+      await page.locator('.opf-studio-rail [data-panel=slides]').tap();
+      assert.equal(await page.locator('.opf-studio-slides').isVisible(), true, 'the rail opens the slides as an overlay');
+      await page.locator('.opf-studio-rail [data-panel=slides]').tap();
+      assert.equal(await page.locator('.opf-studio-right .opf-studio-layers').isVisible(), true, 'the layers stand in the right panel');
       // A long-press opens the context menu.
       const first = await center(page, '/slides/@row/blocks/@first');
       await touch(page, 'pointerdown', first);
