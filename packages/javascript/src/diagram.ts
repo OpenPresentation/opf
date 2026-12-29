@@ -119,7 +119,7 @@ function issueOf(error: unknown, from?: 'DOT' | 'PlantUML'): DiagramIssue {
     // A translated source's position is in the Mermaid OPF generated, not in what the author wrote, so it is not given, and neither is a
     // line number inside the message: the message says that the author's own source could not be drawn.
     if (from) {
-      const cleaned = message.replace(/s*(?:on|at|in) line d+(?:[,:]?s*column d+)?.?:?/gi, '').replace(/s+/g, ' ').trim().replace(/[.:]$/, '');
+      const cleaned = message.replace(/\s*(?:on|at|in) line \d+(?:[,:]?\s*column \d+)?[.:]*/gi, '').replace(/\s+/g, ' ').trim().replace(/[.:]$/, '');
       return { code, message: `The layout engine rejected the ${from} source${cleaned ? ` (${cleaned})` : ''}; its position is in generated text, so none is given.` };
     }
     return { code, message, ...(error.line > 0 ? { line: error.line, column: error.column } : {}) };
