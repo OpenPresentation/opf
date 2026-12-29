@@ -729,6 +729,42 @@
       "skill": false,
       "status": "retired",
       "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0. Fixed in 0.38.2: PowerPoint shows all five names on layouts-lots slide 36."
+    },
+    {
+      "id": "kn-pp-embedded-font-axis",
+      "title": "Names on a chart's axis in an embedded font",
+      "feature": "charts",
+      "sees": "The names on a chart's axis are in Arial. The title and the numbers of the same chart are in the deck's font.",
+      "workaround": "Install the font on the computer that shows the deck, or use an Office font",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 8
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 12
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 21
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.39.0"
+      },
+      "issue": "OpenPresentation/opf#1906",
+      "skill": false,
+      "status": "open",
+      "note": "PowerPoint draws axis names in Arial where the font is only embedded in the file. It reports the right font name, and five other ways of writing the font, or setting it in PowerPoint itself, change nothing (measured 2026-12-28, build 20625)."
     }
   ]
 }

@@ -163,13 +163,15 @@ describe('LH-151: text-contrast judges a metric value in the color the engines d
   const metrics = { layout: 'two-column', title: 'Two peer columns of metric', blocks: [{ metric: { value: '84%', label: 'Task completion', description: 'Up from 68% at baseline' } }, { metric: { value: '6.2', unit: 'min', label: 'Median task time', description: 'Down from 9.4 min before the pilot' } }] };
   const contrast = (design, slide) => validate({ language: 'en-US', ...(design ? { design } : {}), slides: [slide] }, { only: ['text-contrast'], catalogs: [gallery] }).findings;
 
-  test('a value on a dark card is drawn in the light text color (metricValueColor), so it has no warning', () => {
+  test('a value on a dark card is drawn in the light text color, so it has no warning', () => {
     assert.deepEqual(contrast(undefined, metrics).map((finding) => finding.path), []);
     assert.deepEqual(contrast(undefined, { title: 'Scorecard', layout: 'scorecard', blocks: metrics.blocks.concat(metrics.blocks) }).map((finding) => finding.path), []);
   });
 
-  test('a value that really is unreadable still warns', () => {
-    const findings = contrast({ background: '#FFFFFF', colorScheme: { accent1: '#E8EEF4', dark1: '#1F2937', light1: '#FFFFFF' } }, metrics);
+  test('a value is text, so a pale accent has no warning and a pale text color has one', () => {
+    const design = (accent1, dark1) => ({ background: '#FFFFFF', colorScheme: { accent1, dark1, light1: '#FFFFFF' } });
+    assert.deepEqual(contrast(design('#E8EEF4', '#1F2937'), metrics).map((finding) => finding.path).filter((path) => /metric/u.test(path)), []);
+    const findings = contrast(design('#1F2937', '#E8EEF4'), metrics);
     assert.ok(findings.some((finding) => /metric\/value$/u.test(finding.path)), JSON.stringify(findings.map((finding) => finding.path)));
   });
 });

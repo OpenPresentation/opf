@@ -1,0 +1,20 @@
+{
+  "name": "Written by 0.37.1",
+  "design": { "logo": false, "listBullet": "none", "footer": { "start": { "date": "2026-01-02", "dateFormat": "yyyy" } } },
+  "catalogs": {
+    "local": {
+      "source": "https://example.com/local",
+      "layouts": {
+        "rows": { "name": "Rows", "regions": [{ "name": "title" }, { "name": "body" }], "design": { "listBullet": "character" } }
+      }
+    }
+  },
+  "slides": [
+    { "id": "chart", "title": "Chart", "chart": { "type": "column", "data": { "columns": ["Quarter", "Orders"], "rows": [["Q1", 4], ["Q2", 6]] }, "dataLabels": true, "referenceLines": [{ "value": 5, "label": "Goal", "labelPosition": "start" }] } },
+    { "id": "code", "title": "Code", "code": { "source": "a\nb\nc", "language": "text", "highlight": [2] } },
+    { "id": "list", "title": "List", "items": ["First", "Second"], "design": { "listStyle": "rows" } },
+    { "id": "rows", "title": "Own layout", "layout": "local:rows", "items": ["First", "Second"] },
+    { "id": "table", "title": "Table", "table": { "columns": ["A"], "rows": [[{ "value": "x", "style": { "anchor": "top" } }]] } },
+    { "id": "shape", "title": "Shape", "blocks": [{ "shape": "rect", "text": "Low", "anchor": "bottom" }, { "text": "Beside" }] }
+  ]
+}

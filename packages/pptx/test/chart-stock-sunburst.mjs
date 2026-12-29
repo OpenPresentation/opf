@@ -8,7 +8,7 @@
 // and a native-only file (no record) imports as the same types with the same columns.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toPptx, fromPptx} from '../dist/index.js';
 
 const decoder = new TextDecoder();

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {gallery as galleryPackage} from '@openpresentation/gallery';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toSvg} from '@openpresentation/opf-render';
@@ -47,11 +48,14 @@ const bandLabels = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].flatMap
 // The visual review's chart defaults re-pinned the first two: a token diff against main 2c6d2c097 showed only the bar gap (80, was 150) and the
 // caption's x (the chart's own edge) changed.
 // The gap under the category names (c:lblOffset 0) re-pinned the first two; nothing else moved against main dcb9dfff3.
+// The colors that follow PowerPoint's background styles (color-map-follow.mjs, 2026-12-28) re-pinned the chart parts: grays, rules and tints are theme colors with
+// transforms, a slide leaves a background that repeats the deck's to the master, and a metric's value is in the text color. As opened they draw the
+// same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
 const INSIDE = {
-  'bands-column': '58c3797781767ccdc5d066dc5d7e1ff2f850d840faf9778b6ba1e862275e528a',
-  'bands-line-reference': 'dee4d086b068df8e598e26dc8ab4cde3e09f20a8335d29ae0627dc8c8b5ad3a5',
-  'bullet-kpis': '09073653acf9fcfddaa8a01b6c3a1264e50d9d2c6ccd48410ec804e5d5543009',
-  'bullet-rtl': 'c5e20be6df6c528a802965b658d436729db993cbed10deb59c94e8de6e3649e1',
+  'bands-column': '269eeb76ddadc533bc5b68c9ff0b1405c6c2c502250a78c495487da46886c00c',
+  'bands-line-reference': '9601e06dadac32a02f55e93dfed3cc17685454ff1fd08222783e9383c51e09d7',
+  'bullet-kpis': '71bc62e2d347eaa91a21078ce7cd0dcbfa1b415d5db2d0bcd3889da5a7af1d3c',
+  'bullet-rtl': 'af6fd728dc1d439cbf665f22439296a7f9623773f8d06be7cd7da840ae700956',
 };
 
 test('labels that fit inside their bands export as before FR-07d', async () => {

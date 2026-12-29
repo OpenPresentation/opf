@@ -10,6 +10,16 @@
       "application": "keynote",
       "id": "kn-legend-wrap",
       "reason": "Seen only on an example deck that a 0.38.0 changelog fragment named, which the release tier does not run on its own. OpenPresentation/opf#1867 gives it a permanent slide."
+    },
+    {
+      "application": "keynote",
+      "id": "kn-picture-background-opacity",
+      "reason": "Seen only on example decks, which the release tier does not run on their own. OpenPresentation/opf#1867 gives it a permanent slide."
+    },
+    {
+      "application": "keynote",
+      "id": "kn-pattern-background-opacity",
+      "reason": "Seen only on example decks, which the release tier does not run on their own. OpenPresentation/opf#1867 gives it a permanent slide."
     }
   ]
 }

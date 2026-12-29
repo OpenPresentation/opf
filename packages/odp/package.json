@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-odp",
-  "version": "0.39.0",
+  "version": "0.39.1",
   "description": "Opens and saves LibreOffice Impress files (.odp, OpenDocument Presentation) as OPF decks, in plain JavaScript.",
   "license": "MIT",
   "type": "module",

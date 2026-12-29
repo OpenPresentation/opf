@@ -683,7 +683,8 @@
         },
         "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
       }
-    ]
+    ],
+    "backgroundStylesReview": "Resealed 2026-12-28: colors that follow PowerPoint's background styles are theme colors with transforms, and a slide leaves a background that repeats the deck's to the master (test/color-map-follow.mjs). As opened every color is as before."
   },
   "entries": {
     "column": {
@@ -726,7 +727,7 @@
           }
         ]
       },
-      "sha256": "da6f1a234275fceb1b5084a52ae2d62824637a580e1ab0afc36ac239663c9fc1",
+      "sha256": "afcd3caadb65e2b36fc0f4d7b97ba6386be6d7f93aa0518f781df3eaf5bad18d",
       "opf1554Previous": {
         "sha256": "58254bda5cfcbc4fd5a2c6f37f3204b3c6e9ac776e00079dc488680f0cdca94f",
         "bytes": 26246
@@ -734,7 +735,7 @@
       "rr81PreviousSha256": "85196b38e1c71527b9c7d1c8d527bfbeb2244c182ce6a850634c3ae273f45685",
       "rr20PreviousSha256": "9267aeb25d11ae9f0a8e5a7ce9e719a2e069c043eb71d7d1ed583e8d7b589532",
       "rr20PartCount": 30,
-      "rr20Bytes": 26166,
+      "rr20Bytes": 26127,
       "rr90PreviousSha256": "10557a90788debcc5e0045481976b0d44c5eace4d180a16c91bbd88c7b35891c",
       "rr90PreviousBytes": 26053,
       "wi5PreviousSha256": "99954a11bc017161474a2c577aff23dd31e1a753efd07b3e47d879c131086c19",
@@ -819,7 +820,11 @@
           "partCount": 30,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "da6f1a234275fceb1b5084a52ae2d62824637a580e1ab0afc36ac239663c9fc1",
+        "bytes": 26166
+      }
     },
     "column-labels": {
       "deck": {
@@ -866,7 +871,7 @@
           }
         ]
       },
-      "sha256": "d576a8481ff68d08de0da0be5440bbce4fd5c65e891634a5d08e98987b356a33",
+      "sha256": "ddd20c11957b80992ed1e5a66780cbda2daa6003168c6bd9fd3466b9b3112718",
       "opf1554Previous": {
         "sha256": "076fb585807787f5cb14bf73a097c58252e6fa4e6ca7f8be0d120f2186088249",
         "bytes": 26400
@@ -874,7 +879,7 @@
       "rr81PreviousSha256": "e1793caa675c7637a6c5c6e81dcde1cb76e7e317d17988ae9c2778d49745cbd6",
       "rr20PreviousSha256": "7d5fb91df2ecc073fc9e87ee42a9b25c17529c803e2a045bf1a9e05a1524998b",
       "rr20PartCount": 31,
-      "rr20Bytes": 26985,
+      "rr20Bytes": 26960,
       "rr90PreviousSha256": "7c18db3ff69b3fa0e04a9ad457b3251b7135e8c21baa56272ff0c0709187541f",
       "rr90PreviousBytes": 26123,
       "wi5PreviousSha256": "ff1731bf1af78da7560f8ee01822c9ee174763773b38db78eeda18f6e78b1e2f",
@@ -959,7 +964,11 @@
           "partCount": 30,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "d576a8481ff68d08de0da0be5440bbce4fd5c65e891634a5d08e98987b356a33",
+        "bytes": 26985
+      }
     },
     "bar": {
       "deck": {
@@ -1002,11 +1011,11 @@
           }
         ]
       },
-      "sha256": "6ba7e3b4174a9f2d7108f39e1c74954aabe69b1fa05b7df86c96cea67d64cc3d",
+      "sha256": "cbe0cc2faafb0ec14b8d50d9182cca8d286d7b2dd33f7d95a11391efb45e17ef",
       "rr81PreviousSha256": "b067bb96b6ad58a5dc30f3ffc01c6218d0dd3ac3f64edc764ac2e6ae2a8e87cc",
       "rr20PreviousSha256": "aecf7b2f67b5b39ea5403632456a6cbfe095348850853c2d20462982137ade45",
       "rr20PartCount": 30,
-      "rr20Bytes": 26129,
+      "rr20Bytes": 26090,
       "rr90PreviousSha256": "71237ab580d86c9c9ae1ec984693666a438bb0050e827fed3c107aaf13e0aa30",
       "rr90PreviousBytes": 26055,
       "wi5PreviousSha256": "ed88c1b513ff14dbb51b12a4db2c99d86d05e15e71c857752d97c6d828a442b8",
@@ -1101,6 +1110,10 @@
         "sha256": "a04d531ecdedb40f3e7d43bf4b51de895d7df6cc2fb80b67231261f9ddf8eb5d",
         "bytes": 26061,
         "partCount": 30
+      },
+      "backgroundStylesPrevious": {
+        "sha256": "6ba7e3b4174a9f2d7108f39e1c74954aabe69b1fa05b7df86c96cea67d64cc3d",
+        "bytes": 26129
       }
     },
     "line": {
@@ -1143,12 +1156,12 @@
           }
         ]
       },
-      "sha256": "39d3b1a8e84b4196143dafb1bcf7195102d858355f4541db986a250f1d88ff67",
+      "sha256": "a33f064acc964e9efeaa6e35a8f019fc8e2b398d9f4a69f0bb378ce485eaf183",
       "previousSha256": "4fc5d67908d8de2e60ce18c2db685d57c934a872f06bbc583896d3047aa319cb",
       "rr81PreviousSha256": "a2fb4e0a308b2e575aa15eab08a1f0abeacfaff5643dd19742a695b5e31f5413",
       "rr20PreviousSha256": "252bff4cbf7c0f678ae3fc2418c12cea22758d4faa568d2bb46a452b1896640c",
       "rr20PartCount": 30,
-      "rr20Bytes": 26371,
+      "rr20Bytes": 26353,
       "rr90PreviousSha256": "b545fe8b2d611afd020896577b81a58deecf37e80ccabf15b0f5cd91393c6b1d",
       "rr90PreviousBytes": 26097,
       "wi5PreviousSha256": "70a9a36833b37abbe178200c9911807f31718136c79275b6968129ee71473d95",
@@ -1233,7 +1246,11 @@
           "partCount": 30,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "39d3b1a8e84b4196143dafb1bcf7195102d858355f4541db986a250f1d88ff67",
+        "bytes": 26371
+      }
     },
     "area": {
       "deck": {
@@ -1275,11 +1292,11 @@
           }
         ]
       },
-      "sha256": "74fe97965e7773de705ee2334ca470ef4461b21360047c848bfba75a0285172f",
+      "sha256": "84a51140d7be053e84b4c0a04e930906b753067a2559f14ff65136f9df1eb8c3",
       "rr81PreviousSha256": "ebb99026f09b4375688f73bd314a543c1546d70a17fa5ce5d0a3134d241bd8cc",
       "rr20PreviousSha256": "41aa8199e5e697cd7cc1fb66da00fa0628b110c883e2f3c8a6ddd7e24cc3e77a",
       "rr20PartCount": 30,
-      "rr20Bytes": 26195,
+      "rr20Bytes": 26171,
       "rr90PreviousSha256": "9479bbdf42baa254125fc0520531599da8b6869b625cc4da42418f08fdbc3277",
       "rr90PreviousBytes": 26004,
       "wi5PreviousSha256": "5f960b18b1b4bcc35e191a1cec3bbb58639f27f702429a67a617aa699993c67c",
@@ -1364,7 +1381,11 @@
           "partCount": 30,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "74fe97965e7773de705ee2334ca470ef4461b21360047c848bfba75a0285172f",
+        "bytes": 26195
+      }
     },
     "stacked-column": {
       "deck": {
@@ -1406,11 +1427,11 @@
           }
         ]
       },
-      "sha256": "0136b5de1311e9ed7802d248605b07409f9f5ad4866fe10c0189ed47f5185b37",
+      "sha256": "7cf7a59c147112fefc01bdfbebe062b27a646aa132fd1bcd8b9fd0890e52b6cd",
       "rr81PreviousSha256": "fbf8c62f3f49ebbdfaad0567bbcdc0fbe6d43e257cd6615ff4a4679728f070a1",
       "rr20PreviousSha256": "496cf08a2068665bc628345bd9f8f08140f4c336a7945bf18ccc03a1c9261ff0",
       "rr20PartCount": 34,
-      "rr20Bytes": 27925,
+      "rr20Bytes": 27938,
       "rr90PreviousSha256": "e633e97b11bba26c80d74237548b134d093f5986338e081b4463e7dbfe18c49e",
       "rr90PreviousBytes": 26058,
       "wi5PreviousSha256": "cef3917afdb2b46c1966b31f9f661b9b167aef871cc298445c7d3ad4206c7b97",
@@ -1498,7 +1519,11 @@
           "partCount": 34,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "0136b5de1311e9ed7802d248605b07409f9f5ad4866fe10c0189ed47f5185b37",
+        "bytes": 27925
+      }
     },
     "percent-stacked": {
       "deck": {
@@ -1540,11 +1565,11 @@
           }
         ]
       },
-      "sha256": "5e7831ee50793509f984c1120981eeba7996f54af4c7491a9dd24c6feaeaa54f",
+      "sha256": "d2e8491ffec8216b7f1144b321f60c007f301184eb3062ad2c1d0485cc7f4d71",
       "rr81PreviousSha256": "f065e1ade5d975245e4df8c11d5be367ad27ddf53ee2f786527af53ac396b377",
       "rr20PreviousSha256": "fb4c8e449b37e21083b3d23ae64821d599640bc07286b8e8b71f59d2070fec8c",
       "rr20PartCount": 34,
-      "rr20Bytes": 27926,
+      "rr20Bytes": 27947,
       "rr90PreviousSha256": "f1b96d02685f92957830ec37151077ced0ad6e5fe11f863b0b59fe654473acaa",
       "rr90PreviousBytes": 26073,
       "wi5PreviousSha256": "97f6ce20baadc85d8668f3827876754d2b80881a43637fbcd93f20cf683c1468",
@@ -1624,7 +1649,11 @@
           "partCount": 34,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "5e7831ee50793509f984c1120981eeba7996f54af4c7491a9dd24c6feaeaa54f",
+        "bytes": 27926
+      }
     },
     "pie": {
       "deck": {
@@ -1672,13 +1701,13 @@
           }
         ]
       },
-      "sha256": "9218b23a75828918fa2c3e29e2bbaa38237c57c056e6e6c6e62465f8b20b06ae",
+      "sha256": "cfe1e94ac8571181886e23d48da16e5a248ee05f6779c955f3c9b94db3199a63",
       "rr105PreviousSha256": "3ea01cbc7853b1a76358cf1c3071f7aedd20309bb6342fb59a3d89f9edd11544",
       "rr105PreviousBytes": 26975,
       "rr105Review": "Keynote fix 1 (2026-11-13): percentage-only data labels name 0% instead of General; only ppt/charts/chart1.xml changes.",
       "rr81PreviousSha256": "c09695697b886e3c1af9fb3c32ef0427ff082d8ccf3be059778ca7483c4c510e",
       "rr20PartCount": 32,
-      "rr20Bytes": 27060,
+      "rr20Bytes": 27010,
       "rr90PreviousSha256": "8a5bdd94d625770f070bd2d47ec6bbf6d69a852e8c56facb3ffc1fb935378299",
       "rr90PreviousBytes": 25631,
       "wi5PreviousSha256": "3cfa0869e6d0c2fd8868a814197ccb6bc6ca0203b499bad1327fbdb5f786ed29",
@@ -1769,7 +1798,11 @@
           "partCount": 32,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "9218b23a75828918fa2c3e29e2bbaa38237c57c056e6e6c6e62465f8b20b06ae",
+        "bytes": 27060
+      }
     },
     "doughnut": {
       "deck": {
@@ -1811,10 +1844,10 @@
           }
         ]
       },
-      "sha256": "dea44a96952768acaad43db5bdfa199975ae66220a6edfbf304edc292c2bd32b",
+      "sha256": "002b6077ba1c98245dd992f345d5b5008a8a98b7d481cedf00170933be19a71c",
       "rr81PreviousSha256": "f80a7e3a776b8c72cfb86b811a99e869799a91540377f55eef655461faebd1df",
       "rr20PartCount": 32,
-      "rr20Bytes": 26815,
+      "rr20Bytes": 26754,
       "rr90PreviousSha256": "1c46e14b031ae6168c6a39d86a22cff958ffb62984c8ee18ebb3c5854195bd23",
       "rr90PreviousBytes": 25573,
       "wi5PreviousSha256": "d4052fc62082484d6907a6c65906b946fda81f087c47eb1ffba198f3b671a8b5",
@@ -1904,7 +1937,11 @@
           "partCount": 32,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "dea44a96952768acaad43db5bdfa199975ae66220a6edfbf304edc292c2bd32b",
+        "bytes": 26815
+      }
     },
     "radar": {
       "deck": {
@@ -1946,12 +1983,12 @@
           }
         ]
       },
-      "sha256": "16a98aa662fa04662769e17ff1b2bdc8c29d69068dcdf2e6eeb125b6e0c67b17",
+      "sha256": "1e5a4d98637d9fd677dda792d428632f236a002f293def2f579bb50607b2fbe8",
       "previousSha256": "17afa5c1028516fd59cf3be557b001e0c9b4cf840eeb9aaa74d053dbfc203d68",
       "rr81PreviousSha256": "da368cb1cf9a602b0faff65b26a5a45209952fb73e0f783dcd101e68ea01f29d",
       "rr20PreviousSha256": "b54d2a65469360cfe5e73ec0d5fb52db747af46801ff802b6d5746721dbe2b79",
       "rr20PartCount": 30,
-      "rr20Bytes": 26175,
+      "rr20Bytes": 26150,
       "rr90PreviousSha256": "db6a3e2d5b6c02795149a9373d9208e04806f2032d27fc7962327899894d115c",
       "rr90PreviousBytes": 26013,
       "wi5PreviousSha256": "1e5f469b3b64c2ef1139ee83ce64d1a4414ea46b3faa151821db09dd4f891875",
@@ -2038,7 +2075,11 @@
           "partCount": 30,
           "reviewIndex": 13
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "16a98aa662fa04662769e17ff1b2bdc8c29d69068dcdf2e6eeb125b6e0c67b17",
+        "bytes": 26175
+      }
     },
     "scatter": {
       "deck": {
@@ -2079,12 +2120,12 @@
           }
         ]
       },
-      "sha256": "4b1d8ea54cba98540dc98c50020be9763b479bf0cd1b133ec0ac0c84f88f07ec",
+      "sha256": "cda1bfa1de9fdc8d5233386c653f47703f2e272ac8663b58d26a0d8e483eff04",
       "previousSha256": "3bc08c644ba443a9fde975c8f9cf39ffa44a4cd0f779c896a7be2ac64332ea9b",
       "rr81PreviousSha256": "a27ec34c283f59e04ba7ae02b885de0cacc7e0c46191079c6947f699a2c542de",
       "rr20PreviousSha256": "3929f43b2bcbfc72ce95f06e0e5604bf6fa3fbad145f6e9621d614781f3bf4b8",
       "rr20PartCount": 31,
-      "rr20Bytes": 26433,
+      "rr20Bytes": 26405,
       "rr90PreviousSha256": "07307458877dae4b4be2038c88e5dae5f0efff27febfb16ab6ec021f9eab1f0c",
       "rr90PreviousBytes": 25839,
       "wi5PreviousSha256": "89646e3b606f2fe238c6fbfea75e9f48ac25c890097fedbb8c90130efbb83525",
@@ -2176,7 +2217,11 @@
           "partCount": 31,
           "reviewIndex": 13
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "4b1d8ea54cba98540dc98c50020be9763b479bf0cd1b133ec0ac0c84f88f07ec",
+        "bytes": 26433
+      }
     },
     "scatter-two-columns": {
       "deck": {
@@ -2205,12 +2250,12 @@
           }
         ]
       },
-      "sha256": "62151bb1b533c7af6cb6bf646e5244a2a89d4d79e3d9975059e3cc8474ed32d6",
+      "sha256": "d7ac116b01d86cdfe2753a1a12b2770972138c98b6f04d3d2fa4bd23dc930f74",
       "previousSha256": "ce86707121a169b6fb13781f87acb279fd29ce2740640c6ba4f0eb6ea7283af5",
       "rr81PreviousSha256": "8e216e257f4c9b02bf2e51bf33566ea949dd95d5b84f2aa5b203a9569d8b249c",
       "rr20PreviousSha256": "edb9d38c631a7eca1cc37f10434b54a86313b36369e2380c0645782fcb725bbd",
       "rr20PartCount": 31,
-      "rr20Bytes": 26212,
+      "rr20Bytes": 26186,
       "rr90PreviousSha256": "90dc328f75ca4abae5a06c1ee36992f23ec891cd1748535c61666e835f66a726",
       "rr90PreviousBytes": 25671,
       "wi5PreviousSha256": "0db7a20e4f5a658fc9ec2fc19b7cf8f38f14058786b0a7e1a2c4536bd7ffbf41",
@@ -2300,7 +2345,11 @@
           "partCount": 31,
           "reviewIndex": 13
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "62151bb1b533c7af6cb6bf646e5244a2a89d4d79e3d9975059e3cc8474ed32d6",
+        "bytes": 26212
+      }
     },
     "single-column": {
       "deck": {
@@ -2338,11 +2387,11 @@
           }
         ]
       },
-      "sha256": "363f539d85fa66acd42671cb7a3bf848ffbe6f86048bae5b2d4328954a7e336b",
+      "sha256": "128ce05466d600802b2d740a24130583ff850b357e4366844c12d3d5508a02c9",
       "rr81PreviousSha256": "7184993d0ee22c4e7c90ae9d17b3a2aefe55ec5972a331b117951d727f2d7059",
       "rr20PreviousSha256": "316edf265b150d7a41515676990d779a2e57accb0fe2f72e9c5203aa24541e54",
       "rr20PartCount": 31,
-      "rr20Bytes": 26338,
+      "rr20Bytes": 26312,
       "rr20RowDataPreviousSha256": "5162d4b32aa4a96a66809df9a76c636217dbac18d95060daed9d8d36ce42abe0",
       "rr20RowDataPreviousBytes": 25843,
       "rr20RowDataPreviousPartCount": 30,
@@ -2418,7 +2467,11 @@
           "partCount": 31,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "363f539d85fa66acd42671cb7a3bf848ffbe6f86048bae5b2d4328954a7e336b",
+        "bytes": 26338
+      }
     },
     "scatter-labels": {
       "deck": {
@@ -2451,12 +2504,12 @@
           }
         ]
       },
-      "sha256": "5e8435ab0633b2bbfd8ba6f040f631ad09dea0da789b6238bd03ee9d38671b2e",
+      "sha256": "e45a9178e8dec69290c35c8b29919eef0c4a781493c79d8556e2b1559055424f",
       "previousSha256": "e37430a5255bbcd16dfdcb28250a692d0cde3c770a9c8471e8f80ed195e32575",
       "rr81PreviousSha256": "ad90e489c98bdd271b661bdd74971c0e65c297c9c6ec5ee019d0c4537c6adc5c",
       "rr20PreviousSha256": "a027fa049d3f679a71d9451c8fda5679c07eea9394e00fdba99744fd9b5ed9e8",
       "rr20PartCount": 31,
-      "rr20Bytes": 26300,
+      "rr20Bytes": 26271,
       "rr90PreviousSha256": "bb70b79eb88c74dc52ff83276047b6dccc227f162366ca9c6515a0850951e9f9",
       "rr90PreviousBytes": 25682,
       "wi5PreviousSha256": "538b7d98c2b3e3120d39c0cd98a6f08708decc67a3575108321539dfed94fac8",
@@ -2546,7 +2599,11 @@
           "partCount": 31,
           "reviewIndex": 13
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "5e8435ab0633b2bbfd8ba6f040f631ad09dea0da789b6238bd03ee9d38671b2e",
+        "bytes": 26300
+      }
     },
     "chartex-native-map": {
       "deck": {
@@ -2575,11 +2632,11 @@
           }
         ]
       },
-      "sha256": "a27f0191304dc8cfaba74276027b82d1bd49cc258ae26c0474f3c6f13f849d91",
+      "sha256": "2d7bcf3317d3e68d5caad5d7c47765807770e4b6cdf47e052b152fc1e4b9c575",
       "rr81PreviousSha256": "f1be128128cf4c62067070de0f37f61f04cc85743797a1af745f0d2c8fec9849",
       "rr20PreviousSha256": "a6419c39cdc7fc66a32d77f0db2fe181bf9d35ad56ef96330e6edb827889317d",
       "rr20PartCount": 28,
-      "rr20Bytes": 78892,
+      "rr20Bytes": 79413,
       "rr90PreviousSha256": "d060611796845bedebd39d8b61bed229755f93aa93f0f505d863c9334a303d4f",
       "rr90PreviousBytes": 25830,
       "wi5PreviousSha256": "b8fd7037f3a48bc001644141092fcad2f36b5c78cc464b8288b49169d22f7e73",
@@ -2658,7 +2715,11 @@
           "partCount": 30,
           "reviewIndex": 18
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "a27f0191304dc8cfaba74276027b82d1bd49cc258ae26c0474f3c6f13f849d91",
+        "bytes": 78892
+      }
     },
     "histogram": {
       "deck": {
@@ -2702,14 +2763,14 @@
           }
         ]
       },
-      "sha256": "e1f26a145787d28fa51eb8ea5b5cd6e18d1ea7d35997155e1eb4310f5cb3cfb6",
+      "sha256": "bbb4a1812896700fb7935c7d33383cde8969d2d90918e374eb2e0949c426754d",
       "rr105PicturePreviousSha256": "a9eddb4cda9b184d0f5abe2d26c6f0f3735230ef36aaa7ba109459d8597732c7",
       "rr105PicturePreviousBytes": 29003,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "94207febff494aa3726d8c29013f11b1d6a6c951554df30b29bc5b790f571e15",
       "rr20PreviousSha256": "c927127b53a5c6b1a77baee28c0b7c17aeb7ae1b1b13d48c2adc835f1d355203",
       "rr20PartCount": 34,
-      "rr20Bytes": 35243,
+      "rr20Bytes": 35249,
       "rr90PreviousSha256": "00fc9d12f7b08be9f89c8c58e0ffe23541415fdbee6efce073d9d16c52395630",
       "rr90PreviousBytes": 28870,
       "wi5PreviousSha256": "7a658703a76437437afa25183d786b73e0db5f699ff262f61ee16c1313f6b55b",
@@ -2791,7 +2852,11 @@
           "partCount": 34,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "e1f26a145787d28fa51eb8ea5b5cd6e18d1ea7d35997155e1eb4310f5cb3cfb6",
+        "bytes": 35243
+      }
     },
     "treemap": {
       "deck": {
@@ -2824,14 +2889,14 @@
           }
         ]
       },
-      "sha256": "2993439ec49569560cfc31c65b07a3d10f199ff33db6c3470d7ba23731cce73d",
+      "sha256": "93816c5b1281789f8361a39c73a278bb276d0f2f284f46f845d7dcb8e2b633a4",
       "rr105PicturePreviousSha256": "c7039df1d94a74f39cb2eb60fd6f7d1357324fa9072c76d5b36b253129a88382",
       "rr105PicturePreviousBytes": 28917,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "a08a0d0fd687e9b672cdc95973a800ceb9cfee1acc6d3c584e0f1d44183d9c3b",
       "rr20PreviousSha256": "248252f14f0ad427c628777a97719e94288cfceacc9c8ddfe7b693c640d7d40e",
       "rr20PartCount": 34,
-      "rr20Bytes": 30668,
+      "rr20Bytes": 30700,
       "rr90PreviousSha256": "ee6e4ccedda6b72d051f0f69aee35bb479459d3a60d67ff010d6cecf44afa1f4",
       "rr90PreviousBytes": 28686,
       "wi5PreviousSha256": "3b2020f7dd95168de8a9acd2984fa1fc209236d0d4d20e24c0607c4dd1f79e50",
@@ -2910,7 +2975,11 @@
           "partCount": 34,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "2993439ec49569560cfc31c65b07a3d10f199ff33db6c3470d7ba23731cce73d",
+        "bytes": 30668
+      }
     },
     "waterfall": {
       "deck": {
@@ -2944,14 +3013,14 @@
           }
         ]
       },
-      "sha256": "3d5dc5954c2b3cee0650023864dc0c0e5d789fcd9d68b57883fb00ce0f7c3dc1",
+      "sha256": "f35badc3ce2274ed69e990418f224af79f819505c26c14bd33f68bdac3761f2e",
       "rr105PicturePreviousSha256": "caa2617fa6211bbed90a032c393df8318d3533c76bb1b436b5499f0588e22bb4",
       "rr105PicturePreviousBytes": 28926,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "4d82a4539fd94b5292bf557f14810e7110b84a1dc49ac71d84e83e1b7211f7b9",
       "rr20PreviousSha256": "85709dcc4c70c5a485bd70a8814bb6cbb8d4a8a493e6093234efc9ec7ffc9fab",
       "rr20PartCount": 35,
-      "rr20Bytes": 40384,
+      "rr20Bytes": 40409,
       "rr90PreviousSha256": "660b43ce01cbc87cb5d0d832af6ff2196fa9bc05b86b0afcd27ffada570d2c08",
       "rr90PreviousBytes": 28777,
       "wi5PreviousSha256": "397052a755399c5786ebaeb411f8acec38d530b05a649e1302e16c89b1ed31e7",
@@ -3034,7 +3103,11 @@
           "partCount": 34,
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "3d5dc5954c2b3cee0650023864dc0c0e5d789fcd9d68b57883fb00ce0f7c3dc1",
+        "bytes": 40384
+      }
     },
     "table": {
       "deck": {
@@ -3068,15 +3141,15 @@
           }
         ]
       },
-      "sha256": "3f6f94ea9ab9a18d6558d6b8867dc6dabef8a6e312ea15b84c29d372118423cb",
+      "sha256": "fba491c5e5f9ecf13d90ebc00bbd2893e11eba787ae740d0fdb2c0bab5458411",
       "previousSha256": "b5944a1933e425cb2c2a91d71741529922e12c7cbd877500baab0debc424dc25",
-      "nativeSlideSha256": "f750b5aa9a653d2a68ab5045d97737e6732c5b3b24ed8d47f260dc568e0a6232",
+      "nativeSlideSha256": "11f14b7a7b9948198f7b555cabb682b8ae32b97e78a18476fd1e94a82d042e05",
       "change": "RR-59: authored inline-table provenance in the OPF_DATA_V1 tag; native slide XML excluding customer-data tags is unchanged.",
       "rr81PreviousSha256": "66ee74dbd87484edceaa5ae690e9ace20218e4b4bf5642801dada33c8299d917",
       "rr81PreviousNativeSlideSha256": "486aa282abbad8e81942f901daddf29fc0cdc7abd5bf2bb928300084a47ce8fd",
       "rr20PreviousSha256": "f7204fb6867b288b557dd9fc4265727237aac74bd61f1a52f9f1d7498f852e27",
       "rr20PartCount": 28,
-      "rr20Bytes": 20253,
+      "rr20Bytes": 20238,
       "rr20PreviousNativeSlideSha256": "1ba4ee539780e772cabf82b46659cffb46c9528c86b2f5e3ed2d36745341ba45",
       "rr90PreviousSha256": "863685d0e72b6e7ad466226cb6ddb3c68af0fad81fc37fe7bdcc759243c0fc29",
       "rr90PreviousBytes": 20228,
@@ -3152,7 +3225,12 @@
           "nativeSlideSha256": "291e14cc636be3166056da04bacc1f3f253537846c67d307e26b4b23c436153a",
           "reviewIndex": 15
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "3f6f94ea9ab9a18d6558d6b8867dc6dabef8a6e312ea15b84c29d372118423cb",
+        "bytes": 20253,
+        "nativeSlideSha256": "f750b5aa9a653d2a68ab5045d97737e6732c5b3b24ed8d47f260dc568e0a6232"
+      }
     },
     "styled-table": {
       "deck": {
@@ -3194,15 +3272,15 @@
           }
         ]
       },
-      "sha256": "7fd655ead31f041fa6899eb806d0c20f8265b660a38ddd64e6974810da89efb7",
+      "sha256": "bf512ce3c8d7025a59baf50ab9d9c94e2cf97c5e833d4328f5867838aa12544e",
       "previousSha256": "7cc1518cdae8b8b73d114b073402d023733334ae932585e1ebdebf78d85153d4",
-      "nativeSlideSha256": "ed893dc1bd02fb8155ecd87c1a698d5a67dd07c08f71f3449419faedec3d007b",
+      "nativeSlideSha256": "496b2af92b2df730fbbe6d7832dfccae841dfcb104c96a6f5b0b67edaca583ca",
       "change": "RR-59: authored inline-table provenance in the OPF_DATA_V1 tag; native slide XML excluding customer-data tags is unchanged.",
       "rr81PreviousSha256": "0c15e8bfbfa17618a23e1bf404ffb487b55fff0d00f7c95236fd758453aec8d5",
       "rr81PreviousNativeSlideSha256": "4c976f01f684828f47f98b9da0b4fe701ac1025f5f03552819072da47df047c5",
       "rr20PreviousSha256": "c2203b92dc12e66d2f7c882ea003035b4cdc42a2abbf85a5e1b013745941d4da",
       "rr20PartCount": 28,
-      "rr20Bytes": 20074,
+      "rr20Bytes": 20059,
       "rr20PreviousNativeSlideSha256": "8a5db04709c55f68a3e9459bddde772141769830e6daa053c4cf7df951073823",
       "rr90PreviousSha256": "882a5cf6ded2883b19dd59b535bb6be7f2269adef77e2adef7ddb90558e51f05",
       "rr90PreviousBytes": 20055,
@@ -3323,7 +3401,12 @@
           "nativeSlideSha256": "6a9da6f7ee8cd9fec1ca56417c3c3e10c01e33f40bf645182234879c38b4ab0b",
           "reviewIndex": 15
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "7fd655ead31f041fa6899eb806d0c20f8265b660a38ddd64e6974810da89efb7",
+        "bytes": 20074,
+        "nativeSlideSha256": "ed893dc1bd02fb8155ecd87c1a698d5a67dd07c08f71f3449419faedec3d007b"
+      }
     },
     "mixed-blocks": {
       "deck": {
@@ -3370,15 +3453,15 @@
           }
         ]
       },
-      "sha256": "3eeec723f6ee8bbb9d6a4353ce1ef0f519bfa804c7f3b9d039cdf04c2bfa418a",
+      "sha256": "080f88e123d75b596df4dc2663a6d4b0333528eb622e763b9ff8ece2fb684ad3",
       "previousSha256": "8744ecbad37555637ec72667e4d884db982c0882da3c4c6d21b65df141de2534",
-      "nativeSlideSha256": "7ee634faf2c94a117efb8db85005415ccf491b12914fea3eea767560f1e77b0a",
+      "nativeSlideSha256": "da9162cc909475e577191cc04e5fd66103c1e6a46e74769f8dc6d46a7e60b7f9",
       "change": "RR-59: authored inline-table provenance in the OPF_DATA_V1 tag; native slide XML excluding customer-data tags is unchanged.",
       "rr81PreviousSha256": "884f2202724f38110ee08308371622d013f34604ea0af6584a66cfeabff1234a",
       "rr81PreviousNativeSlideSha256": "cf16e2a0717f35272ecac4c58806b1a45db8bca1f224f3211c7e6bfeaafbcbac",
       "rr20PreviousSha256": "595b3af0478b788077e7233fce2461c2512465058d7188505682c6c2900874e4",
       "rr20PartCount": 31,
-      "rr20Bytes": 27116,
+      "rr20Bytes": 27102,
       "rr20PreviousNativeSlideSha256": "72b7cbc76ec12a294480c933f66a247dd90449798a0008d3adf3d723fa0591ad",
       "rr90PreviousSha256": "d66b20b9afc9c15964238285d36eaf9cc783e51009bb29cdf8a00dc6e2b0f9ff",
       "rr90PreviousBytes": 26900,
@@ -3492,7 +3575,12 @@
           "nativeSlideSha256": "7ee634faf2c94a117efb8db85005415ccf491b12914fea3eea767560f1e77b0a",
           "reviewIndex": 17
         }
-      ]
+      ],
+      "backgroundStylesPrevious": {
+        "sha256": "3eeec723f6ee8bbb9d6a4353ce1ef0f519bfa804c7f3b9d039cdf04c2bfa418a",
+        "bytes": 27116,
+        "nativeSlideSha256": "7ee634faf2c94a117efb8db85005415ccf491b12914fea3eea767560f1e77b0a"
+      }
     }
   },
   "rr90FirstUseLayoutReview": {

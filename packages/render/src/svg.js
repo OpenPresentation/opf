@@ -5,7 +5,7 @@ import {
   resolveColorRef as resolveCoreColorRef, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
-  arrangementPaint, colorContrast, hairlineColor,
+  arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
 } from "@openpresentation/opf/composition";
@@ -235,10 +235,10 @@ function resolveMarkColorRef(value, bound, fallback) {
 
 /**
  * The color of text: a named color of the scheme (positive, negative, ...) keeps 4.5:1 against the slide or panel, where a chart mark keeps 3:1.
- * `ground` is the fill the text stands on where it has one of its own (a table cell, a chip).
+ * `ground` is the fill the text stands on where it has one of its own (a table cell, a chip); on a diagram's nodes it is the design's `textGround`.
  */
 function resolveTextColorRef(value, bound, fallback, ground) {
-  return resolveColorRefIn(value, bound.design, fallback, {namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground});
+  return resolveColorRefIn(value, bound.design, fallback, {namedColorContrast: NAMED_COLOR_TEXT_CONTRAST, namedColorGround: ground ?? bound.design.textGround});
 }
 
 // `design` supplies colorScheme, colors (roles) and variables; resolveDesign passes a
@@ -1168,10 +1168,11 @@ function cycleArrowPath(arrow, fill) {
   const n = stableNumber;
   return tag('path', {...HIDDEN, d: `M${arrow.points.map(([px, py]) => `${n(px)} ${n(py)}`).join(' L')} Z`, fill});
 }
+const boundArrangementPaint = ({design}) => arrangementPaint(design.colors.primary, design.roles.background, design.roles.text, colorContrast, design.colorScheme);
 function renderArrangements(bound, options) {
   const arrangements = bound.geometry.arrangements;
   if (!arrangements?.length) return '';
-  const roles = bound.design.roles, paint = arrangementPaint(bound.design.colors.primary, roles.background, roles.text, colorContrast, applyColorTransform), n = stableNumber;
+  const roles = bound.design.roles, paint = boundArrangementPaint(bound), n = stableNumber;
   return arrangements.map(arrangement => {
     // A card grid (a matrix of other than four entries) is drawn in the card neutral with its border, as every OPF card.
     const card = arrangement.paint === 'card', fill = card ? roles.neutrals.card.hex : paint.fill.hex;
@@ -1180,12 +1181,12 @@ function renderArrangements(bound, options) {
       const {x, y, width, height} = arrangement.background;
       parts.push(tag('path', {...HIDDEN, d: `M${n(x + width / 2)} ${n(y)} L${n(x + width)} ${n(y + height / 2)} L${n(x + width / 2)} ${n(y + height)} L${n(x)} ${n(y + height / 2)} Z`, fill: paint.background.hex}));
     }
-    for(const edge of arrangement.connectors??[])parts.push(tag('path',{...HIDDEN,d:'M'+edge.points.map(([x,y])=>n(x)+' '+n(y)).join(' L'),fill:'none',stroke:paint.fill.hex,'stroke-width':n(arrangement.lineWidth),'stroke-linecap':'butt','stroke-linejoin':'miter'}));
+    for(const edge of arrangement.connectors??[])parts.push(tag('path',{...HIDDEN,d:'M'+edge.points.map(([x,y])=>n(x)+' '+n(y)).join(' L'),fill:'none',stroke:paint.connector.hex,'stroke-width':n(arrangement.lineWidth),'stroke-linecap':'butt','stroke-linejoin':'miter'}));
     for (const node of arrangement.nodes) {
       const trace = options.trace && node.path ? {'data-opf-arrangement-path': node.path} : {};
       if(node.background)parts.push(tag('rect',{...HIDDEN,x:n(node.background.x),y:n(node.background.y),width:n(node.background.width),height:n(node.background.height),rx:n(node.radius??0),fill:paint.fill.hex,...stroke,...trace}));
-      // A hierarchy's foreground card and a Venn's overlap label are in the background color with the primary outline.
-      const nodeFill=arrangement.kind==='hierarchy'||node.overlap?paint.line.hex:fill,nodeStroke=arrangement.kind==='hierarchy'||node.overlap?{...stroke,stroke:paint.fill.hex}:stroke,alpha=arrangement.kind==='venn'&&node.preset==='ellipse'?.5:arrangement.kind==='hierarchy'?.9:1;
+      // A hierarchy's front card (light1) and a Venn's overlap label (the background) have the primary as their outline.
+      const nodeFill=arrangement.kind==='hierarchy'?paint.card.hex:node.overlap?paint.label.hex:fill,nodeStroke=arrangement.kind==='hierarchy'||node.overlap?{...stroke,stroke:paint.fill.hex}:stroke,alpha=arrangement.kind==='venn'&&node.preset==='ellipse'?.5:arrangement.kind==='hierarchy'?HIERARCHY_CARD_OPACITY:1;
       const nodePaint=alpha===1?nodeStroke:{...nodeStroke,'fill-opacity':alpha};
       if (node.points) parts.push(tag('path', {...HIDDEN, d: `M${node.points.map(([px, py]) => `${n(px)} ${n(py)}`).join(' L')} Z`, fill:nodeFill, ...nodePaint, ...trace}));
       else if (node.preset === 'ellipse') parts.push(cycleCircle(node, nodeFill, nodePaint, trace));
@@ -1332,11 +1333,11 @@ function renderSlideContent(bound, width, height, options) {
   const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));
   const unused=blockSurfaces.map((entry,index)=>used.has(index)?'':renderBlockSurface(entry,surfaceBounds[index],bound,width,height,options)).join('');
   // SH-09: the entries of a pyramid or matrix (geometry.arrangements) are drawn on its nodes, in the color arrangementPaint reads on the primary.
-  // Only entries drawn on their nodes take the color that reads on the primary; beside a level or on a card they keep the slide's.
-  const arranged=new Set((bound.geometry.arrangements??[]).filter(arrangement=>arrangement.text==='node').map(arrangement=>arrangement.path));
-  const onNodes=arranged.size ? {...bound,design:{...bound.design,colors:{...bound.design.colors,text:arrangementPaint(bound.design.colors.primary,bound.design.roles.background,bound.design.roles.text,colorContrast,applyColorTransform).text.hex}}} : undefined;
+  // Entries drawn on their nodes take the color that reads on the primary and a hierarchy's the one of its light cards; beside a level or on a card grid they keep the slide's.
+  const arrangementColors=bound.geometry.arrangements?.length?boundArrangementPaint(bound):undefined;
+  const arranged=new Map((bound.geometry.arrangements??[]).flatMap(arrangement=>{const written=arrangementText(arrangement,arrangementColors);return written?[[arrangement.path,{...bound,design:{...bound.design,textGround:written.ground,colors:{...bound.design.colors,text:written.color.hex}}}]]:[];}));
   const drawnItems = bound.geometry.items.map(item => {
-    const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
+    const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.get(item.path) ?? bound;
     // LH-131: a featured before and after pair's arrow (emphasis.arrow), a primary block arrow as LH-07's flows draw theirs, with the surface.
     const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
       +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')+overFrame(emphasis.box)) : '';
@@ -2007,7 +2008,7 @@ function renderMetric(item, box, bound, options) {
   if (layout.gauge) children.push(renderGauge(item,layout.gauge,bound,backdrop,options));
   // LH-53: a unit on its value's line is part of the figure and takes the value's color.
   // LH-135: a label drawn as the metric's eyebrow takes the eyebrow's color on its backdrop (eyebrowFill), in capitals with core's letterSpacing.
-  const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?metricValueColor(bound.design.colors.primary,backdrop,bound.design.colors.text):layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
+  const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
   for (const part of layout.parts) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
     if (invalid) throw new OPFRenderError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before rendering.`,{path:part.path});
@@ -2055,13 +2056,13 @@ function renderMetric(item, box, bound, options) {
 // FR-07, part 3: the colors a gauge is drawn in (core metricGaugeDrawing), against the metric's backdrop. The PowerPoint export passes the same.
 function gaugeColors(bound,backdrop) {
   const text=bound.design.colors.text;
-  return {surface:backdrop,text,primary:bound.design.colors.primary,muted:bound.design.colors.mutedText,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
+  return {surface:backdrop,text,primary:bound.design.colors.primary,muted:bound.design.colors.mutedText,light:bound.design.colorScheme.light1??ENGINE_DEFAULT_COLOR_SCHEME.light1,resolve:name=>String(resolveMarkColorRef(name,bound,text)??text).slice(0,7).toUpperCase()};
 }
 // FR-07, part 3: a metric's gauge. Each arc is PowerPoint's blockArc preset at its frame and adjustments (core presetGeometry draws its
 // outline), so the preview draws what the native shapes draw; the target is a line, the ends' labels text centered under the arc's ends.
 function renderGauge(item,gauge,bound,backdrop,options) {
   const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop)),out=[];
-  for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,fill:arc.fill,...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
+  for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,fill:arc.fill,...(arc.line?{stroke:arc.line.color,'stroke-width':stableNumber(arc.line.width),'stroke-linejoin':'miter'}:{}),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
   if (drawing.target) { const t=drawing.target; out.push(tag('line',{...HIDDEN,x1:stableNumber(t.x1),y1:stableNumber(t.y1),x2:stableNumber(t.x2),y2:stableNumber(t.y2),stroke:t.color,'stroke-width':stableNumber(t.width),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':t.part}:{})})); }
   for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,schemeType(bound,gauge.endStyle)),'font-size':stableNumber(end.fontSize),
     'font-weight':gauge.endStyle.fontWeight,'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:color,direction:'ltr',...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':part}:{})},escapeText(end.text)));

@@ -13,6 +13,8 @@ import { type Catalog, type Fonts, continueOverfull, paginate, validate } from "
 import { createImageResolver, iconSourceReader } from "./assets.js";
 import { defaultCatalogs } from "./catalogs.js";
 import { OPFApiError } from "../api-errors.js";
+import { resolveDesignRecords } from "../design-records.js";
+import { resolveFontFamilies } from "../composition.js";
 import { embeddedFor, leaseSharedFonts, listFontDirectories, prepareFonts, reportSubstitutions, substitutionRows } from "./fonts.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStem, padNumber } from "./files.js";
@@ -105,7 +107,7 @@ export interface ExportOptions {
 	/**
 	 * `pptx` (NT-09): the application the file will be read in, standing for a set of the options above, which opf-pptx owns
 	 * (`readerOptions`); an option set here as well wins over the set. `powerpoint` (the default) sets none. `keynote` sets
-	 * `typefaces: "safe"`, `slideNumbers: "static"` and `smartArt: "shapes"`; `bodyText: "native"` stays an option a caller adds. What it
+	 * `typefaces: "safe"`, `slideNumbers: "static"` and `smartArt: "shapes"`, and writes a see-through slide background as the solid color it shows on white; `bodyText: "native"` stays an option a caller adds. What it
 	 * costs a PowerPoint reader of the same file: Arial, Georgia and Courier New replace the deck's faces; slide numbers with words
 	 * around them are fixed text; there is no live SmartArt.
 	 */
@@ -450,6 +452,26 @@ interface DrawEnvironment {
 	resolver: ReturnType<typeof createImageResolver>;
 }
 
+/** Text that names an SVG picture, inline or in a file. */
+const SVG_PICTURE = /image\/svg\+xml|\.svg\b/i;
+/**
+ * opf#1989: the family for the words of an SVG picture that names fonts OPF does not hold (a logo in Arial): the deck's body font, as the
+ * handle draws it, with its regular and bold faces prepared. Without it the renderer takes the first face the handle holds: only the bold
+ * one in a deck of titles, and in a handle used for several decks one of a deck before, so the picture depended on what came earlier.
+ */
+async function pictureTextFamily(presentation: unknown, handle: FontsHandle, catalogs: readonly Catalog[]): Promise<{ defaultFontFamily?: string }> {
+	if (!SVG_PICTURE.test(JSON.stringify(presentation))) return {};
+	try {
+		const fontFamily = resolveFontFamilies(resolveDesignRecords(presentation, 0, { catalogs }).fontScheme).body;
+		const styles = [400, 700].map((fontWeight) => ({ fontFamily, fontWeight, italic: false }));
+		if (handle.registry?.fontNames) await handle.ensure?.(presentation, { renderOptions: { catalogs }, measurementRequests: styles.map((style) => ({ text: " ", size: 16, style })) });
+		const drawn = (handle.textMeasurement as { resolveStyle?(style: (typeof styles)[number]): { fontFamily: string } }).resolveStyle?.(styles[0] as (typeof styles)[number]);
+		return drawn ? { defaultFontFamily: drawn.fontFamily } : {};
+	} catch {
+		return {}; // A body font without a face here: the renderer picks one.
+	}
+}
+
 async function drawWith(presentation: unknown, handle: FontsHandle, options: ResolvedExportOptions, ctx: ExportContext, environment: DrawEnvironment): Promise<ExportRun> {
 	const { format, scale } = options;
 	const { reporter, catalogs, date, renderer, pptx, odp, userFonts, resolver } = environment;
@@ -538,10 +560,11 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			requirePptxOptions(pptx as NonNullable<typeof pptx>, options, ctx.flags);
 			const module = (pptx as NonNullable<typeof pptx>).module;
 			const pictures = options.as === "images";
+			const pictureText = await pictureTextFamily(deck, handle, catalogs);
 			// LH-20: a pictures-only PPTX draws each slide as the PNG preview draws it: the same renderer, fonts, image resolver and date.
 			const slideRasterizer = async (picture: unknown, slide: number, size: { scale: number }) => {
 				const svg = renderer.render.module.toSvg(picture, slide, { fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: [] }, imageResolver: resolver.forSvg, onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic), catalogs, ...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size, ...(date ? { date } : {}) });
-				return new Uint8Array(await renderer.render.module.toPng(svg, { fonts: handle, scale: size.scale }));
+				return new Uint8Array(await renderer.render.module.toPng(svg, { fonts: handle, scale: size.scale, ...pictureText }));
 			};
 			const bytes = await module.toPptx(deck, {
 				fonts: handle,
@@ -549,7 +572,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				clipResolver: (source: string) => resolver.clip(source, { offline: options.offline }),
 				// The PNG fallback of an SVG picture is drawn by the same renderer the preview uses, with the same fonts handle,
 				// so SVG pictures export whichever way opf-pptx would find opf-render. A picture without text needs no faces.
-				svgRasterizer: async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS })),
+				svgRasterizer: async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS, ...pictureText })),
 				onDiagnostic: (diagnostic: Diagnostic) => reporter.add("pptx", diagnostic),
 				catalogs,
 				...(pictureLuminance ? { pictureLuminance } : {}), pictureSizes: resolver.size,
@@ -652,7 +675,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 		// svg or png: one file per slide, or one zip.
 		const items: ExportFile[] = [];
 		// All slides in one call, so the renderer draws several at a time.
-		const pngs = format === "png" ? await renderer.render.module.toPng(svgs.map((item) => item.svg), { fonts: handle, scale }) : [];
+		const pngs = format === "png" ? await renderer.render.module.toPng(svgs.map((item) => item.svg), { fonts: handle, scale, ...(await pictureTextFamily(deck, handle, catalogs)) }) : [];
 		for (const [index, item] of svgs.entries()) {
 			if (format === "svg") {
 				const bytes = new TextEncoder().encode(item.svg);

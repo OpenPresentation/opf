@@ -1,0 +1,17 @@
+{
+  "name": "Written by 0.39.0",
+  "design": {
+    "fontScheme": { "heading": "Georgia", "body": "Arial" },
+    "colorScheme": { "name": "House", "primary": "#0B4F6C", "text": "#101820", "background": "#FFFFFF" },
+    "footer": { "end": { "text": "House" } }
+  },
+  "slides": [
+    { "id": "axes", "title": "Axes", "chart": { "type": "combo", "data": { "columns": ["Quarter", "Orders", "Margin"], "rows": [["Q1", 40, 0.2], ["Q2", 60, 0.3]] }, "lineSeries": ["Margin"], "secondaryAxis": ["Margin"], "axisTitles": { "category": "Quarter", "value": "Orders" } } },
+    { "id": "shape", "title": "Shape", "blocks": [{ "shape": "rect", "text": "Go", "fill": "accent1", "verticalAlign": "bottom", "padding": 12 }, { "shape": "can", "text": "Data", "stroke": { "color": "accent2", "width": 2 } }] },
+    { "id": "overlay", "title": "Overlay", "text": "Below the mark", "shapes": [{ "shape": "ellipse", "x": 0.7, "y": 0.6, "width": 0.2, "height": 0.2, "fill": "accent3", "text": "New" }] },
+    { "id": "gradient", "title": "Gradient", "text": "On a gradient", "design": { "background": { "type": "gradient", "gradient": { "stops": [{ "color": "#0B4F6C", "position": 0 }, { "color": "#01BAEF", "position": 1 }] } } } },
+    { "id": "metric", "title": "Metric", "metric": { "value": "42%", "label": "Growth", "description": "Since January" } },
+    { "id": "quote", "title": "Quote", "quote": { "text": "It works.", "attribution": "Ada", "role": "CTO", "source": "Interview" } },
+    { "id": "timeline", "title": "Timeline", "timeline": { "events": [{ "when": "2026", "what": "Start", "description": "First deck" }, { "when": "2027", "what": "Finish" }] } }
+  ]
+}

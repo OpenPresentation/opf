@@ -3,7 +3,7 @@
 // main-block table's stretched rows (ComposedItem.tableRowHeight) as native row heights, as the preview draws them. DD-26: an agenda's
 // badges in cards are written after the card, so PowerPoint draws them over it.
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {TABLE_CELL_PADDING, tableHeaderColor} from '@openpresentation/opf/composition';
 import {toPptx, resolvePresentation} from './helpers/default-catalog.mjs';

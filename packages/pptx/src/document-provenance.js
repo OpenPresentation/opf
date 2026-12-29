@@ -379,7 +379,20 @@ function nativeListIdentity(entries, path) {
   return hash(canonical(array(tree?.['p:sp']).filter(node => /^OPF list /.test(node?.['p:nvSpPr']?.['p:cNvPr']?.name ?? '')).map(node => [node['p:nvSpPr']['p:cNvPr'].name, box(node?.['p:spPr']?.['a:xfrm'])])));
 }
 
-// `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores.
+// The background a slide without one of its own shows: its layout's, else its master's, with that part's relationships.
+function inheritedBackground(entries, rels) {
+  for (const parent of ['/slideLayout', '/slideMaster']) {
+    const path = [...rels.values()].find(rel => rel.type.endsWith(parent))?.path;
+    if (!path || !entries[path]) return null;
+    rels = relationships(entries, path);
+    const xml = dec.decode(entries[path]).match(/<p:bg\b[^>]*>[\s\S]*?<\/p:bg>/)?.[0];
+    if (xml) return {bg: parser.parse(xml)['p:bg'], rels};
+  }
+  return null;
+}
+
+// `saved` (import only): also the background hashes of the crop forms a PowerPoint save leaves (withCropEdges), which the export never stores,
+// and that of an inherited background as files before 0.40 recorded it (nothing on the slide).
 function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {}) {
   const root = parser.parse(dec.decode(entries[path]))?.['p:sld'];
   const cSld = root?.['p:cSld'], tree = cSld?.['p:spTree'];
@@ -390,12 +403,14 @@ function nativeSlide(entries, path, includeRunStyles = true, {saved = false} = {
   const backgroundObjects = [...named(tree?.['p:pic'], 'p:nvPicPr').map(node => ({spPr: node['p:spPr'], blipFill: node['p:blipFill']})),
     ...named(tree?.['p:sp'], 'p:nvSpPr').map(node => ({spPr: node['p:spPr']}))];
   const background = backgroundObjects.length ? {bg: cSld?.['p:bg'] ?? null, objects: backgroundObjects} : cSld?.['p:bg'] ?? null;
-  const backgroundHash = form => hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(background), form) : withoutExtensions(background), rels, entries)));
+  const inherited = background === null ? inheritedBackground(entries, rels) : null;
+  const backgroundHash = (form, evidence = inherited ? {inherited: inherited.bg} : background) =>
+    hash(canonical(withResolvedRelationships(form ? withCropEdges(withoutExtensions(evidence), form) : withoutExtensions(evidence), inherited?.rels ?? rels, entries)));
   return {
     structure: hash(structure(tree)),
     ...(includeRunStyles ? {runStyles: nativeRunStyleEvidence(withoutExtensions(tree ?? null), hash)} : {}),
     background: backgroundHash(),
-    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element')]} : {}),
+    ...(saved ? {savedBackgrounds: [backgroundHash('edges'), backgroundHash('element'), ...(inherited ? [backgroundHash(undefined, null)] : [])]} : {}),
     style: hash(styleSignature(withoutExtensions(tree ?? null)))
   };
 }

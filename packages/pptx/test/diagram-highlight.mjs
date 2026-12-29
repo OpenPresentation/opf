@@ -2,7 +2,8 @@
 // are drawn from the same painted drawing as the preview, so the highlighted nodes, connectors, bands and sets are filled and stroked in
 // the highlight color and the rest in the muted color; full provenance gives the authored highlight back on import, exactly.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {fromPptx, toPptx, toSvg} from './helpers/default-catalog.mjs';
 
 const FIXED = {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'};
@@ -15,8 +16,8 @@ const deck = {name: 'Diagram highlight', slides: [{title: 'Flow', diagram: FLOW}
 const slideXml = (entries, index) => strFromU8(entries[`ppt/slides/slide${index}.xml`]);
 const members = xml => Object.fromEntries([...xml.matchAll(/<p:(sp|cxnSp)>[\s\S]*?<\/p:\1>/g)].map(([part]) => [/name="([^"]+)"/.exec(part)[1], part]));
 /** A shape's own fill and outline color (its spPr), as the XML of the color element. */
-const fillOf = part => /<p:spPr>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/.exec(part)?.[1]?.replace(/<a:alpha val="\d+"\/>/, '');
-const lineOf = part => /<a:ln\b[^>]*>\s*<a:solidFill>([\s\S]*?)<\/a:solidFill>/.exec(part)?.[1]?.replace(/<a:alpha val="\d+"\/>/, '');
+const fillOf = part => /<p:spPr>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/.exec(part)?.[1]?.replace(/<a:alpha val="\d+"\/>/, '').replace(/><\/a:srgbClr>/, '/>');
+const lineOf = part => /<a:ln\b[^>]*>\s*<a:solidFill>([\s\S]*?)<\/a:solidFill>/.exec(part)?.[1]?.replace(/<a:alpha val="\d+"\/>/, '').replace(/><\/a:srgbClr>/, '/>');
 const textOf = part => /<a:rPr\b[^>]*>\s*<a:solidFill>([\s\S]*?)<\/a:solidFill>/.exec(part)?.[1];
 const hexOf = xml => /val="([0-9A-F]{6})"/.exec(xml)?.[1];
 let checked = 0;
