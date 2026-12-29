@@ -53,7 +53,7 @@ export function createStudioLayers(container, { dom, adapter, studio }) {
         label.append(caret);
       } else label.append(el("span", `${p}-caret`, { "aria-hidden": "true" }));
       label.append(dom.icon(node.kind === "block" || node.kind === "implicit" ? TYPE_ICON[node.type] ?? "Square" : ICON_OF[node.kind] ?? "Square", 14));
-      label.append(el("span", `${p}-row-text`, { text: node.kind === "slide" ? studio.slideLabel(node) : node.label }));
+      label.append(el("span", `${p}-row-text`, { text: node.kind === "slide" ? studio.slideLabel(node) : studio.shownText(node.label.replace(/\{\{[^}]*…$/u, "…")) }));
       if (node.findings.length) label.append(el("span", `${p}-row-badge`, { text: String(node.findings.length), title: node.findings.map((finding) => finding.message).join("\n"), "aria-label": `${node.findings.length} finding${node.findings.length === 1 ? "" : "s"}` }));
       if (node.hidden) { const hidden = el("span", `${p}-row-hidden`, { title: "Hidden slide" }); hidden.append(dom.icon("EyeOff", 14)); label.append(hidden); }
       const lock = node.kind === "slide" || node.kind === "block" || node.kind === "group" ? studio.ownLock(node.path) : undefined;

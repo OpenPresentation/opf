@@ -10,6 +10,7 @@
 //
 // This file builds the shell (`buildStudioShell`, called by the workspace instead of its own shell) and the controller (`createStudio`,
 // called once the workspace has mounted its parts). Plain DOM, styled only by `--opf-ui-*` tokens (src/styles/studio.css), no network.
+import { shownText } from "./shown-text.js";
 import { createDom, isTypingTarget, openMenu } from "./studio-kit/dom.js";
 import { createSelection } from "./studio-kit/selection.js";
 import { formatKey, isHandled, markHandled, matchKey } from "./studio-kit/commands.js";
@@ -723,6 +724,7 @@ export function createStudio(ctx) {
     const parent = path === "" ? undefined : session.lockAt(path.split("/").slice(0, -2).join("/"));
     return lock || (parent ? false : undefined);
   };
+  s.shownText = (text) => shownText(ui.snapshot().presentation, text);
   s.ownLock = (path) => { const value = ui.get(`${path}/locked`); return value === true || value === "design" ? value : undefined; };
   s.lockState = () => {
     const paths = lockPaths();
@@ -1208,7 +1210,7 @@ export function createStudio(ctx) {
       if (format === "json") { text = JSON.stringify(prepareSave(deck, { catalogs: ctx.catalogs() }).document, null, 2); mime = "application/json"; extension = "opf.json"; }
       else if (format === "yaml") { const { toYaml } = await import("@openpresentation/opf/yaml"); text = toYaml(deck).yaml; mime = "application/yaml"; extension = "opf.yaml"; }
       else { const { toMarkdown } = await import("@openpresentation/opf/markdown"); text = toMarkdown(deck).markdown; mime = "text/markdown"; extension = "opf.md"; }
-      const base = String(ctx.getName() || deck.name || "presentation").replace(/[\\/:*?"<>|]+/g, "-").trim() || "presentation";
+      const base = String(shownText(deck, ctx.getName() || deck.name) || "presentation").replace(/[\\/:*?"<>|]+/g, "-").trim() || "presentation";
       const fileOut = { filename: `${base}.${extension}`, text, mime, format };
       if (options.export?.onDownload) await options.export.onDownload({ blob: new Blob([text], { type: mime }), fileName: fileOut.filename, format });
       else downloadSourceFile(fileOut);

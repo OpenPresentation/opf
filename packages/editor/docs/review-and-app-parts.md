@@ -138,6 +138,19 @@ createOpfEditor(element, { document, layout: "studio", studio: { hostPanels: [de
 
 `createObjectForm` makes a form for any object of a deck from the schema: labels in words, choices as lists and an example in each field. `deckDetailsPanel` is a Studio tab for the deck's audience, speakers and brand.
 
+## Filled decks
+
+```js
+import { templatePanel } from "@openpresentation/opf-editor/template-panel";
+import { createTemplateFill } from "@openpresentation/opf-editor/templates";
+
+createOpfEditor(element, { document, layout: "studio", studio: { hostPanels: [templatePanel()] } });
+
+createTemplateFill(session).refresh(csvText); // the deck's own row, one undo step
+```
+
+A filled deck keeps its [variables](../../../docs/templates-and-variables.md). Its slides, layers, slide list and name show the values; a template shows its blanks. A text shows its blanks while it is edited, so they can be moved or removed like any words. The "Fill in" tab changes the values and takes new ones from a CSV, TSV or JSON file. Edits made on the slides stay.
+
 ## What strays from the brand
 
 ```js

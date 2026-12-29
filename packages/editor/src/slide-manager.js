@@ -3,6 +3,7 @@
 // operation from a toolbar and a context menu: add (with a layout), duplicate, delete, hide, sections, split and merge. Each action is one
 // undoable session change from `slides.js`; the manager owns no document state, only the selection, and it announces every result in a
 // polite live region. Importing needs no DOM; mounting does.
+import { shownText } from "./shown-text.js";
 import { peopleDots } from "./collaborators.js";
 import {
   addSection, addSlide, duplicateSlides, hasSections, listSections, moveSection, moveSlides, moveSlidesBy, removeSection, removeSlides, renameSection, setHidden, setSection, slideTitle,
@@ -168,7 +169,7 @@ export function createSlideManager(container, options) {
   }
   function slideCard(presentation, slide, index, slideCount) {
     const selected = selection.has(index);
-    const title = slideTitle(slide) || "Untitled slide";
+    const title = shownText(presentation, slideTitle(slide)) || "Untitled slide";
     const hidden = slide.hidden === true, lock = slide.locked === true || slide.locked === "design" ? slide.locked : undefined;
     // WCAG 2.5.3 (label in name): the card has no aria-label. Its name is its own content (the number, the title and the "Hidden" badge;
     // the thumbnail is aria-hidden), so the name always contains the visible text. The position and the selection are the description.
@@ -193,7 +194,7 @@ export function createSlideManager(container, options) {
     const thumbnail = el("span", { class: "thumbnail", "aria-hidden": "true" });
     thumbnail.innerHTML = html;
     thumbnail.querySelectorAll("[tabindex]").forEach((node) => node.removeAttribute("tabindex"));
-    const label = el("span", { class: "thumbnail-title", text: slideTitle(slide) || "Untitled slide" });
+    const label = el("span", { class: "thumbnail-title", text: shownText(presentation, slideTitle(slide)) || "Untitled slide" });
     const content = el("span", { class: "thumbnail-content", draggable: "true" }, thumbnail, label);
     if (hidden) content.append(" ", el("span", { class: "slide-badge", text: "Hidden" }));
     if (lock) {

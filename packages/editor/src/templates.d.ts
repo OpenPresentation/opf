@@ -1,4 +1,5 @@
-import type { EditorSession } from "./index.js";
+import type { RefreshOptions, RefreshResult } from "@openpresentation/opf";
+import type { EditorChange, EditorSession } from "./index.js";
 
 export type TemplateVariableKind = "color" | "text" | "number" | "date" | "image" | "url" | "list";
 export type TemplateFieldStatus = "filled" | "default" | "unfilled" | "optional";
@@ -114,10 +115,15 @@ export interface TemplateFill {
   reset(): TemplateFill;
   subscribe(listener: (fill: TemplateFill) => void): () => void;
   /**
-   * Fill the document with the values as one undoable, validated edit. Unfilled required variables
-   * refuse the fill (`unfilled-variables`) unless `partial` is set.
+   * Fill the document with the values as one undoable, validated edit. The variables stay in the deck with their values; `flatten`
+   * writes the values into the slides and drops the variables. Unfilled required variables refuse the fill (`unfilled-variables`) unless `partial` is set.
    */
-  apply(options?: { partial?: boolean; meta?: Record<string, unknown> }): TemplateFillApplyResult;
+  apply(options?: { partial?: boolean; flatten?: boolean; meta?: Record<string, unknown> }): TemplateFillApplyResult;
+  /**
+   * New values for a deck that was filled before, from CSV, TSV or JSON text or records (core's `refresh`, which finds the deck's own row by
+   * `madeFrom.row`), as one undoable edit. Edits of the slides and variables with `keep: true` stay. `change` is null when nothing changed.
+   */
+  refresh(data: string | Record<string, unknown> | readonly Record<string, unknown>[], options?: Omit<RefreshOptions, "partial"> & { meta?: Record<string, unknown> }): Omit<RefreshResult, "presentation"> & { change: EditorChange | null };
 }
 export declare function createTemplateFill(editor: EditorSession, options?: TemplateFillOptions): TemplateFill;
 

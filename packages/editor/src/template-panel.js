@@ -74,6 +74,13 @@ export function createTemplatePanel(container, options) {
     h(doc, "summary", { text: "Built-in variables" }),
     h(doc, "p", { class: "opf-template-help", text: "Read from the presentation's own speaker, organization and deck fields; edit those fields to change them. Use them like any variable: {{speaker.name}} inside text, or var:speaker.photo as a whole image field. Slide number, section and slide count vary per slide: write them as {{slide.number}}, {{slide.section}} and {{deck.slideCount}} inside any text, not as a whole var: field. The organization logos are images that follow each slide's background (light or dark artwork): place one as a whole image field, for example var:organization.logo.icon in a header or footer zone's image, or choose it with Insert logo." }),
     builtinList);
+  // A filled deck: new values for its variables from a data file.
+  const dataFile = h(doc, "input", { type: "file", id: `${id}-data`, accept: ".csv,.tsv,.json,text/csv,application/json" });
+  const dataSection = h(doc, "details", { class: "opf-template-insert-section opf-template-data" },
+    h(doc, "summary", { text: "New numbers from a file" }),
+    h(doc, "p", { class: "opf-template-help", id: `${id}-data-help`, text: "Choose a CSV or JSON file with a column for each variable. The values change; your edits of the slides stay." }),
+    h(doc, "label", { for: `${id}-data`, text: "Data file" }), dataFile);
+  dataFile.setAttribute("aria-describedby", `${id}-data-help`);
   const live = h(doc, "p", { class: "opf-template-live", role: "status", "aria-live": "polite" });
   const applyButton = h(doc, "button", { type: "button", class: "opf-template-apply primary", text: "Fill the presentation" });
   const partialButton = h(doc, "button", { type: "button", class: "opf-template-partial secondary", text: "Fill what is ready" });
@@ -103,7 +110,7 @@ export function createTemplatePanel(container, options) {
         h(doc, "label", { for: `${id}-new-sample`, text: "Sample value" }), newSample, newButton))
     : null;
 
-  root.append(summary, modeLabel, fieldList, builtinSection, actions, live);
+  root.append(summary, modeLabel, fieldList, actions, live, dataSection, builtinSection);
   if (previewSection) root.append(previewSection);
   if (insertSection) root.append(insertSection);
   container.append(root);
@@ -147,7 +154,8 @@ export function createTemplatePanel(container, options) {
       default:
         input = h(doc, "input", { ...base, type: "text", placeholder: field.placeholder });
     }
-    input.value = field.text;
+    // A filled deck shows the values it has; a template shows its defaults as hints.
+    input.value = field.text || (isTemplateDocument(editor.presentation) || field.defaultValue === undefined ? "" : valueToFieldText(field.kind, field.defaultValue));
     return input;
   }
 
@@ -304,12 +312,15 @@ export function createTemplatePanel(container, options) {
 
   function update() {
     const fields = fill.fields();
-    const status = fill.status();
+    const status = fill.status(), template = isTemplateDocument(editor.presentation);
+    applyButton.textContent = template ? "Fill the presentation" : "Update the presentation";
+    partialButton.hidden = !template;
+    dataSection.hidden = template || !fields.length;
     for (const field of fields) {
       const row = rows.get(field.id);
       if (!row) continue;
       row.element.dataset.status = field.status;
-      row.status.textContent = STATUS_TEXT[field.status];
+      row.status.textContent = !template && field.status !== "unfilled" && field.status !== "optional" ? (field.status === "filled" ? "Changed" : "Filled") : STATUS_TEXT[field.status];
       row.useDefault.hidden = field.status !== "filled";
       const uses = field.uses.length;
       // FR-09: the room the declaration gives the value, and how much of it the value in the control uses.
@@ -337,7 +348,7 @@ export function createTemplatePanel(container, options) {
         ? `${status.filledRequiredCount} of ${status.requiredCount} required variables filled. Still needed: ${status.unfilled.join(", ")}.`
         : `All ${status.requiredCount} required variables have a value.`
       : "No variables.";
-    applyButton.disabled = !status.fieldCount || waiting > 0;
+    applyButton.disabled = !status.fieldCount || waiting > 0 || (!template && Object.keys(fill.values).length === 0);
     partialButton.disabled = !status.fieldCount || waiting === 0 || waiting === status.fieldCount;
     resetButton.disabled = Object.keys(fill.values).length === 0;
     insertButton.disabled = !insertSelect.options.length;
@@ -362,14 +373,27 @@ export function createTemplatePanel(container, options) {
   }
 
   async function apply(partial) {
+    const wasTemplate = isTemplateDocument(editor.presentation);
     try {
       const result = fill.apply({ partial });
-      say(partial && !result.complete ? `Filled what was ready. Still needed: ${result.unfilled.join(", ")}.` : "Filled the presentation. Undo restores the template.");
+      say(partial && !result.complete ? `Filled what was ready. Still needed: ${result.unfilled.join(", ")}.` : wasTemplate ? "Filled the presentation. Undo restores the template." : "Updated the presentation.");
       onApply?.(result);
     } catch (error) {
       say(messageOf(error), true);
     }
   }
+  dataFile.addEventListener("change", async () => {
+    const file = dataFile.files?.[0];
+    if (!file) return;
+    try {
+      const { changed, kept, notGiven } = fill.refresh(await file.text());
+      const names = (entries) => entries.map((entry) => entry.id ?? entry).join(", ");
+      say([changed.length ? `Changed: ${names(changed)}.` : "The file has the values this presentation shows already.", kept.length ? `Kept as you set them: ${names(kept)}.` : "", notGiven.length ? `Not in the file: ${names(notGiven)}.` : ""].filter(Boolean).join(" "));
+    } catch (error) {
+      say(messageOf(error), true);
+    }
+    dataFile.value = "";
+  });
   applyButton.addEventListener("click", () => apply(false));
   partialButton.addEventListener("click", () => apply(true));
   resetButton.addEventListener("click", () => {
@@ -460,3 +484,16 @@ export function createTemplatePanel(container, options) {
   };
 }
 
+/** The panel as a Studio tab: `studio: { hostPanels: [templatePanel()] }`. The slide itself is the preview, so there is no second one. */
+export function templatePanel({ id = "fill", label = "Fill in", ...options } = {}) {
+  return {
+    id, label,
+    mount(element, editor) {
+      const panel = createTemplatePanel(element, { editor: editor.session, getSlideIndex: () => editor.slideIndex, ...options });
+      const guard = () => panel.element.toggleAttribute("inert", editor.readOnly);
+      guard();
+      const off = editor.on("readOnly", guard);
+      return () => { off?.(); panel.destroy(); };
+    },
+  };
+}

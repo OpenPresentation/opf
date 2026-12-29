@@ -422,6 +422,10 @@
           "command": "node test/locks-browser.mjs"
         },
         {
+          "id": "browser:filled-deck",
+          "command": "node test/filled-deck-browser.mjs"
+        },
+        {
           "id": "browser:diagram-canvas",
           "command": "node test/diagram-canvas-browser.mjs"
         },
