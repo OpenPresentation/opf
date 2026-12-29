@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Locks",
+  "slides": [
+    {
+      "title": "Terms",
+      "locked": "content"
+    }
+  ]
+}

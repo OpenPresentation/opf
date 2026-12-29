@@ -16,7 +16,7 @@ installed package versions give the same bytes on every operating system.
 | `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | The seven-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
 | `opf validate <file\|dir\|->...` | The one checker: format, references, policy, accessibility, layout, content. Several files, folders and stdin in one run; `--format json\|text\|github`. |
 | `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.potx`, `.odp`, `.marp.md`, `.slidev.md`, `.reveal.html`, `.pdf`, `.png`, `.svg`, `.html`, `.mp4`, `.zip`, or stdin and stdout. |
-| `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. |
+| `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. A change to a [locked](locks.md) part is refused; `--unlock` applies it. |
 | `opf format <file>... [output]` | Canonical key order and layout, in the form the file has. |
 | `opf diff <a> <b>` | What changed between two decks (`--format text\|json\|patch`). |
 | `opf merge <base> <ours> <theirs> [output]` | A three-way merge; conflicts are listed. |
@@ -25,6 +25,7 @@ installed package versions give the same bytes on every operating system.
 | `opf embed <input> [output]` | The catalog records a deck references, copied into it. |
 | `opf fix <input> [output]` | The safe fixes of a deck's findings applied, validating again after each round, until none is left. |
 | `opf fill <template> <data> [output]` | A template's variables filled: one deck per record (the output is a name pattern), or `--combine`. The second argument is always the data (`-` for stdin). |
+| `opf refresh <deck> [output]` | New data, or a newer template, in a deck that `opf fill` made; every edit of the slides stays ([filled decks](filled-decks.md)). |
 | `opf ingest <data> [output] --as table\|chart` | CSV, TSV or JSON rows as a table or chart slide, alone or added `--into` a deck. |
 | `opf doctor [deck]` | Which formats this install can write, and the one command that installs what is missing. |
 | `opf schemas`, `opf schema [name] [pointer]` | The OPF schemas. `opf schemas` lists the `@openpresentation/opf` version each came from next to its id, and `opf --version` names the schema id ([schema versioning](schema-versioning.md)). |
@@ -63,7 +64,7 @@ column's value (`opf fill t.opf.md clients.csv decks/qbr-{client}.opf.md`); `--c
 | `--format json\|text\|github\|patch` | The report format only: `json` (the default), `text`, `github` (validate's workflow annotations) or `patch` (diff's JSON Patch). |
 | `--from json\|yaml\|md` | The form of a deck input: stdin, and names that say none. Without it, a name ending `.json`, `.opf.yaml`, `.yaml`, `.yml` or `.opf.md` says the form, and text that starts with `{` or `[` is JSON; anything else is a usage error that asks for `--from yaml\|md`. `opf convert` also takes `--from pptx`, and `marp`, `slidev` and `reveal`. |
 | `--to json\|yaml\|md` | The form of a deck output, for stdout and names that say none. `opf convert` also takes `pdf`, `pptx`, `potx`, `odp`, `marp`, `slidev`, `reveal`, `png`, `svg` and `zip`. A `--to` that disagrees with the output's extension is refused. |
-| `--data-format csv\|tsv\|json` | The form of the data of `opf fill` and `opf ingest` (default: the extension, else JSON when it starts with `{` or `[`, else CSV). |
+| `--data-format csv\|tsv\|json` | The form of the data of `opf fill`, `opf refresh` and `opf ingest` (default: the extension, else JSON when it starts with `{` or `[`, else CSV). |
 | `--fail-on error\|warning\|info` | Findings at or above this severity fail the command (exit 1) and nothing is written (default `error`). |
 | `--force` | Replace an existing output. |
 
@@ -259,7 +260,13 @@ A deck's [review comments](comments.md) stay out of every export, and a PPTX exp
   `--check` writes nothing and exits 1 when a safe fix would apply. Core's `fix(deck, options)` does the same from code.
 - **`opf fill`** reads CSV, TSV or JSON data; a blank cell keeps the variable's declared value; an unfilled required variable fails
   unless `--partial`; `--examples` fills from the declared examples. The second argument is always the data, whatever its name
-  (`-` reads it from stdin), and the third is the output; a template alone fills from its own values, to stdout.
+  (`-` reads it from stdin), and the third is the output; a template alone fills from its own values, to stdout. The deck keeps its
+  variables and names its template and data in `madeFrom` ([filled decks](filled-decks.md)); `--row-key <column>` names the column that
+  tells the rows apart, and `--flatten` writes the values into the slides instead.
+- **`opf refresh`** reads the data file the deck names (or `--data`), finds the deck's row and changes the values, except a variable with
+  `"keep": true`. The report has `refresh: { changed, kept, notGiven, merge }`. `--check` writes nothing and exits 1 when a value would
+  change. `--template-was <file>` merges in the newer template; places both sides changed stop it (exit 1, `merge-conflict`) until
+  `--prefer ours|theirs`. It follows a file name in the deck only when it is relative to the deck.
 - **`opf ingest`** gives the same slide id and bytes for the same inputs; `--dataset <id>` stores the rows in the deck's datasets.
 
 ## Reports and errors

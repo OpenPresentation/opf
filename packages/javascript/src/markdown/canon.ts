@@ -8,6 +8,7 @@ const FORMAT_KEYS = FORMATTING as readonly string[];
 /** One TextRun without false flags, or undefined when it has keys the dialect cannot write. */
 function canonRun(run: unknown): Run | undefined {
   if (typeof run === "string") return run;
+  if (isRecord(run) && typeof run.math === "string") return Object.keys(run).every((key) => key === "math" || key === "color" || key === "fontSize") ? run : undefined;
   if (!isRecord(run) || typeof run.text !== "string") return undefined;
   const out: Obj = { text: run.text };
   for (const [key, value] of Object.entries(run)) {
@@ -18,6 +19,8 @@ function canonRun(run: unknown): Run | undefined {
   }
   return Object.keys(out).length === 1 ? out.text : out;
 }
+
+const isEquation = (run: Run): boolean => typeof run !== "string" && run.math !== undefined;
 
 const sameFormat = (a: Obj, b: Obj): boolean => {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
@@ -34,14 +37,14 @@ export function canonText(value: unknown): string | Run[] | undefined {
   for (const raw of value) {
     const run = canonRun(raw);
     if (run === undefined) return undefined;
-    if (runText(run) === "") continue;
+    if (runText(run) === "" && !isEquation(run)) continue;
     const last = merged.at(-1);
     if (last !== undefined) {
       if (typeof last === "string" && typeof run === "string") {
         merged[merged.length - 1] = last + run;
         continue;
       }
-      if (typeof last === "object" && typeof run === "object" && sameFormat(last, run)) {
+      if (typeof last === "object" && typeof run === "object" && !isEquation(last) && !isEquation(run) && sameFormat(last, run)) {
         merged[merged.length - 1] = { ...last, text: last.text + run.text };
         continue;
       }
@@ -49,7 +52,7 @@ export function canonText(value: unknown): string | Run[] | undefined {
     merged.push(run);
   }
   if (merged.length === 0) return "";
-  if (merged.every(isPlainRun)) return merged.map(runText).join("");
+  if (merged.every((run) => isPlainRun(run) && !isEquation(run))) return merged.map(runText).join("");
   return merged;
 }
 
@@ -249,6 +252,8 @@ export function canonContent(key: string, value: unknown): unknown {
       return canonTimeline(value);
     case "diagram":
       return canonDiagram(value);
+    case "math":
+      return typeof value === "string" && value === value.trim() && value !== "" && !/\r/.test(value) ? value : undefined;
     default:
       return undefined;
   }

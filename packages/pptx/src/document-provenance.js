@@ -1,3 +1,4 @@
+import {isReveal} from './reveals.js';
 import {ungroupChartOverlays} from './chart-overlays.js';
 import {ungroupTableIcons} from './icons.js';
 import {isDrawingShape, shownDrawingShapes} from './background-drawing.js';
@@ -108,7 +109,7 @@ export const COMPOSITION_HINTS = Object.freeze(['title', 'subtitle', 'titleSlide
 // not know would lose the whole record.
 // `references` (RR-34): the deck's cited sources. Like `author`, stored as a top-level key of OPF_DOCUMENT_V1 (importers up to
 // 0.11.9 drop a tag with an unknown `supplement` field but ignore an unknown top-level key) and read back into metadata.
-export const METADATA = Object.freeze(['narrative', 'tone', 'audience', 'purpose', 'language', 'organization', 'speaker', 'takeaway', 'duration', 'keywords', 'variables', 'filename', 'extensions', 'author', 'references', 'icons', 'id']);
+export const METADATA = Object.freeze(['narrative', 'tone', 'audience', 'purpose', 'language', 'organization', 'speaker', 'takeaway', 'duration', 'keywords', 'variables', 'filename', 'extensions', 'author', 'references', 'icons', 'locked', 'id']);
 
 // `author` is native (docProps/core.xml dc:creator), where several authors share one field joined by "; " (the join the
 // schema documents). Import splits a creator on exactly that separator, and only when every part is a non-empty name
@@ -145,7 +146,8 @@ const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof valu
 const STYLE_REFERENCES = ['theme', 'colorScheme', 'fontScheme'];
 const SLIDE_STRUCTURE = ['layout', 'type', 'composition'];
 // Slide fields with no native counterpart, restored from the stored value.
-const SLIDE_METADATA = ['section', 'extensions', 'metadata'];
+// `clicks` is no slide key: the signature of the animations the export wrote for `reveal` (src/reveals.js).
+const SLIDE_METADATA = ['section', 'extensions', 'metadata', 'locked', 'reveal'];
 const DESIGN_FIELDS = [...DESIGN_REFERENCES, ...COMPOSITION_HINTS, ...SUPPLEMENT_DESIGN];
 const SLIDE_DESIGN_FIELDS = [...STYLE_REFERENCES, 'background', ...COMPOSITION_HINTS, ...SUPPLEMENT_DESIGN];
 // Importers up to 0.11.6 reject a document tag whose `design` or `metadata`
@@ -911,7 +913,7 @@ function storable(entries, provenance) {
     const result = {v: 1, slide: index};
     if (record.omittedContent) omit(`slides.${index}.content`, record.omittedContent);
     for (const [path, reason] of record.omittedLists ?? []) omit(path, reason);
-    for (const key of ['id', 'beat', ...SLIDE_STRUCTURE, ...SLIDE_METADATA, 'variant', 'content', 'colors', 'overlays', 'entryIds', 'undrawnIcons', 'lists', 'listRuns', 'listRoles', 'listScalars']) {
+    for (const key of ['id', 'beat', ...SLIDE_STRUCTURE, ...SLIDE_METADATA, 'clicks', 'variant', 'content', 'colors', 'overlays', 'entryIds', 'undrawnIcons', 'lists', 'listRuns', 'listRoles', 'listScalars']) {
       if (record[key] === undefined) continue;
       const value = prepare(`slides.${index}.${key}`, record[key]);
       if (value !== undefined) result[key] = value;
@@ -1058,6 +1060,7 @@ function validateDocument(stored) {
   for (const key of Object.keys(value.metadata ?? {})) if (!METADATA.includes(key)) throw Error(`Unknown metadata field ${key}.`);
   if (value.metadata?.filename !== undefined && typeof value.metadata.filename !== 'string') throw Error('Invalid filename record.');
   if (value.metadata?.extensions !== undefined && !object(value.metadata.extensions)) throw Error('Invalid extensions record.');
+  if (value.metadata?.locked !== undefined && ![true, false, 'design'].includes(value.metadata.locked)) throw Error('Invalid lock record.');
   if (stored.metadata?.id !== undefined || stored.supplement?.metadata?.id !== undefined) throw Error('The document id is a top-level field.');
   const documentId = stored.id;
   if (documentId !== undefined && (typeof documentId !== 'string' || documentId === '' || documentId.length > MAX_ID_LENGTH)) throw Error('Invalid id record.');
@@ -1513,9 +1516,11 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     }
     const {entry: layoutEntry, structureMatch} = intent.slide(index, entry, (restoreContent(index, entry), entry.record.content !== undefined));
     if (!structureMatch) allStructure = false;
-    layouts.push(layoutEntry);
+    layouts.push(record.clicks === undefined ? layoutEntry : {...layoutEntry, clicks: record.clicks});
     if (record.beat !== undefined) group(`slides.${index}.beat`, [set(at('beat'), clone(record.beat))]);
     reconcileSection(index, record.section);
+    if (record.locked === true || record.locked === false || record.locked === 'design') group(`slides.${index}.locked`, [set(at('locked'), record.locked)]);
+    if (isReveal(record.reveal)) group(`slides.${index}.reveal`, [set(at('reveal'), clone(record.reveal))]);
     if (record.extensions !== undefined) group(`slides.${index}.extensions`, [set(at('extensions'), clone(record.extensions))]);
     if (record.metadata && own(record.metadata, 'language')) group(`slides.${index}.language`, [record.metadata.language === null ? remove(at('language')) : set(at('language'), clone(record.metadata.language))]);
     const recordDesign = record.design ?? {};

@@ -3,9 +3,10 @@
 // every import and export path.
 import {validate} from '@openpresentation/opf';
 import {inFormat} from './format-form.js';
+import {withoutMathSigns} from './math.js';
 
 /** Core's `format` report for a deck or a fragment (`findings`, `valid`). */
-export const checkFormat = value => validate(value, {only: ['format']});
+export const checkFormat = value => validate(withoutMathSigns(value), {only: ['format']});
 
 // FR-03: a fragment (a block, a table, a metric) or a document still being imported has not got its slides' ids yet, so a `slide:<id>` link in it
 // names a slide the value does not hold. That one finding is not a fault of the value; the finished document is checked whole (checkFormat).

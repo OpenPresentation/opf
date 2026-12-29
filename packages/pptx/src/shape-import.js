@@ -17,6 +17,7 @@ import {drawingObject, pathCommands} from './background-import.js';
 import {colorTransforms, presetPatterns, readBackgroundColor} from './background.js';
 import {EFFECT_DEFAULTS, SHADOW_PRESETS} from './effects.js';
 import {readFrameAlt} from './frame-alt.js';
+import {isExportedLock} from './locks.js';
 
 // The exporter names a shape block `OPF shape slides.N.blocks.I.shape` and an overlay shape `OPF shape slides.N.shapes.I` (I is its entry in
 // `slide.shapes`), and a connector `OPF connector slides.N.shapes.I`: the name says which each is.
@@ -622,7 +623,7 @@ export function readShape(drawn, context) {
   if (cNvPr.title) drop('alternative text title');
   if (object(cNvPr['a:hlinkHover'])) drop('hover link');
   const locks = nv['p:cNvSpPr']?.['a:spLocks'] ?? nv['p:cNvCxnSpPr']?.['a:cxnSpLocks'];
-  if (object(locks) && Object.keys(locks).length) drop('locks');
+  if (object(locks) && Object.keys(locks).length && !isExportedLock(locks)) drop('locks');
   if (spPr.bwMode && spPr.bwMode !== 'auto') drop('black-and-white mode');
   if (object(nv['p:nvPr']?.['p:custDataLst'])) drop('custom data');
   return {fields, dropped, style};

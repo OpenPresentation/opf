@@ -197,6 +197,8 @@ catalog record the deck references, transitively, into it once, so the file rend
 ```sh
 opf fill quarterly.opf.json globex.json globex.opf.json                  # one JSON object, one deck
 opf fill quarterly.opf.md clients.csv decks/qbr-{client}.opf.md          # one deck per row, named by a column
+opf refresh decks/qbr-globex.opf.md -i                                  # clients.csv changed: new values, your edits stay
+opf fill quarterly.opf.json globex.json for-globex.opf.json --flatten   # the words written out, no list of values
 opf fill quarterly.opf.json clients.csv all.opf.json --combine           # one deck, a slide group per row
 opf fill quarterly.opf.json --examples > preview.opf.json               # no data: fill from each variable's example
 export-rows | opf fill quarterly.opf.json - decks/deck-{n}.opf.json     # data from stdin
