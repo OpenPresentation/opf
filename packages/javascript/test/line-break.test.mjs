@@ -112,3 +112,21 @@ test('bindNoBreak writes the bound spaces as no-break spaces, and unbindNoBreak 
   // An author's own no-break space between words is not ours to change.
   assert.equal(unbindNoBreak('Mr.\u00a0Smith'), 'Mr.\u00a0Smith');
 });
+
+test('Amharic breaks after the wordspace, never before it and never inside a word that fits (opf#1975)', () => {
+  const text = 'የሰው፡ልጅ፡ሁሉ፡ሲወለድ፡ነጻና፡በክብርና፡በመብትም፡እኩልነት፡ያለው፡ነው። ፡የተፈጥሮ፡ማስተዋልና፡ሕሊና፡ስላለው፡«አንዱ፡»ሌላውን፡በወንድማማችነት፡መንፈስ፡መመልከት፡ይገባዋል።';
+  const run = [{ text: text.slice(0, 40), bold: true }, { text: text.slice(40) }];
+  for (const width of widths.filter(width => width >= 160)) {
+    const plain = wrapText(text, width, SIZE);
+    const rich = fitRichText(run, { x: 0, y: 0, width, height: 9999 }, SIZE, SIZE).richLines.map(line => line.fragments.map(part => part.text).join(''));
+    for (const lines of [plain, rich]) {
+      assert.equal(lines.join('').replace(/\s+/gu, ''), text.replace(/\s+/gu, ''), `${width}: no word is lost`);
+      for (const line of lines.slice(1)) assert.ok(!/^[፡።»]/u.test(line), `${width}: a line starts with a mark: ${JSON.stringify(lines)}`);
+      for (const line of lines.slice(0, -1)) assert.ok(/[፡።»]\s*$/u.test(line), `${width}: a line ends inside a word: ${JSON.stringify(lines)}`);
+    }
+  }
+  // A word wider than the line still breaks inside, as in every script.
+  assert.ok(wrapText('በወንድማማችነት፡መንፈስ፡', 60, SIZE).length > 2);
+  // Text with ordinary spaces is set as before.
+  assert.deepEqual(joinLines(wrapText('የሰው ልጅ ሁሉ ሲወለድ', 90, SIZE)), wrapText('የሰው ልጅ ሁሉ ሲወለድ', 90, SIZE).map(line => line.trimEnd()));
+});

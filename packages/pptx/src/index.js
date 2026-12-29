@@ -64,7 +64,7 @@ import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePho
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
 import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinTableStyle, pinToGrounds, withDerivedColors} from './color-map-follow.js';
-import {curvedTexts, exportedShape, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
+import {curvedTexts, exportedShape, lostTextShape, reportDropped, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -1696,7 +1696,8 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     diagnostic => options.onDiagnostic?.({...diagnostic, path: watermarkPath}));
   if (watermark.design) slide.design = {...slide.design, ...watermark.design};
   // opf#1865: when the slide moves on and how it arrives.
-  const playback = readPlayback(decodeText(entries[slidePath]));
+  const {changed, ...playback} = readPlayback(decodeText(entries[slidePath]));
+  if (changed) options.onDiagnostic?.({code: 'slide-transition-changed', path: `slides.${slideIndex}.design.transition`, transition: changed, message: `OPF has no ${changed} transition; ${playback.transition ? `the slide arrives with ${playback.transition.type}, the file's own second choice` : 'the slide arrives without one'}.`});
   if (Object.keys(playback).length) slide.design = {...slide.design, ...playback};
   nativeContext.watermarkPictures = watermark.consumed;
   // The generated cover logo picture is not content; the logo returns from the stored organization (or, without one, from the picture).
@@ -2007,11 +2008,13 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       const text = curved.get(index), textIndex = text?.index ?? index, shapeBody = readBody(textIndex, {shapeLink: false});
       // Text with sizes and faces as the file has them, for a slide that keeps its arrangement and for an exported shape whose text states them.
       shapeContext.sizedText = shapeKind === 'overlay' ? () => sizedShapeText(nativeContext.keepFormatting ? readBody(textIndex, {shapeLink: false, formatting: true}) : shapeBody) : undefined;
-      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, ...(text ? {curve: text.curve} : {}), text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody)});
+      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, ...(text ? {curve: text.curve} : {}), text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody), alignStated: shapeBody?.some(paragraph => paragraph.algn !== undefined)});
       roles.set(shapeKeys.get(shape), shapeKind === 'block' ? 'shape' : 'overlay');
       if (imported) items.push({...imported, sources: [`sp:${index}`]});
       continue;
     }
+    // opf#2059: a text block runs straight across, so a text effect or a direction of its own is lost here.
+    if (drawnShape && (paragraphs[index] ?? []).some(paragraph => paragraph.text)) reportDropped(lostTextShape(drawnShape), String(shape['p:nvSpPr']?.['p:cNvPr']?.name ?? ''), slideIndex, diagnostic => options.onDiagnostic?.(diagnostic));
     const scalarFallback=scalarScan?.tagged.has(Number(shape['p:nvSpPr']?.['p:cNvPr']?.id)+'|'+shape['p:nvSpPr']?.['p:cNvPr']?.name);
     if(scalarFallback)nativeContext.v2ProtectedSources.add('sp:'+index);
     const ordinaryBody = scalarFallback || fragments.tagged.has(shape) || Object.hasOwn(shape, 'p:txBody') && (!shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'] || onlyNativeLanguageTags(shape, relationships, entries));

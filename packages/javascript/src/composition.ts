@@ -2028,6 +2028,8 @@ export const FURNITURE_GAP = 12;
 export const FURNITURE_ZONE_GUTTER = .02;
 /** In a zone with other parts, an image is at most this share of the zone's width, so a wide logo cannot starve the text. */
 export const FURNITURE_IMAGE_SHARE = .4;
+/** What separates two words a line may break between: whitespace, or the place after an Ethiopic wordspace (opf#1975). */
+const WORD_GAP = /\s+|(?<=\u1361)(?!\u1361)/u;
 /** Letters and digits of scripts written with spaces between words: a soft line break between two of them splits a word. */
 const SPACED_WORD_CHARACTER = /^[\p{L}\p{N}\p{M}]$/u;
 const UNSPACED_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}]/u;
@@ -2047,7 +2049,7 @@ function breaksInsideWord(text: string, fit: SourceTextFit): boolean {
 function linesSplitWord(source: string, lines: readonly string[]): boolean {
   if (lines.length < 2 || UNSPACED_SCRIPT.test(source)) return false;
   let joined = '';
-  for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/]$/u.test(joined) ? joined + line : `${joined} ${line}`;
+  for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/፡]$/u.test(joined) ? joined + line : `${joined} ${line}`;
   return joined !== source.replace(/\s+/gu, ' ').trim();
 }
 /** LH-173: how many list labels and descriptions of a composition's body break a word (linesSplitWord). */
@@ -4590,7 +4592,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
     const padX=(compact?10:18)*scale*grown,padY=(compact?6:14)*scale*grown,fieldGap=(compact?2:4)*scale,labelGap=12*scale;
     const raise=timeline.events.some(event=>event.status==='current')?(compact?3:6)*scale:0;
     const whatOf=(fields:TimelineTextPart[])=>fields.find(part=>part.role==='what')!;
-    const wordsOf=(part:TimelineTextPart)=>{const size=sizeAt(part,reduction),width=textWidthMeasurer(part.style,options.textMeasurement);return Math.max(0,...part.text.split(/\s+/).filter(Boolean).map(word=>UNSPACED_SCRIPT.test(word)?Math.min(4*size,width(word,size)):width(word,size)))+(outlines?2*padding:0)+scale;};
+    const wordsOf=(part:TimelineTextPart)=>{const size=sizeAt(part,reduction),width=textWidthMeasurer(part.style,options.textMeasurement);return Math.max(0,...part.text.split(WORD_GAP).filter(Boolean).map(word=>UNSPACED_SCRIPT.test(word)?Math.min(4*size,width(word,size)):width(word,size)))+(outlines?2*padding:0)+scale;};
     // The width a text asks for: its line, up to a readable measure, and never less than its longest word.
     const wanted=(part:TimelineTextPart)=>Math.max(wordsOf(part),Math.min(lineWidth(part,reduction)+scale,(part.role==='event-description'?12:14)*sizeAt(part,reduction)));
     const readable=(part:TimelineTextPart,width:number)=>part.role==='event-description'?Math.min(width,32*sizeAt(part,reduction)):width;
@@ -5756,7 +5758,7 @@ export const LIST_HEADING_SCALE=1.25;
  */
 function headingLabelSize(text:string,width:number,fontSize:number,measure:(text:string,size:number)=>number,cap=Infinity):number {
   const target=Math.min(fontSize*LIST_HEADING_SCALE,Math.max(fontSize,cap));
-  const words=text.split(/\s+/u).filter(word=>word&&!UNSPACED_SCRIPT.test(word));
+  const words=text.split(WORD_GAP).filter(word=>word&&!UNSPACED_SCRIPT.test(word));
   if(!words.length)return target;
   const widest=Math.max(...words.map(word=>measure(word,target)));
   if(widest<=width+.5)return target;
@@ -14438,7 +14440,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // too narrow for them. Pictures and videos, which scale to any cell, still go by the cell.
     const wideCell = (units: Pending[], cell: LayoutBox) => cell.width >= cell.height && (height <= width || units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed')));
     const rowSplitsWord = (units: Pending[], width: number): boolean => units.some(unit => !unit.children && ['text', 'list', 'bullets'].includes(unit.field)
-      && (contentText(unit.field, unit.value) ?? '').split(/\s+/u).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
+      && (contentText(unit.field, unit.value) ?? '').split(WORD_GAP).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
       if (region.name === longTextRegion) return 'column';
       // LH-135: pricing tiers are compared side by side, in one row of equal cards.
@@ -16860,7 +16862,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Whether a fit breaks a word across two lines (its lines joined again differ from the text): a split word reads as an overflow.
   const splitsWord = (source: string, lines: readonly string[]): boolean => {
     let joined = '';
-    for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/]$/u.test(joined) ? joined + line : `${joined} ${line}`;
+    for (const line of lines.map(entry => entry.replace(/\s+/gu, ' ').trim()).filter(Boolean)) joined = !joined ? line : /[-‐–—/፡]$/u.test(joined) ? joined + line : `${joined} ${line}`;
     return joined !== source.replace(/\s+/gu, ' ').trim();
   };
   // LH-165: icon cards. A slide's lone list (the body's only block, in a layout region or not) of ICON_CARD_MIN to ICON_CARD_MAX entries of

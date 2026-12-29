@@ -416,6 +416,8 @@ Each of these is reported as a finding and dropped; the shape itself imports. Th
 | `text wrapping`, `text columns`, `autofit` | `wrap="none"`, `numCol` above 1, `a:spAutoFit`, `a:normAutofit` | OPF fits text itself and never writes autofit. |
 | `alternative text title` | `p:cNvPr title` | `alt` is the one text alternative. |
 | `hover link` | `a:hlinkHover` | Only the click link. |
+| `text effect <name>` | `a:prstTxWarp` other than an arch, a circle or the first wave | `textCurve` has those four. |
+| `text direction` | `vert` on a placeholder | A title or text block runs straight across. A text box with `vert` comes back as a shape with `textDirection`. |
 | `locks` | `a:spLocks`, `a:cxnSpLocks` | Editing state, not content. |
 | `black-and-white mode` | `bwMode` other than `auto` | Not in the format. |
 | `custom data` | `p:custDataLst` | Not in the format. |
