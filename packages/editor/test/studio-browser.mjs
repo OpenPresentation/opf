@@ -85,6 +85,8 @@ try {
   assert.equal(shell.preset, 'studio');
   assert.ok(shell.bar && shell.left && shell.canvas && shell.status && shell.review, JSON.stringify(shell));
   assert.ok(shell.layers >= 5, `the layers tree lists the slide: ${shell.layers}`);
+  assert.equal(await page.locator('.opf-studio-right .opf-studio-layers').isVisible(), true, 'the layers stand under the properties, on the right');
+  assert.equal((await page.locator('.opf-studio-filmstrip .thumbnail-title').first().boundingBox()).width, 1, 'no title under the slide pictures');
   assert.deepEqual(shell.right, ['Design', 'Review']);
   assert.match(shell.aria, /^Slide 1 of 5/);
   assert.equal(shell.svgHidden, 'true', 'the slide SVG is aria-hidden; the overlay boxes are what is focused');
@@ -606,11 +608,11 @@ try {
     await press('Enter');
     await press('ArrowRight');
     assert.deepEqual(await keys(), ['/slides/@row/blocks/@second']);
-    // Into the layers by Shift+Tab, a range by Shift+ArrowDown, then group and ungroup.
+    // Into the layers by Tab, a range by Shift+ArrowDown, then group and ungroup.
     let hops = 0;
-    while (!(await ev(() => document.activeElement?.closest?.('.opf-studio-tree') !== null)) && hops++ < 40) await press('Shift+Tab');
-    assert.ok(hops < 40, 'Shift+Tab reaches the layers');
-    while ((await ev(() => document.activeElement.dataset.key)) !== '/slides/@row/blocks/@second' && hops++ < 80) await press('ArrowDown');
+    while (!(await ev(() => document.activeElement?.closest?.('.opf-studio-tree') !== null)) && hops++ < 40) await press('Tab');
+    assert.ok(hops < 40, 'Tab reaches the layers');
+    while ((await ev(() => document.activeElement.dataset.key)) !== '/slides/@row/blocks/@second' && hops++ < 80) await press('ArrowUp');
     await press('Shift+ArrowDown');
     assert.deepEqual(await keys(), ['/slides/@row/blocks/@second', '/slides/@row/blocks/@first'], 'Shift+ArrowDown in the layers selects a range');
     await press(`${mod}+g`);

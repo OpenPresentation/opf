@@ -84,8 +84,8 @@ The `title` item: an input that looks like text until it is hovered or focused. 
 | `data-density` | attribute | `comfortable` or `touch` (40px). |
 | `aria-disabled` | attribute | On the input while the document cannot be edited. |
 | `--opf-ui-title-font` | token | The font family. Default `--opf-ui-font`. |
-| `--opf-ui-title-size` | token | The font size. Default `15px`. |
-| `--opf-ui-title-weight` | token | The font weight. Default `600`. |
+| `--opf-ui-title-size` | token | The font size. Default `13px`. |
+| `--opf-ui-title-weight` | token | The font weight. Default `500`. |
 | `--opf-ui-title-fg` | token | The text color. Default `--opf-ui-fg`. |
 
 The deck title in a serif heading face:
