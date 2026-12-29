@@ -232,7 +232,7 @@ function schemeColorsUsed(hexSet, scheme) {
 function fontRecordFamilies(rec) {
   if (!rec) return null;
   const fam = v => typeof v === 'string' ? v : v?.family;
-  return {heading: fam(rec.heading) ?? rec.major, body: fam(rec.body) ?? rec.minor, code: fam(rec.code) ?? 'Roboto Mono (core default)'};
+  return {heading: fam(rec.heading), body: fam(rec.body), code: fam(rec.code) ?? 'Roboto Mono (core default)'};
 }
 function familyAvailability(family) {
   if (!family) return null;

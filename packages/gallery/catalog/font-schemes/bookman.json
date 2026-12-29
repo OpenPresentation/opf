@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Bookman Old Style",
-  "minor": "Bookman Old Style",
+  "heading": "Bookman Old Style",
+  "body": "Bookman Old Style",
   "textSample": "Classic serif style",
   "type": "serif",
   "description": "Bookman is a serif OPF font scheme for Latin presentations, using Bookman Old Style for both headings and body text."

@@ -1355,7 +1355,7 @@ function dataUnionErrors(errors: ErrorObject[], value: unknown): ErrorObject[] {
     const prefix = `${union.instancePath}/`;
     kept = [...kept.filter((error) => error.instancePath !== union.instancePath && !error.instancePath.startsWith(prefix)), ...branchErrors];
   }
-  const exclusions = kept.filter((error) => error.keyword === "false schema" && /\/table\/(rows|columns|fields)$/.test(error.instancePath) && /\/(then|else)\/properties\/(rows|columns|fields)\//.test(`${error.schemaPath}/`));
+  const exclusions = kept.filter((error) => error.keyword === "false schema" && /\/table\/(rows|columns)$/.test(error.instancePath) && /\/then\/properties\/(rows|columns)\//.test(`${error.schemaPath}/`));
   if (!exclusions.length) return kept;
   const tables = new Set(exclusions.map((error) => error.instancePath.replace(/\/[^/]+$/, "")));
   return kept
@@ -1363,7 +1363,7 @@ function dataUnionErrors(errors: ErrorObject[], value: unknown): ErrorObject[] {
     .map((error) => {
       if (!exclusions.includes(error)) return error;
       const field = error.instancePath.slice(error.instancePath.lastIndexOf("/") + 1);
-      return { ...error, message: field === "fields" ? "'fields' applies only to a dataset-backed table; add 'dataset' or remove 'fields'" : datasetTableMessage(field) };
+      return { ...error, message: datasetTableMessage(field) };
     });
 }
 

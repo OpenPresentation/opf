@@ -125,27 +125,17 @@ const FONT_SCHEME_ENUMS = {
 function fontRole(value) {
   return typeof value === "string" && value ? value : undefined;
 }
-// Keep every font-scheme role that the catalog record schema defines: the OOXML
-// pair and `code`. Gallery `heading`/`body` (family names) map onto
-// major/minor only, never role objects, so a later inline design.fontScheme
-// major/minor override still wins (resolveFontFamilies checks roles before the
-// pair). `accent` is not part of the record schema and is dropped.
+// Keep the font roles that the catalog record schema defines. A gallery that has not moved to OPF 0.40 yet
+// lists its heading and body fonts as `major` and `minor`.
 function fontSchemeRecord(source, id) {
   const record = {
     name: source.name ?? id,
-    major:
-      typeof source.major === "string"
-        ? source.major
-        : fontRole(source.heading),
-    minor:
-      typeof source.minor === "string"
-        ? source.minor
-        : fontRole(source.body),
+    heading: fontRole(source.heading) ?? fontRole(source.major),
+    body: fontRole(source.body) ?? fontRole(source.minor),
   };
   for (const [field, values] of Object.entries(FONT_SCHEME_ENUMS))
     if (values.includes(source[field])) record[field] = source[field];
-  const code = fontRole(source.code);
-  if (code) record.code = code;
+  for (const role of ["accent", "code"]) if (fontRole(source[role])) record[role] = source[role];
   return record;
 }
 const isPlain = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);

@@ -3,6 +3,7 @@
 // zone in the same undoable patch. The file is validated before anything changes: the type must be
 // PNG, JPEG, GIF, WebP or SVG, its bytes must match that type, and its size must be under a cap with a
 // clear error. A host that keeps images elsewhere passes `onAddAsset` and gets the bytes instead.
+import { nameOrNewId } from "./presentation-ids.js";
 import { applyJsonPatch, getValueAtPath, opfPathToJsonPointer } from "./index.js";
 import { fail } from "./edit-helpers.js";
 
@@ -92,9 +93,7 @@ export function imageDataUri(bytes, mediaType) {
 /** An asset id for a file name that is free in the document (`logo`, then `logo-2`, ...). */
 export function uniqueAssetId(presentation, name) {
   const base = String(name ?? "image").replace(/\.[a-z0-9]+$/i, "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "image";
-  const taken = presentation?.assets && typeof presentation.assets === "object" ? presentation.assets : {};
-  if (!Object.hasOwn(taken, base)) return base;
-  for (let n = 2; ; n += 1) if (!Object.hasOwn(taken, `${base}-${n}`)) return `${base}-${n}`;
+  return nameOrNewId(base, new Set(Object.keys(presentation?.assets ?? {})));
 }
 
 /**

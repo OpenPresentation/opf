@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx} from './helpers/default-catalog.mjs';
-import {OPFPptxError, READERS, readerOptions} from '../dist/index.js';
+import {strFromU8, unzipSync} from 'fflate';
+import {OPFPptxError, READERS, fromPptx, readerOptions} from '../dist/index.js';
 
 let checks = 0;
-const KEYNOTE = {typefaces: 'safe', slideNumberFields: 'static', smartArt: 'shapes'};
+const KEYNOTE = {typefaces: 'safe', slideNumberFields: 'static', smartArt: 'shapes', backgroundOpacity: 'mixed', mixedCharts: 'picture'};
 
 // The documented sets, each a new object.
 {
@@ -63,4 +64,27 @@ for (const file of decks) {
   checks++;
 }
 
+// opf#1418: Keynote lays a see-through slide background on black. Its file holds the color the background shows on white, without
+// transparency; the default file keeps the transparency, and both import as the author wrote them.
+{
+  const deck = {name: 'Backgrounds', slides: [
+    {title: 'Color', design: {background: {type: 'solid', color: '#1D4E6E', opacity: 0.85}}},
+    {title: 'Theme color', design: {background: {type: 'solid', color: 'accent1', opacity: 0.5}}},
+    {title: 'Gradient', design: {background: {type: 'gradient', opacity: 0.5, gradient: {angle: 0, stops: [{position: 0, color: '#0000FF'}, {position: 1, color: '#FF0000'}]}}}},
+    {title: 'Opaque', design: {background: {type: 'solid', color: 'accent1'}}},
+  ]};
+  const background = (bytes, slide) => /<p:bg>[\s\S]*?<\/p:bg>/.exec(strFromU8(unzipSync(new Uint8Array(bytes))[`ppt/slides/slide${slide}.xml`]))?.[0] ?? '';
+  const plain = await toPptx(structuredClone(deck), {fonts}), keynote = await toPptx(structuredClone(deck), {fonts, backgroundOpacity: 'mixed'});
+  for (const slide of [1, 2, 3]) {
+    assert.match(background(plain, slide), /<a:alpha /, `slide ${slide} keeps its transparency by default`);
+    assert.doesNotMatch(background(keynote, slide), /<a:alpha /, `slide ${slide} has none for Keynote`);
+  }
+  assert.match(background(keynote, 1), /srgbClr val="3F6984"/, 'the color of 85% on white');
+  assert.match(background(keynote, 3), /srgbClr val="8080FF"[\s\S]*srgbClr val="FF8080"/, 'each gradient stop is mixed');
+  assert.equal(background(keynote, 4), background(plain, 4), 'an opaque background is written as before');
+  const read = async bytes => (await fromPptx(bytes)).slides.map(slide => slide.design?.background);
+  assert.deepEqual(await read(keynote), await read(plain), 'both files import with the authored backgrounds');
+  await assert.rejects(toPptx(deck, {fonts, backgroundOpacity: 'black'}), error => error instanceof OPFPptxError && error.code === 'invalid-background-opacity');
+  checks++;
+}
 console.log(`reader options: ${checks} checks passed`);

@@ -6,7 +6,9 @@
 
 For repeated editing-session reviews, `createValidator()` returns `{ validate, clear, cache }`. Its `validate(input, options)` runs the same complete selected checks and rebuilds every finding, fix and source location. It can reuse only equivalent derived slide geometry. Plain `validate()` always starts cold and remains the comparison oracle. In Node, each session has the same default gallery registration as Node `validate()`; the browser/worker session registers no catalog unless the host passes one. An explicit `catalogs: []` disables the Node fallback for that call, and custom catalogs are passed through unchanged.
 
-The session cache retains detached plain data for at most 64 slide compositions and 8 MiB of logical keys/data, including at most 2 MiB of shared exact keys. These are retention limits, not measured JavaScript heap sizes. Global metadata/catalog/options changes invalidate the cache; slide order, IDs, prior section/citation/message context and each chart/table's referenced data are part of equivalence. An oversized or opaque input and a failed composition are checked cold. Keys share one current-deck snapshot and prefix tokens rather than copying the whole deck into every entry.
+The session cache retains detached plain data for as many slide compositions as the deck has slides, so a review of a long deck after a small edit composes only what the edit touched. Its limits grow with the deck: 64 to 2,000 slides, 8 to 96 MiB of logical keys/data (64 KiB for each slide), of which 2 to 16 MiB are shared exact keys; `checker.cache` reports the current ones. A deck over the limits keeps its first slides. These are retention limits, not measured JavaScript heap sizes. Global metadata/catalog/options changes invalidate the cache; slide order, IDs, prior section/citation/message context and each chart/table's referenced data are part of equivalence. An oversized or opaque input and a failed composition are checked cold. Keys share one current-deck snapshot and prefix tokens rather than copying the whole deck into every entry.
+
+`checker.prepare(input, options)` does the expensive part of a check in steps, for a long deck that is opened in a page a person is already using: `prepare(...).step(stop)` works until `stop()` returns true, and returns true itself when nothing is left. Call it from successive tasks, then call `validate` with the same input and options: it finds the work done. Skipping it changes only the time, never the report.
 
 Keep host measurement callbacks and lazy catalog loaders deterministic until `checker.clear()` or their identity changes. Clear after their backing fonts, icons or diagram engines load/change. The editor workspace does this for font readiness; custom hosts call `panel.invalidate()` before scheduling a review after other external resource changes. This cache does not certify native output or replace visual review.
 
@@ -1297,7 +1299,7 @@ Default severity: **warning**. Cost: structure. Text uses a font family that is 
 
 **Why.** The font scheme is the deck's font choice. A run that names another family will not follow a font-scheme change, may be missing on the viewer's machine, and breaks the deck's typographic consistency.
 
-**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme and the scheme's major/minor fonts. Families that the host substitutes are still different names here.
+**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme. Families that the host substitutes are still different names here.
 
 ### `opf/image-resolution`
 
@@ -1442,21 +1444,21 @@ Default severity: **warning**. Cost: structure. A text option has nothing to act
 
 Default severity: **warning**. Cost: structure. The header's or footer's size is under the readability floor.
 
-**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.
+**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the text is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/tag-size-raised`
 
 Default severity: **warning**. Cost: structure. The tag's size is under the readability floor.
 
-**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.
+**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the tag is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/chart-value-not-numeric`
 
@@ -1534,7 +1536,7 @@ Default severity: **warning**. Cost: structure. A metric's number format prints 
 
 Default severity: **warning**. Cost: structure. A data source holds a credential.
 
-**Why.** A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host's own store and name the connection in `connector` or `extensions`.
+**Why.** A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host's own store and name the connection in `kind` or `extensions`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

@@ -203,19 +203,20 @@ _No named properties._
 - File: `spec/schemas/font-scheme.schema.json`
 - Schema id: `https://openpresentation.org/schema/opf-font-scheme/v1`
 - Type: `object`
-- Required fields: `$schema`, `id`, `name`, `major`, `minor`
-- Purpose: Schema for font-scheme records. Each scheme pairs a major (heading) and minor (body) font family in the OOXML majorFont/minorFont sense, scoped to a target app (powerpoint or google-slides) and a language family (Latin, East Asian, or Complex Script). Documents reference a scheme from design.fontScheme (or design.fontScheme.id), from a theme's fontScheme and from a language's fontScheme / googleFontScheme. Role overrides on design.fontScheme (heading, body, accent, code), each a font family n...
+- Required fields: `$schema`, `id`, `name`, `heading`, `body`
+- Purpose: Schema for font-scheme records. Each scheme pairs a heading and a body font family, the two fonts of a PowerPoint theme, scoped to a target app (powerpoint or google-slides) and a language family (Latin, East Asian, or Complex Script). Documents reference a scheme from design.fontScheme (or design.fontScheme.id), from a theme's fontScheme and from a language's fontScheme / googleFontScheme. A record and an inline design.fontScheme have the same fields; what the deck writes beside 'id' takes p...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `$schema` | yes | `const:"https://openpresentation.org/schema/opf-font-scheme/v1"` | Identifies a published record file as a font scheme record. Required in a published file; an embedded copy omits it. |
 | `id` | yes | `string` | The font scheme's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without thi... |
 | `name` | yes | `string` | Human-readable scheme name shown in pickers. |
-| `major` | yes | `string` | Heading (major) font family mirrors the OOXML majorFont entry. |
-| `minor` | yes | `string` | Body (minor) font family mirrors the OOXML minorFont entry. |
+| `heading` | yes | `string` | Font family of titles and headings: the heading font of a PowerPoint theme (majorFont). |
+| `body` | yes | `string` | Font family of body text: the body font of a PowerPoint theme (minorFont). |
+| `accent` | no | `string` | Optional font family of accent text: the slide tag (eyebrow) and the quote body use it instead of the body and heading families. A PowerPoint theme has no accent font, so exporters write it on those runs. |
 | `code` | no | `string` | Optional monospaced font family name for code blocks and for inline code runs (TextRun.code). It has the same shape as the OPF FontScheme 'code' role, so a record and an inline design.fontScheme override are interchan... |
-| `eastAsian` | no | `object` | East Asian script fonts. Maps to the OOXML a:ea element of majorFont (major) and minorFont (minor), and to run-level a:ea. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from t... |
-| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). Maps to the OOXML a:cs element of majorFont (major) and minorFont (minor), and to run-level a:cs. When set, they fill the complexScript slot for every... |
+| `eastAsian` | no | `object` | East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when... |
+| `complexScript` | no | `object` | Complex-script fonts (for example Arabic, Hebrew, Indic and Thai). PowerPoint's a:cs fonts, in the theme and on runs. When set, they fill the complexScript slot for every language; when omitted, the slot comes from th... |
 | `type` | no | `enum:sans-serif \| serif \| monospace` | High-level typographic class of the scheme. |
 | `app` | no | `enum:powerpoint \| google-slides` | Target application this font pairing is intended for. Metadata for pickers and catalog filters: no engine changes its output by it. |
 | `scriptGroup` | no | `enum:latin \| eastAsian \| complexScript` | The script group this scheme is intended for: 'latin' for Latin-script content and every script outside the other two groups (Cyrillic and Greek too), 'eastAsian' for East Asian scripts, 'complexScript' for Complex Sc... |
@@ -312,14 +313,14 @@ _No named properties._
 ## Slide Layout
 
 - File: `spec/schemas/layout.schema.json`
-- Schema id: `https://openpresentation.org/schema/opf-layout/v2`
+- Schema id: `https://openpresentation.org/schema/opf-layout/v1`
 - Type: `object`
 - Required fields: `$schema`, `id`, `name`, `regions`
 - Purpose: Schema for slide-layout records. A layout is one ordered list of regions, declared once, in reading order: 'direction' says whether the record's 'regions' sit side by side (row) or are stacked (column), and each region says which content kinds it takes and how several blocks share it. A split is an entry that nests a second list the other way, which is how a layout gets two dimensions. 'title' and 'subtitle' are reserved heading regions. Engines compile the list into a grid of tracks (the gui...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `$schema` | yes | `const:"https://openpresentation.org/schema/opf-layout/v2"` | Identifies a published record file as a layout template. Required in a published file; an embedded copy omits it. |
+| `$schema` | yes | `const:"https://openpresentation.org/schema/opf-layout/v1"` | Identifies a published record file as a layout template. Required in a published file; an embedded copy omits it. |
 | `id` | yes | `string` | The layout's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without this field. |
 | `name` | yes | `string` | Human-readable layout name, shown in layout pickers and as the PowerPoint layout name. |
 | `summary` | no | `string` | One-sentence positioning of the layout when to reach for it. |
@@ -332,7 +333,7 @@ _No named properties._
 | `overflowRegion` | no | `string` | The region where content that no region accepts goes, whatever its 'accepts', while it has room; content beyond every region's room is drawn there too, with the warning opf/layout-unplaced. Omitted: the first primary... |
 | `keywords` | no | `array<string>` | Search words, for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
-| `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'headingGap', 'minFontSizePx' and 'overflow'. A template's regions replace composition.mode, columns and weights. |
+| `composition` | no | `ref:Composition` | Only 'gap', 'padding', 'headingGap', 'minFontSize' and 'overflow'. A template's regions replace composition.mode, columns and weights. |
 
 ### Nested Types
 
@@ -444,14 +445,14 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A template's composition: only gap, padding, headingGap, minFontSizePx and overflow. A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.
+- Purpose: A template's composition: only gap, padding, headingGap, minFontSize and overflow. A slide's composition overrides them (a slide's per-side padding overrides the sides it names); a slide's composition.mode, columns and weights arrange its first primary flowing region.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `gap` | no | `number` | Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333. |
 | `padding` | no | `anyOf:number / ref:CompositionPadding` | Inset as a fraction of the slide's short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08. |
 | `headingGap` | no | `number` | The space between the heading group and the body under it, as a fraction of the slide's short edge, from 0 to 0.2. Default: the slide's gap. On a layout whose heading rows also hold other regions, or with no title reg... |
-| `minFontSizePx` | no | `number` | Minimum readable text size in reference pixels at a 720-pixel canvas short edge. Default 16. Overflow is diagnosed when text cannot fit at this size. |
+| `minFontSize` | no | `number` | Smallest text size in points, as every font size, on a slide 7.5 inches (720 reference pixels) on its short edge. Default 12. Overflow is diagnosed when text cannot fit at this size. |
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 
 ## Narrative Template

@@ -1,7 +1,7 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
 import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
-import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, textInkBox } from './composition.js';
+import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, minFontPx, textInkBox } from './composition.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
 import { tableGrid } from './table.js';
@@ -233,7 +233,7 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	const surfaceBackdrop = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.backdrop : undefined;
 	const textBackdrop = chartTextBackdrop(item, chartItemBackdrop(item, surfaceBackdrop, slideChartText(context)), composition?.backgroundScrims ?? composition?.backgroundImage?.scrims);
 	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text, [neutral]);
-	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
+	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: minFontPx(item.composition) });
 	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
 	const labels = dataLabelsForm(chart.dataLabels);
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';

@@ -1,8 +1,9 @@
 import type { Catalog } from "@openpresentation/opf";
 import type { ToSvgOptions } from "@openpresentation/opf-render";
+import type { AssetStore } from "./asset-store.js";
 import type { CanvasEditor, CanvasEditorOptions, EditorFonts } from "./canvas.js";
 import type { DesignControls, DesignControlsOptions } from "./design-controls.js";
-import type { EditorEvent, EditorSession } from "./index.js";
+import type { CanEdit, EditorEvent, EditorSession } from "./index.js";
 import type { ExportMenu, ExportMenuOptions } from "./export-menu.js";
 import type { FindPanel, FindPanelOptions } from "./find-panel.js";
 import type { LayoutStudio } from "./workspace-layouts.js";
@@ -137,7 +138,7 @@ export type OpfEditorFontsOption =
 
 /**
  * The elements a host arranges itself. Each part mounts in its own slot; a part without one is not mounted. With `slots`, nothing is built.
- * `overlay` is where dialogs (the presenter, the agent handoff) mount; it defaults to a node inside the mount element.
+ * `overlay` is where dialogs (the presenter; outside the Studio also the agent handoff) mount; it defaults to a node inside the mount element.
  */
 export interface OpfEditorSlots {
   source?: HTMLElement;
@@ -299,6 +300,8 @@ export interface OpfEditorOptions {
   imageResolver?: ToSvgOptions["imageResolver"];
   /** Stores an uploaded image yourself and returns its reference (see `@openpresentation/opf-editor/assets`). Used by the design controls. */
   onAddAsset?: DesignControlsOptions["onAddAsset"];
+  /** The app's own pictures: `upload` keeps a file, `search` lists pictures to choose from. Studio then opens a picture finder on Insert and Replace. */
+  assetStore?: AssetStore;
   /**
    * `"authored"` (default): the canvas shows `{{variables}}` as written. `"resolved"`: filled in, except in a template deck; a press on filled-in text
    * opens its properties form, and a press on text without a field of its own (a generated value) focuses the source pane. CE-30: an object is
@@ -373,6 +376,12 @@ export interface OpfEditorOptions {
   /** Refuse every write that comes through the editor's own parts, and lock the slide. The host can still write to `handle.session` and call `setDocument`. */
   readOnly?: boolean;
   /**
+   * The rule for which parts of the deck the person may edit (see `CanEdit`): `true`, `false` or the reason why not. Controls for a part it
+   * refuses are switched off and say the reason, and an edit made any other way is refused. `handle.session.setEditRule` changes it later.
+   * With `session`, give the rule to the session.
+   */
+  canEdit?: CanEdit | null;
+  /**
    * FR-03: where a web, mail or phone link of a slide that is read goes (the viewer layout, a read-only editor; in an editable slide Ctrl or Cmd with
    * a click). Only `http:`, `https:`, `mailto:` and `tel:` addresses reach it. Without it the editor opens a new tab with `noopener` and `noreferrer`.
    * A `slide:<id>` link shows that slide and never reaches it.
@@ -443,7 +452,34 @@ export interface OpfEditorSourceState {
   findings: Finding[];
 }
 
+/** Another person, or an AI agent, in the deck (`editor.setCollaborators`). Everything but the id, the name and the color is optional. */
+export interface OpfCollaborator {
+  id: string;
+  name: string;
+  /** A CSS color. The name is drawn in dark text on a light tint of it. */
+  color: string;
+  /** People are drawn with a pointer, a caret and an outline; agents with a dashed frame around each part they hold and what they are doing. Default `person`. */
+  kind?: "person" | "agent";
+  /** For an agent: the name of the person it works for. */
+  owner?: string;
+  /** What an agent is doing, shown in its label. */
+  status?: "reading" | "editing" | "waiting" | "stuck" | "done";
+  /** Where they are: a pointer by id, the form of `idPatches` (`/slides/@intro`, `/slides/@intro/blocks/@kpi/text`). */
+  at?: string;
+  /** The caret or selection in the text `at` names, in its characters. */
+  text?: { start: number; end: number };
+  /** The mouse pointer, each from 0 to 1 of the slide's width and height. It fades after four seconds without a move. */
+  pointer?: { x: number; y: number };
+  /** The slides and blocks an agent holds, as pointers by id. */
+  holds?: readonly string[];
+}
+
+/** Where this person is (the `presence` event): what a host sends to the others, in the form `setCollaborators` takes. */
+export type OpfPresence = Readonly<{ at: string } & Pick<OpfCollaborator, "text" | "pointer">>;
+
 export interface OpfEditorEvents {
+  /** This person's place changed: the slide, the selection, the caret or the mouse pointer. At most every 50 ms; followed only while someone listens. */
+  presence: OpfPresence;
   /** The parts are mounted (the fonts handle arrived); the first update, which may wait for the faces the document needs, has not run yet. */
   mounted: { editor: OpfEditor };
   /** The first update has run: the document has been checked against the fonts it needs, and the parts show it. */
@@ -634,6 +670,12 @@ export interface OpfEditor {
   refresh(options?: { /** Redraw pictures when the host changed its image resolver's results. */ images?: boolean }): Promise<void>;
   /** Resolves when the latest update has finished (fonts loaded, parts redrawn). */
   whenIdle(): Promise<void>;
+  /**
+   * Show who else is in the deck: over the slide, as dots on the slide cards and beside the lines of the source. The list replaces the one before;
+   * the host sends it again when someone moves, and leaves out who has gone. More than five on one slide fold into "+3". Anything named that is no
+   * longer in the deck is not drawn. Throws `invalid-collaborators` for a list it cannot read.
+   */
+  setCollaborators(list: readonly OpfCollaborator[]): void;
   /** Show a slide and select the content at `path` on it. */
   goTo(index: number, path?: string): boolean;
   /** Select the content at `path` on the current slide (or the closest content that can be selected); returns the path selected. */

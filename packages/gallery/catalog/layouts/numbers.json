@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "numbers",
   "name": "Numbers",
   "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",

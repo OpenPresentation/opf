@@ -63,7 +63,7 @@ const composedTitle = (deck, index) => {
   const bytes = await deckOf(slides, {titleStyle, fonts, background: 'FFFFFF'});
   const {deck, lost} = await open(bytes);
   assert.deepEqual(lost, []);
-  assert.deepEqual(deck.design.fontScheme, {major: 'Georgia', minor: 'Verdana'});
+  assert.deepEqual(deck.design.fontScheme, {heading: 'Georgia', body: 'Verdana'});
   const [first, second, third, fourth] = deck.slides;
   assert.equal(first.title, 'Heading', 'a heading with one look stays a plain string');
   assert.deepEqual(first.design.title, {...LOOK, color: '#1F6FB2', align: 'center'});

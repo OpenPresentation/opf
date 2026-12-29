@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "chart",
   "name": "Chart",
   "summary": "One to six charts, with an optional note.",

@@ -14,7 +14,7 @@ const deck = (extra) => ({ name: "Table alt", language: "en-US", slides: [{ titl
 test("the schema accepts a string alt on an inline and a dataset table, and rejects anything else", () => {
   assert.deepEqual(errorsOf(check(deck({ alt: "North America leads EMEA, $18.1M against $11.5M in Q4." }))), []);
   assert.deepEqual(errorsOf(check(deck({ alt: "" }))), []);
-  const dataset = { name: "Table alt", datasets: { revenue: { columns: ["Region", "Q4"], rows: [["North America", 18.1]] } }, slides: [{ title: "Revenue", table: { dataset: "revenue", alt: "Q4 revenue by region." } }] };
+  const dataset = { name: "Table alt", datasets: { revenue: { columns: ["Region", "Q4"], rows: [["North America", 18.1]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "revenue" }, alt: "Q4 revenue by region." } }] };
   assert.deepEqual(errorsOf(check(dataset)), []);
   assert.ok(errorsOf(check(deck({ alt: 5 }))).length > 0);
 });

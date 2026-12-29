@@ -87,7 +87,7 @@ function assertUnmodified(embedded, {family, pkg}, label) {
 // Every reserved-name family, as both heading and body: embedded whole, under its own name.
 for (const item of reserved) {
   const diagnostics = [];
-  const pptx = await toPptx({name: `${item.family} check`, design: {fontScheme: {major: item.family, minor: item.family}}, slides}, {fonts, embedFonts: 'open', onDiagnostic: note => diagnostics.push(note)});
+  const pptx = await toPptx({name: `${item.family} check`, design: {fontScheme: {heading: item.family, body: item.family}}, slides}, {fonts, embedFonts: 'open', onDiagnostic: note => diagnostics.push(note)});
   const entries = assertUnmodified(embeddedFonts(pptx), item, item.family);
   assert.ok(entries.some(entry => entry.typeface === item.family && entry.slots.some(({slot}) => slot === 'regular')), `${item.family}: its regular face is embedded`);
   assert.deepEqual(diagnostics.filter(note => note.code === 'font-not-embedded' && (note.family === item.family || note.family?.startsWith(`${item.family} `))), [], `${item.family}: nothing skipped`);

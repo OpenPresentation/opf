@@ -89,7 +89,7 @@ test('a size under the floor is drawn at the floor and warned; a lowered floor d
   const found = validate(small).findings.filter((finding) => finding.ruleId === 'opf/header-footer-size-raised');
   assert.deepEqual(found.map((finding) => [finding.severity, finding.path]), [['warning', '/design/footer/fontSize']]);
   assert.match(found[0].message, /footer's fontSize of 9 pt is under the readability floor of 16 px \(12 pt\)/);
-  const lowered = deck({ footer: { fontSize: 9, ...zones } }, [{ title: 'Small', list: ['a'], composition: { minFontSizePx: 12 } }]);
+  const lowered = deck({ footer: { fontSize: 9, ...zones } }, [{ title: 'Small', list: ['a'], composition: { minFontSize: 9 } }]);
   assert.deepEqual(footerParts(lowered).map((part) => part.fit.fontSize), [12, 12]);
   assert.deepEqual(validate(lowered).findings.filter((finding) => finding.ruleId === 'opf/header-footer-size-raised'), []);
   // A slide that draws no footer is not warned about.

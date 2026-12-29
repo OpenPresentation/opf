@@ -11,7 +11,7 @@ export interface DataSource {
   title?: string;
   description?: string;
   /** The kind of data source in the host's or author's words ('csv', 'xlsx', 'postgres'); engines do not interpret it. */
-  connector?: string;
+  kind?: string;
   /** An `asset:<id>` reference, a URL or a path. */
   src?: string;
   license?: string;

@@ -310,10 +310,8 @@ function resolveLanguage(reference: unknown): ResolvedLanguage | undefined {
 
 function pairFamilies(value: unknown): { heading: string; body: string } | undefined {
   if (!isRecord(value)) return undefined;
-  const major = text(value.major);
-  const minor = text(value.minor);
-  const heading = major ?? minor;
-  const body = minor ?? major;
+  const heading = text(value.heading) ?? text(value.body);
+  const body = text(value.body) ?? text(value.heading);
   return heading && body ? { heading, body } : undefined;
 }
 

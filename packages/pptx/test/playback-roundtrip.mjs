@@ -25,7 +25,14 @@ assert.deepEqual(Object.keys(parts).filter(part => part.endsWith('.mp4')), ['ppt
 assert.deepEqual([1, 2, 3, 4, 5].map(number => (slide(number).match(/<a:videoFile/g) ?? []).length), [1, 1, 0, 1, 0]);
 for (const code of ['views-first-only', 'clip-not-embedded', 'slide-timing-dropped']) assert.ok(codes.includes(code), code);
 assert.match(slide(2), /advTm="3\d\d\d"/); assert.match(slide(3), /<p:transition advClick="0" advTm="4000"\/>/); assert.doesNotMatch(slide(5), /advTm/);
+// PowerPoint drops the customer data of a clip on save when it does not stand where the schema puts it, before extLst.
+for (const number of [1, 2, 4]) assert.match(slide(number), /<a:videoFile [^>]*\/><p:custDataLst>.*?<\/p:custDataLst><p:extLst>/);
 assert.deepEqual((await write()).bytes, bytes, 'the same deck gives the same file');
+
+// opf#1945: a clip without a preview shows the preview's placeholder until it plays: a play badge on the surface, in the clip's own shape.
+const posterOf = number => { const id = /<a:blip\b[^>]*r:embed="([^"]+)"/.exec(slide(number))[1]; return parts[`ppt/media/${new RegExp(`Id="${id}"[^>]*Target="\\.\\./media/([^"]+)"|Target="\\.\\./media/([^"]+)"[^>]*Id="${id}"`).exec(strFromU8(parts[`ppt/slides/_rels/slide${number}.xml.rels`])).slice(1).find(Boolean)}`]; };
+const poster = posterOf(1), size = new DataView(poster.buffer, poster.byteOffset).getUint32(16);
+assert.ok(size > 600 && poster.length < 60000, `${size} px wide in ${poster.length} bytes`);
 
 const back = await read(bytes);
 assert.deepEqual(back.deck.slides.slice(0, 2).map(entry => entry.video), deck.slides.slice(0, 2).map(entry => entry.video));
@@ -36,6 +43,19 @@ assert.deepEqual([back.deck.slides[1].design.transition, back.deck.slides[2].des
 const changed = {...parts, 'ppt/media/opfClip1.mp4': strToU8('another clip')};
 const other = await read(zipSync(changed));
 assert.ok(other.codes.includes('clip-provenance-changed')); assert.equal(other.deck.slides[0].video, undefined);
+
+// A PowerPoint save keeps a clip's SVG picture and drops the PNG beside it (coverage-playback, slides 1, 3 and 4).
+{
+  const svg = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#123456"/></svg>').toString('base64')}`;
+  const drawn = {...deck, assets: {...deck.assets, still: {src: svg, alt: 'A quay'}}, slides: [{title: 'Clip', video: {src: 'asset:arrival', preview: 'asset:still'}}]};
+  const files = unzipSync(await toPptx(drawn, {clipResolver: () => mp4})), path = 'ppt/slides/slide1.xml', xml = strFromU8(files[path]);
+  assert.match(xml, /<asvg:svgBlip /);
+  const saved = async edit => read(zipSync({...files, ...edit}));
+  const dropped = {[path]: strToU8(xml.replace(/(<a:blip\b[^>]*?) r:embed="[^"]*"/, '$1'))};
+  assert.deepEqual((await saved(dropped)).deck.slides[0].video, drawn.slides[0].video);
+  const drawing = Object.keys(files).find(name => name.endsWith('.svg'));
+  assert.equal((await saved({...dropped, [drawing]: strToU8('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>')})).deck.slides[0].video, undefined, 'another picture');
+}
 
 // Without the files a deck exports as it did: the linked placeholder, and no media part.
 const linked = await write({clipResolver: undefined});

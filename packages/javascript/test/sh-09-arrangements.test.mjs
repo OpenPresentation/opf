@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
 import { layoutTemplate } from '../dist/composition.js';
 import {
-  ARRANGEMENT_MAX, ARRANGEMENT_TEXT_MARGIN, LIST_NOMINAL_SIZE, SMART_ART_DOMAIN, SMART_ART_LAYOUTS, arrangementPaint, applyColorTransform, colorContrast, composeSlide, matrixNodes, matrixSquare,
+  ARRANGEMENT_MAX, ARRANGEMENT_TEXT_MARGIN, LIST_NOMINAL_SIZE, SMART_ART_DOMAIN, SMART_ART_LAYOUTS, arrangementPaint, arrangementText, applyColorTransform, colorContrast, composeSlide, matrixNodes, matrixSquare,
   nodeWidthAt, pyramidFrame, pyramidNodes, smartArtUnavailable,
 } from '../dist/composition.js';
 
@@ -143,13 +143,27 @@ test('nothing an arrangement does not draw, and nothing its designs cannot hold 
   assert.equal(composeSlide({ layout: 'list', title: 'T', list: ['A', 'B'] }, { layout: gallery.layouts.list }).arrangements, undefined, 'no arrangement region');
 });
 
-test('the paint: nodes in the primary outlined in the background, text readable on the primary, the diamond a soft tint of the primary, 80% lighter', () => {
-  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast);
-  assert.deepEqual([paint.fill.slot, paint.line.slot, paint.text.slot, paint.background.slot], ['accent1', 'bg1', 'bg1', 'accent1']);
+test('the paint: nodes in the primary outlined in light1, text readable on the primary, the diamond a soft tint of the primary, 80% lighter', () => {
+  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast, { light1: '#FFFFFF', dark1: '#111111' });
+  assert.deepEqual([paint.fill.slot, paint.line.slot, paint.text.slot, paint.background.slot], ['accent1', 'lt1', 'lt1', 'accent1']);
   assert.deepEqual([paint.background.lumMod, paint.background.lumOff], [20000, 80000]);
   assert.equal(paint.background.hex, '#D2E2F0', '80% of the way to white');
   assert.ok(paint.background.satMod < 100000, 'less saturated than the primary, not neon');
-  assert.equal(arrangementPaint('#F5D547', '#FFFFFF', '#111111', colorContrast).text.slot, 'tx1', 'dark text on a light primary');
+  assert.equal(arrangementPaint('#F5D547', '#FFFFFF', '#111111', colorContrast, { light1: '#FFFFFF', dark1: '#111111' }).text.slot, 'dk1', 'dark text on a light primary');
+});
+
+test('the paint keeps its colors on every background, and a tree\'s connectors take the text color where the primary is hard to see', () => {
+  const scheme = { light1: '#FFFFFF', dark1: '#111111' }, on = (background, text) => arrangementPaint('#1F6FB2', background, text, colorContrast, scheme);
+  const light = on('#FFFFFF', '#111111');
+  for (const other of [on('#F2EFE9', '#111111'), on('#111111', '#FFFFFF'), on('#1F6FB2', '#FFFFFF')])
+    for (const part of ['fill', 'line', 'text', 'card', 'cardText', 'background', 'arrow']) assert.deepEqual(other[part], light[part], part);
+  assert.deepEqual([light.card.slot, light.cardText.slot], ['lt1', 'dk1']);
+  assert.equal(light.connector.slot, 'accent1');
+  assert.deepEqual(on('#1F6FB2', '#FFFFFF').connector, { slot: 'tx1', hex: '#FFFFFF' });
+  assert.deepEqual(on('#1F6FB2', '#FFFFFF').label, { slot: 'bg1', hex: '#1F6FB2' });
+  assert.deepEqual(arrangementText({ kind: 'cycle', text: 'node' }, light), { color: light.text, ground: '#1F6FB2' });
+  assert.deepEqual(arrangementText({ kind: 'hierarchy', text: 'slide' }, light), { color: light.cardText, ground: '#E9F1F7' });
+  assert.equal(arrangementText({ kind: 'venn', text: 'slide' }, light), undefined);
 });
 
 test('the SmartArt domain names why an instance stays native shapes', () => {

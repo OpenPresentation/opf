@@ -14,7 +14,7 @@ const renderRoot=path.resolve(fileURLToPath(import.meta.resolve('@openpresentati
 const output=path.join(root,'artifacts/native-measurements-browser');
 await mkdir(output,{recursive:true});
 // DD-07b: the deck names the Aptos scheme (the default until then): its undrawn wrap face is the Intos 400 this test fetches.
-const document={design:{fontScheme:{major:'Aptos Display',minor:'Aptos'}},slides:[{title:'Title',text:[
+const document={design:{fontScheme:{heading:'Aptos Display',body:'Aptos'}},slides:[{title:'Title',text:[
   {text:'Bonjour 1\nWelcome 2 ',language:'ar-SA',fontFamily:'Georgia'},
   {text:'Hello 2',language:'ar-SA',fontFamily:'Times New Roman'},
 ]}]};

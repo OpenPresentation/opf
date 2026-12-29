@@ -323,9 +323,10 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     lastKey = key;
     container.dataset.mode = next;
     head.replaceChildren(el("h2", `${p}-design-title`, { text: next === "deck" ? "Presentation" : next === "multi" ? plural(nodes.length, "block") : node.kind === "slide" ? studio.slideLabel(node) : node.label }));
-    notice.hidden = !(studio.readOnly || !studio.inSync);
-    notice.textContent = studio.readOnly ? "Read-only" : !studio.inSync ? "Source has errors: showing the last valid version" : "";
-    container.toggleAttribute("inert", studio.readOnly || !studio.inSync);
+    const locked = studio.lockReason();
+    notice.textContent = studio.readOnly ? "Read-only" : !studio.inSync ? "Source has errors: showing the last valid version" : locked;
+    notice.hidden = !notice.textContent;
+    container.toggleAttribute("inert", studio.readOnly || !studio.inSync || Boolean(locked));
     if (!typing) {
       own.replaceChildren();
       if (next === "slide") {

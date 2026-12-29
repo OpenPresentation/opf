@@ -4,7 +4,7 @@ import {toPptx,fromPptx} from '../dist/index.js';
 import {toSvg} from '@openpresentation/opf-render';
 const data={columns:['Stage','Current','Expansion'],rows:[['Lead',-20,64],['Won',null,30]]};
 for(const language of [{bcp47:'en-US',direction:'rtl'},{bcp47:'he-IL'}]){
- const deck={language,design:{fontScheme:{major:'Arial',minor:'Arial'}},slides:[{title:'Requests by stage',chart:{type:'stacked-bar',data}}]};
+ const deck={language,design:{fontScheme:{heading:'Arial',body:'Arial'}},slides:[{title:'Requests by stage',chart:{type:'stacked-bar',data}}]};
  const svg=toSvg(deck,1,{trace:true});
  const labels=[...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].filter(m=>/data-opf-path="slides\.0\.chart\.data\.columns\.[12]"/.test(m[1]));
  assert.equal(labels.length,2,'both legend names are actual traced text');

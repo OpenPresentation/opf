@@ -6,7 +6,7 @@ Node preparation checks selected bytes, styles and glyph coverage; it no longer 
 
 ## Files in Node
 
-`@openpresentation/opf` in Node is core's file API. The same import in a browser or worker is a browser-safe build with the same names, where `open`, `save` and `convert` reject with `node-only`; `@openpresentation/opf/node` of 0.17 is gone. The commands above run it.
+`@openpresentation/opf` in Node is core's file API. The same import in a browser or worker is a browser-safe build with the same names, where `open` and `convert` work on bytes and decks in memory with the engines you pass (`convert(deck, { format, engines: { render, pptx, rasterizer }, fonts })`) and file names reject with `node-only`; `@openpresentation/opf/node` of 0.17 is gone. The commands above run it.
 
 ```js
 import * as opf from '@openpresentation/opf';

@@ -34,13 +34,13 @@ test('plain, rich, list description, marker and table glyphs honor selected floo
 });
 
 test('short headings and nested content use the scaled floor with or without outlines',()=>{
-  const source={tag:'Tag',title:'Title',composition:{minFontSizePx:32,overflow:'error'},blocks:[{composition:{mode:'column'},blocks:[{text:'Short body'}]}]};
+  const source={tag:'Tag',title:'Title',composition:{minFontSize:24,overflow:'error'},blocks:[{composition:{mode:'column'},blocks:[{text:'Short body'}]}]};
   for(const textMeasurement of [undefined,measurement,outline])for(const [width,height]of [[1280,720],[720,1280],[640,360]]) {
     const fit=composeSlide(source,{width,height,textMeasurement});assert.deepEqual(fit.diagnostics,[]);
     for(const item of fit.items)readable(item.text.fontSize,32*Math.min(width,height)/720);
     assert.ok(fit.items[0].box.height>=fit.items[0].text.lineHeight);
   }
-  assert.equal(source.blocks[0].composition.minFontSizePx,undefined,'Inherited policy must not mutate source');
+  assert.equal(source.blocks[0].composition.minFontSize,undefined,'Inherited policy must not mutate source');
 });
 
 test('irreducible content reports overflow and bounded fitting always evaluates the floor',()=>{
@@ -50,7 +50,7 @@ test('irreducible content reports overflow and bounded fitting always evaluates 
     const fit=kind==='plain'?fitText('x',small,1000,32,measure):kind==='rich'?fitRichText(['x'],small,1000,32,options):fitList(['x'],small,1000,32,options);
     assert.equal(fit.overflow,true);assert.equal(fit.fontSize,32);assert.ok(sizes.has(32));
   }
-  assert.throws(()=>composeSlide({composition:{minFontSizePx:32,overflow:'error'},text:'Too much source. '.repeat(800)}),{code:'layout-overflow'});
+  assert.throws(()=>composeSlide({composition:{minFontSize:24,overflow:'error'},text:'Too much source. '.repeat(800)}),{code:'layout-overflow'});
 });
 
 test('pagination retains source and enforces the selected floor on table cells and descriptions',()=>{

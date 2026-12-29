@@ -489,7 +489,9 @@ function readStyle(style, context) {
 // One shape
 
 // OPF 0.38: a shape's start edge is on the right in a right-to-left deck.
-export function shapePadding({top, bottom, left, right}, rtl) {
+export function shapePadding(insets, rtl) {
+  // A margin outside OPF's range (LibreOffice writes negative ones for text taller than its shape) becomes the nearest one it can hold.
+  const {top, bottom, left, right} = Object.fromEntries(Object.entries(insets).map(([side, value]) => [side, Math.min(200, Math.max(0, value))]));
   if (top === bottom && top === left && top === right) return top;
   return {top, bottom, start: rtl ? right : left, end: rtl ? left : right};
 }
@@ -555,6 +557,10 @@ export function readShape(drawn, context) {
       stroke = {color: style.ln.color, ...(width !== undefined ? {width: round(width / EMU_PER_PX / scale)} : {}), ...(stroke ?? {})};
     }
   }
+  // opf#1977: a line that names no paint, on a shape whose style gives none, is not drawn, whatever width or corners it states: Keynote saves
+  // "no outline" that way.
+  const ln = spPr['a:ln'];
+  if (object(ln) && !['a:noFill', 'a:solidFill', 'a:gradFill', 'a:pattFill'].some(key => object(ln[key])) && !(style.ln?.idx > 0)) stroke = undefined;
   if (stroke !== undefined) fields.stroke = stroke;
   if (style.name === undefined) fields.style = 'none';
   else if (style.name !== 'moderate') fields.style = style.name;
@@ -580,6 +586,7 @@ export function readShape(drawn, context) {
     const standard = {top: 4.8, right: 9.6, bottom: 4.8, left: 9.6};
     if (Object.keys(padding).some(side => Math.abs(padding[side] - standard[side]) > 0.01)) {
       fields.padding = shapePadding(padding, context.rtl);
+      if (Object.values(padding).some(value => value < 0 || value > 200)) drop('text margin outside 0 to 200');
     }
     // RR-105: an exported shape whose one-line text is wider than its text rectangle is written unwrapped and centered (wrap="none" with
     // anchorCtr="1": core's textWrap, a layout result, not an authored field); any other unwrapped text is a dropped property.

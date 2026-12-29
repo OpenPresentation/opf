@@ -120,7 +120,9 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // The colors that follow PowerPoint's background styles (color-map-follow.mjs, 2026-12-28) re-pinned every slide and the tags: grays, rules and tints are theme colors with
 // transforms, a slide leaves a background that repeats the deck's to the master, and a metric's value is in the text color. As opened they draw the
 // same colors, but for that value (92 example decks compared color by color and in PowerPoint with the previous export).
-const SLIDES = ['a7a178c303cafe4e', 'c84d10baeae77990', 'af19425312bf0533', 'ea03c065cfd8ed5a', '64cc287e924a10c5', '1656082cd06ee17e', '69d273460428a27b'];
+// The left-to-right slides 6 and 7 of this deck, which opens right-to-left, state rtl="0" on every paragraph (test/ltr-slide-after-rtl.mjs).
+// Without that step the export gives the previous hashes: '1656082cd06ee17e', '69d273460428a27b'.
+const SLIDES = ['a7a178c303cafe4e', 'c84d10baeae77990', 'af19425312bf0533', 'ea03c065cfd8ed5a', '64cc287e924a10c5', '708da9b9e9819b72', '012d53534b293e15'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');

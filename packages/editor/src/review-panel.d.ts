@@ -24,6 +24,8 @@ export interface ReviewPanelOptions {
   onIgnoredChange?: (ids: string[]) => void;
   /** Re-check after changes (default true). Set false to call `refresh()` yourself, for example after the host's fonts have loaded. */
   autoRefresh?: boolean;
+  /** Run the first check `delay` milliseconds after mount instead of during it, so a long deck is drawn first (default false). */
+  deferFirst?: boolean;
   /** Milliseconds the document must be quiet after a change before the full `validate` runs again (default 300). `refresh()` checks at once. */
   delay?: number;
   /**

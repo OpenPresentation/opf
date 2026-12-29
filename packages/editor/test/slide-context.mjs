@@ -36,8 +36,8 @@ const cases = [
   ["the deck's font scheme", { design: { fontScheme: "roboto" }, slides: [slide] }, 0, undefined],
   ["a slide's own font scheme", { design: { fontScheme: "roboto" }, slides: [slide, { ...slide, id: "t", design: { fontScheme: "georgia" } }] }, 1, undefined],
   ["a theme's font scheme", { design: { theme: "studio" }, slides: [slide] }, 0, undefined],
-  ["an inline font scheme", { design: { fontScheme: { id: "x", major: "Inter", minor: "Inter" } }, slides: [slide] }, 0, undefined],
-  ["a scheme only a per-call host catalog has", { catalogs: { host: { source: "pkg:host" } }, design: { fontScheme: "host:host-lora" }, slides: [slide] }, 0, [{ source: "pkg:host", fontSchemes: { "host-lora": { name: "Host Lora", major: "Lora", minor: "Lora" } } }]],
+  ["an inline font scheme", { design: { fontScheme: { id: "x", heading: "Inter", body: "Inter" } }, slides: [slide] }, 0, undefined],
+  ["a scheme only a per-call host catalog has", { catalogs: { host: { source: "pkg:host" } }, design: { fontScheme: "host:host-lora" }, slides: [slide] }, 0, [{ source: "pkg:host", fontSchemes: { "host-lora": { name: "Host Lora", heading: "Lora", body: "Lora" } } }]],
 ];
 for (const [name, presentation, index, extra] of cases) {
   const expected = resolveSlideContext(presentation, index, { catalogs: [...gallery, ...(extra ?? [])] }).options.fontFamilies;

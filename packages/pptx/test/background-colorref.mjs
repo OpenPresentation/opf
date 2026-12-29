@@ -86,11 +86,11 @@ for (const [reference, literal] of [['var:night', '#101010'], ['dark1', '#111111
   checked++;
 }
 
-// The native fill is editable and survives re-import as the colour it paints.
-for (const [color, expected] of [['accent2', '#0000CC'], ['var:brand', '#FF0000']]) {
+// The native fill is editable and survives re-import: a scheme accent stays linked to the scheme, any other color is what it paints.
+for (const [color, expected] of [['accent2', 'accent2'], ['var:brand', '#FF0000']]) {
   const {bytes} = await slideXml(base({type: 'solid', color}));
   const imported = await fromPptx(bytes);
-  assert.deepEqual(imported.design?.background ?? imported.slides[0].design?.background, {type: 'solid', color: expected}, `${color} re-imports as its colour`);
+  assert.deepEqual(imported.design?.background ?? imported.slides[0].design?.background, {type: 'solid', color: expected}, `${color} re-imports as ${expected}`);
   checked++;
 }
 

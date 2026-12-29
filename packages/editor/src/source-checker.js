@@ -52,24 +52,29 @@ function makeWorker(option) {
 }
 
 /**
- * The catalogs as structured-cloneable data for the worker: `{ catalogs, loaders }`. In each catalog's `iconSets` a loader function is dropped and its id
- * listed in `loaders` (by catalog index), so the worker knows the set exists without being able to load it. That is all the checks the worker runs
- * (the reader and `checkFormat`: the format and catalog reference rules) use of an icon set: they never resolve an icon name, so the answer equals the
- * main thread's. Records (not functions) are sent as they are.
+ * The catalogs as structured-cloneable data for the worker: `{ catalogs, loaders, libraries }`. In each catalog's `iconSets` and `pictureLibraries` a
+ * loader function is dropped and its id listed in `loaders` or `libraries` (by catalog index), so the worker knows the set or library exists without
+ * being able to load it. That is all the checks the worker runs (the reader and `checkFormat`: the format and catalog reference rules) use of either:
+ * they never resolve an icon or picture name, so the answer equals the main thread's. Records (not functions) are sent as they are.
  */
 export function cloneableCatalogs(catalogs) {
-  const loaders = {};
+  const loaders = {}, libraries = {};
   const list = Array.isArray(catalogs) ? catalogs : catalogs === undefined ? undefined : [catalogs];
   const cleaned = list?.map((catalog, index) => {
-    if (!catalog || typeof catalog !== "object" || !catalog.iconSets || typeof catalog.iconSets !== "object") return catalog;
-    const iconSets = {};
-    for (const [id, set] of Object.entries(catalog.iconSets)) {
-      if (typeof set !== "function") iconSets[id] = set;
-      else (loaders[index] ??= []).push(id);
+    if (!catalog || typeof catalog !== "object") return catalog;
+    let sent = catalog;
+    for (const [kind, dropped] of [["iconSets", loaders], ["pictureLibraries", libraries]]) {
+      if (!catalog[kind] || typeof catalog[kind] !== "object") continue;
+      const records = {};
+      for (const [id, record] of Object.entries(catalog[kind])) {
+        if (typeof record !== "function") records[id] = record;
+        else (dropped[index] ??= []).push(id);
+      }
+      sent = { ...sent, [kind]: records };
     }
-    return { ...catalog, iconSets };
+    return sent;
   });
-  return { catalogs: Array.isArray(catalogs) || catalogs === undefined ? cleaned : cleaned[0], loaders };
+  return { catalogs: Array.isArray(catalogs) || catalogs === undefined ? cleaned : cleaned[0], loaders, libraries };
 }
 
 /**

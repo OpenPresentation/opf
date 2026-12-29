@@ -7,7 +7,7 @@ import { gallery as defaultCatalog } from "@openpresentation/gallery";
 import { createEditorSession } from "../dist/index.js";
 import { parseOpfTransfer, prepareOpfImport } from "../dist/transfer.js";
 
-assert.deepEqual({ major: ENGINE_DEFAULT_FONT_SCHEME.major, minor: ENGINE_DEFAULT_FONT_SCHEME.minor }, { major: "Figtree", minor: "Figtree" });
+assert.deepEqual({ heading: ENGINE_DEFAULT_FONT_SCHEME.heading, body: ENGINE_DEFAULT_FONT_SCHEME.body }, { heading: "Figtree", body: "Figtree" });
 
 const catalogs = [defaultCatalog];
 const textSlide = { id: "text", title: "Title", text: "Body copy" };
@@ -56,10 +56,10 @@ console.log("shared engine default font scheme (Figtree) passed");
 const unknownCases = [
   ["string id", { design: { fontScheme: "no-such-scheme" } }, ["Figtree"], true],
   ["object id", { design: { fontScheme: { id: "no-such-scheme" } } }, ["Figtree"], true],
-  ["object id with a family pair", { design: { fontScheme: { id: "no-such-scheme", major: "Inter", minor: "Inter" } } }, ["Inter"], true],
+  ["object id with a family pair", { design: { fontScheme: { id: "no-such-scheme", heading: "Inter", body: "Inter" } } }, ["Inter"], true],
   ["slide design", { slideDesign: { fontScheme: "no-such-scheme" } }, ["Figtree"], true],
   ["theme record", { design: { theme: "bare-unknown" }, catalogs: { custom: { themes: { "bare-unknown": { name: "Bare", fontScheme: "no-such-scheme" } } } } }, ["Figtree"], true],
-  ["inline scheme without id", { design: { fontScheme: { major: "Inter", minor: "Inter" } } }, ["Inter"], false],
+  ["inline scheme without id", { design: { fontScheme: { heading: "Inter", body: "Inter" } } }, ["Inter"], false],
   ["inline code role without id", { design: { fontScheme: { code: "JetBrains Mono" } } }, ["Figtree"], false],
 ];
 const unknownDeck = ({ design, slideDesign, catalogs: groups }) => ({ name: "Unknown font scheme", ...(design ? { design } : {}), ...(groups ? { catalogs: groups } : {}), slides: [{ id: "t", title: "Title", text: "Body", ...(slideDesign ? { design: slideDesign } : {}) }, { id: "u", title: "Second", text: "Body" }] });

@@ -7,8 +7,8 @@
   "languages": [
     "ja"
   ],
-  "major": "MS Mincho",
-  "minor": "MS Mincho",
+  "heading": "MS Mincho",
+  "body": "MS Mincho",
   "textSample": "これはMS明朝フォントで書かれています",
   "type": "serif",
   "description": "MS Mincho is a serif OPF font scheme for East Asian presentations, using MS Mincho for both headings and body text."

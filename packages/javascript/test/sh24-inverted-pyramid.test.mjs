@@ -26,7 +26,7 @@ import {gallery} from '@openpresentation/gallery';
 import {composeSlide,layoutTemplate,smartArtUnavailable} from '../dist/composition.js';
 import {validateCatalogRecord} from '../dist/index.js';
 const record=gallery.layouts['inverted-pyramid'];
-const published={$schema:'https://openpresentation.org/schema/opf-layout/v2',id:'inverted-pyramid',...record};
+const published={$schema:'https://openpresentation.org/schema/opf-layout/v1',id:'inverted-pyramid',...record};
 test('the inverted pyramid is one arrangement value; 0.34 pyramidDirection fails the schema',()=>{
   assert.ok(record);
   assert.equal(validateCatalogRecord('layouts',published).valid,true);

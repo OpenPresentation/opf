@@ -118,7 +118,7 @@ for (const [label, mutate] of [
   assert.ok(diagnostics.some(item => /layout.*tag.*damaged/i.test(item.message)), `${label} reports damaged native metadata`);
 }
 const {applyTemplateLayouts} = await import('../dist/template-layouts.js');
-for (const existing of [false, {source: 'pkg:trusted'}]) {
+for (const existing of ['none', {source: 'pkg:trusted'}]) {
   const imported = {catalogs: {default: existing}, slides: [{title: 'Probe'}]};
   const diagnostics = [];
   applyTemplateLayouts(imported, [{tag: {v: 1, id: 'text', group: 'default', reference: 'default:text', source: 'pkg:other', hash: 'x', regions: {}}}], () => undefined, item => diagnostics.push(item));
@@ -126,7 +126,7 @@ for (const existing of [false, {source: 'pkg:trusted'}]) {
   assert.equal(imported.slides[0].layout, undefined);
   assert.equal(diagnostics[0].code, 'invalid-layout-provenance');
 }
-const optedOut = unzipSync(await toPptx({catalogs: {default: false, custom: {layouts: {text: layouts.text}}}, slides: [{layout: 'custom:text', title: 'Opt out', text: 'Body'}]}, {...options, catalogs: []}));
+const optedOut = unzipSync(await toPptx({catalogs: {default: 'none', custom: {layouts: {text: layouts.text}}}, slides: [{layout: 'custom:text', title: 'Opt out', text: 'Body'}]}, {...options, catalogs: []}));
 for (const [path, bytes] of Object.entries(optedOut)) {
   if (!/^ppt\/tags\//.test(path)) continue;
   optedOut[path] = enc.encode(dec.decode(bytes).replace(/(<p:tag name="OPF_LAYOUT_V1" val=")([^"]+)("\/\>)/g,
@@ -134,7 +134,7 @@ for (const [path, bytes] of Object.entries(optedOut)) {
 }
 const optOutDiagnostics = [];
 const optOutImport = await fromPptx(zipSync(optedOut), {arrangement: 'restyle', catalogs: [], onDiagnostic: item => optOutDiagnostics.push(item)});
-assert.equal(optOutImport.catalogs.default, false, 'damaged native tags cannot replace document default:false');
+assert.equal(optOutImport.catalogs.default, 'none', 'damaged native tags cannot replace document default "none"');
 assert.equal(optOutImport.slides[0].layout, 'custom:text', 'valid authored layout survives conflicting native provenance');
 assert.ok(validate(optOutImport).schemaValid);
 assert.ok(optOutDiagnostics.some(item => item.code === 'invalid-layout-provenance'));
@@ -147,5 +147,5 @@ for (const [path, bytes] of Object.entries(foreignOptOut)) {
     (_, before, value, after) => before + encodeTextTag({...decodeTextTag(value), source: 'http://invalid.example'}) + after));
 }
 const foreignOptOutImport = await fromPptx(zipSync(foreignOptOut), {arrangement: 'restyle'});
-assert.equal(foreignOptOutImport.catalogs.default, false, 'foreign fallback preserves default:false after tag rejection');
+assert.equal(foreignOptOutImport.catalogs.default, 'none', 'foreign fallback preserves default "none" after tag rejection');
 assert.ok(validate(foreignOptOutImport).schemaValid);

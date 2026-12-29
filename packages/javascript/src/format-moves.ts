@@ -16,6 +16,25 @@ import { isRecord, pointerOf, readAt } from "./finding-text-util.js";
 
 type Rec = Record<string, unknown>;
 
+/** Reference pixels in points (a point is 4/3 of a pixel at a 720-pixel short edge), without the noise of a binary fraction. */
+export const pointsOf = (pixels: number): number => Math.round(pixels * 750000) / 1e6;
+
+/** The numbers a deck of OPF 0.36 or earlier wrote as a composition's `minFontSize` and `maxFontSize`: reference pixels then, points now. */
+export function pixelTextSizes(document: unknown): { path: string; value: number }[] {
+  const found: { path: string; value: number }[] = [];
+  const walk = (value: unknown, segments: string[]): void => {
+    if (value === null || typeof value !== "object") return;
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "extensions" || (key === "datasets" && !segments.length)) continue;
+      const path = [...segments, key];
+      if (segments.at(-1) === "composition" && (key === "minFontSize" || key === "maxFontSize") && typeof child === "number") found.push({ path: pointerOf(path), value: child });
+      else walk(child, path);
+    }
+  };
+  walk(document, []);
+  return found;
+}
+
 /** What a move does to one object that uses the old form. */
 export interface Moved {
   /** The old keys it rewrites: a finding at one of them is answered by this move. */
@@ -73,6 +92,11 @@ const falseToNone = (key: string, name: string, at: FormatMove["at"]): FormatMov
   },
 });
 
+/** A font scheme (a design's or theme's `fontScheme`, an embedded record, a record file) or its `eastAsian` or `complexScript` fonts. */
+const isFontFamilies: FormatMove["at"] = (segments, owner) => {
+  const scheme = segments.at(-1) === "eastAsian" || segments.at(-1) === "complexScript" ? segments.slice(0, -1) : segments;
+  return scheme.at(-1) === "fontScheme" || (scheme.at(-2) === "fontSchemes" && scheme.at(-4) === "catalogs") || (scheme.length === 0 && !Array.isArray(owner.slides));
+};
 const inDesign: FormatMove["at"] = (segments) => segments.at(-1) === "design";
 const inConnector: FormatMove["at"] = (segments) => segments.at(-1) === "connector";
 const inZone: FormatMove["at"] = (segments) => segments.at(-2) === "header" || segments.at(-2) === "footer";
@@ -122,6 +146,18 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
   ...["logo", "watermark", "header", "footer"].map((key) => falseToNone(key, `design.${key}`, inDesign)),
   falseToNone("overlay", "the image background's overlay", (segments, owner) => owner.type === "image" && segments.at(-1) === "background" && segments.at(-2) === "design"),
   {
+    // OPF 0.40: the same word switches the default catalog off.
+    at: (segments) => segments.length === 1 && segments[0] === "catalogs",
+    move: (owner) => owner.default !== false ? undefined : {
+      keys: ["default"],
+      value: { ...owner, default: "none" },
+      id: "false-to-none",
+      title: 'Write "none"',
+      message: 'catalogs.default is "none" when a bare id takes no catalog, not false (OPF 0.40).',
+      help: 'OPF 0.40 writes "off" as "none" here too. A bare id still resolves only in the records the document embeds.',
+    },
+  },
+  {
     // OPF 0.38 (cleanup B, B10): a chart's `dataLabels` true and false are the words "all" and "none".
     at: (segments) => segments.at(-1) === "chart",
     move(owner) {
@@ -148,6 +184,59 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
       title: "Move to highlight.lines",
       message: "A code block's highlight is now highlight: { lines } (OPF 0.38).",
       help: "OPF 0.38 moved a code block's list of marked lines into highlight: { lines }; the lines are unchanged. It draws the same; the fix moves the list.",
+    },
+  },
+  {
+    // OPF 0.40: a font scheme names its families by role only. PowerPoint's `major` and `minor` said the same as `heading` and `body`.
+    at: isFontFamilies,
+    move(owner) {
+      const old = [["major", "heading"], ["minor", "body"]].filter(([from]) => owner[from!] !== undefined) as [string, string][];
+      if (!old.length) return undefined;
+      const names = new Map(old), both = old.filter(([, to]) => owner[to] !== undefined);
+      // The role won over the pair before 0.40 too, so a pair key beside its role had no effect.
+      const value = Object.fromEntries(Object.entries(owner).flatMap(([key, family]) => !names.has(key) ? [[key, family]] : owner[names.get(key)!] === undefined ? [[names.get(key)!, family]] : []));
+      const list = (at: 0 | 1) => old.map((pair) => `"${pair[at]}"`).join(" and ");
+      return {
+        keys: old.map(([from]) => from),
+        value,
+        id: "font-roles",
+        title: `Write ${list(1)}`,
+        message: `A font scheme's ${list(0)} ${old.length > 1 ? "are" : "is"} written ${list(1)} (OPF 0.40)${both.length ? `; this object has both, and ${both.map(([, to]) => `"${to}"`).join(" and ")} already won` : ""}.`,
+        help: 'OPF 0.40 has one name for each font of a scheme: heading, body, accent and code. PowerPoint\'s names "major" (heading) and "minor" (body) are gone. It draws the same; the fix renames them.',
+      };
+    },
+  },
+  {
+    // OPF 0.40: a composition's text size limits are in points, as every other font size of the format (a point is 4/3 reference pixels).
+    at: (_segments, owner) => typeof owner.minFontSizePx === "number" || typeof owner.maxFontSizePx === "number",
+    move(owner) {
+      const keys = (["min", "max"] as const).filter((limit) => typeof owner[`${limit}FontSizePx`] === "number" && !Object.hasOwn(owner, `${limit}FontSize`));
+      if (!keys.length) return undefined;
+      const renamed = new Map(keys.map((limit) => [`${limit}FontSizePx`, `${limit}FontSize`]));
+      return {
+        keys: [...renamed.keys()],
+        value: Object.fromEntries(Object.entries(owner).map(([key, value]) => (renamed.has(key) ? [renamed.get(key), pointsOf(value as number)] : [key, value]))),
+        id: "use-points",
+        title: `Write ${[...renamed.values()].join(" and ")} in points`,
+        message: `${[...renamed].map(([from, to]) => `${from} is now ${to}`).join(", ")}, in points (OPF 0.40).`,
+        help: "OPF 0.40 writes every text size in points. A point is 4/3 of the reference pixels these keys used, so minFontSizePx: 16 is minFontSize: 12. The fix converts the numbers, and the slide draws the same.",
+      };
+    },
+  },
+  {
+    // OPF 0.40: a table names its shared data as a chart does, in `data`.
+    at: (segments) => segments.at(-1) === "table",
+    move(owner) {
+      if (typeof owner.dataset !== "string" || owner.data !== undefined) return undefined;
+      const { dataset, fields, ...rest } = owner;
+      return {
+        keys: ["dataset", "fields"],
+        value: { data: { dataset, ...(fields === undefined ? {} : { fields }) }, ...rest },
+        id: "wrap-in-data",
+        title: "Move to data",
+        message: "A table's dataset and fields are now data: { dataset, fields } (OPF 0.40).",
+        help: "OPF 0.40 writes a table's shared data the way a chart does: data: { dataset, fields }. It draws the same; the fix moves both keys.",
+      };
     },
   },
 ]);

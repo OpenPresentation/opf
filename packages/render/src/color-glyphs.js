@@ -11,7 +11,7 @@ const PAINT = { layers: 1, glyph: 10, colorGlyph: 11, firstTransform: 12, lastTr
 
 /** The bytes of a color font with every glyph drawn from the table resvg can paint, or null when there is nothing to change. */
 export function repairColorFont(bytes) {
-  const font = Buffer.from(bytes);
+  const font = new FontBytes(bytes);
   const colr = findTable(font, "COLR"), svg = findTable(font, "SVG ");
   if (!colr || !svg || font.readUInt16BE(colr.offset) !== 1) return null;
   const documents = svgDocuments(font, svg.offset);
@@ -24,20 +24,41 @@ export function repairColorFont(bytes) {
     const record = list + 4 + index * 6, glyph = font.readUInt16BE(record);
     const document = paints.drawable(list + font.readUInt32BE(record + 2)) ? null : documents(glyph);
     if (document) moved.push([glyph, document]);
-    else font.copyWithin(list + 4 + kept++ * 6, record, record + 6);
+    else font.bytes.copyWithin(list + 4 + kept++ * 6, record, record + 6);
   }
   if (!moved.length) return null;
-  font.writeUInt32BE(kept, list);
-  const table = svgTable(moved);
-  font.writeUInt32BE(font.length, svg.record + 8);
-  font.writeUInt32BE(table.length, svg.record + 12);
-  return Buffer.concat([font, table]);
+  const table = svgTable(moved), repaired = new FontBytes(font.bytes, table.length);
+  repaired.bytes.set(table, font.bytes.length);
+  repaired.view.setUint32(list, kept);
+  repaired.view.setUint32(svg.record + 8, font.bytes.length);
+  repaired.view.setUint32(svg.record + 12, table.length);
+  return repaired.bytes;
 }
+
+/** A copy of font bytes with `room` more after them, read as the big-endian numbers and the text a font holds. */
+class FontBytes {
+  constructor(bytes, room = 0) {
+    this.bytes = new Uint8Array(bytes.length + room);
+    this.bytes.set(bytes);
+    this.view = new DataView(this.bytes.buffer);
+  }
+  readUInt8(at) { return this.view.getUint8(at); }
+  readUInt16BE(at) { return this.view.getUint16(at); }
+  readUInt24BE(at) { return this.view.getUint8(at) * 65536 + this.view.getUint16(at + 1); }
+  readUInt32BE(at) { return this.view.getUint32(at); }
+  latin1(start, end) {
+    let text = "";
+    for (let at = start; at < end; at += 0x2000) text += String.fromCharCode(...this.bytes.subarray(at, Math.min(end, at + 0x2000)));
+    return text;
+  }
+}
+
+const latin1Bytes = text => Uint8Array.from(text, char => char.charCodeAt(0));
 
 function findTable(font, tag) {
   for (let index = 0; index < font.readUInt16BE(4); index++) {
     const record = 12 + index * 16;
-    if (font.toString("latin1", record, record + 4) === tag) return { record, offset: font.readUInt32BE(record + 8) };
+    if (font.latin1(record, record + 4) === tag) return { record, offset: font.readUInt32BE(record + 8) };
   }
   return null;
 }
@@ -54,7 +75,7 @@ function paintGraph(font, list, count, layers) {
     }
     return known.get(at);
   };
-  const child = (at, field) => drawable(at + font.readUIntBE(at + field, 3));
+  const child = (at, field) => drawable(at + font.readUInt24BE(at + field));
   const under = at => {
     const format = font.readUInt8(at);
     if (format === PAINT.layers) {
@@ -85,7 +106,7 @@ function svgDocuments(font, table) {
   return glyph => {
     const record = records.find(({ first, last }) => glyph >= first && glyph <= last);
     if (!record) return null;
-    record.document ??= indexDocument(font.toString("latin1", record.start, record.start + record.length));
+    record.document ??= indexDocument(font.latin1(record.start, record.start + record.length));
     return record.document.only(`glyph${glyph}`);
   };
 }
@@ -127,18 +148,21 @@ function indexDocument(source) {
 }
 
 function svgTable(documents) {
-  const texts = documents.map(([, text]) => Buffer.from(text, "latin1"));
-  const head = Buffer.alloc(12 + documents.length * 12);
-  head.writeUInt32BE(10, 2);
-  head.writeUInt16BE(documents.length, 10);
-  let offset = 2 + documents.length * 12;
+  const texts = documents.map(([, text]) => latin1Bytes(text));
+  const first = 12 + documents.length * 12;
+  const table = new Uint8Array(texts.reduce((length, text) => length + text.length, first)), view = new DataView(table.buffer);
+  view.setUint32(2, 10);
+  view.setUint16(10, documents.length);
+  let offset = first;
   documents.forEach(([glyph], index) => {
     const at = 12 + index * 12;
-    head.writeUInt16BE(glyph, at);
-    head.writeUInt16BE(glyph, at + 2);
-    head.writeUInt32BE(offset, at + 4);
-    head.writeUInt32BE(texts[index].length, at + 8);
+    view.setUint16(at, glyph);
+    view.setUint16(at + 2, glyph);
+    // From the document list, which starts at byte 10.
+    view.setUint32(at + 4, offset - 10);
+    view.setUint32(at + 8, texts[index].length);
+    table.set(texts[index], offset);
     offset += texts[index].length;
   });
-  return Buffer.concat([head, ...texts]);
+  return table;
 }

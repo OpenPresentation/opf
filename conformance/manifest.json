@@ -445,20 +445,36 @@
       "basis": "opf.schema.json#/properties/keywords"
     },
     {
-      "id": "core.valid.key-composition-min-font-size-px",
-      "file": "core/valid/key-composition-min-font-size-px.opf.json",
+      "id": "core.valid.key-table-data",
+      "file": "core/valid/key-table-data.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A composition limits the smallest text size in reference pixels with `minFontSizePx`.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSizePx"
+      "description": "A table shows a shared dataset with `data`, as a chart does.",
+      "basis": "opf.schema.json#/$defs/Table/properties/data"
     },
     {
-      "id": "core.valid.key-composition-max-font-size-px",
-      "file": "core/valid/key-composition-max-font-size-px.opf.json",
+      "id": "core.valid.key-font-scheme-roles",
+      "file": "core/valid/key-font-scheme-roles.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A composition limits the largest body text size in reference pixels with `maxFontSizePx`.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSizePx"
+      "description": "A font scheme names its fonts by role: `heading` and `body`.",
+      "basis": "opf.schema.json#/$defs/FontScheme"
+    },
+    {
+      "id": "core.valid.key-composition-min-font-size",
+      "file": "core/valid/key-composition-min-font-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition limits the smallest text size in points with `minFontSize`.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSize"
+    },
+    {
+      "id": "core.valid.key-composition-max-font-size",
+      "file": "core/valid/key-composition-max-font-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A composition limits the largest body text size in points with `maxFontSize`.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSize"
     },
     {
       "id": "core.valid.key-reference-link",
@@ -1253,20 +1269,44 @@
       "basis": "opf.schema.json#/properties/keywords"
     },
     {
+      "id": "core.invalid.key-table-data-old",
+      "file": "core/invalid/key-table-data-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/table/dataset" },
+      "description": "0.39 spelling: a table names its shared dataset itself. OPF 0.40 writes it in `data`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Table/properties/data"
+    },
+    {
+      "id": "core.invalid.key-font-scheme-roles-old",
+      "file": "core/invalid/key-font-scheme-roles-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/fontScheme" },
+      "description": "0.39 spelling: a font scheme names its fonts `major` and `minor`. OPF 0.40 names them `heading` and `body`; `opf fix` rewrites them.",
+      "basis": "opf.schema.json#/$defs/FontScheme"
+    },
+    {
+      "id": "core.invalid.key-datasource-kind-old",
+      "file": "core/invalid/key-datasource-kind-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/datasources/warehouse/connector" },
+      "description": "0.39 spelling: a data source names its kind with `connector`. OPF 0.40 renamed the key to `kind`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/DataSource/properties/kind"
+    },
+    {
       "id": "core.invalid.key-composition-min-font-size-px-old",
       "file": "core/invalid/key-composition-min-font-size-px-old.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/composition/minFontSize" },
-      "description": "0.36 spelling: a composition limits the smallest text size in reference pixels with `minFontSizePx`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSizePx"
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/minFontSizePx" },
+      "description": "0.39 spelling: a composition limits the smallest text size in reference pixels with `minFontSizePx`. OPF 0.40 writes it in points with `minFontSize`; `opf fix` converts it.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/minFontSize"
     },
     {
       "id": "core.invalid.key-composition-max-font-size-px-old",
       "file": "core/invalid/key-composition-max-font-size-px-old.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/composition/maxFontSize" },
-      "description": "0.36 spelling: a composition limits the largest body text size in reference pixels with `maxFontSizePx`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSizePx"
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/maxFontSizePx" },
+      "description": "0.39 spelling: a composition limits the largest body text size in reference pixels with `maxFontSizePx`. OPF 0.40 writes it in points with `maxFontSize`; `opf fix` converts it.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/maxFontSize"
     },
     {
       "id": "core.invalid.key-reference-link-old",

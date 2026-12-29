@@ -385,7 +385,7 @@ const HELP: Record<string, string> = {
 	'metric-unit-repeated': "Drop the unit, or take the unit's text out of the number format: the unit is printed after the value, and the format already prints it.",
 	'number-format-scale': 'Write the value in the unit you want to show (1.3 with `0.0"M"`), or show the number in a metric with the format `short`. Quote a comma that is text.',
 	'metric-format-unscaled': 'Use `short` in place of the digits ("$short" draws $1.25M), or write the value in the unit the format prints (1.25 with "$0.00M"). A letter in a number format is text and does not scale the number.',
-	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `connector` or `extensions`. A data source never holds credentials.',
+	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `kind` or `extensions`. A data source never holds credentials.',
 	'dataset-stale': "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking.",
 	'chart-mapping-adapted': 'Choose a compatible chart type or mapping for the selected data. The message explains how the mapping or drawing was adapted.',
 	'chart-bands-order': 'Write the bands in increasing order of their to values. Every engine draws them sorted.',
@@ -950,7 +950,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 	contentReferenceFindings(document, catalogs, findings);
 	const assetValues =
 		object(document) && object(document.assets) ? document.assets : {};
-	for (const field of schemaFields(document)) {
+	for (const field of schemaFields(document, (text) => text.startsWith('asset:'))) {
 		if (
 			typeof field.value === 'string' &&
 			field.value.startsWith('asset:') &&
@@ -1054,7 +1054,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			finding('opf/tag-size-raised', {
 				path: issue.path,
 				message: `The tag's fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the tag is drawn at the floor.`,
-				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				help: `Set design.tag.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSize on the slide.`,
 				definition: schemas.presentation.$id + '#/$defs/TagStyle',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TagStyle'],
 			}),
@@ -1065,7 +1065,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			finding('opf/header-footer-size-raised', {
 				path: issue.path,
 				message: `The ${issue.kind}'s fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the ${issue.kind} is drawn at the floor.`,
-				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSize on the slide.`,
 				definition: schemas.presentation.$id + '#/$defs/HeaderFooterStyle',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/HeaderFooterStyle'],
 			}),
@@ -1075,8 +1075,8 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 		findings.push(
 			finding('opf/unused-dataset', {
 				path: `/datasets/${id.replaceAll('~', '~0').replaceAll('/', '~1')}`,
-				message: `Dataset ${JSON.stringify(id)} is never referenced; reference it from a chart ("data": { "dataset": ${JSON.stringify(id)} }) or a table ({ "dataset": ${JSON.stringify(id)} }), or remove it.`,
-				help: 'Reference the dataset from chart.data or a table so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
+				message: `Dataset ${JSON.stringify(id)} is never referenced; reference it from a chart or a table ("data": { "dataset": ${JSON.stringify(id)} }), or remove it.`,
+				help: 'Reference the dataset from chart.data or table.data so it is drawn, or remove the entry. Nothing is drawn for an unreferenced dataset.',
 				definition: schemas.presentation.$id + '#/$defs/Dataset',
 				lookup: ['opf', 'schema', 'presentation', '/$defs/Dataset'],
 			}),
@@ -1312,7 +1312,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 }
 /**
  * FR-18: header or footer text drawn larger than its design.header.fontSize or design.footer.fontSize (opf/header-footer-size-raised): the
- * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
+ * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSize, 12 points by
  * default) on a slide that draws that header or footer. Reported once per object that sets the size.
  */
 function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
@@ -1329,7 +1329,7 @@ function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions
 		const own = objectOf(slide);
 		if (!own) return;
 		const composition = objectOf(own.composition) ?? {};
-		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const floor = typeof composition.minFontSize === 'number' && composition.minFontSize > 0 ? composition.minFontSize * 4 / 3 : 16;
 		for (const kind of ['header', 'footer'] as const) {
 			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
 			if (size === undefined) continue;
@@ -1348,7 +1348,7 @@ function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions
 }
 /**
  * FR-13: a tag drawn larger than its design.tag.fontSize (opf/tag-size-raised): the slide's or the deck's size, in points, under the
- * readability floor (the slide's composition.minFontSizePx, 16 reference pixels by default) is drawn at the floor. Reported once per
+ * readability floor (the slide's composition.minFontSize, 12 points by default) is drawn at the floor. Reported once per
  * design.tag that sets the size.
  */
 function tagSizeRaisedIssues(document: unknown): { path: string; size: number; floor: number }[] {
@@ -1368,7 +1368,7 @@ function tagSizeRaisedIssues(document: unknown): { path: string; size: number; f
 		const slideSize = sizeOf(own.design), size = slideSize ?? sizeOf(root.design);
 		if (size === undefined) return;
 		const composition = own.composition && typeof own.composition === 'object' ? (own.composition as Record<string, unknown>) : {};
-		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		const floor = typeof composition.minFontSize === 'number' && composition.minFontSize > 0 ? composition.minFontSize * 4 / 3 : 16;
 		const path = slideSize !== undefined ? `/slides/${index}/design/tag/fontSize` : '/design/tag/fontSize';
 		if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
 			reported.add(path);

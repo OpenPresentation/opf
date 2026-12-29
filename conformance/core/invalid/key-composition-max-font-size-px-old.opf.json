@@ -4,7 +4,7 @@
       "title": "Hello",
       "text": "Body",
       "composition": {
-        "maxFontSize": 40
+        "maxFontSizePx": 40
       }
     }
   ]

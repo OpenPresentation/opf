@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { OBJECT_KINDS, OUTCOMES, TARGETS } from './core/result/result.mjs';
 import { loadManifest, parseArgs, pptxName } from './qualification/build.mjs';
 import { gradeCheck, slideFacts } from './qualification/evaluate.mjs';
-import { decksForTier, expectationsFor, NOT_APPLICABLE, sourcesForTier, TIERS } from './qualification/tiers.mjs';
+import { decksForTier, expectationsFor, NOT_APPLICABLE, sourcesForTier, TIERS, variantsTable } from './qualification/tiers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = loadManifest();
@@ -162,6 +162,10 @@ test('qualification: the tiers are smoke, release and full, and every deck, vari
   assert.deepEqual(sourcesForTier(manifest, 'full'), ['examples', 'gallery-layouts', 'languages']);
 });
 
+test('the README lists the variants each tier runs', () => {
+  assert.ok(readFileSync(path.join(root, 'scripts/native-acceptance/qualification/README.md'), 'utf8').includes(`\n\n${variantsTable(manifest)}\n\n`), 'README.md, "Variants per tier", is what variantsTable(manifest) writes');
+});
+
 test('qualification: decksForTier applies the variant rules', () => {
   const smoke = smokeDecks();
   assert.equal(smoke.length, manifest.tiers.smoke.decks.length);
@@ -217,10 +221,16 @@ test('qualification: a feature may record no expectation for an application', ()
   ]);
   assert.deepEqual(expectationsFor(fixture, 'powerpoint'), [{ file: 'footers~static', deck: 'footers', variant: 'static', slide: null, feature: 'other-app', outcome: 'native', kind: 'footer' }]);
   assert.deepEqual(expectationsFor(fixture, 'impress'), []);
-  assert.ok(manifest.features.some((feature) => !feature.targets), 'the manifest has features without targets');
   const keynote = expectationsFor(manifest, 'keynote');
   assert.ok(keynote.some((entry) => entry.file === 'smartart~default' && entry.slide === 1 && entry.outcome === 'picture'));
   assert.ok(keynote.every((entry, index) => index === 0 || keynote[index - 1].file <= entry.file));
+});
+
+test('qualification: every feature records what PowerPoint, Keynote and LibreOffice are expected to make of it', () => {
+  const missing = manifest.features.flatMap((feature) => ['powerpoint', 'keynote', 'impress'].filter((target) => !feature.targets?.[target]).map((target) => `${feature.id} ${target}`));
+  // Not run in these applications yet; the next reviewed run fills them in.
+  const pending = ['COMBINATIONS powerpoint', 'COMBINATIONS keynote'];
+  assert.deepEqual(missing, pending, 'a new feature needs an entry per application, "n/a" with a note where the application has nothing to show');
 });
 
 test('qualification: the smoke tier shows every object kind, a hidden slide, a right-to-left slide, the chart families and the serious known differences', () => {
@@ -244,7 +254,9 @@ test('qualification: the smoke tier shows every object kind, a hidden slide, a r
   const records = knownFor('keynote').filter((record) => record.status === 'open' && (record.where ?? []).some((place) => corpus.has(place.deck)));
   const shown = (record) => record.where.some((place) => features.some((feature) => feature.deck === place.deck && covers(feature, place.slide)));
   const charts = records.filter((record) => record.feature === 'charts');
-  const serious = records.filter((record) => record.grade === 'wrong' && ['opf-file', 'opf-importer'].includes(record.whose));
-  assert.ok(charts.length >= 10 && serious.length >= 2, 'the known data has chart and serious records on corpus decks');
+  // None may be open: 0.39.1 retired the last one. The retired records show that the filter still finds them.
+  const isSerious = (record) => record.grade === 'wrong' && ['opf-file', 'opf-importer'].includes(record.whose);
+  const serious = records.filter(isSerious);
+  assert.ok(charts.length >= 10 && knownFor('keynote').some(isSerious), 'the known data has chart records on corpus decks, and serious records, open or retired');
   for (const record of [...charts, ...serious]) assert.ok(shown(record), `smoke: no feature shows ${record.id}`);
 });

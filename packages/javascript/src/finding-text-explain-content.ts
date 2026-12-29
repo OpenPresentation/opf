@@ -15,8 +15,8 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/data-cell-type": ex(
     "Write the cell as its column declares, or change the column's `type` to what it holds. `opf fix --audits` stores a number written as a strict decimal string (\"12\") as a number, and a number in a text column as text. Nothing is drawn differently.",
-    { datasets: { sales: { columns: ["Quarter", { name: "Revenue", type: "number" }], rows: [["Q1", 12], ["Q2", "about 15"]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
-    { datasets: { sales: { columns: ["Quarter", { name: "Revenue", type: "number" }], rows: [["Q1", 12], ["Q2", 15]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
+    { datasets: { sales: { columns: ["Quarter", { name: "Revenue", type: "number" }], rows: [["Q1", 12], ["Q2", "about 15"]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
+    { datasets: { sales: { columns: ["Quarter", { name: "Revenue", type: "number" }], rows: [["Q1", 12], ["Q2", 15]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
   ),
   "opf/datasource-credentials": ex(
     "Remove the user, password, key or token from the data source and keep the secret in your own store. Name the connection in `connector` or `extensions`; the document never holds a credential.",
@@ -25,8 +25,8 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/dataset-stale": ex(
     "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking. Only a validation given a date (`asOf`) reports it.",
-    { datasources: { warehouse: { refreshEvery: "P1D" } }, datasets: { sales: { datasource: "warehouse", retrieved: "2026-01-01", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
-    { datasources: { warehouse: { refreshEvery: "P1D" } }, datasets: { sales: { datasource: "warehouse", retrieved: "2026-11-30", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { dataset: "sales" } }] },
+    { datasources: { warehouse: { refreshEvery: "P1D" } }, datasets: { sales: { datasource: "warehouse", retrieved: "2026-01-01", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
+    { datasources: { warehouse: { refreshEvery: "P1D" } }, datasets: { sales: { datasource: "warehouse", retrieved: "2026-11-30", columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] } }, slides: [{ title: "Revenue", table: { data: { dataset: "sales" } } }] },
   ),
   "opf/metric-data-stale": ex(
     "Write the computed number as the metric's value (apply the fix), or change the data link. A reader that does not compute draws the written number.",
@@ -89,12 +89,12 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Welcome", text: [{ text: "مرحبا بكم" }] },
   ),
   "opf/header-footer-size-raised": ex(
-    "Set the `fontSize` of `design.footer` or `design.header` (points) at or above the readability floor: 12 points (16 reference pixels) unless the slide lowers `composition.minFontSizePx`.",
+    "Set the `fontSize` of `design.footer` or `design.header` (points) at or above the readability floor: 12 points unless the slide lowers `composition.minFontSize`.",
     { design: { footer: { fontSize: 9, end: { text: "{{slide.number}}" } } }, slides: [{ title: "Status" }] },
     { design: { footer: { fontSize: 12, end: { text: "{{slide.number}}" } } }, slides: [{ title: "Status" }] },
   ),
   "opf/tag-size-raised": ex(
-    "Set `design.tag.fontSize` (points) at or above the readability floor: 12 points (16 reference pixels) unless the slide lowers `composition.minFontSizePx`.",
+    "Set `design.tag.fontSize` (points) at or above the readability floor: 12 points unless the slide lowers `composition.minFontSize`.",
     { design: { tag: { fontSize: 9 } }, slides: [{ tag: "Update", title: "Status" }] },
     { design: { tag: { fontSize: 12 } }, slides: [{ tag: "Update", title: "Status" }] },
   ),

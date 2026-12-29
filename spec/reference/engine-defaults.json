@@ -54,8 +54,8 @@
     "followedHyperlink": "#2D535A"
   },
   "fontScheme": {
-    "major": "Figtree",
-    "minor": "Figtree",
+    "heading": "Figtree",
+    "body": "Figtree",
     "scriptGroup": "latin"
   },
   "chartTypes": ["stacked-column", "stacked-area", "line-with-markers"]

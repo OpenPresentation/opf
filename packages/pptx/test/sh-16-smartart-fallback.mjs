@@ -265,7 +265,7 @@ const withoutDiagrams = (entries, slides) => {
   assert.ok(face && face !== latin(selected), `safe mode writes another family (${latin(selected)} becomes ${face})`);
   const glyphs = svg => [...svg.matchAll(/<path id="opf-g-[^"]*" d="([^"]+)"/g)].map(match => match[1]).sort();
   // A gallery font scheme whose body family (the nodes' family) is the safe family.
-  const scheme = Object.entries(defaultCatalog.fontSchemes).find(([, record]) => record.minor === face)?.[0];
+  const scheme = Object.entries(defaultCatalog.fontSchemes).find(([, record]) => record.body === face)?.[0];
   assert.ok(scheme, `a gallery font scheme of ${face}`);
   // Its heading family may be proprietary (Arial Black): the control previews it with its visual replacement; the nodes are the body family.
   const control = {...deck, design: {fontScheme: scheme}};

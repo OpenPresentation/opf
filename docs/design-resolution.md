@@ -123,7 +123,7 @@ There is no ambiguity between "override" and "reference": every scheme value *is
 }
 ```
 
-The `aptos` record supplies the OOXML pair (`major`/`minor`). The `code` role is an OPF-specific addition with no OOXML slot, so it layers on top without disturbing the pair. When serializing to PowerPoint, engines write `major`/`minor` to `majorFont`/`minorFont` and map abstract roles (`heading`, `body`) onto those slots. `accent` has no slot; the `code` family is written directly on code runs. The same slot-versus-role split applies to color schemes: OOXML slots (`accent1`–`accent6`, `dark1/2`, `light1/2`) round-trip directly, abstract roles (`primary`, `text`, `surface`, …) are mapped onto slots by the engine.
+The `aptos` record supplies `heading` and `body`, which PowerPoint export writes as the theme's two fonts (`majorFont` and `minorFont`). The `code` role has no font in a PowerPoint theme, so it layers on top without changing the pair. `accent` has no slot; the `code` family is written directly on code runs. The same slot-versus-role split applies to color schemes: OOXML slots (`accent1`–`accent6`, `dark1/2`, `light1/2`) round-trip directly, abstract roles (`primary`, `text`, `surface`, …) are mapped onto slots by the engine.
 
 ### Code font
 
@@ -137,7 +137,7 @@ The heading and body families are never reused as the code fallback, so choosing
 
 ### Engine default font scheme
 
-The last-resort font scheme applies only when neither the slide, the deck nor the resolved theme names one, or when the reference resolves nowhere. It is an engine default in code, not a catalog record: `ENGINE_DEFAULT_FONT_SCHEME` (`{ major: "Figtree", minor: "Figtree", scriptGroup: "latin" }`, the drawing fields of the gallery's `figtree` scheme, which the default theme `studio` names), recorded in [`engine-defaults.json`](../spec/reference/engine-defaults.json) and exported from the package root and `@openpresentation/opf/composition`. A document with no `design` uses the engine default theme (`ENGINE_DEFAULT_THEME`, which names no font scheme), so it gets Figtree in every engine without any catalog registered.
+The last-resort font scheme applies only when neither the slide, the deck nor the resolved theme names one, or when the reference resolves nowhere. It is an engine default in code, not a catalog record: `ENGINE_DEFAULT_FONT_SCHEME` (`{ heading: "Figtree", body: "Figtree", scriptGroup: "latin" }`, the drawing fields of the gallery's `figtree` scheme, which the default theme `studio` names), recorded in [`engine-defaults.json`](../spec/reference/engine-defaults.json) and exported from the package root and `@openpresentation/opf/composition`. A document with no `design` uses the engine default theme (`ENGINE_DEFAULT_THEME`, which names no font scheme), so it gets Figtree in every engine without any catalog registered.
 
 Every engine shares this one last resort, so a theme without `fontScheme` is measured, paginated, previewed and exported in the same fonts:
 
@@ -163,7 +163,7 @@ A layout, theme, color scheme or font scheme reference that neither the document
 - **Layout.** A slide with no `layout` is composed with **no layout record**, and that is not a finding: title, subtitle, tag and content are arranged automatically, a slide with no body payload is a cover (the title block vertically centered) and the design hints apply. A layout reference that resolves nowhere composes the same way. An engine never substitutes a different layout.
 - **Theme.** A theme reference that resolves nowhere uses the engine default theme (`ENGINE_DEFAULT_THEME`: the drawing fields of the gallery's default theme `studio`, a `light1` background at widescreen and its variants; DD-07b).
 - **Color scheme.** A color-scheme reference that resolves nowhere uses `ENGINE_DEFAULT_COLOR_SCHEME` (the twelve slots of the gallery's `studio` scheme). The theme's own color scheme counts as the reference when the deck and slide name none, and resolves in the theme's catalog group first. An object without an `id` is laid over the engine default, so a partial inline scheme keeps the slots it does not name.
-- **Font scheme.** A font-scheme reference that resolves nowhere uses `ENGINE_DEFAULT_FONT_SCHEME`. Sibling fields on an object reference still override it per key, so `{ "id": "no-such-scheme", "major": "Inter", "minor": "Inter" }` uses Inter, and a `code` role still applies. An object without `id` is an inline scheme on the same base and reports nothing.
+- **Font scheme.** A font-scheme reference that resolves nowhere uses `ENGINE_DEFAULT_FONT_SCHEME`. Sibling fields on an object reference still override it per key, so `{ "id": "no-such-scheme", "heading": "Inter", "body": "Inter" }` uses Inter, and a `code` role still applies. An object without `id` is an inline scheme on the same base and reports nothing.
 
 A color scheme whose named color holds a value it cannot take (another named color, a variable, a word that is no slot or role) keeps its other colors and ignores that one, which takes its default: one `named-color-ignored` warning `{ code, severity, path, name, value, message }`, with `path` the named color (`design.colorScheme.negative`) in an inline scheme and the scheme reference (`design.colorScheme`) for a record.
 
@@ -198,7 +198,7 @@ Content color fields (`TextRun.color`, styled table cell `style.fill` / `style.c
   | --- | --- |
   | `primary`, `secondary`, `accent` | the first three accents of the variant: `accent1`, `accent2`, `accent3` unless `variant.accents` reorders them |
   | `background` | the slide's own resolved background when it is one color (solid or pattern background color); else the variant's `bg1` (`light1` by default, the scheme's `background` role overriding it there). A gradient or picture background uses the variant, or its `tone`, or `light1`. |
-  | `surface` | `bg2` of the variant: `light2` on a light slide, `dark2` on a dark one |
+  | `surface` | `bg2` of the variant: `light2` on a light slide (`light1` on a `light2` one), `dark2` on a dark one |
   | `text` | `tx1` of the variant: `dark1`, or `light1` on a dark slide. A `text` override applies on a light slide only, so a dark slide always keeps readable light text. |
   | `textSecondary` | `tx2` of the variant: `dark2`, or `light2` on a dark slide |
 
@@ -228,11 +228,17 @@ A deck has one color scheme of twelve slots. A **variant** is a mapping over tho
 | --- | --- | --- | --- | --- |
 | `light1` (default) | `light1` | `dark1` | `light2` | `dark2` |
 | `dark1` | `dark1` | `light1` | `dark2` | `light2` |
-| `light2` | `light2` | `dark1` | `light2` | `dark2` |
+| `light2` | `light2` | `dark1` | `light1` | `dark2` |
 | `dark2` | `dark2` | `light1` | `dark2` | `light2` |
 | `accent1` to `accent6` (LH-01) | the accent | `light1` or `dark1` | the accent | `light2` or `dark2`, else tx1's slot |
 
-(`light2` and `dark2` keep the background slot as the surface too, as a slide with that theme background has always been drawn, so a theme whose background is `dark2` is unchanged.) An accent variant draws the slide on that accent with the scheme's light family (`light1`, `light2`) or dark family (`dark1`, `dark2`), whichever text slot has the higher contrast on the accent; where the family's tx2 is under 4.5:1 on it, tx2 maps to tx1's slot. No color is invented: the PowerPoint export writes it as a `clrMapOvr` with `bg1="accent1"`. `variant.accents` (object form) is a permutation of `accent1` to `accent6`; entry `i` is the slot drawn as accent `i + 1`, which reorders `primary`, `secondary`, `accent` and the chart series colors.
+The four light and dark variants are PowerPoint's Background Styles, which it shows in this order: `light1`, `light2`, `dark2`, `dark1`. A PowerPoint slide stores a style as two things: the color map (`clrMap`, or `clrMapOvr` on one slide), which has only a light and a dark setting, and a theme background. Style 2 is the light map with a `bg2` background and style 3 the dark map with one. The importer reads that pair as the variant `light2` or `dark2` where the slide's own tone is not the deck's, and as the theme background of that slot otherwise.
+
+On `light2` the surface is `light1`, so cards are white on the tinted slide. `dark2` keeps the background slot as the surface too; its cards are that color made a little lighter.
+
+Charts and diagrams keep the accents on every background, as PowerPoint's own do. The nodes of a diagram have a thin outline in the scheme's `light1`, whatever the slide's background is: on a light slide it separates the nodes, and on a slide in the diagram's own color it is what shows them. The front cards of a hierarchy are `light1` with `dark1` text.
+
+An accent variant draws the slide on that accent with the scheme's light family (`light1`, `light2`) or dark family (`dark1`, `dark2`), whichever text slot has the higher contrast on the accent; where the family's tx2 is under 4.5:1 on it, tx2 maps to tx1's slot. No color is invented: the PowerPoint export writes it as a `clrMapOvr` with `bg1="accent1"`. `variant.accents` (object form) is a permutation of `accent1` to `accent6`; entry `i` is the slot drawn as accent `i + 1`, which reorders `primary`, `secondary`, `accent` and the chart series colors.
 
 Which variant a slide has, from the most specific to the least (slide design, the slide's layout record's `design.variant` unless the deck or the theme draws a fixed background, deck design, then the theme record), at the first level that says anything:
 
@@ -311,7 +317,7 @@ OOXML gives each theme font (major and minor) three script slots: `latin`, East 
 ```
   latin          design font scheme heading/body (the chain above)
   eastAsian      1. design.fontScheme.eastAsian      explicit slot
-  complexScript  2. the scheme's own major/minor     when scriptGroup is eastAsian / complexScript
+  complexScript  2. the scheme's own heading/body    when scriptGroup is eastAsian / complexScript
                                                      (the group of the slot) and its
                                                      languages list (language ids) is empty or
                                                      names the language
@@ -322,7 +328,7 @@ OOXML gives each theme font (major and minor) three script slots: `latin`, East 
 - A language record's `script` (ISO 15924) picks its slot. East Asian scripts (`Jpan`, `Hans`, `Hant`, `Kore`, ...) use `eastAsian`. Complex scripts (`Arab`, `Hebr`, `Deva`, `Thai`, ...) use `complexScript`. Latin, Cyrillic, Greek and other scripts use `latin`. `direction` defaults from the script (Arabic and Hebrew are right-to-left).
 - The language's `fontScheme` applies to PowerPoint output and `googleFontScheme` to Google Slides output. For Latin-script languages, the design font scheme always supplies the latin slot.
 - A language sets `lang`, the text direction and the script slots, and never the Latin scheme: only `design.fontScheme` (slide, then deck, then theme, then the shared default `aptos`) sets the latin fonts, and a language record's `fontScheme` is a default for its own script slot, not a deck font. The PPTX theme's `a:ea` and `a:cs` are written only for a slot a script font is selected for (the scheme's explicit slot or the language's script font) and stay empty otherwise, as in Office's own themes. See [Language contract](./programs/font-fidelity-everywhere/script-font-model.md#language-contract-ff-50-model-c) and [Theme slots](./programs/font-fidelity-everywhere/script-font-model.md#theme-slots-ff-49).
-- A Latin deck therefore repeats its heading/body family in `ea`/`cs`. A Japanese deck with `design.fontScheme: { "major": "Carlito", "minor": "Carlito" }` keeps the Latin family in `latin` and uses Yu Gothic (PowerPoint) or Noto Sans JP (Google Slides) in `ea`. `design.fontScheme.eastAsian` / `.complexScript` (`{ "major": ..., "minor": ... }`) name a script font explicitly, for example for CJK text inside a Latin deck.
+- A Latin deck therefore repeats its heading/body family in `ea`/`cs`. A Japanese deck with `design.fontScheme: { "heading": "Carlito", "body": "Carlito" }` keeps the Latin family in `latin` and uses Yu Gothic (PowerPoint) or Noto Sans JP (Google Slides) in `ea`. `design.fontScheme.eastAsian` / `.complexScript` (`{ "heading": ..., "body": ... }`) name a script font explicitly, for example for CJK text inside a Latin deck.
 
 `@openpresentation/opf/composition` exports `resolveScriptFonts(document, { app, slideIndex })` (`app` is `"powerpoint"`, the default, or `"google-slides"`), and the package root exports `normalizeScriptGroup(value)` (which reads a font scheme's `scriptGroup`, `eastAsian` as `ea` and `complexScript` as `cs`). `resolveScriptFonts` returns the heading and body slots, the OOXML `lang` (a curated `ooxmlLang` culture tag such as `ja-JP` or `ms-MY`, or an authored region tag), the canonical `bcp47` tag, `script`, `direction`/`rtl`, and the per-script supplemental theme font. Renderers and exporters should use it rather than re-deriving slots. The model, the OOXML mapping and the open questions are in [`programs/font-fidelity-everywhere/script-font-model.md`](./programs/font-fidelity-everywhere/script-font-model.md). opf-render and opf-pptx implement it (FF-07, FF-19, FF-49).
 
@@ -356,7 +362,7 @@ The 2026-09-30 spec coverage audit found that the deck logo, `organization.logo`
 
 ### Layout templates and design
 
-An OPF layout record (`opf-layout/v2`) is one ordered list of `regions`, declared once, in reading order, with a `direction` (`row` or `column`) and splits for two dimensions. A region has a `name`, a relative `size` and rules: accepted content kinds, role, flow, capacity and optional bleed. `layoutContent(record)` and `layoutStructure(record)` summarize those regions for hosts; `composeSlide()` reports their binding and boxes in `geometry.regions`. A slide without `layout` uses no record (automatic composition). [Layout templates](layout-templates.md) documents the binding and flow rules.
+An OPF layout record (`opf-layout/v1`) is one ordered list of `regions`, declared once, in reading order, with a `direction` (`row` or `column`) and splits for two dimensions. A region has a `name`, a relative `size` and rules: accepted content kinds, role, flow, capacity and optional bleed. `layoutContent(record)` and `layoutStructure(record)` summarize those regions for hosts; `composeSlide()` reports their binding and boxes in `geometry.regions`. A slide without `layout` uses no record (automatic composition). [Layout templates](layout-templates.md) documents the binding and flow rules.
 
 Only the slide and deck supply the zones of a header or footer. A layout with `design.footer: "none"` hides the deck footer. A slide can restore it by supplying a zone, such as `design.footer.center`. Setting only `fontSize` on the slide changes no zones. A deck can supply zones even if the theme sets that part to `"none"`. Headers work the same way.
 

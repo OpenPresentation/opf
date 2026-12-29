@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "comparison",
   "name": "Comparison",
   "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",

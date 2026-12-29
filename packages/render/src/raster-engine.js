@@ -1,5 +1,6 @@
-// The one place that talks to the SVG rasterizer (`resvg-napi`, the resvg crates for Node). Everything else asks for `drawSvg`.
-import { isColorFamily } from "./color-fonts.js";
+// The one place that talks to the SVG rasterizer of Node (`resvg-napi`, the resvg crates). Everything else asks for `drawSvg`. A host
+// without native modules draws with raster-wasm.js, the same resvg release as WebAssembly: move the two together.
+import { isColorFamily, standInFamily } from "./color-fonts.js";
 import { repairColorFont } from "./color-glyphs.js";
 import { loadConverter } from "./converters.js";
 
@@ -53,7 +54,7 @@ function fontDatabase(fontdb, { fontFiles, fontDirs, loadSystemFonts, defaultFon
     for (const file of fontFiles) try { database.loadFontFile(file); } catch {}
     for (const directory of fontDirs) database.loadFontsDir(directory);
     repairColorFaces(database);
-    const family = loadedFamily(database, defaultFontFamily, system);
+    const family = standInFamily(familyNames(database), defaultFontFamily, system);
     for (const generic of ["Serif", "SansSerif", "Cursive", "Fantasy", "Monospace"]) database[`set${generic}Family`](family);
     entry = { database, family };
     if (databases.size >= DATABASES) databases.delete(databases.keys().next().value);
@@ -62,22 +63,11 @@ function fontDatabase(fontdb, { fontFiles, fontDirs, loadSystemFonts, defaultFon
   return entry;
 }
 
-/**
- * The family that stands in for one the faces do not hold: the default when a face has it, else the first text family of the files given
- * (`system` faces come before them), else of any face. The rasterizer drops a text whose families and fallback are all missing, so a
- * picture with live text (an SVG logo in Arial) lost its words in a deck whose own fonts leave the default out.
- */
-function loadedFamily(database, defaultFontFamily, system) {
-  let given, any, found = false;
-  for (const [index, face] of database.faces().entries()) {
-    const names = face.families.map(([name]) => name), text = names.find(name => !isColorFamily(name));
-    if (names.some(name => name.toLowerCase() === defaultFontFamily.toLowerCase())) found = true;
-    any ??= text;
-    if (index >= system) given ??= text;
-    face.dispose();
-  }
-  return found ? defaultFontFamily : given ?? any ?? defaultFontFamily;
-}
+const familyNames = database => database.faces().map(face => {
+  const names = face.families.map(([name]) => name);
+  face.dispose();
+  return names;
+});
 
 function repairColorFaces(database) {
   for (const face of database.faces()) {

@@ -5,12 +5,13 @@ import {textInputMap} from './text-input.js';
 // The user clicks the canonical SVG glyphs; the native textarea supplies the caret. Offsets are resolved from the SVG
 // text geometry (each rendered line carries its exact source range in `data-opf-source-start/end` or
 // `data-opf-text-start/end`) and converted to textarea offsets with `textInputMap`, so CRLF sources, tabs, collapsed
-// whitespace at wraps and bidi isolate marks all resolve to the input value's offsets, never to a glyph index. A line
+// whitespace at wraps and direction marks all resolve to the input value's offsets, never to a glyph index. A line
 // whose text does not match its traced source range falls back to a hidden mirror of the positioned textarea.
 const SEGMENTER = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
 const STRONG_RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u;
 const STRONG_LTR = /[\p{L}\p{N}]/u;
-const ISOLATE = /[\u2066-\u2069]/u;
+// The direction marks the renderer writes into right-to-left text (embeddings, and isolates before 0.39.2): no width, no source character.
+const MARK = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
 const graphemes = (text) => SEGMENTER ? [...SEGMENTER.segment(text)].map((part) => ({index: part.index, text: part.segment})) : [...text].map((char, i, all) => ({index: all.slice(0, i).join('').length, text: char}));
 
 const numeric = (node, ...names) => {
@@ -50,10 +51,27 @@ export function alignLine(text, source, start, end) {
   let at = 0;
   for (let i = 0; i < text.length; i++) {
     if (slice[at] === text[i]) { positions.push(start + at); at++; }
-    else if (ISOLATE.test(text[i])) positions.push(start + at);
+    else if (MARK.test(text[i])) positions.push(start + at);
     else return null;
   }
   return at === slice.length ? positions : null;
+}
+
+/**
+ * How a traced rich-text node maps to its source: `sourceAt(index)` for a UTF-16 index of its text, `indexAt(offset)` for a source offset.
+ * The direction marks of right-to-left text count in the node, not in the source. Text that is not its traced source slice (a quote's
+ * drawn quotation marks) counts one to one from its start.
+ */
+export function richNodeMap(node, source) {
+  const text = node.textContent, start = Number(node.dataset.opfTextStart), end = Number(node.dataset.opfTextEnd);
+  const positions = alignLine(text, source, start, end);
+  if (!positions) return {sourceAt: index => start + index, indexAt: offset => Math.max(0, Math.min(text.length, offset - start)), marked: () => false};
+  return {
+    sourceAt: index => positions[index] ?? end,
+    // The character at the offset, not the marks before it.
+    indexAt: offset => { const index = positions.findLastIndex(position => position === offset); return index >= 0 ? index : offset < start ? 0 : text.length; },
+    marked: index => MARK.test(text[index]),
+  };
 }
 
 function isRtl(win, node, segment) {
@@ -77,8 +95,8 @@ function lineBoundaries(doc, win, line, source) {
     const child = node.firstChild;
     if (child?.nodeType !== 3) return null;
     for (const part of graphemes(text)) {
-      // Directional isolate marks are zero-width and not source characters; their rects are not caret positions.
-      if (ISOLATE.test(part.text)) continue;
+      // Direction marks are zero-width and not source characters; their rects are not caret positions.
+      if (MARK.test(part.text)) continue;
       range.setStart(child, part.index);
       range.setEnd(child, part.index + part.text.length);
       const box = range.getBoundingClientRect(), rtl = isRtl(win, node, part.text), after = part.index + part.text.length;
@@ -180,4 +198,23 @@ export function textInputOffsetAtPoint({doc, win, target, path, source, input, c
   if (sourceOffset !== null && sourceOffset >= 0 && sourceOffset <= source.length) return clamp(map.toInput(sourceOffset));
   const mirrored = mirrorOffset({doc, win, input, clientX, clientY});
   return clamp(mirrored ?? input.value.length);
+}
+
+/**
+ * Where a range of the text at `path` is drawn: one client rectangle per rendered line, or a rectangle without width for a caret (`start === end`).
+ * Empty when the text is not drawn, or not as its source says.
+ */
+export function textRangeRects({doc, win, target, path, source, start, end}) {
+  const rects = [];
+  for (const line of traceLines(target, path)) {
+    const from = Math.max(start, line.start), to = Math.min(end, line.end);
+    if (from > to || (from === to && start !== end)) continue;
+    const points = lineBoundaries(doc, win, line, source)?.filter((point) => point.offset >= from && point.offset <= to);
+    if (!points?.length) continue;
+    const box = line.node.getBoundingClientRect(), xs = points.map((point) => point.x), left = Math.min(...xs);
+    // A caret at a wrap belongs to the line it starts.
+    if (start === end) rects.length = 0;
+    rects.push({left, top: box.top, width: start === end ? 0 : Math.max(...xs) - left, height: box.height});
+  }
+  return rects;
 }

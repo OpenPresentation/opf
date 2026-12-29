@@ -31,6 +31,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const placeholderType = (item) => (item.placeholder ? (item.placeholder.type ?? 'body') : null);
 const fieldsOf = (item) => (item?.paragraphs ?? []).flatMap((paragraph) => paragraph.fields);
 
+// In thousandths of a percent of the picture. LibreOffice rounds a crop to whole hundredths of a millimeter: up to 0.014 % off in the
+// qualification decks, less than a pixel on a slide.
+const CROP_TOLERANCE = 20;
+
 function cropOf(item) {
   const crop = {};
   for (const [key, value] of Object.entries(item?.crop ?? {})) if (Math.trunc(Number(value))) crop[key] = Math.trunc(Number(value));
@@ -38,6 +42,23 @@ function cropOf(item) {
 }
 const describeCrop = (crop) => (Object.keys(crop).length === 0 ? 'none' : Object.entries(crop).map(([key, value]) => `${key} ${value}`).join(', '));
 const describeTypes = (types) => types.map((type) => [type.type, type.grouping, type.barDir].filter(Boolean).join(' ')).join(', ') || 'none';
+
+/**
+ * What became of a chart's series: compared by name, because an application can write the groups of a combination chart in another
+ * sequence and number c:order anew. The order counts as changed only when neither the file's sequence nor c:order's is kept.
+ */
+function seriesChanges(before, after) {
+  const names = (chart) => (chart.series ?? []).map((series) => series.name);
+  const ordered = (chart) => chart.byOrder ?? names(chart);
+  const sorted = (chart) => [...(chart.series ?? [])].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.points - b.points));
+  const points = (chart) => sorted(chart).map((series) => series.points);
+  const sameNames = same(names({ series: sorted(before) }), names({ series: sorted(after) }));
+  const hows = [];
+  if (!sameNames) hows.push('series names differ');
+  if (!same(points(before), points(after))) hows.push(`series points ${JSON.stringify((before.series ?? []).map((series) => series.points))} -> ${JSON.stringify((after.series ?? []).map((series) => series.points))}`);
+  if (sameNames && !same(names(before), names(after)) && !same(ordered(before), ordered(after))) hows.push(`series order ${ordered(before).join(', ')} -> ${ordered(after).join(', ')}`);
+  return hows;
+}
 
 /** rt_objects.py compare_object: -> [outcome, how]. */
 function compareObject(label, exported, copy) {
@@ -63,9 +84,11 @@ function compareObject(label, exported, copy) {
     const picture = copy.element === 'pic' ? copy : ((copy.items ?? []).find((part) => part.element === 'pic') ?? {});
     const before = cropOf(exported);
     const after = cropOf(picture);
-    if (Object.values(before).some((value) => value < 0)) {
+    const cropped = !same(Object.keys(before).sort(), Object.keys(after).sort()) || Object.keys(before).some((key) => Math.abs(before[key] - after[key]) > CROP_TOLERANCE);
+    // Keynote replaces a letterbox with a smaller frame; an application that keeps the negative crop kept the picture as it was.
+    if (Object.values(before).some((value) => value < 0) && Object.keys(after).length === 0) {
       hows.push(`letterbox (negative a:srcRect) became a frame sized to the image${copy.element === 'grpSp' ? ', with a rectangle behind it in a group' : ''}`);
-    } else if (!same(Object.keys(before).sort(), Object.keys(after).sort()) || Object.keys(before).some((key) => Math.abs(before[key] - after[key]) > 2)) {
+    } else if (cropped) {
       hows.push(`crop changed ${describeCrop(before)} -> ${describeCrop(after)}`);
     }
     if ((exported.preset ?? null) !== (picture.preset ?? null)) hows.push(`mask ${exported.preset} -> ${picture.preset}`);
@@ -92,9 +115,7 @@ function compareObject(label, exported, copy) {
     const typesBefore = (before.types ?? []).map((type) => [type.type, type.grouping, type.barDir]);
     const typesAfter = (after.types ?? []).map((type) => [type.type, type.grouping, type.barDir]);
     if (!same(typesBefore, typesAfter)) hows.push(`chart type ${describeTypes(before.types ?? [])} -> ${describeTypes(after.types ?? [])}`);
-    const points = (chart) => (chart.series ?? []).map((series) => series.points);
-    if (!same(points(before), points(after))) hows.push(`series points ${JSON.stringify(points(before))} -> ${JSON.stringify(points(after))}`);
-    if (!same((before.series ?? []).map((series) => series.name), (after.series ?? []).map((series) => series.name))) hows.push('series names differ');
+    hows.push(...seriesChanges(before, after));
     if ((before.legend == null) !== (after.legend == null)) hows.push(`legend ${before.legend ?? 'none'} -> ${after.legend ?? 'none'}`);
   }
   return hows.length > 0 ? ['changed', hows.join('; ')] : ['native', null];

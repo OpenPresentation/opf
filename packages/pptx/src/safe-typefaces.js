@@ -65,14 +65,14 @@ export function officeSafeTypeface(family, classes = new Map()) {
 /** Whether the safe family has the same advances as `family` (it is the family itself or its metric twin). */
 export const sameMetrics = (family, safe) => key(family) === key(safe) || METRIC_TWIN.get(key(family)) === safe;
 
-/** The design class of each family a font scheme names: its `type` for the scheme's major and minor families, monospace for its code family. */
+/** The design class of each family a font scheme names: its `type` for the scheme's heading and body families, monospace for its code family. */
 export function typefaceClasses(schemes) {
   const classes = new Map();
   for (const scheme of schemes) {
     if (!scheme) continue;
     if (typeof scheme.code === 'string' && scheme.code) classes.set(key(scheme.code), 'monospace');
     if (!['sans-serif', 'serif', 'monospace'].includes(scheme.type)) continue;
-    for (const family of [scheme.major, scheme.minor]) if (typeof family === 'string' && family && !classes.has(key(family))) classes.set(key(family), scheme.type);
+    for (const family of [scheme.heading, scheme.body]) if (typeof family === 'string' && family && !classes.has(key(family))) classes.set(key(family), scheme.type);
   }
   return classes;
 }

@@ -19,7 +19,7 @@ function find(value, key) {
 import {colorHex, clrMapOf, themeColorsOf} from './helpers/scheme-colors.mjs';
 let checked = 0, shrunk = 0, grown = 0;
 for (const scale of [1, 0.5]) {
-for (const [fontScheme, family, chosen] of [['roboto', 'Roboto', 'Roboto'], [{major:'Calibri',minor:'Calibri'}, 'Carlito', 'Calibri']]) {
+for (const [fontScheme, family, chosen] of [['roboto', 'Roboto', 'Roboto'], [{heading:'Calibri',body:'Calibri'}, 'Carlito', 'Calibri']]) {
 for (const align of ['start', 'center', 'end']) {
   for (const withHeaders of [true, false]) {
     const table = {
@@ -31,8 +31,8 @@ for (const align of ['start', 'center', 'end']) {
       ],
     };
     const deck = { design: { fontScheme, theme: 'studio', align: align, dimensions: {widthInches: 1280 * scale / 96, heightInches: 720 * scale / 96} }, slides: [{
-      title: 'Measured table', composition: { mode: 'row', weights: [1, 4], minFontSizePx: 14 },
-      blocks: [{ composition: { mode: 'column', minFontSizePx: 8 }, blocks: [{ table }] }, { text: 'Supporting context' }],
+      title: 'Measured table', composition: { mode: 'row', weights: [1, 4], minFontSize: 10.5 },
+      blocks: [{ composition: { mode: 'column', minFontSize: 6 }, blocks: [{ table }] }, { text: 'Supporting context' }],
     }] };
     const geometry = composeSlide(deck.slides[0], { width: 1280 * scale, height: 720 * scale, fontFamilies: {body:family,heading:family}, textMeasurement: fonts.textMeasurement });
     const item = geometry.items.find(item => item.field === 'table');

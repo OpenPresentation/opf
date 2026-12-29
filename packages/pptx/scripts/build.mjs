@@ -15,6 +15,7 @@ await copyFile(new URL('src/card-provenance.js', root), new URL('card-provenance
 await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-provenance.js', dist));
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
+await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
 await copyFile(new URL('src/text-provenance.js', root), new URL('text-provenance.js', dist));
@@ -25,6 +26,7 @@ await copyFile(new URL('src/native-scalar-fragments.js', root), new URL('native-
 await copyFile(new URL('src/rich-heading.js', root), new URL('rich-heading.js', dist));
 await copyFile(new URL('src/timeline-provenance.js', root), new URL('timeline-provenance.js', dist));
 await copyFile(new URL('src/quote-provenance.js', root), new URL('quote-provenance.js', dist));
+await copyFile(new URL('src/names-import.js', root), new URL('names-import.js', dist));
 await copyFile(new URL('src/furniture-provenance.js', root), new URL('furniture-provenance.js', dist));
 await copyFile(new URL('src/annotation-export.js', root), new URL('annotation-export.js', dist));
 await copyFile(new URL('src/annotation-provenance.js', root), new URL('annotation-provenance.js', dist));
@@ -39,7 +41,7 @@ await copyFile(new URL('src/native-footer-classification.js', root), new URL('na
 await copyFile(new URL('src/master-furniture.js', root), new URL('master-furniture.js', dist));
 await copyFile(new URL('src/master-decoration.js', root), new URL('master-decoration.js', dist));
 await copyFile(new URL('src/plain-characters-import.js', root), new URL('plain-characters-import.js', dist));
-await copyFile(new URL('src/template-layouts.js', root), new URL('template-layouts.js', dist));
+for (const name of ['template-export.js', 'template-import.js', 'template-layouts.js', 'template-probe.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 await copyFile(new URL('src/chart-workbook.js', root), new URL('chart-workbook.js', dist));
 await copyFile(new URL('src/chart-types.js', root), new URL('chart-types.js', dist));
 await copyFile(new URL('src/chartex.js', root), new URL('chartex.js', dist));
@@ -53,6 +55,7 @@ await copyFile(new URL('src/chart-xy.js', root), new URL('chart-xy.js', dist));
 await copyFile(new URL('src/chart-stock.js', root), new URL('chart-stock.js', dist));
 await copyFile(new URL('src/chart-error-bars.js', root), new URL('chart-error-bars.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
+await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
 await copyFile(new URL('src/chart-marks.js', root), new URL('chart-marks.js', dist));
@@ -128,8 +131,6 @@ await copyFile(new URL('src/reader-options.js', root), new URL('reader-options.j
 // DD-30: the open fonts a PPTX embeds (embedFonts: "open"), on its own line for the same reason.
 await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', dist));
 
-// fromOdp: the OpenDocument presentation reader (adapted from officeParser, MIT) and its mapping to OPF, on their own line.
-for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 
 // The package writer and the writers of its charts, workbooks, tables, shapes and pictures, on their own line for the same reason.
 for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));

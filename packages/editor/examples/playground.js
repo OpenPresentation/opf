@@ -58,7 +58,7 @@ const layoutFor = (deck,index) => layoutOptionsFor(fonts, deck, index, editor.ca
 const element = id => document.getElementById(id);
 const startDeck = {
   name: 'A presentation you can work on',
-  catalogs: {custom: {fontSchemes: {cambria: {name:'Cambria',major:'Cambria',minor:'Cambria'}}}},
+  catalogs: {custom: {fontSchemes: {cambria: {name:'Cambria',heading:'Cambria',body:'Cambria'}}}},
   design: { theme: 'studio', fontScheme: 'roboto' },
   slides: [{ id: 'recommendation', title: 'Start with a clear recommendation',
     composition: { mode: 'row', weights: [2, 1] },

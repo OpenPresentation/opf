@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "hierarchy",
   "name": "Hierarchy",
   "summary": "A single-root hierarchy drawn as connected pairs of rounded cards.",

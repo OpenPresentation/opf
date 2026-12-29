@@ -127,24 +127,28 @@ export function referenceChartTypes(base, series, lines, options) {
   return types;
 }
 /**
- * A series' labels that a reference line runs through (`crossed`, from a label position to point indexes) on a fill of the chart's surface, so
+ * A series' labels that a reference line runs through (`crossed`, from a label position to `{row, lift?}`) on a fill of the chart's surface, so
  * the line stops at them. PowerPoint draws every label above every series, the helper lines included. The other labels keep no fill: it would
- * be a box over the data line or a gradient. Labels inside their marks never get one.
+ * be a box over the data line or a gradient. Labels inside their marks never get one. A label with a `lift` moves by it instead (opf#1944).
  */
 function plateLabels(ser, surface, crossed) {
   if (!surface || !crossed) return ser;
-  const fill = `<c:spPr><a:solidFill><a:srgbClr val="${surface}"/></a:solidFill>`, plated = (xml) => xml.replace(/<c:spPr>\s*<a:noFill\/>/, fill);
+  const fill = `<c:spPr><a:solidFill><a:srgbClr val="${surface}"/></a:solidFill>`, plated = (xml, { lift }) => lift === undefined ? xml.replace(/<c:spPr>\s*<a:noFill\/>/, fill)
+    : xml.replace(/(<c:idx val="\d+"\/>)(?:<c:layout\/>)?/, `$1<c:layout><c:manualLayout><c:x val="0"/><c:y val="${Math.round(lift * 1e6) / 1e6}"/></c:manualLayout></c:layout>`);
   const placeOf = (xml) => /<c:dLblPos val="(outEnd|t|b|l|r)"\/>/.exec(xml)?.[1];
   return ser.replace(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/, (block, inner) => {
     const entries = new Map([...inner.matchAll(/<c:dLbl>\s*<c:idx val="(\d+)"\/>[\s\S]*?<\/c:dLbl>/g)].map(([xml, index]) => [Number(index), xml]));
     const group = inner.replace(/<c:dLbl>[\s\S]*?<\/c:dLbl>/g, ''), place = placeOf(group), shown = /<c:show(?:Val|CatName|SerName|Percent) val="1"\/>/;
     for (const [index, xml] of entries) {
       const own = placeOf(xml);
-      if (own && shown.test(xml) && crossed(own).includes(index)) entries.set(index, plated(xml));
+      const met = own && shown.test(xml) ? crossed(own).find(({ row }) => row === index) : undefined;
+      // A label with a place of its own already keeps it, on a fill.
+      if (met) entries.set(index, plated(xml, xml.includes('<c:manualLayout>') ? {} : met));
     }
-    if (place && shown.test(group)) for (const index of crossed(place)) {
+    if (place && shown.test(group)) for (const met of crossed(place)) {
+      const index = met.row;
       // CT_DLbl: the group's own format, paint, text, place and flags for this one point; c:showLeaderLines belongs to the group alone.
-      if (!entries.has(index)) entries.set(index, `<c:dLbl><c:idx val="${index}"/>${plated(group.replace(/<c:showLeaderLines\b[^>]*\/>|<c:leaderLines>[\s\S]*?<\/c:leaderLines>|<c:extLst>[\s\S]*?<\/c:extLst>/g, ''))}</c:dLbl>`);
+      if (!entries.has(index)) entries.set(index, plated(`<c:dLbl><c:idx val="${index}"/>${group.replace(/<c:showLeaderLines\b[^>]*\/>|<c:leaderLines>[\s\S]*?<\/c:leaderLines>|<c:extLst>[\s\S]*?<\/c:extLst>/g, '')}</c:dLbl>`, met));
     }
     return `<c:dLbls>${[...entries].sort(([a], [b]) => a - b).map(([, xml]) => xml).join('')}${group}</c:dLbls>`;
   });

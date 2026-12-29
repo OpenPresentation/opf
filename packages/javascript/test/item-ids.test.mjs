@@ -104,7 +104,7 @@ describe("tableRows", () => {
     assert.deepEqual(rows[1], { cells: ["APAC", 5.1], path: "table.rows.1", cellsPath: "table.rows.1", object: false });
     assert.deepEqual(rowCells({ id: "a", cells: [1] }), [1]);
     assert.deepEqual(rowCells([2]), [2]);
-    assert.deepEqual(tableRows({ dataset: "d" }), []);
+    assert.deepEqual(tableRows({ data: { dataset: "d" } }), []);
   });
 });
 
@@ -135,7 +135,7 @@ describe("assignIds", () => {
     const document = {
       name: "D",
       datasets: { d: { columns: ["a"], rows: [["x"]] } },
-      slides: [{ title: "S", list: ["a"], blocks: [{ timeline: { events: [{ what: "e" }] } }, { table: { dataset: "d" } }, { chart: { type: "column", data: { columns: ["a", "b"], rows: [["x", 1]] } } }] }],
+      slides: [{ title: "S", list: ["a"], blocks: [{ timeline: { events: [{ what: "e" }] } }, { table: { data: { dataset: "d" } } }, { chart: { type: "column", data: { columns: ["a", "b"], rows: [["x", 1]] } } }] }],
     };
     const result = assignIds(document, { items: true });
     assert.deepEqual(result.document.slides[0].list, [{ id: "item-1", text: "a" }]);

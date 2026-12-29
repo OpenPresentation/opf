@@ -52,11 +52,11 @@ describe("the script default fonts (v0.35)", () => {
       // The Latin slots keep the deck's own scheme (the engine default, Figtree): a language never changes them.
       assert.deepEqual([resolved.heading.latin, resolved.body.latin], ["Figtree", "Figtree"]);
       // The vocabulary and the gallery's language record say the same thing.
-      assert.deepEqual(LANGUAGES.find((entry) => entry.tag === tag).fonts.powerpoint, { major: heading, minor: body });
+      assert.deepEqual(LANGUAGES.find((entry) => entry.tag === tag).fonts.powerpoint, { heading: heading, body: body });
       const language = catalogDisplay.languages[record];
       assert.equal(language.fontScheme, schemeId);
       const scheme = gallery.fontSchemes[schemeId];
-      assert.deepEqual([scheme.major, scheme.minor], [heading, body]);
+      assert.deepEqual([scheme.heading, scheme.body], [heading, body]);
       assert.ok(scheme.languages.includes(tag), `${schemeId} lists ${tag}`);
     });
   }
@@ -66,7 +66,7 @@ describe("the script default fonts (v0.35)", () => {
     const own = LANGUAGES.filter((language) => !["Latn", "Cyrl", "Grek"].includes(language.script));
     assert.equal(own.length, 27);
     for (const language of own) {
-      for (const family of new Set([language.fonts.powerpoint.major, language.fonts.powerpoint.minor])) {
+      for (const family of new Set([language.fonts.powerpoint.heading, language.fonts.powerpoint.body])) {
         const row = fontPolicyFor(family);
         assert.ok(row, `${language.tag}: ${family} has a policy row`);
         assert.ok(row.availability.includes("windows"), `${language.tag}: ${family} ships with Windows by default (${row.availability.join(", ")})`);

@@ -34,7 +34,7 @@ const acme = (revision = 1) => ({
       hyperlink: "#0077B6", followedHyperlink: "#5A189A",
     },
   },
-  fontSchemes: { inter: { name: "Inter", major: "Inter", minor: "Inter" } },
+  fontSchemes: { inter: { name: "Inter", heading: "Inter", body: "Inter" } },
   layouts: { hero: { name: "Acme hero", direction: "column", regions: [{ name: "title" }, { name: "body", accepts: ["text"], flow: "auto" }] } },
 });
 
@@ -98,10 +98,10 @@ const acme = (revision = 1) => ({
 // --- a supplied (gallery) record is embedded in the same transaction ------------------------------------------------
 {
   const editor = createEditorSession({ slides: [{ title: "One" }] });
-  const record = { id: "team-mono", name: "Team Mono", major: "Inter", minor: "Inter", code: "JetBrains Mono", "x-gallery": { label: "Team" } };
+  const record = { id: "team-mono", name: "Team Mono", heading: "Inter", body: "Inter", code: "JetBrains Mono", "x-gallery": { label: "Team" } };
   const change = switchDimension(editor, "font-schemes", "team-mono", { record });
   assert.deepEqual(change.patches.map((patch) => [patch.op, patch.path]), [["add", "/catalogs"], ["add", "/design"]]);
-  assert.deepEqual(editor.get("catalogs.custom.fontSchemes.team-mono"), { name: "Team Mono", major: "Inter", minor: "Inter", code: "JetBrains Mono" }, "no id, $schema or x-* fields");
+  assert.deepEqual(editor.get("catalogs.custom.fontSchemes.team-mono"), { name: "Team Mono", heading: "Inter", body: "Inter", code: "JetBrains Mono" }, "no id, $schema or x-* fields");
   assert.equal(editor.snapshot().undoDepth, 1);
   const sourced = createEditorSession({ slides: [{ title: "One" }] });
   switchDimension(sourced, "font-schemes", "team-mono", { record, recordSource: "https://www.pptx.gallery" });

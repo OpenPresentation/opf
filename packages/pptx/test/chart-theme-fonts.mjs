@@ -9,7 +9,7 @@ import {checkTypefaces, inventoryTypefaces} from '../dist/index.js';
 
 // A representative deck: a column chart with data labels in a quoted-text number format, a bar chart with a legend, and a waterfall
 // (a chartex part with its style part), under a custom font scheme.
-const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, slides: [
+const deck = {design: {fontScheme: {heading: 'Montserrat', body: 'Work Sans'}}, slides: [
   {title: 'Profit by quarter', chart: {type: 'column', dataLabels: 'all',
     data: {columns: ['Quarter', {name: 'Profit', format: '$#,##0"K"'}], rows: [['Q1', -18], ['Q2', 27], ['Q3', 31], ['Q4', 12]]}}},
   {title: 'Revenue by region', chart: {type: 'bar',
@@ -49,7 +49,7 @@ assert.ok(resolvedLatin.length > 0 && resolvedLatin.every(face => face === 'Cour
 const original = await fromPptx(bytes), restyled = await fromPptx(changed);
 const charts = document => document.slides.map(slide => slide.chart ?? slide.blocks?.find(block => block.chart)?.chart);
 assert.deepEqual(original.design.fontScheme, deck.design.fontScheme, 'the font scheme round trips');
-assert.deepEqual(restyled.design.fontScheme, {major: 'Georgia', minor: 'Courier New'}, 'the new theme faces are the deck font scheme');
+assert.deepEqual(restyled.design.fontScheme, {heading: 'Georgia', body: 'Courier New'}, 'the new theme faces are the deck font scheme');
 assert.deepEqual(charts(restyled), charts(original), 'the charts import as authored');
 assert.deepEqual(charts(original).map(chart => chart?.type), deck.slides.map(slide => slide.chart.type), 'chart types round trip');
 assert.deepEqual(charts(original)[0].data, deck.slides[0].chart.data, 'chart data and its number format round trip');

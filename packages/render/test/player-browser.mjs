@@ -695,7 +695,7 @@ try {
   assert.equal(await arabic.evaluate(() => document.getElementById('d').slide), 2, 'so Left is next');
   await arabic.keyboard.press('ArrowRight');
   assert.equal(await arabic.evaluate(() => document.getElementById('d').slide), 1, 'and Right is previous');
-  assert.equal((await arabic.locator('opf-deck .slide svg text').allTextContents())[0].replace(new RegExp(`[${String.fromCodePoint(0x2066)}-${String.fromCodePoint(0x2069)}]`, 'g'), ''), 'مرحبا بالعالم', 'the text is live Arabic (the renderer wraps right-to-left lines in bidi isolates)');
+  assert.equal((await arabic.locator('opf-deck .slide svg text').allTextContents())[0].replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ''), 'مرحبا بالعالم', 'the text is live Arabic (the renderer wraps right-to-left lines in bidi isolates)');
   if (process.env.PLAYER_DUMP) await arabic.screenshot({path: path.join(outputDirectory, 'arabic.png')});
   await arabic.close();
 

@@ -37,7 +37,7 @@ for (const id of ['process', 'vertical-process', 'org-chart', 'hierarchy', 'venn
 }
 for (const entry of layoutIndex.records) {
   const {$schema, id, ...record} = JSON.parse(await readFile(new URL('../../gallery/catalog/layouts/' + entry.file, import.meta.url), 'utf8'));
-  assert.equal($schema, 'https://openpresentation.org/schema/opf-layout/v2');
+  assert.equal($schema, 'https://openpresentation.org/schema/opf-layout/v1');
   assert.equal(id, entry.id, entry.file + ' retains its authoritative identity');
   assert.equal(record.name, entry.name);
   assert.deepEqual(templates[id], record, id + ': the complete compiled record matches the authoritative source');

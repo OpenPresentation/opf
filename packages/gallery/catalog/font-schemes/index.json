@@ -3,7 +3,7 @@
   "kind": "font-schemes",
   "version": "1",
   "description": "Catalog of font schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full font-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "488da066151e4b36e1d0d61604fee26454fee0b6a898f2ae8ee1f7f81b935e87",
+  "contentSha256": "b24ff7842e5a6f49ada8c2d6971c52a63a0455a6593e9863d71155be06535f88",
   "records": [
     {
       "id": "consolas",

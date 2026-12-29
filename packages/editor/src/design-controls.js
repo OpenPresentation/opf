@@ -63,7 +63,7 @@ export const DESIGN_CONTROL_SECTIONS = Object.freeze(["look", "variant", "backgr
 
 const SECTION_TITLES = {
   look: "Look and language",
-  variant: "Color variant",
+  variant: "Background style",
   background: "Background",
   image: "Selected image",
   catalog: "Catalog records",
@@ -136,6 +136,8 @@ export function createDesignControls(container, options = {}) {
   const editor = options.editor;
   if (!editor || typeof editor.applyPatch !== "function" || typeof editor.subscribe !== "function") throw new TypeError("createDesignControls needs an editor session.");
   if (!container || typeof container.appendChild !== "function") throw new TypeError("createDesignControls needs a container element.");
+  /** The deck, read only: the snapshot is one object per version, where `editor.presentation` copies the whole deck on every read. */
+  const deckNow = () => editor.snapshot?.().presentation ?? editor.presentation;
   const doc = container.ownerDocument;
   const uid = `opf-dc-${++instances}`;
   const sections = (options.sections ?? DESIGN_CONTROL_SECTIONS).filter((name) => DESIGN_CONTROL_SECTIONS.includes(name));
@@ -193,7 +195,7 @@ export function createDesignControls(container, options = {}) {
   };
   const reselect = (blockPath) => {
     if (!blockPath || !options.onSelectPath) return;
-    const content = readBlockContent(editor.presentation, blockPath);
+    const content = readBlockContent(deckNow(), blockPath);
     options.onSelectPath(content && !content.explicit ? `${blockPath}.${content.key}` : blockPath);
   };
   /** Run a change; report its outcome; on failure restore every control to the document. */
@@ -390,7 +392,7 @@ export function createDesignControls(container, options = {}) {
       help: "Read by screen readers. Enter applies.",
       onCommit: (value) => {
         const id = assetIdOf(lastRef);
-        if (!id || editor.presentation.assets?.[id] === undefined) return;
+        if (!id || deckNow().assets?.[id] === undefined) return;
         run(() => setAssetAlt(editor, id, value), "Alt text saved.");
       },
     });
@@ -402,7 +404,7 @@ export function createDesignControls(container, options = {}) {
       const targetKey = lastKey;
       // A host may register assets before returning asset:id. Only assets are
       // excluded; replacing content or changing any other source is stale.
-      const sourceSignature = () => JSON.stringify({ ...editor.presentation, assets: undefined });
+      const sourceSignature = () => JSON.stringify({ ...deckNow(), assets: undefined });
       const originalSource = sourceSignature();
       const capturedBuild = captureBuild();
       const build = (ref, presentation) => {
@@ -438,7 +440,7 @@ export function createDesignControls(container, options = {}) {
         source.setList(assetList());
         source.set(lastRef, note);
         const id = assetIdOf(lastRef);
-        const entry = id ? editor.presentation.assets?.[id] : undefined;
+        const entry = id ? deckNow().assets?.[id] : undefined;
         // Alt text belongs to one image: another target (variant, zone, slide) never inherits what was typed for the last one.
         alt.set(entry && typeof entry === "object" && typeof entry.alt === "string" ? entry.alt : "");
         // The field keeps what is being typed, except when the image it describes has changed.
@@ -476,7 +478,7 @@ export function createDesignControls(container, options = {}) {
     root.append(scopeField.wrap);
   }
 
-  const assetList = () => Object.keys(editor.presentation.assets ?? {}).map((id) => `asset:${id}`);
+  const assetList = () => Object.keys(deckNow().assets ?? {}).map((id) => `asset:${id}`);
   const stringOf = (value) => (typeof value === "string" ? value : value && typeof value === "object" && typeof value.src === "string" ? value.src : "");
   const isCustomObject = (value) => Boolean(value) && typeof value === "object";
 
@@ -496,8 +498,8 @@ export function createDesignControls(container, options = {}) {
       });
       body.append(field.wrap);
       syncs.push(() => {
-        field.setOptions(listSwitchOptions(editor.presentation, dimension, catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
-        const current = currentSwitchValue(editor.presentation, dimension, { ...catalogOptions(), ...(perSlide ? scoped() : {}) });
+        field.setOptions(listSwitchOptions(deckNow(), dimension, catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
+        const current = currentSwitchValue(deckNow(), dimension, { ...catalogOptions(), ...(perSlide ? scoped() : {}) });
         field.set(current.value, perSlide ? sourceNote(current.scope, current.value !== undefined) : "");
       });
       return field;
@@ -513,8 +515,8 @@ export function createDesignControls(container, options = {}) {
     });
     body.append(slideSize.wrap);
     syncs.push(() => {
-      slideSize.setOptions(listSwitchOptions(editor.presentation, "slide-sizes").map((entry) => ({ value: entry.id, label: entry.label })));
-      const { value } = currentSwitchValue(editor.presentation, "slide-sizes", catalogOptions());
+      slideSize.setOptions(listSwitchOptions(deckNow(), "slide-sizes").map((entry) => ({ value: entry.id, label: entry.label })));
+      const { value } = currentSwitchValue(deckNow(), "slide-sizes", catalogOptions());
       slideSize.set(value && typeof value === "object" ? "Custom size" : value);
     });
 
@@ -523,8 +525,8 @@ export function createDesignControls(container, options = {}) {
     });
     body.append(layout.wrap);
     syncs.push(() => {
-      layout.setOptions(listSwitchOptions(editor.presentation, "layouts", catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
-      layout.set(currentSwitchValue(editor.presentation, "layouts", { slideIndex: getSlide() }).value);
+      layout.setOptions(listSwitchOptions(deckNow(), "layouts", catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
+      layout.set(currentSwitchValue(deckNow(), "layouts", { slideIndex: getSlide() }).value);
     });
   }
 
@@ -539,12 +541,12 @@ export function createDesignControls(container, options = {}) {
     const SLOT_LABELS = { light1: "Light 1", light2: "Light 2", dark1: "Dark 1", dark2: "Dark 2", ...Object.fromEntries(ACCENT_SLOTS.map((slot, index) => [slot, `Accent ${index + 1}`])) };
     // LH-97: what a layout's variant is called when it decides the selected swatch ("surface" and "brand" are relative to the deck's tone).
     const LAYOUT_ROLE_LABELS = { surface: "the layout's surface variant", brand: "the layout's brand variant" };
-    const gallery = h("div", { class: "opf-dc-variants", role: "radiogroup", "aria-label": "Color variant" });
-    const sameAsDeck = button("Same as presentation", () => run(() => setDesignVariant(editor, null, view()), "This slide follows the presentation's color variant."), { quiet: true });
+    const gallery = h("div", { class: "opf-dc-variants", role: "radiogroup", "aria-label": "Background style" });
+    const sameAsDeck = button("Same as presentation", () => run(() => setDesignVariant(editor, null, view()), "This slide follows the presentation's background style."), { quiet: true });
     const accentRows = ACCENT_SLOTS.map((_, index) => {
       const field = selectField(`variant-accent-${index + 1}`, `Accent ${index + 1}`, {
         onChange: (value) => {
-          const order = readDesignVariant(editor.presentation, view()).accents;
+          const order = readDesignVariant(deckNow(), view()).accents;
           const from = order.indexOf(value);
           const next = [...order];
           // A permutation: the slot that was drawn as this accent takes the place of the one chosen.
@@ -556,23 +558,23 @@ export function createDesignControls(container, options = {}) {
       return field;
     });
     const resetAccents = button("Reset accent order", () => run(() => {
-      const current = readDesignVariant(editor.presentation, view());
+      const current = readDesignVariant(deckNow(), view());
       return setDesignVariant(editor, { background: current.background, accents: ACCENT_SLOTS }, view());
     }, "Accents are back in the color scheme's own order."), { quiet: true });
     const accentGroup = h("fieldset", { class: "opf-dc-fieldset", "data-variant-accents": "" }, h("legend", {}, "Accent order"), ...accentRows.map((row) => row.wrap), resetAccents);
     body.append(gallery, sameAsDeck, accentGroup);
     const pick = (slot) => {
-      const current = readDesignVariant(editor.presentation, view());
+      const current = readDesignVariant(deckNow(), view());
       // Keep a reordered accent order when only the background changes.
       const accents = current.own?.accents;
       return run(() => setDesignVariant(editor, accents ? { background: slot, accents } : slot, view()), (change) => {
         const hidden = change.shadowed?.length ? ` ${change.shadowed.length === 1 ? "One slide keeps its own" : `${change.shadowed.length} slides keep their own`} background or variant.` : "";
-        return `Color variant set to ${SLOT_LABELS[slot]}.${hidden}`;
+        return `Background style set to ${SLOT_LABELS[slot]}.${hidden}`;
       });
     };
     syncs.push(() => {
-      const current = readDesignVariant(editor.presentation, view());
-      const swatches = variantSwatches(editor.presentation, view());
+      const current = readDesignVariant(deckNow(), view());
+      const swatches = variantSwatches(deckNow(), view());
       // LH-97: a slide whose layout decides its variant shows that variant as the selected swatch, named for what the layout authored.
       const fromLayout = state.scope === "slide" && current.scope === "layout" ? current.layout : undefined;
       const layoutNote = fromLayout ? `from ${LAYOUT_ROLE_LABELS[fromLayout.role] ?? "the layout"}` : "";
@@ -745,7 +747,7 @@ export function createDesignControls(container, options = {}) {
     body.append(typeSelect.wrap, themePanel, solidPanel, gradientPanel, imagePanel, patternPanel, opacity.wrap, h("div", { class: "opf-dc-actions" }, apply, remove));
 
     const load = () => {
-      const current = readBackground(editor.presentation, scoped());
+      const current = readBackground(deckNow(), scoped());
       const note = sourceNote(current.scope, current.type !== undefined);
       typeSelect.set(current.type ?? "theme", note);
       slot.set(current.type === "theme" ? current.slot : "light1");
@@ -826,7 +828,7 @@ export function createDesignControls(container, options = {}) {
     const edit = (fields, done) => run(() => setHeaderFooterZone(editor, which(), zone(), fields, scoped()), done);
     const where = () => `${titleCase(which())} ${zone()}`;
     const currentText = () => {
-      const value = readHeaderFooterZone(editor.presentation, which(), zone(), scoped()).text;
+      const value = readHeaderFooterZone(deckNow(), which(), zone(), scoped()).text;
       return typeof value === "string" ? value : "";
     };
     const text = textField("hf-text", "Text", {
@@ -896,7 +898,7 @@ export function createDesignControls(container, options = {}) {
       placeholder: "MMMM d, yyyy",
       help: `Tokens: ${DATE_FORMAT_TOKENS.join(", ")}. 'Quoted' text is literal.`,
       onCommit: (value) => {
-        const date = readHeaderFooterZone(editor.presentation, which(), zone(), scoped()).date;
+        const date = readHeaderFooterZone(deckNow(), which(), zone(), scoped()).date;
         const fixed = typeof date === "string" ? date : typeof date?.value === "string" ? date.value : "";
         const now = date === true || (date !== null && typeof date === "object" && date.value === undefined);
         // A pattern formats a date, so it waits for one.
@@ -914,11 +916,11 @@ export function createDesignControls(container, options = {}) {
         .map(([key, value]) => (typeof value === "boolean" ? key : `${key} ${typeof value === "string" ? `“${value}”` : ""}`.trim()))
         .join(", ");
     syncs.push(() => {
-      const state = headerFooterState(editor.presentation, which(), scoped());
+      const state = headerFooterState(deckNow(), which(), scoped());
       // Offered on a slide that inherits the deck's furniture or already hides it, never over zones the slide set itself; at the deck only to undo a hidden state.
       hide.wrap.hidden = scopeIndex() === undefined ? !state.hidden : state.own && !state.hidden;
       hide.set(state.hidden, state.inherited && !state.hidden ? "from the presentation" : "");
-      const fields = readHeaderFooterZone(editor.presentation, which(), zone(), scoped());
+      const fields = readHeaderFooterZone(deckNow(), which(), zone(), scoped());
       // A box that has the focus keeps what is being typed, except when it now belongs to another header or footer, zone or scope.
       const textValue = typeof fields.text === "string" ? fields.text : "";
       const textContext = `${target()}:${which()}:${zone()}`;
@@ -929,7 +931,7 @@ export function createDesignControls(container, options = {}) {
       text.set(textValue);
       image.set(stringOf(fields.image), "", `${target()}:${which()}:${zone()}`);
       // The logo menus follow the organizations, and show the logo the zone already has.
-      const organizations = listOrganizations(editor.presentation);
+      const organizations = listOrganizations(deckNow());
       logoOrganization.setOptions(organizations.filter((entry) => entry.id).map((entry) => ({ value: entry.id, label: entry.name ? `${entry.name} (${entry.id})` : entry.id })));
       logoOrganization.wrap.hidden = organizations.length < 2;
       const shown = parseLogoReference(fields.image);
@@ -946,14 +948,14 @@ export function createDesignControls(container, options = {}) {
       socials.set(fields.socials === true);
       insertValue.set("");
       for (const control of controls) for (const input of control.wrap.querySelectorAll("input,select,textarea,button")) input.disabled = state.hidden;
-      insertLogoButton.disabled = state.hidden || !listOrganizations(editor.presentation).length;
+      insertLogoButton.disabled = state.hidden || !listOrganizations(deckNow()).length;
       summary.replaceChildren(
         ...HEADER_FOOTER_ZONES.map((name) => {
-          const zoneFields = readHeaderFooterZone(editor.presentation, which(), name, scoped());
+          const zoneFields = readHeaderFooterZone(deckNow(), which(), name, scoped());
           return h("li", {}, `${titleCase(name)}: ${Object.keys(zoneFields).length ? describe(zoneFields) : "empty"}`);
         }),
       );
-      warnings.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => /^design\.(header|footer)/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
+      warnings.replaceChildren(...designWarnings(deckNow(), getSlide()).filter((warning) => /^design\.(header|footer)/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });
   }
 
@@ -1002,7 +1004,7 @@ export function createDesignControls(container, options = {}) {
       return rows.length ? rows : ["No logo yet."];
     };
     const syncOrganizationLogo = () => {
-      const organizations = listOrganizations(editor.presentation);
+      const organizations = listOrganizations(deckNow());
       const wanted = logoOrganizationPick.select.value;
       logoOrganizationPick.setOptions(organizations.map((entry) => ({ value: String(entry.index), label: `${entry.name ?? entry.id ?? `Organization ${entry.index + 1}`}${entry.primary ? " (primary)" : ""}` })));
       const fallback = organizations.find((entry) => entry.primary) ?? organizations[0];
@@ -1010,7 +1012,7 @@ export function createDesignControls(container, options = {}) {
       logoOrganizationPick.wrap.hidden = organizations.length < 2;
       const all = logoShapePick.select.value === "all";
       logoBackgroundPick.wrap.hidden = all;
-      const state = organizations.length ? readOrganizationLogo(editor.presentation, { organization: Number(logoOrganizationPick.select.value) }) : null;
+      const state = organizations.length ? readOrganizationLogo(deckNow(), { organization: Number(logoOrganizationPick.select.value) }) : null;
       const { shape, background } = logoTarget();
       const entry = shape === "all" ? undefined : state?.shapes[shape];
       let value = "";
@@ -1046,12 +1048,12 @@ export function createDesignControls(container, options = {}) {
       run(() => setDesignOption(editor, "logo", value, scoped()), value === null ? "Logo set to the primary organization's." : value === "none" ? "No logo is drawn." : `Logo set to ${value}.`);
     };
     const syncLogoChoice = () => {
-      const choice = readLogoChoice(editor.presentation, scoped());
-      const entries = listOrganizations(editor.presentation)
+      const choice = readLogoChoice(deckNow(), scoped());
+      const entries = listOrganizations(deckNow())
         .filter((entry) => entry.id)
         .map((entry) => ({ value: entry.id, label: `${entry.name ?? entry.id}${entry.primary ? " (primary)" : ""}` }));
       // On a slide, an explicit reference to the primary organization overrides a logo setting the presentation made.
-      if (state.scope === "slide" && editor.presentation.design?.logo !== undefined) entries.unshift({ value: "primary", label: "Primary organization (instead of the presentation's setting)" });
+      if (state.scope === "slide" && deckNow().design?.logo !== undefined) entries.unshift({ value: "primary", label: "Primary organization (instead of the presentation's setting)" });
       entries.push({ value: "none", label: "None" });
       choiceOrganizationPick.setOptions(entries);
       let organization = "";
@@ -1090,7 +1092,7 @@ export function createDesignControls(container, options = {}) {
       help: "A diagonal text stamp; replaces a watermark image",
       onCommit: (value) => run(() => {
         const text = value.trim();
-        const current = getDesignOption(editor.presentation, "watermark", scoped()).value;
+        const current = getDesignOption(deckNow(), "watermark", scoped()).value;
         if (text === "") return current && typeof current === "object" && typeof current.text === "string" ? setDesignOption(editor, "watermark", null, scoped()) : { changed: false };
         const opacity = current && typeof current === "object" && typeof current.opacity === "number" ? current.opacity : 0.1;
         return setDesignOption(editor, "watermark", { text, opacity }, scoped());
@@ -1114,25 +1116,25 @@ export function createDesignControls(container, options = {}) {
     syncs.push(() => {
       syncOrganizationLogo();
       syncLogoChoice();
-      const bulletOption = getDesignOption(editor.presentation, "list.bullet", scoped());
+      const bulletOption = getDesignOption(deckNow(), "list.bullet", scoped());
       // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
       bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
-      const accentOption = getDesignOption(editor.presentation, "accentFont", scoped());
+      const accentOption = getDesignOption(deckNow(), "accentFont", scoped());
       accent.set(accentOption.value ?? "", sourceNote(accentOption.scope, accentOption.value !== undefined));
-      const watermark = getDesignOption(editor.presentation, "watermark", scoped());
+      const watermark = getDesignOption(deckNow(), "watermark", scoped());
       const mark = watermark.value;
       // The opacity belongs to a watermark image or text; without one there is nothing to fade.
       for (const input of watermarkOpacity.wrap.querySelectorAll("input")) input.disabled = !(typeof mark === "string" || (mark && typeof mark === "object" && (typeof mark.src === "string" || typeof mark.text === "string")));
       watermarkText.set(mark && typeof mark === "object" && typeof mark.text === "string" ? mark.text : "", sourceNote(watermark.scope, mark !== undefined));
       watermarkSource.set(typeof mark === "string" ? mark : mark && typeof mark === "object" ? stringOf(mark) : "", sourceNote(watermark.scope, mark !== undefined), target());
       watermarkOpacity.set(mark && typeof mark === "object" && typeof mark.opacity === "number" ? String(mark.opacity) : "");
-      const own = scopeIndex() === undefined ? editor.presentation.design?.watermark : editor.presentation.slides?.[scopeIndex()]?.design?.watermark;
+      const own = scopeIndex() === undefined ? deckNow().design?.watermark : deckNow().slides?.[scopeIndex()]?.design?.watermark;
       watermarkOff.set(own === "none");
       watermarkOff.wrap.hidden = state.scope !== "slide";
-      const ownDecoration = scopeIndex() === undefined ? undefined : editor.presentation.slides?.[scopeIndex()]?.design?.decoration;
+      const ownDecoration = scopeIndex() === undefined ? undefined : deckNow().slides?.[scopeIndex()]?.design?.decoration;
       decorationOff.set(Array.isArray(ownDecoration) && !ownDecoration.length);
       decorationOff.wrap.hidden = state.scope !== "slide";
-      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
+      warningList.replaceChildren(...designWarnings(deckNow(), getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });
   }
 
@@ -1149,7 +1151,7 @@ export function createDesignControls(container, options = {}) {
       field.setOptions(values.map((value) => ({ value, label: labels[value] ?? titleCase(value) })));
       body.append(field.wrap);
       syncs.push(() => {
-        const option = getDesignOption(editor.presentation, id, scoped());
+        const option = getDesignOption(deckNow(), id, scoped());
         field.set(option.value ?? "", sourceNote(option.scope, option.value !== undefined));
       });
     };
@@ -1171,7 +1173,7 @@ export function createDesignControls(container, options = {}) {
       });
       body.append(keyword.wrap, points.wrap);
       syncs.push(() => {
-        const option = getDesignOption(editor.presentation, id, scoped());
+        const option = getDesignOption(deckNow(), id, scoped());
         keyword.set(typeof option.value === "string" ? option.value : "", sourceNote(option.scope, typeof option.value === "string"));
         points.set(typeof option.value === "number" ? String(option.value) : "");
       });
@@ -1217,8 +1219,8 @@ export function createDesignControls(container, options = {}) {
       const field = selectField(name, label, { help, onChange: (value) => run(() => switchDimension(editor, dimension, value, catalogOptions()), `${label} set to ${field.select.selectedOptions[0]?.textContent ?? value}.`) });
       body.append(field.wrap);
       syncs.push(() => {
-        field.setOptions(listSwitchOptions(editor.presentation, dimension, catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
-        field.set(currentSwitchValue(editor.presentation, dimension).value);
+        field.setOptions(listSwitchOptions(deckNow(), dimension, catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
+        field.set(currentSwitchValue(deckNow(), dimension).value);
       });
     };
     single("narrative", "Narrative", "narratives", "Authoring metadata; slides do not change");
@@ -1235,9 +1237,9 @@ export function createDesignControls(container, options = {}) {
     });
     body.append(audience.wrap);
     syncs.push(() => {
-      audience.setOptions(listSwitchOptions(editor.presentation, "audiences", catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
+      audience.setOptions(listSwitchOptions(deckNow(), "audiences", catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
       // The root audience is a string, one inline Audience object or an array of both: the picker shows the references.
-      const value = editor.presentation.audience;
+      const value = deckNow().audience;
       const entries = Array.isArray(value) ? value : value === undefined ? [] : [value];
       audience.set(entries.map((entry) => (entry && typeof entry === "object" ? entry.id : entry)).filter((id) => typeof id === "string"));
     });
@@ -1253,17 +1255,17 @@ export function createDesignControls(container, options = {}) {
     handle.input.addEventListener("change", applySocial);
     body.append(owner.wrap, platform.wrap, handle.wrap, button("Save handle", applySocial));
     const showHandle = () => {
-      const host = editor.presentation[owner.select.value];
+      const host = deckNow()[owner.select.value];
       const target = Array.isArray(host) ? host[0] : host;
       handle.set(typeof target?.socials?.[platform.select.value] === "string" ? target.socials[platform.select.value] : "");
     };
     owner.select.addEventListener("change", showHandle);
     platform.select.addEventListener("change", showHandle);
     syncs.push(() => {
-      const owners = ["speaker", "organization"].filter((name) => editor.presentation[name]);
+      const owners = ["speaker", "organization"].filter((name) => deckNow()[name]);
       owner.setOptions(owners.length ? owners.map((name) => ({ value: name, label: titleCase(name) })) : [{ value: "speaker", label: "Speaker (add one first)", disabled: true }]);
       if (!owner.select.value || !owners.includes(owner.select.value)) owner.select.value = owners[0] ?? "speaker";
-      platform.setOptions(listSwitchOptions(editor.presentation, "socials", catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
+      platform.setOptions(listSwitchOptions(deckNow(), "socials", catalogOptions()).map((entry) => ({ value: entry.id, label: entry.label })));
       showHandle();
     });
   }
@@ -1446,7 +1448,7 @@ export function createDesignControls(container, options = {}) {
     dynamic.image = {
       details,
       load(path) {
-        const current = readImageTreatments(editor.presentation, path);
+        const current = readImageTreatments(deckNow(), path);
         fit.setOptions(fitOptions(current, readEffectiveImageFit(geometryFor(path), path)));
         fit.set(current.fit ?? "");
         focusX.set(current.focus ? String(current.focus.x) : "");
@@ -1483,7 +1485,7 @@ export function createDesignControls(container, options = {}) {
     const review = { changes: [] };
     const check = button("Check for catalog updates", () => {
       try {
-        const update = checkCatalogUpdates(editor.presentation, catalogOptions());
+        const update = checkCatalogUpdates(deckNow(), catalogOptions());
         review.changes = update.changes;
         renderUpdates();
         say(update.changes.length ? `${update.changes.length} embedded record${update.changes.length === 1 ? " differs" : "s differ"} from the catalog. Choose what to update.` : "Every embedded record matches its catalog.");
@@ -1600,7 +1602,7 @@ export function createDesignControls(container, options = {}) {
 
   function syncSelection() {
     const selected = getSelected();
-    const document_ = editor.presentation;
+    const document_ = deckNow();
     // SH-06: a shape block is its own kind (it has no content to convert, though it carries text), and its section follows it.
     // An overlay shape or connector of the slide's `shapes` is no block: it has no arrange toolbar, and its own section places, stacks and deletes it.
     const overlay = selected ? readOverlay(document_, selected) : undefined;

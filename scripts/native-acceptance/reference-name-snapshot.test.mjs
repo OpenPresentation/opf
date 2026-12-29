@@ -35,11 +35,13 @@ const wire=e=>Buffer.from(e.stages.map(row=>JSON.stringify(row)).join('\n')+'\n'
 // the reference export moved from 146441 B (301d3de5...) to 146438 B (51e6bb8f...) and differs from the previous input only in chart3's c:gapWidth (150 to 80) and the column places of five slide layouts (Comparison, Image beside, Chart beside, Table beside, Code); helper series names unchanged. Stage 23 of the worker admits it; the PowerPoint measurement follows.
 // Background styles (opf#1981, 2026-12-28): everything follows PowerPoint's background styles:
 // the reference export moved from 146438 B (51e6bb8f...) to 145151 B (6588b2b8...) and differs from the previous input only in the muted grays of chart1 to chart3 (shades of bg1, the same color as before), the plain background of the 40 slide layouts with a plain background and three slides (left to the slide master, which now carries it) and the fingerprint in the three ppt/tags/opfSlide*.xml parts; helper series names unchanged. Stage 24 of the worker admits it; the PowerPoint measurement follows.
+// White cards on the light2 background (2026-12-28): the reference export moved from 145151 B (6588b2b8...) to 145158 B (865bffcc...) and differs from the previous input only in
+// slideLayout11.xml and slideLayout16.xml, whose color map says bg2="lt1" instead of "lt2"; helper series names unchanged. Stage 25 of the worker admits it.
 // The current export of the reference deck IS the archive PowerPoint was measured with (REFERENCE_NAME_INPUT, retained as
 // test-fixtures/reference-name/reference-native-lines.pptx; its PowerPoint run is recorded under test-fixtures/reference-name/measurement
 // and checked by reference-name-measurement.test.mjs). Any export change fails here: re-measure in PowerPoint and re-seal with
 // scripts/native-acceptance/reference-name-reseal.mjs (see its header) instead of widening this assertion.
-const CURRENT_EXPORT=Object.freeze({bytes:145151,sha256:'6588b2b812c13e3cfbfa9e2d7375e66945e0e78e5aa8673f58c9fe20f87f9ad3'});
+const CURRENT_EXPORT=Object.freeze({bytes:145158,sha256:'865bffcce7d227bc863eac86d814ccffd03e32991421290bd8146c98c7e9f965'});
 let current;
 function currentFixture(){current??=(async()=>{
  const deck=structuredClone(source),renderOptions={catalogs:[gallery]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck,renderOptions});await fonts.ensure(deck,{renderOptions});

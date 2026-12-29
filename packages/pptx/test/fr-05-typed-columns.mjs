@@ -22,7 +22,7 @@ const deck = {
   datasets,
   slides: [
     {title: 'Dataset chart', chart: {type: 'line', data: {dataset: 'revenue', fields: ['Month', 'Revenue']}}},
-    {title: 'Dataset table', table: {dataset: 'revenue'}},
+    {title: 'Dataset table', table: {data: {dataset: 'revenue'}}},
     {title: 'Inline chart', chart: {type: 'column', data: inlineData}},
     {title: 'Plain dataset', chart: {type: 'column', data: {dataset: 'plain'}}},
   ],
@@ -57,7 +57,7 @@ const tags = parts => Object.entries(parts).filter(([name]) => /^ppt\/tags\//.te
   assert.equal(typeof back.datasets.plain.columns[0], 'string', 'a string column is not rewritten as an object');
   const [datasetChart, datasetTable, inlineChart] = back.slides.map(slide => slide.chart ?? slide.table);
   assert.deepEqual(datasetChart.data, {dataset: 'revenue', fields: ['Month', 'Revenue']});
-  assert.deepEqual(datasetTable, {dataset: 'revenue'});
+  assert.deepEqual(datasetTable, {data: {dataset: 'revenue'}});
   assert.deepEqual(inlineChart.data, inlineData, 'inline chart data returns with its declared columns');
 }
 
