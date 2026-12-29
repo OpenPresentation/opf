@@ -15,10 +15,10 @@ test('finding 6: a callout or overlay composition cannot place is reported and l
     assert.deepEqual(image.image.callouts.map((callout) => callout.path), ['slides.0.image.callouts.1'], JSON.stringify(bad));
     assert.ok(result.diagnostics.some((entry) => entry.code === 'unresolved-content' && entry.path === 'slides.0.image.callouts.0'), JSON.stringify(bad));
   }
-  const fractional = composeSlide({ title: 'Overlay', text: 'Hello', shapes: [{ shape: 'rect', x: 1e300, y: 0, width: 0.1, height: 0.1 }, { shape: 'rect', x: 0.1, y: 0.1, width: 0.1, height: 0.1 }] });
+  const fractional = composeSlide({ title: 'Overlay', text: 'Hello', shapes: [{ shape: 'rectangle', x: 1e300, y: 0, width: 0.1, height: 0.1 }, { shape: 'rectangle', x: 0.1, y: 0.1, width: 0.1, height: 0.1 }] });
   assert.deepEqual(fractional.overlayShapes.map((shape) => shape.index), [1]);
   assert.ok(fractional.diagnostics.some((entry) => entry.code === 'unresolved-content' && entry.path === 'slides.0.shapes.0.x'));
-  const anchored = composeSlide({ title: 'Overlay', blocks: [{ id: 'note', text: 'Hello' }], shapes: [{ shape: 'rect', at: { block: 'note', edge: 'top', width: 1e300 } }] });
+  const anchored = composeSlide({ title: 'Overlay', blocks: [{ id: 'note', text: 'Hello' }], shapes: [{ shape: 'rectangle', at: { block: 'note', edge: 'top', width: 1e300 } }] });
   assert.equal(anchored.overlayShapes, undefined);
   assert.ok(codes(anchored).includes('unresolved-content'));
 });
@@ -61,7 +61,7 @@ test('finding 9: a note or an overlay naming "icon" does not change how a short 
   const slide = { title: 'Evidence Pack', composition: { mode: 'column' }, blocks: [{ text: 'Image backgrounds use a fixed image fill.' }, { text: 'Participants said the checklist made the next step obvious.' }] };
   const sizes = (input) => composeSlide(input).items.filter((item) => item.field === 'text').map((item) => item.text.fontSize);
   assert.deepEqual(sizes({ ...slide, notes: 'icon' }), sizes(slide));
-  assert.deepEqual(sizes({ ...slide, shapes: [{ shape: 'rect', x: 0.9, y: 0.9, width: 0.05, height: 0.05, alt: 'icon' }] }), sizes(slide));
+  assert.deepEqual(sizes({ ...slide, shapes: [{ shape: { name: 'rectangle', alt: 'icon' }, x: 0.9, y: 0.9, width: 0.05, height: 0.05 }] }), sizes(slide));
 });
 
 test('finding 11: a short Arabic question ends as a sentence, as one ending in a full stop does', () => {

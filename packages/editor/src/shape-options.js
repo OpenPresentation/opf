@@ -4,10 +4,11 @@
 // touching a session. The catalog (gallery groups, search) is core's `@openpresentation/opf/shape-catalog`; the geometry that pins an
 // adjust value to its handle's range loads on demand (`loadShapeEngine`): until it has loaded a value is only checked as a number and by the
 // validator. Plain JS with no DOM and no Node imports, so it runs in a browser, a Worker or Node.
-import { BLOCK_SIZE_KEY, SHAPE_PRESETS, isShapeBlock, presetAspect } from "@openpresentation/opf/composition";
+import { BLOCK_SIZE_KEY, SHAPE_NAMES, isShapeBlock, presetAspect } from "@openpresentation/opf/composition";
 import { SHAPE_CATALOG, SHAPE_CATEGORIES, searchShapeCatalog, shapeCatalogEntry, shapesInCategory } from "@openpresentation/opf/shape-catalog";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
+import { flatSettings, settingPatches, shapeNameIn } from "./setting-patches.js";
 import { checkFormat } from "./checks.js";
 import { prepareBlockInsert } from "./blocks.js";
 import { normalizeBlockSize } from "./image-options.js";
@@ -23,7 +24,12 @@ const DECORATION_PATH = /^(?:slides\.(?:0|[1-9]\d*)\.)?design\.decoration\.(?:0|
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const bad = (message, details) => fail("invalid-shape", message, details);
 
-/** The keys of a shape block this module edits: the preset and its adjust values, the fill, the line, the theme style, the effects, the transform, the text and the accessibility keys. */
+/**
+ * Where each key of the flat settings below is written: on the block, or (every other one) inside its `shape`, `image` or `connector`.
+ */
+const BLOCK_KEYS = new Set([BLOCK_SIZE_KEY, "text", "align", "anchor", "hidden", "layer"]);
+
+/** The keys of a shape block this module edits, as one flat record (they are written where the format keeps them: inside `shape`, but for the size, the text, its alignment, `hidden` and `layer`): the preset and its adjust values, the fill, the line, the theme style, the effects, the transform, the text and the accessibility keys. */
 export const SHAPE_PROPERTY_KEYS = Object.freeze([
   "shape", "adjust", "aspectRatio", BLOCK_SIZE_KEY, "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
   "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer", "fit",
@@ -31,7 +37,7 @@ export const SHAPE_PROPERTY_KEYS = Object.freeze([
 
 // --- the catalog ------------------------------------------------------------------------------------------------------------------
 
-/** The presets matching `query` (DrawingML name, common words), best first; an empty query lists the gallery in order. `{ category, limit }` narrow it. */
+/** The shapes matching `query` (name, DrawingML name, common words), best first; an empty query lists the gallery in order. `{ category, limit }` narrow it. */
 export function searchShapes(query = "", options = {}) {
   return searchShapeCatalog(query, options).map((result) => result.entry);
 }
@@ -60,11 +66,11 @@ function nearestPresets(typed) {
     }
     return previous[b.length];
   };
-  return SHAPE_PRESETS.map((name) => [name, distance(target, name.toLowerCase())]).filter(([, d]) => d <= Math.max(2, Math.floor(target.length / 4))).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([name]) => name);
+  return SHAPE_NAMES.map((name) => [name, distance(target, name.toLowerCase())]).filter(([, d]) => d <= Math.max(2, Math.floor(target.length / 4))).sort((a, b) => a[1] - b[1]).slice(0, 3).map(([name]) => name);
 }
 
 function requirePreset(name) {
-  if (typeof name !== "string" || !SHAPE_PRESETS.includes(name)) {
+  if (typeof name !== "string" || !SHAPE_NAMES.includes(name)) {
     const near = typeof name === "string" && name ? nearestPresets(name) : [];
     throw bad(`${JSON.stringify(name)} is not a preset shape.${near.length ? ` Did you mean ${near.join(", ")}?` : ""} Search them with searchShapes (or the MCP's search_shapes).`, { shape: name, nearest: near });
   }
@@ -75,7 +81,7 @@ function requirePreset(name) {
 
 /**
  * The shape block a selection is in, as its path: `slides.0.blocks.1.shape` and `slides.0.blocks.1.text` give `slides.0.blocks.1`; a slide or
- * region that holds a shape inline is the block only when the selection is its `shape` or `path`. Undefined for anything else.
+ * region that holds a shape inline is the block only when the selection is its `shape`. Undefined for anything else.
  */
 export function shapeBlockPathForSelection(presentation, selectedPath) {
   let parts;
@@ -92,14 +98,14 @@ export function shapeBlockPathForSelection(presentation, selectedPath) {
     if (!picture && (!isObject(value) || !isShapeBlock(value))) continue;
     // A block of the slide, or an overlay shape of its `shapes` (SH-04): both are shape blocks to the editor.
     const explicit = (at.at(-2) === "blocks" || at.at(-2) === "shapes") && INDEX.test(at.at(-1) ?? "");
-    if (explicit || parts[length] === "shape" || parts[length] === "path") return at.join(".");
+    if (explicit || parts[length] === "shape") return at.join(".");
   }
   return undefined;
 }
 
 /**
- * The shape block at `path` (a selection inside it works): `{ path, explicit, overlay, preset, custom, block }`. `preset` is the DrawingML name (undefined for a
- * custom `path`), `custom` is true for an outline of the author's own, `explicit` is false for a slide or region that holds the shape inline, `overlay` is
+ * The shape block at `path` (a selection inside it works): `{ path, explicit, overlay, preset, custom, block }`. `preset` is the shape's name (undefined for a
+ * custom `path`), `block` the block with every setting beside its text as one flat record, `custom` is true for an outline of the author's own, `explicit` is false for a slide or region that holds the shape inline, `overlay` is
  * true for an overlay shape of the slide's `shapes` (placed by `x`, `y`, `width`, `height` or by `at`), `picture` for one that holds an `image`.
  * Undefined when the path is no shape block.
  */
@@ -112,10 +118,11 @@ export function readShape(presentation, path) {
     path: found,
     explicit: (parts.at(-2) === "blocks" || parts.at(-2) === "shapes") && INDEX.test(parts.at(-1) ?? ""),
     overlay: parts.at(-2) === "shapes",
-    preset: typeof block.shape === "string" ? block.shape : undefined,
-    custom: block.shape === undefined && block.path !== undefined,
+    preset: shapeNameIn(block.image === undefined ? block : block.image),
+    custom: block.image === undefined && isObject(block.shape) && block.shape.path !== undefined,
     picture: parts.at(-2) === "shapes" && block.image !== undefined,
-    block: structuredClone(block),
+    block: flatSettings(block),
+    holder: block.image === undefined ? "shape" : "image",
   };
 }
 
@@ -134,14 +141,14 @@ function requireShape(presentation, path, fields) {
   const decorationPath = parts.slice(0, start + 3).join(".");
   const decoration = DECORATION_PATH.test(decorationPath) ? getValueAtPath(presentation, parts.slice(0, start + 3)) : undefined;
   if (isObject(decoration) && isShapeBlock(decoration)) {
-    return { path: decorationPath, explicit: true, overlay: true, preset: decoration.shape, custom: decoration.shape === undefined, block: structuredClone(decoration) };
+    return { path: decorationPath, explicit: true, overlay: true, preset: shapeNameIn(decoration), custom: shapeNameIn(decoration) === undefined, block: flatSettings(decoration), holder: "shape" };
   }
   const connectorPath = parts.slice(0, 4).join(".");
   const entry = CONNECTOR_PATH.test(connectorPath) ? getValueAtPath(presentation, parts.slice(0, 4)) : undefined;
   if (isObject(entry) && isObject(entry.connector)) {
     const refused = Object.keys(fields ?? {}).filter((key) => !CONNECTOR_PROPERTY_KEYS.includes(key) && fields[key] !== undefined);
     if (refused.length) throw fail("not-a-shape-block", `A connector has ${CONNECTOR_PROPERTY_KEYS.join(", ")} and its route and ends (setConnector); ${refused.join(", ")} belong to a shape.`, { path, keys: refused });
-    return { path: connectorPath, explicit: true, overlay: true, preset: undefined, custom: false, block: structuredClone(entry), connector: true };
+    return { path: connectorPath, explicit: true, overlay: true, preset: undefined, custom: false, block: flatSettings(entry), connector: true, holder: "connector" };
   }
   throw fail("not-a-shape-block", "Choose a shape block: these settings edit a shape.", { path });
 }
@@ -249,7 +256,7 @@ function mergeAdjust(block, preset, adjust, size) {
 function adjustAfterPreset(block, preset) {
   if (!isObject(block.adjust)) return undefined;
   const engine = shapeEngine();
-  if (!engine || typeof block.shape !== "string") return undefined;
+  if (!engine || block.shape === undefined) return undefined;
   const frame = defaultFrame(block, preset);
   const known = engine.presetAdjustments(preset, frame.width, frame.height);
   const kept = Object.fromEntries(Object.entries(block.adjust).filter(([name, value]) => {
@@ -267,22 +274,24 @@ export function shapePropertyPatches(presentation, path, fields, options = {}) {
   const found = requireShape(presentation, path, fields);
   const parts = splitOpfPath(found.path);
   const block = found.block;
-  const patches = [];
+  const payload = getValueAtPath(presentation, parts);
+  const patches = [], inside = {};
   const entries = Object.entries(fields).filter(([, value]) => value !== undefined);
   for (const [key] of entries) if (!SHAPE_PROPERTY_KEYS.includes(key)) throw bad(`Unknown shape setting: ${key}. Use ${SHAPE_PROPERTY_KEYS.join(", ")}.`, { key });
   const staged = { ...block };
   const write = (key, value) => {
+    const before = staged[key];
+    if (value === null || value === undefined) delete staged[key];
+    else staged[key] = value;
+    if (!BLOCK_KEYS.has(key)) {
+      inside[key] = value ?? null;
+      return;
+    }
     const at = opfPathToJsonPointer([...parts, key]);
     if (value === null || value === undefined) {
-      if (staged[key] !== undefined) patches.push({ op: "remove", path: at });
-      delete staged[key];
-    } else if (staged[key] === undefined) {
-      patches.push({ op: "add", path: at, value: structuredClone(value) });
-      staged[key] = value;
-    } else if (!same(staged[key], value)) {
-      patches.push({ op: "replace", path: at, value: structuredClone(value) });
-      staged[key] = value;
-    }
+      if (before !== undefined) patches.push({ op: "remove", path: at });
+    } else if (before === undefined) patches.push({ op: "add", path: at, value: structuredClone(value) });
+    else if (!same(before, value)) patches.push({ op: "replace", path: at, value: structuredClone(value) });
   };
   for (const [key, raw] of entries) {
     if (key === "text" && !found.explicit && raw !== null)
@@ -301,7 +310,17 @@ export function shapePropertyPatches(presentation, path, fields, options = {}) {
     if (key === "shape") throw bad("A shape block always has a preset; choose one with searchShapes.", { key });
     write(key, raw === null ? null : normalize(key, raw));
   }
-  return patches;
+  const { shape: name, decorative, ...settings } = inside;
+  if (found.holder === "image") {
+    // The outline of a picture is its `shape`, with the adjust values; a decorative picture has an empty alt text.
+    if (name !== undefined || settings.adjust !== undefined) settings.shape = staged.adjust ? { name: staged.shape ?? "rectangle", adjust: staged.adjust } : (staged.shape ?? null);
+    delete settings.adjust;
+    if (decorative !== undefined && settings.alt === undefined) settings.alt = decorative ? "" : block.alt === "" ? null : undefined;
+  } else {
+    if (name !== undefined) Object.assign(settings, { name, path: null });
+    if (decorative !== undefined) settings.decorative = decorative;
+  }
+  return [...settingPatches(parts, payload, found.holder, settings), ...patches];
 }
 
 /** Compute the patch for `setShapeProperties` without touching a session: `{ presentation, patches, changed, path }`. */
@@ -365,12 +384,24 @@ export function readShapeAdjust(presentation, path, size) {
 
 // --- inserting -------------------------------------------------------------------------------------------------------------------------
 
+/** A block or overlay shape of `name` from flat settings (`{ text: "Plan", fill: "accent2" }`), each written where the format keeps it. */
+export function shapeEntry(name, settings) {
+  const own = {}, inside = {};
+  for (const [key, value] of Object.entries(isObject(settings) ? clean(settings) : {})) (SHAPE_PROPERTY_KEYS.includes(key) && !BLOCK_KEYS.has(key) ? inside : own)[key] = value;
+  // A picture takes the name as its mask.
+  if (own.image !== undefined) {
+    const { image, ...rest } = own;
+    return { image: { ...(isObject(image) ? image : { src: image }), shape: name, ...inside }, ...rest };
+  }
+  return { shape: Object.keys(inside).length ? { name, ...inside } : name, ...own };
+}
+
 /** Compute the patch that inserts a shape block (`{ shape, ...block }`) into a slide, group or region: `{ presentation, patches, path, changed }` with `path` the new block. */
 export function prepareShapeInsert(presentation, options) {
   const preset = requirePreset(options?.shape);
   const container = options.containerPath ?? (Number.isInteger(options.slideIndex) ? `slides.${options.slideIndex}` : undefined);
   if (container === undefined) throw bad("Say where the shape goes: a slideIndex or a containerPath.", { options });
-  const block = { shape: preset, ...(isObject(options.block) ? clean(options.block) : {}) };
+  const block = shapeEntry(preset, options.block);
   const prepared = prepareBlockInsert(presentation, container, block, options.index);
   return { ...prepared, path: splitOpfPath(prepared.path).join("."), shape: preset };
 }

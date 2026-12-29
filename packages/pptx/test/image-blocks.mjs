@@ -16,7 +16,7 @@ const wide = await readFile(new URL('fixtures/images/wide.png', import.meta.url)
 const tall = await readFile(new URL('fixtures/images/tall.png', import.meta.url));
 const uri = bytes => `data:image/png;base64,${bytes.toString('base64')}`;
 // This suite runs against the linked coordinated core; a core without image block geometry is a pinning error.
-assert.ok(composeSlide({ title: 'probe', blocks: [{ type: 'image', image: 'x', placement: { edge: 'start' } }] }).items.some(item => item.image?.placement),
+assert.ok(composeSlide({ title: 'probe', blocks: [{ type: 'image', image: { src: 'x', placement: { edge: 'start' } } }] }).items.some(item => item.image?.placement),
   'Linked core composition has no ComposedItem.image placement; pin a core with the FA-22 image blocks.');
 
 async function exported(deck, options = {}) {
@@ -30,7 +30,7 @@ const emu = value => Math.round(value / 96 * 914400);
 // The slide's composition as the exporter composes it (core resolves the layout record and the design hints).
 const imageItem = (deck, index = 0) => composeSlide(deck.slides[index], resolveSlideContext(deck, index, {}).options).items.find(item => item.field === 'image');
 const deckFor = (block, extra = {}) => ({ assets: { hero: { src: uri(wide), alt: 'Harbor at dusk' } }, design: { ...(extra.design ?? {}) },
-  slides: [{ title: 'Image block', blocks: [{ type: 'image', image: 'asset:hero', ...block }, { type: 'text', text: 'Body copy beside the image.' }], ...(extra.slide ?? {}) }] });
+  slides: [{ title: 'Image block', blocks: [{ type: 'image', image: { src: 'asset:hero', ...block } }, { type: 'text', text: 'Body copy beside the image.' }], ...(extra.slide ?? {}) }] });
 
 let checked = 0;
 for (const edge of ['start', 'end', 'top', 'bottom']) {
@@ -65,10 +65,10 @@ for (const edge of ['start', 'end', 'top', 'bottom']) {
     const diagnostics = [];
     const imported = await fromPptx(bytes, { onDiagnostic: d => diagnostics.push(d) });
     const block = imported.slides[0].blocks.find(entry => entry.type === 'image');
-    assert.deepEqual({ ...block, image: undefined }, { type: 'image', image: undefined, fit, placement: { edge, size: 0.4 } }, `${edge} ${fit}: treatment and placement return`);
+    assert.deepEqual({ ...block, image: { ...block.image, src: undefined, alt: undefined } }, { type: 'image', image: { src: undefined, alt: undefined, fit, placement: { edge, size: 0.4 } } }, `${edge} ${fit}: treatment and placement return`);
     assert.equal(diagnostics.some(d => /image-provenance|image-crop|reference-changed/.test(d.code)), false, JSON.stringify(diagnostics));
     const tagOnly = await fromPptx(await toPptx(deck, { imageFormat: 'preserve', strictAssets: true, provenance: false }), { onDiagnostic: () => {} });
-    assert.deepEqual(tagOnly.slides[0].blocks.find(entry => entry.type === 'image').placement, { edge, size: 0.4 }, 'the picture tag alone restores the placement');
+    assert.deepEqual(tagOnly.slides[0].blocks.find(entry => entry.type === 'image').image.placement, { edge, size: 0.4 }, 'the picture tag alone restores the placement');
     const again = await exported(imported);
     assert.deepEqual(again.pictures[0]['p:spPr'], picture['p:spPr'], `${edge} ${fit}: stable re-export`);
     assert.deepEqual(again.pictures[0]['p:blipFill']['a:srcRect'], picture['p:blipFill']['a:srcRect']);
@@ -144,14 +144,14 @@ for (const edge of ['start', 'end', 'top', 'bottom']) {
   const diagnostics = [];
   const imported = await fromPptx(zipSync(entries), { onDiagnostic: d => diagnostics.push(d) });
   const block = imported.slides[0].blocks.find(entry => entry.type === 'image');
-  assert.equal(block.placement, undefined);
+  assert.equal(block.image.placement, undefined);
   assert.ok(diagnostics.some(d => d.code === 'invalid-image-provenance' && d.path === 'slides.0'));
   checked++;
 }
 
 // Unresolved image blocks draw the unavailable-image panel in their frame.
 {
-  const bytes = await toPptx({ slides: [{ title: 'Missing', blocks: [{ type: 'image', image: 'asset:missing', placement: { edge: 'start' } }] }] }, { onDiagnostic: () => {} });
+  const bytes = await toPptx({ slides: [{ title: 'Missing', blocks: [{ type: 'image', image: { src: 'asset:missing', placement: { edge: 'start' } } }] }] }, { onDiagnostic: () => {} });
   const xml = decode(unzipSync(bytes)['ppt/slides/slide1.xml']);
   assert.equal((xml.match(/<p:pic>/g) ?? []).length, 0);
   assert.match(xml, /name="OPF image placeholder 1"/);

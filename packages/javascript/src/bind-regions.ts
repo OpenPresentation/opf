@@ -1,3 +1,4 @@
+import { isPlacedPicture } from './block-settings.js';
 import { isShapeBlock } from './shape-block.js';
 import { cellBlocks, isGridCell } from './grid-cells.js';
 import { kindAccepted, layoutTemplate, type LayoutRegion, type LayoutTemplate, type RegionKind } from './layout-template.js';
@@ -104,8 +105,8 @@ export function placedImageBlocks(slide: unknown): Set<number> {
   const used = new Set<string>();
   value.blocks.forEach((block: unknown, index: number) => {
     const host = record(block);
-    if (Array.isArray(host.blocks) || host.image === undefined || host.placement === undefined) return;
-    const edge = record(host.placement).edge;
+    if (Array.isArray(host.blocks) || !isPlacedPicture(host)) return;
+    const edge = record(record(host.image).placement).edge;
     if (!IMAGE_EDGES.includes(edge) || used.has(edge)) return;
     used.add(edge);
     placed.add(index);

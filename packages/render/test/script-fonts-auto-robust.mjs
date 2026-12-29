@@ -20,7 +20,7 @@ const short=name=>name.replace('@expo-google-fonts/','');
 const deck=(title,text='Body',extra={})=>({$schema:'https://openpresentation.org/schema/opf/v1',name:'Robust',slides:[{title,text}],...extra});
 
 // ---- Detection walks drawn text only ----
-assert.deepEqual(detectPresentationScripts({name:'日本語のデッキ',author:'山田',language:'en',slides:[{id:'スライド',title:'Plain',alt:'画像の説明',image:{src:'https://例え.jp/日本語.png',alt:'代替'},notes:'メモ'}],assets:{a:{name:'ロゴ'}},catalogs:{custom:{fontSchemes:{'x-jp':{name:'日本語'}}}},metadata:{k:'値'}}),[]);
+assert.deepEqual(detectPresentationScripts({name:'日本語のデッキ',author:'山田',language:'en',slides:[{id:'スライド',title:'Plain',image:{ src: 'https://例え.jp/日本語.png', alt: '代替', alt: '画像の説明' },notes:'メモ'}],assets:{a:{name:'ロゴ'}},catalogs:{custom:{fontSchemes:{'x-jp':{name:'日本語'}}}},metadata:{k:'値'}}),[]);
 // Drawn fields all count: titles, subtitle, list items, quotes, metrics, code, timelines, table cells, chart labels, footers.
 const drawn={
   title:['タイトルです'],subtitle:['サブタイトルです'],list:['項目です','Item'],

@@ -15,7 +15,7 @@ const overlays = (composed) => (composed.overlayShapes ?? []).filter((entry) => 
 const shapes = (composed) => composed.items.filter((item) => item.field === 'shape');
 const runSizes = (fit) => fit.richLines.flatMap((line) => line.fragments.map((fragment) => fragment.fontSize));
 const overflow = (composed) => composed.diagnostics.filter((diagnostic) => diagnostic.code === 'text-overflow');
-const pill = (height, fontSize, extra = {}) => ({ shape: 'roundRect', x: 0.06, y: 0.36, width: 0.18, height, text: [{ text: 'Discovery', fontSize }], ...extra });
+const pill = (height, fontSize, extra = {}) => ({ shape: 'roundedRectangle', x: 0.06, y: 0.36, width: 0.18, height, text: [{ text: 'Discovery', fontSize }], ...extra });
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.01, `${label}: ${actual} vs ${expected}`);
 const sizesNear = (actual, expected, label) => {
   assert.equal(actual.length, expected.length, `${label}: ${actual.join(', ')}`);
@@ -25,7 +25,7 @@ const bodyRuns = (item) => layoutTable(item.value, item.box, { scale: 1, path: i
 
 test('a box of exactly one line height holds a written run with no padding', () => {
   const size = 12 * PX;
-  const composed = composeSlide({ title: 'Fit', shapes: [pill((size * LINE) / 720, 12, { shape: 'rect', padding: 0 })] }, options);
+  const composed = composeSlide({ title: 'Fit', shapes: [pill((size * LINE) / 720, 12, { shape: { name: 'rectangle', padding: 0 } })] }, options);
   const [entry] = overlays(composed);
   sizesNear(runSizes(entry.text), [size], 'written size');
   assert.equal(entry.text.lines.length, 1);
@@ -56,14 +56,14 @@ test('a written size whose line does not fit shrinks and is reported with the wr
 });
 
 test('a written size under the 12 pt floor is drawn as written, never raised to the floor', () => {
-  const composed = composeSlide({ title: 'Small', shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.8, height: 0.05, padding: 0, text: [{ text: 'A footnote under the chart.', fontSize: 9.6 }] }] }, options);
+  const composed = composeSlide({ title: 'Small', shapes: [{ shape: { name: 'rectangle', padding: 0 }, x: 0.1, y: 0.8, width: 0.8, height: 0.05, text: [{ text: 'A footnote under the chart.', fontSize: 9.6 }] }] }, options);
   const [entry] = overlays(composed);
   sizesNear(runSizes(entry.text), [9.6 * PX], 'under the floor');
   assert.deepEqual(overflow(composed), []);
 });
 
 test('opf/min-font-size reports overlay runs: a warning below 11 pt, information between 11 pt and the 12 pt floor', () => {
-  const run = (fontSize) => ({ language: 'en-US', slides: [{ title: 'T', shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.8, height: 0.06, text: [{ text: 'A caption.', fontSize }] }] }] });
+  const run = (fontSize) => ({ language: 'en-US', slides: [{ title: 'T', shapes: [{ shape: 'rectangle', x: 0.1, y: 0.8, width: 0.8, height: 0.06, text: [{ text: 'A caption.', fontSize }] }] }] });
   const found = (fontSize) => validate(run(fontSize)).findings.filter((finding) => finding.ruleId === 'opf/min-font-size');
   const [warning] = found(9);
   assert.equal(warning.path, '/slides/0/shapes/0/text/0/fontSize');
@@ -105,7 +105,7 @@ test('only like siblings share a size: another preset or a frame more than 1% ap
 });
 
 test('shapes with a written size keep it beside engine-sized siblings and are not grown', () => {
-  const groups = ['Total market', 'Addressable market', 'Serviceable market'].map((label) => ({ blocks: [{ shape: 'rect', text: [{ text: label, fontSize: 18 }] }, { text: 'A short note on this step.' }] }));
+  const groups = ['Total market', 'Addressable market', 'Serviceable market'].map((label) => ({ blocks: [{ shape: 'rectangle', text: [{ text: label, fontSize: 18 }] }, { text: 'A short note on this step.' }] }));
   const composed = composeSlide({ title: 'Markets', blocks: groups }, options);
   const written = shapes(composed);
   assert.equal(written.length, 3);
@@ -135,7 +135,7 @@ test('a table too tight for its written sizes shrinks them and says so', () => {
 });
 
 test('an ellipse wraps its text in the preset text rectangle, the inscribed rectangle', () => {
-  const composed = composeSlide({ title: 'Oval', shapes: [{ shape: 'ellipse', x: 0.2, y: 0.2, width: 0.4, height: 0.4, padding: 0, text: [{ text: 'Inside', fontSize: 14 }] }] }, options);
+  const composed = composeSlide({ title: 'Oval', shapes: [{ shape: { name: 'ellipse', padding: 0 }, x: 0.2, y: 0.2, width: 0.4, height: 0.4, text: [{ text: 'Inside', fontSize: 14 }] }] }, options);
   const [entry] = overlays(composed);
   const { box, textBox } = entry.shape;
   const inset = (1 - Math.SQRT1_2) / 2;

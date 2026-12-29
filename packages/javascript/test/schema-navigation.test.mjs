@@ -68,13 +68,15 @@ describe("schemaAtPath", () => {
 });
 
 describe("variants and backgrounds", () => {
-  test("OPF 0.15: three shorthand strings and five background objects", () => {
-    assert.equal(schemaVariants(schemaAtPath(deck, "/slides/0/design/background")).length, 8);
-    for (const type of ["theme", "solid", "gradient", "image", "pattern"]) {
-      const schema = schemaVariants(schemaAtPath(deck, "/design/background")).find((variant) => variant.properties?.type?.const === type);
+  test("OPF 0.40: a background is a string, a changed color, or one of four objects told apart by their key", () => {
+    const variants = schemaVariants(schemaAtPath(deck, "/slides/0/design/background"));
+    assert.ok(variants.some((variant) => variant.type === "string"));
+    for (const key of ["color", "gradient", "pattern", "image"]) {
+      const schema = variants.find((variant) => (variant.required ?? []).includes(key) && variant.properties?.[key]);
+      assert.ok(schema, key);
       const value = createSchemaValue(schema);
-      assert.equal(value.type, type);
-      assert.equal(activeSchema(schemaAtPath(deck, "/design/background"), value).properties.type.const, type);
+      assert.ok(key in value, key);
+      assert.ok(activeSchema(schemaAtPath(deck, "/design/background"), value).properties[key], key);
       assert.equal(validate({ slides: [{ title: "Background" }], design: { background: value } }, { only: ["format"] }).valid, true, JSON.stringify(value));
     }
   });

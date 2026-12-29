@@ -13,12 +13,11 @@
       "text": "The badge was written with x as a percent, so it lands off the slide and draws nothing (opf/shape-off-slide).",
       "shapes": [
         {
-          "shape": "ellipse",
+          "shape": { "name": "ellipse", "fill": "accent2" },
           "x": 70,
           "y": 0.1,
           "width": 0.12,
           "height": 0.2,
-          "fill": "accent2",
           "text": "New"
         }
       ]
@@ -35,15 +34,14 @@
       ],
       "shapes": [
         {
-          "shape": "wedgeRectCallout",
+          "shape": { "name": "rectangleCallout", "fill": "light2" },
           "text": "Owner: Ana",
           "at": {
             "block": "plan",
             "edge": "top",
             "width": 6,
             "height": 0.6
-          },
-          "fill": "light2"
+          }
         }
       ]
     },

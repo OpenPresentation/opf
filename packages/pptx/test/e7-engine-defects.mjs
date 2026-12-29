@@ -10,16 +10,16 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 const text = bytes => new TextDecoder().decode(bytes);
 const picture = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWPQiOrRiOphgFAAHAYEOXYctK0AAAAASUVORK5CYII=';
 const layout = {name: 'Picture corner', direction: 'row', regions: [{name: 'picture', size: 1, bleed: true, accepts: ['image']}, {name: 'body', size: 1}]};
-const rounded = {shape: 'roundRect', adjust: {adj: 0.08}};
+const rounded = { name: 'roundedRectangle', adjust: {adj: 0.08} };
 const deck = {
   name: 'Bled pictures',
   catalogs: {custom: {layouts: {corner: layout}}},
   slides: [
-    {layout: 'corner', title: 'A picture in a bled region', blocks: [{region: 'picture', image: {src: picture, alt: 'A blue square'}, fit: 'cover', ...rounded}, {region: 'body', text: 'Text beside the picture.'}]},
-    {title: 'A picture bled to the start edge', blocks: [{image: {src: picture, alt: 'A blue square'}, placement: {edge: 'start', size: 0.45}, ...rounded}, {text: 'Text beside the picture.'}]},
-    {title: 'An inset picture', blocks: [{image: {src: picture, alt: 'A blue square'}, placement: {edge: 'start', size: 0.45, inset: true}, ...rounded}, {text: 'Text beside the picture.'}]},
-    {title: 'Arrowheads', shapes: [{x: 0.1, y: 0.5, width: 0.6, height: 0, shape: 'line', stroke: {color: '#101820', width: 1, end: {type: 'triangle', width: 'large', length: 'large'}}}]},
-    {layout: 'corner', title: 'An overlay on the picture', blocks: [{region: 'picture', image: {src: picture, alt: 'A blue square'}, fit: 'cover', overlay: {color: 'dark1', opacity: 0.3}, ...rounded}, {region: 'body', text: 'Text beside the picture.'}]},
+    {layout: 'corner', title: 'A picture in a bled region', blocks: [{region: 'picture', image: { src: picture, alt: 'A blue square', fit: 'cover', shape: rounded }}, {region: 'body', text: 'Text beside the picture.'}]},
+    {title: 'A picture bled to the start edge', blocks: [{image: { src: picture, alt: 'A blue square', placement: {edge: 'start', size: 0.45}, shape: rounded }}, {text: 'Text beside the picture.'}]},
+    {title: 'An inset picture', blocks: [{image: { src: picture, alt: 'A blue square', placement: {edge: 'start', size: 0.45, inset: 57.6}, shape: rounded }}, {text: 'Text beside the picture.'}]},
+    {title: 'Arrowheads', shapes: [{x: 0.1, y: 0.5, width: 0.6, height: 0, shape: { name: 'line', stroke: {color: '#101820', width: 1, end: {type: 'triangle', width: 'large', length: 'large'}} }}]},
+    {layout: 'corner', title: 'An overlay on the picture', blocks: [{region: 'picture', image: { src: picture, alt: 'A blue square', fit: 'cover', overlay: {color: 'dark1', opacity: 0.3}, shape: rounded }}, {region: 'body', text: 'Text beside the picture.'}]},
   ],
 };
 const bytes = await toPptx(deck);
@@ -55,8 +55,8 @@ const pictureOf = index => {
   const imported = await fromPptx(bytes);
   for (const index of [0, 1, 2]) {
     const block = imported.slides[index].blocks.find(entry => entry.image);
-    assert.equal(block?.shape, 'roundRect', `slide ${index + 1}: the picture is still rounded`);
-    assert.deepEqual(block.adjust, {adj: 0.08}, `slide ${index + 1}: with its corner`);
+    assert.equal(block?.image.shape?.name, 'roundedRectangle', `slide ${index + 1}: the picture is still rounded`);
+    assert.deepEqual(block.image.shape.adjust, {adj: 0.08}, `slide ${index + 1}: with its corner`);
   }
 }
 console.log('e7 engine defects: ok');

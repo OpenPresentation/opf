@@ -278,6 +278,8 @@ export interface KeyRepair {
  */
 export function renamedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
+  // A picture block's outline of 0.39 has a rule of its own.
+  if (finding.ruleId === "opf/image-option-unsupported-payload") return moveRepair(finding, document, segmentsOf(finding.path));
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const segments = segmentsOf(finding.path);
   // FR-17: a slide takes align in its design; the slide's root keys hold no align (no move into extensions either).
@@ -377,7 +379,11 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     if (typeof text !== "string" || text === old || !/^speaker\.(?:[A-Za-z0-9_-]+\.)?title$/.test(finding.message.match(/^'([^']+)'/)?.[1] ?? "")) return undefined;
     return { help: 'OPF 0.39 renamed a speaker\'s "title" to "role", so a text shows it with {{speaker.role}}. It draws the same; the fix rewrites the text.', fixes: [patch("rename-variable", "Write speaker.role", [{ op: "replace", path: finding.path, value: text }], true)] };
   }
+  // A picture block's outline of 0.39 has a rule of its own.
+  if (finding.ruleId === "opf/image-option-unsupported-payload") return moveRepair(finding, document, segmentsOf(finding.path));
   const validation = finding.validation;
+  // A picture block's outline of 0.39 has a rule of its own.
+  if (finding.ruleId === "opf/image-option-unsupported-payload") return moveRepair(finding, document, segmentsOf(finding.path));
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const renamed = renamedKeyRepair(finding, document, options);
   if (renamed) return renamed;

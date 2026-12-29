@@ -17,7 +17,7 @@ const deck = (link = "slide:pricing") => ({
       title: "Agenda",
       blocks: [
         { text: [{ text: "Pricing", link }, { text: " and " }, { text: "mail", link: "mailto:hi@acme.com" }] },
-        { shape: "roundRect", text: "Jump", link },
+        { shape: { name: "roundedRectangle", link }, text: "Jump" },
       ],
     },
     { id: "pricing", title: "Pricing", table: { columns: ["Plan", "Where"], rows: [["Pro", [{ text: "Back to the agenda", link: "slide:agenda" }]]] } },
@@ -54,9 +54,9 @@ describe("FR-03 slide links", () => {
 
   test("an overlay shape link names a slide too", () => {
     const document = deck();
-    document.slides[0].shapes = [{ shape: "rect", x: 0.1, y: 0.1, width: 0.2, height: 0.1, link: "slide:nowhere" }];
-    assert.ok(slideLinkFindings(document).some((finding) => finding.path === "/slides/0/shapes/0/link"));
-    document.slides[0].shapes[0].link = "slide:pricing";
+    document.slides[0].shapes = [{ shape: { name: "rectangle", link: "slide:nowhere" }, x: 0.1, y: 0.1, width: 0.2, height: 0.1 }];
+    assert.ok(slideLinkFindings(document).some((finding) => finding.path === "/slides/0/shapes/0/shape/link"));
+    document.slides[0].shapes[0].shape.link = "slide:pricing";
     assert.equal(slideLinkFindings(document).length, 0);
     assert.deepEqual(schemaErrors(document), []);
   });

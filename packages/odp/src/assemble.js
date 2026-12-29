@@ -4,12 +4,13 @@
 // `{ items, behind, notes, background, hidden, playback }`; an item's `kind` is text, table, chart, image, video, shape or line.
 import { patternOf } from './chart-numbers.js';
 import { withChartParts } from './chart-parts.js';
-import { readableDocument, renameRecordKeys, schemas, validate } from '@openpresentation/opf';
+import { readableDocument, renameRecordKeys, validate } from '@openpresentation/opf';
+import { PRESET_SHAPES } from '@openpresentation/opf/shape-geometry';
 import { arrangement } from './arrange.js';
 
 const CANONICAL_SCHEMA = 'https://openpresentation.org/schema/opf/v1';
-/** The presets OPF shapes take, from the schema core ships (ShapePreset). */
-export const PRESETS = new Set(schemas.presentation.$defs.ShapePreset.enum);
+/** The presets a shape can have, by DrawingML's names, which the readers use; `deckFrom` writes the names of the format at the end. */
+export const PRESETS = new Set(PRESET_SHAPES);
 
 const TITLE_CLASSES = new Set(['title']);
 const SUBTITLE_CLASSES = new Set(['subtitle']);

@@ -81,10 +81,13 @@ function groundOf({ src, words }: Ground): { background: Obj; edge?: string; siz
   const dimmed = brightness ? number(brightness, 1.5) : 1;
   return {
     background: {
-      type: "image", src,
-      ...(words.some((word) => word === "fit" || word === "contain") ? { fit: "contain" } : {}),
-      ...(opacity ? { opacity: Math.min(1, Math.max(0, number(opacity, 0.5))) } : {}),
-      ...(dimmed < 1 ? { appearance: "dark", overlay: { color: "#000000", opacity: Math.round((1 - dimmed) * 100) / 100 } } : {}),
+      image: {
+        src,
+        ...(words.some((word) => word === "fit" || word === "contain") ? { fit: "contain" } : {}),
+        ...(opacity ? { opacity: Math.min(1, Math.max(0, number(opacity, 0.5))) } : {}),
+        ...(dimmed < 1 ? { overlay: { color: "#000000", opacity: Math.round((1 - dimmed) * 100) / 100 } } : {}),
+      },
+      ...(dimmed < 1 ? { appearance: "dark" } : {}),
     },
     ...(side ? { edge: side[1] === "left" ? "start" : "end" } : {}),
     size: Math.min(0.9, Math.max(0.1, side?.[2] ? Number(side[2]) / 100 : 0.5)),
@@ -161,7 +164,7 @@ export function fromMarp(markdown: string, options: FromSlideToolOptions = {}): 
 
     // Backgrounds: a side picture is a placed picture; the last whole one is the slide's background.
     const whole = grounds.filter((ground) => !groundOf(ground).edge), sides = grounds.filter((ground) => groundOf(ground).edge);
-    if (sides.length) slide.blocks = sides.slice(0, 1).map((ground) => { const { edge, size } = groundOf(ground); return { image: ground.src, placement: { edge, size } }; });
+    if (sides.length) slide.blocks = sides.slice(0, 1).map((ground) => { const { edge, size } = groundOf(ground); return { image: { src: ground.src, placement: { edge, size } } }; });
     if (whole.length > 1 && !items.length) placeContent(slide, [{ kind: "columns", columns: whole.map((ground) => [{ kind: "block", payload: { image: ground.src }, range: ground.range }]), tracks: whole.length, range: whole[0]!.range }], ctx, path);
     else if (whole.length) setDesign(slide, "background", groundOf(whole[0]!).background);
     for (const extra of [...sides.slice(1), ...(items.length ? whole.slice(1) : [])]) items.push({ kind: "block", payload: { image: extra.src }, range: extra.range });
@@ -221,18 +224,18 @@ function applyLook(document: Obj, states: readonly Obj[], rules: readonly CssRul
   slides.forEach((slide, index) => {
     const state = states[index]!, classes = classesOf(state), design: Obj = {}, own = grounds[index];
     const picture = cssUrl(state.backgroundImage), gradient = cssGradient(state.backgroundImage);
-    if (picture) design.background = { type: "image", src: localPath(picture), ...(/contain/.test(String(state.backgroundSize ?? "")) ? { fit: "contain" } : {}) };
+    if (picture) design.background = { image: { src: localPath(picture), ...(/contain/.test(String(state.backgroundSize ?? "")) ? { fit: "contain" } : {}) } };
     else if (gradient) design.background = gradient;
-    else if (own && own !== look.background) design.background = { type: "solid", color: own };
+    else if (own && own !== look.background) design.background = own;
     else if (inverted[index] !== mostly && !own) design.variant = dark ? "light1" : "dark1";
     for (const { selectors, declarations } of rules)
       if (!design.background && selectors.some((selector) => { const name = /^section\.([\w-]+)$/.exec(selector)?.[1]; return name && classes.has(name); })) {
         const color = cssColor(declarations["background-color"] ?? declarations.background);
-        if (color && color !== look.background) design.background = { type: "solid", color };
+        if (color && color !== look.background) design.background = color;
       }
     // A picture with light words on it stands behind dark ground.
     const text = texts[index];
-    if (text && isRecord(design.background ?? slide.design?.background)) { const ground = (design.background ?? slide.design.background) as Obj; if (ground.type === "image") ground.appearance ??= isDark(text) ? "light" : "dark"; if (!design.background) design.background = ground; }
+    if (text && isRecord(design.background ?? slide.design?.background)) { const ground = (design.background ?? slide.design.background) as Obj; if (ground.image) ground.appearance ??= isDark(text) ? "light" : "dark"; if (!design.background) design.background = ground; }
     if (classes.has("lead") && !look.centered) { design.align = "center"; design.title = { align: "center" }; slide.composition ??= { anchor: { y: "middle" } }; }
     if (Object.keys(design).length) slide.design = { ...slide.design, ...design, ...(slide.design?.background && !design.background ? { background: slide.design.background } : {}) };
     const transition = TRANSITIONS[oneLine(state.transition)?.split(" ")[0] ?? ""];

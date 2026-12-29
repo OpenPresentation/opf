@@ -10,14 +10,14 @@ import {strFromU8, unzipSync} from 'fflate';
 import {gallery as defaultCatalog} from '@openpresentation/gallery';
 import {toPptx} from '../dist/index.js';
 
-const light = {type: 'solid', color: '#FFFFFF'};
+const light = '#FFFFFF';
 const catalogs = [defaultCatalog];
 // [path the diagnostic names, deck with the source at that path, what the slide shows instead]
 const paths = src => [
   ['slides.0.image', {slides: [{title: 'Image', image: src}]}, 'placeholder'],
   ['slides.0.quote.photo', {slides: [{quote: {text: 'Ship it.', attribution: 'Priya Raman', photo: {src, alt: 'Priya Raman'}}}]}, 'placeholder'],
-  ['slides.0.design.background', {slides: [{title: 'Background', design: {background: {type: 'image', src, alt: 'A harbour at dawn'}}}]}, 'no picture'],
-  ['design.background', {design: {background: {type: 'image', src}}, slides: [{title: 'Background'}]}, 'no picture'],
+  ['slides.0.design.background', {slides: [{title: 'Background', design: {background: { image: { src, alt: 'A harbour at dawn' } }}}]}, 'no picture'],
+  ['design.background', {design: {background: src}, slides: [{title: 'Background'}]}, 'no picture'],
   ['design.watermark', {design: {watermark: {src, opacity: 0.2}}, slides: [{title: 'Watermark'}]}, 'no picture'],
   ['organization.logo', {organization: {id: 'acme', name: 'Acme', role: 'primary', logo: src}, design: {background: light}, slides: [{title: 'Cover', layout: 'cover'}]}, 'placeholder'],
   ['design.footer.start.image', {design: {footer: {start: {image: src}}}, slides: [{title: 'Footer', text: 'Body'}]}, 'placeholder'],

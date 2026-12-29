@@ -105,6 +105,6 @@ test('a full row of two or more cells takes the whole body; a lone edge block st
 
 test('a full row over a background picture keeps its third: its cells may sit on panels the picture draws', () => {
   const svg = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9" viewBox="0 0 16 9"><rect width="16" height="9" fill="#ccc"/></svg>').toString('base64')}`;
-  const row = composeSlide({ title: 'Row', design: { background: { type: 'image', src: svg, fit: 'cover' } }, blocks: [{ region: 'bottom:start', text: 'Runs and colors' }, { region: 'bottom:center', chart }, { region: 'bottom:end', table }] });
+  const row = composeSlide({ title: 'Row', design: { background: { image: { src: svg, fit: 'cover' } } }, blocks: [{ region: 'bottom:start', text: 'Runs and colors' }, { region: 'bottom:center', chart }, { region: 'bottom:end', table }] });
   assert.ok(item(row, 1, 'chart').box.height <= third(row) + 1);
 });

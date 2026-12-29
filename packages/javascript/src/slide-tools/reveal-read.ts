@@ -157,20 +157,20 @@ export function fromReveal(html: string, options: FromSlideToolOptions = {}): Fr
     // A slide whose ground turns the other way takes the other set of words.
     const dark = look.background ? isDark(look.background) : false;
     for (const slide of slides) {
-      const ground = slide.design?.background as Obj | undefined;
-      if (ground?.type === "image" && !ground.appearance) ground.appearance = dark ? "dark" : "light";
+      const ground = slide.design?.background as Obj | string | undefined;
+      if (isRecord(ground) && ground.image && !ground.appearance) ground.appearance = dark ? "dark" : "light";
     }
   }
   const { slides: ordered, assets, ...rest } = document;
   return finished(ctx, { ...rest, slides: ordered, ...(assets === undefined ? {} : { assets }) }, options, "reveal");
 }
 
-function backgroundOf(attrs: Record<string, string>, css: Record<string, string>): Obj | undefined {
+function backgroundOf(attrs: Record<string, string>, css: Record<string, string>): Obj | string | undefined {
   const short = attrs["data-background"], picture = attrs["data-background-image"] ?? (short && !cssColor(short) && !cssGradient(short) ? short : undefined);
   const src = picture && (cssUrl(picture) ?? picture.split(",")[0]!.trim()), opacity = Number(attrs["data-background-opacity"]);
-  if (src) return { type: "image", src: localPath(src), ...(attrs["data-background-size"] === "contain" ? { fit: "contain" } : {}), ...(opacity > 0 && opacity < 1 ? { opacity } : {}) };
+  if (src) return { image: { src: localPath(src), ...(attrs["data-background-size"] === "contain" ? { fit: "contain" } : {}), ...(opacity > 0 && opacity < 1 ? { opacity } : {}) } };
   const gradient = cssGradient(attrs["data-background-gradient"] ?? short);
   if (gradient) return gradient;
   const color = cssColor(attrs["data-background-color"] ?? short ?? css["background-color"]);
-  return color ? { type: "solid", color } : undefined;
+  return color;
 }

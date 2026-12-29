@@ -14,14 +14,14 @@ const nearPoint = (a, b, tolerance = 1e-3) => near(a.x, b.x, tolerance) && near(
 const points = (d) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(Number).reduce((out, value, index, all) => (index % 2 ? out : [...out, { x: value, y: all[index + 1] }]), []);
 const flow = {
   title: 'Flow',
-  blocks: [{ id: 'plan', shape: 'roundRect', text: 'Plan' }, { id: 'build', shape: 'ellipse', text: 'Build' }, { id: 'note', text: 'Ship it to every region' }],
+  blocks: [{ id: 'plan', shape: 'roundedRectangle', text: 'Plan' }, { id: 'build', shape: 'ellipse', text: 'Build' }, { id: 'note', text: 'Ship it to every region' }],
 };
 const compose = (shapes, options = {}, slide = flow) => composeSlide({ ...slide, shapes }, { width: 1280, height: 720, ...options });
 
 test('the overlay is drawn over the composed slide and never moves content', () => {
   const plain = composeSlide(flow, { width: 1280, height: 720 });
   const over = compose([
-    { id: 'callout', shape: 'wedgeRectCallout', text: 'New', x: 0.7, y: 0.05, width: 0.2, height: 0.1 },
+    { id: 'callout', shape: 'rectangleCallout', text: 'New', x: 0.7, y: 0.05, width: 0.2, height: 0.1 },
     { connector: { from: 'plan', to: 'build', route: 'elbow' } },
   ]);
   assert.deepEqual(over.items.map((item) => [item.path, item.box]), plain.items.map((item) => [item.path, item.box]));
@@ -30,7 +30,7 @@ test('the overlay is drawn over the composed slide and never moves content', () 
 });
 
 test('an overlay shape is a shape block item: SH-02 geometry, style and fitted text at fractions of the slide', () => {
-  const [callout] = compose([{ id: 'callout', shape: 'wedgeRectCallout', text: 'New this quarter', x: 0.6, y: 0.1, width: 0.3, height: 0.15, style: 'subtle' }]).overlayShapes;
+  const [callout] = compose([{ id: 'callout', shape: { name: 'rectangleCallout', style: 'subtle' }, text: 'New this quarter', x: 0.6, y: 0.1, width: 0.3, height: 0.15 }]).overlayShapes;
   assert.equal(callout.field, 'shape');
   assert.equal(callout.type, 'shape');
   assert.equal(callout.id, 'callout');
@@ -46,8 +46,8 @@ test('an overlay shape is a shape block item: SH-02 geometry, style and fitted t
 });
 
 test('x counts from the right edge in a right-to-left deck', () => {
-  const [ltr] = compose([{ shape: 'rect', x: 0.1, y: 0.2, width: 0.25, height: 0.1 }]).overlayShapes;
-  const [rtl] = compose([{ shape: 'rect', x: 0.1, y: 0.2, width: 0.25, height: 0.1 }], { direction: 'rtl' }).overlayShapes;
+  const [ltr] = compose([{ shape: 'rectangle', x: 0.1, y: 0.2, width: 0.25, height: 0.1 }]).overlayShapes;
+  const [rtl] = compose([{ shape: 'rectangle', x: 0.1, y: 0.2, width: 0.25, height: 0.1 }], { direction: 'rtl' }).overlayShapes;
   assert.deepEqual(ltr.box, { x: 128, y: 144, width: 320, height: 72 });
   assert.deepEqual(rtl.box, { x: 832, y: 144, width: 320, height: 72 });
 });
@@ -58,9 +58,9 @@ test('at places the shape outside an edge of the composed block, centered along 
   const short = 0.15 * Math.min(plan.width, plan.height);
   const [top, bottom, start, end, center] = compose([
     { shape: 'ellipse', at: { block: 'plan', edge: 'top' } },
-    { shape: 'rect', at: { block: 'plan', edge: 'bottom', offset: 10, width: 0.5, heightPx: 40 } },
+    { shape: 'rectangle', at: { block: 'plan', edge: 'bottom', offset: 10, width: 0.5, heightPx: 40 } },
     { shape: 'rightArrow', at: { block: 'plan', edge: 'start' } },
-    { shape: 'rect', at: { block: 'plan', edge: 'end', offset: -20, widthPx: 100 } },
+    { shape: 'rectangle', at: { block: 'plan', edge: 'end', offset: -20, widthPx: 100 } },
     { shape: 'star5', at: { block: 'plan', edge: 'center' } },
   ]).overlayShapes;
   // The preset's natural proportions with the shorter side at 15% of the block's shorter side.
@@ -72,7 +72,7 @@ test('at places the shape outside an edge of the composed block, centered along 
   assert.ok(near(start.box.width, 2 * short) && near(start.box.x + start.box.width, plan.x) && start.attachedTo.edge === 'left');
   assert.ok(near(end.box.x, plan.x + plan.width - 20) && near(end.box.width, 100) && near(end.box.height, 100 / 1.5));
   assert.ok(near(center.box.x + center.box.width / 2, plan.x + plan.width / 2) && near(center.box.y + center.box.height / 2, plan.y + plan.height / 2));
-  const rtl = compose([{ shape: 'rect', at: { block: 'plan', edge: 'start' } }], { direction: 'rtl' });
+  const rtl = compose([{ shape: 'rectangle', at: { block: 'plan', edge: 'start' } }], { direction: 'rtl' });
   const mirrored = rtl.items.find((item) => item.path === 'slides.0.blocks.0.shape').shape.box;
   assert.equal(rtl.overlayShapes[0].attachedTo.edge, 'right');
   assert.ok(near(rtl.overlayShapes[0].box.x, mirrored.x + mirrored.width));
@@ -80,7 +80,7 @@ test('at places the shape outside an edge of the composed block, centered along 
 
 test('at follows the block wherever composition puts it, groups included', () => {
   const grouped = { title: 'G', blocks: [{ text: 'Intro' }, { id: 'pair', blocks: [{ id: 'left', text: 'A' }, { id: 'right', text: 'B' }] }] };
-  const result = compose([{ shape: 'ellipse', at: { block: 'pair', edge: 'center' } }, { shape: 'rect', at: { block: 'right', edge: 'top' } }], {}, grouped);
+  const result = compose([{ shape: 'ellipse', at: { block: 'pair', edge: 'center' } }, { shape: 'rectangle', at: { block: 'right', edge: 'top' } }], {}, grouped);
   const pair = result.groups.find((group) => group.path === 'slides.0.blocks.1').box;
   const right = result.items.find((item) => item.path === 'slides.0.blocks.1.blocks.1.text').box;
   assert.equal(result.overlayShapes[0].attachedTo.ref, 'slides.0.blocks.1');
@@ -90,11 +90,11 @@ test('at follows the block wherever composition puts it, groups included', () =>
 
 test('an entry with a missing block, both placements or none is not drawn', () => {
   const result = compose([
-    { shape: 'rect', at: { block: 'nowhere', edge: 'top' } },
-    { shape: 'rect', at: { block: 'plan', edge: 'top' }, x: 0, y: 0, width: 0.1, height: 0.1 },
-    { shape: 'rect' },
+    { shape: 'rectangle', at: { block: 'nowhere', edge: 'top' } },
+    { shape: 'rectangle', at: { block: 'plan', edge: 'top' }, x: 0, y: 0, width: 0.1, height: 0.1 },
+    { shape: 'rectangle' },
     { connector: { from: 'plan', to: 'nowhere' } },
-    { shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 },
+    { shape: 'rectangle', x: 0, y: 0, width: 0.1, height: 0.1 },
   ]);
   assert.deepEqual(result.overlayShapes.map((entry) => entry.index), [4]);
 });
@@ -171,7 +171,7 @@ test('the automatic sites face each other with the shortest proper route; fromSi
 test('a composed connector: its ends, preset, frame and the route as one open path with ends for SH-02 stroke drawing', () => {
   const result = compose([
     { id: 'badge', shape: 'ellipse', text: '1', x: 0.02, y: 0.02, width: 0.06, height: 0.1 },
-    { id: 'link', connector: { from: 'plan', to: 'build', route: 'elbow' }, stroke: { width: 3, dash: 'dash', end: { type: 'triangle' } }, alt: 'Plan leads to build' },
+    { id: 'link', connector: { from: 'plan', to: 'build', route: 'elbow', stroke: { width: 3, dash: 'dash', end: { type: 'triangle' } }, alt: 'Plan leads to build' } },
     { connector: { from: 'badge', to: 'plan', route: 'curved' } },
   ]);
   const plan = result.items.find((item) => item.path === 'slides.0.blocks.0.shape'), build = result.items.find((item) => item.path === 'slides.0.blocks.1.shape');
@@ -201,7 +201,7 @@ test('a composed connector: its ends, preset, frame and the route as one open pa
 
 test('a connector between blocks that are not shapes, and a sketched connector', () => {
   const slide = { title: 'T', blocks: [{ id: 'a', text: 'First' }, { id: 'b', text: 'Second' }] };
-  const [connector] = compose([{ connector: { from: 'a', to: 'b' }, stroke: { sketch: 'freehand' } }], {}, slide).overlayShapes;
+  const [connector] = compose([{ connector: { from: 'a', to: 'b', stroke: { sketch: 'freehand' } } }], {}, slide).overlayShapes;
   assert.equal(connector.preset, 'straightConnector1');
   assert.equal(connector.from.ref, 'slides.0.blocks.0.text');
   assert.ok(connector.stroke.sketched && typeof connector.stroke.sketched.lines[0] === 'string');
@@ -209,16 +209,16 @@ test('a connector between blocks that are not shapes, and a sketched connector',
 
 test('validation: placements, unknown ids, site ranges and duplicate ids', () => {
   const blocks = [{ id: 'a', text: 'a' }, { id: 'e', shape: 'ellipse' }];
-  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ id: 's', shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 }, { connector: { from: { id: 'a', site: 3 }, to: { id: 's', site: 0 }, route: 'elbow' } }] }), []);
+  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ id: 's', shape: 'rectangle', x: 0, y: 0, width: 0.1, height: 0.1 }, { connector: { from: { id: 'a', site: 3 }, to: { id: 's', site: 0 }, route: 'elbow' } }] }), []);
   assert.deepEqual(findings({ title: 'x', blocks, shapes: [
-    { shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1, at: { block: 'a', edge: 'top' } },
-    { shape: 'rect' },
-    { shape: 'rect', x: 0.1 },
-    { shape: 'rect', at: { block: 'zz', edge: 'top' } },
+    { shape: 'rectangle', x: 0, y: 0, width: 0.1, height: 0.1, at: { block: 'a', edge: 'top' } },
+    { shape: 'rectangle' },
+    { shape: 'rectangle', x: 0.1 },
+    { shape: 'rectangle', at: { block: 'zz', edge: 'top' } },
     { id: 'c', connector: { from: 'a', to: 'nowhere' } },
     { connector: { from: 'c', to: 'a' } },
     { connector: { from: { id: 'a', site: 4 }, to: { id: 'e', site: 8 } } },
-    { id: 'a', shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 },
+    { id: 'a', shape: 'rectangle', x: 0, y: 0, width: 0.1, height: 0.1 },
   ] }), [
     ['opf/schema', '/slides/0/shapes/7/id'],
     ['opf/schema', '/slides/0/shapes/0'],
@@ -239,9 +239,9 @@ test('validation: one error for a typo, shape keys on a connector, and the SH-02
   assert.deepEqual(report([{ shape: 'ellipse', colour: 'red', x: 0, y: 0, width: 0.1, height: 0.1 }]), [['opf/schema', '/slides/0/shapes/0/colour', 'error']]);
   assert.deepEqual(report([{ connector: { from: 'a', to: 'b', route: 'zigzag' } }]), [['opf/schema', '/slides/0/shapes/0/connector/route', 'error']]);
   assert.deepEqual(report([{ connector: { from: 'a', to: 'b' }, text: 'x', colur: 1 }]), [['opf/schema', '/slides/0/shapes/0/colur', 'error'], ['opf/schema', '/slides/0/shapes/0/text', 'error']]);
-  assert.deepEqual(report([{ shape: 'roundRect', adjust: { adj: 0.9 }, x: 0, y: 0, width: 0.1, height: 0.1, hidden: true, link: 'https://example.com' }]), [
-    ['opf/shape-adjust-range', '/slides/0/shapes/0/adjust/adj', 'warning'],
-    ['opf/shape-link-hidden', '/slides/0/shapes/0/link', 'warning'],
+  assert.deepEqual(report([{ shape: { name: 'roundedRectangle', adjust: { adj: 0.9 }, link: 'https://example.com' }, x: 0, y: 0, width: 0.1, height: 0.1, hidden: true }]), [
+    ['opf/shape-adjust-range', '/slides/0/shapes/0/shape/adjust/adj', 'warning'],
+    ['opf/shape-link-hidden', '/slides/0/shapes/0/shape/link', 'warning'],
   ]);
 });
 
@@ -257,7 +257,7 @@ test('pagination: fraction shapes on every page, an at shape on its block page, 
   const { paginate } = await import('../dist/index.js');
   const para = (count) => Array.from({ length: count }, (_, index) => `Sentence number ${index + 1} explains one more detail of the plan in plain words.`).join(' ');
   const result = paginate({ name: 'P', language: 'en-US', slides: [{ title: 'Long', blocks: [{ id: 'first', text: para(14) }, { id: 'second', text: para(14) }, { id: 'third', text: para(4) }], shapes: [
-    { id: 'stamp', shape: 'rect', text: 'Draft', x: 0.8, y: 0.02, width: 0.15, height: 0.06 },
+    { id: 'stamp', shape: 'rectangle', text: 'Draft', x: 0.8, y: 0.02, width: 0.15, height: 0.06 },
     { id: 'pin', shape: 'ellipse', at: { block: 'third', edge: 'top' } },
     { connector: { from: 'first', to: 'second' } },
     { connector: { from: 'stamp', to: 'pin' } },
@@ -272,13 +272,13 @@ test('pagination: fraction shapes on every page, an at shape on its block page, 
 });
 
 test('layer: an overlay shape is front by default or back; a connector takes no layer', () => {
-  const [front, back] = compose([{ shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 }, { shape: 'rect', layer: 'back', x: 0, y: 0, width: 0.1, height: 0.1 }]).overlayShapes;
+  const [front, back] = compose([{ shape: 'rectangle', x: 0, y: 0, width: 0.1, height: 0.1 }, { shape: 'rectangle', layer: 'back', x: 0, y: 0, width: 0.1, height: 0.1 }]).overlayShapes;
   assert.deepEqual([front.layer, back.layer], ['front', 'back']);
   assert.deepEqual(findings({ title: 'x', blocks: [{ id: 'a', text: 'a' }, { id: 'b', text: 'b' }], shapes: [{ connector: { from: 'a', to: 'b' }, layer: 'back' }] }), [['opf/schema', '/slides/0/shapes/0/layer']]);
 });
 
 test('a connector adjust replaces the automatic middle of a three-segment route and is checked against its preset', () => {
-  const route = (adjust) => compose([{ connector: { from: 'plan', to: 'build', route: 'elbow' }, ...(adjust ? { adjust } : {}) }]).overlayShapes[0];
+  const route = (adjust) => compose([{ connector: { from: 'plan', to: 'build', route: 'elbow', ...(adjust ? { adjust } : {}) } }]).overlayShapes[0];
   const automatic = route(), kept = route({ adj1: 0.25 });
   assert.equal(automatic.preset, 'bentConnector3');
   assert.deepEqual(kept.avLst, { adj1: 25000 });
@@ -286,19 +286,19 @@ test('a connector adjust replaces the automatic middle of a three-segment route 
   const [start, bend] = points(kept.paths[0].d);
   assert.ok(near(bend.x - start.x, 0.25 * kept.box.width, 1e-2));
   const blocks = [{ id: 'a', text: 'a' }, { id: 'b', text: 'b' }];
-  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ connector: { from: 'a', to: 'b', route: 'elbow' }, adjust: { adj1: 1.4 } }] }), []);
-  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ connector: { from: 'a', to: 'b' }, adjust: { adj1: 0.5 } }, { connector: { from: 'a', to: 'b', route: 'curved' }, adjust: { adj2: 0.5 } }] }), [
-    ['opf/shape-adjust-unknown', '/slides/0/shapes/0/adjust/adj1'],
-    ['opf/shape-adjust-unknown', '/slides/0/shapes/1/adjust/adj2'],
+  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ connector: { from: 'a', to: 'b', route: 'elbow', adjust: { adj1: 1.4 } } }] }), []);
+  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ connector: { from: 'a', to: 'b', adjust: { adj1: 0.5 } } }, { connector: { from: 'a', to: 'b', route: 'curved', adjust: { adj2: 0.5 } } }] }), [
+    ['opf/shape-adjust-unknown', '/slides/0/shapes/0/connector/adjust/adj1'],
+    ['opf/shape-adjust-unknown', '/slides/0/shapes/1/connector/adjust/adj2'],
   ]);
 });
 
 test('FR-24: a picture placed on a slide composes as an image item, needs alt text, and is no backdrop of its own fill', () => {
   const src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E';
-  const deck = shape => ({name: 'Pictures', language: 'en-US', slides: [{id: 'a', title: 'Our partners', shapes: [{x: 0, y: 0, width: 1, height: 1, layer: 'back', image: {src}, ...shape}]}]});
+  const deck = picture => ({name: 'Pictures', language: 'en-US', slides: [{id: 'a', title: 'Our partners', shapes: [{x: 0, y: 0, width: 1, height: 1, layer: 'back', image: {src, ...picture}}]}]});
   const codes = shape => validate(deck(shape)).findings.map(item => `${item.ruleId} ${item.path}`);
   assert.deepEqual(codes({}), ['opf/missing-alt-text /slides/0/shapes/0/image']);
-  assert.deepEqual(codes({decorative: true}), []);
+  assert.deepEqual(codes({alt: ''}), []);
   assert.deepEqual(codes({alt: 'A harbor'}), []);
   assert.equal(validate(deck({fill: 'accent1'})).valid, false);
   const {slide, options} = resolveSlideContext(deck({fit: 'contain'}), 0), [entry] = composeSlide(slide, options).overlayShapes;
@@ -306,7 +306,7 @@ test('FR-24: a picture placed on a slide composes as an image item, needs alt te
 });
 
 test('FR-26: design.decoration applies whole from the slide, its layout, the deck or the theme, and takes only placed shapes and pictures', () => {
-  const band = {shape: 'rect', x: 0, y: 0.9, width: 1, height: 0.1, fill: 'accent1'}, rule = {shape: 'rect', x: 0, y: 0, width: 1, height: 0.01};
+  const band = {shape: { name: 'rectangle', fill: 'accent1' }, x: 0, y: 0.9, width: 1, height: 0.1}, rule = {shape: 'rectangle', x: 0, y: 0, width: 1, height: 0.01};
   const deck = {
     name: 'Bands', language: 'en-US', design: {decoration: [band]},
     catalogs: {custom: {layouts: {ruled: {name: 'Ruled', design: {decoration: [rule, band]}, regions: [{name: 'body'}]}}}},
@@ -317,5 +317,5 @@ test('FR-26: design.decoration applies whole from the slide, its layout, the dec
   assert.equal(validate(deck).valid, true);
   const wrong = entry => validate({...deck, design: {decoration: [entry]}}).findings.filter(item => item.severity === 'error').map(item => item.path);
   assert.deepEqual(wrong({...band, layer: 'back'}), ['/design/decoration/0']);
-  assert.equal(wrong({shape: 'rect', x: 0, y: 0}).length, 1);
+  assert.equal(wrong({shape: 'rectangle', x: 0, y: 0}).length, 1);
 });

@@ -25,7 +25,7 @@ const S = "slides.0.shapes.0";
 
 // 2. An attached shape: fractions of the target, or pixels under their own keys.
 {
-  const editor = session([{ shape: "rect", at: { block: "note", edge: "top", width: 0.4 } }]);
+  const editor = session([{ shape: "rectangle", at: { block: "note", edge: "top", width: 0.4 } }]);
   setOverlayFrame(editor, S, { width: 1.08, height: 1.08 });
   assert.deepEqual(editor.get(`${S}.at`), { block: "note", edge: "top", width: 1.08, height: 1.08 });
   // Pixels replace the fraction for that side only.
@@ -49,7 +49,7 @@ const S = "slides.0.shapes.0";
 
 // 3. Freeing a shape that was drawn larger than the slide keeps its size.
 {
-  const presentation = deck([{ shape: "rect", at: { block: "note", edge: "center", width: 2 } }]);
+  const presentation = deck([{ shape: "rectangle", at: { block: "note", edge: "center", width: 2 } }]);
   const prepared = prepareOverlayDetach(presentation, S, { x: -0.2, y: 0.3, width: 1.4, height: 0.2 });
   assert.deepEqual(prepared.patches.filter((patch) => patch.op === "add").map((patch) => patch.value), [-0.2, 0.3, 1.4, 0.2]);
   // A frame beyond the limit is freed at 8 slides.

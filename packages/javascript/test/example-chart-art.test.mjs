@@ -28,7 +28,7 @@ export function strokedPaths(svg) {
 }
 
 const backgroundSvg = (deck, slide) => {
-  const src = slide.design?.background?.src;
+  const background = slide.design?.background, src = typeof background === 'string' ? background : background?.image?.src ?? background?.image;
   if (typeof src !== 'string' || !src.startsWith('asset:')) return undefined;
   const asset = deck.assets?.[src.slice(6)];
   const data = typeof asset === 'string' ? asset : asset?.src;

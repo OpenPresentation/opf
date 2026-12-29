@@ -6,7 +6,7 @@ import { validate } from '../dist/index.js';
 
 const LIGHT = '#FFFFFF', DARK = '#1B2A33', NAVY = '#10203A', TEAL = '#0B5D5E';
 const run = (color, text = 'A line of text') => [{ text, color }];
-const panel = (extra) => ({ shape: 'rect', x: 0.02, y: 0.02, width: 0.96, height: 0.96, decorative: true, ...extra });
+const panel = ({ fill, ...extra }) => ({ shape: { name: 'rectangle', decorative: true, ...(fill === undefined ? {} : { fill }) }, x: 0.02, y: 0.02, width: 0.96, height: 0.96, ...extra });
 const paths = (slide) => validate({ language: 'en-US', slides: [{ design: { variant: 'light1' }, ...slide }] }, { only: ['text-contrast'] }).findings.map((finding) => finding.path);
 
 test('light runs on a dark back panel are not judged in the theme text color', () => {
@@ -24,7 +24,7 @@ test('a colored run in a shape is judged on the fill of the shape', () => {
 	assert.deepEqual(overlay({ fill: TEAL, text: 'The engine picks this color' }), []);
 	// A clear overlay may lie on anything.
 	assert.deepEqual(overlay({ fill: '#00000000', text: run(LIGHT) }), []);
-	const block = (extra) => paths({ title: 'Shapes', blocks: [{ shape: 'rect', ...extra }] });
+	const block = ({ fill, ...extra }) => paths({ title: 'Shapes', blocks: [{ shape: { name: 'rectangle', fill }, ...extra }] });
 	assert.deepEqual(block({ fill: TEAL, text: run(DARK) }), ['/slides/0/blocks/0/text/0/color']);
 	assert.deepEqual(block({ fill: TEAL, text: run(LIGHT) }), []);
 	assert.deepEqual(block({ fill: '#00000000', text: run(DARK) }), []);

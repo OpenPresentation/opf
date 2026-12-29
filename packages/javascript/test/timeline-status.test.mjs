@@ -84,7 +84,7 @@ test('marker shapes: filled for done and unset, ring plus filled dot for current
   const layout = layoutTimeline(rich, box), plain = layoutTimeline(events, box);
   const shapes = layout.markers.map((marker) => timelineMarkerShapes(marker, colors));
   const [done, current, planned] = shapes;
-  assert.deepEqual(done, [{ role: 'marker', shape: 'ellipse', cx: layout.markers[0].x, cy: layout.markers[0].y, radius: layout.markers[0].radius, fill: colors.primary }]);
+  assert.deepEqual(done, [{ role: 'marker', shape: 'ellipse', fill: colors.primary, cx: layout.markers[0].x, cy: layout.markers[0].y, radius: layout.markers[0].radius }]);
   assert.deepEqual(timelineMarkerShapes(plain.markers[0], colors).map((shape) => ({ ...shape, cx: 0, cy: 0 })), done.map((shape) => ({ ...shape, cx: 0, cy: 0, radius: plain.markers[0].radius })));
   assert.deepEqual(current.map((shape) => shape.role), ['ring', 'marker']);
   assert.equal(current[0].fill, colors.background); assert.equal(current[0].stroke.color, colors.primary);

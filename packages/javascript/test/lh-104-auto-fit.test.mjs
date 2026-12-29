@@ -53,31 +53,31 @@ test('LH-104: a composed image reports the fit auto took, and the frame follows 
   assert.equal(wide.autoFit, true);
   assert.deepEqual(wide.box, wide.region, 'a covered picture fills its frame');
   assert.ok(wide.picture.crop.top > 0 && wide.picture.crop.top < 0.075, 'a light crop off the top and bottom');
-  const square = picture(composeSlide({ title: 'Field context', blocks: [{ image: png(1000, 1000), fit: 'auto' }] }));
+  const square = picture(composeSlide({ title: 'Field context', blocks: [{ image: { src: png(1000, 1000), fit: 'auto' } }] }));
   assert.equal(square.fit, 'contain');
   assert.equal(square.autoFit, true);
   assert.ok(Math.abs(square.box.width - square.box.height) < 0.01, 'the contained frame takes the picture\'s shape');
   // An explicit fit is reported as it is, with no autoFit.
-  assert.equal(picture(composeSlide({ title: 'T', blocks: [{ image: png(1000, 1000), fit: 'cover' }] })).autoFit, undefined);
+  assert.equal(picture(composeSlide({ title: 'T', blocks: [{ image: { src: png(1000, 1000), fit: 'cover' } }] })).autoFit, undefined);
   // SVG and unknown size: contained.
-  assert.equal(picture(composeSlide({ title: 'T', blocks: [{ image: svg(1600, 900), fit: 'auto' }] })).fit, 'contain');
-  assert.equal(picture(composeSlide({ title: 'T', blocks: [{ image: { src: 'https://example.com/photo.jpg', alt: 'Photo' }, fit: 'auto' }] })).fit, 'contain');
+  assert.equal(picture(composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 900), fit: 'auto' } }] })).fit, 'contain');
+  assert.equal(picture(composeSlide({ title: 'T', blocks: [{ image: { src: 'https://example.com/photo.jpg', alt: 'Photo', fit: 'auto' } }] })).fit, 'contain');
 });
 
 test('LH-104: auto reads the EXIF-corrected proportions', () => {
   // Stored 1000 x 1150, turned a quarter: shown 1150 x 1000, so a frame of that shape covers it; read unturned it would be contained.
   const frame = { x: 0, y: 0, width: 1150, height: 1000 };
-  const result = picture(composeSlide({ title: 'T', blocks: [{ image: turnedJpeg(1000, 1150), fit: 'auto', aspectRatio: 1.15 }] }));
+  const result = picture(composeSlide({ title: 'T', blocks: [{ image: { src: turnedJpeg(1000, 1150), fit: 'auto', aspectRatio: 1.15 } }] }));
   assert.equal(result.fit, 'cover');
   assert.equal(autoImageFit(frame, 1000 / 1150), 'contain');
 });
 
 test('LH-104: a covered auto picture keeps the focus rules: the authored focus, else the LH-84 portrait default', () => {
   // A portrait cropped into a slightly wider frame keeps its heads.
-  const portrait = picture(composeSlide({ title: 'T', blocks: [{ image: png(900, 1000), fit: 'auto', aspectRatio: 1 }] }));
+  const portrait = picture(composeSlide({ title: 'T', blocks: [{ image: { src: png(900, 1000), fit: 'auto', aspectRatio: 1 } }] }));
   assert.equal(portrait.fit, 'cover');
   assert.deepEqual(portrait.focus, { x: 0.5, y: PORTRAIT_FOCUS_Y });
-  const focused = picture(composeSlide({ title: 'T', blocks: [{ image: png(900, 1000), fit: 'auto', aspectRatio: 1, focus: { x: 0.5, y: 0.8 } }] }));
+  const focused = picture(composeSlide({ title: 'T', blocks: [{ image: { src: png(900, 1000), fit: 'auto', focus: { x: 0.5, y: 0.8 }, aspectRatio: 1 } }] }));
   assert.deepEqual(focused.focus, { x: 0.5, y: 0.8 });
   assert.ok(focused.picture.crop.top > portrait.picture.crop.top, 'the crop follows the focus');
 });
@@ -110,9 +110,9 @@ test('LH-104 with LH-80: a track is a frame the engine chose to crop into, so au
     assert.ok(coverKept(picture(result).box, 1.6) < AUTO_FIT_MIN_KEPT, 'a crop auto would not take in a frame of its own');
   }
   // An SVG keeps LH-80's behavior too; an explicit contain still opts out of the track.
-  assert.equal(composeSlide({ title: 'T', blocks: [{ image: svg(1600, 1000), fit: 'auto' }, { text: paragraph }, quote] }).track?.kind, 'picture');
+  assert.equal(composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 1000), fit: 'auto' } }, { text: paragraph }, quote] }).track?.kind, 'picture');
   assert.equal(composeSlide({ title: 'T', blocks: blocks({ fit: 'contain' }) }).track, undefined);
   // An authored placement is the block's own frame: auto decides there (a 16:10 photo in a half-slide band is shown whole).
-  const placed = picture(composeSlide({ title: 'T', blocks: [{ image: png(1600, 1000), fit: 'auto', placement: { edge: 'start', size: 0.5 } }, { text: paragraph }] }));
+  const placed = picture(composeSlide({ title: 'T', blocks: [{ image: { src: png(1600, 1000), fit: 'auto', placement: { edge: 'start', size: 0.5 } } }, { text: paragraph }] }));
   assert.equal(placed.fit, 'contain');
 });

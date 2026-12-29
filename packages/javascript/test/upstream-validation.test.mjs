@@ -75,7 +75,7 @@ test('all lone-text bodies retain full upstream dependencies across candidate, l
     d => { d.slides[0].title = 'A different decision'; },
     d => { d.slides[0].text = 'A long message with supporting details. '.repeat(10); },
     d => { d.slides[0].text = 'One concise message.'; d.slides[0].subtitle = 'Subtitle prevents an actual message surface'; },
-    d => { d.slides[0].design = { background: { type: 'solid', color: '#FFFFFF' } }; },
+    d => { d.slides[0].design = { background: '#FFFFFF' }; },
     d => { delete d.slides[0].text; },
     d => { d.slides[0].text = 'A message again'; },
   ];

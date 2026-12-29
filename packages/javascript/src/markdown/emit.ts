@@ -4,7 +4,7 @@ import { type Obj, type Run, isRecord, runText, same } from "../convert/shared.j
 import { fenceCode } from "../convert/text-lines.js";
 import { canonContent, canonText } from "./canon.js";
 import { escapeInline, serializeRuns } from "./inline.js";
-import { parseSlideText } from "./parse.js";
+import { fitsSlideRoot, parseSlideText } from "./parse.js";
 import { OPFMarkdownError, csvField, scalarText, writeYaml } from "./support.js";
 
 export interface EmbeddedPart {
@@ -420,7 +420,7 @@ export function emitSlide(slide: Obj, index: number, mode: "embed" | "drop"): { 
   }
   const [only] = expBlocks;
   const onlyKey = only && Object.keys(only).length === 1 ? Object.keys(only)[0] : undefined;
-  if (expBlocks.length === 1 && onlyKey !== undefined && isContent(onlyKey)) exp[onlyKey] = only![onlyKey];
+  if (expBlocks.length === 1 && onlyKey !== undefined && isContent(onlyKey) && fitsSlideRoot(onlyKey, only![onlyKey])) exp[onlyKey] = only![onlyKey];
   else if (expBlocks.length) exp.blocks = expBlocks;
   if (notesLines) sections.push({ lines: notesLines });
   if (!sections.length) sections.push({ lines: ["<!-- slide -->"] });

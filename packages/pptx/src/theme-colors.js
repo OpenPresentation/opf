@@ -102,10 +102,10 @@ export function writeThemeColors(xml, {colors, schemeName, themeName}) {
   return result;
 }
 
+/** The color name a background is written with (`definition`: core's backgroundSettings). */
 function backgroundSlot(definition) {
-  if (typeof definition === 'string' && !definition.startsWith('#')) return definition;
-  if (definition && typeof definition === 'object' && definition.type === 'theme') return definition.slot;
-  return undefined;
+  if (definition?.type === 'theme') return definition.slot;
+  return definition?.type === 'solid' && typeof definition.color === 'string' && !definition.color.startsWith('#') ? definition.color : undefined;
 }
 
 /**

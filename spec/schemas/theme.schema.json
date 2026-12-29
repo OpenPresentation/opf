@@ -272,28 +272,25 @@
       ]
     },
     "ThemeBackground": {
-      "type": "object",
-      "description": "Theme-controlled PowerPoint slide background. The slot is resolved through the active color scheme and remains theme-aware.",
-      "required": [
-        "type",
-        "slot"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "theme",
-          "description": "Theme-controlled background fill."
-        },
-        "slot": {
-          "$ref": "#/$defs/ThemeBackgroundSlot"
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1; the selected theme slot remains unchanged."
+      "description": "The theme's slide background: one of the color scheme's four background slots, or { color, opacity } to make it translucent. A slot follows the color scheme, and PowerPoint keeps it as its own background choice.",
+      "anyOf": [
+        { "$ref": "#/$defs/ThemeBackgroundSlot" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color"],
+          "properties": {
+            "color": { "$ref": "#/$defs/ThemeBackgroundSlot" },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1."
+            }
+          }
         }
-      }
+      ],
+      "examples": ["light1", { "color": "dark2", "opacity": 0.9 }]
     }
   }
 }

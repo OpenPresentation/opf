@@ -43,7 +43,7 @@ test('every layout with a picture region shows a photograph of the photo set, wi
       const record = samplePhotoRecord(photos[index]);
       assert.match(block.image.src, /^data:image\/jpeg;base64,/u);
       assert.equal(block.image.alt, record.alt);
-      assert.ok(Object.values(record.focal).some(focal => focal.x === block.focus.x && focal.y === block.focus.y), `${id}: the focal point is the record's`);
+      assert.ok(Object.values(record.focal).some(focal => focal.x === block.image.focus.x && focal.y === block.image.focus.y), `${id}: the focal point is the record's`);
     }
   }
   assert.deepEqual(samplePhotos('gallery').length, 3);

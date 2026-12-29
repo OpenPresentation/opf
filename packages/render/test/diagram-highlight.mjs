@@ -64,7 +64,7 @@ function partColors(svg) {
 
 // DOT, and a dark slide: a dim muted gray, light labels on the highlight where they need it.
 {
-  const svg = toSvg(deck([{ title: 'Review', diagram: { source: DOT, syntax: 'dot', highlight: { nodes: ['Review'], links: ['Intake->Review'] } } }], { colorScheme: 'night', background: { type: 'solid', color: '#14171C' } }), 1);
+  const svg = toSvg(deck([{ title: 'Review', diagram: { source: DOT, syntax: 'dot', highlight: { nodes: ['Review'], links: ['Intake->Review'] } } }], { colorScheme: 'night', background: '#14171C' }), 1);
   const parts = partColors(svg);
   assert.equal(parts.Review.fill, parts.L_Intake_Review_0.stroke);
   assert.equal(parts.Intake.fill, parts.L_Review_Rework_0.stroke);

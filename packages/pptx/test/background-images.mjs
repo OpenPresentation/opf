@@ -17,7 +17,7 @@ const array = value => value == null ? [] : Array.isArray(value) ? value : [valu
 const decode = bytes => new TextDecoder().decode(bytes);
 const read = async name => `data:image/png;base64,${(await readFile(new URL(`fixtures/images/${name}`, import.meta.url))).toString('base64')}`;
 const wide = await read('wide.png'), square = await read('square.png');
-assert.ok(composeSlide({title: 'probe', design: {background: {type: 'image', src: 'asset:x'}}}).backgroundImage, 'Linked core composition has no backgroundImage; pin a core with the FA-22 backgrounds.');
+assert.ok(composeSlide({title: 'probe', design: {background: 'asset:x'}}).backgroundImage, 'Linked core composition has no backgroundImage; pin a core with the FA-22 backgrounds.');
 const emu = value => Math.round(value / 96 * 914400);
 async function exported(deck, options = {}) {
   const diagnostics = [];
@@ -31,7 +31,7 @@ let checked = 0;
 
 // With alt: a full-slide picture at the back with descr; the native background is the canvas colour.
 for (const fit of ['cover', 'contain', 'stretch', 'tile']) {
-  const deck = {slides: [{title: 'Harbour', design: {background: {type: 'image', src: wide, alt: 'Container ships at dawn', fit}}}]};
+  const deck = {slides: [{title: 'Harbour', design: {background: { image: { src: wide, alt: 'Container ships at dawn', fit } }}}]};
   const {xml, background, pictures, bytes} = await exported(deck);
   assert.match(background, /<a:solidFill>/, `${fit}: the slide background is the canvas colour`);
   assert.equal(names(xml)[0], 'OPF background slides.0', `${fit}: the picture is the back-most object`);
@@ -47,7 +47,7 @@ for (const fit of ['cover', 'contain', 'stretch', 'tile']) {
   if (fit === 'stretch') assert.equal(fill['a:srcRect'], undefined);
   const diagnostics = [];
   const imported = await fromPptx(await toPptx(deck, {imageFormat: 'preserve', provenance: false}), {onDiagnostic: d => diagnostics.push(d)});
-  assert.deepEqual(imported.slides[0].design.background, {type: 'image', src: wide, alt: 'Container ships at dawn', fit}, `${fit}: the tagged picture is the background`);
+  assert.deepEqual(imported.slides[0].design.background, {image: {src: wide, alt: 'Container ships at dawn', fit}}, `${fit}: the tagged picture is the background`);
   assert.equal(imported.slides[0].blocks, undefined, `${fit}: the picture is no content`);
   assert.deepEqual(diagnostics.filter(d => /image-provenance|image-crop|background/.test(d.code)), []);
   assert.deepEqual((await fromPptx(bytes, {onDiagnostic: () => {}})).slides[0].design.background, deck.slides[0].design.background);
@@ -57,7 +57,7 @@ for (const fit of ['cover', 'contain', 'stretch', 'tile']) {
 // Overlay: one shape directly above the picture, whole slide or an edge band, beneath content.
 {
   const band = {color: 'dark1', opacity: 0.6, edge: 'bottom', size: 0.25};
-  for (const [label, background] of [['fill', {type: 'image', src: wide, overlay: {color: 'dark1', opacity: 0.4}}], ['picture', {type: 'image', src: wide, alt: 'Harbour', overlay: band}]]) {
+  for (const [label, background] of [['fill', {image: {src: wide, overlay: {color: 'dark1', opacity: 0.4}}}], ['picture', {image: {src: wide, alt: 'Harbour', overlay: band}}]]) {
     const deck = {design: {watermark: {src: square, opacity: 0.2}}, slides: [{title: 'Over a photo', design: {background}}]};
     const geometry = composeSlide(deck.slides[0], {width: 1280, height: 720, presentation: deck}).backgroundImage;
     const {xml, shapes} = await exported(deck);
@@ -73,7 +73,7 @@ for (const fit of ['cover', 'contain', 'stretch', 'tile']) {
     assert.equal(schemeRole(overlay['a:solidFill']), label === 'fill' ? 'bg1' : 'dk1', `${label}: the overlay color is a theme color`);
     assert.equal(Number(overlay['a:solidFill']['a:schemeClr']['a:alpha'].val), Math.round((label === 'fill' ? 0.4 : 0.6) * 100000));
     const imported = await fromPptx(await toPptx(deck, {imageFormat: 'preserve', provenance: false}), {onDiagnostic: () => {}});
-    assert.deepEqual(imported.slides[0].design.background.overlay, background.overlay, `${label}: the overlay returns`);
+    assert.deepEqual(imported.slides[0].design.background.image.overlay, background.image.overlay, `${label}: the overlay returns`);
     assert.equal(JSON.stringify(imported.slides[0].blocks ?? []).includes('PowerPoint shape'), false, `${label}: the overlay is no content`);
     checked++;
   }
@@ -84,22 +84,22 @@ for (const fit of ['cover', 'contain', 'stretch', 'tile']) {
 {
   const scheme = { dark1: '#101820', light1: '#F4F1EA', dark2: '#2A3440', light2: '#E8E4DC', accent1: '#1F5AA6', accent2: '#4A7A3A', accent3: '#B05A2A', accent4: '#7A4A9A', accent5: '#C0C8D0', accent6: '#5A8A9A', hyperlink: '#1F5AA6', followedHyperlink: '#7A4A9A'};
   for (const alt of [undefined, 'Harbour']) {
-    const duotone = {type: 'image', src: wide, ...(alt ? {alt} : {}), recolor: {dark: 'accent1', light: 'light1'}, opacity: 0.5};
+    const duotone = {image: {src: wide, ...(alt ? {alt} : {}), recolor: {dark: 'accent1', light: 'light1'}, opacity: 0.5}};
     const deck = {extensions: {fixture: {colorSchemeName: 'Recolor'}}, design: {colorScheme: scheme}, slides: [{title: 'Duotone', design: {background: duotone}}]};
     const {xml, background} = await exported(deck);
     assert.match(alt ? xml : background, /<a:blip r:embed="[^"]+"><a:duotone><a:schemeClr val="accent1"><\/a:schemeClr><a:schemeClr val="bg1"><\/a:schemeClr><\/a:duotone><a:alphaModFix amt="50000"\/>/, `${alt ? 'picture' : 'fill'}: duotone (accent1 and bg1, the theme colours of the recolor) then alpha`);
     const plain = await fromPptx(await toPptx(deck, {imageFormat: 'preserve', provenance: false}), {onDiagnostic: () => {}});
-    assert.deepEqual(plain.slides[0].design.background.recolor, alt ? duotone.recolor : {dark: '#1F5AA6', light: '#F4F1EA'}, 'the tag keeps the authored colours; the native fill reads the literal ones');
-    const gray = await exported({slides: [{title: 'Gray', design: {background: {type: 'image', src: wide, recolor: 'grayscale'}}}]});
+    assert.deepEqual(plain.slides[0].design.background.image.recolor, alt ? duotone.image.recolor : {dark: '#1F5AA6', light: '#F4F1EA'}, 'the tag keeps the authored colours; the native fill reads the literal ones');
+    const gray = await exported({slides: [{title: 'Gray', design: {background: { image: { src: wide, recolor: 'grayscale' } }}}]});
     assert.match(gray.background, /<a:blip r:embed="[^"]+"><a:grayscl\/><\/a:blip>/);
-    assert.equal((await fromPptx(gray.bytes, {onDiagnostic: () => {}})).slides[0].design.background.recolor, 'grayscale');
+    assert.equal((await fromPptx(gray.bytes, {onDiagnostic: () => {}})).slides[0].design.background.image.recolor, 'grayscale');
   }
   checked++;
 }
 
 // A deck background (or a theme's) applies to every slide that sets none; a slide background replaces it.
 {
-  const deck = {design: {background: {type: 'image', src: wide, alt: 'Deck photo'}}, slides: [{title: 'A'}, {title: 'B', design: {background: '#112233'}}]};
+  const deck = {design: {background: { image: { src: wide, alt: 'Deck photo' } }}, slides: [{title: 'A'}, {title: 'B', design: {background: '#112233'}}]};
   const bytes = await toPptx(deck, {imageFormat: 'preserve', provenance: false});
   const entries = unzipSync(bytes);
   assert.match(decode(entries['ppt/slides/slide1.xml']), /name="OPF background slides.0"/);
@@ -112,7 +112,7 @@ for (const fit of ['cover', 'contain', 'stretch', 'tile']) {
 // An edited background picture stays an ordinary picture with a diagnostic; the document tag does not restore the
 // background either, because the picture is part of its native evidence.
 for (const provenance of [false, 'full']) {
-  const {entries} = await exported({slides: [{title: 'Edited', design: {background: {type: 'image', src: wide, alt: 'Harbour'}}}]}, {provenance});
+  const {entries} = await exported({slides: [{title: 'Edited', design: {background: { image: { src: wide, alt: 'Harbour' } }}}]}, {provenance});
   const path = 'ppt/slides/slide1.xml';
   entries[path] = new TextEncoder().encode(decode(entries[path]).replace(/(<p:pic>[\s\S]*?<a:off x=")(\d+)/, (_, head, x) => `${head}${Number(x) + 9525}`));
   const diagnostics = [];
@@ -131,9 +131,9 @@ for (const provenance of [false, 'full']) {
     design: {dimensions: 'widescreen', colorScheme: { dark1: '#101820', light1: '#F4F1EA', dark2: '#2A3440', light2: '#E8E4DC', accent1: '#1F5AA6', accent2: '#4A7A3A',
       accent3: '#B05A2A', accent4: '#7A4A9A', accent5: '#C0C8D0', accent6: '#5A8A9A', hyperlink: '#1F5AA6', followedHyperlink: '#7A4A9A'}},
     slides: [
-      {title: 'Shipping, rebuilt', design: {background: {type: 'image', src: wide, alt: 'Container ships at dawn', focus: {x: 0.5, y: 0.7}, overlay: {color: 'dark1', opacity: 0.4}}}},
+      {title: 'Shipping, rebuilt', design: {background: { image: { src: wide, alt: 'Container ships at dawn', focus: {x: 0.5, y: 0.7}, overlay: {color: 'dark1', opacity: 0.4} } }}},
       {title: 'Where we ship', blocks: [
-        {type: 'image', image: {src: square, alt: 'Shipping routes'}, fit: 'contain', shape: 'roundRect', adjust: { adj: 0.1 }, stroke: {color: 'accent1', width: 2}, overlay: {color: '#000000', opacity: 0.2}, placement: {edge: 'end', size: 0.45}},
+        {type: 'image', image: { src: square, alt: 'Shipping routes', shape: { name: 'roundedRectangle', adjust: { adj: 0.1 } }, fit: 'contain', stroke: {color: 'accent1', width: 2}, overlay: {color: '#000000', opacity: 0.2}, placement: {edge: 'end', size: 0.45} }},
         {type: 'text', text: 'Twelve ports, three continents'}]}
     ]
   };

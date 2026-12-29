@@ -57,7 +57,14 @@
             },
             {
               "label": "Picture",
-              "image": "asset:still"
+              "image": {
+                "src": "asset:still",
+                "alt": "The ferry at the quay",
+                "title": "Ferry",
+                "description": "The ferry waits at the quay.",
+                "mediaType": "image/svg+xml",
+                "callouts": [{ "text": "Quay", "x": 0.4, "y": 0.6, "width": 0.2, "height": 0.15 }]
+              }
             }
           ]
         }

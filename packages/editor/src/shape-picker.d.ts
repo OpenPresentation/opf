@@ -1,7 +1,7 @@
 import type { ShapeCatalogEntry } from "@openpresentation/opf/shape-catalog";
 
 export interface ShapePickerOptions {
-  /** Called with a preset's DrawingML name and its catalog entry when a tile is chosen (or Enter takes the first match). */
+  /** Called with a preset's name and its catalog entry when a tile is chosen (or Enter takes the first match). */
   onPick?: (name: string, entry: ShapeCatalogEntry | undefined) => void;
   /** The preset to mark as in use. */
   selected?: string;
@@ -22,7 +22,7 @@ export interface ShapePicker {
   reset(): void;
   destroy(): void;
 }
-/** Mount the shape picker: PowerPoint's gallery groups, a search by DrawingML name and common words, and a tile drawn from each preset's geometry. */
+/** Mount the shape picker: PowerPoint's gallery groups, a search by name and common words, and a tile drawn from each preset's geometry. */
 export declare function createShapePicker(container: Element, options?: ShapePickerOptions): ShapePicker;
 
 export interface ShapeMenuOptions {

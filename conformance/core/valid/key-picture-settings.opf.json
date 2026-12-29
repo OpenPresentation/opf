@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Picture settings",
+  "language": "en",
+  "slides": [
+    {
+      "title": "Harbor",
+      "blocks": [
+        {
+          "image": {
+            "src": "https://example.com/harbor.jpg",
+            "alt": "Harbor",
+            "fit": "cover",
+            "focus": {
+              "x": 0.5,
+              "y": 0.3
+            },
+            "shape": {
+              "name": "roundedRectangle",
+              "adjust": {
+                "adj": 0.05
+              }
+            },
+            "placement": {
+              "edge": "end",
+              "size": 0.4,
+              "inset": 24
+            }
+          }
+        },
+        {
+          "text": "The harbor at dawn."
+        }
+      ]
+    }
+  ]
+}

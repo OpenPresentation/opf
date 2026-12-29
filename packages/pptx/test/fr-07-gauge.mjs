@@ -100,7 +100,7 @@ const metricOf = (presentation, index) => { const slide = presentation.slides[in
   const {gauge: _gauge, ...rest} = nps;
   assert.deepEqual(metricOf(back, 0), rest, 'the metric without its gauge');
   // The remaining parts are the slide's shapes: the four arcs and the target line, so the edited drawing stays.
-  assert.deepEqual((back.slides[0].shapes ?? []).map(shape => shape.shape), ['blockArc', 'blockArc', 'blockArc', 'blockArc', 'line']);
+  assert.deepEqual((back.slides[0].shapes ?? []).map(shape => shape.shape.name), ['blockArc', 'blockArc', 'blockArc', 'blockArc', 'line']);
   assert.deepEqual(metricOf(back, 1), utilization, 'the other slide keeps its gauge');
 }
 

@@ -5,11 +5,11 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const part = 'ppt/slides/slide1.xml';
-const entries = unzipSync(await toPptx({slides: [{title: 'Cards', shapes: [{shape: 'rect', x: 0.1, y: 0.4, width: 0.2, height: 0.3, style: 'none', fill: 'accent2', stroke: {color: 'accent1', width: 2}}]}]}, {provenance: false}));
+const entries = unzipSync(await toPptx({slides: [{title: 'Cards', shapes: [{shape: {name: 'rectangle', style: 'none', fill: 'accent2', stroke: {color: 'accent1', width: 2}}, x: 0.1, y: 0.4, width: 0.2, height: 0.3}]}]}, {provenance: false}));
 const read = async change => {
   const xml = strFromU8(entries[part]), next = change(xml);
   assert.notEqual(next, xml);
-  return (await fromPptx(zipSync({...entries, [part]: strToU8(next)}))).slides[0].shapes[0].stroke;
+  return (await fromPptx(zipSync({...entries, [part]: strToU8(next)}))).slides[0].shapes[0].shape?.stroke;
 };
 const line = /<a:ln\b[^>]*>(?:(?!<\/a:ln>)[\s\S])*?accent1[\s\S]*?<\/a:ln>/;
 for (const ln of ['<a:ln w="12700" cap="flat"><a:miter lim="400000"/></a:ln>', '<a:ln w="12700"/>', '<a:ln><a:round/></a:ln>']) assert.equal(await read(xml => xml.replace(line, ln)), undefined, ln);

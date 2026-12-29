@@ -2,6 +2,7 @@
 // checks that make a deck structurally usable)? It is core's cheap `format` category: no layout is built, so it is safe on
 // every import and export path.
 import {validate} from '@openpresentation/opf';
+import {inFormat} from './format-form.js';
 
 /** Core's `format` report for a deck or a fragment (`findings`, `valid`). */
 export const checkFormat = value => validate(value, {only: ['format']});
@@ -13,8 +14,8 @@ const withoutSlideLinkFindings = report => {
   return findings.length === report.findings.length ? report : {...report, findings, valid: !findings.some(finding => finding.severity === 'error')};
 };
 
-/** True when the value has no `format` error (a link to a slide the value does not hold is not one). */
-export const isValidFormat = value => withoutSlideLinkFindings(checkFormat(value)).valid;
+/** True when the value, written as OPF writes it (format-form.js), has no `format` error (a link to a slide the value does not hold is not one). */
+export const isValidFormat = value => withoutSlideLinkFindings(checkFormat(inFormat(value))).valid;
 
 const withoutMarkers = (value, nativeObjects) => Array.isArray(value) ? value.map(entry => withoutMarkers(entry, nativeObjects))
   : value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([key]) => !key.startsWith('_opf') || (nativeObjects && !nativeObjects.has(value))).map(([key, entry]) => [key, withoutMarkers(entry, nativeObjects)]))
@@ -38,4 +39,4 @@ const objectsWithin = value => {
  * with stored authored values, nativeSource restricts this exception to objects from the native parser. Unknown keys in a
  * restored record still fail the ordinary schema. Neither the native values nor the candidate are changed by this view.
  */
-export const checkImportedFormat = (value, nativeSource) => withoutSlideLinkFindings(checkFormat(withoutMarkers(value, nativeSource === undefined ? undefined : objectsWithin(nativeSource))));
+export const checkImportedFormat = (value, nativeSource) => withoutSlideLinkFindings(checkFormat(inFormat(withoutMarkers(value, nativeSource === undefined ? undefined : objectsWithin(nativeSource)))));

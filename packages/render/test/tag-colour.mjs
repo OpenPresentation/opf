@@ -10,12 +10,12 @@ const fills = (svg, path) => [...svg.matchAll(/<text\b([^>]*)>/g)]
 const one = set => { assert.equal(new Set(set).size, 1, `one fill: ${set}`); return set[0]; };
 
 const slide = {id: 'intro', layout: 'title-slide', tag: 'Pitch Intro', title: 'New category, clear wedge', subtitle: 'Why now', list: ['Problem worth solving']};
-const white = {type: 'solid', color: '#FFFFFF'};
+const white = '#FFFFFF';
 const cases = [
   // Catalog scheme: accent1 is 36567E, text is dark1 (293038) on a white background (DD-01 values).
   {name: 'cool-horizon', design: {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white}, primary: '#36567E', text: '#293038'},
   // Dark background: the tag stays the primary colour, the text colour flips.
-  {name: 'dark', design: {colorScheme: {light1: '#F8FAFC', dark1: '#0B1220', accent1: '#38BDF8'}, background: {type: 'solid', color: '#0B1220'}, fontScheme: 'aptos'}, primary: '#38BDF8', text: '#F8FAFC'},
+  {name: 'dark', design: {colorScheme: {light1: '#F8FAFC', dark1: '#0B1220', accent1: '#38BDF8'}, background: '#0B1220', fontScheme: 'aptos'}, primary: '#38BDF8', text: '#F8FAFC'},
 ];
 for (const {name, design, primary, text} of cases) {
   const svg = toSvg({design, slides: [slide]}, 1, {trace: true});
@@ -50,7 +50,7 @@ for (const [primary, background, ratio] of pairs) {
   const text = dark ? '#FFFFFF' : '#111111';
   const expected = contrast(primary, background) < 4.5 ? text : primary;
   assert.equal(Number(contrast(primary, background).toFixed(2)), ratio, `${primary} on ${background}: ratio`);
-  const design = {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: primary}, fontScheme: 'aptos', background: {type: 'solid', color: background}};
+  const design = {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: primary}, fontScheme: 'aptos', background: background};
   const svg = toSvg({design, slides: [slide]}, 1, {trace: true});
   assert.equal(one(fills(svg, 'slides.0.tag')).toUpperCase(), expected.toUpperCase(), `${primary} on ${background}: tag fill`);
   assert.equal(one(fills(svg, 'slides.0.title')).toUpperCase(), text.toUpperCase(), `${primary} on ${background}: title fill`);
@@ -63,7 +63,7 @@ for (const [primary, kept] of [['#767676', true], ['#777777', false]]) {
 // A slide-level background is the one the tag sits on, per slide.
 {
   const design = {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#6A1B9A'}, fontScheme: 'aptos', background: white};
-  const deck = {design, slides: [slide, {...slide, id: 'dark', design: {background: {type: 'solid', color: '#000000'}}}]};
+  const deck = {design, slides: [slide, {...slide, id: 'dark', design: {background: '#000000'}}]};
   const first = toSvg(deck, 1, {trace: true}), second = toSvg(deck, 2, {trace: true});
   assert.equal(one(fills(first, 'slides.0.tag')).toUpperCase(), '#6A1B9A', 'white slide keeps the primary');
   assert.equal(one(fills(second, 'slides.1.tag')).toUpperCase(), '#FFFFFF', 'black slide takes the text colour');

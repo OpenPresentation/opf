@@ -588,15 +588,11 @@ _No named properties._
 
 #### ThemeBackground
 
-- Type: `object`
-- Required fields: `type`, `slot`
-- Purpose: Theme-controlled PowerPoint slide background. The slot is resolved through the active color scheme and remains theme-aware.
+- Type: `anyOf:ref:ThemeBackgroundSlot / object`
+- Required fields: none
+- Purpose: The theme's slide background: one of the color scheme's four background slots, or { color, opacity } to make it translucent. A slot follows the color scheme, and PowerPoint keeps it as its own background choice.
 
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `type` | yes | `const:"theme"` | Theme-controlled background fill. |
-| `slot` | yes | `ref:ThemeBackgroundSlot` |  |
-| `opacity` | no | `number` | Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1; the selected theme slot remains unchanged. |
+_No named properties._
 
 ## Tone
 

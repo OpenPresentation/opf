@@ -31,9 +31,8 @@
           ]
         },
         {
-          "shape": "roundRect",
-          "text": "Shape: go to Roadmap",
-          "link": "slide:roadmap"
+          "shape": { "name": "roundedRectangle", "link": "slide:roadmap" },
+          "text": "Shape: go to Roadmap"
         }
       ]
     },
@@ -78,9 +77,8 @@
       "hidden": true,
       "blocks": [
         {
-          "shape": "roundRect",
-          "text": "Shape: back to the agenda",
-          "link": "slide:agenda"
+          "shape": { "name": "roundedRectangle", "link": "slide:agenda" },
+          "text": "Shape: back to the agenda"
         }
       ]
     }

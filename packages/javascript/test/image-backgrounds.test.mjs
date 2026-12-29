@@ -22,26 +22,26 @@ const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) 
 const inside = (point, box) => point.x >= box.x - 1e-6 && point.x <= box.x + box.width + 1e-6 && point.y >= box.y - 1e-6 && point.y <= box.y + box.height + 1e-6;
 
 test('the object form composes a whole-canvas frame with fit, focus, opacity and alt', () => {
-  const result = composeSlide({ title: 'Shipping, rebuilt', design: { background: { type: 'image', src: './images/harbour.jpg', alt: 'Container ships at dawn', fit: 'contain', focus: { x: 0.5, y: 0.7 }, opacity: 0.8 } } });
+  const result = composeSlide({ title: 'Shipping, rebuilt', design: { background: { image: { src: './images/harbour.jpg', alt: 'Container ships at dawn', fit: 'contain', focus: { x: 0.5, y: 0.7 }, opacity: 0.8 } } } });
   // LH-02: the title on the picture gets the automatic scrim (picture-scrim.test.mjs).
   const { scrims, ...picture } = result.backgroundImage;
-  assert.equal(scrims[0].path, 'slides.0.design.background.overlay');
+  assert.equal(scrims[0].path, 'slides.0.design.background.image.overlay');
   assert.deepEqual(picture, { path: 'slides.0.design.background', src: './images/harbour.jpg', alt: 'Container ships at dawn', fit: 'contain', focus: { x: 0.5, y: 0.7 }, box: canvas, opacity: 0.8 });
   // Defaults: cover, centered focus, opacity 1 (not reported).
-  const plain = composeSlide({ title: 'T', design: { background: { type: 'image', src: 'asset:hero', overlay: 'none' } } });
+  const plain = composeSlide({ title: 'T', design: { background: { image: { src: 'asset:hero', overlay: 'none' } } } });
   assert.deepEqual(plain.backgroundImage, { path: 'slides.0.design.background', src: 'asset:hero', fit: 'cover', focus: { x: 0.5, y: 0.5 }, box: canvas });
 });
 
 test('the background chain is the slide, then the deck, then the theme; a colour background has no picture', () => {
-  const background = { type: 'image', src: 'asset:deck' };
+  const background = { image: 'asset:deck' };
   assert.equal(composeSlide({ title: 'T' }, { presentation: { design: { background } } }).backgroundImage.path, 'design.background');
   assert.equal(composeSlide({ title: 'T', design: { background: 'dark1' } }, { presentation: { design: { background } } }).backgroundImage, undefined);
   assert.equal(composeSlide({ title: 'T' }, { themeBackground: 'asset:theme' }).backgroundImage.path, 'theme');
   assert.equal(composeSlide({ title: 'T' }, { presentation: { design: { background: '#ffffff' } }, themeBackground: 'asset:theme' }).backgroundImage, undefined);
   // resolveSlideContext passes the resolved theme's background, here a theme record the document embeds.
-  const presentation = { ...deck({ title: 'T' }, { theme: 'textured' }), catalogs: { custom: { themes: { textured: { name: 'Textured', background: { type: 'image', src: 'asset:texture', fit: 'tile' } } } } } };
+  const presentation = { ...deck({ title: 'T' }, { theme: 'textured' }), catalogs: { custom: { themes: { textured: { name: 'Textured', background: { image: { src: 'asset:texture', fit: 'tile' } } } } } } };
   const context = resolveSlideContext(presentation, 0);
-  assert.deepEqual(context.options.themeBackground, { type: 'image', src: 'asset:texture', fit: 'tile' });
+  assert.deepEqual(context.options.themeBackground, { image: { src: 'asset:texture', fit: 'tile' } });
   const tiled = composeSlide(presentation.slides[0], context.options).backgroundImage;
   assert.equal(tiled.fit, 'tile');
   assert.equal(tiled.picture, undefined, 'a tile has no fit placement');
@@ -50,7 +50,7 @@ test('the background chain is the slide, then the deck, then the theme; a colour
 test('a full-bleed background never moves content: headings and body compose as without it', () => {
   for (const slide of [{ title: 'Heading', text: 'Body' }, { title: 'Cover title', subtitle: 'A cover' }]) {
     const bare = composeSlide(slide);
-    const over = composeSlide({ ...slide, design: { background: { type: 'image', src: wide, overlay: { color: 'dark1', opacity: 0.4 } } } });
+    const over = composeSlide({ ...slide, design: { background: { image: { src: wide, overlay: { color: 'dark1', opacity: 0.4 } } } } });
     assert.deepEqual(over.items.map((item) => item.box), bare.items.map((item) => item.box));
     assert.deepEqual(over.contentBox, bare.contentBox);
   }
@@ -62,7 +62,7 @@ test('cover, contain, stretch and tile: the frame is the canvas and the fit plac
     ['contain', { x: 0, y: 40, width: 1280, height: 640 }, { left: 0, top: -0.0625, right: 0, bottom: -0.0625 }],
     ['stretch', canvas, { left: 0, top: 0, right: 0, bottom: 0 }],
   ]) {
-    const result = composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, fit } } });
+    const result = composeSlide({ title: 'T', design: { background: { image: { src: wide, fit } } } });
     assert.deepEqual(result.backgroundImage.box, canvas, fit);
     if (fit === 'cover') {
       // A 2:1 picture on a 16:9 canvas covers it at 1440 x 720 and crops the sides around the center.
@@ -72,7 +72,7 @@ test('cover, contain, stretch and tile: the frame is the canvas and the fit plac
       assert.deepEqual(result.backgroundImage.picture.crop, crop, fit);
     }
   }
-  assert.equal(composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, fit: 'tile' } } }).backgroundImage.fit, 'tile');
+  assert.equal(composeSlide({ title: 'T', design: { background: { image: { src: wide, fit: 'tile' } } } }).backgroundImage.fit, 'tile');
   // URLs and paths are never fetched: no placement, engines call fitImage with the aspect they read.
   assert.equal(composeSlide({ title: 'T', design: { background: './photo.jpg' } }).backgroundImage.picture, undefined);
 });
@@ -99,7 +99,7 @@ test('focus at a corner stays inside the visible crop on a 16:9 and a 4:3 deck',
 });
 
 test('recolor applies to the background picture as on an image block: grayscale or duotone', () => {
-  const recolor = (value) => composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, opacity: 0.5, recolor: value, overlay: { color: 'dark1', opacity: 0.3, edge: 'top' } } } }).backgroundImage;
+  const recolor = (value) => composeSlide({ title: 'T', design: { background: { image: { src: wide, opacity: 0.5, recolor: value, overlay: { color: 'dark1', opacity: 0.3, edge: 'top' } } } } }).backgroundImage;
   assert.deepEqual(recolor('grayscale').recolor, { type: 'grayscale' });
   const duotone = recolor({ dark: 'accent1', light: '#FFFFFF' });
   assert.deepEqual(duotone.recolor, { type: 'duotone', dark: 'accent1', light: '#FFFFFF' });
@@ -109,15 +109,15 @@ test('recolor applies to the background picture as on an image block: grayscale 
 });
 
 test('an overlay covers the whole picture, or a band along one edge', () => {
-  const whole = composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, overlay: { color: 'dark1', opacity: 0.4 } } } }).backgroundImage.overlay;
-  assert.deepEqual(whole, { path: 'slides.0.design.background.overlay', color: 'dark1', opacity: 0.4, box: canvas, shape: { kind: 'rect', preset: 'rect', adjust: {}, path: 'M0 0H1280V720H0Z' } });
-  const band = composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, overlay: { color: '#000000', opacity: 0.75, edge: 'bottom', size: 0.25 } } } }).backgroundImage.overlay;
+  const whole = composeSlide({ title: 'T', design: { background: { image: { src: wide, overlay: { color: 'dark1', opacity: 0.4 } } } } }).backgroundImage.overlay;
+  assert.deepEqual(whole, { path: 'slides.0.design.background.image.overlay', color: 'dark1', opacity: 0.4, box: canvas, shape: { kind: 'rect', preset: 'rect', adjust: {}, path: 'M0 0H1280V720H0Z' } });
+  const band = composeSlide({ title: 'T', design: { background: { image: { src: wide, overlay: { color: '#000000', opacity: 0.75, edge: 'bottom', size: 0.25 } } } } }).backgroundImage.overlay;
   assert.equal(band.edge, 'bottom');
   assert.deepEqual(band.box, { x: 0, y: 540, width: 1280, height: 180 });
   // Default band 0.3; a right-to-left deck mirrors left and right.
-  const left = composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, overlay: { color: '#000000', opacity: 0.5, edge: 'start' } } } }).backgroundImage.overlay;
+  const left = composeSlide({ title: 'T', design: { background: { image: { src: wide, overlay: { color: '#000000', opacity: 0.5, edge: 'start' } } } } }).backgroundImage.overlay;
   assert.deepEqual(left.box, { x: 0, y: 0, width: 384, height: 720 });
-  const mirrored = composeSlide({ title: 'T', design: { background: { type: 'image', src: wide, overlay: { color: '#000000', opacity: 0.5, edge: 'start' } } } }, { direction: 'rtl' }).backgroundImage.overlay;
+  const mirrored = composeSlide({ title: 'T', design: { background: { image: { src: wide, overlay: { color: '#000000', opacity: 0.5, edge: 'start' } } } } }, { direction: 'rtl' }).backgroundImage.overlay;
   assert.equal(mirrored.edge, 'right');
   assert.deepEqual(mirrored.box, { x: 896, y: 0, width: 384, height: 720 });
 });
@@ -137,15 +137,15 @@ test('the string shorthand: image sources are cover images, theme slots and hex 
 });
 
 test('the flat image background validates; the 0.14 image wrapper and unknown keys do not', () => {
-  const ok = { type: 'image', src: 'asset:hero', alt: 'Harbour', fit: 'tile', focus: { x: 0, y: 1 }, opacity: 0.5, recolor: { dark: 'accent1', light: 'light1' }, overlay: { color: 'text', opacity: 0.3, edge: 'top', size: 0.2 } };
+  const ok = { image: { src: 'asset:hero', alt: 'Harbour', fit: 'tile', focus: { x: 0, y: 1 }, opacity: 0.5, recolor: { dark: 'accent1', light: 'light1' }, overlay: { color: 'text', opacity: 0.3, edge: 'top', size: 0.2 } } };
   assert.equal(check(deck({ title: 'T' }, { background: ok })).valid, true);
   for (const bad of [
     { type: 'image', image: { src: 'asset:hero', fit: 'cover' } },
-    { type: 'image', src: 'asset:hero', fit: 'crop' },
-    { type: 'image', src: 'asset:hero', focus: { x: 2, y: 0 } },
-    { type: 'image', src: 'asset:hero', focus: { x: 0.5 } },
-    { type: 'image', src: 'asset:hero', overlay: { color: 'dark1' } },
-    { type: 'image', src: 'asset:hero', recolor: 'sepia' },
+    { image: { src: 'asset:hero', fit: 'crop' } },
+    { image: { src: 'asset:hero', focus: { x: 2, y: 0 } } },
+    { image: { src: 'asset:hero', focus: { x: 0.5 } } },
+    { image: { src: 'asset:hero', overlay: { color: 'dark1' } } },
+    { image: { src: 'asset:hero', recolor: 'sepia' } },
     { type: 'image', src: 'asset:hero', shape: 'ellipse' },
   ]) assert.equal(check(deck({ title: 'T' }, { background: bad })).valid, false, JSON.stringify(bad));
 });
@@ -153,7 +153,7 @@ test('the flat image background validates; the 0.14 image wrapper and unknown ke
 test('text over a picture background: contrast is certain only with a strong full-frame overlay, never with an edge band (the minimal theme draws dark text, so the scrim is light)', async () => {
   const { validate } = await import('../dist/index.js');
   const rules = (background) => validate(deck({ title: 'Quarterly results' }, { theme: 'night', background }), { only: ['accessibility'] }).findings.map((f) => f.ruleId);
-  assert.ok(rules({ type: 'image', src: wide }).includes('opf/text-on-image'));
-  assert.ok(!rules({ type: 'image', src: wide, overlay: { color: '#FFFFFF', opacity: 0.85 } }).includes('opf/text-on-image'));
-  assert.ok(rules({ type: 'image', src: wide, overlay: { color: '#FFFFFF', opacity: 0.85, edge: 'bottom' } }).includes('opf/text-on-image'));
+  assert.ok(rules({ image: wide }).includes('opf/text-on-image'));
+  assert.ok(!rules({ image: { src: wide, overlay: { color: '#FFFFFF', opacity: 0.85 } } }).includes('opf/text-on-image'));
+  assert.ok(rules({ image: { src: wide, overlay: { color: '#FFFFFF', opacity: 0.85, edge: 'bottom' } } }).includes('opf/text-on-image'));
 });

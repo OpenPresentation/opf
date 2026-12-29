@@ -115,7 +115,7 @@ describe('pictures', () => {
 
   test('the scrim sampler reads the pictures sharp reads', async () => {
     const photo = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><defs><linearGradient id="g"><stop stop-color="#102030"/><stop offset="1" stop-color="#e0d0b0"/></linearGradient></defs><rect width="1600" height="900" fill="url(#g)"/></svg>')).jpeg().toBuffer();
-    const src = uri(photo, 'jpeg'), deck = { design: { background: { type: 'image', src } }, slides: [{ title: 'Photo' }] };
+    const src = uri(photo, 'jpeg'), deck = { design: { background: { image: { src } } }, slides: [{ title: 'Photo' }] };
     const want = (await measurePictures(deck))(src), got = (await edge.measurePictures(deck, { rasterizer }))(src);
     assert.ok(want && got, 'both measured the background');
     want.values.forEach((value, index) => assert.ok(Math.abs(value - got.values[index]) < 0.03, `cell ${index}: ${got.values[index]} for ${value}`));

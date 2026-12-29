@@ -3,7 +3,7 @@
  */
 import { CHART, type ExplainDetail, ex } from "./finding-text-explain-util.js";
 
-const WHITE = { background: { type: "solid", color: "#FFFFFF" } };
+const WHITE = { background: "#FFFFFF" };
 const ROADMAP = { name: "Roadmap", overflowRegion: "timeline", regions: [{ name: "title" }, { direction: "row", regions: [{ name: "timeline", accepts: ["timeline"], max: 1 }, { name: "notes", accepts: ["text", "list"], flow: "column" }] }] };
 const TIMELINE = { timeline: { events: [{ when: "Q1", what: "Pilot" }, { when: "Q2", what: "Launch" }] } };
 const SERIES = (count: number) => ({ columns: ["Quarter", ...Array.from({ length: count }, (_, i) => `S${i + 1}`)], rows: [["Q1", ...Array.from({ length: count }, (_, i) => i + 1)]] });
@@ -24,8 +24,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/text-on-image": ex(
     "Without an overlay, core draws a scrim behind text on a picture so it reads at 4.5:1 and notes it here. With the scrim turned off (`overlay: \"none\"`), add a full-frame overlay to the background image, or put the text on a solid or gradient background or a card, so contrast does not depend on the picture.",
-    { design: WHITE, slides: [{ title: "Welcome", design: { background: { type: "image", src: "https://example.com/hero.jpg", overlay: "none" } } }] },
-    { design: WHITE, slides: [{ title: "Welcome", design: { background: { type: "image", src: "https://example.com/hero.jpg", overlay: { color: "#FFFFFF", opacity: 1 } } } }] },
+    { design: WHITE, slides: [{ title: "Welcome", design: { background: { image: { src: "https://example.com/hero.jpg", overlay: "none" } } } }] },
+    { design: WHITE, slides: [{ title: "Welcome", design: { background: { image: { src: "https://example.com/hero.jpg", overlay: { color: "#FFFFFF", opacity: 1 } } } } }] },
   ),
   "opf/missing-alt-text": ex(
     "Describe the picture in `alt`, or write `alt: \"\"` when it is only decoration.",
@@ -140,8 +140,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/shape-off-slide": ex(
     "Write `x` and `y` as fractions of the slide (0.7 for 70%), so at least part of the shape is on it; a shape may hang over an edge.",
-    { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 70, y: 10, width: 0.2, height: 0.1 }] },
-    { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 0.7, y: 0.1, width: 0.2, height: 0.1 }] },
+    { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rectangle", text: "Draft", x: 70, y: 10, width: 0.2, height: 0.1 }] },
+    { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rectangle", text: "Draft", x: 0.7, y: 0.1, width: 0.2, height: 0.1 }] },
   ),
   "opf/block-size-clamped": ex(
     "Ask for a size the cell holds (or a fraction of the cell, up to 1), or give the block a larger cell.",

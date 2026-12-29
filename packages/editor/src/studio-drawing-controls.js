@@ -1,5 +1,6 @@
 import { drawingObjects } from "./studio-drawings.js";
 import { setShapeProperties, setShapePreset, shapeLabel } from "./shape-options.js";
+import { flatSettings, shapeNameIn } from "./setting-patches.js";
 import { createShapeMenu } from "./shape-picker.js";
 import { CONNECTOR_ROUTES, setConnector } from "./shape-overlays.js";
 
@@ -38,7 +39,8 @@ function gradientControls(select, gradient, apply) {
 }
 
 export const drawingStudios = {
-  shape: drawing("shape", ({ path, value }, editor, select, fields) => {
+  shape: drawing("shape", ({ path, value: block }, editor, select, fields) => {
+    const value = flatSettings(block);
     const set = (props) => setShapeProperties(editor.session, path, props);
     choice(select, "Shape style", ["none", "subtle", "moderate", "intense"], value.style ?? "Inherit", (style) => set({ style }));
     choice(select, "Rotation", angles, value.rotate ?? 0, (rotate) => set({ rotate }));
@@ -99,7 +101,7 @@ export const drawingStudios = {
     const owner = path.slice(0, -".connector".length);
     choice(select, "Route", CONNECTOR_ROUTES, value.connector.route ?? "straight",
       (route) => setConnector(editor.session, owner, { route }));
-    const line = value.stroke && value.stroke !== "none" ? value.stroke : {};
+    const line = value.connector.stroke && value.connector.stroke !== "none" ? value.connector.stroke : {};
     const set = (props) => setShapeProperties(editor.session, owner, { stroke: { ...line, ...props } });
     choice(select, "Line width", widths, line.width ?? "Inherit", (width) => set({ width }));
     choice(select, "Arrowhead", ["none", "triangle", "stealth", "diamond", "oval", "arrow"], line.end?.type ?? "none",
@@ -108,9 +110,9 @@ export const drawingStudios = {
 };
 
 export function drawingPicker(button, target, run) {
-  button.textContent = "Shape · " + shapeLabel(target.value.shape);
+  button.textContent = "Shape · " + (shapeNameIn(target.value) ? shapeLabel(shapeNameIn(target.value)) : "Custom outline");
   return createShapeMenu(button, {
-    selected: target.value.shape,
+    selected: shapeNameIn(target.value),
     onPick: (name) => run(({ editor, target: current }) => {
       if (current?.path !== target.path) throw new Error("Select the shape again.");
       setShapePreset(editor.session, target.path, name);

@@ -7,7 +7,7 @@ import {composeSlide, edgeSquaredMask, imageShape} from '../dist/composition.js'
 import {resolveSlideContext} from '../dist/index.js';
 
 const picture = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWPQiOrRiOphgFAAHAYEOXYctK0AAAAASUVORK5CYII=';
-const rounded = (placement) => ({image: {src: picture, alt: 'A blue square'}, placement, shape: 'roundRect', adjust: {adj: 0.08}});
+const rounded = (placement) => ({image: { src: picture, alt: 'A blue square', shape: { name: 'roundedRectangle', adjust: {adj: 0.08} }, placement }});
 const imageOf = (slide) => composeSlide(slide).items.find((item) => item.field === 'image').image;
 const arcs = (path) => (path.match(/A/g) ?? []).length;
 
@@ -19,7 +19,7 @@ test('a picture bled to the slide edges is square on them and rounded inside', (
   // A picture in a bled layout region under the title reaches the left and bottom edges: only its top right corner stays round,
   // which no preset draws.
   const layout = {name: 'Picture corner', direction: 'row', regions: [{name: 'picture', size: 1, bleed: true, accepts: ['image']}, {name: 'body', size: 1}]};
-  const deck = {name: 'Corner', catalogs: {custom: {layouts: {corner: layout}}}, slides: [{layout: 'corner', title: 'A picture in a bled region', blocks: [{region: 'picture', image: {src: picture, alt: 'A blue square'}, fit: 'cover', shape: 'roundRect', adjust: {adj: 0.08}}, {region: 'body', text: 'Text beside the picture.'}]}]};
+  const deck = {name: 'Corner', catalogs: {custom: {layouts: {corner: layout}}}, slides: [{layout: 'corner', title: 'A picture in a bled region', blocks: [{region: 'picture', image: { src: picture, alt: 'A blue square', shape: { name: 'roundedRectangle', adjust: {adj: 0.08} }, fit: 'cover' }}, {region: 'body', text: 'Text beside the picture.'}]}]};
   const context = resolveSlideContext(deck, 0, {});
   const corner = composeSlide(context.slide, context.options).items.find((item) => item.field === 'image').image;
   assert.equal(corner.box.x, 0);
@@ -34,7 +34,7 @@ test('a picture bled to the slide edges is square on them and rounded inside', (
 });
 
 test('a rounded picture inside the slide keeps all four corners', () => {
-  const inset = imageOf({title: 'An inset picture', blocks: [rounded({edge: 'start', size: 0.45, inset: true}), {text: 'Text beside the picture.'}]});
+  const inset = imageOf({title: 'An inset picture', blocks: [rounded({edge: 'start', size: 0.45, inset: 57.6}), {text: 'Text beside the picture.'}]});
   assert.ok(inset.box.x > 0);
   assert.deepEqual([inset.shape.preset, inset.shape.adjust], ['roundRect', {adj: 8000}]);
 });
@@ -60,8 +60,8 @@ test('edgeSquaredMask squares exactly the corners on the edges the frame touches
   assert.equal(edgeSquaredMask(ellipse, {x: 0, y: 0, width: 300, height: 300}, canvas), ellipse);
 });
 
-const background = (overlay) => ({type: 'image', src: picture, alt: 'A blue field', ...(overlay === undefined ? {} : {overlay})});
-const band = (fill, extra = {}) => ({x: 0, y: 0.25, width: 1, height: 0.5, shape: 'rect', fill, layer: 'back', decorative: true, ...extra});
+const background = (overlay) => ({image: {src: picture, alt: 'A blue field', ...(overlay === undefined ? {} : {overlay})}});
+const band = (fill, extra = {}) => ({x: 0, y: 0.25, width: 1, height: 0.5, shape: { name: 'rectangle', fill, decorative: true }, layer: 'back', ...extra});
 const cover = (shapes) => composeSlide({title: 'A cover on a picture', subtitle: 'Text over a picture background', design: {background: background()}, ...(shapes ? {shapes} : {})});
 
 test('text on an opaque shape behind the content gets no scrim', () => {

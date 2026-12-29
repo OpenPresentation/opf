@@ -1,4 +1,9 @@
 {
-  "description": "RR-105: schema locations that no qualification deck has to use, each with a one-line reason. Read by scripts/check-format-coverage.mjs; a location is written as the check prints it (for example \"TextRun.oneOf[1].cite\" or \"Chart.type = \\\"world\\\"\"). An entry that a deck covers, or that the schema no longer has, fails the check. Every location is covered at the time of writing, so the list is empty: prefer a coverage deck to an entry here.",
-  "entries": []
+  "description": "RR-105: schema locations that no qualification deck has to use, each with a one-line reason. Read by scripts/check-format-coverage.mjs; a location is written as the check prints it (for example \"TextRun.oneOf[1].cite\" or \"Chart.type = \\\"world\\\"\"). An entry that a deck covers, or that the schema no longer has, fails the check. Prefer a coverage deck to an entry here.",
+  "entries": [
+    {
+      "location": "OverlayImage.oneOf[0]",
+      "reason": "The short form, an address alone, carries no alternative text, so a deck that uses it does not pass the decks' own check (opf/missing-alt-text). The object form is covered."
+    }
+  ]
 }

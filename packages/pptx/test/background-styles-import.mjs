@@ -32,7 +32,7 @@ const hexColors = value => [...JSON.stringify(value).matchAll(/"(#[0-9A-Fa-f]{6}
 
 const expected = {
   'style 1': [{ground: 'bg1', map: MASTER}, undefined, undefined],
-  'style 2': [{ground: 'bg2', map: MASTER}, undefined, {type: 'theme', slot: 'light2'}],
+  'style 2': [{ground: 'bg2', map: MASTER}, undefined, 'light2'],
   'style 3': [{ground: 'bg2', map: DARK}, 'dark2', undefined],
   'style 4': [{ground: 'bg1', map: DARK}, 'dark1', undefined],
 };
@@ -47,7 +47,7 @@ for (const [name, [style, variant, background]] of Object.entries(expected)) {
 
 // A slide on an accent keeps the accent's name.
 const accent = await fromPptx(restyle(source, {ground: 'accent2', map: MASTER}), {catalogs});
-assert.deepEqual(accent.slides[0].design.background, {type: 'solid', color: 'accent2'});
+assert.deepEqual(accent.slides[0].design.background, 'accent2');
 
 // A color set on a run in PowerPoint is still the author's after the slide was restyled.
 {
@@ -60,7 +60,7 @@ assert.deepEqual(accent.slides[0].design.background, {type: 'solid', color: 'acc
 {
   const light = DARK.replace('bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2"', 'bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2"');
   const {slides: [slide]} = await fromPptx(restyle(source, {ground: 'bg2', map: light}), {catalogs});
-  assert.deepEqual(slide.design, {background: {type: 'theme', slot: 'light2'}});
+  assert.deepEqual(slide.design, {background: 'light2'});
 }
 
 // Applied to the whole deck, a style is on the master alone: it is the deck's variant, stated once, and a slide that keeps another style says so.

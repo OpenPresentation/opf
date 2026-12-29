@@ -10,8 +10,9 @@ export declare const IMAGE_TREATMENT_FIELDS: readonly ["fit", "focus", "aspectRa
 export interface ImageFocus { x: number; y: number }
 /** One overlay, shared by image backgrounds and image blocks: the whole picture, or a band along `edge` (`size` 0.05 to 1). */
 export interface ImageOverlay { color: string; opacity: number; edge?: (typeof IMAGE_EDGES)[number]; size?: number }
-/** The block bleeds to `edge` and takes `size` (0.1 to 0.9, default 0.5) of the slide; `inset` keeps it inside the padding. */
-export interface ImagePlacement { edge: (typeof IMAGE_EDGES)[number]; size?: number; inset?: boolean }
+export interface ImageInset { top?: number; end?: number; bottom?: number; start?: number }
+/** The block bleeds to `edge` and takes `size` (0.1 to 0.9, default 0.5) of the slide; `inset` is the room around it, in pixels, one number or per side. */
+export interface ImagePlacement { edge: (typeof IMAGE_EDGES)[number]; size?: number; inset?: number | ImageInset }
 export interface ImageTreatments {
   fit?: (typeof IMAGE_FITS)[number] | null;
   focus?: ImageFocus | null;

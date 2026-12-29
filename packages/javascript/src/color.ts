@@ -1,4 +1,4 @@
-import { IMAGE_SOURCE } from './image-source.js';
+import { backgroundSettings, surfaceSettings } from './block-settings.js';
 import { ENGINE_DEFAULT_COLOR_SCHEME } from './engine-vocabularies.js';
 import { mergeCardLine } from './design-hints.js';
 import { legible, luminance as relativeLuminance } from './legible-color.js';
@@ -407,17 +407,15 @@ export function layoutVariantKind(layout: unknown): 'surface' | 'brand' | 'varia
 const isSetBackground = (value: unknown): boolean => value !== undefined && value !== null && value !== false;
 
 /**
- * LH-103: whether a background definition is fixed, so a gallery layout's variant never replaces it: a hex color (shorthand or a solid's
- * color), a solid whose color is a `var:` variable, a gradient, a pattern or a picture (an image source string or `{ type: "image" }`).
- * Scheme-based, and so open to a layout variant: no background, a theme slot (`"dark1"`, `{ type: "theme" }`) and a solid whose color
- * is a scheme slot or role name (`accent1`, `primary`, `background`), which follow the scheme as the variant does. A `var:` reference
+ * LH-103: whether a background definition is fixed, so a gallery layout's variant never replaces it: a hex color, a `var:` variable, a
+ * gradient, a pattern or a picture (an image source string or `{ image }`). Scheme-based, and so open to a layout variant: no background,
+ * a theme slot (`"dark1"`) and any other name of the color scheme (`accent1`, `primary`), which follow the scheme as the variant does. A `var:` reference
  * counts as fixed whatever it holds, because the author named a color of the deck's own rather than a place in the scheme.
  */
 export function isFixedBackground(definition: unknown): boolean {
   if (!isSetBackground(definition)) return false;
-  if (typeof definition === 'string') return normalizeHexColor(definition) !== undefined || IMAGE_SOURCE.test(definition);
-  if (typeof definition !== 'object') return false;
-  const background = definition as { type?: unknown; color?: unknown };
+  const background = backgroundSettings(definition);
+  if (!background) return false;
   if (background.type === 'solid') return normalizeHexColor(background.color) !== undefined || (typeof background.color === 'string' && background.color.trim().startsWith('var:'));
   return background.type === 'gradient' || background.type === 'pattern' || background.type === 'image';
 }
@@ -448,12 +446,12 @@ export function layoutVariantApplies(slideDesign: unknown, layout: unknown, deck
 
 /**
  * LH-164: whether the deck or the theme draws a background the author chose, so a content-asked surface (a message-only slide's accent) leaves
- * it alone: any background but none and the neutral theme slots (`light1`, `dark2`, `{ type: "theme" }`), which are the deck's plain surface.
- * A solid slot or role color (`accent2`, `primary`) is a chosen one, though a layout's variant still replaces it (LH-103).
+ * it alone: any background but none and the four neutral theme slots (`light1`, `dark2`), which are the deck's plain surface.
+ * Any other name of the scheme (`accent2`, `primary`) is a chosen one, though a layout's variant still replaces it (LH-103).
  */
 export function deckBackgroundIsChosen(deckDesign: unknown, themeBackground: unknown): boolean {
   const deck = deckDesign && typeof deckDesign === 'object' ? (deckDesign as { background?: unknown }) : {};
-  const chosen = (definition: unknown) => isSetBackground(definition) && !(typeof definition === 'string' && /^(light|dark)[12]$/.test(definition)) && !(definition && typeof definition === 'object' && (definition as { type?: unknown }).type === 'theme');
+  const chosen = (definition: unknown) => isSetBackground(definition) && backgroundSettings(definition)?.type !== 'theme';
   return isSetBackground(deck.background) ? chosen(deck.background) : chosen(themeBackground);
 }
 
@@ -890,6 +888,8 @@ export const CARD_STROKE_WIDTH = 1;
  * where it is drawn as the rounded box and writes no corner of its own (its room comes from the card's inset in composition).
  */
 export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>, card?: Record<string, unknown>): Record<string, unknown> {
+  style = surfaceSettings(style);
+  if (card) card = surfaceSettings(card);
   const rounded = (shape: unknown) => shape === undefined || shape === 'roundRect';
   if (style.preset !== 'card') {
     if (!card || !rounded(style.shape) || style.adjust !== undefined || style.radius !== undefined || !rounded(card.shape)) return style;

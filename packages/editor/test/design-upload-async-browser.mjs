@@ -54,9 +54,9 @@ try {
   console.log(JSON.stringify(results));
   for(const row of results){
     if(row.action==='embedded'||row.action==='host-asset'){
-      assert.equal(row.presentation.slides[0].design.background.src,row.action==='embedded'?'asset:image':'asset:host',row.action);
+      assert.equal(row.presentation.slides[0].design.background.image.src,row.action==='embedded'?'asset:image':'asset:host',row.action);
       assert.equal(row.presentation.slides[1].design?.background,undefined);
-      assert.equal(row.presentation.slides[0].design.background.fit,'cover');
+      assert.equal(row.presentation.slides[0].design.background.image.fit,'cover');
       assert.equal(row.depth,row.action==='embedded'?1:2);
       assert.equal(row.undo.slides[0].design?.background,undefined);
       assert.equal(!!row.undo.assets,row.action==='host-asset','host-owned registration remains a separate edit');

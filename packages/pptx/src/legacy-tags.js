@@ -193,8 +193,16 @@ export function upgradeTag(record, family) {
 
 // The records that hold authored OPF are read through core's one rewrite step (renameRecordKeys: the renamed keys and the settings that
 // moved to another form), the step `opf fix` applies to a deck; a record that needs no rewrite comes back as the same object.
+// A content node keeps its block's `surface` as `surf`. Core's step tells a surface from a block by its key, so it reads the name in full.
+const surfaceNames = (from, to) => {
+  const node = (value, depth) => fields(value, {
+    fields: (nodes, at) => list(nodes, node, at), blocks: (nodes, at) => list(nodes, node, at), regions: (regions, at) => keyed(regions, node, at),
+  }, depth, key => key === from ? to : key);
+  return record => fields(record, {content: node});
+};
+const surfacesInFull = surfaceNames('surf', 'surface'), surfacesInShort = surfaceNames('surface', 'surf');
 const rewrites = {
-  slide: record => suppliedDesign(record, listNames(renameRecordKeys(record))),
+  slide: record => suppliedDesign(record, listNames(surfacesInShort(renameRecordKeys(surfacesInFull(record))))),
   document: record => suppliedDesign(record, renameRecordKeys(record)),
   data: record => renameRecordKeys(record),
   datasets: datasets => renameRecordKeys({datasets}).datasets,

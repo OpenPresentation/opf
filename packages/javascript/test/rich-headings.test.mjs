@@ -144,7 +144,7 @@ describe('variables', () => {
 });
 
 describe('audit', () => {
-  const white = { background: { type: 'solid', color: '#FFFFFF' } };
+  const white = { background: '#FFFFFF' };
   const only = (slides, rule) => validate({ name: 'x', language: 'en-US', design: white, slides }, { only: [rule] }).findings;
   test('text-contrast checks each heading run color', () => {
     const found = only([{ title: ['Readable ', { text: 'pale', color: '#EEEEEE' }] }], 'text-contrast');

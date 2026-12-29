@@ -6,8 +6,8 @@ import {test} from 'node:test';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx, toSvg, fromPptx} from './helpers/default-catalog.mjs';
 
-const triangle = text => ({shape: 'triangle', fill: 'none', stroke: {color: 'dark2', width: 10}, text});
-const deck = () => ({language: 'en-US', design: {background: 'light1'}, slides: [{title: 'Shapes', composition: {mode: 'grid', columns: 6}, blocks: [triangle('Miter'), triangle('Round'), {shape: 'rect', fill: 'none', stroke: {color: 'dark2', width: 8}, text: 'Single'}]}]});
+const triangle = text => ({shape: { name: 'triangle', fill: 'none', stroke: {color: 'dark2', width: 10} }, text});
+const deck = () => ({language: 'en-US', design: {background: 'light1'}, slides: [{title: 'Shapes', composition: {mode: 'grid', columns: 6}, blocks: [triangle('Miter'), triangle('Round'), {shape: { name: 'rectangle', fill: 'none', stroke: {color: 'dark2', width: 8} }, text: 'Single'}]}]});
 const bodyOf = (xml, name) => new RegExp(`name="${name}"[\\s\\S]*?<a:bodyPr\\b([^>]*)>`).exec(xml)?.[1] ?? '';
 
 test('an unwrapped one-word label is written wrap="none"; a fitting one keeps wrap="square"', async () => {

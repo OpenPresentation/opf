@@ -25,7 +25,7 @@ for (const role of ['surface', 'text', 'textSecondary', 'background', 'accent'])
 assert.equal(fillOf(one(light, { text: 'sample' }), 'sample'), '#334455', 'dark1 is the default text color on a light slide');
 
 // With no single-color background (a gradient) the scheme's light1 is the default slide background.
-const gradient = { theme: 'studio', background: { type: 'gradient', gradient: { angle: 90, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#EEEEEE', position: 1 }] } }, colorScheme: light.colorScheme };
+const gradient = { theme: 'studio', background: { gradient: { angle: 90, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#EEEEEE', position: 1 }] } }, colorScheme: light.colorScheme };
 assert.equal(fillOf(one(gradient, { text: 'sample', color: 'background' }), 'sample'), '#FFF8E7');
 
 // A dark slide keeps readable light1 text whatever dark1 is; its surface is dark2 and its secondary text light2.

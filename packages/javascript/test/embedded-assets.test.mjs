@@ -63,7 +63,7 @@ test('validate reports both, one finding for all files, and fix corrects them wi
 });
 
 test('a missing asset is found in the design of a slide, also in a background written as a string', () => {
-	for (const background of ['asset:nope', { type: 'image', src: 'asset:nope' }]) {
+	for (const background of ['asset:nope', { image: 'asset:nope' }]) {
 		const findings = validate({ slides: [{ title: 'x', design: { background } }] }, { only: ['references'] }).findings;
 		assert.deepEqual(findings.map((finding) => finding.ruleId), ['opf/asset-reference'], JSON.stringify(background));
 	}

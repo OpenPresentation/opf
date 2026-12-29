@@ -93,12 +93,13 @@
       "title": "Containers handled, over a photo",
       "design": {
         "background": {
-          "type": "image",
-          "src": "asset:photo",
-          "alt": "Harbor at dusk",
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.7
+          "image": {
+            "src": "asset:photo",
+            "alt": "Harbor at dusk",
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.7
+            }
           }
         }
       },
@@ -253,24 +254,30 @@
       "shapes": [
         {
           "id": "ring",
-          "shape": "roundRect",
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "none",
+            "stroke": {
+              "color": "accent2",
+              "width": 3,
+              "dash": "dash"
+            },
+            "alt": "Ring around the second row"
+          },
           "at": {
             "block": "plan",
             "edge": "center",
             "width": 0.4,
             "heightPx": 60
-          },
-          "fill": "none",
-          "stroke": {
-            "color": "accent2",
-            "width": 3,
-            "dash": "dash"
-          },
-          "alt": "Ring around the second row"
+          }
         },
         {
           "id": "note",
-          "shape": "wedgeRectCallout",
+          "shape": {
+            "name": "rectangleCallout",
+            "fill": "light2",
+            "shadow": "soft"
+          },
           "text": [
             {
               "text": "One person",
@@ -281,21 +288,19 @@
           "x": 0.7,
           "y": 0.72,
           "width": 0.24,
-          "height": 0.12,
-          "fill": "light2",
-          "shadow": "soft"
+          "height": 0.12
         },
         {
           "connector": {
             "from": "note",
             "to": "ring",
-            "route": "elbow"
-          },
-          "stroke": {
-            "color": "accent2",
-            "width": 2,
-            "end": {
-              "type": "triangle"
+            "route": "elbow",
+            "stroke": {
+              "color": "accent2",
+              "width": 2,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         }
@@ -396,8 +401,10 @@
       "title": "写真と番号付きリスト",
       "blocks": [
         {
-          "image": "asset:photo",
-          "shape": "roundRect",
+          "image": {
+            "src": "asset:photo",
+            "shape": "roundedRectangle"
+          },
           "caption": "夕方の港"
         },
         {
@@ -493,7 +500,11 @@
       "notes": "Live SmartArt with an overlay shape over the slide.",
       "shapes": [
         {
-          "shape": "roundRect",
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "light2",
+            "shadow": "soft"
+          },
           "text": [
             {
               "text": "Checklist",
@@ -503,9 +514,7 @@
           "x": 0.05,
           "y": 0.78,
           "width": 0.18,
-          "height": 0.1,
-          "fill": "light2",
-          "shadow": "soft"
+          "height": 0.1
         }
       ],
       "list": [

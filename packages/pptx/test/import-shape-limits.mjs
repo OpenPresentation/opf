@@ -27,7 +27,7 @@ const find = (node, test) => {
 
 // A negative margin above and below: zero on those sides, the others kept, and one report.
 {
-  const deck = {name: 'Margins', slides: [{title: 'One', shapes: [{x: 0.2, y: 0.4, width: 0.3, height: 0.2, shape: 'rect', text: 'Inside', padding: 12}]}]};
+  const deck = {name: 'Margins', slides: [{title: 'One', shapes: [{x: 0.2, y: 0.4, width: 0.3, height: 0.2, shape: {name: 'rectangle', padding: 12}, text: 'Inside'}]}]};
   let changed = 0;
   const {deck: imported, dropped} = await read(await saved(deck, xml => xml.replace(/<a:bodyPr\b[^>]*lIns="114300"[^>]*>/g, tag => { changed += 1; return tag.replace(/tIns="[^"]*"/, 'tIns="-45360"').replace(/bIns="[^"]*"/, 'bIns="-45360"'); })));
   assert.equal(changed, 1, 'the shape with the 12 px margin was changed');

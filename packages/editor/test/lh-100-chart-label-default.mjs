@@ -61,7 +61,7 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=";
   const editor = createEditorSession({ name: "LH-104", language: "en-US", slides: [{ id: "p", title: "Picture", blocks: [{ image: { src: png, alt: "A dot" } }] }] }, { rejectInvalid: true });
   setImageTreatment(editor, "slides.0.blocks.0", { fit: "auto" });
-  assert.equal(editor.get("slides.0.blocks.0.fit"), "auto");
+  assert.equal(editor.get("slides.0.blocks.0.image.fit"), "auto");
   const image = editor.composeSlide(0).items.find((item) => item.field === "image").image;
   assert.equal(image.autoFit, true);
   assert.ok(image.fit === "cover" || image.fit === "contain");

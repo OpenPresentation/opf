@@ -40,7 +40,7 @@ for (const direction of ['ltr', 'rtl']) {
 
 test('LH-52: a picture and a quote in a row sit in the middle of the body; a row that fills more is unchanged', () => {
   // `fit: 'contain'` keeps the picture whole in the flow (a cover picture takes a track, LH-80).
-  const image = { image: { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIi8+', alt: 'Hills' }, fit: 'contain' };
+  const image = { image: { src: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTAwIiB3aWR0aD0iMTYwMCIgaGVpZ2h0PSIxMDAwIi8+', alt: 'Hills', fit: 'contain' } };
   const quote = { quote: { text: 'The path is workable if we keep the metric simple and the decision owner visible.', attribution: 'Working group' } };
   const result = composeSlide({ title: 'Signal trend', composition: { mode: 'grid' }, blocks: [quote, image] }, {});
   assert.deepEqual(findings(result), []);

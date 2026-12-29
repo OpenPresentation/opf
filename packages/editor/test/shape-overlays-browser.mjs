@@ -36,7 +36,7 @@ const source = {
       blocks: [{ id: 'metric', metric: { value: 42, label: 'Score' } }],
       shapes: [
         { id: 'badge', shape: 'ellipse', text: '1', at: { block: 'metric', edge: 'top', offset: 8, widthPx: 48, heightPx: 48 } },
-        { id: 'free', shape: 'rect', x: 0.1, y: 0.7, width: 0.2, height: 0.1 },
+        { id: 'free', shape: 'rectangle', x: 0.1, y: 0.7, width: 0.2, height: 0.1 },
       ],
     },
   ],
@@ -236,18 +236,18 @@ try {
   }, current => current.slides[0].shapes[0].shape === 'chevron' && current.slides[0].shapes[0].x === 0.1);
   await page.locator('[data-shape-handle="0"]').waitFor();
   const handleBox = await page.locator('[data-shape-handle="0"]').boundingBox();
-  await step('an overlay shape\'s adjust handle writes adjust', async () => { await drag({ x: handleBox.x + handleBox.width / 2, y: handleBox.y + handleBox.height / 2 }, { x: handleBox.x - 40, y: handleBox.y + handleBox.height / 2 }); }, current => typeof current.slides[0].shapes[0].adjust?.adj === 'number');
+  await step('an overlay shape\'s adjust handle writes adjust', async () => { await drag({ x: handleBox.x + handleBox.width / 2, y: handleBox.y + handleBox.height / 2 }, { x: handleBox.x - 40, y: handleBox.y + handleBox.height / 2 }); }, current => typeof current.slides[0].shapes[0].shape.adjust?.adj === 'number');
   mark('an overlay shape has the adjust handles and the shape picker too');
 
   // --- stacking
-  await page.evaluate(() => globalThis.host.session.applyPatch([{ op: 'add', path: '/slides/0/shapes/-', value: { shape: 'rect', x: 0.6, y: 0.6, width: 0.2, height: 0.1, text: 'Top' } }]));
+  await page.evaluate(() => globalThis.host.session.applyPatch([{ op: 'add', path: '/slides/0/shapes/-', value: { shape: 'rectangle', x: 0.6, y: 0.6, width: 0.2, height: 0.1, text: 'Top' } }]));
   await settle();
   await select('slides.0.shapes.0');
-  const order = async () => (await shapes()).map(entry => entry.text ?? entry.shape);
+  const order = async () => (await shapes()).map(entry => entry.text ?? entry.shape.name ?? entry.shape);
   assert.deepEqual(await order(), ['chevron', 'Top']);
-  await step('Bring to front', async () => { await selection.locator('[data-role="overlay-front"]').click(); }, current => current.slides[0].shapes.at(-1).shape === 'chevron', { single: true });
+  await step('Bring to front', async () => { await selection.locator('[data-role="overlay-front"]').click(); }, current => current.slides[0].shapes.at(-1).shape.name === 'chevron', { single: true });
   await select('slides.0.shapes.1');
-  await step('Send backward', async () => { await selection.locator('[data-role="overlay-backward"]').click(); }, current => current.slides[0].shapes[0].shape === 'chevron', { single: true });
+  await step('Send backward', async () => { await selection.locator('[data-role="overlay-backward"]').click(); }, current => current.slides[0].shapes[0].shape.name === 'chevron', { single: true });
   mark('Bring forward and Send backward are the array order');
   await shot('overlay-stacking');
 
@@ -292,7 +292,7 @@ try {
     await page.locator('[data-connect-start]').waitFor({ state: 'visible' });
     await page.mouse.click(rightBox.x + 10, rightBox.y + 10);
     await page.locator('[data-connect-cover]').waitFor({ state: 'detached' });
-  }, current => { const list = current.slides[0].shapes ?? []; const connector = list.find(entry => entry.connector); return connector?.connector.from === 'left' && connector.connector.to === 'right' && connector.connector.route === 'elbow' && connector.stroke?.end?.type === 'triangle'; }, { single: true });
+  }, current => { const list = current.slides[0].shapes ?? []; const connector = list.find(entry => entry.connector); return connector?.connector.from === 'left' && connector.connector.to === 'right' && connector.connector.route === 'elbow' && connector.connector.stroke?.end?.type === 'triangle'; }, { single: true });
   assert.equal(await connect.getAttribute('aria-pressed'), 'false');
   await settle();
   const connectorPath = `slides.0.shapes.${connectorStep.slides[0].shapes.findIndex(entry => entry.connector)}`;
@@ -317,9 +317,9 @@ try {
   await connectorGroup.waitFor();
   assert.equal(await selection.locator('.opf-shape-controls [data-role="shape-fill-group"]').isVisible(), false, 'a connector has no fill');
   await step('the connector\'s route', async () => { await field('Connector route').selectOption('curved'); }, current => current.slides[0].shapes.find(entry => entry.connector).connector.route === 'curved');
-  await step('the connector end (a shape with no id gets one)', async () => { await field('Connector end').selectOption({ label: 'chevron (no id yet)' }); }, current => { const c = current.slides[0].shapes.find(entry => entry.connector).connector; return c.from === 'left' && c.to === 'chevron' && current.slides[0].shapes.find(entry => entry.shape === 'chevron').id === 'chevron'; });
+  await step('the connector end (a shape with no id gets one)', async () => { await field('Connector end').selectOption({ label: 'chevron (no id yet)' }); }, current => { const c = current.slides[0].shapes.find(entry => entry.connector).connector; return c.from === 'left' && c.to === 'chevron' && current.slides[0].shapes.find(entry => entry.shape?.name === 'chevron').id === 'chevron'; });
   await step('a connection site', async () => { await setNumber('Start site', 1); }, current => current.slides[0].shapes.find(entry => entry.connector).connector.from?.site === 1);
-  await step('the connector\'s line and arrowheads', async () => { await field('Line').selectOption('custom'); await setNumber('Line width', 4); await field('Start arrowhead').selectOption('oval'); }, current => { const s = current.slides[0].shapes.find(entry => entry.connector).stroke; return s.width === 4 && s.start?.type === 'oval' && s.end?.type === 'triangle'; });
+  await step('the connector\'s line and arrowheads', async () => { await field('Line').selectOption('custom'); await setNumber('Line width', 4); await field('Start arrowhead').selectOption('oval'); }, current => { const s = current.slides[0].shapes.find(entry => entry.connector).connector.stroke; return s.width === 4 && s.start?.type === 'oval' && s.end?.type === 'triangle'; });
   await step('Send to back moves the connector in the array', async () => {
     await page.evaluate(() => globalThis.host.session.applyPatch([{ op: 'add', path: '/slides/0/shapes/-', value: { shape: 'ellipse', x: 0.7, y: 0.1, width: 0.1, height: 0.1 } }]));
     await settle();
@@ -338,7 +338,7 @@ try {
     assert.equal(await selection.locator(`.opf-shape-controls [data-role="${role}"]`).isVisible(), visible, `${role} of a picture`);
   const pictureBox = await frameBox();
   await step('dragging a picture moves it', async () => { await drag({ x: pictureBox.x + pictureBox.width / 2, y: pictureBox.y + pictureBox.height / 2 }, { x: pictureBox.x + pictureBox.width / 2 - 60, y: pictureBox.y + pictureBox.height / 2 }); }, current => last(current).x < 0.59 && last(current).width === 0.2, { single: true });
-  await step('a picture is shown whole', async () => { await field('Picture fit').selectOption('contain'); }, current => last(current).fit === 'contain', { single: true });
+  await step('a picture is shown whole', async () => { await field('Picture fit').selectOption('contain'); }, current => last(current).image.fit === 'contain', { single: true });
   await shot('overlay-picture');
   await shot('connector-controls');
   // Deleting a shape removes the connectors on it.
@@ -350,7 +350,7 @@ try {
   mark('deleting an overlay deletes the connectors on it');
 
   // SH-25: chart point controls are complete validated transactions, with one-step Undo/Redo.
-  await page.evaluate(() => globalThis.host.session.applyPatch([{op: 'replace', path: '/slides', value: [{title: 'Follow a point', blocks: [{id: 'costs', chart: {type: 'column', data: {columns: ['Country', 'Cost', 'Other'], rows: [['US',20,15],['France',8,12]]}}}], shapes: [{shape: 'ellipse', fill: 'none', stroke: {color: 'accent2', width: 3}, x: .4, y: .2, width: .08, height: .1}]}]}]));
+  await page.evaluate(() => globalThis.host.session.applyPatch([{op: 'replace', path: '/slides', value: [{title: 'Follow a point', blocks: [{id: 'costs', chart: {type: 'column', data: {columns: ['Country', 'Cost', 'Other'], rows: [['US',20,15],['France',8,12]]}}}], shapes: [{shape: { name: 'ellipse', fill: 'none', stroke: {color: 'accent2', width: 3} }, x: .4, y: .2, width: .08, height: .1}]}]}]));
   await settle(); await select('slides.0.shapes.0');
   await step('attach to a chart point', async () => {await field('Follow a chart point').selectOption('costs');}, current => current.slides[0].shapes[0].at?.point === 0 && current.slides[0].shapes[0].x === undefined, {single: true});
   await step('select another chart point', async () => {await field('Chart point').selectOption('1');}, current => current.slides[0].shapes[0].at?.point === 1, {single: true});
@@ -361,7 +361,7 @@ try {
   await page.evaluate(() => globalThis.host.session.applyPatch([
     {op:'add',path:'/language',value:{bcp47:'en-US',direction:'rtl'}},
     {op:'replace',path:'/slides',value:[{title:'RTL position',blocks:[{id:'body',text:'Body'}],shapes:[
-      {id:'centered',shape:'rect',x:.4,y:.2,width:.2,height:.2},
+      {id:'centered',shape:'rectangle',x:.4,y:.2,width:.2,height:.2},
       {id:'attached-rtl',shape:'ellipse',at:{block:'body',edge:'end',offset:150,widthPx:48,heightPx:48}}
     ]}]}
   ]));

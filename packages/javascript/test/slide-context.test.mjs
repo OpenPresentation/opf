@@ -113,36 +113,36 @@ describe("resolveSlideContext", () => {
     assert.equal(unknown.options.darkBackground, none.options.darkBackground);
     assert.deepEqual(unknown.resolved.theme.background, none.resolved.theme.background);
     assert.deepEqual(unknown.resolved.theme.dimensions, none.resolved.theme.dimensions);
-    const background = (color) => ({ design: { background: { type: "solid", color } }, slides: [{}] });
+    const background = (color) => ({ design: { background: color }, slides: [{}] });
     assert.equal(context(background("#101010"), 0).options.darkBackground, true);
     assert.equal(context(background("#FAFAFA"), 0).options.darkBackground, false);
     // A slide's own background wins over the deck's.
-    assert.equal(context({ ...background("#101010"), slides: [{ design: { background: { type: "solid", color: "#FFFFFF" } } }] }, 0).options.darkBackground, false);
+    assert.equal(context({ ...background("#101010"), slides: [{ design: { background: "#FFFFFF" } }] }, 0).options.darkBackground, false);
   });
 
   test("a background written as a ColorRef is resolved like the preview: var:, scheme slots and roles", () => {
     const dark = (background, variables = { brand: "#101010", pale: { type: "color", value: "#FAFAFA" } }, extra = {}) =>
       context({ variables, design: { background, ...extra }, slides: [{}] }, 0).options.darkBackground;
-    assert.equal(dark({ type: "solid", color: "var:brand" }), true);
-    assert.equal(dark({ type: "solid", color: "var:pale" }), false);
+    assert.equal(dark("var:brand"), true);
+    assert.equal(dark("var:pale"), false);
     // An unknown variable falls back to white, like a colour that does not parse.
-    assert.equal(dark({ type: "solid", color: "var:missing" }), false);
-    assert.equal(dark({ type: "pattern", pattern: { preset: "pct5", backgroundColor: "var:brand", foregroundColor: "#FFFFFF" } }), true);
+    assert.equal(dark("var:missing"), false);
+    assert.equal(dark({ pattern: { preset: "pct5", backgroundColor: "var:brand", foregroundColor: "#FFFFFF" } }), true);
     // A scheme slot name and a role resolve through the colour scheme.
     const scheme = { colorScheme: { light1: "#FFFFFF", dark1: "#000000", accent1: "#0A0A0A" } };
-    assert.equal(dark({ type: "solid", color: "dark1" }, {}, scheme), true);
-    assert.equal(dark({ type: "solid", color: "primary" }, {}, scheme), true);
-    assert.equal(dark({ type: "solid", color: "light1" }, {}, scheme), false);
+    assert.equal(dark({ color: "dark1" }, {}, scheme), true);
+    assert.equal(dark("primary", {}, scheme), true);
+    assert.equal(dark({ color: "light1" }, {}, scheme), false);
     // A gradient is as dark as its stops (#1305), and counts as light when they run from dark to light; a picture reads light1.
-    assert.equal(dark({ type: "gradient", gradient: { stops: [{ color: "#000000" }, { color: "#111111" }] } }), true);
-    assert.equal(dark({ type: "gradient", gradient: { stops: [{ color: "#000000" }, { color: "#FFFFFF" }] } }), false);
+    assert.equal(dark({ gradient: { angle: 0, stops: [{ color: "#000000" }, { color: "#111111" }] } }), true);
+    assert.equal(dark({ gradient: { angle: 0, stops: [{ color: "#000000" }, { color: "#FFFFFF" }] } }), false);
     assert.equal(dark({ type: "image", image: { src: "asset:x" } }), false);
   });
 
   test("validate's contrast rules see a var: background", () => {
     const deck = (text) => ({
       variables: { brand: "#101010" },
-      design: { background: { type: "solid", color: "var:brand" } },
+      design: { background: "var:brand" },
       slides: [{ title: "Title", text: [{ text: "Body copy", color: text }] }],
     });
     const contrast = (text) => validate(deck(text), { only: ["opf/text-contrast"], catalogs }).findings.map((finding) => finding.measured?.ratio !== undefined);

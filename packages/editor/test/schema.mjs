@@ -6,13 +6,13 @@ const deck={slides:[{title:'Hello',text:[{text:'bold',bold:true}],blocks:[{compo
 assert.equal(schemaAtPath(deck,'/slides/0/text/0/bold').type,'boolean');
 assert.equal(schemaAtPath(deck,'/slides/0/blocks/0/blocks/0/text').oneOf.length,2);
 assert.equal(schemaAtPath(deck,'/slides/0/top:start').$ref,undefined);
-// OPF 0.15: three shorthand strings (theme slot, hex colour, image source) and five background objects.
-assert.equal(schemaVariants(schemaAtPath(deck,'/slides/0/design/background')).length,8);
-for(const type of ['theme','solid','gradient','image','pattern']){
- const schema=schemaVariants(schemaAtPath(deck,'/design/background')).find(s=>s.properties?.type?.const===type);
+// Five strings (a hex color, three kinds of color name, an image source) and six objects: a color lighter, darker or see-through, a gradient, a pattern, a picture.
+assert.equal(schemaVariants(schemaAtPath(deck,'/slides/0/design/background')).length,11);
+for(const key of ['color','gradient','image','pattern']){
+ const schema=schemaVariants(schemaAtPath(deck,'/design/background')).find(s=>s.required?.includes(key));
  const value=createSchemaValue(schema);
- assert.equal(value.type,type);
- assert.equal(activeSchema(schemaAtPath(deck,'/design/background'),value).properties.type.const,type);
+ assert.ok(Object.hasOwn(value,key));
+ assert.equal(activeSchema(schemaAtPath(deck,'/design/background'),value).required.includes(key),true);
  assert.equal(validate({slides:[{title:'Background'}],design:{background:value}}, { only: ["format"] }).valid,true,JSON.stringify(value));
 }
 // An embedded record (catalogs.<group>.<kind>.<id>) is described by its catalog record schema.

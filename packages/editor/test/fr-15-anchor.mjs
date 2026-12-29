@@ -11,7 +11,7 @@ const deck = {
     blocks: [
       { blocks: [{ text: "Name" }, { text: "What the plan includes." }], composition: { distribute: "between" } },
       { text: "A note", anchor: { y: "bottom" } },
-      { shape: "ellipse", aspectRatio: 1, text: "Mark", verticalAlign: "bottom", anchor: { x: "end" } }
+      { shape: { name: "ellipse", aspectRatio: 1, verticalAlign: "bottom" }, text: "Mark", anchor: { x: "end" } }
     ]
   }]
 };
@@ -42,10 +42,10 @@ assert.throws(() => session.setGroupComposition("slides.0.blocks.0", { distribut
 assert.throws(() => session.setComposition(0, { tracks: "own" }));
 const shape = () => session.composeSlide(0).items.find((item) => item.path === "slides.0.blocks.2.shape");
 assert.equal(shape().shape.anchor, "bottom", "verticalAlign places the shape's text");
-session.applyPatch([{ op: "replace", path: "/slides/0/blocks/2/verticalAlign", value: "top" }]);
-assert.equal(session.get("slides.0.blocks.2.verticalAlign"), "top");
+session.applyPatch([{ op: "replace", path: "/slides/0/blocks/2/shape/verticalAlign", value: "top" }]);
+assert.equal(session.get("slides.0.blocks.2.shape.verticalAlign"), "top");
 assert.equal(shape().shape.anchor, "top");
 assert.deepEqual(session.get("slides.0.blocks.2.anchor"), { x: "end" }, "the shape's own anchor stays");
 session.undo();
-assert.equal(session.get("slides.0.blocks.2.verticalAlign"), "bottom");
+assert.equal(session.get("slides.0.blocks.2.shape.verticalAlign"), "bottom");
 console.log("FR-15 editor: anchor, distribute, tracks and a shape's verticalAlign survive edits, patches, undo and redo");

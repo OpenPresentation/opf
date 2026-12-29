@@ -152,20 +152,17 @@
         {
           "id": "plan",
           "text": "Plan",
-          "aspectRatio": 1.6,
-          "shape": "roundRect"
+          "shape": { "name": "roundedRectangle", "aspectRatio": 1.6 }
         },
         {
           "id": "build",
           "text": "Build",
-          "aspectRatio": 1.6,
-          "shape": "roundRect"
+          "shape": { "name": "roundedRectangle", "aspectRatio": 1.6 }
         },
         {
           "id": "ship",
           "text": "Ship",
-          "aspectRatio": 1,
-          "shape": "ellipse"
+          "shape": { "name": "ellipse", "aspectRatio": 1 }
         }
       ],
       "shapes": [
@@ -173,12 +170,12 @@
           "connector": {
             "from": "plan",
             "to": "build",
-            "route": "straight"
-          },
-          "stroke": {
-            "width": 3,
-            "end": {
-              "type": "triangle"
+            "route": "straight",
+            "stroke": {
+              "width": 3,
+              "end": {
+                "type": "triangle"
+              }
             }
           }
         },
@@ -186,14 +183,14 @@
           "connector": {
             "from": "build",
             "to": "ship",
-            "route": "straight"
-          },
-          "stroke": {
-            "color": "accent1",
-            "width": 3,
-            "end": {
-              "type": "stealth",
-              "length": "large"
+            "route": "straight",
+            "stroke": {
+              "color": "accent1",
+              "width": 3,
+              "end": {
+                "type": "stealth",
+                "length": "large"
+              }
             }
           }
         }

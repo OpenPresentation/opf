@@ -117,11 +117,11 @@ export const cases = [
   },
   {
     dimension: "backgrounds",
-    value: { type: "solid", color: "#FFEEEE" },
+    value: "#FFEEEE",
     options: {},
     slide: 0,
     preview: "svg",
-    patches: [{ op: "add", path: "/design/background", value: { type: "solid", color: "#FFEEEE" } }],
+    patches: [{ op: "add", path: "/design/background", value: "#FFEEEE" }],
   },
   {
     dimension: "narratives",
@@ -204,13 +204,12 @@ export const cases = [
   {
     dimension: "image-treatments",
     // OPF 0.15: the treatments of one image block (FA-22).
-    value: { fit: "contain", shape: "roundRect" },
+    value: { fit: "contain", shape: "roundedRectangle" },
     options: { path: "slides.2.blocks.2" },
     slide: 2,
     preview: "svg",
     patches: [
-      { op: "add", path: "/slides/2/blocks/2/fit", value: "contain" },
-      { op: "add", path: "/slides/2/blocks/2/shape", value: "roundRect" },
+      { op: "replace", path: "/slides/2/blocks/2/image", value: { src: "asset:cover", fit: "contain", shape: "roundedRectangle" } },
     ],
   },
   {

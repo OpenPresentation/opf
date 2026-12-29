@@ -134,10 +134,7 @@
       "themes": {
         "minimal": {
           "name": "Minimal",
-          "background": {
-            "type": "theme",
-            "slot": "dark2"
-          },
+          "background": "dark2",
           "colorScheme": "cool-horizon",
           "description": "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations.",
           "fontScheme": "aptos",

@@ -49,7 +49,7 @@ test('a portrait picture in a wide cell keeps its frame centered across and at t
 
 test('an explicit cover or stretch keeps the whole cell', () => {
   for (const fit of ['cover', 'stretch']) {
-    const result = composeSlide({ title: 'T', blocks: [{ image: svg(1600, 1000), fit }, { text: body }] }, { layout: layouts['two-column'] });
+    const result = composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 1000), fit } }, { text: body }] }, { layout: layouts['two-column'] });
     const image = result.items.find((item) => item.field === 'image');
     assert.equal(image.image.fit, fit);
     assert.deepEqual(image.image.box, image.box, fit);
@@ -65,18 +65,18 @@ test('a layout without a contained default still crops: the engine default is co
 });
 
 test('opf#1623: a frame the block shapes with aspectRatio starts level with the text beside it, whatever the fit', () => {
-  const frame = (fit) => composeSlide({ title: 'T', blocks: [{ image: svg(1600, 1000), aspectRatio: 2, fit }, { text: body }] }, { layout: columns() }).items.find((item) => item.field === 'image');
+  const frame = (fit) => composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 1000), fit, aspectRatio: 2 } }, { text: body }] }, { layout: columns() }).items.find((item) => item.field === 'image');
   for (const fit of ['contain', 'cover']) {
     const item = frame(fit);
     near(item.image.box.y, item.box.y, fit);
     near(item.image.box.x + item.image.box.width / 2, item.box.x + item.box.width / 2, fit);
   }
-  const circle = composeSlide({ title: 'T', composition: { mode: 'row' }, blocks: [{ text: body }, { image: svg(1600, 1000), shape: 'ellipse' }] }), [text, round] = ['text', 'image'].map((field) => circle.items.find((item) => item.field === field));
+  const circle = composeSlide({ title: 'T', composition: { mode: 'row' }, blocks: [{ text: body }, { image: { src: svg(1600, 1000), shape: 'ellipse' } }] }), [text, round] = ['text', 'image'].map((field) => circle.items.find((item) => item.field === field));
   near(round.image.box.y, text.box.y, 'a circle in a row');
 });
 
 test('opf#1623: a picture alone on its slide stays centered in its shaped frame', () => {
-  const item = composeSlide({ title: 'T', blocks: [{ image: svg(1600, 1000), aspectRatio: 4 }] }).items.find((entry) => entry.field === 'image');
+  const item = composeSlide({ title: 'T', blocks: [{ image: { src: svg(1600, 1000), aspectRatio: 4 } }] }).items.find((entry) => entry.field === 'image');
   near(item.image.box.y + item.image.box.height / 2, item.box.y + item.box.height / 2, 'alone');
 });
 

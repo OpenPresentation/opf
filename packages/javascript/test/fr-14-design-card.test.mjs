@@ -27,9 +27,9 @@ const frameOf = (result, path) => result.blockSurfaces.find((entry) => entry.pat
 describe('schema', () => {
   test('design.card takes the frame fields of a surface object and radius, on the deck, a slide, a theme record and a layout record', () => {
     assert.deepEqual(errors(deck({ card: THEME_CARD })), []);
-    assert.deepEqual(errors(deck({ card: { fill: '#FFFFFF', stroke: 'none', shape: 'roundRect', radius: 0, opacity: 0.9, variant: 'light1', padding: { top: 12, start: 20 } } })), []);
+    assert.deepEqual(errors(deck({ card: { fill: '#FFFFFF', stroke: 'none', shape: 'roundedRectangle', radius: 0, opacity: 0.9, variant: 'light1', padding: { top: 12, start: 20 } } })), []);
     assert.deepEqual(errors(deck(undefined, { design: { card: { shadow: 'none' } } })), []);
-    assert.deepEqual(errors(deck({ card: { shape: 'snip1Rect', adjust: { adj: 0.1 } } })), []);
+    assert.deepEqual(errors(deck({ card: { shape: { name: 'snippedOneCorner', adjust: { adj: 0.1 } } } })), []);
     const themes = { custom: { themes: { harbor: { name: 'Harbor', design: { surface: 'card', card: THEME_CARD } } }, layouts: { tiles: { name: 'Tiles', design: { card: { padding: 20 } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
     assert.deepEqual(errors({ ...deck({ theme: 'custom:harbor' }, { layout: 'custom:tiles' }), catalogs: themes }), []);
   });
@@ -39,8 +39,8 @@ describe('schema', () => {
     assert.deepEqual(errorPaths(deck({ card: { image: 'asset:photo' } })), ['/design/card/image']);
     assert.deepEqual(errorPaths(deck({ card: { overlay: { color: 'dark1', opacity: 0.5 } } })), ['/design/card/overlay']);
     assert.deepEqual(errorPaths(deck({ card: { cornerRadius: 8 } })), ['/design/card/cornerRadius']);
-    assert.deepEqual(errorPaths(deck({ card: { radius: 16, adjust: { adj: 0.1 } } })), ['/design/card/adjust'], 'radius and adjust in one object: the error names adjust');
-    assert.match(errors(deck({ card: { radius: 16, adjust: { adj: 0.1 } } }))[0].help, /radius and adjust both set the corner/);
+    assert.deepEqual(errorPaths(deck({ card: { radius: 16, shape: { name: "roundedRectangle", adjust: { adj: 0.1 } } } })), ['/design/card/shape'], 'radius and adjust in one object: one error, at the shape');
+    assert.match(errors(deck({ card: { radius: 16, shape: { name: "roundedRectangle", adjust: { adj: 0.1 } } } }))[0].message, /radius and adjust both set the corner/);
     assert.ok(errors(deck({ card: { radius: 16, shape: 'ellipse' } })).length > 0, 'radius on a shape that is not the rounded box');
     assert.ok(errors(deck({ card: { radius: -1 } })).length > 0);
     assert.ok(errors(deck({ card: { radius: 201 } })).length > 0);
@@ -50,9 +50,9 @@ describe('schema', () => {
   test('the surface object takes radius and shadow "none", with the same rule for radius', () => {
     const block = (surface) => deck(undefined, { blocks: [{ surface, text: 'Harbor map' }, { text: 'Tide feed' }] });
     assert.deepEqual(errors(block({ preset: 'card', radius: 20, shadow: 'none' })), []);
-    assert.deepEqual(errors(block({ fill: 'light2', shape: 'roundRect', radius: 4 })), []);
-    assert.ok(errors(block({ fill: 'light2', radius: 4, adjust: { adj: 0.2 } })).length > 0);
-    assert.ok(errors(block({ fill: 'light2', radius: 4, shape: 'rect' })).length > 0);
+    assert.deepEqual(errors(block({ shape: 'roundedRectangle', fill: 'light2', radius: 4 })), []);
+    assert.ok(errors(block({ fill: 'light2', radius: 4, shape: { name: 'roundedRectangle', adjust: { adj: 0.2 } } })).length > 0);
+    assert.ok(errors(block({ radius: 4, shape: 'rectangle', fill: 'light2' })).length > 0);
   });
 });
 
@@ -79,8 +79,8 @@ describe('the design order', () => {
     assert.equal(resolveCardStyle([{ padding: 12 }, { padding: { top: 1 } }]).padding, 12);
     assert.deepEqual(resolveCardStyle([{ adjust: { adj: 0.2 } }, { radius: 16 }]), { adjust: { adj: 0.2 } });
     assert.deepEqual(resolveCardStyle([{ radius: 6 }, { adjust: { adj: 0.2 } }]), { radius: 6 });
-    assert.deepEqual(resolveCardStyle([{ shape: 'rect' }, { radius: 16 }]), { shape: 'rect' });
-    assert.deepEqual(resolveCardStyle([{ shape: 'roundRect' }, { radius: 16 }]), { shape: 'roundRect' }, "a nearer shape takes no farther corner, the rounded box's included");
+    assert.deepEqual(resolveCardStyle([{ shape: 'rectangle' }, { radius: 16 }]), { shape: 'rect' });
+    assert.deepEqual(resolveCardStyle([{ shape: 'roundedRectangle' }, { radius: 16 }]), { shape: 'roundRect' }, "a nearer shape takes no farther corner, the rounded box's included");
     assert.deepEqual(resolveCardStyle([{ radius: 6 }, { shape: 'ellipse' }]), { shape: 'ellipse' }, 'radius applies only to the rounded box');
     assert.deepEqual(resolveCardStyle([{ shadow: 7, fill: '' }, { shadow: 'soft', fill: 'accent1' }]), { shadow: 'soft', fill: 'accent1' }, 'a value the schema rejects is skipped');
   });
@@ -233,9 +233,9 @@ describe('the emphasis surface takes the card style\'s corner', () => {
     assert.equal(result.emphasis.radius, 24);
     // Without design.card it keeps CARD_RADIUS; with an adjust it takes the adj on its own box; a square card makes it square.
     assert.equal(compose(deck(undefined, { blocks })).emphasis.radius, 8);
-    const adjusted = compose(deck({ card: { adjust: { adj: 0.1 } } }, { blocks })).emphasis;
+    const adjusted = compose(deck({ card: { shape: { name: "roundedRectangle", adjust: { adj: 0.1 } } } }, { blocks })).emphasis;
     assert.ok(Math.abs(adjusted.radius - 0.1 * Math.min(adjusted.box.width, adjusted.box.height)) < 0.01);
-    assert.equal(compose(deck({ card: { shape: 'rect' } }, { blocks })).emphasis.radius, 0);
+    assert.equal(compose(deck({ card: { shape: 'rectangle' } }, { blocks })).emphasis.radius, 0);
     assert.equal(compose(deck({ card: { shape: 'ellipse' } }, { blocks })).emphasis.radius, 8);
   });
 });

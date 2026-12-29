@@ -32,21 +32,14 @@
     {
       "title": "Theme Slot Background",
       "design": {
-        "background": {
-          "type": "theme",
-          "slot": "light2"
-        }
+        "background": "light2"
       },
       "text": "Theme-slot backgrounds defer color choice to the active color scheme."
     },
     {
       "title": "Solid Background",
       "design": {
-        "background": {
-          "type": "solid",
-          "color": "#ECFEFF",
-          "opacity": 1
-        }
+        "background": { "color": "#ECFEFF", "opacity": 1 }
       },
       "text": "Solid backgrounds use fixed hex colors."
     },
@@ -54,20 +47,19 @@
       "title": "Gradient Background",
       "design": {
         "background": {
-          "type": "gradient",
           "gradient": {
-            "angle": 45,
-            "stops": [
-              {
-                "color": "#1D4ED8",
-                "position": 0
-              },
-              {
-                "color": "#14B8A6",
-                "position": 1
-              }
-            ]
-          },
+              "angle": 45,
+              "stops": [
+                {
+                  "color": "#1D4ED8",
+                  "position": 0
+                },
+                {
+                  "color": "#14B8A6",
+                  "position": 1
+                }
+              ]
+            },
           "opacity": 0.9
         }
       },
@@ -76,12 +68,7 @@
     {
       "title": "Image Background",
       "design": {
-        "background": {
-          "type": "image",
-          "src": "asset:cover-image",
-          "fit": "cover",
-          "opacity": 0.28
-        }
+        "background": { "image": { "src": "asset:cover-image", "fit": "cover", "opacity": 0.28 } }
       },
       "text": "Image backgrounds use a fixed image fill."
     },
@@ -89,12 +76,11 @@
       "title": "Pattern Background",
       "design": {
         "background": {
-          "type": "pattern",
           "pattern": {
-            "preset": "wdUpDiag",
-            "foregroundColor": "#CBD5E1",
-            "backgroundColor": "#FFFFFF"
-          },
+              "preset": "wdUpDiag",
+              "foregroundColor": "#CBD5E1",
+              "backgroundColor": "#FFFFFF"
+            },
           "opacity": 0.2
         }
       },
@@ -111,10 +97,7 @@
           "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
           "colorScheme": "night",
           "fontScheme": "redhat",
-          "background": {
-            "type": "theme",
-            "slot": "dark1"
-          },
+          "background": "dark1",
           "dimensions": "widescreen",
           "variants": [
             {

@@ -6,10 +6,7 @@
   "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
   "colorScheme": "cool-horizon",
   "fontScheme": "tenorite",
-  "background": {
-    "type": "theme",
-    "slot": "light1"
-  },
+  "background": "light1",
   "dimensions": "widescreen",
   "variants": [
     {

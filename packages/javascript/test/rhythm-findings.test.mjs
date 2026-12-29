@@ -33,7 +33,7 @@ test('opf/background-monotony: eight or more slides on one ground; a role slide,
 	dark[4] = { ...dark[4], design: { variant: 'dark1' } };
 	assert.deepEqual(findings(deck(dark), 'opf/background-monotony'), []);
 	const photo = TOPICS.slice(0, 9).map(plain);
-	photo[4] = { title: 'The orchard in May', design: { background: { type: 'image', src: 'https://example.com/orchard.jpg', appearance: 'dark' } } };
+	photo[4] = { title: 'The orchard in May', design: { background: { image: 'https://example.com/orchard.jpg', appearance: 'dark' } } };
 	assert.deepEqual(findings(deck(photo), 'opf/background-monotony'), []);
 	// So is a picture block that covers half the slide or more.
 	const picture = TOPICS.slice(0, 9).map(plain);
@@ -41,7 +41,7 @@ test('opf/background-monotony: eight or more slides on one ground; a role slide,
 	assert.deepEqual(findings(deck(picture), 'opf/background-monotony'), []);
 	// A near tone (a solid within the delta-E threshold) continues the run; a hidden slide neither counts nor breaks it.
 	const near = TOPICS.slice(0, 9).map(plain);
-	near[2] = { ...near[2], design: { background: { type: 'solid', color: '#F4F1EB' } } };
+	near[2] = { ...near[2], design: { background: '#F4F1EB' } };
 	near[4] = { ...near[4], hidden: true, design: { variant: 'dark1' } };
 	const [kept] = findings(deck(near), 'opf/background-monotony');
 	assert.equal(kept?.measured.slides, 8);

@@ -44,10 +44,11 @@ const FIXTURE_THEME_SLOTS = {'#2874A6': 'accent1', '#011842': 'light1'};
 const renameSides = (sides, names) => Object.fromEntries(Object.entries(sides).map(([key, value]) => [names[key] ?? key, value]));
 const toLogical = cell => { for (const key of ['padding', 'borders']) cell.style[key] = renameSides(cell.style[key], {left: 'start', right: 'end'}); };
 const toPhysical = cell => { for (const key of ['padding', 'borders']) cell.style[key] = renameSides(cell.style[key], {start: 'left', end: 'right'}); };
+// OPF 0.40: a background of one color is that color; the sealed control has { type: 'solid', color }.
 const slotFills = value => {
   if (Array.isArray(value)) return value.map(slotFills);
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === 'fill' && typeof entry === 'string' && FIXTURE_THEME_SLOTS[entry.toUpperCase()] ? FIXTURE_THEME_SLOTS[entry.toUpperCase()] : slotFills(entry)]));
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, key === 'background' && entry?.type === 'solid' ? entry.color : key === 'fill' && typeof entry === 'string' && FIXTURE_THEME_SLOTS[entry.toUpperCase()] ? FIXTURE_THEME_SLOTS[entry.toUpperCase()] : slotFills(entry)]));
 };
 for (const [index, fixture] of manifest.fixtures.entries()) {
   const bytes = new Uint8Array(await readFile(new URL(fixture.file, directory)));
@@ -105,9 +106,11 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
   }
   // opf#1479: Keynote wrote the two pictures' object names as their descriptions. The sealed control has them as alt text; now they are reported.
   for (const slideIndex of [7, 8]) {
-    const {image} = expected.slides[slideIndex].blocks[0];
-    assert.equal(image.alt, `OPF image ${slideIndex - 6}`);
-    delete image.alt;
+    // OPF 0.40: the picture's fit is inside `image`; the sealed control has it beside it.
+    const block = expected.slides[slideIndex].blocks[0], {alt, ...image} = block.image;
+    assert.equal(alt, `OPF image ${slideIndex - 6}`);
+    block.image = {...image, ...(block.fit === undefined ? {} : {fit: block.fit})};
+    delete block.fit;
   }
   assert.deepEqual(current.issues.filter(value => value.code === 'generated-alt-dropped').map(value => value.path), ['slides.7.pictures.0', 'slides.8.pictures.0']);
   current.issues = current.issues.filter(value => value.code !== 'generated-alt-dropped');

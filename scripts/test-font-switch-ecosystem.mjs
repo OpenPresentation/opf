@@ -274,11 +274,11 @@ const FOOTERS = {
   text: () => ({footer: {center: {text: 'Confidential'}}})
 };
 const BACKGROUNDS = {
-  theme: {type: 'theme', slot: 'dark1'},
+  theme: 'dark1',
   solid: '#12355B',
-  gradient: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#12355B', position: 0}, {color: '#7FB2E5', position: 1}]}},
-  pattern: {type: 'pattern', pattern: {preset: 'diagStripe', foregroundColor: '#12355B', backgroundColor: '#FFFFFF'}},
-  image: {type: 'image', src: 'asset:hero', fit: 'cover'}
+  gradient: {gradient: {angle: 90, stops: [{color: '#12355B', position: 0}, {color: '#7FB2E5', position: 1}]}},
+  pattern: {pattern: {preset: 'diagStripe', foregroundColor: '#12355B', backgroundColor: '#FFFFFF'}},
+  image: {image: {src: 'asset:hero', fit: 'cover'}}
 };
 const imageTreatments = JSON.parse(await readFile(new URL('../docs/fixtures/image-treatments.opf.json', import.meta.url), 'utf8'));
 // A treatment is the fixture slide's image background, or its image block (FA-22: placed along an edge or in the content).
@@ -1003,7 +1003,7 @@ if (FULL) {
   };
   const imageLayout = layoutMembers('image')[0];
   const deck = {
-    name: 'webp images', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri', background: {type: 'image', src: 'asset:lossy', fit: 'cover'}},
+    name: 'webp images', language: tag('english'), design: {theme: 'night', fontScheme: 'calibri', background: { image: { src: 'asset:lossy', fit: 'cover' } }},
     assets: {lossless: {src: WEBP.lossless, alt: 'Lossless WebP'}, lossy: {src: WEBP.lossy, alt: 'Lossy WebP with alpha'}},
     slides: [layoutSlide('webp-1', imageLayout, text), {...layoutSlide('webp-2', imageLayout, text), blocks: [{image: 'asset:lossy'}]}, {id: 'webp-3', title: text.title, bullets: text.items}]
   };

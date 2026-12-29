@@ -23,7 +23,7 @@ const inside = (box, area) => box.x >= area.x - 0.01 && box.y >= area.y - 0.01 &
 test('a band on a contained picture covers its share of the picture, along its edge', () => {
   for (const edge of ['top', 'bottom', 'start', 'end']) {
     // A square frame (aspectRatio 1) letterboxes a 16:9 picture.
-    const image = imageOf({ image: png(160, 90), fit: 'contain', aspectRatio: 1, overlay: { color: 'dark1', opacity: 0.5, edge, size: 0.3 } });
+    const image = imageOf({ image: { src: png(160, 90), fit: 'contain', aspectRatio: 1, overlay: { color: 'dark1', opacity: 0.5, edge, size: 0.3 } } });
     const picture = image.picture.image;
     assert.ok(picture.height < image.box.height - 1, 'the picture is letterboxed');
     assert.ok(inside(image.overlay.box, picture), `${edge}: ${JSON.stringify(image.overlay.box)} inside ${JSON.stringify(picture)}`);
@@ -32,20 +32,20 @@ test('a band on a contained picture covers its share of the picture, along its e
     assert.ok(Math.abs((across ? image.overlay.box.height / picture.height : image.overlay.box.width / picture.width) - 0.3) < 0.01, 'and covers 0.3 of it');
     assert.equal(image.overlay.shape.preset, 'rect');
   }
-  const whole = imageOf({ image: png(160, 90), fit: 'contain', aspectRatio: 1, overlay: { color: 'dark1', opacity: 0.5 } });
+  const whole = imageOf({ image: { src: png(160, 90), fit: 'contain', aspectRatio: 1, overlay: { color: 'dark1', opacity: 0.5 } } });
   assert.deepEqual(whole.overlay.box, { x: Math.round(whole.picture.image.x * 1e6) / 1e6, y: Math.round(whole.picture.image.y * 1e6) / 1e6, width: Math.round(whole.picture.image.width * 1e6) / 1e6, height: Math.round(whole.picture.image.height * 1e6) / 1e6 });
 });
 
 test('cover, a masked frame and a picture that fills its frame keep the overlay on the frame', () => {
-  const cover = imageOf({ image: png(160, 90), fit: 'cover', aspectRatio: 1, overlay: { color: 'dark1', opacity: 0.5, edge: 'bottom' } });
+  const cover = imageOf({ image: { src: png(160, 90), fit: 'cover', aspectRatio: 1, overlay: { color: 'dark1', opacity: 0.5, edge: 'bottom' } } });
   assert.equal(cover.overlay.box.width, cover.box.width);
-  const ellipse = imageOf({ image: png(160, 90), fit: 'contain', shape: 'ellipse', overlay: { color: 'dark1', opacity: 0.5 } });
+  const ellipse = imageOf({ image: { src: png(160, 90), shape: 'ellipse', fit: 'contain', overlay: { color: 'dark1', opacity: 0.5 } } });
   assert.equal(ellipse.overlay.shape.preset, 'ellipse');
   assert.deepEqual(ellipse.overlay.box, ellipse.box);
 });
 
 test('pictureOverlay moves the overlay of a picture core could not measure onto the picture the host draws', () => {
-  const image = imageOf({ image: 'https://example.com/harbor.png', fit: 'contain', overlay: { color: 'dark1', opacity: 0.5, edge: 'top', size: 0.3 } });
+  const image = imageOf({ image: { src: 'https://example.com/harbor.png', fit: 'contain', overlay: { color: 'dark1', opacity: 0.5, edge: 'top', size: 0.3 } } });
   assert.equal(image.picture, undefined, 'core reads no size from a URL');
   assert.equal(image.overlay.box.width, image.box.width, 'core places the band on the frame');
   const aspect = image.box.width / image.box.height / 2; // a picture half as wide as the frame

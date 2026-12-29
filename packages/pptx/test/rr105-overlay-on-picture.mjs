@@ -9,7 +9,7 @@ import { fromPptx, toPptx } from '../dist/index.js';
 const square = `data:image/png;base64,${readFileSync(new URL('./fixtures/images/square.png', import.meta.url)).toString('base64')}`;
 const imageResolver = (src) => (src === './square.png' ? square : null);
 const EMU = 914400 / 96;
-const deck = (overlay) => ({ name: 'Bands', language: 'en-US', slides: [{ title: 'Bands', blocks: [{ type: 'image', image: { src: './square.png', alt: 'Square' }, fit: 'contain', overlay }] }] });
+const deck = (overlay) => ({ name: 'Bands', language: 'en-US', slides: [{ title: 'Bands', blocks: [{ type: 'image', image: { src: './square.png', alt: 'Square', fit: 'contain', overlay } }] }] });
 const xfrm = (xml, name) => {
   const shape = xml.match(new RegExp(`<p:(?:sp|pic)>(?:(?!</p:(?:sp|pic)>).)*?name="${name}"(?:(?!</p:(?:sp|pic)>).)*?</p:(?:sp|pic)>`, 's'))[0];
   const [x, y] = shape.match(/<a:off x="(\d+)" y="(\d+)"/).slice(1).map(Number), [width, height] = shape.match(/<a:ext cx="(\d+)" cy="(\d+)"/).slice(1).map(Number);
@@ -27,6 +27,6 @@ for (const edge of ['top', 'bottom', 'start', 'end']) {
   const across = edge === 'top' || edge === 'bottom';
   assert.ok(Math.abs((across ? band.height : band.width) - side * 0.3) < 0.2, `${edge}: 0.3 of the picture`);
   const imported = await fromPptx(await toPptx(deck(overlay), { imageResolver }));
-  assert.deepEqual(imported.slides[0].blocks[0].overlay, overlay, `${edge}: the overlay imports back as authored`);
+  assert.deepEqual(imported.slides[0].blocks[0].image.overlay, overlay, `${edge}: the overlay imports back as authored`);
 }
 console.log('rr105-overlay-on-picture: ok');

@@ -118,19 +118,21 @@ function layoutRecord(layout, slide, arrangement) {
 
 // The ground of a layout: a color variant where it is a color of the scheme, else a picture or fill behind everything, on the side its text is written for.
 function groundOf(background, scheme, textColor) {
-  if (!plain(background)) return {};
-  const opaque = background.opacity === undefined || background.opacity === 1;
-  if (background.type === 'theme' && opaque) return {variant: background.slot};
-  const color = background.type === 'solid' ? hexOf(background.color) ?? (SLOTS.includes(background.color) ? background.color : undefined) : undefined;
+  if (background === undefined) return {};
+  const {color: named, gradient, image, opacity} = plain(background) ? background : {color: background};
+  const color = named === undefined ? undefined : hexOf(named) ?? (SLOTS.includes(named) ? named : undefined);
   const slot = SLOTS.find(name => name === color || hexOf(scheme[name]) === color);
-  if (slot && opaque) return {variant: slot};
+  if (slot && (opacity === undefined || opacity === 1)) return {variant: slot};
   const text = hexOf(scheme[textColor] ?? textColor), dark = color ? isDark(color) : text ? !isDark(text) : false;
-  const frame = {x: 0, y: 0, width: 1, height: 1};
-  const drawn = background.type === 'image' ? {...frame, image: {src: background.src ?? background.image?.src ?? background.image}, fit: 'cover'}
-    : background.type === 'solid' ? {...frame, shape: 'rect', style: 'none', fill: background.color}
-      : background.type === 'gradient' ? {...frame, shape: 'rect', style: 'none', fill: background} : undefined;
-  return {variant: dark ? 'dark1' : 'light1', ...(drawn && (drawn.image === undefined || drawn.image.src) ? {drawn} : {lost: true})};
+  const frame = {x: 0, y: 0, width: 1, height: 1}, src = pictureOf(background);
+  const drawn = image !== undefined ? src && {...frame, image: {src, fit: 'cover'}}
+    : named !== undefined ? {...frame, shape: {name: 'rectangle', style: 'none', fill: named}}
+      : gradient ? {...frame, shape: {name: 'rectangle', style: 'none', fill: {gradient, ...(opacity === undefined ? {} : {opacity})}}} : undefined;
+  return {variant: dark ? 'dark1' : 'light1', ...(drawn ? {drawn} : {lost: true})};
 }
+
+/** The source of a background's picture. */
+const pictureOf = background => background?.image?.src ?? background?.image;
 
 const assetsNamed = value => new Set([...JSON.stringify(value).matchAll(/"asset:([^"]+)"/g)].map(match => match[1]));
 const renamed = (value, names) => (names.size ? JSON.parse(JSON.stringify(value).replace(/"asset:([^"]+)"/g, (text, id) => (names.has(id) ? `"asset:${names.get(id)}"` : text))) : value);
@@ -177,7 +179,7 @@ export async function readTemplate(entries, options, {readDeck, finish, fail}) {
     for (const key of Object.keys(design)) if (!PROVEN_KEYS.includes(key)) delete design[key];
     Object.assign(design, record.design);
   }
-  const sampleGround = value => value?.type === 'image' && String(probe.assets?.[String(value.src).replace(/^asset:/, '')]?.src ?? probe.assets?.[String(value.src).replace(/^asset:/, '')] ?? value.src).endsWith(SAMPLE_PIXEL);
+  const sampleGround = value => { const src = pictureOf(value), asset = probe.assets?.[String(src).replace(/^asset:/, '')]; return src !== undefined && String(asset?.src ?? asset ?? src).endsWith(SAMPLE_PIXEL); };
   // The ground most layouts have is the deck's. A picture or fill of its own is drawn as the first thing behind the slide, where a layout
   // can put another in its place; a layout cannot replace design.background.
   const background = foreign.length ? mostCommon(foreign.map(({slide}) => slide.design?.background).filter(value => !sampleGround(value))) : undefined;
@@ -206,7 +208,7 @@ export async function readTemplate(entries, options, {readDeck, finish, fail}) {
     const own = behindText && titleHex && luminance(titleHex) > 0.4 ? {variant: 'dark1'} : behindText || same(ownGround, background) ? {...ground} : groundOf(ownGround, scheme, title?.color);
     if (behindText) report({code: 'template-layout-simplified', path: `catalogs.custom.layouts.${id}`, message: `The layout "${name}" has a picture behind its text; give a slide on it the picture as design.background.`});
     if (lightText(slide, scheme) && (own.variant ?? 'light1').startsWith('light')) {
-      own.drawn ??= {x: 0, y: 0, width: 1, height: 1, shape: 'rect', style: 'none', fill: hexOf(scheme[own.variant ?? 'light1']) ?? '#FFFFFF'};
+      own.drawn ??= {x: 0, y: 0, width: 1, height: 1, shape: {name: 'rectangle', style: 'none', fill: hexOf(scheme[own.variant ?? 'light1']) ?? '#FFFFFF'}};
       own.variant = 'dark1';
     }
     if (own.lost) report({code: 'template-background-lost', path: `catalogs.custom.layouts.${id}.design`, message: `The background of the layout "${name}" has no OPF form; the layout has a plain one.`});

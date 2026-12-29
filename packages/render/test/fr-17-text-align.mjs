@@ -31,9 +31,9 @@ const line = (svg, text) => lines(svg).find((entry) => entry.text.includes(text)
 // A shape block and an overlay shape: centered by default, at the start or end edge of the text rectangle with `align`, off the shape's edge by the padding.
 {
   const slide = { title: 'Plan', shapes: [
-    { shape: 'rightArrow', x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', padding: { start: 24 }, text: 'Plan the rollout' },
-    { shape: 'rect', x: 0.55, y: 0.55, width: 0.4, height: 0.12, align: 'end', text: 'At the end' },
-    { shape: 'rect', x: 0.55, y: 0.75, width: 0.4, height: 0.12, text: 'In the middle' },
+    { shape: { name: 'rightArrow', padding: { start: 24 } }, x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', text: 'Plan the rollout' },
+    { shape: 'rectangle', x: 0.55, y: 0.55, width: 0.4, height: 0.12, align: 'end', text: 'At the end' },
+    { shape: 'rectangle', x: 0.55, y: 0.75, width: 0.4, height: 0.12, text: 'In the middle' },
   ] };
   const svg = toSvg(deck(slide), 1);
   const start = line(svg, 'Plan the rollout');
@@ -45,19 +45,19 @@ const line = (svg, text) => lines(svg).find((entry) => entry.text.includes(text)
 
 // A shape block aligns the same way, and a run's align aligns its paragraph: a quote centered over an attribution at the end edge.
 {
-  const slide = { title: 'Quote', blocks: [{ shape: 'roundRect', align: 'start', text: [{ text: 'A quote worth keeping\n', align: 'center' }, { text: 'Ada Lovelace', align: 'end' }] }] };
+  const slide = { title: 'Quote', blocks: [{ shape: 'roundedRectangle', align: 'start', text: [{ text: 'A quote worth keeping\n', align: 'center' }, { text: 'Ada Lovelace', align: 'end' }] }] };
   const svg = toSvg(deck(slide), 1);
   assert.equal(line(svg, 'A quote worth keeping').anchor, 'middle');
   assert.equal(line(svg, 'Ada Lovelace').anchor, 'end');
-  const plain = toSvg(deck({ title: 'Quote', blocks: [{ shape: 'roundRect', align: 'start', text: 'One paragraph' }] }), 1);
+  const plain = toSvg(deck({ title: 'Quote', blocks: [{ shape: 'roundedRectangle', align: 'start', text: 'One paragraph' }] }), 1);
   assert.equal(line(plain, 'One paragraph').anchor, 'start');
 }
 
 // Right-to-left: start is the right edge, end the left edge.
 {
   const slide = { title: 'الخطة', shapes: [
-    { shape: 'rect', x: 0.1, y: 0.5, width: 0.8, height: 0.2, align: 'start', text: 'نص عربي قصير' },
-    { shape: 'rect', x: 0.1, y: 0.75, width: 0.8, height: 0.2, align: 'end', text: 'نهاية السطر' },
+    { shape: 'rectangle', x: 0.1, y: 0.5, width: 0.8, height: 0.2, align: 'start', text: 'نص عربي قصير' },
+    { shape: 'rectangle', x: 0.1, y: 0.75, width: 0.8, height: 0.2, align: 'end', text: 'نهاية السطر' },
   ] };
   const svg = toSvg(deck(slide, 'ar-SA'), 1);
   const start = line(svg, 'نص عربي قصير'), end = line(svg, 'نهاية السطر');
@@ -66,7 +66,7 @@ const line = (svg, text) => lines(svg).find((entry) => entry.text.includes(text)
 
 // A deck without align draws its shape text centered, as before.
 {
-  const svg = toSvg(deck({ title: 'Plan', blocks: [{ shape: 'roundRect', text: 'Centered' }] }), 1);
+  const svg = toSvg(deck({ title: 'Plan', blocks: [{ shape: 'roundedRectangle', text: 'Centered' }] }), 1);
   assert.equal(line(svg, 'Centered').anchor, 'middle');
 }
 // A quote takes align: its own, else its group's, else design.align, as the PPTX export writes its lines (a quote card included). A quote

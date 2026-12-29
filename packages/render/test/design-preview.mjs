@@ -6,16 +6,16 @@ const catalogs=[defaultCatalog];
 const deck={organization:{id:'acme',name:'Acme'},design:{header:{start:{text:'Confidential'},center:{text:'{{slide.section}}'},end:{text:'{{organization.name}}'}},footer:{start:{text:'{{slide.number}}'},center:{date:'2026-09-07'},end:{text:'Review'}}},slides:[{title:'Slide',section:'Results'}]};
 const svg=toSvg(deck, 1,{trace:true});for(const text of ['Confidential','Results','Acme','2026-09-07','Review','design.header.start'])assert.ok(svg.includes(text),text);
 const hidden=toSvg({...deck,slides:[{title:'Slide',design:{header:'none',footer:'none'}}]}, 1);assert.ok(!hidden.includes('Confidential'));assert.ok(!hidden.includes('Review'));
-for(const angle of [0,90,180]){const svg=toSvg({design:{background:{type:'gradient',gradient:{angle,stops:[{position:0,color:'#FF0000'},{position:1,color:'#0000FF'}]},opacity:.4}},slides:[{title:'Gradient'}]}, 1);assert.match(svg,/opacity="0.4"/);assert.ok(svg.includes(angle===0?'x1="0%"':angle===90?'y1="0%"':'x1="100%"'));}
+for(const angle of [0,90,180]){const svg=toSvg({design:{background:{ gradient: {angle,stops:[{position:0,color:'#FF0000'},{position:1,color:'#0000FF'}]}, opacity: .4 }},slides:[{title:'Gradient'}]}, 1);assert.match(svg,/opacity="0.4"/);assert.ok(svg.includes(angle===0?'x1="0%"':angle===90?'y1="0%"':'x1="100%"'));}
 for(const preset of ['pct5','ltHorz','diagStripe','wdUpDiag','openDmnd','wave']){
- const diagnostics=[],svg=toSvg({design:{background:{type:'pattern',pattern:{preset,foregroundColor:'#123456'}}},slides:[{}]}, 1,{onDiagnostic:d=>diagnostics.push(d)});
+ const diagnostics=[],svg=toSvg({design:{background:{ pattern: {preset,foregroundColor:'#123456'} }},slides:[{}]}, 1,{onDiagnostic:d=>diagnostics.push(d)});
  assert.match(svg,/<pattern[^>]*>[^]*#123456[^]*<\/pattern>/,preset);assert.deepEqual(diagnostics,[],preset);
 }
-const stripe=preset=>toSvg({design:{background:{type:'pattern',pattern:{preset}}},slides:[{}]}, 1).match(/<pattern[^]*<\/pattern>/)[0];
+const stripe=preset=>toSvg({design:{background:{ pattern: {preset} }},slides:[{}]}, 1).match(/<pattern[^]*<\/pattern>/)[0];
 assert.equal(stripe('wdUpDiag'),stripe('diagStripe'),'PPTX export writes diagStripe as wdUpDiag; the preview draws both alike');
-const unknown=[];toSvg({design:{background:{type:'pattern',pattern:{preset:'engineDots'}}},slides:[{}]}, 1,{onDiagnostic:d=>unknown.push(d.code)});assert.deepEqual(unknown,['unsupported-pattern']);
+const unknown=[];toSvg({design:{background:{ pattern: {preset:'engineDots'} }},slides:[{}]}, 1,{onDiagnostic:d=>unknown.push(d.code)});assert.deepEqual(unknown,['unsupported-pattern']);
 const raster='data:image/png;base64,iVBORw0KGgo=';
-assert.match(toSvg({design:{background:{type:'image',src:raster},watermark:{src:raster,opacity:.12}},slides:[{}]}, 1),/xMidYMid slice/);
+assert.match(toSvg({design:{background:raster,watermark:{src:raster,opacity:.12}},slides:[{}]}, 1),/xMidYMid slice/);
 console.log('Design preview: header/footer zones, inheritance suppression, angles, opacity, patterns, image background and watermark passed.');
 
 assert.match(toSvg({design:{title:{ align: 'end' },align:'center',surface:'card'},slides:[{title:'Right',text:'Center'}]}, 1),/text-anchor="end"/);

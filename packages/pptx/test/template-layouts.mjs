@@ -333,7 +333,7 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
   for (const contentBox of [undefined, true]) {
   const twoLines = layout => block => block.text !== undefined ? {text: 'First line.\nSecond line.', surface: contentBox || templates[layout].design?.surface === 'card' ? 'card' : 'none'} : block;
   const deck = {name: 'Bands', catalogs: {custom: {layouts: templates}}, design: {...(contentBox !== undefined ? {surface: 'card'} : {}), footer: {start: {text: 'Board review'}, end: {text: '{{slide.number}}'}}},
-    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: {src: square}, placement: band}, ...(slide.blocks ?? []).map(twoLines(slide.layout))]}))};
+    slides: contentSlides().map(slide => ({...slide, title: templates[slide.layout].name, subtitle: 'Subtitle', blocks: [{image: { src: square, placement: band }}, ...(slide.blocks ?? []).map(twoLines(slide.layout))]}))};
   const {entries: parts} = await exportDeck(deck);
   const emu = value => Math.round(value * 9525), boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
   let compared = 0;

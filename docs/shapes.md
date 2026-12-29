@@ -7,8 +7,8 @@ A shape block draws one of PowerPoint's 187 preset shapes, or an outline of your
   "title": "How we ship",
   "blocks": [
     { "shape": "chevron", "text": "Plan" },
-    { "shape": "chevron", "text": "Build", "fill": { "color": "accent1", "lighten": 0.4 } },
-    { "shape": "chevron", "text": "Ship", "style": "intense" }
+    { "shape": { "name": "chevron", "fill": { "color": "accent1", "lighten": 0.4 } }, "text": "Build" },
+    { "shape": { "name": "chevron", "style": "intense" }, "text": "Ship" }
   ]
 }
 ```
@@ -19,7 +19,7 @@ This page covers [shape blocks](#a-shape-block) and their properties, [overlay s
 
 ## A shape block
 
-A block with `shape` and no `image`, or with a custom `path`, is a shape block (`type: "shape"`). It composes like any other block: automatic composition and layout regions give it a cell, and the shape takes the largest frame of its own proportions centered in that cell (the region's anchor places it vertically). The proportions are the block's `aspectRatio`, else the preset's: 1:1 for the round and regular shapes (`ellipse`, `star5`, `hexagon`, `heart`, the flowchart connectors), 2:1 for horizontal arrows and bands (`rightArrow`, `chevron`, `ribbon`, `wave`), 1:2 for vertical ones (`upArrow`, `can`, `leftBrace`) and 3:2 otherwise (`rect`, `roundRect`, the callouts and most flowchart shapes). A layout region that takes pictures (`image`) also takes shapes; a region can name `shape` in `accepts` too.
+A block with `shape` is a shape block (`type: "shape"`). `shape` is a preset's name alone, or an object that names the preset (`name`) or draws an outline of your own (`path`) and holds every setting of the shape: `adjust`, `aspectRatio`, `fill`, `stroke`, `opacity`, `style`, `rotate`, `flip`, `verticalAlign`, `padding`, `textDirection`, `alt`, `decorative`, `link` and the effects. The block keeps what is not the shape's own: its `text` and how that is set, `icon`, `size`, `hidden` and `anchor`. It composes like any other block: automatic composition and layout regions give it a cell, and the shape takes the largest frame of its own proportions centered in that cell (the region's anchor places it vertically). The proportions are the shape's `aspectRatio`, else the preset's: 1:1 for the round and regular shapes (`ellipse`, `star5`, `hexagon`, `heart`, the flowchart connectors), 2:1 for horizontal arrows and bands (`rightArrow`, `chevron`, `ribbonDown`, `wave`), 1:2 for vertical ones (`upArrow`, `cylinder`, `leftBrace`) and 3:2 otherwise (`rectangle`, `roundedRectangle`, the callouts and most flowchart shapes). A layout region that takes pictures (`image`) also takes shapes; a region can name `shape` in `accepts` too.
 
 A shape block can also take a `size` (FR-21, below): then its frame is drawn at that size in the cell rather than at the cell's.
 
@@ -30,13 +30,13 @@ A shape draws its own fill and outline, so it is never drawn on a card. `compose
 `size` sets how large an image or shape block is drawn in its cell (FR-21), when the cell is larger than the block should be: a 150-pixel round portrait over a bio, an arrow at 60% of its column's width. Each side is a fraction of the cell (`width`, `height`, above 0 and at most 1) or reference pixels (`widthPx`, `heightPx`, at most 1280, the units of a 720-pixel short edge), one of the two per side.
 
 ```json
-{ "image": { "src": "asset:lead", "alt": "Portrait of the team lead" }, "shape": "ellipse", "size": { "widthPx": 150 } }
+{ "image": { "src": "asset:lead", "alt": "Portrait of the team lead", "shape": "ellipse" }, "size": { "widthPx": 150 } }
 { "shape": "rightArrow", "size": { "width": 0.6 }, "text": "Step three" }
 ```
 
 - The sized box is placed in its cell as every other block is (FR-15, OPF 0.38), each direction by itself: by the block's own `anchor` (`{ "x": start | center | end, "y": top | middle | bottom }`), else its container's `composition.anchor`, else its layout region's `anchor` (`x` start, center or end and `y` top, middle or bottom, set on the region, a split around it or the record). With no anchor anywhere it lines up with the text it belongs to (FR-21 Q3): up and down where a block without a size would sit (at the top of a row whose blocks start at the top, in the middle of an automatic row that centers a short paragraph beside it), and side to side at the start edge when it is stacked in one column with text that is all start-aligned (the paragraphs, lists, quotes and metrics of the same container or layout region: the left edge left to right, the right edge right to left). Beside text, with any centered text, or with no text in its column it is centered across the cell. An own `anchor.x` of `stretch` means the automatic place: it skips the container's `anchor.x` (which is then reported as ignored) and takes the region's, else the place above. In a layout region of several blocks a sized block's own `anchor` still places it, and `opf/anchor-ignored` does not name it. The rest of the cell stays empty; a shape whose box fills its cell has no room to move, and `opf/anchor-ignored` names it.
 - A side the size leaves out follows the block's known proportions: its `aspectRatio`, a round picture's (`shape: "ellipse"`), the preset's, or a contained picture's own when its file is embedded (a `data:` URL core can read). So `{ "widthPx": 150 }` on a round picture is a 150-pixel circle, and on a `rightArrow` a 150 by 75 arrow. A picture whose proportions core cannot read (a file by path or URL, or `fit: "cover"` with no `aspectRatio`) keeps the cell's other side: a strip as tall as the cell, with its caption at the cell's foot. Give such a picture its `aspectRatio`.
-- With both sides given, the box is the frame: `{ "widthPx": 320, "heightPx": 180 }` on a `rect` is 320 by 180, and on a round picture or an `ellipse` shape an oval. A block's own `aspectRatio` still wins: its frame is the largest box of that ratio inside the sized box.
+- With both sides given, the box is the frame: `{ "widthPx": 320, "heightPx": 180 }` on a `rectangle` is 320 by 180, and on a round picture or an `ellipse` shape an oval. A block's own `aspectRatio` still wins: its frame is the largest box of that ratio inside the sized box.
 - In a column (a group with `mode: "column"`, or an automatic column) a size that fixes the block's height asks only for that height, so the blocks under it take the rest: `heightPx`, or a width when the frame's proportions are known (a shape, a round picture (`shape: "ellipse"`) or one with `aspectRatio`, or a contained picture whose file proportions core can read). In a row or a grid (FR-21 Q5), a column whose every block has a width in pixels (`widthPx`, or a height, `heightPx` or `height`, when the frame's proportions are known) is as wide as the widest of them is drawn (with a picture's card inset and a surface's padding), and the blocks beside it share the rest: a 200-pixel shape beside a paragraph claims 200 pixels and the paragraph takes the rest of the row. This holds in an automatic slide's rows and grids, a group's, and a layout region whose blocks share it side by side (`flow: "row"` or `"grid"`). A `width` fraction narrows nothing (the block is that part of an equal cell). Authored `weights` win, a block with its own `anchor.x` keeps the cell it is placed in, a column that also holds a block without a fixed width keeps its width, and a caption is content that needs width: the column narrows only as far as every caption in it still fits its band at its size, and not at all when one does not fit even before narrowing; the regions of a layout record and a slide's named grid cells keep their widths.
 - A fraction is at most the cell. A pixel size that does not fit the cell (larger than it, or a pixel side whose proportions would carry the other side past it: `{ "widthPx": 150 }` on a round picture in a 100-pixel-tall cell) is drawn at the largest size that fits and reported as the warning `opf/block-size-clamped` at `<block>/size` (strict composition does not refuse it).
 - A sized picture's caption sits right under the picture, starting at its edge and as wide as it. A sized picture never takes the automatic picture track (LH-80), and it is never a team portrait: one sized picture among people turns the automatic team off for every card, so the others are drawn as plain pictures too. `size` with `placement` or with `portrait` is an error (`opf/image-placement-invalid` at `<block>/size`): a placed picture's band is its frame, and a portrait's card sizes it.
@@ -61,19 +61,19 @@ The text is centered. Its color is the style's text color (light on the default 
 
 ## Presets
 
-`shape` takes DrawingML's own preset names (ECMA-376 `ST_ShapeType`), as PowerPoint writes them: `rect`, `roundRect`, `ellipse`, `triangle`, `rightArrow`, `chevron`, `wedgeRectCallout`, `flowChartDecision` and the rest. The [preset table](#preset-table) lists all 187 with their default frames and adjust values. A name that is not a preset is an `opf/schema` error with the nearest names as fixes.
+`shape` takes a preset's name: `rectangle`, `roundedRectangle`, `ellipse`, `triangle`, `rightArrow`, `chevron`, `rectangleCallout`, `flowChartDecision` and the rest. They are the names of PowerPoint's file format (ECMA-376 `ST_ShapeType`), except the 28 that format abbreviates, which are spelled out ([names in PowerPoint files](#names-in-powerpoint-files)). The [preset table](#preset-table) lists all 187 with their default frames and adjust values. A name that is not a preset is an `opf/schema` error with the nearest names as fixes.
 
 ### Adjust values
 
 `adjust` sets the preset's adjust handles (the yellow handles in PowerPoint), named as DrawingML's guides: `adj`, or `adj1`, `adj2` and so on. Values are OPF units, never DrawingML's 100000ths or 60000ths: a fraction for the values DrawingML writes in 100000ths (most often a share of the shape's shorter side) and degrees for the angle handles of `arc`, `blockArc`, `chord`, `pie`, the circular arrows and `mathNotEqual`.
 
 ```json
-{ "shape": "roundRect", "adjust": { "adj": 0.3 } }
+{ "shape": { "name": "roundedRectangle", "adjust": { "adj": 0.3 } } }
 { "shape": "rightArrow", "adjust": { "adj1": 0.6, "adj2": 0.35 } }
 { "shape": "pie", "adjust": { "adj1": 0, "adj2": 270 } }
 ```
 
-A name the preset does not have is `opf/shape-adjust-unknown`, and a value outside its handle's range `opf/shape-adjust-range` (both warnings); the preset's default is drawn. On an image block, `adjust` shapes the mask: a `roundRect` frame's corner is `{ "adj": 0.05 }`.
+A name the preset does not have is `opf/shape-adjust-unknown`, and a value outside its handle's range `opf/shape-adjust-range` (both warnings); the preset's default is drawn. On a picture the mask is written the same way: `"image": { "src": ..., "shape": { "name": "roundedRectangle", "adjust": { "adj": 0.05 } } }`.
 
 ### Custom outlines
 
@@ -90,7 +90,7 @@ A name the preset does not have is `opf/shape-adjust-unknown`, and a value outsi
 
 `opacity` (0 to 1) is the fill's opacity, multiplied with an eight-digit hex alpha; the line and text keep theirs. Without a fill the shape takes its [style](#style)'s. Fills rotate with the shape (`rotWithShape`).
 
-A shape's path may shade its fill: DrawingML presets such as `can`, `cube`, `bevel`, `foldedCorner` and `smileyFace` draw parts of their fill lighter or darker (`lighten`, `lightenLess`, `darken`, `darkenLess`). Both engines draw them, the preview as PowerPoint's 60% and 80% tints and shades of the fill.
+A shape's path may shade its fill: DrawingML presets such as `cylinder`, `cube`, `bevel`, `foldedCorner` and `smileyFace` draw parts of their fill lighter or darker (`lighten`, `lightenLess`, `darken`, `darkenLess`). Both engines draw them, the preview as PowerPoint's 60% and 80% tints and shades of the fill.
 
 Both engines draw every gradient as PowerPoint 365 does (measured on its export of all 187 presets):
 
@@ -123,7 +123,7 @@ The preview draws every property. Arrowheads are drawn at 2, 3 or 5 line widths,
 
 ## Style
 
-`style` is the theme shape style, as PowerPoint's Shape Styles gallery: it decides everything the shape does not set itself. The default is `moderate`, so a bare `{ "shape": "rect" }` looks like a new PowerPoint shape and follows the theme.
+`style` is the theme shape style, as PowerPoint's Shape Styles gallery: it decides everything the shape does not set itself. The default is `moderate`, so a bare `{ "shape": "rectangle" }` looks like a new PowerPoint shape and follows the theme.
 
 | `style` | Fill | Line | Text | PowerPoint |
 |---|---|---|---|---|
@@ -150,7 +150,7 @@ Every ColorRef (fills, strokes, gradient stops, pattern colors, overlays, recolo
 | Property | Meaning | PowerPoint |
 |---|---|---|
 | `rotate` | Degrees clockwise about the frame's center. Composition keeps the unrotated frame; a rotated outline may reach past its cell. | `a:xfrm rot` |
-| `flip` | `horizontal`, `vertical` or `both`: mirrors the geometry. The text is not mirrored, but a vertical flip (`vertical` or `both`) turns it upside down, as `flipV` does in PowerPoint (both engines do this; `flipV` is all the export writes). To point a callout the other way and keep its text upright, set its `adjust` (a `wedgeRectCallout`'s tail points up with `adj2` negative) instead of flipping it. | `flipH`, `flipV` |
+| `flip` | `horizontal`, `vertical` or `both`: mirrors the geometry. The text is not mirrored, but a vertical flip (`vertical` or `both`) turns it upside down, as `flipV` does in PowerPoint (both engines do this; `flipV` is all the export writes). To point a callout the other way and keep its text upright, set its `adjust` (a `rectangleCallout`'s tail points up with `adj2` negative) instead of flipping it. | `flipH`, `flipV` |
 
 Shapes stack in the order the blocks compose (the shape tree order in PowerPoint); [overlay shapes and connectors](#overlay-shapes-and-connectors) stack over everything, in the order of the slide's `shapes`.
 
@@ -171,7 +171,7 @@ The shape's name in PowerPoint is `OPF shape <path>`, from the block's place in 
 
 ## Pictures
 
-An image block's line is `stroke` (renamed from `border` in 0.33, with no alias) and takes every stroke property above. Its `shape` takes every preset (`rectangle`, `rounded` and `circle` became `rect`, `roundRect` and `ellipse`), and `adjust` replaces `cornerRadius`. See [image treatments](image-treatments.md).
+A picture's line is `image.stroke` and takes every stroke property above. `image.shape` takes every preset: its name, or `{ name, adjust }`. See [image treatments](image-treatments.md).
 
 ## Overlay shapes and connectors
 
@@ -181,13 +181,13 @@ A slide's `shapes` array is drawn over the composed slide: above the content, th
 {
   "title": "How we ship",
   "blocks": [
-    { "id": "plan", "shape": "roundRect", "text": "Plan" },
-    { "id": "ship", "shape": "roundRect", "text": "Ship" }
+    { "id": "plan", "shape": "roundedRectangle", "text": "Plan" },
+    { "id": "ship", "shape": "roundedRectangle", "text": "Ship" }
   ],
   "shapes": [
-    { "shape": "wedgeRectCallout", "text": "New this quarter", "x": 0.68, "y": 0.06, "width": 0.24, "height": 0.12, "style": "subtle" },
+    { "shape": { "name": "rectangleCallout", "style": "subtle" }, "text": "New this quarter", "x": 0.68, "y": 0.06, "width": 0.24, "height": 0.12 },
     { "shape": "ellipse", "text": "1", "at": { "block": "plan", "edge": "top", "offset": -24 } },
-    { "connector": { "from": "plan", "to": "ship", "route": "elbow" }, "stroke": { "width": 2, "end": { "type": "triangle" } } }
+    { "connector": { "from": "plan", "to": "ship", "route": "elbow", "stroke": { "width": 2, "end": { "type": "triangle" } } } }
   ]
 }
 ```
@@ -196,7 +196,7 @@ The reference decks are [`examples/technical/shape-overlays.opf.json`](../exampl
 
 ### Overlay shapes
 
-An entry without `connector` is an overlay shape. It has the whole [shape block](#a-shape-block) vocabulary: `shape` or `path`, `adjust`, `fill`, `opacity`, `stroke`, `style`, the [effects](#effects), `rotate`, `flip`, `text` with `align`, `verticalAlign`, `padding` and `textDirection`, `alt`, `decorative`, `hidden` and `link`, plus an optional `id` (a connector names it). Its text is fitted as a shape block's is, by OPF's measured fonts: text OPF sizes never below the readability floor, a size written on the runs kept as written ([Text inside](#text-inside)); `opf/text-overflow` at `slides.N.shapes.I.text` otherwise. It has exactly one placement:
+An entry without `connector` is an overlay shape. It has the whole [shape block](#a-shape-block) vocabulary: `shape` with the shape's settings inside it, `text` with `align` and its type settings, `icon` and `hidden`, plus an optional `id` (a connector names it). Its text is fitted as a shape block's is, by OPF's measured fonts: text OPF sizes never below the readability floor, a size written on the runs kept as written ([Text inside](#text-inside)); `opf/text-overflow` at `slides.N.shapes.I.text` otherwise. It has exactly one placement:
 
 | Placement | Meaning |
 | --- | --- |
@@ -209,14 +209,14 @@ The PPTX export writes an overlay shape as a shape block, a native `p:sp` named 
 
 ### Pictures placed on a slide
 
-An entry with `image` is a picture at an exact place: a logo in a corner, a cut-out over a chart, pictures that overlap. It takes `image` (a source or an `asset:` reference, with `alt`), a placement and a `layer` as an overlay shape does, and what a picture has: `fit` (`cover` by default, `contain` or `stretch`), `focus`, `recolor`, `opacity`, a `stroke`, and `shape` with `adjust`, or a `path`, as its mask. `alt`, `decorative` and `hidden` on the entry win over the image's own `alt`. A fill, a style, effects, a rotation, text and a link belong to shapes and are refused on a picture, as is `image.callouts`.
+An entry with `image` is a picture at an exact place: a logo in a corner, a cut-out over a chart, pictures that overlap. It takes `image` (a source or an `asset:` reference, with `alt`), a placement and a `layer` as an overlay shape does, and inside `image` what a picture has: `fit` (`cover` by default, `contain` or `stretch`), `focus`, `recolor`, `opacity`, a `stroke`, and `shape` as its mask. A picture that only decorates has `alt: ""`. A fill, a style, effects, a rotation, text and a link belong to shapes and are refused on a picture, as is `image.callouts`.
 
 ```json
 {
   "title": "Partners",
   "shapes": [
-    { "x": 0.82, "y": 0.06, "width": 0.12, "height": 0.1, "fit": "contain", "image": { "src": "asset:logo", "alt": "Northwind logo" } },
-    { "x": 0.6, "y": 0.3, "width": 0.4, "height": 0.7, "layer": "back", "decorative": true, "image": "asset:skyline" }
+    { "x": 0.82, "y": 0.06, "width": 0.12, "height": 0.1, "image": { "src": "asset:logo", "alt": "Northwind logo", "fit": "contain" } },
+    { "x": 0.6, "y": 0.3, "width": 0.4, "height": 0.7, "layer": "back", "image": { "src": "asset:skyline", "decorative": true } }
   ]
 }
 ```
@@ -228,12 +228,12 @@ A picture that belongs to the content is an image block, which composition place
 Add `point` to `at` to follow a chart mark instead of the whole block. For example:
 
 ```json
-{"shape":"ellipse","fill":"none","stroke":{"color":"accent2","width":3},"at":{"block":"costs","series":"Cost ($B)","point":"United States","edge":"end","widthPx":80,"heightPx":80}}
+{"shape":{ "name": "ellipse", "fill": "none", "stroke": {"color":"accent2","width":3} },"at":{"block":"costs","series":"Cost ($B)","point":"United States","edge":"end","widthPx":80,"heightPx":80}}
 ```
 
 `point` is an exact unique category name or a zero-based plotted-row index. `series` is an exact unique value-column name or a zero-based plotted-series index; omission selects the first series. Indexes disambiguate repeated or empty labels. Scatter X columns are not series. References resolve against the data the chart draws, including its maintained draw plan.
 
-The **center** of the shape sits on the chosen point. For bars and columns, `start` and `end` mean the segment baseline and value end, including signed and stacked values; `top`, `bottom` and `center` use the mark bounds. Line/area/scatter anchors use the plotted marker; their edge supplies the offset direction. On a slice, `end` is the outer arc midpoint, `start` the inner arc midpoint (the pie center), `center` the middle of its radial band, and `top`/`bottom` the sector bounds. Slice offsets are radial, and other mark offsets follow the chosen edge's outward direction. A zero offset centers the ring exactly on its target. A shape on a point therefore covers that point's data label, which sits just past the mark: turn the chart's `dataLabels` off, keep the shape small, or offset it. `edge` therefore never moves the shape clear of the point by itself, whatever the shape: a text callout at `edge: "top"` and no `offset` is centered on the top of the bar and covers it and its label. To put a shape beside a point, give an `offset` that clears it: at least half the shape's extent along the edge's direction (half of `heightPx` for `top` and `bottom`, half of `widthPx` for `start` and `end`) plus the gap you want, and more again to clear the data label. A callout's tail follows the preset's `adjust`, not `flip`: `wedgeRectCallout` points down by default; `"adjust": { "adj1": -0.2, "adj2": -0.9 }` points it up, and the text stays upright.
+The **center** of the shape sits on the chosen point. For bars and columns, `start` and `end` mean the segment baseline and value end, including signed and stacked values; `top`, `bottom` and `center` use the mark bounds. Line/area/scatter anchors use the plotted marker; their edge supplies the offset direction. On a slice, `end` is the outer arc midpoint, `start` the inner arc midpoint (the pie center), `center` the middle of its radial band, and `top`/`bottom` the sector bounds. Slice offsets are radial, and other mark offsets follow the chosen edge's outward direction. A zero offset centers the ring exactly on its target. A shape on a point therefore covers that point's data label, which sits just past the mark: turn the chart's `dataLabels` off, keep the shape small, or offset it. `edge` therefore never moves the shape clear of the point by itself, whatever the shape: a text callout at `edge: "top"` and no `offset` is centered on the top of the bar and covers it and its label. To put a shape beside a point, give an `offset` that clears it: at least half the shape's extent along the edge's direction (half of `heightPx` for `top` and `bottom`, half of `widthPx` for `start` and `end`) plus the gap you want, and more again to clear the data label. A callout's tail follows the preset's `adjust`, not `flip`: `rectangleCallout` points down by default; `"adjust": { "adj1": -0.2, "adj2": -0.9 }` points it up, and the text stays upright.
 
 `width` and `height` are fractions of the mark's bounds (1 is the mark's own size) and `widthPx` and `heightPx` reference pixels at a 720-pixel short edge, one of the two for each side. A ring of a fixed size around a point is `"widthPx": 80, "heightPx": 80`. The default retains the preset's proportions and uses 15% of the mark's shorter side, with a 12 reference-pixel floor. Whole-block anchor sizing and outside-edge placement are unchanged. Physical bar value ends do not reverse in RTL; vertical category positions follow the chart's category order.
 
@@ -260,8 +260,8 @@ Array order stacks the shapes within each layer. Connectors are always in front,
 {
   "design": {
     "decoration": [
-      { "shape": "rect", "x": 0, "y": 0, "width": 0.02, "height": 1, "fill": "accent1", "stroke": "none" },
-      { "image": "asset:logo", "x": 0.82, "y": 0.9, "width": 0.12, "height": 0.06, "fit": "contain" }
+      { "shape": { "name": "rectangle", "fill": "accent1", "stroke": "none" }, "x": 0, "y": 0, "width": 0.02, "height": 1 },
+      { "image": { "src": "asset:logo", "fit": "contain" }, "x": 0.82, "y": 0.9, "width": 0.12, "height": 0.06 }
     ]
   },
   "slides": [
@@ -284,9 +284,10 @@ An entry with `connector` is a connector line between two blocks or overlay shap
 | --- | --- |
 | `connector.from`, `connector.to` | The `id` of a block (a payload or a group) or an overlay shape, or `{ "id", "site" }` to attach to one connection site of it (the index at that end, instead of the automatic choice; an index the shape does not have is an `opf/schema` error). An id that names nothing on the slide, or names a connector, is `opf/connector-end-missing`, and the connector is not drawn. |
 | `connector.route` | `straight` (default), `elbow` or `curved`. These are PowerPoint's own connector presets: they do not route around other shapes or text, so a line can cross what lies between its ends. Choose the `site` of each end, or the route, to keep it clear. |
-| `stroke` | The line, with every [stroke](#stroke) property: color, width, dash, compound, sketch and arrowheads (`start` at `from`, `end` at `to`). Default a 2-pixel line in the slide's text color with no arrowheads. |
-| `adjust` | The connector preset's adjust values in OPF units: `adj1` of an elbow or a curve between sites on one axis (`bentConnector3`, `curvedConnector3`), the middle line as a fraction of the frame's width (0.5 halfway; below 0 or above 1 runs past a site). It replaces the automatic middle, so a route drawn in PowerPoint is kept exactly; the sites are still chosen as below. The two-segment routes and a straight line have none. A name the route's preset does not have is `opf/shape-adjust-unknown`. |
-| `alt`, `decorative`, `hidden`, `id` | As on a shape. A connector takes no other key. |
+| `connector.stroke` | The line, with every [stroke](#stroke) property: color, width, dash, compound, sketch and arrowheads (`start` at `from`, `end` at `to`). Default a 2-pixel line in the slide's text color with no arrowheads. |
+| `connector.adjust` | The connector preset's adjust values in OPF units: `adj1` of an elbow or a curve between sites on one axis (`bentConnector3`, `curvedConnector3`), the middle line as a fraction of the frame's width (0.5 halfway; below 0 or above 1 runs past a site). It replaces the automatic middle, so a route drawn in PowerPoint is kept exactly; the sites are still chosen as below. The two-segment routes and a straight line have none. A name the route's preset does not have is `opf/shape-adjust-unknown`. |
+| `connector.alt`, `connector.decorative` | As on a shape. |
+| `hidden`, `id` | Beside `connector`, as on a shape. The entry takes no other key. |
 
 **Connection sites.** Each end attaches to a connection site of its shape: a preset's own sites (`presetGeometry(...).connectionSites`, turned and flipped with the shape; a picture masked by a preset has its mask's) or, for every other block, the four edge midpoints of its box, numbered as DrawingML numbers a rectangle's: 0 top, 1 left, 2 bottom, 3 right. Without a `site` at either end core chooses the pair of sites that face each other (opposite directions) whose route leaves each site outward and is shortest; then any route that leaves both outward; then the shortest. An elbow or curve considers only the sites along an axis (directions of 0, 90, 180 or 270 degrees) when the shape has some.
 
@@ -382,7 +383,7 @@ Approximations that are not reported: a theme style that is a gradient (`fillRef
 
 The editor edits shape blocks in the playground, the workspace and the Studio (`@openpresentation/opf-editor`; every edit is one validated, undoable change through the session, so Undo, Redo and proposals work as for any other edit):
 
-- **Shape picker.** **Insert shape** in the playground (and **Add content > Shape**) opens PowerPoint's gallery: Lines, Rectangles, Basic Shapes, Block Arrows, Equation Shapes, Flowchart, Stars and Banners, Callouts and Action Buttons, a tile drawn from each preset's own geometry. The search takes the DrawingML name (`rightArrow`) and common words (`arrow`, `callout`, `star`, `flowchart`, `speech bubble`, `cylinder`); every word must match and Enter picks the first match. **Change shape…** in the Selected shape section changes a block's preset and keeps the adjust values the new preset also has. The groups and the search are `@openpresentation/opf/shape-catalog`; the MCP's `search_shapes` serves the same search with each preset's adjust values and a drawing.
+- **Shape picker.** **Insert shape** in the playground (and **Add content > Shape**) opens PowerPoint's gallery: Lines, Rectangles, Basic Shapes, Block Arrows, Equation Shapes, Flowchart, Stars and Banners, Callouts and Action Buttons, a tile drawn from each preset's own geometry. The search takes a preset's name (`rightArrow`), PowerPoint's own name of it (`homePlate`) and common words (`arrow`, `callout`, `star`, `flowchart`, `speech bubble`, `cylinder`); every word must match and Enter picks the first match. **Change shape…** in the Selected shape section changes a block's preset and keeps the adjust values the new preset also has. The groups and the search are `@openpresentation/opf/shape-catalog`; the MCP's `search_shapes` serves the same search with each preset's adjust values and a drawing.
 - **Adjust handles.** A selected preset shape shows its yellow handles on the slide, where `presetGeometry(...).handles` puts them (turned and mirrored with the shape). Dragging one writes `adjust` as fractions and degrees (four and two places), pinned to the handle's range, as one undo step; Escape cancels a drag; the arrow keys nudge a focused handle (Shift for more). The Adjust fields in the section take the same values by typing. A few presets report a handle range that leaves their own default out (`star24`, `star32`, `mathDivide`'s `adj2`, `leftRightRibbon`'s `adj2`, as PowerPoint's definitions do); the editor widens that range to hold the default.
 - **Every property.** The Selected shape section edits `fill` (none, color, gradient with type, angle and stops, pattern) and `opacity`, `stroke` (color or gradient, width, dash as a preset or a custom array, cap, join, miter limit, compound, alignment, start and end arrowheads, sketch), `style`, the six effects with the shadow presets, `rotate` and `flip`, `text`, `align`, `verticalAlign`, `padding` and `textDirection`, and `alt`, `decorative`, `hidden` and `link`. Every color is a ColorRef with PowerPoint's Lighter and Darker tints (`{ color, lighten|darken }`).
 - **Overlay shapes and connectors.** **Insert shape** offers the gallery's pick **In the layout** (a block composition places) or **On the slide** (an overlay: `slide.shapes`, free `x`, `y`, `width` and `height`). A selected overlay shape shows a frame: drag its outline or the grip above it to move it, a handle to resize it (fractions of the slide, signed positions retained outside its edges, four places), arrow keys on the frame to move it (Shift resizes), Escape to cancel; **Place on the slide** takes the same numbers in percent. A picture placed on the slide is moved, resized and stacked the same way, with **Picture fit** in place of a fill and text. A shape attached to a block (`at`) keeps its anchor: dragging changes the `offset` from the block's edge, resizing `at.widthPx` and `at.heightPx` (reference pixels; the panel also sets `at.width` and `at.height`, fractions of the target), and **Free from block** turns it into fractions. **Stacking** (Bring to front, Bring forward, Send backward, Send to back) is the array order; **Delete** removes a shape and the connectors that end on it. **Connect** (the playground's toolbar on a screen wider than a phone, or `canvas.connect({ route, stroke })`; below 1,100 pixels the toolbar leaves out the route choice, which the connector's section holds) picks two blocks or overlay shapes on the slide (click the start, then the end; Esc cancels) and adds a connector on top, straight, elbow or curved, an arrow by default; an end with no `id` gets one in the same undo step. A selected connector's section has its route, start and end (a block or an overlay shape), connection sites and its line with arrowheads. Every one of these is one undoable change.
@@ -425,7 +426,7 @@ The `pyramid`, `matrix`, `cycle`, `chevrons` and `vertical-process` layouts and 
 
 ## Loading in browsers and edge runtimes
 
-Node, Bun and Deno load the preset geometry (about 35 KB gzipped, with the sketched line) with core and draw any shape at once. A browser bundle or an edge Worker loads it the first time a deck has a shape block, an overlay shape or connector, a custom `path`, a picture masked by a preset other than the four built-in masks (`rect`, `roundRect`, `ellipse`, `hexagon`) or a sketched picture line, through the package's `#shape-engine` import map, as diagrams load (`#diagram-engine`); a deck without them does not carry it. The renderer's browser fonts handle loads it in `ensure` (its `pending` lists `shapes`), and `toPptx` loads it itself. A host that composes with `composeSlide` or `toSvg` directly calls `await ensureShapes(presentation)` (from `@openpresentation/opf` or `@openpresentation/opf/composition`) first; `shapesPending(presentation)` lists what it would load. A PPTX export with native diagrams (the default) also needs it for a deck with a diagram, which `ensureShapes(presentation, { diagrams: true })` covers; `toPptx` calls it so. Diagrams and icon sets load the same way, and one preload covers all three: see [Engines and icon sets that load on demand](how-opf-works.md#engines-and-icon-sets-that-load-on-demand). Until then a shape draws its frame and text with no outline, a mask beyond the built-in four draws as a rectangle and a sketched picture line as the plain line.
+Node, Bun and Deno load the preset geometry (about 35 KB gzipped, with the sketched line) with core and draw any shape at once. A browser bundle or an edge Worker loads it the first time a deck has a shape block, an overlay shape or connector, a custom `path`, a picture masked by a preset other than the four built-in masks (`rectangle`, `roundedRectangle`, `ellipse`, `hexagon`) or a sketched picture line, through the package's `#shape-engine` import map, as diagrams load (`#diagram-engine`); a deck without them does not carry it. The renderer's browser fonts handle loads it in `ensure` (its `pending` lists `shapes`), and `toPptx` loads it itself. A host that composes with `composeSlide` or `toSvg` directly calls `await ensureShapes(presentation)` (from `@openpresentation/opf` or `@openpresentation/opf/composition`) first; `shapesPending(presentation)` lists what it would load. A PPTX export with native diagrams (the default) also needs it for a deck with a diagram, which `ensureShapes(presentation, { diagrams: true })` covers; `toPptx` calls it so. Diagrams and icon sets load the same way, and one preload covers all three: see [Engines and icon sets that load on demand](how-opf-works.md#engines-and-icon-sets-that-load-on-demand). Until then a shape draws its frame and text with no outline, a mask beyond the built-in four draws as a rectangle and a sketched picture line as the plain line.
 
 ## Preset geometry
 
@@ -534,11 +535,11 @@ file still has 187 presets and that each erratum still applies.
 
 ## Property map
 
-OPF names and the DrawingML that PowerPoint reads and writes.
+OPF names and the DrawingML that PowerPoint reads and writes. The settings of a shape are written inside `shape`, a picture's inside `image` and a connector's inside `connector`.
 
 | What | OPF | PowerPoint (DrawingML) |
 | --- | --- | --- |
-| Preset shape | `shape: "chevron"` (a shape block) | `a:prstGeom prst` |
+| Preset shape | `shape: "chevron"` or `shape: { name: "chevron" }` | `a:prstGeom prst` |
 | Adjust handles | `adjust: { "adj1": 0.25 }` (fractions and degrees) | `a:avLst/a:gd` |
 | Custom outline | `path` (SVG path data in a 0 to 1 box, or with a viewBox) | `a:custGeom` |
 | No fill | `fill: "none"` | `a:noFill` |
@@ -546,7 +547,7 @@ OPF names and the DrawingML that PowerPoint reads and writes.
 | Opacity | `opacity` 0 to 1 (fill), or 8-digit hex | `a:alpha` |
 | Gradient | `fill: { gradient: { type, angle, stops } }` | `a:gradFill` (`a:lin`, `a:path`) |
 | Pattern | `fill: { pattern: { preset, foregroundColor, backgroundColor } }` | `a:pattFill` |
-| Picture inside a shape | an image block's `shape` (every preset) | `a:blipFill` in `a:prstGeom` |
+| Picture inside a shape | `image: { src, shape }` (every preset) | `a:blipFill` in `a:prstGeom` |
 | Fill rotates with shape | always on | `rotWithShape="1"` |
 | Lighter or darker color | `{ color, lighten }` / `{ color, darken }` | `a:lumMod`/`a:lumOff` |
 | Stroke | `stroke` (shapes and pictures) | `a:ln` |
@@ -581,9 +582,9 @@ OPF names and the DrawingML that PowerPoint reads and writes.
 | Name | from the block's path | `p:cNvPr name` |
 | Hidden | `hidden: true` | `p:cNvPr hidden` |
 | Click link | `link` | `a:hlinkClick` |
-| Connector | `connector: { from, to, route }` with `stroke`, among slide-level `shapes` | `p:cxnSp`, `a:stCxn`, `a:endCxn` |
+| Connector | `connector: { from, to, route, stroke }`, among slide-level `shapes` | `p:cxnSp`, `a:stCxn`, `a:endCxn` |
 | Connection site | the nearest facing site; `{ id, site }` at an end to override | `idx` |
-| Connector middle | `adjust: { adj1 }` on an elbow or curved connector | `a:avLst` of `bentConnector3`, `curvedConnector3` |
+| Connector middle | `connector: { adjust: { adj1 } }` on an elbow or curved connector | `a:avLst` of `bentConnector3`, `curvedConnector3` |
 | Native diagram | a `diagram` block, exported with `diagrams: "shapes"` (the default) | one `p:grpSp` of `p:sp` and `p:cxnSp` |
 
 ### Excluded on purpose
@@ -599,6 +600,41 @@ These DrawingML features are left out of OPF; PPTX import reports them as findin
 - Locks (`a:spLocks`).
 - Black-and-white mode (`bwMode`).
 - Custom data (`p:custDataLst`).
+
+## Names in PowerPoint files
+
+These 28 presets have a name of their own here. The PPTX export writes PowerPoint's name and the import reads it back. The functions of `@openpresentation/opf/shape-geometry` take either name.
+
+| Name | PowerPoint file name |
+|---|---|
+| `curvedRibbonDown` | `ellipseRibbon` |
+| `curvedRibbonUp` | `ellipseRibbon2` |
+| `cylinder` | `can` |
+| `diagonalStripe` | `diagStripe` |
+| `ellipseCallout` | `wedgeEllipseCallout` |
+| `explosion1` | `irregularSeal1` |
+| `explosion2` | `irregularSeal2` |
+| `lineInverse` | `lineInv` |
+| `lShape` | `corner` |
+| `pentagonArrow` | `homePlate` |
+| `prohibited` | `noSmoking` |
+| `rectangle` | `rect` |
+| `rectangleCallout` | `wedgeRectCallout` |
+| `ribbonDown` | `ribbon` |
+| `ribbonUp` | `ribbon2` |
+| `rightTriangle` | `rtTriangle` |
+| `roundedDiagonal` | `round2DiagRect` |
+| `roundedOneCorner` | `round1Rect` |
+| `roundedRectangle` | `roundRect` |
+| `roundedRectangleCallout` | `wedgeRoundRectCallout` |
+| `roundedSameSide` | `round2SameRect` |
+| `snippedAndRounded` | `snipRoundRect` |
+| `snippedDiagonal` | `snip2DiagRect` |
+| `snippedOneCorner` | `snip1Rect` |
+| `snippedSameSide` | `snip2SameRect` |
+| `straightConnector` | `straightConnector1` |
+| `unevenTrapezoid` | `nonIsoscelesTrapezoid` |
+| `uTurnArrow` | `uturnArrow` |
 
 ## Preset table
 
@@ -641,7 +677,6 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `callout1` | 3:2 | `adj1` 0.1875 (any), `adj2` -0.08333 (any), `adj3` 1.125 (any), `adj4` -0.38333 (any) |
 | `callout2` | 3:2 | `adj1` 0.1875 (any), `adj2` -0.08333 (any), `adj3` 0.1875 (any), `adj4` -0.16667 (any), `adj5` 1.125 (any), `adj6` -0.46667 (any) |
 | `callout3` | 3:2 | `adj1` 0.1875 (any), `adj2` -0.08333 (any), `adj3` 0.1875 (any), `adj4` -0.16667 (any), `adj5` 1 (any), `adj6` -0.16667 (any), `adj7` 1.12963 (any), `adj8` -0.08333 (any) |
-| `can` | 1:2 | `adj` 0.25 (0 to 0.5) |
 | `chartPlus` | 1:1 | none |
 | `chartStar` | 1:1 | none |
 | `chartX` | 1:1 | none |
@@ -650,7 +685,6 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `circularArrow` | 1:1 | `adj1` 0.125 (0 to 0.25), `adj2` 19.03865° (0 to 56.44269), `adj3` 340.96135° (0 to 359.99998), `adj4` 180° (0 to 359.99998), `adj5` 0.125 (0 to 0.25) |
 | `cloud` | 1:1 | none |
 | `cloudCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any) |
-| `corner` | 1:1 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `cornerTabs` | 1:1 | none |
 | `cube` | 1:1 | `adj` 0.25 (0 to 1) |
 | `curvedConnector2` | 2:1 | none |
@@ -659,10 +693,13 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `curvedConnector5` | 2:1 | `adj1` 0.5 (any), `adj2` 0.5 (any), `adj3` 0.5 (any) |
 | `curvedDownArrow` | 2:1 | `adj1` 0.25 (0 to 0.5), `adj2` 0.5 (0 to 0.5), `adj3` 0.25 (0 to 0.91652) |
 | `curvedLeftArrow` | 1:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.5 (0 to 0.5), `adj3` 0.25 (0 to 0.91652) |
+| `curvedRibbonDown` | 2:1 | `adj1` 0.25 (0 to 1), `adj2` 0.5 (0.25 to 0.75), `adj3` 0.125 (0 to 0.25) |
+| `curvedRibbonUp` | 2:1 | `adj1` 0.25 (0 to 1), `adj2` 0.5 (0.25 to 1), `adj3` 0.125 (0 to 0.25) |
 | `curvedRightArrow` | 1:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.5 (0 to 0.5), `adj3` 0.25 (0 to 0.91652) |
 | `curvedUpArrow` | 2:1 | `adj1` 0.25 (0 to 0.5), `adj2` 0.5 (0 to 0.5), `adj3` 0.25 (0 to 0.91652) |
+| `cylinder` | 1:2 | `adj` 0.25 (0 to 0.5) |
 | `decagon` | 1:1 | `vf` 1.05146 (any) |
-| `diagStripe` | 1:1 | `adj` 0.5 (0 to 1) |
+| `diagonalStripe` | 1:1 | `adj` 0.5 (0 to 1) |
 | `diamond` | 1:1 | none |
 | `dodecagon` | 1:1 | none |
 | `donut` | 1:1 | `adj` 0.25 (0 to 0.5) |
@@ -670,8 +707,9 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `downArrow` | 1:2 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `downArrowCallout` | 3:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5), `adj3` 0.25 (0 to 1), `adj4` 0.64977 (0 to 0.75) |
 | `ellipse` | 1:1 | none |
-| `ellipseRibbon` | 2:1 | `adj1` 0.25 (0 to 1), `adj2` 0.5 (0.25 to 0.75), `adj3` 0.125 (0 to 0.25) |
-| `ellipseRibbon2` | 2:1 | `adj1` 0.25 (0 to 1), `adj2` 0.5 (0.25 to 1), `adj3` 0.125 (0 to 0.25) |
+| `ellipseCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any) |
+| `explosion1` | 1:1 | none |
+| `explosion2` | 1:1 | none |
 | `flowChartAlternateProcess` | 3:2 | none |
 | `flowChartCollate` | 1:1 | none |
 | `flowChartConnector` | 1:1 | none |
@@ -710,10 +748,7 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `heart` | 1:1 | none |
 | `heptagon` | 1:1 | `hf` 1.02572 (any), `vf` 1.0521 (any) |
 | `hexagon` | 1:1 | `adj` 0.25 (0 to 0.5), `vf` 1.1547 (any) |
-| `homePlate` | 2:1 | `adj` 0.5 (0 to 1) |
 | `horizontalScroll` | 2:1 | `adj` 0.125 (0 to 0.25) |
-| `irregularSeal1` | 1:1 | none |
-| `irregularSeal2` | 1:1 | none |
 | `leftArrow` | 2:1 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `leftArrowCallout` | 3:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5), `adj3` 0.25 (0 to 1), `adj4` 0.64977 (0 to 0.75) |
 | `leftBrace` | 1:2 | `adj1` 0.08333 (0 to 0.25), `adj2` 0.5 (0 to 1) |
@@ -727,7 +762,8 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `leftUpArrow` | 1:1 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5), `adj3` 0.25 (0 to 0.5) |
 | `lightningBolt` | 1:1 | none |
 | `line` | 2:1 | none |
-| `lineInv` | 2:1 | none |
+| `lineInverse` | 2:1 | none |
+| `lShape` | 1:1 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `mathDivide` | 1:1 | `adj1` 0.2352 (0.01 to 0.36745), `adj2` 0.0588 (0 to 0.0293), `adj3` 0.1176 (0.01 to 0.12493) |
 | `mathEqual` | 1:1 | `adj1` 0.2352 (0 to 0.36745), `adj2` 0.1176 (0 to 0.5296) |
 | `mathMinus` | 1:1 | `adj1` 0.2352 (0 to 1) |
@@ -735,36 +771,38 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `mathNotEqual` | 1:1 | `adj1` 0.2352 (0 to 0.5), `adj2` 110° (70 to 110), `adj3` 0.1176 (0 to 0.5296) |
 | `mathPlus` | 1:1 | `adj1` 0.2352 (0 to 0.7349) |
 | `moon` | 1:1 | `adj` 0.5 (0 to 0.875) |
-| `nonIsoscelesTrapezoid` | 3:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5) |
-| `noSmoking` | 1:1 | `adj` 0.1875 (0 to 0.5) |
 | `notchedRightArrow` | 2:1 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `octagon` | 1:1 | `adj` 0.29289 (0 to 0.5) |
 | `parallelogram` | 3:2 | `adj` 0.25 (0 to 1) |
 | `pentagon` | 1:1 | `hf` 1.05146 (any), `vf` 1.10557 (any) |
+| `pentagonArrow` | 2:1 | `adj` 0.5 (0 to 1) |
 | `pie` | 1:1 | `adj1` 0° (0 to 359.99998), `adj2` 270° (0 to 359.99998) |
 | `pieWedge` | 1:1 | none |
 | `plaque` | 3:2 | `adj` 0.16667 (0 to 0.5) |
 | `plaqueTabs` | 1:1 | none |
 | `plus` | 1:1 | `adj` 0.25 (0 to 0.5) |
+| `prohibited` | 1:1 | `adj` 0.1875 (0 to 0.5) |
 | `quadArrow` | 1:1 | `adj1` 0.225 (0 to 0.45), `adj2` 0.225 (0 to 0.5), `adj3` 0.225 (0 to 0.275) |
 | `quadArrowCallout` | 1:1 | `adj1` 0.18515 (0 to 0.3703), `adj2` 0.18515 (0 to 0.5), `adj3` 0.18515 (0 to 0.31485), `adj4` 0.48123 (0.18515 to 0.6297) |
-| `rect` | 3:2 | none |
-| `ribbon` | 2:1 | `adj1` 0.16667 (0 to 0.33333), `adj2` 0.5 (0.25 to 0.75) |
-| `ribbon2` | 2:1 | `adj1` 0.16667 (0 to 0.33333), `adj2` 0.5 (0.25 to 0.75) |
+| `rectangle` | 3:2 | none |
+| `rectangleCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any) |
+| `ribbonDown` | 2:1 | `adj1` 0.16667 (0 to 0.33333), `adj2` 0.5 (0.25 to 0.75) |
+| `ribbonUp` | 2:1 | `adj1` 0.16667 (0 to 0.33333), `adj2` 0.5 (0.25 to 0.75) |
 | `rightArrow` | 2:1 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `rightArrowCallout` | 3:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5), `adj3` 0.25 (0 to 1), `adj4` 0.64977 (0 to 0.75) |
 | `rightBrace` | 1:2 | `adj1` 0.08333 (0 to 0.25), `adj2` 0.5 (0 to 1) |
 | `rightBracket` | 1:2 | `adj` 0.08333 (0 to 0.5) |
-| `round1Rect` | 3:2 | `adj` 0.16667 (0 to 0.5) |
-| `round2DiagRect` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0 (0 to 0.5) |
-| `round2SameRect` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0 (0 to 0.5) |
-| `roundRect` | 3:2 | `adj` 0.16667 (0 to 0.5) |
-| `rtTriangle` | 1:1 | none |
+| `rightTriangle` | 1:1 | none |
+| `roundedDiagonal` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0 (0 to 0.5) |
+| `roundedOneCorner` | 3:2 | `adj` 0.16667 (0 to 0.5) |
+| `roundedRectangle` | 3:2 | `adj` 0.16667 (0 to 0.5) |
+| `roundedRectangleCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any), `adj3` 0.16667 (any) |
+| `roundedSameSide` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0 (0 to 0.5) |
 | `smileyFace` | 1:1 | `adj` 0.04653 (-0.04653 to 0.04653) |
-| `snip1Rect` | 3:2 | `adj` 0.16667 (0 to 0.5) |
-| `snip2DiagRect` | 3:2 | `adj1` 0 (0 to 0.5), `adj2` 0.16667 (0 to 0.5) |
-| `snip2SameRect` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0 (0 to 0.5) |
-| `snipRoundRect` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0.16667 (0 to 0.5) |
+| `snippedAndRounded` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0.16667 (0 to 0.5) |
+| `snippedDiagonal` | 3:2 | `adj1` 0 (0 to 0.5), `adj2` 0.16667 (0 to 0.5) |
+| `snippedOneCorner` | 3:2 | `adj` 0.16667 (0 to 0.5) |
+| `snippedSameSide` | 3:2 | `adj1` 0.16667 (0 to 0.5), `adj2` 0 (0 to 0.5) |
 | `squareTabs` | 1:1 | none |
 | `star10` | 1:1 | `adj` 0.42533 (0 to 0.5), `hf` 1.05146 (any) |
 | `star12` | 1:1 | `adj` 0.375 (0 to 0.5) |
@@ -776,23 +814,21 @@ Default frame is the proportion a shape takes when the block sets no `aspectRati
 | `star6` | 1:1 | `adj` 0.28868 (0 to 0.5), `hf` 1.1547 (any) |
 | `star7` | 1:1 | `adj` 0.34601 (0 to 0.5), `hf` 1.02572 (any), `vf` 1.0521 (any) |
 | `star8` | 1:1 | `adj` 0.375 (0 to 0.5) |
-| `straightConnector1` | 2:1 | none |
+| `straightConnector` | 2:1 | none |
 | `stripedRightArrow` | 2:1 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 0.84375) |
 | `sun` | 1:1 | `adj` 0.25 (0.125 to 0.46875) |
 | `swooshArrow` | 2:1 | `adj1` 0.25 (0.00001 to 0.75), `adj2` 0.16667 (0 to 0.7) |
 | `teardrop` | 1:1 | `adj` 1 (0 to 2) |
 | `trapezoid` | 3:2 | `adj` 0.25 (0 to 0.5) |
 | `triangle` | 1:1 | `adj` 0.5 (0 to 1) |
+| `unevenTrapezoid` | 3:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5) |
+| `upArrow` | 1:2 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `upArrowCallout` | 3:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5), `adj3` 0.25 (0 to 1), `adj4` 0.64977 (0 to 0.75) |
 | `upDownArrow` | 1:2 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 0.5) |
-| `upArrow` | 1:2 | `adj1` 0.5 (0 to 1), `adj2` 0.5 (0 to 1) |
 | `upDownArrowCallout` | 1:2 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.5), `adj3` 0.25 (0 to 0.5), `adj4` 0.48123 (0 to 0.5) |
-| `uturnArrow` | 1:1 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.25), `adj3` 0.25 (0 to 0.75), `adj4` 0.4375 (0 to 0.4375), `adj5` 0.75 (0.5 to 1) |
+| `uTurnArrow` | 1:1 | `adj1` 0.25 (0 to 0.5), `adj2` 0.25 (0 to 0.25), `adj3` 0.25 (0 to 0.75), `adj4` 0.4375 (0 to 0.4375), `adj5` 0.75 (0.5 to 1) |
 | `verticalScroll` | 1:2 | `adj` 0.125 (0 to 0.25) |
 | `wave` | 2:1 | `adj1` 0.125 (0 to 0.2), `adj2` 0 (-0.1 to 0.1) |
-| `wedgeEllipseCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any) |
-| `wedgeRectCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any) |
-| `wedgeRoundRectCallout` | 3:2 | `adj1` -0.20833 (any), `adj2` 0.625 (any), `adj3` 0.16667 (any) |
 
 Organization charts, hierarchies and set overlap use the `org-chart`, `hierarchy` and `venn` arrangement layouts. Trees preserve one root and list-entry depths; Venn supports one to seven flat sets. Both engines share their measured connectors, paired cards, opacity and label rectangles. See [Trees and set overlap](smartart.md#trees-and-set-overlap-sh-21) for authoring and export fidelity.
 

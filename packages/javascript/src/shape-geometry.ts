@@ -1,4 +1,5 @@
 import { presetGeometrySource } from "./generated/preset-geometry.js";
+import { PRESET_OF_NAME } from "./generated/preset-names.js";
 
 /**
  * Preset shape geometry (shapes SH-01): the 187 DrawingML preset shapes of ECMA-376 Part 1 (`ST_ShapeType`), evaluated
@@ -142,9 +143,10 @@ export function isPresetShape(name: unknown): name is string {
   return typeof name === "string" && PRESET_SET.has(name);
 }
 
+/** The definition of a shape, by its DrawingML preset name (`roundRect`) or by the name OPF writes (`roundedRectangle`). */
 function rawShape(name: string): RawShape {
-  const shape = PRESET_SET.has(name) ? TABLE.shapes[name] : undefined;
-  if (!shape) throw new RangeError(`Unknown preset shape '${String(name)}'. Use one of the 187 DrawingML names in PRESET_SHAPES.`);
+  const preset = PRESET_OF_NAME[name] ?? name, shape = PRESET_SET.has(preset) ? TABLE.shapes[preset] : undefined;
+  if (!shape) throw new RangeError(`Unknown preset shape '${String(name)}'. Use one of the 187 shape names of the format, or its DrawingML name (PRESET_SHAPES).`);
   return shape;
 }
 

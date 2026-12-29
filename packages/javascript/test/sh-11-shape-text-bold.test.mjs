@@ -9,8 +9,8 @@ import { composeSlide } from '../dist/composition.js';
 // Bold glyphs measure 40% wider than regular ones, so the two weights break differently.
 const textMeasurement = { measure: (text, size, style) => text.length * size * ((style?.fontWeight ?? 400) >= 700 ? 0.7 : 0.5) };
 const compose = (style) => {
-  const shapes = [{ shape: 'roundRect', style, text: 'Every team reviews the plan', x: 0.1, y: 0.3, width: 0.15, height: 0.3 }];
-  const slide = { title: 'Shapes', blocks: [1, 2, 3].map(() => ({ shape: 'rect', style, text: 'Every team reviews the plan' })), shapes };
+  const shapes = [{ shape: { name: 'roundedRectangle', style }, text: 'Every team reviews the plan', x: 0.1, y: 0.3, width: 0.15, height: 0.3 }];
+  const slide = { title: 'Shapes', blocks: [1, 2, 3].map(() => ({ shape: { name: 'rectangle', style }, text: 'Every team reviews the plan' })), shapes };
   const composition = composeSlide(slide, { presentation: { name: 'Shapes', slides: [slide] }, textMeasurement });
   return [composition.items.find((item) => item.field === 'shape'), composition.overlayShapes.find((entry) => entry.kind === 'shape')];
 };

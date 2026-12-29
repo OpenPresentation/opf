@@ -73,7 +73,7 @@ describe('LH-38: header and footer sit half a content margin from the slide edge
 
 describe('LH-74: a picture alone on a card fills the card', () => {
   const picture = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#789"/></svg>');
-  const gallerySlide = (extra = {}) => ({ title: 'Signal Trend', blocks: [1, 2, 3, 4, 5].map(() => ({ image: picture, alt: 'Placeholder', ...extra })) });
+  const gallerySlide = (extra = {}) => ({ title: 'Signal Trend', blocks: [1, 2, 3, 4, 5].map(() => ({ image: { src: picture, alt: 'Placeholder', ...extra } })) });
   // The gallery's team layout draws its blocks on cards on a dark slide.
   const compose = (slide) => {
     const deck = { design: { background: 'dark2' }, slides: [{ layout: 'team', ...slide }] }, context = resolveSlideContext(deck, 0, { catalogs: [gallery] });
@@ -94,7 +94,7 @@ describe('LH-74: a picture alone on a card fills the card', () => {
     }
   });
   test('a picture with a frame of its own, or shown whole, keeps the card and its inset', () => {
-    for (const extra of [{ shape: 'ellipse' }, { adjust: { adj: .1 } }, { aspectRatio: 1 }, { stroke: { color: 'primary', width: 2 } }, { fit: 'contain' }]) {
+    for (const extra of [{ shape: 'ellipse' }, { shape: { name: 'roundedRectangle', adjust: { adj: .1 } } }, { aspectRatio: 1 }, { stroke: { color: 'primary', width: 2 } }, { fit: 'contain' }]) {
       const items = compose(gallerySlide(extra)).items.filter((item) => item.field === 'image');
       for (const item of items) assert.ok(item.frameBox !== undefined && item.box.width < item.frameBox.width - 1, `${JSON.stringify(extra)} keeps its card inset`);
     }
