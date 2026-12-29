@@ -17,7 +17,7 @@ const write = (value, format) => {
   const text = plain(Math.abs(value) * format.factor, format);
   return text === undefined ? undefined : `${value < 0 && Number(text.replace(/\D/g, '')) !== 0 ? '-' : ''}${format.prefix}${text}${format.suffix}`;
 };
-const clean = (text) => text.replace(/[\u2066-\u2069\u200e\u200f]/g, '').replace(/\u2212/g, '-').trim();
+const clean = (text) => text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\u2212/g, '-').trim();
 
 /** The format that writes each `{ text, value }` as drawn, or undefined when none does. */
 export function formatOf(samples) {

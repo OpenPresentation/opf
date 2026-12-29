@@ -722,9 +722,9 @@ export function createCanvasEditor(container, options = {}) {
       // The drawn text is laid out with geometric precision (no hinted, whole-pixel advances): the input must be too, or its glyphs drift
       // from the drawn ones along a line where a browser rounds each advance (Chromium on Linux), by more than half a narrow glyph.
       textRendering: "geometricPrecision",
-      // A right-to-left line is drawn inside a right-to-left isolate. The input takes that direction: with its own left-to-right one the
+      // A right-to-left line is drawn inside a right-to-left embedding. The input takes that direction: with its own left-to-right one the
       // browser puts the caret of a press at the edge of a line at the other end of it, and the arrow keys move the wrong way (opf#1458).
-      direction: !active.isCode && /^\u2067/.test(text.textContent) ? "rtl" : "ltr",
+      direction: !active.isCode && /^\u202b/.test(text.textContent) ? "rtl" : "ltr",
     });
     // The engine counts the space at the end of a wrapped line of a metric when it centers or end-aligns the line; a browser hangs it. The
     // input counts it too, or its caret is half a space (or a whole one) beside the drawn characters.

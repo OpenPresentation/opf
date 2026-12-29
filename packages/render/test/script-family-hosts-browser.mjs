@@ -108,7 +108,7 @@ try {
           const accepted = Number(element.getAttribute('textLength'));
           const box = element.getBBox();
           // Painted order: the first letter against the last (the isolate marks of right-to-left lines are skipped).
-          const letters = [...element.textContent].map((character, index) => [character, index]).filter(([character]) => !/[\u2066-\u2069]/.test(character));
+          const letters = [...element.textContent].map((character, index) => [character, index]).filter(([character]) => !/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(character));
           const first = letters.length > 1 ? [element.getStartPositionOfChar(letters[0][1]).x, element.getStartPositionOfChar(letters.at(-1)[1]).x] : null;
           element.removeAttribute('textLength');
           const natural = element.getComputedTextLength();
