@@ -37,7 +37,7 @@ for (const theme of Object.keys(gallery.themes)) test(`${theme}: an icon chip or
 
 test("a theme's icon color is measured on the card its list or group stands on, not on the slide", () => {
   // atelier: the pale accent of its icons reads on its dark cards and on no light slide. keynote: its cards are dark on a light slide too.
-  const one = { layout: 'pillars', blocks: ['Gates', 'Posts', 'Tread'].map((label) => ({ list: [{ text: label, description: 'Checked each spring.', icon: 'mark' }] })) };
+  const one = { layout: 'pillars', blocks: ['New routes', 'Fast depots', 'Long deals'].map((label) => ({ list: [{ text: label, description: 'Sorting by machine cuts loading time by a third.', icon: 'mark' }] })) };
   for (const theme of ['atelier', 'keynote', 'boardroom']) for (const background of [undefined, 'light1', 'dark2']) {
     const { composed, ground } = compose(theme, background, one);
     assert.equal(composed.icons.length, 3, theme);

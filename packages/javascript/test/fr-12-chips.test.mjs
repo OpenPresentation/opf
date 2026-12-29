@@ -48,9 +48,10 @@ test('design.icon resolves field by field: the slide, then the layout record, th
   assert.equal(fromSlide.colors.chip.ref, 'accent2', 'the deck\'s fill fills the field the slide leaves out');
   const [fromTheme] = compose(deckOf({ title: 'Theme', list: items }), 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'dark2' } } } }).icons;
   assert.equal(fromTheme.chip.shape, 'octagon');
-  const [overTheme] = compose({ ...deckOf({ title: 'Theme', list: items }), design: { icon: { chip: { shape: 'rectangle' } } } }, 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'dark2' } } } }).icons;
+  const [overTheme] = compose({ ...deckOf({ title: 'Theme', list: items }), design: { icon: { chip: { shape: 'rectangle' } } } }, 0, { themeDesign: { icon: { chip: { shape: 'octagon', color: 'light2' } } } }).icons;
   assert.equal(overTheme.chip.shape, 'rect');
-  assert.equal(overTheme.colors.glyph.ref, 'dark2', 'the theme\'s glyph color under the deck\'s shape');
+  assert.equal(overTheme.colors.glyph.ref, 'light2', 'the theme\'s glyph color under the deck\'s shape');
+  assert.equal(fromTheme.colors.glyph.ref, undefined, 'a theme\'s glyph color under 3:1 on its chip gives way to the default (opf#1961)');
   // A layout record's design.icon ranks under the slide's and above the deck's.
   const layered = { ...deckOf({ layout: 'list', title: 'Layout', list: items }, { layout: 'list', title: 'Slide', design: { icon: { chip: { fill: 'accent4' } } }, list: items }), design: { icon: { chip: { shape: 'hexagon', fill: 'accent2', color: 'light1' } } } };
   const withRecord = index => { const context = resolveSlideContext(layered, index, { catalogs: [gallery] }); const layout = { ...context.options.layout, design: { ...context.options.layout?.design, icon: { chip: { shape: 'roundedRectangle', fill: 'accent3' } } } }; return composeSlide(context.slide, { ...context.options, layout }); };
