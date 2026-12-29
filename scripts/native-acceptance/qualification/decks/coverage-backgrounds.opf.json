@@ -401,6 +401,35 @@
         { "image": { "src": "asset:soft-folds", "alt": "Folds that rise to the right", "fit": "contain" } },
         { "text": "In an image block it is one group of shapes." }
       ]
+    },
+    {
+      "id": "image-faded",
+      "title": "A faded picture without a description",
+      "text": "It is the background of the slide itself, at 28 percent.",
+      "design": {
+        "background": {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "fit": "cover",
+            "opacity": 0.28
+          }
+        }
+      }
+    },
+    {
+      "id": "pattern-faded",
+      "title": "A faint pattern",
+      "text": "A wide diagonal pattern at 20 percent.",
+      "design": {
+        "background": {
+          "pattern": {
+            "preset": "wdUpDiag",
+            "foregroundColor": "#CBD5E1",
+            "backgroundColor": "#FFFFFF"
+          },
+          "opacity": 0.2
+        }
+      }
     }
   ],
   "assets": {

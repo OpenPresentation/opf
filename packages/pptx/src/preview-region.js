@@ -58,6 +58,15 @@ export function chartRegionSvg(svg, path, box) {
   });
 }
 
+/** The slide's canvas color and the background picture on it, without the scrims, shapes and text above: the first two things the preview draws. */
+export function backgroundRegionSvg(svg, box) {
+  return previewRegionSvg(svg, {
+    classify: () => 'layer',
+    pick: found => { const layers = found.filter(entry => entry.kind === 'layer').sort((a, b) => a.start - b.start).slice(0, 2); return layers.length === 2 && /<image\b|url\(#[^)]*background-tile\)/.test(layers[1].text) ? layers : undefined; },
+    box, missing: 'the preview draws no background picture',
+  });
+}
+
 /**
  * opf#509: the texts with an equation that the preview draws in `box` (canvas px), cropped to the box, so that one line of a text is
  * one picture; undefined when it draws none there.
