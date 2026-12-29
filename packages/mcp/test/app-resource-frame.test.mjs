@@ -42,6 +42,8 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // (app/math.ts), and the list of font files with their licenses is packed.
 // 2026-12-29: with review comments in the editor, eight list diagrams and overlay shape options it is 9,454,286 (1,031,474): the state tables of
 // fontkit's shapers and the outlines of the maps are packed too.
+// 2026-12-29: with timeline options, new theme looks and the version a file can name it is 9,450,523 (1,035,237): the names of months and
+// days are packed, and so are the texts of the validation rules (packCoreTexts, scripts/app-packed.mjs).
 const FRAME_HEADROOM_FLOOR=1_000_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{
   const {bytes,headroom}=assertAppResourceFrame(DECK_APP_HTML);

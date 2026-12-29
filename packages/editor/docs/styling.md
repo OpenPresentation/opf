@@ -496,6 +496,28 @@ Show the colors as dots.
 }
 ```
 
+## Automation
+
+`automationPanel` and `createAutomationPanel` from `@openpresentation/opf-editor/automation-panel` list the deck's variables and what they turn into. The panel shares its buttons with the Changes panel.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-automation` | root | The panel. |
+| `.opf-automation-item` | class | One variable, closed or open. |
+| `.opf-automation-row` | class | Its button: name and value. |
+| `.opf-automation-value` | class | The value as the slides show it. |
+| `.opf-automation-input` | class | The field that changes it. |
+| `.opf-automation-place` | class | One place that shows it. |
+| `data-missing` | attribute | On a value: there is none yet. |
+
+Make a missing value stand out.
+
+```css
+.opf-automation-value[data-missing] {
+  color: var(--opf-ui-danger);
+}
+```
+
 ## Collaborators
 
 `editor.setCollaborators(list)` draws the other people and AI agents in the deck over the slide, on the slide cards and beside the source.

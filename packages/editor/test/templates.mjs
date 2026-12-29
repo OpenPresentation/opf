@@ -1,6 +1,7 @@
 // RR-32: the fill model behind the Fill template panel: typed fields, previews that never touch the
 // document, one undoable fill, declarations and token insertion as validated session edits.
 import assert from "node:assert/strict";
+import { deckNames, resolveVariables } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
 import {
   TEMPLATE_INPUT_TYPES,
@@ -105,18 +106,53 @@ assert.equal(applied.complete, true);
 assert.equal(editor.canUndo, true);
 const filled = editor.presentation;
 assert.equal("template" in filled, false);
-assert.deepEqual(Object.keys(filled.variables), ["accent"]);
-assert.equal(filled.name, "Quarterly review for Globex");
-assert.deepEqual(filled.slides[1].bullets, ["Revenue $1,234,567", "Shipped v2", "Won renewal"]);
-assert.equal(filled.slides[1].image, "asset:mark");
-assert.equal(filled.slides[2].chart.data.rows[0][1], 1234567);
-assert.deepEqual(filled.slides[0].text, [{ text: "Revenue " }, { text: "$1,234,567", bold: true }]);
+// The variables stay, with their values, and the slides keep their tokens; the deck reads as if the words were written out.
+assert.deepEqual(filled.slides, template().slides);
+assert.equal(filled.variables.client.value, "Globex");
+assert.equal(deckNames(filled).name, "Quarterly review for Globex");
+{
+  const shown = resolveVariables(filled, {}).presentation;
+  assert.deepEqual(shown.slides[1].bullets, ["Revenue $1,234,567", "Shipped v2", "Won renewal"]);
+  assert.equal(shown.slides[1].image, "asset:mark");
+  assert.equal(shown.slides[2].chart.data.rows[0][1], 1234567);
+  assert.deepEqual(shown.slides[0].text, [{ text: "Revenue " }, { text: "$1,234,567", bold: true }]);
+}
 assert.equal(editor.validation.valid, true);
 assert.deepEqual(fill.values, {}, "values are consumed by the fill");
 editor.undo();
 assert.deepEqual(editor.presentation, template(), "one undo restores the template");
 editor.redo();
 assert.deepEqual(editor.presentation, filled);
+
+// `flatten` writes the values into the slides, as fills did before 0.40.
+{
+  const session = createEditorSession({ ...template(), id: "deck-1" }, { rejectInvalid: true }), flat = createTemplateFill(session);
+  flat.set("client", "Globex").set("revenue", 5).set("wins", ["One"]);
+  flat.apply({ flatten: true });
+  assert.equal(session.presentation.slides[0].title, "Quarterly review: Globex");
+  assert.equal("client" in (session.presentation.variables ?? {}), false);
+  assert.equal(session.presentation.id, "deck-1", "the open document keeps its id");
+}
+
+// New numbers for a filled deck: the values change in one undo step, edits and kept values stay, and a lock does not stop them.
+{
+  const session = createEditorSession({
+    madeFrom: { data: "clients.csv", row: { client: "Globex" } },
+    variables: { client: { type: "text", value: "Globex" }, saved: { type: "number", value: 10 }, owner: { type: "text", value: "Dana", keep: true } },
+    slides: [{ id: "a", title: "{{client}} saved {{saved}}", locked: true }],
+  }, { rejectInvalid: true });
+  const filled = createTemplateFill(session), csv = "client,saved,owner\nInitech,7,Sam\nGlobex,25,Sam\n";
+  const before = session.presentation, result = filled.refresh(csv);
+  assert.deepEqual([result.changed, result.kept.map((entry) => entry.id)], [[{ id: "saved", from: 10, to: 25 }], ["owner"]]);
+  assert.equal(session.presentation.variables.saved.value, 25);
+  assert.equal(filled.refresh(csv).change, null);
+  assert.throws(() => filled.refresh("client,saved\nInitech,7\nUmbrella,8\n"), { code: "row-not-found" });
+  filled.set("saved", 30);
+  filled.apply();
+  assert.equal(session.presentation.variables.saved.value, 30, "a value typed in the form");
+  session.undo(); session.undo();
+  assert.deepEqual(session.presentation, before);
+}
 
 // A partial fill keeps the unfilled variables declared.
 {
@@ -127,9 +163,8 @@ assert.deepEqual(editor.presentation, filled);
   partial.apply({ partial: true });
   const presentation = session.presentation;
   assert.equal(presentation.template, true);
-  assert.deepEqual(Object.keys(presentation.variables).sort(), ["accent", "revenue", "wins"]);
-  assert.equal(presentation.slides[0].title, "Quarterly review: Initech");
-  assert.equal(presentation.slides[1].bullets[0], "Revenue {{revenue}}");
+  assert.equal(presentation.variables.client.value, "Initech");
+  assert.equal(templateStatus(presentation).unfilled.join(), "revenue,wins");
   assert.equal(session.validation.valid, true);
 }
 
@@ -268,7 +303,7 @@ assert.deepEqual(editor.presentation, filled);
   const fill = createTemplateFill(session);
   fill.set("cta", "Join us");
   const filled = fill.apply({ partial: true });
-  assert.deepEqual(filled.presentation.slides.map((slide) => slide.title).slice(0, 2), ["Join us", "Join us"]);
+  assert.deepEqual(resolveVariables(filled.presentation, {}).presentation.slides.map((slide) => slide.title).slice(0, 2), ["Join us", "Join us"]);
 }
 
 console.log("Templates passed fields, previews, one undoable fill, partial fills, declarations and token insertion.");

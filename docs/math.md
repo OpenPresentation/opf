@@ -57,7 +57,7 @@ opf/math-invalid  /slides/0/math  The equation cannot be drawn: OPF does not kno
 | --- | --- |
 | Slides, `.pdf`, `.png`, `.html`, video | The equation, drawn in STIX Two Math. A screen reader hears it in words |
 | PowerPoint | A PowerPoint equation you can edit there, in Cambria Math. It looks a little different and is up to a third taller |
-| Programs that show no PowerPoint equations, such as LibreOffice | In a `.pptx`: a picture of the text with its equations. In a list with bullets and in a table: the equation in words, such as "1/c" |
+| Programs that show no PowerPoint equations, such as LibreOffice | In a `.pptx`: a picture of the text with its equations, in a list one picture for each line that has one. In a table: the equation in words, such as "1/c". A file that such a program saves again keeps only the picture |
 | LibreOffice's own `.odp` | The equation as a drawn shape |
 | Marp, Slidev | `$…$` in the text, which they set themselves; an equation that stands alone is a picture |
 | reveal.js | The drawn equation |

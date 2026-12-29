@@ -19,7 +19,7 @@
     "precompiled": 337457,
     "reveal": 889711,
     "schema": 158845,
-    "schema-engine-ajv": 194321,
+    "schema-engine-ajv": 200796,
     "schema-engine-precompiled": 337493,
     "schemas": 153992,
     "shape-catalog": 4843,
@@ -120,8 +120,8 @@
       "gzip": 154218
     },
     "schema-engine-ajv": {
-      "minified": 684760,
-      "gzip": 188661
+      "minified": 705144,
+      "gzip": 194947
     },
     "schema-engine-precompiled": {
       "minified": 2178302,

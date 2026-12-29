@@ -69,13 +69,14 @@ export function backgroundRegionSvg(svg, box) {
 
 /**
  * opf#509: the texts with an equation that the preview draws in `box` (canvas px), cropped to the box, so that one line of a text is
- * one picture; undefined when it draws none there.
+ * one picture; undefined when it draws none there. An entry of a list comes with its bullet or number (and the chip under a number),
+ * which the preview draws beside the text: the whole list is kept, and the box cuts the other entries off.
  */
 export function mathRegionSvg(svg, box) {
   const inside = text => [...text.matchAll(/data-opf-segment="math"[^>]*?transform="translate\(([-\d.]+) ([-\d.]+)\)/g)].some(([, x, y]) => Number(x) >= box.x - 1 && Number(x) <= box.x + box.width + 1 && Number(y) >= box.y - 1 && Number(y) <= box.y + box.height + 1);
   let some = false;
   const drawn = previewRegionSvg(svg, {
-    classify: (name, attributes) => name === 'g' && svgAttribute(attributes, 'data-opf-rich-text') === 'true' ? 'text' : undefined,
+    classify: (name, attributes) => name === 'g' && (svgAttribute(attributes, 'data-opf-rich-text') === 'true' || /\.(?:list|bullets)$/.test(svgAttribute(attributes, 'data-opf-path') ?? '')) ? 'text' : undefined,
     pick: found => { const own = found.filter(entry => entry.kind === 'text' && inside(entry.text)); some = own.length > 0; return own; },
     box, missing: 'the preview draws no equation there',
   });

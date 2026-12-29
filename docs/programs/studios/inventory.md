@@ -92,6 +92,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | surface-studio | `surface`, `card` |
 | table-studio | `table` |
 | theme-studio | `theme`, `variant` |
+| timeline-studio | `timeline` |
 | typography-studio | `title`, `titleSlide`, `subtitle`, `align`, `tag` |
 | watermark-studio | `watermark` |
 
@@ -159,7 +160,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder`, `TableCellIcon`, `TableStyle`, `TableStylePreset`, `TableSectionStyle` |
 | text-studio | `TextBlockOption`, `TextRun`, `Equation` |
 | theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot` |
-| timeline-studio | `Timeline`, `TimelineEvent` |
+| timeline-studio | `Timeline`, `TimelineEvent`, `TimelineStyle`, `TimelineMarker`, `DesignTimeline` |
 | tone-studio | `Tone` |
 | typography-studio | `TextSpacingOption`, `TextAlignBlockOption`, `FontWeight`, `LetterSpacing`, `TextCaps`, `LineHeight`, `ParagraphSpacing`, `TitleStyle`, `TitleSlideTitleStyle`, `TitlePosition`, `TitleSlideStyle`, `SubtitleStyle`, `TitleRule`, `TagStyle`, `Caption` |
 | template-studio | `MadeFrom` |
