@@ -274,6 +274,7 @@ const HELP: Record<string, string> = {
 	"unsupported-image-crop": "The full image was imported without PowerPoint's crop, which OPF cannot express. Crop the image file itself if only part of it should show.",
 	"invalid-svg-image": "The SVG could not be read (the message says why). Replace it with a valid SVG; on import, the picture's PNG fallback stands in for it where the file has one.",
 	"svg-sanitized": "Nothing needs to change unless the SVG needs the removed parts (scripts, external references): redraw it without them.",
+	"math-not-loaded": "The deck was made with an estimate of the equations' size, or with their words. Load the part that draws equations first: loadFonts({ presentation }), or loadMath from @openpresentation/opf-render/math, and install @openpresentation/opf-render if it is missing.",
 	"math-equation-flattened": "The equation was imported as words, because it holds something OPF cannot write in LaTeX. Write it again as `math` (docs/math.md lists what an equation can hold), or use a picture of it.",
 	"numbering-mixed": "The list mixes numbered and other paragraphs, so it imports as bullets. Number every paragraph of the list in PowerPoint to import it as a numbered list.",
 	"numbering-scheme-adapted": "Use a number, letter or roman numbering scheme in PowerPoint; the others import as 1, 2, 3 with a period.",

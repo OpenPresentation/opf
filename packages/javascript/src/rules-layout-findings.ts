@@ -79,7 +79,7 @@ function fittedSize(item: ComposedItem, slide: RuleSlide, document: Rec): number
 	if (item.field === 'code') return body(item.codeLayout?.parts);
 	if (item.field === 'table') {
 		try {
-			const table = layoutTable(item.value, item.box, { scale: canvasScale(slide.composition!), minFontSizePx: minFontPx(item.composition), fontFamily: slide.design.fonts.body, textMeasurement: slide.measurement, path: item.path, presentation: document });
+			const table = layoutTable(item.value, item.box, { scale: canvasScale(slide.composition!), minFontSizePx: minFontPx(item.composition), fontFamily: slide.design.fonts.body, textMeasurement: slide.measurement, path: item.path, presentation: document, ...(item.tableHighlightColumns ? { highlightColumns: item.tableHighlightColumns } : {}), ...(item.tableLook ? { look: item.tableLook } : {}) });
 			if (table.overflow) return undefined;
 			const sizes = table.rows.flatMap((row) => row.cells.filter((cell) => !cell.header).map((cell) => cell.fit.fontSize));
 			return sizes.length ? Math.min(...sizes) : undefined;

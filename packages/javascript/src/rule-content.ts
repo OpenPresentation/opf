@@ -1,6 +1,6 @@
 import { visitContentPayloads } from './content-walk.js';
 import { viewsOf } from './playback.js';
-import { tableRows } from './table.js';
+import { cellContent, cellReading, isCellObject, tableRows } from './table.js';
 import { type Rec, rec } from './rule-design.js';
 import { LOGO_SHAPES } from './logos.js';
 
@@ -58,6 +58,8 @@ export interface TextValue {
 	field: string;
 }
 
+/** The key that holds a table cell's text: none for a plain cell. */
+const cellKey = (cell: unknown): string[] => (isCellObject(cell) ? [Array.isArray(cell.paragraphs) ? 'paragraphs' : cell.value === undefined && cell.alt !== undefined ? 'alt' : 'value'] : []);
 const isText = (value: unknown): value is string | readonly unknown[] => typeof value === 'string' || Array.isArray(value);
 
 export function textValues(slide: Rec, slidePath: string): TextValue[] {
@@ -85,17 +87,14 @@ export function textValues(slide: Rec, slidePath: string): TextValue[] {
 			table.columns.forEach((cell: unknown, c: number) => {
 				const styled = rec(cell);
 				// RR-54: a DataColumn header ({ name, format }) shows its name.
-				if (!Object.hasOwn(styled, 'value') && typeof styled.name === 'string') push(at('table', 'columns', c, 'name'), styled.name, 'table-header', 'table');
+				if (!isCellObject(cell) && typeof styled.name === 'string') push(at('table', 'columns', c, 'name'), styled.name, 'table-header', 'table');
 				else {
-					const value = Object.hasOwn(styled, 'value') ? styled.value : cell;
-					push(at('table', 'columns', c, ...(Object.hasOwn(styled, 'value') ? ['value'] : [])), value, 'table-header', 'table');
+					push(at('table', 'columns', c, ...cellKey(cell)), cellContent(cell, true), 'table-header', 'table');
 				}
 			});
 		tableRows(table).forEach((row, r) => {
 			row.cells.forEach((cell: unknown, c: number) => {
-				const styled = rec(cell);
-				const value = Object.hasOwn(styled, 'value') ? styled.value : cell;
-				push(at('table', 'rows', r, ...(row.object ? ['cells'] : []), c, ...(Object.hasOwn(styled, 'value') ? ['value'] : [])), value, 'table', 'table');
+				push(at('table', 'rows', r, ...(row.object ? ['cells'] : []), c, ...cellKey(cell)), cellReading(cell), 'table', 'table');
 			});
 		});
 		// An image callout's text is plain; the rules that read text (placeholders, language) see it too.

@@ -109,7 +109,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// (5,905,108 against 6,046,000) and gzip (1,543,176 against 1,545,000) ceilings still hold.
 	// 0.40 (settings inside shape, image and connector, backgrounds as fills, and the table of moved settings): 9,526,621 exact bytes,
 	// most of it validators; back to 3% above, rounded up to 1,000 bytes: 9,813,000.
-	assert.ok(lean.bytes < 9_813_000, `${lean.bytes} unminified bytes`);
+	// Extending themes, drawings in the deck's colors and the table options (opf#1953) on top of that: 9,842,116 exact bytes; back to 3% above,
+	// rounded up to 1,000 bytes: 10,138,000.
+	assert.ok(lean.bytes < 10_138_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
@@ -152,7 +154,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the branch's bytes, rounded up to 1,000 bytes: 1,592,000. The unminified and minified ceilings still hold.
 	// The key renames of 0.39 (`tags` to `keywords`, a speaker's `title` to `role`) with their findings, fixes and hints, measured on
 	// 2026-12-27: they add 966 gzip bytes to main c11ef62b, which fits under the ceiling set for the picture libraries.
-	assert.ok(compressed < 1_592_000, `${compressed} gzip bytes`);
+	// Extending themes, drawings in the deck's colors and the table options (opf#1953): 1,599,852 gzip bytes; back to 3% above, rounded up to
+	// 1,000 bytes: 1,648,000.
+	assert.ok(compressed < 1_648_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {

@@ -433,6 +433,11 @@ export function raiseMath(deck, equations) {
   // `depth`: how many lists stand between the key and this value. A list in a `list`, and in a row of `rows`, is one text of runs.
   const raise = (value, key, depth = 0) => {
     if (typeof value === 'string') return raiseText(value, key);
+    // Lines of a table cell: each entry is a line of its own, so only a line that is one equation can be one.
+    if (Array.isArray(value) && key === 'paragraphs') return value.map(entry => {
+      const text = typeof entry === 'string' ? entry : entry?.text;
+      return typeof text !== 'string' || !SIGN.test(text) ? entry : equations.has(text) ? raiseRun(entry)[0] : typeof entry === 'string' ? plain(entry) : {...entry, text: plain(text)};
+    });
     if (Array.isArray(value)) {
       const text = value.some(entry => isRecord(entry) && typeof entry.text === 'string' && SIGN.test(entry.text)) || ((key === 'list' ? depth > 0 : key === 'rows' ? depth > 1 : key !== 'blocks') && RICH.has(key) && value.some(entry => typeof entry === 'string' && SIGN.test(entry)));
       return text ? value.flatMap(raiseRun) : value.map(entry => raise(entry, key, depth + 1));

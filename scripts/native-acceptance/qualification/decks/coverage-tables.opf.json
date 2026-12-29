@@ -521,6 +521,261 @@
           ]
         ]
       }
+    },
+    {
+      "title": "Rows shaded in turn",
+      "table": {
+        "style": "banded",
+        "columns": [
+          "Region",
+          "2025",
+          "2026"
+        ],
+        "rows": [
+          [
+            "Europe",
+            8.2,
+            11.5
+          ],
+          [
+            "Asia Pacific",
+            6.1,
+            9.8
+          ],
+          [
+            "Americas",
+            12.4,
+            18.1
+          ]
+        ]
+      }
+    },
+    {
+      "title": "A line around every cell",
+      "table": {
+        "style": "grid",
+        "columns": [
+          "Region",
+          "2025",
+          "2026"
+        ],
+        "rows": [
+          [
+            "Europe",
+            8.2,
+            11.5
+          ],
+          [
+            "Asia Pacific",
+            6.1,
+            9.8
+          ],
+          [
+            "Americas",
+            12.4,
+            18.1
+          ]
+        ]
+      }
+    },
+    {
+      "title": "One line under the header",
+      "table": {
+        "style": {
+          "preset": "plain",
+          "header": {
+            "color": "accent1"
+          }
+        },
+        "columns": [
+          "Region",
+          "2025",
+          "2026"
+        ],
+        "rows": [
+          [
+            "Europe",
+            8.2,
+            11.5
+          ],
+          [
+            "Asia Pacific",
+            6.1,
+            9.8
+          ],
+          [
+            "Americas",
+            12.4,
+            18.1
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Lines with a header of its own colors",
+      "design": {
+        "table": {
+          "preset": "lines",
+          "header": {
+            "fill": "accent1",
+            "color": "light1"
+          },
+          "body": {
+            "fill": "light2"
+          }
+        }
+      },
+      "table": {
+        "columns": [
+          "Region",
+          "2025",
+          "2026"
+        ],
+        "rows": [
+          [
+            "Europe",
+            8.2,
+            11.5
+          ],
+          [
+            "Asia Pacific",
+            6.1,
+            9.8
+          ],
+          [
+            "Americas",
+            12.4,
+            18.1
+          ]
+        ]
+      }
+    },
+    {
+      "title": "A header without a fill",
+      "table": {
+        "style": {
+          "preset": "banded",
+          "header": {
+            "fill": "none",
+            "color": "dark1"
+          }
+        },
+        "columns": [
+          "Region",
+          "2025",
+          "2026"
+        ],
+        "rows": [
+          [
+            "Europe",
+            8.2,
+            11.5
+          ],
+          [
+            "Asia Pacific",
+            6.1,
+            9.8
+          ],
+          [
+            "Americas",
+            12.4,
+            18.1
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Icons as answers, one column in front",
+      "table": {
+        "highlight": {
+          "columns": [
+            "Pro"
+          ]
+        },
+        "columns": [
+          "",
+          "Free",
+          "Pro"
+        ],
+        "rows": [
+          [
+            "Slide editor",
+            {
+              "icon": "lucide:check",
+              "alt": "Yes"
+            },
+            {
+              "icon": "lucide:check",
+              "alt": "Yes"
+            }
+          ],
+          [
+            "Brand themes",
+            {
+              "icon": "lucide:minus",
+              "alt": "No"
+            },
+            {
+              "icon": "lucide:check",
+              "alt": "Yes"
+            }
+          ],
+          [
+            "Orders",
+            {
+              "icon": {
+                "name": "lucide:truck",
+                "color": "accent2",
+                "size": 28
+              },
+              "value": "Shipped"
+            },
+            {
+              "icon": "lucide:clock",
+              "value": "Waiting"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "title": "A gap between the cells",
+      "table": {
+        "gap": 8,
+        "columns": [
+          "",
+          {
+            "paragraphs": [
+              "Free",
+              {
+                "text": "$0 a month",
+                "fontSize": 12
+              }
+            ]
+          },
+          {
+            "paragraphs": [
+              "Pro",
+              {
+                "text": "$99 a month",
+                "fontSize": 12
+              }
+            ]
+          }
+        ],
+        "rows": [
+          [
+            "Decks a month",
+            10,
+            500
+          ],
+          [
+            "Support",
+            "Forum",
+            "Phone"
+          ]
+        ]
+      }
     }
   ]
 }

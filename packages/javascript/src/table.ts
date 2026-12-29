@@ -12,6 +12,10 @@ export interface TableGridCell {
   input: unknown; value: unknown; style: TableCellStyle;
   row: number; column: number; rowSpan: number; colSpan: number; header: boolean;
   path: string; valuePath: string;
+  /** OPF 0.40: the icon of the cell as written (`icon`), and what it says (`alt`). `value` is null for a cell that is only an icon. */
+  icon?: unknown; alt?: string;
+  /** OPF 0.40: the cell is written as `paragraphs`: `value` holds them as runs, a line break between two, each with its own `align`. */
+  paragraphs?: true;
 }
 /** One body row in the single form every reader uses: its `id` (when the row is the object form and has one), its cells and where they sit in the document. */
 export interface TableRowEntry {
@@ -49,6 +53,29 @@ function physicalSides<T>(value:unknown,rtl:boolean):Partial<Record<'top'|'right
   if(own.start!==undefined) sides[rtl?'right':'left']=own.start;
   if(own.end!==undefined) sides[rtl?'left':'right']=own.end;
   return sides;
+}
+/** Whether a cell is written as an object (OPF 0.40: `value`, `icon` or `paragraphs`), not as a plain value, runs or a DataColumn header. */
+export function isCellObject(cell:unknown):cell is Record<string,unknown> {
+  const object=record(cell);
+  return ['value','icon','paragraphs'].some(key=>Object.hasOwn(object,key));
+}
+/** The paragraphs of a cell as one run array. In a header the first is bold and the others regular unless they say so. */
+function paragraphRuns(paragraphs:readonly unknown[],header:boolean):Record<string,unknown>[] {
+  return paragraphs.map((entry,index)=>{
+    const run:Record<string,unknown>=typeof entry==='string'?{text:entry}:record(entry);
+    const regular=header&&index>0&&run.bold===undefined&&run.fontWeight===undefined;
+    return {...run,...(regular?{bold:false}:{}),text:`${run.text??''}${index<paragraphs.length-1?'\n':''}`};
+  });
+}
+/** The content of a cell: a plain cell as it is, a cell object's `value` or its `paragraphs` as runs; null for one that is only an icon. */
+export function cellContent(cell:unknown,header=false):unknown {
+  if(!isCellObject(cell)) return cell;
+  return Array.isArray(cell.paragraphs)?paragraphRuns(cell.paragraphs,header):cell.value??null;
+}
+/** The content of a cell for a reader of text: `cellContent`, with an icon's `alt` in the place of a missing value. */
+export function cellReading(cell:unknown,header=false):unknown {
+  const content=cellContent(cell,header);
+  return content===null&&isCellObject(cell)&&typeof cell.alt==='string'?cell.alt:content;
 }
 function cellStyle(style:Record<string,any>,rtl=false):TableCellStyle {
   if(typeof style.padding==='number'&&Number.isFinite(style.padding)) style={...style,padding:{top:style.padding,bottom:style.padding,start:style.padding,end:style.padding}};
@@ -100,14 +127,14 @@ export function tableGrid(value:unknown,path='table',rtl=false):TableGrid {
       if(input!==null) issues.push({path:cellPath,message:'A position covered by a spanning cell must explicitly contain null; content cannot be hidden.'});
       continue;
     }
-    const object=record(input),styled=Object.hasOwn(object,'value');
+    const object=record(input),styled=isCellObject(input),head=hasHeaders&&r===0,paragraphs=styled&&Array.isArray(object.paragraphs);
     // RR-54: a DataColumn header ({name, format}) shows its name.
-    const column=!styled&&hasHeaders&&r===0&&typeof object.name==='string';
+    const column=!styled&&head&&typeof object.name==='string';
     const rowSpan=styled?(object.rowSpan??1):1,colSpan=styled?(object.colSpan??1):1;
     if(!Number.isSafeInteger(rowSpan)||!Number.isSafeInteger(colSpan)||rowSpan<1||colSpan<1||r+rowSpan>rowCount||c+colSpan>columnCount||(hasHeaders&&r===0&&rowSpan>1)) {
       issues.push({path:cellPath,message:'Cell spans must be positive integers within the table grid and cannot cross from headers into body rows.'});continue;
     }
-    const cell:TableGridCell={input,value:styled?object.value:column?object.name:input,style:styled?cellStyle(record(object.style),rtl):{},row:r,column:c,rowSpan,colSpan,header:hasHeaders&&r===0,path:cellPath,valuePath:styled?cellPath+'.value':column?cellPath+'.name':cellPath};
+    const cell:TableGridCell={input,value:styled?cellContent(input,head):column?object.name:input,style:styled?cellStyle(record(object.style),rtl):{},row:r,column:c,rowSpan,colSpan,header:head,path:cellPath,valuePath:styled?cellPath+(paragraphs?'.paragraphs':'.value'):column?cellPath+'.name':cellPath,...(styled&&object.icon!==undefined?{icon:object.icon,...(typeof object.alt==='string'?{alt:object.alt}:{})}:{}),...(paragraphs?{paragraphs:true as const}:{})};
     rows[r]!.push(cell);
     for(let y=r;y<r+rowSpan;y++) for(let x=c;x<c+colSpan;x++) {
       if(owners[y]![x])issues.push({path:cellPath,message:'Cell spans cannot overlap another spanning cell.'});

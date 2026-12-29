@@ -10,24 +10,24 @@
     "diagram-engine-lazy": 11758,
     "diff": 8052,
     "font-policy": 16292,
-    "format": 115895,
-    "ids": 760036,
-    "markdown": 813958,
-    "marp": 846928,
-    "pagination": 763208,
-    "patch": 757719,
-    "precompiled": 336591,
-    "reveal": 846449,
-    "schema": 149125,
-    "schema-engine-ajv": 185317,
-    "schema-engine-precompiled": 336626,
-    "schemas": 144410,
+    "format": 117834,
+    "ids": 770088,
+    "markdown": 824151,
+    "marp": 857236,
+    "pagination": 772985,
+    "patch": 767930,
+    "precompiled": 337457,
+    "reveal": 856579,
+    "schema": 151160,
+    "schema-engine-ajv": 191916,
+    "schema-engine-precompiled": 337493,
+    "schemas": 144025,
     "shape-catalog": 4843,
     "shape-engine-eager": 40312,
     "shape-engine-lazy": 156,
     "shape-geometry": 37781,
     "slidev": 844793,
-    "source": 297765,
+    "source": 306766,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
@@ -80,56 +80,56 @@
       "gzip": 15817
     },
     "format": {
-      "minified": 404659,
-      "gzip": 112519
+      "minified": 411159,
+      "gzip": 114401
     },
     "ids": {
-      "minified": 2246022,
-      "gzip": 737899
+      "minified": 2273328,
+      "gzip": 747658
     },
     "markdown": {
-      "minified": 2405605,
-      "gzip": 790250
+      "minified": 2432943,
+      "gzip": 800146
     },
     "marp": {
-      "minified": 2486573,
-      "gzip": 822260
+      "minified": 2513897,
+      "gzip": 832267
     },
     "pagination": {
-      "minified": 2254097,
-      "gzip": 740978
+      "minified": 2281401,
+      "gzip": 750470
     },
     "patch": {
-      "minified": 2241284,
-      "gzip": 735649
+      "minified": 2268590,
+      "gzip": 745563
     },
     "precompiled": {
-      "minified": 2187976,
-      "gzip": 326787
+      "minified": 2178255,
+      "gzip": 327628
     },
     "repo-readme": {
       "minified": 17252,
       "gzip": 6526
     },
     "reveal": {
-      "minified": 2484621,
-      "gzip": 821795
+      "minified": 2511947,
+      "gzip": 831630
     },
     "schema": {
-      "minified": 532239,
-      "gzip": 144781
+      "minified": 539100,
+      "gzip": 146757
     },
     "schema-engine-ajv": {
-      "minified": 652412,
-      "gzip": 179919
+      "minified": 676014,
+      "gzip": 186326
     },
     "schema-engine-precompiled": {
-      "minified": 2188023,
-      "gzip": 326821
+      "minified": 2178302,
+      "gzip": 327663
     },
     "schemas": {
-      "minified": 520160,
-      "gzip": 140203
+      "minified": 519100,
+      "gzip": 139830
     },
     "shape-catalog": {
       "minified": 16033,
@@ -152,8 +152,8 @@
       "gzip": 820187
     },
     "source": {
-      "minified": 987752,
-      "gzip": 289092
+      "minified": 1018536,
+      "gzip": 297831
     },
     "spec-files": {
       "minified": 5164,

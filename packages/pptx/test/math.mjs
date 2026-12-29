@@ -10,7 +10,7 @@ const deck = {name: 'Math', slides: [
   {title: 'Alone', math: FORMULA},
   {title: ['The rate ', {math: 'c'}], text: ['At a loss of ', {math: 'c = 0.02', color: '#B42318'}, ' a customer stays ', {math: '\\frac{1}{c}', fontSize: 30}, ' months.']},
   {title: 'List', list: ['Plain', ['With ', {math: 'x^2'}], {text: ['Half ', {math: '\\frac{1}{2}'}], description: ['since ', {math: 'a < b'}]}]},
-  {title: 'Table', table: {columns: ['Name', 'Value'], rows: [['Sum', [{math: '\\sum_{i=1}^{n} i'}]], ['Price', '$5']]}},
+  {title: 'Table', table: {columns: ['Name', 'Value'], rows: [['Sum', [{math: '\\sum_{i=1}^{n} i'}]], ['Price', '$5'], ['Lines', {paragraphs: [{math: 'a^2'}, {text: 'under it', fontSize: 12}]}]]}},
   {title: 'Blocks', blocks: [{math: '\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}'}, {text: 'beside'}]},
   {title: 'None', text: 'Only words'},
 ]};
