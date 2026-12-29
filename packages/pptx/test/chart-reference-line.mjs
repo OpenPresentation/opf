@@ -56,7 +56,7 @@ for (const type of ['line', 'bar']) {
     if (type === 'bar') {
       assert.equal(chartOf(back).referenceLines, undefined, 'an edited overlay loses its exact ownership binding');
       assert.equal(back.slides[0].shapes.length, 2, 'the current line and label remain ordinary visible shapes once');
-      assert.ok(back.slides[0].shapes.some(shape => shape.stroke?.color === '#654321'));
+      assert.ok(back.slides[0].shapes.some(shape => shape.shape?.stroke?.color === '#654321'));
       assert.ok(back.slides[0].shapes.some(shape => JSON.stringify(shape.text ?? '').includes('Target')));
       assert.ok(diagnostics.some(issue => issue.code === 'chart-reference-overlay-uncertain'));
       return;

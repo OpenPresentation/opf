@@ -8,7 +8,7 @@ const list = ['Two more weekend crossings', 'First boat leaves at six', 'Tickets
 const item = (slide, field) => composeSlide(slide, canvas).items.find((entry) => entry.field === field);
 
 test('opf#1660: a heading beside a side picture is not smaller than the list under it', () => {
-  const blocks = [{ image: picture, region: 'start', placement: { edge: 'start', size: 0.3 } }, { region: 'center+end', list: ['Check the tide table', 'Load the morning ferry', 'Close the harbor gate'] }];
+  const blocks = [{ image: { src: picture, placement: { edge: 'start', size: 0.3 } }, region: 'start' }, { region: 'center+end', list: ['Check the tide table', 'Load the morning ferry', 'Close the harbor gate'] }];
   const title = item({ title: 'Crews keep the harbor moving safely', blocks }, 'title');
   assert.equal(title.text.fontSize, 54);
   assert.equal(title.text.lines.length, 2);
@@ -20,7 +20,7 @@ test('opf#1660: a heading beside a side picture is not smaller than the list und
 
 test('opf#1661: texts under a banner share one top', () => {
   const slide = (banner) => composeSlide({ title: 'Spring', blocks: [
-    ...(banner ? [{ image: picture, region: 'top', placement: { edge: 'top', size: 0.34 } }] : []),
+    ...(banner ? [{ image: { src: picture, placement: { edge: 'top', size: 0.34 } }, region: 'top' }] : []),
     { region: 'middle+bottom:start', list: list },
     { region: 'middle+bottom:center+end', text: 'Agreed by the board in March.' }] }, canvas);
   for (const banner of [true, false]) {

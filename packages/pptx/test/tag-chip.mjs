@@ -8,7 +8,7 @@ import {fromPptx, resolvePresentation, toPptx} from './helpers/default-catalog.m
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const deck = {design: {background: 'light1', tag: {chip: {}}}, slides: [
   {tag: 'Quarterly review', title: 'Revenue grew in every region', list: ['North', 'South']},
-  {tag: 'Part 2', title: 'How we deliver', list: ['Teams'], design: {tag: {chip: {shape: 'rect', fill: 'light2', color: 'accent2'}}}},
+  {tag: 'Part 2', title: 'How we deliver', list: ['Teams'], design: {tag: {chip: {shape: 'rectangle', fill: 'light2', color: 'accent2'}}}},
   {title: 'No tag, no chip', list: ['One']},
 ]};
 const geometry = resolvePresentation(deck).slides.map(slide => slide.geometry);

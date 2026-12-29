@@ -88,7 +88,7 @@ export function cssGradient(value: unknown): Obj | undefined {
   if (angle !== undefined) parts.shift();
   const stops = parts.map((part) => { const [, color, at] = /^(.*?)(?:\s+(-?[\d.]+)%)?$/.exec(part)!; return { color: cssColor(color), at: at === undefined ? undefined : Number(at) / 100 }; });
   if (stops.length < 2 || stops.some(({ color }) => !color)) return undefined;
-  return { type: "gradient", gradient: { angle: angle ?? 90, stops: stops.map(({ color, at }, index) => ({ color, position: Math.min(1, Math.max(0, at ?? index / (stops.length - 1))) })) } };
+  return { gradient: { angle: angle ?? 90, stops: stops.map(({ color, at }, index) => ({ color, position: Math.min(1, Math.max(0, at ?? index / (stops.length - 1))) })) } };
 }
 
 const luminance = (hex: string): number => {

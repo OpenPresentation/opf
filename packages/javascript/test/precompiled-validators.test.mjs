@@ -140,7 +140,10 @@ describe('the precompiled schema engine', () => {
 		// columnWidth take the chunk to 1,377,093 bytes, so the bound is that size plus 3%, rounded up to 1,000 bytes.
 		// 2026-12-23 (vetoable): opf#1865 (views, a video's playback fields, design.advance and design.transition), merged with
 		// origin/main 5050d5a7b, takes the chunk to 1,427,424 bytes, so the bound is that size plus 3%, rounded up to 1,000 bytes.
-		assert.ok(source.length < 1_471_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// 2026-12-28: OPF 0.40 keeps the settings of a shape and of a picture inside `shape` and `image`, for blocks, overlay shapes, surfaces
+		// and backgrounds. The four objects (Shape, Picture, SurfacePicture, Background) take the chunk from 1,441,839 to 1,510,373 bytes, so the
+		// bound is that size plus 3%, rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_556_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });

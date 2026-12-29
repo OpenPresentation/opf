@@ -5,7 +5,7 @@ import { resolveSlideContext } from '../dist/index.js';
 
 // opf#1783: a chart on a gradient no text color reads on gets the automatic scrim a chart on a picture has.
 const chart = { type: 'column', data: { columns: ['Season', 'Riders'], rows: [['Spring', 420], ['Winter', 300]] } };
-const gradient = (from, to) => ({ type: 'gradient', gradient: { angle: 0, stops: [{ color: from, position: 0 }, { color: to, position: 1 }] } });
+const gradient = (from, to) => ({ gradient: { angle: 0, stops: [{ color: from, position: 0 }, { color: to, position: 1 }] } });
 const compose = (slide, design = {}) => {
   const context = resolveSlideContext({ name: 'Riders', language: 'en-US', design: { theme: 'studio', ...design }, slides: [{ title: 'Ferry riders', ...slide }] }, 0);
   return { result: composeSlide(context.slide, context.options), roles: context.options.roles };

@@ -8,7 +8,7 @@ import {toPptx} from '../dist/index.js';
 const scheme = {id: 'test-scheme', accent1: '#7B241C', accent2: '#1B4F72', accent3: '#27AE60', accent4: '#8E44AD', accent5: '#F39C12', accent6: '#16A085', dark1: '#111827', dark2: '#334155', light1: '#FFFFFF', light2: '#F8FAFC'};
 const wide = {columns: ['Quarter', ...Array.from({length: 8}, (_, i) => `S${i + 1}`)], rows: [['Q1', ...Array.from({length: 8}, (_, i) => 10 + i)], ['Q2', ...Array.from({length: 8}, (_, i) => 20 - i)]]};
 const small = {columns: ['Quarter', 'A', 'B'], rows: [['Q1', 120, 480], ['Q2', 300, 760]]};
-const light = {type: 'solid', color: '#FFFFFF'};
+const light = '#FFFFFF';
 const deckOf = (chart, design = {colorScheme: scheme, background: light}) => ({name: 'Palette', language: 'en-US', design, slides: [{title: 'T', chart}]});
 const chartXml = async (chart, design) => strFromU8(unzipSync(await toPptx(deckOf(chart, design)))['ppt/charts/chart1.xml']);
 const themeXml = async (chart, design) => strFromU8(unzipSync(await toPptx(deckOf(chart, design)))['ppt/theme/theme1.xml']);
@@ -64,7 +64,7 @@ let checked = 0;
   const document = {name: 'Pinned', language: 'en-US', slides: [{title: 'T', design: {colorScheme: scheme, background: light}, chart: {type: 'column', data: small}}]};
   const xml = strFromU8(unzipSync(await toPptx(document))['ppt/charts/chart1.xml']);
   assert.ok(fills(xml).every((fill) => /^[0-9A-F]{6}$/.test(fill)), `slide-scoped schemes stay sRGB: ${fills(xml)}`);
-  const dark = await chartXml({type: 'column', data: small}, {colorScheme: {...scheme, id: 'dark-test', dark2: '#1B1B1B', light2: '#1B1B1B', light1: '#FFFFFF', dark1: '#FFFFFF'}, background: {type: 'solid', color: '#000000'}});
+  const dark = await chartXml({type: 'column', data: small}, {colorScheme: {...scheme, id: 'dark-test', dark2: '#1B1B1B', light2: '#1B1B1B', light1: '#FFFFFF', dark1: '#FFFFFF'}, background: '#000000'});
   assert.ok(fills(dark).some((fill) => /^[0-9A-F]{6}$/.test(fill)), 'a colour lightened for a dark panel is sRGB');
   checked += 2;
 }

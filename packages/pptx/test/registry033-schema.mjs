@@ -25,6 +25,8 @@ for (const shape of expected.slides[0].shapes) {
     shape.at[key + 'Px'] = shape.at[key]; delete shape.at[key];
   }
 }
+// OPF 0.40: a shape's settings are inside `shape`, and its name is spelled out.
+expected.slides[0].shapes = expected.slides[0].shapes.map(({shape, decorative, fill, ...rest}) => ({...rest, shape: {name: {rect: 'rectangle'}[shape] ?? shape, ...(decorative === undefined ? {} : {decorative}), ...(fill === undefined ? {} : {fill})}}));
 const cell = expected.slides[1].table.rows[0][1];
 assert.equal(cell.style.align, 'left'); cell.style.align = 'start';
 cell.value = cell.value.map(({lang, ...run}) => ({...run, language: lang}));

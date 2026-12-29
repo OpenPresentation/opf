@@ -119,9 +119,8 @@ export function variantSwatches(presentation, options = {}) {
   });
 }
 
-const BACKGROUND_COLOR = /^(?:#[0-9a-f]{3,8}|light1|light2|dark1|dark2)$/i;
 /** Whether a background is one plain color (a theme slot or a solid color), which is painted instead of the variant's own background. A picture, gradient or pattern is not. */
-const isPlainBackground = (background) => (typeof background === "string" ? BACKGROUND_COLOR.test(background) : isObject(background) && (background.type === "theme" || background.type === "solid"));
+const isPlainBackground = (background) => typeof background === "string" || (isObject(background) && background.color !== undefined);
 
 /** Slides whose own design hides a deck-level variant: their own `variant`, a plain background color, or a background with a tone. */
 function shadowedSlides(presentation) {

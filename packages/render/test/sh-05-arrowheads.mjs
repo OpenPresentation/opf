@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { composeSlide } from '@openpresentation/opf/composition';
 import { toSvg } from '../dist/index.js';
 
-const presets = ['curvedConnector4', 'bentConnector4', 'straightConnector1', 'arc', 'leftBracket', 'rightBrace', 'line'];
+const presets = ['curvedConnector4', 'bentConnector4', 'straightConnector', 'arc', 'leftBracket', 'rightBrace', 'line'];
 const stroke = { color: '#101820', width: 3, start: { type: 'oval' }, end: { type: 'triangle' } };
 for (const preset of presets) {
-  const deck = { name: 'Heads', slides: [{ title: 'Heads', shapes: [{ shape: preset, x: 0.1, y: 0.3, width: 0.4, height: 0.3, fill: 'none', stroke }] }] };
+  const deck = { name: 'Heads', slides: [{ title: 'Heads', shapes: [{ shape: { name: preset, fill: 'none', stroke }, x: 0.1, y: 0.3, width: 0.4, height: 0.3 }] }] };
   const [shape] = composeSlide(deck.slides[0], { presentation: deck }).overlayShapes;
   const open = shape.shape.paths.filter(path => path.open && path.stroke);
   assert.equal(open.length, 1, `${preset}: one open stroked path`);

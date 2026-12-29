@@ -10,13 +10,13 @@ test('front overlay shapes covering a fifth of the slide are its body', () => {
   assert.equal(overlaysDrawBody([{ x: 0.3, y: 0.2, width: 0.1, height: 0.1 }, { x: 0.6, y: 0.6, width: 0.1, height: 0.1 }]), true, 'the bounds of all of them');
   assert.equal(overlaysDrawBody([{ x: 0.8, y: 0.05, width: 0.1, height: 0.1, shape: 'star5' }]), false, 'a badge');
   assert.equal(overlaysDrawBody([{ x: 0, y: 0, width: 1, height: 1, layer: 'back' }]), false, 'the back layer is a backdrop');
-  assert.equal(overlaysDrawBody([{ at: { block: 'a' }, shape: 'rect' }, { connector: { from: 'a', to: 'b' } }]), false);
+  assert.equal(overlaysDrawBody([{ at: { block: 'a' }, shape: 'rectangle' }, { connector: { from: 'a', to: 'b' } }]), false);
   assert.equal(overlaysDrawBody(undefined), false);
 });
 
 test('a low row of shapes across the middle is the body too, wherever another shape sits (#1612)', () => {
   const chevrons = [0, 1, 2, 3].map(index => ({ shape: 'chevron', x: 0.06 + index * 0.22, y: 0.4, width: 0.2, height: 0.16, text: `Step ${index + 1}` }));
-  const caption = { shape: 'rect', x: 0.06, y: 0.9, width: 0.88, height: 0.05, text: 'A caption' };
+  const caption = { shape: 'rectangle', x: 0.06, y: 0.9, width: 0.88, height: 0.05, text: 'A caption' };
   const title = shapes => composeSlide({ title: 'Four steps', shapes }, {}).items.find(item => item.field === 'title').box;
   assert.ok(title(chevrons).y + title(chevrons).height <= 0.4 * 720, 'the title stands over the shapes');
   assert.deepEqual(title(chevrons), title([...chevrons, caption]), 'an unrelated shape does not decide it');

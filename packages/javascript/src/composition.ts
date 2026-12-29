@@ -95,7 +95,9 @@ export {ARRANGEMENTS,REGION_ARRANGEMENTS,SEQUENCE_ARRANGEMENTS,isArrangement,isR
 export {ARROW_ADJUST,CHEVRON_ADJUST,FLOW_ROUND_ADJUST,LINEAR_ARRANGEMENTS,LINEAR_TEXT_MARGINS,SMART_ART_SCALES,chevronNodes,flowNodes,isLinearArrangement,linearDesign,linearMargins,linearNodes,OPF_ARROW_LENGTH,OPF_ARROW_ROOM,OPF_ARROW_THICKNESS,OPF_CHEVRON_DEPTH,OPF_COLUMN_ARROW_LENGTH,OPF_COLUMN_ARROW_THICKNESS,OPF_COLUMN_ROOM,OPF_LINES_MAX,verticalFlowNodes,type LinearArrangement,type LinearGeometry} from './linear-arrangements.js';
 export {emphasisSurface, blockSurfaceColors, blockSurfaceLayers, type BlockSurfaceLayer, EMPHASIS_TEXT_MIN_CONTRAST, EMPHASIS_SURFACE_MIN_CONTRAST} from './color.js';
 export type {EmphasisSurface} from './color.js';
-export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextAlignment, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_BLOCK_KEYS, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
+export {SHAPE_NAMES, backgroundSettings, blockSettings, isPlacedPicture, isShapeName, presetOfShape, shapeNameOf, surfaceSettings} from './block-settings.js';
+export type {BackgroundSettings} from './block-settings.js';
+export {BUILT_IN_MASKS, composeShape, edgeSquaredMask, ensureShapes, isPresetShape, isShapeBlock, presetAspect, presetMask, shapeIssues, shapesPending, shapeTextAlignment, shapeTextColor, stackedText, SHAPE_PRESETS, shapeStyleLook, translatePathData, DEFAULT_SHAPE_STYLE, PICTURE_STROKE_WIDTH, SHAPE_EFFECT_KEYS, SHAPE_PADDING, SHAPE_STROKE_WIDTH, SHAPE_STYLES} from './shape-block.js';
 export type {ComposedArrowhead, ComposedFill, ComposedGradient, ComposedShape, ComposedShapePath, ComposedStroke, ShapeEnd, ShapeStyleLook, ShapeStyleName} from './shape-block.js';
 export {resolveDecoration, CONNECTOR_ROUTES, CONNECTOR_STANDOFF, CONNECTOR_STROKE_COLOR, CONNECTOR_STROKE_WIDTH, OVERLAY_ANCHOR_SHARE, OVERLAY_EDGES, OVERLAY_LAYERS, chooseConnectorSites, connectorAdjustPreset, connectorRoute, frameToSlide, hasOverlayShapes, isOverlayConnector, overlayIssues, rectSites, shapeSites, slideBlockIds} from './overlay-shapes.js';
 export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, ConnectionSite, ConnectorEnd, ConnectorFrame, ConnectorPreset, ConnectorRoute, ConnectorRouteGeometry, OverlayEdge, OverlayIssue, OverlayLayer} from './overlay-shapes.js';
@@ -127,10 +129,10 @@ import {highlightDiagram,layoutDiagram,type ComposedDiagram,type DiagramIssue,ty
 import type {DiagramHighlight} from './diagram-highlight.js';
 import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {shapeGeometry} from '#shape-engine';
-import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
+import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_EFFECT_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,resolveDecoration,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {IMAGE_SOURCE} from './image-source.js';
+import {backgroundSettings, blockSettings, isPlacedPicture, presetOfShape, surfaceSettings} from './block-settings.js';
 import {rememberedPicture} from './picture-names.js';
 import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
@@ -1101,7 +1103,7 @@ export interface ImageShape {
 }
 /** One overlay, shared by image backgrounds and image blocks: drawn directly above its picture, beneath content. */
 export interface ComposedOverlay {
-  /** OPF path of the overlay value, for example `slides.3.design.background.overlay` or `slides.3.blocks.0.overlay`. */
+  /** OPF path of the overlay value, for example `slides.3.design.background.image.overlay` or `slides.3.blocks.0.image.overlay`. */
   path: string;
   /** ColorRef as authored (hex, eight-digit hex alpha, scheme slot or role, `var:<id>`); engines resolve it. */
   color: unknown;
@@ -1129,7 +1131,9 @@ export interface ComposedPlacement {
   size: number;
   /** True when the frame sits inside the slide padding instead of edge to edge. */
   inset: boolean;
-  /** Where the placement is written: `slides.N.blocks.I.placement`. */
+  /** The room an authored inset keeps on each side of the frame, in canvas pixels. */
+  room?: SurfaceInsets;
+  /** Where the placement is written: `slides.N.blocks.I.image.placement`. */
   path: string;
   /** LH-80: automatic composition chose this band (the picture's side track); nothing is written at `path`. */
   automatic?: true;
@@ -1545,7 +1549,7 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
 /** SH-02: the payload a composed shape item reports: the block's shape keys and its text (FR-13: and its text's typography, as an overlay's). */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS, 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
+const SHAPE_PAYLOAD_KEYS = ['shape', 'path', 'adjust', 'fill', 'stroke', 'opacity', 'aspectRatio', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS, 'text', 'align', 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -1632,17 +1636,16 @@ export function fitImage(frame: LayoutBox, requested: ImageFitOption, aspect: nu
 }
 
 /** A picture background's `focus`: the author's, else what its library says (expandPictures with `remember`). */
-const backgroundFocus = (value: unknown): unknown => typeof value === 'string' ? rememberedPicture(value)?.focus : record(value).focus ?? rememberedPicture(record(value).src)?.focus;
+const backgroundFocus = (value: unknown): unknown => { const picture = record(backgroundSettings(value)); return picture.focus ?? rememberedPicture(picture.src)?.focus; };
 
 /** The background a value describes when it is an image: the object form, or an image-source string (a cover image). */
 export function imageBackground(value: unknown): { src: string; alt?: string; fit: BackgroundImageFit; focus: ImageFocus; opacity?: number; recolor?: unknown; overlay?: unknown; textPlacement?: PictureTextPlacement } | undefined {
-  if (typeof value === 'string') return IMAGE_SOURCE.test(value) ? { src: value, fit: 'cover', focus: imageFocus(backgroundFocus(value)) } : undefined;
-  const background = record(value);
-  if (background.type !== 'image' || typeof background.src !== 'string' || !background.src) return undefined;
+  const background = backgroundSettings(value);
+  if (background?.type !== 'image') return undefined;
   const opacity = finite(background.opacity, 0, 1);
   return {
     src: background.src, ...(typeof background.alt === 'string' ? { alt: background.alt } : {}),
-    fit: (BACKGROUND_FITS as readonly unknown[]).includes(background.fit) ? background.fit : 'cover', focus: imageFocus(backgroundFocus(background)),
+    fit: (BACKGROUND_FITS as readonly unknown[]).includes(background.fit) ? background.fit : 'cover', focus: imageFocus(backgroundFocus(value)),
     ...(opacity !== undefined ? { opacity } : {}), ...(background.recolor !== undefined ? { recolor: background.recolor } : {}), ...(background.overlay !== undefined ? { overlay: background.overlay } : {}),
     ...((PICTURE_TEXT_PLACEMENTS as readonly unknown[]).includes(background.textPlacement) ? { textPlacement: background.textPlacement as PictureTextPlacement } : {}),
   };
@@ -1794,7 +1797,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const recolor = composeRecolor(host.recolor);
   if (recolor) result.recolor = recolor;
   const picture = pictureAspect ? fitImage(box, fit, pictureAspect, focus) : undefined;
-  const framed = composeOverlay(host.overlay, box, shape, `${hostPath}.overlay`, context.mirrorSide, context.diagnostics);
+  const framed = composeOverlay(host.overlay, box, shape, `${hostPath}.image.overlay`, context.mirrorSide, context.diagnostics);
   // RR-105: an overlay belongs to the drawn picture (pictureOverlay), as callouts do.
   const overlay = framed && picture ? overlayOnPicture(framed, { box, fit, shape }, picture.image) : framed;
   if (overlay) result.overlay = overlay;
@@ -1839,7 +1842,7 @@ function resolveBackgroundImage(slide: Record<string, any>, presentation: unknow
   if (background.opacity !== undefined && background.opacity < 1) result.opacity = background.opacity;
   const recolor = composeRecolor(background.recolor);
   if (recolor) result.recolor = recolor;
-  const overlay = composeOverlay(background.overlay, box, imageShape('rect', box), `${at}.overlay`, mirrorSide, diagnostics);
+  const overlay = composeOverlay(background.overlay, box, imageShape('rect', box), `${at}.image.overlay`, mirrorSide, diagnostics);
   if (overlay) result.overlay = overlay;
   // LH-158: an `overlay` key (an overlay of the author's, or `false`) leaves no automatic scrim and no panel to place text with.
   if (background.overlay !== undefined) OVERLAY_KEYED.add(result);
@@ -2222,6 +2225,11 @@ export function surfaceInsets(padding: unknown, scale: number, rtl = false): Par
   if (padding === null || typeof padding !== 'object' || Array.isArray(padding)) return undefined;
   const own = padding as Record<string, unknown>, start = side(own.start), end = side(own.end), left = rtl ? end : start, right = rtl ? start : end;
   return { ...(side(own.top) !== undefined ? { top: side(own.top) } : {}), ...(side(own.bottom) !== undefined ? { bottom: side(own.bottom) } : {}), ...(left !== undefined ? { left } : {}), ...(right !== undefined ? { right } : {}) };
+}
+/** The room a placed picture's `inset` keeps around its frame: a number for every side, or a Padding whose unwritten sides are 0. Undefined for a picture that fills its band. */
+export function placementRoom(inset: unknown, scale: number, rtl = false): SurfaceInsets | undefined {
+  const own = surfaceInsets(inset, scale, rtl);
+  return own && Object.values(own).some(side => side > 0) ? withSides(own, { top: 0, right: 0, bottom: 0, left: 0 }) : undefined;
 }
 /** FR-14: authored sides (surfaceInsets) over the default insets `fallback`, side by side. */
 const withSides = (own: Partial<SurfaceInsets>, fallback: SurfaceInsets): SurfaceInsets => ({ top: own.top ?? fallback.top, right: own.right ?? fallback.right, bottom: own.bottom ?? fallback.bottom, left: own.left ?? fallback.left });
@@ -5443,7 +5451,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   const numberChipAt=(number:ListNumber|undefined,index:number,start:number,rtl:boolean,cy:number,fontSize:number,width:number)=>{
     const colors=numberColors(number);
     if(!number?.chip||!colors)return undefined;
-    const diameter=numberChipSide(index,fontSize,width),cx=rtl?start-diameter/2:start+diameter/2,shape=number.chip.shape;
+    const diameter=numberChipSide(index,fontSize,width),cx=rtl?start-diameter/2:start+diameter/2,shape=presetOfShape(number.chip.shape);
     let outline:string|undefined;
     if(shape!==undefined&&shape!=='ellipse'&&isPresetShape(shape)){const drawn=composeShape({shape},{x:cx-diameter/2,y:cy-diameter/2,width:diameter,height:diameter},{scale:1,aspect:0});const filled=drawn.paths.filter(part=>part.fill!=='none').map(part=>part.d);if(filled.length)outline=filled.join(' ');}
     return {chip:{cx,cy,diameter,...(shape!==undefined&&shape!=='ellipse'&&isPresetShape(shape)?{shape}:{}),...(outline?{path:outline}:{}),colors},shift:(diameter-width)/2};
@@ -6198,7 +6206,7 @@ export function composeLayoutAreas(layout: unknown, options: LayoutAreasOptions 
   const { mirror, bleed = true, placements = [], ...compose } = options;
   const slide: Record<string, unknown> = {
     ...(template.title ? { title: 'Title', subtitle: 'Subtitle' } : {}),
-    ...(placements.length ? { blocks: placements.map(placement => ({ image: 'https://example.invalid/placeholder.png', placement: { ...placement } })) } : {}),
+    ...(placements.length ? { blocks: placements.map(placement => ({ image: { src: 'https://example.invalid/placeholder.png', placement: { ...placement } } })) } : {}),
     ...(mirror !== undefined ? { design: { mirror } } : {}),
   };
   const result = composeSlide(slide, { ...compose, layout: kept, [LAYOUT_MASTER]: true } as ComposeSlideOptions);
@@ -6367,8 +6375,7 @@ export function slideHasBody(input: unknown): boolean {
   const slide = record(input);
   const empty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
   const hostEmpty = (host: Record<string, any>) => empty(host.blocks) && fields.every(field => empty(host[field]));
-  const placedPicture = (block: unknown) => { const own = record(block); return !Array.isArray(own.blocks) && own.image !== undefined && own.placement !== undefined; };
-  return fields.some(field => !empty(slide[field])) || (Array.isArray(slide.blocks) ? slide.blocks.some((block: unknown) => !placedPicture(block)) : !empty(slide.blocks))
+  return fields.some(field => !empty(slide[field])) || (Array.isArray(slide.blocks) ? slide.blocks.some((block: unknown) => !isPlacedPicture(block)) : !empty(slide.blocks))
     || Object.keys(slide).some(key => regionParts(key) !== undefined && !hostEmpty(record(slide[key]))) || overlaysDrawBody(slide.shapes);
 }
 const overflowCount = (result: SlideComposition): number => result.diagnostics.filter(entry => entry.code === 'text-overflow' || entry.code === 'small-cell').length;
@@ -6948,7 +6955,7 @@ function cellComposition(input: unknown, options: ComposeSlideOptions): { slide:
   return { slide, path };
 }
 /** A top-level image block placed on a slide edge (FA-22): composeLayout's placement takes it out of the flow. */
-const edgePicture = (block: Record<string, unknown>): boolean => block.placement !== undefined && block.image !== undefined && !Array.isArray(block.blocks);
+const edgePicture = isPlacedPicture;
 /** Rewrite every path string of a composition in place (cellComposition), leaving the author's payloads and objects alone. */
 function rewritePaths(value: unknown, path: (value: string) => string, authored: WeakSet<object>, seen = new WeakSet<object>()): void {
   if (value === null || typeof value !== 'object' || seen.has(value) || authored.has(value)) return;
@@ -7327,7 +7334,7 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
     return result;
   }
   const authored = background.path === 'theme' ? options.themeBackground : background.path === 'design.background' ? record(record(options.presentation).design).background : record(record(input).design).background;
-  if (background.overlay || record(authored).overlay !== undefined) return result;
+  if (background.overlay || imageBackground(authored)?.overlay !== undefined) return result;
   const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
   // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
   const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
@@ -7354,9 +7361,9 @@ function unreadableGradient(input: unknown, options: ComposeSlideOptions, result
   const own = record(record(input).design), deck = record(record(options.presentation).design);
   if (layoutVariantApplies(own, options.layout, deck, options.themeBackground)) return undefined;
   const [value, path] = own.background !== undefined ? [own.background, `slides.${options.slideIndex ?? 0}.design.background`] : deck.background !== undefined ? [deck.background, 'design.background'] : [options.themeBackground, 'theme'];
-  const background = record(value);
-  if (background.type !== 'gradient') return undefined;
-  const stops = record(background.gradient).stops, colorOf = (reference: unknown) => (options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: options.roles, fallback: '' })) || roles.background;
+  const background = backgroundSettings(value);
+  if (background?.type !== 'gradient') return undefined;
+  const stops = background.gradient.stops, colorOf = (reference: unknown) => (options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: options.roles, fallback: '' })) || roles.background;
   const colors = slideChartBackdrop({ kind: 'gradient', stops: (Array.isArray(stops) ? stops : []).map(stop => ({ color: colorOf(record(stop).color), ...(typeof record(stop).position === 'number' ? { position: record(stop).position as number } : {}) })), under: roles.background, ...(typeof background.opacity === 'number' ? { opacity: background.opacity } : {}) });
   if (!colors || colors === 'unmeasurable') return undefined;
   const text = chartTextColor(roles.background, colors, roles.neutrals?.chartText.hex ?? roles.text, roles.text);
@@ -8082,7 +8089,7 @@ function timelineUnderChart(input: unknown, options: ComposeSlideOptions, base: 
   if (!Array.isArray(blocks) || blocks.length !== 2 || (options.layout !== null && typeof options.layout === 'object') || Object.keys(slide).some(key => regionParts(key))) return undefined;
   if (own.mode !== undefined || own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length)) return undefined;
   const hosts = blocks.map(record);
-  if (hosts.some(host => host.placement !== undefined || host.region !== undefined || Array.isArray(host.blocks))) return undefined;
+  if (hosts.some(host => isPlacedPicture(host) || host.region !== undefined || Array.isArray(host.blocks))) return undefined;
   const chart = hosts.find(host => record(host.chart).type !== undefined)?.chart, timeline = hosts.find(host => host.timeline !== undefined)?.timeline;
   const type = typeof record(chart).type === 'string' ? String(record(chart).type).trim().toLowerCase() : '';
   if (!chart || timeline === undefined || !['column', 'stacked-column', '100pct-stacked-column'].includes(type)) return undefined;
@@ -8114,7 +8121,7 @@ const KPI_CHART_SHARES: readonly number[] = [.67, .6];
 function kpiColumn(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition | undefined {
   const slide = record(input), blocks = slide.blocks;
   if (!Array.isArray(blocks) || Object.keys(slide).some(key => regionParts(key)) || (result.regions && options.recompose === false)) return undefined;
-  if (blocks.some(block => record(block).region !== undefined || record(block).placement !== undefined || Array.isArray(record(block).blocks))) return undefined;
+  if (blocks.some(block => record(block).region !== undefined || isPlacedPicture(block) || Array.isArray(record(block).blocks))) return undefined;
   const kinds = blocks.map(block => ['metric', 'chart', 'table'].find(field => record(block)[field] !== undefined) ?? 'other');
   const count = (kind: string) => kinds.filter(entry => entry === kind).length;
   if (count('other') || count('chart') !== 1 || count('metric') < 1 || count('metric') > 2 || count('table') > 1) return undefined;
@@ -8180,7 +8187,7 @@ function tableNote(input: unknown, options: ComposeSlideOptions, result: SlideCo
   if (!Array.isArray(blocks) || blocks.length !== 2 || Object.keys(slide).some(key => regionParts(key))) return undefined;
   if ((own.mode !== undefined && own.mode !== 'auto') || own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length)) return undefined;
   const hosts = blocks.map(record);
-  if (hosts.some(host => host.region !== undefined || host.placement !== undefined || Array.isArray(host.blocks) || host.caption !== undefined || host.surface !== undefined)) return undefined;
+  if (hosts.some(host => host.region !== undefined || isPlacedPicture(host) || Array.isArray(host.blocks) || host.caption !== undefined || host.surface !== undefined)) return undefined;
   const kinds = hosts.map(host => fields.filter(field => host[field] !== undefined).join());
   if (!(kinds[0] === 'table' && kinds[1] === 'text') && !(kinds[0] === 'text' && kinds[1] === 'table')) return undefined;
   const tableOf = (composed: SlideComposition) => composed.items.find(item => item.field === 'table'), noteOf = (composed: SlideComposition) => composed.items.find(item => item.field === 'text');
@@ -8406,7 +8413,7 @@ function chartRecomposition(input: unknown, options: ComposeSlideOptions, result
 function automaticTracks(input: unknown, options: ComposeSlideOptions, base: SlideComposition): SlideComposition {
   const slide = record(input), blocks = slide.blocks, own = record(slide.composition);
   if (!Array.isArray(blocks) || blocks.length < 2 || (options.layout !== null && typeof options.layout === 'object') || Object.keys(slide).some(key => regionParts(key))) return base;
-  if (own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length) || blocks.some(block => record(block).placement !== undefined || record(block).region !== undefined)) return base;
+  if (own.columns !== undefined || (Array.isArray(own.weights) && own.weights.length) || blocks.some(block => isPlacedPicture(block) || record(block).region !== undefined)) return base;
   const leaf = (field: string) => blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block)[field] !== undefined ? [index] : []);
   const pictures = leaf('image'), charts = leaf('chart'), landscape = base.width >= base.height, scale = Math.min(base.width, base.height) / 720;
   const quality = (result: SlideComposition) => trackQuality(result, options);
@@ -8414,7 +8421,7 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
   const attempt = (flag: symbol, value: unknown) => composeVariant(input, { ...options, [flag]: value } as ComposeSlideOptions, before, floor);
   const physical = (edge: ImageEdge): ImageEdge => base.direction === 'rtl' && (edge === 'left' || edge === 'right') ? (edge === 'left' ? 'right' : 'left') : edge;
   if (pictures.length === 1 && !leaf('video').length && !leaf('embed').length) {
-    const index = pictures[0]!, host = record(blocks[index]), fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : base.design.imageFit;
+    const index = pictures[0]!, host = blockSettings(blocks[index]), fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : base.design.imageFit;
     // FR-21: a sized picture keeps its size in its cell; it takes no track. DD-47: one on the emphasis surface takes none either; one on a
     // card or a SurfaceStyle of its own takes the track unbled (trackSurface).
     if (fit === 'contain' || fit === 'stretch' || host.aspectRatio !== undefined || blockSize(host) !== undefined || host.surface === 'emphasis' || (host.shape !== undefined && host.shape !== 'rect' && host.shape !== 'roundRect')) return base;
@@ -8617,7 +8624,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (region.surface === 'none') return { top: 0, right: 0, bottom: 0, left: 0 };
     const side = Math.min(CARD_INSET * scale, width / 4), fallback = withSides(cardPad ?? {}, { top: side, right: side, bottom: side, left: side });
     const own = typeof region.surface === 'object' ? surfaceInsets(record(region.surface).padding, scale, rtl) : undefined;
-    const pad = own ? withSides(own, fallback) : fallback, style = record(region.surface);
+    const pad = own ? withSides(own, fallback) : fallback, style = surfaceSettings(region.surface);
     // Its own shape and corner, else (a card region) the shape of the design's cards.
     const shape = surfaceShapeInsets(style.shape === undefined && (region.surface === 'card' || style.preset === 'card') ? presetCardShape(style) : style, width, height, scale, rtl);
     return shape ? addedSides(pad, shape) : pad;
@@ -8685,7 +8692,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           // Letter spacing that has nothing to space (stacked text, one letter a line) or that would break a joined script (letterSpacingDropped) is
           // dropped; validation warns (opf/text-option-ignored). An explicit 0 still turns the engine's letterSpacing off.
           const owner = node as Record<string, unknown>;
-          if (found?.letterSpacing && (owner.textDirection === 'stacked' || letterSpacingDropped(contentText(field, owner[field]) ?? ''))) {
+          if (found?.letterSpacing && (blockSettings(owner).textDirection === 'stacked' || letterSpacingDropped(contentText(field, owner[field]) ?? ''))) {
             const { letterSpacing: _dropped, ...rest } = found;
             found = Object.keys(rest).length ? rest : undefined;
           }
@@ -9030,7 +9037,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const width = Math.min(box.width, Math.max(0, ...widths)) + 2 * chipInset.x, left = box.x - chipInset.x, full = box.width + 2 * chipInset.x;
         const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(headed.tag), deckDirection));
         const chipBox = { x: side === 'left' ? left : side === 'right' ? left + full - width : left + (full - width) / 2, y: box.y - chipInset.y, width, height: box.height + 2 * chipInset.y };
-        groupChips.set(list, { box: chipBox, shape: typeof tagChipSpec.shape === 'string' ? tagChipSpec.shape : 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
+        groupChips.set(list, { box: chipBox, shape: presetOfShape(tagChipSpec.shape) ?? 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
         top += chipInset.y;
       }
       // LH-189: what follows a display heading (a one em line box) starts below its descenders too.
@@ -9606,8 +9613,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const area = { left: 0, top: 0, right: width, bottom: height };
   // E9: on a slide of cells, `blocks` holds only the pictures placed on a slide edge (cellComposition).
   const topImages: { host: Record<string, any>; hostPath: string; block?: number }[] = regions.length && !Array.isArray(slide.blocks) ? []
-    : Array.isArray(slide.blocks) ? slide.blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block).image !== undefined ? [{ host: record(block), hostPath: `${path}.blocks.${index}`, block: index }] : [])
-    : slide.image !== undefined ? [{ host: { type: 'image', image: slide.image }, hostPath: path }] : [];
+    : Array.isArray(slide.blocks) ? slide.blocks.flatMap((block: unknown, index: number) => !Array.isArray(record(block).blocks) && record(block).image !== undefined ? [{ host: blockSettings(block), hostPath: `${path}.blocks.${index}`, block: index }] : [])
+    : slide.image !== undefined ? [{ host: blockSettings({ type: 'image', image: slide.image }), hostPath: path }] : [];
   type Placed = { host: Record<string, any>; hostPath: string; block?: number; placement: ComposedPlacement; region: LayoutBox };
   const placed: Placed[] = [], usedEdges = new Set<string>();
   // LH-80: the side track automaticTracks chose for the slide's one picture is placed as an authored band would be.
@@ -9642,7 +9649,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const spans = !automatic || (edge !== 'left' && edge !== 'right') || titleBeside(edge === 'left' ? area.left + band : area.left, edge === 'left' ? area.right : region.x);
     if (!spans) headingSpan ??= { left: area.left, right: area.right };
     if (edge === 'left') area.left += band; else if (edge === 'right') area.right = region.x; else if (edge === 'top') area.top += band; else area.bottom = region.y;
-    const placement: ComposedPlacement = { edge, size, inset: automatic ? trackSurface(node.host) : record(value).inset === true, path: `${node.hostPath}.placement`, ...(automatic ? { automatic: true as const } : {}) };
+    const room = automatic ? undefined : placementRoom(record(value).inset, scale, rtl);
+    const placement: ComposedPlacement = { edge, size, inset: automatic ? trackSurface(node.host) : room !== undefined, ...(room ? { room } : {}), path: `${node.hostPath}.image.placement`, ...(automatic ? { automatic: true as const } : {}) };
     placed.push({ ...node, placement, region });
     if (!spans) underHeadings.push(placed[placed.length - 1]!);
   });
@@ -9804,7 +9812,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const content = { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) };
       const side = Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(content.width, content.height) / 16), content.width / 4, content.height / 4);
       const sides = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, withSides(cardPad ?? {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side }));
-      const ins = withBar(sides, host.surface === 'card' || typeof host.surface === 'object' ? surfaceBar(surfacePresetStyle(host.surface === 'card' ? { preset: 'card' } : record(host.surface), resolveColorRoles({}), cardStyle as Record<string, unknown> | undefined), content.width, content.height, scale, rtl) : undefined)!;
+      const ins = withBar(sides, host.surface === 'card' || typeof host.surface === 'object' ? surfaceBar(surfacePresetStyle(host.surface === 'card' ? { preset: 'card' } : surfaceSettings(host.surface), resolveColorRoles({}), cardStyle as Record<string, unknown> | undefined), content.width, content.height, scale, rtl) : undefined)!;
       const captionOf = (box: LayoutBox) => host.caption === undefined ? undefined : layoutCaption(host.caption, roundBox(box), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true });
       const inner = insetBox(content, ins), probe = captionOf(inner), media = probe?.mediaBox ?? inner, band = inner.height - media.height;
       const frame = composeImage(host, hostPath, media, media, { ...imageContext(undefined, 'top'), diagnostics: [] }).box;
@@ -9816,10 +9824,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const item: ComposedItem = { path: `${hostPath}.image`, field: 'image', type: host.type ?? 'image', value: host.image, payload: imagePayload(host), box, image, frameBox,
         textStyle: styleFor('image', `${hostPath}.image`), composition, alignment: alignmentFor('image'), ...(caption ? { caption } : {}) };
       items.push(item);
-      if (host.surface === 'card' || typeof host.surface === 'object') trackSurfaces.push({ item, box: frameBox, surface: host.surface === 'card' ? { preset: 'card' } : record(host.surface) });
+      if (host.surface === 'card' || typeof host.surface === 'object') trackSurfaces.push({ item, box: frameBox, surface: host.surface === 'card' ? { preset: 'card' } : surfaceSettings(host.surface) });
       continue;
     }
-    let frameArea: LayoutBox = placement.inset ? { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) } : { ...region };
+    const room = placement.room ?? (placement.inset ? pad : undefined);
+    let frameArea: LayoutBox = room ? { x: region.x + room.left, y: region.y + room.top, width: Math.max(scale, region.width - (room.left + room.right)), height: Math.max(scale, region.height - (room.top + room.bottom)) } : { ...region };
     const caption = host.caption !== undefined && entry.block !== undefined ? layoutCaption(host.caption, roundBox(frameArea), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true }) : undefined;
     if (caption) { frameArea = caption.mediaBox; diagnostics.push(...caption.diagnostics); }
     const image = composeImage(host, hostPath, region, frameArea, imageContext(placement, undefined, { ...composition, ...record(host.composition) }));
@@ -10089,7 +10098,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-14 (owner, 2026-12-19): the word `card` is the object `{ "preset": "card" }`, one card drawn one way: a group gets one card, a
   // lone block's card hugs its grown text (fillLone), a row of tiles keeps equal, full-height cards.
   // A shape block draws its own fill and takes none (opf/surface-ignored).
-  const ownSurfaceStyle = (value: unknown): Record<string, unknown> | undefined => value === 'card' ? { preset: 'card' } : value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  const ownSurfaceStyle = (value: unknown): Record<string, unknown> | undefined => value === 'card' ? { preset: 'card' } : value !== null && typeof value === 'object' && !Array.isArray(value) ? surfaceSettings(value) : undefined;
   const ownSurface = (host: Record<string, any>, basePath: string): { surface?: { path: string; style: Record<string, unknown>; own?: Record<string, any> } } => {
     const own = isShapeBlock(host) ? undefined : ownSurfaceStyle(host.surface);
     return own ? { surface: { path: basePath, style: surfaceStyle(own), own } } : {};
@@ -10109,10 +10118,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return [{ field: "blocks", type: "group", value: host.blocks, path: basePath, payload: host, composition: settings, ...placeOf(host), ...(host.surface === 'emphasis' || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) ? { cardCell: true } : {}), ...presetSurface(host), ...ownSurface(host, basePath), ...(eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
         children: host.blocks.flatMap((block: unknown, index: number) => eyebrowHosts.has(`${basePath}.blocks.${index}`) ? [] : collect(record(block), `${basePath}.blocks.${index}`, depth + 1, [...ancestors, host], host.align ?? groupAlign)) }];
     }
+    // The settings of the block's shape or picture beside its own keys, from here on.
+    host = blockSettings(host);
     // SH-02: a shape block is one leaf, its preset (or custom path) with its text inside.
     if (isShapeBlock(host)) {
-      const key = host.shape !== undefined || host.path === undefined ? 'shape' : 'path';
-      return [{ field: 'shape', type: 'shape', value: host[key], path: `${basePath}.${key}`, payload: shapePayload(host), host, hostPath: basePath, ...placeOf(host), ...(cardCells.has(basePath) ? { cardCell: true } : {}) }];
+      return [{ field: 'shape', type: 'shape', value: host.shape ?? host.path, path: `${basePath}.shape`, payload: shapePayload(host), host, hostPath: basePath, ...placeOf(host), ...(cardCells.has(basePath) ? { cardCell: true } : {}) }];
     }
     // RR-34: a caption belongs to the host's one captionable payload (image, chart, table, video or embed).
     const captioned = host.caption !== undefined ? fields.filter(field => host[field] !== undefined && CAPTIONABLE_FIELDS.includes(field)) : [];

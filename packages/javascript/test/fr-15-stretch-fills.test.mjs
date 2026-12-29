@@ -42,7 +42,7 @@ test("a block's own stretch fills its space in a row; a picture whose size or pr
   assert.deepEqual(item(stretched, 'slides.0.blocks.0.image').box, item(plain, 'slides.0.blocks.0.image').box, 'drawn as without the anchor');
   assert.match(stretched.diagnostics.find((entry) => entry.code === 'anchor-ignored').message, /^anchor\.x stretch has no effect on a picture: its size makes it narrower than its space/);
   // A portrait of fixed proportions in a wide space fills its height and not its width: only x is reported.
-  const portrait = row({ image: { src: 'asset:portrait', alt: 'The oven' }, aspectRatio: 0.75, anchor: { x: 'stretch', y: 'stretch' } });
+  const portrait = row({ image: { src: 'asset:portrait', alt: 'The oven', aspectRatio: 0.75 }, anchor: { x: 'stretch', y: 'stretch' } });
   assert.deepEqual(ignored(portrait), ['slides.0.blocks.0.anchor.x']);
 });
 
@@ -77,7 +77,7 @@ test('validate reports a stretch that cannot fill and stays quiet where it fills
   assert.deepEqual(findings({ composition: { mode: 'row' }, blocks: [{ image: { src: 'asset:portrait', alt: 'Oven' }, size: { width: 0.5 }, anchor: { x: 'stretch' } }, { text: 'Bread' }] }), ['/slides/0/blocks/0/anchor/x']);
   assert.deepEqual(findings({ composition: { mode: 'row', anchor: { y: 'stretch' } }, blocks: [{ text: 'Bread' }, { text: 'Rolls' }] }), []);
   // A shape is asked to fill, not to move: a square in a row cell wider than it is tall fills the height but not the width.
-  const sign = (anchor) => findings({ composition: { mode: 'row' }, blocks: [{ shape: 'rect', aspectRatio: 1, text: 'Sign', anchor }, { text: 'Rolls' }] });
+  const sign = (anchor) => findings({ composition: { mode: 'row' }, blocks: [{ shape: { name: 'rectangle', aspectRatio: 1 }, text: 'Sign', anchor }, { text: 'Rolls' }] });
   assert.deepEqual(sign({ y: 'stretch' }), []);
   assert.deepEqual(sign({ x: 'stretch' }), ['/slides/0/blocks/0/anchor/x']);
 });
@@ -90,9 +90,9 @@ test('an anchor in the direction distribute places is reported (anchor-ignored);
   // A column: anchor y on the composition and on a block; anchor x goes across and still places.
   assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between', anchor: { y: 'middle' } }, blocks: three }), ['opf/anchor-ignored /slides/0/composition/anchor/y']);
   assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between' }, blocks: [{ text: 'Mix', anchor: { y: 'bottom' } }, { text: 'Rest' }] }), ['opf/anchor-ignored /slides/0/blocks/0/anchor/y']);
-  assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between', anchor: { x: 'end' } }, blocks: [{ shape: 'ellipse', aspectRatio: 1, size: { widthPx: 120 } }, { text: 'Rest' }] }).filter((entry) => entry.startsWith('opf/anchor-ignored')), []);
+  assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between', anchor: { x: 'end' } }, blocks: [{ shape: { name: 'ellipse', aspectRatio: 1 }, size: { widthPx: 120 } }, { text: 'Rest' }] }).filter((entry) => entry.startsWith('opf/anchor-ignored')), []);
   // A single row: anchor x; a grid of one column is a column.
-  assert.deepEqual(findings({ composition: { mode: 'row', distribute: 'between', anchor: { x: 'center' } }, blocks: [{ shape: 'ellipse', aspectRatio: 1 }, { shape: 'ellipse', aspectRatio: 1 }] }), ['opf/anchor-ignored /slides/0/composition/anchor/x']);
+  assert.deepEqual(findings({ composition: { mode: 'row', distribute: 'between', anchor: { x: 'center' } }, blocks: [{ shape: { name: 'ellipse', aspectRatio: 1 } }, { shape: { name: 'ellipse', aspectRatio: 1 } }] }), ['opf/anchor-ignored /slides/0/composition/anchor/x']);
   assert.deepEqual(findings({ composition: { mode: 'grid', columns: 1, distribute: 'between', anchor: { y: 'top' } }, blocks: three }), ['opf/anchor-ignored /slides/0/composition/anchor/y']);
   // An automatic arrangement is found by composition, once: three short notes compose as one row, so x is the direction distribute takes
   // and y goes across, where it still places.

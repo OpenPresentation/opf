@@ -85,7 +85,7 @@ for (const record of themes) {
   assert.equal(theme.schemeName, scheme.name.replace('&', '&amp;'));
   for (const [slot, element] of SLOTS) assert.equal(theme.colors[element], hex(scheme[slot]));
   // The theme background slot is a native theme reference that resolves to the same color.
-  const slot = record.background.slot;
+  const slot = record.background;
   // A slide that only repeats the master's background leaves it to the master (color-map-follow.mjs): what the slide shows.
   const background = shownBackground(bytes);
   assert.ok(background, `${record.id} background is a scheme color`);
@@ -121,7 +121,7 @@ const deck = {
       {text: 'link', color: 'hyperlink'}, ' ', {text: 'secondary', color: 'textSecondary'},
     ]},
     {title: 'Override', subtitle: 'Override', design: {colorScheme: 'boost'}, text: [{text: 'other', color: 'accent2'}, ' ', {text: 'shared', color: 'dark1'}]},
-    {title: 'Solid', design: {background: {type: 'solid', color: '#FFFFFF'}}, text: 'Literal background'},
+    {title: 'Solid', design: {background: '#FFFFFF'}, text: 'Literal background'},
   ],
 };
 const refsBytes = await toPptx(deck), refs = parts(refsBytes);
@@ -195,12 +195,9 @@ assert.equal(runFill(dark.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
 const classic = await pairing({theme: 'studio'});
 assert.equal(runFill(classic.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
 assert.equal(runFill(classic.xml, 'Muted'), '<a:schemeClr val="tx2"/>');
-// A text role that differs from dark1 is not the paired slot: literal.
-const role = await pairing({theme: 'studio', colorScheme: {id: 'cool-horizon', text: '#333333'}});
-assert.equal(runFill(role.xml, 'Pair'), '<a:srgbClr val="333333"/>');
 // Solid ColorRef and theme-slot backgrounds both retain their authored opacity.
-const translucent = await pairing({theme: 'studio', background: {type: 'solid', color: 'light1', opacity: .5}});
-const translucentTheme = await pairing({theme: 'studio', background: {type: 'theme', slot: 'light1', opacity: .5}});
+const translucent = await pairing({theme: 'studio', background: { color: 'light1', opacity: .5 }});
+const translucentTheme = await pairing({theme: 'studio', background: { color: 'light1', opacity: .5 }});
 assert.match(translucent.xml, /<p:bg>[\s\S]*?<a:alpha val="50000"\/>/, 'the valid solid background actually writes half opacity');
 assert.match(translucentTheme.xml, /<p:bg>[\s\S]*?<a:schemeClr val="bg1"><a:alpha val="50000"\/>/, 'the theme background keeps its scheme reference and native half opacity');
 // RR-96: default text is the tx1 role whatever the backdrop; it is the deck's dark1 here.

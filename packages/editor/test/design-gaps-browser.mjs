@@ -224,7 +224,7 @@ try {
     await field(design, 'Stop 2 color').fill('#FFFFFF');
     await field(design, 'Stop 2 position').fill('1');
     await applyBackground();
-  }, current => JSON.stringify(current.design.background) === '{"type":"gradient","gradient":{"angle":45,"stops":[{"color":"accent1","position":0},{"color":"#FFFFFF","position":1}]}}', { preview: true });
+  }, current => JSON.stringify(current.design.background) === '{"gradient":{"angle":45,"stops":[{"color":"accent1","position":0},{"color":"#FFFFFF","position":1}]}}', { preview: true });
   await step('background: three stops, added and removed from the keyboard', async () => {
     await bgType.selectOption('gradient');
     await field(design, 'Stop 1 color').fill('accent1');
@@ -259,9 +259,9 @@ try {
   await button('Undo').click();
   await waitDoc(current => current.tone === 'formal', 'tone undone');
   await settle();
-  await step('background: solid scheme color with opacity', async () => { await bgType.selectOption('solid'); await field(design, 'Color').fill('accent2'); await field(design, 'Opacity').fill('0.5'); await applyBackground(); }, current => JSON.stringify(current.design.background) === '{"type":"solid","color":"accent2","opacity":0.5}', { preview: true });
-  await step('background: image with fit tile', async () => { await bgType.selectOption('image'); await field(design, 'Background image source').fill('asset:photo'); await field(design, 'Fit').first().selectOption('tile'); await applyBackground(); }, current => JSON.stringify(current.design.background) === '{"type":"image","src":"asset:photo","fit":"tile"}');
-  await step('background: image from an uploaded file', async () => { await bgType.selectOption('image'); await field(design, 'Fit').first().selectOption('contain'); await upload(design, 'Upload background image file', 'bg.png', png, 'image/png'); }, current => JSON.stringify(current.design.background) === '{"type":"image","src":"asset:bg","fit":"contain"}' && Boolean(current.assets.bg));
+  await step('background: solid scheme color with opacity', async () => { await bgType.selectOption('solid'); await field(design, 'Color').fill('accent2'); await field(design, 'Opacity').fill('0.5'); await applyBackground(); }, current => JSON.stringify(current.design.background) === '{"color":"accent2","opacity":0.5}', { preview: true });
+  await step('background: image with fit tile', async () => { await bgType.selectOption('image'); await field(design, 'Background image source').fill('asset:photo'); await field(design, 'Fit').first().selectOption('tile'); await applyBackground(); }, current => JSON.stringify(current.design.background) === '{"image":{"src":"asset:photo","fit":"tile"}}');
+  await step('background: image from an uploaded file', async () => { await bgType.selectOption('image'); await field(design, 'Fit').first().selectOption('contain'); await upload(design, 'Upload background image file', 'bg.png', png, 'image/png'); }, current => JSON.stringify(current.design.background) === '{"image":{"src":"asset:bg","fit":"contain"}}' && Boolean(current.assets.bg));
   // Patterns: all 54 presets, grouped; any of them applies.
   {
     await bgType.selectOption('pattern');
@@ -273,7 +273,7 @@ try {
     mark('the pattern list has all 54 presets in five labelled groups');
   }
   for (const preset of ['pct5', 'zigZag', 'wdUpDiag']) {
-    await step(`background: pattern ${preset}`, async () => { await bgType.selectOption('pattern'); await field(design, 'Pattern').first().selectOption(preset); await field(design, 'Pattern color').fill('accent1'); await field(design, 'Behind the pattern').fill('#EEEEEE'); await applyBackground(); }, current => JSON.stringify(current.design.background) === JSON.stringify({ type: 'pattern', pattern: { preset, foregroundColor: 'accent1', backgroundColor: '#EEEEEE' } }), { preview: preset === 'pct5' });
+    await step(`background: pattern ${preset}`, async () => { await bgType.selectOption('pattern'); await field(design, 'Pattern').first().selectOption(preset); await field(design, 'Pattern color').fill('accent1'); await field(design, 'Behind the pattern').fill('#EEEEEE'); await applyBackground(); }, current => JSON.stringify(current.design.background) === JSON.stringify({ pattern: { preset, foregroundColor: 'accent1', backgroundColor: '#EEEEEE' } }), { preview: preset === 'pct5' });
   }
   await step('background: theme slot', async () => { await bgType.selectOption('theme'); await field(design, 'Theme slot').selectOption('dark2'); await applyBackground(); }, current => current.design.background === 'dark2');
   {

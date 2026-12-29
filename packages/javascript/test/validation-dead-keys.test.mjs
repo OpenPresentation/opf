@@ -26,11 +26,10 @@ const invalid = (document, ...parts) => {
   return result;
 };
 
-describe('color-scheme slots and roles are hex colors', () => {
+describe('color-scheme slots are hex colors', () => {
   const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
-  const roles = ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'textSecondary'];
   test('an inline ColorScheme accepts #RGB, #RRGGBB and #RRGGBBAA and rejects everything else', () => {
-    for (const key of [...slots, ...roles]) {
+    for (const key of slots) {
       for (const good of ['#fff', '#2874A6', '#0F172AFF']) valid(deck({ design: { colorScheme: { id: 'cool-horizon', [key]: good } } }));
       for (const bad of ['red', 'accent1', 'var:brand', '2874A6', '#12', '#12345']) invalid(deck({ design: { colorScheme: { id: 'cool-horizon', [key]: bad } } }), `/design/colorScheme/${key}`);
     }
@@ -45,14 +44,14 @@ describe('color-scheme slots and roles are hex colors', () => {
     assert.equal(validateCatalogRecord('colorSchemes', { ...base, accent1: '#2874A6' }).valid, true);
     for (const key of slots) assert.equal(validateCatalogRecord('colorSchemes', { ...base, [key]: 'blue' }).valid, false, key);
   });
-  test('a color-scheme record accepts only its own fields and x-* members: the abstract roles are inline overrides (opf#1729)', () => {
+  test('a color-scheme record accepts only its own fields and x-* members: a role is never set (opf#1729, OPF 0.40)', () => {
     const base = { $schema: 'https://openpresentation.org/schema/opf-color-scheme/v1', id: 'x', name: 'X' };
     for (const role of ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'textSecondary', 'acent1'])
       assert.equal(validateCatalogRecord('colorSchemes', { ...base, [role]: '#0B1B2B' }).valid, false, role);
     assert.equal(validateCatalogRecord('colorSchemes', { ...base, 'x-gallery': { featured: true } }).valid, true);
-    // The same roles stay valid as inline overrides on design.colorScheme, beside the record's id.
+    // Beside the record's id on design.colorScheme too, since OPF 0.40: opf fix writes the slots.
     const inline = checkAll({ name: 'Roles', design: { colorScheme: { id: 'cool-horizon', background: '#0B1B2B', text: '#E8F1F8' } }, slides: [{ title: 'T' }] });
-    assert.deepEqual(errorsOf(inline), []);
+    assert.deepEqual(errorsOf(inline).map((finding) => [finding.path, finding.fixes?.[0]?.id]), [['/design/colorScheme/background', 'role-to-slot'], ['/design/colorScheme/text', 'role-to-slot']]);
     // A copy a document embeds under catalogs.<group>.colorSchemes is checked against the same record schema.
     const embedded = checkAll({ name: 'Roles', design: { colorScheme: 'night-roles' }, catalogs: { custom: { colorSchemes: { 'night-roles': { name: 'Night', dark1: '#0B1B2B', background: '#0B1B2B' } } } }, slides: [{ title: 'T' }] });
     assert.ok(errorsOf(embedded).some((finding) => finding.ruleId === 'opf/catalog-record'), JSON.stringify(errorsOf(embedded)));
@@ -65,9 +64,9 @@ describe('color-scheme slots and roles are hex colors', () => {
 });
 
 describe('solid, gradient and pattern background colors are ColorRef', () => {
-  const solid = (color) => deck({ design: { background: { type: 'solid', color } } });
-  const stop = (color) => deck({ design: { background: { type: 'gradient', gradient: { stops: [{ color, position: 0 }, { color: '#000000', position: 1 }] } } } });
-  const pattern = (key, color) => deck({ design: { background: { type: 'pattern', pattern: { preset: 'pct5', [key]: color } } } });
+  const solid = (color) => deck({ design: { background: color } });
+  const stop = (color) => deck({ design: { background: { gradient: { angle: 0, stops: [{ color, position: 0 }, { color: '#000000', position: 1 }] } } } });
+  const pattern = (key, color) => deck({ design: { background: { pattern: { preset: 'pct5', [key]: color } } } });
   test('a hex color, a scheme slot or role name and a var: reference are accepted', () => {
     for (const color of ['#0F172A', '#fff', '#0F172AFF', 'accent2', 'dark1', 'primary', 'textSecondary', 'var:brand']) {
       valid(solid(color));
@@ -78,21 +77,21 @@ describe('solid, gradient and pattern background colors are ColorRef', () => {
   });
   test('anything else is rejected', () => {
     for (const color of ['red', 'rgb(0,0,0)', 'Accent2', 'var:Brand', '#12', '']) {
-      invalid(solid(color), '/design/background/color');
+      invalid(solid(color), '/design/background');
       invalid(stop(color), '/design/background/gradient/stops/0/color');
       invalid(pattern('foregroundColor', color), '/design/background/pattern/foregroundColor');
       invalid(pattern('backgroundColor', color), '/design/background/pattern/backgroundColor');
     }
   });
   test('a gradient needs at least two stops', () => {
-    const gradient = (stops) => deck({ design: { background: { type: 'gradient', gradient: { angle: 90, stops } } } });
+    const gradient = (stops) => deck({ design: { background: { gradient: { angle: 90, stops } } } });
     valid(gradient([{ color: '#000000', position: 0 }, { color: '#FFFFFF', position: 1 }]));
     invalid(gradient([{ color: '#000000', position: 0 }]), '/design/background/gradient/stops');
     invalid(gradient([]), '/design/background/gradient/stops');
   });
   test('an undeclared var: reference in a background warns, a declared one does not', () => {
     const warnings = (document) => warningsOf(check(document, { only: ['format', 'references'] })).filter((w) => w.ruleId === 'opf/variable-reference-unknown').map((w) => w.path);
-    assert.deepEqual(warnings(solid('var:brand')), ['/design/background/color']);
+    assert.deepEqual(warnings(solid('var:brand')), ['/design/background']);
     assert.deepEqual(warnings(stop('var:brand')), ['/design/background/gradient/stops/0/color']);
     assert.deepEqual(warnings(pattern('backgroundColor', 'var:brand')), ['/design/background/pattern/backgroundColor']);
     assert.deepEqual(warnings({ ...solid('var:brand'), variables: { brand: '#0F4C81' } }), []);
@@ -101,10 +100,10 @@ describe('solid, gradient and pattern background colors are ColorRef', () => {
     // dark1 in the default scheme is a near-black: white text on it passes, dark text fails. Before FA-07 a name fell back to white.
     const slide = (text) => ({ title: 'Contrast', text: [{ text: 'Body copy for contrast', color: text, fontSize: 24 }] });
     const findings = (document) => validate(document, { only: ['text-contrast'] }).findings.length;
-    const dark = { design: { background: { type: 'solid', color: 'dark1' } } };
+    const dark = { design: { background: 'dark1' } };
     assert.equal(findings({ name: 'a', language: 'en-US', ...dark, slides: [slide('#FFFFFF')] }), 0);
     assert.equal(findings({ name: 'a', language: 'en-US', ...dark, slides: [slide('#111111')] }), 1);
-    const viaVariable = { design: { background: { type: 'solid', color: 'var:ink' } }, variables: { ink: '#0B1220' } };
+    const viaVariable = { design: { background: 'var:ink' }, variables: { ink: '#0B1220' } };
     assert.equal(findings({ name: 'a', language: 'en-US', ...viaVariable, slides: [slide('#222222')] }), 1);
     assert.equal(findings({ name: 'a', language: 'en-US', ...viaVariable, slides: [slide('#FFFFFF')] }), 0);
   });

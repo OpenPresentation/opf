@@ -105,7 +105,7 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
+  backgroundSettings, isPlacedPicture, resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, arrangementText, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
   timelineStatusWordsFor,
@@ -130,6 +130,7 @@ import {
 import {assetSource, clipLength, clipValue, selectViews, slideAdvance, slideClips, slideTransition} from "@openpresentation/opf";
 import {importClips, mp4Seconds, mp4Size, readPlayback, tagClips, writePlayback} from "./playback-parts.js";
 import {checkFormat, checkImportedFormat, isValidFormat} from "./format-check.js";
+import {backgroundInFormat, inFormat, pictureItself} from './format-form.js';
 import {OPFPptxError} from './errors.js';
 import {exportHyperlink, slideLinkNumber, slideLinkResolver, slideLinkTargets} from './slide-links.js';
 import {readInputZip} from './input-safety.js';
@@ -889,7 +890,7 @@ async function readPackage(entries, options) {
   applyRunColors(imported, slideProvenance, restoredGroups, report, options, furnitureContexts);
   settleShapes(imported, furnitureContexts, options);
   const records = furnitureContexts.map((_, index) => { const {options: core} = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}); return [core.layout?.design, core.themeDesign]; });
-  settleDecoration(imported, furnitureContexts.map(context => context.decoration), index => resolveDecoration(undefined, records[index][0], imported.design, records[index][1])?.entries ?? []);
+  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => resolveDecoration(undefined, records[index][0], imported.design, records[index][1])?.entries ?? []);
   restoreSlotFills(imported, slideProvenance, options);
   restoreDeckBackgroundStyle(imported, entries, presentationRels);
   dropImpliedVariants(imported, options, statedVariants);
@@ -912,7 +913,7 @@ async function readPackage(entries, options) {
   languageDiagnostics(imported, observedLanguage, options.onDiagnostic && report);
 
   // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
-  const presentation = checkedImport(readableDocument(imported));
+  const presentation = checkedImport(readableDocument(inFormat(imported)));
 
   if (!signalLimits) return presentation;
   // Where document provenance rebuilt the authored structure, flat block indexes map to their rebuilt paths.
@@ -1019,7 +1020,8 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     if (context.keepFormatting) {
       // PowerPoint draws nothing between a picture background and the text on it, so the slide takes no automatic scrim.
       const {background} = slide.design ?? {};
-      if (background?.type === 'image' && background.overlay === undefined) slide.design = {...slide.design, background: {...background, overlay: 'none'}};
+      const picture = backgroundSettings(background);
+      if (picture?.type === 'image' && picture.overlay === undefined) slide.design = {...slide.design, background: {...(isPlainObject(background) ? background : {}), image: {...(isPlainObject(background?.image) ? background.image : {src: picture.src}), overlay: 'none'}}};
       if (context.shapeImport) placeholderFrames(context, {boxes: boxesOf(index), size, rtl: context.rtlSlide, ...readSlideTheme(slidePaths[index], archive)});
     }
     slide.blocks?.forEach((block, position) => {
@@ -1050,7 +1052,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
       const x = box && (box.x + box.w / 2) / size.width, y = box && (box.y + box.h / 2) / size.height;
       const under = box && [...context.decoration, ...overlays.map(overlay => overlay.entry)].filter(shape => (shape.image !== undefined || FILLS_ITS_BOX.test(shape.shape ?? '') && drawnFill(shape) !== 'none') && x >= shape.x && x <= shape.x + shape.width && y >= shape.y && y <= shape.y + shape.height).at(-1);
       if (under?.image !== undefined) return undefined;
-      const fill = under ? drawnFill(under) : slide.design?.background ?? imported.design?.background;
+      const fill = under ? drawnFill(under) : backgroundSettings(slide.design?.background ?? imported.design?.background);
       if (under ? typeof fill === 'object' && fill.color === undefined : fill !== undefined && !['solid', 'theme'].includes(fill?.type)) return undefined;
       return under ? resolve(fill) : resolve(fill?.color ?? fill?.slot ?? 'background');
     };
@@ -1205,7 +1207,7 @@ function restoreDeckBackgroundStyle(imported, entries, presentationRels) {
     const {background, ...design} = slide.design ?? {};
     if (design.variant !== undefined) continue;
     if (background === undefined) slide.design = {...design, variant: own};
-    else if (background.type === 'theme' && background.slot === style && background.opacity === undefined) slide.design = {...design, variant: style};
+    else if (background === style) slide.design = {...design, variant: style};
   }
 }
 
@@ -1504,10 +1506,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     mediaKeyOf: picture => pictureKey(entries, relationships, picture),
     valid: (kind, value) => isValidFormat({slides: [kind === 'overlay' ? {shapes: [value]} : kind === 'background' ? {design: {background: value}} : {blocks: [value]}]}),
     report: diagnostic => options.onDiagnostic?.(diagnostic)});
+  // The slide's background as read ({type: ...}) becomes design.background once everything that belongs to it is known.
   const imageBackground = images.background ?? (background?.type === 'image' && images.backgroundOverlay ? {...background, overlay: images.backgroundOverlay} : background);
   if (images.backgroundOverlay && imageBackground === background) {
     images.consumedShapes.delete(images.backgroundOverlayShape);
-    options.onDiagnostic?.({code: 'invalid-image-provenance', path: `slides.${slideIndex}.design.background.overlay`, message: 'The tagged OPF background overlay no longer sits on an image background; it was imported as an ordinary shape.'});
+    options.onDiagnostic?.({code: 'invalid-image-provenance', path: `slides.${slideIndex}.design.background.image.overlay`, message: 'The tagged OPF background overlay no longer sits on an image background; it was imported as an ordinary shape.'});
   }
   // RR-96, LH-02: core's automatic scrims of a picture background are no content; under RR-96's name it restores the background's tone.
   let toned = imageBackground;
@@ -1525,7 +1528,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     const name = shape['p:nvSpPr']?.['p:cNvPr']?.name;
     if (typeof name === 'string' && isScrimName(name, scrimName(`slides.${slideIndex}`))) images.consumedShapes.add(index);
   });
-  if (toned) slide.design = {background: toned};
+  if (toned) slide.design = {background: backgroundInFormat(toned)};
   // RR-96: a slide's own color map override (accents included) is its variant. An override that is the master's map imports nothing, one that is
   // the default map on a dark master is the explicit `light1`.
   const slideTheme = readSlideTheme(slidePath, {
@@ -1537,19 +1540,17 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     if (!sameMap) {
       const mapped = variantFromColorMap(mapping, {explicit: true});
       // The variant a tone names is the tone's, not a second statement of it.
-      const tone = slide.design?.background?.appearance, impliedByTone = tone && mapped.variant === (tone === 'dark' ? 'dark1' : 'light1');
+      const tone = toned?.appearance, impliedByTone = tone && mapped.variant === (tone === 'dark' ? 'dark1' : 'light1');
       if (impliedByTone) { /* the tone names this variant */ }
       else if (mapped.variant) {
-        const {background} = slide.design ?? {};
         // PowerPoint has one light and one dark map and paints Background Styles 2 and 3 with bg2: that slide is the light2 or dark2 variant.
         const alternate = {light1: 'light2', dark1: 'dark2'}[mapped.variant];
-        if (alternate && background?.type === 'theme' && background.slot === alternate && background.opacity === undefined) {
+        if (alternate && toned?.type === 'theme' && toned.slot === alternate && toned.opacity === undefined) {
           const {background: painted, ...design} = slide.design;
           slide.design = {...design, variant: alternate};
         } else {
           // A variant draws its own theme background; any other slot is a color of its own.
-          const fill = background?.type === 'theme' && background.slot !== mapped.variant ? {background: {...background, type: 'solid', slot: undefined, color: background.slot}} : {};
-          if (fill.background) delete fill.background.slot;
+          const fill = toned?.type === 'theme' && toned.slot !== mapped.variant ? {background: backgroundInFormat({...toned, type: 'solid', slot: undefined, color: toned.slot})} : {};
           slide.design = {...slide.design, ...fill, variant: mapped.variant};
         }
       }
@@ -3298,7 +3299,7 @@ function resolvePresentationContext(presentation, options, core = coreContext({.
   const {theme, colorScheme} = core.resolved;
   const dimensions = {widthInches: core.options.width / 96, heightInches: core.options.height / 96};
   const variables = resolveVariableColors(presentation.variables);
-  const definition = design.background ?? theme?.background;
+  const written = design.background ?? theme?.background, definition = backgroundSettings(written);
   const metadata = options.fonts?.registry?.fontNames;
   const roleNames = metadata ? chosenFamilyMeasurement(metadata) : options.textMeasurement;
   const fonts = exportFonts(core, metadata && options.safeTypeface ? safeMeasurement(roleNames, options.safeTypeface) : roleNames);
@@ -3311,7 +3312,7 @@ function resolvePresentationContext(presentation, options, core = coreContext({.
   // variant hides the theme's background); a pattern keeps its own base color.
   // A theme-slot background (the theme's own, or a slot name) with no variant keeps the slot's color: the scheme's `background` role does not
   // restyle it, as the preview draws it.
-  const slotBackground = design.variant === undefined && (typeof definition === 'string' || definition?.type === 'theme');
+  const slotBackground = design.variant === undefined && ((typeof written === 'string' && definition?.type === 'solid') || definition?.type === 'theme');
   // The base color of a picture or a gradient is the variant's bg1 too, as the preview's canvas (its contrast backdrop, and the color of the automatic scrim, LH-02):
   // the tag and an eyebrow are judged against it, so a section on a photo writes the tag in the color the preview draws.
   if (core.resolved.roles && (isSingleColorBackground(definition) || definition?.type === 'image' || definition?.type === 'gradient') && !slotBackground) background = normalizeHex(roles.background);
@@ -3327,7 +3328,8 @@ function resolvePresentationContext(presentation, options, core = coreContext({.
     dimensions,
     theme,
     colorScheme,
-    backgroundDefinition: design.background ?? theme?.background,
+    // The background as core's settings tell it apart (`type`), undefined for none.
+    backgroundDefinition: definition,
     fonts,
     // The color roles a ColorRef names (primary, secondary, accent, background, surface, text, textSecondary, hyperlink).
     roles,
@@ -3944,7 +3946,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       const frame=item.frameBox, owner=item.eyebrow&&sameBox(geometry.items[itemIndex+1]?.frameBox,frame)?geometry.items[itemIndex+1]:item;
       context.cardTags.set(`OPF card ${owner.path}`,owner.path);
       const paint=value=>({color:normalizeHex(value),transparency:/^#[0-9a-f]{8}$/i.test(value)?(1-parseInt(value.slice(7),16)/255)*100:0});
-      const surface=cardNeutral?.hex??itemContext.colorScheme.surface??itemContext.colorScheme[itemContext.roles.dark?'dark2':'light2']??`#${itemContext.colors.surface}`;
+      const surface=cardNeutral?.hex??itemContext.colorScheme[itemContext.roles.dark?'dark2':'light2']??`#${itemContext.colors.surface}`;
       slide.addShape('roundRect',{x:frame.x/96,y:frame.y/96,w:frame.width/96,h:frame.height/96,
         rectRadius:8*Math.min(widthInches,heightInches)/720,
         fill:paint(surface),line:{...paint(itemContext.roles.neutrals?.cardBorder?.hex??`#${itemContext.colors.border}`),width:.75},objectName:`OPF card ${owner.path}`});
@@ -4138,8 +4140,8 @@ function emphasisExportContext(context, surface) {
 // RR-81: the placed-image bands of a slide (its image blocks with a `placement`), which a template layout reserves as the slide does.
 function placedImageBands(slide) {
   return (Array.isArray(slide?.blocks) ? slide.blocks : [])
-    .filter(block => isPlainObject(block) && isPlainObject(block.placement) && typeof block.placement.edge === 'string' && (block.image !== undefined || block.type === 'image'))
-    .map(({placement}) => ({edge: placement.edge, ...(placement.size !== undefined ? {size: placement.size} : {}), ...(placement.inset !== undefined ? {inset: placement.inset} : {})}));
+    .filter(block => isPlacedPicture(block) && isPlainObject(block.image.placement) && typeof block.image.placement.edge === 'string')
+    .map(({image: {placement}}) => ({edge: placement.edge, ...(placement.size !== undefined ? {size: placement.size} : {}), ...(placement.inset !== undefined ? {inset: placement.inset} : {})}));
 }
 
 // One slide's export context: core's resolveSlideContext (`core`: composeSlide's options, the records and the diagnostics) and
@@ -4702,7 +4704,7 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
     // opf-pptx#221: in full mode the panel records the authored image and the block's own fields, so import restores the block.
     if (context.provenanceMode === 'full') {
       const fields = Object.fromEntries(IMAGE_TREATMENT_KEYS.filter(key => block[key] !== undefined).map(key => [key, structuredClone(block[key])]));
-      context.imagePlaceholderTags.set(panel, {v: 1, slide: `slides.${slideIndex}`, path: item.path, image: structuredClone(item.value), ...(Object.keys(fields).length ? {treatment: fields} : {})});
+      context.imagePlaceholderTags.set(panel, {v: 1, slide: `slides.${slideIndex}`, path: item.path, image: structuredClone(pictureItself(item.value)), ...(Object.keys(fields).length ? {treatment: fields} : {})});
     }
     // Unavailable pixels have no trustworthy native picture owner. Keep labels as ordinary editable text, without stale source restoration.
     const recorded = context.imagePlaceholderTags.get(panel);
@@ -4719,14 +4721,15 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
 
 // FR-24: an overlay picture (core ComposedOverlayShape.picture): a native p:pic with the image block's treatment, named as an overlay shape is.
 async function addOverlayPicture(slide, presentation, entry, slideIndex, context, options) {
-  const {image, value, path} = entry.picture, authored = entry.payload, effects = imageEffects(image, context);
+  // The entry's own keys over its picture's settings (`shape` and `adjust` are the entry's here: core lays the mask out as the frame's preset).
+  const {image, value, path} = entry.picture, settings = entry.payload.image, authored = {...(isPlainObject(settings) ? settings : {}), ...entry.payload}, effects = imageEffects(image, context);
   const box = {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96};
   const name = await addImagePicture(slide, presentation, value, box, entry.path, {...context, slidePath: `slides.${slideIndex}`}, options, {
     fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`,
     treatment: Object.fromEntries(OVERLAY_PICTURE_KEYS.filter(key => authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])), src: recordableImageSource(value), ...(authored.alt !== undefined ? {alt: authored.alt} : {})
   });
   if (!name) return addImagePlaceholder(slide, presentation, value, box, path, context, options);
-  Object.assign(context.images.get(name), {hidden: authored.hidden === true, decorative: authored.decorative === true});
+  Object.assign(context.images.get(name), {hidden: authored.hidden === true, decorative: authored.alt === ''});
   return name;
 }
 
@@ -4991,7 +4994,7 @@ const isScrimName = (name, base) => name === base || name === `${base} 2` || nam
 async function addBackgroundImage(slide, presentation, background, slideIndex, slideContext, context, options) {
   const slidePath = `slides.${slideIndex}`, part = `ppt/slides/slide${slideIndex + 1}.xml`;
   const box = { x: 0, y: 0, w: slideContext.dimensions.widthInches, h: slideContext.dimensions.heightInches };
-  const authored = authoredAt(presentation, background.path, slideContext);
+  const written = authoredAt(presentation, background.path, slideContext), authored = written?.image;
   const effects = imageEffects({ opacity: background.opacity, recolor: background.recolor }, slideContext);
   let owner = 'background', overlayName = backgroundOverlayName(slidePath);
   // Only the background's own alt text makes it meaningful (FA-22): a referenced asset's alt does not count.
@@ -5027,7 +5030,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   // LH-02: core's automatic scrims under the text (no overlay of the author's): each one native rectangle in the slide background color (bg1 of the
   // slide's variant once scheme colors are written), whose fill packaging turns into a linear gradient with alpha stops (attachScrims)
   // unless it is a band of one opacity. It replaces RR-96's 40% scrim of a picture that names its tone, whose name it keeps.
-  const tone = isPlainObject(authored) ? authored.appearance : undefined;
+  const tone = written?.appearance;
   if (!background.overlay) addScrims(slide, background.scrims, tone === 'dark' || tone === 'light' ? toneScrimName(slidePath, tone) : scrimName(slidePath), slideIndex, context);
   if (background.overlay) addImageOverlay(slide, background.overlay, structuredClone(isPlainObject(authored) ? authored.overlay : undefined) ?? {color: background.overlay.color, opacity: background.overlay.opacity}, overlayName, owner, { ...slideContext, slidePath }, effects);
 }
@@ -8122,11 +8125,10 @@ function referenceId(reference) {
 
 // A solid color or pattern background color is a ColorRef (hex, `var:` variable, color-scheme slot or role), resolved
 // as for table fills and run colors. Roles resolve through the color scheme alone: the background cannot depend on itself.
-// A background that is one color: a color string, a theme slot, or a solid fill (not a picture, gradient or pattern).
+// A background (core's backgroundSettings) that is one color, not a picture, gradient or pattern.
 function isSingleColorBackground(value) {
   if (value === undefined || value === null) return true;
-  if (typeof value === 'string') return true;
-  return isPlainObject(value) && (value.type === 'solid' || value.type === 'theme');
+  return value.type === 'solid' || value.type === 'theme';
 }
 
 // FR-20 (release lead, 2026-12-19): the slide background a chart's text stands on (core ChartSlidePaint), in the colors this export
@@ -8161,10 +8163,6 @@ function resolveBackgroundColorRef(entry, colorScheme, variables = {}) {
 function resolveBackground(value, colorScheme, variables = {}) {
   const fallback = "FFFFFF";
   const reference = entry => normalizeHex(resolveBackgroundColorRef(entry, colorScheme, variables) ?? entry, fallback);
-  if (typeof value === "string") {
-    if (value.startsWith("#")) return normalizeHex(value, fallback);
-    return normalizeHex(colorScheme[value] ?? defaultSlideBackground(colorScheme), fallback);
-  }
   if (isPlainObject(value)) {
     if (value.type === "solid" && value.color) return reference(value.color);
     if (value.type === "theme" && value.slot) {
@@ -8172,7 +8170,6 @@ function resolveBackground(value, colorScheme, variables = {}) {
     }
     // Like the SVG preview, text contrast follows a pattern's background color.
     if (value.type === "pattern") return reference(value.pattern?.backgroundColor ?? "#FFFFFF");
-    if (value.backgroundColor) return normalizeHex(value.backgroundColor, fallback);
   }
   return normalizeHex(defaultSlideBackground(colorScheme), fallback);
 }

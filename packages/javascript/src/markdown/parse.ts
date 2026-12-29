@@ -837,7 +837,7 @@ class SlideParser {
     // layout, or a region of the slide's layout (OPF 0.19); layout region names are never cell words.
     const content = this.blocks;
     const [only] = content;
-    if (content.length === 1 && only?.key !== undefined && only.options?.id === undefined && only.options?.type === undefined && only.options?.region === undefined && isContentKey(only.key) && Object.keys(only.payload).length === 1) {
+    if (content.length === 1 && only?.key !== undefined && only.options?.id === undefined && only.options?.type === undefined && only.options?.region === undefined && isContentKey(only.key) && Object.keys(only.payload).length === 1 && fitsSlideRoot(only.key, only.payload[only.key])) {
       slide[only.key] = only.payload[only.key];
       ctx.ranges.set(`${path}/${only.key}`, only.range);
       for (const [k, part] of (only.parts ?? []).entries()) ctx.ranges.set(`${path}/${only.key}/${k}`, part);
@@ -878,6 +878,8 @@ function foreignCode(info: string, source: string): string | Obj {
 
 const CONTENT = new Set(["text", "list", "bullets", "image", "video", "chart", "table", "code", "metric", "quote", "timeline", "diagram"]);
 const isContentKey = (key: string): boolean => CONTENT.has(key);
+/** A slide's own `image` takes no `placement` or `portrait` (they place the picture beside other blocks), so such a picture stays a block. */
+export const fitsSlideRoot = (key: string, value: unknown): boolean => key !== "image" || !isRecord(value) || (value.placement === undefined && value.portrait === undefined);
 
 function splitRow(text: string): string[] {
   let s = text.trim();

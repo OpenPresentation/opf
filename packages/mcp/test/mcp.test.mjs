@@ -88,7 +88,7 @@ describe("opf-mcp", () => {
 		});
 
 		test("takes a deck object, and fails on the severity asked for", async () => {
-			const deck = { name: "Faint", language: "en-US", design: { background: { type: "solid", color: "#FFFFFF" } }, slides: [{ title: "Hello", text: [{ text: "faint", color: "#CCCCCC" }, " and normal"] }] };
+			const deck = { name: "Faint", language: "en-US", design: { background: "#FFFFFF" }, slides: [{ title: "Hello", text: [{ text: "faint", color: "#CCCCCC" }, " and normal"] }] };
 			const lenient = (await client.callTool({ name: "validate_deck", arguments: { document: deck } })).structuredContent;
 			assert.equal(lenient.ok, true);
 			assert.equal(lenient.valid, true);
@@ -238,9 +238,9 @@ describe("opf-mcp", () => {
 			assert.ok(!/<script|href=/.test(arrow.shapes[0].svg));
 			assert.deepEqual(arrow.categories.map((category) => category.id), ["lines", "rectangles", "basic", "blockArrows", "equations", "flowchart", "starsBanners", "callouts", "actionButtons"]);
 			assert.equal(arrow.categories.reduce((sum, category) => sum + category.shapes, 0), 187);
-			assert.equal((await shapes({ query: "wedgeRectCallout" })).shapes[0].shape, "wedgeRectCallout");
-			assert.equal((await shapes({ query: "speech bubble" })).shapes[0].shape, "wedgeRectCallout");
-			assert.equal((await shapes({ query: "cylinder" })).shapes[0].shape, "can");
+			assert.equal((await shapes({ query: "wedgeRectCallout" })).shapes[0].shape, "rectangleCallout");
+			assert.equal((await shapes({ query: "speech bubble" })).shapes[0].shape, "rectangleCallout");
+			assert.equal((await shapes({ query: "cylinder" })).shapes[0].shape, "cylinder");
 			const star = await shapes({ query: "star", category: "starsBanners", limit: 3 });
 			assert.equal(star.returned, 3);
 			assert.ok(star.total >= 12 && star.shapes.every((shape) => shape.category === "starsBanners"));

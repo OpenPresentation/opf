@@ -91,14 +91,13 @@ There is no ambiguity between "override" and "reference": every scheme value *is
       "title": "Section divider",
       "design": {
         "background": {
-          "type": "gradient",
           "gradient": {
-            "angle": 90,
-            "stops": [
-              { "color": "#0B1B2B", "position": 0 },
-              { "color": "#123A5F", "position": 1 }
-            ]
-          }
+              "angle": 90,
+              "stops": [
+                { "color": "#0B1B2B", "position": 0 },
+                { "color": "#123A5F", "position": 1 }
+              ]
+            }
         },
         "footer": "none"
       }
@@ -192,14 +191,14 @@ Content color fields (`TextRun.color`, styled table cell `style.fill` / `style.c
 ```
 
 - **Slot names** (`accent1`–`accent6`, `dark1`, `dark2`, `light1`, `light2`, `hyperlink`, `followedHyperlink`) read the named slot from the *effective* color scheme — the one produced by the slide → deck → theme → engine-default precedence at the top of this page. A slide-level `design.colorScheme` override therefore recolors that slide's named runs too.
-- **Role names** (`primary`, `secondary`, `accent`, `background`, `surface`, `text`, `textSecondary`) resolve through one shared definition, `resolveColorRoles()`, which the opf-render preview, the PPTX export and `validate` all call, so the same deck draws the same colors in each. A role defined on the effective scheme wins; otherwise it defaults from a slot:
+- **Role names** (`primary`, `secondary`, `accent`, `background`, `surface`, `text`, `textSecondary`) resolve through one shared definition, `resolveColorRoles()`, which the opf-render preview, the PPTX export and `validate` all call, so the same deck draws the same colors in each. A scheme does not set a role: each role is one of its slots, chosen by the slide's variant (see [Color variants](#color-variants)):
 
-  | Role | Default (through the slide's variant; see [Color variants](#color-variants)) |
+  | Role | Color |
   | --- | --- |
   | `primary`, `secondary`, `accent` | the first three accents of the variant: `accent1`, `accent2`, `accent3` unless `variant.accents` reorders them |
-  | `background` | the slide's own resolved background when it is one color (solid or pattern background color); else the variant's `bg1` (`light1` by default, the scheme's `background` role overriding it there). A gradient or picture background uses the variant, or its `tone`, or `light1`. |
+  | `background` | the slide's own resolved background when it is one color (solid or pattern background color); else the variant's `bg1` (`light1` by default). A gradient or picture background uses the variant, or its `tone`, or `light1`. |
   | `surface` | `bg2` of the variant: `light2` on a light slide (`light1` on a `light2` one), `dark2` on a dark one |
-  | `text` | `tx1` of the variant: `dark1`, or `light1` on a dark slide. A `text` override applies on a light slide only, so a dark slide always keeps readable light text. |
+  | `text` | `tx1` of the variant: `dark1`, or `light1` on a dark slide. |
   | `textSecondary` | `tx2` of the variant: `dark2`, or `light2` on a dark slide |
 
   A slide is dark when its background's WCAG relative luminance is under 0.179, the point where white and black text contrast equally.
@@ -243,7 +242,7 @@ An accent variant draws the slide on that accent with the scheme's light family 
 Which variant a slide has, from the most specific to the least (slide design, the slide's layout record's `design.variant` unless the deck or the theme draws a fixed background, deck design, then the theme record), at the first level that says anything:
 
 1. a `variant`;
-2. a theme-slot background (`"dark1"`, `{ "type": "theme", "slot": "dark1" }`), which is the variant of that slot, so `design.background` stays a shorthand;
+2. a theme-slot background (`"dark1"`), which is the variant of that slot, so `design.background` stays a shorthand;
 3. a picture or gradient background with an `appearance` (`"dark"` or `"light"`), which is the `dark1` or `light1` variant. Without one a picture takes the appearance its recolor, opacity and overlay imply ([images](image-treatments.md)), and a gradient the one its stops imply (dark when light text reads better over all of them); when they imply none, only a variant of a less specific level can apply, and with none the slide counts as light, as before;
 4. any other background (a solid or pattern color) decides by luminance (dark below 0.179), as before.
 
@@ -251,7 +250,7 @@ A layout record's `design.variant` (LH-01) is a default a gallery layout gives, 
 
 1. The slide's own `variant` or `background` always wins.
 2. If the background the deck or the theme draws is **fixed**, the layout's variant does not apply: the slide keeps that background, and its text follows that background's `appearance` or luminance, exactly as on a slide whose layout names no variant. Fixed is a hex color (the `"#0B1020"` shorthand or a solid's `color`), a solid whose color is a `var:` reference (whatever the variable holds: the author named a color of the deck's own, not a place in the scheme), a gradient, a pattern or a picture.
-3. If that background is **scheme-based** (none, so the theme's slot or the engine default applies; a theme slot, `"dark1"` or `{ "type": "theme" }`; a solid whose color is a scheme slot or role name, such as `accent2`, `primary` or `background`; or a deck `variant`), the layout's variant applies on top, ranking above the deck and the theme, unlike the layout's other design keys.
+3. If that background is **scheme-based** (none, so the theme's slot or the engine default applies; a theme slot, `"dark1"`; a solid whose color is a scheme slot or role name, such as `accent2`, `primary` or `background`; or a deck `variant`), the layout's variant applies on top, ranking above the deck and the theme, unlike the layout's other design keys.
 4. Otherwise the deck, then the theme, then the engine default, as above.
 
 The background the deck or the theme draws is the deck's own `background`, else the theme's, unless a deck `variant` hides the theme's (the slide is then the variant's bg1, which is scheme-based). A deck that sets both a fixed background and a `variant` keeps the background on every slide, the layout's included; its variant only maps the text and the surfaces. A theme whose own background is fixed counts the same as a deck's (no default theme has one). `deckBackgroundIsFixed(deckDesign, themeBackground)` and `isFixedBackground(definition)` (`/composition`) are the rule.

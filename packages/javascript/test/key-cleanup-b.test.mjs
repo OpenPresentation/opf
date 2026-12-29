@@ -113,7 +113,7 @@ test('B5: a zone\'s dateFormat moves into date: { format } or { value, format }'
 });
 
 test('B6: a connector\'s fromSite and toSite move into from: { id, site } and to: { id, site }', () => {
-  const deck = (connector) => ({ slides: [{ title: 'Plan', blocks: [{ id: 'plan', shape: 'roundRect', text: 'Plan' }, { id: 'ship', shape: 'roundRect', text: 'Ship' }], shapes: [{ connector }] }] });
+  const deck = (connector) => ({ slides: [{ title: 'Plan', blocks: [{ id: 'plan', shape: 'roundedRectangle', text: 'Plan' }, { id: 'ship', shape: 'roundedRectangle', text: 'Ship' }], shapes: [{ connector }] }] });
   const both = { from: 'plan', to: 'ship', route: 'elbow', fromSite: 3, toSite: 1 };
   const { fix: fold } = safeFix(deck(both), '/slides/0/shapes/0/connector/fromSite', 'fold-into-object');
   assert.deepEqual(fold.patch, [{ op: 'remove', path: '/slides/0/shapes/0/connector/fromSite' }, { op: 'replace', path: '/slides/0/shapes/0/connector/from', value: { id: 'plan', site: 3 } }]);
@@ -127,26 +127,26 @@ test('B7 and B8: padding and cell border sides are start and end, swapped in a r
   const ltr = {
     slides: [{
       title: 'Plan',
-      blocks: [{ shape: 'roundRect', text: 'Plan', padding: { top: 2, right: 20, bottom: 6, left: 4 } }, { table: { rows: [[{ value: 'A', style: { padding: { left: 3, right: 5 }, borders: { top: 'none', left: { color: '#000000', width: 2 }, right: 'none' } } }]] } }],
-      shapes: [{ shape: 'ellipse', x: 0.1, y: 0.1, width: 0.2, height: 0.2, padding: { left: 9 }, text: 'Dot' }],
+      blocks: [{ shape: { name: 'roundedRectangle', padding: { top: 2, right: 20, bottom: 6, left: 4 } }, text: 'Plan' }, { table: { rows: [[{ value: 'A', style: { padding: { left: 3, right: 5 }, borders: { top: 'none', left: { color: '#000000', width: 2 }, right: 'none' } } }]] } }],
+      shapes: [{ shape: { name: 'ellipse', padding: { left: 9 } }, x: 0.1, y: 0.1, width: 0.2, height: 0.2, text: 'Dot' }],
     }],
   };
-  const { fix: sides } = safeFix(ltr, '/slides/0/blocks/0/padding/left', 'logical-sides');
-  assert.deepEqual(sides.patch, [{ op: 'remove', path: '/slides/0/blocks/0/padding/left' }, { op: 'add', path: '/slides/0/blocks/0/padding/start', value: 4 }]);
+  const { fix: sides } = safeFix(ltr, '/slides/0/blocks/0/shape/padding/left', 'logical-sides');
+  assert.deepEqual(sides.patch, [{ op: 'remove', path: '/slides/0/blocks/0/shape/padding/left' }, { op: 'add', path: '/slides/0/blocks/0/shape/padding/start', value: 4 }]);
   const document = fixed(ltr);
-  assert.deepEqual(document.slides[0].blocks[0].padding, { top: 2, bottom: 6, start: 4, end: 20 });
+  assert.deepEqual(document.slides[0].blocks[0].shape.padding, { top: 2, bottom: 6, start: 4, end: 20 });
   const cell = document.slides[0].blocks[1].table.rows[0][0].style;
   assert.deepEqual(cell.padding, { start: 3, end: 5 });
   assert.deepEqual(cell.borders, { top: 'none', start: { color: '#000000', width: 2 }, end: 'none' });
-  assert.deepEqual(document.slides[0].shapes[0].padding, { start: 9 });
+  assert.deepEqual(document.slides[0].shapes[0].shape.padding, { start: 9 });
   // A right-to-left slide reads start on the right: the physical left is its end, so the slide draws the same.
-  const rtl = { language: 'ar', slides: [{ title: 'خطة', blocks: [{ shape: 'roundRect', text: 'خطة', padding: { left: 4, right: 20 } }, { table: { rows: [[{ value: 'أ', style: { borders: { left: 'none', right: { color: '#000000', width: 2 } } } }]] } }] }] };
+  const rtl = { language: 'ar', slides: [{ title: 'خطة', blocks: [{ shape: { name: 'roundedRectangle', padding: { left: 4, right: 20 } }, text: 'خطة' }, { table: { rows: [[{ value: 'أ', style: { borders: { left: 'none', right: { color: '#000000', width: 2 } } } }]] } }] }] };
   const mirrored = fixed(rtl);
-  assert.deepEqual(mirrored.slides[0].blocks[0].padding, { end: 4, start: 20 });
+  assert.deepEqual(mirrored.slides[0].blocks[0].shape.padding, { end: 4, start: 20 });
   assert.deepEqual(mirrored.slides[0].blocks[1].table.rows[0][0].style.borders, { end: 'none', start: { color: '#000000', width: 2 } });
   // A side the new key already sets, or a record in a catalog (it draws in the direction of the slide that uses it), gets a finding and no fix.
-  const clash = { slides: [{ title: 'x', blocks: [{ shape: 'roundRect', text: 'x', padding: { left: 1, start: 2 } }] }] };
-  assert.deepEqual(finding(clash, '/slides/0/blocks/0/padding/left').fixes ?? [], []);
+  const clash = { slides: [{ title: 'x', blocks: [{ shape: { name: 'roundedRectangle', padding: { left: 1, start: 2 } }, text: 'x' }] }] };
+  assert.deepEqual(finding(clash, '/slides/0/blocks/0/shape/padding/left').fixes ?? [], []);
 });
 
 test('B9: false is "none" on design.logo, design.watermark, design.header, design.footer and an image background overlay', () => {
@@ -154,16 +154,16 @@ test('B9: false is "none" on design.logo, design.watermark, design.header, desig
   const deck = {
     organization,
     design: { logo: false, watermark: false, header: false, footer: false },
-    slides: [{ title: 'One', design: { logo: false, footer: false, background: { type: 'image', src: 'asset:photo', overlay: false } } }],
+    slides: [{ title: 'One', design: { logo: false, footer: false, background: { image: { src: 'asset:photo', overlay: false } } } }],
     assets: { photo: { src: 'https://example.com/photo.jpg', alt: 'Photo' } },
   };
-  for (const path of ['/design/logo', '/design/watermark', '/design/header', '/design/footer', '/slides/0/design/logo', '/slides/0/design/footer', '/slides/0/design/background/overlay']) {
-    safeFix(deck, path === '/slides/0/design/background/overlay' ? '/slides/0/design/background' : path, 'false-to-none');
+  for (const path of ['/design/logo', '/design/watermark', '/design/header', '/design/footer', '/slides/0/design/logo', '/slides/0/design/footer', '/slides/0/design/background/image/overlay']) {
+    safeFix(deck, path === '/slides/0/design/background/image/overlay' ? '/slides/0/design/background/image' : path, 'false-to-none');
   }
   const document = fixed(deck);
   assert.deepEqual(document.design, { logo: 'none', watermark: 'none', header: 'none', footer: 'none' });
   assert.deepEqual(document.slides[0].design.logo, 'none');
-  assert.equal(document.slides[0].design.background.overlay, 'none');
+  assert.equal(document.slides[0].design.background.image.overlay, 'none');
   // "none" is valid where false was, and false stays valid nowhere else.
   assert.equal(validate({ design: { logo: 'none' }, slides: [{ title: 'x' }] }).valid, true);
 });

@@ -709,11 +709,12 @@
       "blocks": [
         {
           "region": "picture",
-          "image": "asset:photo",
-          "fit": "cover",
-          "shape": "roundRect",
-          "adjust": {
-            "adj": 0.08
+          "image": {
+            "src": "asset:photo",
+            "shape": { "name": "roundedRectangle", "adjust": {
+              "adj": 0.08
+            } },
+            "fit": "cover"
           }
         },
         {
@@ -737,10 +738,12 @@
       "blocks": [
         {
           "region": "start",
-          "image": "asset:photo",
-          "placement": {
-            "edge": "start",
-            "size": 0.4
+          "image": {
+            "src": "asset:photo",
+            "placement": {
+              "edge": "start",
+              "size": 0.4
+            }
           }
         },
         {

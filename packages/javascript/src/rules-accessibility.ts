@@ -528,7 +528,7 @@ const contrastRules: ValidationRule[] = [
 								path: sample.path,
 								slide,
 								message: `${sample.label} sits on a background picture. Contrast cannot be guaranteed from the document (against the lightest or darkest possible pixels it is as low as ${worst.ratio.toFixed(1)}:1; ${needed}:1 is needed at this size).`,
-								help: `${slide.composition?.backgroundImage?.overlay ? 'Add' : 'Remove overlay: "none" so core draws its automatic scrim behind the text, add'} a full-frame overlay to the image background (design.background.overlay: a color and an opacity high enough that text passes on any picture), use a solid or gradient background behind text, or place text on a card.`,
+								help: `${slide.composition?.backgroundImage?.overlay ? 'Add' : 'Remove overlay: "none" so core draws its automatic scrim behind the text, add'} a full-frame overlay to the image background (design.background.image.overlay: a color and an opacity high enough that text passes on any picture), use a solid or gradient background behind text, or place text on a card.`,
 								measured: { ratio: round(worst.ratio), needed, textColor: sample.color },
 							});
 						}
@@ -590,7 +590,7 @@ const contrastRules: ValidationRule[] = [
 						path: /^(slides\.\d+\.)?design\.background$/.test(background) ? pointerOfDotted(background) : `${slide.path}/title`,
 						slide,
 						message: `Text sits on a background picture. Core draws an automatic scrim behind it (the slide background color ${scrim.color} at ${Math.round(scrim.opacity * 100)}%, ${scrim.form === 'band' ? 'a band across the text' : `a gradient from the ${scrim.edge} edge`}), so it reads at ${scrim.target}:1 or better over ${scrim.basis === 'sampled' ? 'the picture under it' : 'any picture'}.`,
-						help: 'Set design.background.overlay to choose your own scrim, or overlay: "none" to show the picture without one; contrast then depends on the picture.',
+						help: 'Set design.background.image.overlay to choose your own scrim, or overlay: "none" to show the picture without one; contrast then depends on the picture.',
 						measured: { ratio: round(scrim.contrast), needed: scrim.target, scrimOpacity: scrim.opacity, textColor: slide.design.colors.text },
 					});
 				}

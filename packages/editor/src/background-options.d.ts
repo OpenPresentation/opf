@@ -19,17 +19,28 @@ export interface GradientStop {
   color: string;
   position: number;
 }
+export interface BackgroundPicture {
+  src: string;
+  alt?: string;
+  fit?: (typeof IMAGE_BACKGROUND_FITS)[number];
+  focus?: ImageFocus;
+  opacity?: number;
+  recolor?: "grayscale" | { dark: string; light: string };
+  /** LH-02: `"none"` turns off the automatic scrim behind text on the picture. */
+  overlay?: ImageOverlay | "none";
+}
+/** A background as a deck writes it: a color or an image source, or an object told apart by its key. */
 export type BackgroundSpec =
   | string
-  | { type: "theme"; slot: (typeof THEME_BACKGROUND_SLOTS)[number] }
-  | { type: "solid"; color: string; opacity?: number }
-  | { type: "gradient"; gradient: { angle?: number; stops: GradientStop[] }; opacity?: number }
-  | { type: "image"; src: string; alt?: string; fit?: (typeof IMAGE_BACKGROUND_FITS)[number]; focus?: ImageFocus; opacity?: number; recolor?: "grayscale" | { dark: string; light: string }; overlay?: ImageOverlay | false; textPlacement?: (typeof TEXT_PLACEMENTS)[number] }
-  | { type: "pattern"; pattern: { preset: string; foregroundColor?: string; backgroundColor?: string }; opacity?: number };
+  | { color: string; opacity?: number }
+  | { color: string; lighten?: number; darken?: number }
+  | { gradient: { type?: "linear" | "radial" | "rectangle" | "shape"; angle?: number; stops: GradientStop[] }; opacity?: number; appearance?: "dark" | "light" }
+  | { pattern: { preset: string; foregroundColor?: string; backgroundColor?: string }; opacity?: number }
+  | { image: string | BackgroundPicture; appearance?: "dark" | "light"; textPlacement?: (typeof TEXT_PLACEMENTS)[number] };
 
 /** Whether `value` is a ColorRef: a hex color, a scheme slot or role name, or `var:<id>`. */
 export declare function isColorRef(value: unknown): boolean;
-/** Validate a background description and return the value to store (a theme slot, a plain hex color or a plain cover image stays the shorthand string). Throws `invalid-background`. */
+/** Validate a background description and return the value to store (a color or a plain cover picture is a string). Throws `invalid-background`. */
 export declare function normalizeBackground(spec: BackgroundSpec): string | Record<string, unknown>;
 export declare function prepareBackground(presentation: unknown, spec: BackgroundSpec | null, options?: DimensionSwitchOptions): PreparedDimensionSwitch;
 /** Set the background as one undoable transaction; `null` removes it. */
@@ -39,15 +50,19 @@ export interface BackgroundState {
   slot?: string;
   color?: string;
   opacity?: number;
+  lighten?: number;
+  darken?: number;
+  gradientType?: "linear" | "radial" | "rectangle" | "shape";
   angle?: number;
   stops?: GradientStop[];
+  appearance?: "dark" | "light";
   src?: string;
   alt?: string;
   fit?: string;
   focus?: ImageFocus;
   recolor?: "grayscale" | { dark: string; light: string };
-  /** LH-02: `false` when the automatic scrim is turned off. */
-  overlay?: ImageOverlay | false;
+  /** LH-02: `"none"` when the automatic scrim is turned off. */
+  overlay?: ImageOverlay | "none";
   /** LH-158: the picture's text placement, when the author picked one. */
   textPlacement?: (typeof TEXT_PLACEMENTS)[number];
   preset?: string;

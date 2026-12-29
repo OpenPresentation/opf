@@ -1,21 +1,22 @@
-// Image blocks (FA-22/FA-23, OPF 0.15): every content picture is an image block, and its framing lives on the block: fit and
+// Image blocks (FA-22/FA-23, OPF 0.40): every content picture is an image block, and its framing lives inside its `image`: fit and
 // focus, the treatments (shape, adjust, stroke, opacity, recolor, overlay, aspect ratio) and placement (bleed to one slide
 // edge, the only thing that moves content aside). Each change is one validated JSON Patch applied as one undoable transaction;
 // the `prepare…` form returns the patch without touching a session. `design.image.fit` (a design option) is the deck or slide
 // default fit.
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
+import { flatSettings, settingPatches } from "./setting-patches.js";
 import { checkFormat } from "./checks.js";
 import { isAuthoringColorRef } from "./color-authoring.js";
-import { BLOCK_SIZE_KEY, SHAPE_PRESETS } from "@openpresentation/opf/composition";
+import { BLOCK_SIZE_KEY, SHAPE_NAMES } from "@openpresentation/opf/composition";
 
 export const IMAGE_FITS = Object.freeze(["cover", "contain", "stretch", "auto"]);
-/** SH-02: a frame's mask is any of the 187 DrawingML presets (rect, roundRect, ellipse, hexagon, chevron, ...). */
-export const IMAGE_SHAPES = SHAPE_PRESETS;
+/** SH-02: a frame's mask is any of the 187 shapes (rectangle, roundedRectangle, ellipse, hexagon, chevron, ...). */
+export const IMAGE_SHAPES = SHAPE_NAMES;
 export const IMAGE_EDGES = Object.freeze(["start", "end", "top", "bottom"]);
 /** LH-132: how a person's picture is drawn in a team: the avatar, beside the text, or across the top of the card. */
 export const IMAGE_PORTRAITS = Object.freeze(["avatar", "side", "top"]);
-/** The fields an image block carries besides its `image`, in schema order. */
+/** The settings of an image block, in schema order: all are written inside its `image`, but for the block's own `size`; `adjust` goes with the `shape`. */
 export const IMAGE_TREATMENT_FIELDS = Object.freeze(["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -80,7 +81,7 @@ export function normalizeBlockSize(value, error = bad) {
   return Object.keys(out).length ? out : null;
 }
 
-/** A placement `{ edge, size?, inset? }`: the block bleeds to that slide edge and takes `size` (0.1 to 0.9, default 0.5) of the slide. */
+/** A placement `{ edge, size?, inset? }`: the block bleeds to that slide edge and takes `size` (0.1 to 0.9, default 0.5) of the slide, with `inset` reference pixels (0 to 200, or per side) around the picture inside that band. */
 export function normalizePlacement(value) {
   if (!isObject(value) || !IMAGE_EDGES.includes(value.edge)) throw bad(`A placement names the slide edge the image bleeds to: ${IMAGE_EDGES.join(", ")}.`, { value });
   const out = { edge: value.edge };
@@ -89,7 +90,15 @@ export function normalizePlacement(value) {
     if (!fraction(size, 0.1, 0.9)) throw bad("The placed image's share of the slide is from 0.1 to 0.9.", { value });
     out.size = size;
   }
-  if (value.inset === true) out.inset = true;
+  if (value.inset !== undefined && value.inset !== null && value.inset !== "") {
+    const room = (side) => {
+      const pixels = Number(side);
+      if (typeof side === "boolean" || !fraction(pixels, 0, 200)) throw bad("The placed image's inset is reference pixels from 0 to 200, one number or { top, bottom, start, end }.", { value });
+      return pixels;
+    };
+    const inset = isObject(value.inset) ? Object.fromEntries(Object.entries(value.inset).map(([side, pixels]) => [side, room(pixels)])) : room(value.inset);
+    if (inset !== 0) out.inset = inset;
+  }
   return out;
 }
 
@@ -109,8 +118,8 @@ function normalizeField(key, value) {
       if (!IMAGE_SHAPES.includes(value)) throw bad(`Image shape is one of ${IMAGE_SHAPES.join(", ")}.`, { field: key, value });
       return value;
     case "adjust": {
-      // SH-02: the preset's adjust values (roundRect's adj is the corner radius, a share of the shorter side from 0 to 0.5).
-      if (!isObject(value) || Object.values(value).some((entry) => typeof entry !== "number" || !Number.isFinite(entry))) throw bad("Adjust values are { name: number }, for example { adj: 0.12 } for a roundRect's corner.", { field: key, value });
+      // SH-02: the preset's adjust values (roundedRectangle's adj is the corner radius, a share of the shorter side from 0 to 0.5).
+      if (!isObject(value) || Object.values(value).some((entry) => typeof entry !== "number" || !Number.isFinite(entry))) throw bad("Adjust values are { name: number }, for example { adj: 0.12 } for a roundedRectangle's corner.", { field: key, value });
       return { ...value };
     }
     case "stroke": {
@@ -146,13 +155,13 @@ function normalizeField(key, value) {
   }
 }
 
-/** The payload that holds the picture at `blockPath` (a block, a region payload or the slide itself for `Slide.image`). */
+/** The payload that holds the picture at `blockPath` (a block or a region payload). */
 function imagePayload(presentation, blockPath) {
   const parts = splitOpfPath(blockPath);
   if (parts[0] === "slides" && parts.at(-1) === "image") parts.pop();
   if (parts[0] !== "slides" || !presentation.slides?.[Number(parts[1])]) throw fail("not-an-image-block", "Choose an image block on a slide.", { path: blockPath });
-  // The slide's own `image` (Slide.image) takes no framing fields: the slide object is not an image block.
-  if (parts.length === 2) throw fail("not-an-image-block", "The slide's own image takes no fit, treatments or placement. Make it an image block (in blocks) to frame it.", { path: blockPath });
+  // The slide's own `image` is the shorthand of one image block: the commands frame a block, which every setting fits.
+  if (parts.length === 2) throw fail("not-an-image-block", "This picture is the slide's own image. Make it an image block (in blocks) to frame it here.", { path: blockPath });
   const payload = getValueAtPath(presentation, parts);
   if (!isObject(payload) || payload.image === undefined) throw fail("not-an-image-block", "Choose an image block: these settings frame a picture.", { path: blockPath });
   return { parts, payload };
@@ -166,7 +175,7 @@ function usedEdges(presentation, parts) {
   const slide = presentation.slides[Number(parts[1])];
   const self = parts.length === 4 ? Number(parts[3]) : -1;
   const edges = new Set();
-  for (const [index, block] of (Array.isArray(slide?.blocks) ? slide.blocks : []).entries()) if (index !== self && isObject(block?.placement)) edges.add(block.placement.edge);
+  for (const [index, block] of (Array.isArray(slide?.blocks) ? slide.blocks : []).entries()) if (index !== self && isObject(block?.image?.placement)) edges.add(block.image.placement.edge);
   return edges;
 }
 
@@ -178,7 +187,8 @@ function usedEdges(presentation, parts) {
 export function readImageTreatments(presentation, blockPath) {
   const { parts, payload } = imagePayload(presentation, blockPath);
   const out = { path: parts.join(".") };
-  for (const key of IMAGE_TREATMENT_FIELDS) out[key] = payload[key] === undefined ? undefined : structuredClone(payload[key]);
+  const settings = flatSettings(payload);
+  for (const key of IMAGE_TREATMENT_FIELDS) out[key] = settings[key];
   out.placeable = placeable(parts);
   out.usedEdges = [...usedEdges(presentation, parts)];
   return out;
@@ -201,28 +211,44 @@ export function readEffectiveImageFit(geometry, blockPath) {
 export function imageTreatmentPatches(presentation, blockPath, fields) {
   if (!isObject(fields)) throw bad("Pass the image settings to change, for example { fit: \"contain\" }.", { fields });
   const { parts, payload } = imagePayload(presentation, blockPath);
-  const patches = [];
+  const patches = [], inside = {};
+  const mask = isObject(payload.image?.shape) ? { ...payload.image.shape } : payload.image?.shape === undefined ? {} : { name: payload.image.shape };
   for (const [key, raw] of Object.entries(fields)) {
     if (raw === undefined) continue;
-    const at = opfPathToJsonPointer([...parts, key]);
-    if (raw === null) {
-      if (payload[key] !== undefined) patches.push({ op: "remove", path: at });
-      continue;
-    }
-    const value = normalizeField(key, raw);
     // FR-21: a size with every member blank removes the key.
-    if (value === null) {
-      if (payload[key] !== undefined) patches.push({ op: "remove", path: at });
+    const value = raw === null ? null : normalizeField(key, raw);
+    if (key === BLOCK_SIZE_KEY) {
+      const at = opfPathToJsonPointer([...parts, key]);
+      if (value === null) {
+        if (payload[key] !== undefined) patches.push({ op: "remove", path: at });
+      } else if (payload[key] === undefined) patches.push({ op: "add", path: at, value });
+      else if (!same(payload[key], value)) patches.push({ op: "replace", path: at, value });
       continue;
     }
-    if (key === "placement") {
+    if (key === "shape") {
+      // Another outline has adjust values of its own; no outline is the plain rectangle.
+      if (value !== mask.name) delete mask.adjust;
+      delete mask.path;
+      if (value === null) delete mask.name;
+      else mask.name = value;
+      continue;
+    }
+    if (key === "adjust") {
+      if (value === null) delete mask.adjust;
+      else mask.adjust = value;
+      continue;
+    }
+    if (key === "placement" && value !== null) {
       if (!placeable(parts)) throw fail("placement-not-top-level", "Only an image block directly in the slide's blocks can bleed to an edge, not one inside a group or region or the slide's own image.", { path: blockPath });
       if (usedEdges(presentation, parts).has(value.edge)) throw fail("placement-edge-taken", `Another image already bleeds to the ${value.edge} edge of this slide. Choose another edge or move that image first.`, { path: blockPath, edge: value.edge });
     }
-    if (payload[key] === undefined) patches.push({ op: "add", path: at, value });
-    else if (!same(payload[key], value)) patches.push({ op: "replace", path: at, value });
+    inside[key] = value;
   }
-  return patches;
+  if (fields.shape !== undefined || fields.adjust !== undefined) {
+    if (mask.adjust && mask.name === undefined) mask.name = "rectangle";
+    inside.shape = mask.adjust || mask.path !== undefined ? mask : mask.name ?? null;
+  }
+  return [...settingPatches(parts, payload, "image", inside), ...patches];
 }
 
 /** Compute the patch for `setImageTreatment` without touching a session: `{ presentation, patches, changed, path, slideIndex }`. */

@@ -316,7 +316,7 @@
         "icon": {
           "size": 48,
           "chip": {
-            "shape": "roundRect",
+            "shape": "roundedRectangle",
             "fill": {
               "color": "accent1",
               "lighten": 0.8
@@ -432,7 +432,7 @@
           "style": "numbers",
           "suffix": "none",
           "chip": {
-            "shape": "roundRect",
+            "shape": "roundedRectangle",
             "fill": "accent1",
             "color": "light1"
           }

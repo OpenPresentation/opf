@@ -14,7 +14,7 @@ const picture=async paint=>{
 };
 const dark=await picture(()=>[18,24,40]),light=await picture(()=>[232,232,224]);
 const half=await picture(x=>x<W/2?[10,10,10]:[245,245,245]);
-const deckOf=(src,variant='dark1',extra={})=>({design:{fontScheme:'roboto'},...extra,slides:[{title:'A cover over a photo',subtitle:'Subtitle',design:{variant,background:{type:'image',src}}}]});
+const deckOf=(src,variant='dark1',extra={})=>({design:{fontScheme:'roboto'},...extra,slides:[{title:'A cover over a photo',subtitle:'Subtitle',design:{variant,background:src}}]});
 const scrims=svg=>(svg.match(/<linearGradient\b/g)??[]).length;
 const gray=grid=>[...grid.values];
 
@@ -48,14 +48,14 @@ const gray=grid=>[...grid.values];
 {
   let decodes=0;
   const decode=async(bytes,type,limits)=>{decodes++;const {data,info}=await sharp(bytes).resize({width:limits.maxSide,withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});return {width:info.width,height:info.height,data,channels:4};};
-  const asset=await measurePictures({design:{background:'asset:night'},assets:{night:{src:dark,alt:'Night'}},slides:[{title:'A'},{title:'B',design:{background:{type:'image',src:'asset:night'}}}]},{decode});
+  const asset=await measurePictures({design:{background:'asset:night'},assets:{night:{src:dark,alt:'Night'}},slides:[{title:'A'},{title:'B',design:{background:'asset:night'}}]},{decode});
   assert.equal(asset.measured,1);assert.deepEqual([...asset.sources],['asset:night']);assert.ok(asset('asset:night'));
   assert.equal(decodes,1,'one decode for one picture');
   // The resolver turns a path (it returns the same bytes each time, which is what the cache keys on) into bytes, as the CLI's does for a local file; the cache keeps the work between calls.
   const png=new Uint8Array(Buffer.from(light.split(',')[1],'base64'));
   const resolved=[],cache=new Map();
   const options={decode,cache,imageResolver:(src,context)=>{resolved.push([src,context.path]);return src==='photo.png'?{data:png,mediaType:'image/png'}:null;}};
-  const deck={slides:[{title:'A',design:{background:{type:'image',src:'photo.png'}}}]};
+  const deck={slides:[{title:'A',design:{background:{ image: 'photo.png' }}}]};
   const first=await measurePictures(deck,options);
   assert.ok(first('photo.png'));assert.deepEqual(resolved[0],['photo.png','slides.0.design.background']);
   const again=await measurePictures(deck,options);
@@ -86,7 +86,7 @@ const gray=grid=>[...grid.values];
 
 // A recolored picture is not the one measured: core keeps its worst case even with a sampler.
 {
-  const deck=deckOf(dark);deck.slides[0].design.background.recolor='grayscale';
+  const deck=deckOf(dark);deck.slides[0].design.background={image:{src:dark,recolor:'grayscale'}};
   assert.ok(scrims(toSvg(deck,1,{pictureLuminance:await measurePictures(deck)}))>0);
 }
 

@@ -64,7 +64,7 @@ describe('mirrored arrangement', () => {
   });
 
   it('mirrors a placed image, the cover logo and header/footer zones', () => {
-    const presentation = {language: 'ar', organization: {id: 'acme', name: 'Acme', logo: 'logo.png'}, design: {footer: {start: {text: 'يسار'}, end: {text: 'يمين'}}}, slides: [{title: 'x', blocks: [{image: './a.png', placement: {edge: 'start'}}, {text: 'نص'}]}]};
+    const presentation = {language: 'ar', organization: {id: 'acme', name: 'Acme', logo: 'logo.png'}, design: {footer: {start: {text: 'يسار'}, end: {text: 'يمين'}}}, slides: [{title: 'x', blocks: [{image: { src: './a.png', placement: {edge: 'start'} }}, {text: 'نص'}]}]};
     const composed = compose(presentation);
     const placed = composed.items.find(item => item.field === 'image');
     assert.equal(placed.image.placement.edge, 'right');

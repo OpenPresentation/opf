@@ -11,7 +11,7 @@ const padding = 0.08 * 720;
 const overlaps = (a, b) => a.x < b.x + b.width - 1e-6 && a.x + a.width > b.x + 1e-6 && a.y < b.y + b.height - 1e-6 && a.y + a.height > b.y + 1e-6;
 const within = (box, area) => box.x >= area.x - 1e-6 && box.y >= area.y - 1e-6 && box.x + box.width <= area.x + area.width + 1e-6 && box.y + box.height <= area.y + area.height + 1e-6;
 const deck = (slides) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Placement', slides });
-const placed = (placement, extra = {}) => ({ type: 'image', image: { src: photo, alt: 'Shipping routes' }, placement, ...extra });
+const placed = (placement, extra = {}) => ({ type: 'image', image: { src: photo, alt: 'Shipping routes', placement, ...extra } });
 
 test('left 0.45: the image bleeds to the left, top and bottom edges; title and text compose in the remaining 55% at normal padding', () => {
   const result = composeSlide({ title: 'Where we ship', blocks: [placed({ edge: 'start', size: 0.45 }), { type: 'text', text: 'Twelve ports, three continents' }] });
@@ -19,7 +19,7 @@ test('left 0.45: the image bleeds to the left, top and bottom edges; title and t
   assert.deepEqual(image.box, { x: 0, y: 0, width: 576, height: 720 });
   assert.deepEqual(image.image.region, image.box);
   assert.deepEqual(image.image.box, image.box, 'edge to edge');
-  assert.deepEqual(image.image.placement, { edge: 'left', size: 0.45, inset: false, path: 'slides.0.blocks.0.placement' });
+  assert.deepEqual(image.image.placement, { edge: 'left', size: 0.45, inset: false, path: 'slides.0.blocks.0.image.placement' });
   const title = result.items.find((item) => item.field === 'title'), text = result.items.find((item) => item.field === 'text');
   assert.equal(title.box.x, 576 + padding);
   assert.equal(title.box.y, padding);
@@ -44,7 +44,7 @@ test('each edge takes its band and leaves the rest of the slide to the content',
 });
 
 test('inset frames the image inside the slide padding of its band; treatments apply inside the frame', () => {
-  const image = composeSlide({ title: 'Heading', blocks: [placed({ edge: 'end', inset: true }, { aspectRatio: 0.5, shape: 'roundRect', stroke: { color: 'dark1', width: 12 } })] }).items.find((item) => item.field === 'image').image;
+  const image = composeSlide({ title: 'Heading', blocks: [placed({ edge: 'end', inset: padding }, { shape: 'roundedRectangle', aspectRatio: 0.5, stroke: { color: 'dark1', width: 12 } })] }).items.find((item) => item.field === 'image').image;
   assert.deepEqual(image.region, { x: 640, y: 0, width: 640, height: 720 });
   assert.equal(image.box.height, 720 - 2 * padding);
   assert.equal(image.box.width, (720 - 2 * padding) * 0.5);
@@ -97,13 +97,14 @@ test('a caption of a placed block sits inside its band', () => {
 test('validation: two blocks on the same edge, a placed block inside a group or in a cell off its edge, and placement on a non-image block are errors', () => {
   assert.equal(check(deck([{ title: 'T', blocks: [placed({ edge: 'start' }), placed({ edge: 'end' }), { text: 'Body' }] }])).valid, true);
   const twice = errorsOf(check(deck([{ title: 'T', blocks: [placed({ edge: 'start' }), placed({ edge: 'start', size: 0.3 })] }])));
-  assert.deepEqual(twice.map((f) => [f.ruleId, f.path]), [['opf/image-placement-invalid', '/slides/0/blocks/1/placement/edge']]);
+  assert.deepEqual(twice.map((f) => [f.ruleId, f.path]), [['opf/image-placement-invalid', '/slides/0/blocks/1/image/placement/edge']]);
   const grouped = errorsOf(check(deck([{ title: 'T', blocks: [{ blocks: [placed({ edge: 'start' }), { text: 'Body' }] }] }])));
-  assert.deepEqual(grouped.map((f) => [f.ruleId, f.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/blocks/0/placement']]);
+  assert.deepEqual(grouped.map((f) => [f.ruleId, f.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/blocks/0/image/placement']]);
   // E9: a picture placed along its own cell takes its band beside the other cells; a cell off its edge conflicts with the band.
   assert.deepEqual(errorsOf(check(deck([{ title: 'T', blocks: [{region: 'start', ...placed({ edge: 'start' })}, { region: 'end', text: 'Body' }] }]))), []);
   const region = errorsOf(check(deck([{ title: 'T', blocks: [{region: 'end', ...placed({ edge: 'start' })}, { region: 'start', text: 'Body' }] }])));
-  assert.deepEqual(region.map((f) => [f.ruleId, f.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/placement/edge']]);
+  assert.deepEqual(region.map((f) => [f.ruleId, f.path]), [['opf/image-placement-invalid', '/slides/0/blocks/0/image/placement/edge']]);
   const text = errorsOf(check(deck([{ title: 'T', blocks: [{ text: 'Body', placement: { edge: 'start' } }] }])));
-  assert.deepEqual(text.map((f) => [f.ruleId, f.path]), [['opf/image-option-unsupported-payload', '/slides/0/blocks/0/placement']]);
+  assert.deepEqual(text.map((f) => [f.ruleId, f.path]), [['opf/schema', '/slides/0/blocks/0/placement']]);
+  assert.match(text[0].help, /a setting of a picture: write it inside "image"/);
 });

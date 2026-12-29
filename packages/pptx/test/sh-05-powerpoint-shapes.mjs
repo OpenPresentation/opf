@@ -26,17 +26,17 @@ assert.deepEqual(diagnostics.filter(item => item.code === 'shape-property-droppe
 assert.ok(!diagnostics.some(item => item.code === 'grouped-text-reflow'), 'a group of shapes is flattened, not a reflow risk');
 
 // Slide 1: twenty autoshapes in a grid, placed by fractions; PowerPoint's default style is OPF's default (`moderate`), so a bare shape stays bare.
-assert.deepEqual(autoshapes.shapes.map(shape => shape.shape), ['rect', 'roundRect', 'ellipse', 'triangle', 'diamond', 'hexagon', 'can', 'cube', 'rightArrow', 'chevron', 'star5', 'wedgeRectCallout', 'flowChartDecision', 'heart', 'donut', 'pie', 'blockArc', 'teardrop', 'cloud', 'smileyFace']);
-assert.deepEqual(autoshapes.shapes[0], { x: 0.041667, y: 0.055556, width: 0.145833, height: 0.166667, shape: 'rect', text: 'Plan' });
-assert.deepEqual(autoshapes.shapes[1].adjust, { adj: 0.3 });
-assert.deepEqual(autoshapes.shapes[8].adjust, { adj1: 0.35, adj2: 0.6 });
-assert.deepEqual(autoshapes.shapes[10].adjust, { adj: 0.35 });
+assert.deepEqual(autoshapes.shapes.map(shape => shape.shape.name ?? shape.shape), ['rectangle', 'roundedRectangle', 'ellipse', 'triangle', 'diamond', 'hexagon', 'cylinder', 'cube', 'rightArrow', 'chevron', 'star5', 'rectangleCallout', 'flowChartDecision', 'heart', 'donut', 'pie', 'blockArc', 'teardrop', 'cloud', 'smileyFace']);
+assert.deepEqual(autoshapes.shapes[0], { x: 0.041667, y: 0.055556, width: 0.145833, height: 0.166667, shape: 'rectangle', text: 'Plan' });
+assert.deepEqual(autoshapes.shapes[1].shape.adjust, { adj: 0.3 });
+assert.deepEqual(autoshapes.shapes[8].shape.adjust, { adj1: 0.35, adj2: 0.6 });
+assert.deepEqual(autoshapes.shapes[10].shape.adjust, { adj: 0.35 });
 assert.deepEqual(autoshapes.shapes[2].text, [{ text: 'Build', bold: true }]);
-for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && shape.fill === undefined && shape.stroke === undefined, `${shape.shape} takes the theme style`);
+for (const shape of autoshapes.shapes) assert.ok(shape.shape.style === undefined && shape.shape.fill === undefined && shape.shape.stroke === undefined, `${shape.shape.name ?? shape.shape} takes the theme style`);
 
 // Slide 2: gradients, a pattern, a lighter theme color, transparency, no fill, dashes, a compound line, arrowheads on a line and an open arc.
 {
-  const [linear, radial, pattern, lighter, transparent, dashed, compound, none, line, arc] = fills.shapes;
+  const [linear, radial, pattern, lighter, transparent, dashed, compound, none, line, arc] = fills.shapes.map(entry => entry.shape);
   near(linear.fill.gradient.angle, 26.565, 0.01);
   assert.deepEqual(linear.fill.gradient.stops, [{ color: '#1F5AA6', position: 0 }, { color: '#C0C8D0', position: 1 }]);
   assert.equal(radial.fill.gradient.type, 'rectangle');
@@ -46,22 +46,22 @@ for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && sh
   assert.deepEqual([dashed.fill, dashed.stroke], ['none', { color: '#1F5AA6', width: 6, dash: 'dash' }]);
   assert.deepEqual(compound.stroke, { color: '#4A7A3A', width: 8, compound: 'double' });
   assert.equal(none.stroke, 'none');
-  assert.equal(line.shape, 'line');
+  assert.equal(line.name, 'line');
   assert.deepEqual(line.stroke, { color: '#101820', width: 4, start: { type: 'arrow' }, end: { type: 'triangle', length: 'large' } });
-  assert.equal(arc.shape, 'arc');
+  assert.equal(arc.name, 'arc');
   assert.equal(arc.stroke.end.type, 'triangle');
 }
 
 // Slide 3: effects in OPF's own units, rotation, flips, and 3-D reported and dropped.
 {
-  const [shadow, glow, softEdge, reflection, bevel, rotated, flipped, both] = effects.shapes;
+  const [shadow, glow, softEdge, reflection, bevel, rotated, flipped, both] = effects.shapes.map(entry => typeof entry.shape === 'string' ? entry : entry.shape);
   near(shadow.shadow.blur, 10.667, 0.01);
   near(shadow.shadow.angle, 45, 0.01);
   assert.equal(shadow.shadow.color, undefined, 'a black shadow at the default opacity states neither');
   assert.deepEqual(glow.glow, { color: '#FFD666', opacity: 0.5, radius: 16 });
   near(softEdge.softEdge, 13.333, 0.01);
   assert.ok(reflection.reflection.size > 0.5);
-  assert.deepEqual(bevel, { x: 0.041667, y: 0.37037, width: 0.197917, height: 0.185185, shape: 'roundRect' });
+  assert.deepEqual(bevel, { x: 0.041667, y: 0.37037, width: 0.197917, height: 0.185185, shape: 'roundedRectangle' });
   assert.equal(rotated.rotate, 30);
   assert.equal(flipped.flip, 'horizontal');
   assert.deepEqual([both.rotate, both.flip], [20, 'vertical']);
@@ -72,14 +72,14 @@ for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && sh
 {
   const [a, b, c, d, straight, curved, elbow, free, member1, member2] = connectors.shapes;
   assert.deepEqual([a.id, b.id, c.id, d.id], ['box-a', 'box-b', 'oval-c', 'diamond-d']);
-  assert.deepEqual(straight.connector, { from: { id: 'box-a', site: 3 }, to: { id: 'box-b', site: 1 } });
-  assert.deepEqual(straight.stroke, { color: 'accent1', width: 3, end: { type: 'triangle' } });
+  assert.deepEqual(straight.connector, { from: { id: 'box-a', site: 3 }, to: { id: 'box-b', site: 1 }, stroke: { color: 'accent1', width: 3, end: { type: 'triangle' } } });
   // PowerPoint routed this one as curvedConnector4 (a loop, with adj1 and adj2): beyond OPF's three-segment connector, so it stays a shape that draws as it was.
-  assert.deepEqual([curved.shape, curved.adjust, curved.flip], ['curvedConnector4', { adj1: 0.43613, adj2: 2.05061 }, 'vertical']);
-  assert.deepEqual(elbow.connector, { from: { id: 'box-a', site: 2 }, to: { id: 'diamond-d', site: 1 }, route: 'elbow' });
-  assert.equal(elbow.stroke.dash, 'dash');
-  assert.deepEqual([free.shape, free.stroke.end], ['straightConnector1', { type: 'diamond' }]);
-  assert.deepEqual([member1.shape, member2.shape, member1.rotate, member2.rotate], ['rect', 'ellipse', 15, 15]);
+  assert.deepEqual([curved.shape.name, curved.shape.adjust, curved.shape.flip], ['curvedConnector4', { adj1: 0.43613, adj2: 2.05061 }, 'vertical']);
+  const { stroke: elbowStroke, ...elbowEnds } = elbow.connector;
+  assert.deepEqual(elbowEnds, { from: { id: 'box-a', site: 2 }, to: { id: 'diamond-d', site: 1 }, route: 'elbow' });
+  assert.equal(elbowStroke.dash, 'dash');
+  assert.deepEqual([free.shape.name, free.shape.stroke.end], ['straightConnector', { type: 'diamond' }]);
+  assert.deepEqual([member1.shape.name, member2.shape.name, member1.shape.rotate, member2.shape.rotate], ['rectangle', 'ellipse', 15, 15]);
   near(member1.width, 0.125);
   near(member1.height, 0.111111);
 }
@@ -113,7 +113,7 @@ for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && sh
 
 // What OPF does not represent is reported, each by its property, and dropped; the shape itself still imports.
 {
-  const exported = unzipSync(await toPptx({ name: 'Findings', slides: [{ title: 'T', shapes: [{ id: 'one', shape: 'rect', x: 0.1, y: 0.2, width: 0.3, height: 0.2, fill: 'accent2', text: 'Hi' }] }] }));
+  const exported = unzipSync(await toPptx({ name: 'Findings', slides: [{ title: 'T', shapes: [{ id: 'one', shape: { name: 'rectangle', fill: 'accent2' }, x: 0.1, y: 0.2, width: 0.3, height: 0.2, text: 'Hi' }] }] }));
   const slide = new TextDecoder().decode(exported['ppt/slides/slide1.xml']);
   const edit = (replace, ...rest) => {
     const xml = replace(slide);
@@ -150,7 +150,7 @@ for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && sh
     assert.equal(back.slides[0].shapes.length, 2);
     // Behind the title and over nothing else: the back layer expresses it, so nothing is reported.
     assert.deepEqual(reported.filter(item => item.code === 'shape-covers-content'), []);
-    assert.equal(back.slides[0].shapes.find(shape => shape.fill === '#FFCC00').layer, 'back');
+    assert.equal(back.slides[0].shapes.find(shape => shape.shape.fill === '#FFCC00').layer, 'back');
     assert.equal(back.slides[0].shapes.find(shape => shape.text === 'Hi').layer, undefined);
   }
   // A known exported overlay keeps its identity even when native geometry is
@@ -158,8 +158,8 @@ for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && sh
   const full = zipSync(edit(inShape(shape => shape.replace(/<a:off x="\d+" y="\d+"\/><a:ext cx="\d+" cy="\d+"\/>/, '<a:off x="0" y="0"/><a:ext cx="12192000" cy="6858000"/>'))));
   const reported = [];
   const back = await fromPptx(full, { onDiagnostic: item => reported.push(item) });
-  assert.deepEqual(back.slides[0].shapes.map(({shape, text, fill, x, y, width, height}) => ({shape, text, fill, x, y, width, height})),
-    [{shape: 'rect', text: 'Hi', fill: 'accent2', x: 0, y: 0, width: 1, height: 1}]);
+  assert.deepEqual(back.slides[0].shapes.map(({shape, text, x, y, width, height}) => ({shape, text, x, y, width, height})),
+    [{shape: { name: 'rectangle', fill: 'accent2' }, text: 'Hi', x: 0, y: 0, width: 1, height: 1}]);
   assert.equal(reported.filter(item => item.code === 'shape-not-imported').length, 0);
   const foreign = unzipSync(full);
   const fullXml = new TextDecoder().decode(foreign['ppt/slides/slide1.xml']);

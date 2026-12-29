@@ -2,6 +2,7 @@
  * FR-15: the static cases where a container's `distribute` or `tracks`, or a block's `anchor`, has no effect (validation warnings
  * `opf/distribute-ignored`, `opf/tracks-ignored`, `opf/anchor-ignored`). Each finding names the key that would work.
  */
+import { isPlacedPicture } from "./block-settings.js";
 import { isRecord } from "./content-walk.js";
 
 export type BlockPlaceFindingCode = "anchor-ignored" | "distribute-ignored" | "tracks-ignored";
@@ -33,7 +34,7 @@ export function blockPlaceFindings(payload: Record<string, unknown>): BlockPlace
   if (composition?.tracks === "shared" && !(blocks ?? []).some(block => isRecord(block) && Array.isArray(block.blocks)))
     findings.push({ code: "tracks-ignored", keys: ["composition", "tracks"], message: "composition.tracks: shared has no effect without child groups: it lines up the blocks of groups side by side. Put each card's blocks in a group (a block with blocks), or remove tracks.", params: {} });
   const anchor = isRecord(payload.anchor) ? payload.anchor : undefined;
-  if (anchor && payload.placement !== undefined)
+  if (anchor && isPlacedPicture(payload))
     findings.push({ code: "anchor-ignored", keys: ["anchor"], message: "anchor has no effect on a picture with placement, which bleeds it to a slide edge outside the cells. Remove placement to place the picture in its cell, or remove anchor.", params: { case: "placement" } });
   return findings;
 }

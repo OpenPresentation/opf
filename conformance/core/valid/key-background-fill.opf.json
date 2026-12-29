@@ -1,0 +1,57 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Backgrounds",
+  "language": "en",
+  "design": {
+    "background": "light1"
+  },
+  "slides": [
+    {
+      "title": "A slot"
+    },
+    {
+      "title": "A color",
+      "design": {
+        "background": {
+          "color": "accent1",
+          "darken": 0.25
+        }
+      }
+    },
+    {
+      "title": "A round gradient",
+      "design": {
+        "background": {
+          "gradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "color": "light1",
+                "position": 0
+              },
+              {
+                "color": "light2",
+                "position": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "A picture",
+      "design": {
+        "background": {
+          "image": {
+            "src": "https://example.com/harbor.jpg",
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.5
+            }
+          },
+          "appearance": "dark"
+        }
+      }
+    }
+  ]
+}

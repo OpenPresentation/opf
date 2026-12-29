@@ -19,7 +19,7 @@ for (const direction of ['ltr', 'rtl']) {
     assert.ok(cellLines(table) <= 2, `cells on at most two lines (${cellLines(table)})`);
     assert.deepEqual(result.diagnostics.filter((entry) => entry.code === 'text-overflow' || entry.code === 'small-cell'), []);
     // The table reads as large as on the slide with the picture kept whole beside it (no track).
-    const whole = composeSlide({ ...slide, blocks: [{ table: stores }, { image: svg(1600, 1000), fit: 'contain' }] }, { direction });
+    const whole = composeSlide({ ...slide, blocks: [{ table: stores }, { image: { src: svg(1600, 1000), fit: 'contain' } }] }, { direction });
     assert.equal(whole.track, undefined);
     assert.ok(Math.min(...sizes(table)) >= Math.min(...sizes(field(whole, 'table'))) - 1e-6, 'the table is never smaller');
   });

@@ -13,6 +13,10 @@
  */
 import type { Finding, JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf, readAt } from "./finding-text-util.js";
+import { shapeNameOf } from "./block-settings.js";
+import { IMAGE_SOURCE } from "./image-source.js";
+import { DARK_BACKGROUND_LUMINANCE, normalizeHexColor } from "./color.js";
+import { luminance } from "./legible-color.js";
 
 type Rec = Record<string, unknown>;
 
@@ -39,6 +43,8 @@ export function pixelTextSizes(document: unknown): { path: string; value: number
 export interface Moved {
   /** The old keys it rewrites: a finding at one of them is answered by this move. */
   keys: string[];
+  /** Where the old keys sit inside the one object `keys` names (a color scheme's roles, moved with the design that holds them). */
+  inner?: string[];
   /** The object in the new form (a copy; the old one is never changed). */
   value: Rec;
   /** The fix's id and title, and the finding's message and help. */
@@ -110,7 +116,86 @@ export const VERTICAL_ALIGN_HELP = "The text inside a shape, an overlay shape or
 const DIRECTIONS: readonly unknown[] = ["top", "middle", "bottom"];
 /** Whether an object's 0.37 `anchor` placed its text: an overlay shape (`shapes/n`), a table cell's style, or a shape block. */
 const holdsText = (segments: readonly string[], owner: Rec): boolean =>
-  segments.at(-2) === "shapes" || (segments.at(-1) === "style" && segments.length > 1) || (owner.shape !== undefined && owner.image === undefined) || owner.path !== undefined;
+  segments.at(-2) === "shapes" || (segments.at(-1) === "style" && segments.length > 1) || (typeof owner.shape === "string" && owner.image === undefined) || owner.path !== undefined;
+
+/** The slots a role of a color scheme could mean before 0.40: accents have one, the rest a dark and a light one (PowerPoint's color map). */
+const ROLE_SLOTS: Readonly<Record<string, string | { dark: string; light: string }>> = Object.freeze({
+  primary: "accent1",
+  secondary: "accent2",
+  accent: "accent3",
+  background: { dark: "dark1", light: "light1" },
+  surface: { dark: "dark2", light: "light2" },
+  text: { dark: "dark1", light: "light1" },
+  textSecondary: { dark: "dark2", light: "light2" },
+});
+
+/** Whether a role's color is brighter than `limit` (relative luminance); undefined for one that is not set or not a color. */
+const brighter = (color: unknown, limit: number): boolean | undefined => {
+  const hex = normalizeHexColor(color);
+  return hex === undefined ? undefined : luminance(hex) > limit;
+};
+
+/** The slot that takes `role` of `scheme`: a dark color goes into a dark slot. A text color is the opposite of the ground written beside it. */
+function slotOfRole(role: string, scheme: Rec): string {
+  const slots = ROLE_SLOTS[role]!;
+  if (typeof slots === "string") return slots;
+  const lightGround = (key: string) => brighter(scheme[key], DARK_BACKGROUND_LUMINANCE);
+  if (role === "background" || role === "surface") return lightGround(role) ?? true ? slots.light : slots.dark;
+  const ground = lightGround("surface") ?? lightGround("background");
+  return (ground === undefined ? brighter(scheme[role], 0.3) ?? false : !ground) ? slots.light : slots.dark;
+}
+
+/** Whether the object at `segments` is a content block, a slide or an overlay entry: what 0.39 wrote a shape's or a picture's settings on. */
+const holdsContent: FormatMove["at"] = (segments) => !["surface", "card", "chip", "shape", "image", "connector", "background"].includes(segments.at(-1) ?? "");
+/** The settings of a shape, which 0.39 wrote beside `shape` (or beside `path`, an outline of its own). */
+export const SHAPE_SETTINGS: readonly string[] = ["adjust", "aspectRatio", "fill", "stroke", "opacity", "style", "rotate", "flip", "verticalAlign", "padding", "textDirection", "alt", "decorative", "link", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur"];
+/** The settings of a picture, which 0.39 wrote beside `image`, in the order `image` lists them. */
+export const PICTURE_SETTINGS: readonly string[] = ["alt", "decorative", "fit", "focus", "aspectRatio", "shape", "adjust", "path", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"];
+/** Whether a `path` is an outline (SVG path data, alone or with its viewBox), and not some other object's path. */
+const isOutline = (path: unknown): boolean => typeof path === "string" ? /^\s*m\s*[-+.\d]/i.test(path) : isRecord(path) && typeof path.d === "string";
+const CONNECTOR_SETTINGS = ["adjust", "stroke", "alt", "decorative"];
+const written = (owner: Rec, keys: readonly string[]): string[] => keys.filter((key) => owner[key] !== undefined);
+const picked = (owner: Rec, keys: readonly string[]): Rec => Object.fromEntries(keys.map((key) => [key, owner[key]]));
+/** `owner` without `gone`, with `key` replaced where it stood (or added at the end). */
+const withValue = (owner: Rec, gone: readonly string[], key: string, value: unknown): Rec => {
+  const kept = Object.entries(owner).filter(([name]) => name === key || !gone.includes(name)).map(([name, old]): [string, unknown] => [name, name === key ? value : old]);
+  return Object.fromEntries(Object.hasOwn(owner, key) ? kept : [...kept, [key, value]]);
+};
+const words = (keys: readonly string[]): string => keys.map((key) => `"${key}"`).join(", ");
+/** The outline of a frame (a picture, a surface, a card) from 0.39's `shape`, `adjust` and `path`. */
+const frameOutline = (owner: Rec, fallback: string): unknown => {
+  if (owner.path !== undefined && owner.shape === undefined) return { path: owner.path };
+  if (owner.adjust === undefined) return owner.shape;
+  return { name: owner.shape ?? fallback, adjust: owner.adjust };
+};
+/** The rewriting of settings that moved into the object they set, which draws the same. */
+const nested = (keys: string[], value: Rec, into: string, what: string): Moved => ({
+  keys,
+  value,
+  id: "fold-into-object",
+  title: `Move into ${into}`,
+  message: `${words(keys)} ${keys.length > 1 ? "belong" : "belongs"} inside "${into}" (OPF 0.40).`,
+  help: `OPF 0.40 writes every setting of ${what} inside "${into}". It draws the same; the fix moves ${keys.length > 1 ? "them" : "it"}.`,
+});
+
+const BACKGROUND_SLOTS: readonly unknown[] = ["light1", "light2", "dark1", "dark2"];
+/** What 0.39 wrote as `{ "type": ... }` in the form a shape's fill has; undefined for a value of no known type. */
+function backgroundOf(old: Rec): unknown {
+  const { type, ...rest } = old, slot = rest.slot ?? rest.color, plain = rest.opacity === undefined || rest.opacity === 1;
+  // A slot's name alone is the theme's own background, which a variant replaces; as `color` it is a fill, as it was with type "solid".
+  if (type === "theme" || type === "solid") return slot === undefined ? undefined : !plain ? { color: slot, opacity: rest.opacity } : type === "solid" && BACKGROUND_SLOTS.includes(slot) ? { color: slot } : slot;
+  if (type === "pattern") return rest;
+  // Before 0.40 a background's gradient without an angle ran left to right; a gradient now runs top to bottom everywhere.
+  if (type === "gradient") return isRecord(rest.gradient) ? { ...rest, gradient: rest.gradient.angle === undefined ? { angle: 0, ...rest.gradient } : rest.gradient } : undefined;
+  if (type !== "image") return undefined;
+  // `tone` was 0.36's appearance, and `overlay: false` 0.37's "none": the picture's keys move once, so they are written new here.
+  const { tone, appearance = tone, textPlacement, ...settings } = rest, picture: Rec = settings.overlay === false ? { ...settings, overlay: "none" } : settings;
+  const outside = { ...(appearance === undefined ? {} : { appearance }), ...(textPlacement === undefined ? {} : { textPlacement }) };
+  if (Object.keys(picture).length === 1 && !Object.keys(outside).length && typeof picture.src === "string" && IMAGE_SOURCE.test(picture.src)) return picture.src;
+  return { image: Object.keys(picture).length === 1 ? picture.src : picture, ...outside };
+}
+/** 0.39's `inset: true` was the slide's own padding, which is 4.5% of 1280 reference pixels unless the slide sets another. */
+const INSET_PIXELS = 57.6;
 
 export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
   {
@@ -144,7 +229,7 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
   folded("fromSite", "from", "site", inConnector, idObject),
   folded("toSite", "to", "site", inConnector, idObject),
   ...["logo", "watermark", "header", "footer"].map((key) => falseToNone(key, `design.${key}`, inDesign)),
-  falseToNone("overlay", "the image background's overlay", (segments, owner) => owner.type === "image" && segments.at(-1) === "background" && segments.at(-2) === "design"),
+  falseToNone("overlay", "the background picture's overlay", (segments) => segments.at(-1) === "image" && segments.at(-2) === "background"),
   {
     // OPF 0.40: the same word switches the default catalog off.
     at: (segments) => segments.length === 1 && segments[0] === "catalogs",
@@ -207,6 +292,32 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
     },
   },
   {
+    // OPF 0.40: a color scheme sets its slots and its named colors. Content still names a role ("primary"); the role is always a slot.
+    at: (_segments, owner) => isRecord(owner.colorScheme),
+    move(owner) {
+      const scheme = owner.colorScheme as Rec, roles = Object.keys(ROLE_SLOTS).filter((role) => scheme[role] !== undefined);
+      if (!roles.length) return undefined;
+      const slotOf = (role: string) => slotOfRole(role, scheme);
+      // A slot written beside its role stays (and the first of two roles for one slot): charts, content that names the slot and the PowerPoint theme already used it.
+      const moved = roles.filter((role, index) => scheme[slotOf(role)] === undefined && !roles.slice(0, index).some((other) => slotOf(other) === slotOf(role))), dropped = roles.filter((role) => !moved.includes(role));
+      const same = !moved.length && dropped.every((role) => normalizeHexColor(scheme[role]) === normalizeHexColor(scheme[slotOf(role)]));
+      const kept = Object.entries(scheme).flatMap(([key, value]) => !roles.includes(key) ? [[key, value]] : moved.includes(key) ? [[slotOf(key), value]] : []);
+      // A dark background color made the slide dark. In a slot it no longer says so; the variant does.
+      const variant = roles.includes("background") && slotOf("background") === "dark1" && owner.background === undefined && owner.variant === undefined ? { variant: "dark1" } : {};
+      const names = roles.map((role) => `"${role}"`).join(", "), slots = roles.map((role) => `"${slotOf(role)}"`).join(", ");
+      return {
+        keys: ["colorScheme"],
+        inner: roles,
+        value: { ...owner, colorScheme: Object.fromEntries(kept), ...variant },
+        id: "role-to-slot",
+        title: `Write ${slots}${"variant" in variant ? ' and variant "dark1"' : ""}`,
+        message: `A color scheme sets ${names} as ${slots} (OPF 0.40)${dropped.length ? `; ${dropped.map((role) => `"${slotOf(role)}"`).join(", ")} is set here already and stays` : ""}.`,
+        help: "OPF 0.40 color schemes set the 12 slots PowerPoint has and the six named colors. A role is always one of the slots: primary, secondary and accent are accent1 to accent3; background, surface, text and textSecondary are light1, light2, dark1 and dark2 on a light slide, and dark1, dark2, light1 and light2 on a dark one. Content can still name a role. The slot also colors charts, tables and everything else that uses it, so slides can look different after the fix.",
+        ...(same && !("variant" in variant) ? {} : { changesDrawing: true as const }),
+      };
+    },
+  },
+  {
     // OPF 0.40: a composition's text size limits are in points, as every other font size of the format (a point is 4/3 reference pixels).
     at: (_segments, owner) => typeof owner.minFontSizePx === "number" || typeof owner.maxFontSizePx === "number",
     move(owner) {
@@ -236,6 +347,106 @@ export const FORMAT_MOVES: readonly FormatMove[] = Object.freeze([
         title: "Move to data",
         message: "A table's dataset and fields are now data: { dataset, fields } (OPF 0.40).",
         help: "OPF 0.40 writes a table's shared data the way a chart does: data: { dataset, fields }. It draws the same; the fix moves both keys.",
+      };
+    },
+  },
+  {
+    // OPF 0.40: 28 shape names DrawingML abbreviates are spelled out, wherever a shape name is taken.
+    at: (segments, owner) => typeof owner.shape === "string" || (segments.at(-1) === "shape" && typeof owner.name === "string"),
+    move(owner) {
+      const key = typeof owner.shape === "string" ? "shape" : "name", old = owner[key] as string, name = shapeNameOf(old);
+      if (name === old) return undefined;
+      return {
+        keys: [key],
+        value: { ...owner, [key]: name },
+        id: "spell-out-shape",
+        title: `Write "${name}"`,
+        message: `The shape "${old}" is written "${name}" (OPF 0.40).`,
+        help: "OPF 0.40 spells out the shape names PowerPoint's file format abbreviates. It draws the same shape, and PowerPoint still gets its own name for it.",
+      };
+    },
+  },
+  {
+    // OPF 0.40: a shape's settings are written inside `shape`. An outline of the author's own (`path`) is one of them.
+    at: (segments, owner) => holdsContent(segments, owner) && owner.image === undefined && owner.connector === undefined && !Array.isArray(owner.blocks) && (typeof owner.shape === "string" || isRecord(owner.shape) || isOutline(owner.path) || (owner.type === "shape" && owner.shape === undefined)),
+    move(owner) {
+      if (isRecord(owner.shape)) {
+        // A setting written beside the new form joins it. With another value of it inside, a person decides.
+        const inside = owner.shape, beside = written(owner, SHAPE_SETTINGS).filter((key) => inside[key] === undefined);
+        return beside.length ? nested(beside, withValue(owner, beside, "shape", { ...inside, ...picked(owner, beside) }), "shape", "a shape") : undefined;
+      }
+      const named = typeof owner.shape === "string", settings = written(owner, SHAPE_SETTINGS), path = isOutline(owner.path);
+      if (!settings.length && !path) return undefined;
+      // With a name beside it the path was never drawn.
+      const shape = { ...(named ? { name: owner.shape } : path ? { path: owner.path } : { name: "rectangle" }), ...picked(owner, settings) };
+      return nested([...(path ? ["path"] : []), ...settings], withValue(owner, ["path", ...settings], "shape", settings.length || !named ? shape : owner.shape), "shape", "a shape");
+    },
+  },
+  {
+    // OPF 0.40: a picture's settings are written inside `image`.
+    at: (segments, owner) => holdsContent(segments, owner) && owner.image !== undefined && !Array.isArray(owner.blocks),
+    move(owner) {
+      const keys = written(owner, PICTURE_SETTINGS);
+      if (!keys.length) return undefined;
+      const outline = frameOutline(owner, "rectangle"), image = isRecord(owner.image) ? owner.image : { src: owner.image };
+      const settings = keys.filter((key) => !["decorative", "shape", "adjust", "path"].includes(key));
+      // A picture that only decorates has an empty alt text; `decorative` won over a text beside it.
+      const moved = { ...image, ...(outline === undefined ? {} : { shape: outline }), ...picked(owner, settings), ...(owner.decorative === true ? { alt: "" } : {}) };
+      return nested(keys, withValue(owner, keys, "image", moved), "image", "a picture");
+    },
+  },
+  {
+    // OPF 0.40: a connector's line is written inside `connector`.
+    at: (_segments, owner) => isRecord(owner.connector),
+    move(owner) {
+      const keys = written(owner, CONNECTOR_SETTINGS);
+      return keys.length ? nested(keys, withValue(owner, keys, "connector", { ...(owner.connector as Rec), ...picked(owner, keys) }), "connector", "a connector") : undefined;
+    },
+  },
+  {
+    // OPF 0.40: the adjust handles of a surface's or a card's outline are written with its name.
+    at: (segments) => segments.at(-1) === "surface" || segments.at(-1) === "card",
+    move: (owner) => owner.adjust === undefined ? undefined : nested(["adjust"], withValue(owner, ["adjust"], "shape", frameOutline(owner, "roundedRectangle")), "shape", "an outline"),
+  },
+  {
+    // OPF 0.40: and a surface's picture holds its own settings, as every picture does.
+    at: (segments, owner) => segments.at(-1) === "surface" && owner.image !== undefined,
+    move(owner) {
+      const keys = written(owner, ["fit", "focus", "overlay"]);
+      return keys.length ? nested(keys, withValue(owner, keys, "image", { ...(isRecord(owner.image) ? owner.image : { src: owner.image }), ...picked(owner, keys) }), "image", "a picture") : undefined;
+    },
+  },
+  {
+    // OPF 0.40: the room around a placed picture is a length, as every other distance.
+    at: (segments, owner) => segments.at(-1) === "placement" && typeof owner.inset === "boolean",
+    move(owner) {
+      const { inset, ...rest } = owner;
+      return {
+        keys: ["inset"],
+        value: inset ? { ...owner, inset: INSET_PIXELS } : rest,
+        id: inset ? "inset-pixels" : "remove:inset",
+        title: inset ? `Write inset ${INSET_PIXELS}` : "Delete inset",
+        message: `A placed picture's inset is a number of reference pixels, not ${String(inset)} (OPF 0.40).`,
+        help: `OPF 0.40 writes a placed picture's inset as a length: one number, or one for each side. ${inset ? `The fix writes ${INSET_PIXELS}, the slide padding inset: true stood for. A slide with a composition.padding of its own used that number instead; write it here.` : "Without inset the picture fills its band, as inset: false did."}`,
+      };
+    },
+  },
+  {
+    // OPF 0.40: a background is written as a shape's fill is, without `type`.
+    at: (_segments, owner) => isRecord(owner.background) && typeof owner.background.type === "string",
+    move(owner) {
+      const old = owner.background as Rec, value = backgroundOf(old);
+      if (value === undefined) return undefined;
+      return {
+        keys: ["background"],
+        inner: ["type"],
+        value: { ...owner, background: value },
+        id: "background-as-fill",
+        title: "Write the background as a fill",
+        message: `A background has no "type" (OPF 0.40): it is written as a shape's fill is, by the key that says what it is.`,
+        help: 'OPF 0.40 writes a background as a color ("light1", "accent1", "#1E40AF"), an image source, or an object with one of color, gradient, pattern or image. It draws the same, except that a variant no longer replaces a see-through theme background; the fix rewrites it.',
+        // A variant replaced a theme background with an opacity too; a color with an opacity is a fill, which it does not.
+        ...(old.type === "theme" && isRecord(value) ? { changesDrawing: true as const } : {}),
       };
     },
   },
@@ -280,17 +491,20 @@ export function ownerPatch(before: Rec, after: Rec, segments: readonly string[])
  */
 export function moveAt(finding: Finding, segments: readonly string[], document: unknown, table: readonly FormatMove[] = FORMAT_MOVES): (Moved & { patch: JsonPatchOperation[] }) | undefined {
   const union = finding.validation?.keyword === "oneOf" || finding.validation?.keyword === "anyOf";
-  const places: { at: readonly string[]; key?: string }[] = [
+  const places: { at: readonly string[]; key?: string; inner?: string }[] = [
     ...(segments.length ? [{ at: segments.slice(0, -1), key: segments.at(-1)! }] : []),
+    ...(segments.length > 1 ? [{ at: segments.slice(0, -2), key: segments.at(-2)!, inner: segments.at(-1)! }] : []),
     ...(union ? [{ at: segments }] : []),
   ];
-  for (const { at, key } of places) {
+  for (const { at, key, inner } of places) {
     const owner = readAt(document, at);
     if (!isRecord(owner)) continue;
     // Each move is offered on its own, on the document as it stands; `fix` applies the next one in its next round.
     for (const entry of table) {
       const moved = entry.at(at, owner) ? entry.move(owner) : undefined;
-      if (moved && (key === undefined || moved.keys.includes(key))) return { ...moved, patch: ownerPatch(owner, moved.value, at) };
+      if (!moved) continue;
+      const answers = key === undefined || (moved.keys.includes(key) && (inner !== undefined ? moved.inner?.includes(inner) === true : !moved.inner || union));
+      if (answers) return { ...moved, patch: ownerPatch(owner, moved.value, at) };
     }
   }
   return undefined;

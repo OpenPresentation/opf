@@ -284,63 +284,14 @@
       ]
     },
     "ImagePayload": {
-      "description": "An image source and optional image-local text callouts. Other resource kinds use Asset and do not accept callouts.",
+      "description": "A picture: its source, or an object with the source and its settings (Picture).",
       "oneOf": [
         {
           "type": "string",
-          "examples": [
-            "asset:acme-logo",
-            "https://cdn.acme.com/image.png",
-            "./assets/image.png",
-            "data:image/png;base64,..."
-          ]
+          "examples": ["asset:acme-logo", "https://cdn.acme.com/image.png", "./assets/image.png", "data:image/png;base64,..."]
         },
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "src"
-          ],
-          "properties": {
-            "src": {
-              "type": "string",
-              "description": "Image source. Accepts an 'asset:<id>' reference, a picture of a library ('<library>:<picture>', such as 'opf-maps:us-states'), HTTPS URL, data URI, relative path resolved against the OPF file location, or local filesystem path.",
-              "examples": [
-                "asset:acme-logo",
-                "./assets/logo.svg",
-                "https://cdn.acme.com/logo.png",
-                "data:image/svg+xml;base64,..."
-              ]
-            },
-            "alt": {
-              "type": "string",
-              "description": "Alternative text for the image."
-            },
-            "title": {
-              "type": "string",
-              "description": "Human-readable asset title for editors and asset pickers."
-            },
-            "description": {
-              "type": "string",
-              "description": "Optional notes about the asset's contents, provenance, or intended use."
-            },
-            "mediaType": {
-              "type": "string",
-              "description": "Optional MIME media type when it cannot be inferred from src.",
-              "examples": [
-                "image/svg+xml",
-                "image/png",
-                "image/webp"
-              ]
-            },
-            "callouts": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/ImageCallout"
-              },
-              "description": "Editable text panels over this image. Coordinates are fractions of its visible frame, measured from the physical top-left even in RTL. Panels are drawn above masks and overlays; overflowing text is reported, never clipped or shrunk below the body role."
-            }
-          }
+          "$ref": "#/$defs/Picture"
         }
       ]
     },
@@ -774,51 +725,62 @@
         },
         "colorScheme": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/ColorScheme" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/ColorScheme"
+            }
           ],
-          "description": "Color scheme for the presentation. Accepts two forms:\n- A colorSchemes reference: a bare id ('cool-horizon') or 'name:id' ('acme:ocean').\n- Object form: a ColorScheme with an optional 'id' reference as the base plus slot/role overrides. Without 'id', the overrides apply on top of the engine default color scheme.\n\nWithout either, the theme's colorScheme applies, then the engine default color scheme.",
-          "examples": [
-            "cool-horizon",
-            "boost",
-            "burnt-orange",
-            { "id": "cool-horizon", "accent1": "#FF6F61" }
-          ]
+          "description": "Color scheme for the presentation. Accepts two forms:\n- A colorSchemes reference: a bare id ('cool-horizon') or 'name:id' ('acme:ocean').\n- Object form: a ColorScheme with an optional 'id' reference as the base plus slot and named-color overrides. Without 'id', the overrides apply on top of the engine default color scheme.\n\nWithout either, the theme's colorScheme applies, then the engine default color scheme.",
+          "examples": ["cool-horizon", "boost", "burnt-orange", { "id": "cool-horizon", "accent1": "#FF6F61" }]
         },
         "fontScheme": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/FontScheme" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/FontScheme"
+            }
           ],
-          "description": "Font scheme for heading, body, accent, and code text. Accepts two forms:\n- A fontSchemes reference: a bare id ('aptos') or 'name:id' ('acme:inter').\n- Object form: a FontScheme with an optional 'id' reference as the base plus pair/role overrides.\n\nWithout either, the theme's fontScheme applies, then the engine default font scheme.",
-          "examples": [
-            "aptos",
-            "tenorite",
-            { "id": "aptos", "heading": "Inter" }
-          ]
+          "description": "Font scheme for heading, body, accent, and code text. Accepts two forms:\n- A fontSchemes reference: a bare id ('aptos') or 'name:id' ('acme:inter').\n- Object form: a FontScheme with an optional 'id' reference as the base plus its own heading, body, accent or code font.\n\nWithout either, the theme's fontScheme applies, then the engine default font scheme.",
+          "examples": ["aptos", "tenorite", { "id": "aptos", "heading": "Inter" }]
         },
         "dimensions": {
           "oneOf": [
-            { "$ref": "#/$defs/DimensionPreset" },
-            { "$ref": "#/$defs/Dimensions" }
+            {
+              "$ref": "#/$defs/DimensionPreset"
+            },
+            {
+              "$ref": "#/$defs/Dimensions"
+            }
           ],
           "description": "Slide dimensions and aspect ratio. String shorthand such as 'widescreen' is equivalent to { preset: 'widescreen' }.",
           "examples": ["widescreen", "16:9", { "preset": "16:10" }]
         },
         "background": {
-          "oneOf": [
-            { "$ref": "#/$defs/BackgroundShortcut" },
-            { "$ref": "#/$defs/Background" }
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackgroundShortcut"
+            },
+            {
+              "$ref": "#/$defs/Background"
+            }
           ],
-          "description": "Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A slide that holds only a message draws on the accent surface instead when this is a light theme slot (set the slide's own background to keep it). A background is the only canvas fill and never moves content. String shorthand accepts theme slots ('light1', 'light2', 'dark1', 'dark2'), hex colors, or an image source starting with 'asset:', 'https://', 'data:', './' or '../' (a cover image); object forms support theme, solid, gradient, image, or pattern fills.",
-          "examples": ["dark1", "#ffff00", { "type": "theme", "slot": "light1" }]
+          "description": "Default slide background applied across the deck unless overridden on a slide (slides.N.design.background); the resolved theme's background is the fallback. A slide that holds only a message draws on the accent surface instead when this is a light theme slot (set the slide's own background to keep it). A background is the only canvas fill and never moves content. It is written as a shape's fill is: a color name or hex color, { gradient } or { pattern }; an image source, or { image }, is a cover picture; { color, opacity } makes a color translucent.",
+          "examples": ["dark1", "#ffff00", { "gradient": { "angle": 0, "stops": [{ "color": "dark1", "position": 0 }, { "color": "accent1", "position": 1 }] } }]
         },
         "variant": {
           "oneOf": [
-            { "$ref": "#/$defs/ColorVariantSlot" },
-            { "$ref": "#/$defs/ColorVariant" }
+            {
+              "$ref": "#/$defs/ColorVariantSlot"
+            },
+            {
+              "$ref": "#/$defs/ColorVariant"
+            }
           ],
-          "description": "Optional color variant, as a background slot ('light1', 'light2', 'dark1', 'dark2', or an accent 'accent1' to 'accent6'; the same as { background: slot }) or the object form, which is needed only for an accent order: which slot of the color scheme is the slide background (and so which are the text and the alternate surface), and optionally the order of the accents. A variant is a mapping over the same twelve-slot scheme, as PowerPoint's color map is, never a second scheme. Without it the background decides: a theme-slot background ('dark1', { type: 'theme', slot }) is the variant of that slot, a picture or gradient takes its 'tone', and any other background picks light or dark by its luminance. A slide's variant replaces the deck's whole, including its accent order. A slide's layout record can name a variant too (layout design.variant): it outranks the deck's and the theme's, and the slide's own variant or background still wins.",
+          "description": "Optional color variant, as a background slot ('light1', 'light2', 'dark1', 'dark2', or an accent 'accent1' to 'accent6'; the same as { background: slot }) or the object form, which is needed only for an accent order: which slot of the color scheme is the slide background (and so which are the text and the alternate surface), and optionally the order of the accents. A variant is a mapping over the same twelve-slot scheme, as PowerPoint's color map is, never a second scheme. Without it the background decides: a theme-slot background ('dark1') is the variant of that slot, a picture or gradient takes its 'tone', and any other background picks light or dark by its luminance. A slide's variant replaces the deck's whole, including its accent order. A slide's layout record can name a variant too (layout design.variant): it outranks the deck's and the theme's, and the slide's own variant or background still wins.",
           "examples": ["dark1", { "background": "light1", "accents": ["accent2", "accent1", "accent3", "accent4", "accent5", "accent6"] }]
         },
         "logo": {
@@ -827,16 +789,29 @@
               "type": "string",
               "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$"
             },
-            { "type": "string", "const": "none" }
+            {
+              "type": "string",
+              "const": "none"
+            }
           ],
           "description": "Which logo covers, section dividers and picture bullets draw. Logos live on the organization (Organization.logo); without this field covers and sections draw the primary organization's full logo and picture bullets its icon. A logo reference overrides that: 'var:organization.beta.logo' draws organization beta's logo, and a reference that names a shape ('var:organization.logo.wordmark') draws that shape everywhere this field applies. 'none' draws no logo. A slide's design.logo overrides the deck's; absence inherits. An override naming an organization without a logo draws nothing (validation warns). Placement (reference engines): on a cover or section slide (no body payload on a heading-only layout such as title, title-subtitle or section-divider, or no layout) the logo is drawn at the top-left of the free area, inside the slide padding and below any header furniture, in a box 56 reference pixels tall and at most four times as wide; the tag/title/subtitle group then centers in the remaining span. Content slides never get an automatic logo; a header or footer zone places one with image: 'var:organization.logo.icon'. composeSlide returns the cover box as geometry.logo.",
           "examples": ["var:organization.logo.wordmark", "var:organization.beta.logo", "none"]
         },
         "watermark": {
           "oneOf": [
-            { "type": "string", "const": "none" },
-            { "$ref": "#/$defs/Asset", "not": { "const": "none" } },
-            { "$ref": "#/$defs/Watermark" }
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "$ref": "#/$defs/Asset",
+              "not": {
+                "const": "none"
+              }
+            },
+            {
+              "$ref": "#/$defs/Watermark"
+            }
           ],
           "description": "Optional decorative watermark applied across slides: an image or a text stamp, in the fixed frame and at the opacity described on Watermark. Use 'none' to suppress an inherited watermark in slide-level design; a string or Asset is the image at opacity 0.08.",
           "examples": ["none", "asset:watermark", { "src": "asset:watermark", "opacity": 0.08 }, { "text": "DRAFT", "opacity": 0.1 }]
@@ -849,38 +824,34 @@
           "description": "Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content. The slide's list replaces its layout record's, that one the deck's, and that one the theme's; an empty list draws nothing. PPTX export writes them once, on the slide master or a slide layout. See docs/shapes.md.",
           "examples": [
             [
-              {
-                "shape": "rect",
-                "x": 0,
-                "y": 0.93,
-                "width": 1,
-                "height": 0.07,
-                "fill": "primary"
-              },
-              {
-                "image": "brand-mark",
-                "x": 0.88,
-                "y": 0.03,
-                "width": 0.09,
-                "height": 0.07,
-                "fit": "contain"
-              }
+              { "shape": { "name": "rectangle", "fill": "primary" }, "x": 0, "y": 0.93, "width": 1, "height": 0.07 },
+              { "image": { "src": "asset:brand-mark", "fit": "contain" }, "x": 0.88, "y": 0.03, "width": 0.09, "height": 0.07 }
             ],
             []
           ]
         },
         "header": {
           "oneOf": [
-            { "type": "string", "const": "none" },
-            { "$ref": "#/$defs/HeaderFooter" }
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "$ref": "#/$defs/HeaderFooter"
+            }
           ],
           "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited header. A slide's header that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
           "examples": ["none", { "start": { "text": "{{slide.section}}" }, "end": { "image": "var:organization.logo.icon" } }]
         },
         "footer": {
           "oneOf": [
-            { "type": "string", "const": "none" },
-            { "$ref": "#/$defs/HeaderFooter" }
+            {
+              "type": "string",
+              "const": "none"
+            },
+            {
+              "$ref": "#/$defs/HeaderFooter"
+            }
           ],
           "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited footer. A slide's footer that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
           "examples": [
@@ -925,8 +896,12 @@
           "description": "How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "fit": "contain" }]
         },
-        "advance": { "$ref": "#/$defs/Advance" },
-        "transition": { "$ref": "#/$defs/Transition" },
+        "advance": {
+          "$ref": "#/$defs/Advance"
+        },
+        "transition": {
+          "$ref": "#/$defs/Transition"
+        },
         "list": {
           "$ref": "#/$defs/DesignList",
           "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
@@ -950,7 +925,7 @@
     "ColorScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Color palette used by the design system, in three groups that may be mixed:\n- OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n- Named colors (positive, negative, neutral, highlight, related, muted) - what a color means rather than where it sits; records carry them too. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nA slot or role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid there, because those resolve through the scheme. A named color is a hex color or the name of a slot or role (NamedColorValue), never another named color, so it resolves in one step. Content names all three groups the same way, as a ColorRef ('accent2', 'primary', 'positive').\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot, role and named-color overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
+      "description": "Color palette used by the design system, in two groups:\n- The 12 slots of a PowerPoint theme (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink), which PPTX export writes one to one.\n- Six named colors (positive, negative, neutral, highlight, related, muted) that say what a color means rather than where it sits. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nA slot is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid there, because those resolve through the scheme. A named color is a hex color or the name of a slot or role (NamedColorValue), never another named color, so it resolves in one step.\n\nContent names a slot, a named color or a role (primary, secondary, accent, background, surface, text, textSecondary) as a ColorRef. A scheme does not set a role: each role is one of the slots, chosen by the slide's variant (primary is accent1 and text is dark1 on a light slide), so setting the slot sets the role.\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot and named-color overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
       "properties": {
         "name": {
           "type": "string",
@@ -960,7 +935,7 @@
         },
         "id": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
+          "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and named-color overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
           "examples": ["studio", "night", "gazette", "cool-horizon", "corporate-blue"]
         },
         "accent1": {
@@ -1023,41 +998,6 @@
           "description": "Followed-hyperlink color (hex). OOXML folHlink.",
           "examples": ["#954F72", "#551A8B"]
         },
-        "primary": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: primary brand color (hex). The engine maps this onto an OOXML accent slot when serializing.",
-          "examples": ["#1E40AF", "#0F172A"]
-        },
-        "secondary": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: secondary brand color (hex).",
-          "examples": ["#3B82F6", "#64748B"]
-        },
-        "accent": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: accent color used for highlights and emphasis (hex).",
-          "examples": ["#F59E0B", "#22D3EE"]
-        },
-        "background": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: default slide background color (hex), used when the design names no single-color background (and for gradient and picture backgrounds). Overrides light1 as that default.",
-          "examples": ["#FFFFFF", "#0B1220"]
-        },
-        "surface": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: color for elevated surfaces such as cards and panels (hex). Overrides the default of light2 (dark2 on a dark slide).",
-          "examples": ["#F8FAFC", "#1E293B"]
-        },
-        "text": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: primary body text color (hex). Overrides dark1 on a light slide only; a dark slide always uses light1.",
-          "examples": ["#0F172A", "#F8FAFC"]
-        },
-        "textSecondary": {
-          "$ref": "#/$defs/HexColor",
-          "description": "Abstract role: the secondary text color, for captions and supporting copy (hex); it is text, so it keeps text contrast. Overrides the default of dark2 (light2 on a dark slide). Not the named color muted, which is a faint fill gray.",
-          "examples": ["#475569", "#94A3B8"]
-        },
         "positive": {
           "$ref": "#/$defs/NamedColorValue",
           "description": "Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
@@ -1101,7 +1041,7 @@
     "SlotOrRoleName": {
       "type": "string",
       "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"],
-      "description": "A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or an abstract role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names."
+      "description": "A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or a role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names."
     },
     "NamedColorName": {
       "type": "string",
@@ -1839,13 +1779,26 @@
       "description": "A list of strings, for bullets and list items. A whole-string array element 'var:<id>' splices every entry into the array in place; a whole field 'var:<id>' becomes the array; '{{<id>}}' joins the entries with ', ' (or the separator after a pipe: '{{<id>|; }}')."
     },
     "BackgroundShortcut": {
-      "oneOf": [
-        { "$ref": "#/$defs/ThemeBackgroundSlot" },
-        { "$ref": "#/$defs/HexColor" },
-        { "$ref": "#/$defs/ImageSource" }
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HexColor"
+        },
+        {
+          "$ref": "#/$defs/SlotOrRoleName"
+        },
+        {
+          "$ref": "#/$defs/NamedColorName"
+        },
+        {
+          "type": "string",
+          "pattern": "^var:[a-z][a-z0-9-]*$"
+        },
+        {
+          "$ref": "#/$defs/ImageSource"
+        }
       ],
-      "description": "String shorthand for a background. Theme slots ('light1', 'light2', 'dark1', 'dark2') are equivalent to { type: 'theme', slot: value }; hex colors are equivalent to { type: 'solid', color: value }; an image source (an 'asset:' reference, an HTTPS URL, a data URI, a file path or a library's picture) is equivalent to { type: 'image', src: value }, a cover image. Any other string is invalid.",
-      "examples": ["dark1", "light2", "#ffff00", "asset:cover-photo", "./images/harbour.jpg"]
+      "description": "A background written as one string: a color (a hex color, a color name such as 'accent1' or 'dark2', or a 'var:<id>' reference), or an image source (an 'asset:' reference, an HTTPS URL, a data URI, a file path or a library's picture), which is a cover picture. Any other string is invalid.",
+      "examples": ["dark1", "accent1", "#ffff00", "asset:cover-photo", "./images/harbour.jpg"]
     },
     "ImageSource": {
       "type": "string",
@@ -2013,7 +1966,7 @@
           "examples": ["3D", "Diagram", "Before"]
         },
         "image": {
-          "$ref": "#/$defs/ImagePayload",
+          "$ref": "#/$defs/PlainImage",
           "description": "A still picture."
         },
         "video": {
@@ -2021,7 +1974,14 @@
           "description": "A recorded clip: a moving 3D or 2D view."
         },
         "diagram": {
-          "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Diagram" }],
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Diagram"
+            }
+          ],
           "description": "A diagram, as a block's 'diagram'."
         }
       }
@@ -2049,175 +2009,65 @@
       "examples": [{ "background": "dark1" }, { "background": "light2", "accents": ["accent2", "accent1", "accent3", "accent4", "accent5", "accent6"] }]
     },
     "Background": {
-      "description": "Background fill applied to slides. Theme backgrounds preserve PowerPoint's color-scheme background choice; other variants represent fixed background fills.",
-      "oneOf": [
-        { "$ref": "#/$defs/ThemeBackground" },
-        { "$ref": "#/$defs/SolidBackground" },
-        { "$ref": "#/$defs/GradientBackground" },
-        { "$ref": "#/$defs/ImageBackground" },
-        { "$ref": "#/$defs/PatternBackground" }
+      "description": "A slide's background, written as a shape's fill is: a color, a gradient, a pattern or a picture. A theme slot (light1, light2, dark1, dark2) follows the deck's color scheme and is PowerPoint's own background choice; every other background is a fill of its own.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ColorTransform"
+        },
+        {
+          "$ref": "#/$defs/ColorBackground"
+        },
+        {
+          "$ref": "#/$defs/GradientBackground"
+        },
+        {
+          "$ref": "#/$defs/PatternBackground"
+        },
+        {
+          "$ref": "#/$defs/ImageBackground"
+        }
+      ],
+      "examples": [
+        { "color": "accent1", "opacity": 0.9 },
+        { "gradient": { "angle": 0, "stops": [{ "color": "dark1", "position": 0 }, { "color": "accent1", "position": 1 }] } },
+        { "image": { "src": "asset:hero", "overlay": { "color": "dark1", "opacity": 0.4 } }, "textPlacement": "panel" }
       ]
-    },
-    "ThemeBackground": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Theme-controlled PowerPoint slide background. The slot is resolved through the active color scheme and remains theme-aware.",
-      "required": ["type", "slot"],
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "theme",
-          "description": "Theme-controlled background fill."
-        },
-        "slot": {
-          "$ref": "#/$defs/ThemeBackgroundSlot"
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1; the selected theme slot remains unchanged."
-        }
-      }
-    },
-    "SolidBackground": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Fixed solid slide background fill.",
-      "required": ["type", "color"],
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "solid",
-          "description": "Fixed solid background fill."
-        },
-        "color": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "Fixed solid fill color: a hex string, a color-scheme slot or role name, or a var:<id> variable reference (a ColorRef, resolved against the effective color scheme and the deck variables). Use { type: 'theme', slot: ... } for PowerPoint's four theme-controlled background choices.",
-          "examples": ["#FFFFFF", "#0F172A", "#F8FAFC"]
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque)."
-        }
-      }
     },
     "GradientBackground": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Fixed gradient slide background fill.",
-      "required": ["type", "gradient"],
+      "description": "A gradient background, the same gradient as a shape's fill.",
+      "required": ["gradient"],
       "properties": {
-        "appearance": {
-          "type": "string",
-          "enum": ["dark", "light"],
-          "description": "Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a gradient takes the one its colors imply (dark when light text reads better over every stop), else the deck's variant, else counts as light."
-        },
-        "type": {
-          "type": "string",
-          "const": "gradient",
-          "description": "Fixed gradient background fill."
-        },
         "gradient": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Gradient fill definition: a linear gradient along 'angle' (default 0, left to right). A shape fill's Gradient also takes radial and path types; a background does not.",
-          "required": ["stops"],
-          "properties": {
-            "angle": {
-              "type": "number",
-              "description": "Gradient angle in degrees (0 = left-to-right, 90 = top-to-bottom)."
-            },
-            "stops": {
-              "type": "array",
-              "minItems": 2,
-              "description": "Ordered list of color stops along the gradient. A gradient needs at least two stops.",
-              "items": {
-                "type": "object", "additionalProperties": false,
-                "description": "Color stop along the gradient.",
-                "required": ["color", "position"],
-                "properties": {
-                  "color": {
-                    "$ref": "#/$defs/ColorRef",
-                    "description": "Stop color: a hex string, a color-scheme slot or role name, or a var:<id> variable reference (a ColorRef).",
-                    "examples": ["#1E40AF", "#22D3EE"]
-                  },
-                  "position": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 1,
-                    "description": "Stop position along the gradient, from 0 (start) to 1 (end)."
-                  }
-                }
-              }
-            }
-          }
+          "$ref": "#/$defs/Gradient"
         },
         "opacity": {
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque)."
+          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1."
+        },
+        "appearance": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a gradient takes the one its colors imply (dark when light text reads better over every stop), else the deck's variant, else counts as light."
         }
       }
     },
     "ImageBackground": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Picture background: the image fills the whole canvas behind everything and never moves content (to push content aside, use an image block with placement). The string shorthand 'asset:x' (or any image source) is { type: 'image', src: 'asset:x' }, a cover image. Paint order: the color scheme's default slide background, the picture, then the overlay, then furniture and content.",
-      "required": ["type", "src"],
+      "description": "A picture background: the picture fills the whole canvas behind everything and never moves content (to push content aside, use an image block with a placement). A source alone may stand for it: \"background\": \"asset:x\" is a cover picture. Paint order: the color scheme's default slide background, the picture, then the overlay, then furniture and content.",
+      "required": ["image"],
       "properties": {
+        "image": {
+          "$ref": "#/$defs/BackgroundImage"
+        },
         "appearance": {
           "type": "string",
           "enum": ["dark", "light"],
           "description": "Whether the background is dark or light, which picks the color map (dark1 or light1) so text, lines and neutrals read on it. Without an appearance a picture takes the appearance its recolor, opacity and overlay imply (a duotone in dark colors or a dark overlay makes it dark), else the deck's variant, else counts as light."
-        },
-        "type": {
-          "type": "string",
-          "const": "image",
-          "description": "Picture background."
-        },
-        "src": {
-          "type": "string",
-          "description": "Source for the background image: an 'asset:<id>' reference, HTTPS URL, data URI, or a relative path resolved against the OPF file location.",
-          "examples": [
-            "https://cdn.acme.com/backgrounds/cover.jpg",
-            "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA...",
-            "./backgrounds/cover.jpg",
-            "asset:bg-cover"
-          ]
-        },
-        "alt": {
-          "type": "string",
-          "description": "Alternative text. A background with alt is meaningful: PowerPoint export draws it as a full-slide picture at the back that carries the text, so screen readers see it. Without alt it is decorative and exports as the native slide background; the alt text of a referenced asset does not count, so a background is decorative unless it says otherwise."
-        },
-        "fit": {
-          "type": "string",
-          "enum": ["cover", "contain", "stretch", "tile"],
-          "description": "How the picture fills the canvas: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture centered over the color scheme's default background; 'stretch' scales it to the canvas exactly; 'tile' repeats it at its own size from the top-left corner. Default 'cover'."
-        },
-        "focus": {
-          "$ref": "#/$defs/ImageFocus",
-          "description": "Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in frame; every other crop is centered."
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Picture opacity from 0 (fully transparent) to 1 (fully opaque); the overlay keeps its own opacity. Default 1."
-        },
-        "recolor": {
-          "$ref": "#/$defs/ImageRecolor",
-          "description": "Grayscale or duotone treatment of the picture's pixels, as on an image block: recolor and opacity apply to the pixels, then the overlay is drawn above."
-        },
-        "overlay": {
-          "description": "Scrim over the whole picture or a band along one edge (edge, size), beneath furniture and content, for example to keep a title readable over a busy photo. Without an overlay, core draws an automatic scrim in the slide's background color behind text that sits on the picture, at the lowest opacity that keeps it at 4.5:1 over any picture (a gradient from the edge the text is near, or a band across it). An overlay of the author's replaces the automatic scrim, and \"none\" turns it off.",
-          "oneOf": [
-            { "$ref": "#/$defs/Overlay" },
-            { "const": "none", "description": "No overlay and no automatic scrim: the picture shows as it is behind the text." }
-          ]
         },
         "textPlacement": {
           "type": "string",
@@ -2227,10 +2077,10 @@
         }
       },
       "examples": [
-        { "type": "image", "src": "asset:cover-photo" },
-        { "type": "image", "src": "./images/harbour.jpg", "alt": "Container ships at dawn", "focus": { "x": 0.5, "y": 0.7 }, "overlay": { "color": "dark1", "opacity": 0.4 } },
-        { "type": "image", "src": "asset:texture", "overlay": "none" },
-        { "type": "image", "src": "asset:city-night", "appearance": "dark", "textPlacement": "top-start" }
+        { "image": "asset:cover-photo" },
+        { "image": { "src": "./images/harbour.jpg", "alt": "Container ships at dawn", "focus": { "x": 0.5, "y": 0.7 }, "overlay": { "color": "dark1", "opacity": 0.4 } } },
+        { "image": { "src": "asset:texture", "overlay": "none" } },
+        { "image": "asset:city-night", "appearance": "dark", "textPlacement": "top-start" }
       ]
     },
     "ImageFocus": {
@@ -2295,11 +2145,11 @@
           "description": "Share of the slide width (start, end) or height (top, bottom) given to the band. Default 0.5."
         },
         "inset": {
-          "type": "boolean",
-          "description": "Draw the frame inside the slide padding on every side of the band, like a card, instead of edge to edge. Default false."
+          "$ref": "#/$defs/Padding",
+          "description": "Draw the frame inside the band, like a card, instead of edge to edge: the room in reference pixels at a 720-pixel short edge, one number for every side or { top, bottom, start, end }. Default 0."
         }
       },
-      "examples": [{ "edge": "start", "size": 0.45 }, { "edge": "end", "size": 0.4, "inset": true }]
+      "examples": [{ "edge": "start", "size": 0.45 }, { "edge": "end", "size": 0.4, "inset": 58 }]
     },
     "Stroke": {
       "anyOf": [
@@ -2447,12 +2297,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["stops"],
-      "description": "A gradient fill: the background gradient object extended with 'type'. DrawingML a:gradFill: a:lin for linear, a:path circle, rect or shape for the others. The gradient rotates with the shape.",
+      "description": "A gradient fill of a shape, a line or a background. DrawingML a:gradFill: a:lin for linear, a:path circle, rectangle or shape for the others. On a shape the gradient rotates with it.",
       "properties": {
         "type": {
           "type": "string",
           "enum": ["linear", "radial", "rectangle", "shape"],
-          "description": "linear runs along 'angle'; radial spreads from the center as a circle, rectangle as a rectangle and shape along the shape's own outline (a:path circle, rect, shape). Default linear."
+          "description": "linear runs along 'angle'; radial spreads from the center as a circle, rectangle as a rectangle and shape along the shape's own outline (a:path circle, rectangle, shape). Default linear."
         },
         "angle": {
           "type": "number",
@@ -2481,31 +2331,13 @@
           }
         }
       },
-      "examples": [
-        {
-          "type": "linear",
-          "angle": 90,
-          "stops": [
-            {
-              "color": "accent1",
-              "position": 0
-            },
-            {
-              "color": {
-                "color": "accent1",
-                "darken": 0.5
-              },
-              "position": 1
-            }
-          ]
-        }
-      ]
+      "examples": [{ "type": "linear", "angle": 90, "stops": [{ "color": "accent1", "position": 0 }, { "color": { "color": "accent1", "darken": 0.5 }, "position": 1 }] }]
     },
     "Pattern": {
       "type": "object",
       "additionalProperties": false,
       "required": ["preset"],
-      "description": "A two-color pattern fill (the background pattern object), DrawingML a:pattFill.",
+      "description": "A two-color pattern fill, DrawingML a:pattFill.",
       "properties": {
         "preset": {
           "type": "string",
@@ -2514,7 +2346,7 @@
         },
         "foregroundColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "Pattern color. Default the shape style's fill color."
+          "description": "Pattern color. Default the shape style's fill color, or the text color on a background."
         },
         "backgroundColor": {
           "$ref": "#/$defs/ColorRef",
@@ -2589,9 +2421,221 @@
     },
     "ShapePreset": {
       "type": "string",
-      "enum": ["line", "lineInv", "triangle", "rtTriangle", "rect", "diamond", "parallelogram", "trapezoid", "nonIsoscelesTrapezoid", "pentagon", "hexagon", "heptagon", "octagon", "decagon", "dodecagon", "star4", "star5", "star6", "star7", "star8", "star10", "star12", "star16", "star24", "star32", "roundRect", "round1Rect", "round2SameRect", "round2DiagRect", "snipRoundRect", "snip1Rect", "snip2SameRect", "snip2DiagRect", "plaque", "ellipse", "teardrop", "homePlate", "chevron", "pieWedge", "pie", "blockArc", "donut", "noSmoking", "rightArrow", "leftArrow", "upArrow", "downArrow", "stripedRightArrow", "notchedRightArrow", "bentUpArrow", "leftRightArrow", "upDownArrow", "leftUpArrow", "leftRightUpArrow", "quadArrow", "leftArrowCallout", "rightArrowCallout", "upArrowCallout", "downArrowCallout", "leftRightArrowCallout", "upDownArrowCallout", "quadArrowCallout", "bentArrow", "uturnArrow", "circularArrow", "leftCircularArrow", "leftRightCircularArrow", "curvedRightArrow", "curvedLeftArrow", "curvedUpArrow", "curvedDownArrow", "swooshArrow", "cube", "can", "lightningBolt", "heart", "sun", "moon", "smileyFace", "irregularSeal1", "irregularSeal2", "foldedCorner", "bevel", "frame", "halfFrame", "corner", "diagStripe", "chord", "arc", "leftBracket", "rightBracket", "leftBrace", "rightBrace", "bracketPair", "bracePair", "straightConnector1", "bentConnector2", "bentConnector3", "bentConnector4", "bentConnector5", "curvedConnector2", "curvedConnector3", "curvedConnector4", "curvedConnector5", "callout1", "callout2", "callout3", "accentCallout1", "accentCallout2", "accentCallout3", "borderCallout1", "borderCallout2", "borderCallout3", "accentBorderCallout1", "accentBorderCallout2", "accentBorderCallout3", "wedgeRectCallout", "wedgeRoundRectCallout", "wedgeEllipseCallout", "cloudCallout", "cloud", "ribbon", "ribbon2", "ellipseRibbon", "ellipseRibbon2", "leftRightRibbon", "verticalScroll", "horizontalScroll", "wave", "doubleWave", "plus", "flowChartProcess", "flowChartDecision", "flowChartInputOutput", "flowChartPredefinedProcess", "flowChartInternalStorage", "flowChartDocument", "flowChartMultidocument", "flowChartTerminator", "flowChartPreparation", "flowChartManualInput", "flowChartManualOperation", "flowChartConnector", "flowChartPunchedCard", "flowChartPunchedTape", "flowChartSummingJunction", "flowChartOr", "flowChartCollate", "flowChartSort", "flowChartExtract", "flowChartMerge", "flowChartOfflineStorage", "flowChartOnlineStorage", "flowChartMagneticTape", "flowChartMagneticDisk", "flowChartMagneticDrum", "flowChartDisplay", "flowChartDelay", "flowChartAlternateProcess", "flowChartOffpageConnector", "actionButtonBlank", "actionButtonHome", "actionButtonHelp", "actionButtonInformation", "actionButtonForwardNext", "actionButtonBackPrevious", "actionButtonEnd", "actionButtonBeginning", "actionButtonReturn", "actionButtonDocument", "actionButtonSound", "actionButtonMovie", "gear6", "gear9", "funnel", "mathPlus", "mathMinus", "mathMultiply", "mathDivide", "mathEqual", "mathNotEqual", "cornerTabs", "squareTabs", "plaqueTabs", "chartX", "chartStar", "chartPlus"],
-      "description": "A DrawingML preset geometry (ECMA-376 ST_ShapeType, all 187), with PowerPoint's own names: rect, roundRect, ellipse, triangle, rightArrow, chevron, wedgeRectCallout, flowChartDecision and the rest. docs/shapes.md lists them with their default frames and adjust values.",
-      "examples": ["rect", "roundRect", "ellipse", "chevron", "rightArrow", "wedgeRectCallout", "flowChartDecision"]
+      "enum": [
+        "line",
+        "lineInverse",
+        "triangle",
+        "rightTriangle",
+        "rectangle",
+        "diamond",
+        "parallelogram",
+        "trapezoid",
+        "unevenTrapezoid",
+        "pentagon",
+        "hexagon",
+        "heptagon",
+        "octagon",
+        "decagon",
+        "dodecagon",
+        "star4",
+        "star5",
+        "star6",
+        "star7",
+        "star8",
+        "star10",
+        "star12",
+        "star16",
+        "star24",
+        "star32",
+        "roundedRectangle",
+        "roundedOneCorner",
+        "roundedSameSide",
+        "roundedDiagonal",
+        "snippedAndRounded",
+        "snippedOneCorner",
+        "snippedSameSide",
+        "snippedDiagonal",
+        "plaque",
+        "ellipse",
+        "teardrop",
+        "pentagonArrow",
+        "chevron",
+        "pieWedge",
+        "pie",
+        "blockArc",
+        "donut",
+        "prohibited",
+        "rightArrow",
+        "leftArrow",
+        "upArrow",
+        "downArrow",
+        "stripedRightArrow",
+        "notchedRightArrow",
+        "bentUpArrow",
+        "leftRightArrow",
+        "upDownArrow",
+        "leftUpArrow",
+        "leftRightUpArrow",
+        "quadArrow",
+        "leftArrowCallout",
+        "rightArrowCallout",
+        "upArrowCallout",
+        "downArrowCallout",
+        "leftRightArrowCallout",
+        "upDownArrowCallout",
+        "quadArrowCallout",
+        "bentArrow",
+        "uTurnArrow",
+        "circularArrow",
+        "leftCircularArrow",
+        "leftRightCircularArrow",
+        "curvedRightArrow",
+        "curvedLeftArrow",
+        "curvedUpArrow",
+        "curvedDownArrow",
+        "swooshArrow",
+        "cube",
+        "cylinder",
+        "lightningBolt",
+        "heart",
+        "sun",
+        "moon",
+        "smileyFace",
+        "explosion1",
+        "explosion2",
+        "foldedCorner",
+        "bevel",
+        "frame",
+        "halfFrame",
+        "lShape",
+        "diagonalStripe",
+        "chord",
+        "arc",
+        "leftBracket",
+        "rightBracket",
+        "leftBrace",
+        "rightBrace",
+        "bracketPair",
+        "bracePair",
+        "straightConnector",
+        "bentConnector2",
+        "bentConnector3",
+        "bentConnector4",
+        "bentConnector5",
+        "curvedConnector2",
+        "curvedConnector3",
+        "curvedConnector4",
+        "curvedConnector5",
+        "callout1",
+        "callout2",
+        "callout3",
+        "accentCallout1",
+        "accentCallout2",
+        "accentCallout3",
+        "borderCallout1",
+        "borderCallout2",
+        "borderCallout3",
+        "accentBorderCallout1",
+        "accentBorderCallout2",
+        "accentBorderCallout3",
+        "rectangleCallout",
+        "roundedRectangleCallout",
+        "ellipseCallout",
+        "cloudCallout",
+        "cloud",
+        "ribbonDown",
+        "ribbonUp",
+        "curvedRibbonDown",
+        "curvedRibbonUp",
+        "leftRightRibbon",
+        "verticalScroll",
+        "horizontalScroll",
+        "wave",
+        "doubleWave",
+        "plus",
+        "flowChartProcess",
+        "flowChartDecision",
+        "flowChartInputOutput",
+        "flowChartPredefinedProcess",
+        "flowChartInternalStorage",
+        "flowChartDocument",
+        "flowChartMultidocument",
+        "flowChartTerminator",
+        "flowChartPreparation",
+        "flowChartManualInput",
+        "flowChartManualOperation",
+        "flowChartConnector",
+        "flowChartPunchedCard",
+        "flowChartPunchedTape",
+        "flowChartSummingJunction",
+        "flowChartOr",
+        "flowChartCollate",
+        "flowChartSort",
+        "flowChartExtract",
+        "flowChartMerge",
+        "flowChartOfflineStorage",
+        "flowChartOnlineStorage",
+        "flowChartMagneticTape",
+        "flowChartMagneticDisk",
+        "flowChartMagneticDrum",
+        "flowChartDisplay",
+        "flowChartDelay",
+        "flowChartAlternateProcess",
+        "flowChartOffpageConnector",
+        "actionButtonBlank",
+        "actionButtonHome",
+        "actionButtonHelp",
+        "actionButtonInformation",
+        "actionButtonForwardNext",
+        "actionButtonBackPrevious",
+        "actionButtonEnd",
+        "actionButtonBeginning",
+        "actionButtonReturn",
+        "actionButtonDocument",
+        "actionButtonSound",
+        "actionButtonMovie",
+        "gear6",
+        "gear9",
+        "funnel",
+        "mathPlus",
+        "mathMinus",
+        "mathMultiply",
+        "mathDivide",
+        "mathEqual",
+        "mathNotEqual",
+        "cornerTabs",
+        "squareTabs",
+        "plaqueTabs",
+        "chartX",
+        "chartStar",
+        "chartPlus"
+      ],
+      "description": "A DrawingML preset geometry (ECMA-376 ST_ShapeType, all 187), with PowerPoint's own names: rectangle, roundedRectangle, ellipse, triangle, rightArrow, chevron, rectangleCallout, flowChartDecision and the rest. docs/shapes.md lists them with their default frames and adjust values.",
+      "examples": ["rectangle", "roundedRectangle", "ellipse", "chevron", "rightArrow", "rectangleCallout", "flowChartDecision"]
+    },
+    "FrameShape": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShapePreset"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/ShapePreset",
+              "description": "The outline, by name."
+            },
+            "adjust": {
+              "$ref": "#/$defs/ShapeAdjust",
+              "description": "The outline's adjust handles."
+            }
+          }
+        }
+      ],
+      "description": "The outline of a frame, such as a picture's or a card's: a shape name, or { name, adjust }.",
+      "examples": ["ellipse", { "name": "roundedRectangle", "adjust": { "adj": 0.1 } }]
     },
     "ShapePath": {
       "anyOf": [
@@ -2640,20 +2684,29 @@
         }
       ],
       "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, with two exceptions: a lone block that fills under half its cell gets a surface that hugs its grown, centered text (also the one block with a surface beside blocks without one, on a slide without a layout), and a block placed and sized in its cell gets a surface that hugs the block. Cards in a row are equal and full height. The content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
-      "examples": ["card", "emphasis", "none", { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 }, { "preset": "card", "shadow": "soft" }, { "variant": "accent2" }, { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }]
+      "examples": [
+        "card",
+        "emphasis",
+        "none",
+        { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": { "name": "roundedRectangle", "adjust": { "adj": 0.06 } }, "padding": 24 },
+        { "preset": "card", "shadow": "soft" },
+        { "variant": "accent2" },
+        { "image": { "src": "asset:harbor", "alt": "Harbor at dawn", "overlay": { "color": "dark1", "opacity": 0.45 } } }
+      ]
     },
     "SurfaceStyle": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
       "dependentSchemas": {
-        "fit": { "required": ["image"] },
-        "focus": { "required": ["image"] },
-        "overlay": { "required": ["image"] },
-        "bar": { "$ref": "#/$defs/SurfaceBarRule" },
-        "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
+        "bar": {
+          "$ref": "#/$defs/SurfaceBarRule"
+        },
+        "radius": {
+          "$ref": "#/$defs/SurfaceRadiusRule"
+        }
       },
-      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box; on a shape that is not a box (an ellipse, a star, a corner rounder than 8 px), from the shape's text rectangle, as PowerPoint insets a shape's text, so the text stays inside the outline.",
+      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box; on a shape that is not a box (an ellipse, a star, a corner rounder than 8 px), from the shape's text rectangle, as PowerPoint insets a shape's text, so the text stays inside the outline.",
       "properties": {
         "preset": {
           "type": "string",
@@ -2661,17 +2714,13 @@
           "description": "The surface this one starts from: 'card' is the card design.surface 'card' draws, as design.card describes it (else the engine's card: the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names (padding side by side). The card neutral has no ColorRef name of its own, so this is the way to a card with one thing changed."
         },
         "shape": {
-          "$ref": "#/$defs/ShapePreset",
-          "description": "The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius (radius, else design.card's) when no adjust is given."
-        },
-        "adjust": {
-          "$ref": "#/$defs/ShapeAdjust",
-          "description": "The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). A fraction of the frame's shorter side, so the same adjust draws larger corners on a larger surface: for one corner size on every surface write radius instead. Not with radius in the same object.",
-          "examples": [{ "adj": 0.06 }]
+          "$ref": "#/$defs/FrameShape",
+          "description": "The outline of the surface: a shape name, or { name, adjust }. An adjust is a fraction of the frame's shorter side, so it draws larger corners on a larger surface; for one corner size on every surface write radius instead. Default roundedRectangle with the card's corner radius (radius, else design.card's).",
+          "examples": ["rectangle", { "name": "roundedRectangle", "adjust": { "adj": 0.06 } }]
         },
         "radius": {
           "$ref": "#/$defs/SurfaceRadius",
-          "description": "The corner radius of the rounded box (shape roundRect, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object. Default: design.card's corner (its radius, else its adjust), else the card's 8 px."
+          "description": "The corner radius of the rounded box (shape roundedRectangle, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object. Default: design.card's corner (its radius, else its adjust), else the card's 8 px."
         },
         "fill": {
           "$ref": "#/$defs/ShapeFill",
@@ -2693,7 +2742,7 @@
         },
         "bar": {
           "$ref": "#/$defs/SurfaceBar",
-          "description": "A colored bar along one edge of the surface, inside its frame, or 'none' for no bar (where design.card gives a card one). Only on a rounded or square box (shape roundRect or rect). An object merges with design.card's bar field by field on a card that starts from the preset."
+          "description": "A colored bar along one edge of the surface, inside its frame, or 'none' for no bar (where design.card gives a card one). Only on a rounded or square box (shape roundedRectangle or rectangle). An object merges with design.card's bar field by field on a card that starts from the preset."
         },
         "padding": {
           "$ref": "#/$defs/Padding",
@@ -2701,61 +2750,49 @@
         },
         "variant": {
           "oneOf": [
-            { "$ref": "#/$defs/ColorVariantSlot" },
-            { "$ref": "#/$defs/ColorVariant" }
+            {
+              "$ref": "#/$defs/ColorVariantSlot"
+            },
+            {
+              "$ref": "#/$defs/ColorVariant"
+            }
           ],
           "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With preset 'card' and no fill of its own, the card's fill is the variant's background too (its border, corner and room stay the card's). With a fill of its own, the text keeps the variant's colors on that fill, and opf/text-contrast reports text that does not read on it."
         },
         "image": {
-          "allOf": [
-            { "$ref": "#/$defs/ImagePayload" },
-            { "not": { "type": "object", "required": ["callouts"] } }
-          ],
-          "description": "A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's color (a light text on a dark scrim); without a whole-frame overlay the fill's (else the variant's or the slide's), and the contrast check measures it on the fill only with fit 'contain', where the fill shows around the picture."
-        },
-        "fit": {
-          "type": "string",
-          "enum": ["cover", "contain", "stretch"],
-          "description": "How the picture fills the surface, as on an image block but without 'auto'. Default 'cover'."
-        },
-        "focus": {
-          "$ref": "#/$defs/ImageFocus",
-          "description": "The point of the picture kept in view when 'cover' crops it."
-        },
-        "overlay": {
-          "$ref": "#/$defs/Overlay",
-          "description": "A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity } over the whole frame, or a band along one edge (edge, size). Text colors are chosen on the scrim's color, and the contrast check measures them on the scrim over white and over black (the worst cases of the picture). A band along an edge needs a rectangular surface (shape 'rect'); on any other shape it is not drawn (composition diagnostic unsupported-image-treatment)."
+          "$ref": "#/$defs/SurfaceImage",
+          "description": "A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source, or { src, alt, fit, focus, overlay }. Text on it follows the overlay's color (a light text on a dark scrim); without a whole-frame overlay the fill's (else the variant's or the slide's), and the contrast check measures it on the fill only with fit 'contain', where the fill shows around the picture."
         }
       },
       "examples": [
-        { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 },
+        { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "padding": 24, "shape": { "name": "roundedRectangle", "adjust": { "adj": 0.06 } } },
         { "preset": "card", "shadow": "soft", "padding": { "top": 16, "bottom": 16, "start": 24, "end": 24 } },
         { "variant": "accent2" },
         { "preset": "card", "bar": { "edge": "start", "width": 6, "color": "accent1" } },
-        { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }
+        { "image": { "src": "asset:harbor", "alt": "Harbor at dawn", "overlay": { "color": "dark1", "opacity": 0.45 } } }
       ]
     },
     "CardStyle": {
       "type": "object",
       "additionalProperties": false,
       "dependentSchemas": {
-        "bar": { "$ref": "#/$defs/SurfaceBarRule" },
-        "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
+        "bar": {
+          "$ref": "#/$defs/SurfaceBarRule"
+        },
+        "radius": {
+          "$ref": "#/$defs/SurfaceRadiusRule"
+        }
       },
-      "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
+      "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or a shape with an adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
       "properties": {
         "shape": {
-          "$ref": "#/$defs/ShapePreset",
-          "description": "The shape of every card (a DrawingML preset geometry). Default roundRect."
-        },
-        "adjust": {
-          "$ref": "#/$defs/ShapeAdjust",
-          "description": "The adjust handles of the card's shape, fractions of each card's shorter side, so cards of different sizes get different corners. For the rounded box prefer radius. Not with radius in the same object.",
-          "examples": [{ "adj": 0.06 }]
+          "$ref": "#/$defs/FrameShape",
+          "description": "The outline of every card: a shape name, or { name, adjust }. An adjust is a fraction of the card's shorter side, so cards of different sizes get different corners; for the same corner everywhere write radius. Default roundedRectangle.",
+          "examples": ["rectangle", { "name": "roundedRectangle", "adjust": { "adj": 0.06 } }]
         },
         "radius": {
           "$ref": "#/$defs/SurfaceRadius",
-          "description": "The corner radius of every card in reference pixels at a 720-pixel short edge, the same on a tall card and a short one. Only for the rounded box (shape roundRect, the default); not with adjust, nor with another shape, in the same object. Default 8."
+          "description": "The corner radius of every card in reference pixels at a 720-pixel short edge, the same on a tall card and a short one. Only for the rounded box (shape roundedRectangle, the default); not with adjust, nor with another shape, in the same object. Default 8."
         },
         "fill": {
           "$ref": "#/$defs/ShapeFill",
@@ -2777,7 +2814,7 @@
         },
         "bar": {
           "$ref": "#/$defs/SurfaceBar",
-          "description": "A colored bar along one edge of every card, inside its frame, or 'none' (to turn off a farther level's bar). Default none. An object merges with a farther level's object field by field. Only on a rounded or square card (shape roundRect or rect); a card of another shape draws none."
+          "description": "A colored bar along one edge of every card, inside its frame, or 'none' (to turn off a farther level's bar). Default none. An object merges with a farther level's object field by field. Only on a rounded or square card (shape roundedRectangle or rectangle); a card of another shape draws none."
         },
         "padding": {
           "$ref": "#/$defs/Padding",
@@ -2785,8 +2822,12 @@
         },
         "variant": {
           "oneOf": [
-            { "$ref": "#/$defs/ColorVariantSlot" },
-            { "$ref": "#/$defs/ColorVariant" }
+            {
+              "$ref": "#/$defs/ColorVariantSlot"
+            },
+            {
+              "$ref": "#/$defs/ColorVariant"
+            }
           ],
           "description": "The color variant the content on a card is drawn in, as a surface object's variant. Without a fill in design.card (or on the surface object), the card's fill is the variant's background; with one, the card keeps that fill and the text keeps the variant's colors on it, and opf/text-contrast reports text that does not read there."
         }
@@ -2806,8 +2847,27 @@
       "examples": [8, 16]
     },
     "SurfaceRadiusRule": {
-      "description": "radius sets the corner of the rounded box: an object that writes it writes no adjust, and no shape other than roundRect.",
-      "properties": { "adjust": false, "shape": { "const": "roundRect" } }
+      "description": "radius sets the corner of the rounded box: an object that writes it names no other shape and gives that one no adjust.",
+      "properties": {
+        "shape": {
+          "anyOf": [
+            {
+              "const": "roundedRectangle"
+            },
+            {
+              "type": "object",
+              "not": {
+                "required": ["adjust"]
+              },
+              "properties": {
+                "name": {
+                  "const": "roundedRectangle"
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     "SurfaceBar": {
       "anyOf": [
@@ -2844,7 +2904,23 @@
     },
     "SurfaceBarRule": {
       "description": "bar belongs to the rounded or square box: an object that writes it writes no other shape.",
-      "properties": { "shape": { "enum": ["rect", "roundRect"] } }
+      "properties": {
+        "shape": {
+          "anyOf": [
+            {
+              "enum": ["rectangle", "roundedRectangle"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "enum": ["rectangle", "roundedRectangle"]
+                }
+              }
+            }
+          ]
+        }
+      }
     },
     "SurfaceShadow": {
       "anyOf": [
@@ -3056,42 +3132,17 @@
     "PatternBackground": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Fixed pattern slide background fill.",
-      "required": ["type", "pattern"],
+      "description": "A pattern background, the same pattern as a shape's fill.",
+      "required": ["pattern"],
       "properties": {
-        "type": {
-          "type": "string",
-          "const": "pattern",
-          "description": "Fixed pattern background fill."
-        },
         "pattern": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Pattern fill definition.",
-          "required": ["preset"],
-          "properties": {
-            "preset": {
-              "type": "string",
-              "description": "Pattern preset or engine-defined pattern id. DrawingML preset names (ECMA-376 ST_PresetPatternVal, for example pct5, ltHorz, wdUpDiag) are portable: PPTX export writes them as native pattern fills and import returns the same name. Engine-defined ids are renderer-specific; the legacy preview id diagStripe remains accepted and exports as wdUpDiag.",
-              "examples": ["pct5", "ltHorz", "wdUpDiag"]
-            },
-            "foregroundColor": {
-              "$ref": "#/$defs/ColorRef",
-              "description": "Foreground color for the pattern: a hex string, a color-scheme slot or role name, or a var:<id> variable reference (a ColorRef).",
-              "examples": ["#0F172A"]
-            },
-            "backgroundColor": {
-              "$ref": "#/$defs/ColorRef",
-              "description": "Background color behind the pattern: a hex string, a color-scheme slot or role name, or a var:<id> variable reference (a ColorRef).",
-              "examples": ["#FFFFFF"]
-            }
-          }
+          "$ref": "#/$defs/Pattern"
         },
         "opacity": {
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque)."
+          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1."
         }
       }
     },
@@ -3256,7 +3307,7 @@
     "OverlayShape": {
       "type": "object",
       "additionalProperties": false,
-      "description": "An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry with 'image' is a picture placed freely, such as a logo or a photo behind the text. An entry with 'connector' is a connector between two blocks or overlay shapes: it takes only 'id', 'connector', 'adjust', 'stroke', 'alt', 'decorative', 'hidden' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a native p:cxnSp glued to the shapes at its ends, so it follows them when they are moved in PowerPoint. Any other entry is an overlay shape: the shape block vocabulary (geometry, paint, effects, transform, text, accessibility) and exactly one placement, 'x', 'y', 'width' and 'height' (fractions of the slide) or 'at' (against a block, so it follows the block wherever composition puts it); PPTX export writes a native p:sp.",
+      "description": "An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry holds one of 'shape', 'image' and 'connector', with its settings inside; an entry with none of them is a rectangle. 'image' makes it a picture placed freely, such as a logo or a photo behind the text: it takes no text. 'connector' makes it a connector between two blocks or overlay shapes: beside it stand only 'id', 'hidden' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a native p:cxnSp glued to the shapes at its ends, so it follows them when they are moved in PowerPoint. A shape or a picture has exactly one placement, 'x', 'y', 'width' and 'height' (fractions of the slide) or 'at' (against a block, so it follows the block wherever composition puts it); PPTX export writes a shape as a native p:sp.",
       "properties": {
         "id": {
           "type": "string",
@@ -3294,96 +3345,16 @@
         },
         "connector": {
           "$ref": "#/$defs/Connector",
-          "description": "Makes the entry a connector: what it joins and how it runs."
+          "description": "Makes the entry a connector: what it joins, how it runs and its line."
         },
         "image": {
-          "$ref": "#/$defs/ImagePayload",
-          "description": "Makes the entry a picture: the image drawn in the placed frame, with 'shape' (default rect) or 'path' as its mask. A picture takes only 'id', the placement, 'layer', 'image', 'shape', 'adjust', 'path', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden' and 'extensions'. For a picture that belongs to the content use an image block. PPTX export writes a native p:pic.",
+          "$ref": "#/$defs/OverlayImage",
+          "description": "Makes the entry a picture: the image drawn in the placed frame, with its settings inside (OverlayImage). For a picture that belongs to the content use an image block. PPTX export writes a native p:pic.",
           "examples": [{ "src": "asset:acme-logo", "alt": "Acme" }]
         },
-        "fit": {
-          "type": "string",
-          "enum": ["cover", "contain", "stretch"],
-          "description": "Pictures only: how the image fills the frame. cover (the default) crops around 'focus', contain shows the whole picture, stretch ignores its proportions."
-        },
-        "focus": {
-          "$ref": "#/$defs/ImageFocus",
-          "description": "Pictures only: the point of the image that stays in view when fit crops, as fractions of the image. Default the center."
-        },
-        "recolor": {
-          "$ref": "#/$defs/ImageRecolor",
-          "description": "Pictures only: grayscale or a duotone on the image's pixels, as on an image block."
-        },
         "shape": {
-          "$ref": "#/$defs/ShapePreset",
-          "description": "The preset geometry, as on a shape block. Default rect."
-        },
-        "path": {
-          "$ref": "#/$defs/ShapePath",
-          "description": "Custom geometry instead of a preset (a:custGeom), as on a shape block."
-        },
-        "adjust": {
-          "$ref": "#/$defs/ShapeAdjust",
-          "description": "The preset's adjust handles (a:avLst) in OPF units, as on a shape block. On a connector, the adjust values of its connector preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's width), which replace the automatic route's, so a route made in PowerPoint is kept exactly.",
-          "examples": [{ "adj": 0.25 }]
-        },
-        "fill": {
-          "$ref": "#/$defs/ShapeFill",
-          "description": "'none', a ColorRef, { gradient } or { pattern }. Default the style's fill."
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "The opacity of the fill, or of a picture's pixels (a:alpha). Default 1."
-        },
-        "stroke": {
-          "$ref": "#/$defs/Stroke",
-          "description": "A shape's or a picture's line along its outline (default the style's line), or a connector's line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'; default a 2-pixel line in the slide's text color with no arrowheads)."
-        },
-        "style": {
-          "type": "string",
-          "enum": ["none", "subtle", "moderate", "intense"],
-          "description": "The theme shape style, as on a shape block. Default moderate."
-        },
-        "shadow": {
-          "$ref": "#/$defs/Shadow",
-          "description": "Outer shadow."
-        },
-        "innerShadow": {
-          "$ref": "#/$defs/InnerShadow",
-          "description": "Inner shadow."
-        },
-        "glow": {
-          "$ref": "#/$defs/Glow",
-          "description": "Glow."
-        },
-        "softEdge": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200,
-          "description": "Soft edges (a:softEdge), radius in reference pixels at a 720-pixel short edge."
-        },
-        "reflection": {
-          "$ref": "#/$defs/Reflection",
-          "description": "Reflection."
-        },
-        "blur": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200,
-          "description": "Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge."
-        },
-        "rotate": {
-          "type": "number",
-          "minimum": -360,
-          "maximum": 360,
-          "description": "Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Its connection sites turn with it."
-        },
-        "flip": {
-          "type": "string",
-          "enum": ["horizontal", "vertical", "both"],
-          "description": "Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
+          "$ref": "#/$defs/ShapePayload",
+          "description": "The shape: its name, or an object with the name and every setting of the shape (Shape). Default rectangle."
         },
         "text": {
           "$ref": "#/$defs/ContentPayload/properties/text",
@@ -3419,37 +3390,9 @@
           "description": "Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. A run's 'align' wins over it for its paragraph. It takes no design.align. Default center.",
           "examples": ["start", "center", "end"]
         },
-        "verticalAlign": {
-          "type": "string",
-          "enum": ["top", "middle", "bottom"],
-          "description": "Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side."
-        },
-        "padding": {
-          "$ref": "#/$defs/Padding",
-          "description": "Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 at the top and bottom, PowerPoint's 0.1 and 0.05 inch."
-        },
-        "textDirection": {
-          "type": "string",
-          "enum": ["horizontal", "vertical", "vertical270", "stacked"],
-          "description": "Text direction (a:bodyPr vert). Default horizontal."
-        },
-        "alt": {
-          "type": "string",
-          "description": "Alternative text (p:cNvPr descr). Without it the shape's text is what is read."
-        },
-        "decorative": {
-          "type": "boolean",
-          "description": "Mark the shape decorative (a16:decorative): screen readers skip it."
-        },
         "hidden": {
           "type": "boolean",
           "description": "Keep the shape in the file but do not draw it (p:cNvPr hidden). A link on a hidden shape is a validation finding (opf/shape-link-hidden)."
-        },
-        "link": {
-          "type": "string",
-          "pattern": "^(https?://|mailto:|tel:|slide:)\\S+$",
-          "description": "Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction://hlinksldjump). An unknown slide id is a validation error (opf/slide-link-unknown).",
-          "examples": ["https://acme.com/pricing", "slide:pricing"]
         },
         "extensions": {
           "type": "object",
@@ -3457,9 +3400,9 @@
         }
       },
       "examples": [
-        { "shape": "wedgeRectCallout", "text": "New this quarter", "x": 0.62, "y": 0.12, "width": 0.25, "height": 0.12, "style": "subtle" },
+        { "shape": { "name": "rectangleCallout", "style": "subtle" }, "text": "New this quarter", "x": 0.62, "y": 0.12, "width": 0.25, "height": 0.12 },
         { "id": "badge", "shape": "ellipse", "text": "3", "at": { "block": "team-photo", "edge": "top", "offset": -12 } },
-        { "connector": { "from": "plan", "to": "build", "route": "elbow" }, "stroke": { "width": 2, "end": { "type": "triangle" } } }
+        { "connector": { "from": "plan", "to": "build", "route": "elbow", "stroke": { "width": 2, "end": { "type": "triangle" } } } }
       ]
     },
     "DecorationShape": {
@@ -3619,7 +3562,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["from", "to"],
-      "description": "What a connector joins and how it runs. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rect: 0 top, 1 left, 2 bottom, 3 right). Without a 'site' at an end core chooses the pair of sites that face each other with the shortest route.",
+      "description": "What a connector joins, how it runs and its line. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rectangle: 0 top, 1 left, 2 bottom, 3 right). Without a 'site' at an end core chooses the pair of sites that face each other with the shortest route.",
       "properties": {
         "from": {
           "$ref": "#/$defs/ConnectorEnd",
@@ -3632,7 +3575,24 @@
         "route": {
           "type": "string",
           "enum": ["straight", "elbow", "curved"],
-          "description": "straight is one segment (straightConnector1); elbow runs horizontally and vertically (bentConnector3, bentConnector2 between perpendicular sites); curved is PowerPoint's curved connector (curvedConnector3, curvedConnector2 between perpendicular sites). Default straight."
+          "description": "straight is one segment (straightConnector); elbow runs horizontally and vertically (bentConnector3, bentConnector2 between perpendicular sites); curved is PowerPoint's curved connector (curvedConnector3, curvedConnector2 between perpendicular sites). Default straight."
+        },
+        "adjust": {
+          "$ref": "#/$defs/ShapeAdjust",
+          "description": "The adjust values of the connector's own preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's width), which replace the automatic route's, so a route made in PowerPoint is kept exactly.",
+          "examples": [{ "adj1": 0.25 }]
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "description": "The line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'). Default a 2-pixel line in the slide's text color with no arrowheads."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Alternative text for screen readers (p:cNvPr descr)."
+        },
+        "decorative": {
+          "type": "boolean",
+          "description": "Mark the connector decorative: screen readers skip it and the accessibility checker does not ask for alt text."
         }
       },
       "examples": [{ "from": "plan", "to": "build", "route": "elbow" }, { "from": { "id": "a", "site": 3 }, "to": { "id": "b", "site": 1 } }]
@@ -3663,7 +3623,29 @@
       "additionalProperties": false,
       "dependentSchemas": {
         "caption": {
-          "anyOf": [{ "required": ["image"] }, { "required": ["chart"] }, { "required": ["table"] }, { "required": ["video"] }, { "required": ["views"] }, { "required": ["embed"] }, { "required": ["diagram"] }],
+          "anyOf": [
+            {
+              "required": ["image"]
+            },
+            {
+              "required": ["chart"]
+            },
+            {
+              "required": ["table"]
+            },
+            {
+              "required": ["video"]
+            },
+            {
+              "required": ["views"]
+            },
+            {
+              "required": ["embed"]
+            },
+            {
+              "required": ["diagram"]
+            }
+          ],
           "description": "A slide's caption belongs to its root image, chart, table, video, views, embed or diagram."
         }
       },
@@ -3674,7 +3656,14 @@
           "examples": ["s1", "cover", "problem-1", "ask"]
         },
         "language": {
-          "oneOf": [{ "$ref": "#/$defs/LanguageTag" }, { "$ref": "#/$defs/Language" }],
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LanguageTag"
+            },
+            {
+              "$ref": "#/$defs/Language"
+            }
+          ],
           "description": "Language of this slide, overriding the presentation language. Accepts the same BCP-47 tag or inline Language object as the presentation. Omission inherits the deck language. Direction, script fonts, quotation marks, line breaking and number formatting follow the effective slide language; TextRun.language still overrides an individual run.",
           "examples": ["ar-SA", "ja", "fr-FR"]
         },
@@ -3685,10 +3674,14 @@
         },
         "beat": {
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
-              "items": { "type": "string" }
+              "items": {
+                "type": "string"
+              }
             }
           ],
           "description": "Optional reference to one or more beats of the deck's narrative (each value is the id of a beat in the narrative record that the root 'narrative' resolves to). A single string declares the slide's primary beat; an array declares that one slide covers multiple beats. Declares the slide's role in the story arc; does not constrain ordering or structure. Core validate warns about a beat id the resolved narrative does not define, and reports a beat that no slide references. Slides without a beat are valid; multiple slides may share a beat."
@@ -3700,10 +3693,14 @@
         },
         "title": {
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
-              "items": { "$ref": "#/$defs/TextRun" }
+              "items": {
+                "$ref": "#/$defs/TextRun"
+              }
             }
           ],
           "description": "Slide-level title content. A v2 layout renders this in its title heading area, or an implicit heading row when that area is absent. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold, a link, a citation or footnote marker); the heading keeps its size and fitting rules either way, and run colors resolve like body text.",
@@ -3711,10 +3708,14 @@
         },
         "subtitle": {
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
-              "items": { "$ref": "#/$defs/TextRun" }
+              "items": {
+                "$ref": "#/$defs/TextRun"
+              }
             }
           ],
           "description": "Slide-level subtitle or supporting line. A v2 layout renders this in its subtitle area when present, otherwise in the title heading group. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold, a link, a citation or footnote marker); the heading keeps its size and fitting rules either way, and run colors resolve like body text.",
@@ -3722,10 +3723,14 @@
         },
         "tag": {
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
-              "items": { "$ref": "#/$defs/TextRun" }
+              "items": {
+                "$ref": "#/$defs/TextRun"
+              }
             }
           ],
           "description": "Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color (the text color where that is under 4.5:1 on the background) and, where its script has case, in capitals with 0.08 em of letter spacing (PowerPoint: cap=all and spc on the authored text). Use a string for plain text or TextRun[] for inline rich text (a colored word, bold, a link, a citation or footnote marker); the heading keeps its size and fitting rules either way, and run colors resolve like body text.",
@@ -3734,26 +3739,40 @@
         "icon": {
           "$ref": "#/$defs/MarkIcon",
           "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color, size and chip ({ name, color, size, chip }). It has no chip unless its `chip` sets a shape. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
-          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark", { "name": "lucide:compass", "color": "accent2", "size": 64 }, { "name": "lucide:compass", "chip": { "shape": "ellipse", "fill": "light2" } }]
+          "examples": [
+            "lucide:compass",
+            "var:organization.logo.icon",
+            "asset:brand-mark",
+            { "name": "lucide:compass", "color": "accent2", "size": 64 },
+            { "name": "lucide:compass", "chip": { "shape": "ellipse", "fill": "light2" } }
+          ]
         },
         "text": {
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
-              "items": { "$ref": "#/$defs/TextRun" }
+              "items": {
+                "$ref": "#/$defs/TextRun"
+              }
             }
           ],
           "description": "Full-slide text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects."
         },
         "list": {
           "type": "array",
-          "items": { "$ref": "#/$defs/ListItem" },
+          "items": {
+            "$ref": "#/$defs/ListItem"
+          },
           "description": "Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Use `list` when entries share a shape (features, steps, options, risks) or any entry needs a `description`; use `bullets` for plain talking points. Both draw the same marker, nesting and numbering; they differ in the inferred kind and in `description`, which only `list` accepts. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as shorthand for layout-agnostic blocks, so `list` next to `text` or `bullets` composes as separate blocks side by side."
         },
         "bullets": {
           "type": "array",
-          "items": { "$ref": "#/$defs/BulletItem" },
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
           "description": "Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`, `level` and `start`; there is no `description` (use `list` for entries with supporting detail)."
         },
         "numbering": {
@@ -3762,8 +3781,18 @@
           "examples": ["numbers", "roman-lower", { "style": "alpha-upper", "start": 3, "suffix": "paren" }, ["numbers", "alpha-lower", { "style": "roman-lower", "suffix": "paren-both" }]]
         },
         "image": {
-          "$ref": "#/$defs/ImagePayload",
-          "description": "Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed setting may extend its outer edges to the slide edge. For fit, focus, treatments or an explicit placement use an image block in blocks; for a full-slide picture behind the content use design.background. Presence of this field infers type 'image'."
+          "allOf": [
+            {
+              "$ref": "#/$defs/ImagePayload"
+            },
+            {
+              "not": {
+                "type": "object",
+                "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }]
+              }
+            }
+          ],
+          "description": "Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with its settings inside (Picture) and the effective design.image.fit. A layout binds it to a compatible body region; a region's bleed setting may extend its outer edges to the slide edge. For placement or a portrait use an image block in blocks; for a full-slide picture behind the content use design.background. Presence of this field infers type 'image'."
         },
         "video": {
           "$ref": "#/$defs/VideoPayload",
@@ -3787,23 +3816,37 @@
         },
         "code": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/Code" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Code"
+            }
           ],
           "description": "Full-slide code payload. A string is shorthand for { \"source\": value }; object form carries optional syntax language and filename metadata."
         },
         "metric": {
           "oneOf": [
-            { "type": "string" },
-            { "type": "number" },
-            { "$ref": "#/$defs/Metric" }
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Metric"
+            }
           ],
           "description": "Full-slide metric payload. A string or number is shorthand for { \"value\": value }; object form carries optional label, description, unit, delta, trend, and sentiment metadata. Numeric values remain numbers; renderers format them for display. Presence of this field infers type 'metric'."
         },
         "quote": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/Quote" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Quote"
+            }
           ],
           "description": "Full-slide quote payload. A string is shorthand for { \"text\": value }; object form carries optional attribution and source metadata. Presence of this field infers type 'quote'."
         },
@@ -3813,8 +3856,12 @@
         },
         "diagram": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/Diagram" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Diagram"
+            }
           ],
           "description": "Full-slide diagram payload: Mermaid, Graphviz DOT or PlantUML source drawn in the deck's fonts and colors. A string is shorthand for { \"source\": value }; object form carries the source syntax and a text alternative. Presence of this field infers type 'diagram'."
         },
@@ -3824,17 +3871,23 @@
         },
         "blocks": {
           "type": "array",
-          "items": { "$ref": "#/$defs/ContentPayload" },
+          "items": {
+            "$ref": "#/$defs/ContentPayload"
+          },
           "description": "Layout-agnostic content blocks rendered together as a composed payload when exact placement is unspecified. At slide root, multiple content payload kinds with no explicit type, blocks, or regions are accepted as shorthand for equivalent blocks."
         },
         "shapes": {
           "type": "array",
-          "items": { "$ref": "#/$defs/OverlayShape" },
+          "items": {
+            "$ref": "#/$defs/OverlayShape"
+          },
           "description": "Shapes and connectors drawn over the composed slide, above its content and furniture, in array order (later entries on top). They never move content. An entry with connector is a connector between two blocks or overlay shapes; any other entry is an overlay shape placed by x, y, width and height (fractions of the slide) or at (against a block). See docs/shapes.md.",
-          "examples": [[
-            { "id": "note", "shape": "wedgeRectCallout", "text": "Launch", "x": 0.7, "y": 0.1, "width": 0.2, "height": 0.1 },
-            { "connector": { "from": "plan", "to": "ship", "route": "elbow" }, "stroke": { "end": { "type": "triangle" } } }
-          ]]
+          "examples": [
+            [
+              { "id": "note", "shape": "rectangleCallout", "text": "Launch", "x": 0.7, "y": 0.1, "width": 0.2, "height": 0.1 },
+              { "connector": { "from": "plan", "to": "ship", "route": "elbow", "stroke": { "end": { "type": "triangle" } } } }
+            ]
+          ]
         },
         "design": {
           "$ref": "#/$defs/SlideDesign",
@@ -3863,13 +3916,9 @@
         }
       }
     },
-    "ImageBlockOption": {
-      "description": "An option of image blocks only (fit, focus, recolor, overlay, placement, portrait): the block must hold an 'image'.",
-      "required": ["image"]
-    },
     "ImageOrShapeBlockOption": {
-      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity, size): the block must hold an 'image', a 'shape' or a 'path'.",
-      "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
+      "description": "An option of picture blocks and shape blocks (size): the block must hold an 'image' or a 'shape'.",
+      "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }]
     },
     "TextBlockOption": {
       "description": "A typography default of blocks that hold text (fontWeight, letterSpacing, caps): the block must hold 'text', 'bullets' or 'list' (a text block, a list or a shape block with text).",
@@ -3880,12 +3929,28 @@
       "required": ["text"]
     },
     "TextAlignBlockOption": {
-      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block (a 'shape' with no 'image', or a 'path'). A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
-      "anyOf": [{ "required": ["text"] }, { "required": ["quote"] }, { "required": ["metric"] }, { "required": ["blocks"] }, { "$ref": "#/$defs/ShapeBlockOption" }]
+      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block. A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
+      "anyOf": [
+        {
+          "required": ["text"]
+        },
+        {
+          "required": ["quote"]
+        },
+        {
+          "required": ["metric"]
+        },
+        {
+          "required": ["blocks"]
+        },
+        {
+          "$ref": "#/$defs/ShapeBlockOption"
+        }
+      ]
     },
     "ShapeBlockOption": {
-      "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
-      "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
+      "description": "An option of shape blocks only (hidden): the block must hold a 'shape'.",
+      "required": ["shape"]
     },
     "IconLookBlockOption": {
       "description": "An icon with no name (the look of the icons inside the block) belongs to a block with icons: the block holds `list`, `bullets`, a `metric` or `blocks` (a group).",
@@ -3942,100 +4007,26 @@
         "align": {
           "$ref": "#/$defs/TextAlignBlockOption"
         },
-        "fit": {
-          "$ref": "#/$defs/ImageBlockOption"
-        },
-        "focus": {
-          "$ref": "#/$defs/ImageBlockOption"
-        },
-        "recolor": {
-          "$ref": "#/$defs/ImageBlockOption"
-        },
-        "overlay": {
-          "$ref": "#/$defs/ImageBlockOption"
-        },
-        "placement": {
-          "$ref": "#/$defs/ImageBlockOption"
-        },
-        "portrait": {
-          "$ref": "#/$defs/ImageBlockOption"
-        },
-        "aspectRatio": {
-          "$ref": "#/$defs/ImageOrShapeBlockOption"
-        },
-        "adjust": {
-          "$ref": "#/$defs/ImageOrShapeBlockOption"
-        },
-        "stroke": {
-          "$ref": "#/$defs/ImageOrShapeBlockOption"
-        },
-        "opacity": {
-          "$ref": "#/$defs/ImageOrShapeBlockOption"
-        },
         "size": {
           "allOf": [
-            { "$ref": "#/$defs/ImageOrShapeBlockOption" },
-            { "not": { "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }] } }
+            {
+              "$ref": "#/$defs/ImageOrShapeBlockOption"
+            },
+            {
+              "not": {
+                "required": ["image"],
+                "properties": {
+                  "image": {
+                    "type": "object",
+                    "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }]
+                  }
+                }
+              }
+            }
           ]
-        },
-        "fill": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "style": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "rotate": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "flip": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "padding": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "textDirection": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "verticalAlign": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "alt": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "decorative": {
-          "$ref": "#/$defs/ShapeBlockOption"
         },
         "hidden": {
           "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "link": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "shadow": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "innerShadow": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "glow": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "softEdge": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "reflection": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "blur": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "path": {
-          "not": {
-            "required": [
-              "image"
-            ]
-          },
-          "description": "A custom outline makes a shape block; a picture's mask is a preset 'shape'."
         },
         "fontWeight": {
           "$ref": "#/$defs/TextBlockOption"
@@ -4055,42 +4046,77 @@
         "caption": {
           "anyOf": [
             {
-              "required": [
-                "image"
-              ]
+              "required": ["image"]
             },
             {
-              "required": [
-                "chart"
-              ]
+              "required": ["chart"]
             },
             {
-              "required": [
-                "table"
-              ]
+              "required": ["table"]
             },
             {
-              "required": [
-                "video"
-              ]
+              "required": ["video"]
             },
             {
-              "required": [
-                "views"
-              ]
+              "required": ["views"]
             },
             {
-              "required": [
-                "embed"
-              ]
+              "required": ["embed"]
             },
             {
-              "required": [
-                "diagram"
-              ]
+              "required": ["diagram"]
             }
           ],
           "description": "A caption belongs to an image, chart, table, video, views, embed or diagram."
+        },
+        "shape": {
+          "not": {
+            "anyOf": [
+              {
+                "required": ["image"]
+              },
+              {
+                "required": ["list"]
+              },
+              {
+                "required": ["bullets"]
+              },
+              {
+                "required": ["video"]
+              },
+              {
+                "required": ["views"]
+              },
+              {
+                "required": ["embed"]
+              },
+              {
+                "required": ["chart"]
+              },
+              {
+                "required": ["table"]
+              },
+              {
+                "required": ["code"]
+              },
+              {
+                "required": ["metric"]
+              },
+              {
+                "required": ["quote"]
+              },
+              {
+                "required": ["timeline"]
+              },
+              {
+                "required": ["diagram"]
+              },
+              {
+                "required": ["blocks"]
+              }
+            ]
+          },
+          "description": "A shape is a kind of block of its own: the only content beside it is its text. The outline of a picture goes in the picture: image: { src, shape }."
         }
       },
       "properties": {
@@ -4112,42 +4138,42 @@
         "type": {
           "type": "string",
           "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
-          "description": "Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' and no 'image', or with 'path', is a shape block."
+          "description": "Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' is a shape block."
         },
         "text": {
           "oneOf": [
-            { "type": "string" },
+            {
+              "type": "string"
+            },
             {
               "type": "array",
-              "items": { "$ref": "#/$defs/TextRun" }
+              "items": {
+                "$ref": "#/$defs/TextRun"
+              }
             }
           ],
           "description": "Text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects.",
-          "examples": [
-            "Hello, world",
-            [
-              "Revenue grew ",
-              { "text": "42%", "bold": true, "color": "#16A34A" },
-              " year over year."
-            ]
-          ]
+          "examples": ["Hello, world", ["Revenue grew ", { "text": "42%", "bold": true, "color": "#16A34A" }, " year over year."]]
         },
         "list": {
           "type": "array",
-          "items": { "$ref": "#/$defs/ListItem" },
+          "items": {
+            "$ref": "#/$defs/ListItem"
+          },
           "description": "Structured list payload (type 'list'). Each item is either a plain string, a TextRun[] rich text sequence, or a ListItem object with optional `description`. List nesting uses item.level rather than nested content payloads. Use `list` when entries share a shape or any entry needs a `description`; use `bullets` for plain talking points. Both draw the same marker, nesting and numbering. A block or region holds `list` or `bullets`, never both, and `list` cannot sit beside `text`.",
-          "examples": [[
-            "Sub-second agent latency",
-            ["Drop-in compatible with ", { "text": "OpenAI tool-calling", "bold": true }],
-            {
-              "text": "SOC 2 Type II",
-              "description": "Security review ready for enterprise procurement."
-            }
-          ]]
+          "examples": [
+            [
+              "Sub-second agent latency",
+              ["Drop-in compatible with ", { "text": "OpenAI tool-calling", "bold": true }],
+              { "text": "SOC 2 Type II", "description": "Security review ready for enterprise procurement." }
+            ]
+          ]
         },
         "bullets": {
           "type": "array",
-          "items": { "$ref": "#/$defs/BulletItem" },
+          "items": {
+            "$ref": "#/$defs/BulletItem"
+          },
           "description": "Prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries have no `description`; use `list` for entries with supporting detail.",
           "examples": [["Sub-second agent latency", "Drop-in compatible with OpenAI tool-calling", "SOC 2 Type II"]]
         },
@@ -4172,7 +4198,7 @@
         },
         "image": {
           "$ref": "#/$defs/ImagePayload",
-          "description": "Source for an image item.",
+          "description": "Makes the block a picture: its source, or an object with the source and every setting of the picture (Picture).",
           "examples": [
             "https://cdn.acme.com/images/diagram.png",
             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=",
@@ -4180,58 +4206,15 @@
             "asset:img-diagram"
           ]
         },
-        "fit": {
-          "type": "string",
-          "enum": ["cover", "contain", "stretch", "auto"],
-          "description": "Image payloads only. How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by default); 'stretch' scales it to the frame exactly; 'auto' covers when the crop keeps at least 85% of the picture's width or height and contains otherwise (an SVG, or a picture whose size cannot be read from the document, is contained), so a photo close to its frame's shape fills it and any other is shown whole. Default: the effective design.image.fit, else 'cover' in a layout and 'contain' on a slide with no layout."
-        },
-        "focus": {
-          "$ref": "#/$defs/ImageFocus",
-          "description": "Image payloads only. Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in frame; every other crop is centered."
-        },
-        "aspectRatio": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 10,
-          "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest box with this ratio inside the block's region, centered across it and, beside other blocks, at the region's anchor (top by default) down it, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
-        },
         "size": {
           "$ref": "#/$defs/BlockSize",
-          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize.",
+          "description": "Shape and picture blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize.",
           "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
         },
         "shape": {
-          "$ref": "#/$defs/ShapePreset",
-          "description": "The preset geometry. Without 'image' it makes the block a shape block: the preset drawn at the block's own fitted size with 'fill', 'stroke' and 'style', and 'text' inside its text rectangle. On an image block it is the frame's mask, exported as the picture's native preset geometry (a:prstGeom); 0.33 renamed rectangle, rounded and circle to rect, roundRect and ellipse, and every other preset is a mask too. 'ellipse' makes an image frame square. Default rect.",
-          "examples": ["roundRect", "chevron", "ellipse", "wedgeRectCallout"]
-        },
-        "stroke": {
-          "$ref": "#/$defs/Stroke",
-          "description": "Shape and image blocks. The line along the outline: a shape's outline or the picture frame's shape (renamed from the picture key 'border' in 0.33, no alias). Without it a shape takes its style's line; a picture has none."
-        },
-        "path": {
-          "$ref": "#/$defs/ShapePath",
-          "description": "Shape blocks only. Custom geometry instead of a preset (a:custGeom): SVG path data in a 0 to 1 box, or { d, viewBox }. A block with 'path' is a shape block."
-        },
-        "fill": {
-          "$ref": "#/$defs/ShapeFill",
-          "description": "Shape blocks only. 'none', a ColorRef, { gradient } or { pattern }. Default the style's fill."
-        },
-        "style": {
-          "type": "string",
-          "enum": ["none", "subtle", "moderate", "intense"],
-          "description": "Shape blocks only. The theme shape style, as PowerPoint's shape styles (p:style with a:lnRef, a:fillRef, a:effectRef and a:fontRef): subtle is a light tint of accent1 with an accent1 line and dark text, moderate (the default) a solid accent1 fill with a darker line and light text, intense accent1 25% darker with no line, light bold text and the soft shadow. none draws nothing the author did not set. An explicit fill, stroke or effect wins over the style's."
-        },
-        "rotate": {
-          "type": "number",
-          "minimum": -360,
-          "maximum": 360,
-          "description": "Shape blocks only. Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it."
-        },
-        "flip": {
-          "type": "string",
-          "enum": ["horizontal", "vertical", "both"],
-          "description": "Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
+          "$ref": "#/$defs/ShapePayload",
+          "description": "Makes the block a shape: its name, or an object with the name and every setting of the shape (Shape). It is drawn at the block's own fitted size with the block's text inside. The outline of a picture goes in the picture: image: { src, shape }.",
+          "examples": ["roundedRectangle", { "name": "chevron", "fill": "accent2" }]
         },
         "align": {
           "type": "string",
@@ -4243,102 +4226,9 @@
           "$ref": "#/$defs/Anchor",
           "description": "Where this block sits in its space. With top, middle or bottom the block takes the height it needs and sits there (a card hugs it). x moves a picture or a shape that is narrower than its space; text always fills the width. Wins over its group's anchor, and over a layout region's for the region's only block."
         },
-        "verticalAlign": {
-          "type": "string",
-          "enum": ["top", "middle", "bottom"],
-          "description": "Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell."
-        },
-        "padding": {
-          "$ref": "#/$defs/Padding",
-          "description": "Shape blocks only. Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 at the top and bottom, PowerPoint's 0.1 and 0.05 inch."
-        },
-        "textDirection": {
-          "type": "string",
-          "enum": ["horizontal", "vertical", "vertical270", "stacked"],
-          "description": "Shape blocks only. Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal."
-        },
-        "alt": {
-          "type": "string",
-          "description": "Shape blocks only. Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read."
-        },
-        "decorative": {
-          "type": "boolean",
-          "description": "Shape blocks only. Mark the shape decorative (a16:decorative): screen readers skip it and the accessibility checker does not ask for alt text."
-        },
         "hidden": {
           "type": "boolean",
           "description": "Shape blocks only. Keep the shape in the file but do not draw it (p:cNvPr hidden). Composition still gives it its room. A link on a hidden shape cannot be clicked and is a validation finding (opf/shape-link-hidden)."
-        },
-        "link": {
-          "type": "string",
-          "pattern": "^(https?://|mailto:|tel:|slide:)\\S+$",
-          "description": "Shape blocks only. Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction://hlinksldjump). An unknown slide id is a validation error (opf/slide-link-unknown).",
-          "examples": ["https://acme.com/pricing", "slide:pricing"]
-        },
-        "shadow": {
-          "$ref": "#/$defs/Shadow",
-          "description": "Shape blocks only. Outer shadow."
-        },
-        "innerShadow": {
-          "$ref": "#/$defs/InnerShadow",
-          "description": "Shape blocks only. Inner shadow."
-        },
-        "glow": {
-          "$ref": "#/$defs/Glow",
-          "description": "Shape blocks only. Glow."
-        },
-        "softEdge": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200,
-          "description": "Shape blocks only. Soft edges (a:softEdge): the radius over which the outline fades, in reference pixels at a 720-pixel short edge."
-        },
-        "reflection": {
-          "$ref": "#/$defs/Reflection",
-          "description": "Shape blocks only. Reflection."
-        },
-        "blur": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200,
-          "description": "Shape blocks only. Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge."
-        },
-        "adjust": {
-          "$ref": "#/$defs/ShapeAdjust",
-          "description": "Shape and image blocks. The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degrees for an angle, never DrawingML's 100000ths or 60000ths. roundRect's adj is the corner radius as a fraction of the shorter side (0.16667 by default, 0 to 0.5). An unknown name or a value out of the preset's range is a validation finding (opf/shape-adjust-unknown, opf/shape-adjust-range) and the preset's default is drawn.",
-          "examples": [
-            {
-              "adj": 0.25
-            },
-            {
-              "adj1": 0.5,
-              "adj2": 0.35
-            }
-          ]
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Image and shape blocks. On an image: the picture's opacity, exported as a native alphaModFix; the stroke and overlay keep their own. On a shape: the fill's opacity (a:alpha on the fill color, multiplied with an eight-digit hex alpha); the stroke and text keep theirs. Default 1."
-        },
-        "recolor": {
-          "$ref": "#/$defs/ImageRecolor",
-          "description": "Image payloads only. Grayscale or duotone treatment of the picture's pixels."
-        },
-        "overlay": {
-          "$ref": "#/$defs/Overlay",
-          "description": "Image payloads only. Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame."
-        },
-        "placement": {
-          "$ref": "#/$defs/ImagePlacement",
-          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use anchor."
-        },
-        "portrait": {
-          "type": "string",
-          "enum": ["avatar", "side", "top"],
-          "description": "Image payloads only: how a person's picture is drawn in a team. A person is a group of a picture followed by a name (a list of one entry, whose description holds the role and a line, or a short text); a slide whose body is only people is a team. 'top' draws each picture across the top of its card at the card's width, 'side' beside the text at 40% of the card's width (on the logical start side), 'avatar' as the small picture over the name. Without it the engine chooses: 'top' for 2 to 4 people, 'side' for 5 or 6, the avatar for more or when a card is too narrow. The first person's value applies to the whole team, so the cards stay equal. A 'top' or 'side' picture covers its frame around `focus` (the upper third when none is given) in a rounded frame unless `shape` says otherwise; names, roles and lines keep their size, and a frame flatter than 4:3 falls back to the avatar. Ignored on a picture that is not a person's.",
-          "examples": ["top", "side", "avatar"]
         },
         "video": {
           "$ref": "#/$defs/VideoPayload",
@@ -4363,83 +4253,70 @@
         },
         "code": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/Code" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Code"
+            }
           ],
           "description": "Code payload. A string is shorthand for { \"source\": value }; object form carries optional syntax language and filename metadata.",
           "examples": [
             "def greet(name: str) -> str:\n    return f\"Hello, {name}!\"",
-            {
-              "source": "export function greet(name: string) {\n  return `Hello, ${name}`;\n}",
-              "language": "ts",
-              "filename": "greet.ts"
-            }
+            { "source": "export function greet(name: string) {\n  return `Hello, ${name}`;\n}", "language": "ts", "filename": "greet.ts" }
           ]
         },
         "metric": {
           "oneOf": [
-            { "type": "string" },
-            { "type": "number" },
-            { "$ref": "#/$defs/Metric" }
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Metric"
+            }
           ],
           "description": "Metric payload. A string or number is shorthand for { \"value\": value }; object form carries optional label, description, unit, delta, trend, and sentiment metadata. Numeric values remain numbers; renderers format them for display.",
-          "examples": [
-            "98%",
-            42,
-            {
-              "value": "$12.4M",
-              "label": "Revenue",
-              "description": "Recognized revenue for the quarter.",
-              "delta": "+12%",
-              "trend": "up"
-            }
-          ]
+          "examples": ["98%", 42, { "value": "$12.4M", "label": "Revenue", "description": "Recognized revenue for the quarter.", "delta": "+12%", "trend": "up" }]
         },
         "quote": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/Quote" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Quote"
+            }
           ],
           "description": "Quote payload. A string is shorthand for { \"text\": value }; object form carries optional attribution, role, photo and source metadata.",
           "examples": [
             "This changed how our team handles reviews.",
-            {
-              "text": "This changed how our team handles reviews.",
-              "attribution": "VP Operations, Acme Corp",
-              "source": "Customer interview, March 2026"
-            }
+            { "text": "This changed how our team handles reviews.", "attribution": "VP Operations, Acme Corp", "source": "Customer interview, March 2026" }
           ]
         },
         "timeline": {
           "$ref": "#/$defs/Timeline",
           "description": "Timeline payload ordered by narrative or chronology.",
           "examples": [
-            [
-              { "when": "2026-01", "what": "Pilot", "description": "Launch with the first operations team." },
-              { "when": "2026-04", "what": "Rollout", "description": "Expand to all regions." }
-            ],
-            {
-              "name": "Rollout Plan",
-              "description": "Major milestones for the regional rollout.",
-              "events": [
-                { "when": "Q1", "what": "Pilot" },
-                { "when": "Q2", "what": "Rollout" }
-              ]
-            }
+            [{ "when": "2026-01", "what": "Pilot", "description": "Launch with the first operations team." }, { "when": "2026-04", "what": "Rollout", "description": "Expand to all regions." }],
+            { "name": "Rollout Plan", "description": "Major milestones for the regional rollout.", "events": [{ "when": "Q1", "what": "Pilot" }, { "when": "Q2", "what": "Rollout" }] }
           ]
         },
         "diagram": {
           "oneOf": [
-            { "type": "string" },
-            { "$ref": "#/$defs/Diagram" }
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Diagram"
+            }
           ],
           "description": "Diagram payload: Mermaid source (flowchart, sequence, state, class, ER, mindmap, timeline, journey, C4, architecture and the other built-in Mermaid families), or Graphviz DOT or PlantUML source with 'syntax', drawn in the deck's fonts and colors. A string is shorthand for { \"source\": value }; object form carries the source syntax and a text alternative. Presence of this field infers type 'diagram'.",
           "examples": [
             "flowchart LR\n  A[Brief] --> B{Approved?}\n  B -->|yes| C[Build]\n  B -->|no| A",
-            {
-              "source": "sequenceDiagram\n  Client->>API: POST /decks\n  API-->>Client: 201 Created",
-              "alt": "The client creates a deck and the API answers 201 Created."
-            }
+            { "source": "sequenceDiagram\n  Client->>API: POST /decks\n  API-->>Client: 201 Created", "alt": "The client creates a deck and the API answers 201 Created." }
           ]
         },
         "caption": {
@@ -4494,12 +4371,44 @@
       },
       "allOf": [
         {
-          "if": { "$ref": "#/$defs/ShapeBlockOption", "properties": { "icon": { "anyOf": [{ "type": "string" }, { "required": ["name"] }] } } },
-          "then": { "properties": { "icon": { "$ref": "#/$defs/ShapeIcon" } } }
+          "if": {
+            "$ref": "#/$defs/ShapeBlockOption",
+            "properties": {
+              "icon": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "required": ["name"]
+                  }
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "icon": {
+                "$ref": "#/$defs/ShapeIcon"
+              }
+            }
+          }
         },
         {
-          "if": { "required": ["icon"], "properties": { "icon": { "type": "object", "not": { "required": ["name"] } } } },
-          "then": { "$ref": "#/$defs/IconLookBlockOption" }
+          "if": {
+            "required": ["icon"],
+            "properties": {
+              "icon": {
+                "type": "object",
+                "not": {
+                  "required": ["name"]
+                }
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/IconLookBlockOption"
+          }
         },
         {
           "if": {
@@ -4667,14 +4576,7 @@
             }
           },
           "then": {
-            "anyOf": [
-              {
-                "required": ["shape"]
-              },
-              {
-                "required": ["path"]
-              }
-            ]
+            "required": ["shape"]
           }
         },
         {
@@ -4761,17 +4663,447 @@
             "required": ["columns"]
           },
           "then": {
-            "anyOf": [
-              {
-                "required": ["list"]
-              },
-              {
-                "required": ["bullets"]
-              }
-            ]
+            "anyOf": [{ "required": ["list"] }, { "required": ["bullets"] }]
           }
         }
       ]
+    },
+    "Shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "not": {
+        "required": ["name", "path"]
+      },
+      "description": "A shape and everything about it: its outline (name with adjust, or path), its paint, its effects, how it is turned, where its text sits and what a screen reader says. Without a name or a path it is a rectangle. The block or overlay shape that holds it keeps what is not the shape's: its text and the text's type, its place and its size.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ShapePreset",
+          "description": "The outline, by name. Default rectangle.",
+          "examples": ["roundedRectangle", "chevron"]
+        },
+        "path": {
+          "$ref": "#/$defs/ShapePath",
+          "description": "A custom outline instead of a name (PPTX export: a:custGeom): SVG path data in a 0 to 1 box, or { d, viewBox }."
+        },
+        "adjust": {
+          "$ref": "#/$defs/ShapeAdjust",
+          "examples": [{ "adj": 0.25 }, { "adj1": 0.5, "adj2": 0.35 }],
+          "description": "The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degrees for an angle, never DrawingML's 100000ths or 60000ths. roundedRectangle's adj is the corner radius as a fraction of the shorter side (0.16667 by default, 0 to 0.5). An unknown name or a value out of the preset's range is a validation finding (opf/shape-adjust-unknown, opf/shape-adjust-range) and the preset's default is drawn."
+        },
+        "aspectRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "description": "Width-to-height ratio of a shape block's frame: the frame becomes the largest box with this ratio inside the block's cell. Default the outline's usual proportions. An overlay shape takes its proportions from its width and height instead."
+        },
+        "fill": {
+          "$ref": "#/$defs/ShapeFill",
+          "description": "'none', a ColorRef, { gradient } or { pattern }. Default the style's fill."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "description": "The line along the outline. Without it a shape takes its style's line."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The fill's opacity (a:alpha on the fill color, multiplied with an eight-digit hex alpha); the stroke and the text keep theirs. Default 1."
+        },
+        "style": {
+          "type": "string",
+          "enum": ["none", "subtle", "moderate", "intense"],
+          "description": "The theme shape style, as PowerPoint's shape styles (p:style with a:lnRef, a:fillRef, a:effectRef and a:fontRef): subtle is a light tint of accent1 with an accent1 line and dark text, moderate (the default) a solid accent1 fill with a darker line and light text, intense accent1 25% darker with no line, light bold text and the soft shadow. none draws nothing the author did not set. An explicit fill, stroke or effect wins over the style's."
+        },
+        "rotate": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Rotation in degrees, clockwise, about the shape's center (a:xfrm rot). Composition keeps the unrotated box; the rotated outline may reach past it."
+        },
+        "flip": {
+          "type": "string",
+          "enum": ["horizontal", "vertical", "both"],
+          "description": "Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
+        },
+        "verticalAlign": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom"],
+          "description": "Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell."
+        },
+        "padding": {
+          "$ref": "#/$defs/Padding",
+          "description": "Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 at the top and bottom, PowerPoint's 0.1 and 0.05 inch."
+        },
+        "textDirection": {
+          "type": "string",
+          "enum": ["horizontal", "vertical", "vertical270", "stacked"],
+          "description": "Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read."
+        },
+        "decorative": {
+          "type": "boolean",
+          "description": "Mark the shape decorative (a16:decorative): screen readers skip it and the accessibility checker does not ask for alt text."
+        },
+        "link": {
+          "type": "string",
+          "pattern": "^(https?://|mailto:|tel:|slide:)\\S+$",
+          "examples": ["https://acme.com/pricing", "slide:pricing"],
+          "description": "Link followed when the shape is clicked in a slide show (a:hlinkClick): an http(s) URL, a 'mailto:' address, a 'tel:' number or 'slide:<id>', a jump to the slide of this deck with that id (ppaction://hlinksldjump). An unknown slide id is a validation error (opf/slide-link-unknown)."
+        },
+        "shadow": {
+          "$ref": "#/$defs/Shadow",
+          "description": "Outer shadow."
+        },
+        "innerShadow": {
+          "$ref": "#/$defs/InnerShadow",
+          "description": "Inner shadow."
+        },
+        "glow": {
+          "$ref": "#/$defs/Glow",
+          "description": "Glow."
+        },
+        "softEdge": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Soft edges (a:softEdge): the radius over which the outline fades, in reference pixels at a 720-pixel short edge."
+        },
+        "reflection": {
+          "$ref": "#/$defs/Reflection",
+          "description": "Reflection."
+        },
+        "blur": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge."
+        }
+      },
+      "examples": [{ "name": "roundedRectangle", "fill": "accent1", "shadow": "soft" }, { "name": "chevron", "adjust": { "adj": 0.3 } }, { "path": "M0 0 L1 0 L0.5 1 Z", "fill": "accent2", "stroke": "none" }]
+    },
+    "ShapePayload": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShapePreset"
+        },
+        {
+          "$ref": "#/$defs/Shape"
+        }
+      ],
+      "description": "A shape: its name, or an object with the name and its settings.",
+      "examples": ["roundedRectangle", { "name": "roundedRectangle", "fill": "accent1", "shadow": "soft" }]
+    },
+    "Picture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src"],
+      "description": "A picture and everything about it: its source and alternative text, how it fills its frame, the outline, line, tint and scrim of the frame, and callouts over it.",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Image source. Accepts an 'asset:<id>' reference, a picture of a library ('<library>:<picture>', such as 'opf-maps:us-states'), HTTPS URL, data URI, relative path resolved against the OPF file location, or local filesystem path.",
+          "examples": ["asset:acme-logo", "./assets/logo.svg", "https://cdn.acme.com/logo.png", "data:image/svg+xml;base64,..."]
+        },
+        "alt": {
+          "type": "string",
+          "description": "Alternative text for the image."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable asset title for editors and asset pickers."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional notes about the asset's contents, provenance, or intended use."
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "Optional MIME media type when it cannot be inferred from src.",
+          "examples": ["image/svg+xml", "image/png", "image/webp"]
+        },
+        "callouts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImageCallout"
+          },
+          "description": "Editable text panels over this image. Coordinates are fractions of its visible frame, measured from the physical top-left even in RTL. Panels are drawn above masks and overlays; overflowing text is reported, never clipped or shrunk below the body role."
+        },
+        "fit": {
+          "type": "string",
+          "enum": ["cover", "contain", "stretch", "auto"],
+          "description": "How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by default); 'stretch' scales it to the frame exactly; 'auto' covers when the crop keeps at least 85% of the picture's width or height and contains otherwise (an SVG, or a picture whose size cannot be read from the document, is contained), so a photo close to its frame's shape fills it and any other is shown whole. Default: the effective design.image.fit, else 'cover' in a layout and 'contain' on a slide with no layout."
+        },
+        "focus": {
+          "$ref": "#/$defs/ImageFocus",
+          "description": "Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in frame; every other crop is centered."
+        },
+        "aspectRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "description": "Width-to-height ratio of the frame: the frame becomes the largest box with this ratio inside the block's region, centered across it and, beside other blocks, at the region's anchor (top by default) down it, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'ellipse' always uses 1."
+        },
+        "shape": {
+          "$ref": "#/$defs/FrameShape",
+          "description": "The outline the picture is cut to, exported as the picture's native preset geometry (a:prstGeom): a shape name, or { name, adjust }. 'ellipse' makes the frame square. Default rectangle.",
+          "examples": ["ellipse", "roundedRectangle"]
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "description": "The line along the frame's outline. Default none."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The picture's opacity, exported as a native alphaModFix; the stroke and the overlay keep their own. Default 1."
+        },
+        "recolor": {
+          "$ref": "#/$defs/ImageRecolor",
+          "description": "Grayscale or duotone treatment of the picture's pixels."
+        },
+        "overlay": {
+          "$ref": "#/$defs/Overlay",
+          "description": "Scrim over the picture in the frame's shape, or a band along one edge of a rectangle frame."
+        },
+        "placement": {
+          "$ref": "#/$defs/ImagePlacement",
+          "description": "Only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use anchor."
+        },
+        "portrait": {
+          "type": "string",
+          "enum": ["avatar", "side", "top"],
+          "examples": ["top", "side", "avatar"],
+          "description": "How a person's picture is drawn in a team. A person is a group of a picture followed by a name (a list of one entry, whose description holds the role and a line, or a short text); a slide whose body is only people is a team. 'top' draws each picture across the top of its card at the card's width, 'side' beside the text at 40% of the card's width (on the logical start side), 'avatar' as the small picture over the name. Without it the engine chooses: 'top' for 2 to 4 people, 'side' for 5 or 6, the avatar for more or when a card is too narrow. The first person's value applies to the whole team, so the cards stay equal. A 'top' or 'side' picture covers its frame around `focus` (the upper third when none is given) in a rounded frame unless `shape` says otherwise; names, roles and lines keep their size, and a frame flatter than 4:3 falls back to the avatar. Ignored on a picture that is not a person's."
+        }
+      },
+      "examples": [{ "src": "asset:team", "alt": "The team at the opening", "fit": "cover", "shape": "ellipse" }]
+    },
+    "PlainImage": {
+      "description": "A picture with no settings of its own: its source, or an object with the source, alternative text and callouts.",
+      "oneOf": [
+        {
+          "type": "string",
+          "examples": ["asset:acme-logo", "https://cdn.acme.com/image.png", "./assets/image.png"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {
+            "src": {
+              "$ref": "#/$defs/Picture/properties/src"
+            },
+            "alt": {
+              "$ref": "#/$defs/Picture/properties/alt"
+            },
+            "title": {
+              "$ref": "#/$defs/Picture/properties/title"
+            },
+            "description": {
+              "$ref": "#/$defs/Picture/properties/description"
+            },
+            "mediaType": {
+              "$ref": "#/$defs/Picture/properties/mediaType"
+            },
+            "callouts": {
+              "$ref": "#/$defs/Picture/properties/callouts"
+            }
+          }
+        }
+      ]
+    },
+    "OverlayImage": {
+      "description": "A picture placed freely on a slide: its source, or an object with the source and its settings.",
+      "oneOf": [
+        {
+          "type": "string",
+          "examples": ["asset:acme-logo", "https://cdn.acme.com/image.png", "./assets/image.png"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {
+            "src": {
+              "$ref": "#/$defs/Picture/properties/src"
+            },
+            "alt": {
+              "$ref": "#/$defs/Picture/properties/alt"
+            },
+            "title": {
+              "$ref": "#/$defs/Picture/properties/title"
+            },
+            "description": {
+              "$ref": "#/$defs/Picture/properties/description"
+            },
+            "mediaType": {
+              "$ref": "#/$defs/Picture/properties/mediaType"
+            },
+            "fit": {
+              "type": "string",
+              "enum": ["cover", "contain", "stretch"],
+              "description": "How the image fills the frame. cover (the default) crops around focus, contain shows the whole picture, stretch ignores its proportions."
+            },
+            "focus": {
+              "$ref": "#/$defs/Picture/properties/focus",
+              "description": "The point of the picture that stays in view when the fit crops, as fractions of the picture. Default the center."
+            },
+            "shape": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FrameShape"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path"],
+                  "properties": {
+                    "path": {
+                      "$ref": "#/$defs/ShapePath",
+                      "description": "A custom outline."
+                    }
+                  }
+                }
+              ],
+              "description": "The outline the picture is cut to: a shape name, { name, adjust } or { path }. Default rectangle."
+            },
+            "stroke": {
+              "$ref": "#/$defs/Picture/properties/stroke"
+            },
+            "opacity": {
+              "$ref": "#/$defs/Picture/properties/opacity"
+            },
+            "recolor": {
+              "$ref": "#/$defs/Picture/properties/recolor"
+            }
+          }
+        }
+      ]
+    },
+    "SurfaceImage": {
+      "description": "A picture that fills a surface: its source, or an object with the source and its settings.",
+      "oneOf": [
+        {
+          "type": "string",
+          "examples": ["asset:acme-logo", "https://cdn.acme.com/image.png", "./assets/image.png"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {
+            "src": {
+              "$ref": "#/$defs/Picture/properties/src"
+            },
+            "alt": {
+              "$ref": "#/$defs/Picture/properties/alt"
+            },
+            "title": {
+              "$ref": "#/$defs/Picture/properties/title"
+            },
+            "description": {
+              "$ref": "#/$defs/Picture/properties/description"
+            },
+            "mediaType": {
+              "$ref": "#/$defs/Picture/properties/mediaType"
+            },
+            "fit": {
+              "type": "string",
+              "enum": ["cover", "contain", "stretch"],
+              "description": "How the picture fills the surface. Default 'cover'."
+            },
+            "focus": {
+              "$ref": "#/$defs/Picture/properties/focus",
+              "description": "The point of the picture kept in view when 'cover' crops it."
+            },
+            "overlay": {
+              "$ref": "#/$defs/Overlay",
+              "description": "A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity } over the whole frame, or a band along one edge (edge, size). Text colors are chosen on the scrim's color, and the contrast check measures them on the scrim over white and over black (the worst cases of the picture). A band along an edge needs a rectangular surface (shape 'rectangle'); on any other shape it is not drawn (composition diagnostic unsupported-image-treatment)."
+            }
+          }
+        }
+      ]
+    },
+    "BackgroundImage": {
+      "description": "The picture of a background: its source, or an object with the source and its settings.",
+      "oneOf": [
+        {
+          "type": "string",
+          "examples": ["asset:acme-logo", "https://cdn.acme.com/image.png", "./assets/image.png"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {
+            "src": {
+              "type": "string",
+              "description": "Source for the background image: an 'asset:<id>' reference, HTTPS URL, data URI, or a relative path resolved against the OPF file location.",
+              "examples": ["https://cdn.acme.com/backgrounds/cover.jpg", "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA...", "./backgrounds/cover.jpg", "asset:bg-cover"]
+            },
+            "alt": {
+              "type": "string",
+              "description": "Alternative text. A background with alt is meaningful: PowerPoint export draws it as a full-slide picture at the back that carries the text, so screen readers see it. Without alt it is decorative and exports as the native slide background; the alt text of a referenced asset does not count, so a background is decorative unless it says otherwise."
+            },
+            "fit": {
+              "type": "string",
+              "enum": ["cover", "contain", "stretch", "tile"],
+              "description": "How the picture fills the canvas: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture centered over the color scheme's default background; 'stretch' scales it to the canvas exactly; 'tile' repeats it at its own size from the top-left corner. Default 'cover'."
+            },
+            "focus": {
+              "$ref": "#/$defs/ImageFocus",
+              "description": "Point of the picture to keep in view when 'cover' crops it. Ignored by the other fits. Without a focus a portrait picture (taller than wide) cropped into a wider frame keeps y 0.3 so heads stay in frame; every other crop is centered."
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Picture opacity from 0 (fully transparent) to 1 (fully opaque); the overlay keeps its own opacity. Default 1."
+            },
+            "recolor": {
+              "$ref": "#/$defs/ImageRecolor",
+              "description": "Grayscale or duotone treatment of the picture's pixels, as on an image block: recolor and opacity apply to the pixels, then the overlay is drawn above."
+            },
+            "overlay": {
+              "description": "Scrim over the whole picture or a band along one edge (edge, size), beneath furniture and content, for example to keep a title readable over a busy photo. Without an overlay, core draws an automatic scrim in the slide's background color behind text that sits on the picture, at the lowest opacity that keeps it at 4.5:1 over any picture (a gradient from the edge the text is near, or a band across it). An overlay of the author's replaces the automatic scrim, and \"none\" turns it off.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Overlay"
+                },
+                {
+                  "const": "none",
+                  "description": "No overlay and no automatic scrim: the picture shows as it is behind the text."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ColorBackground": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A color as a fill of its own, with an optional opacity.",
+      "required": ["color"],
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color. A background slot written here (light2) is a fill of that color, which a variant does not replace; its name alone, as a string, is the theme's own background.",
+          "examples": ["light2", "#0F172A", "accent1"]
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Background opacity from 0 (fully transparent) to 1 (fully opaque). Default 1."
+        }
+      }
     },
     "Quote": {
       "type": "object",
@@ -7094,7 +7426,11 @@
           "description": "The filled shape behind the glyph: \"none\" (the glyph alone) or { shape, fill, color }, each field found as the icon's look is (a nearer chip draws one again under a farther \"none\" only by setting `shape`). Its `color` is the glyph's color on it, the default of every icon that chip is drawn under."
         }
       },
-      "examples": [{ "name": "lucide:shield-check", "color": "accent2" }, { "name": "lucide:truck", "size": 72, "chip": { "shape": "hexagon", "fill": "accent1", "color": "light1" } }, { "chip": { "shape": "roundRect", "fill": "light2" } }]
+      "examples": [
+        { "name": "lucide:shield-check", "color": "accent2" },
+        { "name": "lucide:truck", "size": 72, "chip": { "shape": "hexagon", "fill": "accent1", "color": "light1" } },
+        { "chip": { "shape": "roundedRectangle", "fill": "light2" } }
+      ]
     },
     "Icon": {
       "description": "An icon on a group, or the look of the icons inside a list, a metric block or a group (OPF 0.38): an IconReference, or an IconStyle. With no `name` it draws nothing itself: it sets the color, size and chip of the icons under it, field by field below their own.",
@@ -7118,11 +7454,17 @@
       "minProperties": 1,
       "description": "design.icon (OPF 0.38): the default color, size and chip of the icons of list entries, metrics and groups, an IconStyle without a name. Put a glyph color meant for a chip in `chip.color`: `color` here reaches every icon, the ones drawn without a chip too.",
       "properties": {
-        "color": { "$ref": "#/$defs/IconStyle/properties/color" },
-        "size": { "$ref": "#/$defs/IconStyle/properties/size" },
-        "chip": { "$ref": "#/$defs/IconStyle/properties/chip" }
+        "color": {
+          "$ref": "#/$defs/IconStyle/properties/color"
+        },
+        "size": {
+          "$ref": "#/$defs/IconStyle/properties/size"
+        },
+        "chip": {
+          "$ref": "#/$defs/IconStyle/properties/chip"
+        }
       },
-      "examples": [{ "chip": { "shape": "roundRect", "fill": "light2" } }, { "size": 72, "chip": { "fill": "accent1", "color": "light1" } }]
+      "examples": [{ "chip": { "shape": "roundedRectangle", "fill": "light2" } }, { "size": 72, "chip": { "fill": "accent1", "color": "light1" } }]
     },
     "ShapeIcon": {
       "description": "The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).",
@@ -7173,10 +7515,15 @@
     "Chip": {
       "description": "A filled shape behind an icon's glyph (icon.chip), a list number (numbering[].chip) or the slide tag (design.tag.chip) (OPF 0.38, one definition for the three): \"none\" (no chip) or { shape, fill, color }, each field optional ({} is the default chip). Where levels merge (an icon's look, design.tag), each field comes from the nearest level that sets it; \"none\" switches the chip off, and a nearer level draws one again only by setting `shape`. An icon chip's size is its icon's `size`; a number chip is 1.5 times the entry's text size across (wider for a long number), with the hanging indent widened to hold it; a tag chip insets the tag's text by half its size at each side and a fifth of it above and below. Regions with their own step badges (steps, numbered) ignore a number chip (opf/numbering-adapted). A shape's icon has no chip (its `icon.color` colors it). Both engines draw it, the PPTX export as a native preset shape.",
       "oneOf": [
-        { "type": "string", "const": "none" },
-        { "$ref": "#/$defs/ChipStyle" }
+        {
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "$ref": "#/$defs/ChipStyle"
+        }
       ],
-      "examples": [{ "shape": "roundRect", "fill": "light2", "color": "dark1" }, {}, "none"]
+      "examples": [{ "shape": "roundedRectangle", "fill": "light2", "color": "dark1" }, {}, "none"]
     },
     "ChipStyle": {
       "type": "object",
@@ -7185,8 +7532,8 @@
       "properties": {
         "shape": {
           "$ref": "#/$defs/ShapePreset",
-          "description": "The chip's preset geometry at its default adjustments: roundRect, rect, hexagon or any other preset. Default: ellipse behind an icon or a list number, roundRect behind the tag.",
-          "examples": ["ellipse", "roundRect", "rect", "flowChartTerminator"]
+          "description": "The chip's preset geometry at its default adjustments: roundedRectangle, rectangle, hexagon or any other preset. Default: ellipse behind an icon or a list number, roundedRectangle behind the tag.",
+          "examples": ["ellipse", "roundedRectangle", "rectangle", "flowChartTerminator"]
         },
         "fill": {
           "$ref": "#/$defs/ColorRef",
@@ -7197,7 +7544,7 @@
           "description": "The color of what the chip carries, drawn as given: an icon's glyph, a list number, the tag's text. Default for a glyph: the primary where it reads 3:1 against the fill (4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there; a multicolor icon keeps its own colors. For a number: the level's `color`, else the primary where it reads 4.5:1 on the chip, else the scheme color that reads best there. For the tag: design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color, whichever reads better; a tag run's own color still wins."
         }
       },
-      "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }, { "shape": "rect", "fill": "accent2" }]
+      "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }, { "shape": "rectangle", "fill": "accent2" }]
     },
     "ListBullet": {
       "description": "A list's marker: 'character', 'image' or 'none' (see design.list.bullet), or a ListBulletStyle. Numbers take their color from `numbering`.",

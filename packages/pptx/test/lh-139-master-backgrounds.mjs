@@ -48,8 +48,8 @@ let checks = 0;
 // 1. A fixed hex, gradient or pattern background is on the master; the layouts inherit it (none draws its own); the slides keep theirs.
 for (const [name, background, expected] of [
   ['hex', '#7A1F3D', /<a:solidFill><a:srgbClr val="7A1F3D"/],
-  ['gradient', {type: 'gradient', gradient: {angle: 90, stops: [{position: 0, color: '#10243E'}, {position: 1, color: '#3E6B8F'}]}}, /<a:gradFill\b[\s\S]*<a:srgbClr val="10243E"[\s\S]*<a:srgbClr val="3E6B8F"/],
-  ['pattern', {type: 'pattern', pattern: {preset: 'pct20', foregroundColor: '#2A4B7C', backgroundColor: '#F4EFE6'}}, /<a:pattFill prst="pct20">/],
+  ['gradient', {gradient: {angle: 90, stops: [{position: 0, color: '#10243E'}, {position: 1, color: '#3E6B8F'}]}}, /<a:gradFill\b[\s\S]*<a:srgbClr val="10243E"[\s\S]*<a:srgbClr val="3E6B8F"/],
+  ['pattern', {pattern: {preset: 'pct20', foregroundColor: '#2A4B7C', backgroundColor: '#F4EFE6'}}, /<a:pattFill prst="pct20">/],
 ]) {
   const {master, layouts, text} = await open({design: {theme: 'studio', background}});
   assert.match(bgOf(master) ?? '', expected, `${name}: the master draws the deck background`);
@@ -60,7 +60,7 @@ for (const [name, background, expected] of [
 
 // 2. A picture background is a picture fill of the master, related to the media the slide embeds (a native fill, or the picture of one with alt text).
 for (const alt of [undefined, 'Night sky']) {
-  const {files, master, masterRels, layouts, text} = await open({design: {theme: 'studio', background: {type: 'image', src: png('#14202E'), appearance: 'dark', ...(alt ? {alt} : {})}}});
+  const {files, master, masterRels, layouts, text} = await open({design: {theme: 'studio', background: { image: { src: png('#14202E'), ...(alt ? {alt} : {}) }, appearance: 'dark' }}});
   const fill = bgOf(master) ?? '';
   const id = fill.match(/<a:blip\b[^>]*r:embed="([^"]+)"/)?.[1];
   assert.match(fill, /<a:blipFill\b/, `picture${alt ? ' with alt' : ''}: the master draws a picture fill`);

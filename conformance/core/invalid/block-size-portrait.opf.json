@@ -1,1 +1,49 @@
-{"slides":[{"title":"Team","blocks":[{"blocks":[{"image":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","alt":"Ada Park"},"portrait":"top","size":{"widthPx":150}},{"list":[{"text":"Ada Park","description":"Field lead"}]}]},{"blocks":[{"image":{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","alt":"Ben Ito"}},{"list":[{"text":"Ben Ito","description":"Boat crew"}]}]}]}]}
+{
+  "slides": [
+    {
+      "title": "Team",
+      "blocks": [
+        {
+          "blocks": [
+            {
+              "image": {
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+                "alt": "Ada Park",
+                "portrait": "top"
+              },
+              "size": {
+                "widthPx": 150
+              }
+            },
+            {
+              "list": [
+                {
+                  "text": "Ada Park",
+                  "description": "Field lead"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "image": {
+                "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+                "alt": "Ben Ito"
+              }
+            },
+            {
+              "list": [
+                {
+                  "text": "Ben Ito",
+                  "description": "Boat crew"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

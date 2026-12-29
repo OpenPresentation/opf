@@ -32,32 +32,16 @@
       "title": "Cover, contain, stretch and automatic fit",
       "blocks": [
         {
-          "image": {
-            "src": "asset:product",
-            "alt": "Product shot, cropped to fill"
-          },
-          "fit": "cover"
+          "image": { "src": "asset:product", "alt": "Product shot, cropped to fill", "fit": "cover" }
         },
         {
-          "image": {
-            "src": "asset:product",
-            "alt": "Product shot, whole"
-          },
-          "fit": "contain"
+          "image": { "src": "asset:product", "alt": "Product shot, whole", "fit": "contain" }
         },
         {
-          "image": {
-            "src": "asset:product",
-            "alt": "Product shot, stretched"
-          },
-          "fit": "stretch"
+          "image": { "src": "asset:product", "alt": "Product shot, stretched", "fit": "stretch" }
         },
         {
-          "image": {
-            "src": "asset:product",
-            "alt": "Product shot, engine choice"
-          },
-          "fit": "auto"
+          "image": { "src": "asset:product", "alt": "Product shot, engine choice", "fit": "auto" }
         }
       ]
     },
@@ -68,21 +52,17 @@
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor cropped to the cranes"
-          },
-          "fit": "cover",
-          "focus": {
-            "x": 0.8,
-            "y": 0.3
+            "alt": "Harbor cropped to the cranes",
+            "fit": "cover",
+            "focus": {
+              "x": 0.8,
+              "y": 0.3
+            }
           },
           "caption": "Focus on the cranes"
         },
         {
-          "image": {
-            "src": "asset:photo",
-            "alt": "Harbor in gray"
-          },
-          "recolor": "grayscale",
+          "image": { "src": "asset:photo", "alt": "Harbor in gray", "recolor": "grayscale" },
           "caption": [
             "In ",
             {
@@ -94,13 +74,13 @@
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor in brand colors"
-          },
-          "recolor": {
-            "dark": "dark2",
-            "light": {
-              "color": "accent1",
-              "lighten": 0.7
+            "alt": "Harbor in brand colors",
+            "recolor": {
+              "dark": "dark2",
+              "light": {
+                "color": "accent1",
+                "lighten": 0.7
+              }
             }
           },
           "caption": {
@@ -118,48 +98,48 @@
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor with a top band"
-          },
-          "overlay": {
-            "color": "dark1",
-            "opacity": 0.5,
-            "edge": "top",
-            "size": 0.3
+            "alt": "Harbor with a top band",
+            "overlay": {
+              "color": "dark1",
+              "opacity": 0.5,
+              "edge": "top",
+              "size": 0.3
+            }
           }
         },
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor with a bottom band"
-          },
-          "overlay": {
-            "color": "accent1",
-            "opacity": 0.6,
-            "edge": "bottom",
-            "size": 0.25
+            "alt": "Harbor with a bottom band",
+            "overlay": {
+              "color": "accent1",
+              "opacity": 0.6,
+              "edge": "bottom",
+              "size": 0.25
+            }
           }
         },
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor with a start band"
-          },
-          "overlay": {
-            "color": "#000000",
-            "opacity": 0.4,
-            "edge": "start",
-            "size": 0.4
+            "alt": "Harbor with a start band",
+            "overlay": {
+              "color": "#000000",
+              "opacity": 0.4,
+              "edge": "start",
+              "size": 0.4
+            }
           }
         },
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor with an end band"
-          },
-          "overlay": {
-            "color": "accent2",
-            "opacity": 0.5,
-            "edge": "end"
+            "alt": "Harbor with an end band",
+            "overlay": {
+              "color": "accent2",
+              "opacity": 0.5,
+              "edge": "end"
+            }
           }
         }
       ]
@@ -171,12 +151,12 @@
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor at dusk"
-          },
-          "placement": {
-            "edge": "start",
-            "size": 0.4,
-            "inset": true
+            "alt": "Harbor at dusk",
+            "placement": {
+              "edge": "start",
+              "size": 0.4,
+              "inset": 57.6
+            }
           }
         },
         {
@@ -191,11 +171,11 @@
         {
           "image": {
             "src": "asset:product",
-            "alt": "Product shot"
-          },
-          "placement": {
-            "edge": "end",
-            "size": 0.5
+            "alt": "Product shot",
+            "placement": {
+              "edge": "end",
+              "size": 0.5
+            }
           }
         },
         {
@@ -214,11 +194,11 @@
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor panorama"
-          },
-          "placement": {
-            "edge": "top",
-            "size": 0.45
+            "alt": "Harbor panorama",
+            "placement": {
+              "edge": "top",
+              "size": 0.45
+            }
           }
         },
         {
@@ -236,12 +216,11 @@
         {
           "image": {
             "src": "asset:photo",
-            "alt": "Harbor strip"
-          },
-          "placement": {
-            "edge": "bottom",
-            "size": 0.35,
-            "inset": false
+            "alt": "Harbor strip",
+            "placement": {
+              "edge": "bottom",
+              "size": 0.35
+            }
           }
         }
       ]
@@ -253,22 +232,17 @@
         {
           "image": {
             "src": "asset:product",
-            "alt": "Product shot with a frame"
-          },
-          "aspectRatio": 1.5,
-          "stroke": {
-            "color": "accent1",
-            "width": 3
-          },
-          "opacity": 0.85
+            "alt": "Product shot with a frame",
+            "aspectRatio": 1.5,
+            "stroke": {
+              "color": "accent1",
+              "width": 3
+            },
+            "opacity": 0.85
+          }
         },
         {
-          "image": {
-            "src": "asset:product",
-            "alt": "Product shot in a circle"
-          },
-          "shape": "ellipse",
-          "aspectRatio": 1
+          "image": { "src": "asset:product", "alt": "Product shot in a circle", "shape": "ellipse", "aspectRatio": 1 }
         }
       ]
     },
@@ -282,12 +256,12 @@
             {
               "image": {
                 "src": "./assets/alice.png",
-                "alt": "Portrait of Alice Moreno"
-              },
-              "portrait": "top",
-              "focus": {
-                "x": 0.5,
-                "y": 0.3
+                "alt": "Portrait of Alice Moreno",
+                "focus": {
+                  "x": 0.5,
+                  "y": 0.3
+                },
+                "portrait": "top"
               }
             },
             {
@@ -304,11 +278,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Ben Okafor"
-              },
-              "portrait": "top"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Ben Okafor", "portrait": "top" }
             },
             {
               "list": [
@@ -324,11 +294,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Chen Wei"
-              },
-              "portrait": "top"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Chen Wei", "portrait": "top" }
             },
             {
               "list": [
@@ -350,11 +316,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Alice Moreno"
-              },
-              "portrait": "side"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Alice Moreno", "portrait": "side" }
             },
             {
               "list": [
@@ -370,11 +332,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Ben Okafor"
-              },
-              "portrait": "side"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Ben Okafor", "portrait": "side" }
             },
             {
               "list": [
@@ -390,11 +348,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Chen Wei"
-              },
-              "portrait": "side"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Chen Wei", "portrait": "side" }
             },
             {
               "list": [
@@ -410,11 +364,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Dara Singh"
-              },
-              "portrait": "side"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Dara Singh", "portrait": "side" }
             },
             {
               "list": [
@@ -430,11 +380,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Eli Novak"
-              },
-              "portrait": "side"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Eli Novak", "portrait": "side" }
             },
             {
               "list": [
@@ -456,11 +402,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Alice Moreno"
-              },
-              "portrait": "avatar"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Alice Moreno", "portrait": "avatar" }
             },
             {
               "list": [
@@ -476,11 +418,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Ben Okafor"
-              },
-              "portrait": "avatar"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Ben Okafor", "portrait": "avatar" }
             },
             {
               "list": [
@@ -496,11 +434,7 @@
           "type": "group",
           "blocks": [
             {
-              "image": {
-                "src": "./assets/alice.png",
-                "alt": "Portrait of Chen Wei"
-              },
-              "portrait": "avatar"
+              "image": { "src": "./assets/alice.png", "alt": "Portrait of Chen Wei", "portrait": "avatar" }
             },
             {
               "list": [
@@ -643,11 +577,7 @@
           },
           "blocks": [
             {
-              "image": {
-                "src": "asset:photo",
-                "alt": "The harbor cranes in a circle"
-              },
-              "shape": "ellipse",
+              "image": { "src": "asset:photo", "alt": "The harbor cranes in a circle", "shape": "ellipse" },
               "size": {
                 "widthPx": 150
               }
@@ -671,7 +601,7 @@
               "text": "Next berth"
             },
             {
-              "shape": "roundRect",
+              "shape": "roundedRectangle",
               "size": {
                 "heightPx": 90
               },

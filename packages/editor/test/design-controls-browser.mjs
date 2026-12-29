@@ -182,7 +182,7 @@ try {
     await field(design, 'Overlay opacity').fill('0.4');
     // The source last: leaving it applies the image with the settings above (Apply then has nothing left to change).
     await field(design, 'Background image source').fill('asset:photo');
-  }), current => JSON.stringify(current.design.background) === JSON.stringify({ type: 'image', src: 'asset:photo', alt: 'A pixel backdrop', fit: 'stretch', focus: { x: 0.5, y: 0.7 }, overlay: { color: 'dark1', opacity: 0.4 } }), { preview: true });
+  }), current => JSON.stringify(current.design.background) === JSON.stringify({ image: { src: 'asset:photo', alt: 'A pixel backdrop', fit: 'stretch', focus: { x: 0.5, y: 0.7 }, overlay: { color: 'dark1', opacity: 0.4 } } }), { preview: true });
   // RR-96: the color variant gallery (the document and Undo only: the preview follows the variant once the renderer reads core's roles, step 2 of RR-96), the four backgrounds and the six accents as swatches from the deck's own scheme slots, and the accent order. A choice writes the slot name.
   const variantRadio = name => design.getByRole('radio', { name: new RegExp('^' + name + ':') });
   assert.deepEqual(await design.locator('[data-variant]').evaluateAll(nodes => nodes.map(node => node.dataset.variant)), ['light1', 'light2', 'dark2', 'dark1', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'], 'the four variants and the six accents (LH-97)');
@@ -547,19 +547,19 @@ try {
   assert.doesNotMatch(imageOptions.find(entry => entry[0] === 'background')[1], /loses/, 'alt text travels with a background');
   assert.match(imageOptions.find(entry => entry[0] === 'watermark')[1], /loses image alt text/, 'what a destination loses is on the option');
   // FA-22: the selected image block's fit, focus, treatments and placement.
-  await step('image block fit', () => field(selection, 'Fit').selectOption('contain'), current => current.slides[4].blocks[0].fit === 'contain', { preview: true });
+  await step('image block fit', () => field(selection, 'Fit').selectOption('contain'), current => current.slides[4].blocks[0].image.fit === 'contain', { preview: true });
   // The first block's picture already takes a track at the left edge (LH-80), so the authored band goes to the right.
-  await step('image block placement', () => field(selection, 'Bleed to an edge').selectOption('end'), current => current.slides[4].blocks[0].placement?.edge === 'end', { preview: true });
-  await step('image block shape', () => field(selection, 'Shape').selectOption('ellipse'), current => current.slides[4].blocks[0].shape === 'ellipse', { preview: true });
+  await step('image block placement', () => field(selection, 'Bleed to an edge').selectOption('end'), current => current.slides[4].blocks[0].image.placement?.edge === 'end', { preview: true });
+  await step('image block shape', () => field(selection, 'Shape').selectOption('ellipse'), current => current.slides[4].blocks[0].image.shape === 'ellipse', { preview: true });
   // SH-02: a picture's line is its stroke (renamed from border, no alias).
-  await step('image block stroke', async () => { const input = field(selection, 'Stroke color'); await input.fill('accent1'); await input.press('Enter'); }, current => current.slides[4].blocks[0].stroke?.color === 'accent1' && current.slides[4].blocks[0].border === undefined, { preview: true });
+  await step('image block stroke', async () => { const input = field(selection, 'Stroke color'); await input.fill('accent1'); await input.press('Enter'); }, current => current.slides[4].blocks[0].image.stroke?.color === 'accent1' && current.slides[4].blocks[0].image.border === undefined, { preview: true });
   mark('an image block sets its fit, shape and placement');
-  await step('image to background', () => imageUse.selectOption('background'), current => current.slides[4].design?.background?.type === 'image' && current.slides[4].design.background.alt === 'A pixel' && current.slides[4].blocks.length === 1, { preview: true });
+  await step('image to background', () => imageUse.selectOption('background'), current => current.slides[4].design?.background?.image !== undefined && current.slides[4].design.background.image.alt === 'A pixel' && current.slides[4].blocks.length === 1, { preview: true });
   // The change moved the selection to the slide, so select the image block again.
   await page.locator('#preview [data-canvas-target][data-opf-path^="slides.4.blocks.0"]').first().click({ position: { x: 4, y: 4 } });
   await page.keyboard.press('Escape');
   await imageUse.selectOption('background');
-  await waitDoc(current => current.slides[4].design?.background?.type === 'image', 'background image for the move back');
+  await waitDoc(current => current.slides[4].design?.background?.image !== undefined, 'background image for the move back');
   await settle();
   const backImage = selection.getByRole('button', { name: 'Move the background image into the content', exact: true });
   await backImage.waitFor();

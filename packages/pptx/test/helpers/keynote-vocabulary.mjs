@@ -36,9 +36,11 @@ export function historicalKeynoteVocabulary(document) {
   }
   // opf#1479: Keynote wrote the two pictures' object names as their descriptions; the sealed fingerprints hold them as alt text.
   for (const [slideIndex, alt] of [[7, 'OPF image 1'], [8, 'OPF image 2']]) {
-    const {image} = historical.slides[slideIndex].blocks.find(block => block.image);
+    // OPF 0.40: a picture's fit is inside `image`; the sealed fingerprints hold it beside it.
+    const block = historical.slides[slideIndex].blocks.find(entry => entry.image), {fit, ...image} = block.image;
     assert.equal('alt' in image, false);
-    image.alt = alt;
+    block.image = {...image, alt};
+    if (fit !== undefined) block.fit = fit;
   }
   // OPF 0.38 (B10): a chart that shows no data labels says dataLabels "none"; the sealed fingerprints hold false.
   let charts = 0;
@@ -52,6 +54,10 @@ export function historicalKeynoteVocabulary(document) {
   assert.equal(charts, 2, 'The two unlabeled charts');
   // OPF 0.39: a list's entries are `list` and the 1, 2, 3 style is `numbers`; the sealed fingerprints hold `items` and `arabic`, in the same places.
   historical.slides = historical.slides.map(formerListNames);
+  // OPF 0.40: a background of one color is that color; the sealed fingerprints hold { type: 'solid', color }.
+  let backgrounds = 0;
+  for (const {design} of [historical, ...historical.slides]) if (typeof design?.background === 'string') { design.background = {type: 'solid', color: design.background}; backgrounds++; }
+  assert.ok(backgrounds > 0, 'The backgrounds of the slides');
   assert.equal(cells, 12, 'Only twelve known typed cell alignments and their twelve anchors change; two footer keys make twenty-six slots');
   assert.equal(JSON.stringify(document), original, 'The actual current import remains unchanged');
   return historical;

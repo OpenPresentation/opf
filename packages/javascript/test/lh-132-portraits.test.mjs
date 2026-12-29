@@ -8,7 +8,7 @@ import { check, errorsOf } from './support/validation.mjs';
 
 const face = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140"><rect width="100" height="140" fill="#eee"/><circle cx="50" cy="56" r="22" fill="#a76"/></svg>').toString('base64')}`;
 const names = [['Amara Okafor', 'Chief executive', 'Founded the company in 2016.'], ['Daniel Reyes', 'Chief technology officer', 'Leads the platform team.'], ['Mei Tanaka', 'Chief financial officer', 'Joined in 2023.'], ['Samuel Adeyemi', 'Chief operating officer', 'Runs fulfillment.'], ['Lena Fischer', 'Head of customer success', 'Built onboarding.'], ['Tomas Herrera', 'Support operations lead', 'Owns staffing.'], ['Priya Nair', 'Onboarding manager', 'Launched 60 customers.'], ['Jonas Berg', 'Solutions engineer', 'Integrations.']];
-const person = ([name, role, line], portrait, composition = { mode: 'column' }) => ({ region: 'body', composition, blocks: [{ image: { src: face, alt: name }, shape: 'ellipse', ...(portrait ? { portrait } : {}) }, { list: [{ text: name, description: `${role}\n${line}` }] }] });
+const person = ([name, role, line], portrait, composition = { mode: 'column' }) => ({ region: 'body', composition, blocks: [{ image: { src: face, alt: name, shape: 'ellipse', ...(portrait ? { portrait } : {}) } }, { list: [{ text: name, description: `${role}\n${line}` }] }] });
 const team = (count, portrait, direction = 'ltr') => composeSlide({ title: 'The team', blocks: names.slice(0, count).map((entry, index) => person(entry, index === 0 ? portrait : undefined)) }, { layout: layouts.team, direction });
 // The slide the `portraits` guard compares with: the people as plain groups (a group that sets `columns` is no person), their pictures over
 // their names. RR-105: an authored `portrait: "avatar"` drew exactly this before it became the small circle (rr105-team-avatar.test.mjs).
@@ -82,7 +82,7 @@ test('LH-132: eight people keep the avatar; the author chooses with portrait', (
     assert.ok(image.image.box.x + image.image.box.width <= texts(side)[index].box.x + 0.5, 'portrait: side puts it beside the text');
   }
   // An authored focus and shape win.
-  const own = composeSlide({ title: 'The team', blocks: names.slice(0, 4).map((entry, index) => index ? person(entry) : { ...person(entry), blocks: [{ image: { src: face, alt: 'A' }, shape: 'rect', focus: { x: 0.2, y: 0.1 } }, person(entry).blocks[1]] }) }, { layout: layouts.team });
+  const own = composeSlide({ title: 'The team', blocks: names.slice(0, 4).map((entry, index) => index ? person(entry) : { ...person(entry), blocks: [{ image: { src: face, alt: 'A', shape: 'rectangle', focus: { x: 0.2, y: 0.1 } } }, person(entry).blocks[1]] }) }, { layout: layouts.team });
   assert.equal(pictures(own)[0].image.shape.kind, 'rect');
   assert.deepEqual(pictures(own)[0].image.focus, { x: 0.2, y: 0.1 });
 });
@@ -119,7 +119,7 @@ test('LH-132: portrait is an image option and a quote field', () => {
   assert.equal(check(deck([{ title: 'Team', layout: 'team', blocks: [person(names[0], 'top'), person(names[1])] }])).valid, true);
   assert.equal(check(deck([{ title: 'Quote', blocks: [{ quote: { text: 'Yes.', photo: { src: face, alt: 'A' }, portrait: 'side' } }] }])).valid, true);
   assert.equal(check(deck([{ title: 'Quote', blocks: [{ quote: { text: 'Yes.', portrait: 'top' } }] }])).valid, false, 'a quote has no top portrait');
-  assert.equal(check(deck([{ title: 'Team', blocks: [{ image: { src: face, alt: 'A' }, portrait: 'large' }] }])).valid, false);
+  assert.equal(check(deck([{ title: 'Team', blocks: [{ image: { src: face, alt: 'A', portrait: 'large' } }] }])).valid, false);
   const text = check(deck([{ title: 'Heading', blocks: [{ text: 'Body', portrait: 'top' }] }]));
-  assert.deepEqual(errorsOf(text).map((f) => [f.ruleId, f.path]), [['opf/image-option-unsupported-payload', '/slides/0/blocks/0/portrait']]);
+  assert.deepEqual(errorsOf(text).map((f) => [f.ruleId, f.path]), [['opf/schema', '/slides/0/blocks/0/portrait']]);
 });

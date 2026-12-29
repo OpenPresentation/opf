@@ -29,7 +29,7 @@ function photo(id, cut = 'landscape') {
   const record = PHOTOS.get(id);
   if (!record) throw new Error(`scripts/sample-photos has no photograph ${id}`);
   if (!dataUris.has(id)) dataUris.set(id, `data:image/jpeg;base64,${readFileSync(new URL(`./sample-photos/${record.file}`, import.meta.url)).toString('base64')}`);
-  return { image: { src: dataUris.get(id), alt: record.alt }, focus: record.focal[cut] };
+  return { image: { src: dataUris.get(id), alt: record.alt, focus: record.focal[cut] } };
 }
 
 // One list entry with its explanation as the two roles of one entry (`list: [{ text, description }]`), not two lines of one string.

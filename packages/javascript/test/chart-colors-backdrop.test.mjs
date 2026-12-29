@@ -65,7 +65,7 @@ describe('FR-20: opf/chart-color-contrast', () => {
 			if (chart.colorContrast) assert.match(findings[0].message, /draws them as written/);
 		}
 		// A whole-frame scrim makes it measurable again: the colors are judged against the scrim over white and over black.
-		const scrimmed = found(deck({ image: { src: PICTURE, alt: 'A picture' }, overlay: { color: 'dark1', opacity: 0.6 } }));
+		const scrimmed = found(deck({ image: { src: PICTURE, alt: 'A picture', overlay: { color: 'dark1', opacity: 0.6 } } }));
 		assert.ok(scrimmed.every((finding) => !/cannot be checked/.test(finding.message)));
 	});
 	test('no false report under adjust: the drawn color passes on every stop', () => {
@@ -143,7 +143,7 @@ describe('FR-20: chart text reads on every color the chart stands on (release le
 		assert.equal(slideChartBackdrop(undefined), undefined);
 	});
 	test('a chart on a slide gradient is not reported where a text color reads on every part of it', () => {
-		const slideGradient = { name: 'Slide gradient', language: 'en-US', design: { variant: 'light1', background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#9A9A9A', position: 1 }] } } }, slides: [{ title: 'Orders', chart: { type: 'column', alt: 'Orders by channel.', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] } } }] };
+		const slideGradient = { name: 'Slide gradient', language: 'en-US', design: { variant: 'light1', background: { gradient: { angle: 0, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#9A9A9A', position: 1 }] } } }, slides: [{ title: 'Orders', chart: { type: 'column', alt: 'Orders by channel.', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] } } }] };
 		assert.deepEqual(found(slideGradient, 'text-contrast').filter((finding) => /^Chart /.test(finding.message)), []);
 	});
 	test('a chart on a picture surface without a whole-frame overlay gets one note that its text cannot be checked', () => {
@@ -162,7 +162,7 @@ describe('FR-20: a chart directly on the slide stands on every color of the slid
 		design: { variant: 'light1', background },
 		slides: [{ title: 'Orders', chart: { type: 'column', alt: 'Orders by channel.', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, colors: PASTELS, ...chart } }],
 	});
-	const slideGradient = (from, to) => ({ type: 'gradient', gradient: { angle: 0, stops: [{ color: from, position: 0 }, { color: to, position: 1 }] } });
+	const slideGradient = (from, to) => ({ gradient: { angle: 0, stops: [{ color: from, position: 0 }, { color: to, position: 1 }] } });
 	test('under adjust on a slide gradient the validator measures the shade against every stop and is silent where it holds', () => {
 		assert.deepEqual(found(slideDeck(slideGradient(LIGHT, '#ECE6DA'), { colorContrast: 'adjust' })), []);
 		const backdrop = slideChartBackdrop({ kind: 'gradient', stops: [{ color: LIGHT, position: 0 }, { color: DARK, position: 1 }] });
@@ -175,13 +175,13 @@ describe('FR-20: a chart directly on the slide stands on every color of the slid
 	});
 	test('on a slide picture without a whole-frame overlay adjust keeps the colors as written, reported once as not measurable', () => {
 		for (const chart of [{}, { colorContrast: 'adjust' }]) {
-			const findings = found(slideDeck({ type: 'image', src: PICTURE, fit: 'cover' }, chart));
+			const findings = found(slideDeck({ image: { src: PICTURE, fit: 'cover' } }, chart));
 			assert.equal(findings.length, 1);
 			assert.match(findings[0].message, /cannot be checked/);
 			if (chart.colorContrast) assert.match(findings[0].message, /draws them as written/);
 		}
 		// A whole-frame overlay makes it measurable: against the overlay over white and over black.
-		const scrimmed = found(slideDeck({ type: 'image', src: PICTURE, fit: 'cover', overlay: { color: '#000000', opacity: 0.6 } }, { colorContrast: 'adjust' }));
+		const scrimmed = found(slideDeck({ image: { src: PICTURE, fit: 'cover', overlay: { color: '#000000', opacity: 0.6 } } }, { colorContrast: 'adjust' }));
 		assert.ok(scrimmed.every((finding) => !/cannot be checked/.test(finding.message)));
 	});
 	test('two series on a light-to-dark slide gradient that no shade can fix stay as written and apart, each reported once as info', () => {

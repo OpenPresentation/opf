@@ -7,7 +7,7 @@ import { validate } from '../dist/index.js';
 const PICTURE = 'https://example.com/field.jpg';
 const catalogs = { custom: { iconSets: { brand: { name: 'Brand', license: 'MIT', copyright: 'Copyright (c) 2026 Example', viewBox: [0, 0, 24, 24], style: 'stroke', icons: { star: 'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z' } } } } };
 const chart = { type: 'bar', data: { columns: ['Region', 'Sales'], rows: [['North', 4], ['South', 6]] } };
-const background = (overlay) => ({ background: { type: 'image', src: PICTURE, ...(overlay === undefined ? {} : { overlay }) } });
+const background = (overlay) => ({ background: { image: { src: PICTURE, ...(overlay === undefined ? {} : { overlay }) } } });
 const notes = (slide, about) => validate({ name: 'Pictures', catalogs, slides: [slide] }, { only: ['accessibility'] }).findings.filter((finding) => finding.ruleId === 'opf/text-on-image' && about.test(finding.message)).map((finding) => [finding.severity, finding.path]);
 
 test('a chart on a slide picture without an overlay gets a note of its own beside the title\'s', () => {
@@ -19,7 +19,7 @@ test('a chart on a slide picture without an overlay gets a note of its own besid
 });
 
 test('text on a picture surface with nothing over the picture gets one note at the surface', () => {
-  const slide = (surface) => ({ title: 'Harbor', blocks: [{ surface: { image: PICTURE, ...surface }, blocks: [{ text: 'One line.' }, { text: 'Another line.' }] }, { text: 'Beside it.' }] });
+  const slide = ({ fill, ...picture }) => ({ title: 'Harbor', blocks: [{ surface: { ...(fill ? { fill } : {}), image: { src: PICTURE, ...picture } }, blocks: [{ text: 'One line.' }, { text: 'Another line.' }] }, { text: 'Beside it.' }] });
   const about = /picture surface/;
   assert.deepEqual(notes(slide({}), about), [['info', '/slides/0/blocks/0/surface']]);
   assert.deepEqual(notes(slide({ fill: 'light2', fit: 'cover' }), about), [['info', '/slides/0/blocks/0/surface']]);
@@ -29,7 +29,7 @@ test('text on a picture surface with nothing over the picture gets one note at t
 });
 
 test('#1807: text wholly inside an edge band of a picture surface is measured on the band', () => {
-  const slide = (overlay, color) => ({ design: { variant: 'light1' }, title: 'Harbor', blocks: [{ surface: { image: PICTURE, overlay, shape: 'rect' }, text: color ? [{ text: 'One line.', color }] : 'One line.' }] });
+  const slide = (overlay, color) => ({ design: { variant: 'light1' }, title: 'Harbor', blocks: [{ surface: { image: { src: PICTURE, overlay }, shape: 'rectangle' }, text: color ? [{ text: 'One line.', color }] : 'One line.' }] });
   const found = (overlay, color) => validate({ language: 'en-US', slides: [slide(overlay, color)] }, { only: ['accessibility'] }).findings.filter((finding) => finding.path.startsWith('/slides/0/blocks') && /text-contrast|text-on-image/.test(finding.ruleId)).map((finding) => [finding.ruleId, finding.path]);
   const note = [['opf/text-on-image', '/slides/0/blocks/0/surface']], band = (opacity, size = 1) => ({ color: '#000000', opacity, edge: 'bottom', size });
   // The band covers the text: a strong one carries light text and not dark text; a weak one carries neither for certain.
@@ -43,13 +43,13 @@ test('#1807: text wholly inside an edge band of a picture surface is measured on
 
 test('a chip without a fill on a picture shown bare gets one note; a fill or an overlay removes it', () => {
   const about = /^The chip's color/;
-  const numbered = (chip, overlay = 'none') => ({ title: 'Growth', design: background(overlay), list: ['Collect', 'Draft'], numbering: [{ style: 'numbers', suffix: 'none', chip: { shape: 'roundRect', ...chip } }] });
+  const numbered = (chip, overlay = 'none') => ({ title: 'Growth', design: background(overlay), list: ['Collect', 'Draft'], numbering: [{ style: 'numbers', suffix: 'none', chip: { shape: 'roundedRectangle', ...chip } }] });
   assert.deepEqual(notes(numbered({}), about), [['info', '/slides/0/list/0']]);
   assert.deepEqual(notes(numbered({ fill: 'accent2' }), about), []);
   assert.deepEqual(notes(numbered({}, { color: '#FFFFFF', opacity: 0.9 }), about), []);
   const tagged = (chip) => ({ title: 'Growth', tag: 'Update', design: { ...background('none'), tag: { chip } }, text: 'One line.' });
-  assert.deepEqual(notes(tagged({ shape: 'roundRect' }), about), [['info', '/slides/0/tag']]);
-  assert.deepEqual(notes(tagged({ shape: 'roundRect', fill: 'dark1' }), about), []);
+  assert.deepEqual(notes(tagged({ shape: 'roundedRectangle' }), about), [['info', '/slides/0/tag']]);
+  assert.deepEqual(notes(tagged({ shape: { name: 'roundedRectangle', fill: 'dark1' } }), about), []);
   const icons = (chip) => ({ title: 'Growth', design: background('none'), list: [{ text: 'Collect', icon: { name: 'brand:star', ...(chip ? { chip } : {}) } }, { text: 'Draft', icon: { name: 'brand:star', ...(chip ? { chip } : {}) } }] });
   assert.equal(notes(icons(), about).length, 1);
   assert.deepEqual(notes(icons({ fill: 'accent2' }), about), []);

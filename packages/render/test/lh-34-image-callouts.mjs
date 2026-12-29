@@ -5,7 +5,7 @@ import {loadFonts}from'../dist/fonts-node.js';
 const src='data:image/png;base64,'+readFileSync(new URL('../../pptx/test/fixtures/images/wide.png',import.meta.url)).toString('base64'),fonts=await loadFonts();
 for(const language of ['en','ar'])for(const dimensions of [[1280,720],[540,960]])for(const fit of ['contain','cover']){
   const callouts=[{text:'Readable text',x:-.12,y:-.1,width:.84,height:.28},{text:'Second label',x:.1,y:.6,width:.8,height:.3}];
-  const deck={language,design:{fontScheme:'roboto',variant:fit==='cover'?'dark1':'light1',dimensions:{widthInches:dimensions[0]/96,heightInches:dimensions[1]/96}},slides:[{title:'Labels over an image',blocks:[{image:{src,alt:'A scene',callouts},fit,shape:'roundRect',overlay:{color:'#000000',opacity:.7}}]}]},options={fonts,trace:true};
+  const deck={language,design:{fontScheme:'roboto',variant:fit==='cover'?'dark1':'light1',dimensions:{widthInches:dimensions[0]/96,heightInches:dimensions[1]/96}},slides:[{title:'Labels over an image',blocks:[{image:{ src, alt: 'A scene', callouts, shape: 'roundedRectangle', fit, overlay: {color:'#000000',opacity:.7} }}]}]},options={fonts,trace:true};
   const bound=resolvePresentation(deck,options).slides[0],image=bound.geometry.items.find(item=>item.image).image,svg=toSvg(deck,1,options);
   assert.equal((svg.match(/data-opf-image-callout=/g)??[]).length,2);
   for(const label of image.callouts){

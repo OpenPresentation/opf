@@ -57,13 +57,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-cover",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-cover", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": "none"
       },
       "blocks": [
@@ -209,13 +203,7 @@
       ],
       "tag": "Why data storytelling",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-why",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-why", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": {
           "start": {
             "text": "Source: Accenture & Qlik, 2020 (n = 9,000)"
@@ -405,13 +393,7 @@
       "title": "Data skills gaps cost US companies $109B a year",
       "tag": "The cost of the gap",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-cost",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-cost", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": {
           "start": {
             "text": "Source: Accenture & Qlik, 2020 (n = 9,000)"
@@ -670,11 +652,14 @@
       },
       "shapes": [
         {
-          "shape": "ellipse",
-          "fill": "none",
-          "stroke": {
-            "color": "accent1",
-            "width": 3
+          "shape": {
+            "name": "ellipse",
+            "fill": "none",
+            "stroke": {
+              "color": "accent1",
+              "width": 3
+            },
+            "alt": "United States bar end: $109.4 billion in annual lost productivity"
           },
           "at": {
             "block": "annual-productivity-costs",
@@ -683,8 +668,7 @@
             "edge": "end",
             "widthPx": 80,
             "heightPx": 80
-          },
-          "alt": "United States bar end: $109.4 billion in annual lost productivity"
+          }
         }
       ]
     },
@@ -693,13 +677,7 @@
       "title": "87% value data. Only 21% feel confident.",
       "tag": "The confidence gap",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-gap",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-gap", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": {
           "start": {
             "text": "Source: Accenture & Qlik, 2020 (n = 9,000)"
@@ -942,13 +920,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-ai",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-ai", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": "none"
       },
       "blocks": [
@@ -1080,11 +1052,8 @@
       ],
       "design": {
         "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-different",
-          "fit": "cover",
-          "overlay": "none"
+          "image": { "src": "asset:bg-different", "fit": "cover", "overlay": "none" },
+          "appearance": "light"
         }
       },
       "blocks": [
@@ -1219,13 +1188,7 @@
       "title": "Find. Design. Present.",
       "tag": "The method",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-method",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-method", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "blocks": [
         {
@@ -1486,13 +1449,7 @@
       "title": "Three workshops. One for each gap.",
       "tag": "Corporate programs",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-programs",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-programs", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "blocks": [
         {
@@ -1845,13 +1802,7 @@
       "title": "What a rebuilt slide looks like",
       "tag": "Slides to Story, in practice",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-makeover",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-makeover", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "blocks": [
         {
@@ -2345,13 +2296,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-formats",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-formats", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "notes": "Most clients combine two or three of these. A kickoff workshop, a cohort for the core team, and coaching for the leaders who present most often.",
       "section": "Programs",
@@ -2708,13 +2653,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-included",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-included", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "notes": "Every learner leaves with more than notes from a session: three courses, twenty practice challenges, a sixty-page workbook, twenty templates, a visualization guide and our three frameworks.",
       "section": "Programs",
@@ -2882,13 +2821,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-case",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-case", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": "none"
       },
       "blocks": [
@@ -3283,13 +3216,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-voices",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-voices", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "notes": "In their own words. The theme is the same across finance, supply chain and sales: practical, immediate, and it spreads across the team.",
       "section": "Proof",
@@ -3446,13 +3373,7 @@
       "title": "One year, one standard for every deck",
       "tag": "A sample 2027 program",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-plan",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-plan", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "blocks": [
         {
@@ -3745,13 +3666,7 @@
       "title": "Start with a 15-minute call",
       "tag": "Next steps",
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-next",
-          "fit": "cover",
-          "overlay": "none"
-        }
+        "background": { "image": { "src": "asset:bg-next", "fit": "cover", "overlay": "none" }, "appearance": "light" }
       },
       "blocks": [
         {
@@ -4038,13 +3953,7 @@
         }
       ],
       "design": {
-        "background": {
-          "type": "image",
-          "appearance": "light",
-          "src": "asset:bg-closing",
-          "fit": "cover",
-          "overlay": "none"
-        },
+        "background": { "image": { "src": "asset:bg-closing", "fit": "cover", "overlay": "none" }, "appearance": "light" },
         "footer": "none"
       },
       "blocks": [
@@ -4186,10 +4095,7 @@
           "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
           "colorScheme": "studio",
           "fontScheme": "figtree",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
+          "background": "light1",
           "dimensions": "widescreen",
           "variants": [
             {

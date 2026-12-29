@@ -289,10 +289,7 @@
           "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
           "colorScheme": "night",
           "fontScheme": "redhat",
-          "background": {
-            "type": "theme",
-            "slot": "dark1"
-          },
+          "background": "dark1",
           "dimensions": "widescreen",
           "variants": [
             {

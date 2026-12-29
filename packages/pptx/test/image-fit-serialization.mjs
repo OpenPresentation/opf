@@ -55,7 +55,7 @@ const edit = ({transform = value => value, media} = {}) => zipSync({...archive, 
 const currentImage = doc => doc.slides[0].image ? {image: doc.slides[0].image} : doc.slides[0].blocks.find(block => block.image);
 for (const cx of [9803013, 9803017]) {
   const changed = await fromPptx(edit({transform: value => value.replace('cx="9803014"', `cx="${cx}"`)}), options);
-  assert.equal(currentImage(changed).fit, 'stretch', 'A real frame change just outside the serialization cell remains stretch');
+  assert.equal(currentImage(changed).image.fit, 'stretch', 'A real frame change just outside the serialization cell remains stretch');
   assert.equal(changed.slides[0].title, 'K08 CURRENT NATIVE TITLE', 'Stored title never replays over current text');
 }
 for (const [width, height, expectedFit] of [[120, 60, undefined], [60, 60, 'stretch']]) {
@@ -64,12 +64,12 @@ for (const [width, height, expectedFit] of [[120, 60, undefined], [60, 60, 'stre
   const block = currentImage(changed);
   assert.equal(block.image.src, uri(media), 'Current replacement bytes are authoritative');
   assert.equal(block.image.alt, undefined, 'A deleted native description stays deleted');
-  assert.equal(block.fit, expectedFit, 'Fit follows the replacement raster aspect, never the original media');
+  assert.equal(block.image.fit, expectedFit, 'Fit follows the replacement raster aspect, never the original media');
   assert.equal(changed.slides[0].title, 'K08 CURRENT NATIVE TITLE');
 }
 const cropDiagnostics = [];
 const cropped = await fromPptx(edit({transform: value => value.replace('<a:stretch>', '<a:srcRect l="1000"/><a:stretch>')}), {...options, onDiagnostic: d => cropDiagnostics.push(d)});
-assert.equal(currentImage(cropped).fit, undefined, 'A current crop is not mislabeled as stretch');
+assert.equal(currentImage(cropped).image.fit, undefined, 'A current crop is not mislabeled as stretch');
 assert.ok(cropDiagnostics.some(d => d.code === 'unsupported-image-crop'), 'Crop fidelity diagnostic remains explicit');
 const cover = structuredClone(source); cover.slides[0].design.image = { fit: 'cover' };
 assert.deepEqual((await fromPptx(await toPptx(cover, options), options)).slides[0].image, cover.slides[0].image, 'Existing authored cover behavior remains intact');

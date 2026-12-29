@@ -45,9 +45,9 @@ function svgFill(svg, label) {
 }
 
 const cases = [
-  { name: "role overrides on a light slide", link: "slot", design: { theme: "studio", colorScheme: { id: "cool-horizon", primary: "#112233", secondary: "#223344", accent: "#FF00AA", background: "#FFF8E7", surface: "#EEEEDD", text: "#334455", textSecondary: "#556677" } } },
-  { name: "role overrides with a literal dark background", link: "slot", design: { theme: "studio", background: "#10151C", colorScheme: { id: "cool-horizon", surface: "#202A36", text: "#334455", textSecondary: "#8899AA", hyperlink: "#7AB8FF" } } },
-  { name: "role overrides on a dark theme slot background", link: "text", design: { theme: "night", colorScheme: { id: "cool-horizon", surface: "#1A2B3C", textSecondary: "#99AABB", background: "#FFF8E7" } } },
+  { name: "slot overrides on a light slide", link: "slot", design: { theme: "studio", colorScheme: { id: "cool-horizon", accent1: "#112233", accent2: "#223344", accent3: "#FF00AA", light1: "#FFF8E7", light2: "#EEEEDD", dark1: "#334455", dark2: "#556677" } } },
+  { name: "slot overrides with a literal dark background", link: "slot", design: { theme: "studio", background: "#10151C", colorScheme: { id: "cool-horizon", dark2: "#202A36", dark1: "#334455", light2: "#8899AA", hyperlink: "#7AB8FF" } } },
+  { name: "slot overrides on a dark theme slot background", link: "text", design: { theme: "night", colorScheme: { id: "cool-horizon", dark2: "#1A2B3C", light2: "#99AABB", light1: "#FFF8E7" } } },
   { name: "scheme without overrides", link: "slot", design: { theme: "studio", colorScheme: "forest-green" } },
   { name: "hyperlink slot override", link: "slot", design: { theme: "studio", colorScheme: { id: "cool-horizon", hyperlink: "#AA3311", followedHyperlink: "#663399" } } },
 ];
@@ -87,20 +87,20 @@ for (const { name, design, link: linkSource } of cases) {
   assert.equal(text.svg, text.pptx, `${name}: default text agrees`);
 }
 
-// The resolved colors are core's: a role override reaches both engines as core resolves it.
+// The resolved colors are core's: a slot set beside the scheme's id reaches both engines as core resolves it.
 const cool = records.colorSchemes.find((record) => record.id === "cool-horizon");
 const expected = resolveColorRoles({ ...cool, ...cases[0].design.colorScheme }, {});
-assert.equal(expected.text, "#334455", "a text override applies on a light background");
+assert.equal(expected.text, "#334455", "text is dark1 on a light background");
 assert.equal(expected.surface, "#EEEEDD");
 assert.equal(expected.textSecondary, "#556677");
 assert.equal(expected.background, "#FFF8E7");
-assert.equal(resolveColorRoles({ ...cool, ...cases[0].design.colorScheme }, { background: "#000000" }).text, cool.light1.toUpperCase(), "a text override does not apply on a dark background");
+assert.equal(resolveColorRoles({ ...cool, ...cases[0].design.colorScheme }, { background: "#000000" }).text, "#FFF8E7", "text is light1 on a dark background");
 const lightSvg = toSvg({ design: cases[0].design, slides: [{ title: "Roles", subtitle: "Roles", text: [{ text: "reftext", color: "text" }] }] }, 1);
 assert.equal(svgFill(lightSvg, "reftext"), "334455");
 
-// A text override does not make text unreadable on a dark background: the dark slide keeps light1 text, in both engines.
+// A dark1 of its own does not make text unreadable on a dark background: the dark slide draws light1 text, in both engines.
 const darkSvg = toSvg({ design: cases[1].design, slides: [{ title: "Roles", subtitle: "Roles", text: [{ text: "reftext", color: "text" }] }] }, 1);
-assert.notEqual(svgFill(darkSvg, "reftext"), "334455", "text override ignored on a dark background");
+assert.notEqual(svgFill(darkSvg, "reftext"), "334455", "dark1 is not the text of a dark slide");
 
 // Import: a link written in the theme hyperlink color comes back as a link with no color; a link with its own color keeps it.
 const linkDeck = { design: { theme: "studio", colorScheme: "forest-green" }, slides: [{ title: "Links", subtitle: "Links", text: [{ text: "plain", link: "https://example.com/p" }, { text: "colored", link: "https://example.com/c", color: "#C0FFEE" }] }] };

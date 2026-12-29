@@ -112,7 +112,7 @@ assert.equal(unread.codes.filter((code) => code === 'clip-not-embedded').length,
 assert.equal(unread.content.includes('draw:plugin'), false, 'without the bytes the slide shows the picture');
 
 // A cropped surface picture is a drawing inside the slide's drawing, saved as a moved group: LibreOffice 26.8 leaves a picture inside two clips out of a PDF.
-const cropped = await save({ slides: [{ title: 'Views', blocks: [{ text: 'Cover', surface: { image: PNG, fit: 'cover', focus: { x: 0.2, y: 0.8 } } }, { text: 'Plain' }] }] });
+const cropped = await save({ slides: [{ title: 'Views', blocks: [{ text: 'Cover', surface: { image: { src: PNG, fit: 'cover', focus: { x: 0.2, y: 0.8 } } } }, { text: 'Plain' }] }] });
 const drawing = strFromU8(cropped.files[Object.keys(cropped.files).find((name) => name.endsWith('.svg') && strFromU8(cropped.files[name]).includes('clip-path'))]);
 assert.equal(count(drawing, /<svg\b/g), 1);
 assert.match(drawing, /<g transform="translate\([\d.]+ [\d.]+\)"><g><image/);

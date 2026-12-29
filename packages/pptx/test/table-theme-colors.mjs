@@ -82,7 +82,7 @@ const authored = name => ({value: name, style: {fill: name, color: name, borders
 let references = 0;
 for (const record of records.colorSchemes) {
   for (const slot of [undefined, 'dark1', 'light2', 'dark2']) {
-    const design = {colorScheme: record.id, ...(slot ? {background: {type: 'theme', slot}} : {})};
+    const design = {colorScheme: record.id, ...(slot ? {background: slot} : {})};
     const table = {columns: ['Name', 'Value'], rows: NAMES.map(name => [name, authored(name)])};
     const entries = parts(await toPptx({design, slides: [{title: 'Named', table}]}));
     const pinned = parts(await toPptx({design, slides: [{title: 'Named', design: {colorScheme: record.id}, table}]}));
@@ -111,7 +111,7 @@ let chrome = 0;
 for (const record of records.colorSchemes) {
   // The default theme (studio since DD-07b) is a light1 deck; light1 and light2 decks use the bg2 surface, dark2 is the former default ground.
   for (const slot of [undefined, 'dark1', 'dark2', 'light2']) {
-    const design = {colorScheme: record.id, ...(slot ? {background: {type: 'theme', slot}} : {})};
+    const design = {colorScheme: record.id, ...(slot ? {background: slot} : {})};
     const table = {columns: ['Head', 'Head 2'], rows: [['a', 'b'], ['c', 'd']]};
     const entries = parts(await toPptx({design, slides: [{title: 'Default', table}]}));
     const pinned = parts(await toPptx({design, slides: [{title: 'Default', design: {colorScheme: record.id}, table}]}));
@@ -203,7 +203,7 @@ for (const reserved of [[], ['#FE01A0'], ['#FE01A1', '#FE02B0'], ['#FE01A0', '#F
 const boost = records.colorSchemes.find(record => record.id === 'boost');
 const switched = records.colorSchemes.find(record => record.id === 'corporate-blue');
 const deck = {
-  design: {colorScheme: 'boost', background: {type: 'theme', slot: 'dark1'}},
+  design: {colorScheme: 'boost', background: 'dark1'},
   slides: [{title: 'Switch', table: {columns: ['Named', 'Literal'], rows: [
     [{value: 'slots', style: {fill: 'accent2', color: 'light1', borders: {bottom: {color: 'accent4', width: 2}}}}, {value: 'fixed', style: {fill: '#123456', color: '#FEDCBA', borders: {bottom: {color: '#00AA00', width: 2}}}}],
     ['default', 'default too'],

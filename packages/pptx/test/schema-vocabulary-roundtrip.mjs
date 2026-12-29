@@ -10,7 +10,7 @@ const text = value => typeof value === 'string' ? value : value.map(run => typeo
 const fixture = anchor => ({
   design: {fontScheme: 'roboto', title: { align: 'start' }},
   extensions: note,
-  slides: [{title: 'Decision', blocks: [{region: 'start',id: 'message', text: [{text: 'Bonjour', language: 'fr-FR'}], extensions: note}, {region: 'end',text: literal}], shapes: [{id: 'badge', shape: 'rect', decorative: true, at: {block: 'message', edge: 'center', ...anchor}}]},
+  slides: [{title: 'Decision', blocks: [{region: 'start',id: 'message', text: [{text: 'Bonjour', language: 'fr-FR'}], extensions: note}, {region: 'end',text: literal}], shapes: [{id: 'badge', shape: {name: 'rectangle', decorative: true}, at: {block: 'message', edge: 'center', ...anchor}}]},
   {title: 'Data', table: {columns: ['Field'], rows: [[literal], [{value: [{text: 'Bonjour', language: 'fr-FR'}], style: {align: 'start', borders: {start: {width: 2}}}}]]}}],
 });
 

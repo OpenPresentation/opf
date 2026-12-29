@@ -14,7 +14,7 @@ const opf = await import(pathToFileURL(path.join(coreRoot, "dist", "index.js")).
 
 const photo = (rgb) => sharp({ create: { width: 320, height: 180, channels: 3, background: { r: rgb[0], g: rgb[1], b: rgb[2] } } }).jpeg().toBuffer();
 const dark = await photo([16, 22, 38]), light = await photo([232, 232, 222]);
-const deck = (background, variant = "dark1", assets) => ({ name: "Cover", ...(assets ? { assets } : {}), slides: [{ id: "cover", title: "A cover over a photo", subtitle: "Subtitle", design: { variant, background: { type: "image", src: background } } }] });
+const deck = (background, variant = "dark1", assets) => ({ name: "Cover", ...(assets ? { assets } : {}), slides: [{ id: "cover", title: "A cover over a photo", subtitle: "Subtitle", design: { variant, background: background } }] });
 const dataUri = (bytes) => `data:image/jpeg;base64,${bytes.toString("base64")}`;
 const scrims = (result) => (new TextDecoder().decode(result.files[0].bytes).match(/<linearGradient\b/g) ?? []).length;
 

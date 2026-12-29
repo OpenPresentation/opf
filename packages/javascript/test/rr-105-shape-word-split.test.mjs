@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
-const triangle = (text, extra = {}) => ({ shape: 'triangle', fill: 'none', stroke: { color: 'dark2', width: 10 }, text, ...extra });
+const triangle = (text, extra = {}) => ({ shape: { name: 'triangle', fill: 'none', stroke: { color: 'dark2', width: 10 } }, text, ...extra });
 const compose = (blocks) => {
   const deck = { language: 'en-US', slides: [{ title: 'Shapes', composition: { mode: 'grid', columns: 6 }, blocks }] };
   return composeSlide(deck.slides[0], { presentation: deck, slideIndex: 0 });
@@ -13,7 +13,7 @@ const compose = (blocks) => {
 const words = (fit) => fit.lines.flatMap((line) => line.split(/\s+/u).filter(Boolean));
 
 test('a one-word label in a small triangle stays one word, centered on the text rectangle', () => {
-  const composed = compose([triangle('Miter'), triangle('Round'), triangle('Bevel'), { shape: 'rect', text: 'Single' }]);
+  const composed = compose([triangle('Miter'), triangle('Round'), triangle('Bevel'), { shape: 'rectangle', text: 'Single' }]);
   for (const item of composed.items.filter((entry) => entry.field === 'shape' && entry.shape.preset === 'triangle')) {
     const { shape, text } = item;
     assert.deepEqual(words(text), [text.lines[0].trim()], `${item.path}: one line, no broken word`);

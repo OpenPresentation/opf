@@ -33,8 +33,6 @@ test('each old key is one finding at its own path that names the new key, with a
   const expected = {
     '/speaker/organizationId': 'organization',
     '/references/0/url': 'link',
-    '/design/background/tone': 'appearance',
-    '/slides/0/design/background/tone': 'appearance',
     '/slides/2/chart/line': 'lineSeries',
     '/catalogs/local/fontSchemes/house/languageFamily': 'scriptGroup',
   };

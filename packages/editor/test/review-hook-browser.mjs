@@ -50,7 +50,7 @@ try {
 
   // The deck: a contrast problem (accessibility), a missing title (accessibility), placeholder text (content).
   await tab.evaluate(() => {
-    const deck = { name: 'Hook', language: 'en-US', design: { background: { type: 'solid', color: '#FFFFFF' } }, slides: [
+    const deck = { name: 'Hook', language: 'en-US', design: { background: '#FFFFFF' }, slides: [
       { id: 'a', title: 'Revenue', text: [{ text: 'faint', color: '#CCCCCC' }, ' and normal'] },
       { id: 'b', title: 'Second', text: 'Fine.' },
       { id: 'c', text: 'No title here' },

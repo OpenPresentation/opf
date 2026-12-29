@@ -1,0 +1,14 @@
+{
+  "design": {
+    "colorScheme": {
+      "id": "studio",
+      "primary": "#0F766E",
+      "text": "#0F172A"
+    }
+  },
+  "slides": [
+    {
+      "title": "Hello"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
       "title": "Release milestones",
       "shapes": [
         {
-          "shape": "roundRect",
+          "shape": "roundedRectangle",
           "x": 0.06,
           "y": 0.36,
           "width": 0.18,
@@ -21,7 +21,7 @@
           ]
         },
         {
-          "shape": "roundRect",
+          "shape": "roundedRectangle",
           "x": 0.29,
           "y": 0.36,
           "width": 0.18,
@@ -34,7 +34,7 @@
           ]
         },
         {
-          "shape": "roundRect",
+          "shape": "roundedRectangle",
           "x": 0.52,
           "y": 0.36,
           "width": 0.18,
@@ -47,7 +47,7 @@
           ]
         },
         {
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "accent2" },
           "x": 0.75,
           "y": 0.36,
           "width": 0.18,
@@ -57,19 +57,14 @@
               "text": "Launch",
               "fontSize": 12
             }
-          ],
-          "fill": "accent2"
+          ]
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "none", "stroke": "none", "style": "none", "padding": 0 },
           "x": 0.06,
           "y": 0.42,
           "width": 0.18,
           "height": 0.045,
-          "style": "none",
-          "fill": "none",
-          "stroke": "none",
-          "padding": 0,
           "text": [
             {
               "text": "Six weeks",
@@ -78,15 +73,11 @@
           ]
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "none", "stroke": "none", "style": "none", "padding": 0 },
           "x": 0.29,
           "y": 0.42,
           "width": 0.18,
           "height": 0.045,
-          "style": "none",
-          "fill": "none",
-          "stroke": "none",
-          "padding": 0,
           "text": [
             {
               "text": "Two weeks",
@@ -95,15 +86,11 @@
           ]
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "none", "stroke": "none", "style": "none", "padding": 0 },
           "x": 0.52,
           "y": 0.42,
           "width": 0.18,
           "height": 0.045,
-          "style": "none",
-          "fill": "none",
-          "stroke": "none",
-          "padding": 0,
           "text": [
             {
               "text": "Four weeks",
@@ -112,15 +99,11 @@
           ]
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "none", "stroke": "none", "style": "none", "padding": 0 },
           "x": 0.75,
           "y": 0.42,
           "width": 0.18,
           "height": 0.045,
-          "style": "none",
-          "fill": "none",
-          "stroke": "none",
-          "padding": 0,
           "text": [
             {
               "text": "One day",
@@ -129,15 +112,11 @@
           ]
         },
         {
-          "shape": "rect",
+          "shape": { "name": "rectangle", "fill": "none", "stroke": "none", "style": "none", "padding": 0 },
           "x": 0.06,
           "y": 0.86,
           "width": 0.87,
           "height": 0.04,
-          "style": "none",
-          "fill": "none",
-          "stroke": "none",
-          "padding": 0,
           "text": [
             {
               "text": "Dates are planning estimates and move with what the beta teaches us.",
@@ -191,7 +170,7 @@
         {
           "blocks": [
             {
-              "shape": "rect",
+              "shape": "rectangle",
               "text": [
                 {
                   "text": "Total market",
@@ -207,7 +186,7 @@
         {
           "blocks": [
             {
-              "shape": "rect",
+              "shape": "rectangle",
               "text": [
                 {
                   "text": "Addressable market",
@@ -223,7 +202,7 @@
         {
           "blocks": [
             {
-              "shape": "rect",
+              "shape": "rectangle",
               "text": [
                 {
                   "text": "Serviceable market",

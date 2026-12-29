@@ -55,7 +55,7 @@ const remote = name => `https://example.invalid/${name}.png`;
   assert.ok(shapes(xml).some(shape => shape.name === 'OPF image placeholder 1'), 'the logo exports as the placeholder');
 }
 {
-  const {xml, diagnostics} = await exportDeck({text: 'Body', design: {background: {type: 'image', src: remote('ships'), alt: 'Ships at dawn'}}});
+  const {xml, diagnostics} = await exportDeck({text: 'Body', design: {background: { image: { src: remote('ships'), alt: 'Ships at dawn' } }}});
   assert.deepEqual(unresolved(diagnostics), ['slides.0.design.background']);
   assert.doesNotMatch(xml, /<p:bg>[\s\S]*?<a:blip\b/, 'no picture background is written for an unresolved image');
 }

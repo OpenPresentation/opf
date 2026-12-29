@@ -39,10 +39,10 @@ const slides = [
 ];
 const PICTURE = '#14202E';
 const cases = [
-  ['dark picture', {type: 'image', src: png(PICTURE), appearance: 'dark'}, PICTURE],
+  ['dark picture', {image: png(PICTURE), appearance: 'dark'}, PICTURE],
   ['dark hex', '#7A1F3D', '#7A1F3D'],
   ['light hex', '#FAF7F0', '#FAF7F0'],
-  ['solid var:', {type: 'solid', color: 'var:brand'}, '#0F3D2E'],
+  ['solid var:', 'var:brand', '#0F3D2E'],
 ];
 for (const [name, background, color] of cases) {
   for (const language of ['en-US', 'ar']) {
@@ -63,7 +63,7 @@ for (const [name, background, color] of cases) {
 // A theme-based deck background (a role name, resolved through the scheme) still takes the layout's variant.
 {
   const scheme = defaultCatalog.colorSchemes.studio;
-  const svgs = toSvg({name: 'Scheme background', language: 'en-US', design: {theme: 'studio', background: {type: 'solid', color: 'background'}}, slides}, {trace: true, catalogs: [defaultCatalog]});
+  const svgs = toSvg({name: 'Scheme background', language: 'en-US', design: {theme: 'studio', background: 'background'}, slides}, {trace: true, catalogs: [defaultCatalog]});
   assert.equal(backgroundOf(svgs[0]), scheme.accent1.toUpperCase(), 'section on accent1');
   assert.equal(backgroundOf(svgs[3]), scheme.dark2.toUpperCase(), 'closing on dark2');
 }

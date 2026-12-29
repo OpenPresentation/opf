@@ -186,7 +186,8 @@ export function schemaFields(document: unknown, accepts?: (text: string) => bool
 		// A sibling description can override Asset's description without changing
 		// its resource semantics. Follow the resolved schema, including union forms.
 		// The unions above the selected branch count too: a background's string names an image source in the union's own words.
-		const assetReference = [resolved, selected, ...(selected.baseSchemas ?? [])].some(
+		// So do the definitions an allOf adds (a slide's `image`).
+		const assetReference = [resolved, selected, ...(selected.baseSchemas ?? [])].flatMap((cursor) => withAllOf(cursor, entry.value)).some(
 			(cursor) =>
 				(cursor.root.$id === schemas.presentation.$id &&
 					(cursor.path === '/$defs/Asset' ||

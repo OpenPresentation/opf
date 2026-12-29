@@ -26,7 +26,7 @@ const deck = {
       {text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300, caps: 'small'},
       {list: ['North region', ['South ', {text: 'region', fontWeight: 600}]], caps: 'small', letterSpacing: 0.06},
     ],
-    shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', fontWeight: 500, letterSpacing: 0.1, paragraphSpacing: 0.5}]},
+    shapes: [{shape: 'rectangle', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', fontWeight: 500, letterSpacing: 0.1, paragraphSpacing: 0.5}]},
     {title: ['A ', {text: 'tagged', caps: 'small'}, ' title'], tag: [{text: 'Draft', caps: 'small'}, ' notes'], text: 'Body'},
   ],
 };
@@ -107,7 +107,7 @@ const xml = slideXml(bytes);
 // shape block's paragraphSpacing is space before its own later paragraphs, as an overlay's is.
 {
   const light = {name: 'Light', language: 'en-US', design: {fontScheme: 'aptos'}, slides: [
-    {title: [{text: 'A light title', fontWeight: 300}], blocks: [{shape: 'roundRect', text: 'First paragraph in a shape.\nSecond paragraph after space.', paragraphSpacing: 0.6}]},
+    {title: [{text: 'A light title', fontWeight: 300}], blocks: [{shape: 'roundedRectangle', text: 'First paragraph in a shape.\nSecond paragraph after space.', paragraphSpacing: 0.6}]},
   ]};
   assert.equal(validate(light).valid, true);
   const out = slideXml(await toPptx(structuredClone(light), {fonts}));

@@ -33,13 +33,13 @@ export const nativePatternPreset = preset => presetPatterns.has(preset) ? preset
 // The SVG preview paints the pattern background color and foreground marks,
 // defaulting to white and the slide text color. Other engine-defined presets
 // have no DrawingML equivalent; like the preview, only their background color remains.
+// `background` is core's backgroundSettings of the written background.
 // `resolve(reference)` turns a ColorRef (a `var:` variable, a color-scheme slot or
 // role name) into a hex color, as for table fills and run colors; literals pass
 // through. `scheme(reference, hex)` names the theme color for an authored slot/role
 // reference whose drawn color the deck theme holds exactly (FF-24); solid, gradient
 // and pattern colors then become a:schemeClr, keeping any background opacity as alpha.
 export function nativeBackgroundFill(background, {width, height}, fallback = 'FFFFFF', foreground = '000000', scheme = () => undefined, resolve = value => value) {
-  if (typeof background === 'string' && /^#[\da-f]{3}(?:[\da-f]{3}(?:[\da-f]{2})?)?$/i.test(background)) background = {type: 'solid', color: background};
   if (!background || typeof background !== 'object') return null;
   const opacity = background.opacity ?? 1;
   const paint = (value, base) => {
@@ -57,7 +57,12 @@ export function nativeBackgroundFill(background, {width, height}, fallback = 'FF
   }
   if (background.type !== 'gradient') return null;
   const stops = background.gradient?.stops ?? [];
-  const radians = turn(background.gradient?.angle ?? 0) * Math.PI / 180;
+  if ((background.gradient.type ?? 'linear') !== 'linear') {
+    // A round or rectangle gradient spreads from the middle of the slide (a shape gradient's outline is the slide's rectangle).
+    const spread = [...stops].sort((a, b) => a.position - b.position).map(stop => `<a:gs pos="${Math.round(clamp(stop.position) * 100000)}">${paint(stop.color, fallback)}</a:gs>`).join('');
+    return `<a:gradFill rotWithShape="1"><a:gsLst>${spread}</a:gsLst><a:path path="${background.gradient.type === 'radial' ? 'circle' : 'rect'}"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path></a:gradFill>`;
+  }
+  const radians = turn(background.gradient.angle) * Math.PI / 180;
   const c = Math.cos(radians), s = Math.sin(radians), span = Math.abs(c) + Math.abs(s);
   const angle = Math.round(turn(Math.atan2(s / height, c / width) * 180 / Math.PI) * 60000) % 21600000;
   let prior = 0;
@@ -251,10 +256,19 @@ export function readNativeBackground(properties, {width, height}, report = () =>
     return undefined;
   }
   const unsupported = () => {
-    report({code: 'unsupported-background-gradient', message: 'This native gradient uses geometry or color transforms outside the OPF linear-gradient contract; its background was not imported.'});
+    report({code: 'unsupported-background-gradient', message: 'This native gradient uses geometry or color transforms that an OPF background gradient does not have; its background was not imported.'});
     return undefined;
   };
-  const lin = gradient['a:lin'];
+  const lin = gradient['a:lin'], spread = gradient['a:path'];
+  // Round and rectangle gradients from the middle of the slide; one from a corner or another point has no OPF form.
+  if (spread && !lin && ['circle', 'rect'].includes(spread.path) && ['l', 't', 'r', 'b'].every(side => Number(spread['a:fillToRect']?.[side] ?? 0) === 50000)
+    && !(gradient.flip && gradient.flip !== 'none') && Object.values(gradient['a:tileRect'] ?? {}).every(value => Number(value) === 0)) {
+    const stops = list(gradient['a:gsLst']?.['a:gs']).map(stop => {
+      const c = readBackgroundColor(stop, context), position = Number(stop.pos) / 100000;
+      return c && position >= 0 && position <= 1 ? {...c, position} : null;
+    });
+    return stops.length < 2 || stops.some(stop => !stop) ? unsupported() : gradientOf({type: spread.path === 'circle' ? 'radial' : 'rectangle'}, stops);
+  }
   if (!lin || gradient['a:path'] || (gradient.flip && gradient.flip !== 'none')
     || Object.values(gradient['a:tileRect'] ?? {}).some(value => Number(value) !== 0)) return unsupported();
   let radians = Number(lin.ang ?? 0) / 60000 * Math.PI / 180;
@@ -272,8 +286,13 @@ export function readNativeBackground(properties, {width, height}, report = () =>
   });
   // The schema needs at least two stops (DrawingML does too).
   if (stops.length < 2 || stops.some(stop => !stop)) return unsupported();
+  return gradientOf({angle}, stops);
+}
+
+// A gradient background from its stops as read; an alpha that all of them share is the background's opacity.
+function gradientOf(kind, stops) {
   const alpha = stops[0].alpha, uniform = stops.every(stop => stop.alpha === alpha);
-  return {type: 'gradient', gradient: {angle, stops: stops.map(stop => ({position: stop.position,
+  return {type: 'gradient', gradient: {...kind, stops: stops.map(stop => ({position: stop.position,
     color: stop.hex + (!uniform && stop.alpha !== 1 ? Math.round(stop.alpha * 255).toString(16).padStart(2, '0').toUpperCase() : '')}))},
     ...(uniform && alpha !== 1 ? {opacity: alpha} : {})};
 }

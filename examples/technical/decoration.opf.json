@@ -6,30 +6,25 @@
   "design": {
     "decoration": [
       {
-        "shape": "rect",
+        "shape": { "name": "rectangle", "fill": "accent1", "stroke": "none" },
         "x": 0,
         "y": 0,
         "width": 0.02,
-        "height": 1,
-        "fill": "accent1",
-        "stroke": "none"
+        "height": 1
       },
       {
-        "shape": "rect",
+        "shape": { "name": "rectangle", "fill": "accent1", "stroke": "none" },
         "x": 0.06,
         "y": 0.93,
         "width": 0.7,
-        "height": 0.003,
-        "fill": "accent1",
-        "stroke": "none"
+        "height": 0.003
       },
       {
-        "image": "asset:logo",
+        "image": { "src": "asset:logo", "fit": "contain" },
         "x": 0.82,
         "y": 0.9,
         "width": 0.12,
-        "height": 0.06,
-        "fit": "contain"
+        "height": 0.06
       }
     ]
   },
@@ -58,13 +53,11 @@
       "design": {
         "decoration": [
           {
-            "shape": "rtTriangle",
+            "shape": { "name": "rightTriangle", "fill": "light2", "stroke": "none" },
             "x": 0,
             "y": 0.72,
             "width": 0.5,
-            "height": 0.28,
-            "fill": "light2",
-            "stroke": "none"
+            "height": 0.28
           }
         ]
       }
@@ -81,34 +74,32 @@
       "shapes": [
         {
           "id": "card",
-          "shape": "roundRect",
+          "shape": { "name": "roundedRectangle", "fill": "light2", "stroke": "none", "decorative": true },
           "x": 0.56,
           "y": 0.74,
           "width": 0.36,
-          "height": 0.2,
-          "fill": "light2",
-          "stroke": "none",
-          "decorative": true
+          "height": 0.2
         },
         {
-          "image": "asset:logo",
+          "image": { "src": "asset:logo", "fit": "contain" },
           "x": 0.6,
           "y": 0.77,
           "width": 0.2,
-          "height": 0.14,
-          "fit": "contain"
+          "height": 0.14
         },
         {
-          "image": "asset:portrait",
+          "image": {
+            "src": "asset:portrait",
+            "shape": "ellipse",
+            "stroke": {
+              "color": "accent1",
+              "width": 3
+            }
+          },
           "x": 0.83,
           "y": 0.66,
           "width": 0.11,
-          "height": 0.1955,
-          "shape": "ellipse",
-          "stroke": {
-            "color": "accent1",
-            "width": 3
-          }
+          "height": 0.1955
         }
       ]
     }

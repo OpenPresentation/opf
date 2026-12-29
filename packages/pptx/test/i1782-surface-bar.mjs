@@ -38,15 +38,15 @@ const untagged = (file, edit = xml => xml) => zipSync(Object.fromEntries(Object.
 const edges = ['start', 'end', 'top', 'bottom'];
 const cards = {name: 'Edges', slides: [{title: 'Edges', blocks: edges.map(edge => ({text: `A bar at the ${edge}.`, surface: {preset: 'card', bar: {edge, width: 10, color: 'accent2'}}}))}]};
 const copy = await fromPptx(untagged(new Uint8Array(await toPptx(cards))));
-const bars = copy.slides[0].shapes.filter(shape => shape.fill === 'accent2');
+const bars = copy.slides[0].shapes.filter(shape => shape.shape.fill === 'accent2');
 assert.equal(bars.length, 4);
 assert.equal(bars.filter(shape => shape.width * 16 / (shape.height * 9) > 10).length, 2, 'the two flat bars keep their proportions');
 assert.equal(JSON.stringify(copy.slides[0].blocks ?? []).includes('"path"'), false, 'no bar takes a place among the blocks');
 
-const flat = await fromPptx(untagged(new Uint8Array(await toPptx({name: 'Flat', slides: [{title: 'Flat', blocks: [{shape: 'rect'}]}]})),
+const flat = await fromPptx(untagged(new Uint8Array(await toPptx({name: 'Flat', slides: [{title: 'Flat', blocks: [{shape: 'rectangle'}]}]})),
   (xml, path) => path === 'ppt/slides/slide1.xml' ? xml.replace(/(name="OPF shape slides\.0[\s\S]*?<a:ext )cx="\d+" cy="\d+"/, '$1cx="7620000" cy="190500"') : xml));
 const [line] = flat.slides[0].blocks;
-assert.equal(line.aspectRatio, undefined);
+assert.equal(line.shape, 'rectangle');
 assert.deepEqual(line.size, {widthPx: 800, heightPx: 20});
 
 console.log('ok i1782 surface bar');

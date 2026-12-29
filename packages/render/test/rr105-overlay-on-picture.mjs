@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { toSvg } from '../dist/index.js';
 
 const square = `data:image/png;base64,${readFileSync(new URL('../../pptx/test/fixtures/images/square.png', import.meta.url)).toString('base64')}`;
-const deck = (overlay) => ({ slides: [{ title: 'Bands', blocks: [{ type: 'image', image: { src: './square.png', alt: 'Square' }, fit: 'contain', overlay }] }] });
+const deck = (overlay) => ({ slides: [{ title: 'Bands', blocks: [{ type: 'image', image: { src: './square.png', alt: 'Square', fit: 'contain', overlay } }] }] });
 const drawn = (overlay) => {
   const svg = toSvg(deck(overlay), 1, { trace: true, imageResolver: (src) => (src === './square.png' ? square : null) });
   const image = svg.match(/<image\b[^>]*>/)[0], path = svg.match(/<path\b[^>]*data-opf-image-overlay[^>]*>/)[0];

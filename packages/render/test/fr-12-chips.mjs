@@ -12,15 +12,15 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}}}, list: [
+    {title: 'What members share', design: {icon: {chip: {shape: 'roundedRectangle', fill: 'accent2', color: 'light1'}}}, list: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
       {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: 'lucide:sprout'},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.'},
     ]},
     {title: 'Why it works', blocks: [{icon: {chip: 'none'}, list: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
     {title: 'Before spring', design: {list: {bullet: {character: '▪', color: 'accent2', size: 1.5}}}, list: ['Replace the blades', 'Label the shelves']},
-    {title: 'How a loan works', list: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}},
-    {title: 'Open every Saturday', shapes: [{shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', x: .8, y: .1, width: .1, height: .178}]},
+    {title: 'How a loan works', list: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundedRectangle'}}},
+    {title: 'Open every Saturday', shapes: [{shape: { name: 'ellipse', fill: 'light1' }, icon: {name: 'lucide:calendar', color: 'accent1'}, x: .8, y: .1, width: .1, height: .178}]},
   ],
 };
 await ensureIcons(deck, {catalogs: [gallery, galleryIconSets]});

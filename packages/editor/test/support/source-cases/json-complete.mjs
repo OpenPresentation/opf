@@ -128,7 +128,7 @@ const SALES = '"datasets":{"sales":{"columns":["Quarter","Revenue",{"name":"Cost
 const XREF = [
   ['asset:', '{"assets":{"logo":{"src":"logo.png"},"photo":"./p.jpg"},"slides":[{"image":"|"}]}', ['asset:logo', 'asset:photo']],
   ['asset: in an image object', '{"assets":{"logo":{"src":"logo.png"}},"slides":[{"image":{"src":"|","alt":"x"}}]}', ['asset:logo']],
-  ['asset: in a design background', '{"assets":{"logo":"a.png"},"slides":[],"design":{"background":{"type":"image","src":"|"}}}', ['asset:logo']],
+  ['asset: in a design background', '{"assets":{"logo":"a.png"},"slides":[],"design":{"background":{"image":{"src":"|"}}}}', ['asset:logo']],
   ['dataset', `{${SALES},"slides":[{"chart":{"type":"bar","data":{"dataset":"|"}}}]}`, ['sales', 'pipeline']],
   ['dataset of a table', `{${SALES},"slides":[{"table":{"data":{"dataset":"|"}}}]}`, ['sales', 'pipeline']],
   ['dataset columns of a table', `{${SALES},"slides":[{"table":{"data":{"dataset":"sales","fields":["|"]}}}]}`, ['Quarter', 'Revenue', 'Costs']],
@@ -140,7 +140,7 @@ const XREF = [
   ['region', '{"slides":[{"layout":"two-column","blocks":[{"region":"|"}]}]}', ['first', 'second']],
   ['region: a cell of a slide without a layout', '{"slides":[{"blocks":[{"region":"|"}]}]}', ['top', 'middle', 'bottom', 'start', 'center', 'end', 'top:start']],
   ['var:', '{"variables":{"brand":{"type":"color","value":"#123456"},"hero":{"type":"image","value":"a.png"}},"slides":[{"title":[{"text":"x","color":"|"}]}]}', ['var:brand']],
-  ['var: in a design color', '{"variables":{"brand":"#123456"},"slides":[],"design":{"background":{"type":"solid","color":"|"}}}', ['var:brand', 'accent1']],
+  ['var: in a design color', '{"variables":{"brand":"#123456"},"slides":[],"design":{"background":{"color":"|"}}}', ['var:brand', 'accent1']],
 ];
 export const jsonXrefs = [
   ...XREF.map(([field, doc, has], index) => [`J-VAL-X${index + 1}`, 'R-CMP-19', `cross reference ${field}`, 'json', doc, [K('Control+Space')], { popup: { open: 1, has } }]),

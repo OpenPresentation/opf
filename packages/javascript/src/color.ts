@@ -1,4 +1,4 @@
-import { IMAGE_SOURCE } from './image-source.js';
+import { backgroundSettings, surfaceSettings } from './block-settings.js';
 import { ENGINE_DEFAULT_COLOR_SCHEME } from './engine-vocabularies.js';
 import { mergeCardLine } from './design-hints.js';
 import { legible, luminance as relativeLuminance } from './legible-color.js';
@@ -62,7 +62,7 @@ export function sentimentColor(kind: 'positive' | 'negative', background: string
 
 /**
  * The default of `neutral`, the one switch between its two candidates: `'textSecondary'` (the secondary text color, through the color map:
- * dark2 on a light slide, light2 on a dark one, or the scheme's own textSecondary) or `'derived'` (a gray made from the slide: the text color
+ * dark2 on a light slide, light2 on a dark one) or `'derived'` (a gray made from the slide: the text color
  * at {@link NEUTRAL_SHARES}.chartText over the background, the gray of chart axis labels). A metric's neutral trend keeps the engine's own
  * color (the scheme's dark2 or light2 through the map) when the scheme sets no `neutral`.
  */
@@ -232,8 +232,6 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
       const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(surface, '#000000') });
       return surfaceAltColor(surface, text);
     }
-    const fromScheme = normalizeHexColor(colorScheme[reference]);
-    if (fromScheme) return fromScheme;
     const slot = defaultRoleSlots[reference];
     return slot ? schemeSlot(colorScheme, slot, fallback) : fallback;
   }
@@ -272,11 +270,11 @@ export function isDarkColor(color: unknown): boolean {
 }
 
 /**
- * The slide background a color scheme implies when the design names no single-color background: the scheme's
- * `background` role override, else its light1 slot, else white. Gradient and picture backgrounds use it too.
+ * The slide background a color scheme implies when the design names no single-color background: the scheme's light1 slot, else white.
+ * Gradient and picture backgrounds use it too.
  */
 export function defaultSlideBackground(colorScheme: Record<string, unknown>): string {
-  return keepAlpha(colorScheme.background) ?? slotKeepingAlpha(colorScheme, 'light1', '#FFFFFF');
+  return slotKeepingAlpha(colorScheme, 'light1', '#FFFFFF');
 }
 
 /** A hex color as uppercase #RRGGBB, keeping an #RRGGBBAA alpha byte (a translucent scheme surface stays translucent). */
@@ -409,17 +407,15 @@ export function layoutVariantKind(layout: unknown): 'surface' | 'brand' | 'varia
 const isSetBackground = (value: unknown): boolean => value !== undefined && value !== null && value !== false;
 
 /**
- * LH-103: whether a background definition is fixed, so a gallery layout's variant never replaces it: a hex color (shorthand or a solid's
- * color), a solid whose color is a `var:` variable, a gradient, a pattern or a picture (an image source string or `{ type: "image" }`).
- * Scheme-based, and so open to a layout variant: no background, a theme slot (`"dark1"`, `{ type: "theme" }`) and a solid whose color
- * is a scheme slot or role name (`accent1`, `primary`, `background`), which follow the scheme as the variant does. A `var:` reference
+ * LH-103: whether a background definition is fixed, so a gallery layout's variant never replaces it: a hex color, a `var:` variable, a
+ * gradient, a pattern or a picture (an image source string or `{ image }`). Scheme-based, and so open to a layout variant: no background,
+ * a theme slot (`"dark1"`) and any other name of the color scheme (`accent1`, `primary`), which follow the scheme as the variant does. A `var:` reference
  * counts as fixed whatever it holds, because the author named a color of the deck's own rather than a place in the scheme.
  */
 export function isFixedBackground(definition: unknown): boolean {
   if (!isSetBackground(definition)) return false;
-  if (typeof definition === 'string') return normalizeHexColor(definition) !== undefined || IMAGE_SOURCE.test(definition);
-  if (typeof definition !== 'object') return false;
-  const background = definition as { type?: unknown; color?: unknown };
+  const background = backgroundSettings(definition);
+  if (!background) return false;
   if (background.type === 'solid') return normalizeHexColor(background.color) !== undefined || (typeof background.color === 'string' && background.color.trim().startsWith('var:'));
   return background.type === 'gradient' || background.type === 'pattern' || background.type === 'image';
 }
@@ -450,12 +446,12 @@ export function layoutVariantApplies(slideDesign: unknown, layout: unknown, deck
 
 /**
  * LH-164: whether the deck or the theme draws a background the author chose, so a content-asked surface (a message-only slide's accent) leaves
- * it alone: any background but none and the neutral theme slots (`light1`, `dark2`, `{ type: "theme" }`), which are the deck's plain surface.
- * A solid slot or role color (`accent2`, `primary`) is a chosen one, though a layout's variant still replaces it (LH-103).
+ * it alone: any background but none and the four neutral theme slots (`light1`, `dark2`), which are the deck's plain surface.
+ * Any other name of the scheme (`accent2`, `primary`) is a chosen one, though a layout's variant still replaces it (LH-103).
  */
 export function deckBackgroundIsChosen(deckDesign: unknown, themeBackground: unknown): boolean {
   const deck = deckDesign && typeof deckDesign === 'object' ? (deckDesign as { background?: unknown }) : {};
-  const chosen = (definition: unknown) => isSetBackground(definition) && !(typeof definition === 'string' && /^(light|dark)[12]$/.test(definition)) && !(definition && typeof definition === 'object' && (definition as { type?: unknown }).type === 'theme');
+  const chosen = (definition: unknown) => isSetBackground(definition) && backgroundSettings(definition)?.type !== 'theme';
   return isSetBackground(deck.background) ? chosen(deck.background) : chosen(themeBackground);
 }
 
@@ -659,21 +655,21 @@ export interface SchemeNeutrals {
 }
 
 export interface ResolvedColorRoles {
-  /** Role override, else the first accent of the variant (accent1 by default). */
+  /** The first accent of the variant (accent1 by default). */
   primary: string;
-  /** Role override, else the second accent of the variant (accent2 by default). */
+  /** The second accent of the variant (accent2 by default). */
   secondary: string;
-  /** Role override, else the third accent of the variant (accent3 by default). */
+  /** The third accent of the variant (accent3 by default). */
   accent: string;
   /** The slide background: the resolved single-color background of the slide, else the variant's bg1 (light1 by default; see {@link defaultSlideBackground}). */
   background: string;
-  /** Role override, else bg2 of the variant (light2 on a light slide, light1 on a light2 one, dark2 on a dark one). */
+  /** bg2 of the variant (light2 on a light slide, light1 on a light2 one, dark2 on a dark one). */
   surface: string;
   /** The alternate surface of banded table rows: {@link surfaceAltColor} of `surface` and `text`, always distinguishable from `surface`. */
   surfaceAlt: string;
-  /** Default text: tx1 of the variant (light1 on a dark background). On a light background the `text` role override, else dark1. */
+  /** Default text: tx1 of the variant (light1 on a dark background, dark1 on a light one). */
   text: string;
-  /** Role override, else tx2 of the variant (light2 on a dark background and dark2 on a light one). */
+  /** tx2 of the variant (light2 on a dark background and dark2 on a light one). */
   textSecondary: string;
   /** The color of a link run that sets no color of its own: the scheme's hyperlink slot (OOXML hlink), unless that has under 4.5:1 contrast against the slide background, then the slide `text` color. */
   hyperlink: string;
@@ -687,7 +683,7 @@ export interface ResolvedColorRoles {
   variant: ColorVariant;
   /** The map behind the roles (bg1, tx1, bg2, tx2 and the accent order), for PPTX `clrMap` and `clrMapOvr` ({@link clrMapAttributes}). */
   map: ColorMap;
-  /** The six accent colors in the variant's order (primary, secondary and accent are the first three unless overridden). */
+  /** The six accent colors in the variant's order (primary, secondary and accent are the first three). */
   accents: string[];
   /** Every neutral derived from the scheme, with its slot and luminance transform for `schemeClr` export. */
   neutrals: SchemeNeutrals;
@@ -709,9 +705,8 @@ export interface ResolveColorRolesOptions {
  * RR-96: the roles come from the variant's map over the scheme's slots, as PowerPoint's roles do: background is bg1, text tx1,
  * textSecondary tx2, surface bg2, and primary, secondary and accent the first three accents in the variant's order. Without
  * `options.variant` the map is chosen from the slide: `options.appearance` for a picture or gradient that names one, else the luminance of
- * `options.background` ({@link isDarkColor}; dark1 when dark, light1 otherwise), which is the earlier behavior. Role overrides on the
- * scheme (`primary`, `secondary`, `accent`, `background`, `surface`, `text`, `textSecondary`) win over the slots they default to; a
- * `text` override applies only on a light background, so a dark slide always gets readable light text. `roles.neutrals` holds every
+ * `options.background` ({@link isDarkColor}; dark1 when dark, light1 otherwise), which is the earlier behavior. A scheme
+ * sets slots only (OPF 0.40), so a role never has a color of its own. `roles.neutrals` holds every
  * line and quiet color derived from the same map, each with the slot and luminance transform the PPTX export writes.
  * Values are uppercase #RRGGBB, or #RRGGBBAA where the scheme color carries an alpha byte.
  */
@@ -726,24 +721,21 @@ export function resolveColorRoles(colorScheme: Record<string, unknown>, options:
   // The slide is dark where its text is the light family: dark1, dark2, and an accent that takes light text (LH-01).
   const dark = map.tx1 === 'light1';
   const slotColor = (name: ColorVariantBackground) => slot(name, FALLBACK[name] ?? '#000000');
-  // The default map keeps the scheme's `background` override as its bg1; any other map reads its slot.
-  const bg1 = map.bg1 === 'light1' ? defaultSlideBackground(colorScheme) : slotColor(map.bg1);
+  const bg1 = slotColor(map.bg1);
   const background = explicitBackground ?? bg1;
-  const tx1 = slotColor(map.tx1), bg2 = slotColor(map.bg2), tx2 = slotColor(map.tx2);
-  const text = dark ? tx1 : (keepAlpha(colorScheme.text) ?? tx1);
-  const surface = keepAlpha(colorScheme.surface) ?? bg2;
+  const text = slotColor(map.tx1), surface = slotColor(map.bg2), tx2 = slotColor(map.tx2);
   const accents = map.accents.map(name => slot(name, '#000000'));
-  const neutrals = schemeNeutrals({ bg1: explicitBackground ?? bg1, bg1Slot: bg1, tx1, bg2, tx2, dark, surface, surfaceAuthored: keepAlpha(colorScheme.surface) !== undefined });
+  const neutrals = schemeNeutrals({ bg1: explicitBackground ?? bg1, bg1Slot: bg1, tx1: text, bg2: surface, tx2, dark });
   return {
-    primary: keepAlpha(colorScheme.primary) ?? accents[0]!,
-    secondary: keepAlpha(colorScheme.secondary) ?? accents[1]!,
-    accent: keepAlpha(colorScheme.accent) ?? accents[2]!,
+    primary: accents[0]!,
+    secondary: accents[1]!,
+    accent: accents[2]!,
     background,
     surface,
     surfaceAlt: surfaceAltColor(surface, text),
     border: neutrals.border.hex,
     text,
-    textSecondary: keepAlpha(colorScheme.textSecondary) ?? tx2,
+    textSecondary: tx2,
     hyperlink: readableLink(slot('hyperlink', DEFAULT_HYPERLINK), background, text),
     followedHyperlink: slot('followedHyperlink', DEFAULT_FOLLOWED_HYPERLINK),
     dark,
@@ -755,7 +747,7 @@ export function resolveColorRoles(colorScheme: Record<string, unknown>, options:
 }
 
 /** The neutrals of a resolved map: see {@link SchemeNeutrals}. The four colors are opaque #RRGGBB (or with alpha, as the scheme has them). */
-function schemeNeutrals(colors: { bg1: string; bg1Slot: string; tx1: string; bg2: string; tx2: string; dark: boolean; surface: string; surfaceAuthored: boolean }): SchemeNeutrals {
+function schemeNeutrals(colors: { bg1: string; bg1Slot: string; tx1: string; bg2: string; tx2: string; dark: boolean }): SchemeNeutrals {
   const { bg1, tx1, bg2, tx2, dark } = colors;
   const opaque = (value: string) => normalizeHexColor(value) ?? value;
   const [back, front, second, secondText] = [opaque(bg1), opaque(tx1), opaque(bg2), opaque(tx2)];
@@ -785,12 +777,11 @@ function schemeNeutrals(colors: { bg1: string; bg1Slot: string; tx1: string; bg2
   }
   const textOnPanel: SchemeColor = (colorContrast(back, panel.hex) ?? 0) >= (colorContrast(front, panel.hex) ?? 0) ? { slot: 'bg1', hex: back } : { slot: 'tx1', hex: front };
   const comment = mixTowardsBackground(textOnPanel.slot, textOnPanel.hex, panel.hex, NEUTRAL_SHARES.codeComment);
-  // LH-54: a card is the surface where it stands off the slide. On a dark slide where it does not (dark2: bg2 is the background) and no
-  // `surface` is authored, the background is mixed towards tx1 until the card reaches 1.25:1, with a stroke 12% further towards tx1.
-  const surface = normalizeHexColor(colors.surface);
-  let card: SchemeColor = { slot: 'bg2', hex: colors.surface }, cardBorder = border;
+  // LH-54: a card is the surface where it stands off the slide. On a dark slide where it does not (dark2: bg2 is the background), the background is mixed towards tx1 until the card reaches 1.25:1, with a stroke 12% further towards tx1.
+  const surface = normalizeHexColor(bg2);
+  let card: SchemeColor = { slot: 'bg2', hex: bg2 }, cardBorder = border;
   const backChannels = opaqueChannels(back), frontChannels = opaqueChannels(front);
-  if (dark && !colors.surfaceAuthored && surface && backChannels && frontChannels && (colorContrast(surface, back) ?? 0) < SURFACE_ALT_MIN_CONTRAST) {
+  if (dark && surface && backChannels && frontChannels && (colorContrast(surface, back) ?? 0) < SURFACE_ALT_MIN_CONTRAST) {
     // Wave 8: the mix stops where the slide's text would read under CARD_TEXT_MIN_CONTRAST on the card (an accent slide, whose white text reads
     // about 5:1, reaches 1.25:1 only at a card where it reads 4:1), so text on a card (LH-165's icon cards, LH-162's tiles) reads 4.5:1 where the
     // slide's own text does; the card's border still sets it off.
@@ -897,6 +888,8 @@ export const CARD_STROKE_WIDTH = 1;
  * where it is drawn as the rounded box and writes no corner of its own (its room comes from the card's inset in composition).
  */
 export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>, card?: Record<string, unknown>): Record<string, unknown> {
+  style = surfaceSettings(style);
+  if (card) card = surfaceSettings(card);
   const rounded = (shape: unknown) => shape === undefined || shape === 'roundRect';
   if (style.preset !== 'card') {
     if (!card || !rounded(style.shape) || style.adjust !== undefined || style.radius !== undefined || !rounded(card.shape)) return style;
@@ -1722,8 +1715,7 @@ export const CHART_SERIES_TINT_MIX = 0.4;
  * Pass the result to {@link chartPaletteForFill} with the chart panel color for the colors a chart draws and writes: contrast against
  * the panel without letting two series merge. Series `i` takes color `i`; a pie, doughnut, treemap or funnel takes color `i` for
  * category `i`. The colors depend on the scheme only, so the preview, the PPTX export and the color-blind rule draw the same ones.
- * The role overrides (`primary`, `secondary`, `accent`) do not change the list: series 1 to 3 are always `accent1` to `accent3`, the
- * theme slots the PPTX export writes as `schemeClr accentN`.
+ * Series 1 to 3 are `accent1` to `accent3`, the theme slots the PPTX export writes as `schemeClr accentN`.
  *
  * RR-89: `colors` is the chart's own `chart.colors` (positional ColorRefs). Entry `i` replaces palette color `i`; an entry that cannot
  * be resolved ({@link resolveChartColors}) keeps the scheme color, and entries past the twelfth extend the list. `context` carries the

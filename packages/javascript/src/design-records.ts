@@ -37,11 +37,6 @@ export interface ResolvedDesignRecords {
   diagnostics: UnresolvedReferenceDiagnostic[];
 }
 
-/** The abstract color roles: keys of `design.colorScheme`, beside `id`. A color-scheme record holds slots and named colors only. */
-const COLOR_ROLES: ReadonlySet<string> = new Set(['primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary']);
-/** opf#1758: a role key on a color-scheme record, which its schema refuses, has no effect on the drawing. */
-const withoutRoles = (record: Readonly<Rec>): Rec => Object.fromEntries(Object.entries(record).filter(([key]) => !COLOR_ROLES.has(key)));
-
 /** Resolve a record reference: a string, or an object with an optional `id` base plus overrides. */
 function resolveRecordReference(
   document: unknown,
@@ -57,7 +52,7 @@ function resolveRecordReference(
   if (id === undefined) return { record: { ...fallback, ...object } };
   const found = resolveReference(document, kind, id, options);
   if (!found) diagnostics.push(unresolvedReference(document, kind, id, object ? `${path}.id` : path, options));
-  const record = !found ? fallback : kind === 'colorSchemes' ? withoutRoles(found.record) : found.record;
+  const record = found ? found.record : fallback;
   return { record: { ...record, ...object }, ...(found ? { base: record, provenance: provenanceOf(found) } : {}) };
 }
 

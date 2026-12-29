@@ -109,7 +109,7 @@ for (const [value, pattern] of [
 
 // Choosing a background replaces the plain color the same scope painted over it: left there, it would sit under text of the other tone.
 {
-  for (const own of ["dark1", "#101820", { type: "theme", slot: "dark2" }, { type: "solid", color: "accent1" }]) {
+  for (const own of ["dark1", "#101820", "dark2", "accent1", { color: "accent1", opacity: 0.9 }]) {
     const editor = session({}, [{ title: "One", design: { background: own } }]);
     setDesignVariant(editor, "light1", { slideIndex: 0 });
     assert.deepEqual(editor.get("slides.0.design"), { variant: "light1" }, `${JSON.stringify(own)} goes`);
@@ -123,8 +123,8 @@ for (const [value, pattern] of [
   const change = setDesignVariant(editor, "light2");
   assert.deepEqual([editor.get("design.background"), editor.get("design.variant"), change.shadowed], [undefined, "light2", [1]]);
   // A picture, a gradient or a pattern is not the variant's to remove; the accent order and null touch no background.
-  const picture = { type: "image", src: "asset:cover" };
-  const gradient = { type: "gradient", stops: [{ color: "accent1", position: 0 }, { color: "accent2", position: 1 }] };
+  const picture = { image: "asset:cover" };
+  const gradient = { gradient: { stops: [{ color: "accent1", position: 0 }, { color: "accent2", position: 1 }] } };
   for (const own of [picture, gradient]) {
     const kept = createEditorSession({ ...deck({}, [{ title: "One", design: { background: own } }]), assets: { cover: { type: "image", src: "https://example.com/a.png" } } });
     setDesignVariant(kept, "dark1", { slideIndex: 0 });

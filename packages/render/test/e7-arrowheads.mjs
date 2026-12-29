@@ -11,7 +11,7 @@ const triangle = (svg) => {
   assert.ok(match, 'a triangle head');
   return {length: -Number(match[1]), width: 2 * Number(match[2])};
 };
-const deck = (width, end) => ({name: 'Heads', slides: [{title: 'Arrowheads', shapes: [{shape: 'line', x: 0.1, y: 0.5, width: 0.6, height: 0, stroke: {color: '#101820', width, end}}]}]});
+const deck = (width, end) => ({name: 'Heads', slides: [{title: 'Arrowheads', shapes: [{shape: { name: 'line', stroke: {color: '#101820', width, end} }, x: 0.1, y: 0.5, width: 0.6, height: 0}]}]});
 const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.01, `${label}: ${actual} vs ${expected}`);
 
 for (const [lineWidth, base] of [[1, ARROWHEAD_MIN_LINE_WIDTH], [2, ARROWHEAD_MIN_LINE_WIDTH], [4, 4]]) {

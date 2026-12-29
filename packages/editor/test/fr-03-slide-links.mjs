@@ -10,7 +10,7 @@ import {prepareRemoveSlides, removeSlides} from '../src/slides.js';
 const deck = () => ({
   name: 'Agenda',
   slides: [
-    {id: 'agenda', title: 'Agenda', blocks: [{text: [{text: 'Pricing', link: 'slide:pricing'}]}, {shape: 'roundRect', text: 'Go', link: 'slide:pricing'}]},
+    {id: 'agenda', title: 'Agenda', blocks: [{text: [{text: 'Pricing', link: 'slide:pricing'}]}, {shape: { name: 'roundedRectangle', link: 'slide:pricing' }, text: 'Go'}]},
     {id: 'pricing', title: 'Pricing', text: 'Plans'},
     {title: 'No id', text: 'x'},
   ],
@@ -43,7 +43,7 @@ const unknown = editor => editor.validation.findings.filter(finding => finding.r
 {
   const editor = createEditorSession(deck(), {catalogs: [gallery]});
   editor.set('slides', structuredClone(editor.presentation.slides).filter(slide => slide.id !== 'pricing'));
-  assert.deepEqual(unknown(editor).map(finding => finding.path), ['/slides/0/blocks/0/text/0/link', '/slides/0/blocks/1/link']);
+  assert.deepEqual(unknown(editor).map(finding => finding.path), ['/slides/0/blocks/0/text/0/link', '/slides/0/blocks/1/shape/link']);
   assert.equal(unknown(editor)[0].severity, 'error');
   // And undo brings the target back and clears the report.
   editor.undo();
@@ -56,8 +56,8 @@ const unknown = editor => editor.validation.findings.filter(finding => finding.r
   assert.throws(() => editor.set('slides', structuredClone(editor.presentation.slides).filter(slide => slide.id !== 'pricing')), error => error.code === 'invalid-opf-edit');
   assert.equal(editor.presentation.slides.length, 3);
   // A link to a slide that does not exist is refused when it is typed too.
-  assert.throws(() => editor.set('slides.0.blocks.1.link', 'slide:nowhere'), error => error.code === 'invalid-opf-edit');
-  editor.set('slides.0.blocks.1.link', 'slide:agenda');
+  assert.throws(() => editor.set('slides.0.blocks.1.shape.link', 'slide:nowhere'), error => error.code === 'invalid-opf-edit');
+  editor.set('slides.0.blocks.1.shape.link', 'slide:agenda');
 }
 // The slide manager does not delete a slide another slide links to: it names the links; a slide that only links away, or whose linking
 // slides go with it, is deleted as before.

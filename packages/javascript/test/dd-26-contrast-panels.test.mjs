@@ -8,7 +8,7 @@ import { validate } from '../dist/index.js';
 const WHITE = { background: '#FFFFFF' };
 const DARK = '#101828';
 const contrast = (deck) => validate(deck, { only: ['text-contrast'] }).findings.filter((f) => f.ruleId === 'opf/text-contrast');
-const panel = (extra = {}) => ({ shape: 'rect', layer: 'back', x: 0, y: 0, width: 1, height: 1, fill: DARK, ...extra });
+const panel = ({ fill = DARK, opacity, ...extra } = {}) => ({ shape: { name: 'rectangle', fill, ...(opacity === undefined ? {} : { opacity }) }, layer: 'back', x: 0, y: 0, width: 1, height: 1, ...extra });
 const deckOf = (slide) => ({ design: { ...WHITE }, slides: [slide] });
 
 describe('DD-26 back-layer panels are backdrops', () => {

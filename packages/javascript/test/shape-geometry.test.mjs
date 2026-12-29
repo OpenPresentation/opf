@@ -296,7 +296,7 @@ describe("the agreed API", () => {
     assert.equal(hexagon.adj.unit, "fraction");
     assert.deepEqual(hexagon.vf, { default: 1.1547, min: null, max: null, unit: "fraction" }, "a factor no handle moves");
     assert.equal(presetAdjustments("accentCallout1").adj1.min, null, "an unbounded handle range is null");
-    assert.throws(() => presetAdjustments("rectangle"), /Unknown preset shape 'rectangle'/);
+    assert.throws(() => presetAdjustments("oblongish"), /Unknown preset shape 'oblongish'/);
   });
 
   test("adjust values convert to and from DrawingML, writing the whole avLst once any value is given", () => {

@@ -6,8 +6,8 @@
 // COM) is the evidence in the SH-11 pull request.
 import assert from 'node:assert/strict';
 import { unzipSync } from 'fflate';
-import { composeSlide } from '@openpresentation/opf/composition';
-import { PRESET_SHAPES, adjustFromDrawingML, presetGeometry } from '@openpresentation/opf/shape-geometry';
+import { composeSlide, SHAPE_NAMES } from '@openpresentation/opf/composition';
+import { adjustFromDrawingML, presetGeometry } from '@openpresentation/opf/shape-geometry';
 import { toPptx } from '../dist/index.js';
 
 const decode = bytes => new TextDecoder().decode(bytes);
@@ -16,14 +16,14 @@ const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) 
 
 // Every preset as an overlay shape with short text, plus presets with adjust values, padding and vertical text, on slides of 24.
 const entries = [
-  ...PRESET_SHAPES.map(shape => ({ shape, text: 'Plan the launch' })),
-  { shape: 'roundRect', adjust: { adj: 0.4 }, text: 'Go' },
-  { shape: 'chevron', adjust: { adj: 0.7 }, text: 'Next step' },
-  { shape: 'wedgeRectCallout', adjust: { adj1: 0.3, adj2: 0.8 }, text: 'Every team reviews the plan.' },
-  { shape: 'hexagon', padding: 0, text: 'Ship it' },
-  { shape: 'ellipse', padding: { top: 2, end: 20, bottom: 6, start: 4 }, text: 'Ask' },
-  { shape: 'rect', textDirection: 'vertical', text: 'Turned text' },
-  { shape: 'triangle', verticalAlign: 'bottom', text: 'Base' },
+  ...SHAPE_NAMES.map(shape => ({ shape, text: 'Plan the launch' })),
+  { shape: { name: 'roundedRectangle', adjust: { adj: 0.4 } }, text: 'Go' },
+  { shape: { name: 'chevron', adjust: { adj: 0.7 } }, text: 'Next step' },
+  { shape: { name: 'rectangleCallout', adjust: { adj1: 0.3, adj2: 0.8 } }, text: 'Every team reviews the plan.' },
+  { shape: { name: 'hexagon', padding: 0 }, text: 'Ship it' },
+  { shape: { name: 'ellipse', padding: { top: 2, end: 20, bottom: 6, start: 4 } }, text: 'Ask' },
+  { shape: { name: 'rectangle', textDirection: 'vertical' }, text: 'Turned text' },
+  { shape: { name: 'triangle', verticalAlign: 'bottom' }, text: 'Base' },
 ];
 const slides = [];
 for (let start = 0; start < entries.length; start += PER_SLIDE) {
@@ -65,4 +65,4 @@ for (const [slideIndex, slide] of slides.entries()) {
   }
 }
 assert.equal(checked, entries.length);
-console.log(`SH-11 shape text rectangle: ${checked} shapes (${PRESET_SHAPES.length} presets) export core's textBox and size`);
+console.log(`SH-11 shape text rectangle: ${checked} shapes (${SHAPE_NAMES.length} presets) export core's textBox and size`);

@@ -17,11 +17,11 @@ const source = (extra = {}) => ({
     blocks: [
       {text: 'Short note at the end', align: 'end'},
       {text: 'Centered note here', align: 'center'},
-      {shape: 'roundRect', text: [{text: 'A quote worth keeping\n', align: 'center'}, {text: 'Ada Lovelace', align: 'end'}], align: 'start', padding: {start: 24}},
+      {shape: { name: 'roundedRectangle', padding: {start: 24} }, text: [{text: 'A quote worth keeping\n', align: 'center'}, {text: 'Ada Lovelace', align: 'end'}], align: 'start'},
     ],
     shapes: [
-      {shape: 'rightArrow', x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', padding: {start: 24}, text: 'Plan the rollout'},
-      {shape: 'rect', x: 0.55, y: 0.75, width: 0.3, height: 0.1, text: 'Default'},
+      {shape: { name: 'rightArrow', padding: {start: 24} }, x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', text: 'Plan the rollout'},
+      {shape: 'rectangle', x: 0.55, y: 0.75, width: 0.3, height: 0.1, text: 'Default'},
     ],
     ...extra,
   }],
@@ -44,7 +44,7 @@ assert.match(shape('OPF shape slides.0.shapes.0'), /lIns="228600"/, 'the left in
 {
   const arabic = {
     $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Align', language: 'ar-SA',
-    slides: [{title: 'الخطة', shapes: [{shape: 'rect', x: 0.1, y: 0.5, width: 0.8, height: 0.2, align: 'start', text: 'نص عربي قصير'}, {shape: 'rect', x: 0.1, y: 0.75, width: 0.8, height: 0.2, align: 'end', text: 'نهاية السطر'}]}],
+    slides: [{title: 'الخطة', shapes: [{shape: 'rectangle', x: 0.1, y: 0.5, width: 0.8, height: 0.2, align: 'start', text: 'نص عربي قصير'}, {shape: 'rectangle', x: 0.1, y: 0.75, width: 0.8, height: 0.2, align: 'end', text: 'نهاية السطر'}]}],
   };
   const rtlXml = dec.decode(unzipSync(await toPptx(arabic))['ppt/slides/slide1.xml']);
   const part = name => [...rtlXml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(match => match[0]).find(text => text.includes(`name="${name}`));
@@ -58,9 +58,9 @@ assert.match(shape('OPF shape slides.0.shapes.0'), /lIns="228600"/, 'the left in
 {
   const back = await fromPptx(bytes);
   const slide = back.slides[0];
-  const arrow = slide.shapes.find(entry => entry.shape === 'rightArrow');
+  const arrow = slide.shapes.find(entry => entry.shape.name === 'rightArrow');
   assert.equal(arrow.align, 'start');
-  assert.equal(slide.shapes.find(entry => entry.shape === 'rect').align, undefined, 'a centered shape has no align');
+  assert.equal(slide.shapes.find(entry => entry.shape === 'rectangle').align, undefined, 'a centered shape has no align');
   const quote = slide.blocks.find(block => Array.isArray(block.text));
   assert.ok(quote, JSON.stringify(slide.blocks));
   assert.equal(quote.align, undefined, 'the first paragraph is centered, the shape default');

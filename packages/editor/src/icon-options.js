@@ -221,8 +221,8 @@ export const removeIcon = (editor, path, meta = {}) => setIcon(editor, path, nul
 /** FR-12: the chip shapes the picker offers: the default circle, a rounded square, a square and no chip (the glyph alone). */
 export const ICON_CHIP_SHAPES = Object.freeze([
   { value: "ellipse", label: "Circle" },
-  { value: "roundRect", label: "Rounded square" },
-  { value: "rect", label: "Square" },
+  { value: "roundedRectangle", label: "Rounded square" },
+  { value: "rectangle", label: "Square" },
   { value: "none", label: "No chip" },
 ]);
 

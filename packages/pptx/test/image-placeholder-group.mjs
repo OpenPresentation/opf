@@ -73,7 +73,7 @@ for (const [label, alt, kind] of [['label', 'Sales by region & <quarter>', 'text
 
 // 2. The record: the panel carries OPF_IMAGE_PLACEHOLDER_V1 in full mode only, never on the group.
 {
-  const source = {slides: [{title: 'Picture', blocks: [{image: {src: 'https://example.invalid/missing.png', alt: 'Alt'}, fit: 'cover', focus: {x: 0.2, y: 0.8}}, {text: 'Body'}]}]};
+  const source = {slides: [{title: 'Picture', blocks: [{image: { src: 'https://example.invalid/missing.png', alt: 'Alt', fit: 'cover', focus: {x: 0.2, y: 0.8} }}, {text: 'Body'}]}]};
   const tagOf = bytes => {
     const parts = unzipSync(bytes), name = Object.keys(parts).find(path => /^ppt\/tags\/opfImagePlaceholder\d+\.xml$/.test(path));
     return name && JSON.parse(Buffer.from(attr(strFromU8(parts[name]), 'val'), 'hex').toString('utf8'));
@@ -96,7 +96,7 @@ for (const [label, alt, kind] of [['label', 'Sales by region & <quarter>', 'text
   const decks = {
     root: {slides: [{title: 'Root', image: {src: 'https://example.invalid/a.png', alt: 'A chart of sales'}}]},
     string: {slides: [{title: 'String', blocks: [{image: 'https://example.invalid/b.png'}, {text: 'Body'}]}]},
-    asset: {assets: {hero: {src: 'https://example.invalid/hero.png', alt: 'Hero'}}, slides: [{title: 'Asset', blocks: [{image: 'asset:hero', fit: 'contain'}, {text: 'Body'}]}]},
+    asset: {assets: {hero: {src: 'https://example.invalid/hero.png', alt: 'Hero'}}, slides: [{title: 'Asset', blocks: [{image: { src: 'asset:hero', fit: 'contain' }}, {text: 'Body'}]}]},
     caption: {slides: [{title: 'Caption', image: {src: 'https://example.invalid/c.png', alt: 'Captioned'}, caption: 'Figure 1'}]},
     cross: {slides: [{title: 'Cross', image: {src: 'https://example.invalid/d.png', alt: long}}]},
     two: {slides: [{title: 'Two', blocks: [{image: {src: 'https://example.invalid/e.png', alt: 'First'}}, {image: {src: 'https://example.invalid/f.png', alt: 'Second'}}]}, {title: 'Next', image: 'https://example.invalid/g.png'}]},

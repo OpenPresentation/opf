@@ -34,7 +34,7 @@ const deck = () => ({
     { id: "blocks", title: "Blocks", notes: "Say hi", blocks: [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", list: ["C"] }, { id: "d", text: "D" }] },
     { id: "regions", title: "Regions", blocks: [{ region: 'start', text: "Left" }, { region: 'end', list: ["Right"] }] },
     { id: "photo", title: "Photo", blocks: [{ image: { src: "asset:photo", alt: "A pixel" } }, { text: "Body" }] },
-    { id: "design", title: "Design", text: "Text", design: { background: { type: "image", src: "asset:photo", alt: "Harbour", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } },
+    { id: "design", title: "Design", text: "Text", design: { background: { image: { src: "asset:photo", alt: "Harbour", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } } } },
     { id: "long", title: "Long", blocks: [{ id: "essay", text: long }, { list: Array.from({ length: 50 }, (_, index) => ({ text: `Point ${index}`, description: "Detail." })) }] },
     { id: "last", title: "Last", text: "End" },
   ],
@@ -125,7 +125,7 @@ const refused = (action, pattern) => assert.throws(action, (error) => error.code
   const original = editor.presentation;
   // OPF 0.15: a background keeps the block's alt text (and fit, focus, opacity, overlay); placing an image beside the content is its placement, not a move.
   const promoted = moveImageToDesign(editor, "slides.3.blocks.0", "background");
-  assert.deepEqual(editor.get("slides.3.design.background"), { type: "image", src: "asset:photo", alt: "A pixel" });
+  assert.deepEqual(editor.get("slides.3.design.background"), { image: { src: "asset:photo", alt: "A pixel" } });
   assert.deepEqual(editor.get("slides.3.blocks"), [{ text: "Body" }]);
   assert.equal(promoted.lossless, true);
   assert.equal(editor.snapshot().undoDepth, 1);
@@ -139,7 +139,7 @@ const refused = (action, pattern) => assert.throws(action, (error) => error.code
   assert.equal(watermark.changed, true);
   undoAll(editor, original);
   const backdrop = moveImageToContent(editor, 4, "background", { index: 0 });
-  assert.deepEqual(editor.get("slides.4.blocks"), [{ image: { src: "asset:photo", alt: "Harbour" }, fit: "contain", overlay: { color: "dark1", opacity: 0.4 } }, { text: "Text" }]);
+  assert.deepEqual(editor.get("slides.4.blocks"), [{ image: { src: "asset:photo", alt: "Harbour", fit: "contain", overlay: { color: "dark1", opacity: 0.4 } } }, { text: "Text" }]);
   assert.equal(backdrop.changed, true);
   refused(() => moveImageToDesign(editor, "slides.3.blocks.1", "background"), /only an image/);
   refused(() => moveImageToDesign(editor, "slides.3.blocks.0", "slideImage"), /background or watermark/);

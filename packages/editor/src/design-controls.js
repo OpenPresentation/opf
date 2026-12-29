@@ -47,7 +47,7 @@ import { readDesignVariant, setDesignVariant, variantSwatches } from "./design-v
 import { createContentControls, iconNode, shortReason } from "./content-controls.js";
 import { createIconPicker } from "./icon-picker.js";
 import { createShapeControls } from "./shape-controls.js";
-import { readShape, shapeBlockPathForSelection } from "./shape-options.js";
+import { readShape, shapeBlockPathForSelection, shapeLabel } from "./shape-options.js";
 import { readOverlay } from "./shape-overlays.js";
 import { IMAGE_EDGES, IMAGE_FITS, IMAGE_SHAPES, readEffectiveImageFit, readImageTreatments, setImageTreatment } from "./image-options.js";
 import { EMBED_ASPECT_PRESETS, prepareEmbed, readEmbed, setEmbed } from "./embed-options.js";
@@ -631,8 +631,11 @@ export function createDesignControls(container, options = {}) {
     solidColor.setList(colorList);
     solidPanel.append(solidColor.wrap);
 
-    const gradientPanel = panel("gradient", "Linear gradient");
+    const gradientPanel = panel("gradient", "Gradient");
+    const gradientType = selectField("bg-gradient-type", "Gradient type", { onChange: () => showGradient() });
+    gradientType.setOptions([{ value: "linear", label: "Linear" }, { value: "radial", label: "Radial" }, { value: "rectangle", label: "Rectangle" }]);
     const angle = numberField("bg-angle", "Angle", { step: 1, placeholder: "degrees", help: "0° left to right, 90° top to bottom" });
+    const showGradient = () => { angle.wrap.hidden = gradientType.select.value !== "linear"; };
     const stopsBox = h("div", { class: "opf-dc-stops", role: "group", "aria-label": "Gradient stops" });
     const stopRows = [];
     const renderStops = () => {
@@ -656,7 +659,7 @@ export function createDesignControls(container, options = {}) {
       backgroundDirty = true;
       renderStops();
     });
-    gradientPanel.append(angle.wrap, stopsBox, addStopButton);
+    gradientPanel.append(gradientType.wrap, angle.wrap, stopsBox, addStopButton);
 
     const imagePanel = panel("image", "Image");
     const fit = selectField("bg-fit", "Fit", { help: "Cover crops to fill; contain shows it all; tile repeats it" });
@@ -686,8 +689,7 @@ export function createDesignControls(container, options = {}) {
     const recolorValue = () => (bgRecolor.select.value === "grayscale" ? "grayscale" : bgRecolor.select.value === "duotone" ? { dark: bgDuoDark.input.value.trim(), light: bgDuoLight.input.value.trim() } : undefined);
     const imageSpec = (src) => {
       const x = focusX.input.value, y = focusY.input.value;
-      return {
-        type: "image",
+      const image = {
         src,
         ...(fit.select.value ? { fit: fit.select.value } : {}),
         ...(bgAlt.input.value.trim() ? { alt: bgAlt.input.value.trim() } : {}),
@@ -695,14 +697,14 @@ export function createDesignControls(container, options = {}) {
         ...(opacityValue() === undefined ? {} : { opacity: opacityValue() }),
         ...(recolorValue() ? { recolor: recolorValue() } : {}),
         ...(overlay.value() ? { overlay: overlay.value() } : scrimOff.input.checked ? { overlay: "none" } : {}),
-        ...(textPlacement.select.value ? { textPlacement: textPlacement.select.value } : {}),
       };
+      return { image, ...appearanceKept("image"), ...(textPlacement.select.value ? { textPlacement: textPlacement.select.value } : {}) };
     };
     const bgImage = imageCluster("bg-image", "Background image", {
       apply: (ref) => (ref === null ? setBackground(editor, null, scoped()) : setBackground(editor, imageSpec(ref), scoped())),
       captureBuild: () => {
         const spec = imageSpec(undefined), target = scoped();
-        return (ref, doc) => prepareBackground(doc, { ...spec, src: ref }, target);
+        return (ref, doc) => prepareBackground(doc, { ...spec, image: { ...spec.image, src: ref } }, target);
       },
       help: "Asset, URL or data URL. Enter applies.",
     });
@@ -721,15 +723,25 @@ export function createDesignControls(container, options = {}) {
     const opacityValue = () => (opacity.input.value === "" ? undefined : Number(opacity.input.value));
     const panels = { theme: themePanel, solid: solidPanel, gradient: gradientPanel, image: imagePanel, pattern: patternPanel };
 
+    // The appearance has no control here, so the one the deck states stays with a background of the same kind.
+    const appearanceKept = (kind) => {
+      const now = readBackground(editor.presentation, scoped());
+      return now.type === kind && now.appearance ? { appearance: now.appearance } : {};
+    };
     const draftSpec = () => {
       const type = typeSelect.select.value;
       const withOpacity = (value) => (opacityValue() === undefined ? value : { ...value, opacity: opacityValue() });
       if (type === "theme") return slot.select.value;
-      if (type === "solid") return withOpacity({ type: "solid", color: solidColor.input.value.trim() });
+      if (type === "solid") {
+        const color = solidColor.input.value.trim(), now = readBackground(editor.presentation, scoped());
+        // A lighter or darker color keeps its tint while its base color stays.
+        const tint = now.type === "solid" && now.color === color && opacityValue() === undefined ? { lighten: now.lighten, darken: now.darken } : {};
+        return withOpacity({ color, ...tint });
+      }
       if (type === "gradient")
-        return withOpacity({ type: "gradient", gradient: { ...(angle.input.value === "" ? {} : { angle: Number(angle.input.value) }), stops: stopRows.map((row) => ({ color: row.color.input.value.trim(), position: row.position.input.value })) } });
+        return withOpacity({ ...appearanceKept("gradient"), gradient: { type: gradientType.select.value, ...(angle.input.value === "" || gradientType.select.value !== "linear" ? {} : { angle: Number(angle.input.value) }), stops: stopRows.map((row) => ({ color: row.color.input.value.trim(), position: row.position.input.value })) } });
       if (type === "image") return imageSpec(bgImage.source.input.value.trim());
-      return withOpacity({ type: "pattern", pattern: { preset: preset.select.value, foregroundColor: patternFg.input.value.trim() || undefined, backgroundColor: patternBg.input.value.trim() || undefined } });
+      return withOpacity({ pattern: { preset: preset.select.value, foregroundColor: patternFg.input.value.trim() || undefined, backgroundColor: patternBg.input.value.trim() || undefined } });
     };
     const showType = () => {
       for (const [name, element] of Object.entries(panels)) element.hidden = name !== typeSelect.select.value;
@@ -752,6 +764,8 @@ export function createDesignControls(container, options = {}) {
       typeSelect.set(current.type ?? "theme", note);
       slot.set(current.type === "theme" ? current.slot : "light1");
       solidColor.set(current.type === "solid" ? current.color : "");
+      gradientType.set(current.type === "gradient" ? (current.gradientType ?? "linear") : "linear");
+      showGradient();
       angle.set(current.type === "gradient" && current.angle !== undefined ? String(current.angle) : "");
       stopRows.length = 0;
       if (current.type === "gradient" && current.stops?.length) for (const stop of current.stops) addStop(stop.color, stop.position);
@@ -1401,8 +1415,8 @@ export function createDesignControls(container, options = {}) {
     const focusX = numberField("img-focus-x", "Focus X", { min: 0, max: 1, step: 0.05, help: "0 left to 1 right; the point a cover fit keeps in view", onCommit: focusCommit });
     const focusY = numberField("img-focus-y", "Focus Y", { min: 0, max: 1, step: 0.05, help: "0 top to 1 bottom", onCommit: focusCommit });
     const shape = selectField("img-shape", "Shape", { empty: "Rectangle", onChange: (value) => treat({ shape: value === "" ? null : value }, "Image shape changed.") });
-    shape.setOptions(IMAGE_SHAPES.filter((value) => value !== "rect").map((value) => ({ value, label: value })));
-    // SH-02: a roundRect frame's corner is its adjust value adj (a share of the shorter side).
+    shape.setOptions(IMAGE_SHAPES.filter((value) => value !== "rectangle").map((value) => ({ value, label: shapeLabel(value) })));
+    // SH-02: a roundedRectangle frame's corner is its adjust value adj (a share of the shorter side).
     const radius = numberField("img-radius", "Corner radius", { min: 0, max: 0.5, step: 0.02, help: "Share of the shorter side", onCommit: (value) => treat({ adjust: value === null ? null : { adj: value } }, "Corner radius changed.") });
     const aspect = numberField("img-aspect", "Aspect ratio", { min: 0.1, max: 10, step: 0.01, placeholder: "width / height", help: "1.78 for 16:9, 1 for a square. Clear to fill the region.", onCommit: (value) => treat({ aspectRatio: value }, "Frame aspect ratio changed.") });
     const opacity = numberField("img-opacity", "Opacity", { min: 0, max: 1, step: 0.05, onCommit: (value) => treat({ opacity: value }, "Image opacity changed.") });
@@ -1429,10 +1443,15 @@ export function createDesignControls(container, options = {}) {
     duoDark.setList(COLOR_NAMES);
     duoLight.setList(COLOR_NAMES);
     const overlay = overlayFields("img-overlay", "Overlay", { onCommit: () => treat({ overlay: overlay.value() ?? null }, "Overlay changed.") });
+    // An inset that differs per side has no single number to show; the field stays empty and the deck keeps it.
+    const insetKept = () => {
+      const { inset } = readImageTreatments(editor.presentation, dynamic.imagePath).placement ?? {};
+      return inset !== null && typeof inset === "object" ? { inset } : {};
+    };
     const placementCommit = () => {
       const edge = placeEdge.select.value;
       treat(
-        { placement: edge === "" ? null : { edge, ...(placeSize.input.value === "" ? {} : { size: Number(placeSize.input.value) }), ...(placeInset.input.checked ? { inset: true } : {}) } },
+        { placement: edge === "" ? null : { edge, ...(placeSize.input.value === "" ? {} : { size: Number(placeSize.input.value) }), ...(placeInset.input.value === "" ? insetKept() : { inset: Number(placeInset.input.value) }) } },
         edge === "" ? "The image flows with the content again." : `The image bleeds to the ${edge} edge.`,
       );
     };
@@ -1442,7 +1461,7 @@ export function createDesignControls(container, options = {}) {
       onChange: placementCommit,
     });
     const placeSize = numberField("img-place-size", "Band size", { min: 0.1, max: 0.9, step: 0.05, onCommit: placementCommit });
-    const placeInset = checkField("img-place-inset", "Inset in padding", { onChange: placementCommit });
+    const placeInset = numberField("img-place-inset", "Inset", { min: 0, max: 200, step: 1, placeholder: "pixels", help: "Room around the picture inside its band", onCommit: placementCommit });
     const placement = h("fieldset", { class: "opf-dc-fieldset", "data-role": "img-placement" }, h("legend", {}, "Placement"), placeEdge.wrap, placeSize.wrap, placeInset.wrap);
     body.append(fit.wrap, focusX.wrap, focusY.wrap, shape.wrap, radius.wrap, aspect.wrap, opacity.wrap, borderColor.wrap, borderWidth.wrap, recolor.wrap, duoDark.wrap, duoLight.wrap, overlay.wrap, placement);
     dynamic.image = {
@@ -1453,9 +1472,9 @@ export function createDesignControls(container, options = {}) {
         fit.set(current.fit ?? "");
         focusX.set(current.focus ? String(current.focus.x) : "");
         focusY.set(current.focus ? String(current.focus.y) : "");
-        shape.set(current.shape && current.shape !== "rect" ? current.shape : "");
+        shape.set(current.shape && current.shape !== "rectangle" ? current.shape : "");
         radius.set(current.adjust?.adj === undefined ? "" : String(current.adjust.adj));
-        radius.wrap.hidden = current.shape !== "roundRect";
+        radius.wrap.hidden = current.shape !== "roundedRectangle";
         aspect.set(current.aspectRatio === undefined ? "" : String(current.aspectRatio));
         opacity.set(current.opacity === undefined ? "" : String(current.opacity));
         borderColor.set(typeof current.stroke?.color === "string" ? current.stroke.color : "");
@@ -1470,7 +1489,7 @@ export function createDesignControls(container, options = {}) {
         placeEdge.setOptions(IMAGE_EDGES.map((edge) => ({ value: edge, label: titleCase(edge), disabled: current.usedEdges.includes(edge), title: current.usedEdges.includes(edge) ? "Another image bleeds to this edge" : undefined })));
         placeEdge.set(current.placement?.edge ?? "");
         placeSize.set(current.placement?.size === undefined ? "" : String(current.placement.size));
-        placeInset.set(current.placement?.inset === true);
+        placeInset.set(typeof current.placement?.inset === "number" ? String(current.placement.inset) : "");
         for (const control of [placeSize, placeInset]) control.wrap.hidden = !current.placement;
       },
     };

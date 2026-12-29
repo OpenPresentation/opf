@@ -15,7 +15,7 @@ const pictures={
   jpeg:uri('image/jpeg',await raw(()=>[200,60,60]).jpeg({quality:95}).toBuffer()),
   svg:uri('image/svg+xml',Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#102030"/><rect width="${W/2}" height="${H}" x="${W/2}" fill="#f0f0f0"/></svg>`)),
 };
-const deck={slides:Object.entries(pictures).map(([id,src])=>({id,title:id,design:{background:{type:'image',src}}}))};
+const deck={slides:Object.entries(pictures).map(([id,src])=>({id,title:id,design:{background:src}}))};
 const browser=await chromium.launch({channel:process.platform==='win32'?'msedge':undefined}),errors=[];
 try{
   const page=await browser.newPage();page.on('pageerror',error=>errors.push(error.message));

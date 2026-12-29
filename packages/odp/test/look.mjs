@@ -45,9 +45,9 @@ assert.deepEqual(record.regions.map((region) => region.size), [53.3, 17.8, 1.8, 
 assert.deepEqual(record.regions[1].regions.map((region) => [region.name, region.size]), [['gap-1', 10], ['title', 50], ['gap-2', 40]]);
 assert.equal(first.design.title.fontSize, 48, '36 points on a slide 5.625 inches high are 48 on one of 7.5');
 assert.equal(first.design.title.color.toLowerCase(), '#ffffff');
-assert.equal((cover.deck.design.background ?? first.design.background).color, '#102030');
+assert.equal((cover.deck.design.background ?? first.design.background), '#102030');
 const band = (cover.deck.design.decoration ?? first.design.decoration)[0];
-assert.deepEqual([band.x, band.y, band.width, band.fill.toLowerCase()], [0, 0, 1, '#ffcc00']);
+assert.deepEqual([band.x, band.y, band.width, band.shape.fill.toLowerCase()], [0, 0, 1, '#ffcc00']);
 assert.equal(first.design.transition, 'push');
 assert.equal(first.design.advance.after, 5);
 
@@ -67,19 +67,19 @@ assert.deepEqual(drawn.deck.slides[1].shapes.map((shape) => shape.x), [0.1, 0.6]
 const turn = 'draw:transform="rotate (1.5707963267949) translate (0.5in 5in)"';
 const side = await open([{ xml: `<draw:frame svg:width="4in" svg:height="1in" ${turn} presentation:class="title"><draw:text-box><text:p>Sideways</text:p></draw:text-box></draw:frame>${icon(4)}<draw:frame svg:width="4in" svg:height="1in" ${turn}><draw:image xlink:href="Pictures/a.png"/></draw:frame>` }]);
 const [title, , picture] = side.deck.slides[0].shapes;
-assert.equal(title.rotate, -90);
+assert.equal(title.shape.rotate, -90);
 assert.deepEqual([picture.x, picture.width, picture.height].map((value) => Math.round(value * 1000) / 1000), [0.05, 0.1, 0.711], 'a turned picture takes its upright box');
 
 // Gradients: a linear one is itself, a round one becomes linear and says so.
 const linear = await open([{ xml: words('One', at(0.5, 0.3, 9, 0.8), 'title') }], { background: 'draw:fill="gradient" draw:fill-gradient-name="G1"' });
-assert.equal((linear.deck.slides[0].design?.background ?? linear.deck.design.background).type, 'gradient');
+assert.ok((linear.deck.slides[0].design?.background ?? linear.deck.design.background).gradient);
 assert.deepEqual(linear.codes, []);
 const round = await open([{ xml: words('One', at(0.5, 0.3, 9, 0.8), 'title') }], { background: 'draw:fill="gradient" draw:fill-gradient-name="G2"' });
 assert.deepEqual(round.codes, ['odp-gradient-adapted']);
 
 // A shape under the words it meets goes behind the content, and takes along what it covered; an empty placeholder holds nothing back.
 const oval = (x, y) => `<draw:ellipse draw:style-name="gr1" ${at(x, y, 2, 1)}/>`, joint = '<draw:line svg:x1="8in" svg:y1="1.5in" svg:x2="9in" svg:y2="1.5in"/>', outline = (text) => words(text, at(1, 2, 4, 2), 'outline');
-const layers = async (text) => (await open([{ xml: words('Stacked', at(0.5, 0.3, 9, 0.8), 'title') + oval(2.5, 4.2) + oval(2, 3.4) + outline(text) + oval(3, 2.5) + joint }])).deck.slides[0].shapes.filter((shape) => shape.shape === 'ellipse').map((shape) => shape.layer);
+const layers = async (text) => (await open([{ xml: words('Stacked', at(0.5, 0.3, 9, 0.8), 'title') + oval(2.5, 4.2) + oval(2, 3.4) + outline(text) + oval(3, 2.5) + joint }])).deck.slides[0].shapes.filter((shape) => shape.shape?.name === 'ellipse').map((shape) => shape.layer);
 assert.deepEqual(await layers('Words'), ['back', 'back', undefined]);
 assert.deepEqual(await layers(''), [undefined, undefined, undefined]);
 console.log('odp-look: ok');

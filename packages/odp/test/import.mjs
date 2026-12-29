@@ -132,7 +132,7 @@ const [one, two, three] = deck.slides;
 assert.equal(one.title, 'Plan for Q3');
 assert.equal(one.subtitle, 'Three moves');
 // The master page's fill is the slide's background; the slide number frame is page furniture, not content.
-assert.deepEqual(one.design, {background: {type: 'solid', color: '#102030'}});
+assert.deepEqual(one.design, {background: '#102030'});
 assert.equal(one.notes, 'Open with the customer story.\nPause for questions.');
 assert.equal(one.hidden, undefined);
 // The outline's bullets, nested with their level; runs carry the span's formatting and the frame's style chain (24 pt Inter).
@@ -145,16 +145,16 @@ assert.deepEqual(one.blocks[0], {type: 'list', list: [
 // A shape with no fill and no line is text; a freeform's outline is left out (it has no preset).
 assert.deepEqual(one.blocks.slice(1), [{type: 'text', text: 'A text box shape'}]);
 assert.equal(one.shapes.length, 2);
-assert.deepEqual(one.shapes[0], {x: 0, y: round(12 / 2.54 / 5.625), width: 1, height: round(2 / 2.54 / 5.625), shape: 'roundRect', fill: '#729FCF', stroke: 'none', layer: 'back', decorative: true});
+assert.deepEqual(one.shapes[0], {x: 0, y: round(12 / 2.54 / 5.625), width: 1, height: round(2 / 2.54 / 5.625), shape: { name: 'roundedRectangle', fill: '#729FCF', stroke: 'none', decorative: true }, layer: 'back'});
 // rotate(-pi/2) about the corner (5cm, 2cm): a 2 x 4 cm box turned 90 degrees clockwise, its centre at (3cm, 3cm).
 const turned = one.shapes[1];
-assert.equal(turned.shape, 'ellipse');
-assert.equal(turned.rotate, 90);
+assert.equal(turned.shape.name, 'ellipse');
+assert.equal(turned.shape.rotate, 90);
 assert.equal(turned.text, 'Turned');
 assert.deepEqual([turned.x, turned.y], [round(2 / 2.54 / 10), round(1 / 2.54 / 5.625)]);
 
 assert.equal(two.hidden, true);
-assert.deepEqual(two.design, {background: {type: 'solid', color: '#FFFFFF'}});
+assert.deepEqual(two.design, {background: '#FFFFFF'});
 assert.equal(two.title, 'Numbers');
 const byType = (type) => two.blocks.filter((block) => block.type === type);
 // Header rows are the columns; trailing empty repeated cells are not columns; a covered cell is empty.
@@ -178,7 +178,7 @@ assert.equal(three.blocks, undefined);
 const cm = (value, edge) => round(value / 2.54 / edge);
 const [draft, review, polyline, connector, label, bent, loose, aside, ...rest] = three.shapes;
 assert.deepEqual(rest, []);
-assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', align: 'start', verticalAlign: 'top'});
+assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: { name: 'rectangle', fill: '#CCD6FF', stroke: {color: '#000000'}, verticalAlign: 'top' }, text: 'Draft', align: 'start'});
 // Text keeps its horizontal alignment: a frame's paragraphs align to the start by default (OpenDocument's default),
 // centered where the frame's style centers them (OPF's default, so no align); paragraphs that differ from the most
 // common alignment carry their own on their first run, and left in right-to-left text is the end.
@@ -186,15 +186,15 @@ assert.equal(review.id, 'odp-3-b');
 assert.deepEqual([review.text, review.align], ['Review', undefined]);
 assert.equal(aside.align, 'end');
 assert.deepEqual(aside.text, [{text: 'Owner\nDue\nملاحظة\n'}, {text: 'Note', align: 'start'}]);
-assert.deepEqual(polyline.path, {d: 'M0 0 L2000 0 L2000 2000', viewBox: '0 0 2000 2000'});
-assert.deepEqual([polyline.fill, polyline.stroke], ['none', {color: '#3465A4', end: {type: 'triangle'}}]);
-assert.deepEqual(connector, {connector: {from: { id: 'odp-3-a', site: 3 }, to: { id: 'odp-3-b', site: 1 }, route: 'straight'}, stroke: {color: '#3465A4', end: {type: 'triangle'}}});
+assert.deepEqual(polyline.shape.path, {d: 'M0 0 L2000 0 L2000 2000', viewBox: '0 0 2000 2000'});
+assert.deepEqual([polyline.shape.fill, polyline.shape.stroke], ['none', {color: '#3465A4', end: {type: 'triangle'}}]);
+assert.deepEqual(connector, {connector: { from: { id: 'odp-3-a', site: 3 }, to: { id: 'odp-3-b', site: 1 }, route: 'straight', stroke: {color: '#3465A4', end: {type: 'triangle'}} }});
 assert.equal(label.text, '[1]');
 assert.equal(label.y, cm(6, 5.625), 'the label starts at the line and sits below it, not over it');
-assert.deepEqual(bent.path, {d: 'M12000 7000v1000h-9000v-1000', viewBox: '3000 7000 9000 1000'});
+assert.deepEqual(bent.shape.path, {d: 'M12000 7000v1000h-9000v-1000', viewBox: '3000 7000 9000 1000'});
 assert.deepEqual([bent.x, bent.y, bent.width], [cm(3, 10), cm(7, 5.625), cm(9, 10)]);
 // From (20, 8) down to the left to (18, 10): the line preset flipped, its arrowhead still at the end.
-assert.deepEqual(loose, {x: cm(18, 10), y: cm(8, 5.625), width: cm(2, 10), height: cm(2, 5.625), shape: 'line', stroke: {color: '#3465A4', end: {type: 'triangle'}}, decorative: true, flip: 'horizontal'});
+assert.deepEqual(loose, {x: cm(18, 10), y: cm(8, 5.625), width: cm(2, 10), height: cm(2, 5.625), shape: { name: 'line', stroke: {color: '#3465A4', end: {type: 'triangle'}}, flip: 'horizontal', decorative: true }});
 
 assert.deepEqual(diagnostics.map((d) => d.code).sort(), ['odp-custom-shape-skipped', 'odp-line-skipped', 'odp-picture-skipped']);
 assert.equal(diagnostics.find((d) => d.code === 'odp-line-skipped').slide, 3, 'a dimension line is still left out');
@@ -214,7 +214,7 @@ assert.equal(createHash('sha256').update(bytes).digest('hex'), '3935f6e5e4dc8e6d
 const saved = await fromOdp(bytes);
 assert.equal(saved.name, 'Q3 customer onboarding review');
 assert.deepEqual(saved.slides.map((slide) => slide.title), ['Cut onboarding time by a third', 'Only 41% of customers go live on target', 'Import and review take most of the time', 'Three fixes, one owner each', 'What customers see on day one']);
-assert.ok(saved.slides.every((slide) => slide.design?.background?.color === '#011842'));
+assert.ok(saved.slides.every((slide) => slide.design?.background === '#011842'));
 const plainText = (value) => (typeof value === 'string' ? value : value.map((run) => (typeof run === 'string' ? run : run.text)).join(''));
 const list = saved.slides[0].blocks.find((block) => block.type === 'list');
 assert.deepEqual(list.list.map(plainText), ['Median time to first value is 18 days; the target is 12', 'Most of the delay sits in data import and security review', 'Ask: fund two import engineers and a self-serve checklist']);
