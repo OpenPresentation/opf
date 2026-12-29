@@ -48,6 +48,9 @@ assert.equal(entries(deck).numbering, undefined, 'Character bullets never become
 // whole import hashes the pin from before I1.
 // opf#1480: re-pinned for one reviewed change, titles, the subtitle, two lists and a metric come back from the shape names Keynote kept.
 assert.equal(historical.design?.variant, undefined);
+// OPF 0.40: a chart's own column width imports as `chart.bars`; without it the import is what it was before.
+assert.deepEqual(historical.slides[9].blocks[0].chart.bars, {width: 0.4});
+delete historical.slides[9].blocks[0].chart.bars;
 assert.equal(hash(JSON.stringify({...historical, slides: historical.slides.slice(0, 16)})), 'a1774d75c10e5350f5c551a00e142f56197d8a511a08f88d4cbfa5d91f9da27c');
 assert.equal(hash(JSON.stringify(diagnostics)), 'db2fa6bd5a00ab2921d77b514e1efb3331b005dd55d6978da374bee721541fc2');
 assert.equal(diagnostics.length, 21, 'All existing adaptations and the precise current K11 paint gap remain explicit');

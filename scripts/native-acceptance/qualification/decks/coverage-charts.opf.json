@@ -964,8 +964,12 @@
           ]
         },
         "axes": {
-          "category": { "title": "Month" },
-          "value": { "title": "People" }
+          "category": {
+            "title": "Month"
+          },
+          "value": {
+            "title": "People"
+          }
         }
       }
     },
@@ -1010,8 +1014,12 @@
           ]
         },
         "axes": {
-          "category": { "title": "Team size" },
-          "value": { "title": "Points per sprint" }
+          "category": {
+            "title": "Team size"
+          },
+          "value": {
+            "title": "Points per sprint"
+          }
         }
       }
     },
@@ -1129,11 +1137,23 @@
             ]
           ]
         },
-        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }],
+        "series": [
+          {
+            "name": "Margin",
+            "draw": "line",
+            "axis": "secondary"
+          }
+        ],
         "axes": {
-          "category": { "title": "Quarter" },
-          "value": { "title": "Revenue ($M)" },
-          "secondary": { "title": "Margin" }
+          "category": {
+            "title": "Quarter"
+          },
+          "value": {
+            "title": "Revenue ($M)"
+          },
+          "secondary": {
+            "title": "Margin"
+          }
         },
         "referenceLines": [
           {
@@ -1237,8 +1257,12 @@
           "position": "inside-end"
         },
         "axes": {
-          "category": { "title": "Terminal" },
-          "value": { "title": "Minutes" }
+          "category": {
+            "title": "Terminal"
+          },
+          "value": {
+            "title": "Minutes"
+          }
         },
         "highlight": {
           "categories": [
@@ -1791,7 +1815,13 @@
             ]
           ]
         },
-        "series": [{ "name": "Margin", "draw": "line", "axis": "secondary" }]
+        "series": [
+          {
+            "name": "Margin",
+            "draw": "line",
+            "axis": "secondary"
+          }
+        ]
       }
     },
     {
@@ -2745,6 +2775,1119 @@
           "value": {
             "max": 50
           }
+        }
+      }
+    },
+    {
+      "id": "chart-bars-rounded",
+      "title": "Slim columns with rounded tops",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "2025",
+            "2026"
+          ],
+          "rows": [
+            [
+              "Q1",
+              41,
+              52
+            ],
+            [
+              "Q2",
+              47,
+              58
+            ],
+            [
+              "Q3",
+              44,
+              63
+            ],
+            [
+              "Q4",
+              55,
+              71
+            ]
+          ]
+        },
+        "bars": {
+          "width": 0.45,
+          "radius": 10
+        }
+      }
+    },
+    {
+      "id": "chart-bars-rounded-negative",
+      "title": "Rounded bars, one below zero",
+      "chart": {
+        "type": "bar",
+        "data": {
+          "columns": [
+            "Region",
+            "Sales"
+          ],
+          "rows": [
+            [
+              "North",
+              42
+            ],
+            [
+              "South",
+              31
+            ],
+            [
+              "East",
+              27
+            ],
+            [
+              "West",
+              -8
+            ]
+          ]
+        },
+        "bars": {
+          "radius": 100
+        }
+      }
+    },
+    {
+      "id": "chart-combo-stacked",
+      "title": "Stacked columns under a line",
+      "chart": {
+        "type": "combo",
+        "data": {
+          "columns": [
+            "Quarter",
+            "New",
+            "Renewed",
+            "Margin"
+          ],
+          "rows": [
+            [
+              "Q1",
+              21,
+              30,
+              22
+            ],
+            [
+              "Q2",
+              25,
+              33,
+              24
+            ],
+            [
+              "Q3",
+              28,
+              31,
+              27
+            ],
+            [
+              "Q4",
+              32,
+              39,
+              31
+            ]
+          ]
+        },
+        "bars": {
+          "arrange": "stacked",
+          "width": 0.5
+        },
+        "dataLabels": "all",
+        "series": [
+          {
+            "name": "Margin",
+            "draw": "line",
+            "axis": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-doughnut-form",
+      "title": "A thin ring with one slice out",
+      "chart": {
+        "type": "doughnut",
+        "data": {
+          "columns": [
+            "Product",
+            "Share"
+          ],
+          "rows": [
+            [
+              "Cloud",
+              46
+            ],
+            [
+              "Devices",
+              27
+            ],
+            [
+              "Services",
+              17
+            ],
+            [
+              "Other",
+              10
+            ]
+          ]
+        },
+        "slices": {
+          "hole": 0.72,
+          "startAngle": 90,
+          "pulled": [
+            "Cloud"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chart-doughnut-labels-around",
+      "title": "Labels around the ring",
+      "chart": {
+        "type": "doughnut",
+        "data": {
+          "columns": [
+            "Product",
+            "Share"
+          ],
+          "rows": [
+            [
+              "Cloud",
+              46
+            ],
+            [
+              "Devices",
+              27
+            ],
+            [
+              "Services",
+              17
+            ],
+            [
+              "Other",
+              10
+            ]
+          ]
+        },
+        "legend": "none",
+        "slices": {
+          "hole": 0.7
+        },
+        "dataLabels": {
+          "content": [
+            "category",
+            "percent"
+          ],
+          "position": "outside-end",
+          "fontSize": 14
+        }
+      }
+    },
+    {
+      "id": "chart-label-boxes",
+      "title": "Labels in boxes",
+      "chart": {
+        "type": "line",
+        "data": {
+          "columns": [
+            "Quarter",
+            "2025",
+            "2026"
+          ],
+          "rows": [
+            [
+              "Q1",
+              41,
+              52
+            ],
+            [
+              "Q2",
+              47,
+              58
+            ],
+            [
+              "Q3",
+              44,
+              63
+            ],
+            [
+              "Q4",
+              55,
+              71
+            ]
+          ]
+        },
+        "dataLabels": {
+          "fontSize": 14,
+          "chip": "accent3",
+          "color": "#FFFFFF"
+        }
+      }
+    },
+    {
+      "id": "chart-pictogram-total",
+      "title": "Icons with a full row of ten",
+      "chart": {
+        "type": "pictogram",
+        "data": {
+          "columns": [
+            "Team",
+            "People"
+          ],
+          "rows": [
+            [
+              "Design",
+              9
+            ],
+            [
+              "Engineering",
+              7
+            ],
+            [
+              "Sales",
+              5
+            ],
+            [
+              "Support",
+              3
+            ]
+          ]
+        },
+        "pictogram": {
+          "icon": "lucide:user",
+          "total": 10
+        }
+      }
+    },
+    {
+      "id": "chart-pictogram-per",
+      "title": "One icon stands for a million",
+      "chart": {
+        "type": "pictogram",
+        "data": {
+          "columns": [
+            "Line",
+            "Riders"
+          ],
+          "rows": [
+            [
+              "Red",
+              4500000
+            ],
+            [
+              "Blue",
+              3250000
+            ],
+            [
+              "Green",
+              1900000
+            ]
+          ]
+        },
+        "pictogram": {
+          "icon": "lucide:train-front",
+          "per": 1000000
+        }
+      }
+    },
+    {
+      "id": "chart-pictogram-colors",
+      "title": "Circles in a color per row",
+      "chart": {
+        "type": "pictogram",
+        "data": {
+          "columns": [
+            "Team",
+            "People"
+          ],
+          "rows": [
+            [
+              "Design",
+              9
+            ],
+            [
+              "Engineering",
+              7
+            ],
+            [
+              "Sales",
+              5
+            ],
+            [
+              "Support",
+              3
+            ]
+          ]
+        },
+        "colorBy": "category",
+        "pictogram": {
+          "total": 10
+        },
+        "dataLabels": "none"
+      }
+    },
+    {
+      "id": "chart-axes-lines",
+      "title": "Quarterly plan and result on dotted lines",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "gridlines": {
+              "color": "#3366CC",
+              "width": 2,
+              "dash": "dot"
+            },
+            "step": 25,
+            "labels": {
+              "fontSize": 16
+            }
+          },
+          "category": {
+            "gridlines": "dash",
+            "labels": {
+              "fontSize": 18
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "chart-axes-none",
+      "title": "Values on the bars, no lines behind them",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "gridlines": "none",
+            "labels": "none"
+          },
+          "category": {
+            "line": {
+              "color": "#17212B",
+              "width": 3
+            }
+          }
+        },
+        "dataLabels": "all"
+      }
+    },
+    {
+      "id": "chart-series-forecast",
+      "title": "The second half of the year is a forecast",
+      "chart": {
+        "type": "line",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "series": [
+          {
+            "name": "Actual",
+            "stroke": {
+              "width": 5
+            },
+            "forecastFrom": "Q3",
+            "marker": {
+              "shape": "diamond",
+              "size": 12
+            }
+          },
+          {
+            "name": "Plan",
+            "stroke": {
+              "color": "#6B7280",
+              "dash": "dash"
+            },
+            "marker": "none"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-series-outline",
+      "title": "Plan as an outline, the last quarter as a forecast",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "series": [
+          {
+            "name": "Plan",
+            "fill": "none",
+            "stroke": {
+              "color": "#6B7280",
+              "width": 3
+            }
+          },
+          {
+            "name": "Actual",
+            "fill": "#2D535A",
+            "forecastFrom": "Q4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-series-smooth",
+      "title": "A smooth line with its own labels",
+      "chart": {
+        "type": "line",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "dataLabels": "none",
+        "series": [
+          {
+            "name": "Actual",
+            "curve": "smooth",
+            "dataLabels": {
+              "fontSize": 16,
+              "color": "#FFFFFF",
+              "chip": "#2D535A"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-series-area",
+      "title": "A see-through area over the plan",
+      "chart": {
+        "type": "area",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "series": [
+          {
+            "name": "Actual",
+            "opacity": 0.4,
+            "stroke": {
+              "color": "#2D535A",
+              "width": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-series-scatter",
+      "title": "Two groups told apart by their marks",
+      "chart": {
+        "type": "scatter",
+        "data": {
+          "columns": [
+            "Region",
+            "Price",
+            "Stores",
+            "Online"
+          ],
+          "rows": [
+            [
+              "North",
+              10,
+              4,
+              3
+            ],
+            [
+              "East",
+              20,
+              6,
+              5
+            ],
+            [
+              "South",
+              35,
+              5,
+              8
+            ],
+            [
+              "West",
+              45,
+              7,
+              9
+            ]
+          ]
+        },
+        "axes": {
+          "category": {
+            "step": 10,
+            "gridlines": "solid"
+          }
+        },
+        "series": [
+          {
+            "name": "Online",
+            "marker": {
+              "shape": "square",
+              "size": 14
+            }
+          },
+          {
+            "name": "Stores",
+            "marker": {
+              "shape": "diamond",
+              "size": 14
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-axes-dashes-1",
+      "title": "Three kinds of dots",
+      "chart": {
+        "type": "combo",
+        "data": {
+          "columns": [
+            "Quarter",
+            "New",
+            "Renewed",
+            "Margin"
+          ],
+          "rows": [
+            [
+              "Q1",
+              21,
+              30,
+              0.22
+            ],
+            [
+              "Q2",
+              25,
+              33,
+              0.24
+            ],
+            [
+              "Q3",
+              28,
+              31,
+              0.29
+            ]
+          ]
+        },
+        "axes": {
+          "value": {
+            "gridlines": "dot"
+          },
+          "category": {
+            "gridlines": "sysDot"
+          },
+          "secondary": {
+            "gridlines": "sysDash"
+          }
+        },
+        "bars": {
+          "arrange": "side-by-side"
+        },
+        "series": [
+          {
+            "name": "Margin",
+            "draw": "line",
+            "axis": "secondary",
+            "marker": "circle",
+            "curve": "straight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-axes-dashes-2",
+      "title": "Six kinds of dashes",
+      "blocks": [
+        {
+          "chart": {
+            "type": "combo",
+            "data": {
+              "columns": [
+                "Quarter",
+                "New",
+                "Renewed",
+                "Margin"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  21,
+                  30,
+                  0.22
+                ],
+                [
+                  "Q2",
+                  25,
+                  33,
+                  0.24
+                ],
+                [
+                  "Q3",
+                  28,
+                  31,
+                  0.29
+                ]
+              ]
+            },
+            "axes": {
+              "value": {
+                "gridlines": "longDash"
+              },
+              "category": {
+                "gridlines": "longDashDot"
+              },
+              "secondary": {
+                "gridlines": "longDashDotDot"
+              }
+            },
+            "series": [
+              {
+                "name": "Margin",
+                "draw": "line",
+                "axis": "secondary",
+                "marker": "square"
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "combo",
+            "data": {
+              "columns": [
+                "Quarter",
+                "New",
+                "Renewed",
+                "Margin"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  21,
+                  30,
+                  0.22
+                ],
+                [
+                  "Q2",
+                  25,
+                  33,
+                  0.24
+                ],
+                [
+                  "Q3",
+                  28,
+                  31,
+                  0.29
+                ]
+              ]
+            },
+            "axes": {
+              "value": {
+                "gridlines": "dashDot"
+              },
+              "category": {
+                "gridlines": "sysDashDot"
+              },
+              "secondary": {
+                "gridlines": "sysDashDotDot"
+              }
+            },
+            "series": [
+              {
+                "name": "Margin",
+                "draw": "line",
+                "axis": "secondary",
+                "marker": "diamond"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart-series-markers",
+      "title": "Marks with a fill of their own",
+      "chart": {
+        "type": "line-with-markers",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "axes": {
+          "category": {
+            "labels": {
+              "color": "#2D535A"
+            }
+          }
+        },
+        "series": [
+          {
+            "name": "Plan",
+            "marker": {
+              "shape": "none"
+            }
+          },
+          {
+            "name": "Actual",
+            "marker": {
+              "shape": "circle",
+              "size": 12,
+              "fill": "#FFFFFF"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-quadrants",
+      "title": "Search and export are the quick wins",
+      "chart": {
+        "type": "bubble",
+        "data": {
+          "columns": [
+            "Idea",
+            "Effort",
+            "Value",
+            "Size"
+          ],
+          "rows": [
+            [
+              "Site search",
+              24,
+              78,
+              60
+            ],
+            [
+              "Data export",
+              38,
+              62,
+              45
+            ],
+            [
+              "Single sign-on",
+              72,
+              88,
+              45
+            ],
+            [
+              "Mobile app",
+              86,
+              70,
+              50
+            ],
+            [
+              "Dark mode",
+              18,
+              34,
+              25
+            ],
+            [
+              "Custom fonts",
+              62,
+              22,
+              18
+            ]
+          ]
+        },
+        "mapping": {
+          "category": "Idea",
+          "x": "Effort",
+          "series": [
+            "Value"
+          ],
+          "size": "Size"
+        },
+        "quadrants": {
+          "x": 50,
+          "y": 50,
+          "names": [
+            "Quick wins",
+            "Big bets",
+            "Fill-ins",
+            "Time sinks"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chart-comparisons",
+      "title": "Actual grew by more than half",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Plan",
+            "Actual"
+          ],
+          "rows": [
+            [
+              "Q1",
+              40,
+              44
+            ],
+            [
+              "Q2",
+              52,
+              49
+            ],
+            [
+              "Q3",
+              60,
+              66
+            ],
+            [
+              "Q4",
+              72,
+              70
+            ]
+          ]
+        },
+        "comparisons": [
+          {
+            "from": "Q1",
+            "to": "Q4",
+            "series": "Actual",
+            "as": "percentage"
+          },
+          {
+            "from": "Q1",
+            "to": "Q2",
+            "series": "Plan",
+            "as": "difference"
+          },
+          {
+            "from": "Q3",
+            "to": "Q4",
+            "series": "Plan",
+            "label": "Last push"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chart-radial-bar",
+      "title": "Support leads on training",
+      "chart": {
+        "type": "radial-bar",
+        "data": {
+          "columns": [
+            "Team",
+            {
+              "name": "Trained",
+              "format": "0%"
+            }
+          ],
+          "rows": [
+            [
+              "Support",
+              0.92
+            ],
+            [
+              "Sales",
+              0.76
+            ],
+            [
+              "Product",
+              0.58
+            ],
+            [
+              "Finance",
+              0.41
+            ]
+          ]
+        },
+        "highlight": {
+          "categories": [
+            "Support"
+          ]
         }
       }
     }

@@ -100,6 +100,7 @@ const ALT_SUBJECT: Record<string, string> = {
   "Header/footer image": "This header or footer image",
   "Speaker photo": "This speaker photo",
   "Quote photo": "This quote photo",
+  "Quote logo": "This quote logo",
   "Organization logo": "This organization logo",
   Picture: "This picture",
 };

@@ -148,6 +148,55 @@ What engines do:
 - Rows read top to bottom in data order, the category names at the start; right to left, the names stand at the right and the values run from the right. `highlight` works as on a bar chart. A bullet chart without bands or target is a thin-bar chart.
 - **PowerPoint.** Native, editable parts in two axis pairs: the bands as a stacked bar group on the primary axes, the measure as a clustered bar group (gap width 200) on the secondary axes, and the target as a scatter series without markers on the measure's axes whose fixed vertical error bars draw the ticks. The plot has the preview's position.
 
+### Pictogram charts
+
+OPF 0.40. `type: "pictogram"` draws a row of icons per category, filled up to its value: for counts an audience should see one by one, such as people, stores or machines.
+
+```json
+"chart": {
+  "type": "pictogram",
+  "data": { "columns": ["Team", "People"], "rows": [["Design", 9], ["Engineering", 7], ["Support", 3]] },
+  "pictogram": { "icon": "lucide:user", "total": 10 }
+}
+```
+
+| Key | Values |
+| --- | --- |
+| `pictogram.icon` | An [icon name](icons.md) in one color. Absent: a filled circle. A set drawn in outline gives outlined icons, a filled set solid ones. |
+| `pictogram.per` | What one icon stands for, above 0. Absent: 1 while the longest row needs at most 20 icons, else a round number that keeps it within 20. A row never holds more than 100 icons: a smaller `per` is raised, with a `chart-option-adapted` warning. |
+| `pictogram.total` | The icons of a full row, 1 to 100. Those past the value are drawn in gray, so "9 of 10" reads at a glance. A value past the total makes every row longer. Absent: a row ends with its value. |
+
+- One icon has the same size in every row, and a part of an icon is cut where the value ends. A negative value draws no icon.
+- It plots one series; the others are named in `chart-series-dropped`.
+- The value stands beside its row, after the full row when there is a `total`. `dataLabels: "none"` leaves it out, and `fontSize`, `color` and `chip` style it. There is no value axis, legend or axis title.
+- `highlight.categories` and `colorBy: "category"` work as on a bar chart. Right to left, the rows start at the right.
+- **PowerPoint.** A native, editable bar chart. Its bars are filled with a picture of the icon, stacked one per `per`, so a value edited in PowerPoint draws its icons. The gray icons are a second series, `Total`, behind the first and a column of its own in the data sheet. With a `total`, a value typed there keeps its label where it was relative to the end of its bar. A row recolored in PowerPoint becomes a plain bar.
+- **Import** gives the pictogram chart back, also without the deck's own records.
+- **Other apps.** LibreOffice draws the stacked pictures at the wrong size.
+
+### Radial bar charts
+
+OPF 0.40. `type: "radial-bar"` draws one ring per category, filled clockwise from the top up to its value. Use it for the look of a few shares of a whole. Straight bars are easier to compare, because an outer ring is longer than an inner one at the same value: where the comparison matters, use `bar`.
+
+```json
+{
+  "type": "radial-bar",
+  "data": {
+    "columns": ["Team", { "name": "Trained", "format": "0%" }],
+    "rows": [["Support", 0.92], ["Sales", 0.76], ["Product", 0.58], ["Finance", 0.41]]
+  },
+  "highlight": { "categories": ["Support"] }
+}
+```
+
+- Three quarters of a turn are the full value: 100% for a column in percent, 100 for values over 10 and up to 100, else the round number an axis would end on. The rest of a ring is gray, and the last quarter is empty.
+- The first category is the outermost ring. Its name and value stand beside the start of the ring; `dataLabels: "none"` leaves the names alone. There is no axis, legend or axis title.
+- It plots one series; the others are named in `chart-series-dropped`. A negative value draws no bar. Many categories make small names, with a `chart-option-adapted` warning.
+- `highlight.categories` (whose names are bold) and `colorBy: "category"` work as on a bar chart.
+- **PowerPoint.** A native, editable doughnut chart, one ring per category, in one group with its labels. The data sheet has two more columns, `Rest` and `Empty quarter`, which are formulas: a value typed there fills its ring anew. The labels are text and do not follow it.
+- **Import** gives the radial bar chart back, also without the deck's own records. The labels are read from the data.
+- **Other apps.** LibreOffice draws a hole and rings of its own size, so the labels stand a little beside them.
+
 ### Where data came from
 
 A dataset and inline chart data say where they came from in their own keys: `datasource`, `query`, `retrieved`, `version`, `sha256` and `generator`. `datasource` is the id of an entry of the root `datasources` map (a string is always an id) or a data source written inline, `{ "src": "./revenue.csv" }`. Engines never read, fetch or refresh a data source; they keep the keys through editing, export and re-import. The keys, the `datasources` map, the rules and the `opf fix` rewrite of the removed nested `source` object are in [Data sources](data-sources.md).
