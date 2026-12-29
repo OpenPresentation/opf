@@ -647,7 +647,10 @@ describe("the bundled sources", () => {
 		// Reviewed for playback (#1865) on 2026-12-25 (vetoable), after the merge with origin/main f162a443d: clips, views, slide timing and
 		// transitions, asset downloads and the web page and video exports document new parts of the format and tools, and the tree measures
 		// 1,794,527 exact bytes, over 1,793,000; back to 3% above, rounded up to 1,000 bytes: 1,849,000.
-		assert.ok(bytes < 1_849_000, `${bytes} bytes of documentation`);
+		// 0.40: the format changes, themes that build on others, drawings, the table options, the list diagrams and the overlay shape options
+		// document new parts of the format; the tree measures 1,858,950 exact bytes, over 1,849,000; back to 3% above, rounded up to
+		// 1,000 bytes: 1,915,000.
+		assert.ok(bytes < 1_915_000, `${bytes} bytes of documentation`);
 	});
 });
 
