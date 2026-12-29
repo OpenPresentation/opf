@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {gallery} from '@openpresentation/gallery';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 /** What Keynote's PowerPoint export removes: every tag part, its relationship, its content type and the links to it. */
@@ -13,8 +14,8 @@ function withoutTags(bytes, edit = xml => xml) {
   });
   return zipSync(Object.fromEntries(kept));
 }
-const read = async (slides, edit) => {
-  const findings = [], deck = await fromPptx(withoutTags(await toPptx({slides}), edit), {onDiagnostic: finding => findings.push(finding)});
+const read = async (slides, edit, options) => {
+  const findings = [], deck = await fromPptx(withoutTags(await toPptx({slides}, options), edit), {onDiagnostic: finding => findings.push(finding)});
   return {slides: deck.slides, findings};
 };
 /**
@@ -72,6 +73,15 @@ for (const [index, own] of kept.entries()) {
 // A drawing per entry says which lines belong together, also where no bullet does.
 const cycle = await read([{title: 'How a round runs', layout: 'cycle', list: ['Plan the round', 'Run the pilot', 'Measure the result', 'Adjust the plan']}]);
 assert.deepEqual(content(cycle.slides[0]), [{list: ['Plan the round', 'Run the pilot', 'Measure the result', 'Adjust the plan']}]);
+
+// The numbers and connectors beside a list in two columns are drawings in both columns.
+const entries = ['Welcome', 'The problem', 'Pilot design', 'Evidence', 'Costs', 'Options', 'Decision'];
+const agenda = await read([{title: 'Agenda', layout: 'agenda', blocks: [{list: entries}]}], xml => {
+  assert.match(xml, /name="OPF steps slides\.0\.\S+ part 1 badge 0"/);
+  return xml;
+}, {catalogs: [gallery]});
+assert.deepEqual(content(agenda.slides[0]), [{list: entries}]);
+assert.equal(agenda.slides[0].shapes, undefined);
 
 // A look the author gave a whole text stays: an accent color, and bold in body text. The ink of the theme is no such look.
 const looks = await read([{title: 'Looks', blocks: [{text: [{text: 'All of this is marked', color: 'accent2', bold: true}]}, {text: 'Plain words'}]}]);
