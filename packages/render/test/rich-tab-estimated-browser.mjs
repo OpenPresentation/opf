@@ -4,7 +4,7 @@ import {toSvg} from '../dist/index.js';
 import {loadFonts} from '../src/fonts-node.js';
 
 const runs=[{text:'A',fontSize:18},{text:'B',fontSize:30,bold:true},{text:'\t',fontSize:18},{text:'C',fontSize:18},{text:'D',fontSize:30,italic:true}];
-const deck={design:{fontScheme:{major:'Carlito',minor:'Carlito',type:'sans-serif',heading: 'Carlito',body: 'Carlito',accent: 'Carlito',code: 'Cousine'}},slides:[{table:{rows:[[runs]]}}]};
+const deck={design:{fontScheme:{type:'sans-serif',heading: 'Carlito',body: 'Carlito',accent: 'Carlito',code: 'Cousine'}},slides:[{table:{rows:[[runs]]}}]};
 const prepared=await loadFonts({pack:'office'}),options={trace:true,fonts:{embeddedFonts:prepared.embeddedFonts}};
 assert.equal(options.fonts.textMeasurement,undefined);
 const svg=toSvg(deck, 1,options),browser=await chromium.launch({channel:process.platform==='win32'?'msedge':undefined});

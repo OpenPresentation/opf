@@ -10,6 +10,8 @@ import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 const fixture=JSON.parse(readFileSync(new URL('../../javascript/test/fixtures/sh26-readable-continuations.json',import.meta.url)));
 // OPF 0.39 renamed a list's items to list; the pinned fixture keeps its bytes.
 for(const source of fixture.cases)for(const slide of [source.slide,source.sourceSlide])for(const owner of [slide,...slide?.blocks??[]])if(owner?.items){owner.list=owner.items;delete owner.items;}
+// OPF 0.40 writes the smallest text size in points.
+for(const source of fixture.cases)for(const slide of [source.slide,source.sourceSlide])if(slide?.composition?.minFontSizePx!==undefined){slide.composition.minFontSize=slide.composition.minFontSizePx*.75;delete slide.composition.minFontSizePx;}
 const lists=geometry=>geometry.items.filter(item=>item.text&&'listEntries'in item.text);
 const fits=item=>item.listColumns?.map(column=>column.text)??[item.text];
 for(const source of fixture.cases)test(`SH-26 measured ${source.slide.layout}: real office fonts refuse the unfit32px body and paginate complete items without shrinking`,async()=>{

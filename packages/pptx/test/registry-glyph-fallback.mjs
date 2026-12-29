@@ -20,7 +20,7 @@ const array = value => value === undefined ? [] : Array.isArray(value) ? value :
 const text = shape => array(shape['p:txBody']?.['a:p']).map(p => array(p['a:r']).map(run => run['a:t'] ?? '').join('')).join('\n');
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < .002, `${label}: ${actual} vs ${expected}`);
 const repeat = (value, count) => Array.from({length: count}, () => value).join(' ');
-const scheme = family => ({major: family, minor: family});
+const scheme = family => ({heading: family, body: family});
 
 const decks = [
   // 1. Script text in a Latin or body face's role.
@@ -98,7 +98,7 @@ for (const [, deck] of symbolSchemes) {
   const fonts = await fontsFor(deck);
   const {entries, diagnostics} = await exported(deck, fonts);
   assert.ok(!diagnostics.some(issue => /glyph/.test(issue.code)), `${deck.name}: no glyph diagnostics`);
-  const family = deck.design.fontScheme.major, slide = strFromU8(entries['ppt/slides/slide1.xml']);
+  const family = deck.design.fontScheme.heading, slide = strFromU8(entries['ppt/slides/slide1.xml']);
   assert.match(strFromU8(entries['ppt/theme/theme1.xml']), new RegExp(`<a:majorFont><a:latin typeface="${family}"`), `${deck.name}: the theme names ${family}`);
   assert.ok(slide.includes(deck.slides[0].title), `${deck.name}: the private-use codes are written unchanged`);
   let bound;

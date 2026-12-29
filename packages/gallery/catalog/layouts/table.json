@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "table",
   "name": "Table",
   "summary": "A table across the slide, with an optional note.",

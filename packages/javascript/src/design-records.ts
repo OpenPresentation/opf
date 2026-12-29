@@ -24,6 +24,11 @@ export interface ResolvedDesignRecords {
   /** The font-scheme reference that applies (a string, or the `id` of an object reference), if any. */
   fontSchemeReference?: string;
   /**
+   * The families `fontScheme.type` describes: those of the record that gives the type. A deck that names a record and sets its own
+   * `heading` or `body` without a `type` draws a family the type says nothing about, so that family is not in the list.
+   */
+  fontSchemeFamilies: string[];
+  /**
    * Where each record came from (group, source, `document` or `host`), so an engine records provenance without
    * resolving again. A kind is absent when its engine default applies (no reference, or one that resolves nowhere).
    */
@@ -46,14 +51,14 @@ function resolveRecordReference(
   fallback: Readonly<Rec>,
   options: CatalogOptions & { group?: string },
   diagnostics: UnresolvedReferenceDiagnostic[],
-): { record: Rec; provenance?: RecordProvenance } {
+): { record: Rec; base?: Rec; provenance?: RecordProvenance } {
   const object = isRec(reference) ? reference : undefined;
   const id = typeof reference === 'string' ? reference : typeof object?.id === 'string' ? object.id : undefined;
   if (id === undefined) return { record: { ...fallback, ...object } };
   const found = resolveReference(document, kind, id, options);
   if (!found) diagnostics.push(unresolvedReference(document, kind, id, object ? `${path}.id` : path, options));
   const record = !found ? fallback : kind === 'colorSchemes' ? withoutRoles(found.record) : found.record;
-  return { record: { ...record, ...object }, ...(found ? { provenance: provenanceOf(found) } : {}) };
+  return { record: { ...record, ...object }, ...(found ? { base: record, provenance: provenanceOf(found) } : {}) };
 }
 
 /**
@@ -89,12 +94,14 @@ export function resolveDesignRecords(document: unknown, slideIndex: number | und
 
   const fontReference = fontFromDesign ? design.fontScheme : theme.fontScheme;
   const fontSchemeReference = typeof fontReference === 'string' ? fontReference : isRec(fontReference) && typeof fontReference.id === 'string' ? fontReference.id : undefined;
+  const typed = font.base && !(isRec(fontReference) && typeof fontReference.type === 'string') ? font.base : font.record;
+  const fontSchemeFamilies = [typed.heading, typed.body].filter((family): family is string => typeof family === 'string' && family !== '');
   const provenance = {
     ...(themeFound ? { theme: provenanceOf(themeFound) } : {}),
     ...(color.provenance ? { colorScheme: color.provenance } : {}),
     ...(font.provenance ? { fontScheme: font.provenance } : {}),
   };
-  return { theme, colorScheme: color.record, fontScheme: font.record, themePath, colorSchemePath, fontSchemePath, ...(fontSchemeReference !== undefined ? { fontSchemeReference } : {}), provenance, diagnostics };
+  return { theme, colorScheme: color.record, fontScheme: font.record, themePath, colorSchemePath, fontSchemePath, ...(fontSchemeReference !== undefined ? { fontSchemeReference } : {}), fontSchemeFamilies, provenance, diagnostics };
 }
 
 /** Resolve a font-scheme reference (a string, or an object with an optional `id` plus overrides) on its own. */

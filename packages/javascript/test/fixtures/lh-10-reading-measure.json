@@ -22,7 +22,7 @@
     "id": "s32"
   },
   "layout": {
-    "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+    "$schema": "https://openpresentation.org/schema/opf-layout/v1",
     "id": "two-column",
     "name": "Two columns",
     "summary": "Two independent columns of any content.",

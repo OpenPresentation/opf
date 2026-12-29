@@ -57,7 +57,7 @@ try {
   if(fixture===2){timeline={events:[{when:'Now',what:original,description:'Blank labels remain editable.'}]};fieldPath='slides.0.blocks.0.blocks.0.timeline.events.0.what';slide={blocks:[{blocks:[{timeline}]},{text:'Keep this neighboring source.'}],composition:{mode:'row',weights:[2,1]}};}
   if(fixture===3){timeline={events:[{when:'Q1',what:'Pilot',description:'Keep all source detail and enough readable space for this milestone.'},{when:'Q2',what:'Expand',description:'Keep all source detail and enough readable space for this milestone.'}]};fieldPath='slides.0.blocks.0.timeline.events.0.what';slide={blocks:[{timeline},{text:'Keep this neighboring source.'}],composition:{mode:'row',weights:[1,2]}};}
   const actualOriginal=fixture===3?'Pilot':original;
-  slide={title:'Timeline editing',...slide,composition:{...slide.composition,minFontSizePx:24,overflow:'error'}};
+  slide={title:'Timeline editing',...slide,composition:{...slide.composition,minFontSize:18,overflow:'error'}};
   const deck = withRecords({design:{fontScheme:'roboto',dimensions:{widthInches:width/96,heightInches:height/96}},slides:[slide]});
   activeCase={measured,width,height,fixture,deck};
   await page.evaluate(args=>mount(args),{deck,faces:registry.embeddedFonts,measured});

@@ -165,7 +165,7 @@ test('a headingGap that moves nothing is reported', () => {
     ['no heading', compose({ blocks, composition: { headingGap: 0.02 } }), /no tag, title or subtitle/],
     ['a cover', compose({ title: 'Cover', subtitle: 'A subtitle', composition: { headingGap: 0.02 } }), /cover/],
     ['a cover layout', compose({ title: 'Cover', subtitle: 'A subtitle', composition: { headingGap: 0.02 } }, { layout: layout('cover') }), /cover/],
-    ['a title beside the body', compose({ title: 'A plan', blocks, composition: { headingGap: 0.02 } }, { layout: { $schema: 'https://openpresentation.org/schema/opf-layout/v2', id: 'beside', name: 'Beside', direction: 'row', regions: [{ name: 'title' }, { name: 'body', flow: 'auto' }] } }), /also hold body/],
+    ['a title beside the body', compose({ title: 'A plan', blocks, composition: { headingGap: 0.02 } }, { layout: { $schema: 'https://openpresentation.org/schema/opf-layout/v1', id: 'beside', name: 'Beside', direction: 'row', regions: [{ name: 'title' }, { name: 'body', flow: 'auto' }] } }), /also hold body/],
   ];
   for (const [name, result, why] of cases) {
     const [finding] = ignored(result);

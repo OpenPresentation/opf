@@ -1299,7 +1299,7 @@ Default severity: **warning**. Cost: structure. Text uses a font family that is 
 
 **Why.** The font scheme is the deck's font choice. A run that names another family will not follow a font-scheme change, may be missing on the viewer's machine, and breaks the deck's typographic consistency.
 
-**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme and the scheme's major/minor fonts. Families that the host substitutes are still different names here.
+**Approximations.** Compares the run's fontFamily (case-insensitively) with the heading, body, code and accent families of the slide's resolved font scheme. Families that the host substitutes are still different names here.
 
 ### `opf/image-resolution`
 
@@ -1444,21 +1444,21 @@ Default severity: **warning**. Cost: structure. A text option has nothing to act
 
 Default severity: **warning**. Cost: structure. The header's or footer's size is under the readability floor.
 
-**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.
+**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the text is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/tag-size-raised`
 
 Default severity: **warning**. Cost: structure. The tag's size is under the readability floor.
 
-**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.
+**Why.** design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the tag is larger than written.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
-**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
+**Approximations.** Checks the slide's and the deck's design.tag against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/chart-value-not-numeric`
 
@@ -1536,7 +1536,7 @@ Default severity: **warning**. Cost: structure. A metric's number format prints 
 
 Default severity: **warning**. Cost: structure. A data source holds a credential.
 
-**Why.** A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host's own store and name the connection in `connector` or `extensions`.
+**Why.** A data source says where data lives and never holds credentials. A `src` with a user and password, or a query parameter named like a key or a token, writes a secret into a document that is shared, versioned and exported. Keep the secret in the host's own store and name the connection in `kind` or `extensions`.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

@@ -72,6 +72,8 @@ export interface SlideContext {
     fontScheme: Rec;
     /** Where the font scheme reference is written, dotted. */
     fontSchemePath: string;
+    /** The families `fontScheme.type` describes: not a `heading` or `body` the deck sets beside a record's `id` without a `type`. */
+    fontSchemeFamilies: string[];
     /** The layout record, when the slide names one that resolves. */
     layout?: Rec;
     /**
@@ -200,5 +202,5 @@ export function resolveSlideContext(presentation: unknown, index: number, option
   }
   const { roles, layoutVariant, composeOptions } = built;
   const resolvedSlide = variablesOf(built);
-  return { slide: resolvedSlide, options: composeOptions, diagnostics, resolved: { theme, colorScheme, roles, fontScheme, fontSchemePath: records.fontSchemePath, ...(layout ? { layout } : {}), ...(layoutVariant ? { layoutVariant } : {}), ...(messageSurface ? { messageSurface } : {}), provenance: { ...(layoutProvenance ? { layout: layoutProvenance } : {}), ...records.provenance } } };
+  return { slide: resolvedSlide, options: composeOptions, diagnostics, resolved: { theme, colorScheme, roles, fontScheme, fontSchemePath: records.fontSchemePath, fontSchemeFamilies: records.fontSchemeFamilies, ...(layout ? { layout } : {}), ...(layoutVariant ? { layoutVariant } : {}), ...(messageSurface ? { messageSurface } : {}), provenance: { ...(layoutProvenance ? { layout: layoutProvenance } : {}), ...records.provenance } } };
 }

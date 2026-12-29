@@ -7,8 +7,8 @@
   "languages": [
     "fa"
   ],
-  "major": "Noto Naskh Arabic",
-  "minor": "Noto Naskh Arabic",
+  "heading": "Noto Naskh Arabic",
+  "body": "Noto Naskh Arabic",
   "textSample": "هذا نص جميل",
   "type": "sans-serif",
   "description": "Noto Naskh Arabic is a sans serif OPF font scheme for complex script presentations, using Noto Naskh Arabic for both headings and body text."

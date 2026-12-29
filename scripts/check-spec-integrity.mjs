@@ -84,8 +84,8 @@ const KNOWN_DEF_DIFFERENCES = {
   },
   FontScheme: {
     schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "languages", "textSample"],
-    defOnlyProps: ["heading", "body", "accent"],
-    schemaOnlyRequired: ["id", "name", "major", "minor"],
+    defOnlyProps: [],
+    schemaOnlyRequired: ["id", "name", "heading", "body"],
   },
 };
 
@@ -136,7 +136,7 @@ async function checkCatalogRecordParity() {
       fail(`[a] ${dir}: '${file}' exists on disk but is not listed in index.json records`);
     }
 
-    const expectedRecordSchema = `https://openpresentation.org/schema/opf-${singular}/v${singular === "layout" ? 2 : 1}`;
+    const expectedRecordSchema = `https://openpresentation.org/schema/opf-${singular}/v1`;
     for (const file of diskFiles) {
       const recordPath = path.join(catalogDir, file);
       const record = await readJson(recordPath);

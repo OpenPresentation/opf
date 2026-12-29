@@ -13,7 +13,7 @@ const deck = (count) => ({
   slides: [{
     title: 'Compare the two prototypes', subtitle: 'Illustrative data · median task time, minutes',
     chart: { type: 'bar', data: { dataset: 'taskTimes' }, axisTitles: { category: 'Prototype', value: 'Median task time (min)' }, dataLabels: { content: ['value'] } },
-    table: { dataset: 'taskTimes' },
+    table: { data: { dataset: 'taskTimes' } },
   }],
 });
 let checks = 0;

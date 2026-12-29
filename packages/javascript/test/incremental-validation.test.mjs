@@ -107,7 +107,7 @@ test('catalog edits, callback identity and explicit resource invalidation preser
 test('source ranges, malformed input, policy and strict overflow are rebuilt on every call', () => {
 	const checker = createValidator();
 	const document = deck();
-	document.slides[1].composition = { minFontSizePx: 32, maxFontSizePx: 32, overflow: 'error' };
+	document.slides[1].composition = { minFontSize: 24, maxFontSize: 24, overflow: 'error' };
 	document.slides[1].blocks[0].text = 'Very long strict content '.repeat(150);
 	const strict = parity(checker, document);
 	assert.equal(strict.schemaValid, true);
@@ -140,7 +140,7 @@ test('citation numbering, variables, host policies and nested dataset consumers 
 	const policy = parity(checker, document, { contracts: [{ path: '/slides/*/layout', allowedValues: ['statement'], message: 'Use the required layout.' }] });
 	assert.ok(policy.findings.some(finding => finding.ruleId === 'opf/contract'));
 	document.datasets = { values: { columns: ['X', 'Y'], rows: [['A', 9]] } };
-	document.slides[1] = { id: 'nested', title: 'Nested', blocks: [{ region: 'start', blocks: [{ blocks: [{ chart: { type: 'column', data: { dataset: 'values' } } }] }] }, { region: 'end', table: { dataset: 'values' } }] };
+	document.slides[1] = { id: 'nested', title: 'Nested', blocks: [{ region: 'start', blocks: [{ blocks: [{ chart: { type: 'column', data: { dataset: 'values' } } }] }] }, { region: 'end', table: { data: { dataset: 'values' } } }] };
 	assert.equal(parity(checker, document).schemaValid, true);
 	document.datasets.values.rows[0][1] = 99;
 	assert.equal(parity(checker, document).schemaValid, true);

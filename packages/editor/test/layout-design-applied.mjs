@@ -6,7 +6,7 @@ import {createEditorSession} from '../dist/index.js';
 import {resolvePresentation} from '@openpresentation/opf-render';
 
 const record = {name: 'Centered', design: {title: { align: 'center' }, align: 'end', surface: 'card'}, direction: 'column', regions: [{name: 'title'}, {name: 'body', accepts: ['text'], flow: 'auto'}]};
-const document = {design: {fontScheme: {major: 'Roboto', minor: 'Roboto'}}, catalogs: {custom: {layouts: {centered: record}}}, slides: [{layout: 'centered', title: 'Heading', text: 'Body'}]};
+const document = {design: {fontScheme: {heading: 'Roboto', body: 'Roboto'}}, catalogs: {custom: {layouts: {centered: record}}}, slides: [{layout: 'centered', title: 'Heading', text: 'Body'}]};
 const alignment = (editor, field) => editor.composeSlide(0).items.find(item => item.field === field).alignment;
 const frames = editor => editor.composeSlide(0).items.filter(item => item.frameBox).length;
 

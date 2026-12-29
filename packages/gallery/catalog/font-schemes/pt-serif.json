@@ -5,8 +5,8 @@
   "app": "google-slides",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "PT Serif",
-  "minor": "PT Serif",
+  "heading": "PT Serif",
+  "body": "PT Serif",
   "textSample": "Elegant and timeless",
   "type": "serif",
   "description": "PT Serif is a serif OPF font scheme for Latin presentations, using PT Serif for both headings and body text."

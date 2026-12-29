@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "timeline",
   "name": "Timeline",
   "summary": "Dated events or a roadmap along one axis, with optional notes.",

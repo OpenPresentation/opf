@@ -239,7 +239,7 @@ for (const type of ['column', 'line', 'pie', 'scatter', 'treemap', 'sketch']) {
 
   // Dataset-backed table: same pixels as the inline table, with the dataset's headers and column formats.
   const tableDataset = { columns: ['Region', { name: 'Revenue', format: '$#,##0.0' }, { name: 'Growth', format: '0%' }], rows: [['EMEA', 8.2, 0.4], ['APAC', 6.1, 0.52]] };
-  const viaDataset = doc({ title: 'T', table: { dataset: 'regions' } }, { datasets: { regions: tableDataset } });
+  const viaDataset = doc({ title: 'T', table: { data: { dataset: 'regions' } } }, { datasets: { regions: tableDataset } });
   const inline = doc({ title: 'T', table: { columns: tableDataset.columns, rows: tableDataset.rows } });
   assert.equal(render(viaDataset), render(inline), 'a dataset table draws exactly the inline table');
   const datasetWords = words(render(viaDataset));
@@ -247,7 +247,7 @@ for (const type of ['column', 'line', 'pie', 'scatter', 'treemap', 'sketch']) {
   const traced = render(viaDataset, { trace: true });
   assert.deepEqual([...new Set(paths(traced).filter((path) => path.startsWith('slides.0.table')))], ['slides.0.table'], 'every part of a dataset table reports the authored table path, never rows or columns');
   // fields select dataset columns.
-  const fields = doc({ title: 'T', table: { dataset: 'regions', fields: ['Region', 'Growth'] } }, { datasets: { regions: tableDataset } });
+  const fields = doc({ title: 'T', table: { data: { dataset: 'regions', fields: ['Region', 'Growth'] } } }, { datasets: { regions: tableDataset } });
   const fieldsInline = doc({ title: 'T', table: { columns: ['Region', tableDataset.columns[2]], rows: tableDataset.rows.map((row) => [row[0], row[2]]) } });
   assert.equal(render(fields), render(fieldsInline), 'table fields select dataset columns');
 }

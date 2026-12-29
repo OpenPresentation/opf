@@ -7,8 +7,8 @@
   "languages": [
     "ja"
   ],
-  "major": "Yu Gothic",
-  "minor": "Yu Gothic",
+  "heading": "Yu Gothic",
+  "body": "Yu Gothic",
   "textSample": "これは游ゴシックフォントで書かれています",
   "type": "sans-serif",
   "description": "Yu Gothic is the default OPF font scheme for Japanese presentations, using Yu Gothic for both headings and body text. It ships with Windows."

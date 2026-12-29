@@ -72,7 +72,7 @@ test('the shared line (core 0.26 onwards) binds the gallery at core\'s own versi
 });
 
 test('catalog generation binds each reviewed train and rejects missing, wrong or future identities', () => {
-  for (const [core, generation] of [['0.18.4', 1], ['0.19.0', 2], ['0.20.1', 3], ['0.24.2', 3], ['0.25.0', 4], ['0.26.0', 4], ['0.26.3', 4]]) {
+  for (const [core, generation] of [['0.18.4', 1], ['0.19.0', 2], ['0.20.1', 3], ['0.24.2', 3], ['0.25.0', 4], ['0.26.0', 4], ['0.26.3', 4], ['0.39.1', 4], ['0.40.0', 5]]) {
     assert.equal(catalogGenerationForCore(core), generation);
     assertCatalogGeneration(core, generation);
     for (const wrong of [undefined, 0, 1, 2, 3, 4, '3'].filter(value => value !== generation)) assert.throws(() => assertCatalogGeneration(core, wrong));

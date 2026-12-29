@@ -134,7 +134,7 @@ function partition(items, box, names) {
 }
 
 /** The composition of an arrangement's record. The header and footer are measured with it too: their size, and so their bands, follow its text floor. */
-const layoutComposition = padding => ({gap: 0, padding, minFontSizePx: 8});
+const layoutComposition = padding => ({gap: 0, padding, minFontSize: 6});
 
 function record(items, frame, step, type) {
   const snap = value => Math.round(value / step) * step;

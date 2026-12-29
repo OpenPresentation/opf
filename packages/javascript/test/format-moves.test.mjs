@@ -21,6 +21,10 @@ const MOVES = [
   ['a footer date\'s format', deck({ text: 'B' }, { design: { footer: { start: { date: true, dateFormat: 'yyyy' } } } }), deck({ text: 'B' }, { design: { footer: { start: { date: { format: 'yyyy' } } } } }), 'fold-into-object'],
   ['a logo switched off', deck({ text: 'B' }, { design: { logo: false } }), deck({ text: 'B' }, { design: { logo: 'none' } }), 'false-to-none'],
   ['a picture background\'s overlay', deck({ text: 'B', design: { background: { type: 'image', src: picture, overlay: false } } }), deck({ text: 'B', design: { background: { type: 'image', src: picture, overlay: 'none' } } }), 'false-to-none'],
+  ['the default catalog switched off', deck({ text: 'B' }, { catalogs: { default: false } }), deck({ text: 'B' }, { catalogs: { default: 'none' } }), 'false-to-none'],
+  ['a deck\'s fonts', deck({ text: 'B' }, { design: { fontScheme: { id: 'aptos', major: 'Georgia', minor: 'Arial', eastAsian: { minor: 'Meiryo' } } } }), deck({ text: 'B' }, { design: { fontScheme: { id: 'aptos', heading: 'Georgia', body: 'Arial', eastAsian: { body: 'Meiryo' } } } }), 'font-roles'],
+  ['an embedded font scheme', deck({ text: 'B', design: { fontScheme: 'house' } }, { catalogs: { custom: { fontSchemes: { house: { name: 'House', major: 'Georgia', minor: 'Arial', complexScript: { major: 'Mangal' } } } } } }), deck({ text: 'B', design: { fontScheme: 'house' } }, { catalogs: { custom: { fontSchemes: { house: { name: 'House', heading: 'Georgia', body: 'Arial', complexScript: { heading: 'Mangal' } } } } } }), 'font-roles'],
+  ['a font named twice, where the role already won', deck({ text: 'B' }, { design: { fontScheme: { major: 'Georgia', heading: 'Lora', body: 'Arial' } } }), deck({ text: 'B' }, { design: { fontScheme: { heading: 'Lora', body: 'Arial' } } }), 'font-roles'],
   ['data labels', deck({ chart: { ...chart, dataLabels: true } }), deck({ chart: { ...chart, dataLabels: 'all' } }), 'boolean-to-word'],
   ['a code block\'s marked lines', deck({ code: { source: 'a\nb', language: 'text', highlight: [2] } }), deck({ code: { source: 'a\nb', language: 'text', highlight: { lines: [2] } } }), 'wrap-in-object'],
 ];
@@ -52,7 +56,65 @@ test('a layout record is rewritten wherever a file stores it', () => {
   assert.deepEqual(renameRecordKeys({ layoutRecord: { id: 'low', record } }).layoutRecord.record, wanted);
 });
 
+test('a font scheme record on its own is rewritten too, and a font scheme named "major" keeps its id', () => {
+  assert.deepEqual(renameRecordKeys({ name: 'House', major: 'Georgia', minor: 'Arial', code: 'Consolas' }), { name: 'House', heading: 'Georgia', body: 'Arial', code: 'Consolas' });
+  const named = { catalogs: { custom: { fontSchemes: { major: { name: 'Major', heading: 'Georgia', body: 'Arial' } } } }, slides: [] };
+  assert.equal(renameRecordKeys(named), named);
+});
+
 test('authored data that spells an old key is left alone', () => {
   const data = { chart: { ...chart, data: [{ dataLabels: true, anchor: 'top', logo: false }] } };
   assert.equal(renameRecordKeys(data), data);
+});
+
+test('0.40: a data source\'s connector is its kind, and a column, a cell or an extension that spells the word is left alone', () => {
+  const old = {
+    datasources: { warehouse: { title: 'Warehouse', connector: 'postgres', extensions: { connector: 'kept' } }, connector: { src: './a.csv' } },
+    datasets: { sales: { columns: ['connector', 'Orders'], rows: [['connector', 1]], datasource: { src: './b.csv', connector: 'csv' } } },
+    slides: [{ title: 'One', chart: { type: 'column', data: { columns: ['Q', 'A'], rows: [['Q1', 1]], datasource: { connector: 'xlsx', src: './c.xlsx' } } } }],
+  };
+  const { document, report } = fix(old);
+  assert.equal(report.valid, true);
+  assert.deepEqual(document.datasources, { warehouse: { title: 'Warehouse', kind: 'postgres', extensions: { connector: 'kept' } }, connector: { src: './a.csv' } });
+  assert.deepEqual(document.datasets.sales, { ...old.datasets.sales, datasource: { src: './b.csv', kind: 'csv' } });
+  assert.deepEqual(document.slides[0].chart.data.datasource, { kind: 'xlsx', src: './c.xlsx' });
+  assert.deepEqual(renameRecordKeys(old), document, 'the importer writes the same');
+  assert.equal(renameRecordKeys(document), document);
+});
+
+test("0.40: a table names its shared data in `data`, and a table's own cells or a chart's data are left alone", () => {
+  const old = {
+    datasets: { sales: { columns: ['Quarter', 'Orders'], rows: [['Q1', 1]] } },
+    slides: [
+      { title: 'One', table: { dataset: 'sales', fields: ['Orders'], alt: 'Orders' } },
+      { title: 'Two', blocks: [{ table: { dataset: 'sales' } }, { chart: { type: 'column', data: { dataset: 'sales', fields: ['Quarter', 'Orders'] } } }, { table: { columns: ['dataset'], rows: [['fields']] } }] },
+    ],
+  };
+  const { document, report } = fix(old);
+  assert.equal(report.valid, true);
+  assert.deepEqual(document.slides[0].table, { data: { dataset: 'sales', fields: ['Orders'] }, alt: 'Orders' });
+  assert.deepEqual(document.slides[1].blocks, [{ table: { data: { dataset: 'sales' } } }, ...old.slides[1].blocks.slice(1)]);
+  assert.deepEqual(renameRecordKeys({ v: 1, kind: 'table', table: old.slides[0].table }).table, document.slides[0].table, 'the importer writes the same');
+  assert.equal(renameRecordKeys(document), document);
+});
+
+test('0.40: the smallest and largest text size are in points, on a slide, a group and a layout record', () => {
+  const old = deck({ composition: { minFontSizePx: 16, maxFontSizePx: 26.67, gap: 0.02 }, blocks: [{ blocks: [{ text: 'A' }, { text: 'B' }], composition: { minFontSizePx: 15 } }] });
+  const { document, report } = fix(old);
+  assert.equal(report.valid, true);
+  assert.deepEqual(document.slides[0].composition, { minFontSize: 12, maxFontSize: 20.0025, gap: 0.02 });
+  assert.deepEqual(document.slides[0].blocks[0].composition, { minFontSize: 11.25 });
+  assert.deepEqual(renameRecordKeys(old).slides, document.slides, 'the importer writes the same');
+  assert.deepEqual(renameRecordKeys({ layoutRecord: { id: 'low', record: { name: 'Low', composition: { minFontSizePx: 20 } } } }).layoutRecord.record.composition, { minFontSize: 15 });
+  const both = deck({ composition: { minFontSizePx: 16, minFontSize: 14 }, text: 'A' });
+  assert.deepEqual(renameRecordKeys(both).slides[0].composition, both.slides[0].composition, 'two answers: a person decides');
+});
+
+test('0.36 wrote the text size limits in pixels under the names that now hold points: only a stated version converts them', () => {
+  const old = deck({ text: 'A', composition: { minFontSize: 24, maxFontSize: 28 } });
+  assert.deepEqual(fix(old).document.slides[0].composition, { minFontSize: 24, maxFontSize: 28 });
+  assert.deepEqual(fix(old, { writtenFor: '0.37' }).document.slides[0].composition, { minFontSize: 24, maxFontSize: 28 });
+  const { document, applied } = fix(old, { writtenFor: '0.36' });
+  assert.deepEqual(document.slides[0].composition, { minFontSize: 18, maxFontSize: 21 });
+  assert.deepEqual(applied.map((entry) => [entry.fix, entry.path]), [['use-points', '/slides/0/composition/minFontSize'], ['use-points', '/slides/0/composition/maxFontSize']]);
 });

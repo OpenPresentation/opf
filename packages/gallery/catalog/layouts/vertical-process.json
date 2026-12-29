@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "vertical-process",
   "name": "Vertical process",
   "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",

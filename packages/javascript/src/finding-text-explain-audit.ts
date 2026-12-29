@@ -90,7 +90,7 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/text-overflow": ex(
     "Shorten the text, give it more space (fewer blocks, a different composition) or split the slide. Raising the readable minimum makes it worse.",
-    { title: "Notes", composition: { minFontSizePx: 16 }, blocks: [{ text: "word ".repeat(900).trim() }] },
+    { title: "Notes", composition: { minFontSize: 12 }, blocks: [{ text: "word ".repeat(900).trim() }] },
     { title: "Notes", blocks: [{ text: "The three points that matter." }, { text: "More" }] },
   ),
   "opf/unresolved-content": ex(

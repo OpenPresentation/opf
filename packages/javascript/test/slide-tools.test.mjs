@@ -35,6 +35,13 @@ test("a Slidev deck: cover, two columns, notes, transition, and a page of anothe
 	assert.equal(left.path, "/slides/2");
 });
 
+test("a Slidev page with a web page on one side: the frame stands in a column", () => {
+	const { presentation, valid } = fromSlidev(lines("---", "layout: iframe-left", "url: https://example.org", "---", "", "# Site", "", "Words", "", "---", "layout: iframe-right", "url: https://example.org", "---", "", "# Site", ""));
+	assert.equal(valid, true);
+	assert.deepEqual(presentation.slides[0], { title: "Site", composition: { mode: "row" }, blocks: [{ embed: "https://example.org" }, { text: "Words" }] });
+	assert.deepEqual(presentation.slides[1], { title: "Site", embed: "https://example.org" });
+});
+
 test("a reveal.js page: vertical slides in a row, notes, a colored slide, Markdown inside", () => {
 	const { presentation, valid } = fromReveal(`<html lang="fr"><head><title>Exposé</title></head><body><div class="reveal"><div class="slides"><section><section><h1>Un</h1><p>Texte</p><aside class="notes">Note</aside></section><section data-transition="fade" data-background-color="#102030"><h2>Deux</h2><ul><li class="fragment">a</li><li>b</li></ul></section></section><section data-markdown><textarea data-template>\n## Trois\n- x\n- y\n---\n## Quatre\n</textarea></section></div></div></body></html>`);
 	assert.equal(valid, true);

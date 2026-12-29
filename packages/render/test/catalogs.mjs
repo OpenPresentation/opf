@@ -61,7 +61,7 @@ const deck = { name: 'Catalogs', design: { theme: 'studio' }, slides: [{ ...slid
 
 // A host catalog with its own source: a named group in the document resolves against it, and only against it.
 {
-  const acme = { source: 'pkg:@acme/opf-catalog', fontSchemes: { serif: { name: 'Acme serif', type: 'serif', major: 'Tinos', minor: 'Tinos' } } };
+  const acme = { source: 'pkg:@acme/opf-catalog', fontSchemes: { serif: { name: 'Acme serif', type: 'serif', heading: 'Tinos', body: 'Tinos' } } };
   const document = { name: 'Acme', catalogs: { acme: { source: acme.source } }, design: { fontScheme: 'acme:serif' }, slides: [slide] };
   const families = svg => new Set([...svg.matchAll(/font-family="([^"]+)"/g)].map(match => match[1]));
   assert.ok(families(toSvg(document, 1, { catalogs: [acme] })).has('Tinos, serif'));

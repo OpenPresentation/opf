@@ -882,7 +882,7 @@ const unusedDataset: RuleText = (finding, _context, helpers) => {
   if (!id) return undefined;
   return {
     message: `Dataset ${code(id)} is not used by any chart or table.`,
-    next: `point a chart or table at it with ${code(`dataset: "${id}"`)}, or remove it.`,
+    next: `point a chart or table at it with ${code(`data: { dataset: "${id}" }`)}, or remove it.`,
   };
 };
 

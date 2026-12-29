@@ -19,7 +19,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -348,7 +348,8 @@ async function writeDeck(input, options) {
   const safeTypeface = options.typefaces === 'safe' ? (() => {
     const classes = typefaceClasses(presentation.slides.flatMap((slide, index) => {
       const core = coreContext(presentation, index, {...options, textMeasurement: undefined});
-      return [core.resolved.fontScheme, {code: core.options.fontFamilies?.code}];
+      const {fontScheme, fontSchemeFamilies: [heading, body]} = core.resolved;
+      return [{...fontScheme, heading, body}, {code: core.options.fontFamilies?.code}];
     }));
     const cache = new Map(), replaced = new Map();
     const safe = family => {
@@ -873,7 +874,7 @@ async function readPackage(entries, options) {
         if (context.foreignLayout.startsWith('default:')) {
           const found = resolveReference({}, 'layouts', context.foreignLayout, {catalogs: options.catalogs ?? [gallery]});
           const existing = imported.catalogs?.default;
-          if (existing === false || (existing?.source !== undefined && existing.source !== found?.source)) continue;
+          if (existing === 'none' || (existing?.source !== undefined && existing.source !== found?.source)) continue;
           if (found?.source) imported.catalogs = {...imported.catalogs, default: {...imported.catalogs?.default, source: found.source}};
         }
         imported.slides[index].layout = context.foreignLayout;
@@ -1032,7 +1033,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
   // Part 2: the kept slides take their inherited text formatting; the others import without it, for a standard layout has other sizes and grounds.
   const theme = kept.length ? readSlideTheme(slidePaths[kept[0]], archive).fonts : undefined;
   const [major, minor] = ['a:majorFont', 'a:minorFont'].map(font => theme?.[font]?.['a:latin']?.typeface?.trim()).map(font => (font && !font.startsWith('+') ? font : undefined));
-  if ((major || minor) && imported.design?.theme === undefined && imported.design?.fontScheme === undefined) imported.design = {...imported.design, fontScheme: {...(major ? {major} : {}), ...(minor ? {minor} : {})}};
+  if ((major || minor) && imported.design?.theme === undefined && imported.design?.fontScheme === undefined) imported.design = {...imported.design, fontScheme: {...(major ? {heading: major} : {}), ...(minor ? {body: minor} : {})}};
   const colorOf = colorResolver(imported, options);
   for (const [index, context] of contexts.entries()) {
     const slide = imported.slides[index];
@@ -1056,7 +1057,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     let lost = false;
     applyInherited(slide, {texts: context.inheritedTexts, headings: context.headingRuns, families: core.options.fontFamilies ?? {}, scale, resolve, backdrop, lost: () => { lost = true; }});
     const largest = listSize(slide);
-    if (largest !== undefined && largest * 4 / 3 < LIST_SIZE_PX) slide.composition = {...slide.composition, maxFontSizePx: Math.max(8, Math.round(largest * 400 / 3) / 100)};
+    if (largest !== undefined && largest * 4 / 3 < LIST_SIZE_PX) slide.composition = {...slide.composition, maxFontSize: Math.max(6, Math.round(largest * 100) / 100)};
     // A title in its own size can be taller than its frame: PowerPoint draws it past the frame. It gets that room, or the size that fits.
     const sized = ['title', 'subtitle'].filter(field => mayOverflow(slide, field, boxes.get(sources[field]?.[0]), scale));
     const tall = (lines = 1) => {
@@ -3280,8 +3281,8 @@ function coreContext(presentation, index, options) {
 // The families composition and the package use: core's, with the measurement provider's own resolution of the chosen family
 // (FF-31) applied to the three roles the exporter writes.
 function exportFonts(core, textMeasurement) {
-  const {fontFamilies} = core.options, scheme = core.resolved.fontScheme;
-  const fonts = {id: scheme.id, ...fontFamilies, scheme: {type: scheme.type, major: scheme.major, minor: scheme.minor}};
+  const {fontFamilies} = core.options, {fontScheme: scheme, fontSchemeFamilies} = core.resolved;
+  const fonts = {id: scheme.id, ...fontFamilies, scheme: {type: scheme.type, families: fontSchemeFamilies}};
   for (const role of ["heading", "body", "code"]) fonts[role] = resolveTextStyle({fontFamily: fonts[role], fontWeight: role === "heading" ? 700 : 400}, textMeasurement).fontFamily;
   return fonts;
 }
@@ -5154,13 +5155,13 @@ async function addLogo(slide, presentation, logo, slideIndex, slideContext, cont
 
 // FF-62, RR-90: chart text is one size, core's `chartTextSize` for the chart's box: 20 px at the 1280 x 720 reference (15 pt on a 13.33 x 7.5 in
 // slide), shrunk only when the box is small (at most 1/18 of its height and 1/30 of its width, whole pixels) and never below
-// `composition.minFontSizePx` (default 16), scaled by the slide's shorter side over 720 px. The preview (opf-render charts.js) and core's value-axis
+// `composition.minFontSize` (default 12 points, 16 px), scaled by the slide's shorter side over 720 px. The preview (opf-render charts.js) and core's value-axis
 // density call the same function with the same inputs, so the axis core composed matches the text drawn. The export writes the size in hundredths
 // of a point (DrawingML `sz`) on core's 0.01 pt grid, as core composes every font size (RR-16): the request rounds down, never below the
 // grid-rounded floor (core `gridFontSize`, `snapFontSizeUp(floor)` against `snapFontSizeDown(request)`).
 function chartTextHundredths(context, region, size) {
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
-  const floor = context.composition?.minFontSizePx ?? 16;
+  const floor = minFontPx(context.composition);
   const px = size ?? coreChartTextSize({width: region.w * 96, height: region.h * 96, scale, minFontSizePx: floor});
   return Math.max(Math.ceil(floor * scale * 75 - 1e-6), Math.floor(px * scale * 75 + 1e-6));
 }
@@ -5247,7 +5248,7 @@ function previewPlot(chart, chartData, layer, valueAxis, region, {scale, seconda
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
   const language = chartNumberLanguage(chart, deckLanguage), rtl = context.direction === 'rtl', horizontal = chartData.barDir === 'bar';
-  const geometry = {scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: rtl ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
+  const geometry = {scale, minFontSizePx: minFontPx(context.composition), measure, direction: rtl ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
   const barInset = horizontal ? horizontalBarPlot(chart, data, layer, valueAxis, box, geometry) : undefined;
   // A whole horizontal plot without its value axis needs the label room only horizontalBarPlot keeps (chartPlotInset's bar branch, the
   // preview's plot of a bar chart with options, keeps none).
@@ -5372,7 +5373,7 @@ function ownPlotInset(chart, chartData, layer, valueAxis, region, {scale, contex
   const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
   const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
   const language = chartNumberLanguage(chart, deckLanguage);
-  const geometry = {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
+  const geometry = {box, scale, minFontSizePx: minFontPx(context.composition), measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
   if (chartData.spec.radarStyle) return chartRadarPlotInset(chart, data, layer, geometry);
   return chartXyPlotInset(chart, data, chartData.series.slice(1).map(entry => String(entry.name ?? '')), {valueAxis, ...(layer ? {layer} : {})}, geometry);
 }
@@ -5405,7 +5406,7 @@ function circularPlot(chart, chartData, layer, plot, region, {scale, context, op
     const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
     const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
     const language = chartNumberLanguage(chart, deckLanguage);
-    const geometry = {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
+    const geometry = {box, scale, minFontSizePx: minFontPx(context.composition), measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})};
     square = chartCircleSquare({...chart, type: chartData.type}, data, geometry, layer, {labels: true});
   }
   if (!square || !(square.width > 0)) return undefined;
@@ -6013,7 +6014,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   }
 
   const layout = layoutTable(table, {x:region.x*96,y:region.y*96,width:region.w*96,height:region.h*96}, {
-    scale, minFontSizePx:context.composition?.minFontSizePx, fontFamily:context.fonts.body, textMeasurement:options.textMeasurement, path, alignment:context.tableAlignment,
+    scale, minFontSizePx:minFontPx(context.composition), fontFamily:context.fonts.body, textMeasurement:options.textMeasurement, path, alignment:context.tableAlignment,
     ...(context.direction === 'rtl' ? {direction: 'rtl'} : {}), ...(presentation ? {presentation} : {}),
     // LH-106: number cells are shown in the numbering system of the slide's language (its own, else the deck's), as the preview shows them.
     ...tableNumberLanguage(presentation, path),
@@ -6559,7 +6560,7 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
   assertXmlText(text, config.path);
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const style = config.textStyle ?? resolveTextStyle({fontFamily: config.fontFamily ?? context.fonts.body, fontWeight: config.fontWeight ?? 400, path: config.path}, options.textMeasurement);
-  const fit = config.fit ?? fitText(String(text ?? ''), box, config.fontSize * scale, (context.composition?.minFontSizePx ?? 16) * scale, textWidthMeasurer(style, options.textMeasurement));
+  const fit = config.fit ?? fitText(String(text ?? ''), box, config.fontSize * scale, minFontPx(context.composition) * scale, textWidthMeasurer(style, options.textMeasurement));
   if (fit.overflow && !config.diagnosticsHandled) {
     const diagnostic = {code: 'text-overflow', path: config.path, message: 'Text exceeds its cell at the minimum font size; shorten it, increase its space, or split the slide.'};
     options.onDiagnostic?.(diagnostic);
@@ -7226,7 +7227,7 @@ async function addEmbedPayload(slide, presentation, value, region, path, context
   }
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const card = embedCardLayout({frame: box, title, site: embedSite(embed.src), headingFamily: context.fonts.heading, bodyFamily: context.fonts.body, scale,
-    minFontSizePx: context.composition?.minFontSizePx ?? 16, measurement: options.textMeasurement});
+    minFontSizePx: minFontPx(context.composition), measurement: options.textMeasurement});
   const inches = value => value / 96, ink = context.roles ? normalizeHex(readableSchemeColor(`#${context.colors.accent}`, context.roles).hex) : 'FFFFFF';
   context.embedCards.set(name, title);
   slide.addShape('roundRect', {x: region.x, y: region.y, w: region.w, h: region.h, rectRadius: inches(card.radius), fill: {color: context.colors.surface}, line: {color: context.colors.border, width: 0.75}, hyperlink: link, objectName: name});
@@ -7285,7 +7286,7 @@ function addImagePlaceholder(slide, presentation, asset, region, path, context, 
   const textColor = normalizeHex(textColorForFill(`#${surface}`, `#${context.colors.text}`));
   const style = resolveTextStyle({ fontFamily: context.fonts.body, fontWeight: 600, path }, options.textMeasurement);
   const measurer = textWidthMeasurer(style, options.textMeasurement);
-  const minimum = (context.composition?.minFontSizePx ?? 16) * scale;
+  const minimum = minFontPx(context.composition) * scale;
   const fit = fitText(label, inner, 20 * scale, minimum, measurer);
   const objectName = `OPF image placeholder ${context.imagePlaceholders.size + 1}`;
   context.imagePlaceholders.set(objectName, `Image unavailable: ${description}`);

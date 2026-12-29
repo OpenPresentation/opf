@@ -8,7 +8,8 @@ import {
   timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
   arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
-  ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
+  ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES,
+  minFontPx,
 } from "@openpresentation/opf/composition";
 // The renderer is a library: it never imports a catalog. Hosts register theirs (`options.catalogs`, core `Catalog[]`, for
 // example `defaultCatalog` from `@openpresentation/gallery`) and core resolves every reference against them.
@@ -438,8 +439,7 @@ function resolveDesign(presentation, slide, slideContext) {
     theme,
     colorScheme,
     fontScheme,
-    // A `type` written beside the overriding families describes them; one that only the scheme's record gives does not (schemeType).
-    fontTypeAuthored: [slideDesign, deckDesign, theme].some(level => typeof level.fontScheme?.type === "string"),
+    fontSchemeFamilies: resolved.fontSchemeFamilies,
     dimensions,
     variables,
     background: backgroundDefinition,
@@ -1483,7 +1483,7 @@ function renderList(item, box, bound, options) {
     return tag('g',{...traceAttrs(options,item.path),...(item.listColumns.some(column=>column.text.overflow)?{'data-opf-overflow':'true'}:{})},columns.join('\n'));
   }
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
-  const fit=item.text?.listEntries?item.text:fitList(item.value,box,25*scale,((bound.composition??bound.geometry.composition).minFontSizePx??16)*scale,{style:{fontFamily:bound.design.fonts.body,fontWeight:400,path:item.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:options.textMeasurement,...(item.payload?.numbering!==undefined?{numbering:item.payload.numbering}:{})});
+  const fit=item.text?.listEntries?item.text:fitList(item.value,box,25*scale,minFontPx(bound.composition??bound.geometry.composition)*scale,{style:{fontFamily:bound.design.fonts.body,fontWeight:400,path:item.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:options.textMeasurement,...(item.payload?.numbering!==undefined?{numbering:item.payload.numbering}:{})});
   return tag('g',{...traceAttrs(options,item.path),...(fit.overflow?{'data-opf-overflow':'true'}:{})},listEntriesSvg(item,fit,bound,options).join('\n'));
 }
 
@@ -1773,7 +1773,7 @@ function renderImage(item, box, bound, options) {
   const description=asset.alt??asset.title??'Image';
   const label=`Image unavailable\n${description}`;
   const style=resolveTextStyle({fontFamily:bound.design.fonts.body,fontWeight:600,path:item.path},options.textMeasurement);
-  const fit=fitText(label,inner,20*scale,((bound.composition??bound.geometry.composition).minFontSizePx??16)*scale,textWidthMeasurer(style,options.textMeasurement));
+  const fit=fitText(label,inner,20*scale,minFontPx(bound.composition??bound.geometry.composition)*scale,textWidthMeasurer(style,options.textMeasurement));
   const textColor=textColorForFill(fill,bound.design.colors.text);
   reportDiagnostic({code:'unresolved-asset',path:item.path,message,reason,source:asset.src,assetId:missingReference,description,placeholder:fit.overflow?'icon':'label'},options);
   const children = [
@@ -1918,7 +1918,7 @@ function renderEmbed(item, box, bound, options) {
     children.push(tag("image", { ...HIDDEN, href: picture, x: frame.x, y: frame.y, width: frame.width, height: frame.height, preserveAspectRatio: "xMidYMid meet" }));
   } else {
     const card = embedCardLayout({ frame, title, site, headingFamily: bound.design.fonts.heading, bodyFamily: bound.design.fonts.body, scale,
-      minFontSizePx: (bound.composition ?? bound.geometry.composition).minFontSizePx ?? 16, measurement: options.textMeasurement });
+      minFontSizePx: minFontPx(bound.composition ?? bound.geometry.composition), measurement: options.textMeasurement });
     children.push(tag("rect", { ...HIDDEN, x: frame.x, y: frame.y, width: frame.width, height: frame.height, rx: stableNumber(card.radius), fill: bound.design.colors.surface, stroke: bound.design.colors.border, "stroke-width": 1, ...traceAttrs(options, item.path) }));
     children.push(tag("circle", { ...HIDDEN, cx: stableNumber(card.icon.badge.x + card.icon.badge.width / 2), cy: stableNumber(card.icon.badge.y + card.icon.badge.height / 2), r: stableNumber(card.icon.badge.width / 2), fill: bound.design.colors.primary }));
     children.push(tag("path", { ...HIDDEN, d: `M ${card.icon.points.map(([x, y]) => `${stableNumber(x)} ${stableNumber(y)}`).join(" L ")} Z`, fill: readableSchemeColor(bound.design.colors.primary, bound.design.roles).hex }));
@@ -2174,7 +2174,7 @@ function tableScaleColors(bound) {
 
 function renderTable(item, box, bound, options) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
-  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
+  const layout = layoutTable(item.value, box, {scale, minFontSizePx:minFontPx(bound.composition ?? bound.geometry.composition), fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
   const children = [];
   // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
   const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
@@ -2493,14 +2493,14 @@ const cssIdentifierSequence = /^(?:-?(?:[A-Za-z_ -￿]|\\.)(?:[\w -￿-]|\\.)*
 const cssFamily = name => cssIdentifierSequence.test(name) && !/^(?:inherit|initial|unset|default|serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i.test(name) ? name : `'${name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 /**
  * The generic family a font scheme gives `family` (a name, or a text style, whose authored name counts). A record's `type` describes the
- * record's own `major` and `minor` faces. A deck that names the record and overrides `heading` or `body` (the consolas scheme with Aptos
- * text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the deck writes a `type` too.
+ * record's own heading and body faces (core's `fontSchemeFamilies`). A deck that names the record and sets its own `heading` or `body` (the
+ * consolas scheme with Aptos text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the
+ * deck writes a `type` too.
  */
 function schemeType(bound, family) {
-  const { type, major, minor, heading, body } = bound.design.fontScheme;
+  const { type, heading, body } = bound.design.fontScheme, own = bound.design.fontSchemeFamilies;
   const name = typeof family === "string" ? family : family?.sourceFontFamily ?? family?.fontFamily;
-  const own = [major, minor].filter(value => typeof value === "string");
-  return !bound.design.fontTypeAuthored && own.length && !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
+  return !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
 }
 function fontStack(family, type) {
   const fallback = type === "serif" ? "serif" : type === "monospace" ? "monospace" : "sans-serif";
@@ -2768,7 +2768,7 @@ function renderEmbeddedFonts(fonts = []) {
 
 function renderRichTextBox(value, box, bound, config) {
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
-  const fit=config.fit??fitRichText(value,box,config.fontSize*scale,((bound.composition??bound.geometry.composition).minFontSizePx??16)*scale,{style:{fontFamily:config.fontFamily,fontWeight:config.fontWeight??400,path:config.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:config.options.textMeasurement});
+  const fit=config.fit??fitRichText(value,box,config.fontSize*scale,minFontPx(bound.composition??bound.geometry.composition)*scale,{style:{fontFamily:config.fontFamily,fontWeight:config.fontWeight??400,path:config.path},...(bound.design.fonts.code?{codeFontFamily:bound.design.fonts.code}:{}),textMeasurement:config.options.textMeasurement});
   if(fit.overflow&&!config.diagnosticsHandled){const diagnostic={code:'text-overflow',path:config.path,message:'Mixed-style text exceeds its cell at the minimum font size.'};reportDiagnostic(diagnostic,config.options);if((bound.composition??bound.geometry.composition).overflow==='error')throw new OPFRenderError('layout-overflow',diagnostic.message,{diagnostics:[diagnostic]});}
   return renderRichLines(value,fit,box,bound,config);
 }
@@ -2942,7 +2942,7 @@ function renderTextBox(text, box, bound, config) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
   const style = config.textStyle ?? resolveTextStyle({fontFamily:config.fontFamily,fontWeight:config.fontWeight ?? 400,italic:config.italic ?? false,path:config.path},config.options.textMeasurement);
   const fit = config.fit ?? fitText(String(text ?? ""), box, config.fontSize * scale,
-    ((bound.composition ?? bound.geometry.composition).minFontSizePx ?? 16) * scale, textWidthMeasurer(style,config.options.textMeasurement));
+    minFontPx(bound.composition ?? bound.geometry.composition) * scale, textWidthMeasurer(style,config.options.textMeasurement));
   if (fit.overflow && !config.diagnosticsHandled) {
     const diagnostic = { code: "text-overflow", path: config.path,
       message: "Text exceeds its cell at the minimum font size; shorten it, increase its space, or split the slide." };

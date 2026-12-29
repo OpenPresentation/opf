@@ -240,8 +240,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Georgia",
-          "minor": "Georgia",
+          "heading": "Georgia",
+          "body": "Georgia",
           "textSample": "Warm digital serif",
           "type": "serif",
           "description": "Georgia is a serif OPF font scheme for Latin presentations, using Georgia for both headings and body text."
@@ -251,8 +251,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Tenorite Display",
-          "minor": "Tenorite",
+          "heading": "Tenorite Display",
+          "body": "Tenorite",
           "textSample": "Rounded modern tone",
           "type": "sans-serif",
           "description": "Tenorite is a sans serif OPF font scheme for Latin presentations, using Tenorite Display for headings with Tenorite for body text."
@@ -435,8 +435,8 @@
           "app": "powerpoint",
           "scriptGroup": "latin",
           "languages": [],
-          "major": "Georgia",
-          "minor": "Georgia",
+          "heading": "Georgia",
+          "body": "Georgia",
           "textSample": "Warm digital serif",
           "type": "serif",
           "description": "Georgia is a serif OPF font scheme for Latin presentations, using Georgia for both headings and body text."

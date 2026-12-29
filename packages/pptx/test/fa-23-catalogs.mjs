@@ -94,15 +94,15 @@ const hostDeck = {name: 'Catalogs', catalogs: {acme: {source: ACME}}, slides};
     error => error.code === 'unresolved-reference' && error.path === 'design.theme');
 }
 
-// 4. `"default": false` with a bare id: unresolved even though the host registers a default catalog; without it the bare id
+// 4. `"default": "none"` with a bare id: unresolved even though the host registers a default catalog; without it the bare id
 // resolves in the host default (the first registered catalog).
 {
   const bare = {name: 'Bare', slides: [{layout: 'two-column', title: 'Before and after', blocks: [{type: 'text', text: 'Manual'}, {type: 'text', text: 'One click'}]}]};
   const resolved = await collect(bare, {catalogs: [defaultCatalog]});
   assert.deepEqual(resolved.unresolved, [], 'a bare id resolves in the host default catalog');
-  const closed = await collect({...bare, catalogs: {default: false}}, {catalogs: [defaultCatalog]});
+  const closed = await collect({...bare, catalogs: {default: 'none'}}, {catalogs: [defaultCatalog]});
   assert.deepEqual(closed.unresolved.map(brief), [{kind: 'layouts', reference: 'two-column', path: 'slides.0.layout', group: 'default', fallback: 'automatic'}]);
-  await assert.rejects(toPptx({...structuredClone(bare), catalogs: {default: false}}, {catalogs: [defaultCatalog], strictReferences: true}), error => error.code === 'unresolved-reference');
+  await assert.rejects(toPptx({...structuredClone(bare), catalogs: {default: 'none'}}, {catalogs: [defaultCatalog], strictReferences: true}), error => error.code === 'unresolved-reference');
   // The host default is the first registered catalog only: a bare id does not reach a second one.
   const second = await collect(bare, {catalogs: [acmeCatalog, defaultCatalog]});
   assert.deepEqual(second.unresolved.map(diagnostic => diagnostic.reference), ['two-column']);
@@ -113,7 +113,7 @@ const hostDeck = {name: 'Catalogs', catalogs: {acme: {source: ACME}}, slides};
 {
   const ocean = {name: 'Ocean', dark1: '#000000', light1: '#FFFFFF', dark2: '#0B2545', light2: '#EEF4ED', accent1: '#13315C', accent2: '#134074', accent3: '#8DA9C4', accent4: '#5FA8D3', accent5: '#1B998B', accent6: '#2E294E', hyperlink: '#13315C', followedHyperlink: '#134074'};
   const deck = {name: 'Nested', design: {theme: 'acme:brand'}, catalogs: {
-    default: false,
+    default: 'none',
     acme: {source: ACME, themes: {brand: {name: 'Brand', colorScheme: 'ocean'}}, colorSchemes: {ocean}},
     custom: {colorSchemes: {ocean: {...ocean, name: 'Not this', accent1: '#FF0000'}}},
   }, slides: [{title: 'One'}]};
@@ -125,7 +125,7 @@ const hostDeck = {name: 'Catalogs', catalogs: {acme: {source: ACME}}, slides};
   // Document provenance keeps the referenced records (and the reference inside the theme) and every group declaration.
   const back = await fromPptx(result.bytes);
   assert.equal(back.design.theme, 'acme:brand');
-  assert.deepEqual(back.catalogs, {default: false, acme: deck.catalogs.acme});
+  assert.deepEqual(back.catalogs, {default: 'none', acme: deck.catalogs.acme});
 }
 
 // 6. Import: theme and colour-scheme recovery match only registered catalogs (the first is the host default, whose records a
@@ -161,4 +161,4 @@ for (const strictReferences of [false, true]) {
     error => error.code === 'invalid-opf' && error.findings.some(finding => finding.ruleId === 'opf/undeclared-catalog' && finding.path === '/slides/0/layout'));
 }
 
-console.log('FA-23 catalogs passed: no exporter-side catalog lookup, host-only layouts export like embedded ones, unresolved references warn and fail strict export, default:false, in-group nested references, import recovery against registered catalogs, BCP-47 language import, OPFCatalogsOptionError and undeclared catalogs refused.');
+console.log('FA-23 catalogs passed: no exporter-side catalog lookup, host-only layouts export like embedded ones, unresolved references warn and fail strict export, default "none", in-group nested references, import recovery against registered catalogs, BCP-47 language import, OPFCatalogsOptionError and undeclared catalogs refused.');

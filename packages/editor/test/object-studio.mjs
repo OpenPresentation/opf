@@ -19,10 +19,10 @@ const catalogs = [gallery];
 {
   const adapter = contentStudios["font-scheme"];
   for (const [scheme, label, key, initial] of [
-    [{ id: "consolas", heading: "Aptos Display", major: "Lora" }, "Heading face", "heading", "Aptos Display"],
+    [{ id: "consolas", heading: "Aptos Display" }, "Heading face", "heading", "Aptos Display"],
     [{ heading: "Inter", body: "Inter" }, "Body face", "body", "Inter"],
-    [{ major: "Inter", minor: "Lora" }, "Heading face", "major", "Inter"],
-    [{ major: "Inter", minor: "Lora" }, "Body face", "minor", "Lora"],
+    [{ heading: "Inter", body: "Lora" }, "Heading face", "heading", "Inter"],
+    [{ heading: "Inter", body: "Lora" }, "Body face", "body", "Lora"],
     [{ id: "consolas", code: "Consolas" }, "Code face", "code", "Consolas"],
     [{ id: "figtree" }, "Accent face", "accent", "Inherit"],
     ["consolas", "Body face", "body", "Inherit"],
@@ -48,7 +48,6 @@ const catalogs = [gallery];
     const remaining = { ...original };
     delete remaining[key];
     assert.deepEqual(session.presentation.design.fontScheme, remaining.id && Object.keys(remaining).length === 1 ? remaining.id : remaining);
-    if (original.heading && original.major) assert.equal(control().value, "Lora");
     session.undo();
     session.undo();
     assert.deepEqual(session.presentation, deck);

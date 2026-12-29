@@ -14,7 +14,7 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 const catalogs = [defaultCatalog];
 const toPptx = (presentation, options = {}) => exportPptx(presentation, {catalogs, ...options});
 const fromPptx = (bytes, options = {}) => importPptx(bytes, {catalogs, ...options});
-const LAYOUT_SCHEMA = 'https://openpresentation.org/schema/opf-layout/v2';
+const LAYOUT_SCHEMA = 'https://openpresentation.org/schema/opf-layout/v1';
 const base = structuredClone(defaultCatalog.layouts['cover']);
 // Gallery records name a preview image (vectorSrc), which is a source, and display metadata; the copies carry neither.
 delete base.preview;

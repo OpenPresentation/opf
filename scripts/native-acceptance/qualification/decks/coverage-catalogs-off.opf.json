@@ -8,7 +8,7 @@
     "summary": "People who run the berths day to day."
   },
   "catalogs": {
-    "default": false
+    "default": "none"
   },
   "slides": [
     {

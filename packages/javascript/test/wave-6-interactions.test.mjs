@@ -66,7 +66,7 @@ for (const direction of ['ltr', 'rtl']) {
   });
 
   test(`wave 6 (${direction}): LH-144's page cap leaves headings alone (LH-129, LH-130) and caps LH-133's spread rows`, () => {
-    const section = { tag: 'Part 1', title: 'Where we stand', subtitle: 'Results from the first nine months', composition: { maxFontSizePx: 24 } };
+    const section = { tag: 'Part 1', title: 'Where we stand', subtitle: 'Results from the first nine months', composition: { maxFontSize: 18 } };
     const capped = composeSlide(section, { layout: layouts.section, direction }), free = composeSlide({ ...section, composition: {} }, { layout: layouts.section, direction });
     for (const field of ['title', 'subtitle', 'tag']) assert.equal(capped.items.find((item) => item.field === field).text.fontSize, free.items.find((item) => item.field === field).text.fontSize, `${field} is not capped`);
     const questions = [
@@ -74,7 +74,7 @@ for (const direction of ['ltr', 'rtl']) {
       { text: 'Can we keep our data?', description: 'Yes, export it at any time.' },
       { text: 'Who supports us?', description: 'A named engineer for the first quarter.' },
     ];
-    const rows = composeSlide({ title: 'Questions', composition: { maxFontSizePx: 24 }, blocks: [{ list: questions }] }, { direction });
+    const rows = composeSlide({ title: 'Questions', composition: { maxFontSize: 18 }, blocks: [{ list: questions }] }, { direction });
     const list = rows.items.find((item) => item.field === 'list');
     assert.equal(list.text.fontSize, 24, 'the rows are set at the cap');
     assert.equal(list.text.rules?.length, questions.length - 1, 'still ruled rows');

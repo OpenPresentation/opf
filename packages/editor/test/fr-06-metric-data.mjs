@@ -33,7 +33,7 @@ const deck = () => ({
         { metric: { label: "EMEA ARR", value: 4.4, delta: 0.2, data: { dataset: "arr", field: "ARR", aggregate: "last", filter: [{ field: "Region", op: "=", value: "EMEA" }], delta: { compare: "previous" } } } },
         { metric: { label: "Stale", value: "$4.2M", data: { dataset: "arr", field: "ARR", aggregate: "last", delta: { compare: "previous" } } } },
         { metric: "$1.2M" },
-        { table: { dataset: "arr" } },
+        { table: { data: { dataset: "arr" } } },
       ],
     },
   ],

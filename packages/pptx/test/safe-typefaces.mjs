@@ -23,7 +23,7 @@ let checks = 0;
 
 // The mapping: safe families stay, metric twins become their safe family, the rest go by design class.
 {
-  const classes = typefaceClasses([{type: 'serif', major: 'Lora', minor: 'Lora'}, {type: 'sans-serif', major: 'Montserrat', minor: 'Source Sans 3', code: 'JetBrains Mono'}]);
+  const classes = typefaceClasses([{type: 'serif', heading: 'Lora', body: 'Lora'}, {type: 'sans-serif', heading: 'Montserrat', body: 'Source Sans 3', code: 'JetBrains Mono'}]);
   const cases = [
     ['Arial', 'Arial'], ['times new roman', 'Times New Roman'],
     ['Arimo', 'Arial'], ['Liberation Sans', 'Arial'], ['Tinos', 'Times New Roman'], ['Cousine', 'Courier New'], ['Gelasio', 'Georgia'],

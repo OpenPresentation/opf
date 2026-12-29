@@ -31,7 +31,7 @@ export function chartUsesDataFields(chart) {
 /** True when a table is dataset-backed or carries a DataColumn header or a number format. */
 export function tableUsesDataFields(table) {
   if (!object(table)) return false;
-  if (isDatasetRef(table)) return true;
+  if (isDatasetRef(table.data)) return true;
   const formatted = cell => object(cell) && (typeof cell.format === 'string' || (typeof cell.name === 'string' && !Object.hasOwn(cell, 'value')));
   return (Array.isArray(table.columns) && table.columns.some(formatted)) || (Array.isArray(table.rows) && table.rows.some(row => Array.isArray(row) && row.some(formatted)));
 }

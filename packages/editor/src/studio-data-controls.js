@@ -55,7 +55,7 @@ function dataset(target, editor, select, fields, choosePart) {
 }
 
 function source(target, editor, _select, fields) {
-  metadata([["title", "Source title"], ["connector", "Connector"], ["src", "Location"], ["license", "License"], ["refreshEvery", "Refresh interval"]], target, editor, fields);
+  metadata([["title", "Source title"], ["kind", "Kind"], ["src", "Location"], ["license", "License"], ["refreshEvery", "Refresh interval"]], target, editor, fields);
 }
 
 function variable(target, editor, select, fields, choosePart) {

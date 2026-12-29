@@ -46,11 +46,11 @@ assert.ok(fontSchemeIds.length >= 89, 'the gallery snapshot has the 89 upstream 
 for (const record of fontSchemeRecords) {
   const {inventory, diagnostics} = await exported(deck(record.id));
   const {major, minor} = theme(inventory);
-  assert.deepEqual({major, minor}, {major: {latin: record.major, ea: record.major, cs: ''}, minor: {latin: record.minor, ea: record.minor, cs: ''}}, `${record.id}: theme names latin, and ea repeats it`);
+  assert.deepEqual({major, minor}, {major: {latin: record.heading, ea: record.heading, cs: ''}, minor: {latin: record.body, ea: record.body, cs: ''}}, `${record.id}: theme names latin, and ea repeats it`);
   assert.deepEqual(diagnostics.filter(diagnostic => /script|language/.test(diagnostic.code)), [], `${record.id}: no script diagnostics`);
   const profile = previewProfile(deck(record.id));
-  assert.deepEqual([profile.heading.latin, profile.heading.eastAsian, profile.heading.complexScript], [record.major, record.major, record.major], `${record.id}: preview heading slots`);
-  assert.deepEqual([profile.body.latin, profile.body.eastAsian, profile.body.complexScript], [record.minor, record.minor, record.minor], `${record.id}: preview body slots`);
+  assert.deepEqual([profile.heading.latin, profile.heading.eastAsian, profile.heading.complexScript], [record.heading, record.heading, record.heading], `${record.id}: preview heading slots`);
+  assert.deepEqual([profile.body.latin, profile.body.eastAsian, profile.body.complexScript], [record.body, record.body, record.body], `${record.id}: preview body slots`);
 }
 
 // 2. Schemes x languages: Latin-only, CJK, Arabic, Hebrew, Indic, Thai and the Latin-slot scripts that keep their font in the
@@ -73,12 +73,12 @@ for (const scheme of schemes) {
     assert.equal(resolved.scriptRole, role, `${label}: script role`);
     const {inventory, diagnostics, bytes} = await exported(presentation);
     const {major, minor} = theme(inventory);
-    assert.deepEqual([major.latin, minor.latin], [record.major, record.minor], `${label}: latin stays the scheme (Model C)`);
+    assert.deepEqual([major.latin, minor.latin], [record.heading, record.body], `${label}: latin stays the scheme (Model C)`);
     const profile = previewProfile(presentation);
     const languageFont = LANGUAGES.find(entry => entry.tag === language)?.fonts.powerpoint;
-    const selected = new Set([record.major, record.minor, languageFont?.major, languageFont?.minor]);
+    const selected = new Set([record.heading, record.body, languageFont?.heading, languageFont?.body]);
     for (const [element, key] of SLOTS) {
-      for (const [name, slots, roleKey, latinFamily] of [['major', major, 'heading', record.major], ['minor', minor, 'body', record.minor]]) {
+      for (const [name, slots, roleKey, latinFamily] of [['major', major, 'heading', record.heading], ['minor', minor, 'body', record.body]]) {
         const want = supplied(resolved, roleKey, key);
         // FF-05: ea is never empty (PowerPoint lists an empty slot as an empty-name font); it repeats the latin family. cs stays empty.
         const expectedFace = want || (element === 'ea' ? latinFamily : '');
@@ -92,11 +92,11 @@ for (const scheme of schemes) {
       }
     }
     // The slot the language's script uses names the language's script font, and only that slot.
-    if (role === 'latin') assert.deepEqual([major.ea, major.cs, minor.ea, minor.cs], [record.major, '', record.minor, ''], `${label}: Latin-slot language writes the latin family in ea and no cs`);
+    if (role === 'latin') assert.deepEqual([major.ea, major.cs, minor.ea, minor.cs], [record.heading, '', record.body, ''], `${label}: Latin-slot language writes the latin family in ea and no cs`);
     else {
       const own = role === 'eastAsian' ? 'ea' : 'cs', other = own === 'ea' ? 'cs' : 'ea';
       assert.ok(major[own] && minor[own], `${label}: the language's ${own} is written`);
-      assert.deepEqual([major[other], minor[other]], other === 'ea' ? [record.major, record.minor] : ['', ''], `${label}: the other slot is ${other === 'ea' ? 'the latin family' : 'empty'}`);
+      assert.deepEqual([major[other], minor[other]], other === 'ea' ? [record.heading, record.body] : ['', ''], `${label}: the other slot is ${other === 'ea' ? 'the latin family' : 'empty'}`);
     }
     assert.equal(profile.lang, resolved.lang, `${label}: preview lang`);
     assert.equal(profile.rtl, resolved.rtl, `${label}: preview direction`);
@@ -120,13 +120,13 @@ for (const [scheme, language] of [['meiryo', 'ja'], ['calibri', 'en-US'], ['apto
 
 // 4. Embedded (gallery legacy) records select nothing; an explicit script slot on the design scheme is written.
 {
-  const record = {name: 'Legacy face', app: 'powerpoint', scriptGroup: 'latin', languages: [], major: 'Legacy Head', minor: 'Legacy Body', type: 'sans-serif'};
+  const record = {name: 'Legacy face', app: 'powerpoint', scriptGroup: 'latin', languages: [], heading: 'Legacy Head', body: 'Legacy Body', type: 'sans-serif'};
   const {inventory} = await exported(deck('legacy-face', undefined, {catalogs: {custom: {fontSchemes: {'legacy-face': record}}}}));
   assert.deepEqual(theme(inventory), {major: {latin: 'Legacy Head', ea: 'Legacy Head', cs: ''}, minor: {latin: 'Legacy Body', ea: 'Legacy Body', cs: ''}});
-  const explicit = {id: 'aptos', eastAsian: {major: 'Noto Sans JP', minor: 'Noto Sans JP'}, complexScript: {major: 'Noto Naskh Arabic', minor: 'Noto Naskh Arabic'}};
+  const explicit = {id: 'aptos', eastAsian: {heading: 'Noto Sans JP', body: 'Noto Sans JP'}, complexScript: {heading: 'Noto Naskh Arabic', body: 'Noto Naskh Arabic'}};
   const slots = theme((await exported(deck(explicit, 'en-US'))).inventory);
   assert.deepEqual([slots.major.ea, slots.major.cs, slots.minor.ea, slots.minor.cs], ['Noto Sans JP', 'Noto Naskh Arabic', 'Noto Sans JP', 'Noto Naskh Arabic']);
-  const only = theme((await exported(deck({id: 'aptos', eastAsian: {major: 'Noto Sans JP', minor: 'Noto Sans JP'}}, 'en-US'))).inventory);
+  const only = theme((await exported(deck({id: 'aptos', eastAsian: {heading: 'Noto Sans JP', body: 'Noto Sans JP'}}, 'en-US'))).inventory);
   assert.deepEqual([only.major.cs, only.minor.cs], ['', ''], 'only the selected slot is written');
 }
 
@@ -142,7 +142,7 @@ for (const [scheme, language] of [['meiryo', 'ja'], ['calibri', 'en-US'], ['apto
 
 // 6. The example corpus: a theme slot is written exactly where the deck selected a script font, and never with an open replacement.
 const image = new Uint8Array(await readFile(new URL('./fixtures/images/wide.png', import.meta.url)));
-const families = new Set(fontSchemeRecords.flatMap(record => [record.major, record.minor]));
+const families = new Set(fontSchemeRecords.flatMap(record => [record.heading, record.body]));
 let corpus = 0, corpusWritten = 0;
 for (const {file, deck: example} of examples) {
   const resolved = resolveScriptFonts(example, {catalogs});

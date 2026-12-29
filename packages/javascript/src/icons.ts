@@ -809,7 +809,7 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
   const groups = new Map<string, Rec>();
   const groupFor = (origin: string): Rec | undefined => {
     const current = isRec(catalogs.default) ? catalogs.default as Rec : undefined;
-    const name = catalogs.default === false || (current && typeof current.source === 'string' && current.source !== origin) ? 'custom' : 'default';
+    const name = catalogs.default === 'none' || (current && typeof current.source === 'string' && current.source !== origin) ? 'custom' : 'default';
     if (!groups.has(name)) {
       const base: Rec = isRec(catalogs[name]) ? { ...catalogs[name] as Rec } : {};
       if (name === 'default' && base.source === undefined) base.source = origin;

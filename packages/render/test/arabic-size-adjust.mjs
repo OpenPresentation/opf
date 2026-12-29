@@ -120,7 +120,7 @@ const style = {fontFamily: 'Aptos', fontWeight: 400, path: 'slides.0.text'};
 {
   // Faces with no measured multiplier are untouched: an Arabic phrase in a Latin deck (the slot repeats Aptos), Hebrew in David.
   // The deck names Aptos (the engine default before DD-07b), the Latin family `style` measures.
-  const latinDeck = createScriptFonts(profileOf(deck({major: 'Aptos Display', minor: 'Aptos'}, 'en-US')));
+  const latinDeck = createScriptFonts(profileOf(deck({heading: 'Aptos Display', body: 'Aptos'}, 'en-US')));
   const [arabic] = latinDeck.plan(TEXT, style);
   assert.equal(arabic.sizeAdjust, undefined);
   assert.deepEqual(arabic.stack, ['Aptos', 'Noto Sans Arabic', 'Noto Naskh Arabic']);

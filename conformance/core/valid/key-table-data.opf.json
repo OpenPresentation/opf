@@ -1,0 +1,33 @@
+{
+  "datasets": {
+    "sales": {
+      "columns": [
+        "Quarter",
+        "Orders"
+      ],
+      "rows": [
+        [
+          "Q1",
+          4
+        ],
+        [
+          "Q2",
+          6
+        ]
+      ]
+    }
+  },
+  "slides": [
+    {
+      "title": "Hello",
+      "table": {
+        "data": {
+          "dataset": "sales",
+          "fields": [
+            "Orders"
+          ]
+        }
+      }
+    }
+  ]
+}

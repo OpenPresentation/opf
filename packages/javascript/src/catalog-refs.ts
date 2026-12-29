@@ -160,22 +160,22 @@ function groupsOf(document: unknown): Rec {
   return rec(rec(document).catalogs);
 }
 
-/** Whether the document declares the group `name` (an object; `default: false` counts as declared and empty). */
+/** Whether the document declares the group `name` (an object; `default: "none"` counts as declared and empty). */
 export function catalogGroupDeclared(document: unknown, name: string): boolean {
   const groups = groupsOf(document);
-  return own(groups, name) && (isRec(groups[name]) || (name === 'default' && groups[name] === false));
+  return own(groups, name) && (isRec(groups[name]) || (name === 'default' && groups[name] === 'none'));
 }
 
 /**
  * The source of group `name` as resolution uses it: the group's own `source`, or for an omitted (or source-less)
- * `default` the first registered catalog's source. Undefined for `custom`, for `default: false` and for an
+ * `default` the first registered catalog's source. Undefined for `custom`, for `default: "none"` and for an
  * undeclared named group.
  */
 export function catalogGroupSource(document: unknown, name: string, options: CatalogOptions = {}): string | undefined {
   if (name === 'custom') return undefined;
   const group = groupsOf(document)[name];
   if (name === 'default') {
-    if (group === false) return undefined;
+    if (group === 'none') return undefined;
     const source = rec(group).source;
     return typeof source === 'string' ? source : options.catalogs?.[0]?.source;
   }
@@ -192,7 +192,7 @@ export function registeredCatalog(source: string | undefined, options: CatalogOp
 /** Look `id` up in one group: its embedded records, then the registered catalog for its source. */
 export function lookupInGroup(document: unknown, kind: CatalogKind, group: string, id: string, reference: string, options: CatalogOptions = {}): ResolvedReference | undefined {
   const groups = groupsOf(document);
-  if (group === 'default' && groups.default === false) return undefined;
+  if (group === 'default' && groups.default === 'none') return undefined;
   if (group !== 'default' && group !== 'custom' && !isRec(groups[group])) return undefined;
   const source = catalogGroupSource(document, group, options);
   const embedded = rec(rec(groups[group])[kind]);
@@ -291,8 +291,8 @@ export function unresolvedReference(document: unknown, kind: CatalogKind, refere
     ? `the document declares no catalogs.${parsed.group} group`
     : group === 'custom'
       ? 'it is not in catalogs.custom'
-      : group === 'default' && groupsOf(document).default === false
-        ? 'it is not in catalogs.custom and catalogs.default is false'
+      : group === 'default' && groupsOf(document).default === 'none'
+        ? 'it is not in catalogs.custom and catalogs.default is "none"'
         : source === undefined
           ? `it is not embedded in catalogs.${group === 'default' ? 'custom or catalogs.default' : group} and no catalog is registered for it`
           : `it is not embedded in catalogs.${group === 'default' ? 'custom or catalogs.default' : group} and the catalog registered for ${source} ${registeredCatalog(source, options) ? 'has no such record' : 'is not registered'}`;
@@ -410,7 +410,7 @@ export function catalogRecords(document: unknown, kind: CatalogKind, options: Ca
   const groups = groupsOf(document);
   const names = [...new Set(['custom', 'default', ...Object.keys(groups)])];
   for (const group of names) {
-    if (group === 'default' && groups.default === false) continue;
+    if (group === 'default' && groups.default === 'none') continue;
     if (group !== 'custom' && group !== 'default' && !isRec(groups[group])) continue;
     const prefix = group === 'custom' || group === 'default' ? '' : `${group}:`;
     for (const id of Object.keys(rec(rec(groups[group])[kind]))) {

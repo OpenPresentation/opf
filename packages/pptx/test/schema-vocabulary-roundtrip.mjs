@@ -90,7 +90,7 @@ test('legacy typed tags migrate logical words and pixel anchors; current native 
 test('legacy scalar datasets stay exact while chart/table references recover and native cache edits win', async () => {
   const dataset = {columns: ['Category', 'Value', 'Note'], rows: [['A', 10, literal], ['B', 20, 'Bonjour']]};
   const chart = {type: 'column', data: {dataset: 'vocabulary', fields: ['Category', 'Value']}};
-  const table = {dataset: 'vocabulary', fields: ['Category', 'Note']};
+  const table = {data: {dataset: 'vocabulary', fields: ['Category', 'Note']}};
   const source = {design: {fontScheme: 'roboto'}, datasets: {vocabulary: dataset}, slides: [{title: 'Values', chart}, {title: 'Notes', table}]};
   const bytes = await toPptx(source);
   const current = await fromPptx(bytes);

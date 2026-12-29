@@ -15,7 +15,7 @@ test('all 48 gallery layouts validate and report their body region counts', () =
   assert.equal(Object.keys(gallery.layouts).length, 48);
   assert.equal(catalogIndexes.layouts.records.length, 48);
   for (const [id, record] of Object.entries(gallery.layouts)) {
-    assert.equal(validateCatalogRecord('layouts', { ...record, id, $schema: 'https://openpresentation.org/schema/opf-layout/v2' }).valid, true, id);
+    assert.equal(validateCatalogRecord('layouts', { ...record, id, $schema: 'https://openpresentation.org/schema/opf-layout/v1' }).valid, true, id);
     assert.equal(layoutContent(record).count, layoutTemplate(record).regions.length, id);
     assert.equal('placeholders' in record, false, id);
   }

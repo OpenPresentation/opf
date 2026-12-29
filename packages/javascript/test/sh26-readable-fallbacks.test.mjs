@@ -8,6 +8,8 @@ import {gallery} from '@openpresentation/gallery';
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/sh26-readable-continuations.json',import.meta.url)));
 // OPF 0.39 renamed a list's items to list; the pinned fixture keeps its bytes.
 for(const source of fixture.cases)for(const slide of [source.slide,source.sourceSlide])for(const owner of [slide,...slide?.blocks??[]])if(owner?.items){owner.list=owner.items;delete owner.items;}
+// OPF 0.40 writes the smallest text size in points.
+for(const source of fixture.cases)for(const slide of [source.slide,source.sourceSlide])if(slide?.composition?.minFontSizePx!==undefined){slide.composition.minFontSize=slide.composition.minFontSizePx*.75;delete slide.composition.minFontSizePx;}
 const layout=id=>structuredClone(gallery.layouts[id]);
 const documentFor=(slide,id=slide.layout)=>({catalogs:{custom:{layouts:{[id]:layout(id)}}},slides:[structuredClone(slide)]});
 const compose=(document,extra={},index=0)=>{const{slide,options}=resolveSlideContext(document,index);return composeSlide(slide,{...options,...extra});};
@@ -52,7 +54,7 @@ test('fallback reflow keeps headings, title decoration, exact frame and footer u
 });
 test('explicit cap and fill:false retain settled26px while preserving the reading measure',()=>{
   for(const mode of['cap','fill']){
-    const doc=documentFor(fixture.cases[0].slide);if(mode==='cap')doc.slides[0].composition.maxFontSizePx=26;
+    const doc=documentFor(fixture.cases[0].slide);if(mode==='cap')doc.slides[0].composition.maxFontSize=19.5;
     const result=compose(doc,mode==='fill'?{fill:false}:{}),item=body(result)[0];assert.equal(item.text.fontSize,26);
     assert.ok(entries(item).every(entry=>entry.text.richLines.every(line=>line.fragments.map(f=>f.text).join('').trim().length<=70)));
   }
@@ -64,7 +66,7 @@ test('a matched diagram region list with columns: 1 stays single-column (OPF 0.3
   doc.slides[0].composition.overflow='error';assert.throws(()=>compose(doc),OPFCompositionError);
 });
 test('described singleton columns keep maintained column roles and whole description text',()=>{
-  const doc=documentFor(fixture.cases[1].slide);doc.slides[0].composition.maxFontSizePx=26;doc.slides[0].blocks[0].list=doc.slides[0].blocks[0].list.slice(0,2).map(text=>({text,description:'Supporting detail remains in its authored entry. '.repeat(2)}));
+  const doc=documentFor(fixture.cases[1].slide);doc.slides[0].composition.maxFontSize=19.5;doc.slides[0].blocks[0].list=doc.slides[0].blocks[0].list.slice(0,2).map(text=>({text,description:'Supporting detail remains in its authored entry. '.repeat(2)}));
   const result=compose(doc),item=body(result)[0];assert.ok(!result.diagnostics.some(d=>d.code==='text-overflow'));
   assert.deepEqual(entries(item).map(entry=>entry.value),doc.slides[0].blocks[0].list.map(value=>value.text));assert.deepEqual(entries(item).map(entry=>entry.descriptionValue),doc.slides[0].blocks[0].list.map(value=>value.description));
   const singleton=item.listColumns?.find(column=>column.end-column.start===1);assert.ok(singleton,'Actually exercise a split with one described entry');

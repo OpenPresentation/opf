@@ -150,14 +150,6 @@
     {
       "title": "Retention by cohort",
       "table": {
-        "dataset": "retention",
-        "fields": [
-          "Cohort",
-          "Month 1",
-          "Month 3",
-          "Month 6",
-          "Month 12"
-        ],
         "colorScale": {
           "columns": [
             "Month 1",
@@ -167,6 +159,16 @@
           ],
           "min": 0.4,
           "max": 1
+        },
+        "data": {
+          "dataset": "retention",
+          "fields": [
+            "Cohort",
+            "Month 1",
+            "Month 3",
+            "Month 6",
+            "Month 12"
+          ]
         }
       }
     },

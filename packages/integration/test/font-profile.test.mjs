@@ -18,8 +18,8 @@ for (const [from, to] of [['Figtree_400Regular.ttf', 'regular.ttf'], ['Figtree_7
 const write = (name, value) => { const file = path.join(folder, name); writeFileSync(file, JSON.stringify(value)); return file; };
 const profile = { format: 'opf-font-profile/v1', faces: [{ file: 'fonts/regular.ttf', family: 'Acme Sans' }, { file: 'fonts/bold.ttf', family: 'Acme Sans', weight: 700 }], aliases: { 'Old Acme': 'Acme Sans' } };
 const brand = write('brand.opf-fonts.json', profile);
-const deck = { name: 'Brand', design: { fontScheme: { major: 'Acme Sans', minor: 'Old Acme', code: 'Roboto Mono' } }, slides: [{ title: 'Quarterly review', text: 'Prepared with our brand font.' }] };
-const figtree = { ...deck, design: { fontScheme: { major: 'Figtree', minor: 'Figtree', code: 'Roboto Mono' } } };
+const deck = { name: 'Brand', design: { fontScheme: { heading: 'Acme Sans', body: 'Old Acme', code: 'Roboto Mono' } }, slides: [{ title: 'Quarterly review', text: 'Prepared with our brand font.' }] };
+const figtree = { ...deck, design: { fontScheme: { heading: 'Figtree', body: 'Figtree', code: 'Roboto Mono' } } };
 const catalogs = [gallery];
 
 describe('a font profile in place of a font folder', () => {

@@ -30,8 +30,8 @@ assert.deepEqual(listSwitchOptions({}, "socials").map((option) => option.id), Ob
 assert.deepEqual(listSwitchOptions({}, "charts").map((option) => option.id), [...CHART_TYPES]);
 assert.equal(listSwitchOptions({}, "languages", { vocabularies: catalogDisplay }).find((option) => option.id === "ja").label, "Japanese");
 {
-  const caller = { source: "pkg:caller", fontSchemes: { caller: { name: "Caller", major: "Inter", minor: "Inter" } } };
-  const presentation = { catalogs: { team: { source: "pkg:caller" }, custom: { fontSchemes: { "team-mono": { name: "Team Mono", major: "Inter", minor: "Inter" }, georgia: { name: "Georgia (team)", major: "Georgia", minor: "Georgia" } } } } };
+  const caller = { source: "pkg:caller", fontSchemes: { caller: { name: "Caller", heading: "Inter", body: "Inter" } } };
+  const presentation = { catalogs: { team: { source: "pkg:caller" }, custom: { fontSchemes: { "team-mono": { name: "Team Mono", heading: "Inter", body: "Inter" }, georgia: { name: "Georgia (team)", heading: "Georgia", body: "Georgia" } } } } };
   const options = listSwitchOptions(presentation, "font-schemes", { catalogs: [defaultCatalog, caller] });
   assert.deepEqual(options.slice(0, 2).map((option) => option.id), ["team-mono", "georgia"], "the document's records come first");
   assert.equal(options[1].label, "Georgia (team)", "a document record shadows the catalog's record with the same reference");
@@ -88,7 +88,7 @@ assert.equal(listSwitchOptions({}, "languages", { vocabularies: catalogDisplay }
 {
   const presentation = baseDeck();
   presentation.speaker = { id: "alice", name: "Alice", socials: { linkedin: "alice" } };
-  presentation.slides[1].design = { fontScheme: { id: "georgia", major: "X" }, background: "light1", header: { start: { text: "H" } } };
+  presentation.slides[1].design = { fontScheme: { id: "georgia", heading: "X" }, background: "light1", header: { start: { text: "H" } } };
   const at = (dimension, options) => currentSwitchValue(presentation, dimension, { catalogs, ...options });
   assert.deepEqual(at("layouts", { slideIndex: 1 }), { value: "chart", scope: "slide" });
   assert.deepEqual(at("color-schemes"), { value: "cool-horizon", scope: "deck" });

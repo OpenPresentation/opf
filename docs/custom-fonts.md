@@ -18,7 +18,7 @@ Nothing here reads the fonts installed on the machine, and a deck can never load
 
 ```json
 {
-  "design": { "fontScheme": { "major": "Acme Sans", "minor": "Acme Sans", "code": "Roboto Mono" } },
+  "design": { "fontScheme": { "heading": "Acme Sans", "body": "Acme Sans", "code": "Roboto Mono" } },
   "slides": [{ "title": "Quarterly review", "text": [{ "text": "Signed, " }, { "text": "the board", "fontFamily": "Acme Script" }] }]
 }
 ```

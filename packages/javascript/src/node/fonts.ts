@@ -52,7 +52,8 @@ export async function listFontDirectories(directories: string[], label = "--font
 
 /** The face that stands in for a family the font policy has no row for: Arial's metrics, which PowerPoint falls back to as well. */
 const UNKNOWN_FAMILY_FACE = "Arimo";
-const FAMILY_KEYS = new Set(["fontFamily", "major", "minor"]);
+/** The keys of a font scheme (and of its script fonts) that name a family. Elsewhere `heading` and `body` are a slide's own text. */
+const SCHEME_KEYS = new Set(["heading", "body", "accent", "code"]);
 
 /**
  * The families a deck names that the font policy has no row for, such as the typeface of an imported PowerPoint file. A --fonts file of
@@ -60,12 +61,12 @@ const FAMILY_KEYS = new Set(["fontFamily", "major", "minor"]);
  */
 function unknownFamilies(presentation: unknown): string[] {
 	const found = new Set<string>();
-	const walk = (value: unknown): void => {
+	const walk = (value: unknown, scheme = false, records = false): void => {
 		if (!value || typeof value !== "object") return;
 		for (const [key, item] of Object.entries(value)) {
 			if (typeof item === "string") {
-				if (FAMILY_KEYS.has(key) && item.trim() === item && item !== "" && !/^var:|[{},+]/.test(item) && !fontPolicyFor(item)) found.add(item);
-			} else walk(item);
+				if ((key === "fontFamily" || (scheme && SCHEME_KEYS.has(key))) && item.trim() === item && item !== "" && !/^var:|[{},+]/.test(item) && !fontPolicyFor(item)) found.add(item);
+			} else walk(item, scheme || records || key === "fontScheme", key === "fontSchemes");
 		}
 	};
 	walk(presentation);

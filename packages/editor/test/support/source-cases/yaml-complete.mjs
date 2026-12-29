@@ -177,9 +177,9 @@ const YXREF = [
   ['asset: in a quoted value', 'assets:\n  logo: logo.png\nslides:\n  - image: "|"', ['asset:logo']],
   ['asset: in an image object', 'assets:\n  logo: logo.png\nslides:\n  - image:\n      src: |', ['asset:logo']],
   ['dataset', `${YSALES}slides:\n  - chart:\n      type: bar\n      data:\n        dataset: |`, ['sales', 'pipeline']],
-  ['dataset of a table', `${YSALES}slides:\n  - table:\n      dataset: |`, ['sales', 'pipeline']],
-  ['dataset columns, block list', `${YSALES}slides:\n  - table:\n      dataset: sales\n      fields:\n        - |`, ['Quarter', 'Revenue', 'Costs']],
-  ['dataset columns, flow list', `${YSALES}slides:\n  - table:\n      dataset: sales\n      fields: [Quarter, |]`, ['Quarter', 'Revenue', 'Costs']],
+  ['dataset of a table', `${YSALES}slides:\n  - table:\n      data:\n        dataset: |`, ['sales', 'pipeline']],
+  ['dataset columns, block list', `${YSALES}slides:\n  - table:\n      data:\n        dataset: sales\n        fields:\n          - |`, ['Quarter', 'Revenue', 'Costs']],
+  ['dataset columns, flow list', `${YSALES}slides:\n  - table:\n      data:\n        dataset: sales\n        fields: [Quarter, |]`, ['Quarter', 'Revenue', 'Costs']],
   ['dataset column of a mapping', `${YSALES}slides:\n  - chart:\n      type: bar\n      data:\n        dataset: sales\n      mapping:\n        category: |`, ['Quarter', 'Revenue', 'Costs']],
   ['cite', 'references:\n  - id: smith2020\n    text: Smith\nslides:\n  - title:\n      - text: x\n        cite: |', ['smith2020']],
   ['cite in a flow list', 'references:\n  - id: smith2020\n    text: Smith\nslides:\n  - title:\n      - text: x\n        cite: [|]', ['smith2020']],
@@ -190,7 +190,7 @@ const YXREF = [
 ];
 export const yamlXrefs = [
   ...YXREF.map(([field, doc, has], index) => [`Y-VAL-X${index + 1}`, 'R-CMP-19', `cross reference ${field}`, 'yaml', doc, [K('Control+Space')], { popup: { open: 1, has } }]),
-  ['Y-VAL-X14', 'R-CMP-19', 'columns come from the dataset the field names', 'yaml', `${YSALES}slides:\n  - table:\n      dataset: pipeline\n      fields:\n        - |`, [K('Control+Space')], { popup: { open: 1, has: ['Stage'], not: ['Revenue'] } }],
+  ['Y-VAL-X14', 'R-CMP-19', 'columns come from the dataset the field names', 'yaml', `${YSALES}slides:\n  - table:\n      data:\n        dataset: pipeline\n        fields:\n          - |`, [K('Control+Space')], { popup: { open: 1, has: ['Stage'], not: ['Revenue'] } }],
   ['Y-VAL-X15', 'R-CMP-19', 'Tab inserts the plain id', 'yaml', 'assets:\n  logo: a.png\n  photo: b.png\nslides:\n  - image: |', [T('pho'), K('Tab')], { text: 'assets:\n  logo: a.png\n  photo: b.png\nslides:\n  - image: asset:photo|', deck: { '/slides/0/image': 'asset:photo' } }],
   ['Y-VAL-X16', 'R-CMP-19', 'the value inside quotes keeps them', 'yaml', 'assets:\n  logo: a.png\nslides:\n  - image: "|"', [K('Control+Space'), K('Enter')], { text: 'assets:\n  logo: a.png\nslides:\n  - image: "asset:logo"|' }],
   ['Y-VAL-X17', 'R-CMP-19', 'a beat is inserted bare', 'yaml', 'narrative: classic-story\nslides:\n  - beat: |', [T('open'), K('Tab')], { has: 'beat: opening', deck: { '/slides/0/beat': 'opening' } }],
@@ -256,7 +256,7 @@ yamlCases.push(...yamlRank);
 yamlCases.push(
   ['Y-VAL-X22', 'R-A11Y-01', 'each reference has an accessible name with its kind and its place', 'yaml', 'assets:\n  logo: logo.png\nslides:\n  - image: |', [K('Control+Space'), ['waitLabels']], { popup: { ariaNames: [/^asset:logo, reference, logo\.png\. 1 of 1$/] } }],
   ['Y-VAL-X23', 'R-A11Y-02', 'accepting a reference says what was inserted', 'yaml', 'assets:\n  logo: logo.png\nslides:\n  - image: |', [K('Control+Space'), K('Enter')], { live: 'Inserted asset:logo' }],
-  ['Y-VAL-X24', 'R-CMP-17', 'the documentation panel describes the selected dataset', 'yaml', 'datasets:\n  sales:\n    title: Sales\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - table:\n      dataset: |', [K('Control+Space')], { docs: { shown: true, has: ['sales', 'Quarter, Revenue'] } }],
+  ['Y-VAL-X24', 'R-CMP-17', 'the documentation panel describes the selected dataset', 'yaml', 'datasets:\n  sales:\n    title: Sales\n    columns: [Quarter, Revenue]\n    rows: []\nslides:\n  - table:\n      data:\n        dataset: |', [K('Control+Space')], { docs: { shown: true, has: ['sales', 'Quarter, Revenue'] } }],
 );
 
 // Phase 4: the shape hint, built-in variables with several cursors, Markdown image targets (phase4-extras.mjs).

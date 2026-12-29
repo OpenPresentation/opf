@@ -385,7 +385,7 @@ export function tableDataRecord(table, layout, language) {
   // which would drop the whole record; the scale rides in a top-level key of the record that importer ignores (see colorScaleRecord).
   const {colorScale, ...plain} = table;
   const scale = colorScaleRecord(colorScale, layout);
-  if (isDatasetRef(plain)) return {v: 1, kind: 'table', table: clone(plain), ...(typeof language === 'string' ? {language} : {}), ...scale};
+  if (isDatasetRef(plain.data)) return {v: 1, kind: 'table', table: clone(plain), ...(typeof language === 'string' ? {language} : {}), ...scale};
   table = plain;
   const hasHeaders = Array.isArray(table.columns) && table.columns.length > 0;
   const shown = (row, column) => cellText(layout?.rows?.[row]?.cells?.find(cell => cell.column === column)?.value);
@@ -552,7 +552,7 @@ function readTags(entries, container, relationships, name) {
   if (found.length > 1) throw Error(`Multiple ${name} tags.`);
   const value = found[0].val;
   if (typeof value !== 'string' || value.length > MAX_TAG_CHARS) throw Error(`Oversized or empty ${name} tag.`);
-  const decoded = upgradeTag(decodeTextTag(value), name === DATASETS_TAG || name === DATASOURCES_TAG ? 'datasets' : 'data');
+  const decoded = upgradeTag(decodeTextTag(value), name === DATASETS_TAG ? 'datasets' : name === DATASOURCES_TAG ? 'datasources' : 'data');
   if (tooDeep(decoded)) throw Error(`The ${name} tag nests deeper than ${MAX_DEPTH} levels.`);
   return decoded;
 }
@@ -743,7 +743,7 @@ function withColorScale(next, record, native, report, datasets) {
     return Object.keys(style).length ? {...rest, style} : (Object.keys(rest).length === 1 && own(rest, 'value') ? rest.value : rest);
   };
   const candidate = {...next, colorScale: clone(recorded.scale)};
-  const fits = isDatasetRef(next) ? validWith({table: candidate}, datasets) : validImportedTable(candidate, native);
+  const fits = isDatasetRef(next?.data) ? validWith({table: candidate}, datasets) : validImportedTable(candidate, native);
   if (!refilled && fits) {
     if (Array.isArray(next.rows)) candidate.rows = next.rows.map(row => Array.isArray(row) ? [...row] : row);
     if (Array.isArray(candidate.rows)) for (const [row, column, , text] of recorded.evidence) if (Array.isArray(candidate.rows[row]) && column < candidate.rows[row].length) candidate.rows[row][column] = unfill(candidate.rows[row][column], text);
@@ -797,7 +797,7 @@ function restoreTableCells(table, record, {datasets, datasources, report, eviden
       report({code: 'table-data-provenance-changed', message: 'The table text, formatting or geometry changed after export; the dataset reference was not restored and native cells are retained.'});
       return table;
     }
-    const id = record.table.dataset;
+    const id = record.table.data?.dataset;
     if (!own(datasets, id)) {
       report({code: 'table-dataset-unavailable', message: `The table referenced dataset '${id}', which this package's datasets record does not hold; the table imports its cells inline.`});
       return table;

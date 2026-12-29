@@ -3,25 +3,25 @@
     "origin": "reviewed timeline-update source",
     "originalSHA256": "8071bf3b90b87dc982014565f916b89f9d23642ce27aaa3fd68e22e3425d7efe",
     "fontOverlay": null,
-    "candidateSHA256": "c7bd8402c761fa5f99416a08813646c53f62b8426f379836a2e26dee52694093"
+    "candidateSHA256": "043b0e3a8e722a7c65ed921fb91d244655961c0b9725ba239d90db105f070c83"
   },
   "feature-dense-events": {
     "origin": "reviewed timeline-update source",
     "originalSHA256": "e81a5c9a5bd9e4a3367b0cde47948834014a2bce906e05dbe8b2cfb517068f13",
     "fontOverlay": null,
-    "candidateSHA256": "90ec40e3a3b903d321ea4f55a9af1a54e55d74b244e8fb13d1339c9144670a99"
+    "candidateSHA256": "91d7c2ad35052ffb1738684d439739f78b55f8ecbf7b58e7d4502c3c3473da94"
   },
   "feature-custom-roadmap": {
     "origin": "reviewed timeline-update source",
     "originalSHA256": "d029ff2cdf378610d4adc98ff226662e01dcecce1ff2f6fa192ab9e2859ebb18",
     "fontOverlay": null,
-    "candidateSHA256": "8b13526e4931470ac2e152f8a5e161dff1577690e1c1a185db03d89f5dcd0d04"
+    "candidateSHA256": "aaea218ab4e5a0784ea1f681fcd84ba9f1a43959ed50cae5fd4895c3b9de1fce"
   },
   "feature-long-labels": {
     "origin": "reviewed timeline-update source",
     "originalSHA256": "043c8d2e293cab1df7c2b7705216ec60c4d142a8b5b8a4659daa182eb710cb41",
     "fontOverlay": null,
-    "candidateSHA256": "33e561998e2b3da363f4b084d3489dc60a7e9863732b03d3220ed7510a4489b1"
+    "candidateSHA256": "e4dfbd59b455477e228381f76e876598583fdd7d0b2da61deea15402d459bf86"
   },
   "feature-metrics": {
     "origin": "qualified exact gallery-site example",

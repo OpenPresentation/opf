@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "text",
   "name": "Text",
   "summary": "Prose. Several blocks sit side by side when short and stack when long.",

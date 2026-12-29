@@ -4,7 +4,7 @@
 // `{ items, behind, notes, background, hidden, playback }`; an item's `kind` is text, table, chart, image, video, shape or line.
 import { patternOf } from './chart-numbers.js';
 import { withChartParts } from './chart-parts.js';
-import { readableDocument, schemas, validate } from '@openpresentation/opf';
+import { readableDocument, renameRecordKeys, schemas, validate } from '@openpresentation/opf';
 import { arrangement } from './arrange.js';
 
 const CANONICAL_SCHEMA = 'https://openpresentation.org/schema/opf/v1';
@@ -623,7 +623,7 @@ export function deckFrom(read, { format, onDiagnostic, fail }) {
   });
   if (idOf.size) doc.catalogs = { custom: { layouts } };
   // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
-  const document = readableDocument(doc);
+  const document = readableDocument(renameRecordKeys(doc));
   const validation = validate(document, { only: ['format'] });
   if (!validation.valid) {
     fail('invalid-import-opf', `Imported ${format.toUpperCase()} did not produce valid OPF.`, { findings: validation.findings.filter((finding) => finding.severity === 'error'), report: validation });

@@ -126,8 +126,8 @@ export function designOf(look: Look): Obj {
     ...(accent ? { accent1: accent, hyperlink: accent } : {}),
   };
   const fontScheme: Obj = {
-    ...(look.headingFont ?? look.font ? { major: look.headingFont ?? look.font } : {}),
-    ...(look.font ? { minor: look.font } : {}),
+    ...(look.headingFont ?? look.font ? { heading: look.headingFont ?? look.font } : {}),
+    ...(look.font ? { body: look.font } : {}),
     ...(look.codeFont ? { code: look.codeFont } : {}),
   };
   const title: Obj = {

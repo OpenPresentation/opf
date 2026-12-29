@@ -37,7 +37,7 @@ const DEFAULT_FACES = ["Figtree_400Regular.ttf", "Figtree_700Bold.ttf"];
 
 // A font scheme only the host's catalogs have: Lora, a vendored open family, under the host's own id. OPF 0.15: the host registers a
 // Catalog[]; the first is the host default, so the bare id resolves in it.
-const catalogs = [{ source: "pkg:host", fontSchemes: { "host-lora": { name: "Host Lora", major: "Lora", minor: "Lora" } } }];
+const catalogs = [{ source: "pkg:host", fontSchemes: { "host-lora": { name: "Host Lora", heading: "Lora", body: "Lora" } } }];
 const hostDeck = { name: "Host scheme", design: { fontScheme: "host-lora" }, slides: [{ title: "Quarterly review", list: ["Revenue grew in every region."] }] };
 {
   const fonts = await newFonts();

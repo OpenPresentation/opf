@@ -12,7 +12,7 @@ const minorLatin = entries => text(entries, theme).match(/<a:minorFont><a:latin 
 const bodyStyle = entries => text(entries, master).match(/<p:bodyStyle>[\s\S]*?<\/p:bodyStyle>/)[0];
 
 // Carlito-only design: no non-Carlito bullet font anywhere, including slide list markers.
-const carlito = {design: {fontScheme: {major: 'Carlito', minor: 'Carlito'}}, slides: [
+const carlito = {design: {fontScheme: {heading: 'Carlito', body: 'Carlito'}}, slides: [
   {title: 'Plain control', text: 'Current content'},
   {title: 'List', bullets: ['One', {text: 'Two', level: 1}, 'Three']},
 ]};

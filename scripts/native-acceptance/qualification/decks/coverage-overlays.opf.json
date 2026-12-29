@@ -611,7 +611,7 @@
     {
       "id": "overlay-icons",
       "title": "Icons on shapes",
-      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "heading": "Aptos Display", "body": "Aptos" } },
       "blocks": [
         {
           "region": "top",
@@ -645,7 +645,7 @@
     {
       "id": "shape-block-icon",
       "title": "A shape block with an icon",
-      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
+      "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "heading": "Aptos Display", "body": "Aptos" } },
       "blocks": [
         {
           "text": "Members book a slot before they collect a tool."
@@ -676,8 +676,8 @@
           "followedHyperlink": "#551A8B"
         },
         "fontScheme": {
-          "major": "Aptos Display",
-          "minor": "Aptos"
+          "heading": "Aptos Display",
+          "body": "Aptos"
         }
       },
       "text": "An overlay note sits in the lower left corner.",

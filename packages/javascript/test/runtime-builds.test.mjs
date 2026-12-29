@@ -163,9 +163,9 @@ describe("session validator entrypoint defaults", () => {
     assert.deepEqual(browser.validate(value, referenceOnly), unregistered);
     assert.deepEqual(checker.validate(value, { ...referenceOnly, catalogs: [] }), unregistered, "explicit [] opts out of Node defaults on that call");
     assert.deepEqual(checker.validate(value, referenceOnly), cold, "an earlier opt-out cannot replace later default registration");
-    value.catalogs = { default: false };
+    value.catalogs = { default: "none" };
     assert.deepEqual(checker.validate(value, referenceOnly), browserBuild.validate(value, { ...referenceOnly, catalogs: defaults }));
-    assert.ok(unresolved(checker.validate(value, referenceOnly)).some(finding => finding.path === "/slides/0/layout"), "document-level default:false remains authoritative");
+    assert.ok(unresolved(checker.validate(value, referenceOnly)).some(finding => finding.path === "/slides/0/layout"), "document-level default 'none' remains authoritative");
   });
 
   test("explicit custom catalogs are respected per call, without an implicit gallery fallback", () => {

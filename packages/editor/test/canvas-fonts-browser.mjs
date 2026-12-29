@@ -156,7 +156,7 @@ try {
   now = await clean('font scheme Open Sans');
   await embedsNoFace('lazily loaded Open Sans');
   assert.ok(now.runs.length > 0 && now.runs.every(run => run.family[0] === 'Open Sans'), JSON.stringify(now.runs.map(run => run.family[0])));
-  const pendingBarlow = await run(() => { window.harness.switchDimension(window.harness.editor, 'font-schemes', 'barlow-preview', { record: { id: 'barlow-preview', name: 'Barlow', major: 'Barlow', minor: 'Barlow' } }); return window.harness.pending(window.harness.editor.presentation); });
+  const pendingBarlow = await run(() => { window.harness.switchDimension(window.harness.editor, 'font-schemes', 'barlow-preview', { record: { id: 'barlow-preview', name: 'Barlow', heading: 'Barlow', body: 'Barlow' } }); return window.harness.pending(window.harness.editor.presentation); });
   assert.ok(pendingBarlow.some(file => /barlow/.test(file)), `Barlow is pending: ${pendingBarlow}`);
   await settle();
   now = await clean('font scheme Barlow');
@@ -231,8 +231,8 @@ try {
   const yuReport = [];
   for (const sample of samples) {
     const deck = { name: `Yu Gothic ${sample.id}`, language: 'ja', design: { fontScheme: {
-      major: 'Yu Gothic', minor: 'Yu Gothic',
-      eastAsian: { major: 'Yu Gothic', minor: 'Yu Gothic' }, complexScript: { major: 'Yu Gothic', minor: 'Yu Gothic' },
+      heading: 'Yu Gothic', body: 'Yu Gothic',
+      eastAsian: { heading: 'Yu Gothic', body: 'Yu Gothic' }, complexScript: { heading: 'Yu Gothic', body: 'Yu Gothic' },
     } }, slides: [{ id: 'yu', title: sample.text, text: [{ text: sample.text }, { text: sample.text, bold: true }] }] };
     await run(deck => window.harness.editor.applyPatch([{ op: 'replace', path: '', value: deck }]), deck);
     await settle();

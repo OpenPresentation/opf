@@ -5,8 +5,8 @@
   "app": "powerpoint",
   "scriptGroup": "latin",
   "languages": [],
-  "major": "Rockwell",
-  "minor": "Rockwell",
+  "heading": "Rockwell",
+  "body": "Rockwell",
   "textSample": "Solid slab serif",
   "type": "serif",
   "description": "Rockwell is a serif OPF font scheme for Latin presentations, using Rockwell for both headings and body text."

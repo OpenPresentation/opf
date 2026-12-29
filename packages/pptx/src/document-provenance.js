@@ -45,7 +45,7 @@ import {normalizeColorVariant, parseReference, renamedLayout, renamedLayoutTitle
 // OPF_DOCUMENT_V1.catalogs (FA-23) is the document's grouped catalogs
 // (`catalogs.<group>.<kind>.<id>`), pruned to the records the stored values
 // reference (a reference inside a theme resolves in the theme's group first);
-// every group declaration (`source`, `default: false`) is kept, since a
+// every group declaration (`source`, `default: "none"`) is kept, since a
 // `name:id` reference is only valid while its group is declared. The 0.14
 // shapes (`catalogs.<kind>.records`, a layoutRecord carrying its own `id`) are
 // not read: a tag written by an older exporter restores without them.
@@ -465,7 +465,7 @@ const SOURCE_PREFIX = /^(asset:|data:|https?:|file:|\.\.?\/)/i;
 // Metadata fields that hold content references (OPF 0.15: `id` or `name:id`; for audience and purpose a string that is not
 // a reference is free text). `language` is an engine vocabulary (a BCP-47 tag), not a catalog reference.
 const METADATA_REFERENCES = Object.freeze(['narrative', 'tone', 'purpose', 'audience']);
-const LAYOUT_SCHEMA = 'https://openpresentation.org/schema/opf-layout/v2';
+const LAYOUT_SCHEMA = 'https://openpresentation.org/schema/opf-layout/v1';
 const GROUP_NAME = /^[a-z][a-z0-9-]*$/;
 
 function collectStrings(value, into = new Set()) {
@@ -512,13 +512,13 @@ function documentReferences(doc) {
 
 // The embedded catalogs a set of references needs: each referenced record once, in the group it resolves in, plus the
 // records it references (a theme's color and font schemes, resolved in the theme's group first), and every group
-// declaration (its `source`, or `default: false`). Only embedded records are kept; nothing resolves in a host catalog here.
+// declaration (its `source`, or `default: "none"`). Only embedded records are kept; nothing resolves in a host catalog here.
 export function referencedCatalogs(catalogs, references) {
   if (!object(catalogs)) return undefined;
   const document = {catalogs};
   const result = {};
   for (const [name, group] of Object.entries(catalogs)) {
-    if (name === 'default' && group === false) result[name] = false;
+    if (name === 'default' && group === 'none') result[name] = 'none';
     else if (object(group) && typeof group.source === 'string') result[name] = {source: group.source};
   }
   const queue = [...references], seen = new Set();
@@ -1434,7 +1434,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
   const storedDesign = document.design ?? {};
   // RR-105 (opf#1293): runs name the theme's heading and body fonts, so a deck whose theme fonts were changed in PowerPoint (Design >
   // Variants > Fonts, another theme) draws in the new faces. When the Latin heading and body faces changed, the imported document's
-  // font scheme is the stored one (its code and script faces kept) with the new faces as major and minor, so the deck's text follows,
+  // font scheme is the stored one (its code and script faces kept) with the new faces as heading and body, so the deck's text follows,
   // rather than every run gaining a direct family. A deck exported before runs named theme fonts (no slide names +mj-lt or +mn-lt)
   // still draws its literal faces, so it keeps the earlier behavior.
   const nativeLatin = kind => native.fonts?.[kind]?.latin;
@@ -1442,8 +1442,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     && (storedDesign.fontScheme !== undefined || storedDesign.theme !== undefined) && referencesThemeFonts(entries)
     ? (() => {
       const base = typeof storedDesign.fontScheme === 'string' ? {id: storedDesign.fontScheme} : object(storedDesign.fontScheme) ? clone(storedDesign.fontScheme) : {};
-      delete base.heading; delete base.body;
-      return {...base, major: nativeLatin('major'), minor: nativeLatin('minor')};
+      return {...base, heading: nativeLatin('major'), body: nativeLatin('minor')};
     })() : undefined;
   const gates = {
     theme: [match.colors && (match.fonts || observedFontScheme !== undefined), () => `The PPTX theme colors or fonts changed since export (${[match.colors ? '' : changedSlots(stored.colors, native.colors), match.fonts ? '' : `${changedSlots(stored.fonts, native.fonts)} font`].filter(Boolean).join('; ')}).`],
@@ -1457,7 +1456,7 @@ export function restoreDocumentProvenance(imported, {entries, presentationRoot, 
     // Keys FF-24 recovers that the source never stated (a theme-only deck
     // gains its colorScheme) are left as observed; see docs/document-roundtrip.md.
     if (storedDesign[key] === undefined) continue;
-    if (!ok && key === 'fontScheme' && observedFontScheme) { restoredStyle[key] = 'observed'; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was imported with the PPTX theme's heading font '${observedFontScheme.major}' and body font '${observedFontScheme.minor}'.`); continue; }
+    if (!ok && key === 'fontScheme' && observedFontScheme) { restoredStyle[key] = 'observed'; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was imported with the PPTX theme's heading font '${observedFontScheme.heading}' and body font '${observedFontScheme.body}'.`); continue; }
     if (!ok) { restoredStyle[key] = false; changed(`design.${key}`, `${why()} design.${key} ${label(storedDesign[key])} was not restored; the imported document keeps the values observed in the PPTX.`); continue; }
     const value = restorable(`design.${key}`, storedDesign[key]);
     if (value === undefined) { restoredStyle[key] = false; continue; }
@@ -1646,7 +1645,7 @@ export function layoutIntent(storedCatalogs, slideRecords, entries, group, repor
       const target = declared(own.group);
       if (unresolved) { own = undefined; problem = 'media'; }
       else if (!validLayoutRecord(value, own.id)) { own = undefined; problem = 'schema'; }
-      else if (own.group !== 'custom' && target !== undefined && (target === false || !object(target) || target.source !== own.source)) { own = undefined; problem = 'source'; }
+      else if (own.group !== 'custom' && target !== undefined && (target === 'none' || !object(target) || target.source !== own.source)) { own = undefined; problem = 'source'; }
       else own = {...own, record: value};
     }
     return {structureMatch, layout, own, problem, stated: record.layoutRecord};
@@ -1706,7 +1705,7 @@ export function layoutIntent(storedCatalogs, slideRecords, entries, group, repor
       const {group: name, id, source} = item.add;
       const catalogs = object(doc.catalogs) ? {...doc.catalogs} : {};
       const current = catalogs[name];
-      if (current === false) continue;
+      if (current === 'none') continue;
       const holder = object(current) ? {...current} : (name !== 'custom' && source !== undefined ? {source} : {});
       holder.layouts = {...(object(holder.layouts) ? holder.layouts : {}), [id]: clone(item.record)};
       catalogs[name] = holder;

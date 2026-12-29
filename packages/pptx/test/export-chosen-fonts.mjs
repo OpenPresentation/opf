@@ -22,7 +22,7 @@ const allTypefaces = entries => {
 };
 const themePair = entries => {
   const xml = strFromU8(entries['ppt/theme/theme1.xml']);
-  return {major: xml.match(/<a:majorFont><a:latin typeface="([^"]*)"/)?.[1], minor: xml.match(/<a:minorFont><a:latin typeface="([^"]*)"/)?.[1]};
+  return {heading: xml.match(/<a:majorFont><a:latin typeface="([^"]*)"/)?.[1], body: xml.match(/<a:minorFont><a:latin typeface="([^"]*)"/)?.[1]};
 };
 
 const slides = [
@@ -37,13 +37,13 @@ const slides = [
   {id: 'chart', title: 'Chart', chart: {type: 'column', data: {columns: ['Quarter', 'Current'], rows: [['Q1', 2], ['Q2', 3]]}}},
 ];
 const cases = [
-  {fontScheme: 'aptos', expected: {major: 'Aptos Display', minor: 'Aptos'}},
-  {fontScheme: 'calibri', expected: {major: 'Calibri', minor: 'Calibri'}},
-  {fontScheme: 'georgia', expected: {major: 'Georgia', minor: 'Georgia'}},
-  {fontScheme: 'times-new-roman', expected: {major: 'Times New Roman', minor: 'Times New Roman'}},
-  {fontScheme: 'tahoma', expected: {major: 'Tahoma', minor: 'Tahoma'}},
-  {fontScheme: 'consolas', expected: {major: 'Consolas', minor: 'Consolas'}},
-  {fontScheme: 'courier-new', expected: {major: 'Courier New', minor: 'Courier New'}},
+  {fontScheme: 'aptos', expected: {heading: 'Aptos Display', body: 'Aptos'}},
+  {fontScheme: 'calibri', expected: {heading: 'Calibri', body: 'Calibri'}},
+  {fontScheme: 'georgia', expected: {heading: 'Georgia', body: 'Georgia'}},
+  {fontScheme: 'times-new-roman', expected: {heading: 'Times New Roman', body: 'Times New Roman'}},
+  {fontScheme: 'tahoma', expected: {heading: 'Tahoma', body: 'Tahoma'}},
+  {fontScheme: 'consolas', expected: {heading: 'Consolas', body: 'Consolas'}},
+  {fontScheme: 'courier-new', expected: {heading: 'Courier New', body: 'Courier New'}},
 ];
 // The preview replacement of each chosen family comes from the registry's own resolution record, not a
 // hard-coded name: font policy changes it between renderer releases (Tahoma: Arimo, then Red Hat Text;
@@ -68,13 +68,13 @@ for (const {fontScheme, expected} of cases) {
 // Exact faces keep their native four-style selector names (Roboto Medium is Roboto, not a substitute).
 const base = {fonts: await loadFonts()};
 const roboto = unzipSync(new Uint8Array(await toPptx({name: 'Roboto', design: {fontScheme: 'roboto'}, slides: [{id: 'm', title: 'T', text: [{text: 'Regular '}, {text: 'bold', bold: true}]}]}, {...base, strictAssets: true})));
-assert.deepEqual(themePair(roboto), {major: 'Roboto', minor: 'Roboto'});
+assert.deepEqual(themePair(roboto), {heading: 'Roboto', body: 'Roboto'});
 assert.ok(!allTypefaces(roboto).has('Carlito'));
 
 // A caller alias is a preview decision as well: the chosen name still reaches the PPTX.
 const aliased = {fonts: await loadFonts({aliases: {'Brand Sans': 'Roboto'}})};
-const brand = unzipSync(new Uint8Array(await toPptx({name: 'Brand', design: {fontScheme: {major: 'Brand Sans', minor: 'Brand Sans'}}, slides}, {...aliased, strictAssets: true})));
-assert.deepEqual(themePair(brand), {major: 'Brand Sans', minor: 'Brand Sans'});
+const brand = unzipSync(new Uint8Array(await toPptx({name: 'Brand', design: {fontScheme: {heading: 'Brand Sans', body: 'Brand Sans'}}, slides}, {...aliased, strictAssets: true})));
+assert.deepEqual(themePair(brand), {heading: 'Brand Sans', body: 'Brand Sans'});
 assert.ok(allTypefaces(brand).has('Brand Sans') && ![...allTypefaces(brand)].some(face => /^Roboto(?! Mono)/.test(face)), `alias target leaked: ${[...allTypefaces(brand)]}`);
 
 console.log(JSON.stringify({test: 'export-chosen-fonts', passed: true, schemes: Object.fromEntries(reference)}));

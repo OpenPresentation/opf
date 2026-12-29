@@ -57,7 +57,7 @@ describe('engine defaults', () => {
     const slots = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink'];
     assert.deepEqual(Object.keys(ENGINE_DEFAULT_COLOR_SCHEME).sort(), [...slots].sort());
     assert.deepEqual(ENGINE_DEFAULT_COLOR_SCHEME, drawn(gallery.colorSchemes[studio.colorScheme], slots));
-    assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, drawn(gallery.fontSchemes[studio.fontScheme], ['major', 'minor', 'scriptGroup']));
+    assert.deepEqual(ENGINE_DEFAULT_FONT_SCHEME, drawn(gallery.fontSchemes[studio.fontScheme], ['heading', 'body', 'scriptGroup']));
   });
 
   test('a deck that names nothing draws the same with and without the default catalog', () => {

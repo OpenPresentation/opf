@@ -8,7 +8,8 @@
 // fixed. A fix that is not marked safe, and a `focus` fix, is never applied; its finding stays in `findings`. Each applied fix says
 // whether it can change how a slide draws (`changesDrawing`): `fix` brings a deck to the 0.35 form, and the 0.35 engine draws it. The input
 // is never changed.
-import { designPrecedence, keepOperations, keepsLegacyOrder, LEGACY_PRECEDENCE_KEYS, precedenceJson, type UnresolvedDesign } from "./design-precedence.js";
+import { designPrecedence, keepOperations, keepsLegacyOrder, LEGACY_PRECEDENCE_KEYS, precedenceJson, writtenForMinor, type UnresolvedDesign } from "./design-precedence.js";
+import { pixelTextSizes, pointsOf } from "./format-moves.js";
 import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/finding.js";
 import { assetsAreLast } from "./format.js";
 import { OPFPatchError, applyPatch, documentHash, parsePointer } from "./patch.js";
@@ -39,6 +40,7 @@ export interface FixOptions extends ValidateOptions {
 	 * shared design values on the slides whose layout record now sets the key itself (design-precedence.ts: until 0.37 the deck and the
 	 * theme beat the layout record; from 0.38 the record wins). Without it `fix` does so only when the deck carries a key only 0.37 could
 	 * write; a document carries no version, so a deck written for 0.37 without such a key cannot be told from a 0.38 one otherwise.
+	 * For a version up to 0.36, `fix` also converts a composition's `minFontSize` and `maxFontSize` from reference pixels to points.
 	 */
 	writtenFor?: string;
 }
@@ -213,6 +215,17 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 			rounds = 1;
 			seen.add(state(working));
 		}
+	}
+	// OPF 0.40: up to 0.36 a composition's minFontSize and maxFontSize were reference pixels, and the same names now hold points. Only the
+	// caller can say that a deck is that old, so this runs with writtenFor alone.
+	if (writtenFor !== undefined && writtenForMinor(writtenFor) <= 36) {
+		for (const { path, value } of pixelTextSizes(working)) {
+			const patch: JsonPatchOperation[] = [{ op: "replace", path, value: pointsOf(value) }];
+			working = applyPatch(working, patch);
+			applied.push({ round: 1, ruleId: "opf/schema", path, fix: "use-points", title: `Write ${path.slice(path.lastIndexOf("/") + 1)} in points (OPF 0.36 wrote reference pixels)`, changesDrawing: false, patch });
+			rounds = 1;
+		}
+		seen.add(state(working));
 	}
 	for (;;) {
 		const report = validator.validate(working, validateOptions);

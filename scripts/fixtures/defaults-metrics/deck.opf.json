@@ -34,8 +34,8 @@
       "fontSchemes": {
         "kiln-type": {
           "name": "Kiln type",
-          "major": "Figtree",
-          "minor": "Figtree"
+          "heading": "Figtree",
+          "body": "Figtree"
         }
       }
     }

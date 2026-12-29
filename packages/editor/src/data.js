@@ -40,6 +40,6 @@ export function prepareDatasetImport(presentation, content, options = {}) {
     : previous
       ? [{ op: "test", path: pointer, value: structuredClone(previous) }, { op: "replace", path: pointer, value: entry }]
       : [{ op: "add", path: pointer, value: entry }];
-  const referenced = isTable ? { table: { dataset: id } } : { chart: { type: content.chart.type, data: { dataset: id } } };
+  const referenced = isTable ? { table: { data: { dataset: id } } } : { chart: { type: content.chart.type, data: { dataset: id } } };
   return { id, content: referenced, patches, replaced: Boolean(previous) };
 }

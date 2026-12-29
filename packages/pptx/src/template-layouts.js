@@ -583,7 +583,7 @@ export function applyTemplateLayouts(imported, slides, recordOf, report = () => 
   const usable = tag => {
     const error = tagIdentityError(tag);
     const existing = imported.catalogs?.[tag?.group];
-    const conflict = existing === false || (existing?.source !== undefined && existing.source !== tag.source);
+    const conflict = existing === 'none' || (existing?.source !== undefined && existing.source !== tag.source);
     if (!error && !conflict) return true;
     report({code: 'invalid-layout-provenance', path: `catalogs.${tag?.group}`, message: `The PowerPoint layout tag was not restored (${error ?? 'catalog source conflicts with document provenance'}).`});
     return false;
@@ -596,7 +596,7 @@ export function applyTemplateLayouts(imported, slides, recordOf, report = () => 
     const record = renameRecordKeys(tag.record);
     if (!isTemplate(record)) continue;
     let valid = false;
-    try { valid = validateCatalogRecord('layouts', {$schema: 'https://openpresentation.org/schema/opf-layout/v2', id: tag.id, ...record}).valid; } catch { valid = false; }
+    try { valid = validateCatalogRecord('layouts', {$schema: 'https://openpresentation.org/schema/opf-layout/v1', id: tag.id, ...record}).valid; } catch { valid = false; }
     if (!valid) { report({code: 'invalid-layout-provenance', path: `catalogs.${tag.group}.layouts.${tag.id}`, message: `The layout record stored with the PowerPoint layout of ${tag.reference} does not validate; it was not restored.`}); continue; }
     imported.catalogs = {...imported.catalogs, [tag.group]: {...(tag.source ? {source: tag.source} : {}), ...imported.catalogs?.[tag.group], layouts: {...imported.catalogs?.[tag.group]?.layouts, [tag.id]: structuredClone(record)}}};
   }

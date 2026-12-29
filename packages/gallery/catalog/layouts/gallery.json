@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "gallery",
   "name": "Gallery",
   "summary": "One to six framed pictures: a screenshot, a diagram, a photo set.",

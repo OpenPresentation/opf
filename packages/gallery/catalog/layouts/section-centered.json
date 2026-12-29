@@ -1,5 +1,5 @@
 {
-  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
   "id": "section-centered",
   "name": "Section centered",
   "summary": "A divider between parts: the section title and an optional subtitle, centered in the middle of the slide.",

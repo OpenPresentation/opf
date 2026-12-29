@@ -111,7 +111,7 @@ const parts = unzipSync(embedded);
   const notes = [];
   // Brand Sans has no face here: the preview draws it with the fallback family, which is never embedded under its name either.
   const withFallback = await loadFonts({pack: 'office', substitutionPolicy: 'visual', fallbackFamily: 'Figtree'});
-  const bytes = await toPptx(deck({design: {theme: 'studio', fontScheme: {major: 'Aptos', minor: 'Brand Sans'}}}), {fonts: withFallback, embedFonts: 'open', onDiagnostic: item => notes.push(item)});
+  const bytes = await toPptx(deck({design: {theme: 'studio', fontScheme: {heading: 'Aptos', body: 'Brand Sans'}}}), {fonts: withFallback, embedFonts: 'open', onDiagnostic: item => notes.push(item)});
   const presentation = strFromU8(unzipSync(bytes)['ppt/presentation.xml']);
   assert.doesNotMatch(presentation, /typeface="(?:Aptos|Intos)"/, 'Aptos is licensed, and its preview replacement is never written under its name');
   const skipped = notes.filter(item => item.code === 'font-not-embedded');
