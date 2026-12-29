@@ -198,6 +198,10 @@
           "command": "pnpm run test:selection-browser"
         },
         {
+          "id": "browser:text-stays-put",
+          "command": "pnpm run test:text-stays-put-browser"
+        },
+        {
           "id": "browser:click-entry",
           "command": "pnpm run test:click-entry-browser"
         },

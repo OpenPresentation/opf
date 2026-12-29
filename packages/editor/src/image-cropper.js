@@ -28,7 +28,7 @@ import {
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const STYLE_ID = "opf-crop-style";
 const CSS = `
-.opf-crop-pill{position:absolute;pointer-events:auto;z-index:3;min-height:32px;padding:5px 12px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;background:#4b3fb4;border:1px solid #fff;border-radius:16px;box-shadow:0 2px 8px #0004;cursor:pointer}
+.opf-crop-pill{position:absolute;pointer-events:auto;z-index:3;min-height:32px;padding:5px 12px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;background:#2563eb;border:1px solid #fff;border-radius:16px;box-shadow:0 2px 8px #0004;cursor:pointer}
 .opf-crop-pill:focus-visible{outline:3px solid #ffd45a;outline-offset:2px}
 .opf-crop-pill[hidden]{display:none}
 .opf-crop{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:rgba(22,20,31,.94);color:#f4f2fa;font:13px/1.45 system-ui,sans-serif;pointer-events:auto;touch-action:none;overflow:hidden}
@@ -40,7 +40,7 @@ const CSS = `
 .opf-crop-box>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .opf-crop-rect{position:absolute;box-shadow:0 0 0 9999px rgba(8,6,16,.62);outline:2px solid #fff;cursor:move;touch-action:none;background-image:linear-gradient(to right,transparent calc(33.33% - .5px),#fff6 calc(33.33% - .5px),#fff6 calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff6 calc(66.66% - .5px),#fff6 calc(66.66% + .5px),transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),#fff6 calc(33.33% - .5px),#fff6 calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),#fff6 calc(66.66% - .5px),#fff6 calc(66.66% + .5px),transparent calc(66.66% + .5px))}
 .opf-crop-rect:focus-visible{outline:3px solid #ffd45a;outline-offset:1px}
-.opf-crop-handle{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #4b3fb4;border-radius:3px;touch-action:none}
+.opf-crop-handle{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #2563eb;border-radius:3px;touch-action:none}
 .opf-crop-handle::after{content:"";position:absolute;inset:-12px}
 .opf-crop-handle[data-handle=nw]{left:0;top:0}.opf-crop-handle[data-handle=n]{left:50%;top:0}.opf-crop-handle[data-handle=ne]{left:100%;top:0}.opf-crop-handle[data-handle=e]{left:100%;top:50%}.opf-crop-handle[data-handle=se]{left:100%;top:100%}.opf-crop-handle[data-handle=s]{left:50%;top:100%}.opf-crop-handle[data-handle=sw]{left:0;top:100%}.opf-crop-handle[data-handle=w]{left:0;top:50%}
 @media (pointer:coarse){.opf-crop-handle{width:22px;height:22px;margin:-11px 0 0 -11px}.opf-crop-handle::after{inset:-11px}}
@@ -57,10 +57,10 @@ const CSS = `
 .opf-crop label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 .opf-crop select,.opf-crop input[type=number]{min-height:34px;padding:4px 8px;font:inherit;color:#f4f2fa;background:#171524;border:1px solid #55507a;border-radius:6px}
 .opf-crop input[type=number]{width:84px}
-.opf-crop input[type=range]{width:min(220px,50vw);accent-color:#9d92f2}
+.opf-crop input[type=range]{width:min(220px,50vw);accent-color:#93b4f8}
 .opf-crop button{min-height:34px;padding:5px 12px;font:inherit;font-weight:600;color:#f4f2fa;background:#37335a;border:1px solid #5b5686;border-radius:6px;cursor:pointer}
-.opf-crop button[aria-pressed=true]{background:#6559cf;border-color:#a79cf6}
-.opf-crop button.opf-crop-apply{background:#6559cf;border-color:#a79cf6}
+.opf-crop button[aria-pressed=true]{background:#2563eb;border-color:#93b4f8}
+.opf-crop button.opf-crop-apply{background:#2563eb;border-color:#93b4f8}
 .opf-crop button:disabled{opacity:.5;cursor:default}
 .opf-crop button:focus-visible,.opf-crop select:focus-visible,.opf-crop input:focus-visible{outline:3px solid #ffd45a;outline-offset:2px}
 .opf-crop details{font-size:12px}.opf-crop summary{cursor:pointer;min-height:28px;display:flex;align-items:center}

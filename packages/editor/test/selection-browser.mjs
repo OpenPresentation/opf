@@ -47,20 +47,20 @@ try {
           const ink = (() => { const clone = [...node.children].filter((child) => child !== rect); const bounds = clone.map((child) => child.getBBox()); const left = Math.min(...bounds.map((b) => b.x)), right = Math.max(...bounds.map((b) => b.x + b.width)); return {x: left, width: right - left}; })();
           return {box, ink, rect: Object.fromEntries(['x', 'y', 'width', 'height'].map((key) => [key, Number(rect.getAttribute(key))])), traced: ['x', 'y', 'width', 'height'].map((key) => Number(node.dataset[`opfBox${key[0].toUpperCase()}${key.slice(1)}`]))};
         }, path);
-        near(measured.rect.x, measured.box.x - 4, `${name} ${field} outline x`);
+        near(measured.rect.x, measured.box.x - 8, `${name} ${field} outline x`);
         near(measured.rect.y, measured.box.y - 4, `${name} ${field} outline y`);
-        near(measured.rect.width, measured.box.width + 8, `${name} ${field} outline width`);
+        near(measured.rect.width, measured.box.width + 16, `${name} ${field} outline width`);
         near(measured.rect.height, measured.box.height + 8, `${name} ${field} outline height`);
         if (measured.traced.every(Number.isFinite)) {
-          near(measured.rect.width, measured.traced[2] + 8, `${name} ${field} outline matches data-opf-box-width`, 4);
+          near(measured.rect.width, measured.traced[2] + 16, `${name} ${field} outline matches data-opf-box-width`, 4);
         }
         assert.ok(measured.ink.width < measured.box.width - 40, `${name} ${field} glyph ink (${measured.ink.width}) must be narrower than the allocated box (${measured.box.width}) for this check to discriminate`);
         results.push({dimensions, slide: name, field, box: measured.box, outline: measured.rect, glyphInkWidth: measured.ink.width});
       }
     }
   }
-  // A scalar textarea paints its own editing boundary. The selected SVG hit rectangle must stay
-  // interactive without painting a second box, including after a draft replaces the SVG.
+  // The SVG rectangle of the target is the one box around a text, before, during and after an edit, so nothing changes size when the
+  // text opens. The textarea paints none of its own, including after a draft replaces the SVG.
   const title = 'Crossed $4M ARR in nine months';
   const deck = {design: {theme: 'studio', variant: 'dark1', fontScheme: 'roboto'}, slides: [{layout: 'cover', title, subtitle: 'Adoption keeps accelerating.'}]};
   const target = () => page.locator('[data-canvas-target][data-opf-path="slides.0.title"]');
@@ -70,11 +70,11 @@ try {
   const visibleStroke = stroke => !['none', 'transparent', 'rgba(0, 0, 0, 0)'].includes(stroke);
   const singleBoundary = async () => {
     const svg = await outline();
-    assert.equal(visibleStroke(svg.stroke), false, 'active plain text must not paint the SVG selection stroke as well as the textarea outline');
+    assert.ok(visibleStroke(svg.stroke), 'the box of the target stays while its text is edited');
     assert.equal(svg.pointerEvents, 'all', 'keep the allocated rectangle as a pointer hit target');
     const field = await input().evaluate(node => {const css = getComputedStyle(node); return {outline: css.outlineStyle, width: parseFloat(css.outlineWidth), caret: css.caretColor, focused: document.activeElement === node};});
     assert.equal(field.focused, true);
-    assert.equal(field.outline, 'solid'); assert.ok(field.width > 0);
+    assert.ok(field.outline === 'none' || field.width === 0, 'the textarea must not paint a second box');
     assert.notEqual(field.caret, 'transparent');
   };
   for (const [width, key] of [[570, 'Enter'], [856, 'Space'], [1000, 'F2']]) {
