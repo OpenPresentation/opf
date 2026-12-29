@@ -105,10 +105,10 @@ const evaluate = (text, what) => {
 	}
 };
 
-/** The tables of core's dist that the viewer packs (the generated ones and the outlines of the maps), by the section comment tsup writes before each. */
-export const PACKED_SECTIONS = ["schemas", "preset-geometry", "font-policy", "symbol-font-encodings", "engine-data", "chart-map-geometry-data"];
+/** The tables of core's dist that the viewer packs (the generated ones and the outlines of the maps, and the names of months and days), by the section comment tsup writes before each. */
+export const PACKED_SECTIONS = ["schemas", "preset-geometry", "font-policy", "symbol-font-encodings", "engine-data", "chart-map-geometry-data", "date-name-data"];
 
-const SECTION = /^\/\/ src\/(?:generated\/([\w-]+)|(chart-map-geometry-data))\.ts$/gm;
+const SECTION = /^\/\/ src\/(?:generated\/([\w-]+)|(chart-map-geometry-data|date-name-data))\.ts$/gm;
 
 /**
  * A core dist chunk with the tables of its packed sections written as packed JSON. In each section, the `var` statements whose
@@ -155,6 +155,52 @@ export function packCoreModule(source, sections = PACKED_SECTIONS) {
 	return { code: `import { unpackJson } from "${UNPACK_MODULE}";\n${code}`, packed };
 }
 
+/** The sections of core's dist that are code around long texts (the rationale of every rule): the viewer packs the texts, not the code. */
+export const PACKED_TEXT_SECTIONS = ["validation-rule-info"];
+const SOURCE_SECTION = /^\/\/ src\/([\w./-]+)\.ts$/gm;
+const LONG_TEXT = 40;
+
+/**
+ * A core dist chunk whose text sections read their long string literals from one packed list: `"a long text"` becomes `packedTexts0[7]`.
+ * Only a literal that is a value moves, never a property name or a module specifier. Returns the code and the names of the sections it packed.
+ */
+export function packCoreTexts(source, sections = PACKED_TEXT_SECTIONS) {
+	const ts = require("typescript");
+	const starts = [...source.matchAll(SOURCE_SECTION)];
+	const packed = [];
+	let code = "";
+	let at = 0;
+	for (const [index, match] of starts.entries()) {
+		if (!sections.includes(match[1])) continue;
+		const start = match.index + match[0].length;
+		const body = source.slice(start, starts[index + 1]?.index ?? source.length);
+		const file = ts.createSourceFile("texts.js", body, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+		if (file.parseDiagnostics.length) throw new Error(`app-packed: the ${match[1]} section does not parse on its own; review the packed-data rewrite.`);
+		const list = `packedTexts${packed.length}`;
+		if (source.includes(list)) throw new Error(`app-packed: ${list} is already a name in core; review the packed-data rewrite.`);
+		const texts = [];
+		let rewritten = "";
+		let from = 0;
+		const visit = (node) => {
+			if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTaggedTemplateExpression(node)) return;
+			if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+				if (node.text.length < LONG_TEXT || node.parent.name === node || ts.isExpressionStatement(node.parent)) return;
+				rewritten += `${body.slice(from, node.getStart(file))}${list}[${texts.push(node.text) - 1}]`;
+				from = node.end;
+				return;
+			}
+			ts.forEachChild(node, visit);
+		};
+		visit(file);
+		if (!texts.length) throw new Error(`app-packed: the ${match[1]} section has no text to pack; review the packed-data rewrite.`);
+		code += `${source.slice(at, start)}\nvar ${list} = ${packedExpression(texts, `the texts of ${match[1]}`)};${rewritten}${body.slice(from)}`;
+		at = start + body.length;
+		packed.push(match[1]);
+	}
+	if (!packed.length) return { code: source, packed };
+	return { code: `import { unpackJson } from "${UNPACK_MODULE}";\n${code}${source.slice(at)}`, packed };
+}
+
 const CORE_DIST = /[\\/]javascript[\\/]dist[\\/][^\\/]+\.js$/;
 
 /**
@@ -165,12 +211,15 @@ export function packedDataPlugin(counts, sections = PACKED_SECTIONS) {
 	return {
 		name: "packed-data",
 		setup(context) {
-			for (const name of sections) counts[name] = 0;
+			for (const name of [...sections, ...PACKED_TEXT_SECTIONS]) counts[name] = 0;
 			context.onResolve({ filter: /^opf-app:unpack$/ }, () => ({ path: UNPACK_FILE }));
 			context.onLoad({ filter: CORE_DIST }, async (args) => {
 				const source = await readFile(args.path, "utf8");
-				if (![...source.matchAll(SECTION)].some((match) => sections.includes(match[1] ?? match[2]))) return undefined;
-				const { code, packed } = packCoreModule(source, sections);
+				const tables = packCoreModule(source, sections);
+				const texts = packCoreTexts(source);
+				if (tables.packed.length && texts.packed.length) throw new Error(`app-packed: ${args.path} holds packed tables and packed texts; review the packed-data rewrite.`);
+				const { code, packed } = tables.packed.length ? tables : texts;
+				if (!packed.length) return undefined;
 				for (const name of packed) counts[name] += 1;
 				return { contents: code, loader: "js", resolveDir: dirname(args.path) };
 			});
