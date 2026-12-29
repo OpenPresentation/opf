@@ -424,6 +424,7 @@ _No named properties._
 | `advance` | no | `ref:Advance` | As design.advance of a deck. |
 | `transition` | no | `ref:Transition` | As design.transition of a deck. |
 | `list` | no | `ref:DesignList` | As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): '... |
+| `timeline` | no | `ref:DesignTimeline` | As design.timeline of a deck. |
 | `icon` | no | `ref:DesignIcon` | As design.icon of a deck: the default color, size and chip of the icons of the slides using this layout, field by field below the slide's design.icon and above the deck's and the theme's. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |
 | `tag` | no | `ref:TagStyle` | As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own. |

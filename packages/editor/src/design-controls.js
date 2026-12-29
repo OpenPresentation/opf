@@ -1100,6 +1100,33 @@ export function createDesignControls(container, options = {}) {
       { value: "outline", label: "Outline" },
       { value: "tints", label: "Light to dark" },
     ]);
+    const timelineStyle = selectField("timeline-style", "Timeline style", {
+      empty: "Default (line)",
+      help: "How a timeline is drawn: markers on a line, stems up and down, or bars in columns",
+      onChange: (value) => run(() => setDesignOption(editor, "timeline.style", value === "" ? null : value, scoped()), value === "" ? "Timeline style: default." : `Timeline style: ${value}.`),
+    });
+    timelineStyle.setOptions([
+      { value: "line", label: "Line" },
+      { value: "stems", label: "Stems up and down" },
+      { value: "gantt", label: "Bars in columns (Gantt)" },
+    ]);
+    const timelineMarker = selectField("timeline-marker", "Timeline markers", {
+      empty: "Default (dot)",
+      help: "The mark of an event on the line; an event with a status keeps its status mark",
+      onChange: (value) => run(() => setDesignOption(editor, "timeline.marker", value === "" ? null : value, scoped()), value === "" ? "Timeline markers: default." : `Timeline markers: ${value}.`),
+    });
+    timelineMarker.setOptions([
+      { value: "dot", label: "Dot" },
+      { value: "ring", label: "Ring" },
+      { value: "badge", label: "Badge (icon or number)" },
+    ]);
+    const timelineBleed = checkField("timeline-bleed", "Timeline line runs to the slide edges", {
+      // Off removes the value, unless the deck turns it on: then the slide says false.
+      onChange: (checked) => {
+        const inherited = scopeIndex() !== undefined && getDesignOption(editor.presentation, "timeline.bleed").value === true;
+        run(() => setDesignOption(editor, "timeline.bleed", checked ? (inherited ? null : true) : inherited ? false : null, scoped()), checked ? "Timeline line runs to the slide edges." : "Timeline line ends at the timeline.");
+      },
+    });
     const accent = textField("accent-font", "Accent font", {
       placeholder: "Font family name",
       help: "For accent text such as tags. Enter applies.",
@@ -1136,7 +1163,7 @@ export function createDesignControls(container, options = {}) {
     const decorationOff = checkField("decoration-off", "Hide shapes behind every slide", {
       onChange: (checked) => run(() => setDesignOption(editor, "decoration", checked ? [] : null, scoped()), checked ? "Shapes hidden." : "Shapes restored."),
     });
-    body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, nodeStyle.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap, decorationOff.wrap);
+    body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, nodeStyle.wrap, timelineStyle.wrap, timelineMarker.wrap, timelineBleed.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap, decorationOff.wrap);
     const warningList = h("ul", { class: "opf-dc-warnings", "aria-label": "Logo warnings" });
     body.append(warningList);
     syncs.push(() => {
@@ -1147,6 +1174,12 @@ export function createDesignControls(container, options = {}) {
       bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
       const nodeStyleOption = getDesignOption(deckNow(), "list.nodeStyle", scoped());
       nodeStyle.set(nodeStyleOption.value ?? "", sourceNote(nodeStyleOption.scope, nodeStyleOption.value !== undefined));
+      for (const [field, id] of [[timelineStyle, "timeline.style"], [timelineMarker, "timeline.marker"]]) {
+        const option = getDesignOption(deckNow(), id, scoped());
+        field.set(option.value ?? "", sourceNote(option.scope, option.value !== undefined));
+      }
+      const bleedOption = getDesignOption(deckNow(), "timeline.bleed", scoped());
+      timelineBleed.set(bleedOption.value === true, sourceNote(bleedOption.scope, bleedOption.value !== undefined));
       const accentOption = getDesignOption(deckNow(), "accentFont", scoped());
       accent.set(accentOption.value ?? "", sourceNote(accentOption.scope, accentOption.value !== undefined));
       const watermark = getDesignOption(deckNow(), "watermark", scoped());

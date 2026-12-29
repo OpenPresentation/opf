@@ -1,0 +1,485 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Timeline options",
+  "description": "Stems, badges, rings, phases, a line to the slide's edges and a Gantt chart, each from a timeline's own events (OPF 0.40).",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "title": "Labels stand on stems, and the line runs off the slide",
+      "design": {
+        "timeline": {
+          "style": "stems",
+          "bleed": true
+        }
+      },
+      "timeline": [
+        {
+          "when": "Jan",
+          "what": "Design",
+          "description": "Screens agreed"
+        },
+        {
+          "when": "Mar",
+          "what": "Build",
+          "description": "First version runs"
+        },
+        {
+          "when": "May",
+          "what": "Pilot",
+          "description": "Two customers use it"
+        },
+        {
+          "when": "Jul",
+          "what": "Launch",
+          "description": "Open to everyone"
+        },
+        {
+          "when": "Sep",
+          "what": "Expand",
+          "description": "Three more countries"
+        }
+      ]
+    },
+    {
+      "title": "Icons on badges, and one step in its own color",
+      "timeline": {
+        "marker": "badge",
+        "bleed": true,
+        "events": [
+          {
+            "when": "Jan",
+            "what": "Design",
+            "description": "Screens agreed",
+            "icon": "lucide:pencil-ruler"
+          },
+          {
+            "when": "Mar",
+            "what": "Build",
+            "description": "First version runs",
+            "icon": "lucide:hammer"
+          },
+          {
+            "when": "May",
+            "what": "Pilot",
+            "description": "Two customers use it",
+            "icon": "lucide:users"
+          },
+          {
+            "when": "Jul",
+            "what": "Launch",
+            "description": "Open to everyone",
+            "icon": "lucide:rocket",
+            "color": "accent2"
+          },
+          {
+            "when": "Sep",
+            "what": "Expand",
+            "description": "Three more countries",
+            "icon": "lucide:globe"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Phases group the steps",
+      "timeline": [
+        {
+          "when": "Jan",
+          "what": "Design",
+          "description": "Screens agreed",
+          "phase": "Prepare"
+        },
+        {
+          "when": "Mar",
+          "what": "Build",
+          "description": "First version runs",
+          "phase": "Prepare"
+        },
+        {
+          "when": "May",
+          "what": "Pilot",
+          "description": "Two customers use it",
+          "phase": "Prove"
+        },
+        {
+          "when": "Jul",
+          "what": "Launch",
+          "description": "Open to everyone",
+          "phase": "Grow"
+        },
+        {
+          "when": "Sep",
+          "what": "Expand",
+          "description": "Three more countries",
+          "phase": "Grow"
+        }
+      ]
+    },
+    {
+      "title": "Who works on what, and when",
+      "timeline": {
+        "style": "gantt",
+        "columns": [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun"
+        ],
+        "events": [
+          {
+            "what": "Research",
+            "start": 1,
+            "duration": 2
+          },
+          {
+            "what": "Design",
+            "start": 2,
+            "duration": 3
+          },
+          {
+            "what": "Build",
+            "start": 3,
+            "duration": 4
+          },
+          {
+            "what": "Pilot",
+            "start": 5,
+            "duration": 2
+          },
+          {
+            "what": "Launch",
+            "start": 6,
+            "duration": 1
+          }
+        ]
+      }
+    },
+    {
+      "title": "The same plan with phases, icons and progress",
+      "timeline": {
+        "columns": [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun"
+        ],
+        "events": [
+          {
+            "what": "Research",
+            "start": 1,
+            "duration": 2,
+            "when": "8 weeks",
+            "phase": "Plan",
+            "icon": "lucide:search"
+          },
+          {
+            "what": "Design",
+            "start": 2,
+            "duration": 3,
+            "when": "Feb to Apr",
+            "phase": "Plan",
+            "icon": "lucide:pencil-ruler"
+          },
+          {
+            "what": "Build",
+            "start": 3,
+            "duration": 4,
+            "when": "Mar to Jun",
+            "phase": "Make",
+            "icon": "lucide:hammer",
+            "status": "current",
+            "description": "First version runs"
+          },
+          {
+            "what": "Pilot",
+            "start": 5,
+            "duration": 2,
+            "when": "2 months",
+            "phase": "Make",
+            "icon": "lucide:users",
+            "status": "planned"
+          },
+          {
+            "what": "Launch",
+            "start": 6,
+            "duration": 1,
+            "when": "Jun 30",
+            "phase": "Make",
+            "icon": "lucide:rocket",
+            "color": "accent2"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Numbered badges keep the progress marks",
+      "timeline": {
+        "style": "stems",
+        "marker": "badge",
+        "events": [
+          {
+            "when": "Jan",
+            "what": "Design",
+            "description": "Screens agreed",
+            "status": "done"
+          },
+          {
+            "when": "Mar",
+            "what": "Build",
+            "description": "First version runs",
+            "status": "done"
+          },
+          {
+            "when": "May",
+            "what": "Pilot",
+            "description": "Two customers use it",
+            "status": "current"
+          },
+          {
+            "when": "Jul",
+            "what": "Launch",
+            "description": "Open to everyone",
+            "status": "planned"
+          },
+          {
+            "when": "Sep",
+            "what": "Expand",
+            "description": "Three more countries",
+            "status": "planned"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Rings beside a text",
+      "design": {
+        "timeline": {
+          "marker": "ring"
+        }
+      },
+      "blocks": [
+        {
+          "text": "Two steps are behind us. The third needs a budget by May."
+        },
+        {
+          "timeline": [
+            {
+              "when": "Jan",
+              "what": "Design",
+              "description": "Screens agreed",
+              "phase": "Prepare"
+            },
+            {
+              "when": "Mar",
+              "what": "Build",
+              "description": "First version runs",
+              "phase": "Prepare"
+            },
+            {
+              "when": "May",
+              "what": "Pilot",
+              "description": "Two customers use it",
+              "phase": "Prove"
+            },
+            {
+              "when": "Jul",
+              "what": "Launch",
+              "description": "Open to everyone",
+              "phase": "Grow"
+            },
+            {
+              "when": "Sep",
+              "what": "Expand",
+              "description": "Three more countries",
+              "phase": "Grow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Periods in phases",
+      "timeline": {
+        "style": "line",
+        "marker": "dot",
+        "events": [
+          {
+            "when": "Jan",
+            "what": "Design",
+            "description": "Screens agreed",
+            "duration": 2,
+            "phase": "Prepare"
+          },
+          {
+            "when": "Mar",
+            "what": "Build",
+            "description": "First version runs",
+            "duration": 3,
+            "phase": "Prepare"
+          },
+          {
+            "when": "May",
+            "what": "Pilot",
+            "description": "Two customers use it",
+            "duration": 4,
+            "phase": "Prove"
+          },
+          {
+            "when": "Jul",
+            "what": "Launch",
+            "description": "Open to everyone",
+            "duration": 2,
+            "phase": "Grow"
+          },
+          {
+            "when": "Sep",
+            "what": "Expand",
+            "description": "Three more countries",
+            "duration": 1,
+            "phase": "Grow"
+          }
+        ]
+      }
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ],
+          "heading": "Figtree",
+          "body": "Figtree"
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "globe": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20",
+            "hammer": "M15 12l-9.373 9.373a1 1 0 0 1-3.001-3L12 9M18 15l4-4M21.5 11.5l-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5",
+            "pencil-ruler": "M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13M8 6l2-2M18 16l2-2M17 11l4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4",
+            "rocket": "M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05",
+            "search": "M21 21l-4.34-4.34M3 11A8 8 0 1 0 19 11A8 8 0 1 0 3 11Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
+          }
+        }
+      }
+    }
+  }
+}

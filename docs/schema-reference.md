@@ -248,6 +248,7 @@ _No named properties._
 | `advance` | no | `ref:Advance` |  |
 | `transition` | no | `ref:Transition` |  |
 | `list` | no | `ref:DesignList` | How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide... |
+| `timeline` | no | `ref:DesignTimeline` | How the timelines are drawn (OPF 0.40): style, marker and bleed. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's; a timeline's own... |
 | `icon` | no | `ref:DesignIcon` | The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip (OPF 0.38). Effective value, field by field and the chip's fields one by one: the slide's design, then the lay... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
 | `tag` | no | `ref:TagStyle` | The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, letterSpacing and caps, a run's keys in a run's units, the type keys of design.title and design.subtitle. Each field is resolved on... |
@@ -1596,7 +1597,25 @@ _No named properties._
 
 - Type: `oneOf:array<ref:TimelineEvent> / object`
 - Required fields: none
-- Purpose: Timeline content. An array is shorthand for { "events": value }; object form carries optional name and description metadata.
+- Purpose: Timeline content. An array is shorthand for { "events": value }; object form carries optional name and description metadata and the look of the timeline (style, marker, bleed, columns).
+
+_No named properties._
+
+
+### TimelineStyle
+
+- Type: `enum:line | stems | gantt`
+- Required fields: none
+- Purpose: 'line' draws markers on a line with the labels above and under it (events with a `duration` as one bar of consecutive periods), 'stems' stands the labels away from the line, in turn above and under it, each on a thin stem, and 'gantt' gives every event a row with a bar from its `start` over its `duration`, so events may overlap.
+
+_No named properties._
+
+
+### TimelineMarker
+
+- Type: `enum:dot | ring | badge`
+- Required fields: none
+- Purpose: 'dot' is a filled circle, 'ring' a circle with a thick outline and no fill, and 'badge' a larger filled circle with the event's icon, or its number in the order of the events. An event's `status` keeps its own mark on each of them: a second ring around the current event and a thin outline for a planned one.
 
 _No named properties._
 
@@ -1614,6 +1633,10 @@ _No named properties._
 | `duration` | no | `number` | Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2 5). Omitted means one unit. When any event supplies duration, both engines draw the timel... |
 | `what` | yes | `oneOf:string / array<ref:TextRun>` | Short event label: a string, or TextRun[] for inline rich text (a bold word, a color, a link). |
 | `description` | no | `oneOf:string / array<ref:TextRun>` | Optional event detail: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
+| `start` | no | `number` | The column where the event's bar starts in a 'gantt' timeline, counted from 1 (1.5 is the middle of the first column). Without it the bar starts where the previous event ends. The other styles ignore it. |
+| `phase` | no | `string` | The phase the event belongs to: neighboring events with the same phase share one bar with its name over them (over their rows in a 'gantt' and in a timeline drawn down the slide). |
+| `icon` | no | `ref:ShapeIcon` | An icon drawn on the event's 'badge' marker in place of its number, or before its name in a 'gantt': "<set>:<name>" ("lucide:rocket"), a name from the deck's icons, or an SVG source, or { name, color }. The 'dot' and... |
+| `color` | no | `ref:ColorRef` | The color of the event's marker, stem, period or bar in place of the primary, and of its name, darkened or lightened where it would not read on the slide. |
 | `status` | no | `enum:done \| current \| planned` | Progress of the event, drawn from the deck's own colors by both the SVG renderer and the PPTX exporter. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done'... |
 
 
@@ -2807,6 +2830,19 @@ _No named properties._
 | `bullet` | no | `ref:ListBullet` | Marker style for list and bullets entries: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desi... |
 | `style` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `nodeStyle` | no | `enum:filled \| pale \| outline \| tints` | How a diagram drawn from a list (a layout such as process, chevrons, cycle, pyramid or hub) fills its nodes: 'filled' in the full color, 'pale' in a light tint of it, 'outline' as an outline without a fill, 'tints' fr... |
+
+
+### DesignTimeline
+
+- Type: `object`
+- Required fields: none
+- Purpose: How the timelines of a slide are drawn (design.timeline, OPF 0.40). A field of the timeline itself comes first; then each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `style` | no | `ref:TimelineStyle` | The style of a timeline that sets none: 'line' (the default), 'stems' or 'gantt'. Events with a `duration` keep their bar of periods under a design of 'stems', and a timeline with `columns` or an event `start` is a 'g... |
+| `marker` | no | `ref:TimelineMarker` | The marker of a timeline that sets none: 'dot' (the default), 'ring' or 'badge'. |
+| `bleed` | no | `boolean` | Whether the line of a timeline that does not say so runs on to both edges of the slide. Default: false. |
 
 
 ### DesignImage

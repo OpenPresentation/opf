@@ -954,6 +954,11 @@
           "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "bullet": "none" }, { "style": "rows" }]
         },
+        "timeline": {
+          "$ref": "#/$defs/DesignTimeline",
+          "description": "How the timelines are drawn (OPF 0.40): style, marker and bleed. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's; a timeline's own field comes first.",
+          "examples": [{ "style": "stems" }, { "marker": "badge", "bleed": true }]
+        },
         "icon": {
           "$ref": "#/$defs/DesignIcon",
           "description": "The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip (OPF 0.38). Effective value, field by field and the chip's fields one by one: the slide's design, then the layout record's design, then the deck's design, then the theme's design.icon. The `icon` of a list, a group, an entry or a metric then overrides it field by field. A slide's mark takes it only where its own `icon.chip` draws a chip."
@@ -5668,7 +5673,7 @@
       "examples": [{ "nodes": ["Ship"], "links": ["Build->Ship"] }, { "links": [{ "from": "Solar", "to": "Grid" }], "color": "accent2" }, { "nodes": ["A"], "mutedColor": "#D4D4D4" }]
     },
     "Timeline": {
-      "description": "Timeline content. An array is shorthand for { \"events\": value }; object form carries optional name and description metadata.",
+      "description": "Timeline content. An array is shorthand for { \"events\": value }; object form carries optional name and description metadata and the look of the timeline (style, marker, bleed, columns).",
       "oneOf": [
         {
           "type": "array",
@@ -5693,6 +5698,27 @@
               "description": "Optional timeline-level context: a string, or TextRun[] for inline rich text.",
               "examples": ["Major milestones for the regional rollout.", ["Milestones for the ", { "text": "regional", "bold": true }, " rollout."]]
             },
+            "style": {
+              "$ref": "#/$defs/TimelineStyle",
+              "description": "How the timeline is drawn, in place of design.timeline.style: 'line', 'stems' or 'gantt'. Without it a timeline with `columns`, or with an event that has a `start`, is a 'gantt'."
+            },
+            "marker": {
+              "$ref": "#/$defs/TimelineMarker",
+              "description": "What stands on the line for each event, in place of design.timeline.marker: 'dot', 'ring' or 'badge'. Without it a timeline with an event that has an `icon` uses 'badge'."
+            },
+            "bleed": {
+              "type": "boolean",
+              "description": "Runs the line on to both edges of the slide, in place of design.timeline.bleed. For a line that runs along the slide: a timeline drawn down the slide, one of periods and a 'gantt' ignore it, and on a side where another block or a title beside the body stands in the way the line ends at the timeline.",
+              "examples": [true]
+            },
+            "columns": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1,
+              "maxItems": 60,
+              "description": "The labels over the columns of a 'gantt', one per unit of time (months, weeks, quarters). An event's `start` counts these columns from 1 and its `duration` is a number of them.",
+              "examples": [["Jan", "Feb", "Mar", "Apr"]]
+            },
             "events": {
               "type": "array",
               "items": { "$ref": "#/$defs/TimelineEvent" },
@@ -5702,6 +5728,16 @@
           }
         }
       ]
+    },
+    "TimelineStyle": {
+      "type": "string",
+      "enum": ["line", "stems", "gantt"],
+      "description": "'line' draws markers on a line with the labels above and under it (events with a `duration` as one bar of consecutive periods), 'stems' stands the labels away from the line, in turn above and under it, each on a thin stem, and 'gantt' gives every event a row with a bar from its `start` over its `duration`, so events may overlap."
+    },
+    "TimelineMarker": {
+      "type": "string",
+      "enum": ["dot", "ring", "badge"],
+      "description": "'dot' is a filled circle, 'ring' a circle with a thick outline and no fill, and 'badge' a larger filled circle with the event's icon, or its number in the order of the events. An event's `status` keeps its own mark on each of them: a second ring around the current event and a thin outline for a planned one."
     },
     "TimelineEvent": {
       "type": "object",
@@ -5742,6 +5778,28 @@
           ],
           "description": "Optional event detail: a string, or TextRun[] for inline rich text (a bold word, a link, a citation).",
           "examples": ["Launch with the first operations team.", ["Signed off by ", { "text": "operations", "bold": true }]]
+        },
+        "start": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "The column where the event's bar starts in a 'gantt' timeline, counted from 1 (1.5 is the middle of the first column). Without it the bar starts where the previous event ends. The other styles ignore it.",
+          "examples": [1, 3, 2.5]
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The phase the event belongs to: neighboring events with the same phase share one bar with its name over them (over their rows in a 'gantt' and in a timeline drawn down the slide).",
+          "examples": ["Prepare", "Grow"]
+        },
+        "icon": {
+          "$ref": "#/$defs/ShapeIcon",
+          "description": "An icon drawn on the event's 'badge' marker in place of its number, or before its name in a 'gantt': \"<set>:<name>\" (\"lucide:rocket\"), a name from the deck's icons, or an SVG source, or { name, color }. The 'dot' and 'ring' markers and a timeline of periods do not draw it. See docs/icons.md."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the event's marker, stem, period or bar in place of the primary, and of its name, darkened or lightened where it would not read on the slide.",
+          "examples": ["accent2", "#B45309"]
         },
         "status": {
           "type": "string",
@@ -8333,6 +8391,26 @@
         }
       },
       "examples": [{ "bullet": "none" }, { "bullet": { "character": "–", "color": "accent1" } }, { "style": "rows" }, { "nodeStyle": "pale" }]
+    },
+    "DesignTimeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the timelines of a slide are drawn (design.timeline, OPF 0.40). A field of the timeline itself comes first; then each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "properties": {
+        "style": {
+          "$ref": "#/$defs/TimelineStyle",
+          "description": "The style of a timeline that sets none: 'line' (the default), 'stems' or 'gantt'. Events with a `duration` keep their bar of periods under a design of 'stems', and a timeline with `columns` or an event `start` is a 'gantt' whatever the design says."
+        },
+        "marker": {
+          "$ref": "#/$defs/TimelineMarker",
+          "description": "The marker of a timeline that sets none: 'dot' (the default), 'ring' or 'badge'."
+        },
+        "bleed": {
+          "type": "boolean",
+          "description": "Whether the line of a timeline that does not say so runs on to both edges of the slide. Default: false."
+        }
+      },
+      "examples": [{ "style": "stems" }, { "marker": "badge" }]
     },
     "DesignImage": {
       "type": "object",
