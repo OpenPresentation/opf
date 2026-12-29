@@ -69,7 +69,8 @@ slide (`light1`, `light2`, `dark2` or `dark1`). It works as a slide's background
   of the shape's box). No transforms, styles, text, filters or pictures. With anything else in it, or for a tool that knows no drawings,
   `src` is drawn; `opf validate` says why (`opf/asset-drawing`).
 - PowerPoint gets native shapes in theme colors, so the drawing changes when someone picks another color scheme or another background
-  style there. A background's shapes stand on the slide's layout. An image block's are one group.
+  style there. A background's shapes stand on the slide's layout. An image block's are one group. Dots (a round line cap on a segment of no length)
+  shrink and grow with it there; lines keep their width.
 - Some settings make it a picture in today's colors instead: `opacity`, `recolor` or `alt` on a background, and on an image block a
   crop, a stroke, a `shape`, an overlay or callouts too. An overlay picture and a card's picture are always one.
 - As a background it is made for the whole slide: `fit: "tile"` draws it as `cover`.

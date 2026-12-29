@@ -24,7 +24,9 @@ const report = [], onDiagnostic = diagnostic => report.push(diagnostic);
   const [master] = Object.values(read(parts, /slideMasters\/slideMaster1\.xml$/)), drawn = shapes(master);
   assert.equal(drawn.length, 2);
   assert.match(drawn[0], /<a:custGeom>[\s\S]*<a:solidFill><a:schemeClr val="accent1"><a:alpha val="40000"\/><\/a:schemeClr><\/a:solidFill>/);
-  assert.match(drawn[1], /<a:noFill\/><a:ln w="\d+" cap="rnd"><a:solidFill><a:schemeClr val="accent2"\/><\/a:solidFill>/);
+  // Dots are filled circles, which scale with the drawing; a line keeps its width in PowerPoint.
+  assert.equal(drawn[1].match(/<a:moveTo>.*?<a:arcTo wR="15240" hR="15240" stAng="0" swAng="10800000"\/><a:arcTo [^>]*\/><a:close \/>/g).length, 2);
+  assert.match(drawn[1], /<\/a:custGeom><a:solidFill><a:schemeClr val="accent2"\/><\/a:solidFill><a:ln><\/a:ln>/);
   assert.ok(Object.keys(parts).every(path => !/media\//.test(path)), 'no picture is written');
   const back = await fromPptx(bytes, {onDiagnostic});
   assert.deepEqual([back.design.background, back.slides[0].design, back.design.decoration], ['asset:hills', undefined, undefined]);
@@ -92,6 +94,17 @@ for (const image of [{opacity: 0.5}, {recolor: 'grayscale'}, {alt: 'Hills'}]) {
   const edited = await fromPptx(zipSync(parts), {onDiagnostic});
   assert.deepEqual([edited.slides[0].blocks[0], edited.slides[0].blocks[1].bullets], [{image}, ['Uno', 'Two']]);
   assert.deepEqual(edited.assets.hills.drawing, {light, dark});
+}
+// Dots that touch are paths of their own, since a path is empty where it overlaps itself; a line of some length stays a line.
+{
+  const drawn = async d => {
+    const lines = {src: 'https://cdn.example/a.svg', drawing: {light: svg(`<path d="${d}" fill="none" stroke="var(--accent2)" stroke-width="4" stroke-linecap="round"/>`)}};
+    const parts = unzipSync(await toPptx({...deck([slide()], {background: 'asset:lines'}), assets: {lines}}, {onDiagnostic}));
+    return Object.values(read(parts, /slide(?:Master|Layout)s\/[^/]*\.xml$/)).flatMap(shapes)[0];
+  };
+  const dots = await drawn('M100 100h.1M102 100h.1M200 100h.1M200 100h.1');
+  assert.deepEqual([...dots.matchAll(/<a:path .*?<\/a:path>/g)].map(([path]) => path.match(/<a:moveTo>/g).length), [2, 1]);
+  assert.match(await drawn('M100 100h.1M200 100h9'), /<a:noFill\/><a:ln w="\d+" cap="rnd"><a:solidFill><a:schemeClr val="accent2"\/><\/a:solidFill>/);
 }
 // What a group of shapes cannot do keeps the picture: a crop, a treatment, a mark past the drawing's edge.
 {

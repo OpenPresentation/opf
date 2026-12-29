@@ -23,6 +23,7 @@ const LINE = {
 };
 const isLine = value => value !== null && typeof value === 'object' && unknownOption(value, LINE) === undefined;
 const isPoint = point => point !== null && typeof point === 'object' && (point.close === true ? hasOnly(point, 'close')
+  : point.circle !== undefined ? hasOnly(point, 'x', 'y', 'circle') && [point.x, point.y].every(Number.isFinite) && isSize(point.circle)
   : Number.isFinite(point.x) && Number.isFinite(point.y) && (point.curve === undefined ? hasOnly(point, 'x', 'y', 'moveTo') : hasOnly(point, 'x', 'y', 'curve') && point.curve.type === 'cubic' && ['x1', 'y1', 'x2', 'y2'].every(key => Number.isFinite(point.curve[key]))));
 
 const BOX = {
@@ -90,7 +91,9 @@ function geometryXml(shape, {rectRadius, angleRange, arcThicknessRatio, paths, p
     return `<a:prstGeom prst="${shape}"><a:avLst>${adjustments}</a:avLst></a:prstGeom>`;
   }
   const at = (x, y) => `<a:pt x="${Math.round(x)}" y="${Math.round(y)}" />`;
-  const step = ({x, y, moveTo, close, curve}, index) => close ? '<a:close />' : curve ? `<a:cubicBezTo>${at(curve.x1, curve.y1)}${at(curve.x2, curve.y2)}${at(x, y)}</a:cubicBezTo>` : moveTo || index === 0 ? `<a:moveTo>${at(x, y)}</a:moveTo>` : `<a:lnTo>${at(x, y)}</a:lnTo>`;
+  // A whole circle around its point, as two halves.
+  const circleXml = (x, y, radius) => `<a:moveTo>${at(x + radius, y)}</a:moveTo>${[0, 10800000].map(from => `<a:arcTo wR="${Math.round(radius)}" hR="${Math.round(radius)}" stAng="${from}" swAng="10800000"/>`).join('')}<a:close />`;
+  const step = ({x, y, moveTo, close, curve, circle}, index) => close ? '<a:close />' : circle ? circleXml(x, y, circle) : curve ? `<a:cubicBezTo>${at(curve.x1, curve.y1)}${at(curve.x2, curve.y2)}${at(x, y)}</a:cubicBezTo>` : moveTo || index === 0 ? `<a:moveTo>${at(x, y)}</a:moveTo>` : `<a:lnTo>${at(x, y)}</a:lnTo>`;
   return `<a:custGeom><a:avLst /><a:gdLst></a:gdLst><a:ahLst /><a:cxnLst></a:cxnLst><a:rect l="l" t="t" r="r" b="b" /><a:pathLst>${paths.map(path => `<a:path w="${Math.round(pathW)}" h="${Math.round(pathH)}">${path.map(step).join('')}</a:path>`).join('')}</a:pathLst></a:custGeom>`;
 }
 

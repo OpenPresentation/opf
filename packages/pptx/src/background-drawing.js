@@ -56,17 +56,37 @@ export function boxGradient({from, to, stops}, {width, height}) {
   return {angle, stops: stops.map(stop => ({...stop, position: Math.max(0, Math.min(1, (stop.position - first) / (last - first || 1)))}))};
 }
 
+/**
+ * The centers of a mark that is only dots, each the round end of a line of almost no length: written as filled circles, because PowerPoint
+ * keeps a line's width when someone scales the drawing. Undefined for any other mark. A path is empty where it overlaps itself, so dots
+ * that touch come in separate lists, one a path; a dot on top of another is left out.
+ */
+function dotCenters({commands, fill, stroke}) {
+  if (fill || stroke?.cap !== 'round' || commands.length % 2) return undefined;
+  const paths = [];
+  for (let index = 0; index < commands.length; index += 2) {
+    const [[move, x, y], [line, endX, endY]] = [commands[index], commands[index + 1]];
+    if (move !== 'M' || line !== 'L' || Math.hypot(endX - x, endY - y) > stroke.width / 5) return undefined;
+    const dot = [(x + endX) / 2, (y + endY) / 2], within = share => ([otherX, otherY]) => Math.hypot(otherX - dot[0], otherY - dot[1]) < stroke.width * share;
+    if (paths.some(path => path.some(within(.1)))) continue;
+    const free = paths.find(path => !path.some(within(1)));
+    if (free) free.push(dot); else paths.push([dot]);
+  }
+  return paths;
+}
+
 /** Draw the marks where `picture` (a background or an image block) places its drawing; returns their names in paint order. */
 function addMarks(slide, drawing, picture, nameOf, context) {
   const place = picture.picture.image, scale = place.width / drawing.width, {colors} = picture.drawing;
   const color = name => schemeColorValue(name, colors[name], context, {vendor: true}) ?? colors[name].slice(1);
   const paint = ({color: name, opacity}) => ({color: color(name), transparency: Math.round((1 - opacity) * 100000) / 1000});
-  return drawing.marks.map(({commands, fill, stroke}, index) => {
+  return drawing.marks.map((mark, index) => {
+    const {commands, fill, stroke} = mark, dots = dotCenters(mark);
     // A gradient is laid over the mark's own box; the other marks keep the drawing's, which a line across the slide cannot leave empty.
     const box = fill?.stops ? pathBox(commands) : {x: 0, y: 0, width: drawing.width, height: drawing.height}, objectName = nameOf(index);
     const x = value => Math.round((value - box.x) * scale * EMU), y = value => Math.round((value - box.y) * scale * EMU), points = [];
     let start;
-    commands.forEach(([kind, ...values], at) => {
+    if (!dots) commands.forEach(([kind, ...values], at) => {
       if (kind === 'Z') { points.push({close: true}); return; }
       const [endX, endY] = values.slice(-2), end = {x: x(endX), y: y(endY)};
       // PowerPoint drops a path that draws on after a close without a move.
@@ -77,9 +97,10 @@ function addMarks(slide, drawing, picture, nameOf, context) {
     const gradient = fill?.stops ? boxGradient(fill, box) : undefined;
     slide.addShape('custGeom', {
       x: (place.x + box.x * scale) / 96, y: (place.y + box.y * scale) / 96, w: box.width * scale / 96, h: box.height * scale / 96,
-      pathW: Math.round(box.width * scale * EMU), pathH: Math.round(box.height * scale * EMU), paths: [points], objectName,
-      fill: gradient ? {type: 'gradient', angle: gradient.angle, stops: gradient.stops.map(stop => ({position: stop.position, ...paint(stop)}))} : fill ? paint(fill) : {type: 'none'},
-      line: stroke ? {...paint(stroke), width: stroke.width * scale * .75, cap: CAPS[stroke.cap], join: stroke.join} : {type: 'none'},
+      pathW: Math.round(box.width * scale * EMU), pathH: Math.round(box.height * scale * EMU), objectName,
+      paths: dots?.map(path => path.map(([dotX, dotY]) => ({x: x(dotX), y: y(dotY), circle: stroke.width * scale * EMU / 2}))) ?? [points],
+      fill: gradient ? {type: 'gradient', angle: gradient.angle, stops: gradient.stops.map(stop => ({position: stop.position, ...paint(stop)}))} : fill ?? dots ? paint(fill ?? stroke) : {type: 'none'},
+      line: stroke && !dots ? {...paint(stroke), width: stroke.width * scale * .75, cap: CAPS[stroke.cap], join: stroke.join} : {type: 'none'},
     });
     return objectName;
   });
