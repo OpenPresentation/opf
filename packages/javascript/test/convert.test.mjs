@@ -145,8 +145,11 @@ describe("text pairs", () => {
     assert.equal(text.lossless, true);
     assert.deepEqual(convert(text.payload, "quote").payload, quote);
     assert.equal(convert({ quote: "Just words" }, "text").payload.text, "Just words");
-    const flat = convert({ text: ["Some ", { text: "bold", bold: true }, "\n— Name"] }, "quote");
-    assert.deepEqual(flat.loss, ["text formatting"]);
+    const rich = convert({ text: ["Some ", { text: "bold", bold: true }, "\n— ", { text: "Name", italic: true }] }, "quote");
+    assert.deepEqual(rich.payload.quote, { text: ["Some ", { text: "bold", bold: true }], attribution: [{ text: "Name", italic: true }] });
+    assert.equal(rich.lossless, true);
+    const inline = convert({ text: ["“Be ", { text: "brave", bold: true }, "” — Jane"] }, "quote");
+    assert.deepEqual(inline.payload.quote, { text: ["“Be ", { text: "brave", bold: true }, "”"], attribution: "Jane" });
   });
 
   test("text to metric and back keep the value, label and description", () => {
@@ -256,7 +259,11 @@ describe("timeline pairs", () => {
     assert.deepEqual(toList.payload.list, [{ text: "2024: Launch", description: "Soft" }, "Later"]);
     assert.equal(toList.lossless, true);
     assert.deepEqual(convert(toList.payload, "timeline").payload.timeline, [{ when: "2024", what: "Launch", description: "Soft" }, { what: "Later" }]);
-    assert.deepEqual(convert({ list: [["Rich ", { text: "item", bold: true }]] }, "timeline").loss, ["text formatting"]);
+    const rich = convert({ list: [["Q1: Rich ", { text: "item", bold: true }]] }, "timeline");
+    assert.deepEqual(rich.payload.timeline, [{ when: "Q1", what: ["Rich ", { text: "item", bold: true }] }]);
+    assert.equal(rich.lossless, true);
+    // A date label is plain text, so only its own formatting is lost.
+    assert.deepEqual(convert({ list: [[{ text: "Q1", bold: true }, ": Pilot"]] }, "timeline").loss, ["text formatting"]);
   });
 
   test("timeline to table and back is lossless", () => {

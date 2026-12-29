@@ -115,15 +115,19 @@ export function textValues(slide: Rec, slidePath: string): TextValue[] {
 		else if (metric && typeof metric === 'object')
 			for (const key of ['value', 'label', 'unit', 'delta']) {
 				const value = metric[key];
-				if (typeof value === 'string') push(at('metric', key), value, 'metric', 'metric');
+				if (isText(value)) push(at('metric', key), value, 'metric', 'metric');
 			}
+		// Runs of a description carry colors, sizes and links of their own, which the rules that read runs check.
+		if (Array.isArray(rec(metric).description)) push(at('metric', 'description'), rec(metric).description, 'metric', 'metric');
 		const timeline = node.timeline,
 			events = Array.isArray(timeline) ? timeline : Array.isArray(rec(timeline).events) ? rec(timeline).events : [];
 		if (typeof rec(timeline).name === 'string') push(at('timeline', 'name'), rec(timeline).name, 'timeline', 'timeline');
+		if (Array.isArray(rec(timeline).description)) push(at('timeline', 'description'), rec(timeline).description, 'timeline', 'timeline');
 		events.forEach((event: Rec, index: number) => {
 			const base = Array.isArray(timeline) ? ['timeline', index] : ['timeline', 'events', index];
 			push(at(...base, 'when'), event?.when, 'timeline', 'timeline');
 			push(at(...base, 'what'), event?.what, 'timeline', 'timeline');
+			if (Array.isArray(event?.description)) push(at(...base, 'description'), event.description, 'timeline', 'timeline');
 		});
 	}
 	return out;

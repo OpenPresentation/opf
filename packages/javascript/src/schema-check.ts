@@ -50,6 +50,8 @@ function runAlignContainer(path: string): string | undefined {
   if (names.includes("list") || names.includes("bullets")) return "list";
   if (last === "subtitle" || last === "tag" || last === "title") return last;
   if (last === "notes") return "speaker note";
+  if (names.includes("timeline")) return "timeline event";
+  if (last === "description" && parent === "metric") return "metric description";
   if (last === "label") return parent === "metric" ? "metric label" : "label";
   return undefined;
 }

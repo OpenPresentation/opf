@@ -1434,11 +1434,11 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the surrounding quotation marks. |
-| `attribution` | no | `string` | Person or organization credited for the quote. Drawn after the quote text, in the secondary text color (textSecondary). |
-| `role` | no | `string` | Title and organization of the attributed person. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, so the person's name belongs in 'attribution'. |
+| `attribution` | no | `oneOf:string / array<ref:TextRun>` | Person or organization credited for the quote: a string, or TextRun[] for inline rich text (a bold name, a link). Drawn after the quote text, in the secondary text color (textSecondary) unless a run sets its own. |
+| `role` | no | `oneOf:string / array<ref:TextRun>` | Title and organization of the attributed person: a string, or TextRun[] for inline rich text. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, s... |
 | `photo` | no | `ref:Asset` | Headshot of the attributed person, drawn as a circle beside the attribution and role lines (on the logical start side: left in a left-to-right deck, right in a right-to-left deck), or as a tall portrait beside the quo... |
 | `portrait` | no | `enum:avatar \| side` | How the `photo` is drawn. 'side' draws it as a tall picture at the start of the quote (about a quarter of its width, rounded, cropped around the upper third), the quote text beside it and centered against it; 'avatar'... |
-| `source` | no | `string` | Optional quote source, citation, or URL. Follows the attribution and role after ' - '. |
+| `source` | no | `oneOf:string / array<ref:TextRun>` | Optional quote source, citation, or URL: a string, or TextRun[] for inline rich text (a link, an italic title). Follows the attribution and role after ' - '. |
 
 
 ### Code
@@ -1464,8 +1464,8 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `value` | yes | `oneOf:string / number` | Primary metric value. |
-| `label` | no | `string` | Metric label. |
-| `description` | no | `string` | Optional supporting context for the metric. |
+| `label` | no | `oneOf:string / array<ref:TextRun>` | Metric label: a string, or TextRun[] for inline rich text (a bold word, a color, a footnote marker). |
+| `description` | no | `oneOf:string / array<ref:TextRun>` | Optional supporting context for the metric: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
 | `unit` | no | `string` | Metric unit, suffix, or currency marker. |
 | `delta` | no | `oneOf:string / number` | Metric change value. |
 | `trend` | no | `enum:up \| down \| flat` | Metric trend direction. The preview and the PowerPoint export draw it as an arrow that always points the way the trend does (up, down or flat), before the delta on its line (or before the label without a delta), and c... |
@@ -1526,8 +1526,8 @@ _No named properties._
 | `id` | no | `string` | Optional stable identifier for this timeline event, unique among every slide, payload, overlay, item, bullet, event and table-row id in the document (one namespace). An opaque string: readers never parse it. Use it wh... |
 | `when` | no | `string` | Event time, date, or sequence label. Use ISO-like values when possible, but human labels are allowed for quarters, eras, and relative milestones. |
 | `duration` | no | `number` | Relative length of this consecutive event period. Use the same unit for every event (for example 1 for Week 1 and 4 for Weeks 2 5). Omitted means one unit. When any event supplies duration, both engines draw the timel... |
-| `what` | yes | `string` | Short event label. |
-| `description` | no | `string` | Optional event detail. |
+| `what` | yes | `oneOf:string / array<ref:TextRun>` | Short event label: a string, or TextRun[] for inline rich text (a bold word, a color, a link). |
+| `description` | no | `oneOf:string / array<ref:TextRun>` | Optional event detail: a string, or TextRun[] for inline rich text (a bold word, a link, a citation). |
 | `status` | no | `enum:done \| current \| planned` | Progress of the event, drawn from the deck's own colors by both the SVG renderer and the PPTX exporter. Absent means no status and the event is drawn as a plain filled marker with normal text, which is also how 'done'... |
 
 

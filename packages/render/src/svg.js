@@ -2012,6 +2012,11 @@ function renderMetric(item, box, bound, options) {
     if (invalid) throw new OPFRenderError('invalid-metric-text',`Metric text contains U+${invalid[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')} at UTF-16 offset ${invalid.index}, which XML cannot represent; edit that character before rendering.`,{path:part.path});
     if (!part.visible) continue;
     if (!part.fit||part.linePositions?.length!==part.fit.sourceLines.length) throw new OPFRenderError('layout-overflow','Metric content has no accepted internal line positions; increase its cell size or coordinate package versions.',{path:part.path,diagnostics:layout.diagnostics});
+    // A label or description of runs draws like a quote's runs, on the lines and baselines core placed.
+    if (part.runs) {
+      children.push(tag('g',options.trace?{'data-opf-metric-role':part.role}:{},renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill:partFill(part),fontFamily:part.requestedStyle.fontFamily,align:layout.alignment,diagnosticsHandled:true,options})));
+      continue;
+    }
     const partRtl=paragraphRtl(bound,part.text);
     // Anchor untabbed lines at the accepted alignment edge, as PPTX export does,
     // so a shaper whose advance differs from the accepted width keeps the edge.
@@ -2140,9 +2145,12 @@ function renderTimeline(item, box, bound, options) {
   }
   for(const part of layout.parts){
     if(!part.fit)throw new OPFRenderError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
-    children.push(tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},renderTextBox(part.text,part.box,bound,{
+    const fill=part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text;
+    children.push(tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},part.runs?renderRichLines(part.runs,part.fit,part.box,bound,{
+      path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,diagnosticsHandled:true,options,
+    }):renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,
-      fill:part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text,diagnosticsHandled:true,options,
+      fill,diagnosticsHandled:true,options,
     })));
   }
   // LH-121: the generated status word under each label; it traces to its event, not to a source field.

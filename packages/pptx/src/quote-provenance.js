@@ -1,9 +1,9 @@
 import {XMLParser} from './xml.js';
-import {isValidFormat} from './format-check.js';
+import {checkImportedFormat} from './format-check.js';
 import {authoredAlt,photoAlt} from './default-alt.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
 import {sourceLineParagraphs} from './text-provenance.js';
-import {cleanBase,headingValue,joinRichLines,mappedLook,unwrapQuoteRuns} from './rich-heading.js';
+import {cleanBase,headingValue,joinRichLines,mappedLook,plainText,sliceRuns,taggedPartValue,tagSeparator,unwrapQuoteRuns} from './rich-heading.js';
 import {currentThemeLook} from './document-provenance.js';
 import {unwrapQuoteMarks,QUOTE_MARKS,ASCII_QUOTE_MARKS,QUOTE_PULL_PREFIX,QUOTE_PULL_ROLE_SEPARATOR} from '@openpresentation/opf/composition';
 
@@ -32,11 +32,11 @@ export const quotePhotoName=group=>`OPF quote photo ${group}`;
 // (LH-114), whose caption opens with the prefix and whose accent rule is a tagged rectangle of the group; `portrait` the quote's own
 // `portrait` (LH-132), which only the author sets.
 export function quoteManifest(value,layout) {
-  const shorthand=typeof value==='string',fields=shorthand?[]:FIELDS.filter(field=>value[field]),pull=!!layout.rule;
+  const shorthand=typeof value==='string',fields=shorthand?[]:FIELDS.filter(field=>plainText(value[field])),pull=!!layout.rule;
   const splits=[];let length=pull&&fields.length?QUOTE_PULL_PREFIX.length:0;
   for(const [index,field] of fields.entries()){
     if(index>0){splits.push(length);length+=separatorBefore(field,pull).length;}
-    length+=value[field].length;
+    length+=plainText(value[field]).length;
   }
   return {shorthand,...(fields.length?{footer:{fields,...(fields.length>1?{splits}:{})}}:{}),...(layout.photo?{photo:true}:{}),...(layout.photo&&(value.portrait==='side'||value.portrait==='avatar')?{portrait:value.portrait}:{}),...(pull?{pull:true}:{}),...(layout.mark?{mark:true,...(layout.mark.hidden?{hiddenOpen:true}:{})}:{}),
     // A rich body (FA-10) has richLines instead of sourceLines; both write one native shape per fitted line.
@@ -70,12 +70,13 @@ const unwrap=unwrapQuoteMarks;
 // The opening mark of a pair by its closing mark (LH-78): the first pair of core's table that has it; unwrapping removes any pair's marks alike.
 const OPENING_OF=new Map([...[...Object.values(QUOTE_MARKS),ASCII_QUOTE_MARKS].map(pair=>[pair.close,pair.open])].reverse());
 // Split the current footer text back into fields. A separator whose recorded position no longer matches is searched for from the end of
-// the previous field; a footer with a missing separator keeps everything as the attribution.
-function footerFields(text,footer,report,pull) {
+// the previous field; a footer with a missing separator keeps everything as the attribution. `value` is the footer's text, or its runs.
+function footerFields(value,footer,report,pull) {
+  const text=plainText(value);
   const {fields}=footer;
   // A pull line's caption opens with the prefix core wrote; a caption whose prefix was deleted keeps all of its text.
   const start=pull&&text.startsWith(QUOTE_PULL_PREFIX)?QUOTE_PULL_PREFIX.length:0;
-  if(fields.length===1)return {[fields[0]]:text.slice(start)};
+  if(fields.length===1)return {[fields[0]]:sliceRuns(value,start,text.length)};
   const out={};let from=start;
   for(let index=1;index<fields.length;index++){
     const separator=separatorBefore(fields[index],pull),recorded=footer.splits[index-1];
@@ -84,11 +85,11 @@ function footerFields(text,footer,report,pull) {
     const at=found!==undefined?recorded:Math.min(...both.map(candidate=>text.indexOf(candidate,from)).filter(position=>position>=0),Infinity);
     if(at===Infinity){
       report({code:'quote-footer-merged',message:'The quote footer no longer separates its attribution, role and source; the current text is kept as the attribution.'});
-      return {attribution:text};
+      return {attribution:value};
     }
-    out[fields[index-1]]=text.slice(from,at);from=at+separator.length;
+    out[fields[index-1]]=sliceRuns(value,from,at);from=at+separator.length;
   }
-  out[fields.at(-1)]=text.slice(from);
+  out[fields.at(-1)]=sliceRuns(value,from,text.length);
   return out;
 }
 
@@ -137,22 +138,22 @@ export function importQuoteGroups(shapes,paragraphs,relationships,entries,report
     // The body lines are one logical text: rich runs when any word is formatted differently from the rest.
     // Only a rich export records the body's own look (tag.base); a plain string quote stays a string.
     const base=mappedLook(currentThemeLook(entries,cleanBase(ordered[0][0]?.data.base)),theme);
-    const richParts=base?joinRichLines(ordered[0],readBody,(line,last)=>last?'':line.data.boundary==='hard'?(line.data.separator||'\n'):''):undefined;
+    const richParts=base?joinRichLines(ordered[0],readBody,tagSeparator):undefined;
     if(richParts&&manifest.hiddenOpen){const last=richParts.at(-1),close=typeof last==='string'?last.at(-1):last?.text?.at(-1);if(OPENING_OF.has(close))richParts.unshift(OPENING_OF.get(close));}
     const rich=richParts?unwrapQuoteRuns(headingValue(richParts,base)):undefined;
     // Only when it reads as the same words as the plain path (the native text is authoritative).
     if(Array.isArray(rich)&&rich.map(run=>typeof run==='string'?run:run.text).join('')===quote.text)quote={text:rich};
-    if(footer)quote={...quote,...footerFields(footer,manifest.footer,diagnostic=>local.push(diagnostic),manifest.pull===true)};
+    if(footer)quote={...quote,...footerFields(taggedPartValue(ordered[1],footer,mappedLook(currentThemeLook(entries,cleanBase(ordered[1][0]?.data.base)),theme),readBody,tagSeparator),manifest.footer,diagnostic=>local.push(diagnostic),manifest.pull===true)};
     // The headshot is the current native picture; a deleted or unreadable one is reported, never invented.
     if(manifest.photo){
       let image=photos[0]?readPicture(photos[0].picture)?.payload?.image:undefined;
       // RR-105 (#1290): the description export generates from the attribution ("Photo of ...") is not an alt (src/default-alt.js).
-      if(image&&typeof image==='object'&&typeof image.alt==='string'){const runsText=value=>typeof value==='string'?value:Array.isArray(value)?value.map(runsText).join(''):typeof value?.text==='string'?value.text:'';if(authoredAlt(image.alt,photoAlt(runsText(quote.attribution)))===undefined){const {alt:_generated,...rest}=image;image=rest;}}
+      if(image&&typeof image==='object'&&typeof image.alt==='string'){if(authoredAlt(image.alt,photoAlt(plainText(quote.attribution)))===undefined){const {alt:_generated,...rest}=image;image=rest;}}
       if(image)quote={...quote,photo:image,...(manifest.portrait?{portrait:manifest.portrait}:{})};
       else local.push({code:'quote-photo-missing',message:"The quote's headshot picture is missing or unreadable; the quote is imported without a photo."});
     }
     if(manifest.shorthand&&Object.keys(quote).length===1)quote=quote.text;
-    if(!isValidFormat({slides:[{quote}]}))throw Error('Current native text does not form a valid quote.');
+    if(!checkImportedFormat({slides:[{quote}]}).valid)throw Error('Current native text does not form a valid quote.');
     for(const item of [...group,...rules,...markers])consumed.add(item.shape);
     for(const item of photos)consumedPictures.add(item.picture);
     items.push({shapes:[...group,...rules,...markers].map(item=>item.shape),pictures:photos.map(item=>item.picture),payload:{type:'quote',quote}});
