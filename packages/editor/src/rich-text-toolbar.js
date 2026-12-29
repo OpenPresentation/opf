@@ -1,5 +1,6 @@
 import {richTextContent, formatRichTextRange, replaceRichTextRange} from './rich-text.js';
 import { isAuthoringColorRef } from './color-authoring.js';
+import { richNodeMap } from './text-pointer.js';
 import { slideLinkOptions } from './slide-link-options.js';
 
 /** Native SVG selection stays on the exact rendered glyphs; no HTML reflow. */
@@ -54,7 +55,8 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     const a=nodes.find(node=>+node.dataset.opfTextStart<=selected.start&&+node.dataset.opfTextEnd>selected.start);
     const b=nodes.findLast(node=>+node.dataset.opfTextStart<selected.end&&+node.dataset.opfTextEnd>=selected.end);
     if (!a?.firstChild || !b?.firstChild) return;
-    const range=doc.createRange(); range.setStart(a.firstChild,selected.start-Number(a.dataset.opfTextStart));range.setEnd(b.firstChild,selected.end-Number(b.dataset.opfTextStart));
+    const range=doc.createRange(); const source=richTextContent(editor.get(selected.path));
+    range.setStart(a.firstChild,richNodeMap(a,source).indexAt(selected.start));range.setEnd(b.firstChild,richNodeMap(b,source).indexAt(selected.end-1)+1);
     const selection=win.getSelection(); selection.removeAllRanges();selection.addRange(range);
   }
   function apply(format, text) {
@@ -131,7 +133,8 @@ export function createRichTextToolbar(root, {editor, report, beforeChange, onPro
     if(node?.nodeType!==3) return null;
     const element=node.parentElement?.closest('text[data-opf-text-start],tspan[data-opf-text-start]');
     if(!element||!root.contains(element)||element.closest('[data-opf-code-role]'))return null;
-    return {path:element.closest('[data-opf-path]')?.getAttribute('data-opf-path'),offset:Number(element.dataset.opfTextStart)+offset};
+    const path=element.closest('[data-opf-path]')?.getAttribute('data-opf-path'),value=path&&editor.get(path);
+    return {path,offset:richNodeMap(element,typeof value==='string'||Array.isArray(value)?richTextContent(value):'').sourceAt(offset)};
   }
   function selectionChanged() {
     if(restoring||toolbar.contains(doc.activeElement))return;

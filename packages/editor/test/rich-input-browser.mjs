@@ -114,6 +114,14 @@ try{
   assert.deepEqual(await text(),[original[0],{...original[1],text:'Second\rThird\r\nTail'}]);await passed('New native line breaks use the source ending without rewriting earlier CR');
 
   await mount(deck);await begin();const carets=[await caretAt(7,6),await caretAt(14,13)];
+  // opf#930: Safari puts the box of a Range inside SVG text at the top of the slide; the caret and the selection must not follow it there.
+  const marksAt=()=>page.locator('.opf-rich-range').evaluateAll(nodes=>nodes.map(node=>{const box=node.getBoundingClientRect();return [box.top,box.height].map(Math.round);}));
+  await select(6,12);const ranges=await marksAt(),line=await point(7);await select(6);
+  await page.evaluate(()=>{const own=Range.prototype.getBoundingClientRect;window.restoreRange=()=>{Range.prototype.getBoundingClientRect=own;};
+    Range.prototype.getBoundingClientRect=function(){const box=own.call(this);return this.startContainer.parentNode.closest?.('svg')?new DOMRect(box.x,0,box.width,box.height):box;};});
+  await select(13);await select(6);const lifted=await page.locator('.opf-rich-caret').boundingBox();
+  assert.ok(Math.abs(lifted.y-line.top)<1&&Math.abs(lifted.x-line.x)<1,'The caret stands on its line when a Range reports another height');
+  await select(6,12);assert.deepEqual(await marksAt(),ranges,'The selection does too');await page.evaluate(()=>restoreRange());await select(6);
   const start=await point(7);
   await page.mouse.click(start.x,start.y);assert.equal(await input().evaluate(node=>node.selectionStart),6);
   const third=await point(16);await page.keyboard.down('Shift');await page.mouse.click(third.x,third.y);await page.keyboard.up('Shift');

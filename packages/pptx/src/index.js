@@ -89,6 +89,7 @@ import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, delet
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
+import {attachChartPictures, readChartPictures} from './chart-pictures.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
@@ -450,6 +451,8 @@ async function writeDeck(input, options) {
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
   context.chartex = new Map();
+  // opf#1541, opf#1494: each classic chart's frame name with its slide and frame, for the pictures of `mixedCharts: "picture"`.
+  context.classicCharts = new Map();
   // RR-54: the authored data form of charts and tables (OPF_DATA_V1) and the datasets map (OPF_DATASETS_V1), `full` mode only.
   context.dataRecords = new Map();
   context.dataRecordPaths = new Map();
@@ -478,6 +481,10 @@ async function writeDeck(input, options) {
     throw new OPFPptxError('invalid-background-opacity', 'backgroundOpacity must be live or mixed.', {path: 'options.backgroundOpacity'});
   }
   context.mixBackgrounds = options.backgroundOpacity === 'mixed';
+  if (options.mixedCharts !== undefined && !['live', 'picture'].includes(options.mixedCharts)) {
+    throw new OPFPptxError('invalid-mixed-charts', 'mixedCharts must be live or picture.', {path: 'options.mixedCharts'});
+  }
+  context.mixedCharts = options.mixedCharts ?? 'live';
   Object.assign(context, exportTheme(presentation, context, options));
   context.reportedReferences = new Set();
   // I4: the relative image sources this export resolves, by source (filled by resolveImage).
@@ -597,6 +604,8 @@ async function readDeck(input, options) {
   // stored layout ids resolve against them; with none, a color scheme imports inline and no theme id is recovered.
   checkCatalogs('fromPptx', options.catalogs);
   const entries = readPptxZip(input);
+  // opf#1541: the pictures an export for Keynote put beside its live charts are taken off first, so the slides read as they were sealed.
+  readChartPictures(entries, decodeText, encodeText);
   // opf#1415: series an OPF export split off for the legend are joined back first, so every later step reads the authored chart.
   for (const path of Object.keys(entries)) {
     if (!/^ppt\/charts\/chart\d+\.xml$/.test(path)) continue;
@@ -3773,7 +3782,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     fallback: (arrangement, picture) => smartArtFallback(slide, arrangement, picture, () => (preview ??= smartArtSlideSvg(presentation, slideIndex + 1, options)), context, options)});
   const arranged = new Set((geometry.arrangements ?? []).map(arrangement => arrangement.path));
   // RR-105: the chartex charts this slide adds get their fallback pictures once the slide is drawn (below).
-  const chartexBefore = context.chartex.size;
+  const chartexBefore = context.chartex.size, classicBefore = context.classicCharts.size;
   // 0.38: a `world` chart drawn as a map is written as the shapes of its preview (addMapChartShapes), so the slide's preview is drawn
   // before its items when one of them is a map chart. Without opf-render the chart stays PowerPoint's own map chart.
   if (context.chartexMode === 'auto' && geometry.items.some(item => item.field === 'chart' && mapChartPlanFor(item.payload?.chart, presentation, item.path))) {
@@ -4013,6 +4022,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // added after every other object, so no other object's id moves; attachChartexParts puts it in the chart's mc:Fallback.
   for (const [name, chart] of [...context.chartex].slice(chartexBefore))
     await chartexFallback(slide, name, chart, () => (preview ??= smartArtSlideSvg(presentation, slideIndex + 1, options)), context, options);
+  // opf#1541, opf#1494: the picture is drawn once the finished chart part says whether it needs one (attachMixedChartPictures).
+  for (const [, chart] of [...context.classicCharts].slice(classicBefore))
+    Object.assign(chart, {part: `ppt/slides/slide${slideIndex + 1}.xml`, draw: () => chartPicture(chart, () => (preview ??= smartArtSlideSvg(presentation, slideIndex + 1, options)), options)});
 
   if (opfSlide.notes) {
     slide.addNotes(String(opfSlide.notes));
@@ -4788,6 +4800,30 @@ async function chartexFallback(slide, name, chart, preview, context, options) {
   context.svgPictures.set(pictureName, outcome.svg);
   chart.fallback = pictureName;
   slide.addImage({...resolved, objectName: pictureName, x: frame.x, y: frame.y, w: frame.w, h: frame.h, altText: ''});
+}
+
+// opf#1541, opf#1494: the PNG of OPF's preview of a classic chart, cropped to its frame at 192 dpi, for the apps that draw the live chart
+// wrong; undefined, with chart-picture-unavailable, when it cannot be drawn (no opf-render or rasterizer): the live chart then stands alone.
+async function chartPicture({path, frame}, preview, options) {
+  const problems = [], unavailable = reason => {
+    options.onDiagnostic?.({code: 'chart-picture-unavailable', path, reason, message: `The chart has no picture for apps that draw its live form wrong, so Keynote shows the live chart: ${reason}.`});
+  };
+  let svg;
+  try {
+    svg = chartRegionSvg(await preview(), path, {x: frame.x * 96, y: frame.y * 96, width: frame.w * 96, height: frame.h * 96});
+  } catch (error) {
+    return unavailable(errorMessage(error));
+  }
+  const resolved = await resolveSvgImage(encodeText(svg), {...options, strictAssets: false, onDiagnostic: entry => problems.push(entry)}, path, {box: frame});
+  if (!resolved) return unavailable(problems.find(entry => entry.code === 'unresolved-asset')?.message.replace(/ The image exports as the unavailable-image placeholder.$/, '') ?? 'its SVG could not be drawn');
+  return dataUriBytes(resolved.data);
+}
+
+// The chart part the frame `name` of a finished slide shows.
+function chartPartOf(output, slidePart, name) {
+  const frame = decodeText(output[slidePart][0]).split('<p:graphicFrame>').find(text => text.includes(` name="${name}"`));
+  const id = /<c:chart\b[^>]*\br:id="([^"]+)"/.exec(frame ?? '')?.[1], relationships = relationshipsPathForPart(slidePart);
+  return parseRelationships({[relationships]: output[relationships]?.[0]}, slidePart).get(id)?.path;
 }
 
 // SH-07: a diagram as one group of native shapes (src/diagram-shapes.js), built from the drawing the preview shows (paintDiagram in the
@@ -5838,6 +5874,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     }
   }
   const referenceLines=layer?.references?.lines??[];
+  if (context.mixedCharts === 'picture') context.classicCharts.set(objectName, {path, frame: region, mixed: Boolean(bands || targetSeries || referenceLines.length)});
   if(referenceLines.some(l=>!l.native))options.onDiagnostic?.({code:'chart-reference-overlay',path,message:'Horizontal bars and singleton categories use explicit full-plot line/text overlays. These editable shapes do not follow independent chart moves or data/axis edits; edited or uncertain bindings import as visible ordinary shapes.'});
   const platedLabels = referenceLines.some(line => line.native && line.strokeWidth > 0) && !bands ? crossedLabels(chart, chartData, chartOptions.dataLabels, referenceLines, layerXml.layout.plot, region, chartLayout, textSize, {scale, context, options, presentation}) : undefined;
   const refInfo=referenceLines.length?{key:objectName,height:region.h*96,lines:referenceLines,primaryCount:chartData.series.length,...(platedLabels?{platedLabels}:{}),...(bands?{bandCount:bands.series.length}:{}),color:labelColor,labelColor:markLabelColor,surface:normalizeHex(panelFill).slice(0,6),font:context.fonts.body,context:{...context},textSize,hidden:[]}:undefined;
@@ -8558,6 +8595,7 @@ async function normalizePptxZip(entries, context) {
   }
   // opf#1415: a lone series whose points have their own colors names the series in PowerPoint's legend: its colored points become
   // series of their own, with their workbook columns (src/chart-point-series.js). Last, after every record has sealed the authored form.
+  const splitCharts = new Set();
   for (const path of Object.keys(output)) {
     const match = /^ppt\/charts\/(chart\d+\.xml)$/.exec(path);
     if (!match) continue;
@@ -8573,7 +8611,19 @@ async function normalizePptxZip(entries, context) {
       throw new OPFPptxError('packaging-failed', 'The workbook columns of a split chart series could not be written.', {path, cause: errorMessage(error)});
     }
     output[path] = [encodeText(split.xml), output[path][1]];
+    splitCharts.add(path);
   }
+
+  // opf#1541, opf#1494: for Keynote, a picture beside each live chart Keynote draws wrong: one that mixes chart groups for its bands,
+  // target or reference lines, or whose colored points became series of their own (above).
+  const pictures = new Map();
+  for (const [name, chart] of context.classicCharts) {
+    if (!chart.mixed && !splitCharts.has(chartPartOf(output, chart.part, name))) continue;
+    const png = await chart.draw();
+    if (png) pictures.set(name, {part: chart.part, png});
+  }
+  if (pictures.size) attachChartPictures(pictures, {read: path => decodeText(output[path][0]), write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; },
+    add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
 
   // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.
   if (context.embedFonts) {
