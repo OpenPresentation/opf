@@ -390,6 +390,10 @@
           "command": "node test/comments-panel-browser.mjs"
         },
         {
+          "id": "browser:brand-panel",
+          "command": "node test/brand-panel-browser.mjs"
+        },
+        {
           "id": "browser:history-panel",
           "command": "node test/history-panel-browser.mjs"
         },
