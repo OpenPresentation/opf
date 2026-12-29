@@ -17,6 +17,7 @@ import {
   readBackground,
   setBackground,
 } from "./background-options.js";
+import { isDatasetRef } from "./dataset-refs.js";
 import { BLOCK_KIND_LABELS, blockConversionTargets, blockPathForSelection, readBlockContent } from "./block-convert.js";
 import {
   DATE_FORMAT_TOKENS,
@@ -1697,7 +1698,7 @@ export function createDesignControls(container, options = {}) {
       // Its alt text (FA-27) belongs to the table and not to the data, so the panel still opens for it.
       const tableValue = tablePath ? editor.get(tablePath) : undefined;
       const inline = Array.isArray(tableValue?.rows);
-      tableUi.details.hidden = !tablePath || !(inline || typeof tableValue?.dataset === "string");
+      tableUi.details.hidden = !tablePath || !(inline || isDatasetRef(tableValue?.data));
       if (tablePath && !tableUi.details.hidden) {
         const textAlternative = readTableAlt(tableValue);
         tableUi.alt.set(textAlternative.alt);
