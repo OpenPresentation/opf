@@ -49,12 +49,15 @@ test('a slide on a background of the theme draws none of the theme decoration', 
   assert.equal(drawn({ backgrounds: { cover: 'dark1' } }, { layout: 'cover' }, { decoration: bar }), 1, 'the deck\'s own still draws');
 });
 
-test('the decoration of a theme with titles beside the body is left out where content crosses it', () => {
+test('the decoration of a theme with titles beside the body is left out where content crosses it or its text could not be read', () => {
   const column = [{ x: 0, y: 0, width: .385, height: 1, shape: { name: 'rectangle', fill: 'light2', stroke: 'none' } }], blocks = [{ list: ['One', 'Two'] }];
   const catalogs = themed({ design: { title: { position: 'start', width: .38 }, decoration: column } });
   const compose = (slide, design) => { const { slide: composed, options } = context(deck([slide], design), 0, catalogs); return composeSlide(composed, options); };
   assert.equal(compose({ layout: 'text', blocks }).decoration.length, 1);
   assert.equal(compose({ layout: 'text', blocks, design: { title: { position: 'top' } } }).decoration, undefined);
+  assert.equal(compose({ layout: 'text', blocks, design: { variant: 'light2' } }).decoration.length, 1);
+  for (const variant of ['accent1', 'dark1', 'dark2']) assert.equal(compose({ layout: 'text', blocks, design: { variant } }).decoration, undefined, `light text on ${variant} is not drawn on the pale column`);
+  assert.equal(compose({ layout: 'text', blocks, design: { variant: 'dark1', decoration: column } }).decoration.length, 1, 'a decoration the slide asks for stays on dark too');
   assert.equal(compose({ layout: 'text', blocks, design: { title: { position: 'top' }, decoration: column } }).decoration.length, 1, 'a decoration the slide asks for stays');
 });
 

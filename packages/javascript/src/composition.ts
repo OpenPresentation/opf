@@ -87,7 +87,7 @@ export {ENGLISH_DATE_NAMES,dateNamesOf,longDatePattern,type DateNames} from './d
 export {resolveTableLook,tableCellFill,tableCellLook,tableGap,type TableCellFill,type TableCellLook,type TableLook,type TablePaint,type TableSectionLook,type TableStylePreset} from './table-look.js';
 export {cellContent,cellReading,tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
 import {legible, luminance as legibleLuminance, normalize as legibleHex} from './legible-color.js';
-import {applyColorTransform,tableGroundMix,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
+import {CARD_TEXT_MIN_CONTRAST,applyColorTransform,tableGroundMix,blockSurfaceLayers,chartItemBackdrop,chartTextColor,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,slideChartBackdrop,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
 import {pictureScrims,SCRIM_MARGIN,SCRIM_TARGET_CONTRAST,type ComposedScrim,type PictureLuminance,type ScrimBox,type ScrimEdge} from './picture-scrim.js';
 export {pictureScrims,luminanceGrid,scrimOpacity,scrimGeometry,sampledGrays,sampledWeight,grayOfLuminance,SCRIM_TARGET_CONTRAST,SCRIM_MARGIN,SCRIM_FADE,type ComposedScrim,type PictureLuminance,type PictureWeights,type ScrimEdge} from './picture-scrim.js';
 import {choosePictureText,scorePictureText,PICTURE_PANEL_SHARES,PICTURE_TEXT_COLUMNS,PICTURE_TEXT_PLACEMENTS,type PictureText,type PictureTextAlignment,type PictureTextAnchor,type PictureTextCandidate,type PictureTextInput,type PictureTextPlacement} from './picture-text.js';
@@ -10092,9 +10092,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       evenShapeText(drawn);
       alignShapeIcons(drawn);
       // opf#1961: the decoration of a theme that stands its titles beside the body (a tinted title column) belongs to that arrangement: on a
-      // slide whose content crosses an edge of it (a title that stays on top, a picture at the title's side), it is not drawn.
-      const crossed = decoration.source === 'theme' && record(record(options.themeDesign).title).position === 'start' && drawn.some(entry => overlayOnto.items.some(item => crossesEdge(item.frameBox ?? item.box, entry.shape.box)));
-      if (drawn.length && !crossed) overlayOnto.decoration = drawn.map(entry => ({ ...entry, layer: 'back' as const }));
+      // slide whose content crosses an edge of it (a title that stays on top, a picture at the title's side), or whose text color can't be
+      // read on it (a slide on a dark or brand background under a pale column), it is not drawn.
+      const text = record(options.roles).text;
+      const unreadable = (entry: ComposedOverlayShape): boolean => {
+        const paint = record(entry.shape.fill), fill = paint.type === 'solid' ? options.resolveColor?.(paint.color) : undefined;
+        return fill !== undefined && typeof text === 'string' && (colorContrast(text, fill) ?? Infinity) < CARD_TEXT_MIN_CONTRAST;
+      };
+      const unfit = decoration.source === 'theme' && record(record(options.themeDesign).title).position === 'start'
+        && drawn.some(entry => unreadable(entry) || overlayOnto.items.some(item => crossesEdge(item.frameBox ?? item.box, entry.shape.box)));
+      if (drawn.length && !unfit) overlayOnto.decoration = drawn.map(entry => ({ ...entry, layer: 'back' as const }));
     }
     const overlayShapes = composeOverlayShapes(slide, overlayOnto, placing);
     evenShapeText(overlayShapes.filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape'));
