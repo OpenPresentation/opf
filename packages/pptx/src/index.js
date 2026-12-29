@@ -5227,6 +5227,10 @@ async function flatBackground(presentation, background, slideIndex, slideContext
   } catch (error) { unavailable(errorMessage(error)); return undefined; }
 }
 
+// PowerPoint shows white behind a see-through background fill, not the slide's color. On a near-white slide that is the same picture; on a dark
+// one a faded picture would turn pale under light text, so it is written as the full-slide picture over the slide's color.
+const fadesToWhite = (background, slideContext) => (background.opacity ?? 1) < 1 && contrastRatio(slideContext.colors.background, 'FFFFFF') > 1.25;
+
 // An image background (core SlideComposition.backgroundImage). With alt text it is a full-slide picture at the back of
 // the slide over the canvas color, carrying the alt text as its descr; without alt it is the native slide background
 // fill (written at packaging). A drawing in the deck's colors is native shapes over the plain background instead
@@ -5243,7 +5247,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   // Only the background's own alt text makes it meaningful (FA-22): a referenced asset's alt does not count.
   const alt = background.alt, drawing = nativeDrawing(background), source = background.src;
   if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
-  else if (background.drawing || (typeof alt === 'string' && alt)) {
+  else if (background.drawing || (typeof alt === 'string' && alt) || fadesToWhite(background, slideContext)) {
     const treatment = isPlainObject(authored) && !flat ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
     const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
