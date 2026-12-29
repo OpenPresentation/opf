@@ -1,7 +1,7 @@
 // opf#509: equations as PowerPoint's own, which it shows, edits and saves. While a deck is written or read, one private character stands
 // for each equation, so every other part of the exporter and the importer sees a text. That character comes from the equation itself, so the
 // record that seals a slide still holds when the file comes back. Written last: the character becomes PowerPoint's equation (OMML) inside
-// an mc:AlternateContent. Its fallback, for apps without equations, is a picture of the text; in a table or an entry of a list the equation is there in words. The
+// an mc:AlternateContent. Its fallback, for apps without equations, is a picture of the text; in a table the equation is there in words. The
 // import takes that away first.
 import { lowerMath, mathSignToTex, mathToText, parseMath } from '@openpresentation/opf/composition';
 
@@ -176,12 +176,12 @@ function writeRuns(object, equations, words) {
   });
 }
 
-/** The objects of a slide that get a picture, `{name, box}` with the box in inches: a text with an equation, unless its bullet or number would be missing from it. */
+/** The objects of a slide that get a picture, `{name, box}` with the box in inches: a text with an equation. */
 function pictured(xmlText) {
   return [...xmlText.matchAll(OBJECT)].flatMap(([object, kind]) => {
     if (kind !== 'sp' || !SIGN.test(object)) return [];
     const place = /<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/.exec(object);
-    if (/<a:bu(?:Char|AutoNum|Blip)\b/.test(object) || !place) return [];
+    if (!place) return [];
     const [x, y, w, h] = place.slice(1).map(value => Number(value) / 914400);
     return [{name: nameOf(object), box: {x, y, w, h}}];
   });

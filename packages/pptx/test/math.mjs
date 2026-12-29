@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {mathRoundTrip} from '../src/math.js';
+import {mathRegionSvg} from '../src/preview-region.js';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 
 // opf#509: `math` as PowerPoint's own equations with a picture for programs without them, and back.
@@ -57,6 +58,17 @@ assert.doesNotMatch(part(parts, 5), /oMath|a14:m/, 'a slide without an equation 
 for (const index of deck.slides.keys()) {
   const ids = [...part(parts, index).matchAll(/r:embed="([^"]+)"/g)].map(match => match[1]), relationships = strFromU8(parts[`ppt/slides/_rels/slide${index + 1}.xml.rels`]);
   for (const id of ids) { const target = new RegExp(`Id="${id}"[^>]*Target="\\.\\./([^"]+)"`).exec(relationships)?.[1]; assert.ok(target && parts[`ppt/${target}`], `slide ${index + 1}: ${id}`); }
+}
+// An entry of a list is one picture too, with its bullet or number; in a table the equation is there in words.
+const fallbacks = index => [...part(parts, index).matchAll(/<mc:Fallback>([\s\S]*?)<\/mc:Fallback>/g)].map(match => match[1]);
+assert.equal(fallbacks(2).length, 3);
+for (const fallback of fallbacks(2)) assert.match(fallback, /^<p:pic>/);
+for (const fallback of fallbacks(3)) assert.doesNotMatch(fallback, /<p:pic>/);
+{
+  const entry = marker => `<g data-opf-path="slides.0.list">${marker}<g data-opf-path="slides.0.list.0" data-opf-rich-text="true"><g data-opf-segment="math" transform="translate(60 40)"/></g></g>`;
+  const cut = marker => mathRegionSvg(`<svg xmlns="http://www.w3.org/2000/svg"><rect id="other"/>${entry(marker)}</svg>`, {x: 20, y: 20, width: 200, height: 40});
+  assert.match(cut('<text aria-hidden="true" x="30" y="40">1.</text>'), /viewBox="20 20 200 40">[\s\S]*>1\.<\/text>/, 'the number is in the picture');
+  assert.doesNotMatch(cut(''), /other/);
 }
 // The deck in memory is not touched.
 assert.equal(deck.slides[0].math, FORMULA);
