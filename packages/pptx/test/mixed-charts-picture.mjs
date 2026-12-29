@@ -100,6 +100,20 @@ for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['checked', chec
   assert.deepEqual(await read(pictured), await read(live), 'the import reads the table once, in its first form');
 }
 
+// 6. A right-to-left table has a second form for Keynote too, one table width further right, because Keynote puts its right edge at the frame's left edge.
+{
+  const deck = {name: 'Orders', language: 'he', slides: [{title: '1042', table: {columns: ['1', '2'], rows: [['3', '4']]}}, {title: '1043', language: 'en', table: {columns: ['1', '2'], rows: [['3', '4']]}}]};
+  const live = await toPptx(structuredClone(deck), {fonts}), pictured = await toPptx(structuredClone(deck), {fonts, mixedCharts: 'picture'});
+  const [[, choice, fallback], ...more] = [...slideOf(unzipSync(pictured), 1).matchAll(BLOCK)];
+  assert.equal(more.length, 0);
+  assert.equal(slideOf(unzipSync(pictured), 1).replace(BLOCK, '$1'), slideOf(unzipSync(live), 1), 'PowerPoint reads the table as before');
+  assert.equal(slideOf(unzipSync(pictured), 2), slideOf(unzipSync(live), 2), 'a left-to-right table is written once');
+  const place = xml => Number(/<p:xfrm><a:off x="(-?\d+)"/.exec(xml)[1]);
+  const width = [...choice.matchAll(/<a:gridCol w="(\d+)"/g)].reduce((sum, match) => sum + Number(match[1]), 0);
+  assert.equal(place(fallback), place(choice) + width);
+  assert.deepEqual(await read(pictured), await read(live), 'the import reads the table once, in its first form');
+}
+
 const notes = [];
 const alone = await toPptx(structuredClone(own), {fonts, mixedCharts: 'picture', svgRasterizer: () => { throw new Error('no canvas'); }, onDiagnostic: note => notes.push(note)});
 assert.equal(notes.filter(note => note.code === 'chart-picture-unavailable').length, 3);

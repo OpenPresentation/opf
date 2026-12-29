@@ -98,7 +98,7 @@ import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, delet
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
-import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, readChartPictures, writeIconTableFallbacks} from './chart-pictures.js';
+import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
@@ -9086,8 +9086,8 @@ async function normalizePptxZip(entries, context) {
   }
   if (pictures.size) attachChartPictures(pictures, {read: path => decodeText(output[path][0]), write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; },
     add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
-  if (context.mixedCharts === 'picture' && context.tableIconGroups.size) for (const path of Object.keys(output)) {
-    if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) output[path] = [encodeText(writeIconTableFallbacks(decodeText(output[path][0]), context.tableIconLines)), output[path][1]];
+  if (context.mixedCharts === 'picture' && context.tableHeaders.size) for (const path of Object.keys(output)) {
+    if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) output[path] = [encodeText(writeTableFallbacks(decodeText(output[path][0]), context.tableIconLines)), output[path][1]];
   }
 
   // DD-30: last, once every part names its final fonts and every record is sealed: the open faces those fonts are, as font parts.

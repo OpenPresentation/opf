@@ -107,20 +107,22 @@ const usualMargin = margins => {
   const plain = margins.filter(margin => margin <= Math.min(...margins) + SMALL), count = margin => plain.filter(entry => entry === margin).length;
   return plain.reduce((best, margin) => count(margin) > count(best) ? margin : best);
 };
-const TABLE_GROUP = /<p:grpSp>(?:(?!<\/?p:grpSp>)[\s\S])*<\/p:grpSp>/g;
+const TABLES = /<p:grpSp>(?:(?!<\/?p:grpSp>)[\s\S])*<\/p:grpSp>|<p:graphicFrame>(?:(?!<\/p:graphicFrame>)[\s\S])*<\/p:graphicFrame>/g, TABLE_NAME = /^OPF table \d+(?: group)?$/;
 const attribute = (xml, name) => Number(new RegExp(`\\s${name}="(-?\\d+)"`).exec(xml)?.[1] ?? 0);
 
 /**
- * The slide XML with a second form of each table that has icons beside words (`OPF table N group`), for Keynote: it uses one margin for all
- * cells of a table and drops the indent of a paragraph (checked 2026-12-29), so the icon would stand on the word. In the mc:Fallback the
- * cells have the table's margin and their words start after no-break spaces as wide as the icon's room. PowerPoint shows the mc:Choice.
- * `wrapped` holds, by table name, the lines of each such cell that takes several: these start with the same room, so none runs under the icon.
+ * The slide XML with a second form, for Keynote, of each table that it draws wrong (checked in 16.0). PowerPoint shows the mc:Choice.
+ * - A table with icons beside words (`OPF table N group`): Keynote uses one margin for all cells of a table and drops the indent of a
+ *   paragraph, so the icon would stand on the word. In the mc:Fallback the cells have the table's margin and their words start after
+ *   no-break spaces as wide as the icon's room. `wrapped` holds, by table name, the lines of each such cell that takes several: these
+ *   start with the same room, so none runs under the icon.
+ * - A right-to-left table: Keynote puts its right edge where the frame's left edge is, so the frame moves right by the table's width.
  */
-export function writeIconTableFallbacks(xml, wrapped = new Map()) {
-  if (!/ name="OPF table \d+ group"/.test(xml)) return xml;
+export function writeTableFallbacks(xml, wrapped = new Map()) {
+  if (!/ name="OPF table \d+"/.test(xml)) return xml;
   let id = Math.max(0, ...[...xml.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map(match => Number(match[1])));
-  return xml.replace(TABLE_GROUP, group => {
-    if (!/^OPF table \d+ group$/.test(nameOf(group) ?? '') || group.includes('<mc:AlternateContent')) return group;
+  return xml.replace(TABLES, group => {
+    if (!TABLE_NAME.test(nameOf(group) ?? '') || group.includes('<mc:AlternateContent')) return group;
     const cells = [...group.matchAll(/<a:tcPr\b[^>]*>/g)].map(match => match[0]);
     const left = usualMargin(cells.map(cell => attribute(cell, 'marL'))), right = usualMargin(cells.map(cell => attribute(cell, 'marR')));
     const lines = new Map((wrapped.get(nameOf(group).replace(/ group$/, '')) ?? []).map(list => [plainText(list.join(' ')), list]));
@@ -139,6 +141,11 @@ export function writeIconTableFallbacks(xml, wrapped = new Map()) {
           const pieces = own ? own.map(line => toXml(line.trim())) : [text];
           return paragraph.replace(run, () => pieces.map(piece => `<a:r>${rPr}<a:t>${spaces}${piece}</a:t></a:r>`).join(`<a:br>${rPr.trim()}</a:br>`));
         });
+    }).replace(/<p:graphicFrame>(?:(?!<\/p:graphicFrame>)[\s\S])*<\/p:graphicFrame>/, frame => {
+      if (!/<a:tblPr\b[^>]*\srtl="1"/.test(frame)) return frame;
+      moved = true;
+      const width = [...frame.matchAll(/<a:gridCol\b[^>]*>/g)].reduce((sum, [column]) => sum + attribute(column, 'w'), 0);
+      return frame.replace(/(<p:xfrm\b[^>]*>\s*<a:off x=")(-?\d+)"/, (_, before, x) => `${before}${Number(x) + width}"`);
     }).replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '').replace(/(<p:cNvPr\b[^>]*?\sid=")\d+"/g, (_, before) => `${before}${++id}"`);
     return moved ? `${OPEN}${group}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>` : group;
   });
@@ -152,7 +159,7 @@ export function readChartPictures(entries, decode, encode) {
     if (!xml.includes(OPEN)) continue;
     const wrapped = new RegExp(`${OPEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}((?:(?!</mc:Choice>)[\\s\\S])*)</mc:Choice>(?:<mc:Fallback>((?:(?!</mc:Fallback>)[\\s\\S])*)</mc:Fallback>)?</mc:AlternateContent>`, 'g');
     const next = xml.replace(wrapped, (all, choice, fallback) =>
-      /^<p:grpSp>/.test(choice) && /^OPF table \d+ group$/.test(nameOf(choice) ?? '') && fallback !== undefined && nameOf(fallback) === nameOf(choice) ? choice
+      TABLE_NAME.test(nameOf(choice) ?? '') && fallback !== undefined && nameOf(fallback) === nameOf(choice) ? choice
       : fallback === undefined ? /^<p:sp>/.test(choice) ? choice : all : /^<p:graphicFrame>/.test(choice) && fallback.includes(`r:embed="${RELATIONSHIP}`) ? choice : all);
     if (next === xml) continue;
     entries[path] = encode(next);
