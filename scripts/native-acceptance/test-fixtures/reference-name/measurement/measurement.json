@@ -2,26 +2,26 @@
   "schemaVersion": 1,
   "profile": "reference-line-one-name-three-native-archives-v1",
   "input": {
-    "bytes": 145158,
-    "sha256": "865bffcce7d227bc863eac86d814ccffd03e32991421290bd8146c98c7e9f965"
+    "bytes": 149276,
+    "sha256": "76e4c3fa7b348223d27e39e2f86f237cb2ef6caa1c923a4bfc0da1f6a4de5bab"
   },
-  "requestSha256": "1c53cdd7981c813449ea551224337fb2cd8bb781430a5fa54f900a5920a3065c",
-  "envelopeSha256": "545ee821b109fad066d90fec022daea54ff72dfe5ebc4211c65517cd9419f4c7",
+  "requestSha256": "769ba54acfccbceafe649360e1855ac995c672c72ebed464ffc4b7c2023ee0a6",
+  "envelopeSha256": "1d81e5379b7c4333eef4afdfabae1367d78084f870e0d6d0badaf17a7f89a959",
   "admission": {
-    "bytes": 467375,
-    "sha256": "3dabe114bb5c430874da8cf20b4420b02858daf5a157f78f9707ddf84c41024d"
+    "bytes": 496144,
+    "sha256": "310beb5ead88958b5b348c44c85f75a27d4f8d576c002dcfeafe8f3cce67f975"
   },
   "routeComparison": {
-    "bytes": 290534,
-    "sha256": "3a6152fcd0badf04215343443414b7f876e979e03b184adf0d5aefff422c58c6"
+    "bytes": 292192,
+    "sha256": "c6759631195c84dfdd0e112d727fc140c5d8d7b1d1cf6c553b28b7ebd6f9e530"
   },
   "worker": {
-    "sha256": "b6abe8c96449408e1bd88c75c5c987d4c21ddf3a8296bed2d1b2ced8544f5f4d",
+    "sha256": "a73585dee9a879de3c42c6dd47f26f078e73a5926a9020ec169e0c7dfc8fb542",
     "bytes": 93931
   },
-  "controllerRevision": "412833ceb3149875a94109f9e1d5dc7cb9f7eab8",
-  "started": "2026-12-28T09:08:48.7266471Z",
-  "finished": "2026-12-28T09:08:51.8712224Z",
+  "controllerRevision": "09d385bfb49fa5d83636aee4cd9948820b73af6d",
+  "started": "2026-12-29T15:26:40.6463026Z",
+  "finished": "2026-12-29T15:26:43.6533150Z",
   "stages": 886,
   "native": {
     "copies": 3,
@@ -85,16 +85,16 @@
   },
   "archives": {
     "before": {
-      "bytes": 150511,
-      "sha256": "07e09654bbd78acb2841a594b49470bf233ec157154981777db6c04637e6bb6c"
+      "bytes": 154674,
+      "sha256": "506e158d5a51034c851ce5a31c7fd21bb09317874342d15f436713828084215f"
     },
     "edited": {
-      "bytes": 150522,
-      "sha256": "5468f26223efddf5e592e7a9cf7ce9a8485c0529bee0c59d140e11241885a8af"
+      "bytes": 154686,
+      "sha256": "45234d8a05358fdac19aca2eea2d761b22dd8b95cdede1212e2488f64110ff86"
     },
     "reopened": {
-      "bytes": 150523,
-      "sha256": "fe951489e1f4b5866c8e2ea78345a631ace8a7111260228ac318c340740ea027"
+      "bytes": 154686,
+      "sha256": "f98fbedc41f3981a3dd60c53592ba873fc8df0bf28cb3b16e93644cce440ab91"
     }
   },
   "rasters": [
@@ -212,6 +212,8 @@
     "ppt/slideLayouts/_rels/slideLayout49.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout5.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout50.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout51.xml.rels",
+    "ppt/slideLayouts/_rels/slideLayout52.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout6.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout7.xml.rels",
     "ppt/slideLayouts/_rels/slideLayout8.xml.rels",
@@ -262,6 +264,8 @@
     "ppt/slideLayouts/slideLayout49.xml",
     "ppt/slideLayouts/slideLayout5.xml",
     "ppt/slideLayouts/slideLayout50.xml",
+    "ppt/slideLayouts/slideLayout51.xml",
+    "ppt/slideLayouts/slideLayout52.xml",
     "ppt/slideLayouts/slideLayout6.xml",
     "ppt/slideLayouts/slideLayout7.xml",
     "ppt/slideLayouts/slideLayout8.xml",
@@ -322,6 +326,8 @@
     "ppt/tags/opfLayout48.xml",
     "ppt/tags/opfLayout49.xml",
     "ppt/tags/opfLayout5.xml",
+    "ppt/tags/opfLayout50.xml",
+    "ppt/tags/opfLayout51.xml",
     "ppt/tags/opfLayout6.xml",
     "ppt/tags/opfLayout7.xml",
     "ppt/tags/opfLayout8.xml",
@@ -380,6 +386,8 @@
     "ppt/tags/tag53.xml",
     "ppt/tags/tag54.xml",
     "ppt/tags/tag55.xml",
+    "ppt/tags/tag56.xml",
+    "ppt/tags/tag57.xml",
     "ppt/tags/tag6.xml",
     "ppt/tags/tag7.xml",
     "ppt/tags/tag8.xml",
@@ -397,12 +405,12 @@
   },
   "retained": {
     "report.json": {
-      "bytes": 80666,
-      "sha256": "17874fb37ce90f1d99a3f2b29e20dd4dd17a3a07b36db3b5136112da84c87b15"
+      "bytes": 80775,
+      "sha256": "432eaa990286a235b6928119beaa692fb9a6a96d06bd0c3fedd96d12b08415d9"
     },
     "stages.jsonl": {
-      "bytes": 240305,
-      "sha256": "03e90ec1fa3f4d4135e3320be5f8ba6af978cdaa5fcb8cbba1618c3400c81e44"
+      "bytes": 244565,
+      "sha256": "2def84f7858964c6f2590a0b0b5ca862de9d25daf8d09631e606b8cff9ce9bab"
     }
   }
 }
