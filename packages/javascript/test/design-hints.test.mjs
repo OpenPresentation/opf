@@ -16,9 +16,10 @@ const KEYS = {
   listBullet: ['image', 'character'],
   mirror: [true, false],
   listStyle: ['rows', 'stack'],
+  nodeStyle: ['pale', 'tints'],
 };
 // OPF 0.38 (cleanup B): where a design writes each key, and a design that writes one key.
-const AT = {imageFit: 'image.fit', listBullet: 'list.bullet', listStyle: 'list.style'};
+const AT = {imageFit: 'image.fit', listBullet: 'list.bullet', listStyle: 'list.style', nodeStyle: 'list.nodeStyle'};
 const at = key => AT[key] ?? key;
 const put = (key, value) => at(key).split('.').reduceRight((inner, segment) => ({[segment]: inner}), value);
 // OPF 0.38: the heading style objects resolve per field with the layout record above the deck: slide, layout, deck, theme. The one

@@ -48,8 +48,8 @@
   --opf-ui-bar-padding: 6px 12px;
   --opf-ui-bar-height: 0px;
   --opf-ui-title-font: var(--opf-ui-font);
-  --opf-ui-title-size: 15px;
-  --opf-ui-title-weight: 600;
+  --opf-ui-title-size: 13px;
+  --opf-ui-title-weight: 500;
   --opf-ui-title-fg: var(--opf-ui-fg);
   --opf-ui-z-overlay: 1000;
 

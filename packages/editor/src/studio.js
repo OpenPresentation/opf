@@ -1,5 +1,5 @@
 // CE-20: the Presentation and Slide Studio, `createOpfEditor(el, { layout: "studio" })` (STUDIO-SPEC.md). A Figma Auto Layout-style editor
-// over the same session, canvas, source pane, presenter, Review and export the workspace already mounts: a filmstrip over a layers tree on
+// over the same session, canvas, source pane, presenter, Review and export the workspace already mounts: the filmstrip on
 // the left, the rendered slide in a zoomable viewport with the kit overlay in the middle (and the source as a split, synchronized both ways),
 // the Design and Review tabs on the right, and a bar and a status line. Selection is one ordered list of sibling keys (the scene's id paths)
 // that every surface shows and changes; every structural command is one validated, undoable change through the slide adapter (CE-19), so
@@ -41,7 +41,7 @@ import { kindAccepted } from "@openpresentation/opf/composition";
 
 const PREFIX = "opf-studio";
 const WIDE = 1100, NARROW = 760;
-const SIZES = { left: [232, 176, 360], right: [280, 240, 420], split: [0.42, 0.2, 0.8], stack: [0.5, 0.15, 0.85] };
+const SIZES = { left: [232, 176, 360], right: [280, 240, 420], split: [0.42, 0.2, 0.8], stack: [0.6, 0.15, 0.85] };
 const INSERT_ICONS = { text: "AlignLeft", list: "List", image: "Image", video: "Video", chart: "ChartColumn", table: "Table", code: "Code", diagram: "Workflow", metric: "Hash", quote: "Quote", timeline: "CalendarRange", group: "Group" };
 const PLACEHOLDER_PICTURE = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#e4e8ef"/><path d="M640 600l160-200 120 140 80-90 160 150z" fill="#b4bdcb"/><circle cx="1010" cy="330" r="50" fill="#b4bdcb"/></svg>')}`;
 // The clipboard of every Studio on the page, so copy in one editor and paste in another works (the system clipboard gets OPF text too).
@@ -112,22 +112,21 @@ export function buildStudioShell(root, { parts, layout, labels = {}, studio: con
   if (parts.export) bar.append(slot("export", "div", `${PREFIX}-export`));
   bar.append(openStudio);
 
-  // The left panel: Slides over Layers, with a divider; at medium widths a rail of two buttons opens them as an overlay.
-  const left = el("aside", `${PREFIX}-left`, { "aria-label": "Slides and layers" });
+  // The left panel: Slides; at medium widths a rail with one button opens them as an overlay.
+  const left = el("aside", `${PREFIX}-left`, { "aria-label": "Slides" });
   const rail = el("div", `${PREFIX}-rail`, { role: "group", "aria-label": "Panels" });
   const railSlides = dom.button(`${PREFIX}-iconbutton`, { label: "Slides", iconName: "Square", size: 18, pressed: false, attributes: { "data-panel": "slides" } });
-  const railLayers = dom.button(`${PREFIX}-iconbutton`, { label: "Layers", iconName: "Layers", size: 18, pressed: false, attributes: { "data-panel": "layers" } });
-  rail.append(railSlides, railLayers);
+  rail.append(railSlides);
   const slidesSection = el("section", `${PREFIX}-slides`, { "aria-labelledby": "opf-studio-slides-title" });
   const slidesHead = el("div", `${PREFIX}-panelhead`);
   slidesHead.append(el("h2", `${PREFIX}-paneltitle`, { id: "opf-studio-slides-title", text: "Slides" }), slot("slideToolbar", "div", `${PREFIX}-slidetools`));
   slidesSection.append(slidesHead, slot("slides", "div", `${PREFIX}-filmstrip`));
-  const stackDivider = el("div", `${PREFIX}-splitter`, { role: "separator", "aria-orientation": "horizontal", "aria-label": "Resize slides and layers", tabindex: "0", "data-resize": "stack" });
+  const stackDivider = el("div", `${PREFIX}-splitter`, { role: "separator", "aria-orientation": "horizontal", "aria-label": "Resize the layers", tabindex: "0", "data-resize": "stack" });
   const layersSection = el("section", `${PREFIX}-layers`, { "aria-labelledby": "opf-studio-layers-title" });
   const layersHost = el("div", `${PREFIX}-layershost`);
   layersSection.append(el("div", `${PREFIX}-panelhead`), layersHost);
   layersSection.firstChild.append(el("h2", `${PREFIX}-paneltitle`, { id: "opf-studio-layers-title", text: "Layers" }));
-  left.append(rail, slidesSection, stackDivider, layersSection);
+  left.append(rail, slidesSection);
   const leftDivider = el("div", `${PREFIX}-splitter`, { role: "separator", "aria-orientation": "vertical", "aria-label": "Resize the left panel", tabindex: "0", "data-resize": "left" });
 
   // The center: the viewport with the slide, the source split, the data dock, the Playground's slide row, Layout Studio.
@@ -159,7 +158,7 @@ export function buildStudioShell(root, { parts, layout, labels = {}, studio: con
   center.append(canvasArea, sourceDivider, sourceArea, layoutsArea);
   slots.layoutsView = layoutsArea;
 
-  // The right panel: Design, Review and the host's tabs.
+  // The right panel: Design, Review and the host's tabs, over Layers, with a divider.
   const right = el("aside", `${PREFIX}-right`, { "aria-label": "Properties" });
   const rightDivider = el("div", `${PREFIX}-splitter`, { role: "separator", "aria-orientation": "vertical", "aria-label": "Resize the right panel", tabindex: "0", "data-resize": "right" });
   const tablist = el("div", `${PREFIX}-tabs`, { role: "tablist", "aria-label": "Properties" });
@@ -192,6 +191,7 @@ export function buildStudioShell(root, { parts, layout, labels = {}, studio: con
   }
 
   const main = el("div", `${PREFIX}-main`);
+  right.append(stackDivider, layersSection);
   main.append(left, leftDivider, center, rightDivider, right);
 
   // The status line.
@@ -223,7 +223,7 @@ export function buildStudioShell(root, { parts, layout, labels = {}, studio: con
 
   const shell = {
     dom, bar, file, name, tools, toolButtons, insert, addSlide: addSlideButton, views, viewButtons, zoom, source, openStudio,
-    left, rail, railSlides, railLayers, slidesSection, layersSection, layersHost, stackDivider, leftDivider, rightDivider, sourceDivider,
+    left, rail, railSlides, slidesSection, layersSection, layersHost, stackDivider, leftDivider, rightDivider, sourceDivider,
     center, canvasArea, viewport, stage, frame, overlay, actionbar, dataDock, dock, sourceArea, layoutsArea, crumbs,
     right, tablist, tabs, main, status, validity, counter, format, message, sheetBar, sheetButtons, zoomOut, zoomLabel, zoomIn, zoomFit,
   };
@@ -453,7 +453,7 @@ export function createStudio(ctx) {
       event.preventDefault();
       try { separator.setPointerCapture?.(event.pointerId); } catch { /* a pointer that cannot be captured (a synthetic one) */ }
       const start = { x: event.clientX, y: event.clientY, value: sizes[name] };
-      const box = (name === "stack" ? shell.left : shell.center).getBoundingClientRect();
+      const box = (name === "stack" ? shell.right : shell.center).getBoundingClientRect();
       const vertical = name === "stack" || (name === "split" && sourceMode === "bottom");
       const move = (next) => {
         if (name === "left") set(start.value + (next.clientX - start.x));
@@ -526,15 +526,11 @@ export function createStudio(ctx) {
     if (g?.width && g?.height) root.style.setProperty("--opf-studio-aspect", String(g.width / g.height));
   }
   // The rail (medium widths) and the sheet (phones).
-  for (const button of [shell.railSlides, shell.railLayers]) {
-    listen(button, "click", () => {
-      const panel = button.dataset.panel;
-      const open = root.dataset.leftOpen === panel ? "" : panel;
-      root.dataset.leftOpen = open;
-      shell.railSlides.setAttribute("aria-pressed", String(open === "slides"));
-      shell.railLayers.setAttribute("aria-pressed", String(open === "layers"));
-    });
-  }
+  listen(shell.railSlides, "click", () => {
+    const open = root.dataset.leftOpen !== "slides";
+    root.dataset.leftOpen = open ? "slides" : "";
+    shell.railSlides.setAttribute("aria-pressed", String(open));
+  });
   function openSheet(name) {
     sheet = sheet === name ? null : name;
     root.dataset.sheet = sheet ?? "";
@@ -586,6 +582,12 @@ export function createStudio(ctx) {
     return true;
   }
   s.showTab = showTab;
+  /** Show a host's tab wherever the panels are now: hidden, or a phone's bottom sheet. */
+  function revealTab(id) {
+    if (root.dataset.panels === "hidden") s.togglePanels();
+    if (root.dataset.width === "narrow" && layout === "studio" && sheet !== "design") openSheet("design");
+    return showTab(id);
+  }
   for (const id of tabIds) {
     const { tab } = shell.tabs[id];
     listen(tab, "click", () => showTab(id));
@@ -602,7 +604,8 @@ export function createStudio(ctx) {
   for (const entry of Object.values(shell.tabs)) {
     if (!entry.host) continue;
     try {
-      const stop = entry.host.mount(entry.panel, ctx.handle);
+      const id = Object.keys(shell.tabs).find((name) => shell.tabs[name] === entry);
+      const stop = entry.host.mount(entry.panel, ctx.handle, { canvas: ctx.slots.canvas, show: () => revealTab(id) });
       if (typeof stop === "function") cleanups.push(stop);
     } catch (error) { ctx.report(error); }
   }

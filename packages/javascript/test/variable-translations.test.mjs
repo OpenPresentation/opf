@@ -182,18 +182,19 @@ test('the schema takes a language tag as key and the kind\'s own entry, and reje
 test('fill: a value without translations removes them and is reported; a record may give its own translations; a date keeps its formats', () => {
   const template = bilingual();
   template.template = true;
+  const shown = (result) => resolveVariables(result.decks[0].presentation).presentation.slides;
   const same = fill(template, { 'event-date': '2026-04-01' });
   assert.equal(same.translationsRemoved, undefined);
   const replaced = fill(template, { cta: 'Join us' });
   assert.deepEqual(replaced.translationsRemoved, [{ id: 'cta', records: [1] }]);
-  assert.deepEqual(replaced.decks[0].presentation.slides.map((slide) => slide.text), ['Join us', 'Join us']);
+  assert.deepEqual(shown(replaced).map((slide) => slide.text), ['Join us', 'Join us']);
   const own = fill(template, { cta: { value: 'Join us', translations: { de: { value: 'Mach mit' } } } });
   assert.equal(own.translationsRemoved, undefined);
-  assert.deepEqual(own.decks[0].presentation.slides.map((slide) => slide.text), ['Mach mit', 'Join us']);
+  assert.deepEqual(shown(own).map((slide) => slide.text), ['Mach mit', 'Join us']);
   const onlyTranslations = fill(template, { cta: { translations: { fr: { value: 'Rejoignez-nous' } } } });
-  assert.deepEqual(onlyTranslations.decks[0].presentation.slides.map((slide) => slide.text), ['Book a demo', 'Rejoignez-nous']);
+  assert.deepEqual(shown(onlyTranslations).map((slide) => slide.text), ['Book a demo', 'Rejoignez-nous']);
   const date = fill(template, { 'event-date': '2026-04-01' });
-  assert.match(date.decks[0].presentation.slides[1].title, /^Le .+ 1 .+ 2026 à Paris$/);
+  assert.match(shown(date)[1].title, /^Le .+ 1 .+ 2026 à Paris$/);
   const bad = fill(template, { cta: { translations: { de: { value: 5 }, fr: 'x' } } });
   assert.ok(bad.diagnostics.some((entry) => entry.code === 'variable-invalid-value' && entry.path === '/variables/cta/translations/fr'));
   // A value for a variable with translations is the same everywhere in a partial fill's listing too.

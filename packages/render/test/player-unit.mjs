@@ -63,6 +63,18 @@ for (const bad of ['', '3.5', 'x', '-1', null, undefined, 2.5]) assert.equal(par
   assert.equal(cursor.gotoIndex(99), true);
   assert.equal(cursor.index, 5);
   assert.equal(createCursor([]).number, 0);
+  // opf#250: the clicks of a slide with a reveal are steps, before its next page and the next slide.
+  const reveal = createCursor([0, 1, 2], 0, {pagesOf: index => index === 1 ? 2 : 1, stepsOf: (index, page) => index === 1 && page === 1 ? 2 : index === 0 ? 1 : 0});
+  const seen = [[reveal.index, reveal.page, reveal.step]];
+  while (reveal.next()) seen.push([reveal.index, reveal.page, reveal.step]);
+  const all = [[0, 0, 0], [0, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 1, 2], [2, 0, 0]];
+  assert.deepEqual(seen, all);
+  assert.equal(reveal.atEnd, true);
+  const back = [[reveal.index, reveal.page, reveal.step]];
+  while (reveal.previous()) back.push([reveal.index, reveal.page, reveal.step]);
+  assert.deepEqual(back, all.toReversed(), 'going back lands on the finished slide, then takes its parts away');
+  assert.equal(reveal.goto(2), true);
+  assert.deepEqual([reveal.index, reveal.page, reveal.step], [1, 0, 0], 'a jump shows the slide before its first click');
   const sequence = cursor.sequence; sequence.push(99);
   assert.equal(cursor.total, 5, 'the sequence is copied out');
 }
@@ -188,7 +200,7 @@ for (const entry of ['@openpresentation/opf-render/element', '@openpresentation/
   assert.ok(Object.keys(module).length >= 0, entry);
 }
 const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-assert.deepEqual(manifest.sideEffects, ['./dist/element-define.js', './dist/opf-render.min.js'], 'only the registration file and the one-file build have a side effect, so everything else tree-shakes');
+assert.deepEqual(manifest.sideEffects, ['./dist/element-define.js', './dist/opf-render.min.js', './dist/opf-render-math.min.js'], 'only the registration file and the one-file builds have a side effect, so everything else tree-shakes');
 for (const key of ['./player', './element', './element/define', './preview-fonts', './preview-fonts-node']) assert.ok(manifest.exports[key], `${key} is exported`);
 assert.equal(manifest.bin['opf-preview-fonts'], './dist/preview-fonts-cli.js');
 assert.ok((await readFile(path.join(root, 'dist/preview-fonts-cli.js'), 'utf8')).startsWith('#!/usr/bin/env node'));

@@ -59,7 +59,7 @@ A source-only host (`layout: "source"`, or `slots` with only `source`) loads no 
 
 ## The Studio (CE-20)
 
-`createOpfEditor(element, { layout: "studio" })` is the Presentation and Slide Studio, a Figma Auto Layout-style editor over the same parts: a filmstrip over a layers tree, the slide in a zoomable viewport with selection, drop lines and track dividers, a Design panel bound to the selection, Insert by kind and + Slide by layout, the source as a split synchronized both ways, Present, a context menu, a shortcut sheet (`?`) and one undo history. Slides stay auto-layout: no free positioning. `layout: "playground"` arranges the same editor for first contact, and `editor.setLayout("studio" | "playground")` switches in place.
+`createOpfEditor(element, { layout: "studio" })` is the Presentation and Slide Studio, a Figma Auto Layout-style editor over the same parts: a filmstrip on the left, the slide in a zoomable viewport with selection, drop lines and track dividers, a Design panel bound to the selection, Insert by kind and + Slide by layout, the source as a split synchronized both ways, Present, a context menu, a shortcut sheet (`?`) and one undo history. Slides stay auto-layout: no free positioning. `layout: "playground"` arranges the same editor for first contact, and `editor.setLayout("studio" | "playground")` switches in place.
 
 ```js
 const editor = createOpfEditor(element, { layout: "studio", document, catalogs: [gallery], fonts, studio: { hostPanels: [{ id: "agent", label: "Agent", mount(el) {} }] } });
@@ -621,6 +621,7 @@ insertZoneLogo(editor, "header", "start");                                 // th
 | `title.hidden` | `design.title.hidden` | `true` draws no title on the slide (it stays in the file, the outline and the reading order), `false` shows an inherited hidden one |
 | `title.fontSize`, `titleSlide.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.titleSlide.title.fontSize` (slides on a title slide layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
 | `list.bullet` | `design.list.bullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
+| `list.nodeStyle` | `design.list.nodeStyle` | `filled`, `pale`, `outline`, `tints`: the shapes of a list drawn as a diagram |
 | `surface` | `design.surface` | `card`, `none` |
 | `image.fit` | `design.image.fit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |
 | `accentFont` | `design.fontScheme.accent` | a family name; the font scheme becomes its object form and collapses back to the bare id when the accent is cleared |

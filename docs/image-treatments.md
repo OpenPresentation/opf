@@ -98,6 +98,17 @@ Colors accept the usual `ColorRef` forms: hex, scheme slot or role, `var:<id>`, 
 
 `composeSlide` reports every image item's picture as `ComposedItem.image`: the `region` (the cell, or the placement band), the frame `box`, `fit`, `focus`, the `shape` with its DrawingML preset and SVG outline, `stroke`, `opacity`, `recolor`, `overlay` and `placement`. Both engines draw exactly that. The paint order is the same in both: the picture with its recolor and opacity, clipped to the shape, then the line, then the overlay.
 
+### Shadow
+
+`image.shadow` (OPF 0.40) is the picture's shadow, along the outline of its mask, in the words of a shape's [`shadow`](shapes.md#effects): `soft`, `hard`, `perspective`, or its own values. It belongs to the image object, beside `src`, so a picture in `shapes` takes it too.
+
+```json
+{ "image": { "src": "asset:hero", "alt": "Harbour", "shadow": "soft", "shape": "roundedRectangle" } }
+{ "image": { "src": "asset:hero", "alt": "Harbour", "shadow": { "blur": 32, "distance": 13, "opacity": 0.45 } } }
+```
+
+It is a native `a:outerShdw` on the picture, and any picture shadow PowerPoint wrote imports as `image.shadow`. The preview's blur approximates PowerPoint's, as a shape's shadow does. A background, a card's or panel's picture and a picture in a list diagram take no shadow (`opf/schema`).
+
 ### Team portraits
 
 A person is a group of a picture followed by a name: a list of one entry whose `description` holds the role and a line (`"Chief executive\nFounded the company in 2016."`), or a short text. A slide whose body is only people is a team, and core draws each person as one card with a portrait (LH-132):
@@ -163,8 +174,8 @@ A cover's or section's heading group over a picture (LH-158) may sit at the top,
 | side-by-side | image block, `placement: {edge: start, size: 0.46}` | supported | |
 | caption-overlay | image block, `overlay: {color: dark1, opacity: 0.75, edge: bottom, size: 0.25}` | supported | Square corners. An edge band cannot follow a rounded mask as one native shape. The gallery's card sits inside the slide padding, which a background cannot do, so the picture is content below the headings. Without the inset it is a background with the same edge-band overlay. |
 | masked-shape | image block, `shape: hexagon, aspectRatio: 1.1547, placement: {edge: end, inset: 57.6}` | supported | Any of the 187 presets is a mask (0.33). A custom-geometry mask is not in the vocabulary. |
-| circular-crop | image block, `shape: ellipse, placement: {edge: start, size: 0.4, inset: 57.6}` | supported | The gallery's small shadow is not drawn (see shadows). |
-| rounded-card | image block, `shape: {name: roundedRectangle, adjust: {adj: 0.05}}, stroke: {color: accent5, width: 1}` | supported, without shadow | The optional card shadow is unsupported (see shadows). |
+| circular-crop | image block, `shape: ellipse, placement: {edge: start, size: 0.4, inset: 57.6}` | supported | The gallery's small shadow is `image.shadow: "soft"` (see [Shadow](#shadow)). |
+| rounded-card | image block, `shape: {name: roundedRectangle, adjust: {adj: 0.05}}, stroke: {color: accent5, width: 1}` | supported | The optional card shadow is `image.shadow` (see [Shadow](#shadow)). |
 | duotone | background with `recolor: {dark: accent1, light: light1}` | supported | Native raster parity of PowerPoint's luminance weights is unverified (see fidelity). |
 | background-blur | background with `overlay: {color: light1, opacity: 0.4}`, plus `surface: card` | **unsupported: blur** | Blur is not expressible. The mapping keeps the light scrim and the sharp card, without the blur. |
 | image-strip | image block, `placement: {edge: bottom, size: 0.3}` | partial | A placed block is one picture. A strip of several images is content: image blocks in a row composition. |
@@ -181,7 +192,7 @@ The frames of full-bleed, text-overlay, background-blur, duotone, side-by-side, 
 These effects are left out of the vocabulary on purpose. A value that both engines cannot draw identically would break the preview/export contract.
 
 - **Blur** (`a:blur` inside a blip, or the Office 2010 `a14:imgEffect` artistic blur): PowerPoint's blur kernel and radius scale are not specified. There is also no native evidence that PowerPoint renders a blip `a:blur` on pictures. An SVG `feGaussianBlur` cannot be shown to match. background-blur is therefore unsupported.
-- **Shadows and soft edges** (`a:outerShdw`, `a:softEdge` in `a:effectLst`): these are native, but PowerPoint's blur kernel for them is unspecified. An SVG drop shadow would only approximate it.
+- **Soft edges** (`a:softEdge` in `a:effectLst`): native, but PowerPoint's blur kernel for them is unspecified.
 - **Background removal**: this is a bitmap edit, not an effect. Use a transparent source.
 - **Device artwork and arbitrary masks**: these would need custom geometry and composed artwork. The treatment vocabulary is limited to preset masks and a line.
 - **Tint, brightness and contrast** (`a:lum`, `a:clrChange`, `a:tint`): no gallery treatment needs them. They are left out until they have the same luminance-formula verification as grayscale and duotone.

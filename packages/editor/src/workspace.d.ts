@@ -207,7 +207,9 @@ export interface OpfCommand<Ctx = unknown> {
 }
 export interface OpfCommandInfo { id: string; label: string; group?: string; keys: string[]; shortcut: string; enabled: boolean; reason: string }
 /** CE-20: a host's panel in the Studio: a tab of the right panel (default) or a section of the left (`side: "left"`); `mount` returns its cleanup. */
-export interface OpfStudioHostPanel { id: string; label: string; icon?: SVGElement | string; side?: "left" | "right"; mount(element: HTMLElement, editor: OpfEditor): void | (() => void) }
+export interface OpfStudioHostPanel { id: string; label: string; icon?: SVGElement | string; side?: "left" | "right"; mount(element: HTMLElement, editor: OpfEditor, place: OpfStudioHostPlace): void | (() => void) }
+/** What a host panel gets besides the editor: the element the slide is drawn in, and `show()`, which brings the panel's tab to the front. */
+export interface OpfStudioHostPlace { canvas: HTMLElement; show(): boolean }
 /** CE-20: the Studio's options (`layout: "studio"` or `"playground"`). */
 export interface OpfStudioOptions {
   /** Which panels the Studio shows; `source` is where the source split opens ("split-right" by default on wide screens, "split-bottom" below 1100px). */

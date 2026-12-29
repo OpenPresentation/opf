@@ -36,7 +36,7 @@ for (const [i, {blocks, noText, fallbackOnly}] of cases.entries()) {
 
 const diagnostics = [];
 const imported = await fromPptx(zipSync(entries), {onDiagnostic: d => diagnostics.push(d)});
-const plain = cell => [cellValue(cell)].flat().map(run => typeof run === 'string' ? run : run.text).join('');
+const plain = cell => [cellValue(cell)].flat().map(run => typeof run === 'string' ? run : run.math ?? run.text).join('');
 for (const [i, {blocks, noText, fallbackOnly}] of cases.entries()) {
   const slide = imported.slides[i];
   const tables = slide.table ? [slide.table] : slide.blocks.filter(block => block.table).map(block => block.table);
@@ -44,6 +44,6 @@ for (const [i, {blocks, noText, fallbackOnly}] of cases.entries()) {
     [[noText || fallbackOnly ? '' : 'x+1', fallbackOnly ? 'Fallback' : 'Neighbour'], ['Below', 'Last']]);
   assert.deepEqual(tables.map(table => table.rows.map(row => row.map(plain))), expected);
   const codes = diagnostics.filter(d => d.path === `slides.${i}.tables.alt0.rows.0.0`).map(d => d.code);
-  assert.ok(codes.includes(fallbackOnly ? 'unsupported-table-cell-fill' : 'math-equation-flattened'));
+  assert.equal(codes.includes('unsupported-table-cell-fill'), Boolean(fallbackOnly));
   if (!fallbackOnly) assert.ok(!codes.includes('unsupported-table-cell-fill'), 'ignore the unused fallback');
 }

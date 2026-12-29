@@ -84,8 +84,8 @@ The `title` item: an input that looks like text until it is hovered or focused. 
 | `data-density` | attribute | `comfortable` or `touch` (40px). |
 | `aria-disabled` | attribute | On the input while the document cannot be edited. |
 | `--opf-ui-title-font` | token | The font family. Default `--opf-ui-font`. |
-| `--opf-ui-title-size` | token | The font size. Default `15px`. |
-| `--opf-ui-title-weight` | token | The font weight. Default `600`. |
+| `--opf-ui-title-size` | token | The font size. Default `13px`. |
+| `--opf-ui-title-weight` | token | The font weight. Default `500`. |
 | `--opf-ui-title-fg` | token | The text color. Default `--opf-ui-fg`. |
 
 The deck title in a serif heading face:
@@ -425,6 +425,50 @@ To give the changes more room, widen the space between them.
 ```css
 .opf-changes .opf-changes-row {
   padding-block: 12px;
+}
+```
+
+## Comments
+
+`commentsPanel` and `createCommentsPanel` from `@openpresentation/opf-editor/comments-panel` list the review comments. The panel shares its buttons and list with the Changes panel; the markers lie over the slide.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-comments` | root | The panel. |
+| `.opf-comments-new` | class | The form for a new comment. |
+| `.opf-comments-thread` | class | One comment with its replies and buttons. |
+| `.opf-comment-markers` | class | The layer over the slide that holds the markers. |
+| `.opf-comment-marker` | class | A marker beside a part with open comments. |
+| `data-status` | attribute | On a comment: `open` or `resolved`. |
+| `data-about` | attribute | On a marker: `slide` or `block`. |
+| `--opf-ui-accent` | token | The bar beside the comment that was opened, and a marker under the pointer. |
+
+Fill the markers so that they stand out.
+
+```css
+.opf-comment-marker {
+  background: var(--opf-ui-accent);
+  color: var(--opf-ui-accent-fg);
+}
+```
+
+## Brand
+
+`brandPanel` and `createBrandPanel` from `@openpresentation/opf-editor/brand-panel` list what strays from the brand. The panel shares its rows and buttons with the Changes panel.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-brand` | root | The panel. |
+| `.opf-brand-colors` | class | The row of brand colors at the top. |
+| `.opf-brand-swatch` | class | One color, there and beside a finding. |
+| `data-kind` | attribute | On a finding: its `kind`, such as a color or a font. |
+| `--opf-ui-border-strong` | token | The line around a color. |
+
+Show the colors as dots.
+
+```css
+.opf-brand-swatch {
+  border-radius: 50%;
 }
 ```
 

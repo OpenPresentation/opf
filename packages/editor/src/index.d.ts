@@ -154,8 +154,8 @@ export interface EditorSession {
   /** The content hash of the open document (core's `documentHash`: `sha256:` and 64 hex digits, independent of key order). Use it as `applyPatch`'s `expectHash`. */
   documentHash(): string;
   /**
-   * Give every slide and block without an `id` one (core's `assignIds`) as one undoable edit. Returns the change, or `null` when every
-   * slide and block already has an id. `meta.source` defaults to `"assign-ids"`. A `generate` that returns an unusable id throws an
+   * Give every slide and block (core's `assignIds`), comment and reply without an `id` one as one undoable edit. Returns the change, or
+   * `null` when all have an id. `meta.source` defaults to `"assign-ids"`. A `generate` that returns an unusable id throws an
    * `OPFEditorError` with code `invalid-id` or `duplicate-id`.
    */
   assignIds(options?: AssignIdsOptions, meta?: Record<string, unknown>): EditorChange | null;

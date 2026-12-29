@@ -36,7 +36,7 @@
 // text and run properties, as a list in the `pyramid` or `matrix` layout (SH-19: OPF's own layouts by their uniqueId). Import never stores a
 // layout part. SH-08: any other SmartArt PowerPoint wrote imports through src/smart-art-import.js (an arrangement's or the list or process
 // layout's list, a Mermaid hierarchy, or its drawing as overlay shapes).
-import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, bindNoBreak, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
+import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, bindNoBreak, colorContrast, isListDiagram, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
 import {layoutDefinitionXml, opfLayoutDefinition} from './smart-art-layouts.js';
 import {SMART_ART_LIMITS, drawingSlide, hierarchyDiagram, layoutStem, outlineItems, outlineText, plainText, readSmartArtModel, smartArtForm} from './smart-art-import.js';
 import {resolveExportColor, textColorContext} from './color-ref.js';
@@ -47,6 +47,7 @@ import {safeMeasurement} from './safe-typefaces.js';
 import {svgBlipRelationship} from './svg-image.js';
 import {previewRegionSvg, svgAttribute} from './preview-region.js';
 import {currentListPath} from './legacy-tags.js';
+import {geometryPoints, iconColor} from './icons.js';
 
 export const SMART_ART_TAG = 'OPF_SMARTART_V1', ARRANGEMENT_TAG = 'OPF_ARRANGEMENT_V1';
 export const SMART_ART_URI = 'http://schemas.openxmlformats.org/drawingml/2006/diagram';
@@ -246,7 +247,7 @@ export function exportPaint(context) {
  * SmartArt (their lines are not drawn) and the text color and alignment of the others' lines. `records` collects each SmartArt frame
  * (attachSmartArt), `tags` each native shape's OPF_ARRANGEMENT_V1 record and `smartArtTags` each frame's OPF_SMARTART_V1 record.
  */
-export async function addArrangements(slide, arrangements, {context, mode = 'live', items, slideIndex, records, tags, smartArtTags, provenance, report, fontOf, fallback}) {
+export async function addArrangements(slide, arrangements, {context, mode = 'live', items, slideIndex, records, tags, smartArtTags, provenance, report, fontOf, fallback, addLabel, addPicture}) {
   const drawn = new Set();
   if (!arrangements?.length) return drawn;
   const paint = exportPaint(context), inches = value => value / 96, box = area => ({x: inches(area.x), y: inches(area.y), w: inches(area.width), h: inches(area.height)});
@@ -258,7 +259,7 @@ export async function addArrangements(slide, arrangements, {context, mode = 'liv
     // SH-19: OPF's own design (and a card grid) is live SmartArt on OPF's own layout definition, where PowerPoint draws that definition as
     // the preview does (core opfSmartArtUnavailable) and OPF's interpreter draws the design from it (src/smart-art-layouts.js).
     let own;
-    if (mode === 'live' && design !== 'smartart') {
+    if (mode === 'live' && design !== 'smartart' && !arrangement.drawing) {
       const why = opfLayoutReason(arrangement, values, context.direction === 'rtl'), built = why === undefined ? opfLayoutDefinition(arrangement, item) : {reason: why};
       if (built.definition) { own = built.definition; reason = undefined; }
       else reason = reason === undefined ? `OPF's ${arrangementNoun(arrangement.kind)} has no live SmartArt: ${built.reason}` : `${reason}; OPF's own layout does not hold it either: ${built.reason}`;
@@ -280,9 +281,18 @@ export async function addArrangements(slide, arrangements, {context, mode = 'liv
       drawn.add(arrangement.path);
       continue;
     }
-    if (reason !== undefined) report?.({code: 'smartart-unavailable', path: arrangement.path, reason,
+    // A diagram that SmartArt never had (a hub, a funnel) is what the deck asked for: nothing to report.
+    if (reason !== undefined && !(arrangement.drawing && isListDiagram(arrangement.kind))) report?.({code: 'smartart-unavailable', path: arrangement.path, reason,
       message: `The ${arrangementNoun(arrangement.kind)} is exported as native shapes, not live SmartArt: ${reason}.`});
     const name = role => `OPF arrangement ${arrangement.path} ${role}`, tag = (objectName, role, extra = {}) => tags.set(objectName, {v: 1, path: arrangement.path, kind: arrangement.kind, role, ...extra});
+    if (arrangement.drawing) {
+      drawDiagram(slide, arrangement, values, item?.text?.listEntries ?? [], context, {box, name, tag, addLabel});
+      for (const picture of arrangement.pictures ?? []) {
+        const entry = picture.path.replace(/\.image$/, ''), objectName = name(`picture ${entry.split('.').at(-1)}`);
+        if (await addPicture(picture, objectName)) tag(objectName, 'picture', {entry});
+      }
+      continue;
+    }
     // A card grid in the card neutral with its border, as every OPF card; the other designs in the primary with the scheme's light1 as their outline.
     const card = arrangement.paint === 'card', fill = card ? hex6(context.roles?.neutrals?.card?.hex ?? context.colors.surface) : paint.fill.hex.slice(1);
     const line = {color: card ? hex6(context.roles?.neutrals?.cardBorder?.hex ?? context.colors.border) : paint.line.hex.slice(1), width: arrangement.lineWidth * .75};
@@ -317,6 +327,37 @@ export async function addArrangements(slide, arrangements, {context, mode = 'liv
 }
 
 /**
+ * opf#1957: a diagram with shapes of its own (core ComposedArrangement.drawing), in core's paint order: each node the DrawingML preset core
+ * names, or a custom geometry (a hexagon, a ribbon); each mark (a link, a road, a phase bar, a leader line) a line or a path; every one
+ * editable in PowerPoint and in its theme color. A node's tag keeps what its entry says about it (`look`), which import puts back.
+ */
+function drawDiagram(slide, arrangement, values, entries, context, {box, name, tag, addLabel}) {
+  const EMU = 914400, solid = paint => ({color: iconColor(paint, context)}), entryOf = index => { const value = values[index]; return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}; };
+  const inks = new Map(entries.flatMap(entry => entry.paint ? [[entry.index, entry.paint.hex]] : []));
+  // The entries core sets bold where the author did not: import takes that off again.
+  const strong = new Set(entries.flatMap(entry => entry.text.richLines[0]?.fragments[0]?.style.fontWeight >= 600 && !JSON.stringify(values[entry.index] ?? '').includes('"bold"') ? [entry.index] : []));
+  for (const [order, shape] of arrangement.drawing.shapes.entries()) {
+    if (shape.arrow) { addCycleArrow(slide, shape.arrow, {box, name, tag, color: iconColor(shape.fill, context)}); continue; }
+    const node = shape.role === 'node', objectName = name(node ? `node ${shape.index}` : `mark ${order}`), fill = shape.fill ? {...solid(shape.fill), ...(shape.opacity !== undefined ? {transparency: (1 - shape.opacity) * 100} : {})} : {type: 'none'};
+    const line = shape.line ? {...solid(shape.line.color), width: shape.line.width * .75, ...(shape.line.dash ? {dashType: 'dash'} : {}), ...(shape.line.round ? {cap: 'rnd', join: 'round'} : {})} : {type: 'none'};
+    const paint = {fill, line, objectName}, points = shape.points;
+    if (points?.length === 2) {
+      const [from, to] = points;
+      slide.addShape('line', {...box(shape.box), flipV: (to[0] - from[0]) * (to[1] - from[1]) < 0, line, objectName});
+    } else if (shape.commands || points && (!shape.preset || shape.preset === 'rect')) {
+      const outline = shape.commands ?? [...points.map(([x, y], at) => [at ? 'L' : 'M', x, y]), ...(node || shape.fill ? [['Z']] : [])], at = box(shape.box);
+      if (at.w > 1e-6 && at.h > 1e-6) slide.addShape('custGeom', {...at, pathW: Math.round(at.w * EMU), pathH: Math.round(at.h * EMU), paths: [geometryPoints(outline, shape.box)], ...paint});
+      else slide.addShape('line', {...at, line, objectName});
+    } else slide.addShape(shape.preset ?? 'rect', {...box(shape.box), ...paint, ...(shape.preset === 'roundRect' ? {rectRadius: (shape.radius ?? 0) / 96} : {}), ...(shape.flip ? {flipH: true} : {}), ...(shape.flipV ? {flipV: true} : {})});
+    if (!node) { tag(objectName, 'mark', {index: shape.index}); continue; }
+    const entry = entryOf(shape.index), look = Object.fromEntries(['assistant', 'overlap', 'color', 'highlight', 'phase'].filter(key => entry[key] !== undefined).map(key => [key, structuredClone(entry[key])]));
+    const ink = inks.get(shape.index), own = [entry.text ?? values[shape.index], entry.description].flatMap(value => Array.isArray(value) ? value : []).some(run => run && typeof run === 'object' && (run.color !== undefined || run.fontSize !== undefined || run.fontFamily !== undefined));
+    tag(objectName, 'node', {index: shape.index, adjust: shape.adjust, preset: shape.preset, entry: `${arrangement.path}.${shape.index}`, ...(Object.keys(look).length ? {look} : {}), ...(ink && !own ? {ink} : {}), ...(strong.has(shape.index) ? {strong: true} : {})});
+  }
+  for (const label of arrangement.drawing.labels) { const objectName = name(`${label.role} ${label.index}`); addLabel(label, objectName); tag(objectName, 'label', {index: label.index}); }
+}
+
+/**
  * A trapezoid's or (SH-17) a chevron's adjustment and an arrow's two (pptxgenjs writes the preset's default): core's, by object name, in
  * the finished slide parts.
  */
@@ -338,7 +379,7 @@ export function writeArrangementAdjustments(entries, tags) {
 
 /** Tag the native arrangement shapes (OPF_ARRANGEMENT_V1) and the SmartArt placeholders (OPF_SMARTART_V1, full provenance). */
 export function attachArrangementTags(entries, tags, smartArtTags) {
-  attachTextTags(entries, tags, ARRANGEMENT_TAG, 'opfArrangement', 'arrangement');
+  attachTextTags(entries, tags, ARRANGEMENT_TAG, 'opfArrangement', 'arrangement', {pictures: true});
   attachTextTags(entries, smartArtTags, SMART_ART_TAG, 'opfSmartArt', 'SmartArt');
 }
 
@@ -737,14 +778,18 @@ export function importSmartArt({frames, relationships, entries, slideIndex, repo
   return out;
 }
 
+/** opf#1957: what a node's tag says about its entry (`look`), each checked before it goes back on the document. */
+const ENTRY_LOOKS = [['assistant', value => value === true], ['overlap', value => value === true], ['highlight', value => typeof value === 'boolean'], ['phase', value => typeof value === 'string'], ['color', value => typeof value === 'string' || (value !== null && typeof value === 'object' && !Array.isArray(value))]];
 /**
- * Import: the shapes of a slide that carry a valid OPF_ARRANGEMENT_V1 tag (the layout's drawing of a pyramid or matrix, consumed), and
- * `entries`: the entry paths whose node was an org chart's assistant or a Venn's overlap label, with that field (restoreArrangementEntries).
+ * Import: the shapes and pictures of a slide that carry a valid OPF_ARRANGEMENT_V1 tag (the layout's drawing of a pyramid or matrix,
+ * consumed), and `entries`: by entry path, what its node showed that its text does not: an org chart's assistant, a Venn's overlap label,
+ * an entry's color, highlight and phase, and the picture on it (`readPicture`, the slide's current native picture) (restoreArrangementEntries).
  */
-export function importArrangementShapes(shapes, relationships, entries) {
+export function importArrangementShapes(shapes, relationships, entries, pictures = [], readPicture = () => undefined) {
   const consumed = new Set(), marked = new Map(), painted = new Map();
-  for (const shape of shapes) {
-    for (const link of array(shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
+  const mark = (path, fields) => marked.set(path, {...marked.get(path), ...fields});
+  for (const shape of [...shapes, ...pictures]) {
+    for (const link of array((shape['p:nvSpPr'] ?? shape['p:nvPicPr'])?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
       const rel = relationships.get(link['r:id']);
       if (rel?.type !== TAG_REL || rel.targetMode === 'External' || !entries[rel.path]) continue;
       try {
@@ -752,7 +797,17 @@ export function importArrangementShapes(shapes, relationships, entries) {
           if (String(tag.name ?? '').toUpperCase() !== ARRANGEMENT_TAG) continue;
           const record = decodeTextTag(tag.val);
           if (record?.v === 1 && typeof record.path === 'string' && typeof record.role === 'string') consumed.add(shape);
-          if (record?.role === 'node' && typeof record.entry === 'string' && record.entry.startsWith(record.path + '.')) for (const field of ['assistant', 'overlap']) if (record[field] === true) marked.set(currentListPath(record.entry.replace(/\.text$/, '')), field);
+          if (record?.role === 'node' && typeof record.entry === 'string' && record.entry.startsWith(record.path + '.')) {
+            const path = currentListPath(record.entry.replace(/\.text$/, '')), look = record.look && typeof record.look === 'object' && !Array.isArray(record.look) ? record.look : {};
+            const fields = {...Object.fromEntries(ENTRY_LOOKS.filter(([key, valid]) => valid(look[key])).map(([key]) => [key, look[key]])), ...Object.fromEntries(['assistant', 'overlap'].filter(field => record[field] === true).map(field => [field, true]))};
+            if (Object.keys(fields).length) mark(path, fields);
+            const ink = typeof record.ink === 'string' && /^#[0-9A-Fa-f]{6}$/.test(record.ink) ? record.ink.toUpperCase() : undefined;
+            if (ink || record.strong === true) painted.set(path, {...(ink ? {ink} : {}), ...(record.strong === true ? {strong: true} : {})});
+          }
+          if (record?.v === 1 && record.role === 'picture' && shape['p:nvPicPr'] && typeof record.path === 'string' && typeof record.entry === 'string' && record.entry.startsWith(record.path + '.')) {
+            const image = readPicture(shape)?.payload?.image;
+            if (image) mark(currentListPath(record.entry), {image});
+          }
           if (record?.role === 'node' && typeof record.path === 'string' && typeof record.paint === 'string' && /^#[0-9A-Fa-f]{6}$/.test(record.paint)) painted.set(currentListPath(record.path), record.paint.toUpperCase());
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
@@ -769,9 +824,19 @@ export function importArrangementShapes(shapes, relationships, entries) {
 export function restoreArrangementPaint(document, painted) {
   const plainRuns = runs => runs.every(run => typeof run === 'string' || (run && typeof run === 'object' && Object.keys(run).every(key => key === 'text'))) ? runs.map(run => typeof run === 'string' ? run : run.text).join('') : runs.map(run => run && typeof run === 'object' && Object.keys(run).every(key => key === 'text') ? run.text : run);
   // The node color, and the run size and face a node's line reads back with (its entries were written without either).
-  const drawn = (run, color) => Object.fromEntries(Object.entries(run).filter(([key, value]) => !(key === 'color' && String(value).toUpperCase() === color) && key !== 'fontSize' && key !== 'fontFamily'));
+  const drawn = (run, color) => Object.fromEntries(Object.entries(run).filter(([key, value]) => typeof color === 'string' ? !(key === 'color' && String(value).toUpperCase() === color) && key !== 'fontSize' && key !== 'fontFamily'
+    : !(key === 'color' && color.ink && String(value).toUpperCase() === color.ink) && !(color.ink && (key === 'fontSize' || key === 'fontFamily')) && !(key === 'bold' && value === true && color.strong)));
   const strip = (text, color) => Array.isArray(text) ? plainRuns(text.map(run => run && typeof run === 'object' ? drawn(run, color) : run)) : text;
+  const nodeAt = keys => keys.reduce((node, key) => node?.[key], document), keysOf = path => path.split('.').map(part => /^\d+$/.test(part) ? Number(part) : part);
   for (const [path, color] of painted ?? []) {
+    // opf#1957: a dressed diagram's node names its entry, whose description is in the node's color too.
+    const keys = keysOf(path), index = keys.at(-1), owner = typeof index === 'number' ? nodeAt(keys.slice(0, -1)) : undefined;
+    if (keys.at(-2) === 'list' && Array.isArray(owner)) {
+      const entry = owner[index];
+      if (Array.isArray(entry)) owner[index] = strip(entry, color);
+      else if (entry && typeof entry === 'object') { entry.text = strip(entry.text, color); if (entry.description !== undefined) entry.description = strip(entry.description, color); }
+      continue;
+    }
     const list = path.split('.').map(part => /^\d+$/.test(part) ? Number(part) : part).reduce((node, key) => node?.[key], document);
     if (!Array.isArray(list)) continue;
     list.forEach((entry, index) => {
@@ -782,16 +847,16 @@ export function restoreArrangementPaint(document, painted) {
   return document;
 }
 
-/** Import: an org chart's assistant and a Venn's overlap label (importArrangementShapes' `entries`) go back on their list entries. */
+/** Import: what the nodes showed of their entries (importArrangementShapes' `entries`) goes back on them. */
 export function restoreArrangementEntries(document, marked) {
-  for (const [path, field] of marked ?? []) {
+  for (const [path, fields] of marked ?? []) {
     const keys = path.split('.').map(part => /^\d+$/.test(part) ? Number(part) : part), index = keys.at(-1);
     if (keys.at(-2) !== 'list' || typeof index !== 'number') continue;
     const list = keys.slice(0, -1).reduce((node, key) => node?.[key], document);
     if (!Array.isArray(list) || list[index] === undefined) continue;
     const entry = list[index];
-    if (typeof entry === 'string' || Array.isArray(entry)) list[index] = {text: entry, [field]: true};
-    else if (entry && typeof entry === 'object') entry[field] = true;
+    if (typeof entry === 'string' || Array.isArray(entry)) list[index] = {text: entry, ...fields};
+    else if (entry && typeof entry === 'object') Object.assign(entry, fields);
   }
   return document;
 }

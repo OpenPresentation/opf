@@ -4,7 +4,7 @@
 // fixed text: Keynote keeps the words, and the number does not skip a hidden slide) and `smartArt: "shapes"` (a pyramid, matrix or cycle
 // as native shapes instead of one fallback picture), `backgroundOpacity: "mixed"` (a see-through slide background is written as the
 // color it shows on white: Keynote lays it on black, so it came out much darker, opf#1418)
-// and `mixedCharts: "picture"` (a chart with bands, a target, reference lines or highlighted columns keeps its live form for PowerPoint and
+// and `mixedCharts: "picture"` (a chart with bands, a target, reference lines or highlighted columns, or one of drawnWrongInKeynote, keeps its live form for PowerPoint and
 // gets a picture of the preview, which Keynote shows: it draws the live one wrong, opf#1541, opf#1494). A bare slide number stays a live field, so the wrong number after a hidden slide
 // is not fixed by the set.
 // `bodyText: "native"` is not in it: in Keynote 16.0 (2026-11-27) it made 2 slides worse and 4 better, because Keynote lays a body

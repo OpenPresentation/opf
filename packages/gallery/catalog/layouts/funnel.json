@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "funnel",
+  "name": "Funnel",
+  "summary": "Stages that narrow, the widest first.",
+  "keywords": [
+    "Groups of items"
+  ],
+  "direction": "column",
+  "regions": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "body",
+      "accepts": [
+        "list"
+      ],
+      "max": 1,
+      "arrangement": "funnel"
+    }
+  ],
+  "description": "Show 2 to 6 stages that fewer reach each time, such as from visitor to customer. Write one short list entry per stage. The widths show the order, not the amounts.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/funnel.svg"
+  }
+}

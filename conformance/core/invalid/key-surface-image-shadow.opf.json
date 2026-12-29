@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A shadow on a surface picture",
+  "slides": [
+    {
+      "title": "Card",
+      "blocks": [
+        {
+          "text": "Words",
+          "surface": {
+            "image": {
+              "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+              "alt": "Sample",
+              "shadow": "soft"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

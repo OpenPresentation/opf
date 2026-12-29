@@ -338,7 +338,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/rule-not-drawn`](#opfrule-not-drawn) | Layout | info | composition | A rule the slide asks for is not drawn. |
 | [`opf/icon-chip-adapted`](#opficon-chip-adapted) | Layout | info | composition | An icon chip is drawn otherwise than written. |
 | [`opf/heading-gap-ignored`](#opfheading-gap-ignored) | Layout | warning | composition | A composition.headingGap moves nothing. |
-| [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way. |
+| [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree, Venn or another list diagram) is drawn another way. |
 | [`opf/chart-label-collision`](#opfchart-label-collision) | Layout | warning | composition | A reference label meets another label, a data line or a mark at both ends of its line. |
 | [`opf/timeline-period-short`](#opftimeline-period-short) | Layout | warning | composition | A timeline period is too short to read. |
 | [`opf/shape-off-slide`](#opfshape-off-slide) | Layout | warning | composition | A shape or image callout lies wholly outside the slide. |
@@ -396,6 +396,8 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/empty-slide`](#opfempty-slide) | Content | warning | structure | A slide has no content at all. |
 | [`opf/language-tag`](#opflanguage-tag) | Content | warning | structure | A language tag is malformed, uses an unassigned region, is not in canonical case or names a numbering system OPF does not draw. |
 | [`opf/slide-timing`](#opfslide-timing) | Content | error | structure | A slide that moves on by time has no length. |
+| [`opf/reveal-empty`](#opfreveal-empty) | Content | warning | structure | A reveal has no parts to show one at a time. |
+| [`opf/math-invalid`](#opfmath-invalid) | Content | error | structure | An equation holds LaTeX that OPF cannot draw. |
 | [`opf/many-words`](#opfmany-words) | Content | info | structure | A slide carries more than 40 words. |
 | [`opf/chart-dual-axis`](#opfchart-dual-axis) | Content | info | structure | A combo chart plots a series on a secondary value axis. |
 | [`opf/chart-pie-many-slices`](#opfchart-pie-many-slices) | Content | info | structure | A pie or doughnut chart has more than 5 slices. |
@@ -1278,9 +1280,9 @@ Default severity: **warning**. Cost: composition. A composition.headingGap moves
 
 ### `opf/arrangement-adapted`
 
-Default severity: **info**. Cost: composition. A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way.
+Default severity: **info**. Cost: composition. A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree, Venn or another list diagram) is drawn another way.
 
-**Why.** A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.
+**Why.** A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy`, `venn`, `stairs`, `hub`, `nested-circles`, `linked-rings`, `converging`, `honeycomb`, `path` or `funnel` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, numbering, too few or too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size (a little smaller with descriptions, icons or pictures), is drawn as a list.
 
 ### `opf/chart-label-collision`
 
@@ -1463,7 +1465,7 @@ Default severity: **warning**. Cost: structure. A run's bold and fontWeight disa
 
 Default severity: **warning**. Cost: structure. A text option has nothing to act on.
 
-**Why.** An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
+**Why.** An overlay shape's text keys (anchor, padding, textDirection, textCurve, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1762,6 +1764,26 @@ Default severity: **error**. Cost: structure. A slide that moves on by time has 
 **Basis.** opf#1865: the slide's effective design.advance (slide, layout record, deck, theme), its clips in source order.
 
 **Approximations.** The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.
+
+### `opf/reveal-empty`
+
+Default severity: **warning**. Cost: structure. A reveal has no parts to show one at a time.
+
+**Why.** `reveal: "items"` needs a list, bullets or a timeline, `"blocks"` needs blocks, and `"series"` or `"categories"` need a chart that can be shown in parts. Without them the slide shows everything at once, or the block appears as a whole, which is seldom what was meant.
+
+**Basis.** opf#250: `slideReveal`, the steps every engine plays.
+
+**Approximations.** A chart whose data does not resolve is not reported here.
+
+### `opf/math-invalid`
+
+Default severity: **error**. Cost: structure. An equation holds LaTeX that OPF cannot draw.
+
+**Why.** `math` reads the part of LaTeX that slides need: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. The finding names the first character OPF cannot read. Until it is fixed the slide shows the LaTeX as it is written, so nothing goes missing silently.
+
+**Basis.** opf#509: the reader every engine draws and exports equations from (docs/math.md lists what it knows).
+
+**Approximations.** Only the first mistake of an equation is named.
 
 ### `opf/many-words`
 

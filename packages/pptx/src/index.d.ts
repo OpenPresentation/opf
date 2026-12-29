@@ -157,9 +157,10 @@ export interface ToPptxOptions {
    */
   backgroundOpacity?: "live" | "mixed";
   /**
-   * How a chart Keynote draws wrong is written: one with bands, a bullet target or reference lines, or a column, bar or line chart whose
-   * highlighted points are series of their own. "live" (default) writes the live chart alone. "picture" also writes a picture of
+   * How a chart Keynote draws wrong is written: one with bands, a bullet target, reference lines, highlighted or forecast points, icons,
+   * rounded bars, several rings, a line over stacked columns, change brackets, or labels in boxes, with a text of their own or left out in part. "live" (default) writes the live chart alone. "picture" also writes a picture of
    * OPF's preview of it, which Keynote shows; PowerPoint keeps showing and editing the live chart. Other apps may show either.
+   * A table with icons beside words, or one that runs right to left, gets a second form too: Keynote would put the icons on the words and the table beside the slide.
    * Without a renderer or rasterizer the live chart stands alone (`chart-picture-unavailable`). Any other value throws `invalid-mixed-charts`.
    */
   mixedCharts?: "live" | "picture";

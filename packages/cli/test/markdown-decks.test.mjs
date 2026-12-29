@@ -282,7 +282,7 @@ describe("writing a deck.opf.md", () => {
     const template = run(["convert", TEMPLATE, "template.opf.md"]);
     assert.equal(template.status, 0, template.stderr);
     write("values.json", JSON.stringify({ client: "Acme", revenue: 12, kickoff: "2026-10-01", wins: ["a", "b"] }));
-    const single = run(["fill", "template.opf.md", "values.json"]);
+    const single = run(["fill", "template.opf.md", "values.json", "--flatten"]);
     assert.equal(single.status, 0, single.stderr);
     assert.match(single.stdout, /^---\n(?:.*\n)*?name: Quarterly review for Acme\n/, single.stdout.slice(0, 200));
     const dir = path.join(temp, "filled-md");

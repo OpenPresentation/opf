@@ -17,6 +17,8 @@ await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-prov
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
 await copyFile(new URL('src/playback-parts.js', root), new URL('playback-parts.js', dist));
 await copyFile(new URL('src/comments.js', root), new URL('comments.js', dist));
+await copyFile(new URL('src/locks.js', root), new URL('locks.js', dist));
+await copyFile(new URL('src/reveals.js', root), new URL('reveals.js', dist));
 await copyFile(new URL('src/clip-poster.js', root), new URL('clip-poster.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
@@ -63,6 +65,8 @@ await copyFile(new URL('src/chart-pictogram.js', root), new URL('chart-pictogram
 await copyFile(new URL('src/chart-radial.js', root), new URL('chart-radial.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-pictures.js', root), new URL('chart-pictures.js', dist));
+// opf#509: equations.
+await copyFile(new URL('src/math.js', root), new URL('math.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
 await copyFile(new URL('src/chart-overlays.js', root), new URL('chart-overlays.js', dist));
@@ -83,6 +87,7 @@ await copyFile(new URL('src/shape-restore.js', root), new URL('shape-restore.js'
 await copyFile(new URL('src/entry-ids.js', root), new URL('entry-ids.js', dist));
 await copyFile(new URL('src/undrawn-icons.js', root), new URL('undrawn-icons.js', dist));
 await copyFile(new URL('src/connectors.js', root), new URL('connectors.js', dist));
+await copyFile(new URL('src/overlay-groups.js', root), new URL('overlay-groups.js', dist));
 await copyFile(new URL('src/chart-scheme-colors.js', root), new URL('chart-scheme-colors.js', dist));
 await copyFile(new URL('src/chart-order.js', root), new URL('chart-order.js', dist));
 await copyFile(new URL('src/chart-look.js', root), new URL('chart-look.js', dist));

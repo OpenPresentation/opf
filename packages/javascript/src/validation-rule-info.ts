@@ -192,7 +192,7 @@ const referenceRules: ValidationRuleInfo[] = [
 /** FR-13: the typography checks of a document (check-document): runs, text options and the tag's size. */
 const typographyRules: ValidationRuleInfo[] = [
 	rule('run-weight-bold', 'content', 'warning', "A run's bold and fontWeight disagree.", "A run's `fontWeight` (100 to 900) decides its face, and `bold` true is weight 700. A run that sets both, with bold true under 600 or bold false from 600, says two weights; the fontWeight wins.", { standard: SCHEMA }),
-	rule('text-option-ignored', 'content', 'warning', 'A text option has nothing to act on.', "An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).", { standard: SCHEMA }),
+	rule('text-option-ignored', 'content', 'warning', 'A text option has nothing to act on.', "An overlay shape's text keys (anchor, padding, textDirection, textCurve, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).", { standard: SCHEMA }),
 	rule('header-footer-size-raised', 'content', 'warning', "The header's or footer's size is under the readability floor.", "design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the text is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked." }),
 	rule('tag-size-raised', 'content', 'warning', "The tag's size is under the readability floor.", "design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSize, 12 points by default) is drawn at the floor, so the tag is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.tag against the slide's own composition.minFontSize; a size a theme or layout record sets, and a floor they set, are not checked." }),
 ];
@@ -488,8 +488,8 @@ export const arrangementAdaptedRule = rule(
 	'arrangement-adapted',
 	'layout',
 	'info',
-	'A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way.',
-	"A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.",
+	'A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree, Venn or another list diagram) is drawn another way.',
+	"A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy`, `venn`, `stairs`, `hub`, `nested-circles`, `linked-rings`, `converging`, `honeycomb`, `path` or `funnel` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, numbering, too few or too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size (a little smaller with descriptions, icons or pictures), is drawn as a list.",
 	{ cost: 'composition' },
 );
 export const diagramHighlightAdaptedRule = rule(
@@ -682,6 +682,28 @@ export const slideTimingRule = rule(
 		approximations: 'The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.',
 	},
 );
+export const revealEmptyRule = rule(
+	'reveal-empty',
+	'content',
+	'warning',
+	'A reveal has no parts to show one at a time.',
+	"`reveal: \"items\"` needs a list, bullets or a timeline, `\"blocks\"` needs blocks, and `\"series\"` or `\"categories\"` need a chart that can be shown in parts. Without them the slide shows everything at once, or the block appears as a whole, which is seldom what was meant.",
+	{
+		standard: 'opf#250: `slideReveal`, the steps every engine plays.',
+		approximations: 'A chart whose data does not resolve is not reported here.',
+	},
+);
+export const mathInvalidRule = rule(
+	'math-invalid',
+	'content',
+	'error',
+	'An equation holds LaTeX that OPF cannot draw.',
+	'`math` reads the part of LaTeX that slides need: fractions, roots, powers, sums, integrals, Greek letters, functions, brackets, accents, matrices, cases and aligned lines. The finding names the first character OPF cannot read. Until it is fixed the slide shows the LaTeX as it is written, so nothing goes missing silently.',
+	{
+		standard: 'opf#509: the reader every engine draws and exports equations from (docs/math.md lists what it knows).',
+		approximations: 'Only the first mistake of an equation is named.',
+	},
+);
 export const designPrecedenceRule = rule(
 	'design-precedence',
 	'layout',
@@ -852,6 +874,8 @@ const implementedRules: ValidationRuleInfo[] = [
 	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	slideTimingRule,
+	revealEmptyRule,
+	mathInvalidRule,
 	designPrecedenceRule,
 	centeredBodyRule,
 	tightSpacingRule,

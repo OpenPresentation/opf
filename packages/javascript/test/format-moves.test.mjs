@@ -163,6 +163,14 @@ test('0.40: moving a color role to its slot is marked as changing the drawing, u
   assert.deepEqual(changes({ primary: '#0f766e', accent1: '#0F766E' }), [['role-to-slot', false]]);
 });
 
+test('a map of catalog records keeps its ids: the layouts "image" and "path" are two records', () => {
+  const layouts = { image: { name: 'Image', regions: [{ name: 'body' }] }, path: { name: 'Path', regions: [{ name: 'body' }] }, opacity: { name: 'Opacity', regions: [{ name: 'body' }] } };
+  assert.deepEqual(renameRecordKeys(layouts, ['layouts']), layouts);
+  const deck = { catalogs: { house: { source: 'https://example.com/x', layouts } }, slides: [{ title: 'A' }] };
+  assert.deepEqual(renameRecordKeys(deck), deck);
+  assert.deepEqual(fix(deck).document.catalogs.house.layouts, layouts);
+});
+
 test('0.40: axis titles, line series and the secondary axis move into axes and series', () => {
   const chart = { type: 'combo', data: { columns: ['Q', 'Sales', 'Margin'], rows: [['Q1', 1, 0.2]] } };
   const move = (keys) => { const { document } = fix(deck({ chart: { ...chart, ...keys } })); const { type: _type, data: _data, ...rest } = document.slides[0].chart; return rest; };

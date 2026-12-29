@@ -20,6 +20,7 @@ const LAYOUT_IDS = [
   "cover", "cover-top", "cover-middle", "cover-split", "section", "section-centered", "section-picture", "agenda", "agenda-beside", "statement", "closing",
   "text", "list", "list-beside", "quote", "two-column", "three-column",
   "pillars", "comparison", "process", "timeline", "faq", "pyramid", "inverted-pyramid", "matrix", "cycle", "chevrons", "vertical-process", "org-chart", "hierarchy", "venn",
+  "stairs", "hub", "nested-circles", "linked-rings", "converging", "honeycomb", "path", "funnel",
   "metrics", "metrics-beside", "numbers", "scorecard",
   "image", "image-beside", "gallery", "chart", "chart-beside", "chart-under-title", "table", "table-beside", "code",
   "hero", "dashboard", "team", "logos",
@@ -41,7 +42,7 @@ test("every record is valid against the published core's companion schema", asyn
 
 const hasTitle = (list) => list.some((entry) => (entry.regions ? hasTitle(entry.regions) : entry.name === "title"));
 
-test("the layouts are the 48 intent templates, in six groups, each passing core's template rules", async () => {
+test("the layouts are the 56 intent templates, in six groups, each passing core's template rules", async () => {
   const { index, records } = await readSnapshotKind(catalogRoot, "layouts");
   assert.deepEqual(records.map((record) => record.id), LAYOUT_IDS);
   for (const record of records) {

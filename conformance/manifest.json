@@ -421,6 +421,22 @@
       "basis": "opf.schema.json#/$defs/Slide/properties/list"
     },
     {
+      "id": "core.valid.key-overlay-shape-options",
+      "file": "core/valid/key-overlay-shape-options.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: an overlay shape follows a table's `column` and `row`, sits on a corner, is cut (`clip`), belongs to a `group` and runs its text along a curve (`textCurve`), and a picture has a `shadow`.",
+      "basis": "opf.schema.json#/$defs/OverlayAnchor, #/$defs/OverlayShape"
+    },
+    {
+      "id": "core.valid.key-list-diagram-entries",
+      "file": "core/valid/key-list-diagram-entries.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: a list entry carries `color`, `image`, `phase` and `highlight` for the diagram its layout draws, and `design.list.nodeStyle` sets the look of the nodes.",
+      "basis": "opf.schema.json#/$defs/ListItem, #/$defs/DesignList/properties/nodeStyle"
+    },
+    {
       "id": "core.valid.key-numbering-numbers",
       "file": "core/valid/key-numbering-numbers.opf.json",
       "levels": ["reader", "writer"],
@@ -1253,6 +1269,46 @@
       "basis": "opf.schema.json#/$defs/Speaker/properties/organization"
     },
     {
+      "id": "core.invalid.key-design-list-node-style-unknown",
+      "file": "core/invalid/key-design-list-node-style-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/list/nodeStyle" },
+      "description": "`design.list.nodeStyle` is `filled`, `pale`, `outline` or `tints`.",
+      "basis": "opf.schema.json#/$defs/DesignList/properties/nodeStyle"
+    },
+    {
+      "id": "core.invalid.key-overlay-anchor-point-and-column",
+      "file": "core/invalid/key-overlay-anchor-point-and-column.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0/at" },
+      "description": "An overlay anchor follows a chart `point` or a table `column` or `row`, not both.",
+      "basis": "opf.schema.json#/$defs/OverlayAnchor"
+    },
+    {
+      "id": "core.invalid.key-text-curve-unknown",
+      "file": "core/invalid/key-text-curve-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0/shape/textCurve" },
+      "description": "`textCurve` is `circle`, `arch-up`, `arch-down` or `wave`.",
+      "basis": "opf.schema.json#/$defs/OverlayShape/properties/textCurve"
+    },
+    {
+      "id": "core.invalid.key-surface-image-shadow",
+      "file": "core/invalid/key-surface-image-shadow.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface/image" },
+      "description": "A surface's picture takes no `shadow`.",
+      "basis": "opf.schema.json#/$defs/ImagePayload"
+    },
+    {
+      "id": "core.invalid.key-list-entry-highlight-text",
+      "file": "core/invalid/key-list-entry-highlight-text.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/list/0" },
+      "description": "A list entry's `highlight` is true or false.",
+      "basis": "opf.schema.json#/$defs/ListItem/properties/highlight"
+    },
+    {
       "id": "core.invalid.key-list-old",
       "file": "core/invalid/key-list-old.opf.json",
       "levels": ["reader"],
@@ -1779,6 +1835,70 @@
       "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/mine" },
       "description": "A layout does not build on another layout.",
       "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.valid.locked",
+      "file": "core/valid/locked.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A lock on the deck, a slide opened inside it, and a design lock on a group.",
+      "basis": "docs/locks.md"
+    },
+    {
+      "id": "core.invalid.locked-unknown-value",
+      "file": "core/invalid/locked-unknown-value.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/locked" },
+      "description": "A lock is true, \"design\" or false.",
+      "basis": "opf.schema.json#/$defs/Locked"
+    },
+    {
+      "id": "core.valid.math",
+      "file": "core/valid/math.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Equations that stand alone on a slide and in a block, and equations in a title, a text and a list item.",
+      "basis": "docs/math.md"
+    },
+    {
+      "id": "core.valid.reveal",
+      "file": "core/valid/reveal.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Points, blocks and a chart's series that appear one click at a time, as a string and as an object.",
+      "basis": "docs/reveals.md"
+    },
+    {
+      "id": "core.invalid.math-run-bold",
+      "file": "core/invalid/math-run-bold.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text" },
+      "description": "An equation in a line of text takes only a color and a font size.",
+      "basis": "opf.schema.json#/$defs/TextRun"
+    },
+    {
+      "id": "core.invalid.reveal-step-only",
+      "file": "core/invalid/reveal-step-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/reveal" },
+      "description": "A slide's reveal says what comes with each click.",
+      "basis": "opf.schema.json#/$defs/SlideReveal"
+    },
+    {
+      "id": "core.valid.made-from",
+      "file": "core/valid/made-from.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A filled deck that keeps its tokens, a value protected from a refresh, and where it came from.",
+      "basis": "docs/filled-decks.md"
+    },
+    {
+      "id": "core.invalid.made-from-row",
+      "file": "core/invalid/made-from-row.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/madeFrom/row" },
+      "description": "The row is a column's value or a line number from 1.",
+      "basis": "opf.schema.json#/$defs/MadeFrom"
     }
   ]
 }

@@ -4,6 +4,7 @@
   "description": "RR-105 format coverage: a deck marked as a template, whose required variables have only examples; previews and exports draw the examples. Validation reports the unfilled variables by design.",
   "language": "en-US",
   "template": true,
+  "version": 3,
   "design": {
     "background": "light1"
   },

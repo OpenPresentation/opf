@@ -22,10 +22,15 @@
 
 /** SH-17's linear arrangements (linear-arrangements.ts has their geometry): PowerPoint's Basic Chevron Process, Basic Process and Vertical Process. */
 import { normalizeHexColor, softTint } from './color.js';
+import { polygonWidthAt } from './list-diagrams.js';
 
 export const LINEAR_ARRANGEMENTS = ['chevrons', 'process', 'vertical-process'] as const;
+/** opf#1957: the diagrams with no matching SmartArt layout (list-diagrams.ts has their geometry), always native shapes in PowerPoint. */
+export const LIST_DIAGRAMS = ['stairs', 'hub', 'nested-circles', 'linked-rings', 'converging', 'honeycomb', 'path', 'funnel'] as const;
+export type ListDiagram = typeof LIST_DIAGRAMS[number];
+export function isListDiagram(value: unknown): value is ListDiagram { return typeof value === 'string' && LIST_DIAGRAMS.some(kind => kind === value); }
 /** The diagrams a region's `arrangement` draws its lone list as (an inverted pyramid is the pyramid's geometry upside down). */
-export const ARRANGEMENTS = ['pyramid', 'inverted-pyramid', 'matrix', 'cycle', 'org-chart', 'hierarchy', 'venn', ...LINEAR_ARRANGEMENTS] as const;
+export const ARRANGEMENTS = ['pyramid', 'inverted-pyramid', 'matrix', 'cycle', 'org-chart', 'hierarchy', 'venn', ...LINEAR_ARRANGEMENTS, ...LIST_DIAGRAMS] as const;
 export type Arrangement = typeof ARRANGEMENTS[number];
 export function isArrangement(value:unknown):value is Arrangement{return typeof value==='string'&&ARRANGEMENTS.some(kind=>kind===value);}
 /** LH-07: the `arrangement` values that draw the region's blocks or a lone list's entries as the steps of a sequence. */
@@ -33,13 +38,13 @@ export const SEQUENCE_ARRANGEMENTS = ['steps', 'numbered'] as const;
 export type SequenceArrangement = typeof SEQUENCE_ARRANGEMENTS[number];
 export function isSequenceArrangement(value:unknown):value is SequenceArrangement{return value==='steps'||value==='numbered';}
 /** Every value of a layout region's `arrangement` (layout.schema.json), in the schema's order: a sequence or a diagram. */
-export const REGION_ARRANGEMENTS = ['steps', 'numbered', 'pyramid', 'inverted-pyramid', 'matrix', 'cycle', 'chevrons', 'process', 'vertical-process', 'org-chart', 'hierarchy', 'venn'] as const;
+export const REGION_ARRANGEMENTS = ['steps', 'numbered', 'pyramid', 'inverted-pyramid', 'matrix', 'cycle', 'chevrons', 'process', 'vertical-process', 'org-chart', 'hierarchy', 'venn', ...LIST_DIAGRAMS] as const;
 export type RegionArrangement = typeof REGION_ARRANGEMENTS[number];
 export function isRegionArrangement(value:unknown):value is RegionArrangement{return isSequenceArrangement(value)||isArrangement(value);}
-/** The arrangements OPF can write as live SmartArt (an inverted pyramid exports as native shapes). */
-export type LiveArrangement = Exclude<Arrangement, 'inverted-pyramid'>;
+/** The arrangements OPF can write as live SmartArt (an inverted pyramid and the list diagrams export as native shapes). */
+export type LiveArrangement = Exclude<Arrangement, 'inverted-pyramid' | ListDiagram>;
 /** The most entries each arrangement draws as its own shapes: a pyramid's levels, a matrix's quadrants (other counts draw cards). */
-export const ARRANGEMENT_MAX: Readonly<Record<Arrangement, number>> = Object.freeze({ pyramid: 8, 'inverted-pyramid': 8, matrix: 4, cycle: 8, chevrons: 8, process: 8, 'vertical-process': 8, 'org-chart': 8, hierarchy: 8, venn: 7 });
+export const ARRANGEMENT_MAX: Readonly<Record<Arrangement, number>> = Object.freeze({ pyramid: 8, 'inverted-pyramid': 8, matrix: 4, cycle: 8, chevrons: 8, process: 8, 'vertical-process': 8, 'org-chart': 8, hierarchy: 8, venn: 7, stairs: 8, hub: 8, 'nested-circles': 5, 'linked-rings': 5, converging: 6, honeycomb: 7, path: 7, funnel: 6 });
 /** A matrix draws its quadrants for exactly this many entries; other counts draw a grid of cards (at most ARRANGEMENT_CARDS_MAX). */
 export const MATRIX_ENTRIES = 4, ARRANGEMENT_CARDS_MAX = 8;
 /** A card's text inset, as a share of the font size. */
@@ -61,9 +66,11 @@ export const SMART_ART_NAMES: Readonly<Record<Arrangement, { layout: string; nod
   pyramid: { layout: 'Basic Pyramid', nodes: 'levels' }, 'inverted-pyramid': { layout: 'Basic Pyramid', nodes: 'levels' }, matrix: { layout: 'Basic Matrix', nodes: 'quadrants' }, cycle: { layout: 'Basic Cycle', nodes: 'steps' },
   'org-chart': {layout:'Organization Chart',nodes:'nodes'}, hierarchy:{layout:'Hierarchy',nodes:'nodes'}, venn:{layout:'Basic Venn',nodes:'sets'},
   chevrons: { layout: 'Basic Chevron Process', nodes: 'chevrons' }, process: { layout: 'Basic Process', nodes: 'boxes' }, 'vertical-process': { layout: 'Vertical Process', nodes: 'boxes' },
+  stairs: { layout: 'stairs', nodes: 'steps' }, hub: { layout: 'hub', nodes: 'circles' }, 'nested-circles': { layout: 'nested circles', nodes: 'circles' }, 'linked-rings': { layout: 'linked rings', nodes: 'rings' },
+  converging: { layout: 'converging diagram', nodes: 'bands' }, honeycomb: { layout: 'honeycomb', nodes: 'cells' }, path: { layout: 'path', nodes: 'stops' }, funnel: { layout: 'funnel', nodes: 'parts' },
 });
 /** A node's text inset on every side, as a share of its font size (PowerPoint's: 0.1 em in a pyramid level or a cycle's circle, 0.3 em in a quadrant). */
-export const ARRANGEMENT_TEXT_MARGIN: Readonly<Record<Arrangement, number>> = Object.freeze({ pyramid: .1, 'inverted-pyramid': .1, matrix: .3, cycle: .1, chevrons: .105, process: .3, 'vertical-process': .3, 'org-chart': .05, hierarchy: .3, venn: .1 });
+export const ARRANGEMENT_TEXT_MARGIN: Readonly<Record<Arrangement, number>> = Object.freeze({ pyramid: .1, 'inverted-pyramid': .1, matrix: .3, cycle: .1, chevrons: .105, process: .3, 'vertical-process': .3, 'org-chart': .05, hierarchy: .3, venn: .1, stairs: .35, hub: .1, 'nested-circles': 0, 'linked-rings': 0, converging: .3, honeycomb: .1, path: 0, funnel: .2 });
 /** A lower pyramid level's text rectangle is this share of its width, centered (the apex's is its whole box). */
 export const PYRAMID_TEXT_WIDTH = .65;
 /** Matrix proportions, as shares of the square's side: the quadrant's side, its inset from the square's edge and the gap between two. */
@@ -220,6 +227,7 @@ export function cardNodes(area: Box, count: number, columns: number, gap: number
 export function nodeWidthAt(node: ArrangementNode, y: number): number {
   const { box } = node, t = Math.min(1, Math.max(0, (y - box.y) / box.height));
   if (node.preset === 'ellipse') return ellipseWidthAt(box, y);
+  if (node.points && node.preset === 'rect') return polygonWidthAt(node.points, y);
   if (node.preset === 'trapezoid') {
     const step = node.points ? node.points[0]![0] - box.x : 0;
     return Math.max(0, box.width - 2 * step * (node.flipV ? t : 1 - t));
@@ -596,6 +604,7 @@ export interface SmartArtCandidate {
 export function smartArtUnavailable(candidate: SmartArtCandidate): string | undefined {
   const { kind, count, frame, nodes } = candidate, domain = SMART_ART_DOMAIN;
   if (kind === 'inverted-pyramid') return 'the inverted pyramid has no qualified live SmartArt domain';
+  if (isListDiagram(kind)) return `PowerPoint has no SmartArt layout for ${SMART_ART_NAMES[kind].layout}`;
   const compared=domain.count[kind];
   if(compared===undefined)return `${SMART_ART_NAMES[kind].layout} text and edits are awaiting native qualification`;
   if (count < 1 || count > compared) return `a ${kind} of ${count} entries is outside the compared 1 to ${compared}`;
