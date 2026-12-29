@@ -58,7 +58,7 @@ describe('a font profile', () => {
 
 describe('the font report', () => {
   const deck = {
-    design: { fontScheme: { major: 'Acme Sans', minor: 'Old Acme', code: 'Consolas' } },
+    design: { fontScheme: { heading: 'Acme Sans', body: 'Old Acme', code: 'Consolas' } },
     slides: [{ title: 'Quarterly review', text: 'Prepared with our brand font.' }, { title: [{ text: 'Aptos', fontFamily: 'Aptos' }], text: [{ text: 'In ' }, { text: 'Arial', fontFamily: 'Arial' }] }],
   };
 
