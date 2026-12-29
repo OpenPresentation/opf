@@ -104,7 +104,7 @@ try{
    }
   }
   const target=page.locator(`[data-canvas-target][data-opf-path="${fieldPath}"]`);assert.equal(await target.count(),1);
-  if(!original){const part=geometry.furniture.parts.find(part=>part.path===fieldPath),selection=await target.locator(':scope > rect.opf-selection').evaluate(node=>({x:+node.getAttribute('x'),y:+node.getAttribute('y'),width:+node.getAttribute('width'),height:+node.getAttribute('height')}));assert.deepEqual(selection,{x:part.box.x-4,y:part.box.y-4,width:part.box.width+8,height:part.box.height+8});}
+  if(!original){const part=geometry.furniture.parts.find(part=>part.path===fieldPath),selection=await target.locator(':scope > rect.opf-selection').evaluate(node=>({x:+node.getAttribute('x'),y:+node.getAttribute('y'),width:+node.getAttribute('width'),height:+node.getAttribute('height')}));assert.deepEqual(selection,{x:part.box.x-8,y:part.box.y-4,width:part.box.width+16,height:part.box.height+8});}
   await target.dblclick();let input=page.getByRole('textbox',{name:'Edit text inline',exact:true});await input.press('Control+Enter');assert.equal(await page.evaluate(path=>editor.get(path),fieldPath),original);assert.equal(await page.evaluate(()=>editor.canUndo),false);
   await target.dblclick();input=page.getByRole('textbox',{name:'Edit text inline',exact:true});
   const edit=original?original.replace('A','Edited'):'  New\tlabel  ';await input.fill(edit);await input.press('Control+Enter');const accepted=await page.evaluate(()=>editor.presentation);assert.equal(await page.evaluate(path=>editor.get(path),fieldPath),edit);

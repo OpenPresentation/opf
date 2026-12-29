@@ -305,7 +305,7 @@ A document can carry its own records, and take records from a company catalog by
 
 ## Design in one paragraph
 
-`design` selects a `theme` (which bundles default color scheme, font scheme, background, and dimensions) and may override any of those directly; `Slide.design` overrides the deck design per slide. More specific always wins, field by field. Color schemes and font schemes each support two mixable models — OOXML slots/pairs that round-trip to PowerPoint, and abstract roles (`primary`, `heading`, `code`, …) that engines map onto slots. Content color fields (rich-text runs, styled table cells) reference the design system by name — a scheme slot (`accent2`), a role (`text`), or a `var:<id>` entry from the top-level `variables` map — so styled content follows a re-theme instead of freezing hex values. The full precedence chain with worked examples is in [`design-resolution.md`](./design-resolution.md).
+`design` selects a `theme` (which bundles default color scheme, font scheme, background, and dimensions) and may override any of those directly; `Slide.design` overrides the deck design per slide. More specific always wins, field by field. A color scheme sets the 12 slots of a PowerPoint theme (`accent1`, `dark1`, …) and six named colors (`positive`, `highlight`, …); a font scheme names its `heading`, `body`, `accent` and `code` fonts. Content color fields (rich-text runs, styled table cells) reference the design system by name — a scheme slot (`accent2`), a role that stands for one (`text`), or a `var:<id>` entry from the top-level `variables` map — so styled content follows a re-theme instead of freezing hex values. The full precedence chain with worked examples is in [`design-resolution.md`](./design-resolution.md).
 
 ## Assets
 

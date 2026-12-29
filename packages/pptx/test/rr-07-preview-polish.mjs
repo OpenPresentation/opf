@@ -64,7 +64,7 @@ const SAMPLES = {
   html: '<!-- note -->\n<div class="box" id=\'a\'>text &amp; more</div>\n',
   sql: "-- c\nSELECT id, name FROM users WHERE age >= 18 AND name = 'x' LIMIT 10;\n",
 };
-const SCHEMES = [...colorSchemes.map(({id}) => id), {light1: '#FFFFFF', dark1: '#101010', accent1: '#112233', accent2: '#445566', accent3: '#778899', primary: '#8A2BE2'}];
+const SCHEMES = [...colorSchemes.map(({id}) => id), {light1: '#FFFFFF', dark1: '#101010', accent1: '#8A2BE2', accent2: '#445566', accent3: '#778899'}];
 
 let checkedLines = 0, coloured = 0;
 for (const [language, source] of Object.entries(SAMPLES)) for (const colorScheme of SCHEMES) {

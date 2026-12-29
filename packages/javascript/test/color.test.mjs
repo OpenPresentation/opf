@@ -129,7 +129,7 @@ test('isDarkColor: WCAG luminance under 0.179, so saturated mid-tones take dark 
   assert.equal(isDarkColor(undefined),false);
 });
 
-test('resolveColorRoles: slot defaults, role overrides, and the dark background rules',()=>{
+test('resolveColorRoles: every role is a slot, and the dark background rules',()=>{
   const scheme={dark1:'#101010',light1:'#FAFAFA',dark2:'#223344',light2:'#EEEEEE',accent1:'#2874A6',accent2:'#1B4F72',accent3:'#5499C7',hyperlink:'#0033CC',followedHyperlink:'#660099'};
   const light=resolveColorRoles(scheme);
   // RR-96: the border is tx1 at 20% over bg1 (scheme-derived, not a fixed slate); variant, map, accents and neutrals are covered in color-variants.test.mjs.
@@ -138,15 +138,12 @@ test('resolveColorRoles: slot defaults, role overrides, and the dark background 
   assert.equal(neutrals.border.hex,'#CBCBCB');
   const dark=resolveColorRoles(scheme,{background:'#0B1220'});
   assert.deepEqual([dark.background,dark.surface,dark.text,dark.textSecondary,dark.dark],['#0B1220','#223344','#FAFAFA','#EEEEEE',true]);
-  // Overrides: primary/secondary/accent/surface/textSecondary apply on any background; text only on a light one.
-  const roles={primary:'#111111',secondary:'#222222',accent:'#333333',background:'#FFF8E7',surface:'#444444',text:'#555555',textSecondary:'#666666'};
-  const over=resolveColorRoles({...scheme,...roles});
-  assert.deepEqual([over.primary,over.secondary,over.accent,over.background,over.surface,over.text,over.textSecondary],['#111111','#222222','#333333','#FFF8E7','#444444','#555555','#666666']);
-  const overDark=resolveColorRoles({...scheme,...roles},{background:'#000000'});
-  assert.deepEqual([overDark.background,overDark.surface,overDark.text,overDark.textSecondary],['#000000','#444444','#FAFAFA','#666666']);
-  // The background role is the default slide background; an explicit single-color background wins, and the dark decision follows it.
-  assert.equal(defaultSlideBackground({...scheme,background:'#101010'}),'#101010');
-  assert.equal(resolveColorRoles({...scheme,background:'#101010'}).dark,true);
+  // OPF 0.40: a scheme sets its slots only, so a role key on it changes nothing.
+  const roles={primary:'#111111',secondary:'#222222',accent:'#333333',background:'#0B1220',surface:'#444444',text:'#555555',textSecondary:'#666666'};
+  assert.deepEqual(resolveColorRoles({...scheme,...roles}),resolveColorRoles(scheme));
+  assert.equal(resolveColorRef('primary',{colorScheme:{...scheme,...roles},fallback:'#000000'}),'#2874A6');
+  // light1 is the default slide background; an explicit single-color background wins, and the dark decision follows it.
+  assert.equal(defaultSlideBackground({...scheme,...roles}),'#FAFAFA');
   assert.equal(defaultSlideBackground(scheme),'#FAFAFA');
   assert.equal(defaultSlideBackground({}),'#FFFFFF');
 });
@@ -162,5 +159,5 @@ test('resolveColorRoles: hyperlink falls back to the Office theme colors, alpha 
   assert.equal(resolveColorRoles({...dim,hyperlink:'#7AB8FF'},{background:'#011842'}).hyperlink,'#7AB8FF');
   assert.equal(bare.text,'#111827');
   assert.equal(resolveColorRoles({light2:'#FFFFFF80'}).surface,'#FFFFFF80');
-  assert.equal(resolveColorRoles({surface:'nope',light2:'#EEEEEE'}).surface,'#EEEEEE');
+  assert.equal(resolveColorRoles({light2:'nope'}).surface,'#F8FAFC');
 });

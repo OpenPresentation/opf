@@ -58,8 +58,6 @@ const ROLE_SLOTS = Object.freeze({
   textSecondary: ['dark2', 'light2'],
   surface: ['light2', 'dark2'],
 });
-// Abstract roles supply a slot only when the scheme leaves that slot unset.
-const ROLE_FOR_SLOT = Object.freeze({accent1: 'primary', accent2: 'secondary', accent3: 'accent', light1: 'background', light2: 'surface', dark1: 'text', dark2: 'textSecondary'});
 
 const SLOT_NAMES = new Set(THEME_SLOTS.map(([slot]) => slot));
 
@@ -75,7 +73,7 @@ export function sixDigitHex(value) {
 export function themeSlotColors(colorScheme = {}) {
   const colors = {};
   for (const [slot] of THEME_SLOTS) {
-    const value = sixDigitHex(colorScheme[slot]) ?? sixDigitHex(colorScheme[ROLE_FOR_SLOT[slot]]);
+    const value = sixDigitHex(colorScheme[slot]);
     if (value) colors[slot] = value;
   }
   return colors;

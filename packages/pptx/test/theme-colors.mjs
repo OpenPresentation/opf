@@ -195,9 +195,6 @@ assert.equal(runFill(dark.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
 const classic = await pairing({theme: 'studio'});
 assert.equal(runFill(classic.xml, 'Pair'), '<a:schemeClr val="tx1"/>');
 assert.equal(runFill(classic.xml, 'Muted'), '<a:schemeClr val="tx2"/>');
-// A text role that differs from dark1 is not the paired slot: literal.
-const role = await pairing({theme: 'studio', colorScheme: {id: 'cool-horizon', text: '#333333'}});
-assert.equal(runFill(role.xml, 'Pair'), '<a:srgbClr val="333333"/>');
 // Solid ColorRef and theme-slot backgrounds both retain their authored opacity.
 const translucent = await pairing({theme: 'studio', background: {type: 'solid', color: 'light1', opacity: .5}});
 const translucentTheme = await pairing({theme: 'studio', background: {type: 'theme', slot: 'light1', opacity: .5}});

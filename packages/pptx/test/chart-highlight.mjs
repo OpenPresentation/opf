@@ -158,7 +158,7 @@ for (const [type, source] of [['area', data], ['scatter', scatterData], ['radar'
 
 // 8. The accent is a literal when the theme does not hold the colour: a slide pinned to its own scheme, or a primary adjusted for contrast.
 {
-  const custom = await exportDeck({type: 'column', data, highlight: {series: ['North']}}, {design: {fontScheme: 'roboto', colorScheme: {id: 'x', primary: '#C0392B', accent1: '#C0392B'}}});
+  const custom = await exportDeck({type: 'column', data, highlight: {series: ['North']}}, {design: {fontScheme: 'roboto', colorScheme: {id: 'x', accent1: '#C0392B'}}});
   const [north] = seriesOf(custom.classic);
   const fill = seriesFill(north);
   assert.ok(fill === ACCENT || /^<a:srgbClr val="[0-9A-F]{6}"\/>$/.test(fill), fill);
