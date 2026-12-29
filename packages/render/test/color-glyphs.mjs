@@ -55,7 +55,7 @@ for (const [name, text, empty, inside, color] of [
 
 // The repair takes glyphs from COLR only, gives each its own SVG document and leaves the caller's bytes alone.
 const bytes = await readFile(file), before = Buffer.from(bytes);
-const repaired = repairColorFont(bytes);
+const repaired = Buffer.from(repairColorFont(bytes));
 assert.ok(bytes.equals(before), 'the font in memory is not changed');
 const table = (font, tag) => {
   for (let index = 0; index < font.readUInt16BE(4); index++) if (font.toString('latin1', 12 + index * 16, 16 + index * 16) === tag) return font.readUInt32BE(20 + index * 16);

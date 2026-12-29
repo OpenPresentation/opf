@@ -1,3 +1,4 @@
+import { FONT_SELECTION_METADATA } from "./font-selection-metadata.js";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { OPFFontError } from "./font-registry.js";
 
@@ -45,6 +46,8 @@ export function splitStartupFaces(faces, options = {}) {
   return { startup, rest };
 }
 
+const familyGroups = new Map(FONT_SELECTION_METADATA.map((face) => [face.sha256, face.familyGroup]));
+
 /**
  * Validate a host's extra lazy faces (`{family, weight, italic, url, sha256, license?}`) and shape them like the vendored ones
  * (`package: "host"`, `file` = `url`). The SHA-256 is mandatory: the registry verifies every byte it adds.
@@ -61,7 +64,9 @@ export function normalizeExtraLazyFonts(faces) {
     if (typeof face.sha256 !== "string" || !/^[0-9a-f]{64}$/i.test(face.sha256)) throw new OPFFontError("invalid-font-source", `${label} needs the font file's SHA-256 (64 hex digits): extra faces are verified before use.`);
     if (seen.has(face.url)) throw new OPFFontError("invalid-font-source", `${label} repeats url ${face.url}.`);
     seen.add(face.url);
-    return Object.freeze({ package: "host", family: face.family, weight: face.weight, italic: face.italic === true, file: face.url, url: face.url, sha256: face.sha256.toLowerCase(), ...(typeof face.license === "string" ? { license: face.license } : {}) });
+    // The family a face of its own name belongs to (Roboto Medium is Roboto at 500), so a deck that asks for that weight loads it.
+    const familyGroup = familyGroups.get(face.sha256.toLowerCase());
+    return Object.freeze({ package: "host", family: face.family, ...(familyGroup ? { familyGroup } : {}), weight: face.weight, italic: face.italic === true, file: face.url, url: face.url, sha256: face.sha256.toLowerCase(), ...(typeof face.license === "string" ? { license: face.license } : {}) });
   });
 }
 
