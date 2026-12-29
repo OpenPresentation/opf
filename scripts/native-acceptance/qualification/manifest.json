@@ -28,11 +28,11 @@
             "default",
             "native-body"
           ],
-          "why": "Every gallery layout; body placeholders in the native-body variant; the only open known difference in OPF's own file (kn-native-note-at-foot, slide 24 of native-body), long titles and grown table headers (kn-title-overprints, kn-table-header-split). The reader-keynote variant is not in the smoke tier: the smoke tier is the base of every release candidate and has a time budget, so the profile runs here on full-feature-tour only and on layout-sampler in release."
+          "why": "Every gallery layout; body placeholders in the native-body variant; the only open known difference in OPF's own file (kn-native-note-at-foot, slide 24 of native-body), and long titles (kn-title-overprints). The reader-keynote variant is not in the smoke tier: the smoke tier is the base of every release candidate and has a time budget, so the profile runs here on full-feature-tour only and on layout-sampler in release."
         },
         {
           "deck": "coverage-charts",
-          "why": "One chart of each classic family Keynote reads differently: stacked area labels (3), stacked lines and direct labels (4), radar with lines (5), doughnut (6), the map written as columns (7), scatter labels (9), an area gap (13), a combo with a secondary axis and a reference line (14), negative bars (15), a one-series highlight (16) and a chartex histogram (17); Keynote's copy fails OPF's import (kn-import-missing-value)."
+          "why": "One chart of each classic family Keynote reads differently: stacked area labels (3), stacked lines and direct labels (4), radar with lines (5), doughnut (6), the map written as columns (7), scatter labels (9), an area gap (13), a combo with a secondary axis and a reference line (14), negative bars (15), a one-series highlight (16), a chartex histogram (17) and a legend below a line chart (63); Keynote's copy fails OPF's import (kn-import-missing-value)."
         },
         {
           "deck": "chart-type-sampler",
@@ -2182,10 +2182,7 @@
         "keynote": {
           "outcome": "native",
           "kind": "table",
-          "known": [
-            "kn-table-header-split"
-          ],
-          "note": "A native table; the grown header breaks mid-word (SW-01)."
+          "note": "A native table."
         },
         "impress": {
           "outcome": "native",
@@ -2451,7 +2448,6 @@
           "known": [
             "kn-title-overprints",
             "kn-line-boxes-overrun",
-            "kn-table-header-split",
             "kn-monospace-light-faces",
             "kn-per-point-colors"
           ],
@@ -2580,10 +2576,7 @@
         "keynote": {
           "outcome": "native",
           "kind": "table",
-          "known": [
-            "kn-table-header-split"
-          ],
-          "note": "Native tables; the grown header breaks mid-word (SW-01)."
+          "note": "Native tables."
         },
         "impress": {
           "outcome": "native",
@@ -2621,8 +2614,7 @@
           "kind": "body",
           "known": [
             "kn-native-note-at-foot",
-            "kn-title-overprints",
-            "kn-table-header-split"
+            "kn-title-overprints"
           ],
           "note": "Native body text; the known records name this export variant \"native\"."
         },
@@ -3284,8 +3276,7 @@
           "kind": "text",
           "known": [
             "kn-title-overprints",
-            "kn-line-boxes-overrun",
-            "kn-table-header-split"
+            "kn-line-boxes-overrun"
           ],
           "note": "Text native; Helvetica for Aptos (the ambient record kn-missing-fonts)."
         },

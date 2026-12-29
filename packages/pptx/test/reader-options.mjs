@@ -87,4 +87,29 @@ for (const file of decks) {
   await assert.rejects(toPptx(deck, {fonts, backgroundOpacity: 'black'}), error => error instanceof OPFPptxError && error.code === 'invalid-background-opacity');
   checks++;
 }
+// opf#1416: Keynote draws a tiled background picture as one tile, and drops the opacity and the recolor of a background fill. Its file holds
+// one finished picture instead; the default file keeps the live settings, and both import as the author wrote them.
+{
+  const canvas = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+  const src = `data:image/png;base64,${Buffer.from(canvas).toString('base64')}`, image = (fields, slide = {}) => ({title: 'Background', design: {background: {image: {src, ...fields}}}, ...slide});
+  const deck = {name: 'Background pictures', slides: [
+    image({opacity: 0.3}), image({recolor: 'grayscale'}), image({fit: 'tile', opacity: 0.4}), image({fit: 'tile', alt: 'Tiles'}),
+    image({fit: 'cover'}), image({fit: 'cover', alt: 'A picture', opacity: 0.3}),
+  ]};
+  const slideOf = (bytes, number) => strFromU8(unzipSync(new Uint8Array(bytes))[`ppt/slides/slide${number}.xml`]);
+  const live = /<a:alphaModFix |<a:grayscl\/>|<a:tile /;
+  const plain = await toPptx(structuredClone(deck), {fonts}), keynote = await toPptx(structuredClone(deck), {fonts, backgroundOpacity: 'mixed'});
+  for (const number of [1, 2, 3, 4]) {
+    assert.match(slideOf(plain, number), live, `slide ${number} keeps its live settings by default`);
+    assert.doesNotMatch(slideOf(keynote, number), live, `slide ${number} is one finished picture for Keynote`);
+    assert.match(slideOf(keynote, number), /<a:blip\b/, `slide ${number} still has a picture`);
+  }
+  for (const number of [5, 6]) assert.equal(slideOf(keynote, number), slideOf(plain, number), `slide ${number}, which Keynote draws right, is written as before`);
+  const read = async bytes => { const {slides} = await fromPptx(bytes); return slides.map(slide => slide.design?.background); };
+  assert.deepEqual(await read(keynote), await read(plain), 'both files import with the authored backgrounds');
+  const notes = [], without = await toPptx(structuredClone(deck), {fonts, backgroundOpacity: 'mixed', svgRasterizer: () => { throw new Error('no canvas'); }, onDiagnostic: note => notes.push(note.code)});
+  assert.equal(notes.filter(code => code === 'background-picture-unavailable').length, 4);
+  for (const number of [1, 2, 3, 4]) assert.match(slideOf(without, number), live, `slide ${number} keeps its live settings without a rasterizer`);
+  checks++;
+}
 console.log(`reader options: ${checks} checks passed`);
