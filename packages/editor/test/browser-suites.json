@@ -386,6 +386,10 @@
           "command": "node test/changes-panel-browser.mjs"
         },
         {
+          "id": "browser:comments-panel",
+          "command": "node test/comments-panel-browser.mjs"
+        },
+        {
           "id": "browser:history-panel",
           "command": "node test/history-panel-browser.mjs"
         },

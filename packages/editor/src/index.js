@@ -11,6 +11,7 @@ import { checkFormat, errorFindings } from "./checks.js";
 import { forkEditedRecords, forkNotice, listCatalogRecords, mergeCatalogs } from "./catalogs.js";
 import { recordSessionSnapshot } from "./session-snapshots.js";
 import { createEditRule } from "./edit-rule.js";
+import { commentIdPatch, commentsAfter } from "./comments.js";
 import { createHistoryStacks } from "./session-history.js";
 
 export {
@@ -328,6 +329,16 @@ export function createEditorSession(input, options = {}) {
         inversePatches = [...moved.inverse, ...inversePatches];
       }
     }
+    // A comment stays on something that exists: that of a removed block moves to its slide, and those of a removed slide go with it.
+    if (!group && !replaced && meta.source !== "source-pane") {
+      const move = commentsAfter(before, next);
+      if (move.length) {
+        const moved = applyPatchWithInverse(next, move);
+        next = moved.presentation;
+        patches = [...patches, ...move];
+        inversePatches = [...moved.inverse, ...inversePatches];
+      }
+    }
     if (group) {
       const changed = patches.some((patch) => patch.op !== "test");
       if (changed) {
@@ -407,6 +418,16 @@ export function createEditorSession(input, options = {}) {
       if (!patches.length || jsonEqual(before.presentation, presentation)) {
         ({ presentation, validation, followOpeningTitle, snapshotCache } = before);
         return null;
+      }
+      if (!patches.some((patch) => patch.op !== "test" && patch.path === "")) {
+        const move = commentsAfter(before.presentation, presentation);
+        if (move.length) {
+          const moved = applyPatchWithInverse(presentation, move);
+          presentation = moved.presentation;
+          validation = snapshotCache = undefined;
+          patches.push(...move);
+          inversePatches.unshift(...moved.inverse);
+        }
       }
       const checked = currentValidation();
       if ((group.rejectInvalid || (meta.rejectInvalid ?? rejectInvalid)) && !checked.valid) {
@@ -542,8 +563,8 @@ export function createEditorSession(input, options = {}) {
       return documentHash(presentation);
     },
     /**
-     * Give every slide and block without an `id` one (core's `assignIds`) as ONE undoable edit, and return the change, or `null` when
-     * every slide and block already has an id. `options` are core's (`generate`); `meta.source` defaults to `"assign-ids"`.
+     * Give every slide and block (core's `assignIds`), comment and reply without an `id` one as ONE undoable edit, and return the change, or
+     * `null` when all have an id. `options` are core's (`generate`); `meta.source` defaults to `"assign-ids"`.
      */
     assignIds(assignOptions = {}, meta = {}) {
       let result;
@@ -552,8 +573,9 @@ export function createEditorSession(input, options = {}) {
       } catch (error) {
         throw error instanceof OPFIdError ? new OPFEditorError(error.code, error.message, { path: error.path }) : error;
       }
-      if (!result.patch.length) return null;
-      return commitPatch(result.patch, { ...meta, source: meta.source ?? "assign-ids" });
+      const patch = [...result.patch, ...commentIdPatch(presentation)];
+      if (!patch.length) return null;
+      return commitPatch(patch, { ...meta, source: meta.source ?? "assign-ids" });
     },
     /**
      * Open a different document in the session (a host's example menu, File > Open, "start over"): the whole document is replaced as ONE
