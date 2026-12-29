@@ -33,6 +33,7 @@ This reference documents the author-facing shape of a complete `*.opf.json` pres
 | `narrative` | no | `ref:CatalogReference` | The deck's narrative plan, by reference: a bare narratives id ('classic-story') or 'name:id' for a record of a named catalogs group ('acme:founder-pitch'). The deck holds only this pointer; the plan (the arc, its beat... |
 | `slides` | yes | `array<ref:Slide>` | Ordered array of slides that make up the presentation. |
 | `references` | no | `array<ref:Reference>` | Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run... |
+| `comments` | no | `array<ref:Comment>` | Review comments on the deck, a slide or a block, with their replies. Comments are never drawn: no picture, PDF, video or web page shows them, and a PPTX carries them only when the export asks for them ('comments: true... |
 | `datasets` | no | `ref:Datasets` | Optional shared data tables, keyed by id. A chart ('chart.data': { "dataset": "<id>" }) or a table ('table': { "dataset": "<id>" }) references one instead of holding its own copy; engines inline the reference before c... |
 | `datasources` | no | `ref:DataSources` | Optional data sources, keyed by id: the places data comes from (a warehouse, a workbook, an API), described once. A dataset or inline chart data names one with 'datasource': "<id>" and records what it took, when and b... |
 | `icons` | no | `ref:Icons` | Optional deck-local icons, keyed by name: an author's or an LLM's own SVG, written once and named by any `icon` of the deck. See docs/icons.md. |
@@ -233,9 +234,9 @@ _No named properties._
 | `decoration` | no | `array<ref:DecorationShape>` | Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content.... |
 | `header` | no | `oneOf:const:"none" / ref:HeaderFooter` | Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inheri... |
 | `footer` | no | `oneOf:const:"none" / ref:HeaderFooter` | Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inheri... |
-| `title` | no | `ref:TitleStyle` | The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide... |
+| `title` | no | `ref:TitleStyle` | The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position, width, whether it is hidden, and rule, in one object. Each field is resolved on its own, nearest first: the... |
 | `titleSlide` | no | `ref:TitleSlideStyle` | The title and subtitle of a title slide (OPF 0.38): a slide whose title is its message, such as a cover, a section or a closing. A slide is a title slide when its layout record's type is title or section (the gallery'... |
-| `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide'... |
+| `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position, width and hidden (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest... |
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the c... |
 | `card` | no | `ref:CardStyle` | What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a blo... |
@@ -1639,7 +1640,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position.
+- Purpose: The look and place of a slide title (design.title; OPF 0.38). Every field is optional and resolved on its own (see design.title). Its type keys are a run's keys in a run's units, as design.tag's and design.subtitle's: the objects share one shape, and only design.title adds position, width and hidden.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1649,7 +1650,9 @@ _No named properties._
 | `letterSpacing` | no | `ref:LetterSpacing` | The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs. |
 | `caps` | no | `ref:TextCaps` | The title's capitals (engine default 'none'). PowerPoint: cap on the title's runs. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the title. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does th... |
-| `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor... |
+| `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start'), under it ('bottom', OPF 0.40) or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the w... |
+| `width` | no | `number` | OPF 0.40: the share of the content width a title beside the body takes, from 0.15 to 0.6 (engine default 0.4, two fifths). The body takes the rest, a gap apart. It applies only where position is 'start' and changes no... |
+| `hidden` | no | `boolean` | OPF 0.40: true draws no heading group (tag, title and subtitle), so the content takes the whole slide. The title still names the slide in the outline, in navigation, in links and for assistive technology, and PPTX exp... |
 | `rule` | no | `ref:TitleRule` | A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout... |
 
 
@@ -1657,7 +1660,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.titleSlide).
+- Purpose: The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.titleSlide).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1672,9 +1675,9 @@ _No named properties._
 
 ### TitlePosition
 
-- Type: `enum:top | start`
+- Type: `enum:top | start | bottom`
 - Required fields: none
-- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align.
+- Purpose: Arranges a slide's heading group beside the body ('start', on the reading side), under it ('bottom') or above it ('top'); for text alignment use align.
 
 _No named properties._
 
@@ -1695,7 +1698,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).
+- Purpose: The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position, width and hidden. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -1777,6 +1780,40 @@ _No named properties._
 | `id` | yes | `string` | Identifier runs cite. Unique within the references list. |
 | `text` | yes | `oneOf:string / array<ref:TextRun>` | The reference as it is listed: a string or TextRun[] for inline rich text. |
 | `link` | no | `string` | Optional link for the reference: an http(s) URL, a 'mailto:' address or a 'tel:' number. A references slide links its entry to it. |
+
+
+### Comment
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: A review comment. 'block' or 'slide' says what it is about, never both; with neither it is about the whole deck. When the block is removed, moveComments (core) moves the comment to its slide. A target no slide or block has is the warning opf/comment-target-unknown.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'. |
+| `block` | no | `string` | The id of the block, nested group or overlay shape the comment is about. |
+| `slide` | no | `string` | The id of the slide the comment is about. |
+| `author` | yes | `string` | Name of the person who wrote the comment, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the comment was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The comment, as plain text. Line breaks are kept. |
+| `replies` | no | `array<ref:CommentReply>` | The answers, oldest first. |
+| `resolved` | no | `boolean` | Whether the comment is settled. A resolved comment stays in the file until someone deletes it. |
+
+
+### CommentReply
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: An answer to a comment.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'. |
+| `author` | yes | `string` | Name of the person who wrote the reply, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the reply was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The reply, as plain text. Line breaks are kept. |
 
 
 ### FiniteNumber

@@ -761,7 +761,8 @@ const readingOrderRules: ValidationRule[] = [
 				const isAbove = (item: (typeof body)[number]) => item.box.y + item.box.height <= title!.box.y + 1 && item.box.x < title!.box.x + title!.box.width && title!.box.x < item.box.x + item.box.width;
 				// OPF 0.38.2: a layout with a picture at the slide's edge beside its title puts it at the top of a slide taller than it is wide.
 				const isTopPicture = (item: (typeof body)[number]) => composition.height > composition.width && (item.field === 'image' || item.field === 'video') && item.box.y <= 0 && item.box.x <= 0 && item.box.width >= composition.width;
-				const above = title && body.find((item) => isAbove(item) && !isTopPicture(item));
+				// OPF 0.40: a title the design sets under its content (design.title.position "bottom") is read first and drawn last on purpose.
+				const above = title && composition.design.title?.position !== 'bottom' && body.find((item) => isAbove(item) && !isTopPicture(item));
 				if (above) {
 					context.report(readingOrderRule, {
 						path: pointerOfDotted(above.path),

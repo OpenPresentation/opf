@@ -105,6 +105,16 @@ const restyled = await edited('icons', xml => xml.replace(/<a:tcPr\b/g, '<a:tcPr
 assert.deepEqual(restyled.rows.map(row => row.slice(1).map(cell => cell?.icon)), [[undefined, 'lucide:check'], ['lucide:minus', 'lucide:truck']]);
 assert.deepEqual([restyled.rows[0][2].alt, textOf(restyled.rows[1][2]), restyled.rows[0][1]?.style?.padding, restyled.rows[1][2].style?.padding], ['Yes & more', 'Shipped', undefined, undefined]);
 
+// A look set for the deck or a slide returns to where it was written; a style picked in PowerPoint is the table's own.
+{
+  const look = {preset: 'lines', header: {fill: 'accent1', color: 'light1'}, body: {fill: 'light2'}}, table = {columns, rows};
+  const designed = {name: 'Designed', design: {table: {preset: 'grid'}}, slides: [{title: 'Deck', table}, {title: 'Slide', design: {table: look}, table}, {title: 'Own', table: {...table, style: 'banded'}}]};
+  const parts = unzipSync(await toPptx(designed, {catalogs})), idOf = index => /<a:tableStyleId>([^<]+)</.exec(strFromU8(parts[`ppt/slides/slide${index}.xml`]))[1];
+  const back = await fromPptx(zipSync(parts));
+  assert.deepEqual([back.design.table, back.slides.map(({design}) => design?.table), back.slides.map(({table}) => table.style)], [{preset: 'grid'}, [undefined, look, undefined], [undefined, undefined, 'banded']]);
+  parts['ppt/slides/slide2.xml'] = strToU8(strFromU8(parts['ppt/slides/slide2.xml']).replace(idOf(2), idOf(3)));
+  assert.equal((await fromPptx(zipSync(parts))).slides[1].table.style.header.fill.toUpperCase(), '#046B56');
+}
 // A gap over a picture is reported.
 const notes = [];
 await toPptx({name: 'Gap', slides: [{title: 'Over a gradient', design: {background: {gradient: {angle: 90, stops: [{color: '#FFFFFF', position: 0}, {color: '#CCDDFF', position: 1}]}}}, table: tables.tiles}]}, {catalogs, onDiagnostic: note => notes.push(note)});

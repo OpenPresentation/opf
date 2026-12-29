@@ -910,6 +910,17 @@ const unknownBeat: RuleText = (finding, _context, helpers) => {
   };
 };
 
+const commentTargetUnknown: RuleText = (finding) => {
+  const found = match(finding.message, /^This comment is about the (block|slide) ("(?:[^"\\]|\\.)*"), which/);
+  if (!found) return undefined;
+  const kind = found[1]!, id = unquote(found[2]);
+  const ids = (finding.suggestions ?? []).map((entry) => String(entry.value));
+  return {
+    message: `This comment is about the ${kind} ${code(id)}, which the document does not have.`,
+    next: chooseNext(id, ids, `remove ${code(kind)} to make it a comment on the whole deck`),
+  };
+};
+
 const slideThemeDimensions: RuleText = (finding) => {
   const { slideDimensions, deckDimensions } = params(finding);
   const nice = (value: unknown): string | undefined => {
@@ -1006,6 +1017,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/icon-unknown": iconUnknown,
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,
+  "opf/comment-target-unknown": commentTargetUnknown,
   "opf/slide-theme-dimensions": slideThemeDimensions,
   "opf/variable-unknown": variableUnknown,
   "opf/variable-unknown-value": variableUnknownValue,

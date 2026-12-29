@@ -19,6 +19,7 @@ assert.ok(source.startsWith(`/*! ${pkg.name} ${pkg.version} | MIT`), "the file o
 
 // A page loads it whole before the first slide draws: keep it under the ceiling, and raise the ceiling only on purpose.
 // opf#1865 raised it from 5,000,000: the validators and layout of views, clips and slide timing took the file to 5,004,269 bytes, and 3% is headroom.
+// opf#1956 raised it from 5,155,000: the 0.40 format changes and the title settings took the file to 5,158,817 bytes, and 3% is headroom.
 // 0.40: the settings inside shape and image, backgrounds as fills and the table options (opf#1953) take it to 5,200,174 bytes; 3% above, rounded up.
 const CEILING = 5_357_000;
 assert.ok(bytes < CEILING, `${STANDALONE_FILE} is ${bytes} bytes, over the ${CEILING} byte ceiling`);

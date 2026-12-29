@@ -299,6 +299,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
 | [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
+| [`opf/comment-target-unknown`](#opfcomment-target-unknown) | References | warning | structure | A comment is about a block or slide the document does not have. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
 | [`opf/unknown-beat`](#opfunknown-beat) | References | warning | structure | A slide names a beat its narrative does not define. |
@@ -928,6 +929,14 @@ Default severity: **warning**. Cost: structure. A dataset is never used.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/comment-target-unknown`
+
+Default severity: **warning**. Cost: structure. A comment is about a block or slide the document does not have.
+
+**Why.** A comment names its block or slide by `id`. When nothing has that id, a tool cannot show where the comment belongs. The slides draw the same.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/icon-unknown`
 
 Default severity: **warning**. Cost: structure. An icon names a set or an icon that does not exist.
@@ -1247,7 +1256,7 @@ Default severity: **info**. Cost: composition. An icon chip is drawn otherwise t
 
 Default severity: **warning**. Cost: composition. A composition.headingGap moves nothing.
 
-**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
+**Why.** `composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: "start"`), with a hidden title (`design.title.hidden: true`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.
 
 ### `opf/arrangement-adapted`
 

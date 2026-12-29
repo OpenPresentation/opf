@@ -389,6 +389,14 @@
       "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
     },
     {
+      "id": "core.valid.key-design-title-placement",
+      "file": "core/valid/key-design-title-placement.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.40: a slide title under the body (`position: \"bottom\"`), in a narrower column beside it (`width`), and not drawn (`hidden`).",
+      "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/TitlePosition"
+    },
+    {
       "id": "core.valid.key-table-anchor",
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
@@ -1437,6 +1445,14 @@
       "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
     },
     {
+      "id": "core.invalid.key-design-title-width-over-maximum",
+      "file": "core/invalid/key-design-title-width-over-maximum.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/width" },
+      "description": "`design.title.width` is a share of the content width from 0.15 to 0.6.",
+      "basis": "opf.schema.json#/$defs/TitleStyle/properties/width"
+    },
+    {
       "id": "core.invalid.key-design-title-slide-title-keyword",
       "file": "core/invalid/key-design-title-slide-title-keyword.opf.json",
       "levels": ["reader"],
@@ -1675,6 +1691,38 @@
       "expect": { "valid": false, "errorAt": "/design/tag/notATagKey" },
       "description": "design.tag holds a run's look only (fontSize, fontWeight, color, letterSpacing and caps): any other key is an error.",
       "basis": "opf.schema.json#/$defs/TagStyle/additionalProperties"
+    },
+    {
+      "id": "core.valid.comments",
+      "file": "core/valid/comments.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Comments about a block, a slide and the whole deck, with a reply and a resolved mark.",
+      "basis": "opf.schema.json#/$defs/Comment"
+    },
+    {
+      "id": "core.valid.comment-target-unknown",
+      "file": "core/valid/comment-target-unknown.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A comment on a block that is gone is a warning at most: the deck is still valid.",
+      "basis": "docs/comments.md"
+    },
+    {
+      "id": "core.invalid.comment-block-and-slide",
+      "file": "core/invalid/comment-block-and-slide.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/comments/0/slide" },
+      "description": "A comment is about a block or a slide, never both.",
+      "basis": "docs/comments.md"
+    },
+    {
+      "id": "core.invalid.comment-without-author",
+      "file": "core/invalid/comment-without-author.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/comments/0" },
+      "description": "A comment names its author.",
+      "basis": "opf.schema.json#/$defs/Comment"
     }
   ]
 }

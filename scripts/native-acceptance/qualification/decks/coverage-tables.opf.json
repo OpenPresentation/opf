@@ -584,7 +584,7 @@
         "style": {
           "preset": "plain",
           "header": {
-            "color": "accent2"
+            "color": "accent1"
           }
         },
         "columns": [
@@ -617,7 +617,7 @@
         "table": {
           "preset": "lines",
           "header": {
-            "fill": "accent2",
+            "fill": "accent1",
             "color": "light1"
           },
           "body": {
