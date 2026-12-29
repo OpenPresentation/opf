@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.39.1 (2026-12-29)
+
+- Diagrams, gauges and cards stay visible on every background, the way PowerPoint draws its own:
+- The nodes of a diagram keep the scheme's first accent and have a thin outline in `light1` on every background. The outline used to be the slide's background color, so a diagram on a slide in its own color showed only its text. The front cards of a hierarchy are `light1` with `dark1` text, and the lines of a tree take the text color where the accent is hard to see (under 3:1).
+- The value arc of a gauge has the same `light1` outline, like the slices of a PowerPoint doughnut chart.
+- On the `light2` variant cards are `light1` instead of the slide's own color: its map is now `bg2 = light1`. PowerPoint files that carry the earlier map still import as `light2`.
+- `arrangementPaint` (`@openpresentation/opf/composition`) takes the color scheme as a fifth argument, and `metricGaugeDrawing` takes `light`, the scheme's `light1`. New: `arrangementText`, the text color on a node and the fill under it.
+- A word in a named color (`positive`, `negative`, ...) in a diagram is made readable against its node, not against the slide.
+- The editor offers PowerPoint's four Background Styles where people look for them:
+- The Design menu has a Background tab with Light 1, Light 2, Dark 2 and Dark 1, drawn in the deck's own colors. A choice sets `design.variant` for the deck in one undo step. New labels: `background`, `backgrounds`, `backgroundHint`; `count` and `applied` are also called with the kind `background`.
+- Choosing a background removes the plain color the same scope set as its own `background`, which used to stay on the slide under text of the other tone. A picture, gradient or pattern stays. `setDesignVariant` and `prepareDesignVariant` take `keepBackground: true` to leave the color.
+- `shadowed` also lists the slides that keep a solid background color of their own.
+- The design controls call the section "Background style" (it was "Color variant"), and it and `VARIANT_BACKGROUND_SLOTS`, `VARIANT_SLOTS` and `THEME_BACKGROUND_SLOTS` are in PowerPoint's order: `light1`, `light2`, `dark2`, `dark1`.
+- Typing in a Hebrew or Arabic text on the slide works as it looks: a click at the start or end of a line puts the cursor there, and the left and right arrow keys move the way they point. Before, the cursor jumped to the other end of the line and the arrow keys were reversed ([#1458](https://github.com/OpenPresentation/opf/issues/1458)).
+- The Design menu shows every color scheme name in full, the new longer ones ("Ink and Vermilion", "Petrol and Amber") included.
+
 ## 0.39.0 (2026-12-28)
 
 - A list entry can go without its bullet or number: `{ "text": "Lead line", "bullet": "none" }`. PowerPoint import uses it for a text box that mixes plain and bulleted lines, where every line got a bullet before. The editor's list panel has a checkbox for it.
