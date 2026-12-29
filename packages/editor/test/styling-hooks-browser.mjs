@@ -267,8 +267,8 @@ const BODY = '<div id="stage" class="opf-ui" style="padding:12px;display:flex;fl
     assert.equal(base.gap, '8px');
     assert.equal(base.tbColor, base.fg);
     assert.match(base.font, /^Inter\b/);
-    assert.equal(base.size, '15px');
-    assert.equal(base.weight, '600');
+    assert.equal(base.size, '13px');
+    assert.equal(base.weight, '500');
     assert.equal(base.titleColor, base.fg);
     assert.equal(await ev(() => getComputedStyle(document.querySelector('#editor')).getPropertyValue('--opf-ui-z-overlay').trim()), '1000');
     await ev((d) => window.mount({ document: d, layout: 'embed' }), deck());

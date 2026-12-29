@@ -40,15 +40,15 @@ const lineOffsets = (text) => {
 };
 
 // The marks the renderer puts around right-to-left text; a paragraph's own writing direction says the same in the file.
-// A line is an embedding (U+202B, U+202C) with its numbers between right-to-left marks, or, drawn piece by piece, an isolate (opf#922).
-const DRAWN_MARKS = /\u200f\u202a|\u202c\u200f|^\u202b|\u202c$|[\u2066-\u2069]/g;
+// A line is an embedding (U+202B, U+202C) with its numbers between right-to-left marks; drawn piece by piece, each piece is one and ends with U+200E (opf#922).
+const DRAWN_MARKS = /\u200f\u202a|\u202c\u200f|^\u202b|\u202c\u200e?$|[\u2066-\u2069]/g;
 
 /** The drawn lines under a node: `{ y, x, anchor, runs, width }`, runs that share a baseline on one line. */
 export function linesOf(node, fonts) {
   const lines = [];
   const scale = scaleOf(node.matrix);
   for (const piece of pieces(node)) {
-    if (/^\u202b|\u2067/.test(piece.text)) piece.direction = 'rtl';
+    if (/^\u202b/.test(piece.text)) piece.direction = 'rtl';
     piece.text = piece.text.replace(DRAWN_MARKS, '');
     if (!piece.text) piece.text = '';
     const last = lines[lines.length - 1], offsets = lineOffsets(piece.source);
