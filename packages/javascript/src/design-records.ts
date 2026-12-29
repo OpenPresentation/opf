@@ -1,4 +1,5 @@
-import { checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogKind, type CatalogOptions, type RecordProvenance, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
+import { mergeRecords } from './record-extends.js';
+import { checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogKind, type CatalogOptions, type RecordProvenance, type ResolvedReference, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import { ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_THEME } from './engine-vocabularies.js';
 
 /**
@@ -37,6 +38,14 @@ export interface ResolvedDesignRecords {
   diagnostics: UnresolvedReferenceDiagnostic[];
 }
 
+/** The record, on the engine default where the record it builds on is missing: a few changes alone are not a scheme. */
+const whole = (found: ResolvedReference, fallback: Readonly<Rec>): Rec => (found.extends?.problem ? { ...fallback, ...found.record } : found.record);
+/** The part of a font scheme its `type` was written for: a scheme that builds on another one and only changes a font says nothing about that font. */
+function typedPart(found: ResolvedReference, record: Rec): Rec {
+  const chain = found.extends?.chain.map((entry) => entry.record) ?? [], at = chain.findIndex((entry) => typeof entry.type === 'string');
+  return at > 0 ? mergeRecords(chain.slice(at)) : record;
+}
+
 /** Resolve a record reference: a string, or an object with an optional `id` base plus overrides. */
 function resolveRecordReference(
   document: unknown,
@@ -46,14 +55,14 @@ function resolveRecordReference(
   fallback: Readonly<Rec>,
   options: CatalogOptions & { group?: string },
   diagnostics: UnresolvedReferenceDiagnostic[],
-): { record: Rec; base?: Rec; provenance?: RecordProvenance } {
+): { record: Rec; base?: Rec; typed?: Rec; provenance?: RecordProvenance } {
   const object = isRec(reference) ? reference : undefined;
   const id = typeof reference === 'string' ? reference : typeof object?.id === 'string' ? object.id : undefined;
   if (id === undefined) return { record: { ...fallback, ...object } };
   const found = resolveReference(document, kind, id, options);
   if (!found) diagnostics.push(unresolvedReference(document, kind, id, object ? `${path}.id` : path, options));
-  const record = found ? found.record : fallback;
-  return { record: { ...record, ...object }, ...(found ? { base: record, provenance: provenanceOf(found) } : {}) };
+  const record = found ? whole(found, fallback) : fallback;
+  return { record: { ...record, ...object }, ...(found ? { base: record, typed: typedPart(found, record), provenance: provenanceOf(found) } : {}) };
 }
 
 /**
@@ -73,7 +82,7 @@ export function resolveDesignRecords(document: unknown, slideIndex: number | und
   const themePath = own.theme !== undefined ? `${slidePath}.theme` : 'design.theme';
   const themeFound = typeof design.theme === 'string' ? resolveReference(document, 'themes', design.theme, options) : undefined;
   if (typeof design.theme === 'string' && !themeFound) diagnostics.push(unresolvedReference(document, 'themes', design.theme, themePath, options));
-  const theme: Rec = themeFound ? { ...themeFound.record } : { ...ENGINE_DEFAULT_THEME };
+  const theme: Rec = themeFound ? { ...whole(themeFound, ENGINE_DEFAULT_THEME) } : { ...ENGINE_DEFAULT_THEME };
   // A theme's own references resolve in the theme's group first, and are reported where the theme record is written.
   const inTheme = { ...options, ...(themeFound ? { group: themeFound.group } : {}) };
   // A reference inside an embedded theme is written at the record; one inside a registered theme is reported at the theme reference.
@@ -89,7 +98,7 @@ export function resolveDesignRecords(document: unknown, slideIndex: number | und
 
   const fontReference = fontFromDesign ? design.fontScheme : theme.fontScheme;
   const fontSchemeReference = typeof fontReference === 'string' ? fontReference : isRec(fontReference) && typeof fontReference.id === 'string' ? fontReference.id : undefined;
-  const typed = font.base && !(isRec(fontReference) && typeof fontReference.type === 'string') ? font.base : font.record;
+  const typed = font.base && !(isRec(fontReference) && typeof fontReference.type === 'string') ? (font.typed ?? font.base) : font.record;
   const fontSchemeFamilies = [typed.heading, typed.body].filter((family): family is string => typeof family === 'string' && family !== '');
   const provenance = {
     ...(themeFound ? { theme: provenanceOf(themeFound) } : {}),

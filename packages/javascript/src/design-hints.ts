@@ -361,6 +361,10 @@ export function designIconLevels(options: { slide?: unknown; layout?: unknown; p
   ];
   return levels.filter(([value]) => value !== null && typeof value === 'object' && !Array.isArray(value));
 }
+/** OPF 0.40: the levels of design.table, the nearest first: the slide's design, the layout record's, the deck's, the theme's (resolveTableLook). */
+export function designTableLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown }): unknown[] {
+  return [options.slide, options.layout, options.presentation, options.theme].map(level => object(object(level).design).table).filter(value => value !== undefined);
+}
 /** FR-12: whether a value is a design.list.bullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
   if (typeof value === 'string') return (LIST_BULLET_TYPES as readonly string[]).includes(value);

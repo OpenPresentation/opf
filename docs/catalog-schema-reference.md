@@ -159,6 +159,8 @@ OPF documents usually reference these records with string ids such as `design.th
 | `name` | yes | `string` | Human-readable scheme name shown in pickers. |
 | `summary` | no | `string` | One-sentence positioning of the palette what mood it evokes and where to use it. |
 | `description` | no | `string` | Longer prose describing the palette and its intended use. |
+| `extends` | no | `string` | The color scheme this one builds on: a reference (a bare id or 'name:id'), resolved in this record's own catalogs group first. This record then writes only what differs, and takes every other color from there. A value... |
+| `version` | no | `integer` | A number the publisher raises with every change to this color scheme. A tool compares it with the catalog's, so that it can say that a deck has version 3 of a color scheme that is now at 4 and offer the update. No too... |
 | `accent1` | no | `ref:HexColor` | Accent 1 color (hex). Mirrors the OOXML accent1 slot. |
 | `accent2` | no | `ref:HexColor` | Accent 2 color (hex). Mirrors the OOXML accent2 slot. |
 | `accent3` | no | `ref:HexColor` | Accent 3 color (hex). Mirrors the OOXML accent3 slot. |
@@ -203,7 +205,7 @@ _No named properties._
 - File: `spec/schemas/font-scheme.schema.json`
 - Schema id: `https://openpresentation.org/schema/opf-font-scheme/v1`
 - Type: `object`
-- Required fields: `$schema`, `id`, `name`, `heading`, `body`
+- Required fields: `$schema`, `id`, `name`
 - Purpose: Schema for font-scheme records. Each scheme pairs a heading and a body font family, the two fonts of a PowerPoint theme, scoped to a target app (powerpoint or google-slides) and a language family (Latin, East Asian, or Complex Script). Documents reference a scheme from design.fontScheme (or design.fontScheme.id), from a theme's fontScheme and from a language's fontScheme / googleFontScheme. A record and an inline design.fontScheme have the same fields; what the deck writes beside 'id' takes p...
 
 | Field | Required | Type | Notes |
@@ -211,8 +213,10 @@ _No named properties._
 | `$schema` | yes | `const:"https://openpresentation.org/schema/opf-font-scheme/v1"` | Identifies a published record file as a font scheme record. Required in a published file; an embedded copy omits it. |
 | `id` | yes | `string` | The font scheme's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without thi... |
 | `name` | yes | `string` | Human-readable scheme name shown in pickers. |
-| `heading` | yes | `string` | Font family of titles and headings: the heading font of a PowerPoint theme (majorFont). |
-| `body` | yes | `string` | Font family of body text: the body font of a PowerPoint theme (minorFont). |
+| `extends` | no | `string` | The font scheme this one builds on: a reference (a bare id or 'name:id'), resolved in this record's own catalogs group first. This record then writes only what differs, and takes every other font from there. A value w... |
+| `version` | no | `integer` | A number the publisher raises with every change to this font scheme. A tool compares it with the catalog's, so that it can say that a deck has version 3 of a font scheme that is now at 4 and offer the update. No tool... |
+| `heading` | no | `string` | Font family of titles and headings: the heading font of a PowerPoint theme (majorFont). |
+| `body` | no | `string` | Font family of body text: the body font of a PowerPoint theme (minorFont). |
 | `accent` | no | `string` | Optional font family of accent text: the slide tag (eyebrow) and the quote body use it instead of the body and heading families. A PowerPoint theme has no accent font, so exporters write it on those runs. |
 | `code` | no | `string` | Optional monospaced font family name for code blocks and for inline code runs (TextRun.code). It has the same shape as the OPF FontScheme 'code' role, so a record and an inline design.fontScheme override are interchan... |
 | `eastAsian` | no | `object` | East Asian script fonts. PowerPoint's a:ea fonts, in the theme and on runs. When set, they fill the eastAsian slot for every language; when omitted, the slot comes from this scheme's own heading and body families when... |
@@ -414,6 +418,7 @@ _No named properties._
 | `surface` | no | `enum:card \| none` | The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region. |
 | `card` | no | `ref:CardStyle` | As design.card of a deck: what a card looks like on the slides using this layout, each field on its own, below the slide's design.card and above the deck's and the theme's. |
 | `image` | no | `ref:DesignImage` | As design.image of a deck: fit is the default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when th... |
+| `table` | no | `ref:TableStyle` | As design.table of a deck: how the tables of the slides using this layout are drawn, below the slide's design.table and above the deck's and the theme's. |
 | `advance` | no | `ref:Advance` | As design.advance of a deck. |
 | `transition` | no | `ref:Transition` | As design.transition of a deck. |
 | `list` | no | `ref:DesignList` | As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): '... |
@@ -555,6 +560,8 @@ _No named properties._
 | `name` | yes | `string` | Human-readable theme name shown in pickers. |
 | `summary` | no | `string` | One-sentence positioning of the theme when to reach for it. |
 | `description` | no | `string` | Longer prose describing what the theme looks and feels like and the kinds of decks it suits. |
+| `extends` | no | `string` | The theme this one builds on: a reference (a bare id or 'name:id'), resolved in this record's own catalogs group first. This record then writes only what differs, and takes its schemes, background, size, variants and... |
+| `version` | no | `integer` | A number the publisher raises with every change to this theme. A tool compares it with the catalog's, so that it can say that a deck has version 3 of a theme that is now at 4 and offer the update. No tool updates a de... |
 | `colorScheme` | no | `string` | The theme's default color scheme: a reference (a bare id or 'name:id') resolved like design.colorScheme, but in the theme's own catalogs group first. |
 | `fontScheme` | no | `string` | The theme's default font scheme: a reference (a bare id or 'name:id') resolved like design.fontScheme, but in the theme's own catalogs group first. |
 | `background` | no | `ref:ThemeBackground` |  |

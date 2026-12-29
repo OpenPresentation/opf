@@ -120,6 +120,10 @@ function deck(c, colorScheme, named = c, text = () => c) {
 				},
 			},
 		},
+		{
+			covers: ["TableSectionStyle.fill", "TableSectionStyle.color"],
+			slide: { title: "Table style", table: { style: { preset: "lines", header: { fill: c, color: text("Table style", c) } }, columns: ["Region", "Q1"], rows: [["North", 3], ["South", 2]] } },
+		},
 		{ covers: ["DiagramHighlight.color", "DiagramHighlight.mutedColor"], slide: { title: "Diagram", diagram: { source: "flowchart LR\n  Build --> Ship", highlight: { nodes: ["Ship"], color: c, mutedColor: c } } } },
 		{ covers: ["ListItem.color"], slide: { title: "Steps", layout: "process", list: [{ text: "Order", color: c }, "Pack", "Ship"] } },
 		{ covers: ["TextRun.color"], slide: { title: "Runs", text: [{ text: "Churn up", color: text("Runs") }, " this quarter"] } },
@@ -142,8 +146,9 @@ async function pptxParts(document) {
 	const drawn = unzipDrawn(result.files[0].bytes, { masters: true });
 	// The OPF round-trip tags (ppt/tags/) and the hex-encoded payloads in chart extensions record the authored name ('negative' or the
 	// literal), as they should; everything drawn is compared.
+	// A table style's id is made from what the style states, so it differs where a legible color is written as a literal; its content is compared.
 	const compared = Object.entries(drawn).filter(([part]) => part.endsWith(".xml") && !part.startsWith("docProps/") && !part.startsWith("ppt/tags/"));
-	return Object.fromEntries(compared.map(([part, bytes]) => [part, text.decode(bytes).replace(/(data|val)="[0-9A-F]{40,}"/g, '$1="…"').replaceAll("></a:srgbClr>", "/>")]));
+	return Object.fromEntries(compared.map(([part, bytes]) => [part, text.decode(bytes).replace(/(data|val)="[0-9A-F]{40,}"/g, '$1="…"').replaceAll("></a:srgbClr>", "/>").replace(/(<a:tableStyleId>|\bstyleId=")\{[0-9A-F-]{36}\}/g, "$1{…}")]));
 }
 
 test("the deck covers every ColorRef position the schema has", () => {

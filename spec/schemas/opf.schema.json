@@ -294,6 +294,23 @@
               "type": "string",
               "description": "Optional MIME media type when it cannot be inferred from src.",
               "examples": ["image/svg+xml", "image/png", "text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]
+            },
+            "drawing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["light"],
+              "description": "The picture as a drawing in the deck's colors, for a slide background or an image block. Each version is SVG text whose colors are names of the color scheme, written as CSS variables: var(--accent1) to var(--accent6), var(--light1), var(--light2), var(--dark1), var(--dark2), var(--background) and var(--text). The slide's own background shows wherever the drawing has nothing. It holds svg, g, path, rect, defs, linearGradient and stop elements only, without transforms or styles; where a version has anything else, 'src' is drawn.",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "description": "The drawing for slides with a light background, and for dark ones too when 'dark' is absent.",
+                  "examples": ["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1600 900\"><path d=\"M900 900C1200 800 1400 500 1600 0V900Z\" fill=\"var(--accent1)\" fill-opacity=\"0.2\"/></svg>"]
+                },
+                "dark": {
+                  "type": "string",
+                  "description": "The drawing for slides with a dark background."
+                }
+              }
             }
           }
         }
@@ -912,12 +929,13 @@
           "description": "How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "fit": "contain" }]
         },
-        "advance": {
-          "$ref": "#/$defs/Advance"
+        "table": {
+          "$ref": "#/$defs/TableStyle",
+          "description": "How the tables are drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field resolves on its own: the table's own style, then the slide's design, then the slide's layout record's design, then the deck's design, then the theme's, then 'lines'.",
+          "examples": ["banded", { "header": { "fill": "accent2" } }]
         },
-        "transition": {
-          "$ref": "#/$defs/Transition"
-        },
+        "advance": { "$ref": "#/$defs/Advance" },
+        "transition": { "$ref": "#/$defs/Transition" },
         "list": {
           "$ref": "#/$defs/DesignList",
           "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
@@ -6837,19 +6855,35 @@
           "description": "Column width in reference pixels: one number for every column, or one entry per column (null: sized from content). When every column has a width the table is as wide as their total.",
           "examples": [40, [null, 120]]
         },
+        "style": {
+          "$ref": "#/$defs/TableStyle",
+          "description": "How this table is drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field it leaves out comes from design.table (slide, layout record, deck, theme), then from 'lines'. PowerPoint export writes every look but 'lines' as a table style of the file, so banding can be switched off in PowerPoint's own menu."
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Room between the cells in reference pixels (OPF 0.40): each cell becomes a tile, no lines are drawn, body cells without a fill take a light one, and an empty first header cell stays blank. Columns after the first center their text unless they hold numbers or set an 'align'. Default 0. PowerPoint has no such gap, so the export draws it as thick lines in the color behind the table.",
+          "examples": [8]
+        },
         "highlight": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines draw a highlighted row on an accent tint of the table surface (15% of the color scheme's 'highlight' named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1); a cell with its own 'style.fill' keeps it. Absent, the engines highlight the rows the slide's other texts name (its title, a sentence, a list entry, a quote or a chart's alt) when they agree on some rows but not all; an empty 'rows' list turns that off. PPTX export writes the tint as each cell's fill and import restores the list. A name no row has is a 'table-highlight-unknown-name' error.",
-          "required": ["rows"],
+          "minProperties": 1,
+          "description": "Optional emphasis: the body rows, the columns or both that carry the message. A row is named by its first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines draw a highlighted row on an accent tint of the table surface (15% of the color scheme's 'highlight' named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1); a cell with its own 'style.fill' keeps it. Absent, the engines highlight the rows the slide's other texts name (its title, a sentence, a list entry, a quote or a chart's alt) when they agree on some rows but not all; an empty 'rows' list turns that off. A highlighted column (OPF 0.40) is named by its header text: its header cell takes the highlight color itself and its body cells the tint. PPTX export writes the tint as each cell's fill and import restores the lists. A name no row or column has is a 'table-highlight-unknown-name' error.",
           "properties": {
             "rows": {
               "type": "array",
               "items": { "type": "string" },
               "description": "Key texts (the first cell of each body row, as text) of the rows to highlight."
+            },
+            "columns": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Header texts of the columns to highlight (OPF 0.40)."
             }
           },
-          "examples": [{ "rows": ["Southeast", "Southwest"] }]
+          "examples": [{ "rows": ["Southeast", "Southwest"] }, { "columns": ["Pro"] }]
         },
         "colorScale": {
           "$ref": "#/$defs/TableColorScale",
@@ -7396,13 +7430,32 @@
     "StyledTableCell": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "value"
-      ],
+      "anyOf": [{ "required": ["value"] }, { "required": ["icon"] }, { "required": ["paragraphs"] }],
+      "not": { "type": "object", "required": ["paragraphs"], "anyOf": [{ "required": ["value"] }, { "required": ["icon"] }] },
+      "if": { "required": ["icon"], "not": { "required": ["value"] } },
+      "then": { "required": ["alt"] },
+      "dependentRequired": { "alt": ["icon"] },
       "properties": {
         "value": {
           "$ref": "#/$defs/TableCellValue",
           "description": "Editable cell content; styling and spans do not change its scalar type or rich runs."
+        },
+        "icon": {
+          "$ref": "#/$defs/TableCellIcon",
+          "description": "An icon in the cell: alone, or before the text of 'value' (OPF 0.40)."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the icon says, in a word or two: 'Yes', 'No', 'Included'. Required when the cell has no 'value', because the icon is then all the cell says. Text formats show it in the icon's place, and it is the icon's alternative text in PowerPoint.",
+          "examples": ["Yes", "No"]
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/TextRun" },
+          "description": "Several lines, each with its own look, instead of 'value' (OPF 0.40): every entry is a paragraph of its own, a string or a run object with 'fontSize' in points, 'align', 'color' and the other run keys. In a header cell the first paragraph is bold and the ones under it are regular unless they say so.",
+          "examples": [[{ "text": "Pro" }, { "text": "$99 a month", "fontSize": 12 }]]
         },
         "style": {
           "$ref": "#/$defs/TableCellStyle"
@@ -7422,7 +7475,71 @@
           "description": "Number format. On a body cell it formats that cell's number value (and wins over the column's format); on a header cell (in 'columns') it is the column's format, the same as a DataColumn header. Strings, booleans, null and rich runs display unchanged."
         }
       },
-      "description": "A cell with explicit visual style or merged geometry. Its position remains its array column index; use null placeholders for every covered grid position."
+      "description": "A cell with an icon, several paragraphs, an explicit visual style or merged geometry. It holds a 'value', an 'icon' (with or without a 'value') or 'paragraphs'. Its position remains its array column index; use null placeholders for every covered grid position.",
+      "examples": [
+        { "icon": "lucide:check", "alt": "Yes" },
+        { "icon": "lucide:truck", "value": "Shipped" },
+        { "paragraphs": [{ "text": "Free" }, { "text": "$0 a month", "fontSize": 12 }] }
+      ]
+    },
+    "TableCellIcon": {
+      "description": "The icon of a table cell (OPF 0.40): an IconReference, or { name, color, size }. It has no chip. 'color' is the glyph's color; default: the primary color where it reads on the cell, except that an icon named minus, dash, x, cross or close is drawn in a gray of the text color, so a column of checks and dashes reads at a glance. A multicolor icon keeps its own colors. 'size' is its height in reference pixels; default: a little larger than the table's text.",
+      "anyOf": [
+        { "$ref": "#/$defs/IconReference" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "$ref": "#/$defs/IconStyle/properties/name" },
+            "color": { "$ref": "#/$defs/IconStyle/properties/color" },
+            "size": { "type": "number", "minimum": 8, "maximum": 400, "description": "The icon's height in reference pixels at a 720-pixel short edge.", "examples": [32] }
+          }
+        }
+      ],
+      "examples": ["lucide:check", { "name": "lucide:x", "color": "negative" }]
+    },
+    "TableStyle": {
+      "description": "How a table is drawn (OPF 0.40): one of four looks, or an object that starts from a look and sets its own header and body colors. The string is short for the object with 'preset': \"banded\" is { \"preset\": \"banded\" }.",
+      "anyOf": [
+        { "$ref": "#/$defs/TableStylePreset" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "preset": { "$ref": "#/$defs/TableStylePreset", "description": "The look the other keys change. Default 'lines'." },
+            "header": {
+              "$ref": "#/$defs/TableSectionStyle",
+              "description": "The header row. A 'fill' replaces the look's; the text color follows the fill unless 'color' is set."
+            },
+            "body": {
+              "$ref": "#/$defs/TableSectionStyle",
+              "description": "The body rows. In a banded table 'fill' colors the shaded rows only."
+            }
+          }
+        }
+      ],
+      "examples": ["banded", { "header": { "fill": "accent2" } }, { "preset": "banded", "header": { "fill": "dark1", "color": "light1" }, "body": { "fill": "light2" } }]
+    },
+    "TableStylePreset": {
+      "type": "string",
+      "enum": ["lines", "banded", "grid", "plain"],
+      "description": "A named table look. 'lines': a soft gray header and a thin line under every row. 'banded': a header in the primary color, every other row shaded from the first, no lines. 'grid': a soft gray header and a thin line around every cell. 'plain': no fills, one darker line under the header."
+    },
+    "TableSectionStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The colors of a table's header or body cells. A cell's own 'style' wins.",
+      "properties": {
+        "fill": {
+          "anyOf": [{ "$ref": "#/$defs/ColorRef" }, { "const": "none" }],
+          "description": "Cell background, or 'none' for no fill."
+        },
+        "color": { "$ref": "#/$defs/ColorRef", "description": "Text color. Default: the color that reads on the fill." }
+      },
+      "examples": [{ "fill": "accent2" }, { "fill": "none", "color": "accent1" }]
     },
     "TableCellStyle": {
       "type": "object",

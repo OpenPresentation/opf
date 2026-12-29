@@ -3,6 +3,7 @@
 // PowerPoint draws them behind the content of every slide that uses the layout; showMasterSp="0" on the slide or the layout leaves out the
 // levels above it. Placeholders and header and footer furniture are read elsewhere. Each part is read once for all the slides that show it in
 // the same colors, and where most slides show the same drawings, the deck states them (settleDecoration).
+import {isDrawingShape} from './background-drawing.js';
 import {INHERITED} from './body-text-import.js';
 import {overlayEntry} from './floating-text.js';
 import {drawsLook, placement, readConnector, readDrawnShapes, readShape, shapeText} from './shape-import.js';
@@ -128,7 +129,7 @@ export function decorationReader({entries, size, readers, report}) {
       const own = part !== ownSlide && colorMap && !/<a:masterClrMapping\s*\/>/.test(colorMap) ? colorMap : '';
       const key = JSON.stringify([part.path, own, rtl, ownOnly]);
       if (!memo.has(key)) memo.set(key, readPart(part, {entries, size, readers, report, rtl, slideIndex, colorMap: own,
-        take: name => decorationName(name) || part !== ownSlide && !ownOnly && !(tagged && /^OPF furniture /.test(name))}));
+        take: name => decorationName(name) || part !== ownSlide && !ownOnly && !(tagged && (/^OPF furniture /.test(name) || isDrawingShape(name)))}));
       return structuredClone(memo.get(key));
     });
   };

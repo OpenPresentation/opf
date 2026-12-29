@@ -241,6 +241,7 @@ _No named properties._
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the c... |
 | `card` | no | `ref:CardStyle` | What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a blo... |
 | `image` | no | `ref:DesignImage` | How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's... |
+| `table` | no | `ref:TableStyle` | How the tables are drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field resolves on its own: the table's own style, then the slide's design, then the slide's layou... |
 | `advance` | no | `ref:Advance` |  |
 | `transition` | no | `ref:Transition` |  |
 | `list` | no | `ref:DesignList` | How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of list and bullets entries, and style, how the entries are arranged. Each field resolves on its own: the slide... |
@@ -2012,7 +2013,9 @@ _No named properties._
 | `alt` | no | `string` | Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPo... |
 | `rowHeight` | no | `number` | Height of every row in reference pixels. A row whose text needs more is taller. |
 | `columnWidth` | no | `oneOf:number / array<oneOf:number / null>` | Column width in reference pixels: one number for every column, or one entry per column (null: sized from content). When every column has a width the table is as wide as their total. |
-| `highlight` | no | `object` | Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines... |
+| `style` | no | `ref:TableStyle` | How this table is drawn (OPF 0.40): 'lines', 'banded', 'grid', 'plain', or an object with header and body colors. Each field it leaves out comes from design.table (slide, layout record, deck, theme), then from 'lines'... |
+| `gap` | no | `number` | Room between the cells in reference pixels (OPF 0.40): each cell becomes a tile, no lines are drawn, body cells without a fill take a light one, and an empty first header cell stays blank. Columns after the first cent... |
+| `highlight` | no | `object` | Optional emphasis: the body rows, the columns or both that carry the message. A row is named by its first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highligh... |
 | `colorScale` | no | `ref:TableColorScale` | Shades the number cells of the named columns by value, between scheme colors. Engines compute each cell's fill; the text color follows it for contrast. |
 
 
@@ -2372,16 +2375,61 @@ _No named properties._
 ### StyledTableCell
 
 - Type: `object`
-- Required fields: `value`
-- Purpose: A cell with explicit visual style or merged geometry. Its position remains its array column index; use null placeholders for every covered grid position.
+- Required fields: none
+- Purpose: A cell with an icon, several paragraphs, an explicit visual style or merged geometry. It holds a 'value', an 'icon' (with or without a 'value') or 'paragraphs'. Its position remains its array column index; use null placeholders for every covered grid position.
+- Conditional requirement: `alt` when `icon` is present
+- Conditional requirement: `value` or `icon` or `paragraphs`
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `value` | yes | `ref:TableCellValue` | Editable cell content; styling and spans do not change its scalar type or rich runs. |
+| `value` | no | `ref:TableCellValue` | Editable cell content; styling and spans do not change its scalar type or rich runs. |
+| `icon` | no | `ref:TableCellIcon` | An icon in the cell: alone, or before the text of 'value' (OPF 0.40). |
+| `alt` | no | `string` | What the icon says, in a word or two: 'Yes', 'No', 'Included'. Required when the cell has no 'value', because the icon is then all the cell says. Text formats show it in the icon's place, and it is the icon's alternat... |
+| `paragraphs` | no | `array<ref:TextRun>` | Several lines, each with its own look, instead of 'value' (OPF 0.40): every entry is a paragraph of its own, a string or a run object with 'fontSize' in points, 'align', 'color' and the other run keys. In a header cel... |
 | `style` | no | `ref:TableCellStyle` |  |
 | `colSpan` | no | `integer` | Number of grid columns covered, starting at this cell. Covered positions must contain null. Default 1. |
 | `rowSpan` | no | `integer` | Number of grid rows covered, starting at this cell. Covered positions must contain null. Header cells cannot span into body rows. Default 1. |
 | `format` | no | `ref:NumberFormat` | Number format. On a body cell it formats that cell's number value (and wins over the column's format); on a header cell (in 'columns') it is the column's format, the same as a DataColumn header. Strings, booleans, nul... |
+
+
+### TableCellIcon
+
+- Type: `anyOf:ref:IconReference / object`
+- Required fields: none
+- Purpose: The icon of a table cell (OPF 0.40): an IconReference, or { name, color, size }. It has no chip. 'color' is the glyph's color; default: the primary color where it reads on the cell, except that an icon named minus, dash, x, cross or close is drawn in a gray of the text color, so a column of checks and dashes reads at a glance. A multicolor icon keeps its own colors. 'size' is its height in reference pixels; default: a little larger than the table's text.
+- Conditional requirement: `name`
+
+_No named properties._
+
+
+### TableStyle
+
+- Type: `anyOf:ref:TableStylePreset / object`
+- Required fields: none
+- Purpose: How a table is drawn (OPF 0.40): one of four looks, or an object that starts from a look and sets its own header and body colors. The string is short for the object with 'preset': "banded" is { "preset": "banded" }.
+
+_No named properties._
+
+
+### TableStylePreset
+
+- Type: `enum:lines | banded | grid | plain`
+- Required fields: none
+- Purpose: A named table look. 'lines': a soft gray header and a thin line under every row. 'banded': a header in the primary color, every other row shaded from the first, no lines. 'grid': a soft gray header and a thin line around every cell. 'plain': no fills, one darker line under the header.
+
+_No named properties._
+
+
+### TableSectionStyle
+
+- Type: `object`
+- Required fields: none
+- Purpose: The colors of a table's header or body cells. A cell's own 'style' wins.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `fill` | no | `anyOf:ref:ColorRef / const:"none"` | Cell background, or 'none' for no fill. |
+| `color` | no | `ref:ColorRef` | Text color. Default: the color that reads on the fill. |
 
 
 ### TableCellStyle

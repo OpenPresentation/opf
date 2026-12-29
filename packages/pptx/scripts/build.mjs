@@ -42,6 +42,7 @@ await copyFile(new URL('src/native-furniture.js', root), new URL('native-furnitu
 await copyFile(new URL('src/native-footer-classification.js', root), new URL('native-footer-classification.js', dist));
 await copyFile(new URL('src/master-furniture.js', root), new URL('master-furniture.js', dist));
 await copyFile(new URL('src/master-decoration.js', root), new URL('master-decoration.js', dist));
+await copyFile(new URL('src/background-drawing.js', root), new URL('background-drawing.js', dist));
 await copyFile(new URL('src/plain-characters-import.js', root), new URL('plain-characters-import.js', dist));
 for (const name of ['template-export.js', 'template-import.js', 'template-layouts.js', 'template-probe.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 await copyFile(new URL('src/chart-workbook.js', root), new URL('chart-workbook.js', dist));
@@ -136,7 +137,7 @@ await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', di
 
 
 // The package writer and the writers of its charts, workbooks, tables, shapes and pictures, on their own line for the same reason.
-for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'table-styles.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 
 // The XML parser that every reader of a file shares.
 await copyFile(new URL('src/xml.js', root), new URL('xml.js', dist));

@@ -1,5 +1,5 @@
 import {XMLParser} from './xml.js';
-import {rowCells} from '@openpresentation/opf';
+import {cellContent, isCellObject, rowCells} from '@openpresentation/opf';
 import {checkFormat, checkImportedFormat, isValidFormat} from './format-check.js';
 import {stripNumeralShape} from './numeral-shapes.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -77,7 +77,7 @@ function tooDeep(value) {
 export function cellText(value) {
   if (value === null || value === undefined) return '';
   if (Array.isArray(value)) return value.map(run => typeof run === 'string' ? run : object(run) ? String(run.text ?? '') : '').join('');
-  if (object(value)) return own(value, 'value') ? cellText(value.value) : typeof value.name === 'string' ? value.name : '';
+  if (object(value)) return isCellObject(value) ? cellText(cellContent(value)) : typeof value.name === 'string' ? value.name : '';
   return String(value);
 }
 
@@ -411,7 +411,17 @@ export function tableDataRecord(table, layout, language) {
   // whole authored table; the row ids are in the slide record's entryIds (src/entry-ids.js), which puts the objects back on import.
   const stored = clone(table);
   if (Array.isArray(stored.rows)) stored.rows = stored.rows.map(rowCells);
-  return {v: 1, kind: 'table', headers, cells, authored: stored, ...scale};
+  // OPF 0.40: where each cell's icon was drawn, [grid row, column, path of the icon]: an icon deleted in PowerPoint is not put back on import.
+  const icons = (layout?.rows ?? []).flatMap(row => row.cells.filter(cell => cell.icon).map(cell => [cell.row, cell.column, cell.icon.path]));
+  return {v: 1, kind: 'table', headers, cells, authored: stored, ...(icons.length ? {icons} : {}), ...scale};
+}
+
+/** The authored cell without its icon: its text alone, or an empty cell. */
+function withoutIcon(cell) {
+  if (!object(cell) || !own(cell, 'icon')) return cell;
+  const {icon: _icon, alt: _alt, ...rest} = cell;
+  if (!own(rest, 'value') && !own(rest, 'paragraphs')) rest.value = '';
+  return Object.keys(rest).length === 1 && own(rest, 'value') ? rest.value : rest;
 }
 
 /**
@@ -612,6 +622,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'table' && record.authored !== undefined && !object(record.authored)) throw Error('Invalid authored table record.');
   if (record.kind === 'table' && record.language !== undefined && (typeof record.language !== 'string' || record.language.length > 64)) throw Error('Invalid table data record.');
   if (record.kind === 'table' && record.evidence !== undefined && (!Array.isArray(record.evidence) || !record.evidence.every(row => Array.isArray(row) && row.every(cell => typeof cell === 'string')) || typeof record.environment !== 'string')) throw Error('Invalid table evidence record.');
+  if (record.kind === 'table' && record.icons !== undefined && !(Array.isArray(record.icons) && record.icons.every(entry => Array.isArray(entry) && entry.length === 3 && index(entry[0]) && index(entry[1]) && typeof entry[2] === 'string'))) throw Error('Invalid table data record.');
   if (record.kind === 'table' && record.authored !== undefined && record.evidence === undefined) throw Error('Authored table record has no native evidence.');
   if (record.kind === 'table' && record.colorScale !== undefined && !(object(record.colorScale) && object(record.colorScale.scale) && Array.isArray(record.colorScale.evidence)
     && record.colorScale.evidence.every(entry => Array.isArray(entry) && entry.length === 4 && index(entry[0]) && index(entry[1]) && entry.slice(2).every(hex => typeof hex === 'string' && /^[0-9A-F]{6}$/.test(hex))))) throw Error('Invalid table color scale record.');
@@ -620,6 +631,13 @@ export function readDataTag(entries, frame, relationships) {
 
 const validWith = (payload, datasets, datasources) => isValidFormat({slides: [{title: 'Data', ...payload}], ...(datasets ? {datasets} : {}), ...(datasources ? {datasources} : {})});
 const validImportedTable = (table, nativeSource) => checkImportedFormat({slides: [{title: 'Data', table}]}, nativeSource).valid;
+
+/** An edited cell with the icon of the authored one: beside its text, or alone with what it says. */
+function withIcon(cell, {icon, alt}) {
+  const {value, ...rest} = object(cell) ? cell : {value: cell};
+  const shown = Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && value !== '';
+  return {...rest, ...(shown ? {value} : own(rest, 'paragraphs') || alt === undefined ? {} : {alt}), icon: clone(icon)};
+}
 
 const sameList = (left, right) => left.length === right.length && left.every((value, position) => value === right[position]);
 
@@ -781,7 +799,7 @@ export function restoreTableData(table, record, options) {
   return withColorScale(restored, record, table, options.report, options.datasets);
 }
 
-function restoreTableCells(table, record, {datasets, datasources, report, evidence: currentEvidence, olderEvidence = [], environment: environments}) {
+function restoreTableCells(table, record, {datasets, datasources, report, icons, evidence: currentEvidence, olderEvidence = [], environment: environments}) {
   if (!object(table)) return table;
   // RR-105 (opf#1293): the environment now, and with the theme's exported heading and body faces back (exportedThemeView): a theme
   // font change made in PowerPoint is the document's (design.fontScheme), and the cells name the theme fonts, so it does not edit a cell.
@@ -819,16 +837,34 @@ function restoreTableCells(table, record, {datasets, datasources, report, eviden
       report({code: 'invalid-data-provenance', message: 'The authored table recorded at export is invalid; native cells are retained.'});
       return table;
     }
-    const authored = record.authored, headerOffset = authored.columns?.length ? 1 : 0;
+    const authored = clone(record.authored), headerOffset = authored.columns?.length ? 1 : 0;
+    for (const [row, column, path] of icons && Array.isArray(record.icons) ? record.icons : []) {
+      const target = icons.has(path) ? undefined : row < headerOffset ? authored.columns : authored.rows[row - headerOffset];
+      if (Array.isArray(target)) target[column] = withoutIcon(target[column]);
+    }
     const expected = [...(headerOffset ? [authored.columns] : []), ...authored.rows.map(rowCells)];
+    const drawnIcons = new Set((Array.isArray(record.icons) ? record.icons : []).map(([row, column]) => `${row},${column}`));
+    const sameGrid = expected.length === rows.length + (columns ? 1 : 0);
     if (record.environment === environment && canonical(record.evidence) === canonical(evidence)) return clone(authored);
     const next = {...table, ...(columns ? {columns: [...columns]} : {}), rows: rows.map(row => [...row])};
     let changed = 0;
     expected.forEach((row, r) => row.forEach((cell, c) => {
       const target = r < headerOffset ? next.columns : next.rows[r - headerOffset];
       if (target && c < target.length && sameCell(r, c)) target[c] = clone(cell);
-      else changed++;
+      else {
+        changed++;
+        // OPF 0.40: the start inset of an edited cell holds the room of its icon. The icon itself, still on the slide, returns beside the
+        // edited text, unless rows came or went and the cell now holds another row's text.
+        if (target && c < target.length && drawnIcons.has(`${r},${c}`)) {
+          if (object(target[c]?.style) && !cell?.style?.padding) delete target[c].style.padding;
+          if (object(cell) && own(cell, 'icon') && (sameGrid || cellText(target[c]) === cellText(cell))) target[c] = withIcon(target[c], cell);
+        }
+      }
     }));
+    // OPF 0.40: the look and the gap as written, while the table still has the style it was exported with (part of every cell's evidence).
+    if (expected.some((row, r) => row.some((_cell, c) => sameCell(r, c)))) for (const key of ['style', 'gap']) {
+      if (authored[key] === undefined) delete next[key]; else next[key] = clone(authored[key]);
+    }
     // LH-113: the authored highlight names rows by their key text; it is kept while every row it names still has that key.
     if (object(authored.highlight)) {
       if (validImportedTable({...next, highlight: authored.highlight}, table)) next.highlight = clone(authored.highlight);

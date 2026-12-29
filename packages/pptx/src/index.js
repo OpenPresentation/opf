@@ -19,7 +19,7 @@ import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedC
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,seriesInOrder,tableDataRecord,tableCellEvidence,tableEnvironments} from './data-provenance.js';
 import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
+import {drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
@@ -34,7 +34,8 @@ import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,rea
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
-import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons,writtenIcon} from './icons.js';
+import {tableSections,tableStyle} from './table-styles.js';
+import {addIcons,attachIconTags,groupShapeIcons,groupTableIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons,ungroupTableIcons,writtenIcon} from './icons.js';
 import {addBlockRules,addTagChip,addTitleRule,attachBlockRuleTags,attachTitleRuleTags,importBlockRules,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
@@ -57,7 +58,7 @@ import {importNamedGroups, tagsAreGone, themeInks} from './names-import.js';
 import {unwrapQuote,attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
-import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinToGrounds, withDerivedColors} from './color-map-follow.js';
+import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinTableStyle, pinToGrounds, withDerivedColors} from './color-map-follow.js';
 import {curvedTexts, exportedShape, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
@@ -68,6 +69,7 @@ import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './section
 import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
 import {liftMasterFurniture} from './master-furniture.js';
+import {addBackgroundDrawing, addImageDrawing, nativeDrawing, nativeImageDrawing, shownDrawingShapes} from './background-drawing.js';
 import {decorationName, decorationReader, settleDecoration} from './master-decoration.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
@@ -108,8 +110,9 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   backgroundSettings, isPlacedPicture, resolveDecoration, CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, documentIcons, ensureDiagrams, ensureIcons, expandPictures, parseIconReference, resolveIcon, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, arrangementText, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartRadarPlotInset, chartXyPlotInset, chartAreaLabels, chartAreaLabelSpans, chartBarGeometry, chartBarSeriesOffset, chartComboLabels, chartLabelText, columnValueLabel, stackCategoryValues, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineBlockShape, timelineMarkerShapes, timelineTextColor, tokenizeCode, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
   timelineStatusWordsFor,
+  tableGap, tableCellFill,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported, chartSeriesEntries, withComboSeries } from "@openpresentation/opf/composition";
@@ -420,6 +423,8 @@ async function writeDeck(input, options) {
   context.logoPlaceholderTags = new Map();
   context.bulletImages = new Map();
   context.backgroundFills = new Map();
+  // The shapes of each slide's background drawing (src/background-drawing.js).
+  context.backgroundDrawings = [];
   context.cardTags = new Map();
   context.surfaceTags = new Map();
   context.mediaTags = new Map();
@@ -580,6 +585,9 @@ async function writeDeck(input, options) {
   // FR-12: the shapes (by path) written with an icon, grouped with its glyph in the finished slide part.
   context.shapeIconGroups = new Set();
   context.overlayGroups = [];
+  // OPF 0.40: the tables with icons in their cells, frame name to table path, and what each icon says, by its path (groupTableIcons).
+  context.tableIconGroups = new Map();
+  context.iconAlts = new Map();
   // opf#1415: text boxes whose whole text is one link (a footer social line), by object name: the link is the shape's click link.
   context.linkedTextShapes = new Map();
   context.shapeSchemeColors = new Map();
@@ -686,6 +694,12 @@ async function readPackage(entries, options) {
     if (read !== xml) entries[path] = encodeText(read);
   }
   readPlainCharacters(entries, decodeText, encodeText);
+  // OPF 0.40: a table exported in one group with the icons of its cells is read as a table on the slide.
+  for (const path of Object.keys(entries)) {
+    if (!/^ppt\/slides\/slide\d+\.xml$/.test(path)) continue;
+    const xml = decodeText(entries[path]), loose = ungroupTableIcons(xml);
+    if (loose !== xml) entries[path] = encodeText(loose);
+  }
   const presentationDoc = parseRequiredXml(entries, "ppt/presentation.xml");
   const presentationRoot = presentationDoc["p:presentation"];
   if (!presentationRoot) {
@@ -1542,7 +1556,9 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     report: diagnostic => options.onDiagnostic?.(diagnostic)});
   // The slide's background as read ({type: ...}) becomes design.background once everything that belongs to it is known.
   const imageBackground = images.background ?? (background?.type === 'image' && images.backgroundOverlay ? {...background, overlay: images.backgroundOverlay} : background);
-  if (images.backgroundOverlay && imageBackground === background) {
+  // A background drawing is the layout's shapes, and the deck's record gives it back with its overlay.
+  const drawing = shownDrawingShapes(entries, slidePath, path => parseRelationships(entries, path)) > 0;
+  if (images.backgroundOverlay && imageBackground === background && !drawing) {
     images.consumedShapes.delete(images.backgroundOverlayShape);
     options.onDiagnostic?.({code: 'invalid-image-provenance', path: `slides.${slideIndex}.design.background.image.overlay`, message: 'The tagged OPF background overlay no longer sits on an image background; it was imported as an ordinary shape.'});
   }
@@ -1557,8 +1573,8 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       for (const tone of ['dark', 'light']) if (isScrimName(name, toneScrimName(opfSlide, tone))) { images.consumedShapes.add(index); toned = {...imageBackground, appearance: tone}; }
     });
   }
-  // opf#1783: so are its scrims over a gradient background.
-  if (imageBackground?.type === 'gradient') nativeContext.shapes.forEach((shape, index) => {
+  // opf#1783: so are its scrims over a gradient background, and over a background drawing.
+  if (imageBackground?.type === 'gradient' || drawing) nativeContext.shapes.forEach((shape, index) => {
     const name = shape['p:nvSpPr']?.['p:cNvPr']?.name;
     if (typeof name === 'string' && isScrimName(name, scrimName(`slides.${slideIndex}`))) images.consumedShapes.add(index);
   });
@@ -1992,7 +2008,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   };
   const tables = frames.map((frame, index) => tableAt(frame, index));
   // RR-54: chart and table data records (OPF_DATA_V1) restore against the stored datasets; their diagnostics name the frame.
-  const dataContext = label => ({datasets: options.dataProvenance?.datasets, datasources: options.dataProvenance?.datasources, markedCharts: chartMarks.charts, referenceContext, referenceOverlays: referenceOverlays.byPart, report: (kind, diagnostic) => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.${kind === 'table' ? 'tables' : 'charts'}.${label}`})});
+  const dataContext = label => ({iconReferences: nativeContext.iconReferences, datasets: options.dataProvenance?.datasets, datasources: options.dataProvenance?.datasources, markedCharts: chartMarks.charts, referenceContext, referenceOverlays: referenceOverlays.byPart, report: (kind, diagnostic) => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.${kind === 'table' ? 'tables' : 'charts'}.${label}`})});
   // SH-09: a Basic Pyramid or Basic Matrix SmartArt (OPF's or PowerPoint's) is its list again, on the pyramid or matrix layout (src/smart-art.js);
   // SH-08: any SmartArt is a list (an arrangement's layout, the list or the process layout), a Mermaid hierarchy, or its drawing as overlay shapes.
   const smartArt = importSmartArt({frames, relationships, entries, slideIndex, report: diagnostic => options.onDiagnostic?.(diagnostic)});
@@ -2162,7 +2178,7 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
   };
   if (table) {
     const stored = importedTable && record('table');
-    const restoredTable = stored ? restore('table', importedTable, () => restoreTableData(importedTable, stored, {evidence: tableCellEvidence(table, relationships), olderEvidence: [tableCellEvidence(table, relationships, {form: 'shared'}), tableCellEvidence(table, relationships, {form: 'links'}), tableCellEvidence(table, relationships, {form: 'raw'}), tableCellEvidence(table, relationships, {form: 'saved'})], environment: tableEnvironments(entries, exportedThemeView(entries), parseRelationships), datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('table', diagnostic)})) : importedTable;
+    const restoredTable = stored ? restore('table', importedTable, () => restoreTableData(importedTable, stored, {evidence: tableCellEvidence(table, relationships), olderEvidence: [tableCellEvidence(table, relationships, {form: 'shared'}), tableCellEvidence(table, relationships, {form: 'links'}), tableCellEvidence(table, relationships, {form: 'raw'}), tableCellEvidence(table, relationships, {form: 'saved'})], environment: tableEnvironments(entries, exportedThemeView(entries), parseRelationships), datasets: data.datasets, datasources: data.datasources, icons: data.iconReferences, report: diagnostic => data.report?.('table', diagnostic)})) : importedTable;
     // FA-27: the frame's descr (or PowerPoint's decorative marker) is the table's text alternative.
     // RR-105 (#1290): the description OPF generates when no alt was authored is not an alt (src/default-alt.js).
     const alt = restoredTable && typeof restoredTable === 'object' ? authoredTableAlt(readFrameAlt(frame["p:nvGraphicFramePr"]?.["p:cNvPr"]), tableAlt(restoredTable, {datasets: data.datasets})) : undefined;
@@ -4087,7 +4103,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else {
       // RR-34: a captioned item draws its media in item.box; the caption band follows as tagged text boxes linked to the media shape by name.
       const mediaNames = item.caption ? new Set([...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.mapCharts, ...context.tableHeaders.keys()]) : undefined;
-      await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.align), direction: geometry.direction, tableGrowth: item.tableGrowth, tableRowHeight: item.tableRowHeight, tableHighlight: item.tableHighlight, metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
+      await addPayload(slide, presentation, item.payload, region, item.path, { ...itemContext, composition: item.composition, contentAlignment: item.alignment ?? "left", tableAlignment: itemAlignment(geometry.design.align), direction: geometry.direction, tableGrowth: item.tableGrowth, tableRowHeight: item.tableRowHeight, tableHighlight: item.tableHighlight, tableHighlightColumns: item.tableHighlightColumns, tableLook: item.tableLook, unevenGround: Boolean(geometry.backgroundImage) || !['solid', undefined].includes(backgroundDefinition?.type), metricRecord: item.metricRecord }, options, item.quoteLayout, item.codeLayout,item.metricLayout,item.timelineLayout, item.chart);
       if (item.caption) {
         const mediaName = item.field === 'video' ? `OPF media ${item.path} frame` : item.field === 'embed' ? embedName(item.path) : [...context.images.keys(), ...context.imagePlaceholders.keys(), ...context.chartHeadings.keys(), ...context.mapCharts, ...context.tableHeaders.keys()].find(name => !mediaNames.has(name));
         addCaption(slide, item, mediaName, itemContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: item.caption.path}));
@@ -4103,6 +4119,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   }
   // LH-14: core's icons on their chips, over the cards and surfaces they sit on (src/icons.js).
   await addIcons(slide, geometry.icons?.map(withChips), slideContext, context.iconTags, iconPicture);
+  for (const icon of geometry.icons ?? []) if (icon.alt !== undefined) context.iconAlts.set(icon.path, icon.alt);
   // RR-34: the footnote area core reserved above the footer band (rule plus one tagged text box per listed line).
   addFootnotes(slide, geometry.footnotes, slideIndex, slideContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: `slides.${slideIndex}`}), opfSlide);
   // Core composes furniture above all content and opf-render paints it last, so
@@ -4117,7 +4134,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   }
   const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
   await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,{...slideContext,direction:geometry.direction},options,slideIndex);
-  context.furnitureParts[slideIndex].decoration = decorationOf(geometry, slideIndex).map(entry => `OPF shape ${entry.path}`);
+  // A background drawing moves to the master or a layout too; a scrim or an overlay on it stays on the slide, and so does a decoration above that.
+  const drawn = context.backgroundDrawings[slideIndex] ?? [], covered = drawn.length && (geometry.backgroundImage.overlay || geometry.backgroundImage.scrims?.length || geometry.backgroundScrims?.length);
+  context.furnitureParts[slideIndex].decoration = [...drawn, ...(covered ? [] : decorationOf(geometry, slideIndex).map(entry => `OPF shape ${entry.path}`))];
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture, overlayPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
@@ -4156,7 +4175,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
     const image = item.image, effects = imageEffects(image, slideContext);
     const treated = Boolean(effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect'));
     const name = await addImagePicture(slide, presentation, item.value, {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96}, item.path,
-      {...slideContext, slidePath: `slides.${slideIndex}`}, options, {fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: false, role: 'surface', objectName: surfaceName(path, 'picture')});
+      {...slideContext, slidePath: `slides.${slideIndex}`}, options, {fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: false, role: 'surface', objectName: surfaceName(path, 'picture'), drawing: image.drawing});
     if (name) context.surfaceTags.set(name, {v: 1, path, role: 'picture'});
   }
 }
@@ -4173,6 +4192,14 @@ function followSlideColors(xml, index, context, entries, path, shapeColors) {
   const map = entry.styles?.map ?? (entry.ownText?.size ? entry.map : undefined);
   if (!map) return written;
   return pinToGrounds(written, map, id => { const chart = parseRelationships(entries, path).get(id)?.path; if (chart) context.pinnedCharts.add(chart); }, {inverse: entry.styles?.inverse, keep: entry.keep, signals: entry.signals, ramps: context.colorRamps});
+}
+
+// OPF 0.40: the parts of a table's PowerPoint style with the slide's scheme colors, as followSlideColors writes the cells of any other table.
+function followTableStyle(parts, context) {
+  const entry = context.schemeOverride ? undefined : context.slideSchemeColors[context.slideIndex];
+  if (!entry?.table.size) return parts;
+  const written = writeSchemeColors(parts, withDerivedColors(entry.table, parts, entry.styles, [entry.keep, entry.fixed]), entry.keep);
+  return entry.styles?.map ? pinTableStyle(written, entry.styles.map) : written;
 }
 
 // The text of a slide with a color scheme of its own (followOwnText): only what colors characters, since its fills and lines stay literal.
@@ -4521,9 +4548,10 @@ async function addImagePayload(slide, presentation, asset, region, path, context
 // One native image picture at `box` (inches), fitted at packaging (src/image-provenance.js placeImages). `treatment` is
 // what OPF_IMAGE_V1 stores (the authored block fields); without it the picture is untagged. Returns the picture's object
 // name, or undefined when the source could not be embedded (the caller draws the unavailable-image panel).
-async function addImagePicture(slide, presentation, asset, box, path, context, options, {fit, focus, effects = null, shrink = true, treatment, alt, role = 'block', objectName, src, measured, hyperlink, unresolved} = {}) {
+async function addImagePicture(slide, presentation, asset, box, path, context, options, {fit, focus, effects = null, shrink = true, treatment, alt, role = 'block', objectName, src, measured, hyperlink, unresolved, drawing} = {}) {
   const outcome = { box, cover: fit === 'cover' };
-  const resolved = await resolveImage(asset, presentation, options, path, outcome);
+  // A drawing in the deck's colors is drawn in place of the asset's file (background-drawing.js); the asset still names and describes it.
+  const resolved = await resolveImage(drawing ? drawingSource(drawing) : asset, presentation, options, path, outcome);
   // RR-105: the picture's aspect ratio, read from the embedded source, for a caller that places something on the drawn picture.
   if (measured && typeof resolved?.data === 'string') measured.aspect = intrinsicImageAspect(resolved.data);
   if (!resolved) {
@@ -4759,19 +4787,26 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   // RR-94: every image block is tagged (an empty treatment when it has none), so an unchanged picture re-imports without a crop
   // diagnostic, and one authored from a relative path or URL records that source to give it back.
   const source = recordableImageSource(item.value);
+  // A drawing in the deck's colors is its marks as native shapes, grouped, unless a treatment applies to it as one picture.
+  const drawing = treated || effects.effectXml || image.callouts?.length ? undefined : nativeImageDrawing(image);
+  if (drawing) {
+    const panel = `OPF image drawing ${context.imagePlaceholders.size + 1}`;
+    context.imagePlaceholders.set(panel, assetAlt(item.value, presentation));
+    context.imagePlaceholderGroups.add(panel);
+    addImageDrawing(slide, drawing, image, panel, context);
+    recordImageBlock(panel, item, slideIndex, context);
+    return panel;
+  }
   const measured = {};
   // A plain contained picture in the flow is framed by the picture itself (0.14 content images); a treated or placed one
   // keeps core's frame (0.14 slide images), so its mask, line and overlay apply to that frame.
   const name = await addImagePicture(slide, presentation, item.value, box, item.path, { ...context, slidePath: `slides.${slideIndex}` }, options, {
-    fit: image.fit, focus: image.focus, effects: treated || effects.effectXml ? effects : null, shrink: !treated && !image.placement, treatment, src: source, measured
+    fit: image.fit, focus: image.focus, effects: treated || effects.effectXml ? effects : null, shrink: !treated && !image.placement, treatment, src: source, measured, drawing: image.drawing
   });
   if (!name) {
     const panel = addImagePlaceholder(slide, presentation, item.value, box, item.path, context, options);
     // opf-pptx#221: in full mode the panel records the authored image and the block's own fields, so import restores the block.
-    if (context.provenanceMode === 'full') {
-      const fields = Object.fromEntries(IMAGE_TREATMENT_KEYS.filter(key => block[key] !== undefined).map(key => [key, structuredClone(block[key])]));
-      context.imagePlaceholderTags.set(panel, {v: 1, slide: `slides.${slideIndex}`, path: item.path, image: structuredClone(pictureItself(item.value)), ...(Object.keys(fields).length ? {treatment: fields} : {})});
-    }
+    recordImageBlock(panel, item, slideIndex, context);
     // Unavailable pixels have no trustworthy native picture owner. Keep labels as ordinary editable text, without stale source restoration.
     const recorded = context.imagePlaceholderTags.get(panel);
     if (recorded?.image && typeof recorded.image === 'object') delete recorded.image.callouts;
@@ -4785,13 +4820,19 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   return name;
 }
 
+function recordImageBlock(panel, item, slideIndex, context) {
+  if (context.provenanceMode !== 'full') return;
+  const block = isPlainObject(item.payload) ? item.payload : {}, fields = Object.fromEntries(IMAGE_TREATMENT_KEYS.filter(key => block[key] !== undefined).map(key => [key, structuredClone(block[key])]));
+  context.imagePlaceholderTags.set(panel, {v: 1, slide: `slides.${slideIndex}`, path: item.path, image: structuredClone(pictureItself(item.value)), ...(Object.keys(fields).length ? {treatment: fields} : {})});
+}
+
 // FR-24: an overlay picture (core ComposedOverlayShape.picture): a native p:pic with the image block's treatment, named as an overlay shape is.
 async function addOverlayPicture(slide, presentation, entry, slideIndex, context, options) {
   // The entry's own keys over its picture's settings (`shape` and `adjust` are the entry's here: core lays the mask out as the frame's preset).
   const {image, value, path} = entry.picture, settings = entry.payload.image, authored = {...(isPlainObject(settings) ? settings : {}), ...entry.payload}, effects = imageEffects(image, context);
   const box = {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96};
   const name = await addImagePicture(slide, presentation, value, box, entry.path, {...context, slidePath: `slides.${slideIndex}`}, options, {
-    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.effectXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`,
+    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.effectXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`, drawing: image.drawing,
     treatment: Object.fromEntries(OVERLAY_PICTURE_KEYS.filter(key => authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])), src: recordableImageSource(value), ...(authored.alt !== undefined ? {alt: authored.alt} : {})
   });
   if (!name) return addImagePlaceholder(slide, presentation, value, box, path, context, options);
@@ -5056,7 +5097,9 @@ const isScrimName = (name, base) => name === base || name === `${base} 2` || nam
 
 // An image background (core SlideComposition.backgroundImage). With alt text it is a full-slide picture at the back of
 // the slide over the canvas color, carrying the alt text as its descr; without alt it is the native slide background
-// fill (written at packaging). Its overlay is one shape directly above the picture.
+// fill (written at packaging). A drawing in the deck's colors is native shapes over the plain background instead
+// (background-drawing.js), or that full-slide picture when a setting applies to it as a whole: PowerPoint shows white behind a clear
+// background fill, not the slide's color. Its overlay is one shape directly above the picture.
 async function addBackgroundImage(slide, presentation, background, slideIndex, slideContext, context, options) {
   const slidePath = `slides.${slideIndex}`, part = `ppt/slides/slide${slideIndex + 1}.xml`;
   const box = { x: 0, y: 0, w: slideContext.dimensions.widthInches, h: slideContext.dimensions.heightInches };
@@ -5064,12 +5107,13 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   const effects = imageEffects({ opacity: background.opacity, recolor: background.recolor }, slideContext);
   let owner = 'background', overlayName = backgroundOverlayName(slidePath);
   // Only the background's own alt text makes it meaningful (FA-22): a referenced asset's alt does not count.
-  const alt = background.alt;
-  if (typeof alt === 'string' && alt) {
+  const alt = background.alt, drawing = nativeDrawing(background), source = background.src;
+  if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
+  else if (background.drawing || (typeof alt === 'string' && alt)) {
     const treatment = isPlainObject(authored) ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
-    const name = await addImagePicture(slide, presentation, background.src, box, background.path, { ...slideContext, slidePath }, options, {
+    const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
-      treatment, alt, role: 'background', objectName: backgroundImageName(slidePath)
+      treatment, alt: alt ?? '', role: 'background', objectName: backgroundImageName(slidePath), drawing: background.drawing
     });
     // addImagePicture reported the unresolved source once (opf-pptx#210).
     if (!name) { useFallbackBackground(slide, presentation, background, slideIndex, slideContext, context, options); return; }
@@ -5079,7 +5123,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   } else {
     // An SVG background is its PNG raster at the slide's size: a slide background picture fill carries no SVG.
     const outcome = { box, cover: background.fit === 'cover' };
-    const resolved = await resolveImage(background.src, presentation, options, background.path, outcome);
+    const resolved = await resolveImage(source, presentation, options, background.path, outcome);
     if (!resolved) {
       if (!outcome.reported) options.onDiagnostic?.(backgroundUnresolved(background.path));
       useFallbackBackground(slide, presentation, background, slideIndex, slideContext, context, options);
@@ -6099,6 +6143,8 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
     ...(context.tableRowHeight ? {rowHeight: context.tableRowHeight} : {}),
     // LH-113: the highlighted body rows composition gave the table (table.highlight, or the rows the slide's texts name).
     ...(context.tableHighlight ? {highlight: context.tableHighlight} : {}),
+    // OPF 0.40: the highlighted columns and the look (table.style over design.table) composition gave the table.
+    ...(context.tableHighlightColumns ? {highlightColumns: context.tableHighlightColumns} : {}), ...(context.tableLook ? {look: context.tableLook} : {}),
     // FR-07: the color scale's fills and text colors, resolved on the slide's colors as the preview resolves them.
     ...(table?.colorScale ? {colorScale: {resolve: name => `#${exportColor(name, context, '000000')}`.slice(0, 7).toUpperCase(), text: `#${context.colors.text}`, background: `#${context.colors.background}`}} : {})
   });
@@ -6107,37 +6153,61 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   const groundHex = normalizeHex(context.cardFill ?? `#${normalizeHex(context.colors.background)}`).slice(0, 6).toUpperCase();
   // DD-28: the default rules are the border neutral, on a dark card a tint of the text over it (core hairlineColor), as the preview draws them.
   const ruleHex = context.roles?.neutrals ? normalizeHex(hairlineColor('border', `#${groundHex}`, context.roles)) : context.colors.border;
-  // LH-113: a highlighted row's cells take the accent tint of the ground the preview draws (core tableHighlightColor), an sRGB literal.
-  const highlightHex = layout.rows.some(row => row.cells.some(cell => cell.highlighted)) ? tableHighlightColor(`#${groundHex}`, chartHighlightScheme(context.colorScheme, {roles: context.roles, variables: context.variables, accents: context.roles?.map?.accents}).highlight ?? `#${context.colors.accent}`, `#${context.colors.text}`).replace(/^#/, '').toUpperCase() : undefined;
-  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor), an sRGB literal; its text keeps the text color.
-  const headerHex = tableHeaderColor(`#${groundHex}`, `#${context.colors.text}`).replace(/^#/, '').toUpperCase();
+  // LH-113: a highlighted row's cells take the accent tint of the ground the preview draws (core tableHighlightColor); DD-23: the header row is
+  // the ground mixed toward the text (core tableHeaderColor); its text keeps the text color. Both are sRGB literals, as core tableCellFill gives them.
+  const highlighting = layout.rows.some(row => row.cells.some(cell => cell.highlighted));
+  const paint = {ground: `#${groundHex}`, text: `#${context.colors.text}`,
+    highlight: (highlighting ? chartHighlightScheme(context.colorScheme, {roles: context.roles, variables: context.variables, accents: context.roles?.map?.accents}).highlight : undefined) ?? `#${context.colors.accent}`};
+  const literal = hex => hex.replace(/^#/, '').toUpperCase();
+  // OPF 0.40: a table with a look, a gap or both is drawn by a PowerPoint table style (src/table-styles.js).
+  const gap = tableGap(table), looked = Boolean(context.tableLook) || gap > 0;
+  const sections = looked ? tableSections(context.tableLook, gap, paint) : undefined;
+  // The fill and text color of a part of the table as the look gives them: hex values, and the forms the package writer takes.
+  const sectionColors = section => {
+    const {fill: {ref, hex}, look} = section, base = ref !== undefined ? exportColor(ref, context, groundHex).slice(0, 6) : hex ? literal(hex) : undefined;
+    const reference = ref ?? (hex ? `#${literal(hex)}` : undefined), readable = literal(textColorForFill(`#${base ?? groundHex}`, `#${context.colors.text}`));
+    const text = look.color === undefined ? readable : exportTextColor(look.color, context, readable, base ?? groundHex).slice(0, 6);
+    const value = (name, color) => (name === undefined ? undefined : schemeColorValue(name, color, context, {vendor: true})) || normalizeHex(color);
+    return {base, text, written: {...(reference === undefined ? {} : {fill: value(reference, base)}), color: (look.color === undefined ? [context.roles?.map?.tx1, context.roles?.map?.bg1].map(slot => slot && schemeColorValue(slot, text, context, {vendor: true})).find(Boolean) : undefined) ?? value(look.color, text)}};
+  };
+  const styled = sections && Object.fromEntries(Object.entries(sections).map(([name, section]) => [name, sectionColors(section)]));
+  const headerRows = Number(hasHeaders), banded = context.tableLook?.preset === 'banded';
   const rows = layout.rows.map(row => row.cells.map(cell => {
     const {header,rich,fit} = cell;
     const cellStyle = cell.style ?? {};
     // FR-07: a number cell of a color scale is filled with the computed sRGB color and its text takes the computed color (a fill of its own wins).
     const scaled = !header && cell.scaled && cellStyle.fill === undefined ? cell.scaled : undefined;
     const scaledFill = scaled?.fill.replace(/^#/, '').toUpperCase();
-    const tinted = !scaled && cell.highlighted && cellStyle.fill === undefined && highlightHex !== undefined;
+    // OPF 0.40: what core gives a cell with no fill of its own: the highlight, the look's fill or the header's soft fill.
+    const painted = scaled || cellStyle.fill !== undefined ? {} : tableCellFill(cell, paint);
+    const tinted = painted.source === 'tint' || painted.source === 'highlight', drawnHex = painted.hex && literal(painted.hex);
+    const section = styled?.[header ? 'header' : banded && (cell.row - headerRows) % 2 === 0 ? 'shaded' : 'body'];
     // DD-23: a body cell with no fill of its own, no color scale and no highlight writes no fill (the ground shows); its text is read
     // against the ground.
-    const defaultFillHex = header ? headerHex : scaled ? scaledFill : tinted ? highlightHex : groundHex;
-    const baseFill = exportColor(cellStyle.fill ?? defaultFillHex, context, defaultFillHex);
-    const fillReference = cellStyle.fill ?? (header ? `#${headerHex}` : scaled ? `#${scaledFill}` : tinted ? `#${highlightHex}` : undefined);
+    const defaultFillHex = scaled ? scaledFill : drawnHex ?? groundHex;
+    const baseFill = exportColor(cellStyle.fill ?? painted.ref ?? defaultFillHex, context, defaultFillHex);
+    const fillReference = cellStyle.fill ?? painted.ref ?? (scaled ? `#${scaledFill}` : drawnHex ? `#${drawnHex}` : undefined);
     const fillValue = fillReference === undefined ? undefined : schemeColorValue(fillReference, baseFill, context);
     const inheritedText = scaled ? scaled.text : textColorForFill(`#${baseFill}`, `#${context.colors.text}`);
     const ownGround = fillReference === undefined ? undefined : baseFill.slice(0, 6);
-    const baseColor = exportTextColor(cellStyle.color ?? inheritedText.replace(/^#/, ""), context, inheritedText.replace(/^#/, ""), ownGround);
+    const lookColor = scaled || cell.highlighted ? undefined : cell.look?.color, ownColor = cellStyle.color ?? lookColor;
+    const baseColor = exportTextColor(ownColor ?? inheritedText.replace(/^#/, ""), context, inheritedText.replace(/^#/, ""), ownGround);
     // Default cell text follows the theme only with a theme-referenced fill: paired slot on a light or dark fill, light1/dark1 on an accent fill.
     // FR-07: a scaled cell's computed text color is named as a color reference, so a theme color it equals is written as that theme color.
     const scaledTextHex = scaled ? scaled.text.replace(/^#/, '').toUpperCase() : undefined;
-    const textReference = cellStyle.color ?? (scaled ? [context.roles?.map?.tx1, context.roles?.map?.bg1].find(slot => slot && schemeColorValue(slot, scaledTextHex, context, {vendor: true})) ?? scaled.text : undefined);
+    const textReference = ownColor ?? (scaled ? [context.roles?.map?.tx1, context.roles?.map?.bg1].find(slot => slot && schemeColorValue(slot, scaledTextHex, context, {vendor: true})) ?? scaled.text : undefined);
     // Default text on a theme fill pairs with it (tableTextSchemeValue). DD-23: on the engine's own soft header band or on no fill it is the
     // text slot where it is that color; on an authored literal fill it stays literal.
     const engineGround = cellStyle.fill === undefined && (header || fillReference === undefined);
-    const defaultText = cellStyle.color === undefined && !scaled ? (fillValue ? tableTextSchemeValue(fillValue, baseColor, context) : engineGround ? schemeColorValue('text', baseColor, context, {vendor: true}) : undefined) : undefined;
+    const defaultText = ownColor === undefined && !scaled ? (fillValue ? tableTextSchemeValue(fillValue, baseColor, context) : engineGround ? schemeColorValue('text', baseColor, context, {vendor: true}) : undefined) : undefined;
     const alpha = value => value.length === 8 ? (1 - parseInt(value.slice(6), 16) / 255) * 100 : 0;
+    // A cell drawn as its table style says writes no fill or text color, so PowerPoint's own table switches keep working on it.
+    const inheritsFill = section !== undefined && cellStyle.fill === undefined && (fillReference === undefined ? undefined : baseFill.slice(0, 6)) === section.base;
+    const inheritsColor = inheritsFill && cellStyle.color === undefined && baseColor === section.text;
     const text = stringifyText(cell.value), style = cell.textStyle;
     assertXmlText(text, cell.path ?? path);
+    // OPF 0.40: a cell of paragraphs (one run each) keeps each paragraph's own line height.
+    const paragraphs = Array.isArray(cell.input?.paragraphs), paragraphHeight = index => paragraphs ? fit.richLines.find(line => line.fragments.some(fragment => fragment.runIndex === index))?.height : undefined;
     const fragments = rich ? fit.richLines.flatMap(line => line.fragments) : [];
     const runs = rich ? cell.value.flatMap((value, index) => {
       const run = typeof value === 'string' ? {text:value} : value;
@@ -6149,16 +6219,21 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
         // FR-13: a run's capitals and letterSpacing (core's fragment style) as cap and spc, as every other text path writes them.
         ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:(fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize) * .75,
         underline:run.underline ? {style:'sng',color:linkColor(run,color,context)} : undefined,strike:run.strikethrough ? 'sngStrike' : undefined,
-        color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / (fragment.nominalSize ?? fragment.fontSize) * 2000 : undefined,
+        color:inheritsColor && (run.color === undefined || run.color === '') && !run.link ? undefined : linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / (fragment.nominalSize ?? fragment.fontSize) * 2000 : undefined,
         hyperlink:exportHyperlink(run.link, context),
         ...langOptions(context, run.language),
+        // The table's style sets its header row in bold.
+        ...(section && header && !(runStyle.fontWeight >= 600) ? {regular: true} : {}),
+        ...(paragraphs && run.align !== undefined ? {align: physicalAlignment({start: 'left', center: 'center', end: 'right'}[run.align] ?? cell.alignment, cell.direction)} : {}),
+        ...(paragraphHeight(index) ? {lineSpacing: paragraphHeight(index) * .75} : {}),
       };
       // The package writer marks every part of a newline-containing run as a paragraph
       // break, including its final part. Split explicitly so the next styled
       // run stays on that final line, and preserve empty/trailing lines.
       // LH-11: PowerPoint wraps a table cell itself, so the spaces core's line breaker never breaks at are no-break spaces (import writes them back).
       const parts = bindNoBreak(run.text).split(/\r*\n/);
-      return parts.map((text, part) => ({text,options:{...runOptions,breakLine:part < parts.length - 1}}));
+      const pieces = parts.map((text, part) => ({text,options:{...runOptions,breakLine:part < parts.length - 1}}));
+      return paragraphs && pieces.length > 1 && pieces.at(-1).text === '' ? pieces.slice(0, -1) : pieces;
     }) : null;
     return {
       // Keep native wrapping and the original cell value: inserting measured
@@ -6180,16 +6255,17 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
         valign: cellStyle.anchor ?? 'middle',
         ...(cell.colSpan > 1 ? {colspan:cell.colSpan} : {}),
         ...(cell.rowSpan > 1 ? {rowspan:cell.rowSpan} : {}),
-        color: nativeColor(textReference, baseColor, context, defaultText),
+        ...(inheritsColor ? {} : {color: nativeColor(textReference, baseColor, context, defaultText)}),
         // Rich runs carry resolved alpha. A translucent cell default would
         // overwrite an explicit opaque run because the package writer inherits falsy 0.
         ...(cellStyle.color && !rich ? {transparency:alpha(baseColor)} : {}),
-        fill: fillReference === undefined ? {type: 'none'} : { color: tinted ? highlightHex : nativeColor(fillReference, baseFill, context), ...(cellStyle.fill ? {transparency:alpha(baseFill)} : {}) },
+        ...(inheritsFill ? {} : {fill: fillReference === undefined ? {type: 'none'} : { color: tinted ? drawnHex : nativeColor(fillReference, baseFill, context), ...(cellStyle.fill ? {transparency:alpha(baseFill)} : {}) }}),
       },
     };
   }));
   const objectName = `OPF table ${context.tableHeaders.size + 1}`;
   context.tableHeaders.set(objectName, hasHeaders);
+  if (layout.rows.some(row => row.cells.some(cell => cell.icon))) context.tableIconGroups.set(objectName, String(path));
   if (table?.colorScale) context.colorRamps.add(objectName);
   recordPayloadData(context, objectName, 'table', presentation, path, layout);
   // FA-27: the table's text alternative (the frame's descr; the empty string is PowerPoint's decorative marker).
@@ -6200,13 +6276,21 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
     options.onDiagnostic?.({code: 'export-lossy', feature: 'border-dot', path, message: 'A dotted table border exports as PowerPoint\'s square dot, one line width on and one off; the preview leaves two widths between dots, so the dots sit closer together in PowerPoint.'});
-  const edges = layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style ?? {}).length)) ? tableCellEdges(layout, {scale, ruleHex, context}) : undefined;
+  // OPF 0.40: a native table has no room between its cells: a gap is a line as wide as it, in the color of the ground.
+  const ownBorders = layout.rows.some(row => row.cells.some(cell => Object.keys(cell.style?.borders ?? {}).length));
+  if (gap > 0 && ownBorders) options.onDiagnostic?.({code: 'export-lossy', feature: 'table-gap-borders', path, message: 'A PowerPoint table has no gap between its cells, so the gap is a wide line in the background color; a border a cell sets on a shared edge takes the place of that line.'});
+  if (gap > 0 && !context.cardFill && context.unevenGround) options.onDiagnostic?.({code: 'export-lossy', feature: 'table-gap-ground', path, message: 'A PowerPoint table has no gap between its cells, so the gap is a wide line in the background color; over a background picture or gradient that line shows.'});
+  const drawnLine = tableLine({scale, ruleHex, context}), look = context.tableLook;
+  const nativeStyle = styled && tableStyle(`OPF ${{lines: 'Lines', banded: 'Banded', grid: 'Grid', plain: 'Plain'}[look?.preset ?? 'lines']}${gap ? ' Tiles' : ''}`, Object.fromEntries(Object.entries(styled).map(([name, section]) => [name, section.written])),
+    tableStyleLines(sections, gap, drawnLine, `#${groundHex}`), banded, parts => followTableStyle(parts, context));
+  const edges = layout.rows.some(row => row.cells.some(cell => cell.inset || Object.keys(cell.style ?? {}).length || (nativeStyle && (cell.rowSpan > 1 || cell.colSpan > 1)))) ? tableCellEdges(layout, {line: drawnLine, scale, ruleHex, styled: Boolean(nativeStyle)}) : undefined;
   const cellEdges = tableLineRoom(layout, edges, {scale, measure: style => textWidthMeasurer(style, options.textMeasurement)});
   const narrowTable = Boolean(layout.rows[0]) && layout.rows[0].box.width < region.w * 96 - .01;
   slide.addTable(rows, {
     objectName,
     // Viewers and later imports tell the column labels from the data rows by it.
     firstRow: hasHeaders,
+    ...(nativeStyle ? {tableStyle: nativeStyle} : {}),
     ...(cellEdges ? {cellEdges} : {}),
     // FR-25 (0.38): a table of fixed columns (table.columnWidth) is as wide as their total and sits where core placed it.
     // A table that fills its region keeps the region's own numbers, so its bytes are as before.
@@ -6243,7 +6327,7 @@ function tableLineRoom(layout, edges, {scale, measure}) {
     const widest = Math.max(0, ...(cell.rich ? fit.richLines.map(line => line.width) : fit.lines.map(line => width(line.trimEnd(), fit.fontSize))));
     const short = widest + fit.fontSize * TABLE_LINE_ROOM - cell.textBox.width;
     if (!widest || short <= 0.01 || widest > cell.textBox.width + 0.01) return;
-    const own = {...TABLE_CELL_PADDING, ...cell.style?.padding}, side = physicalAlignment(cell.alignment, cell.direction);
+    const own = {...TABLE_CELL_PADDING, ...cell.style?.padding, ...cell.inset}, side = physicalAlignment(cell.alignment, cell.direction);
     const take = (edge, amount) => { own[edge] = Math.max(0, own[edge] - amount / scale); };
     if (side === 'center') { take('left', short / 2); take('right', short / 2); } else take(side === 'right' ? 'left' : 'right', short);
     result ??= layout.rows.map(() => Array.from({length: layout.columnCount}, () => ({})));
@@ -6252,31 +6336,46 @@ function tableLineRoom(layout, edges, {scale, measure}) {
   return result;
 }
 
-// The margins and lines of a table whose cells have styles of their own, by grid row and column (table-writer.js `cellEdges`).
-function tableCellEdges(layout, {scale, ruleHex, context}) {
-  const anchors = layout.rows.flatMap(row => row.cells), pixels = value => Math.round(value * scale * 9525);
-  const ownerAt = (row, column) => anchors.find(anchor => row >= anchor.row && row < anchor.row + anchor.rowSpan && column >= anchor.column && column < anchor.column + anchor.colSpan);
-  const defaultBorder = {color: `#${ruleHex}`, width: 1 / scale}, hidden = {color: '#000000', width: 0};
+// The lines of a look (core TableCellLook `borders`: absent, a rule under every row) as a table style states them; with a gap, the ground's color between the cells.
+function tableStyleLines({header, body}, gap, line, ground) {
+  if (gap) { const room = line({color: ground, width: gap}); return {insideH: room, insideV: room, header: room}; }
+  const rule = line({});
+  if (!body.look.borders) return {top: rule, bottom: rule, insideH: rule, header: rule};
+  const side = body.look.borders.right && line(body.look.borders.right), under = body.look.borders.bottom && line(body.look.borders.bottom), head = header.look.borders?.bottom && line(header.look.borders.bottom);
+  return {...(side ? {left: side, right: side, insideV: side} : {}), ...(under ? {top: under, bottom: under, insideH: under} : {}), ...(head ? {header: head} : {})};
+}
+
+// A table border (core TableBorder) as the package writer's line.
+function tableLine({scale, ruleHex, context}) {
+  const pixels = value => Math.round(value * scale * 9525);
   // A border without a color or a width keeps the table rule's own (the scheme's border neutral, one slide pixel).
-  const line = border => {
+  return border => {
     const width = border.width ?? 1 / scale, hex = border.color == null ? ruleHex ?? context.colors.border : exportColor(border.color, context, ruleHex ?? context.colors.border);
     const opacity = hex.length === 8 ? parseInt(hex.slice(6), 16) / 255 : 1, scheme = opacity === 1 ? schemeColorValue(border.color, hex, context) : undefined;
     const fill = width === 0 ? '<a:noFill/>' : scheme ? `<a:solidFill><a:schemeClr val="${scheme}"/></a:solidFill>` : nativeBackgroundFill({type: 'solid', color: `#${hex.slice(0, 6)}`, opacity}, {width: 1, height: 1}, context.colors.border);
     return {width: pixels(width), fill, dash: {solid: 'solid', dash: 'dash', dot: 'sysDot'}[border.dash ?? 'solid']};
   };
+}
+
+// The margins and lines of a table whose cells have styles of their own, by grid row and column (table-writer.js `cellEdges`). In a table
+// with a style of its own (`styled`) an edge no cell sets is the style's, so it is not written.
+function tableCellEdges(layout, {line, scale, ruleHex, styled}) {
+  const anchors = layout.rows.flatMap(row => row.cells), pixels = value => Math.round(value * scale * 9525);
+  const ownerAt = (row, column) => anchors.find(anchor => row >= anchor.row && row < anchor.row + anchor.rowSpan && column >= anchor.column && column < anchor.column + anchor.colSpan);
+  const defaultBorder = styled ? undefined : {color: `#${ruleHex}`, width: 1 / scale}, hidden = {color: '#000000', width: 0}, side = styled ? undefined : hidden;
   return layout.rows.map(({cells}, row) => Array.from({length: layout.columnCount}, (_, column) => {
     const cell = cells.find(entry => entry.column === column), owner = cell ?? ownerAt(row, column);
     if (!owner) return {};
     // PowerPoint reads each physical continuation's perimeter border. Anchor-only styling truncates dashes and restores hidden segments.
     const perimeter = {left: column === owner.column, right: column === owner.column + owner.colSpan - 1, top: row === owner.row, bottom: row === owner.row + owner.rowSpan - 1};
-    const borders = cell ? {...cell.style?.borders} : Object.fromEntries(Object.keys(perimeter).map(edge => [edge, perimeter[edge] ? owner.style?.borders?.[edge] ?? (edge === 'left' || edge === 'right' ? hidden : defaultBorder) : hidden]));
+    const borders = cell ? {...cell.style?.borders} : Object.fromEntries(Object.keys(perimeter).map(edge => [edge, perimeter[edge] ? owner.style?.borders?.[edge] ?? (edge === 'left' || edge === 'right' ? side : defaultBorder) : hidden]));
     // Native shared-edge precedence can let an implicit neighbor cover an explicit merge border. Give both physical sides that border.
     for (const [edge, opposite, down, across] of [['left', 'right', 0, -1], ['right', 'left', 0, 1], ['top', 'bottom', -1, 0], ['bottom', 'top', 1, 0]]) {
       if (!perimeter[edge] || borders[edge] || owner.rowSpan > 1 || owner.colSpan > 1) continue;
       const neighbor = ownerAt(row + down, column + across)?.style?.borders?.[opposite];
       if (neighbor) borders[edge] = neighbor;
     }
-    const padding = cell?.style?.padding && {...TABLE_CELL_PADDING, ...cell.style.padding};
+    const padding = cell?.inset ?? (cell?.style?.padding && {...TABLE_CELL_PADDING, ...cell.style.padding});
     return {
       ...(padding ? {margins: ['top', 'right', 'bottom', 'left'].map(edge => pixels(padding[edge]))} : {}),
       lines: Object.fromEntries(Object.entries(borders).filter(([, border]) => border).map(([edge, border]) => [edge, line(border)])),
@@ -8861,18 +8960,19 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
       // carries the accessible name the preview gives its group.
       const escapes={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;','\r':'&#13;','\n':'&#10;','\t':'&#9;'};
       const describe=description=>description.replace(/[&<>"'\r\n\t]/g,char=>escapes[char]);
-      xml=xml.replace(/<p:cNvPr id="(\d+)" name="(OPF image placeholder \d+)"(\/?)>/g,(node,id,name,close)=>{
+      xml=xml.replace(/<p:cNvPr id="(\d+)" name="(OPF image (?:placeholder|drawing) \d+)"(\/?)>/g,(node,id,name,close)=>{
         const description=context.imagePlaceholders.get(name);
-        if(description===undefined)return node;
+        if(!context.imagePlaceholders.has(name))return node;
         // opf-pptx#221: a grouped placeholder's accessible name is on its group (below), as the preview names its <g>. The empty panel
         // then has no alt text of its own, so it is marked decorative (the adec:decorative extension, "Mark as decorative"), or
         // PowerPoint's Accessibility Checker flags it. The text lines carry text and are not marked. The package writer writes this cNvPr self-closing.
         if(context.imagePlaceholderGroups.has(name))return close?writeFrameAlt(node,''):node;
         return `<p:cNvPr id="${id}" name="${name}" descr="${describe(description)}"${close}>`;
       });
-      xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>describe(context.imagePlaceholders.get(name)));
+      xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>context.imagePlaceholders.get(name),describe);
       xml=groupEmbedCards(xml,context.embedCards,name=>describe(context.embedCards.get(name)));
       xml=groupShapeIcons(xml,context.shapeIconGroups);
+      xml=groupTableIcons(xml,context.tableIconGroups,context.iconAlts);
       // The overlay entries of one `group` as one native group.
       xml=groupOverlays(xml,context.overlayGroups);
       xml = nativeSubtitles(nativeTitleEndMarks(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.titleEndMarks), context.nativeSubtitles);
@@ -8914,11 +9014,11 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
 // one p:grpSp (CT_GroupShape: nvGrpSpPr, grpSpPr, members) named "<panel> group" with the accessible name as its descr. Its
 // transform is the identity (chOff/chExt equal off/ext, the members' union), so every member keeps its box and stays an
 // editable shape; tags and names stay on the members.
-function groupImagePlaceholders(xml,panels,description){
+function groupImagePlaceholders(xml,panels,description,escape){
   if(!panels.size)return xml;
   let next=Math.max(0,...[...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match=>Number(match[1])))+1;
   const nameOf=shape=>shape.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)?.[1]??'';
-  const memberOf=(panel,name)=>name.startsWith(`${panel} `)&&/^(?:text line|icon) \d+$/.test(name.slice(panel.length+1));
+  const memberOf=(panel,name)=>name.startsWith(`${panel} `)&&/^(?:text line|icon|mark) \d+$/.test(name.slice(panel.length+1));
   return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>(?:<p:sp>[\s\S]*?<\/p:sp>)*/g,run=>{
     const shapes=run.match(/<p:sp>[\s\S]*?<\/p:sp>/g);
     let out='';
@@ -8931,7 +9031,9 @@ function groupImagePlaceholders(xml,panels,description){
       if(!boxes.length){out+=members.join('');continue;}
       const x=Math.min(...boxes.map(box=>box[0])),y=Math.min(...boxes.map(box=>box[1]));
       const cx=Math.max(...boxes.map(box=>box[0]+box[2]))-x,cy=Math.max(...boxes.map(box=>box[1]+box[3]))-y;
-      out+=`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${next++}" name="${imagePlaceholderGroupName(panel)}" descr="${description(panel)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`+
+      const text=description(panel),id=next++,name=imagePlaceholderGroupName(panel);
+      const named=text===''?writeFrameAlt(`<p:cNvPr id="${id}" name="${name}"/>`,''):`<p:cNvPr id="${id}" name="${name}"${text===undefined?'':` descr="${escape(text)}"`}/>`;
+      out+=`<p:grpSp><p:nvGrpSpPr>${named}<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`+
         `<p:grpSpPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/><a:chOff x="${x}" y="${y}"/><a:chExt cx="${cx}" cy="${cy}"/></a:xfrm></p:grpSpPr>${members.join('')}</p:grpSp>`;
     }
     return out;

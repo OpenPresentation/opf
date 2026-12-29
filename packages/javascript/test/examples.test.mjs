@@ -14,6 +14,9 @@ import {
 import { docs, getDoc } from "../dist/docs.js";
 import { check, errorsOf, warningsOf } from './support/validation.mjs';
 import { gallery } from './support/catalog.mjs';
+import { galleryIconSets } from '@openpresentation/gallery/icon-sets';
+
+const icons = galleryIconSets();
 
 describe("example catalog sanity", () => {
   test("has at least one example", () => {
@@ -148,7 +151,7 @@ describe("fenced JSON presentation examples embedded in docs", () => {
   for (const { doc, parsed, blockIndex } of fencedPresentationExamples) {
     test(`doc '${doc.slug}' fenced JSON example #${blockIndex} validates cleanly`, () => {
       // A doc snippet names gallery records without embedding them; the host registers the default catalog.
-      const result = check(parsed, { only: ['format', 'references'], catalogs: [gallery] });
+      const result = check(parsed, { only: ['format', 'references'], catalogs: [gallery, icons] });
       assert.equal(
         result.valid,
         true,

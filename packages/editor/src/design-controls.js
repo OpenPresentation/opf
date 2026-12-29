@@ -17,6 +17,7 @@ import {
   readBackground,
   setBackground,
 } from "./background-options.js";
+import { isDatasetRef } from "./dataset-refs.js";
 import { BLOCK_KIND_LABELS, blockConversionTargets, blockPathForSelection, readBlockContent } from "./block-convert.js";
 import {
   DATE_FORMAT_TOKENS,
@@ -55,7 +56,7 @@ import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-action
 import { createMetricDataControls } from "./metric-data-controls.js";
 import { createMetricGaugeControls } from "./metric-gauge-controls.js";
 import { applyCatalogUpdate, catalogRecordAt, checkCatalogUpdates, mergeCatalogs, moveToCustom, referenceFindings } from "./catalogs.js";
-import { describeTableCell, mergeTableCells, parseTableCellPath, readTableAlt, readTableStyle, setTableAlt, setTableCellStyle, setTableStyle, splitTableCell } from "./table-options.js";
+import { describeTableCell, mergeTableCells, parseTableCellPath, readTableAlt, readTableStyle, setTableAlt, setTableCellStyle, setTableLook, setTableStyle, splitTableCell } from "./table-options.js";
 import { OPFEditorError } from "./index.js";
 
 /** The sections a panel can show. `selection` and `table` follow the current selection; the rest follow the deck or the current slide. */
@@ -1578,6 +1579,18 @@ export function createDesignControls(container, options = {}) {
   if (built.table) {
     const { body, details } = built.table;
     const applyStyle = (change, done) => run(() => setTableStyle(editor, dynamic.tablePath, change), done);
+    // OPF 0.40: the look of the whole table (`table.style`); the fields under it write the fills and borders of the cells.
+    const look = selectField("table-look", "Table style", {
+      empty: "Same as the deck",
+      // Colors of its own the style has stay with the new look.
+      onChange: (value) => run(() => setTableLook(editor, dynamic.tablePath, value === "" ? null : dynamic.tableColors ? { ...dynamic.tableColors, preset: value } : value), "Table style changed."),
+    });
+    look.setOptions([
+      { value: "lines", label: "Lines under rows" },
+      { value: "banded", label: "Shaded rows" },
+      { value: "grid", label: "Grid" },
+      { value: "plain", label: "Plain" },
+    ]);
     const headerStyle = selectField("table-header", "Header row", {
       help: "Theme uses the primary color",
       onChange: (value) => applyStyle({ ...dynamic.tableStyle, header: value }, "Table header changed."),
@@ -1630,8 +1643,8 @@ export function createDesignControls(container, options = {}) {
       onChange: (checked) => run(() => setTableAlt(editor, dynamic.tablePath, { decorative: checked }), checked ? "Table marked decorative." : "The table is no longer decorative."),
     });
     const styleControls = [headerStyle.wrap, banding.wrap, borders.wrap, resetStyle, cellBox];
-    body.append(alt.wrap, decorative.wrap, ...styleControls);
-    dynamic.table = { details, alt, decorative, styleControls, headerStyle, banding, borders, cellBox, cellLabel, columns, rows, merge, split, fill, align, bold, join };
+    body.append(alt.wrap, decorative.wrap, look.wrap, ...styleControls);
+    dynamic.table = { details, alt, decorative, styleControls, look, headerStyle, banding, borders, cellBox, cellLabel, columns, rows, merge, split, fill, align, bold, join };
   }
 
   // --- sync -----------------------------------------------------------------------------------------
@@ -1724,12 +1737,15 @@ export function createDesignControls(container, options = {}) {
       // Its alt text (FA-27) belongs to the table and not to the data, so the panel still opens for it.
       const tableValue = tablePath ? editor.get(tablePath) : undefined;
       const inline = Array.isArray(tableValue?.rows);
-      tableUi.details.hidden = !tablePath || !(inline || typeof tableValue?.dataset === "string");
+      tableUi.details.hidden = !tablePath || !(inline || isDatasetRef(tableValue?.data));
       if (tablePath && !tableUi.details.hidden) {
         const textAlternative = readTableAlt(tableValue);
         tableUi.alt.set(textAlternative.alt);
         tableUi.alt.input.disabled = textAlternative.decorative;
         tableUi.decorative.set(textAlternative.decorative);
+        const lookValue = tableValue?.style;
+        dynamic.tableColors = lookValue && typeof lookValue === "object" && (lookValue.header || lookValue.body) ? lookValue : undefined;
+        tableUi.look.set(typeof lookValue === "string" ? lookValue : lookValue?.preset ?? "");
         for (const node of tableUi.styleControls) node.hidden = !inline;
       }
       if (tablePath && !tableUi.details.hidden && inline) {

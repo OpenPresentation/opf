@@ -52,6 +52,7 @@ const GOLDEN = {
   "asset-reference": ["`asset:lgog` is not in `assets`. Assets: logo.", "did you mean `asset:logo`? Or add `assets.lgog`."],
   "asset-cycle": ["Asset `a` points back to itself through `b`.", "give one link a real source (an https:// address or embedded data) instead of an `asset:` reference."],
   "embedded-data-inline": ["An embedded file (2,000 characters) is written in the middle of the deck, where it is used.", "move it to `assets` at the end, and write `asset:<id>` in its place."],
+  "asset-drawing": ["The light drawing of asset `waves` cannot follow the deck's colors, so the asset's `src` is drawn. fill \"#0B7285\" is not a scheme color, such as var(--accent1).", "use scheme colors such as `var(--accent1)`, and only paths, rectangles and linear gradients."],
   "assets-not-last": ["`assets` stands before other parts of the deck.", "move it to the end, so the slides come first."],
   "catalog-record": ["The embedded theme `custom` is invalid: `design` should be an object, but it is text (`light1`).", "write an object."],
   "layout-region-reserved": ["Region name `start` is reserved, so it can't name a body region of layout `mine`. Reserved names: title, subtitle, tag, auto, start, center, end, top, middle, bottom.", "rename it, for example `start-area`."],
@@ -126,11 +127,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 161 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 163 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 161);
+	assert.equal(RULE_IDS.length, 163);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

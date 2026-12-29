@@ -145,6 +145,8 @@ export function restoreIcons(document, references) {
   if (!references?.size || !document || typeof document !== 'object') return document;
   const nodeAt = parts => { let node = document; for (const part of parts) { node = node?.[/^\d+$/.test(part) ? Number(part) : part]; if (node === undefined) return undefined; } return node; };
   for (const [path, value] of references) {
+    // OPF 0.40: a table's cells get their icons back with the table (data-provenance.js restoreTableData), which knows an edited cell from a kept one.
+    if (/\.table\.(?:columns|rows)\./.test(path)) continue;
     // OPF 0.38: the icon as written, its object form ({ name, color, ... }) where the export recorded one, else its name.
     const reference = typeof value === 'string' ? value : value.icon ? structuredClone(value.icon) : value.reference;
     // FR-12, OPF 0.38: each level's look (an `icon` object) back on its list or group, and the slide's design.icon on its design, where that
@@ -249,6 +251,53 @@ export function groupShapeIcons(xml, shapes) {
         + `<p:grpSpPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/><a:chOff x="${x}" y="${y}"/><a:chExt cx="${cx}" cy="${cy}"/></a:xfrm></p:grpSpPr>${group.join('')}</p:grpSp>`;
     }
     return out;
+  });
+}
+
+const nameOfPart = part => part.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)?.[1] ?? '';
+const escapeAttribute = value => value.replace(/[&<>"\r\n\t]/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\r': '&#13;', '\n': '&#10;', '\t': '&#9;'}[character]));
+const BOX = /<a:off x="(-?\d+)" y="(-?\d+)"\s*\/>\s*<a:ext cx="(\d+)" cy="(\d+)"\s*\/>/;
+/**
+ * OPF 0.40: in a finished slide part, put each table that has icons in its cells (`tables`: frame name to table path) and those icons' shapes into
+ * one p:grpSp named `<frame> group` at the table's place, so they move together. The transform is the identity. The frame drops the lock that
+ * keeps a table out of a group. `alts` maps an icon's path to what it says, the description of its first shape.
+ */
+export function groupTableIcons(xml, tables, alts = new Map()) {
+  if (!tables?.size) return xml;
+  let next = Math.max(0, ...[...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match => Number(match[1]))) + 1;
+  const frames = [...xml.matchAll(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g)].map(match => match[0]).filter(frame => tables.has(nameOfPart(frame)));
+  for (const frame of frames) {
+    const name = nameOfPart(frame), prefix = `OPF icon ${tables.get(name)}.`, icons = [], described = new Set();
+    const rest = xml.replace(/<p:(sp|pic)>[\s\S]*?<\/p:\1>/g, shape => {
+      const own = nameOfPart(shape);
+      if (!own.startsWith(prefix)) return shape;
+      const path = own.slice('OPF icon '.length).replace(/\.icon .*$/, '.icon'), alt = alts.get(path);
+      icons.push(alt === undefined || described.has(path) ? shape : shape.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (_match, attributes, close) => `<p:cNvPr${attributes.replace(/\s+descr="[^"]*"/, '')} descr="${escapeAttribute(alt)}"${close}>`));
+      described.add(path);
+      return '';
+    });
+    const boxes = [frame, ...icons].map(part => BOX.exec(part)?.slice(1).map(Number)).filter(Boolean);
+    if (!icons.length || !boxes.length) continue;
+    const x = Math.min(...boxes.map(box => box[0])), y = Math.min(...boxes.map(box => box[1]));
+    const cx = Math.max(...boxes.map(box => box[0] + box[2])) - x, cy = Math.max(...boxes.map(box => box[1] + box[3])) - y;
+    xml = rest.replace(frame, () => `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${next++}" name="${name} group"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>`
+      + `<p:grpSpPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/><a:chOff x="${x}" y="${y}"/><a:chExt cx="${cx}" cy="${cy}"/></a:xfrm></p:grpSpPr>`
+      + `${frame.replace('<a:graphicFrameLocks noGrp="1"/>', '<a:graphicFrameLocks/>')}${icons.join('')}</p:grpSp>`);
+  }
+  return xml;
+}
+
+/** OPF 0.40: import: the members of each exported table-and-icons group back on the slide itself, where the group puts them (moved or resized as one). */
+export function ungroupTableIcons(xml) {
+  if (!xml.includes('name="OPF table ')) return xml;
+  return xml.replace(/<p:grpSp>((?:(?!<p:grpSp>)[\s\S])*?)<\/p:grpSp>/g, (group, inner) => {
+    if (!/^OPF table \d+ group$/.test(nameOfPart(inner))) return group;
+    const properties = /^\s*<p:nvGrpSpPr>[\s\S]*?<\/p:nvGrpSpPr>\s*<p:grpSpPr\b[^>]*>[\s\S]*?<\/p:grpSpPr>/.exec(inner)?.[0];
+    const own = properties && BOX.exec(properties)?.slice(1).map(Number), child = properties && /<a:chOff x="(-?\d+)" y="(-?\d+)"\s*\/>\s*<a:chExt cx="(\d+)" cy="(\d+)"\s*\/>/.exec(properties)?.slice(1).map(Number);
+    if (!own || !child || !child[2] || !child[3]) return group;
+    const scaleX = own[2] / child[2], scaleY = own[3] / child[3], members = inner.slice(properties.length);
+    if (own.every((value, index) => value === child[index])) return members;
+    return members.replace(new RegExp(BOX, 'g'), (_match, x, y, cx, cy) => `<a:off x="${Math.round(own[0] + (x - child[0]) * scaleX)}" y="${Math.round(own[1] + (y - child[1]) * scaleY)}"/><a:ext cx="${Math.round(cx * scaleX)}" cy="${Math.round(cy * scaleY)}"/>`);
   });
 }
 

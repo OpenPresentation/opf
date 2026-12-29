@@ -12,6 +12,7 @@
 //
 // On the style the deck is written in, every color is what it was: the transforms give the color the preview draws.
 import {applyHslTransforms, clrMapAttributes, resolveColorRoles} from '@openpresentation/opf/composition';
+import {isDrawingMark} from './background-drawing.js';
 
 const OPPOSITE = Object.freeze({light1: 'dark1', light2: 'dark2', dark1: 'light1', dark2: 'light2'});
 const ROLE = /<a:schemeClr val="(bg1|tx1|bg2|tx2)"/g;
@@ -364,6 +365,8 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
       });
     }
     const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(item)?.[1] ?? '';
+    // A background drawing is part of the slide's ground: text on it follows the slide's style.
+    if (isDrawingMark(name)) return item;
     let written = under === 'fixed' || KEEPS_FILL.test(name) || ramps?.has(/^(OPF diagram \d+) node /.exec(name)?.[1])
       || (NODE.test(name) && FRONT_CARD.test(/<p:spPr\b[^>]*>[\s\S]*?<\/p:spPr>/.exec(item)?.[0] ?? '')) ? pin(item, map) : item;
     if (tag === 'sp') {
@@ -383,6 +386,10 @@ export function pinToGrounds(xml, map, onFrame, {inverse, keep, signals, ramps} 
   });
   return letterboxed.size ? written.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => letterboxed.has(/<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(shape)?.[1]) ? pin(shape, map) : shape) : written;
 }
+
+/** The parts of a table style (`a:tblStyle`) with the text of each part whose fill stays written in the slide's theme slots (`map`). */
+export const pinTableStyle = (parts, map) => parts.replace(/<a:(wholeTbl|band1H|firstRow)>[\s\S]*?<\/a:\1>/g, part =>
+  fillKind(part) === 'fixed' ? part.replace(/<a:tcTxStyle\b[\s\S]*?<\/a:tcTxStyle>/, text => pin(text, map)) : part);
 
 /**
  * A finished classic chart part with the labels that stand on a mark of a fixed color written in the slide's theme slots: a label in the

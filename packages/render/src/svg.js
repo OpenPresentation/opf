@@ -2,11 +2,13 @@
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import { isFrozenWhole } from "./frozen-whole.js";
 import {
+  drawingSource,
   layoutTable, fitList, fitRichText, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, chartTextBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, NAMED_COLOR_MARK_CONTRAST, NAMED_COLOR_TEXT_CONTRAST, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
-  timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
+  timelineBlockShape, timelineMarkerShapes, timelineTextColor, layoutWatermark, chartHighlightScheme, 
   arrangementPaint, arrangementText, HIERARCHY_CARD_OPACITY, colorContrast, hairlineColor,
+  tableCellFill,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES,
   minFontPx, backgroundSettings,
@@ -948,7 +950,9 @@ function renderBackground(bound, width, height, options) {
 // reference px) from the canvas top-left. alt is the picture's accessible name; without alt the picture is decorative.
 function renderBackgroundImage(background, bound, width, height, options) {
   const canvas = tag("rect", { ...HIDDEN, x: 0, y: 0, width, height, fill: bound.design.backgroundColor ?? bound.design.colors.background, ...traceAttrs(options, `${bound.path}.design.background`) });
-  const item = { value: background.alt === undefined ? background.src : { src: background.src, alt: background.alt }, path: background.path };
+  // A drawing is its own marks in the slide's colors, whatever the asset's file shows.
+  const source = background.drawing ? drawingSource(background.drawing) : background.src;
+  const item = { value: background.alt === undefined ? source : { src: source, alt: background.alt }, path: background.path };
   const drawOptions = { ...options, imageDecorative: background.alt === undefined || background.alt === "" };
   const picture = background.fit === "tile"
     ? renderTiledImage(item, background.box, bound, drawOptions)
@@ -992,7 +996,7 @@ function renderTiledImage(item, box, bound, options) {
 function renderImageBlock(item, bound, options) {
   const image = item.image;
   if (!image) throw new OPFRenderError("missing-image-geometry", "Image rendering requires a coordinated core build with image block geometry (ComposedItem.image).", { path: item.path });
-  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture });
+  const picture = renderImage(item, image.box, bound, { ...options, imageFit: image.fit, imageFocus: image.focus, imagePicture: image.picture, imageDrawing: image.drawing });
   const trace = options.trace && image.placement ? { "data-opf-image-placement": image.placement.edge } : {};
   const labels = (image.callouts ?? []).map(callout => tag('g', options.trace ? {'data-opf-image-callout': callout.path} : {},
     tag('rect', {x: stableNumber(callout.box.x), y: stableNumber(callout.box.y), width: stableNumber(callout.box.width), height: stableNumber(callout.box.height), fill: bound.design.colors.background}) +
@@ -1260,7 +1264,7 @@ function iconSvg(icon, options) {
     for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
       ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
   }
-  return tag("g", options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}, parts.join(""));
+  return tag("g", { ...(icon.alt ? { role: "img", "aria-label": icon.alt } : {}), ...(options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}) }, parts.join(""));
 }
 // FR-12: a chip of core's (an icon's or a number's): a circle around (cx, cy) of `radius` (or `diameter`), the outline of another preset
 // (`path`), the square while that preset's geometry loads, or nothing for `none`.
@@ -1780,8 +1784,9 @@ function resolveBulletImage(bulletImage, bound, options) {
 // of the resolved source, for pictures a host imageResolver supplies) and
 // clipped to the box by a nested viewport. A logo keeps its anchor (`options.imageAnchor`).
 function renderImage(item, box, bound, options) {
-  const { asset, source, drawable, missingReference } = resolveImageSource(item, bound, options);
-  if (drawable) {
+  const { asset, source: file, drawable, missingReference } = resolveImageSource(item, bound, options), { imageDrawing } = options;
+  if (drawable || imageDrawing) {
+    const source = imageDrawing ? drawingSource(imageDrawing) : file;
     const fit = options.imageFit ?? "contain", focus = options.imageFocus;
     const attrs = { href: source, ...imageAccessibility(asset, options), ...traceAttrs(options, item.path), ...generatedAttrs(options) };
     if (fit === "cover" && focus && !options.imageAnchor && (focus.x !== 0.5 || focus.y !== 0.5)) {
@@ -2218,14 +2223,15 @@ function tableScaleColors(bound) {
 
 function renderTable(item, box, bound, options) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
-  const layout = layoutTable(item.value, box, {scale, minFontSizePx:minFontPx(bound.composition ?? bound.geometry.composition), fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
+  const layout = layoutTable(item.value, box, {scale, minFontSizePx:minFontPx(bound.composition ?? bound.geometry.composition), fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.tableHighlightColumns ? {highlightColumns:item.tableHighlightColumns} : {}), ...(item.tableLook ? {look:item.tableLook} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
   const children = [];
   // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
   const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
   // LH-113: a highlighted row (table.highlight, or the rows the slide's texts name) draws on an accent tint of the ground.
-  const highlightFill = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? tableHighlightColor(ground, chartHighlightScheme(bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: { ...bound.design.colors, textSecondary: bound.design.colors.mutedText }, variables: bound.design.variables }).highlight ?? bound.design.colors.primary, bound.design.colors.text) : undefined;
-  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor); its text keeps the text color.
-  const headerFill = tableHeaderColor(ground, bound.design.colors.text);
+  const highlight = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? chartHighlightScheme(bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: { ...bound.design.colors, textSecondary: bound.design.colors.mutedText }, variables: bound.design.variables }).highlight ?? bound.design.colors.primary : bound.design.colors.primary;
+  // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor); its text keeps the text color. FR-07: a number cell of
+  // a color scale takes the scale's fill. A body cell with none of these draws no fill: the ground shows. (core tableCellFill)
+  const paint = {ground, text:bound.design.colors.text, highlight};
   // RR-54: a dataset table has no rows or columns of its own to point at; every cell reports the table's authored path.
   const own = isDatasetTable(item, bound) ? () => item.path : (path) => path;
   // WI-5 (P20): a table draws horizontal rules only by default (the header rule and a rule under every row, as the PPTX export writes them).
@@ -2233,30 +2239,35 @@ function renderTable(item, box, bound, options) {
   const defaultEdges = [], explicitEdges = [];
   for (const row of layout.rows) for (const cell of row.cells) {
     const style = cell.style ?? {};
-    // FR-07: a number cell of a color scale takes the scale's fill (a fill of its own wins; the scale wins over the highlight tint).
-    // DD-23: a body cell with no fill of its own, no color scale and no highlight draws no fill: the ground shows.
-    const defaultFill = cell.header ? headerFill : cell.scaled ? cell.scaled.fill : cell.highlighted ? highlightFill : undefined;
-    const fill = style.fill == null
-      ? defaultFill
-      : resolveColorRef(style.fill, bound, defaultFill ?? ground);
-    const defaultText = cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill ?? ground, bound.design.colors.text);
+    const {ref, hex} = tableCellFill(cell, paint), behind = style.fill == null ? undefined : tableCellFill({...cell, style:undefined}, paint).hex;
+    const fill = ref === undefined ? hex : resolveColorRef(ref, bound, behind ?? ground);
+    const readable = cell.scaled && style.fill == null ? cell.scaled.text : textColorForFill(fill ?? ground, bound.design.colors.text);
+    // OPF 0.40: the look's text color (table.style, design.table), under the cell's own; a highlighted cell reads on its own fill.
+    const defaultText = cell.look?.color === undefined || cell.scaled || cell.highlighted ? readable : resolveTextColorRef(cell.look.color, bound, readable, fill);
+    const area = cell.tile ?? cell.box;
     const textFill = style.color == null
       ? defaultText
       : resolveTextColorRef(style.color, bound, defaultText, fill);
     children.push(tag("rect", {
       ...HIDDEN,
-      x: stableNumber(cell.box.x), y: stableNumber(cell.box.y),
-      width: stableNumber(cell.box.width), height: stableNumber(cell.box.height),
+      x: stableNumber(area.x), y: stableNumber(area.y),
+      width: stableNumber(area.width), height: stableNumber(area.height),
       fill: fill ?? "none",
       // E7: a filled cell draws with crisp edges, so two filled cells that share a fractional edge leave no anti-aliased seam of the ground between them.
       ...(fill ? {"shape-rendering": "crispEdges"} : {}),
       ...traceAttrs(options, own(cell.sourcePath ?? cell.path))
     }));
     {
-      const {x, y, width, height} = cell.box;
+      const {x, y, width, height} = area;
       const edges = {top:[x,y,x+width,y],right:[x+width,y,x+width,y+height],bottom:[x,y+height,x+width,y+height],left:[x,y,x,y+height]};
       for (const [edge, coordinates] of Object.entries(edges)) {
         const border = style.borders?.[edge];
+        // OPF 0.40: a look draws its own edges in place of the default rules, and an explicit border still wins.
+        if (!border && cell.look?.borders) {
+          const line = cell.look.borders[edge];
+          if (line) defaultEdges.push({coordinates, border:line, path:own(cell.sourcePath ?? cell.path)});
+          continue;
+        }
         // Default rules: under every cell, and over the first row only (a lower row's top edge is the rule under the row above).
         if (!border && (edge === "left" || edge === "right" || (edge === "top" && cell.row !== 0))) continue;
         (border ? explicitEdges : defaultEdges).push({coordinates, border, path:own(border ? `${cell.sourcePath ?? cell.path}.style.borders.${edge}` : (cell.sourcePath ?? cell.path))});

@@ -145,7 +145,9 @@ describe('the precompiled schema engine', () => {
 		// bound is that size plus 3%, rounded up to 1,000 bytes.
 		// Text runs in the texts of a quote, a metric and a timeline (0.40, eight fields) take it from 1,521,561 to 1,603,282 bytes: that size plus
 		// 3%, rounded up to 1,000 bytes.
-		assert.ok(source.length < 1_652_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// With the table options (a table's style, the deck's and a slide's design.table, icons and paragraphs in cells, highlighted columns) it is
+		// 1,640,234 bytes: that size plus 3%, rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_690_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });
