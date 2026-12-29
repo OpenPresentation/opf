@@ -82,7 +82,7 @@ function chunks(svg) {
 {
   for (const [label, svg] of [['paragraph', paragraphSvg], ['list', listSvg]]) {
     for (const chunk of chunks(svg)) {
-      assert.doesNotMatch(chunk.text, /\S\s+[\u202c\u2069]$/u, `${label}: the chunk "${chunk.visible}" keeps no trailing white space inside its right-to-left embedding`);
+      assert.doesNotMatch(chunk.text, /\S\s+\u202c\u200e?$/u, `${label}: the chunk "${chunk.visible}" keeps no trailing white space inside its right-to-left embedding`);
     }
   }
   const all = chunks(paragraphSvg);

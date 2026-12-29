@@ -2527,9 +2527,9 @@ function fontStack(family, type) {
 // opf#922: an embedding (U+202B, U+202C), not an isolate (U+2067, U+2069): Safari ignores the isolate marks in SVG text and drew the full
 // stop of a Hebrew line at its right edge. On a line of its own the two give the same order.
 const RIGHT_TO_LEFT_EMBEDDING = "\u202b", POP_DIRECTIONAL_FORMATTING = "\u202c";
-// The pieces of one text element that each have an x of their own keep the isolates: Safari puts embedded pieces in the wrong places
-// there, and mirrors some of their letters. It still ignores the isolate marks, so such a line can have a full stop at its wrong end.
-const RIGHT_TO_LEFT_ISOLATE = "\u2067", POP_DIRECTIONAL_ISOLATE = "\u2069";
+// The pieces of one text element that each have an x of their own each end with a left-to-right mark: without it Safari joins neighboring
+// embeddings into one right-to-left run, puts the pieces in the wrong places and mirrors some of their letters.
+const LEFT_TO_RIGHT_MARK = "\u200e";
 // The left-to-right isolates of a right-to-left line (its numbers) become embeddings too. The right-to-left marks around each keep what
 // an isolate gives: the text beside it, such as the dash of a range, still follows the line's direction. An isolate a line break left open ends with the line.
 function embedNumbers(text) {
@@ -2582,17 +2582,17 @@ function rtlTrailingSpace(text) {
  * (RR-59, #175): a list entry's line has no placed origin from core, and drawn as one chunk of nested tspans resvg shapes the whole
  * chunk with the outer face first and, when a fallback face covers every character, replaces every glyph with that face's (the Latin
  * phrase of an Arabic item took a wider fallback face and ran into the bullet).
- * `piece` says that the text becomes one of several tspans with an x of their own, which keep the isolate marks (opf#922).
+ * `piece` says that the text becomes one of several tspans with an x of their own, which each end with a left-to-right mark (opf#922).
  */
 function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, placement, runPlacement, trace, fontSize, piece = false } = {}) {
   const value = String(text ?? "");
   const scripts = (style?.lang && bound.scriptFontsFor?.(style.lang)) || bound.scriptFonts;
   rtl = rtl && value !== "";
-  const isolate = content => !rtl ? content : piece ? `${RIGHT_TO_LEFT_ISOLATE}${content}${POP_DIRECTIONAL_ISOLATE}` : `${RIGHT_TO_LEFT_EMBEDDING}${content}${POP_DIRECTIONAL_FORMATTING}`;
+  const isolate = content => !rtl ? content : `${RIGHT_TO_LEFT_EMBEDDING}${content}${POP_DIRECTIONAL_FORMATTING}${piece ? LEFT_TO_RIGHT_MARK : ""}`;
   // LH-118: inside a right-to-left line each number is a left-to-right unit, so "+16%" keeps its sign before its digits (core
   // isolateNumbers; the PPTX export writes the same numbers as en-US runs).
   // `numbers` asks for it in a fragment of a flowing right-to-left line, which is one embedding across its fragments.
-  const escaped = text => escapeText(!numbers || !text ? text : piece ? isolateNumbers(text) : embedNumbers(isolateNumbers(text)));
+  const escaped = text => escapeText(numbers && text ? embedNumbers(isolateNumbers(text)) : text);
   const runs = value && scripts ? scripts.plan(value, style) : [{ text: value, own: true }];
   // opf#1472: a tracked line (letter-spacing; a single run draws without textLength) of the line's own face and glyphs replaced at their
   // exact advance flows like the single run it replaces: a rasterizer applies the letter-spacing again inside a positioned tspan's textLength.
