@@ -155,7 +155,7 @@ That install covers PowerPoint, PDF and SVG. For PNG, run `opf doctor`: it print
 
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
 
-A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. Browse every theme, layout and chart at [pptx.gallery](https://www.pptx.gallery).
+A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides, `"gazette"` for serif headings or `"boardroom"` for a board paper. Browse every theme, layout and chart at [pptx.gallery](https://www.pptx.gallery).
 
 ## What you can make
 
@@ -269,7 +269,7 @@ Seven packages, released together at one version:
 ## Docs
 
 - **Start:** [your first deck](docs/first-deck/README.md), [developer quickstart](docs/quickstart.md), [how OPF works](docs/how-opf-works.md), [examples](docs/examples.md)
-- **Look things up:** [schema reference](docs/schema-reference.md), [the schema itself](spec/schemas/opf.schema.json), [content on a slide](docs/content-payloads.md), [catalog records](docs/catalog-schema-reference.md), [command line](docs/cli.md)
+- **Look things up:** [schema reference](docs/schema-reference.md), [the schema itself](spec/schemas/opf.schema.json), [content on a slide](docs/content-payloads.md), [catalog records](docs/catalog-schema-reference.md), [command line](docs/cli.md), [what each file format keeps](docs/export-formats.md)
 - **Design:** [slide design principles](docs/slide-design-principles.md), [how design settings combine](docs/design-resolution.md), [layout rules](docs/dynamic-composition.md), [slide sizes](docs/slide-sizes.md), [your own fonts](docs/custom-fonts.md), [themes that build on a theme](docs/extends.md)
 - **More on content:** [SmartArt](docs/smartart.md), [shape effects](docs/shape-effects.md), [footnotes and citations](docs/footnotes-citations-captions.md), [equations](docs/math.md), [review comments](docs/comments.md), [filled decks](docs/filled-decks.md), [locks](docs/locks.md), [reveals](docs/reveals.md), [converting content](docs/conversions.md), [YAML](docs/yaml.md)
 - **Build a tool on OPF:** [conformance tests](docs/conformance.md), [governance](docs/governance.md), [optional HTTP API contract](spec/openapi.yaml)

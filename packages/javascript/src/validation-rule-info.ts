@@ -201,9 +201,9 @@ const policyRules: ValidationRuleInfo[] = [
 	rule(
 		'contract',
 		'policy',
-		'error',
+		'warning',
 		'A field is outside the values a host policy allows.',
-		'A host that needs brand layouts, fonts or other fixed choices states them as contracts. The default severity is error; a contract can set its own. Document metadata never installs policy.',
+		'A host that needs brand layouts, fonts or other fixed choices states them as contracts. The default severity is warning, since the deck is still valid OPF; a contract can set its own. Document metadata never installs policy.',
 		{ approximations: 'Only the `contracts` option supplies policy, and it checks existing fields: a contract does not require an omitted field or insert a default.' },
 	),
 ];

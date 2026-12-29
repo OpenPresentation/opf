@@ -88,7 +88,9 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:238922,sha256:'28c90d22f914d9e07d35863daf45ae72f3a32b9b368ff101e7073a8c6150ba15'}.
 // Eight list diagram layouts (opf#1957): the export differs from the previous pin only in the slide layouts, their tags and the numbers that point to them.
 // Previous: {bytes:238929,sha256:'79be4d8052fc74dd20dc01a075bb76498c8bda219c24a77766ca6ce9b955cd74'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:254531,sha256:'e78ecc5d346def8a487ab98c422673eec23ff861de180f1a6b51de1a63fc182d'});
+// Board and tiles layouts, the studio theme's own type and the closing layout without its own alignment (opf#1959 to 1961, 2026-12-29).
+// Previous: {bytes:254531,sha256:'e78ecc5d346def8a487ab98c422673eec23ff861de180f1a6b51de1a63fc182d'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:258644,sha256:'b94f41f317872a741eb06c697edb54bfca3d98af79da7177bca37acff824a70c'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));

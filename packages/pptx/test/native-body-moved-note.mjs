@@ -67,7 +67,8 @@ for (const count of [1, 3, 6]) {
   const placed = shapeBox(native, 'NOTE_UNDER_TABLE');
   close(placed.y, region.box.y, 'region top');
   close(placed.cy, region.box.height, 'region height');
-  assert.match(placed.shape, /anchor="t"/); assert.ok(Math.abs(item.box.y - region.box.y) < 1);
+  // The note stands in the middle of the takeaway panel (opf#1959).
+  assert.match(placed.shape, /anchor="ctr"/); assert.ok(Math.abs(item.box.y + item.box.height / 2 - region.box.y - region.box.height / 2) < 1);
   assert.ok(item.box.height <= region.box.height);
 }
 

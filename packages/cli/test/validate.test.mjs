@@ -133,8 +133,10 @@ describe("opf validate", () => {
     assert.equal(report.counts.warning, 1);
     assert.equal(report.findings[0].location.offset, raw.indexOf('"pratner"'));
     const policy = run(["validate", file, "--config", loaded, "--only", "policy"]);
-    assert.equal(policy.status, 1);
+    assert.equal(policy.status, 0, "a deck outside the house rules is still valid OPF");
     const found = JSON.parse(policy.stdout).findings;
+    assert.equal(found[0].severity, "warning");
+    assert.equal(run(["validate", file, "--config", loaded, "--only", "policy", "--fail-on", "warning"]).status, 1);
     assert.ok(found.some((item) => item.ruleId === "opf/contract" && item.category === "policy" && item.message.includes("text")));
     assert.equal(readFileSync(path.join(dir, file), "utf8"), raw, "validate never rewrites source, including BOM and mixed line endings");
   });

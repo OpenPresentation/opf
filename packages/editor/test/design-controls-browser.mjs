@@ -241,6 +241,7 @@ try {
   await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.title?.align === 'end', { preview: true });
   await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.title?.position === 'start');
   await step('title width', async () => { const input = field(design, 'Title width'); await input.fill('0.28'); await input.press('Enter'); }, current => current.design.title?.width === 0.28);
+  await step('picture corners', async () => { const input = field(design, 'Picture corners'); await input.fill('16'); await input.press('Enter'); }, current => current.design.image?.radius === 16);
   { // each step is undone, so removing the width starts from one that is set
     const input = field(design, 'Title width');
     await input.fill('0.28');

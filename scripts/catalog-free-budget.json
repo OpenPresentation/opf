@@ -18,10 +18,10 @@
     "patch": 801546,
     "precompiled": 337457,
     "reveal": 889711,
-    "schema": 159328,
-    "schema-engine-ajv": 194321,
+    "schema": 158845,
+    "schema-engine-ajv": 200796,
     "schema-engine-precompiled": 337493,
-    "schemas": 154473,
+    "schemas": 153992,
     "shape-catalog": 4843,
     "shape-engine-eager": 40312,
     "shape-engine-lazy": 156,
@@ -116,20 +116,20 @@
       "gzip": 863797
     },
     "schema": {
-      "minified": 565898,
-      "gzip": 154687
+      "minified": 563599,
+      "gzip": 154218
     },
     "schema-engine-ajv": {
-      "minified": 684760,
-      "gzip": 188661
+      "minified": 705144,
+      "gzip": 194947
     },
     "schema-engine-precompiled": {
       "minified": 2178302,
       "gzip": 327663
     },
     "schemas": {
-      "minified": 553819,
-      "gzip": 149973
+      "minified": 551520,
+      "gzip": 149506
     },
     "shape-catalog": {
       "minified": 16033,

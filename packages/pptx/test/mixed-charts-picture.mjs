@@ -35,7 +35,17 @@ const wrong = {
   'labels in boxes': {type: 'column', data, dataLabels: {chip: '#2D535A', color: '#FFFFFF'}},
   'a forecast': {type: 'line', data: two, series: [{name: 'Actual', forecastFrom: 'Q3'}]},
 };
+Object.assign(wrong, {
+  'shares on an axis of their own': {type: 'column', dataLabels: 'none', data: {columns: ['Terminal', {name: 'Share', format: '0%'}], rows: [['North', 0.32], ['South', 0.24]]}},
+  'an area with a gap': {type: 'area', dataLabels: 'none', data: {columns: ['Month', 'Visits'], rows: [['Jan', 12], ['Feb', null], ['Mar', 18], ['Apr', 20]]}},
+  'an area with labels': {type: 'area', dataLabels: 'all', data: {columns: ['Month', 'Visits'], rows: [['Jan', 12], ['Feb', 14], ['Mar', 18]]}},
+  'stacked lines': {type: 'stacked-line', dataLabels: 'none', data: two},
+  'a stock chart': {type: 'stock', data: {columns: ['Day', 'Open', 'High', 'Low', 'Close'], rows: [['Mon', 10, 12, 9, 11], ['Tue', 11, 14, 10, 13]]}},
+  'category names on columns': {type: 'column', dataLabels: {marks: 'all', content: 'category'}, data},
+  'category names on a line': {type: 'line', dataLabels: {marks: 'all', content: 'category'}, data: two},
+});
 const right = {
+  'a plain area': {type: 'area', dataLabels: 'none', data: two}, 'shares of a whole': {type: '100pct-stacked-column', dataLabels: 'none', data: two},
   'plain columns': {type: 'column', data: two}, 'one ring': {type: 'doughnut', data}, 'a pie': {type: 'pie', data},
   'a plain line over plain columns': {type: 'combo', data: two},
 };
@@ -112,6 +122,16 @@ for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['checked', chec
   const width = [...choice.matchAll(/<a:gridCol w="(\d+)"/g)].reduce((sum, match) => sum + Number(match[1]), 0);
   assert.equal(place(fallback), place(choice) + width);
   assert.deepEqual(await read(pictured), await read(live), 'the import reads the table once, in its first form');
+}
+
+// 7. The lines of a radar have no fill in them, which Keynote would draw; a filled radar keeps its fill, and the import reads the same chart.
+{
+  const deck = {name: 'Skills', slides: ['radar', 'radar-with-markers', 'filled-radar'].map(type => ({title: type, chart: {type, data: two}}))};
+  const live = await toPptx(structuredClone(deck), {fonts}), forKeynote = await toPptx(structuredClone(deck), {fonts, mixedCharts: 'picture'});
+  const fills = bytes => Object.entries(unzipSync(bytes)).filter(([path]) => /^ppt\/charts\/chart\d+\.xml$/.test(path)).map(([, part]) => strFromU8(part)).map(xml => [/radarStyle val="(\w+)"/.exec(xml)[1], /<\/c:tx>\s*<c:spPr><a:(\w+)/.exec(xml)[1]]);
+  assert.deepEqual(Object.fromEntries(fills(live)), {standard: 'solidFill', marker: 'solidFill', filled: 'solidFill'});
+  assert.deepEqual(Object.fromEntries(fills(forKeynote)), {standard: 'noFill', marker: 'noFill', filled: 'solidFill'});
+  assert.deepEqual(await read(forKeynote), await read(live));
 }
 
 const notes = [];

@@ -568,6 +568,7 @@ _No named properties._
 | `colorScheme` | no | `string` | The theme's default color scheme: a reference (a bare id or 'name:id') resolved like design.colorScheme, but in the theme's own catalogs group first. |
 | `fontScheme` | no | `string` | The theme's default font scheme: a reference (a bare id or 'name:id') resolved like design.fontScheme, but in the theme's own catalogs group first. |
 | `background` | no | `ref:ThemeBackground` |  |
+| `backgrounds` | no | `ref:ThemeBackgrounds` |  |
 | `variants` | no | `array<ref:ThemeVariant>` | The color variants the theme offers (OPF 0.23), for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme... |
 | `dimensions` | no | `enum:16:9 \| 4:3 \| 16:10 \| 1:1 \| 4:5 \| 9:16 \| letter \| a4 \| widescreen \| standard` | Default slide size for this theme. Accepts the same preset values as design.dimensions.preset. |
 | `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, image and l... |
@@ -575,6 +576,27 @@ _No named properties._
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
 ### Nested Types
+
+#### ThemeBackgrounds
+
+- Type: `object`
+- Required fields: none
+- Purpose: The background of a kind of slide (OPF 0.40), so a theme sets covers, sections, quotes and closings apart from its content slides. The layout decides the kind. Each value is what design.variant takes: a scheme slot, or a color variant. It replaces the variant that the slide's layout record sets and ranks where that does: a background or variant of the slide wins, and so does a background of the deck or the theme t...
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `cover` | no | `ref:ThemeKindBackground` | Covers: a layout named cover, or one whose type is title. |
+| `section` | no | `ref:ThemeKindBackground` | Section openers: a layout named section, or one whose type is section. |
+| `quote` | no | `ref:ThemeKindBackground` | Quotes and statements: a layout named quote, or one whose variant is 'surface'. |
+| `closing` | no | `ref:ThemeKindBackground` | Closing slides: a layout named closing. |
+
+#### ThemeKindBackground
+
+- Type: `oneOf:ref:ColorVariantSlot / ref:ColorVariant`
+- Required fields: none
+- Purpose: A background slot or a color variant, as design.variant takes it.
+
+_No named properties._
 
 #### ThemeVariant
 

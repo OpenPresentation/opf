@@ -18,6 +18,7 @@ export type DesignOptionId =
   | "timeline.bleed"
   | "surface"
   | "image.fit"
+  | "image.radius"
   | "accentFont"
   | "logo"
   | "watermark"

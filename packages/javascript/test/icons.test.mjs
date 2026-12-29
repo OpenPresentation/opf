@@ -94,7 +94,7 @@ test('validation reports an unknown icon with suggestions and an unusable SVG', 
   assert.equal(findings.find(finding => finding.ruleId === 'opf/icon-invalid').path, '/slides/0/list/1/icon');
 });
 
-const compose = (deck, index = 0) => { const context = resolveSlideContext(deck, index); return composeSlide(context.slide, context.options); };
+const compose = (deck, index = 0) => { const context = resolveSlideContext(deck, index); return composeSlide(context.slide, { ...context.options, themeDesign: undefined }); };
 const iconless = value => Array.isArray(value) ? value.map(iconless) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'icon').map(([key, entry]) => [key, iconless(entry)])) : value;
 const sizes = composition => composition.items.filter(item => item.text).map(item => [item.path, item.text.fontSize]);
 

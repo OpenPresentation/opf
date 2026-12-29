@@ -302,7 +302,7 @@ Array order stacks the shapes within each layer. Connectors are always in front,
 
 ### Shapes behind every slide
 
-`design.decoration` is a list of overlay shapes and pictures drawn behind the content of every slide: a band along an edge, a rule, a logo in a corner. It is written once, on the deck, a theme or a layout record, and a slide can have its own.
+`design.decoration` is a list of overlay shapes and pictures drawn behind the content of every slide: a band along an edge, a rule, a logo in a corner. It is written once, on the deck, a theme or a layout record, and a slide can have its own. A theme's decoration is left out on a slide whose background comes from the theme's [`backgrounds`](design-resolution.md), and, in a theme that sets its titles beside the body, on a slide whose content crosses its edge.
 
 ```json
 {

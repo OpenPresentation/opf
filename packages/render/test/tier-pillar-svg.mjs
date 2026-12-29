@@ -1,5 +1,6 @@
 // LH-135, LH-136: the preview draws a pricing tier's label as an eyebrow (capitals, letter spacing, the tag's color) over its price, one card
 // per tier, and a one-word pillar title as a display word over an accent rule (a line of core's thickness in the tag's color), no card.
+import { bare } from './bare-theme.mjs';
 import assert from 'node:assert/strict';
 import { toSvg } from './catalog-harness.mjs';
 
@@ -9,7 +10,7 @@ const plans = { design, slides: [{ layout: 'three-column', title: 'Plans', block
 const word = (title, description) => ({ region: 'body', list: [{ text: title, description }] });
 const promises = { design, slides: [{ layout: 'pillars', title: 'Promises', blocks: [word('Fast', 'Support answers in four minutes.'), word('Fair', 'One flat rate per user.'), word('Local', 'Engineers in your time zone.')] }] };
 
-const tiers = toSvg(plans, 1);
+const tiers = toSvg(bare(plans), 1);
 // The label is an eyebrow: its capitals are drawn (the authored text stays "Starter" in the content), with core's letter spacing.
 for (const label of ['STARTER', 'TEAM', 'ENTERPRISE']) assert.match(tiers, new RegExp(`<text\\b[^>]*letter-spacing="[\\d.]+"[^>]*>[\\s\\S]*?${label}`), `${label} drawn as an eyebrow`);
 assert.ok(!tiers.includes('>Starter<'), 'the label is drawn in capitals, not as written');

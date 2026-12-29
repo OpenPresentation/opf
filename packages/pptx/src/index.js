@@ -21,7 +21,7 @@ import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {drawingSource, minFontPx, paragraphDirection, paragraphDirectionAt, paretoPlan, categoryLabelPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
-import {mathRegionSvg, chartRegionSvg} from './preview-region.js';
+import {backgroundRegionSvg, chartRegionSvg, mathRegionSvg} from './preview-region.js';
 import {mapChartSlideSvg} from './map-chart.js';
 import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation} from './chart-fallback.js';
 import {applyFrameAlt,readFrameAlt,writeFrameAlt} from './frame-alt.js';
@@ -54,7 +54,7 @@ import {addCaption, addFootnotes, droppedHang, glyphAnchor, paragraphAnchor, wit
 import {attachAnnotationTags, captionValue, importAnnotations, restoreCitations} from './annotation-provenance.js';
 import {attachHeadingTags,importHeadingGroups} from './heading-provenance.js';
 import {writeThemeFontReferences} from './theme-font-references.js';
-import {cleanBase,headingValue,joinRichLines,mappedLook} from './rich-heading.js';
+import {cleanBase,headingValue,joinRichLines,mappedLook,settleHeadingLook} from './rich-heading.js';
 import {attachPlainTextTags,importPlainTextGroups} from './text-provenance.js';
 import {attachNativeLanguageTags,nativeLanguageReadView,onlyNativeLanguageTags} from './native-language-provenance.js';
 import {attachTimelineTags,timelineManifest,timelineTexts,importTimelineGroups} from './timeline-provenance.js';
@@ -98,7 +98,7 @@ import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, delet
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
-import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
+import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, radarLinesOnly, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
 import {attachMath, raiseMath, readMath, signMath, withEquations} from './math.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
@@ -361,7 +361,7 @@ async function writeDeck(input, options) {
   // In a browser core loads each diagram type on demand: load the deck's before anything composes it (a no-op in Node).
   await ensureDiagrams(presentation);
   // SH-02: and the preset geometry when the deck has shapes (a no-op in Node); SH-07: and when it writes its diagrams as shapes.
-  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes'});
+  await ensureShapes(presentation, {diagrams: (options.diagrams ?? 'shapes') === 'shapes', catalogs: options.catalogs});
   // LH-14: and the icon sets it names (the gallery loads each set on first use) and the SVG files of its icons, when the host reads files.
   await ensureIcons(presentation, {catalogs: options.catalogs, ...(options.readIconSource ? {readSource: options.readIconSource} : {})});
   // opf#509: the engine that measures and draws equations, from opf-render (an optional peer).
@@ -977,8 +977,14 @@ async function readPackage(entries, options) {
   applyShapes(imported, furnitureContexts, restoredGroups, slideProvenance, options.onDiagnostic);
   applyRunColors(imported, slideProvenance, restoredGroups, report, options, furnitureContexts);
   settleShapes(imported, furnitureContexts, options);
-  const records = furnitureContexts.map((_, index) => { const {options: core} = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}); return [core.layout?.design, core.themeDesign]; });
-  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => resolveDecoration(undefined, records[index][0], imported.design, records[index][1])?.entries ?? []);
+  const contexts = furnitureContexts.map((_, index) => resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}));
+  const records = contexts.map(({options: core}) => [core.layout?.design, core.themeDesign]);
+  settleHeadingLook(imported, contexts);
+  settleDecoration(imported, furnitureContexts.map(context => inFormat({slides: [{design: {decoration: context.decoration}}]}).slides[0].design.decoration), index => {
+    const {source, entries = []} = resolveDecoration(undefined, records[index][0], imported.design, records[index][1]) ?? {};
+    // opf#1961: the decoration of a theme with its titles beside the body is not drawn where a slide's content crosses it, as core composes the slide.
+    return source === 'theme' && records[index][1].title?.position === 'start' && !composeSlide(contexts[index].slide, contexts[index].options).decoration ? [] : entries;
+  });
   restoreSlotFills(imported, slideProvenance, options);
   restoreDeckBackgroundStyle(imported, entries, presentationRels);
   dropImpliedVariants(imported, options, statedVariants);
@@ -4111,7 +4117,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (nativePlans.some(plan => plan.item === item)) {
       // RR-88: the first native body is the Body placeholder; every further one is an ordinary native text box at its region.
       const plan = nativePlans.find(plan => plan.item === item);
-      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
+      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml, listMarker});
       context.nativeBodies.set(body.objectName, body.defaults);
       if (plan === nativeBody && !plan.carded) context.placeholderBindings.set(body.objectName, {slide: slideIndex, region: nativeBody.region, object: 'body'});
     } else if(['text','title','subtitle','tag'].includes(item.field)&&(item.text?.placement||item.text?.sourceLines)&&!item.text.richLines) {
@@ -4244,7 +4250,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
     const paint = value => ({color: normalizeHex(value), transparency: /^#[0-9a-f]{8}$/i.test(value) ? (1 - parseInt(value.slice(7), 16) / 255) * 100 : 0});
     const card = entry.surface === 'card', name = surfaceName(path);
     const fill = card ? slideContext.roles.neutrals?.card?.hex ?? `#${slideContext.colors.surface}` : `#${surfaceContext?.colors.background ?? slideContext.colors.surface}`;
-    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: 8 * Math.min(widthInches, heightInches) / 720,
+    slide.addShape('roundRect', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, rectRadius: entry.radius !== undefined ? entry.radius / 96 : 8 * Math.min(widthInches, heightInches) / 720,
       fill: paint(fill), line: card ? {...paint(slideContext.roles.neutrals?.cardBorder?.hex ?? `#${slideContext.colors.border}`), width: .75} : {type: 'none'}, objectName: name});
     context.surfaceTags.set(name, {v: 1, path, role: entry.surface});
     return;
@@ -4556,7 +4562,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
         // FR-12: a marker's own color (core entry.marker.paint: design.list.bullet's color, a level's numbering color, a number chip's digit color).
-        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
+        if(first&&!markerless)context.listMarkers.set(objectName,{...listMarker(entry.marker,context,options),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels||entry.plain&&level?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
@@ -5195,12 +5201,37 @@ const toneScrimName = (slidePath, tone) => `OPF background tone ${tone} ${slideP
 const scrimName = slidePath => `OPF background scrim ${slidePath}`;
 const isScrimName = (name, base) => name === base || name === `${base} 2` || name === `${base} 3`;
 
+// `backgroundOpacity: "mixed"` (opf#1416): Keynote 16.0 draws a tiled picture as one stretched tile, and drops the opacity and the recolor of
+// the slide's own background fill. Such a picture background is written as one picture of what the preview draws, as a data URI; undefined
+// when the background needs none, or when it cannot be drawn (background-picture-unavailable): it is then written as in every other file.
+async function flatBackground(presentation, background, slideIndex, slideContext, options) {
+  const picture = typeof background.alt === 'string' && background.alt;
+  if (background.drawing || !(background.fit === 'tile' || !picture && ((background.opacity ?? 1) < 1 || background.recolor))) return undefined;
+  const quiet = {...options, strictAssets: false, onDiagnostic: () => {}}, path = background.path;
+  const size = {width: slideContext.dimensions.widthInches, height: slideContext.dimensions.heightInches};
+  const source = await resolveImage(background.src, presentation, quiet, path, {box: {w: size.width, h: size.height}});
+  // The export reports a picture that cannot be read, and writes the background without it.
+  if (!source) return undefined;
+  const {recolor} = background, hex = color => `#${normalizeHex(color.hex)}`;
+  const image = {src: /^data:/.test(source.data) ? source.data : `data:${source.data}`, fit: background.fit, ...(background.focus ? {focus: background.focus} : {}), ...(background.opacity === undefined ? {} : {opacity: background.opacity}),
+    ...(recolor ? {recolor: recolor.type === 'grayscale' ? 'grayscale' : {dark: hex(recolor.dark), light: hex(recolor.light)}} : {})};
+  const slides = presentation.slides.map((entry, index) => index === slideIndex ? {...entry, design: {...entry.design, background: {image}}} : entry);
+  const unavailable = reason => { options.onDiagnostic?.({code: 'background-picture-unavailable', path, reason, message: `The background has no finished picture for Keynote, which draws it otherwise: ${reason}.`}); };
+  try {
+    const svg = backgroundRegionSvg(await smartArtSlideSvg({...presentation, slides}, slideIndex + 1, options), {x: 0, y: 0, width: size.width * 96, height: size.height * 96});
+    const resolved = await resolveSvgImage(encodeText(svg), {...quiet, onDiagnostic: entry => { if (entry.code === 'unresolved-asset') unavailable(entry.message); }}, path, {box: {w: size.width, h: size.height}});
+    return resolved?.data === undefined ? undefined : /^data:/.test(resolved.data) ? resolved.data : `data:${resolved.data}`;
+  } catch (error) { unavailable(errorMessage(error)); return undefined; }
+}
+
 // An image background (core SlideComposition.backgroundImage). With alt text it is a full-slide picture at the back of
 // the slide over the canvas color, carrying the alt text as its descr; without alt it is the native slide background
 // fill (written at packaging). A drawing in the deck's colors is native shapes over the plain background instead
 // (background-drawing.js), or that full-slide picture when a setting applies to it as a whole: PowerPoint shows white behind a clear
 // background fill, not the slide's color. Its overlay is one shape directly above the picture.
 async function addBackgroundImage(slide, presentation, background, slideIndex, slideContext, context, options) {
+  const flat = context.mixBackgrounds ? await flatBackground(presentation, background, slideIndex, slideContext, options) : undefined;
+  if (flat) background = { path: background.path, alt: background.alt, overlay: background.overlay, scrims: background.scrims, src: flat, fit: 'stretch' };
   const slidePath = `slides.${slideIndex}`, part = `ppt/slides/slide${slideIndex + 1}.xml`;
   const box = { x: 0, y: 0, w: slideContext.dimensions.widthInches, h: slideContext.dimensions.heightInches };
   const written = authoredAt(presentation, background.path, slideContext), authored = written?.image;
@@ -5210,7 +5241,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
   const alt = background.alt, drawing = nativeDrawing(background), source = background.src;
   if (drawing) context.backgroundDrawings[slideIndex] = addBackgroundDrawing(slide, drawing, background, slideIndex, slideContext);
   else if (background.drawing || (typeof alt === 'string' && alt)) {
-    const treatment = isPlainObject(authored) ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
+    const treatment = isPlainObject(authored) && !flat ? Object.fromEntries(BACKGROUND_IMAGE_KEYS.filter(key => key !== 'overlay' && authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])) : {};
     const name = await addImagePicture(slide, presentation, source, box, background.path, { ...slideContext, slidePath }, options, {
       fit: background.fit, focus: background.focus, effects: background.opacity === undefined && !background.recolor ? null : effects, shrink: false,
       treatment, alt: alt ?? '', role: 'background', objectName: backgroundImageName(slidePath), drawing: background.drawing
@@ -7953,6 +7984,8 @@ function missingFaceError(error, style, measurement, drawn) {
   return improved;
 }
 
+// FR-12: how a list's bullet or number is written over the paragraph's own: its face, size (points) and color.
+const listMarker=(marker,context,options)=>({fontFamily:bulletFontFamily(marker,options),fontSize:marker.fontSize*.75,color:pptxColor(context.textColor),...(marker.paint?{colorXml:paintXml(marker.paint,context)}:{})});
 // DD-29 (opf#1636): the a:buFont of a character bullet. A bullet the marker's face lacks (■ in Figtree) is written in the face the
 // preview draws it in (opf-render's bulletFace: Arial, then the glyph fallback chain), so PowerPoint draws the same glyph instead of a face
 // of its own choosing. A number, a bullet its face has, and a measurement without bulletFace keep the marker's family.
@@ -8075,10 +8108,10 @@ function nativeFontOptions(style) {
     if(!face || typeof face.family!=='string' || !face.family.trim() || typeof face.bold!=='boolean' || typeof face.italic!=='boolean')
       throw new OPFPptxError('invalid-font-selection','The font provider must supply a family and explicit bold/italic style-link flags.',{path:style.path});
     // FR-13: an asked weight decides the face's bold flag too (the provider picks the nearest face it holds); a named weight face the
-    // provider chose ("Segoe UI Light") already carries its weight.
+    // provider chose ("Segoe UI Light", "Roboto SemiBold") already carries its weight, so the bold flag stays the face's own.
     if(style.requestedWeight!==undefined){
       const named=weightFace(face.family,style.requestedWeight);
-      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:style.requestedWeight>=600,italic:face.italic};
+      return named?{fontFace:named,bold:false,italic:face.italic}:{fontFace:face.family,bold:policyWeightFace(face.family)?false:splitWeightFace(face.family)?face.bold:style.requestedWeight>=600,italic:face.italic};
     }
     return {fontFace:face.family,bold:face.bold,italic:face.italic};
   }
@@ -9238,6 +9271,7 @@ async function normalizePptxZip(entries, context) {
   const pictures = new Map();
   for (const [name, chart] of context.classicCharts) {
     const part = chartPartOf(output, chart.part, name);
+    if (part) output[part] = [encodeText(radarLinesOnly(decodeText(output[part][0]))), output[part][1]];
     if (!chart.mixed && !splitCharts.has(part) && !(part && drawnWrongInKeynote(decodeText(output[part][0]))) && !hasChangeBracket(decodeText(output[chart.part][0]), name)) continue;
     const png = await chart.draw();
     if (png) pictures.set(name, {part: chart.part, png});
@@ -9345,7 +9379,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
       // Native bullets otherwise inherit the first rich run's size, font and
       // color, which can differ from the measured list marker.
       xml=xml.replace(/<p:sp>([\s\S]*?)<\/p:sp>/g,(shape)=>{
-        const marker=context.listMarkers.get(shape.match(/name="(OPF list [^"]* line \d+)"/)?.[1]);
+        const marker=context.listMarkers.get(shape.match(/name="(OPF list [^"]* line \d+|OPF native body [^"]*)"/)?.[1]);
         if(!marker)return shape;
         if(marker.picture&&bulletRelationship)return shape.replace(/<a:buChar\b[^>]*\/>/g,`<a:buBlip><a:blip r:embed="${bulletRelationship}"/></a:buBlip>`);
         const family=marker.fontFamily.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));

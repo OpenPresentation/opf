@@ -1,6 +1,6 @@
 // The one design order of the title keys (opf#1690) with FR-17's align, on the sealed chartex fallback deck `world-category`, which is in
 // its 0.37 form (deck design.contentAlignment "center"). In 0.37 the deck beat every layout record, so every slide drew centered; from
-// 0.38 a layout record's align beats the deck's (slide, layout record, deck, theme), and statement, closing and the other records that set
+// 0.38 a layout record's align beats the deck's (slide, layout record, deck, theme), and statement and the other records that set
 // align "start" would draw start. contentAlignment is a key only 0.37 wrote, so plain `opf fix` keeps the 0.37 drawing as
 // `opf fix --written-for 0.37` does (keep-design-keys: the deck's value written on those slides), and renames the deck's key to align. A
 // deck that already says align (the 0.38 spelling) is a 0.38 deck: `opf fix` leaves the new order, and validation reports the deck's align
@@ -15,9 +15,9 @@ const fixture = JSON.parse(readFileSync(new URL('./fixtures/chartex-fallback-mai
 const sealed = fixture.decks['world-category'];
 assert.deepEqual(sealed.design, {fontScheme: 'calibri', contentAlignment: 'center'}, 'the sealed deck is in its 0.37 form');
 
-// The gallery records that set align: statement, closing, the other title slides and the beside layouts say start, metrics says center.
+// The gallery records that set align: statement, the title slides (but closing, which follows its deck and theme: opf#1961) and the beside layouts say start, metrics says center.
 const aligned = Object.keys(gallery.layouts).filter(id => gallery.layouts[id].design?.align !== undefined);
-for (const id of ['statement', 'closing', 'cover', 'section']) assert.equal(gallery.layouts[id].design.align, 'start', id);
+for (const id of ['statement', 'cover', 'section']) assert.equal(gallery.layouts[id].design.align, 'start', id);
 const starts = aligned.filter(id => gallery.layouts[id].design.align !== 'center');
 assert.ok(starts.length >= 8 && starts.length < aligned.length, aligned.join(', '));
 

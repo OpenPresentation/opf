@@ -1,3 +1,4 @@
+import { SETTINGS } from './block-settings.js';
 import { inlineDatasets } from './chart-data.js';
 import { walkCitationRuns } from './annotations.js';
 import { lonePayload } from './composition.js';
@@ -64,7 +65,8 @@ function key(value: unknown, opaque?: unknown[], maxBytes = MIN_KEY_BYTES): stri
 		seen.add(node);
 		const descriptors = Object.getOwnPropertyDescriptors(node);
 		if (Array.isArray(node) ? Reflect.ownKeys(node).length !== node.length + 1 || Object.keys(node).some((name, i) => name !== String(i)) : Object.values(descriptors).some(descriptor => !descriptor.enumerable)) throw new TypeError('Non-JSON review cache input.');
-		if (Reflect.ownKeys(node).some(name => typeof name === 'symbol') || Object.values(descriptors).some(descriptor => !('value' in descriptor))) throw new TypeError('Opaque review cache input.');
+		// The mark blockSettings leaves on a record says nothing the record's own keys do not.
+		if (Reflect.ownKeys(node).some(name => typeof name === 'symbol' && name !== SETTINGS) || Object.values(descriptors).some(descriptor => !('value' in descriptor))) throw new TypeError('Opaque review cache input.');
 		const result = Array.isArray(node)
 			? part('a[') + Array.from({ length: node.length }, (_, i) => Object.hasOwn(node, i) ? walk(node[i], depth + 1) : part('hole;')).join('') + part(']')
 			: part('o{') + Object.keys(node).map(name => part(JSON.stringify(name)) + walk((node as Rec)[name], depth + 1)).join('') + part('}');

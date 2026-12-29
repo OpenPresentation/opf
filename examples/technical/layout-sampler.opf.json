@@ -2,7 +2,7 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Layout sampler",
   "language": "en",
-  "description": "All 56 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
+  "description": "All 58 default layouts and 14 dynamic compositions (no layout record), on one fictional six-week pilot story. Existing slide identities and order are preserved; newly added layouts append. The layout slides use the editorial example content of the gallery layout previews. Used to compare layouts with other designers and to review layout changes before and after.",
   "design": {
     "background": "light1",
     "footer": {
@@ -455,8 +455,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -501,8 +505,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -697,8 +705,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -733,7 +745,9 @@
           "chart": {
             "type": "bar",
             "axes": {
-              "value": { "title": "Median task time (min)" }
+              "value": {
+                "title": "Median task time (min)"
+              }
             },
             "data": {
               "columns": [
@@ -998,8 +1012,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1040,8 +1058,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1089,8 +1111,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1325,8 +1351,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1637,8 +1667,12 @@
           "chart": {
             "type": "column",
             "axes": {
-              "category": { "title": "Week" },
-              "value": { "title": "Task completion" }
+              "category": {
+                "title": "Week"
+              },
+              "value": {
+                "title": "Task completion"
+              }
             },
             "data": {
               "columns": [
@@ -1690,6 +1724,98 @@
         }
       ],
       "id": "layout-chart-under-title"
+    },
+    {
+      "layout": "board",
+      "title": "Repairs on the path this autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "blocks": [
+            {
+              "text": "Planned"
+            },
+            {
+              "text": "Route posts, Harl dunes",
+              "surface": "card"
+            },
+            {
+              "text": "Cliff fence, Scar Cove",
+              "surface": "card"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "blocks": [
+            {
+              "text": "Under way"
+            },
+            {
+              "text": "Boardwalk, Kell Wood",
+              "surface": "card"
+            },
+            {
+              "text": "Steps, Tern Head",
+              "surface": "card"
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "blocks": [
+            {
+              "text": "Finished"
+            },
+            {
+              "text": "Stile, Otter Burn",
+              "surface": "card"
+            },
+            {
+              "text": "Drain, Monks' Stair",
+              "surface": "card"
+            },
+            {
+              "text": "Gate, Skerry Harbor",
+              "surface": "card"
+            }
+          ]
+        }
+      ],
+      "id": "layout-board"
+    },
+    {
+      "layout": "tiles",
+      "title": "What the season gave the path",
+      "blocks": [
+        {
+          "region": "lead",
+          "metric": {
+            "value": "41,200",
+            "label": "Walkers counted",
+            "description": "Up 12% on 2025"
+          }
+        },
+        {
+          "region": "second",
+          "metric": {
+            "value": "86",
+            "label": "Volunteers"
+          }
+        },
+        {
+          "region": "third",
+          "metric": {
+            "value": "7",
+            "label": "Repairs finished"
+          }
+        },
+        {
+          "region": "body",
+          "text": "August was the busiest month at all four gates."
+        }
+      ],
+      "id": "layout-tiles"
     },
     {
       "layout": "stairs",
@@ -2718,6 +2844,7 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
+                  "surface": "card",
                   "anchor": {
                     "y": "middle"
                   }
@@ -2795,7 +2922,11 @@
                     "quote"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "surface": "card",
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -3645,6 +3776,133 @@
           "description": "Set the title over the chart only, and give the takeaway a column of its own that runs the full height of the slide. Use it when the supporting text, numbers or a second chart need more room than `chart-beside` leaves under its title.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-under-title.svg"
+          }
+        },
+        "board": {
+          "name": "Board",
+          "summary": "Columns of cards, each under its heading.",
+          "keywords": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "group",
+                "list",
+                "text"
+              ],
+              "flow": "row",
+              "max": 5
+            }
+          ],
+          "description": "Sort work or ideas into two to five columns. Write each column as a group: a short heading first, then its cards, each a text with `surface: \"card\"`.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/board.svg"
+          }
+        },
+        "tiles": {
+          "name": "Tiles",
+          "summary": "One large tile and up to four smaller ones.",
+          "keywords": [
+            "Mixed"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "lead",
+                  "size": 5,
+                  "accepts": [
+                    "metric",
+                    "text",
+                    "quote",
+                    "image",
+                    "group"
+                  ],
+                  "max": 1,
+                  "surface": "emphasis",
+                  "anchor": {
+                    "y": "middle"
+                  }
+                },
+                {
+                  "direction": "column",
+                  "size": 7,
+                  "regions": [
+                    {
+                      "direction": "row",
+                      "regions": [
+                        {
+                          "name": "second",
+                          "accepts": [
+                            "text",
+                            "list",
+                            "metric",
+                            "quote",
+                            "image",
+                            "group"
+                          ],
+                          "role": "supporting",
+                          "max": 1,
+                          "surface": "card",
+                          "anchor": {
+                            "y": "middle"
+                          }
+                        },
+                        {
+                          "name": "third",
+                          "accepts": [
+                            "text",
+                            "list",
+                            "metric",
+                            "quote",
+                            "image",
+                            "group"
+                          ],
+                          "role": "supporting",
+                          "max": 1,
+                          "surface": "card",
+                          "anchor": {
+                            "y": "middle"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "body",
+                      "accepts": [
+                        "text",
+                        "list",
+                        "metric",
+                        "quote",
+                        "image",
+                        "group"
+                      ],
+                      "role": "supporting",
+                      "max": 2,
+                      "surface": "card",
+                      "anchor": {
+                        "y": "middle"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "description": "Give the most important number or message the large tile and set up to four supporting facts beside it. Keep each small tile to one number or one sentence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/tiles.svg"
           }
         },
         "stairs": {

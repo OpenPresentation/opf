@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "timeline.style", "timeline.marker", "timeline.bleed", "surface", "image.fit", "accentFont", "logo", "watermark", "decoration"],
+    ["title.align", "title.position", "title.width", "title.hidden", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "list.nodeStyle", "timeline.style", "timeline.marker", "timeline.bleed", "surface", "image.fit", "image.radius", "accentFont", "logo", "watermark", "decoration"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -211,6 +211,18 @@ for (const entry of cases) {
   setDesignOption(editor, "title.position", "top", { slideIndex: 1 });
   assert.equal(svg(editor.presentation, 1), list, "top on the slide wins over the deck's start");
   assert.throws(() => setDesignOption(editor, "title.position", "left"), (error) => error.code === "invalid-design-value");
+}
+
+// OPF 0.40: image.radius takes a corner in slide pixels, beside the fit.
+{
+  const editor = session();
+  setDesignOption(editor, "image.fit", "contain");
+  setDesignOption(editor, "image.radius", 16);
+  assert.deepEqual(editor.presentation.design.image, { fit: "contain", radius: 16 });
+  for (const bad of [-1, 201, "16", NaN]) assert.throws(() => setDesignOption(editor, "image.radius", bad), (error) => error.code === "invalid-design-value", String(bad));
+  assert.deepEqual(getDesignOption(editor.presentation, "image.radius", { slideIndex: 0 }), { value: 16, scope: "deck", inherited: true });
+  setDesignOption(editor, "image.radius", null);
+  assert.deepEqual(editor.presentation.design.image, { fit: "contain" });
 }
 
 // OPF 0.40: title.width takes a share in its range, title.hidden true or false, each beside the title's other fields.

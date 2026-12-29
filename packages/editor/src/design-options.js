@@ -81,6 +81,8 @@ const TITLE_SIZE_MAX = 4000;
 // OPF 0.40: the share of the content width a title beside the body takes.
 const TITLE_WIDTH_MIN = 0.15;
 const TITLE_WIDTH_MAX = 0.6;
+// OPF 0.40: the corner radius of a picture that names no shape, in reference pixels, as design.card.radius.
+const IMAGE_RADIUS_MAX = 200;
 
 /**
  * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "number" (from `min` to `max`), "size" (a style object's
@@ -109,6 +111,7 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "timeline.bleed", label: "Timeline line to the slide edges", type: "boolean", scopes: ["deck", "slide"], path: "design.timeline.bleed" },
   { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
   { id: "image.fit", label: "Image fit", type: "enum", values: ENUMS["image.fit"], scopes: ["deck", "slide"], path: "design.image.fit" },
+  { id: "image.radius", label: "Picture corners", type: "number", min: 0, max: IMAGE_RADIUS_MAX, scopes: ["deck", "slide"], path: "design.image.radius" },
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
   { id: "watermark", label: "Watermark", type: "watermark", scopes: ["deck", "slide"], path: "design.watermark" },

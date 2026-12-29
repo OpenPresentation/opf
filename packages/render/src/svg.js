@@ -1430,7 +1430,7 @@ function renderBlockSurface(entry, surfaceBound, bound, width, height, options) 
   const box = entry.box, trace = options.trace ? {'data-opf-surface': entry.path} : {};
   if (entry.surface === 'card' || entry.surface === 'emphasis') {
     const fill = entry.surface === 'card' ? bound.design.roles.neutrals.card.hex : surfaceBound.design.colors.background;
-    return tag('rect', {...HIDDEN, x: stableNumber(box.x), y: stableNumber(box.y), width: stableNumber(box.width), height: stableNumber(box.height), rx: stableNumber(8 * Math.min(width, height) / 720), fill, ...(entry.surface === 'card' ? {stroke: bound.design.roles.neutrals.cardBorder.hex} : {}), ...trace});
+    return tag('rect', {...HIDDEN, x: stableNumber(box.x), y: stableNumber(box.y), width: stableNumber(box.width), height: stableNumber(box.height), rx: stableNumber(entry.radius ?? 8 * Math.min(width, height) / 720), fill, ...(entry.surface === 'card' ? {stroke: bound.design.roles.neutrals.cardBorder.hex} : {}), ...trace});
   }
   const drawn = entry.items.map(item => renderPayload(item, item.box, { ...bound, composition: item.composition }, options)).join('');
   return drawn && options.trace ? tag('g', trace, drawn) : drawn;

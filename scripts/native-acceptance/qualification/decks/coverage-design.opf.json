@@ -1561,9 +1561,12 @@
         "variant": "dark1",
         "card": {
           "fill": "#FFFFFF",
-          "shape": { "name": "snippedOneCorner", "adjust": {
-            "adj": 0.12
-          } },
+          "shape": {
+            "name": "snippedOneCorner",
+            "adjust": {
+              "adj": 0.12
+            }
+          },
           "shadow": "none",
           "padding": {
             "top": 20,
@@ -2006,6 +2009,26 @@
           }
         ]
       }
+    },
+    {
+      "id": "image-radius",
+      "title": "Pictures with round corners",
+      "design": {
+        "image": {
+          "radius": 24
+        }
+      },
+      "blocks": [
+        {
+          "image": {
+            "src": "./assets/cover-image.png",
+            "alt": "Harbor at dusk"
+          }
+        },
+        {
+          "text": "The slide rounds the corners of its pictures."
+        }
+      ]
     }
   ]
 }

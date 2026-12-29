@@ -29,7 +29,7 @@ export const presetOfShape = (name: unknown): string | undefined => isShapeName(
 export const shapeNameOf = (preset: string): string => NAME_OF_PRESET[preset] ?? preset;
 
 /** Marks a record blockSettings made, so asking twice gives the same record. Copied by a spread, ignored by JSON. */
-const SETTINGS = Symbol('opf.blockSettings');
+export const SETTINGS = Symbol('opf.blockSettings');
 
 /** The preset of a written name. A name the format does not have stays as written, so nothing draws it as something else by accident. */
 const preset = (name: unknown): unknown => presetOfShape(name) ?? name;

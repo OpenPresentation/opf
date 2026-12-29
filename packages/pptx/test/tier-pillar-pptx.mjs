@@ -1,5 +1,6 @@
 // LH-135, LH-136: the PPTX export writes a pricing tier's label as an editable run with cap="all" and letter spacing, in the eyebrow color, one
 // native card per tier; and a one-word pillar title's accent rule as a native line shape of core's thickness (never a picture).
+import {bare} from './helpers/bare-theme.mjs';
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
@@ -12,7 +13,7 @@ const plans = {design, slides: [{layout: 'three-column', title: 'Plans', blocks:
 const word = (title, description) => ({region: 'body', list: [{text: title, description}]});
 const promises = {design, slides: [{layout: 'pillars', title: 'Promises', blocks: [word('Fast', 'Support answers in four minutes.'), word('Fair', 'One flat rate per user.'), word('Local', 'Engineers in your time zone.')]}]};
 const xmlOf = async deck => {
-  const entries = unzipSync(new Uint8Array(await toPptx(deck, {catalogs: [gallery]})));
+  const entries = unzipSync(new Uint8Array(await toPptx(bare(deck), {catalogs: [gallery]})));
   const xml = strFromU8(entries['ppt/slides/slide1.xml']);
   assert.equal(XMLValidator.validate(xml), true, 'slide XML');
   return {xml, entries};
