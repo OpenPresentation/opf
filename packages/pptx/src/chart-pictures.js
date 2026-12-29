@@ -1,6 +1,6 @@
 // opf#1541, opf#1494: `mixedCharts: "picture"`, for Keynote. Keynote 16.0 draws a chart that combines chart groups on fixed axes (bands,
 // a bullet chart's target, reference lines) and a column chart whose highlighted columns are series of their own wrong: bands stacked on
-// the data, the target gone, half-width columns beside their names. The live chart stays in the file as the mc:Choice of an
+// the data, the target gone, half-width columns beside their names. The cases of OPF 0.40 are listed at drawnWrongInKeynote. The live chart stays in the file as the mc:Choice of an
 // mc:AlternateContent, which PowerPoint shows and edits; the mc:Fallback is a picture of OPF's preview of the chart, which Keynote
 // shows. The chart's own overlay shapes (reference lines, stacked names) are in the picture, so each goes into an mc:Choice without a
 // fallback and is not drawn twice. Written last, after every record has sealed the slide; the import takes the wrapping off first
@@ -16,9 +16,45 @@ const FRAME = /<p:graphicFrame>(?:(?!<\/p:graphicFrame>)[\s\S])*<\/p:graphicFram
 const SHAPE = /<p:sp>(?:(?!<\/p:sp>)[\s\S])*<\/p:sp>/g;
 const nameOf = xml => /<p:cNvPr\b[^>]*?\sname="([^"]*)"/.exec(xml)?.[1];
 
-/** The chart of `charts` an overlay shape belongs to ("OPF chart 3:1 line", "OPF chart 3 mark over 2 stack-name"), or undefined. */
+// The plots of a chart part, `[type, xml]` in order.
+const plotsOf = xml => [...xml.matchAll(/<c:(bar|line|area|doughnut|scatter|bubble)Chart>([\s\S]*?)<\/c:\1Chart>/g)].map(([, type, body]) => [type, body]);
+const POINT_LABEL = /<c:dLbl>(?:(?!<\/c:dLbl>)[\s\S])*<\/c:dLbl>/g;
+
+/**
+ * Whether Keynote 16.0 draws the finished chart part `xml` wrong (checked slide by slide on 2026-12-29):
+ *
+ * - bars filled with pictures (icon charts, rounded bars) come out cropped, square or at the edges of the plot;
+ * - of several rings only the innermost one is drawn;
+ * - a line over stacked columns becomes one more stacked column;
+ * - a style of single bars, columns or line sections (a highlight, a forecast) is dropped, or moves the outer columns;
+ * - labels lose their box, a text of their own (names at the end of lines and on bubbles), or all of them when some are left out;
+ * - a value axis whose range is no whole number of steps gets other steps, and a second axis with gridlines loses its numbers.
+ */
+export function drawnWrongInKeynote(xml) {
+  const plots = plotsOf(xml), of = (...types) => plots.filter(([type]) => types.includes(type)).map(([, body]) => body);
+  if (of('bar').some(body => body.includes('<a:blipFill')) || of('bar', 'line', 'area').some(body => body.includes('<c:dPt>'))) return true;
+  if (of('doughnut').some(body => body.split('<c:ser>').length > 2)) return true;
+  if (of('line').length && of('bar').some(body => /<c:grouping val="(?:stacked|percentStacked)"/.test(body))) return true;
+  for (const [, labels] of xml.matchAll(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/g)) {
+    const own = labels.match(POINT_LABEL) ?? [], rest = labels.replace(POINT_LABEL, '');
+    if (/<c:spPr>\s*<a:solidFill>/.test(labels) || own.some(label => label.includes('<c:tx>'))) return true;
+    if (own.some(label => /<c:delete val="1"/.test(label)) && /<c:showVal val="1"/.test(rest)) return true;
+  }
+  const axes = [...xml.matchAll(/<c:valAx>([\s\S]*?)<\/c:valAx>/g)].map(match => match[1]).filter(axis => /<c:delete val="0"/.test(axis));
+  const number = (axis, name) => { const value = new RegExp(`<c:${name} val="([^"]+)"`).exec(axis)?.[1]; return value === undefined ? NaN : Number(value); };
+  if (axes.some(axis => { const steps = (number(axis, 'max') - number(axis, 'min')) / number(axis, 'majorUnit'); return Number.isFinite(steps) && Math.abs(steps - Math.round(steps)) > 1e-6; })) return true;
+  return of('bar', 'line', 'area').length > 0 && axes.slice(1).some(axis => axis.includes('<c:majorGridlines>'));
+}
+
+/** Whether the slide `xml` has brackets with a change over the chart `name`: Keynote centers the chart's title, and they cover it. */
+export const hasChangeBracket = (xml, name) => xml.includes(` name="${name} comparison `);
+
+/**
+ * The chart of `charts` an overlay shape belongs to ("OPF chart 3:1 line", "OPF chart 3 mark over 2 stack-name", "OPF chart 3 ring 1 label"),
+ * or undefined. A shape pinned to a point of the chart is an object of the slide and not in the chart's picture.
+ */
 const chartOfOverlay = (name, charts) => {
-  const chart = /^(OPF chart \d+)(?::\d+ (?:line|label)$| mark (?:under|over) )/.exec(name ?? '')?.[1];
+  const chart = /^(OPF chart \d+)(?::\d+ (?:line|label)$| mark (?:under|over) | quadrant (?:x|y|name \d+)$| comparison \d+ (?:bracket|label)$| ring \d+ label$)/.exec(name ?? '')?.[1];
   return chart !== undefined && charts.has(chart) ? chart : undefined;
 };
 
@@ -61,7 +97,54 @@ export function attachChartPictures(pictures, {read, write, add}) {
   if (!/<Default\b[^>]*\bExtension="png"/i.test(types)) write('[Content_Types].xml', types.replace(/<Types\b[^>]*>/, open => `${open}<Default Extension="png" ContentType="image/png"/>`));
 }
 
-/** Take the wrapping off an opened package in place: each live chart and overlay shape stands where it was, without its picture. */
+const plainText = text => text.replace(/\s+/g, ' ').trim();
+const toXml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fromXml = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+// Margins this near each other (4 points) are the look of a cell; an icon needs more room.
+const SMALL = 50_800;
+/** The most frequent of the margins that hold no icon. */
+const usualMargin = margins => {
+  const plain = margins.filter(margin => margin <= Math.min(...margins) + SMALL), count = margin => plain.filter(entry => entry === margin).length;
+  return plain.reduce((best, margin) => count(margin) > count(best) ? margin : best);
+};
+const TABLE_GROUP = /<p:grpSp>(?:(?!<\/?p:grpSp>)[\s\S])*<\/p:grpSp>/g;
+const attribute = (xml, name) => Number(new RegExp(`\\s${name}="(-?\\d+)"`).exec(xml)?.[1] ?? 0);
+
+/**
+ * The slide XML with a second form of each table that has icons beside words (`OPF table N group`), for Keynote: it uses one margin for all
+ * cells of a table and drops the indent of a paragraph (checked 2026-12-29), so the icon would stand on the word. In the mc:Fallback the
+ * cells have the table's margin and their words start after no-break spaces as wide as the icon's room. PowerPoint shows the mc:Choice.
+ * `wrapped` holds, by table name, the lines of each such cell that takes several: these start with the same room, so none runs under the icon.
+ */
+export function writeIconTableFallbacks(xml, wrapped = new Map()) {
+  if (!/ name="OPF table \d+ group"/.test(xml)) return xml;
+  let id = Math.max(0, ...[...xml.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map(match => Number(match[1])));
+  return xml.replace(TABLE_GROUP, group => {
+    if (!/^OPF table \d+ group$/.test(nameOf(group) ?? '') || group.includes('<mc:AlternateContent')) return group;
+    const cells = [...group.matchAll(/<a:tcPr\b[^>]*>/g)].map(match => match[0]);
+    const left = usualMargin(cells.map(cell => attribute(cell, 'marL'))), right = usualMargin(cells.map(cell => attribute(cell, 'marR')));
+    const lines = new Map((wrapped.get(nameOf(group).replace(/ group$/, '')) ?? []).map(list => [plainText(list.join(' ')), list]));
+    let moved = false;
+    const fallback = group.replace(/<a:tc\b[^>]*>(?:(?!<\/a:tc>)[\s\S])*<\/a:tc>/g, cell => {
+      const properties = /<a:tcPr\b[^>]*>/.exec(cell)?.[0] ?? '', rtl = /<a:pPr\b[^>]*\srtl="1"/.test(cell);
+      const room = rtl ? attribute(properties, 'marR') - right : attribute(properties, 'marL') - left;
+      if (!(room > SMALL) || !/<a:t>[^<]/.test(cell)) return cell;
+      moved = true;
+      return cell.replace(properties, () => properties.replace(rtl ? /\smarR="\d+"/ : /\smarL="\d+"/, rtl ? ` marR="${right}"` : ` marL="${left}"`))
+        .replace(/<a:p>(?:(?!<\/a:p>)[\s\S])*<\/a:p>/g, paragraph => {
+          const [run, rPr = '', text = ''] = /<a:r>\s*(<a:rPr\b(?:(?!<\/a:r>)[\s\S])*?)<a:t>([^<]*)<\/a:t>\s*<\/a:r>/.exec(paragraph) ?? [], size = attribute(rPr, 'sz');
+          if (!size) return paragraph;
+          // A space is 0.278 em wide in Arial, the face of a file for Keynote.
+          const spaces = '\u00a0'.repeat(Math.ceil(room / (size * 127 * 0.278))), own = paragraph.match(/<a:r>/g).length === 1 && lines.get(plainText(fromXml(text)));
+          const pieces = own ? own.map(line => toXml(line.trim())) : [text];
+          return paragraph.replace(run, () => pieces.map(piece => `<a:r>${rPr}<a:t>${spaces}${piece}</a:t></a:r>`).join(`<a:br>${rPr.trim()}</a:br>`));
+        });
+    }).replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, '').replace(/(<p:cNvPr\b[^>]*?\sid=")\d+"/g, (_, before) => `${before}${++id}"`);
+    return moved ? `${OPEN}${group}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>` : group;
+  });
+}
+
+/** Take the wrapping off an opened package in place: each live chart, overlay shape and table stands where it was, without its picture or second form. */
 export function readChartPictures(entries, decode, encode) {
   for (const path of Object.keys(entries)) {
     if (!/^ppt\/slides\/slide\d+\.xml$/.test(path)) continue;
@@ -69,7 +152,8 @@ export function readChartPictures(entries, decode, encode) {
     if (!xml.includes(OPEN)) continue;
     const wrapped = new RegExp(`${OPEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}((?:(?!</mc:Choice>)[\\s\\S])*)</mc:Choice>(?:<mc:Fallback>((?:(?!</mc:Fallback>)[\\s\\S])*)</mc:Fallback>)?</mc:AlternateContent>`, 'g');
     const next = xml.replace(wrapped, (all, choice, fallback) =>
-      fallback === undefined ? /^<p:sp>/.test(choice) ? choice : all : /^<p:graphicFrame>/.test(choice) && fallback.includes(`r:embed="${RELATIONSHIP}`) ? choice : all);
+      /^<p:grpSp>/.test(choice) && /^OPF table \d+ group$/.test(nameOf(choice) ?? '') && fallback !== undefined && nameOf(fallback) === nameOf(choice) ? choice
+      : fallback === undefined ? /^<p:sp>/.test(choice) ? choice : all : /^<p:graphicFrame>/.test(choice) && fallback.includes(`r:embed="${RELATIONSHIP}`) ? choice : all);
     if (next === xml) continue;
     entries[path] = encode(next);
     const relationships = path.replace(/([^/]+)$/, '_rels/$1.rels');

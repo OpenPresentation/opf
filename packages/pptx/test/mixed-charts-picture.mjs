@@ -1,7 +1,7 @@
 // opf#1541, opf#1494: `mixedCharts: "picture"` (part of `reader: "keynote"`). Keynote draws charts with bands, a target, reference lines or
-// highlighted columns wrong, so such a chart also carries a picture of OPF's preview, as the mc:Fallback of its live form.
+// highlighted columns wrong, and several charts of OPF 0.40, so such a chart also carries a picture of OPF's preview, as the mc:Fallback of its live form.
 //
-// 1. Only those charts get a picture; a plain chart and a plain combination chart are written as before, and "live" is the default.
+// 1. Only those charts get a picture, judged by the finished chart part; a plain chart and a plain combination chart are written as before, and "live" is the default.
 // 2. The live chart and its overlay shapes are the mc:Choice, byte for byte; the picture has the frame's name, alt text and place.
 // 3. The import takes the wrapping off: deck and notes equal those of the export without pictures.
 // 4. Without a rasterizer the live chart stands alone, with chart-picture-unavailable.
@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {strFromU8, unzipSync} from 'fflate';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
-import {toPptx} from './helpers/default-catalog.mjs';
+import {galleryIconSets} from '@openpresentation/gallery/icon-sets';
+import {defaultCatalog, toPptx} from './helpers/default-catalog.mjs';
 import {OPFPptxError, fromPptx} from '../dist/index.js';
 import {packageIntegrity} from './helpers/package-integrity.mjs';
 
@@ -23,13 +24,30 @@ const own = {name: 'Terminals', slides: [
   {title: 'Above the goal, as bars', chart: {type: 'bar', data, referenceLines: [{value: 30, label: 'Goal'}]}},
   {title: 'Visits and wait', chart: {type: 'combo', data: {columns: ['Terminal', 'Visits', 'Wait'], rows: [['North', 90, 42], ['South', 70, 28]]}}},
 ]};
+// What Keynote drew wrong and right in the check of 2026-12-29, one slide each.
+const two = {columns: ['Quarter', 'Plan', 'Actual'], rows: [['Q1', 40, 44], ['Q2', 52, 49], ['Q3', 60, 66], ['Q4', 72, 70]]};
+const wrong = {
+  'an icon chart': {type: 'pictogram', data, pictogram: {icon: 'lucide:user', per: 10}},
+  'rounded columns': {type: 'column', data, bars: {radius: 10}},
+  'rings': {type: 'radial-bar', data: {columns: ['Team', 'Done'], rows: [['A', 80], ['B', 60], ['C', 40]]}},
+  'a line over stacked columns': {type: 'combo', data: {columns: ['Q', 'A', 'B', 'Margin'], rows: [['Q1', 20, 30, 12], ['Q2', 25, 33, 14]]}, bars: {arrange: 'stacked'}, series: [{name: 'Margin', draw: 'line', axis: 'secondary'}]},
+  'a change bracket': {type: 'column', data, comparisons: [{from: 'North', to: 'South'}]},
+  'labels in boxes': {type: 'column', data, dataLabels: {chip: '#2D535A', color: '#FFFFFF'}},
+  'a forecast': {type: 'line', data: two, series: [{name: 'Actual', forecastFrom: 'Q3'}]},
+};
+const right = {
+  'plain columns': {type: 'column', data: two}, 'one ring': {type: 'doughnut', data}, 'a pie': {type: 'pie', data},
+  'a plain line over plain columns': {type: 'combo', data: two},
+};
+const named = (entries, kind) => Object.entries(entries).map(([title, chart]) => ({title: `${kind}: ${title}`, chart}));
+const checked = {name: 'Checked in Keynote', slides: [...named(wrong, 'wrong'), ...named(right, 'right')]};
 const BLOCK = /<mc:AlternateContent\b[^>]*><mc:Choice xmlns:cx1="[^"]*" Requires="cx1">([\s\S]*?)<\/mc:Choice>(?:<mc:Fallback>([\s\S]*?)<\/mc:Fallback>)?<\/mc:AlternateContent>/g;
 const slideOf = (parts, number) => strFromU8(parts[`ppt/slides/slide${number}.xml`]);
 const nameOf = xml => /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1];
 const read = async bytes => { const notes = []; return {deck: await fromPptx(bytes, {onDiagnostic: note => notes.push(note)}), notes}; };
 const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
 
-for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['bands-and-bullet', example, undefined]]) {
+for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['checked', checked, Object.keys(wrong).map((_, index) => index + 1)], ['bands-and-bullet', example, undefined]]) {
   const live = await toPptx(structuredClone(deck), {fonts, mixedCharts: 'live'}), pictured = await toPptx(structuredClone(deck), {fonts, mixedCharts: 'picture'});
   assert.ok(Buffer.from(live).equals(Buffer.from(await toPptx(structuredClone(deck), {fonts}))), `${label}: live is the default`);
   const before = unzipSync(live), after = unzipSync(pictured);
@@ -39,7 +57,7 @@ for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['bands-and-bull
     const xml = slideOf(after, number), relationships = strFromU8(after[`ppt/slides/_rels/slide${number}.xml.rels`]);
     let pictures = 0;
     for (const [, choice, fallback] of xml.matchAll(BLOCK)) {
-      if (fallback === undefined) { assert.match(nameOf(choice), /^OPF chart \d+(?::\d+ | mark )/, 'only an overlay shape has no fallback'); continue; }
+      if (fallback === undefined) { assert.match(nameOf(choice), /^OPF chart \d+(?::\d+ | mark | comparison | ring | quadrant )/, 'only an overlay shape has no fallback'); continue; }
       if (!/drawingml\/2006\/chart"/.test(choice)) continue;
       pictures++;
       assert.equal(nameOf(fallback), nameOf(choice));
@@ -56,6 +74,30 @@ for (const [label, deck, expected] of [['own', own, [2, 3, 4]], ['bands-and-bull
   if (expected) assert.deepEqual(withPicture, expected, 'the charts Keynote draws wrong');
   else assert.ok(withPicture.length > 3, `${label}: bands and bullets get pictures`);
   assert.deepEqual(await read(pictured), await read(live), `${label}: the import does not see the pictures`);
+}
+
+// 5. A table with icons beside words has a second form for Keynote: the same words after no-break spaces, in cells with one margin.
+{
+  const long = Array(14).fill('Waiting for signature & stamp').join(' ');
+  const order = {name: 'Orders', slides: [{title: 'Orders', table: {columns: ['Order', 'Status'], rows: [['1042', {value: 'Shipped', icon: 'lucide:truck'}], ['1043', 'Waiting'], ['1044', {value: long, icon: 'lucide:clock'}]]}}, {title: 'Without icons', table: {columns: ['Order'], rows: [['1042']]}}]};
+  const options = {fonts, catalogs: [defaultCatalog, galleryIconSets()]};
+  const live = await toPptx(structuredClone(order), options), pictured = await toPptx(structuredClone(order), {...options, mixedCharts: 'picture'});
+  const parts = unzipSync(pictured), xml = slideOf(parts, 1), [[, choice, fallback], ...more] = [...xml.matchAll(BLOCK)];
+  assert.equal(more.length, 0);
+  assert.equal(xml.replace(BLOCK, '$1'), slideOf(unzipSync(live), 1), 'PowerPoint reads the table as before');
+  assert.equal(slideOf(parts, 2), slideOf(unzipSync(live), 2), 'a table without icons is written once');
+  assert.match(choice, /<a:t>Shipped<\/a:t>/);
+  assert.match(fallback, /<a:t>\u00a0+Shipped<\/a:t>/);
+  const words = /<a:p>(?:(?!<\/a:p>)[\s\S])*signature(?:(?!<\/a:p>)[\s\S])*<\/a:p>/.exec(fallback)[0], lines = [...words.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(match => match[1]);
+  assert.ok(lines.length > 1 && lines.length === words.split('<a:br>').length, 'long words keep their lines');
+  assert.ok(lines.every(line => /^\u00a0{2,}\S/.test(line)), 'every line leaves room for the icon');
+  assert.equal(lines.map(line => line.trim()).join(' '), long.replaceAll('&', '&amp;'));
+  assert.match(fallback, /<a:t>Waiting<\/a:t>/);
+  const margins = [...fallback.matchAll(/<a:tcPr\b[^>]*\smarL="(\d+)"/g)].map(match => Number(match[1]));
+  assert.ok(Math.max(...margins) - Math.min(...margins) < 25_400, 'one margin, but for the look of a cell');
+  const ids = [...xml.matchAll(/<p:cNvPr\b[^>]*?\sid="(\d+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'every object has an id of its own');
+  assert.deepEqual(await read(pictured), await read(live), 'the import reads the table once, in its first form');
 }
 
 const notes = [];
