@@ -1,0 +1,29 @@
+/* The comments panel (src/comments-panel.js), which shares the rows and buttons of changes.css, and the markers over the slide. Only --opf-ui-* tokens. */
+.opf-comments-new { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; border-bottom: 1px solid var(--opf-ui-border); }
+.opf-comments [hidden] { display: none; }
+.opf-comments .opf-changes-summary:empty { display: none; }
+.opf-comments-input { width: 100%; min-height: 30px; padding: 5px 8px; border: 1px solid var(--opf-ui-border-strong); border-radius: var(--opf-ui-radius); background: var(--opf-ui-surface); color: var(--opf-ui-fg); font: inherit; }
+textarea.opf-comments-input { min-height: 54px; resize: vertical; }
+.opf-comments-input:focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 1px; }
+.opf-comments-input::placeholder { color: var(--opf-ui-muted-fg); opacity: 1; }
+.opf-comments-thread { outline: 0; }
+.opf-comments-thread[data-current="true"] { box-shadow: inset 3px 0 var(--opf-ui-accent); }
+.opf-comments-thread:focus-visible { box-shadow: inset 0 0 0 2px var(--opf-ui-ring); }
+.opf-comments-about { max-width: 100%; overflow: hidden; color: var(--opf-ui-muted-fg) !important; font-size: 12px !important; text-overflow: ellipsis; white-space: nowrap; }
+.opf-comments-by { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.opf-comments-by .opf-changes-status { white-space: nowrap; }
+.opf-comments-replies .opf-comments-entry { position: relative; }
+.opf-comments-replies .opf-comments-by { padding-inline-end: 24px; }
+.opf-comments-by .opf-changes-button { position: absolute; inset-block-start: -3px; inset-inline-end: 0; display: inline-flex; align-items: center; min-height: 24px; padding: 0 5px; border-color: transparent; color: var(--opf-ui-muted-fg); }
+.opf-comments-text { overflow-wrap: anywhere; white-space: pre-wrap; }
+.opf-comments-thread[data-status="resolved"] .opf-comments-text { color: var(--opf-ui-muted-fg); }
+.opf-comments-replies { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding-inline-start: 10px; border-inline-start: 2px solid var(--opf-ui-border); }
+.opf-comment-markers { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.opf-comment-marker { position: absolute; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 6px; border: 1px solid var(--opf-ui-border-strong); border-radius: 11px 11px 11px 3px; background: var(--opf-ui-surface); color: var(--opf-ui-fg); font: 600 11px/1 var(--opf-ui-font); cursor: pointer; pointer-events: auto; box-shadow: var(--opf-ui-shadow-pop); }
+.opf-comment-marker:hover { border-color: var(--opf-ui-accent); }
+.opf-comment-marker:focus-visible { outline: 2px solid var(--opf-ui-ring); outline-offset: 1px; }
+/* The Playground has no side panel to read them in. The slide's own marker makes room for the "+3" of collaborators. */
+.opf-studio[data-preset="playground"] .opf-comment-markers { display: none; }
+.opf-collaborators:has(> .opf-collaborator-more) ~ .opf-comment-markers > [data-about="slide"],
+.opf-comment-markers:has(~ .opf-collaborators > .opf-collaborator-more) > [data-about="slide"] { margin-top: 24px; }
+@media (pointer: coarse) { .opf-comments-input { min-height: 44px; } .opf-comments-replies .opf-comments-by { min-height: 44px; padding-inline-end: 44px; } .opf-comments-by .opf-changes-button { min-width: 44px; justify-content: center; } .opf-comment-marker { height: 32px; padding: 0 10px; border-radius: 16px 16px 16px 4px; } }

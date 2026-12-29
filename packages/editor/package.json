@@ -203,6 +203,10 @@
       "types": "./dist/history-panel.d.ts",
       "default": "./dist/history-panel.js"
     },
+    "./comments-panel": {
+      "types": "./dist/comments-panel.d.ts",
+      "default": "./dist/comments-panel.js"
+    },
     "./object-form": {
       "types": "./dist/object-form.d.ts",
       "default": "./dist/object-form.js"

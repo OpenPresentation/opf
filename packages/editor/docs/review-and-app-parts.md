@@ -56,6 +56,23 @@ createOpfEditor(element, {
 
 The tab lists every step of the session. A click goes back or forward to one. `versions` is optional and adds the versions the app has stored, each to compare or bring back; the panel stores nothing itself. `createHistoryPanel(element, { editor: session })` mounts it anywhere.
 
+## Comments
+
+```js
+import { commentsPanel } from "@openpresentation/opf-editor/comments-panel";
+
+createOpfEditor(element, {
+  document, layout: "studio",
+  studio: { hostPanels: [commentsPanel({ author: { name: "Dana Reyes" } })] },
+});
+```
+
+The tab lists the [review comments](../../../docs/comments.md) of the deck, slide by slide, and people write, answer, resolve and delete them there. Each part of the slide with open comments has a marker that opens them. Without `author` the panel asks for a name. An `email` in `author` is written into the deck, where everyone who gets the file can read it. `createCommentsPanel(element, { editor: session, author })` mounts the panel anywhere, and `addComment`, `replyToComment`, `resolveComment` and `removeComment` make the same edits from code.
+
+- In every session, a comment follows its block. When the block is deleted, the comment moves to its slide, and the comments of a deleted slide go with it, in the same undo step. Source typed by hand is left as it was typed.
+- `session.assignIds()` also gives comments and replies their ids. Call it before a deck is shared, above all for one that came from PowerPoint.
+- For people who may comment but not edit: `canEdit: (path) => path.startsWith("/comments") || "You can comment on this deck."`
+
 ## Pictures from the app
 
 ```js
