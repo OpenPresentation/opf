@@ -91,6 +91,6 @@
     "resvg-napi": "0.15.2",
     "@tabler/icons": "3.60.0",
     "lucide-static": "1.72.0",
-    "typescript": "~5.9.3"
+    "typescript": "~7.1.2"
   }
 }
