@@ -17,7 +17,7 @@ The title is there from the start. Each click brings the next point. The slide i
 | `"series"` | The next series of its charts |
 | `"categories"` | The next category of its charts |
 
-Everything else on the slide is there from the start, a chart's axes and legend too.
+Everything else on the slide is there from the start, a chart's axes and legend too. What belongs to a series or category waits for it: its labels, its row in the list beside a ring, a bracket that compares its values, and a shape that points at one of them.
 
 Column, bar, line, area, radar, scatter and combo charts can come by series. Column, bar, pie and doughnut charts can come by category. `opf validate` warns when a slide has nothing to show in the way you ask (`opf/reveal-empty`).
 

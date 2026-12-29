@@ -488,7 +488,9 @@ const neutrals = bound.design.roles.neutrals;
     // opf#250: a mark or label of a series or category that waits for a click. `path` counts the plotted columns, before `tracePath`. The
     // legend and the axes are there from the start (`still`), as in PowerPoint.
     shown(path, element) {
-      if (!options._reveal || !element || c.still || typeof path !== "string") return element;
+      if (!options._reveal || !element) return element;
+      if (c.with) return svg.stepped(element, options, item.path, c.with, item.path);
+      if (c.still || typeof path !== "string") return element;
       const cell = /\.data\.(?:columns\.|rows\.(\d+)\.)(\d+)$/.exec(path), bar = /\.errorBars\.(\d+)$/.exec(path);
       const series = cell ? Number(cell[2]) - (hasX ? 2 : 1) : bar ? errorBars?.find((entry) => entry.index === Number(bar[1]))?.series : undefined;
       if (series === undefined || series < 0) return element;
@@ -1343,7 +1345,9 @@ function drawQuadrants(c, quadrants) {
 
 // The brackets of `comparisons`: up from the first mark, across, and down with an arrow to the second, with the change on a pill in the accent.
 function drawComparisons(c, comparisons) {
-  for (const { index, points, text, box, fontSize, strokeWidth: width } of comparisons ?? []) {
+  for (const { index, mark, points, text, box, fontSize, strokeWidth: width } of comparisons ?? []) {
+    // opf#250: a bracket comes with what it compares.
+    c.with = mark;
     const path = `${c.path}.comparisons.${index}`, fill = c.colors[0], [x, y] = points[3], length = CHART_COMPARISON_ARROW.length * width, half = CHART_COMPARISON_ARROW.width * width / 2;
     const line = [...points.slice(0, 3), [x, y - length]];
     c.mark("polyline", { points: line.map(([a, b]) => `${c.num(a)},${c.num(b)}`).join(" "), fill: "none", stroke: c.labelColor, "stroke-width": width, "stroke-linejoin": "miter" }, path);
@@ -1351,6 +1355,7 @@ function drawComparisons(c, comparisons) {
     c.mark("rect", { ...box, rx: c.num(box.height / 2), fill }, path);
     c.text(text, box, `${path}.label`, "center", textColorForFill(fill, c.labelColor, c.bound.design.colors.background), 700, fontSize / c.u);
   }
+  c.with = undefined;
 }
 
 // Explicit reference values and independent strokes, with optional labels at the endpoints core placed.
@@ -1398,6 +1403,8 @@ function drawValueList(c, list) {
   if (list.header) c.text(list.header.text, list.header.box, `${c.path}.data.columns.1`, end);
   list.rows.forEach((row, index) => {
     const { box } = row, middle = box.y + box.height / 2, path = `${c.path}.data.rows.${row.row}.1`;
+    // opf#250: a row, with the line above it, comes with its slice.
+    c.with = { category: row.row };
     if (index) gridline(c, box.x, box.y, box.x + box.width, box.y);
     const swatchX = rtl(c) ? box.x + box.width - list.swatch : box.x;
     c.mark("rect", { x: swatchX, y: middle - list.swatch / 2, width: list.swatch, height: list.swatch, fill: sliceColor(c, row.row) }, `${c.path}.data.rows.${row.row}.0`);
@@ -1407,6 +1414,7 @@ function drawValueList(c, list) {
     const valueWidth = c.width(row.value) * (row.bold ? 1.08 : 1) + c.fontPx;
     c.text(row.name, { ...inner, x: rtl(c) ? inner.x + valueWidth : inner.x, width: Math.max(1, inner.width - valueWidth) }, `${c.path}.data.rows.${row.row}.0`, start, fill, weight);
   });
+  c.with = undefined;
   // LH-125: a doughnut prints the value of the slice the title names in its hole, large and bold in the slice's color made legible as text,
   // its category under it in the chart text color.
   const hole = list.hole;
@@ -1415,7 +1423,7 @@ function drawValueList(c, list) {
       path: c.tracePath(`${c.path}.data.rows.${hole.row}.1`), fontSize: hole.value.size / c.u, fontFamily: c.bound.design.fonts.body, fontWeight: 700,
       fill: chartSeriesLabelColor(c.surface, sliceColor(c, hole.row)), options: c.options, align: "center", verticalAlign: "middle"
     });
-    if (element) c.children.push(element);
+    if (element) c.children.push(c.shown(`${c.path}.data.rows.${hole.row}.1`, element));
     if (hole.name) c.text(hole.name.text, hole.name.box, `${c.path}.data.rows.${hole.row}.0`, "center");
   }
 }
@@ -1787,7 +1795,7 @@ function renderCircularChart(c, spec) {
       start += delta;
     });
   });
-  if (list) { c.still = true; drawValueList(c, list); c.still = false; }
+  if (list) drawValueList(c, list);
 }
 
 // LH-92: a ring's name, centered in its band at the slice's middle and turned along the ring by core's rotation (the PPTX label's

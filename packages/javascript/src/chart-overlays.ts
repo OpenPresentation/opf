@@ -36,6 +36,8 @@ export interface ChartLayerComparison {
   /** Its place in `chart.comparisons`. */
   index: number;
   from: string; to: string;
+  /** What it compares, from 0: its series (the last one for a stack's total) and the later of its two categories. It comes with them (opf#250). */
+  mark: {series: number; category: number};
   points: [number, number][];
   text: string;
   /** The label is the one computed from the data. */
@@ -175,6 +177,6 @@ export function placeComparisons(chart: unknown, data: ResolvedChartData, axis: 
     const y = floor - (lanes[position]! + 0.5) * LANE * fontSize + fontSize * 0.2, x1 = xOf(entry.from, entry.series), x2 = xOf(entry.to, entry.series);
     const down = (row: number) => Math.max(y + fontSize * 0.8, topOf(row, entry.series) - clearance - gap);
     const width = Math.max(measure(entry.text, fontSize) + fontSize * 1.4, fontSize * 2.4), height = fontSize * PILL, middle = Math.min(box.x + box.width - width / 2, Math.max(box.x + width / 2, (x1 + x2) / 2));
-    return {index: entry.index, from: nameOf(data.rows[entry.from]?.[0]), to: nameOf(data.rows[entry.to]?.[0]), points: [[x1, down(entry.from)], [x1, y], [x2, y], [x2, down(entry.to)]], text: entry.text, computed: entry.computed, fontSize, strokeWidth: CHART_OVERLAY_LINE_WIDTH * scale, box: {x: middle - width / 2, y: y - height / 2, width, height}};
+    return {index: entry.index, from: nameOf(data.rows[entry.from]?.[0]), to: nameOf(data.rows[entry.to]?.[0]), mark: {series: entry.series ?? columns - 1, category: Math.max(entry.from, entry.to)}, points: [[x1, down(entry.from)], [x1, y], [x2, y], [x2, down(entry.to)]], text: entry.text, computed: entry.computed, fontSize, strokeWidth: CHART_OVERLAY_LINE_WIDTH * scale, box: {x: middle - width / 2, y: y - height / 2, width, height}};
   });
 }
