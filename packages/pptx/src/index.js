@@ -5975,10 +5975,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
   // names stand at the low edge, outside the inner plot (Keynote reads them so too).
   if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
-    // opf#1277: with or without a header row or a legend, whatever its options. One chart is left out: a column or bar chart with
-    // `legend: "none"` and no data labels keeps PowerPoint's own plot, which the reference Name measurement of scripts/native-acceptance was
-    // taken with (its export is pinned there; opf#1536).
-    && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
+    // opf#1277: with or without a header row, a legend or data labels, whatever its options (opf#1536).
+  ) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
     if (plotBox) {
       layerXml.layout.plot = plotBox;
@@ -6075,7 +6073,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   // opf#1910: without a side legend too, names the preview turns are written turned. Left to itself under the fixed plot, Keynote drew three of
   // twelve such names, flat, the first cut off at the slide's edge (Keynote 16.0, 2026-12-26). Names the preview keeps flat stay PowerPoint's own.
-  else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner' && !(chart?.legend === 'none' && !chartOptions.dataLabels)) {
+  else if (['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo && chartData.barDir !== 'bar' && layerXml.layout.plot?.target === 'inner') {
     const plan = categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: namePx, pad: 10 * scale, context, options});
     if (plan?.turned) {
       categoryNames = plan;
@@ -6100,8 +6098,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
-  // Names that stand upright keep it. So does a chart with `legend: "none"` and no data labels, as in the charts whose export the reference Name measurement pins (above).
-  const flatNames = !(chart?.legend === 'none' && !chartOptions.dataLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
+  // Names that stand upright keep it.
+  const flatNames = ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
     && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: namePx, pad: 10 * scale, context, options});
   if (flatNames) layerXml.layout.nameGap = 0;
   // Without a full data record the import could not give the whole names back: then they are written whole.
