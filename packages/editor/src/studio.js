@@ -695,7 +695,7 @@ export function createStudio(ctx) {
    */
   s.lockReason = (command, scope = "selection") => {
     const slide = `/slides/${ctx.slideIndex()}`;
-    const paths = [];
+    const paths = [], removes = /\.(?:cut|delete|ungroup)$/u.test(command ?? ""), copies = /^studio\.(?:duplicate$|paste$|insert\.)/u.test(command ?? "");
     if (scope === "slides" || s.slideScope() && /\.(?:cut|delete|duplicate)$/u.test(command ?? "")) paths.push(command === "studio.slide.hide" ? `${slide}/hidden` : "/slides", ...(/\.(?:cut|delete)$/u.test(command) ? [slide] : []));
     else {
       const nodes = s.selectedNodes();
@@ -703,11 +703,46 @@ export function createStudio(ctx) {
       if (command === "studio.paste" || command?.startsWith("studio.insert.")) paths.push(`${slide}/blocks`);
       else if (/^studio\.(?:cut|delete|duplicate|move|group|ungroup)/u.test(command ?? "")) paths.push(...paths.filter((path) => /\/blocks\/\d+$/u.test(path)).map((path) => path.replace(/\/\d+$/u, "")));
     }
+    // What the command does there: it adds to a list or takes from it, or it changes, copies, moves or removes the part itself.
+    const text = command === "studio.text.edit" ? s.textTarget() : null;
     for (const path of new Set(paths)) {
-      const { allowed, reason } = session.canEdit(path || slide);
+      const list = /\/(?:slides|blocks)$/u.test(path);
+      const change = list ? (removes ? "copy" : "add") : copies ? "copy" : removes ? "remove" : command?.startsWith("studio.move") ? "move" : "change";
+      const node = command === "studio.data.edit" ? s.primaryNode() : null;
+      const { allowed, reason } = session.canEdit(text ?? (node?.path === path ? `${path}/${node.type}` : path || slide), { change });
       if (!allowed) return reason;
     }
     return "";
+  };
+  // ---- locks (docs/locks.md) ------------------------------------------------------------------------------------------------------------
+  /** The parts a lock command is for: the selected blocks, the slide, or the deck when nothing is selected. */
+  const lockPaths = () => { const nodes = s.selectedNodes(); return nodes.length ? nodes.map((node) => node.path) : [""]; };
+  const lockable = (path) => /^(?:\/slides\/\d+(?:\/blocks\/\d+)*)?$/u.test(path);
+  /** What a lock command should write at `path`: nothing where a part without a setting of its own already is so. */
+  const lockValue = (path, lock) => {
+    const parent = path === "" ? undefined : session.lockAt(path.split("/").slice(0, -2).join("/"));
+    return lock || (parent ? false : undefined);
+  };
+  s.ownLock = (path) => { const value = ui.get(`${path}/locked`); return value === true || value === "design" ? value : undefined; };
+  s.lockState = () => {
+    const paths = lockPaths();
+    if (!paths.every(lockable)) return null;
+    const locks = new Set(paths.map((path) => session.lockAt(path)?.lock ?? false));
+    return { lock: locks.size === 1 ? [...locks][0] : undefined, what: paths[0] === "" ? "presentation" : paths.length > 1 ? "blocks" : paths[0].includes("/blocks/") ? "block" : "slide" };
+  };
+  s.canLock = (lock) => {
+    const state = s.lockState();
+    if (!state) return "Select a slide or a block to lock it.";
+    for (const path of lockPaths()) { const { allowed, reason, lockedBy } = session.canEdit(`${path}/locked`); if (!allowed && lockedBy === undefined) return reason; }
+    return state.lock !== lock || (lock === false ? "This is not locked." : lock === "design" ? "The design is locked already." : "This is locked already.");
+  };
+  s.setLock = (lock) => {
+    const { what } = s.lockState();
+    try { ui.transact(() => { for (const path of lockPaths()) ui.setLock(path, lockValue(path, lock)); }, { source: "lock" }); }
+    catch (error) { announce(error.message); return false; }
+    const name = `${what[0].toUpperCase()}${what.slice(1)}`;
+    announce(lock === "design" ? `${name}: the design is locked` : `${name} ${lock ? "locked" : "unlocked"}`);
+    return true;
   };
   s.textTarget = () => {
     const node = s.primaryNode();
@@ -1407,6 +1442,11 @@ export function createStudio(ctx) {
     ];
     show(items, shell.zoom, "Zoom");
   }
+  s.openLockMenu = (anchor) => {
+    const { lock } = s.lockState();
+    const choices = [[false, "Not locked", "Everything can change"], ["design", "Design locked", "Only words and numbers can change"], [true, "Locked", "Only the variables can be filled in"]];
+    show(choices.map(([value, label, description]) => { const verdict = value === lock ? true : s.canLock(value); return { label, description, role: "menuitemcheckbox", checked: value === lock, disabled: verdict !== true, title: verdict === true ? undefined : verdict, onSelect: () => value === lock || s.setLock(value) }; }), anchor, "Lock");
+  };
   s.openContextMenu = (point, { returnFocus } = {}) => {
     const node = s.primaryNode();
     const slide = !node || node.kind === "slide";

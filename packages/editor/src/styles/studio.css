@@ -328,7 +328,7 @@
   text-align: center;
   box-shadow: inset 0 0 0 1px var(--opf-ui-danger);
 }
-.opf-studio-row-hidden {
+.opf-studio-row-hidden, .opf-studio-row-lock {
   display: inline-flex;
   color: var(--opf-ui-muted-fg);
 }
@@ -962,7 +962,26 @@
   padding: 8px 10px 16px;
 }
 /* Read-only, or a part the person may not edit: the controls cannot be used, so they look it; the notice says why. */
-.opf-studio-design[inert] :is(select, input, textarea, button) { opacity: 0.55; }
+.opf-studio-design-body { display: flex; flex-direction: column; gap: 4px; }
+.opf-studio-design-body[inert] :is(select, input, textarea, button) { opacity: 0.55; }
+.opf-studio-design-head { display: flex; align-items: center; gap: 6px; }
+.opf-studio-lock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--opf-ui-radius-sm);
+  background: none;
+  color: var(--opf-ui-muted-fg);
+  cursor: pointer;
+}
+.opf-studio-lock:hover:not(:disabled), .opf-studio-lock[data-locked="true"] { background: var(--opf-ui-muted); color: var(--opf-ui-fg); }
+.opf-studio-lock:disabled { cursor: default; opacity: 0.45; }
 .opf-studio-design-title {
   margin: 4px 0;
   overflow: hidden;
@@ -1490,7 +1509,7 @@
 }
 
 /* ---- touch: 44px targets ------------------------------------------------------------------------------------------------------------- */
-.opf-studio[data-density="touch"] :is(.opf-studio-barbutton, .opf-studio-iconbutton, .opf-studio-segment, .opf-studio-action, .opf-studio-tab, .opf-studio-menuitem, .opf-studio-validity, .opf-studio-path, .opf-dc-tool) {
+.opf-studio[data-density="touch"] :is(.opf-studio-barbutton, .opf-studio-iconbutton, .opf-studio-segment, .opf-studio-action, .opf-studio-tab, .opf-studio-menuitem, .opf-studio-validity, .opf-studio-path, .opf-studio-lock, .opf-dc-tool) {
   min-width: 44px;
   min-height: 44px;
 }
