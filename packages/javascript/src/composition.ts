@@ -2571,8 +2571,8 @@ function fitAtSizes<T extends {overflow:boolean}>(layout:(size:number)=>T,reques
 }
 /** Photo diameter as a multiple of the footer font size, and the gap beside it as a multiple of that size (FA-12). */
 const PHOTO_RATIO = 3, PHOTO_GAP = .75;
-/** `text` is a string or TextRun[] (FA-10); attribution, role and source stay plain strings. */
-export interface QuoteContent { text: string | readonly (string | RichTextRun)[]; attribution?: string; role?: string; photo?: unknown; source?: string; /** LH-132: how the photo is drawn; composeSlide decides when absent. */ portrait?: 'avatar' | 'side' }
+/** Every text field is a string or TextRun[] (FA-10; attribution, role and source since OPF 0.40). */
+export interface QuoteContent { text: string | readonly (string | RichTextRun)[]; attribution?: string | readonly (string | RichTextRun)[]; role?: string | readonly (string | RichTextRun)[]; photo?: unknown; source?: string | readonly (string | RichTextRun)[]; /** LH-132: how the photo is drawn; composeSlide decides when absent. */ portrait?: 'avatar' | 'side' }
 /** Source and displayed-text ranges are half-open UTF-16 offsets. Added punctuation has no source range. */
 export interface QuoteTextSource {
   path: string;
@@ -2594,9 +2594,12 @@ export interface QuoteTextPart {
   style: TextStyle;
   /**
    * The displayed runs of a rich quote body (FA-10): the quote's TextRun[] with the quotation marks joined to its first and
-   * last run, so a run's index and a citation marker's position never shift. Absent for a string body and for the footer.
+   * last run, so a run's index and a citation marker's position never shift. Absent for a string body. The footer has them when its
+   * attribution, role or source is a TextRun[]: the runs of the three fields in order, with the separators between them.
    */
   runs?: (string | RichTextRun)[];
+  /** The document path of each entry of a footer's `runs`; undefined for a separator. */
+  runPaths?: (string | undefined)[];
   /** Absent when the available box is invalid; never fit against an invented one-pixel box. A rich body reports a RichTextFit. */
   fit?: TextFit | RichTextFit;
 }
@@ -2971,9 +2974,9 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const quote = shorthand ? {text:value} : value;
   const photoValue = (quote as QuoteContent | null)?.photo;
   if (!quote || Array.isArray(quote) || (typeof quote.text !== 'string' && !Array.isArray(quote.text)) ||
-    [quote.attribution, quote.role, quote.source].some(field => field !== undefined && typeof field !== 'string') ||
+    [quote.attribution, quote.role, quote.source].some(field => field !== undefined && typeof field !== 'string' && !Array.isArray(field)) ||
     photoValue !== undefined && typeof photoValue !== 'string' && !(typeof photoValue === 'object' && photoValue !== null && typeof (photoValue as {src?:unknown}).src === 'string')) {
-    throw new TypeError('Quote content must be a string or a text object (text a string or TextRun[]) with optional string attribution/role/source and an asset photo.');
+    throw new TypeError('Quote content must be a string or a text object (text a string or TextRun[]) with optional attribution/role/source (each a string or TextRun[]) and an asset photo.');
   }
   const richBody = Array.isArray(quote.text) ? quote.text as readonly (string | RichTextRun)[] : undefined;
   const quoteText = richBody ? annotationText(richBody) : quote.text as string;
@@ -3023,14 +3026,18 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   // (LH-114) sets them as one caption: "— Name, Role – Source".
   const pull = options.pull === true && quote.photo === undefined;
   let footer = '';
-  const footerSources:QuoteTextSource[] = [];
+  const footerSources:QuoteTextSource[] = [], footerRuns:(string|RichTextRun)[] = [], footerRunPaths:(string|undefined)[] = [];
+  let footerRich = false;
   for (const field of ['attribution','role','source'] as const) {
-    const text = quote[field];
+    const value = quote[field], text = annotationText(value);
     if (!text) continue;
-    if (footer) footer += field === 'role' ? pull ? QUOTE_PULL_ROLE_SEPARATOR : '\n' : QUOTE_SOURCE_SEPARATOR;
-    else if (pull) footer = QUOTE_PULL_PREFIX;
+    const lead = footer ? field === 'role' ? pull ? QUOTE_PULL_ROLE_SEPARATOR : '\n' : QUOTE_SOURCE_SEPARATOR : pull ? QUOTE_PULL_PREFIX : '';
+    if (lead) { footerRuns.push(lead); footerRunPaths.push(undefined); }
+    footer += lead;
     footerSources.push(source(`${path}.${field}`,text,footer.length));
     footer += text;
+    if (typeof value === 'string') { footerRuns.push(value); footerRunPaths.push(`${path}.${field}`); }
+    else { footerRich = true; value!.forEach((run,index) => { footerRuns.push(run); footerRunPaths.push(`${path}.${field}.${index}`); }); }
   }
   const hasPhoto = photoValue !== undefined, hasFooter = footer !== '', hasBlock = hasPhoto || hasFooter;
   const photoPath = `${path}.photo`, rtl = options.direction === 'rtl';
@@ -3043,7 +3050,8 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const footerSize = grownRoleSize(17,options.growth,LONE_DISPLAY_SIZES.quoteFooter);
   const attribution = hasFooter ? add('footer',footer,footerSources,
     {x:box.x+18,y:box.y+box.height-58,width:box.width-36,height:40},
-    footerSize,options.fontFamilies?.body??'sans-serif',500,path) : undefined;
+    footerSize,options.fontFamilies?.body??'sans-serif',500,path,footerRich?footerRuns:undefined) : undefined;
+  if (attribution && footerRich) attribution.runPaths = footerRunPaths;
   // A photo with no footer text still sizes from the nominal footer size.
   const footerRequested = attribution?.requestedFontSize ?? gridFontSize(footerSize * scale, minimum);
   const usable = (area:LayoutBox) => [area.x,area.y,area.width,area.height].every(Number.isFinite) && area.width>0 && area.height>0;
@@ -3055,8 +3063,11 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   // LH-188: a one-message quote's body balances its lines (WI-4, as a heading does), so a growing quote ends in no stub line: "help." alone
   // under a full line stopped its growth at the quote display size.
   const balance = (part:QuoteTextPart) => options.message === true && part.role === 'body';
+  // A footer's run is cited by its own field's path, not by its place in the joined runs.
+  const markerOf = (part:QuoteTextPart) => !options.citationMarker ? undefined : !part.runPaths ? options.citationMarker
+    : (runPath:string) => { const own = part.runPaths![Number(runPath.slice(runPath.lastIndexOf('.')+1))]; return own === undefined ? undefined : options.citationMarker!(own); };
   const fitAs = (part:QuoteTextPart,area:LayoutBox,size:number,floor:number,pitchFrom:number,trackFrom:number):TextFit|RichTextFit => part.runs
-    ? fitRichText(part.runs,area,size,floor,{style:part.style,textMeasurement:options.textMeasurement,...(options.citationMarker?{citationMarker:options.citationMarker}:{}),...(options.direction?{direction:options.direction}:{}),...(Number.isFinite(trackFrom)?{displayFrom:trackFrom,displayPitch:Number.isFinite(pitchFrom)}:{}),...(balance(part)?{balance:true}:{})})
+    ? fitRichText(part.runs,area,size,floor,{style:part.role==='footer'?runBaseStyle(part):part.style,textMeasurement:options.textMeasurement,...(markerOf(part)?{citationMarker:markerOf(part)!}:{}),...(options.direction?{direction:options.direction}:{}),...(Number.isFinite(trackFrom)?{displayFrom:trackFrom,displayPitch:Number.isFinite(pitchFrom)}:{}),...(balance(part)?{balance:true}:{})})
     : fitText(part.text,area,size,floor,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,trackFrom),options.direction,balance(part),pitchFrom);
   const fit = (part:QuoteTextPart,area:LayoutBox,size=part.requestedFontSize,floor=minimum):TextFit|RichTextFit|undefined => {
     if (!usable(area)) return undefined;
@@ -3105,7 +3116,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
     const minimumBody=body.requestedFontSize===minimum ? preferredBody : fit(body,inner,minimum,minimum)!;
     const preferredBodyHeight=heightOf(preferredBody);
     const minimumBodyHeight=heightOf(minimumBody);
-    interface Selection {bodyBox:LayoutBox;footerBox:LayoutBox;textBox?:LayoutBox;photoBox?:LayoutBox;bodyFit?:TextFit|RichTextFit;footerFit?:TextFit;score:number;overflow:boolean;photoFits:boolean}
+    interface Selection {bodyBox:LayoutBox;footerBox:LayoutBox;textBox?:LayoutBox;photoBox?:LayoutBox;bodyFit?:TextFit|RichTextFit;footerFit?:TextFit|RichTextFit;score:number;overflow:boolean;photoFits:boolean}
     let selected:Selection|undefined;
     // At most two footer sizes: its nominal request and the readability floor. Retain
     // the fitting pair with the least total font reduction. A 40px footer is only a
@@ -3115,7 +3126,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
       const diameter=hasPhoto ? PHOTO_RATIO*size : 0, gap=hasPhoto ? PHOTO_GAP*size : 0;
       const textArea={...inner,width:inner.width-diameter-gap,x:rtl?inner.x:inner.x+diameter+gap};
       const natural=attribution ? fit(attribution,textArea,size,size) : undefined;
-      const naturalHeight=natural ? natural.lines.length*natural.lineHeight : 0;
+      const naturalHeight=natural ? heightOf(natural) : 0;
       const blockHeight=Math.max(naturalHeight,diameter);
       const lineHeight=natural?.lineHeight ?? size*1.22;
       const preferredHeight=Math.max(40,blockHeight);
@@ -3175,7 +3186,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   // Conservative occupied line rectangles, not actual glyph outlines. Reserved boxes alone
   // are insufficient: an overflowing body's rendered lines can reach an otherwise fitting footer.
   if (body?.fit && attribution?.fit && body.box.y+heightOf(body.fit) > attribution.box.y+.01 &&
-    attribution.box.y+attribution.fit.lines.length*attribution.fit.lineHeight > body.box.y+.01) {
+    attribution.box.y+heightOf(attribution.fit) > body.box.y+.01) {
     report('part-overlap',path,['body','footer'],'Quote body and footer line boxes overlap; do not accept this layout without more space.');
   } else if (body?.fit && photo && body.box.y+heightOf(body.fit) > photo.box.y+.01) {
     report('part-overlap',path,['body','footer'],'Quote body and photo overlap; do not accept this layout without more space.');
@@ -3245,8 +3256,8 @@ const usableBox = (box: LayoutBox): boolean => [box.x, box.y, box.width, box.hei
 
 export interface MetricContent {
   value: string | number;
-  label?: string;
-  description?: string;
+  label?: string | readonly (string | RichTextRun)[];
+  description?: string | readonly (string | RichTextRun)[];
   unit?: string;
   delta?: string | number;
   trend?: 'up' | 'down' | 'flat';
@@ -3256,7 +3267,7 @@ export interface MetricContent {
 /** The text fields of a metric, each laid out as its own part. `sentiment` is metadata, not text. */
 type MetricTextRole = Exclude<keyof MetricContent, 'sentiment'>;
 /** Ranges address String(sourceValue), not the numeric token spelling in serialized JSON. */
-export interface MetricTextSource { path: string; value: string | number; start: number; end: number }
+export interface MetricTextSource { path: string; value: string | number | readonly (string | RichTextRun)[]; start: number; end: number }
 export interface MetricTextPart {
   role: MetricTextRole;
   path: string;
@@ -3271,8 +3282,10 @@ export interface MetricTextPart {
   minFontSizePx: number;
   requestedStyle: TextStyle;
   style: TextStyle;
+  /** The runs of a label or description written as TextRun[]; its `fit` is then a RunTextFit. */
+  runs?: readonly (string | RichTextRun)[];
   /** Source-preserving line/segment representation shared with code, with proportional fonts. */
-  fit?: CodeTextFit;
+  fit?: CodeTextFit | RunTextFit;
 }
 export interface MetricLayoutDiagnostic extends LayoutDiagnostic {
   reason: 'invalid-part-box' | 'part-outside-cell' | 'text-fit' | 'part-overlap';
@@ -3614,7 +3627,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
   const metric = scalar ? {value} : value;
   const isValue = (input: unknown) => typeof input === 'string' || typeof input === 'number' && Number.isFinite(input);
   if (!metric || Array.isArray(metric) || !isValue(metric.value) ||
-      [metric.label,metric.description,metric.unit].some(field=>field!==undefined&&typeof field!=='string') ||
+      [metric.label,metric.description].some(field=>field!==undefined&&typeof field!=='string'&&!Array.isArray(field)) || metric.unit!==undefined&&typeof metric.unit!=='string' ||
       metric.delta!==undefined&&!isValue(metric.delta) ||
       metric.trend!==undefined&&!['up','down','flat'].includes(metric.trend)||
       metric.sentiment!==undefined&&!['positive','negative','neutral'].includes(metric.sentiment)) {
@@ -3660,7 +3673,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     if (sourceValue===undefined) continue;
     // LH-141: a number as the value prints it groups its thousands by the deck language (`language`); a string is the author's own text.
     // Wave 6 (LH-141 with LH-137): so does a number as the delta, which the pill draws beside the grouped value.
-    const text=(role==='value'||role==='delta')&&typeof sourceValue==='number'?formatNumber(sourceValue,options.language,{group:Math.abs(sourceValue)>=NUMBER_GROUPING_MIN}):String(sourceValue),path=scalar?sourcePath:`${sourcePath}.${role}`;
+    const text=(role==='value'||role==='delta')&&typeof sourceValue==='number'?formatNumber(sourceValue,options.language,{group:Math.abs(sourceValue)>=NUMBER_GROUPING_MIN}):annotationText(sourceValue),path=scalar?sourcePath:`${sourcePath}.${role}`;
     // WI-1: the value asks for its role size (76 px) whatever the box; the box only limits it, and fitValue fits it down on overflow.
     // LH-68: a tile's value asks for METRIC_TILE_VALUE_SHARE of the tile, between its role size and three times it (SCO-1: the figure grows
     // into the tile). LH-48: a lone metric grows.
@@ -3679,6 +3692,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const part:MetricTextPart={role,path,text,sources:[{path,value:sourceValue,start:0,end:text.length}],visible:role==='value'||text.length>0,linePositions:[],
       box:{...box,height:0},requestedFontSize:gridFontSize(nominal,least),minFontSizePx:least,requestedStyle,style:resolveTextStyle({...requestedStyle},options.textMeasurement)};
     if (!part.visible) part.fit={lines:[],sourceLines:[],fontSize:part.requestedFontSize,lineHeight:part.requestedFontSize*1.22,tabSize:4,tabWidth:0,overflow:false};
+    if (Array.isArray(sourceValue)&&part.visible) { part.runs=sourceValue as readonly (string|RichTextRun)[]; part.minFontSizePx=snapFontSizeUp(richMinimum(part.runs,part.requestedFontSize,least)); part.requestedFontSize=Math.max(part.requestedFontSize,part.minFontSizePx); }
     parts.push(part);
   }
   // LH-53: the trend takes no line of its own: its arrow sits before the delta, else the label, else the description (the host), which is
@@ -3698,7 +3712,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
   // LH-137: the delta drawn in a pill (pillPlacement): above the value as its lead, or beside the value's line (out of the stack).
   const pillPart=pillPlacement?parts.find(part=>part.role==='delta'&&part.visible):undefined,pillAbove=pillPlacement==='above'?pillPart:undefined,pillBeside=pillPlacement==='beside'?pillPart:undefined;
   const pillPadY=(size:number)=>size*METRIC_PILL_PAD_Y,pillWidth=(part:MetricTextPart,fit:CodeTextFit)=>naturalWidth(part,fit)+(part===arrowHost?arrowRoom(fit.fontSize):0)+2*fit.fontSize*METRIC_PILL_PAD_X;
-  const lineInk=(part:MetricTextPart,fit:CodeTextFit):TextLineInk[]=>fit.sourceLines.map((line,index)=>{
+  const lineInk=(part:MetricTextPart,fit:CodeTextFit):TextLineInk[]=>'richLines' in fit?runLineInk(fit as RunTextFit,options.textMeasurement):fit.sourceLines.map((line,index)=>{
     let outline:LayoutBox|null=null;
     for(const segment of line.segments) {
       if(segment.kind!=='text')continue;
@@ -3730,7 +3744,8 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     if (!fit) {
       // LH-189: the value at a display size takes the display letterSpacing (written into its style below).
       const from=part.role==='value'?valueFrom:Infinity;
-      fit=fitCodeText(part.text,{...box,width:hasOutlines?Math.max(Number.MIN_VALUE,width-2*rasterPadding):width},size,size,scale,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,part.style.letterSpacing?Infinity:from),options.direction);
+      const available=hasOutlines?Math.max(Number.MIN_VALUE,width-2*rasterPadding):width;
+      fit=part.runs?fitRunText(part.runs,part.text,available,size,part,options):fitCodeText(part.text,{...box,width:available},size,size,scale,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,part.style.letterSpacing?Infinity:from),options.direction);
       fit=place(part,fit,width);
       if (!Number.isFinite(occupied(fit))) throw new RangeError('Metric text layout exceeds finite coordinates.');
       cache.set(key,fit);
@@ -3959,7 +3974,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
       part.fit={...part.fit,placement:{...part.fit.placement,lines:part.fit.placement.lines.map(line=>({...line,x:line.x+part.box.x,y:line.y+part.box.y,baseline:line.baseline+part.box.y,outline:line.outline?{...line.outline,x:line.outline.x+part.box.x,y:line.outline.y+part.box.y}:null}))}};
       part.linePositions=part.fit.placement!.lines.map(({x,baseline})=>({x,baseline}));
     } else part.linePositions=part.fit.sourceLines.map((line,index)=>({
-      x:part.box.x+(part.box.width-line.width)*alignmentFactor,baseline:part.box.y+part.fit!.fontSize+index*part.fit!.lineHeight,
+      x:part.box.x+(part.box.width-line.width)*alignmentFactor,baseline:part.box.y+('richLines' in part.fit!?(part.fit as RunTextFit).richLines[index]!.baseline:part.fit!.fontSize+index*part.fit!.lineHeight),
     }));
   };
   for (const part of parts) position(part);
@@ -4079,8 +4094,8 @@ const LINEAR_COVER_MARGIN = .1;
 const TIMELINE_FLOOR_OFFSET = 1000;
 /** LH-41: several timelines in one region stack in one column of bands while each band is at least this tall (reference pixels). */
 const TIMELINE_BAND_MIN_HEIGHT = 56;
-export interface TimelineEvent { when?: string; what: string; description?: string; status?: TimelineStatus; duration?: number }
-export interface TimelineContent { name?: string; description?: string; events: TimelineEvent[] }
+export interface TimelineEvent { when?: string; what: string | readonly (string | RichTextRun)[]; description?: string | readonly (string | RichTextRun)[]; status?: TimelineStatus; duration?: number }
+export interface TimelineContent { name?: string; description?: string | readonly (string | RichTextRun)[]; events: TimelineEvent[] }
 export interface TimelineTextPart {
   /** `status` (LH-121) is a generated word under the label, never a source field: such parts are in `statusLabels`, not `parts`. */
   role: 'name' | 'description' | 'when' | 'what' | 'event-description' | 'status';
@@ -4099,7 +4114,9 @@ export interface TimelineTextPart {
   minFontSizePx: number;
   requestedStyle: TextStyle;
   style: TextStyle;
-  fit?: SourceTextFit;
+  /** The runs of a label or description written as TextRun[]; its `fit` is then a RunTextFit. */
+  runs?: readonly (string | RichTextRun)[];
+  fit?: SourceTextFit | RunTextFit;
 }
 export interface TimelineLayoutDiagnostic extends LayoutDiagnostic {
   reason: 'text-fit' | 'part-outside-cell' | 'event-space';
@@ -4181,9 +4198,9 @@ export interface TimelineLayoutOptions extends QuoteLayoutOptions {
 export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent, box: LayoutBox, options: TimelineLayoutOptions = {}): TimelineLayout {
   const shorthand=Array.isArray(value),timeline=(shorthand?{events:value}:value) as TimelineContent;
   if(!timeline||!Array.isArray(timeline.events)||!timeline.events.length||
-    [timeline.name,timeline.description].some(field=>field!==undefined&&typeof field!=='string')||
-    timeline.events.some(event=>!event||typeof event.what!=='string'||[event.when,event.description].some(field=>field!==undefined&&typeof field!=='string'))) {
-    throw new TypeError('Timeline content requires ordered events with string labels and optional string metadata.');
+    timeline.name!==undefined&&typeof timeline.name!=='string'||!textOrRuns(timeline.description)||
+    timeline.events.some(event=>!event||event.what===undefined||!textOrRuns(event.what)||!textOrRuns(event.description)||event.when!==undefined&&typeof event.when!=='string')) {
+    throw new TypeError('Timeline content requires ordered events with labels (a string or TextRun[]) and optional metadata.');
   }
   if(timeline.events.some(event=>event.status!==undefined&&!TIMELINE_STATUS_VALUES.includes(event.status)))throw new TypeError("Timeline event status must be 'done', 'current' or 'planned'.");
   const durations=timelineDurationFractions(timeline.events.map(event=>event.duration));
@@ -4194,12 +4211,14 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   if(outlines&&typeof options.textMeasurement?.outlineBounds!=='function')throw new TypeError('Text outline provider must be a function.');
   const path=options.path??'timeline',eventPath=(index:number)=>shorthand?`${path}.${index}`:`${path}.events.${index}`;
   const fonts=resolveFontFamilies(options.fontFamilies),source:TimelineTextPart[]=[],roles=options.compact?TIMELINE_COMPACT_SIZES:TIMELINE_ROLE_SIZES,sizeScale=Math.max(1,Number.isFinite(options.sizeScale)?options.sizeScale!:1);
-  const add=(role:TimelineTextPart['role'],text:string|undefined,partPath:string,weight:number,eventIndex?:number)=>{
-    if(text===undefined)return;
+  const add=(role:TimelineTextPart['role'],value:string|readonly (string|RichTextRun)[]|undefined,partPath:string,weight:number,eventIndex?:number)=>{
+    if(value===undefined)return;
+    const text=annotationText(value);
     // A current event's label is bold ("we are here"); every other part keeps its weight.
     const status=eventIndex===undefined?undefined:timeline.events[eventIndex]!.status;
     const requestedStyle:TextStyle={fontFamily:fonts.body,fontWeight:status==='current'&&role==='what'?700:weight,italic:false,path:partPath};
     source.push({role,eventIndex,...(status?{status}:{}),path:partPath,text,sources:[{path:partPath,start:0,end:text.length}],box:{...box},alignment:'center',requestedFontSize:gridFontSize(roles[role]*scale*sizeScale,minimum),minFontSizePx:minimum,requestedStyle,style:resolveTextStyle({...requestedStyle},options.textMeasurement)});
+    if(typeof value!=='string'){const part=source.at(-1)!;part.runs=value;part.minFontSizePx=snapFontSizeUp(richMinimum(value,part.requestedFontSize,minimum));part.requestedFontSize=Math.max(part.requestedFontSize,part.minFontSizePx);}
   };
   add('name',timeline.name,`${path}.name`,700);add('description',timeline.description,`${path}.description`,400);
   // LH-121: the status word sits right under the label, before the event's description.
@@ -4215,8 +4234,9 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   const measure=(part:TimelineTextPart,size:number,width:number,alignment:TimelineTextPart['alignment'])=>{
     const key=JSON.stringify([part.path,size,width,alignment]);let measured=cache.get(key);
     if(measured)return measured;
-    const fit=fitText(part.text,{x:0,y:0,width:Math.max(Number.MIN_VALUE,width-(outlines?2*padding:0)),height:Number.MAX_VALUE},size,size,textWidthMeasurer(part.style,options.textMeasurement),options.direction);
-    const ink:TextLineInk[]=fit.sourceLines.map((line,index)=>{
+    const available=Math.max(Number.MIN_VALUE,width-(outlines?2*padding:0));
+    const fit=part.runs?fitRunText(part.runs,part.text,available,size,part,options):fitText(part.text,{x:0,y:0,width:available,height:Number.MAX_VALUE},size,size,textWidthMeasurer(part.style,options.textMeasurement),options.direction);
+    const ink:TextLineInk[]='richLines' in fit?runLineInk(fit as RunTextFit,options.textMeasurement):fit.sourceLines.map((line,index)=>{
       let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,hasInk=false;
       if(outlines)for(const segment of line.segments)if(segment.kind==='text'){
         const outline=measureTextOutline(inkText(part.text.slice(segment.start,segment.end),line),size,part.style,options.textMeasurement);
@@ -4235,7 +4255,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   // LH-16: ranged labels never shrink, whatever offset a stack or a cap asks for (placement); their natural height (intrinsic) is measured
   // at the same sizes, so a stack gives a duration timeline the height it is drawn in (RR-105).
   const effectiveOffset=durations?Math.max(0,offset):offset;
-  const sizeAt=(part:TimelineTextPart,reduction:number)=>gridFontSize(part.requestedFontSize+(effectiveOffset-reduction)*scale,minimum);
+  const sizeAt=(part:TimelineTextPart,reduction:number)=>gridFontSize(part.requestedFontSize+(effectiveOffset-reduction)*scale,part.minFontSizePx);
   let reductionLimit=0;
   for(const part of source)reductionLimit=Math.max(reductionLimit,(part.requestedFontSize+offset*scale-minimum)/scale);
   const reductions=durations?0:Math.min(24+Math.max(0,Math.ceil(offset)),Math.ceil(reductionLimit));
@@ -5127,6 +5147,62 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     return result.richLines.length===greedy.richLines.length&&!result.overflow?result:greedy;
   };
   return layout;
+}
+
+/** A string or TextRun[] (or nothing): what a text field that takes styled text holds. */
+const textOrRuns = (value: unknown): boolean => value === undefined || typeof value === 'string' || Array.isArray(value);
+/** A rich text of a metric or a timeline: the rich lines, and the source lines the layout of a plain text has (one height for every line). */
+export interface RunTextFit extends SourceTextFit { richLines: RichTextLine[]; height: number }
+/**
+ * The style the runs of a small text start from. A medium or semibold text can be resolved to a face with a family name of its own ("Roboto
+ * Medium"), which holds no other weight; the family that was asked for lets a bold run find its bold face.
+ */
+function runBaseStyle(part: { style: TextStyle; requestedStyle: TextStyle }): TextStyle {
+  return { ...part.style, sourceFontFamily: part.style.sourceFontFamily ?? part.requestedStyle.fontFamily };
+}
+/**
+ * Fit runs at one size and report them both ways: `richLines` for drawing, and `sourceLines` (offsets into the joined text, a segment per
+ * fragment) for the layout that places plain and rich parts alike. A written run size keeps its share of the part's requested size.
+ */
+function fitRunText(runs: readonly (string | RichTextRun)[], text: string, width: number, size: number, part: { style: TextStyle; requestedStyle: TextStyle; requestedFontSize: number; minFontSizePx: number; path: string }, options: { textMeasurement?: TextMeasurement; direction?: TextDirection; fontFamilies?: Partial<FontFamilies>; citationMarker?: (runPath: string) => string | undefined }): RunTextFit {
+  const fit = richTextLayouter(runs, { x: 0, y: 0, width, height: Number.MAX_VALUE }, part.requestedFontSize, {
+    style: { ...runBaseStyle(part), path: part.path }, uniformLineHeight: true, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}),
+    ...(options.textMeasurement ? { textMeasurement: options.textMeasurement } : {}), ...(options.direction ? { direction: options.direction } : {}),
+    ...(options.citationMarker ? { citationMarker: options.citationMarker } : {}),
+  }, part.minFontSizePx)(size);
+  const starts: number[] = [];
+  let offset = 0;
+  for (const run of runs) { starts.push(offset); offset += typeof run === 'string' ? run.length : run.text.length; }
+  let at = 0;
+  const sourceLines = fit.lines.map((line, index): TextLineSource => {
+    const start = at, end = start + line.length, last = index === fit.lines.length - 1;
+    const hard = last ? '' : /^(?:\r\n|\r|\n)/.exec(text.slice(end))?.[0] ?? '', rich = fit.richLines[index]!;
+    at = end + hard.length;
+    return {
+      start, end, nextStart: at, boundary: last ? 'end' : hard ? 'hard' : 'soft', width: rich.width,
+      ...(rich.hang !== undefined ? { hang: rich.hang } : {}), ...(rich.advance !== undefined ? { advance: rich.advance } : {}),
+      segments: rich.fragments.filter(fragment => fragment.kind !== 'marker').map(fragment => ({ kind: fragment.kind === 'tab' ? 'tab' : 'text', start: starts[fragment.runIndex]! + fragment.start, end: starts[fragment.runIndex]! + fragment.end, x: fragment.x, width: fragment.width })),
+    };
+  });
+  return { ...fit, sourceLines, tabSize: 4, tabWidth: textWidthMeasurer(part.style, options.textMeasurement)(' ', fit.fontSize) * 4 };
+}
+/** The measured ink of each line of a rich text, every fragment in its own style and size. */
+function runLineInk(fit: { richLines: readonly RichTextLine[] }, textMeasurement?: TextMeasurement): TextLineInk[] {
+  return fit.richLines.map(line => {
+    let outline: LayoutBox | null = null;
+    for (const fragment of line.fragments) {
+      if (fragment.kind === 'tab') continue;
+      const bounds = measureTextOutline(inkText(fragment.text, line), fragment.fontSize, fragment.style, textMeasurement);
+      if (!bounds) continue;
+      const next: LayoutBox = { ...bounds, x: fragment.x + bounds.x, y: fragment.baselineShift + bounds.y };
+      if (!outline) outline = next;
+      else {
+        const right = Math.max(outline.x + outline.width, next.x + next.width), bottom = Math.max(outline.y + outline.height, next.y + next.height), x = Math.min(outline.x, next.x), y = Math.min(outline.y, next.y);
+        outline = { x, y, width: right - x, height: bottom - y };
+      }
+    }
+    return { width: line.width, ...hangOf(line), y: line.y, baseline: line.baseline, height: line.height, outline };
+  });
 }
 
 export type ListText = string | readonly (string | RichTextRun)[];
@@ -8840,17 +8916,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const fit=richLayout?richLayout(fontSize):fitText(text,box,fontSize,fontSize,measure,textDirection,balance,from);
       const inkStyle=Number.isFinite(trackFrom)&&linePitch(fontSize,trackFrom)===DISPLAY_LINE_PITCH&&displayTracks(text)?{...style,letterSpacing:DISPLAY_LETTER_SPACING}:style;
       const richLines='richLines' in fit?(fit as RichTextFit).richLines:undefined;
-      const lines:TextLineInk[]=richLines?richLines.map(line=>{
-        let outline:LayoutBox|null=null;
-        for(const fragment of line.fragments) {
-          if(fragment.kind==='tab')continue;
-          const bounds=measureTextOutline(inkText(fragment.text,line),fragment.fontSize,fragment.style,options.textMeasurement);
-          if(!bounds)continue;
-          const next={...bounds,x:fragment.x+bounds.x,y:fragment.baselineShift+bounds.y};
-          if(!outline)outline=next;else{const right=Math.max(outline.x+outline.width,next.x+next.width),bottom=Math.max(outline.y+outline.height,next.y+next.height);outline.x=Math.min(outline.x,next.x);outline.y=Math.min(outline.y,next.y);outline.width=right-outline.x;outline.height=bottom-outline.y;}
-        }
-        return {width:line.width,...hangOf(line),y:line.y,baseline:line.baseline,height:line.height,outline};
-      }):(fit as SourceTextFit).sourceLines.map((line,index)=>{
+      const lines:TextLineInk[]=richLines?runLineInk({richLines},options.textMeasurement):(fit as SourceTextFit).sourceLines.map((line,index)=>{
         let outline:LayoutBox|null=null;
         for(const segment of line.segments) {
           if(segment.kind==='tab')continue;
@@ -10179,8 +10245,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const kids = node.children, own = record(node.composition);
     // LH-152 with LH-135: a group headed by a label (its eyebrow) keeps its own drawing; the tier card has no band for that eyebrow.
     if (!kids || node.eyebrow || node.surface || kids.length < 2 || kids.length > 3 || (own.mode !== undefined && own.mode !== 'column' && own.mode !== 'auto') || own.weights !== undefined || own.columns !== undefined) return false;
-    const label = record(kids[0]!.value).label;
-    return kids[0]!.field === 'metric' && !kids[0]!.children && kids[0]!.caption === undefined && typeof label === 'string' && label.trim() !== ''
+    const label = annotationText(record(kids[0]!.value).label);
+    return kids[0]!.field === 'metric' && !kids[0]!.children && kids[0]!.caption === undefined && label.trim() !== ''
       && kids.slice(1).every(kid => !kid.children && kid.caption === undefined && (kid.field === 'list' || kid.field === 'bullets' || kid.field === 'text'));
   };
   if (ruleOn('tier-cards') && hasCards && pending.length >= 2 && pending.length <= TIER_MAX && pending.every(tierOf)) {
@@ -10515,6 +10581,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!tier && starts && alignmentFor('metric') !== 'left') fire('metric-start');
     if (display && !tier) fire('metric-display');
     const metricOptions: MetricLayoutOptions = {
+      ...(citationMarker?{citationMarker}:{}),
       fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,floorFallback,
       // LH-188: a figure with an icon keeps LH-101's display size: its chip (LH-14) takes the room the larger figure would.
       textRasterPadding:options.textRasterPadding,...(roleSizes?{roleSizes}:{}),...grownOptions(node),...(messageNode(node)&&!tile&&record(node.value).icon===undefined?{message:true}:{}),
@@ -10564,6 +10631,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const events = Array.isArray(node.value) ? node.value : record(node.value).events, statusWords = ruleOn('timeline-status') && Array.isArray(events) && events.some((event: unknown) => record(event).status !== undefined) && timelineStatusWordsFor(deckLanguage()) !== undefined;
     if (statusWords) fire('timeline-status');
     return layoutTimeline(node.value as TimelineContent, acceptedBox(box), {
+      ...(citationMarker?{citationMarker}:{}),
       ...(intrinsic?{intrinsic:true}:{}),...(statusWords ? {statusWords:true} : {}),...(deckLanguage() !== undefined ? {language:deckLanguage()!} : {}),
       fontFamilies:options.fontFamilies,textMeasurement:options.textMeasurement,scale,minFontSizePx:minFontPx(settings),path:node.path,textRasterPadding:options.textRasterPadding,direction:textDirection,
       ...(hint?.horizontal ? {horizontal:true} : {}),...(hint?.compact ? {compact:true} : {}),...(hint?.inlineHeader ? {inlineHeader:true} : {}),...(sizeScale !== undefined && sizeScale > 1 ? {sizeScale} : {}),

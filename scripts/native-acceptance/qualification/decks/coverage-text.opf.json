@@ -577,7 +577,155 @@
           "fontWeight": 600
         }
       ]
+    },
+    {
+      "id": "quote-credit-runs",
+      "title": "A quote whose credit is formatted",
+      "quote": {
+        "text": "Say it plainly, and say it once.",
+        "attribution": [
+          {
+            "text": "Ada Moreno",
+            "bold": true
+          }
+        ],
+        "role": [
+          "Editor of ",
+          {
+            "text": "The Clear Page",
+            "italic": true
+          }
+        ],
+        "source": [
+          {
+            "text": "Yearbook 2026",
+            "link": "https://openpresentation.org"
+          },
+          ", page 12",
+          {
+            "text": "",
+            "cite": "yearbook"
+          }
+        ]
+      }
+    },
+    {
+      "id": "metric-runs",
+      "title": "Metrics with formatted labels",
+      "blocks": [
+        {
+          "metric": {
+            "value": 42,
+            "unit": "%",
+            "label": [
+              "Net revenue ",
+              {
+                "text": "retention",
+                "bold": true
+              }
+            ],
+            "description": [
+              "Up from 38, led by the ",
+              {
+                "text": "annual plan",
+                "color": "accent2",
+                "bold": true
+              },
+              " and its lower price for small teams."
+            ],
+            "delta": "+4 pts",
+            "trend": "up"
+          }
+        },
+        {
+          "metric": {
+            "value": 1500,
+            "label": [
+              "Readers",
+              {
+                "text": "",
+                "cite": "yearbook"
+              }
+            ],
+            "description": [
+              "Counted in ",
+              {
+                "text": "May",
+                "italic": true,
+                "footnote": "One reader per household."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "timeline-runs",
+      "title": "A timeline with formatted events",
+      "timeline": {
+        "description": [
+          "Rollout plan, ",
+          {
+            "text": "first half",
+            "bold": true
+          }
+        ],
+        "events": [
+          {
+            "when": "Q1",
+            "what": [
+              "Pilot in ",
+              {
+                "text": "Europe",
+                "color": "accent2"
+              }
+            ],
+            "description": [
+              "With ",
+              {
+                "text": "ten teams",
+                "bold": true
+              },
+              " in two countries"
+            ],
+            "status": "done"
+          },
+          {
+            "when": "Q2",
+            "what": [
+              {
+                "text": "Launch",
+                "italic": true
+              },
+              " in all regions"
+            ],
+            "description": [
+              "First line\n",
+              {
+                "text": "A line with a link",
+                "link": "https://openpresentation.org"
+              }
+            ],
+            "status": "current"
+          },
+          {
+            "when": "Q3",
+            "what": "Review",
+            "description": [
+              "Against the plan",
+              {
+                "text": "",
+                "cite": "yearbook"
+              }
+            ],
+            "status": "planned"
+          }
+        ]
+      }
     }
+  ],
+  "references": [
+    { "id": "yearbook", "text": "Yearbook of the reading panel, 2026", "link": "https://openpresentation.org" }
   ],
   "datasets": {
     "arr": {

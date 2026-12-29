@@ -15,12 +15,18 @@ for (const [name, annotation] of [['citation', {cite: 'source'}], ['footnote', {
     assert.equal(validate({references, slides: [{blocks: [result.payload]}]}, {only: ['format', 'references']}).valid, true);
     assert.deepEqual(convertContent(result.payload, 'text', {presentation: {references}}).payload, input);
   });
-  for (const to of ['quote', 'code']) test(`${name} loss is explicit for the existing plain ${to} target`, () => {
+  test(`${name} survives a conversion to a quote, whose text takes runs`, () => {
+    const input = {text: [{text: 'Claim', ...annotation}]};
+    const result = convertContent(input, 'quote', {presentation: {references}});
+    assert.equal(result.lossless, true);
+    assert.deepEqual(result.payload.quote.text, input.text);
+  });
+  test(`${name} loss is explicit for a code target, which is plain text`, () => {
     const input = {text: [{text: 'Claim', ...annotation}]}, before = structuredClone(input);
-    const result = convertContent(input, to, {presentation: {references}});
+    const result = convertContent(input, 'code', {presentation: {references}});
     assert.equal(result.lossless, false);
     assert.ok(result.loss.includes('text formatting'));
-    assert.equal(to === 'quote' ? result.payload.quote.text : result.payload.code.source, 'Claim');
+    assert.equal(result.payload.code.source, 'Claim');
     assert.deepEqual(input, before);
   });
 }
@@ -37,10 +43,11 @@ test('malformed and unsupported annotations are not suppressed', () => {
   assert.throws(() => convertContent({text: [{text: 'Claim', cite: []}]}, 'list'), error => error.code === 'invalid-output');
   assert.throws(() => convertContent({text: [{text: 'Claim', footnote: [{text: 'Nested', cite: 'source'}]}]}, 'list'), error => error.code === 'invalid-output' && error.details.issues.some(f => f.ruleId === 'opf/cite-unsupported-location'));
 });
-test('ordinary bold controls retain their established rich/plain conversion semantics', () => {
+test('bold text stays bold where the target takes runs', () => {
   const input = {text: [{text: 'Claim', bold: true}]};
   assert.deepEqual(convertContent(input, 'list').payload.list, [input.text]);
-  assert.equal(convertContent(input, 'quote').lossless, false);
+  assert.deepEqual(convertContent(input, 'quote').payload.quote.text, input.text);
+  assert.equal(convertContent(input, 'code').lossless, false);
   assert.equal(convertContent({text: 'Plain claim'}, 'list').lossless, true);
 });
 test('Markdown keeps annotations in its existing lossless embedded form', async () => {

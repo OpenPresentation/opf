@@ -1,7 +1,7 @@
 // Markdown to OPF: front matter, slide boundaries and every block of the dialect. Internal module.
 import { type Obj, type Run, isRecord } from "../convert/shared.js";
 import { levelsFromIndents, parseCodeFence, parseQuoteLines, splitWhen } from "../convert/text-lines.js";
-import { type InlineIssue, matchBracket, parseAttributes, parseInline, parsePlainInline, readDestination, unescapeInline } from "./inline.js";
+import { type InlineIssue, matchBracket, parseAttributes, parseInline, readDestination, unescapeInline } from "./inline.js";
 import { Ctx, DECIMAL, type Line, type Range, lineRange, readCsv, readYamlMapping, splitLines } from "./support.js";
 import { nearest } from "../finding-text-util.js";
 import { BLOCK_AS_VALUES, BLOCK_OPTION_KEYS, METRIC_KEYS, SLIDE_OPTION_KEYS } from "./dialect.js";
@@ -287,15 +287,11 @@ class SlideParser {
   ) {}
 
   private issueAt(range: Range): InlineIssue {
-    return (rule, message) => (rule === "markdown/formatting-dropped" ? this.ctx.warn("formatting-dropped", message, "Use a plain string here, or put the field in a fenced opf-slide block.", range) : this.ctx.error(rule.replace(/^markdown\//, ""), message, "Fix the inline syntax.", range));
+    return (rule, message) => this.ctx.error(rule.replace(/^markdown\//, ""), message, "Fix the inline syntax.", range);
   }
 
   private inline(text: string, range: Range): string | Run[] {
     return parseInline(text, this.issueAt(range));
-  }
-
-  private plain(text: string, range: Range): string {
-    return parsePlainInline(text, this.issueAt(range));
   }
 
   run(): Obj {
@@ -465,7 +461,7 @@ class SlideParser {
       if (BLANK.test(row)) paragraphs.push([]);
       else paragraphs.at(-1)!.push(row);
     }
-    // The quote text keeps inline formatting (a string, or TextRun[] when any run is formatted); attribution and source are plain strings.
+    // The quote's texts keep inline formatting: a string, or TextRun[] when any run is formatted.
     const text = this.inline(
       paragraphs
         .filter((paragraph) => paragraph.length)
@@ -474,8 +470,8 @@ class SlideParser {
       range,
     );
     const value: Obj = { text };
-    if (parsed.attribution !== undefined) value.attribution = this.plain(parsed.attribution, range);
-    if (parsed.source !== undefined) value.source = this.plain(parsed.source, range);
+    if (parsed.attribution !== undefined) value.attribution = this.inline(parsed.attribution, range);
+    if (parsed.source !== undefined) value.source = this.inline(parsed.source, range);
     // The string shorthand exists only for a plain string; a rich text stays in its { text } object.
     this.native("quote", Object.keys(value).length === 1 && typeof value.text === "string" ? value.text : value, range);
   }
