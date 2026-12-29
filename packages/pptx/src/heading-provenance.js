@@ -1,7 +1,7 @@
 import {XMLParser} from './xml.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
 import {sourceLineParagraphs} from './text-provenance.js';
-import {appendInlineWhitespace,cleanBase,headingValue,joinRichLines} from './rich-heading.js';
+import {appendInlineWhitespace,cleanBase,headingValue,joinRichLines,mappedLook} from './rich-heading.js';
 import {rejoinDetachedSpace} from './content-topology.js';
 import {currentThemeLook} from './document-provenance.js';
 const TAG='OPF_HEADING_V1',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
@@ -45,7 +45,7 @@ function joinTitleParagraphs(list,data) {
 // Tags carry only roles and line ordering. Current native text always wins;
 // neither original source text nor old geometry can be restored from these tags.
 // `readBody` (optional) is the native body reader: with it a group also returns `richText`, the heading as string | TextRun[] (FA-10).
-export function importHeadingGroups(shapes,paragraphs,relationships,entries,report,readBody) {
+export function importHeadingGroups(shapes,paragraphs,relationships,entries,report,readBody,theme) {
   const groups=new Map(),consumed=new Set(),items=[];
   for(const [index,shape] of shapes.entries()) {
     const tags=[];let unreadable=false;
@@ -82,7 +82,7 @@ export function importHeadingGroups(shapes,paragraphs,relationships,entries,repo
     const source=ordered.some(item=>item.data.boundary!==undefined||item.data.separator!==undefined);
     // Only a rich export records the heading's own look (tag.base); a heading exported as a plain string stays one.
     // RR-105 (opf#1293): the recorded look in the theme's current faces (a theme font change made in PowerPoint is the document's).
-    const base=currentThemeLook(entries,cleanBase(ordered[0].data.base));
+    const base=mappedLook(currentThemeLook(entries,cleanBase(ordered[0].data.base)),theme);
     const parts=base?joinRichLines(ordered,body,(item,last)=>source?item.data.separator:last?'':'\n'):undefined;
     items.push({field:first.field,shapes:ordered.map(item=>item.shape),paragraphs:restored,...(parts?{richText:headingValue(parts,base)}:{})});
     if(!groupUnchanged(ordered,paragraphs))report({code:'heading-import-reflow',message:'Complete tagged heading lines retain their roles, order and current native text. New boundary tags also retain authored whitespace and line endings; legacy tags retain native line breaks. Run formatting that differs between words is read back as TextRun[]; geometry is not reconstructed.'});

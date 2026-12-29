@@ -2,16 +2,16 @@
   "deck": "technical/gauges.opf.json",
   "entries": {
     "technical/gauges.opf.json#0": {
-      "sha256": "88bfcd3c376d079976820994e2268697927ccc500dd0816a4d72b2bd8f80e836"
+      "sha256": "2f4411331a7e0cf86111e327d88f71a30dcc4cad71929643c1b88c30e42ecba6"
     },
     "technical/gauges.opf.json#1": {
-      "sha256": "f21a8a2ce705d7cf1fd897651fed83fa164006f54acd93a4527307a14a2ecc39"
+      "sha256": "7bf5ac2959753b7156e7d5394a0956aaa1269f2bb244edf0363fff2c9d935a07"
     },
     "technical/gauges.opf.json#2": {
-      "sha256": "2459855efb80e06e00ef7582748a3a49e8875a0b810825a01adda88df5ba3f00"
+      "sha256": "2fb0e692ee2f4481ce0f82374d11832acd7f4e2a80959d52de2a6cbc0608d90e"
     },
     "technical/gauges.opf.json#3": {
-      "sha256": "af45132699bca38ffc20cb6f626a6591dca8fc4ebdcffbc67af7c8cbc6ebe53a"
+      "sha256": "69589737c41e588ebe9b78312c826dc1f2e5eae122b7a3a61e85b01bfab51641"
     }
   }
 }

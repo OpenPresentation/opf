@@ -20,7 +20,7 @@ assert.equal(normalizeVariant({ background: "dark2" }), "dark2");
 assert.equal(normalizeVariant({ background: "light1", accents: ACCENT_SLOTS }), "light1", "the scheme's own order says nothing");
 assert.deepEqual(normalizeVariant({ background: "light1", accents: SWAPPED }), { background: "light1", accents: SWAPPED });
 for (const [value, pattern] of [
-  ["blue", /one of light1, light2, dark1, dark2/],
+  ["blue", /one of light1, light2, dark2, dark1/],
   [{ background: "dark1", extra: 1 }, /not extra/],
   [{ background: "dark1", accents: ["accent1", "accent1", "accent3", "accent4", "accent5", "accent6"] }, /each of accent1 to accent6 once/],
   [{ background: "dark1", accents: ["accent1"] }, /each of accent1 to accent6 once/],
@@ -84,13 +84,13 @@ for (const [value, pattern] of [
   assert.equal(editor.get("design.variant"), "light1", "the scheme's own order collapses to the slot");
 }
 
-// Ten swatches from the deck's own slots: the four of the Variants gallery, then the six accents (LH-97).
+// Ten swatches from the deck's own slots: the four of PowerPoint's Background Styles in its order, then the six accents (LH-97).
 {
   const editor = session({ variant: "dark1" });
   const swatches = variantSwatches(editor.presentation);
   assert.deepEqual(swatches.map((entry) => entry.slot), VARIANT_SLOTS);
   assert.deepEqual(swatches.map((entry) => entry.slot).slice(0, 4), VARIANT_BACKGROUND_SLOTS);
-  assert.deepEqual(swatches.map((entry) => entry.selected), [false, false, true, false, false, false, false, false, false, false]);
+  assert.deepEqual(swatches.map((entry) => entry.selected), [false, false, false, true, false, false, false, false, false, false]);
   assert.deepEqual(swatches.slice(0, 4).map((entry) => entry.dark), [false, false, true, true]);
   for (const entry of swatches) {
     assert.match(entry.background, /^#[0-9a-f]{6}$/i);
@@ -98,12 +98,42 @@ for (const [value, pattern] of [
     assert.equal(entry.accents.length, 3);
   }
   const slots = readSchemeSlots(editor.presentation);
-  const [light1, light2, dark1, dark2] = swatches;
+  const [light1, light2, dark2, dark1] = swatches;
   assert.deepEqual([light1.background, light1.text, light1.surface], [slots.light1, slots.dark1, slots.light2], "light1: light1 behind dark1 text, light2 as the surface");
   assert.deepEqual([dark1.background, dark1.text, dark1.surface], [slots.dark1, slots.light1, slots.dark2], "dark1: the same slots the other way round");
-  assert.deepEqual([light2.background, light2.surface, dark2.background, dark2.surface], [slots.light2, slots.light2, slots.dark2, slots.dark2], "light2 and dark2 are their own surface");
+  assert.deepEqual([light2.background, light2.surface, dark2.background, dark2.surface], [slots.light2, slots.light1, slots.dark2, slots.dark2], "light1 is the surface on light2, and dark2 is its own");
   assert.deepEqual(light1.accents, [slots.accent1, slots.accent2, slots.accent3], "the first three accents in the effective order");
   setDesignVariant(editor, { accents: SWAPPED });
   assert.deepEqual(variantSwatches(editor.presentation)[0].accents, [slots.accent2, slots.accent1, slots.accent3], "a reordered variant shows its accent order");
+}
+
+// Choosing a background replaces the plain color the same scope painted over it: left there, it would sit under text of the other tone.
+{
+  for (const own of ["dark1", "#101820", { type: "theme", slot: "dark2" }, { type: "solid", color: "accent1" }]) {
+    const editor = session({}, [{ title: "One", design: { background: own } }]);
+    setDesignVariant(editor, "light1", { slideIndex: 0 });
+    assert.deepEqual(editor.get("slides.0.design"), { variant: "light1" }, `${JSON.stringify(own)} goes`);
+    editor.undo();
+    assert.deepEqual(editor.get("slides.0.design"), { background: own }, "in the same undo step");
+    setDesignVariant(editor, "light1", { slideIndex: 0, keepBackground: true });
+    assert.deepEqual(editor.get("slides.0.design"), { background: own, variant: "light1" }, "keepBackground leaves it");
+  }
+  // The deck's own color goes with a deck-level choice; a slide's own color stays and is reported.
+  const editor = session({ background: "#101820" }, [{ title: "One" }, { title: "Two", design: { background: "#FFEEDD" } }]);
+  const change = setDesignVariant(editor, "light2");
+  assert.deepEqual([editor.get("design.background"), editor.get("design.variant"), change.shadowed], [undefined, "light2", [1]]);
+  // A picture, a gradient or a pattern is not the variant's to remove; the accent order and null touch no background.
+  const picture = { type: "image", src: "asset:cover" };
+  const gradient = { type: "gradient", stops: [{ color: "accent1", position: 0 }, { color: "accent2", position: 1 }] };
+  for (const own of [picture, gradient]) {
+    const kept = createEditorSession({ ...deck({}, [{ title: "One", design: { background: own } }]), assets: { cover: { type: "image", src: "https://example.com/a.png" } } });
+    setDesignVariant(kept, "dark1", { slideIndex: 0 });
+    assert.deepEqual(kept.get("slides.0.design"), { background: own, variant: "dark1" });
+  }
+  const order = session({}, [{ title: "One", design: { background: "#101820" } }]);
+  setDesignVariant(order, { accents: SWAPPED }, { slideIndex: 0 });
+  assert.equal(order.get("slides.0.design.background"), "#101820");
+  setDesignVariant(order, null, { slideIndex: 0 });
+  assert.equal(order.get("slides.0.design.background"), "#101820");
 }
 console.log("design variants ok");
