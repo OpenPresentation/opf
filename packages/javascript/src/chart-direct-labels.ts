@@ -18,6 +18,7 @@
 // could not be placed natively where the preview draws it.
 import {stableNameWidths} from './chart-references.js';
 import {chartTextSize, stackCategoryValues, type ChartValueAxis} from './chart-axis.js';
+import {CHART_PULLED_SLICE, chartSliceForm, chartSliceRadius} from './chart-form.js';
 import {chartNumber, resolveChartData, type ResolvedChartData} from './chart-data.js';
 import {chartHeader, CHART_HEADER_MAX_LEGEND, columnValueLabel, type ChartEndLabel, type ChartLayer, type ChartLayerGeometry, type ChartLayerSlices, type ChartSliceLabel} from './chart-layer.js';
 import {chartPlotInset, type ChartPlotGeometry} from './chart-plot.js';
@@ -167,9 +168,10 @@ export function chartSliceLabels(chart: unknown, data: ResolvedChartData, geomet
   if (!(total > 0) || !Number.isFinite(total)) return undefined;
   const area = {x: box.x + pad, y: box.y + pad, width: Math.max(1, box.width - 2 * pad), height: Math.max(1, box.height - 2 * pad)};
   const cx = area.x + area.width / 2, cy = area.y + area.height / 2;
+  const form = chartSliceForm(chart, data.rows), pulled = new Set(form.pulled);
   const slices = data.rows.map((row, i) => {
     const before = values.slice(0, i).reduce((sum, value) => sum + value, 0);
-    const start = -Math.PI / 2 + before / total * 2 * Math.PI, delta = values[i]! / total * 2 * Math.PI;
+    const start = (form.startAngle - 90) * Math.PI / 180 + before / total * 2 * Math.PI, delta = values[i]! / total * 2 * Math.PI;
     const text = label(row[0]);
     return {row: i, start, delta, mid: start + delta / 2, text, width: geometry.measure(text, fontPx, 400) + fontPx * 0.5};
   }).filter(slice => slice.delta > 0 && slice.text !== '');
@@ -187,13 +189,13 @@ export function chartSliceLabels(chart: unknown, data: ResolvedChartData, geomet
       return angle <= slice.delta;
     });
   };
-  const full = Math.min(area.width, area.height) / 2 * 0.9;
-  if (type === 'doughnut') return slices.every(slice => fits(slice, full, full * 0.5)) ? {labels: slices.map(slice => ({row: slice.row, position: 'inside'}))} : undefined;
+  const full = chartSliceRadius(Math.min(area.width, area.height) / 2 * 0.9, form);
+  if (type === 'doughnut') return slices.every(slice => fits(slice, full, full * form.hole)) ? {labels: slices.map(slice => ({row: slice.row, position: 'inside'}))} : undefined;
   // A pie: the outside names shrink the pie, which can push more names outside; settle on the set that no longer grows.
   let outside = new Set(slices.filter(slice => !fits(slice, full, 0)).map(slice => slice.row)), r = full;
   for (let pass = 0; pass < 6 && outside.size; pass++) {
     const widest = Math.max(0, ...slices.filter(slice => outside.has(slice.row)).map(slice => slice.width));
-    r = Math.max(1, Math.min(area.width / 2 - widest - fontPx * 0.25, area.height / 2 - lineHeight - fontPx * 0.25));
+    r = chartSliceRadius(Math.max(1, Math.min(area.width / 2 - widest - fontPx * 0.25, area.height / 2 - lineHeight - fontPx * 0.25)), form);
     const next = new Set(slices.filter(slice => outside.has(slice.row) || !fits(slice, r, 0)).map(slice => slice.row));
     if (next.size === outside.size) break;
     outside = next;
@@ -202,7 +204,7 @@ export function chartSliceLabels(chart: unknown, data: ResolvedChartData, geomet
   // Outside names sit past the slice's end (drawSliceLabel's outside-end); they must stay in the chart box and clear of each other.
   const rects = slices.filter(slice => outside.has(slice.row)).map(slice => {
     const cos = Math.cos(slice.mid), sin = Math.sin(slice.mid), half = (slice.width * Math.abs(cos) + lineHeight * Math.abs(sin)) / 2;
-    const radius = r + half + fontPx * 0.25, x = cx + radius * cos, y = cy + radius * sin;
+    const radius = r + half + fontPx * 0.25 + (pulled.has(slice.row) ? r * CHART_PULLED_SLICE : 0), x = cx + radius * cos, y = cy + radius * sin;
     return {x: x - slice.width / 2, y: y - textHeight / 2, width: slice.width, height: textHeight};
   });
   if (rects.some(rect => rect.x < box.x - 0.5 || rect.y < box.y - 0.5 || rect.x + rect.width > box.x + box.width + 0.5 || rect.y + rect.height > box.y + box.height + 0.5)) return undefined;

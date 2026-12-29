@@ -88,7 +88,10 @@ export interface MetricDataState {
   better?: "up" | "down";
   format?: string;
   /** FR-07, part 3: the metric's gauge as written, when it has one. */
-  gauge?: { min?: number; max: number; bands?: { to: number; label?: string; color?: string }[]; target?: number };
+  gauge?: { style?: "arc" | "ring" | "bar" | "icons"; icon?: string; min?: number; max: number; bands?: { to: number; label?: string; color?: string }[]; target?: number };
+  /** OPF 0.40: the color of the value and its gauge, and whether the label comes first. */
+  color?: unknown;
+  order?: "value-first" | "label-first";
   /** The number the metric shows (computed or written), when it is one. */
   number?: number;
   datasets: MetricDatasetOption[];
@@ -101,7 +104,7 @@ export interface MetricDataState {
   stale: { field: "value" | "delta"; message: string; fix?: { title: string; patch: JsonPatchOperation[] } }[];
   diagnostics: { code: string; severity: "error" | "warning"; path: string; message: string }[];
 }
-export interface MetricDataChange { data?: Record<string, unknown> | null; better?: "up" | "down" | null; format?: string | null; gauge?: { min?: number; max: number; bands?: { to: number; label?: string; color?: string }[]; target?: number } | null }
+export interface MetricDataChange { data?: Record<string, unknown> | null; better?: "up" | "down" | null; format?: string | null; gauge?: { style?: "arc" | "ring" | "bar" | "icons"; icon?: string; min?: number; max: number; bands?: { to: number; label?: string; color?: string }[]; target?: number } | null; color?: unknown; order?: "value-first" | "label-first" | null }
 /** FR-07, part 3: the gauge the editor turns on for a value: min 0 and max the next round number above it (1 for a value from 0 to 1). */
 export declare function defaultMetricGauge(value: number | undefined): { max: number };
 /** The datasets of a deck, for a Data section. */
@@ -114,6 +117,12 @@ export declare function readMetricData(presentation: unknown, blockPath: string,
 export declare function prepareMetricData(presentation: unknown, blockPath: string, change: MetricDataChange): PreparedContentAction;
 /** Set or remove a metric's `data`, `better` and `format` as one undoable step. */
 export declare function setMetricData(editor: EditorSession, blockPath: string, change: MetricDataChange, meta?: Record<string, unknown>): ContentActionChange;
+/** OPF 0.40: how a quote's quotation marks are drawn and where its credit stands; `null` removes a key. */
+export interface QuoteLookChange { marks?: "inline" | "none" | "large" | null; order?: "quote-first" | "credit-first" | null }
+export declare const METRIC_ORDERS: readonly ["value-first", "label-first"];
+export declare const QUOTE_LOOKS: Readonly<{ marks: readonly ["inline", "none", "large"]; order: readonly ["quote-first", "credit-first"] }>;
+export declare function prepareQuoteLook(presentation: unknown, blockPath: string, change: QuoteLookChange): PreparedContentAction;
+export declare function setQuoteLook(editor: EditorSession, blockPath: string, change: QuoteLookChange, meta?: Record<string, unknown>): ContentActionChange;
 /** The patches that write the computed numbers into the metric's written `value` and `delta`. */
 export declare function prepareMetricUpdate(presentation: unknown, blockPath: string): PreparedContentAction;
 /** Write the computed numbers into the metric's written `value` and `delta` as one undoable step. */

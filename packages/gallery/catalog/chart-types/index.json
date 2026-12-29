@@ -3,7 +3,7 @@
   "kind": "chart-types",
   "version": "1",
   "description": "Catalog of chart types available in the pptx.gallery catalog, reduced to the chart types OPF supports natively in its preview and PPTX export, plus the column-and-line combo. Each entry is a lightweight summary; full chart-type records live in the per-id JSON files alongside this index.",
-  "contentSha256": "412b01fab586e743923570af6ab5dab8b992a996d93775ad74bc507b1d59d1c5",
+  "contentSha256": "01a0d2674ec37c494b424f854ee18daa11cfea84cee3611cbcfb772b3a642653",
   "records": [
     {
       "id": "100pct-stacked-area",
@@ -108,6 +108,12 @@
       "file": "pareto.json"
     },
     {
+      "id": "pictogram",
+      "name": "Pictogram",
+      "group": "Bar",
+      "file": "pictogram.json"
+    },
+    {
       "id": "pie",
       "name": "Pie",
       "group": "Pie",
@@ -124,6 +130,12 @@
       "name": "Radar with Markers",
       "group": "Radar",
       "file": "radar-with-markers.json"
+    },
+    {
+      "id": "radial-bar",
+      "name": "Radial Bar",
+      "group": "Pie",
+      "file": "radial-bar.json"
     },
     {
       "id": "scatter",

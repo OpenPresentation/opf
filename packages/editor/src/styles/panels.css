@@ -1925,7 +1925,8 @@
   border-top: 1px solid var(--opf-ui-border);
 }
 
-.opf-chart-options[hidden] {
+.opf-chart-options[hidden],
+.opf-chart-options [hidden] {
   display: none;
 }
 

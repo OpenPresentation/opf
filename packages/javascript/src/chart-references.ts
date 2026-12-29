@@ -1,5 +1,6 @@
 // Explicit chart references. Document properties alone determine values, axes, styles and placement.
-import {chartAxisFraction, chartTextSize, type ChartValueAxis} from './chart-axis.js';
+import {chartAxisFraction, chartTextSize, stackCategoryValues, type ChartValueAxis} from './chart-axis.js';
+import {chartBarGapWidth,chartBarGrouping,chartLabelFontPx} from './chart-form.js';
 import {chartNumber,formatDataNumber,type ResolvedChartData} from './chart-data.js';
 import {chartBarGeometry,chartBarSeriesOffset,chartLayerDataLabels,type ChartLayer} from './chart-layer.js';
 import {chartLabelMarks,chartLabelText,chartOptionTarget,formatChartLabelNumber,resolveChartOptions} from './chart-options.js';
@@ -86,8 +87,10 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
   const font=chartTextSize({...box,scale:geometry.scale,minFontSizePx:geometry.minFontSizePx})*geometry.scale,lineHeight=font*1.5,gap=font*0.1;
   // opf#1915: the ink of the value labels, which a reference's name stays off where another of its places is free.
   const labelOf=geometry.chart===undefined?undefined:valueLabels(geometry.chart,data,geometry.layer,['column','bar'].includes(geometry.chartType??'')?'bar':'line',geometry.language);
+  // OPF 0.40: the labels may have a size of their own.
+  const labelFont=chartLabelFontPx(geometry.chart,geometry.scale)??font,labelLine=labelFont*1.5;
   const values:Box[]=[];
-  const valueInk=(text:string,x:number,y:number)=>{const width=geometry.measure(text,font);values.push({x:x-width/2,y:y-font*0.45,width,height:font*0.9});};
+  const valueInk=(text:string,x:number,y:number)=>{const width=geometry.measure(text,labelFont);values.push({x:x-width/2,y:y-labelFont*0.45,width,height:labelFont*0.9});};
   // A label can use either adjacent side. Test actual ordinary line/marker ink as well as earlier labels.
   const segments:{x1:number;y1:number;x2:number;y2:number;pad:number}[]=[];
   if(!horizontal&&(data.combo||geometry.chartType===undefined||['line','line-with-markers','area'].includes(geometry.chartType))){
@@ -102,8 +105,8 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
         if(role||geometry.chartType==='line-with-markers')segments.push({x1:point.x,y1:point.y,x2:point.x,y2:point.y,pad:4*geometry.scale});
         const label=['line','line-with-markers'].includes(geometry.chartType??'')?labelOf?.(series,index):undefined;
         if(label){
-          const width=geometry.measure(label.text,font)+font*0.5,away=4*geometry.scale+font*0.25,side=label.position;
-          valueInk(label.text,point.x+(side==='right'?1:side==='left'?-1:0)*(away+width/2),point.y+(side==='above'?-1:side==='below'?1:0)*(away+lineHeight/2));
+          const width=geometry.measure(label.text,labelFont)+labelFont*0.5,away=4*geometry.scale+labelFont*0.25,side=label.position;
+          valueInk(label.text,point.x+(side==='right'?1:side==='left'?-1:0)*(away+width/2),point.y+(side==='above'?-1:side==='below'?1:0)*(away+labelLine/2));
         }
         previous=point;
       });
@@ -114,18 +117,20 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
   const marks:Box[]=[];
   const barSeries=data.columns.slice(1).flatMap((_,series)=>data.combo?(data.combo[series]?.role==='bar'?[series]:[]):['column','bar'].includes(geometry.chartType??'')?[series]:[]);
   if(barSeries.length){
-    const axis=axes.value,band=(horizontal?plot.height:plot.width)/count,bar=chartBarGeometry(band,barSeries.length,'clustered');
+    const grouping=chartBarGrouping(geometry.chart,'clustered');
+    const axis=axes.value,band=(horizontal?plot.height:plot.width)/count,bar=chartBarGeometry(band,barSeries.length,grouping,chartBarGapWidth(geometry.chart,barSeries.length,grouping));
     const at=(value:number)=>horizontal?plot.x+chartAxisFraction(value,axis)*plot.width:plot.y+chartAxisFraction(value,axis,true)*plot.height;
-    const base=at(Math.min(axis.max,Math.max(axis.min,0)));
-    barSeries.forEach((series,j)=>{data.rows.forEach((row,index)=>{
-      const value=chartNumber(row[series+1]);if(value===null)return;
+    const stacks=stackCategoryValues(barSeries.map(series=>({values:data.rows.map(row=>chartNumber(row[series+1]))})),count,'bar',grouping);
+    barSeries.forEach((series,j)=>{data.rows.forEach((_row,index)=>{
+      const point=stacks[j]![index];if(!point)return;
+      const value=point.to,from=at(Math.min(axis.max,Math.max(axis.min,point.from)));
       const slot=chartBarSeriesOffset(bar,j,barSeries.length,!horizontal&&rtl),end=at(Math.min(axis.max,Math.max(axis.min,value)));
       const start=(horizontal?plot.y:plot.x)+(horizontal||!rtl?index:count-1-index)*band+bar.offset+slot;
-      marks.push(horizontal?{x:Math.min(base,end),y:start,width:Math.abs(end-base),height:bar.width}:{x:start,y:Math.min(base,end),width:bar.width,height:Math.abs(end-base)});
+      marks.push(horizontal?{x:Math.min(from,end),y:start,width:Math.abs(end-from),height:bar.width}:{x:start,y:Math.min(from,end),width:bar.width,height:Math.abs(end-from)});
       const label=labelOf?.(series,index);
       if(label){
-        const size=horizontal?geometry.measure(label.text,font)+font*0.5:lineHeight,out=(end===base?(horizontal?value>=0:value<0):end>base)?1:-1;
-        const along=label.position==='outside-end'?end+out*size/2:label.position==='inside-end'?end-out*size/2:label.position==='inside-base'?base+out*size/2:(end+base)/2,across=start+bar.width/2;
+        const size=horizontal?geometry.measure(label.text,labelFont)+labelFont*0.5:labelLine,out=(end===from?(horizontal?value>=0:value<0):end>from)?1:-1;
+        const along=label.position==='outside-end'?end+out*size/2:label.position==='inside-end'?end-out*size/2:label.position==='inside-base'?from+out*size/2:(end+from)/2,across=start+bar.width/2;
         valueInk(label.text,horizontal?along:across,horizontal?across:along);
       }
     });});

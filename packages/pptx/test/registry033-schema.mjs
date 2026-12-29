@@ -57,7 +57,9 @@ test('genuine published 0.33 source/archive/old-import identities remain immutab
 
 test('genuine old registry PPTX imports as the exact current document without rewriting authored literals', async () => {
   const diagnostics = [], back = await importDeck(await read('registry033.pptx'), diagnostics);
-  assert.deepEqual(back, expected);
+  // OPF 0.40: the column width 0.33 wrote, which is not today's, imports as `chart.bars`.
+  const charts = deck => JSON.parse(JSON.stringify(deck), (key, value) => (key === 'chart' && value.type === 'column' ? {...value, bars: {width: 0.4}} : value));
+  assert.deepEqual(back, charts(expected));
   assert.equal(validate(back, {catalogs: [gallery], only: ['format']}).valid, true);
   assert.equal(back.slides[0].shapes[0].at.widthPx, 160);
   assert.equal(back.slides[0].shapes[1].at.widthPx, 1.01);

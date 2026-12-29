@@ -12,6 +12,7 @@ const read = name => readFile(new URL(`fixtures/older-files/${name}`, import.met
 /** What the release itself did not store, or stored as the look of the day: removed from both sides, with the reason. */
 const NOT_STORED = {
   '0.37.1': deck => {
+    delete deck.slides[0].chart.bars; // 0.37 drew its columns narrower than today's: the file keeps its own width.
     delete deck.slides[0].chart.dataLabels; // 0.37 kept the drawn labels only.
     delete deck.slides[2].design; // 0.37 did not record a slide's listStyle.
     delete deck.design.variant; // The default theme of 0.37 stood on its dark2 background.
