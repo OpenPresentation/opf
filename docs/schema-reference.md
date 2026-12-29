@@ -33,6 +33,7 @@ This reference documents the author-facing shape of a complete `*.opf.json` pres
 | `narrative` | no | `ref:CatalogReference` | The deck's narrative plan, by reference: a bare narratives id ('classic-story') or 'name:id' for a record of a named catalogs group ('acme:founder-pitch'). The deck holds only this pointer; the plan (the arc, its beat... |
 | `slides` | yes | `array<ref:Slide>` | Ordered array of slides that make up the presentation. |
 | `references` | no | `array<ref:Reference>` | Sources that text runs cite with 'cite'. Ids are unique. A cited reference is listed in the footnote area of every slide that cites it, with a marker number assigned per deck in order of first use; a reference no run... |
+| `comments` | no | `array<ref:Comment>` | Review comments on the deck, a slide or a block, with their replies. Comments are never drawn: no picture, PDF, video or web page shows them, and a PPTX carries them only when the export asks for them ('comments: true... |
 | `datasets` | no | `ref:Datasets` | Optional shared data tables, keyed by id. A chart ('chart.data': { "dataset": "<id>" }) or a table ('table': { "dataset": "<id>" }) references one instead of holding its own copy; engines inline the reference before c... |
 | `datasources` | no | `ref:DataSources` | Optional data sources, keyed by id: the places data comes from (a warehouse, a workbook, an API), described once. A dataset or inline chart data names one with 'datasource': "<id>" and records what it took, when and b... |
 | `icons` | no | `ref:Icons` | Optional deck-local icons, keyed by name: an author's or an LLM's own SVG, written once and named by any `icon` of the deck. See docs/icons.md. |
@@ -1776,6 +1777,40 @@ _No named properties._
 | `id` | yes | `string` | Identifier runs cite. Unique within the references list. |
 | `text` | yes | `oneOf:string / array<ref:TextRun>` | The reference as it is listed: a string or TextRun[] for inline rich text. |
 | `link` | no | `string` | Optional link for the reference: an http(s) URL, a 'mailto:' address or a 'tel:' number. A references slide links its entry to it. |
+
+
+### Comment
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: A review comment. 'block' or 'slide' says what it is about, never both; with neither it is about the whole deck. When the block is removed, moveComments (core) moves the comment to its slide. A target no slide or block has is the warning opf/comment-target-unknown.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the comment when others add or delete comments at the same moment: '/comments/@c1/resolved'. |
+| `block` | no | `string` | The id of the block, nested group or overlay shape the comment is about. |
+| `slide` | no | `string` | The id of the slide the comment is about. |
+| `author` | yes | `string` | Name of the person who wrote the comment, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the comment was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The comment, as plain text. Line breaks are kept. |
+| `replies` | no | `array<ref:CommentReply>` | The answers, oldest first. |
+| `resolved` | no | `boolean` | Whether the comment is settled. A resolved comment stays in the file until someone deletes it. |
+
+
+### CommentReply
+
+- Type: `object`
+- Required fields: `author`, `text`
+- Purpose: An answer to a comment.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `id` | no | `string` | Optional stable identifier, unique among the comments and replies of the document. It lets an edit name the reply when others add or delete comments at the same moment: '/comments/@c1/replies/@r1/text'. |
+| `author` | yes | `string` | Name of the person who wrote the reply, as it is shown. |
+| `email` | no | `string` | Optional email address of the author. It travels with the deck, so everyone who has the file can read it. No engine fills it in. |
+| `created` | no | `string` | When the reply was written: an ISO 8601 date-time. Never read from a clock by an engine. |
+| `text` | yes | `string` | The reply, as plain text. Line breaks are kept. |
 
 
 ### FiniteNumber

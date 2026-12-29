@@ -125,7 +125,9 @@ export async function writeWebPage(module: WebPageModule, run: WebPageRun): Prom
 		if (picture && extension) folder.add(source, picture.bytes, picture.mediaType, extension);
 		else missing.push(source);
 	}
-	const deck = new TextEncoder().encode(`${JSON.stringify(withPaths(run.presentation, folder.paths), null, 2)}\n`);
+	// The package goes to an audience, so its deck has no review comments (docs/comments.md).
+	const { comments: _comments, ...shared } = withPaths(run.presentation, folder.paths) as Record<string, unknown>;
+	const deck = new TextEncoder().encode(`${JSON.stringify(shared, null, 2)}\n`);
 	const files = [
 		{ path: "index.html", bytes: page, mediaType: "text/html" },
 		{ path: "deck.opf.json", bytes: deck, mediaType: "application/json" },

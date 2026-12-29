@@ -1675,6 +1675,38 @@
       "expect": { "valid": false, "errorAt": "/design/tag/notATagKey" },
       "description": "design.tag holds a run's look only (fontSize, fontWeight, color, letterSpacing and caps): any other key is an error.",
       "basis": "opf.schema.json#/$defs/TagStyle/additionalProperties"
+    },
+    {
+      "id": "core.valid.comments",
+      "file": "core/valid/comments.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Comments about a block, a slide and the whole deck, with a reply and a resolved mark.",
+      "basis": "opf.schema.json#/$defs/Comment"
+    },
+    {
+      "id": "core.valid.comment-target-unknown",
+      "file": "core/valid/comment-target-unknown.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A comment on a block that is gone is a warning at most: the deck is still valid.",
+      "basis": "docs/comments.md"
+    },
+    {
+      "id": "core.invalid.comment-block-and-slide",
+      "file": "core/invalid/comment-block-and-slide.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/comments/0/slide" },
+      "description": "A comment is about a block or a slide, never both.",
+      "basis": "docs/comments.md"
+    },
+    {
+      "id": "core.invalid.comment-without-author",
+      "file": "core/invalid/comment-without-author.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/comments/0" },
+      "description": "A comment names its author.",
+      "basis": "opf.schema.json#/$defs/Comment"
     }
   ]
 }

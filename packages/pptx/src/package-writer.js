@@ -25,7 +25,7 @@ const bytesOf = uri => Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1).repl
 
 class Slide {
   constructor(owner, number) {
-    Object.assign(this, {owner, number, objects: [], links: new Map(), hyperlinks: [], charts: [], media: [], paragraphs: 0, shapes: 0, notes: undefined, backgroundColor: undefined, picture: undefined, isHidden: false});
+    Object.assign(this, {owner, number, objects: [], names: [], links: new Map(), hyperlinks: [], charts: [], media: [], paragraphs: 0, shapes: 0, notes: undefined, backgroundColor: undefined, picture: undefined, isHidden: false});
     // A property that this class does not know is an error, not lost.
     Object.preventExtensions(this);
   }
@@ -51,6 +51,7 @@ class Slide {
   place(name, {plan, reason}, write) {
     if (reason) throw new Error(`"${name}" on slide ${this.number} cannot be written: ${reason}.`);
     this.objects.push(write(plan));
+    this.names.push(name);
     return this;
   }
 

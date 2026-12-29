@@ -158,8 +158,9 @@ export function compose(input: Presentation | Record<string, unknown>, options: 
   for (const color of [...inks].sort()) shared.set(`.ink-${color.slice(1).toLowerCase()}`, { color });
   const composed: Composed = { presentation: resolved, slides, width, height, rtl, shared, own: single, fontFaces: options.embedFonts === false ? "" : fontFaces([shared, ...single], drawing.fonts, add) };
 
-  // The deck without its slides stands in the file whole; pictures inside it move beside the file.
-  const deck: Obj = clone(Object.fromEntries(Object.entries(source).filter(([key]) => key !== "slides" && key !== "$schema")));
+  // The deck without its slides stands in the file whole; pictures inside it move beside the file. Its review comments stay out, as in
+  // every file that goes to an audience (docs/comments.md), and the report names them.
+  const deck: Obj = clone(Object.fromEntries(Object.entries(source).filter(([key]) => key !== "slides" && key !== "$schema" && key !== "comments")));
   if (!tool.hides && written.length < sources.length) deck.$hidden = Object.fromEntries([...sources.entries()].filter(([, slide]) => slide.hidden === true));
   const blank = slides.map(({ page }) => pictures(page, tool)), draft = tool.read(tool.write(composed, { deck, slides: blank }).text).presentation as Obj;
   const kept = slides.map(({ slide, page }, index) => {

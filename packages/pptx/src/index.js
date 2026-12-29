@@ -128,6 +128,7 @@ import {
   validate
 } from "@openpresentation/opf";
 import {assetSource, clipLength, clipValue, selectViews, slideAdvance, slideClips, slideTransition} from "@openpresentation/opf";
+import {omittedComments, planComments, readComments, writeComments} from './comments.js';
 import {importClips, mp4Seconds, mp4Size, readPlayback, tagClips, writePlayback} from "./playback-parts.js";
 import {checkFormat, checkImportedFormat, isValidFormat} from "./format-check.js";
 import {backgroundInFormat, inFormat, pictureItself} from './format-form.js';
@@ -161,6 +162,9 @@ export function typefacesNotOfficeSafeMessage(families) {
   return `The PPTX names ${families.join(', ')}, which ${one ? 'is' : 'are'} not on every Windows and macOS machine or not measured exactly by OPF. A viewer without ${one ? 'it' : 'them'} substitutes another font, and lines can break differently from the preview.`;
 }
 
+// opf#1297: the deck before a view was chosen, for a comment on a block of another view.
+const COMMENTED_DECK = Symbol('commented deck');
+
 // LH-20: draw each slide with `options.slideRasterizer` (default: opf-render's toPng, an optional peer) and export the picture
 // deck: no layout, fonts or provenance of the source deck reach the file, only the pictures, their alt text and the notes.
 async function pictureSlidesPptx(presentation, options) {
@@ -173,6 +177,11 @@ async function pictureSlidesPptx(presentation, options) {
     const code = error?.code === 'slide-rasterizer-unavailable' ? 'slide-rasterizer-unavailable' : 'slide-render-failed';
     throw new OPFPptxError(code, code === 'slide-rasterizer-unavailable' ? errorMessage(error) : `A slide could not be drawn for the pictures-only PPTX: ${errorMessage(error)}`, {cause: errorMessage(error), ...(error?.path ? {path: error.path} : {})});
   }
+  if (options.comments && presentation.comments) {
+    // A picture has no blocks: each comment goes on its slide.
+    deck.slides.forEach((slide, index) => { slide.id = `slide-${index + 1}`; });
+    deck.comments = planComments(presentation, options[COMMENTED_DECK]).map(({comment, slide}) => { const {block, ...rest} = comment; return {...rest, slide: deck.slides[slide].id}; });
+  } else if (omittedComments(presentation)) options.onDiagnostic?.(omittedComments(presentation));
   const {as, scale: _scale, slideRasterizer, typefaces, embedFonts, variables, svgRasters, ...rest} = options;
   return toPptx(deck, {...rest, provenance: false, bodyText: undefined});
 }
@@ -315,6 +324,9 @@ async function writeDeck(input, options) {
   if (options.diagrams !== undefined && !['picture', 'shapes'].includes(options.diagrams)) {
     throw new OPFPptxError('invalid-diagrams-option', "diagrams must be 'picture' or 'shapes'.", {path: 'options.diagrams'});
   }
+  if (options.comments !== undefined && typeof options.comments !== 'boolean') {
+    throw new OPFPptxError('invalid-comments-option', 'comments must be true or false.', {path: 'options.comments'});
+  }
   if (options.as !== undefined && !['native', 'images'].includes(options.as)) {
     throw new OPFPptxError('invalid-as-option', "as must be 'native' or 'images'.", {path: 'options.as'});
   }
@@ -331,6 +343,7 @@ async function writeDeck(input, options) {
   const {document: authored, missing: missingPictures} = await expandPictures(parseInput(input), {catalogs: options.catalogs});
   const presentation = firstViews(resolveTemplateInput(authored, options), options);
   assertValidBoundary(presentation);
+  options[COMMENTED_DECK] = authored;
   for (const {path, code, message, suggestions} of missingPictures) options.onDiagnostic?.({code, path: path.slice(1).replaceAll('/', '.'), message: `${message}${suggestions ? ` Did you mean ${suggestions.slice(0, 3).join(', ')}?` : ''}`});
   // In a browser core loads each diagram type on demand: load the deck's before anything composes it (a no-op in Node).
   await ensureDiagrams(presentation);
@@ -413,6 +426,11 @@ async function writeDeck(input, options) {
   context.clips = new Map();
   context.clipTags = new Map();
   context.playback = {presentation, options};
+  // opf#1297: the comments to write, and for each slide the names of the objects drawn for each payload, which a comment on a block sits on.
+  context.comments = options.comments ? planComments(presentation, options[COMMENTED_DECK]) : [];
+  context.drawnObjects = presentation.slides.map(() => []);
+  const omitted = options.comments ? undefined : omittedComments(presentation);
+  if (omitted) options.onDiagnostic?.(omitted);
   // FR-08: the OPF_EMBED_V1 records of the embeds' pictures and card panels (full provenance), and each card panel's description (its group's alt text).
   context.embedTags = new Map();
   context.embedCards = new Map();
@@ -911,6 +929,14 @@ async function readPackage(entries, options) {
   slideLinks.assignIds(imported.slides);
   if (imported.design?.theme === undefined) for (const diagnostic of themeDesign.diagnostics) if (diagnostic.code === "theme-unverified") report(diagnostic);
   languageDiagnostics(imported, observedLanguage, options.onDiagnostic && report);
+
+  // opf#1297: the comments, on the blocks their objects became.
+  const commentContentPaths = slidePaths.map(() => undefined);
+  for (const group of restoredGroups) if (group.applied && group.contentPaths?.paths) commentContentPaths[group.contentPaths.slide] = group.contentPaths.paths;
+  const commentArchive = {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]};
+  const comments = readComments(entries, {slides: imported.slides, slidePaths, presentationRels, relationshipsOf: cachedRelationships, contexts: furnitureContexts,
+    boxesOf: index => (furnitureContexts[index].nativeBoxes ??= slideShapeBoxes(slidePaths[index], commentArchive)), contentPaths: commentContentPaths, taken: usedIdsOf(imported), report});
+  if (comments) imported.comments = comments;
 
   // OPF 0.39: the pictures go to `assets`, once each, and `assets` closes the document.
   const presentation = checkedImport(readableDocument(inFormat(imported)));
@@ -3844,6 +3870,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   for (const [itemIndex, item] of geometry.items.entries()) {
     // RR-81: the lone picture, chart or table of a single-block region (`max: 1`, OPF 0.35; `flow: none` before) binds to that region's placeholder on the slide layout. A captioned
     // object or one drawn on a card stays a free shape: Change Layout would move it away from its caption or card.
+    const firstObject = slide.names?.length ?? 0;
     const boundRegion = template && item.region !== undefined && ['image', 'chart', 'table'].includes(item.field) && !item.caption && !item.frameBox
       ? geometry.regions?.find(region => region.name === item.region && region.max === 1 && region.content?.length === 1 && !region.overflow?.length) : undefined;
     // RR-88, RR-105 (opf#1291): on a slide with a native layout every title is the layout's Title placeholder, in every body-text mode:
@@ -4040,6 +4067,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
         : item.field === 'chart' ? added(context.chartHeadings, drawnBefore.charts).filter(name => !context.chartex.has(name)) : added(context.tableHeaders, drawnBefore.tables);
       if (names.length === 1) context.placeholderBindings.set(names[0], {slide: slideIndex, region: boundRegion.name, object: item.field === 'image' ? 'picture' : item.field});
     }
+    context.drawnObjects[slideIndex].push({path: item.path, names: slide.names?.slice(firstObject) ?? []});
   }
   // LH-14: core's icons on their chips, over the cards and surfaces they sit on (src/icons.js).
   await addIcons(slide, geometry.icons?.map(withChips), slideContext, context.iconTags, iconPicture);
@@ -8533,6 +8561,8 @@ async function normalizePptxZip(entries, context) {
     if (target !== path && Object.hasOwn(entries, target)) throw new OPFPptxError('packaging-failed', 'Normalized image paths collide.', {path, target});
     mediaRenames.set(path, target);
   }
+  try { writeComments(entries, context.comments, {drawn: context.drawnObjects}); }
+  catch (error) { throw new OPFPptxError('packaging-failed', 'Comments could not be written.', {cause: errorMessage(error)}); }
   for (const path of Object.keys(entries).sort()) {
     const bytes = normalizePartBytes(path, entries[path], context, mediaRenames, entries, imageMetadata);
     output[mediaRenames.get(path) ?? path] = [bytes, {

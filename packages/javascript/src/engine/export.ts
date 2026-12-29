@@ -126,6 +126,12 @@ export interface ExportOptions {
 	/** `potx`: what becomes of the deck's slides. `none` (the default) leaves them out and opens on an empty title slide; `keep` keeps them in the template. */
 	templateSlides?: "none" | "keep";
 	/**
+	 * `pptx`: write the deck's `comments` as PowerPoint comments, with their replies and resolved marks. Off by default, because a file
+	 * that leaves the team should carry no review notes: the export then says how many it left out (`comments-omitted`). No other format
+	 * has them.
+	 */
+	comments?: boolean;
+	/**
 	 * `pptx`: `native` (the default) writes editable shapes, text and charts. `images` writes each slide as one full-bleed PNG
 	 * picture drawn like the preview (at `scale`, default 2: 2560 x 1440 for the 1280 x 720 reference slide), with the speaker
 	 * notes and the slide's text as the picture's alternative text: a fidelity fallback that needs no fonts and has no editable text.
@@ -315,6 +321,8 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	if ((charts !== undefined || diagrams !== undefined || provenance !== undefined || images !== undefined || bodyText !== undefined || smartArt !== undefined || slideNumbers !== undefined || typefaces !== undefined || reader !== undefined) && !isPowerPoint(format)) throw invalid("charts, diagrams, provenance, images, bodyText, smartArt, slideNumbers, typefaces and reader apply to formats pptx and potx.");
 	if (embedFonts !== undefined && !isPowerPoint(format) && !isSlideTool(format)) throw invalid("embedFonts applies to formats pptx, potx, marp, slidev and reveal.");
 	if (options.revealPath !== undefined && (format !== "reveal" || typeof options.revealPath !== "string" || !options.revealPath)) throw invalid("revealPath applies to format reveal: the folder or address where reveal.js is.");
+	if (options.comments !== undefined && typeof options.comments !== "boolean") throw invalid("comments must be true or false.");
+	if (options.comments && format !== "pptx") throw invalid("comments applies to format pptx: no other format has the deck's comments.");
 	if (as !== undefined && format !== "pptx") throw invalid("as applies to format pptx.");
 	if (templateSlides !== undefined && format !== "potx") throw invalid("templateSlides applies to format potx.");
 	// A pictures-only PPTX has no text, fonts, charts or source records: the options that shape them do not apply.
@@ -595,6 +603,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 				...(options.reader ? { reader: options.reader } : {}),
 				// DD-30: the open faces the file names, from the same fonts handle the layout measured with.
 				...(options.embedFonts ? { embedFonts: options.embedFonts } : {}),
+				...(options.comments ? { comments: true } : {}),
 				...(pictures ? { as: "images", scale: options.pictureScale, slideRasterizer } : {}),
 				...(date ? { date } : {}),
 			});

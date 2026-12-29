@@ -43,7 +43,7 @@ before(async () => {
 		{ title: "The same bytes", video: { src: "same clip.mp4", title: "Again" } },
 		{ title: "A picture", image: "asset:ship" },
 	];
-	const deck = { name: "Harbor", language: "en-US", assets: { ship: { src: "./pictures/arrival.png", alt: "A ship" } }, slides };
+	const deck = { name: "Harbor", language: "en-US", assets: { ship: { src: "./pictures/arrival.png", alt: "A ship" } }, slides, comments: [{ author: "Dana Reyes", email: "dana@example.com", text: "Is this the right ship?" }] };
 	await writeFile(path.join(temp, "deck.opf.json"), JSON.stringify(deck));
 	await writeFile(path.join(temp, "bad.opf.json"), JSON.stringify({ ...deck, slides: [{ title: "Not a clip", video: "page.mp4" }, { title: "Gone", video: "none.mp4" }] }));
 });
@@ -57,6 +57,7 @@ test("deck.html is one file with the clip, its captions and the slides inside", 
 	assert.ok(html.includes(`data:video/mp4;base64,${(await readFile(path.join(temp, "arrival.mp4"))).toString("base64")}`));
 	assert.ok(html.includes("data:text/vtt;base64,"));
 	assert.ok(!html.includes(temp), "no path of this computer is in the page");
+	for (const note of ["Dana Reyes", "dana@example.com", "right ship"]) assert.ok(!html.includes(note), "the page has no review comment");
 	for (const source of ["same clip.mp4", "arrival.vtt", "pictures/"]) assert.ok(!html.includes(source), `the page does not say where the author keeps ${source}`);
 	assert.match(html, /default-src 'none'/);
 });
@@ -75,6 +76,8 @@ test("deck.zip --to html is a package that names, sizes and checksums every file
 	}
 	assert.equal(inventory.missing, undefined);
 	const deck = JSON.parse(entries.get("deck.opf.json"));
+	assert.equal(deck.comments, undefined, "the deck of a package has no review comments");
+	assert.ok(!entries.get("index.html").includes("dana@example.com"));
 	assert.equal(deck.slides[0].title, "arrival.mp4", "words that look like a path stay words");
 	assert.deepEqual(deck.slides[0].video, { src: "./media/arrival.mp4", captions: "./media/arrival.vtt", preview: "./media/arrival.png" });
 	assert.equal(deck.slides[1].video.src, "./media/arrival.mp4", "one file for the same bytes");
