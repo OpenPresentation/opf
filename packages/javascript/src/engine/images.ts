@@ -56,8 +56,8 @@ export type PictureReader = ReturnType<typeof pictureReader>;
 export interface ImageResolver extends PictureReader {
 	/** Read the pictures that need waiting for (`web`: https addresses; `files`: paths), so the reader's synchronous calls have them. */
 	prefetch(web: readonly string[], options?: { offline?: boolean; files?: readonly string[]; [test: string]: unknown }): Promise<void>;
-	/** A clip's or caption's file, or null when the host reads none. */
-	clip(source: string, options?: { offline?: boolean; [test: string]: unknown }): Promise<Uint8Array | null>;
+	/** A clip's, caption's or 3D model's file, or null when the host reads none. */
+	clip(source: string, options?: { offline?: boolean; what?: string; [test: string]: unknown }): Promise<Uint8Array | null>;
 }
 
 /** The reader over `load`, which gives a source's outcome without waiting; `cache` holds the outcomes, `prefetch`'s among them. */

@@ -18,8 +18,8 @@ type Obj = Record<string, any>;
 type Vec3 = [number, number, number];
 export interface ModelBounds { min: Vec3; max: Vec3 }
 
-/** A picture inside the file. */
-export interface ModelImage { bytes: Uint8Array; mediaType: string }
+/** A picture on a surface; the reader of the file gives it its `pixels` (RGBA), and without them the surface has a plain color. */
+export interface ModelImage { bytes: Uint8Array; mediaType: string; pixels?: { width: number; height: number; data: Uint8Array | Uint8ClampedArray } }
 export interface ModelTexture { image: ModelImage; repeatX: boolean; repeatY: boolean; scale: [number, number]; offset: [number, number] }
 export interface ModelMaterial {
   color: [number, number, number, number];
@@ -35,12 +35,16 @@ export interface PosedModel {
   bounds: ModelBounds;
   /** The box of a named part, or undefined when the file has no part of that name. */
   part(name: string): ModelBounds | undefined;
-  /** The point of a part that a label holds on to: the one nearest the middle of its top or bottom side. */
-  pin(name: string, above: boolean): Vec3 | undefined;
+  /** The outermost points of the model: whatever holds them holds the whole of it. */
+  hull: Vec3[];
+  /** The points of a part that a label can hold on to, the one nearest the middle of its top or bottom side first; a label takes the first in sight. */
+  pins(name: string, above: boolean): Vec3[] | undefined;
 }
 export interface ModelFile {
   /** The names a document can use for the parts, in file order. */
   parts: string[];
+  /** The pictures on its surfaces. */
+  images: ModelImage[];
   /** Whether the file has the animation that takes the model apart. */
   comesApart: boolean;
   /** How long that animation runs, in seconds. */
@@ -311,21 +315,27 @@ class Reader {
         walk(name, (x, y, z) => { if (x < min[0]) min[0] = x; if (y < min[1]) min[1] = y; if (z < min[2]) min[2] = z; if (x > max[0]) max[0] = x; if (y > max[1]) max[1] = y; if (z > max[2]) max[2] = z; });
         return min[0] <= max[0] && min.concat(max).every(Number.isFinite) ? { min, max } : undefined;
       };
+      // The farthest point of the model, or of a part, in each direction.
+      const outermost = (directions: readonly Vec3[], name: string | undefined): Vec3[] => {
+        const found = new Float64Array(directions.length * 4).fill(-Infinity);
+        walk(name, (x, y, z) => { for (let at = 0; at < directions.length; at++) { const way = directions[at]!, far = way[0] * x + way[1] * y + way[2] * z; if (far > found[at * 4]!) { found[at * 4] = far; found[at * 4 + 1] = x; found[at * 4 + 2] = y; found[at * 4 + 3] = z; } } });
+        return directions.map((_, at) => [found[at * 4 + 1]!, found[at * 4 + 2]!, found[at * 4 + 3]!] as Vec3).filter((point, at, all) => all.findIndex((other) => other.every((value, axis) => value === point[axis])) === at);
+      };
       const bounds = boxOf();
       if (!bounds) throw new ModelFileError("The model file has no shape to show.");
       return {
-        meshes, bounds, part: boxOf,
-        pin(name, above) {
+        meshes, bounds, part: boxOf, hull: outermost(AROUND, undefined),
+        pins(name, above) {
           const box = boxOf(name);
           if (!box) return undefined;
-          const aim = [(box.min[0] + box.max[0]) / 2, above ? box.max[1] : box.min[1], (box.min[2] + box.max[2]) / 2] as const;
+          const aim = [(box.min[0] + box.max[0]) / 2, above ? box.max[1] : box.min[1], (box.min[2] + box.max[2]) / 2] as const, away = (point: Vec3) => (point[0] - aim[0]) ** 2 + (point[1] - aim[1]) ** 2 + (point[2] - aim[2]) ** 2;
           let best: Vec3 = [aim[0], aim[1], aim[2]], distance = Infinity;
-          walk(name, (x, y, z) => { const own = (x - aim[0]) ** 2 + (y - aim[1]) ** 2 + (z - aim[2]) ** 2; if (own < distance) { distance = own; best = [x, y, z]; } });
-          return best;
+          walk(name, (x, y, z) => { const own = away([x, y, z]); if (own < distance) { distance = own; best = [x, y, z]; } });
+          return [best, ...outermost(SIDES, name).sort((one, two) => away(one) - away(two))];
         },
       };
     };
-    return { parts, comesApart: apartIndex >= 0 && apartSeconds > 0, apartSeconds, apartIndex, rigged: sources.some((source) => source.skin !== undefined), hasPart: (name) => members(name) !== undefined, pose };
+    return { parts, images: [...this.images.values()], comesApart: apartIndex >= 0 && apartSeconds > 0, apartSeconds, apartIndex, rigged: sources.some((source) => source.skin !== undefined), hasPart: (name) => members(name) !== undefined, pose };
   }
 
   private placed(source: Source, worlds: readonly Float64Array[]): { positions: Float32Array; normals: Float32Array } {
@@ -398,6 +408,10 @@ function flatNormals(positions: Float32Array, indices: Uint32Array): Float32Arra
   return out;
 }
 
+/** Directions all around, for the outermost points: an even spiral, and the sides, edges and corners of a cube. */
+const AROUND: readonly Vec3[] = Array.from({ length: 128 }, (_, index) => { const y = 1 - (index + 0.5) / 64, ring = Math.sqrt(1 - y * y), turn = index * Math.PI * (3 - Math.sqrt(5)); return [ring * Math.cos(turn), y, ring * Math.sin(turn)]; });
+const SIDES: readonly Vec3[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].flatMap((z): Vec3[] => (x || y || z ? [[x, y, z]] : []))));
+
 /** The camera of a view: where it stands (`turn` and `tilt` in degrees, `distance` from `target`) in the model's own units. */
 export interface ModelCamera { turn: number; tilt: number; distance: number; target: Vec3 }
 export interface ModelFrame { width: number; height: number }
@@ -413,14 +427,25 @@ export function modelAxes({ turn, tilt }: { turn: number; tilt: number }): { rig
  * The camera of `view` for a model that is drawn in `frame`, a part of a slide `slideHeight` high: at zoom 1 the whole model fits the frame.
  * `room` is what the labels take above and below it (`modelRoom`).
  */
-export function modelCamera(posed: Pick<PosedModel, "bounds" | "part">, view: ModelViewValue, frame: ModelFrame, slideHeight: number, room = 0): ModelCamera {
-  const { min, max } = posed.bounds, center = min.map((value, axis) => (value + max[axis]!) / 2) as Vec3, half = max.map((value, axis) => (value - min[axis]!) / 2) as Vec3, axes = modelAxes(view);
-  // The half size of the box as the camera sees it, from side to side, up and down and in depth.
-  const reach = (axis: Vec3) => Math.abs(axis[0]) * half[0] + Math.abs(axis[1]) * half[1] + Math.abs(axis[2]) * half[2];
-  const slope = Math.tan((MODEL_FOV / 2) * RADIANS), height = Math.max(frame.height * 0.4, frame.height - room * 2);
-  const distance = Math.max(reach(axes.up) / ((slope * height) / slideHeight), reach(axes.right) / ((slope * frame.width) / slideHeight), 1e-6) * 1.06 + reach(axes.back) * 0.55;
+export function modelCamera(posed: Pick<PosedModel, "bounds" | "part" | "hull">, view: ModelViewValue, frame: ModelFrame, slideHeight: number, room = 0): ModelCamera {
+  const middle = ({ min, max }: ModelBounds) => min.map((value, axis) => (value + max[axis]!) / 2) as Vec3, center = middle(posed.bounds), { right, up, back } = modelAxes(view);
+  // How far a point may be from the middle of the picture, for every unit it is away from the camera: a little inside the frame.
+  const slope = (Math.tan((MODEL_FOV / 2) * RADIANS) / slideHeight) * 0.93, across = slope * frame.width, upward = slope * Math.max(frame.height * 0.4, frame.height - room * 2);
+  let distance = 1e-6;
+  // The near side of a model is drawn larger, so its picture is not centered where the model is: each round moves the camera to the middle of the picture.
+  for (let round = 0; round < 4; round++) {
+    let left = Infinity, most = -Infinity, low = Infinity, high = -Infinity;
+    const placed = posed.hull.map((point) => {
+      const from = point.map((value, axis) => value - center[axis]!), along = (axis: Vec3) => axis[0] * from[0]! + axis[1] * from[1]! + axis[2] * from[2]!;
+      return [along(right), along(up), along(back)] as const;
+    });
+    distance = placed.reduce((far, [x, y, near]) => Math.max(far, near + Math.max(Math.abs(x) / across, Math.abs(y) / upward)), 1e-6);
+    if (round === 3) break;
+    for (const [x, y, near] of placed) { const depth = Math.max(distance - near, 1e-9); left = Math.min(left, x / depth); most = Math.max(most, x / depth); low = Math.min(low, y / depth); high = Math.max(high, y / depth); }
+    for (let axis = 0; axis < 3; axis++) center[axis] = center[axis]! + (right[axis]! * (left + most) / 2 + up[axis]! * (low + high) / 2) * distance;
+  }
   const part = view.at === undefined ? undefined : posed.part(view.at);
-  return { turn: view.turn, tilt: view.tilt, distance: distance / view.zoom, target: part ? (part.min.map((value, axis) => (value + part.max[axis]!) / 2) as Vec3) : center };
+  return { turn: view.turn, tilt: view.tilt, distance: distance / view.zoom, target: part ? middle(part) : center };
 }
 
 /** The room a model's labels take above and below it. */
@@ -434,12 +459,12 @@ export function projectModel(point: Vec3, camera: ModelCamera, frame: ModelFrame
 }
 
 /** The points a model's labels hold on to. A part near the top is named above it, one near the bottom below, the others by turns. */
-export function modelPins(posed: PosedModel, labels: ModelValue["labels"]): ({ part: string; text: string; above: boolean; point: Vec3 } | undefined)[] {
+export function modelPins(posed: PosedModel, labels: ModelValue["labels"]): ({ part: string; text: string; above: boolean; points: Vec3[] } | undefined)[] {
   const { min, max } = posed.bounds, middle = (min[1] + max[1]) / 2, half = (max[1] - min[1]) / 2;
   return labels.map(({ part, text }, index) => {
     const box = posed.part(part);
     if (!box) return undefined;
     const center = (box.min[1] + box.max[1]) / 2 - middle, above = center > half * 0.5 ? true : center < -half * 0.5 ? false : index % 2 === 0;
-    return { part, text, above, point: posed.pin(part, above)! };
+    return { part, text, above, points: posed.pins(part, above)! };
   });
 }

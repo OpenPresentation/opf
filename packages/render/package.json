@@ -97,6 +97,10 @@
       "types": "./dist/live-embeds.d.ts",
       "default": "./dist/live-embeds.js"
     },
+    "./models": {
+      "types": "./dist/models.d.ts",
+      "default": "./dist/models.js"
+    },
     "./element": {
       "types": "./dist/element.d.ts",
       "default": "./dist/element.js"

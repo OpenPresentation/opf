@@ -52,6 +52,7 @@ function drawing({ render, rasterizer, pdfLib }: ConvertEngines): Drawing {
 				toPdf: withOwn(module.toPdf) as RenderModule["toPdf"],
 				// An edge server measures and decodes pictures with the PNG engine; without it every scrim is sized for any picture.
 				...(module.measurePictures && (rasterizer || !module.svgRasterizer) ? { measurePictures: withOwn(module.measurePictures) as NonNullable<RenderModule["measurePictures"]> } : {}),
+				...(module.prepareModels ? { prepareModels: withOwn(module.prepareModels) as NonNullable<RenderModule["prepareModels"]> } : {}),
 				...(rasterizer && module.svgRasterizer ? { webpToPng: module.svgRasterizer(own).webpToPng } : {}),
 			},
 		},
@@ -88,10 +89,10 @@ function images(readPicture: ReadPicture | undefined, reporter: Reporter): Image
 			};
 			await Promise.all(Array.from({ length: Math.min(READS_AT_ONCE, wanted.length) }, worker));
 		},
-		async clip(source, { offline = false } = {}) {
+		async clip(source, { offline = false, what = "clip" } = {}) {
 			if (!readPicture || (offline && /^https:/i.test(source))) return null;
 			const bytes = await readPicture(source);
-			if (!bytes) throw new AssetError(`The clip "${shown(source)}" was not read: readPicture gave no file for it.`, { path: source });
+			if (!bytes) throw new AssetError(`The ${what} "${shown(source)}" was not read: readPicture gave no file for it.`, { path: source });
 			return bytes;
 		},
 	};

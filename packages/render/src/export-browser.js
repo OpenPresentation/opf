@@ -16,6 +16,12 @@ export { drawSlide, resolvePresentation, toSvg } from "./svg.js";
 // RR-63: this entry imports no converter. The one optional piece is pdf-lib, for `raster: true` only (the default vector PDF
 // needs nothing): the host imports it and passes it as `options.pdfLib`, so a bundler never has to resolve it.
 
+/** The deck's 3D model files, read before `toSvg` draws them (its `models` option); a canvas reads the pictures on them. */
+export async function prepareModels(deck, options = {}) {
+  const [{ prepareModels: prepare }, { decodeWithCanvas }] = await Promise.all([import("./models.js"), import("./measure-pictures.js")]);
+  return prepare(deck, { ...options, decode: options.decode ?? decodeWithCanvas });
+}
+
 const DEFAULT_DIMENSIONS = { width: 1280, height: 720 };
 const MAX_PIXELS = 40_000_000;
 

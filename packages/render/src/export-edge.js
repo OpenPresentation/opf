@@ -81,6 +81,12 @@ export function measurePictures(deck, options = {}) {
   return measureWith(deck, { ...options, decode: options.decode ?? decode });
 }
 
+/** The deck's 3D model files, read before `toSvg` draws them (its `models` option), with the pictures on them read by `options.rasterizer`. */
+export async function prepareModels(deck, options = {}) {
+  const rasterizer = rasterizerOf(options), { prepareModels: prepare } = await import("./models.js");
+  return prepare(deck, { ...options, decode: options.decode ?? (async (bytes) => { const { pixels, width, height } = rasterizer.picture(bytes, sniffImage(bytes)); return { width, height, data: pixels }; }) });
+}
+
 /** RGBA pixels over white, each the average of the pixels it stands for, at most `maxSide` on the longest side. */
 function shrink({ pixels, width, height }, maxSide) {
   const factor = Math.min(1, maxSide / Math.max(width, height));

@@ -29,7 +29,9 @@ function room(x, y, z, roughness) {
 }
 
 const toLinear = Float32Array.from({ length: 256 }, (_, value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
-const toByte = (value) => { const c = value <= 0 ? 0 : value >= 1 ? 1 : value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055; return c * 255; };
+const GAMMA = Float32Array.from({ length: 4097 }, (_, at) => { const value = (at / 4096) ** 2; return (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055) * 255; });
+/** Light (0 to 1) as a screen value (0 to 255). */
+const toByte = (value) => { const at = Math.sqrt(value <= 0 ? 0 : value >= 1 ? 1 : value) * 4096, low = at | 0; return low >= 4096 ? 255 : GAMMA[low] + (GAMMA[low + 1] - GAMMA[low]) * (at - low); };
 
 /** A texture's value at a point, between its nearest four pixels: `[r, g, b, a]`, 0 to 1, colors as light when `color`. */
 function texel(texture, u, v, color, out) {
@@ -122,23 +124,26 @@ export function drawModel(posed, camera, frame, slideHeight, scale = 2) {
   const nearest = new Float32Array(W * H), owner = new Uint32Array(W * H), starts = [];
   let triangles = 1;
   for (const { indices } of posed.meshes) { starts.push(triangles); triangles += indices.length / 3; }
-  const cover = (points, a, b, c, visit) => {
+  // Runs over the samples a triangle covers, row by row. With an `id` it keeps the nearest one per sample; without, it calls `visit`.
+  const cover = (points, a, b, c, id, visit) => {
     const ax = points[a], ay = points[a + 1], bx = points[b], by = points[b + 1], cx = points[c], cy = points[c + 1], da = points[a + 2], db = points[b + 2], dc = points[c + 2];
     if (da < near || db < near || dc < near) return;
     const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     if (!area) return;
     const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), x1 = Math.min(W - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(H - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
     if (x0 > x1 || y0 > y1) return;
-    const ia = 1 / da, ib = 1 / db, ic = 1 / dc, one = 1 / area;
-    const stepB = -(cy - ay) * -one, stepC = -(by - ay) * one;
+    const ia = 1 / da, ib = 1 / db - ia, ic = 1 / dc - ia, one = 1 / area, stepB = (cy - ay) * one, stepC = (ay - by) * one, stepA = -stepB - stepC, stepNear = stepB * ib + stepC * ic, edge = -1e-6, left = x0 + 0.5 - ax;
     for (let y = y0; y <= y1; y++) {
       const py = y + 0.5 - ay;
-      let wb = ((x0 + 0.5 - ax) * (cy - ay) - py * (cx - ax)) * one, wc = ((bx - ax) * py - (by - ay) * (x0 + 0.5 - ax)) * one;
-      for (let x = x0; x <= x1; x++, wb += stepB, wc += stepC) {
-        const wa = 1 - wb - wc;
-        if (wa < -1e-6 || wb < -1e-6 || wc < -1e-6) continue;
-        visit(y * W + x, wa * ia + wb * ib + wc * ic);
-      }
+      const wb = (left * (cy - ay) - py * (cx - ax)) * one, wc = ((bx - ax) * py - (by - ay) * left) * one, wa = 1 - wb - wc;
+      // The row's first and last sample inside all three sides.
+      let from = 0, to = x1 - x0;
+      if (stepA > 0) from = Math.max(from, Math.ceil((edge - wa) / stepA)); else if (stepA < 0) to = Math.min(to, Math.floor((edge - wa) / stepA)); else if (wa < edge) continue;
+      if (stepB > 0) from = Math.max(from, Math.ceil((edge - wb) / stepB)); else if (stepB < 0) to = Math.min(to, Math.floor((edge - wb) / stepB)); else if (wb < edge) continue;
+      if (stepC > 0) from = Math.max(from, Math.ceil((edge - wc) / stepC)); else if (stepC < 0) to = Math.min(to, Math.floor((edge - wc) / stepC)); else if (wc < edge) continue;
+      let sample = y * W + x0 + from, closeness = ia + wb * ib + wc * ic + from * stepNear;
+      if (id) for (let x = from; x <= to; x++, sample++, closeness += stepNear) { if (closeness > nearest[sample]) { nearest[sample] = closeness; owner[sample] = id; } }
+      else for (let x = from; x <= to; x++, sample++, closeness += stepNear) visit(sample, closeness);
     }
   };
   // A side that faces away shows only on a two-sided material.
@@ -150,8 +155,7 @@ export function drawModel(posed, camera, frame, slideHeight, scale = 2) {
       const a = indices[at] * 3, b = indices[at + 1] * 3, c = indices[at + 2] * 3;
       if (!material.doubleSided && facesAway(points, a, b, c)) continue;
       if (material.opacity === "blend") { veils.push({ mesh, at, depth: points[a + 2] + points[b + 2] + points[c + 2] }); continue; }
-      const id = first + at / 3;
-      cover(points, a, b, c, (sample, closeness) => { if (closeness > nearest[sample]) { nearest[sample] = closeness; owner[sample] = id; } });
+      cover(points, a, b, c, first + at / 3);
     }
   });
   const meshOf = (id) => { let low = 0, high = starts.length - 1; while (low < high) { const middle = (low + high + 1) >> 1; if (starts[middle] <= id) low = middle; else high = middle - 1; } return low; };
@@ -193,7 +197,7 @@ export function drawModel(posed, camera, frame, slideHeight, scale = 2) {
   for (const { mesh, at } of veils.sort((a, b) => b.depth - a.depth)) {
     const points = placed[mesh], { indices } = posed.meshes[mesh];
     touched.clear();
-    cover(points, indices[at] * 3, indices[at + 1] * 3, indices[at + 2] * 3, (sample, closeness) => { if (closeness > nearest[sample]) { const pixel = (((sample / W) | 0) / SAMPLES | 0) * width + (((sample % W) / SAMPLES) | 0); touched.set(pixel, (touched.get(pixel) ?? 0) + share); } });
+    cover(points, indices[at] * 3, indices[at + 1] * 3, indices[at + 2] * 3, 0, (sample, closeness) => { if (closeness > nearest[sample]) { const pixel = (((sample / W) | 0) / SAMPLES | 0) * width + (((sample % W) / SAMPLES) | 0); touched.set(pixel, (touched.get(pixel) ?? 0) + share); } });
     for (const [pixel, part] of touched) {
       const own = colorAt(mesh, at, ((pixel % width) + 0.5) * SAMPLES, (((pixel / width) | 0) + 0.5) * SAMPLES), weight = own[3] * part, out = pixel * 4;
       for (let channel = 0; channel < 3; channel++) color[out + channel] = own[channel] * weight + color[out + channel] * (1 - weight);
@@ -228,7 +232,7 @@ export function rgbaPng({ width, height, data }) {
     lines[to] = 1; // Each byte as the difference from the pixel before it, which packs smooth shading well.
     for (let x = 0; x < width * 4; x++) lines[to + 1 + x] = data[from + x] - (x < 4 ? 0 : data[from + x - 4]);
   }
-  const packed = deflate(lines, { level: 6 }), out = new Uint8Array(8 + 25 + 12 + packed.length + 12), view = new DataView(out.buffer);
+  const packed = deflate(lines, { level: 4 }), out = new Uint8Array(8 + 25 + 12 + packed.length + 12), view = new DataView(out.buffer);
   out.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   let at = 8;
   const chunk = (type, body) => {
