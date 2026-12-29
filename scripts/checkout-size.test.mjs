@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { checkoutLimit, fileLimit, measure, shallowSize } from './check-checkout-size.mjs';
-import { parseLock, reportLinks, restore } from './fetch-assets.mjs';
+import { LOCKS, parseLock, reportLinks, restore } from './fetch-assets.mjs';
 
 function scratch(t) {
   const dir = mkdtempSync(path.join(tmpdir(), 'opf-budget-'));
@@ -58,6 +58,17 @@ test('detached HEAD, history and untracked files, pinned binary restore and offl
   writeFileSync(path.join(dest, file), 'changed');
   assert.throws(() => restore(lock, dest, 'offline'), /checksum mismatch/);
   assert.equal(readFileSync(path.join(dest, file), 'utf8'), 'changed');
+});
+
+test('every locked file is in one lock, is ignored and is not tracked', () => {
+  const cwd = path.resolve(import.meta.dirname, '..');
+  const files = LOCKS.flatMap(name => [...parseLock(readFileSync(path.join(import.meta.dirname, name), 'utf8')).files.keys()]);
+  assert.equal(new Set(files).size, files.length);
+  const input = files.join('\n');
+  const ignored = execFileSync('git', ['check-ignore', '--no-index', '--stdin'], { cwd, input, encoding: 'utf8' }).trim().split('\n');
+  assert.deepEqual(files.filter(file => !ignored.includes(file)), []);
+  const tracked = new Set(execFileSync('git', ['ls-files'], { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).split('\n'));
+  assert.deepEqual(files.filter(file => tracked.has(file)), []);
 });
 
 test('full reports preserve local and external destinations from their new location', () => {
