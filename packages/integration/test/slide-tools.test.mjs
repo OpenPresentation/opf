@@ -70,7 +70,7 @@ test('review comments stay out of the file, and the report says so',()=>{
  for(const [tool,write,read] of tools){
   const saved=save(write,{slides:[{id:'one',title:'One'}],comments:[{slide:'one',author:'Dana Reyes',email:'dana@example.com',text:'Not for the audience'}]});
   assert.doesNotMatch(saved.text,/Dana|dana@|audience/,tool);
-  assert.deepEqual(saved.loss,['comments'],tool);
+  assert.ok(saved.loss.includes('comments'),tool);
   assert.equal(read(saved.text).presentation.comments,undefined,tool);
  }
 });

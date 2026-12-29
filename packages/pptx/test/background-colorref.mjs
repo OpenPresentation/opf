@@ -7,7 +7,7 @@ import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toPptx, fromPptx} from '../dist/index.js';
 
 const decode = bytes => new TextDecoder().decode(bytes);
-const scheme = {accent1: '#00AA00', accent2: '#0000CC', dark1: '#111111', light1: '#FFFFFF', primary: '#AA0000'};
+const scheme = {accent1: '#00AA00', accent2: '#0000CC', dark1: '#111111', light1: '#FFFFFF'};
 const base = background => ({
   name: 'Background colours',
   variables: {brand: '#FF0000', night: '#101010'},
@@ -33,7 +33,7 @@ const solid = async (color, expected, extra = {}) => {
 // Solid: a held slot is a scheme colour, everything else the resolved literal.
 await solid('accent2', '<a:solidFill><a:schemeClr val="accent2"></a:schemeClr></a:solidFill>');
 await solid('var:brand', '<a:solidFill><a:srgbClr val="FF0000"></a:srgbClr></a:solidFill>');
-await solid('primary', '<a:solidFill><a:srgbClr val="AA0000"></a:srgbClr></a:solidFill>'); // the primary role override is not accent1 in the theme
+await solid('primary', '<a:solidFill><a:schemeClr val="accent1"></a:schemeClr></a:solidFill>');
 await solid('#FF0000', '<a:solidFill><a:srgbClr val="FF0000"></a:srgbClr></a:solidFill>');
 await solid('var:brand', '<a:solidFill><a:srgbClr val="FF0000"><a:alpha val="50000"/></a:srgbClr></a:solidFill>', {opacity: 0.5});
 await solid('accent2', '<a:solidFill><a:schemeClr val="accent2"><a:alpha val="25000"/></a:schemeClr></a:solidFill>', {opacity: 0.25});

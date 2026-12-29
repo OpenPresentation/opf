@@ -91,7 +91,6 @@ describe('roles from the map', () => {
 		assert.deepEqual([roles.primary, roles.secondary, roles.accent], ['#8E44AD', '#C0392B', '#2874A6']);
 		assert.deepEqual(roles.accents, accents.map((slot) => scheme[slot]));
 		assert.equal(resolveColorRoles(scheme, { variant: { background: 'light1', accents }, }).map.accents[0], 'accent4');
-		assert.equal(resolveColorRoles({ ...scheme, primary: '#123456' }, { variant: { background: 'light1', accents } }).primary, '#123456', 'a role override still wins');
 	});
 
 	test('the series palette follows the accent order', () => {
@@ -99,10 +98,9 @@ describe('roles from the map', () => {
 		assert.deepEqual(chartSeriesPalette(scheme, undefined, { accents: ['accent4', 'accent1', 'accent2', 'accent3', 'accent5', 'accent6'] }).slice(0, 3), ['#8E44AD', '#C0392B', '#2874A6']);
 	});
 
-	test('role overrides on the scheme still apply on top of the map', () => {
-		const roles = resolveColorRoles({ ...scheme, surface: '#EFEFEF', textSecondary: '#445566', text: '#111111' }, { variant: { background: 'light1' } });
-		assert.deepEqual([roles.surface, roles.textSecondary, roles.text], ['#EFEFEF', '#445566', '#111111']);
-		assert.equal(resolveColorRoles({ ...scheme, text: '#111111' }, { variant: { background: 'dark1' } }).text, '#FFFFFF', 'a dark slide ignores the text override');
+	test('a role is always a slot: a role key on the scheme has no effect (OPF 0.40)', () => {
+		const roles = { primary: '#123456', secondary: '#123457', accent: '#123458', background: '#123459', surface: '#EFEFEF', textSecondary: '#445566', text: '#111112' };
+		for (const background of ['light1', 'dark1']) assert.deepEqual(resolveColorRoles({ ...scheme, ...roles }, { variant: { background } }), resolveColorRoles(scheme, { variant: { background } }));
 	});
 });
 

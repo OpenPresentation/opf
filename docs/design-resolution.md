@@ -192,14 +192,14 @@ Content color fields (`TextRun.color`, styled table cell `style.fill` / `style.c
 ```
 
 - **Slot names** (`accent1`–`accent6`, `dark1`, `dark2`, `light1`, `light2`, `hyperlink`, `followedHyperlink`) read the named slot from the *effective* color scheme — the one produced by the slide → deck → theme → engine-default precedence at the top of this page. A slide-level `design.colorScheme` override therefore recolors that slide's named runs too.
-- **Role names** (`primary`, `secondary`, `accent`, `background`, `surface`, `text`, `textSecondary`) resolve through one shared definition, `resolveColorRoles()`, which the opf-render preview, the PPTX export and `validate` all call, so the same deck draws the same colors in each. A role defined on the effective scheme wins; otherwise it defaults from a slot:
+- **Role names** (`primary`, `secondary`, `accent`, `background`, `surface`, `text`, `textSecondary`) resolve through one shared definition, `resolveColorRoles()`, which the opf-render preview, the PPTX export and `validate` all call, so the same deck draws the same colors in each. A scheme does not set a role: each role is one of its slots, chosen by the slide's variant (see [Color variants](#color-variants)):
 
-  | Role | Default (through the slide's variant; see [Color variants](#color-variants)) |
+  | Role | Color |
   | --- | --- |
   | `primary`, `secondary`, `accent` | the first three accents of the variant: `accent1`, `accent2`, `accent3` unless `variant.accents` reorders them |
-  | `background` | the slide's own resolved background when it is one color (solid or pattern background color); else the variant's `bg1` (`light1` by default, the scheme's `background` role overriding it there). A gradient or picture background uses the variant, or its `tone`, or `light1`. |
+  | `background` | the slide's own resolved background when it is one color (solid or pattern background color); else the variant's `bg1` (`light1` by default). A gradient or picture background uses the variant, or its `tone`, or `light1`. |
   | `surface` | `bg2` of the variant: `light2` on a light slide (`light1` on a `light2` one), `dark2` on a dark one |
-  | `text` | `tx1` of the variant: `dark1`, or `light1` on a dark slide. A `text` override applies on a light slide only, so a dark slide always keeps readable light text. |
+  | `text` | `tx1` of the variant: `dark1`, or `light1` on a dark slide. |
   | `textSecondary` | `tx2` of the variant: `dark2`, or `light2` on a dark slide |
 
   A slide is dark when its background's WCAG relative luminance is under 0.179, the point where white and black text contrast equally.

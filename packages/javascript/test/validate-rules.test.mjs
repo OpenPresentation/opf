@@ -282,11 +282,11 @@ test('opf/reading-order: promoted regions are composed in visual order, blocks i
 
 // ------------------------------------------------------------ resolved color roles
 
-test('opf/text-contrast: default text uses the same resolved colors as the preview (the text role applies on light slides only)', () => {
-	const scheme = { id: 'cool-horizon', text: '#DDDDDD' };
+test('opf/text-contrast: default text uses the same resolved colors as the preview (dark1 on a light slide, light1 on a dark one)', () => {
+	const scheme = { id: 'cool-horizon', dark1: '#DDDDDD' };
 	const slides = [{ title: 'T', text: ['Body'] }];
-	assert.ok(has(deck(slides, { design: { ...white, colorScheme: scheme } }), 'text-contrast'), 'a light text override on a white slide is measured');
-	// On a dark slide a text override does not apply: the preview draws light1.
+	assert.ok(has(deck(slides, { design: { ...white, colorScheme: scheme } }), 'text-contrast'), 'a light dark1 on a white slide is measured');
+	// On a dark slide the preview draws light1.
 	assert.ok(!has(deck(slides, { design: { background: { type: 'solid', color: '#000000' }, colorScheme: scheme } }), 'text-contrast'));
 	// A background ColorRef resolves like the preview: var: references decide the dark slide too.
 	const variable = { variables: { night: '#000000' }, design: { background: { type: 'solid', color: 'var:night' } } };

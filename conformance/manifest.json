@@ -445,6 +445,14 @@
       "basis": "opf.schema.json#/$defs/Table/properties/data"
     },
     {
+      "id": "core.valid.key-color-scheme-slots",
+      "file": "core/valid/key-color-scheme-slots.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A color scheme sets slots and named colors; a named color can name a role, which is a slot.",
+      "basis": "opf.schema.json#/$defs/ColorScheme"
+    },
+    {
       "id": "core.valid.key-font-scheme-roles",
       "file": "core/valid/key-font-scheme-roles.opf.json",
       "levels": ["reader", "writer"],
@@ -1267,6 +1275,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/table/dataset" },
       "description": "0.39 spelling: a table names its shared dataset itself. OPF 0.40 writes it in `data`; `opf fix` moves it.",
       "basis": "opf.schema.json#/$defs/Table/properties/data"
+    },
+    {
+      "id": "core.invalid.key-color-scheme-roles-old",
+      "file": "core/invalid/key-color-scheme-roles-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/colorScheme" },
+      "description": "0.39 spelling: a color scheme sets the roles `primary` and `text`. OPF 0.40 sets the slots `accent1` and `dark1`; `opf fix` rewrites them.",
+      "basis": "opf.schema.json#/$defs/ColorScheme"
     },
     {
       "id": "core.invalid.key-font-scheme-roles-old",

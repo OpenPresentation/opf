@@ -253,12 +253,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Color palette used by the design system, in three groups that may be mixed: - OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields. - Abstract r...
+- Purpose: Color palette used by the design system, in two groups: - The 12 slots of a PowerPoint theme (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink), which PPTX export writes one to one. - Six named colors (positive, negative, neutral, highlight, related, muted) that say what a color means rather than where it sits. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a them...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `name` | no | `string` | Name of this palette. PPTX export writes it as the name of the theme's color scheme (a:clrScheme name), which PowerPoint lists under Design, Variants, Colors; without it, an object form with 'id' writes that id, and t... |
-| `id` | no | `ref:CatalogReference` | Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme. |
+| `id` | no | `ref:CatalogReference` | Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and named-color overrides on the surrounding ColorScheme object take precedence over the resolved scheme. |
 | `accent1` | no | `ref:HexColor` | Accent 1 color (hex). Mirrors the OOXML accent1 slot. |
 | `accent2` | no | `ref:HexColor` | Accent 2 color (hex). Mirrors the OOXML accent2 slot. |
 | `accent3` | no | `ref:HexColor` | Accent 3 color (hex). Mirrors the OOXML accent3 slot. |
@@ -271,13 +271,6 @@ _No named properties._
 | `light2` | no | `ref:HexColor` | Light 2 color (hex). Secondary light surface; OOXML lt2. |
 | `hyperlink` | no | `ref:HexColor` | Hyperlink color (hex). OOXML hlink. Link runs with no color of their own are drawn underlined in it, in the preview and in PowerPoint, unless it has under 4.5:1 contrast against the slide background, then in the slide... |
 | `followedHyperlink` | no | `ref:HexColor` | Followed-hyperlink color (hex). OOXML folHlink. |
-| `primary` | no | `ref:HexColor` | Abstract role: primary brand color (hex). The engine maps this onto an OOXML accent slot when serializing. |
-| `secondary` | no | `ref:HexColor` | Abstract role: secondary brand color (hex). |
-| `accent` | no | `ref:HexColor` | Abstract role: accent color used for highlights and emphasis (hex). |
-| `background` | no | `ref:HexColor` | Abstract role: default slide background color (hex), used when the design names no single-color background (and for gradient and picture backgrounds). Overrides light1 as that default. |
-| `surface` | no | `ref:HexColor` | Abstract role: color for elevated surfaces such as cards and panels (hex). Overrides the default of light2 (dark2 on a dark slide). |
-| `text` | no | `ref:HexColor` | Abstract role: primary body text color (hex). Overrides dark1 on a light slide only; a dark slide always uses light1. |
-| `textSecondary` | no | `ref:HexColor` | Abstract role: the secondary text color, for captions and supporting copy (hex); it is text, so it keeps text contrast. Overrides the default of dark2 (light2 on a dark slide). Not the named color muted, which is a fa... |
 | `positive` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive... |
 | `negative` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a n... |
 | `neutral` | no | `ref:NamedColorValue` | Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as... |
@@ -299,7 +292,7 @@ _No named properties._
 
 - Type: `enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
 - Required fields: none
-- Purpose: A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or an abstract role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names.
+- Purpose: A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or a role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names.
 
 _No named properties._
 

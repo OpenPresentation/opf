@@ -42,7 +42,7 @@ test('a wrapped source line keeps one number and one band', () => {
 });
 
 test('highlight colours keep 4.5:1 on the band (marked) and on the panel (dimmed), for every theme', () => {
-  const schemes = [{}, { primary: '#2563EB' }, { primary: '#F59E0B' }, { primary: '#111111' }, { primary: '#FFFFFF' }, { primary: '#10B981', accent: '#EF4444' }];
+  const schemes = [{}, { accent1: '#2563EB' }, { accent1: '#F59E0B' }, { accent1: '#111111' }, { accent1: '#FFFFFF' }, { accent1: '#10B981', accent3: '#EF4444' }];
   for (const scheme of schemes) {
     const colors = codeHighlightColors(scheme);
     for (const [name, color] of Object.entries(colors.lit)) {
@@ -58,9 +58,9 @@ test('highlight colours keep 4.5:1 on the band (marked) and on the panel (dimmed
 });
 
 test('the band colour follows the theme and is deterministic', () => {
-  const blue = codeHighlightColors({ primary: '#2563EB' }), amber = codeHighlightColors({ primary: '#F59E0B' });
+  const blue = codeHighlightColors({ accent1: '#2563EB' }), amber = codeHighlightColors({ accent1: '#F59E0B' });
   assert.notEqual(blue.band, amber.band);
-  assert.deepEqual(codeHighlightColors({ primary: '#2563EB' }), blue);
+  assert.deepEqual(codeHighlightColors({ accent1: '#2563EB' }), blue);
 });
 
 test('validation: schema accepts highlight; warnings name the entry', () => {

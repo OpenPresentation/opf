@@ -32,12 +32,6 @@ describe('chartSeriesPalette', () => {
 		assert.equal(chartSeriesPalette({}).length, 12);
 	});
 
-	test('role overrides do not change it: series 1 to 3 stay accent1 to accent3', () => {
-		const withRoles = { ...scheme, primary: '#000000', secondary: '#111111', accent: '#222222' };
-		assert.deepEqual(chartSeriesPalette(withRoles), chartSeriesPalette(scheme));
-		assert.equal(resolveColorRoles(withRoles).primary, '#000000');
-	});
-
 	test('different schemes give different palettes, with the cool-horizon blues only for that scheme', () => {
 		const other = chartSeriesPalette({ ...scheme, accent1: '#7A3E9D' });
 		assert.notDeepEqual(other, chartSeriesPalette(scheme));

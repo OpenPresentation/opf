@@ -551,21 +551,20 @@ export function codeSyntaxPalette(theme: CodeSyntaxPaletteTheme = {}, options: C
 }
 
 /**
- * The palette for a resolved color scheme record (`primary`, `secondary`, `accent`, or the
- * `accent1` to `accent3` slots they default to). The preview and the PPTX export both call this
+ * The palette for a resolved color scheme record: its `accent1` to `accent3` slots. The preview and the PPTX export both call this
  * with the scheme they resolved, so they cannot disagree on the inputs.
  */
 export function codeSyntaxPaletteForScheme(scheme: unknown, options: CodeSyntaxPaletteOptions = {}): CodeSyntaxPalette {
   const record = (scheme && typeof scheme === 'object' ? scheme : {}) as Record<string, unknown>;
-  const pick = (role: string, slot: string, fallback: string) => normalize(record[role]) ?? normalize(record[slot]) ?? fallback;
-  return codeSyntaxPalette({ primary: pick('primary', 'accent1', '#2563EB'), secondary: pick('secondary', 'accent2', '#0F766E'), accent: pick('accent', 'accent3', '#F59E0B') }, options);
+  const pick = (slot: string, fallback: string) => normalize(record[slot]) ?? fallback;
+  return codeSyntaxPalette({ primary: pick('accent1', '#2563EB'), secondary: pick('accent2', '#0F766E'), accent: pick('accent3', '#F59E0B') }, options);
 }
 
 /**
  * RR-96: the palette for a slide's resolved roles. The code panel, the plain text and the comment color come from the scheme through the
  * variant's map (`roles.neutrals.codePanel`, `codeText`, `codeComment`), and keyword, string and number take the first three accents of the
  * variant, so a dark variant or a re-ordered accent list restyles the code block with the rest of the slide. Preview and export call this with
- * the roles they resolved; `scheme` supplies `primary`, `secondary` and `accent` overrides the same way {@link codeSyntaxPaletteForScheme} does.
+ * the roles they resolved.
  */
 export function codeSyntaxPaletteForRoles(roles: { primary: string; secondary: string; accent: string; neutrals: { codePanel: { hex: string }; codeText: { hex: string }; codeComment: { hex: string } } }, options: CodeSyntaxPaletteOptions = {}): CodeSyntaxPalette {
   const { neutrals } = roles;

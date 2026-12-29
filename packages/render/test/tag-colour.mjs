@@ -14,8 +14,6 @@ const white = {type: 'solid', color: '#FFFFFF'};
 const cases = [
   // Catalog scheme: accent1 is 36567E, text is dark1 (293038) on a white background (DD-01 values).
   {name: 'cool-horizon', design: {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white}, primary: '#36567E', text: '#293038'},
-  // A scheme that names primary overrides accent1.
-  {name: 'explicit primary', design: {colorScheme: {light1: '#FFFFFF', dark1: '#111111', accent1: '#AA0000', primary: '#0055AA'}, fontScheme: 'aptos', background: white}, primary: '#0055AA', text: '#111111'},
   // Dark background: the tag stays the primary colour, the text colour flips.
   {name: 'dark', design: {colorScheme: {light1: '#F8FAFC', dark1: '#0B1220', accent1: '#38BDF8'}, background: {type: 'solid', color: '#0B1220'}, fontScheme: 'aptos'}, primary: '#38BDF8', text: '#F8FAFC'},
 ];

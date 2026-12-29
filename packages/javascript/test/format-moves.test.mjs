@@ -25,6 +25,11 @@ const MOVES = [
   ['a deck\'s fonts', deck({ text: 'B' }, { design: { fontScheme: { id: 'aptos', major: 'Georgia', minor: 'Arial', eastAsian: { minor: 'Meiryo' } } } }), deck({ text: 'B' }, { design: { fontScheme: { id: 'aptos', heading: 'Georgia', body: 'Arial', eastAsian: { body: 'Meiryo' } } } }), 'font-roles'],
   ['an embedded font scheme', deck({ text: 'B', design: { fontScheme: 'house' } }, { catalogs: { custom: { fontSchemes: { house: { name: 'House', major: 'Georgia', minor: 'Arial', complexScript: { major: 'Mangal' } } } } } }), deck({ text: 'B', design: { fontScheme: 'house' } }, { catalogs: { custom: { fontSchemes: { house: { name: 'House', heading: 'Georgia', body: 'Arial', complexScript: { heading: 'Mangal' } } } } } }), 'font-roles'],
   ['a font named twice, where the role already won', deck({ text: 'B' }, { design: { fontScheme: { major: 'Georgia', heading: 'Lora', body: 'Arial' } } }), deck({ text: 'B' }, { design: { fontScheme: { heading: 'Lora', body: 'Arial' } } }), 'font-roles'],
+  ['a color scheme\'s accent roles', deck({ text: 'B' }, { design: { colorScheme: { id: 'studio', primary: '#0F766E', accent: '#B45309', highlight: 'primary' } } }), deck({ text: 'B' }, { design: { colorScheme: { id: 'studio', accent1: '#0F766E', accent3: '#B45309', highlight: 'primary' } } }), 'role-to-slot'],
+  ['a light color scheme\'s roles, on a slide', deck({ text: 'B', design: { colorScheme: { background: '#FFF8E7', surface: '#EEEEDD', text: '#334455', textSecondary: '#556677' } } }), deck({ text: 'B', design: { colorScheme: { light1: '#FFF8E7', light2: '#EEEEDD', dark1: '#334455', dark2: '#556677' } } }), 'role-to-slot'],
+  ['a dark color scheme\'s roles, whose background makes the slide dark', deck({ text: 'B' }, { design: { colorScheme: { background: '#0B1B2B', surface: '#1E293B', text: '#E8F1F8', textSecondary: '#94A3B8' } } }), deck({ text: 'B' }, { design: { colorScheme: { dark1: '#0B1B2B', dark2: '#1E293B', light1: '#E8F1F8', light2: '#94A3B8' }, variant: 'dark1' } }), 'role-to-slot'],
+  ['a dark color scheme\'s roles under a background of its own', deck({ text: 'B' }, { design: { background: '#101820', colorScheme: { background: '#0B1B2B', text: '#E8F1F8' } } }), deck({ text: 'B' }, { design: { background: '#101820', colorScheme: { dark1: '#0B1B2B', light1: '#E8F1F8' } } }), 'role-to-slot'],
+  ['a role beside its slot, which stays', deck({ text: 'B' }, { design: { colorScheme: { accent1: '#0F766E', primary: '#1D4ED8' } } }), deck({ text: 'B' }, { design: { colorScheme: { accent1: '#0F766E' } } }), 'role-to-slot'],
   ['data labels', deck({ chart: { ...chart, dataLabels: true } }), deck({ chart: { ...chart, dataLabels: 'all' } }), 'boolean-to-word'],
   ['a code block\'s marked lines', deck({ code: { source: 'a\nb', language: 'text', highlight: [2] } }), deck({ code: { source: 'a\nb', language: 'text', highlight: { lines: [2] } } }), 'wrap-in-object'],
 ];
@@ -117,4 +122,11 @@ test('0.36 wrote the text size limits in pixels under the names that now hold po
   const { document, applied } = fix(old, { writtenFor: '0.36' });
   assert.deepEqual(document.slides[0].composition, { minFontSize: 18, maxFontSize: 21 });
   assert.deepEqual(applied.map((entry) => [entry.fix, entry.path]), [['use-points', '/slides/0/composition/minFontSize'], ['use-points', '/slides/0/composition/maxFontSize']]);
+});
+
+test('0.40: moving a color role to its slot is marked as changing the drawing, unless the slot already had the color', () => {
+  const changes = (colorScheme) => fix(deck({ text: 'B' }, { design: { colorScheme } })).applied.map((entry) => [entry.fix, entry.changesDrawing]);
+  assert.deepEqual(changes({ primary: '#0F766E' }), [['role-to-slot', true]]);
+  assert.deepEqual(changes({ primary: '#0F766E', accent1: '#1D4ED8' }), [['role-to-slot', true]]);
+  assert.deepEqual(changes({ primary: '#0f766e', accent1: '#0F766E' }), [['role-to-slot', false]]);
 });

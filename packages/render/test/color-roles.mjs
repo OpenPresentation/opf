@@ -14,24 +14,24 @@ const fillOf = (svg, label) => {
 };
 const one = (design, run) => toSvg({ design, slides: [{ title: 'T', subtitle: 'T', text: [run] }] }, 1);
 
-// Role overrides on a light slide: every role ColorRef and the default text.
-const light = { theme: 'studio', colorScheme: { id: 'cool-horizon', surface: '#EEEEDD', text: '#334455', textSecondary: '#556677', background: '#FFF8E7', accent: '#FF00AA' } };
+// Slots set beside the id, on a light slide: every role ColorRef and the default text.
+const light = { theme: 'studio', colorScheme: { id: 'cool-horizon', light2: '#EEEEDD', dark1: '#334455', dark2: '#556677', light1: '#FFF8E7', accent3: '#FF00AA' } };
 // The studio theme's own background is light1, so that is the slide background the roles resolve against.
-const lightRoles = resolveColorRoles({ ...cool, ...light.colorScheme }, { background: cool.light1 });
+const lightRoles = resolveColorRoles({ ...cool, ...light.colorScheme }, { background: '#FFF8E7' });
 assert.equal(lightRoles.dark, false);
 for (const role of ['surface', 'text', 'textSecondary', 'background', 'accent']) {
-  assert.equal(fillOf(one(light, { text: 'sample', color: role }), 'sample'), lightRoles[role].toUpperCase(), `${role} override`);
+  assert.equal(fillOf(one(light, { text: 'sample', color: role }), 'sample'), lightRoles[role].toUpperCase(), role);
 }
-assert.equal(fillOf(one(light, { text: 'sample' }), 'sample'), '#334455', 'the text override is the default text color on a light slide');
+assert.equal(fillOf(one(light, { text: 'sample' }), 'sample'), '#334455', 'dark1 is the default text color on a light slide');
 
-// With no single-color background (a gradient) the scheme's background role is the default slide background.
+// With no single-color background (a gradient) the scheme's light1 is the default slide background.
 const gradient = { theme: 'studio', background: { type: 'gradient', gradient: { angle: 90, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#EEEEEE', position: 1 }] } }, colorScheme: light.colorScheme };
 assert.equal(fillOf(one(gradient, { text: 'sample', color: 'background' }), 'sample'), '#FFF8E7');
 
-// A dark slide keeps readable light1 text whatever the text override says; surface and textSecondary overrides still apply.
-const dark = { theme: 'studio', background: '#10151C', colorScheme: { id: 'cool-horizon', text: '#334455', surface: '#202A36', textSecondary: '#8899AA' } };
+// A dark slide keeps readable light1 text whatever dark1 is; its surface is dark2 and its secondary text light2.
+const dark = { theme: 'studio', background: '#10151C', colorScheme: { id: 'cool-horizon', dark1: '#334455', dark2: '#202A36', light2: '#8899AA' } };
 const darkSvg = one(dark, { text: 'sample' });
-assert.equal(fillOf(darkSvg, 'sample'), cool.light1.toUpperCase(), 'text override ignored on a dark slide');
+assert.equal(fillOf(darkSvg, 'sample'), cool.light1.toUpperCase(), 'light1 is the text of a dark slide');
 assert.equal(fillOf(one(dark, { text: 'sample', color: 'surface' }), 'sample'), '#202A36');
 assert.equal(fillOf(one(dark, { text: 'sample', color: 'textSecondary' }), 'sample'), '#8899AA');
 assert.equal(fillOf(one(dark, { text: 'sample', color: 'background' }), 'sample'), '#10151C', 'the background role is the slide background');

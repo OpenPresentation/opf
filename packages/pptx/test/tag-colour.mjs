@@ -12,7 +12,7 @@ const toPptx = (presentation, options = {}) => exportPptx(presentation, {catalog
 const fromPptx = (bytes, options = {}) => importPptx(bytes, {catalogs: [defaultCatalog], ...options});
 
 // FF-59: the slide tag is the eyebrow label. The export writes its run in the deck primary colour, the colour
-// opf-render draws it in (colors.primary: scheme.primary, else accent1). Where the deck theme holds that colour in
+// opf-render draws it in (colors.primary: accent1). Where the deck theme holds that colour in
 // accent1 the run is a:schemeClr accent1 (FF-24 convention: engine chrome follows the deck theme); otherwise it is the
 // literal. The title, subtitle and body keep the text colour.
 // RR-96: the text colour is a:schemeClr tx1, which the slide's clrMap (the master's, or the slide's override) points at dk1 or lt1 of the
@@ -45,15 +45,14 @@ const wcag = value => {
 const contrast = (a, b) => { const [hi, lo] = [wcag(a), wcag(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 const tagRuns = xml => { const found = runs(xml, 'Pitch Intro'); assert.equal(found.length, 1, 'one tag run'); return found; };
 
-// 1. Every catalog color scheme: the tag resolves to the theme accent1 (the renderer's primary, no scheme in the catalog
-// names a separate primary) and is a:schemeClr accent1, except where that is under 4.5:1 against the slide background
-// (FF-61), where it takes the title's text color (see 6).
+// 1. Every catalog color scheme: the tag resolves to the theme accent1 (the renderer's primary) and is a:schemeClr accent1, except where that is under 4.5:1 against the slide background
+// (FF-61), where it takes the title's text color (see 5).
 assert.ok(records.colorSchemes.length > 10);
 let lowCount = 0;
 for (const record of records.colorSchemes) {
   const entries = parts(await toPptx({design: {colorScheme: record.id}, slides: [slide]}));
   const xml = slideXml(entries);
-  const expected = hex(record.primary ?? record.accent1);
+  const expected = hex(record.accent1);
   const [run] = tagRuns(xml);
   const low = contrast(expected, hex(record.light1)) < 4.5; // the default theme (studio since DD-07b) paints the light1 slot
   const title = colorOf(runs(xml, 'New category, clear wedge')[0], entries), tag = colorOf(run, entries);
@@ -69,25 +68,17 @@ for (const record of records.colorSchemes) {
 assert.ok(lowCount > 0 && lowCount < records.colorSchemes.length, 'both outcomes are exercised');
 console.log(`default light1 slide: ${lowCount} of ${records.colorSchemes.length} catalog schemes take the text colour`);
 
-// 2. A scheme that names a primary other than accent1: the theme does not hold it, so the tag stays the literal primary.
-{
-  const scheme = {light1: '#FFFFFF', dark1: '#111111', accent1: '#AA0000', primary: '#0055AA'};
-  const entries = parts(await toPptx({design: {colorScheme: scheme, background: {type: 'solid', color: '#FFFFFF'}}, slides: [slide]}));
-  const [run] = tagRuns(slideXml(entries));
-  assert.deepEqual(colorOf(run, entries), {hex: '0055AA', role: undefined});
-}
-
-// 3. A slide with its own scheme is pinned to literals, even when the deck theme holds the same colour. (A scheme whose
+// 2. A slide with its own scheme is pinned to literals, even when the deck theme holds the same colour. (A scheme whose
 // primary passes on the white slide, so FF-61 keeps it.)
 {
-  const other = records.colorSchemes.find(record => hex(record.primary ?? record.accent1) !== hex(records.colorSchemes.find(r => r.id === 'cool-horizon').accent1) && contrast(hex(record.primary ?? record.accent1), 'FFFFFF') >= 4.5);
+  const other = records.colorSchemes.find(record => hex(record.accent1) !== hex(records.colorSchemes.find(r => r.id === 'cool-horizon').accent1) && contrast(hex(record.accent1), 'FFFFFF') >= 4.5);
   const entries = parts(await toPptx({design: {colorScheme: 'cool-horizon'}, slides: [{...slide, design: {colorScheme: other.id, background: {type: 'solid', color: '#FFFFFF'}}}]}));
   assert.notEqual(hex(other.accent1), themeAccent1(entries));
   const [run] = tagRuns(slideXml(entries));
-  assert.deepEqual(colorOf(run, entries), {hex: hex(other.primary ?? other.accent1), role: undefined});
+  assert.deepEqual(colorOf(run, entries), {hex: hex(other.accent1), role: undefined});
 }
 
-// 4. A tag that wraps writes every line in the tag colour.
+// 3. A tag that wraps writes every line in the tag colour.
 {
   const long = {...slide, tag: 'A long eyebrow label that needs more than one line to fit in the heading width, '.repeat(6)};
   const entries = parts(await toPptx({design: {colorScheme: 'cool-horizon', background: {type: 'solid', color: '#FFFFFF'}}, slides: [long]}));
@@ -97,7 +88,7 @@ console.log(`default light1 slide: ${lowCount} of ${records.colorSchemes.length}
   for (const shape of tagShapes) for (const run of shape.match(/<a:r>[\s\S]*?<\/a:r>/g) ?? []) assert.deepEqual(colorOf(run, entries), {hex: themeAccent1(entries), role: 'accent1'});
 }
 
-// 5. Byte-identical output and lossless re-import of the tag text.
+// 4. Byte-identical output and lossless re-import of the tag text.
 {
   const deck = {design: {colorScheme: 'cool-horizon'}, slides: [slide]};
   const first = await toPptx(deck), second = await toPptx(deck);
@@ -106,7 +97,7 @@ console.log(`default light1 slide: ${lowCount} of ${records.colorSchemes.length}
   assert.equal(imported.slides[0].tag, 'Pitch Intro');
   assert.equal(imported.design.colorScheme, 'cool-horizon');
 }
-// 6. FF-61: when the primary is under 4.5:1 (WCAG 2.x) against the slide background the tag takes the slide text
+// 5. FF-61: when the primary is under 4.5:1 (WCAG 2.x) against the slide background the tag takes the slide text
 // color, the value the title gets (the scheme text slot where the theme holds it, else the literal); otherwise it keeps
 // the primary. The same color pairs are pinned in opf-render test/tag-colour.mjs: the eight distinct pairs of the ten corpus tags that were under
 // 4.5:1 (core example corpus, FF-59; 9E9E9E on white occurs three times) and four that pass.

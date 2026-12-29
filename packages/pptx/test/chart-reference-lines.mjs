@@ -534,7 +534,7 @@ test('native labels carry explicit legible paint/body font on light and dark bac
       id: 'cool-horizon',
       dark1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
       light1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
-      text: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
+     
       dark2: background,
       light2: background,
     };
@@ -717,7 +717,7 @@ test('actual bar and singleton labels use full native label paint while default 
           id: 'cool-horizon',
           dark1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
           light1: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
-          text: background === '#FFFFFF' ? '#101820' : '#FFFFFF',
+         
           dark2: background,
           light2: background,
         },

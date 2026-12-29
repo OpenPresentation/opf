@@ -134,14 +134,14 @@ const blend = (from: string, to: string, amount: number): string => {
 };
 
 /**
- * The highlight colors for a resolved color scheme record. The band takes the scheme's `primary`
- * (or `accent1`); the palette is `codeSyntaxPaletteForScheme(scheme)` so highlighted lines keep their syntax
+ * The highlight colors for a resolved color scheme record. The band takes the scheme's
+ * `accent1`; the palette is `codeSyntaxPaletteForScheme(scheme)` so highlighted lines keep their syntax
  * colors. Preview and export call this with the scheme they resolved. `panel` is the code panel color the band and the dimmed
  * lines sit on (RR-96: `roles.neutrals.codePanel.hex`, derived from the scheme); the default is the fixed {@link CODE_PANEL_BACKGROUND}.
  */
 export function codeHighlightColors(scheme: unknown, palette: CodeSyntaxPalette = codeSyntaxPaletteForScheme(scheme), panel: string = CODE_PANEL_BACKGROUND): CodeHighlightColors {
   const record = (scheme && typeof scheme === 'object' ? scheme : {}) as Record<string, unknown>;
-  const primary = normalize(record.primary) ?? normalize(record.accent1) ?? '#2563EB';
+  const primary = normalize(record.accent1) ?? '#2563EB';
   // Tint with the theme color's hue at a bounded lightness so the band stays a dark surface.
   const [hue, saturation] = toHsl(primary);
   const tint = fromHsl(hue, Math.min(saturation, 0.7), 0.45);

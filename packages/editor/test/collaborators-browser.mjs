@@ -30,7 +30,15 @@ try {
   await set([agent, ana, ben, checker]);
   assert.deepEqual((await labels()).sort(), ["Ana", "Ana", "Ben", "Chart agent for Ana · editing"]);
   // The agent's dashed frame lies around the chart it holds; Ana's selection lies over the word.
-  const rect = (selector) => page.locator(selector).first().boundingBox();
+  // A slide drawn again in that moment (its fonts arrived) replaces the element, which then has no box: ask once more.
+  const rect = async (selector) => {
+    for (let tries = 0; tries < 50; tries++) {
+      const box = await page.locator(selector).first().boundingBox();
+      if (box) return box;
+      await page.waitForTimeout(50);
+    }
+    assert.fail(`${selector} has no box`);
+  };
   const frame = await rect('.opf-collaborator-frame[data-id="ag1"]'), chart = await rect('.opf-canvas-preview [data-opf-path="slides.1.blocks.1.chart"], .opf-canvas-preview [data-opf-path="slides.1.blocks.1"]');
   assert.ok(near(frame.x, chart.x) && near(frame.y, chart.y, 12), JSON.stringify([frame, chart]));
   assert.equal(await page.locator('.opf-collaborator-frame[data-id="ag1"]').evaluate((node) => getComputedStyle(node).borderTopStyle), "dashed");

@@ -32,14 +32,7 @@
       "negative": "#B91C1C",
       "neutral": "textSecondary",
       "highlight": "accent1",
-      "muted": "#64748B",
-      "primary": "#0F4C81",
-      "secondary": "#C2410C",
-      "accent": "#15803D",
-      "background": "#FFFFFF",
-      "surface": "#F8FAFC",
-      "text": "#111827",
-      "textSecondary": "#4B5563"
+      "muted": "#64748B"
     },
     "fontScheme": {
       "heading": "Aptos Display",
