@@ -11,11 +11,11 @@
     "diff": 8052,
     "font-policy": 16292,
     "format": 112178,
-    "ids": 733119,
+    "ids": 755878,
     "markdown": 785762,
     "marp": 818629,
-    "pagination": 736337,
-    "patch": 730828,
+    "pagination": 758957,
+    "patch": 753207,
     "precompiled": 337457,
     "reveal": 818175,
     "schema": 144695,
@@ -31,7 +31,7 @@
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 730912,
+    "validator": 753575,
     "yaml": 768138
   },
   "measured": {
@@ -84,8 +84,8 @@
       "gzip": 108910
     },
     "ids": {
-      "minified": 2169334,
-      "gzip": 711766
+      "minified": 2234424,
+      "gzip": 733862
     },
     "markdown": {
       "minified": 2326497,
@@ -96,12 +96,12 @@
       "gzip": 794785
     },
     "pagination": {
-      "minified": 2177510,
-      "gzip": 714890
+      "minified": 2242500,
+      "gzip": 736851
     },
     "patch": {
-      "minified": 2164602,
-      "gzip": 709541
+      "minified": 2229686,
+      "gzip": 731268
     },
     "precompiled": {
       "minified": 2178255,
@@ -168,8 +168,8 @@
       "gzip": 20
     },
     "validator": {
-      "minified": 2163723,
-      "gzip": 709623
+      "minified": 2228815,
+      "gzip": 731626
     },
     "yaml": {
       "minified": 2276417,
