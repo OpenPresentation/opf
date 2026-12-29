@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A loop",
+  "design": {
+    "colorScheme": "acme"
+  },
+  "slides": [
+    {
+      "id": "results",
+      "title": "Results"
+    }
+  ],
+  "catalogs": {
+    "custom": {
+      "colorSchemes": {
+        "acme": {
+          "name": "Acme",
+          "extends": "base"
+        },
+        "base": {
+          "name": "Base",
+          "extends": "acme"
+        }
+      }
+    }
+  }
+}

@@ -1707,6 +1707,38 @@
       "expect": { "valid": false, "errorAt": "/comments/0" },
       "description": "A comment names its author.",
       "basis": "opf.schema.json#/$defs/Comment"
+    },
+    {
+      "id": "core.valid.extends",
+      "file": "core/valid/extends.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A theme, a color scheme and a font scheme that build on another record and write only what differs.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.valid.extends-missing",
+      "file": "core/valid/extends-missing.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A record it builds on that is not found is a warning at most: the deck is still valid.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.invalid.extends-loop",
+      "file": "core/invalid/extends-loop.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/colorSchemes/acme/extends" },
+      "description": "Records may not build on each other in a circle.",
+      "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.invalid.extends-layout",
+      "file": "core/invalid/extends-layout.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/mine" },
+      "description": "A layout does not build on another layout.",
+      "basis": "docs/extends.md"
     }
   ]
 }

@@ -901,6 +901,15 @@ const unknownBeat: RuleText = (finding, _context, helpers) => {
   };
 };
 
+const extendsChain: RuleText = (finding) => {
+  const found = match(finding.message, /^([A-Z][a-z ]*?) '(.+?)' builds on '(.+?)', (which|more than)/);
+  if (!found) return undefined;
+  const noun = found[1]!, id = found[2]!, base = found[3]!, own = id.replace(/^.*:/, "") === base;
+  return found[4] === "which"
+    ? { message: `${noun} ${code(id)} builds on ${code(base)}, which builds on it in turn.`, next: own ? `write ${code(`default:${base}`)} to build on the default record of that name, or name another record.` : `change ${code("extends")} to a record that does not build on this one, or remove it.` }
+    : { message: `${noun} ${code(id)} builds on ${code(base)}, more than eight records in all.`, next: `build on a record nearer to the first one.` };
+};
+
 const commentTargetUnknown: RuleText = (finding) => {
   const found = match(finding.message, /^This comment is about the (block|slide) ("(?:[^"\\]|\\.)*"), which/);
   if (!found) return undefined;
@@ -1009,6 +1018,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,
   "opf/comment-target-unknown": commentTargetUnknown,
+  "opf/extends-chain": extendsChain,
   "opf/slide-theme-dimensions": slideThemeDimensions,
   "opf/variable-unknown": variableUnknown,
   "opf/variable-unknown-value": variableUnknownValue,

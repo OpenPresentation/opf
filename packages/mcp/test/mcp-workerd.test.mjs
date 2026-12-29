@@ -129,7 +129,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// composition of views and the new rules' texts bring the branch to 5,869,656 exact bytes, against 5,819,613 with the published core
 	// 0.38.2 (no MCP source changed); back to 3% above, rounded up to 1,000 bytes: 6,046,000. The unminified (9,119,022 against 9,173,000)
 	// and gzip (1,533,273 against 1,545,000) ceilings still hold.
-	assert.ok(production.bytes < 6_046_000, `${production.bytes} minified bytes`);
+	// 0.40 (moved settings, review comments, records that build on a record), measured on 2026-12-29: 6,057,475 bytes, most of it schemas
+	// and validators (main measured 6,048,096 with the comments); back to 3% above, rounded up to 1,000 bytes: 6,240,000. The unminified
+	// and gzip ceilings still hold.
+	assert.ok(production.bytes < 6_240_000, `${production.bytes} minified bytes`);
 	// LH-194 to LH-199 (the layout-sweep fixes, opf#1425), measured on 2026-11-24: core's composition engine grew by the sweep's rules, and
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
