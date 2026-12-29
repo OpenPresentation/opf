@@ -70,13 +70,14 @@ const KNOWN_DEF_DIFFERENCES = {
   Audience: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
   Purpose: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
   Tone: { schemaOnlyProps: ["preview"], schemaOnlyRequired: ["id", "name"] },
+  // An inline scheme builds on a record with `id`; `extends` and `version` belong to a record.
   ColorScheme: {
-    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview"],
+    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "version", "extends"],
     defOnlyProps: [],
     schemaOnlyRequired: ["id", "name"],
   },
   FontScheme: {
-    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "languages", "textSample"],
+    schemaOnlyProps: ["name", "summary", "description", "keywords", "preview", "version", "extends", "languages", "textSample"],
     defOnlyProps: [],
     schemaOnlyRequired: ["id", "name", "heading", "body"],
   },

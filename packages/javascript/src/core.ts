@@ -134,8 +134,10 @@ export {
   catalogRecords,
   catalogReferenceSites,
   parseReference,
+  recordValueOrigins,
   resolveReference,
   unresolvedReference,
+  writtenRecord,
 } from "./catalog-refs.js";
 export type {
   Catalog,
@@ -144,6 +146,8 @@ export type {
   CatalogRecordMap,
   CatalogRecords,
   CatalogReferenceSite,
+  ExtendedRecord,
+  RecordExtends,
   RecordProvenance,
   ResolvedReference,
   UnresolvedReferenceDiagnostic,
@@ -181,6 +185,7 @@ export { assignIds, documentHash, idToken, isIdToken, OPFIdError, resolveIdPatch
 export type { AssignedId, AssignIdsContext, AssignIdsOptions, AssignIdsResult, IdErrorCode, PatchScope, PatchScopeKind, PatchTouch } from './ids.js';
 export { locateComments, moveComments } from './comments.js';
 export type { LocatedComment, MoveCommentsOptions } from './comments.js';
+export type { Comment, CommentReply } from './generated/types/presentation.js';
 export { collectSlideLinks, rewriteSlideLinks, slideLink, slideLinkId } from './slide-links.js';
 // FR-08: the embed content kind's shared readings, and the one test for a credential in a web address.
 export { EMBED_DEFAULT_ASPECT, embedAspect, embedSite, embedTitle, embedValue } from './embed.js';

@@ -299,6 +299,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
 | [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
+| [`opf/extends-chain`](#opfextends-chain) | References | error | structure | A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others. |
 | [`opf/comment-target-unknown`](#opfcomment-target-unknown) | References | warning | structure | A comment is about a block or slide the document does not have. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
@@ -926,6 +927,14 @@ Default severity: **warning**. Cost: structure. A list's or group's icon look ha
 Default severity: **warning**. Cost: structure. A dataset is never used.
 
 **Why.** A dataset no chart or table references is not drawn anywhere.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/extends-chain`
+
+Default severity: **error**. Cost: structure. A theme, color scheme or font scheme builds on itself, or on a chain of more than eight others.
+
+**Why.** A record with `extends` takes what it does not write from the record it names. A chain that comes back to a record it already has, or goes on past eight, never reaches a record that is whole. The slides draw with what the chain gives before that point.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

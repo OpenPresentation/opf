@@ -23,7 +23,7 @@ For every design field independently, the most specific source wins:
 
 1. **Slide design** — `slides[].design.*`
 2. **Deck design** — `design.*` on the presentation root
-3. **Resolved theme** — defaults carried by the theme record (`colorScheme`, `fontScheme`, `background`, `dimensions`)
+3. **Resolved theme** — defaults carried by the theme record (`colorScheme`, `fontScheme`, `background`, `dimensions`), after it is combined with the records it [builds on](extends.md)
 4. **Engine defaults** — [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), compiled into core as `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`
 
 Resolution is **per field**, not per object. A slide that sets only `design.align` inherits everything else from the deck design; a deck that sets only `design.colorScheme` keeps the theme's font scheme and background.
