@@ -79,7 +79,7 @@ restored.forEach((chart, index) => {
   const deleted = [...part.matchAll(/<c:dLbl><c:idx val="(\d+)"\/><c:delete val="1"\/><\/c:dLbl>/g)].map(match => Number(match[1]));
   assert.deepEqual(deleted, [0, 2], 'the labels of the unhighlighted points are deleted');
   const [back] = chartsOf(await fromPptx(await toPptx(scatter)));
-  assert.deepEqual(back.dataLabels, {marks: 'highlighted'}, 'marks comes back from the record (the value content is the default)');
+  assert.deepEqual(back.dataLabels, {content: ['value'], marks: 'highlighted'}, 'the labels come back as authored');
   const [nativeBack] = chartsOf(await fromPptx(await toPptx(scatter, {provenance: false})));
   assert.equal(nativeBack.dataLabels?.marks, undefined, 'without the record the deleted labels are no pattern of their own');
   assert.notEqual(nativeBack.dataLabels, undefined, 'and the labels still read back');
