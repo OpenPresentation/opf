@@ -84,7 +84,7 @@ export const LEG_PLAN = Object.freeze({
   render: { full: [["tests", 5], ["browser", 1]], contract: [["tests", 4]] },
   pptx: { full: [["tests", 8], ["browser", 1]], contract: [["tests", 7]] },
   odp: { full: [["tests", 1]], contract: [["tests", 1]] },
-  editor: { full: [["tests", 2], ["playground", 4], ["browser", 4]], contract: [["tests", 2]] },
+  editor: { full: [["tests", 2], ["playground", 4], ["browser", 5]], contract: [["tests", 2]] },
 });
 
 /**
