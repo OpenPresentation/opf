@@ -55,6 +55,11 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { assets: { a: "asset:b", b: "asset:a" }, slides: [{ title: "Welcome", image: "asset:a" }] },
     { assets: { a: "asset:b", b: { src: "https://example.com/b.png", alt: "Team" } }, slides: [{ title: "Welcome", image: "asset:a" }] },
   ),
+  "opf/asset-drawing": ex(
+    "Write each color of the drawing as a scheme color, such as `var(--accent1)`, and draw it with paths, rectangles and linear gradients only. Without that the asset's `src` is drawn, in its own colors.",
+    { slides: [{ title: "Welcome", design: { background: "asset:waves" } }], assets: { waves: { src: "https://example.com/waves.svg", drawing: { light: '<svg viewBox="0 0 1600 900"><path d="M0 800H1600V900H0Z" fill="#0B7285"/></svg>' } } } },
+    { slides: [{ title: "Welcome", design: { background: "asset:waves" } }], assets: { waves: { src: "https://example.com/waves.svg", drawing: { light: '<svg viewBox="0 0 1600 900"><path d="M0 800H1600V900H0Z" fill="var(--accent1)"/></svg>' } } } },
+  ),
   "opf/embedded-data-inline": ex(
     "Write the embedded file once in `assets`, as the last key of the document, and name it `asset:<id>` where it is used. `opf fix` does it for the whole deck.",
     { slides: [{ title: "Welcome", image: { src: "data:image/png;base64,iVBORw0KGgo... (thousands of characters)", alt: "The team at work" } }] },
