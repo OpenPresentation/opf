@@ -40,6 +40,7 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // the floor is 1,000,000 again.
 // 2026-12-29: with reveals, locks and equations it is 9,481,296 (1,004,464): the letters of equations come from the server when a deck has one
 // (app/math.ts), and the list of font files with their licenses is packed.
+// 2026-12-29: with review comments in the editor it is 9,449,727 (1,036,033): fontkit's state table for the Indic scripts is packed too.
 const FRAME_HEADROOM_FLOOR=1_000_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{
   const {bytes,headroom}=assertAppResourceFrame(DECK_APP_HTML);

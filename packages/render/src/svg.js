@@ -12,6 +12,7 @@ import {
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES,
   minFontPx, backgroundSettings,
+  mathBox,
 } from "@openpresentation/opf/composition";
 // The renderer is a library: it never imports a catalog. Hosts register theirs (`options.catalogs`, core `Catalog[]`, for
 // example `defaultCatalog` from `@openpresentation/gallery`) and core resolves every reference against them.
@@ -3105,6 +3106,7 @@ function flattenText(value) {
   if (Array.isArray(value)) return value.map((item) => flattenText(item)).join("");
   if (isPlainObject(value)) {
     if (value.text !== undefined) return flattenText(value.text);
+    if (typeof value.math === "string") return mathBox(value.math, false).words;
     if (value.value !== undefined) return flattenText(value.value);
     if (value.source !== undefined) return flattenText(value.source);
   }

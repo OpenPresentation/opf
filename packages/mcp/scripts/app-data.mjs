@@ -54,10 +54,20 @@ export function dropWebFontFormats(source) {
 	return source;
 }
 
+const INDIC_MACHINE = /^var indic_default = (\{\n[\s\S]*?\n\});$/gm;
+
+/** fontkit's shaper for the Indic scripts with its state table packed (45 KB of numbers); throws unless the value is the same. */
+export function packIndicShaper(source) {
+	const [statement, literal] = only(source, INDIC_MACHINE, "`var indic_default = {...};` statement in fontkit's Indic shaper");
+	const value = new Function(`"use strict"; return (${literal});`)();
+	return UNPACK_IMPORT + source.replace(statement, () => `var indic_default = ${packedExpression(value, "the Indic state table")};`);
+}
+
 const RULES = [
 	{ name: "gallery", filter: /[\\/]gallery[\\/]dist[\\/]index\.js$/, rewrite: packGalleryModule },
 	{ name: "font manifest", filter: /[\\/]render[\\/]dist[\\/]font-manifest\.js$/, rewrite: packFontManifestModule },
 	{ name: "fontkit", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]index\.js$/, rewrite: dropWebFontFormats },
+	{ name: "Indic shaper", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]shapers[\\/]IndicShaper\.js$/, rewrite: packIndicShaper },
 ];
 
 /** The esbuild plugin; `counts` records how often each rule rewrote a module (the build expects each exactly once). */

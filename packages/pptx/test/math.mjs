@@ -68,3 +68,20 @@ assert.ok(/a14:m/.test(part(unzipSync(await write(mixed, {fonts: await loadFonts
 const edited = {...parts, 'ppt/slides/slide5.xml': strToU8(part(parts, 4).replace(/<m:t>a<\/m:t>/g, '<m:t>z</m:t>'))};
 assert.match(found((await read(zipSync(edited))).deck.slides[4]).join(), /z/);
 console.log('Equations: LaTeX to PowerPoint equations and back, with pictures for other programs, with and without the OPF record.');
+
+// A slide of short words takes the accent surface, and the slides after it alternate. An equation is no word there, in the preview and in the file.
+{
+  const {toSvg} = await import('@openpresentation/opf-render');
+  const words = {title: 'Words', text: 'Start small.'};
+  const slides = [[{title: 'Alone', math: 'x = 1'}, words], [{title: 'In a text', text: [{math: 'x = 1'}]}, words], [{title: 'A block', blocks: [{math: 'x = 1'}]}, words],
+    [{title: ['Months ', {math: '\\frac{1}{c}'}], text: ['Stay ', {math: 'c'}]}, words], [{title: 'Both', text: 'Start small.', math: 'x = 1'}, words]];
+  for (const pair of slides) {
+    const document = {name: 'Surfaces', slides: [...pair, {title: 'Plain', list: ['One', 'Two']}]}, files = unzipSync(await write(document));
+    const drawn = toSvg(document), papers = drawn.map(svg => /<rect\b[^>]*\bfill="([^"]+)"/.exec(svg)[1]);
+    const inFile = papers.map((_, index) => /<p:bg>.*?val="accent1"/.test(part(files, index)));
+    assert.deepEqual(inFile, papers.map(paper => paper !== papers.at(-1)), JSON.stringify(pair[0]));
+    assert.ok(inFile[0] || inFile[1], 'one of the two is on the accent');
+    for (const svg of drawn) assert.doesNotMatch(svg, /aria-label="[^"]*(?:&quot;|\{)/, 'the name of a slide says its equation in words');
+  }
+}
+
