@@ -3,6 +3,8 @@ import type { EditorChange, EditorSession, JsonPatchOperation } from "./index.js
 export type DesignOptionId =
   | "title.align"
   | "title.position"
+  | "title.width"
+  | "title.hidden"
   | "title.fontSize"
   | "titleSlide.title.align"
   | "titleSlide.title.fontSize"
@@ -19,10 +21,12 @@ export type DesignOptionId =
 export interface DesignOptionDescriptor {
   id: DesignOptionId;
   label: string;
-  type: "enum" | "boolean" | "size" | "font" | "logo" | "watermark" | "decoration";
+  type: "enum" | "boolean" | "number" | "size" | "font" | "logo" | "watermark" | "decoration";
   /** Allowed values of an enum option, or the keywords of a size option (a style object's `fontSize`: "auto"). */
   values?: readonly string[];
-  /** The largest number of points a size option takes. */
+  /** The smallest value a number option takes. */
+  min?: number;
+  /** The largest value a number option takes, or the largest number of points of a size option. */
   max?: number;
   scopes: ("deck" | "slide")[];
   path: string;

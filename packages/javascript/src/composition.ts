@@ -40,7 +40,7 @@ import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletS
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
-import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,layoutTemplateIssues,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,stackedLayout,FILLING_KINDS,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
+import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,layoutTemplateIssues,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,stackedLayout,FILLING_KINDS,titleBesideTemplate,headingRowsAlone,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
@@ -1317,6 +1317,11 @@ export interface SlideComposition {
    * listBullet here instead of re-deriving them from the document; image items carry their resolved fit in `image.fit`.
    */
   design: ResolvedDesignHints;
+  /**
+   * OPF 0.40 design.title.hidden: the heading group (tag, title, subtitle) the slide does not draw, composed off the slide, above its top
+   * edge. No item of `items`: a renderer draws nothing of it, and an exporter whose format names a slide by its title shape writes it here.
+   */
+  hiddenHeadings?: ComposedItem[];
   /** Picture background of this slide; absent when the effective background is not an image. */
   backgroundImage?: ComposedBackgroundImage;
   /**
@@ -6155,6 +6160,15 @@ function assertComposition(value: Composition) {
 }
 /** composeLayoutAreas composes the empty layout through composeSlide with this flag: a layout master has no cover logo. */
 const LAYOUT_MASTER = Symbol('opf.layoutMaster');
+/**
+ * OPF 0.40 design.title.position `bottom`: the slide with its headings. composeSlide composes the slide without them and passes this flag, so
+ * the body is composed as a slide with no title is, in the height the heading group at the foot leaves (composeLayout, `footSlide`).
+ */
+const TITLE_FOOT = Symbol('opf.titleFoot');
+/** OPF 0.40 design.title.hidden: the slide with its headings, passed as TITLE_FOOT is; the group is composed off the slide (`hiddenHeadings`). */
+const TITLE_HIDDEN = Symbol('opf.titleHidden');
+/** The slide whose texts choose a chart's or table's focus: the slide with its headings, where they were taken out (a hidden title or one at the foot). */
+const FOCUS_SLIDE = Symbol('opf.focusSlide');
 /** One ListFit of every entry of a list laid out in columns, each at its column's position (ComposedItem.text). */
 function mergeListColumns(columns: readonly ComposedListColumn[]): ListFit {
   const fits = columns.map(column => column.text), first = fits[0]!;
@@ -6208,6 +6222,24 @@ export function composeLayoutAreas(layout: unknown, options: LayoutAreasOptions 
     return { name: area.name, heading: false, box: { ...(!bleed && region.areaBox ? region.areaBox : region.box) } };
   });
   return { contentBox: { ...result.contentBox }, areas };
+}
+/** Every shared design key of a slide, resolved over the slide, the layout record, the deck and the theme, as composeSlide reads them. */
+function slideHints(slide: Record<string, any>, options: ComposeSlideOptions): ResolvedDesignHints {
+  const layoutGiven = options.layout !== undefined && options.layout !== null && typeof options.layout === 'object';
+  return resolveDesignHints({ slide, layout: record(options.layout), theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, type: layoutGiven ? layoutType(options.layout) : slideHasBody(slide) ? 'content' : 'titleOnly' });
+}
+/**
+ * OPF 0.40: how a slide's heading group leaves the slide its body is composed from: `hidden` (design.title.hidden: nothing of the group is
+ * drawn), `bottom` (design.title.position: the group is drawn under the body) or undefined (it stays where it is). A slide without body
+ * content, and a layout that sets its title in one row with a body region, keep the title where they set it, as they do for `start`.
+ */
+function headingPlacement(input: unknown, options: ComposeSlideOptions): 'hidden' | 'bottom' | undefined {
+  const slide = record(input), written = [slide, record(options.layout), record(options.presentation), { design: options.themeDesign }].map(owner => record(record(owner.design).title));
+  if (!written.some(title => title.hidden === true || title.position === 'bottom') || !['tag', 'title', 'subtitle'].some(field => annotationText(slide[field]))) return undefined;
+  const title = slideHints(slide, options).title;
+  if (title?.hidden === true) return 'hidden';
+  if (title?.position !== 'bottom' || (!slideHasBody(slide) && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true)) return undefined;
+  return isLayoutTemplate(options.layout) && !headingRowsAlone(layoutTemplate(options.layout)) ? undefined : 'bottom';
 }
 /** composeSlide composes a template slide's body again with this flag: the automatic grid, keeping the record's design and composition. */
 const RECOMPOSE = Symbol('opf.recompose');
@@ -6972,12 +7004,16 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   const beside = options;
   if ((options.height ?? 720) > (options.width ?? 1280) && options.layout !== undefined) options = { ...options, layout: stackedForSlide(input, options) } as ComposeSlideOptions;
   const cells = cellComposition(input, options);
-  const compose = (layoutOptions: ComposeSlideOptions) => composeGrid(cells ? cells.slide : input, layoutOptions);
+  // OPF 0.40: a hidden title and a title at the foot are taken out of the slide the body is composed from (headingPlacement).
+  const headed = cells ? cells.slide : input, taken = headingPlacement(headed, options);
+  if (taken) options = { ...options, [FOCUS_SLIDE]: record(headed), [taken === 'bottom' ? TITLE_FOOT : TITLE_HIDDEN]: record(headed) } as ComposeSlideOptions;
+  const composedSlide = taken ? Object.fromEntries(Object.entries(record(headed)).filter(([key]) => !headings.has(key))) : headed;
+  const compose = (layoutOptions: ComposeSlideOptions) => composeGrid(composedSlide, layoutOptions);
   let result = compose(options);
   // More numbered steps than fit under one another with their badges (six on a 4:5 slide) wrap to rows, as on a square slide, so they keep their numbers.
   if (options.layout !== beside.layout && !result.steps?.length && layoutTemplate(beside.layout).regions.some(region => region.flow === 'row' && regionSequence(region) !== undefined)) {
-    const rows = compose(beside);
-    if (rows.steps?.length && overflowCount(rows) <= overflowCount(result)) { result = rows; options = beside; }
+    const wide = { ...options, layout: beside.layout } as ComposeSlideOptions, rows = compose(wide);
+    if (rows.steps?.length && overflowCount(rows) <= overflowCount(result)) { result = rows; options = wide; }
   }
   if (result.items.some(item => item.metricLayout) && bodyReadability(result, options).splitValues.size) {
     const whole = compose({ ...options, [WHOLE_FIGURES]: true } as ComposeSlideOptions);
@@ -8337,7 +8373,7 @@ function shortPlot(item: ComposedItem, bodyHeight: number, scale: number, aspect
 }
 /** The height of a composition's body: its content box, below the template's heading areas when it has them. */
 function bodyHeight(result: SlideComposition): number {
-  const box = result.contentBox, top = Math.max(box.y, ...(result.headingAreas ?? []).filter(area => !area.collapsed).map(area => area.box.y + area.box.height));
+  const box = result.contentBox, top = Math.max(box.y, ...(result.headingAreas ?? []).filter(area => !area.collapsed && area.box.y < box.y + box.height).map(area => area.box.y + area.box.height));
   return Math.max(0, box.y + box.height - top);
 }
 /**
@@ -8499,6 +8535,9 @@ interface HeadingRule { spec: TitleRuleSpec; guarded: boolean }
 type HeadingRules = { title?: HeadingRule; subtitle?: HeadingRule };
 function composeLayout(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
   const slide = record(input), layout = record(options.layout);
+  // OPF 0.40: the slide the headings of a group at the foot (`footSlide`) or off the slide (`hiddenSlide`) are read from (`slide` holds none), else the slide itself.
+  const footSlide = (options as Record<symbol, unknown>)[TITLE_FOOT] as Record<string, any> | undefined, hiddenSlide = (options as Record<symbol, unknown>)[TITLE_HIDDEN] as Record<string, any> | undefined;
+  const headed: Record<string, any> = footSlide ?? hiddenSlide ?? slide;
   // LH-83: the recomposition reads the record's design and composition and composes the body as if no layout were given.
   const recomposing = (options as Record<symbol, unknown>)[RECOMPOSE] === true;
   // Wave 3: the guarded rules composeSlide asks for (all when unset), and the ones that changed something (composeSlide's guard).
@@ -8524,8 +8563,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // (or the host's resolved deck values), then the theme's design. A title slide (its layout record's type is title or section) takes design.titleSlide's
   // title and subtitle before design.title and design.subtitle. A titleOnly slide (its record says so, or it has no layout and no body content)
   // keeps the engine's grown title size; a slide without body content on another layout is a supporting slide.
-  const layoutGiven = options.layout !== undefined && options.layout !== null && typeof options.layout === 'object';
-  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, type: layoutGiven ? layoutType(layout) : slideHasBody(slide) ? 'content' : 'titleOnly' });
+  const hints = slideHints(slide, options);
   // FR-12: design.icon's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
   const designIcons = designIconLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
   // FR-12 with FR-16: the look of the slide's mark (`slide.icon`, OPF 0.38 { name, color, size, chip }). The mark has no chip unless its own
@@ -8542,7 +8580,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // its layout for the automatic grid (LH-83's recomposition, which exists to set its text larger) takes the width the title had: its
   // headings go on top, as the 0.34 records that drew their title beside the body did.
   const titleStart = hints.title?.position === 'start' && width >= height && !recomposing;
-  const titledTemplate = statementPlan && titleStart ? titleBesideTemplate(statementPlan) ?? statementPlan : statementPlan;
+  const titledTemplate = statementPlan && titleStart ? titleBesideTemplate(statementPlan, hints.title?.width) ?? statementPlan : statementPlan;
   // FR-14: a layout region of surface emphasis is the slide's emphasis surface (the first such region of the record, before any block); any
   // other region of surface emphasis is drawn without a surface of its own (composition diagnostic emphasis-ignored, reported below).
   const emphasisRegions = titledTemplate?.regions.filter(region => region.surface === 'emphasis' && !region.bleed).map(region => region.name) ?? [];
@@ -8635,7 +8673,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // covers held at 54 px instead of 65 to 75). An estimated run, which places the group as on a plain background, takes the display pitch.
   let measuredPicture = false;
   const displayText = (field: string, path: string): boolean => (field === 'title' || field === 'subtitle') && !measuredPicture || field === 'text' && messageTexts.has(path);
-  const tagCaps = eyebrowCaps(annotationText(slide.tag));
+  const tagCaps = eyebrowCaps(annotationText(headed.tag));
   // FR-13: the typography an author set on the block (or overlay shape) that owns a text path: `fontWeight`, `letterSpacing` and `caps` as the
   // defaults of its text, items or bullets, and `lineHeight` and `paragraphSpacing` of its text. Found by walking the slide along the path
   // (`slides.N.blocks.1.text`, `slides.N.shapes.0.text`); a path that names no such owner has none.
@@ -8678,7 +8716,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // (an eyebrow's) carry their letterSpacing: an author's caps 'none' drops both unless the author's letterSpacing says otherwise.
     // OPF 0.38: the title (its LH-76 qualifier too, by its path) and the subtitle take design.title and design.subtitle.
     const heading = path === `${slidePrefix}title` ? 'title' : path === `${slidePrefix}subtitle` ? 'subtitle' : undefined;
-    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps, letterSpacingDropped(annotationText(slide.tag)))
+    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps, letterSpacingDropped(annotationText(headed.tag)))
       : heading ? headingTypography(hints[heading], letterSpacingDropped(annotationText(slide[heading]))) : typographyOf(path);
     return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
@@ -8728,7 +8766,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const widthFor = (field: string, path: string) => textWidthMeasurer(styleFor(field,path),options.textMeasurement);
   // RR-34: citation/footnote markers of this slide, numbered with the deck (annotations.ts). Only slides
   // whose runs cite or carry footnotes get a marker resolver and a footnote area; others are unchanged.
-  const citations = slideCitations(slide, options.slideIndex ?? 0, options.presentation);
+  const citations = slideCitations(footSlide ?? slide, options.slideIndex ?? 0, options.presentation);
   const citationMarker = citations ? (runPath: string) => citations.markers.get(runPath) : undefined;
   const richOptions = (style: TextStyle): RichTextOptions => ({style,textMeasurement:options.textMeasurement,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),...(citationMarker?{citationMarker}:{}),...(rtl?{direction:'rtl' as const}:{})});
   // LH-09: in a display message (a lone short text) the words the author set bold are its emphasis, drawn in the primary color, as Claude
@@ -8888,7 +8926,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let headingGapIgnored: string | undefined;
   // opf#1684: the height a composition.headingGap wider than the gap between blocks takes from the body.
   let headingRoom = 0;
-  const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
+  const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => headed[field] && !(Array.isArray(headed[field]) && !annotationText(headed[field])));
   /** The vertical extent of a heading group with its mark and its rules. */
   const groupSpan = (list: ComposedItem[]): { top: number; bottom: number } => {
     const rules = groupRules.get(list) ?? [], mark = groupMarks.get(list), chip = groupChips.get(list);
@@ -8937,7 +8975,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const mark = firstHeading !== undefined && fields.includes(firstHeading) ? resolvedIcon(slide.icon) : undefined;
     if (mark) {
       // FR-12: the mark's chip `size` (reference pixels) sets its height, the chip's side where it draws one.
-      const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(slide.title), deckDirection)), markHeight = (markChip().size ?? HEADING_MARK_SIZE) * scale;
+      const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(headed.title), deckDirection)), markHeight = (markChip().size ?? HEADING_MARK_SIZE) * scale;
       const markWidth = Math.max(scale, Math.min(areaWidth, mark.picture ? Math.min(4, Math.max(.25, mark.picture.width / mark.picture.height)) * markHeight : markHeight));
       groupMarks.set(list, { x: side === 'left' ? x : side === 'right' ? x + areaWidth - markWidth : x + (areaWidth - markWidth) / 2, y: top, width: markWidth, height: markHeight });
       top += markHeight + gap * 0.5;
@@ -8945,7 +8983,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-18: a rule's measures in canvas pixels (TITLE_RULE_SIZE and half a gap unless the rule sets them), at its text's start edge.
     const ruleBox = (field: 'title' | 'subtitle', spec: TitleRuleSpec, at: number): LayoutBox => {
       const width = spec.length === 'full' ? areaWidth : Math.min(areaWidth, (spec.length ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.width ?? TITLE_RULE_SIZE.height) * scale;
-      const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(slide[field]), deckDirection));
+      const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(headed[field]), deckDirection));
       return { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: at, width, height: ruleHeight };
     };
     // OPF 0.38 (A6): `gap` is in reference pixels, as the rule's length and width are; the engine scales it to the slide.
@@ -8997,7 +9035,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (field === 'tag' && chipInset && tagChipSpec) {
         const widths = 'richLines' in text ? (text as RichTextFit).richLines.map(line => line.width) : Array.isArray((text as SourceTextFit).sourceLines) ? (text as SourceTextFit).sourceLines.map(line => line.width) : [];
         const width = Math.min(box.width, Math.max(0, ...widths)) + 2 * chipInset.x, left = box.x - chipInset.x, full = box.width + 2 * chipInset.x;
-        const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(slide.tag), deckDirection));
+        const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(headed.tag), deckDirection));
         const chipBox = { x: side === 'left' ? left : side === 'right' ? left + full - width : left + (full - width) / 2, y: box.y - chipInset.y, width, height: box.height + 2 * chipInset.y };
         groupChips.set(list, { box: chipBox, shape: presetOfShape(tagChipSpec.shape) ?? 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
         top += chipInset.y;
@@ -9009,7 +9047,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       placeBelow(field === 'subtitle' ? underHeading : undefined);
       placeAbove(field);
       if ((field === 'title' || field === 'subtitle') && rules[field]?.spec.position === 'below') pendingBelow = field === 'subtitle' ? [field, ...pendingBelow] : [...pendingBelow, field];
-      const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
+      const value = headed[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
       // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
       const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
       const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
@@ -9045,7 +9083,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-76: a "Topic: qualifier" title that still wraps sets the topic as the title on one line and the qualifier below it at
       // the subtitle size, when the slide has no subtitle and the topic fits one line. The document is unchanged: both items
       // carry the title's path and their range of it (`titleSplit`); the PPTX export tags them as the one title.
-      const colon = !fitted.single && title === 'split' && typeof value === 'string' && !annotationText(slide.subtitle) ? titleColon(value) : undefined;
+      const colon = !fitted.single && title === 'split' && typeof value === 'string' && !annotationText(headed.subtitle) ? titleColon(value) : undefined;
       const topic = colon ? fitTitle(value.slice(0, colon.topicEnd), value.slice(0, colon.topicEnd), box, requested, fieldPath) : undefined;
       if (!colon || !topic?.single) { push(field, value, fieldPath, box, fitted.fit); continue; }
       push('title', value.slice(0, colon.topicEnd), fieldPath, box, topic.fit, { part: 'topic', start: 0, end: colon.topicEnd });
@@ -9661,7 +9699,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const autoComposition = (): boolean => !hasLayoutRecord && !regions.length;
   // A template slide with no body content is a cover: its regions collapse and the template places the headings.
   const isCover = !hasBodyPayload && (useTemplate || !hasLayoutRecord);
-  subtitleInGroup = !(useTemplate && template?.subtitle === true);
+  subtitleInGroup = headed !== slide || !(useTemplate && template?.subtitle === true);
   // Cover and section slides draw the primary organization's full logo (or the design.logo override) at the top-left of the free area, below any header
   // furniture; the heading group then centers in the remaining span. Content slides never get one.
   let logo: ComposedLogo | undefined;
@@ -9672,6 +9710,33 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const logoWidth = Math.max(scale, Math.min(4 * logoHeight, area.right - area.left - (pad.left + pad.right)));
       const box = { x: round(rtl ? area.right - pad.right - logoWidth : area.left + pad.left), y: round(headingTop), width: round(logoWidth), height: round(logoHeight) };
       logo = { box, shape: resolved.shape, path: resolved.path, source: resolved.source, variant: resolved.variant, reference: resolved.reference, anchor: rtl ? 'right' : 'left' };
+    }
+  }
+  // OPF 0.40 design.title.position `bottom`: the whole heading group stands at the foot of the free area, over the footer and the footnotes,
+  // and the body takes the height above it, a gap (or composition.headingGap) apart. Its items join the slide's once the body is settled
+  // (`footItems`), so the rules that look for the headings over a body find none, as on a slide without a title.
+  const footItems: ComposedItem[] = [];
+  // design.title.hidden: the group stands off the slide, above it, at the size it has on top; nothing else of the slide makes room for it.
+  const hiddenHeadings: ComposedItem[] = [];
+  let footArea: ComposedHeadingArea | undefined;
+  if (headed !== slide) {
+    const x = area.left + pad.left, across = Math.max(scale, area.right - area.left - (pad.left + pad.right)), fields = ['tag', 'title', 'subtitle'].filter(field => annotationText(headed[field]));
+    const list = headingGroup(fields, x, headingTop, across, 'split', footSlide ? headingRules(() => false) : {}, { room: Math.max(scale, bodyBottom - headingTop) * .5 });
+    const span = groupSpan(list), foot = footSlide ? Math.max(bodyBottom, span.bottom) : -gap, shift = foot - span.bottom;
+    if (footSlide) keepRules(list, shift);
+    for (const item of list) {
+      if (shift) { item.box.y += shift; if (item.text) item.text = translateTextFit(item.text, shift); }
+      for (const key of ['x', 'y', 'width', 'height'] as const) item.box[key] = round(item.box[key]);
+      if (footSlide && item.box.y + item.box.height > bodyBottom + .01) diagnostics.push({ code: 'text-overflow', path: item.path, message: 'The slide leaves too little room for this heading at its foot. Shorten it or change the header and footer.' });
+    }
+    (footSlide ? footItems : hiddenHeadings).push(...list);
+    const top = span.top + shift, lower = list.find(item => item.path === `${path}.subtitle`), upper = list.filter(item => item !== lower).at(-1);
+    const split = lower ? lower.box.y : foot, titleFoot = Math.min(split, upper ? upper.box.y + upper.box.height : split);
+    footArea = { name: 'title', box: roundBox({ x, y: top, width: across, height: foot - top }), ...(template?.title === false ? { implicit: true as const } : {}),
+      parts: { title: roundBox({ x, y: top, width: across, height: Math.max(0, titleFoot - top) }), subtitle: roundBox({ x, y: split, width: across, height: Math.max(0, foot - split) }) } };
+    if (footSlide) {
+      bodyBottom = Math.max(headingTop + scale, top - (headingGap ?? gap));
+      headingRoom = Math.max(0, (headingGap ?? gap) - gap);
     }
   }
   let y = logo ? logo.box.y + logo.box.height + gap : headingTop;
@@ -9686,7 +9751,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // regions name the slide's columns themselves.
   let besideTitle: LayoutBox | undefined;
   if (!useTemplate && !regions.length && titleStart && hasBodyPayload && headingFields.length && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true) {
-    const contentWidth = area.right - area.left - (pad.left + pad.right), share = TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1]);
+    const contentWidth = area.right - area.left - (pad.left + pad.right), share = hints.title?.width ?? TITLE_BESIDE_SHARE[0] / (TITLE_BESIDE_SHARE[0] + TITLE_BESIDE_SHARE[1]);
     const titleWidth = Math.max(scale, (contentWidth - gap) * share), right = rtl !== (hints.mirror === true);
     besideTitle = { x: right ? area.right - pad.right - titleWidth : area.left + pad.left, y, width: titleWidth, height: Math.max(scale, bodyBottom - y) };
     if (right) area.right -= titleWidth + gap; else area.left += titleWidth + gap;
@@ -9733,7 +9798,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       headingRoom = Math.max(0, headingGap - gap);
     } else y += gap * 0.5;
     keepRules(headingItems, headingShift);
-  } else if (!useTemplate && headingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
+  } else if (!useTemplate && !footSlide && headingGap !== undefined) headingGapIgnored = hiddenSlide ? 'the title is hidden (design.title.hidden), so there is no heading group to set the body under' : 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
   // LH-116: a track under full-width headings starts at the body top and still bleeds to its side and the foot.
   for (const entry of underHeadings) entry.region = { ...entry.region, y: round(y), height: Math.max(scale, entry.region.y + entry.region.height - round(y)) };
   // Placed images follow the headings and precede the flowed body. A caption sits inside the band (inside the slide
@@ -10368,7 +10433,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // LH-113: the slide's texts that may name the focus of its charts and tables (chart-focus.ts), collected on first use.
   let focusTexts: FocusSource[] | undefined;
-  const focusSources = (): FocusSource[] => focusTexts ??= slideFocusSources(slide);
+  const focusSources = (): FocusSource[] => focusTexts ??= slideFocusSources((options as Record<symbol, unknown>)[FOCUS_SLIDE] ?? slide);
   // LH-48: the growth a lone block was given (placeNode), read by every measure of it so its needs and its layout agree.
   const growthOf = new WeakMap<Pending, number>(), proseGrowth = new WeakMap<Pending, number>();
   // DD-23: the stretched row height of a main-block table (fillLoneBlock), in canvas pixels.
@@ -13962,11 +14027,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-16: the body rows under heading rows that drew start `headingExtra` lower (headingGap in place of the gap).
     const headingDrawn = heights.slice(0, headingRows).some(size => size > 0) && heights.slice(headingRows).some(size => size > 0);
     const headingShift = headingExtra !== 0 && headingDrawn ? headingExtra : 0;
-    headingRoom = Math.max(0, headingShift);
+    if (!footSlide) headingRoom = Math.max(0, headingShift);
     if (headingShift) for (let row = headingRows; row < rowY.length; row++) rowY[row] = rowY[row]! + headingShift;
-    if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart) {
+    if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart && !footSlide) {
       const shared = [...new Set(collapsed.grid.slice(0, headingRows).flat().filter(name => name !== 'title' && name !== 'subtitle' && name !== '.'))];
-      headingGapIgnored = !titleFields.length ? 'this slide has no tag, title or subtitle, so there is no heading group to set the body under'
+      headingGapIgnored = hiddenSlide ? 'the title is hidden (design.title.hidden), so there is no heading group to set the body under' : !titleFields.length ? 'this slide has no tag, title or subtitle, so there is no heading group to set the body under'
         : !rects.has('title') ? 'the layout has no title region, so its regions are not set under a heading group'
         : shared.length ? "the layout's rows beside the title also hold " + shared.join(", ") + ", so the space under its heading rows is the layout's own gap"
         : 'this slide has no body under its headings (it is drawn as a cover)';
@@ -16514,6 +16579,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const [at, message] of chipNotices) iconDiagnostics.push({ code: 'icon-chip-adapted', path: at, message });
   // Notices that never fail a strict composition: the drawn number is still the one PowerPoint draws.
   const numberingDiagnostics: LayoutDiagnostic[] = [];
+  items.push(...footItems);
   for (const item of items) {
     for (const key of ["x", "y", "width", "height"] as const) item.box[key] = round(item.box[key]);
     if (item.field === "table") {
@@ -16812,11 +16878,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // reason (opf/rule-not-drawn); a layout record's, the deck's or the theme's rule is a default that a slide without a title, or with a tag
   // where a rule above would stand, simply does not take.
   if (hints.sources['title.rule'] === 'slide' && titleRuleSpec && titleRuleSpec !== 'none' && !titleRule) {
-    const reason = annotationText(slide.title).trim() === '' ? 'the slide has no title'
-      : titleRuleSpec.position === 'above' && annotationText(slide.tag).trim() !== '' ? "the slide's tag stands where a rule above the title would" : undefined;
+    const reason = annotationText(headed.title).trim() === '' ? hints.title?.hidden === true ? 'the title is hidden (design.title.hidden)' : 'the slide has no title'
+      : titleRuleSpec.position === 'above' && annotationText(headed.tag).trim() !== '' ? "the slide's tag stands where a rule above the title would" : undefined;
     if (reason) diagnostics.push({ code: 'rule-not-drawn', path: hints.paths['title.rule'] ?? `${path}.design.title.rule`, message: `The slide's title rule is not drawn: ${reason}.` });
   }
-  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
+  // OPF 0.40: a heading group at the foot reads first and is listed first, like one on top.
+  if (footItems.length) items.splice(0, items.length, ...footItems, ...items.filter(item => !footItems.includes(item)));
+  if (useTemplate && footArea) headingAreas.splice(0, headingAreas.length, footArea);
+  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(hiddenHeadings.length ? { hiddenHeadings } : {}), ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.
   if (stackPlace) {
@@ -16842,7 +16911,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const roomy = composeLayout(input, { ...options, [PAIR_ROOM]: pairNeed } as ComposeSlideOptions);
     if (roomy.emphasis?.arrow && overflowCount(roomy) <= overflowCount(composed) && !shrinks(roomy, composed, options)) return roomy;
   }
-  displayStyles(composed.items, displayFrom(scale), displayText, tightDisplay);
+  displayStyles([...composed.items, ...hiddenHeadings], displayFrom(scale), displayText, tightDisplay);
   if (atRequest) AT_REQUEST.add(composed);
   if (portraitFallback) PORTRAIT_FALLBACK.add(composed);
   // LH-149: the paragraphs and lists that shrank onto a half step of the scale, for the comparisons of arrangements (halfStepFloors).
@@ -16851,7 +16920,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let skipped = 0;
     items.forEach((item, position) => {
       if (item.eyebrow) { skipped++; return; }
-      const start = bodyStarts.get(position - skipped), floorPx = minFontPx(item.composition), size = item.text?.fontSize;
+      const start = bodyStarts.get(position - footItems.length - skipped), floorPx = minFontPx(item.composition), size = item.text?.fontSize;
       if (start === undefined || size === undefined || item.listColumns || size >= start - FONT_GRID_EPSILON) return;
       if (Math.abs(typeScaleStep(size + 1e-6, floorPx, scale) - size) > 1e-6 && Math.abs(typeScaleStep(size + 1e-6, floorPx, scale, true) - size) < 1e-6) stepped.add(item.path);
     });
