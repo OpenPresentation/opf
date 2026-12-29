@@ -735,7 +735,11 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
     return resolved?.ok === true && resolved.columns.length - 1 <= 2 && resolved.rows.length <= 16;
   };
   if (record.labelMarks !== undefined && restored.dataLabels !== 'none' && (restored.dataLabels !== undefined || labelsByDefault())) restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: clone(record.labelMarks)};
-  if (!validWith({chart: restored}, isDatasetRef(record.data) ? datasets : undefined, datasources)) {
+  const valid = value => validWith({chart: value}, isDatasetRef(record.data) ? datasets : undefined, datasources);
+  if (!valid(restored)) {
+    // The series read from the part name what it shows; recorded data under other names keeps its place without them.
+    const {series: _series, ...unnamed} = restored;
+    if (restored.series !== undefined && valid(unnamed)) return unnamed;
     report({code: 'invalid-data-provenance', message: 'The chart data recorded at export does not form a valid chart; the chart imports the values it shows.'});
     return chart;
   }

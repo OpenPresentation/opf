@@ -647,7 +647,9 @@ describe("the bundled sources", () => {
 		// Reviewed for playback (#1865) on 2026-12-25 (vetoable), after the merge with origin/main f162a443d: clips, views, slide timing and
 		// transitions, asset downloads and the web page and video exports document new parts of the format and tools, and the tree measures
 		// 1,794,527 exact bytes, over 1,793,000; back to 3% above, rounded up to 1,000 bytes: 1,849,000.
-		assert.ok(bytes < 1_849_000, `${bytes} bytes of documentation`);
+		// 2026-12-28 (0.40, opf#1953 and opf#1955, vetoable): the table, metric, quote and chart options document new parts of the format, and the tree
+		// measures 1,849,159 exact bytes, over 1,849,000; back to 3% above, rounded up to 1,000 bytes: 1,905,000.
+		assert.ok(bytes < 1_905_000, `${bytes} bytes of documentation`);
 	});
 });
 

@@ -104,6 +104,8 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     assert.equal(chart.dataLabels, undefined);
     chart.dataLabels = 'none'; // OPF 0.38 (B10): false is "none"
   }
+  // OPF 0.40: the column chart's own column width imports as `chart.bars`; the sealed control predates it.
+  expected.slides[9].blocks[0].chart.bars = {width: 0.4};
   // opf#1479: Keynote wrote the two pictures' object names as their descriptions. The sealed control has them as alt text; now they are reported.
   for (const slideIndex of [7, 8]) {
     // OPF 0.40: the picture's fit is inside `image`; the sealed control has it beside it.

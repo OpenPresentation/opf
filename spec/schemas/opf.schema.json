@@ -4400,7 +4400,7 @@
         },
         "rule": {
           "$ref": "#/$defs/BlockRule",
-          "description": "A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. Any block, leaf or group, root or nested. A block that is not drawn on the slide takes its rule with it (opf/rule-not-drawn). See BlockRule."
+          "description": "A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell, or 'between' the blocks of this group: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. Any block, leaf or group, root or nested. A block that is not drawn on the slide takes its rule with it (opf/rule-not-drawn). See BlockRule."
         }
       },
       "allOf": [
@@ -5141,7 +5141,7 @@
     },
     "Quote": {
       "type": "object",
-      "description": "Quote content with optional attribution metadata. Use 'text' for the quoted text, 'attribution' for the credited person or organization, 'role' for that person's title and organization, 'photo' for their headshot and 'source' for a citation or URL. A string value in a quote field is shorthand for { \"text\": value }.",
+      "description": "Quote content with optional attribution metadata. Use 'text' for the quoted text, 'attribution' for the credited person or organization, 'role' for that person's title and organization, 'photo' for their headshot, 'logo' for their organization's logo, 'source' for a citation or URL, 'marks' for the quotation marks and 'order' to put the credit first. A string value in a quote field is shorthand for { \"text\": value }.",
       "additionalProperties": false,
       "required": ["text"],
       "properties": {
@@ -5153,7 +5153,7 @@
               "items": { "$ref": "#/$defs/TextRun" }
             }
           ],
-          "description": "Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the surrounding quotation marks.",
+          "description": "Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the quotation marks (see 'marks').",
           "examples": ["This changed how our team handles reviews.", ["Cut review time by ", { "text": "40%", "bold": true }, { "text": " in a quarter", "cite": "acme-case-study" }]]
         },
         "attribution": {
@@ -5190,6 +5190,24 @@
           ],
           "description": "Optional quote source, citation, or URL: a string, or TextRun[] for inline rich text (a link, an italic title). Follows the attribution and role after ' - '.",
           "examples": ["Customer interview, March 2026", "https://acme.com/case-study", [{ "text": "Customer case study", "link": "https://acme.com/case-study" }]]
+        },
+        "logo": {
+          "$ref": "#/$defs/Asset",
+          "description": "Logo of the attributed organization (OPF 0.40), drawn whole, never cropped, over the attribution. It is up to twice the attribution's size high and no wider than a third of the quote. Give it alt text (validate's opf/missing-alt-text rule checks it).",
+          "examples": ["asset:acme-logo", { "src": "./assets/acme.svg", "alt": "Acme" }]
+        },
+        "marks": {
+          "type": "string",
+          "enum": ["inline", "none", "large"],
+          "description": "The quotation marks (OPF 0.40). 'inline' draws the pair of the deck's language around the text, 'none' draws no marks, and 'large' draws one large opening mark in the primary color over the text and no others. Without it the engine draws 'inline', and on a card one mark at the card's top in place of the opening one.",
+          "examples": ["large", "none"]
+        },
+        "order": {
+          "type": "string",
+          "enum": ["quote-first", "credit-first"],
+          "default": "quote-first",
+          "description": "Whether the quote or its credit (the logo, photo, attribution, role and source) comes first (OPF 0.40). 'credit-first' draws the credit above the quote.",
+          "examples": ["credit-first"]
         }
       }
     },
@@ -5239,7 +5257,7 @@
     },
     "Metric": {
       "type": "object",
-      "description": "Metric content with optional display metadata. Use 'value' for the primary value, 'label' for the metric name, 'description' for supporting context, 'unit' for a suffix/currency marker, 'delta' for change, 'trend' for direction, and 'sentiment' for whether the change is good news, 'format' for how a number value is written, 'better' for which direction of change is good news, 'data' to compute the value and the change from a dataset of this deck, and 'gauge' to draw the value on an arc against its range. A string or number value in a metric field is shorthand for { \"value\": value }; numeric values remain numbers and are formatted by renderers. Only the object form carries 'data'.",
+      "description": "Metric content with optional display metadata. Use 'value' for the primary value, 'label' for the metric name, 'description' for supporting context, 'unit' for a suffix/currency marker, 'delta' for change, 'trend' for direction, and 'sentiment' for whether the change is good news, 'format' for how a number value is written, 'better' for which direction of change is good news, 'data' to compute the value and the change from a dataset of this deck, 'gauge' to draw the value on an arc, a ring, a bar or icons against its range, 'color' for the color of the number, and 'order' to put the label first. A string or number value in a metric field is shorthand for { \"value\": value }; numeric values remain numbers and are formatted by renderers. Only the object form carries 'data'.",
       "additionalProperties": false,
       "required": ["value"],
       "properties": {
@@ -5309,7 +5327,19 @@
         },
         "gauge": {
           "$ref": "#/$defs/MetricGauge",
-          "description": "Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), over optional bands, with an optional target tick, and the metric's text under the arc (the value inside the arc's bowl when it fits there). Only a number value draws a gauge; any other value draws the metric without it ('metric-gauge-value' warning). A value outside the range keeps printing its real number while its arc stops at the end ('metric-gauge-range' warning). In a region too small for an arc 96 reference pixels wide the metric is drawn without its gauge. PowerPoint export draws native block arcs."
+          "description": "Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), or on a ring, a bar or a row of icons ('style', OPF 0.40), over optional bands, with an optional target tick, and the metric's text under it (the value inside an arc or a ring, and over a bar or icons). Only a number value draws a gauge; any other value draws the metric without it ('metric-gauge-value' warning). A value outside the range keeps printing its real number while its gauge stops at the end ('metric-gauge-range' warning). In a region too small for a gauge 96 reference pixels wide the metric is drawn without it. PowerPoint export draws native shapes."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the number, its unit beside it and the filled part of its gauge (OPF 0.40). Default: the primary color, or the text color where the primary is too faint on the slide. A named color such as 'negative' follows the theme.",
+          "examples": ["negative", "text"]
+        },
+        "order": {
+          "type": "string",
+          "enum": ["value-first", "label-first"],
+          "default": "value-first",
+          "description": "Whether the value or the label comes first (OPF 0.40). 'label-first' draws the label above the value, or above its gauge. A layout that draws its metrics as tiles puts the label first either way.",
+          "examples": ["label-first"]
         }
       }
     },
@@ -6021,11 +6051,11 @@
       "examples": ["above", "below", { "position": "below", "length": "full", "width": 1 }]
     },
     "BlockRule": {
-      "description": "A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It is always horizontal: on a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.list.style 'rows'). The object form sets the position, the width (its thickness: above 0, at most 20 reference pixels) and the color.",
+      "description": "A rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. These two are always horizontal: on a block in a row they span that block's column only; set them on the row's group to span the whole row. 'between' (OPF 0.40) goes on a group and draws a rule in each gap between its blocks, upright between blocks side by side and horizontal between stacked ones; a block that is not a group, or a group of one block, draws none ('rule-not-drawn'). There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.list.style 'rows'). The object form sets the position, the width (its thickness: above 0, at most 20 reference pixels) and the color.",
       "oneOf": [
         {
           "type": "string",
-          "enum": ["above", "below"]
+          "enum": ["above", "below", "between"]
         },
         {
           "type": "object",
@@ -6034,8 +6064,8 @@
           "properties": {
             "position": {
               "type": "string",
-              "enum": ["above", "below"],
-              "description": "'above' the block (the gap before it) or 'below' it (the gap after it)."
+              "enum": ["above", "below", "between"],
+              "description": "'above' the block (the gap before it), 'below' it (the gap after it) or 'between' the blocks of a group (OPF 0.40)."
             },
             "width": {
               "type": "number",
@@ -6050,7 +6080,7 @@
           }
         }
       ],
-      "examples": ["above", "below", { "position": "below", "color": "accent1" }, { "position": "above", "width": 2, "color": "accent1" }]
+      "examples": ["above", "below", "between", { "position": "below", "color": "accent1" }, { "position": "above", "width": 2, "color": "accent1" }]
     },
     "HeaderFooterStyle": {
       "type": "object",
@@ -6370,8 +6400,8 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pie", "radar", "radar-with-markers", "scatter", "scatter-straight-lines", "scatter-straight-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
-          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, area and their stacked and 100% stacked forms, radar) draw one mark per category and series. Circular charts (pie, doughnut) draw one slice per category. XY charts plot each row at its X value (see 'mapping.x'): 'scatter' draws a marker at each point; 'scatter-straight-lines' joins the points with straight lines in row order and draws no markers, and 'scatter-straight-lines-with-markers' draws the same lines with a marker at each point; either draws a connected scatter, or, with two rows at each change sharing the X value, a step outline; 'bubble' draws each point as a bubble whose area is its size (see 'mapping.size'). 'combo' draws clustered columns with line series (see 'series'). 'bullet' draws one thin bar per category against its target tick (see 'mapping.target' and 'bands'). 'stock' draws one open-high-low-close candlestick per row (see 'mapping.series'). The Office 2016 constructs (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker, world) draw their own shapes (a sunburst's rings: see 'mapping.levels'). The per-type rules live with each key: 'mapping' and its keys say which columns a type reads, and each option says which types draw it and which warning every other type reports.",
+          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pictogram", "pie", "radar", "radar-with-markers", "radial-bar", "scatter", "scatter-straight-lines", "scatter-straight-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
+          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, area and their stacked and 100% stacked forms, radar) draw one mark per category and series. Circular charts (pie, doughnut) draw one slice per category. XY charts plot each row at its X value (see 'mapping.x'): 'scatter' draws a marker at each point; 'scatter-straight-lines' joins the points with straight lines in row order and draws no markers, and 'scatter-straight-lines-with-markers' draws the same lines with a marker at each point; either draws a connected scatter, or, with two rows at each change sharing the X value, a step outline; 'bubble' draws each point as a bubble whose area is its size (see 'mapping.size'). 'combo' draws clustered columns with line series (see 'series'). 'bullet' draws one thin bar per category against its target tick (see 'mapping.target' and 'bands'). 'stock' draws one open-high-low-close candlestick per row (see 'mapping.series'). 'pictogram' draws a row of icons per category, filled up to its value (see 'pictogram'). 'radial-bar' draws a ring per category, filled clockwise up to its value: three quarters of a turn are 100% (100 for values over 10 and up to 100), else the round number an axis would end on. The Office 2016 constructs (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker, world) draw their own shapes (a sunburst's rings: see 'mapping.levels'). The per-type rules live with each key: 'mapping' and its keys say which columns a type reads, and each option says which types draw it and which warning every other type reports.",
           "examples": ["column", "bar", "line", "pie", "doughnut", "area", "scatter", "radar", "waterfall", "funnel", "treemap", "stacked-column", "combo"]
         },
         "data": {
@@ -6390,13 +6420,20 @@
           "items": { "$ref": "#/$defs/ChartSeries" },
           "minItems": 1,
           "maxItems": 24,
-          "description": "How single series are drawn, one entry per series that needs one; a series without an entry keeps the chart type's own look. The order of the entries means nothing: 'mapping.series' orders the plotted columns. An entry whose name is not a column is a 'chart-mapping-unknown-column' error; one whose column is not plotted, and a second entry for one column, are ignored with a 'chart-mapping-adapted' warning.",
-          "examples": [[{ "name": "Margin", "draw": "line", "axis": "secondary" }]]
+          "description": "How single series are drawn, one entry per series that needs one: as columns or a line in a combo chart, and their line, fill, markers, forecast part and labels; a series without an entry keeps the chart type's own look. The looks are for the column, bar, line, area, combo, scatter and bubble types; a part a series cannot show is ignored with a 'chart-option-adapted' warning. The order of the entries means nothing: 'mapping.series' orders the plotted columns. An entry whose name is not a column is a 'chart-mapping-unknown-column' error; one whose column is not plotted, and a second entry for one column, are ignored with a 'chart-mapping-adapted' warning.",
+          "examples": [[{ "name": "Margin", "draw": "line", "axis": "secondary" }], [{ "name": "Orders", "stroke": { "width": 4 }, "forecastFrom": "Q1 27" }, { "name": "Target", "stroke": { "dash": "dot" } }]]
         },
         "referenceLines": {
           "type": "array",
           "items": { "$ref": "#/$defs/ChartReferenceLine" },
           "description": "Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the stacked and 100% stacked types among them) is the error opf/chart-reference-unsupported-type, located at referenceLines, so a reference is never dropped silently. Absent or [] means none. Authored order, duplicates and values equal to data are preserved. Vertical charts with two or more categories span first-to-last category centers; bars/single-category charts span the full plot. Titles/subtitles never create references or period bands."
+        },
+        "quadrants": { "$ref": "#/$defs/ChartQuadrants", "description": "Two lines that divide a scatter or bubble chart into four named fields (OPF 0.40). On any other type it is ignored with a 'chart-option-adapted' warning." },
+        "comparisons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChartComparison" },
+          "maxItems": 12,
+          "description": "Brackets above the chart that state how much the value changed from one category to another (OPF 0.40). For column, stacked column, line, area and stacked area charts; on any other type they are ignored with a 'chart-option-adapted' warning."
         },
         "bands": {
           "type": "array",
@@ -6408,7 +6445,7 @@
         },
         "axes": {
           "$ref": "#/$defs/ChartAxes",
-          "description": "The axes of the chart, one entry per axis: its title and, on an axis of numbers, where it starts and ends. Absent: no titles, and ends chosen from the data. A setting the chart type has no axis for (a title on a pie, a 'min' on an axis of names) is ignored with a 'chart-option-adapted' warning."
+          "description": "The axes of the chart, one entry per axis: its title, its gridlines, labels and line, and, on an axis of numbers, where it starts and ends and the step between its numbers. Absent: no titles, ends and steps chosen from the data, thin gridlines along the value axis, and labels in the chart text size. The looks ('gridlines', 'labels', 'step' and 'line') are for the column, bar, line, area, combo, scatter and bubble types. A setting the chart type has no axis for (a title on a pie, a 'min' on an axis of names) is ignored with a 'chart-option-adapted' warning."
         },
         "legend": {
           "type": "string",
@@ -6435,10 +6472,13 @@
           "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i on a sunburst chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color. On a funnel with two or more entries, bar i takes entry i and the bars past the last entry take the first; with one entry, every bar takes it. An authored color is drawn as written, whatever its contrast (see 'colorContrast'). The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position (opf/chart-color-unresolved). Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
           "examples": [["accent3", "#7B241C"], ["#E3AFA7", "#E3AFA7", "#E3AFA7", "accent2"]]
         },
+        "bars": { "$ref": "#/$defs/ChartBars", "description": "The form of a column or bar chart's bars (OPF 0.40): how wide they are, rounded ends, and a combo's columns stacked. Absent keeps square bars of the default width. A part the type cannot draw is ignored with a 'chart-option-adapted' warning." },
+        "slices": { "$ref": "#/$defs/ChartSlices", "description": "The form of a pie's or doughnut's slices (OPF 0.40): the size of the hole, where the first slice starts, and slices pulled out. On any other type it is ignored with a 'chart-option-adapted' warning." },
+        "pictogram": { "$ref": "#/$defs/ChartPictogram", "description": "The icons of a 'pictogram' chart (OPF 0.40): which icon a row repeats, what one icon stands for, and how many a full row holds. On any other type it is ignored with a 'chart-option-adapted' warning." },
         "colorBy": {
           "type": "string",
           "enum": ["series", "category"],
-          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices. Supported on the column and bar types (not stacked) with one plotted series; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. 'highlight' wins over it: with a highlight, the highlighted marks take the highlight color and the rest the muted color (a 'chart-option-adapted' warning). Pie, doughnut, funnel, treemap and sunburst charts always color by category; 'series' on them is ignored with a 'chart-option-adapted' warning.",
+          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices. Supported on the column and bar types (not stacked) with one plotted series, and on a pictogram or radial-bar chart; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. 'highlight' wins over it: with a highlight, the highlighted marks take the highlight color and the rest the muted color (a 'chart-option-adapted' warning). Pie, doughnut, funnel, treemap and sunburst charts always color by category; 'series' on them is ignored with a 'chart-option-adapted' warning.",
           "examples": ["category"]
         },
         "colorContrast": {
@@ -6461,6 +6501,74 @@
           "examples": [[{ "plus": { "column": "Margin" } }], [{ "axis": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]]
         }
       }
+    },
+    "ChartBars": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "How a chart draws its bars and columns (see Chart.bars).",
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The share of a category's space its bars fill together, 1 leaving no gap. Absent: a stacked bar fills two thirds, a lone bar five ninths, two bars side by side five sevenths. PowerPoint's widest gap is five bars, so one lone bar fills at least a sixth, two at least two sevenths. Supported on the column, bar, stacked, 100% stacked and combo types.", "examples": [0.3] },
+        "radius": { "type": "number", "minimum": 0, "maximum": 1000, "description": "Radius of the corners at the bars' value end, in reference pixels; at most half a bar's thickness is drawn. Absent or 0: square. Supported on bars that stand side by side (column, bar, and a combo's unstacked columns). PowerPoint has no rounded bars, so the export fills each bar with a picture of a rounded one: a value edited in PowerPoint stretches its corners.", "examples": [16] },
+        "arrange": { "type": "string", "enum": ["side-by-side", "stacked"], "default": "side-by-side", "description": "Combo charts only: whether the column series stand side by side or on one another. Every other type says it by its name ('column', 'stacked-column')." }
+      },
+      "examples": [{ "width": 0.3, "radius": 16 }, { "arrange": "stacked" }]
+    },
+    "ChartSlices": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "How a pie or doughnut chart draws its slices (see Chart.slices).",
+      "properties": {
+        "hole": { "type": "number", "minimum": 0.1, "maximum": 0.9, "default": 0.5, "description": "The hole of a doughnut as a share of its width, drawn to a whole percent. On a pie it is ignored with a 'chart-option-adapted' warning.", "examples": [0.72] },
+        "startAngle": { "type": "number", "minimum": 0, "maximum": 360, "default": 0, "description": "Where the first slice starts, in degrees clockwise from the top, drawn to a whole degree. The slices follow clockwise in data order.", "examples": [90] },
+        "pulled": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true, "description": "The slices drawn a little apart from the others, by category label as text, as 'highlight.categories' names them. The chart shrinks a little to keep them in its place. A name no row has is a 'chart-highlight-unknown-name' error. A doughnut of several rings pulls none out, with a 'chart-option-adapted' warning.", "examples": [["Cloud"]] }
+      },
+      "examples": [{ "hole": 0.72, "startAngle": 90, "pulled": ["Cloud"] }]
+    },
+    "ChartQuadrants": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The four fields of a scatter or bubble chart (see Chart.quadrants). An empty object draws the two lines in the middle of the axes.",
+      "properties": {
+        "x": { "type": "number", "description": "Where the upright line stands on the horizontal axis, which grows to hold it. Default: the middle of the axis.", "examples": [50] },
+        "y": { "type": "number", "description": "Where the level line stands on the value axis, which grows to hold it. Default: the middle of the axis.", "examples": [50] },
+        "names": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "The names of the fields in reading order: top left, top right, bottom left, bottom right. Each stands in the outer corner of its field; an empty string leaves one without a name.",
+          "examples": [["Quick wins", "Big bets", "Fill-ins", "Time sinks"]]
+        }
+      },
+      "examples": [{ "x": 50, "y": 50, "names": ["Quick wins", "Big bets", "Fill-ins", "Time sinks"] }]
+    },
+    "ChartComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "description": "The change between two categories of a chart, drawn as a bracket with a label (see Chart.comparisons).",
+      "properties": {
+        "from": { "type": "string", "minLength": 1, "description": "The category the change starts at, matched exactly." },
+        "to": { "type": "string", "minLength": 1, "description": "The category it ends at, where the arrow points." },
+        "series": { "type": "string", "minLength": 1, "description": "The series whose values are compared. Default: the first series, or the whole stack of a stacked chart." },
+        "as": { "type": "string", "enum": ["percentage", "difference"], "default": "percentage", "description": "What the label states: the change in percent of the first value (+63%), or the difference in the units of the data (+20). A change from zero or from a negative value has no percentage and is stated as a difference." },
+        "label": { "type": "string", "minLength": 1, "description": "Text of your own in place of the computed change. It does not follow the data." }
+      },
+      "examples": [{ "from": "2022", "to": "2025" }, { "from": "Q1", "to": "Q4", "series": "Revenue", "as": "difference" }]
+    },
+    "ChartPictogram": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The icons of a pictogram chart (see Chart.pictogram). A value between two whole icons draws part of the last one.",
+      "properties": {
+        "icon": { "$ref": "#/$defs/IconReference", "description": "The icon every row repeats, such as \"lucide:user\". Default: a filled circle. A multicolor icon cannot take the colors of the chart, so the icon must have one color; any other is drawn as filled circles.", "examples": ["lucide:user"] },
+        "per": { "type": "number", "exclusiveMinimum": 0, "description": "What one icon stands for, in the units of the data: 1000 draws 4,500 as four and a half icons. Absent: 1 while no row needs more than 20 icons, else the round number that keeps the longest row within 20. A number that needs more than 100 icons in a row is raised with a 'chart-option-adapted' warning.", "examples": [1, 1000] },
+        "total": { "type": "integer", "minimum": 1, "maximum": 100, "description": "The icons a full row holds. Each row is filled up to its value and the rest are gray, so the reader sees the share. A row whose value needs more icons makes every row longer. Absent: each row ends at its value.", "examples": [10] }
+      },
+      "examples": [{ "icon": "lucide:user", "per": 1, "total": 10 }]
     },
     "ChartErrorBars": {
       "type": "object",
@@ -6551,9 +6659,31 @@
           "type": "number",
           "description": "The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each is a 'chart-option-adapted' warning. Two charts with the same 'min' and 'max' can be compared by height.",
           "examples": [12, 100]
-        }
+        },
+        "gridlines": {
+          "description": "The lines across the plot at the axis's numbers (between its categories on a category axis). \"none\" draws none; a dash name such as \"dot\" is { \"dash\": \"dot\" }. Default: thin solid lines on the value axis, none on the other axes. A part left out keeps that default: 4/3 reference pixels (1 point) in the quiet gridline color.",
+          "anyOf": [{ "type": "string", "enum": ["none", "solid", "dot", "dash", "longDash", "dashDot", "longDashDot", "longDashDotDot", "sysDot", "sysDash", "sysDashDot", "sysDashDotDot"] }, { "$ref": "#/$defs/ChartLineStroke" }],
+          "examples": ["none", "dot"]
+        },
+        "labels": {
+          "description": "The numbers or names along the axis. \"none\" leaves them out and gives their room to the plot. Default: the chart text size and its quiet text color.",
+          "anyOf": [
+            { "type": "string", "const": "none" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "fontSize": { "type": "number", "minimum": 1, "maximum": 400, "description": "Size in points.", "examples": [20] },
+                "color": { "$ref": "#/$defs/ColorRef", "description": "Text color." }
+              }
+            }
+          ]
+        },
+        "step": { "type": "number", "exclusiveMinimum": 0, "description": "The distance between two numbers on the axis, in the data's own unit; on a 100% stacked chart in percent. The axis then starts and ends on such a number, unless 'min' or 'max' fixes that end; the numbers count from the start. Absent: chosen from the data and the room. For axes of numbers only (not names), and ignored where it would draw more than 100 numbers.", "examples": [25] },
+        "line": { "$ref": "#/$defs/ChartLineStroke", "description": "The line of the axis itself, or 'none'. Default: a thin line, 4/3 reference pixels (1 point)." }
       },
-      "examples": [{ "title": "Revenue ($M)", "min": 0, "max": 12 }]
+      "examples": [{ "title": "Revenue ($M)", "min": 0, "max": 12 }, { "step": 25, "line": "none" }]
     },
     "ChartSeries": {
       "type": "object",
@@ -6572,9 +6702,43 @@
           "enum": ["value", "secondary"],
           "default": "value",
           "description": "Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number format of its first series' column, for example '0%' for a margin. A column series stays on the value axis with a 'chart-mapping-adapted' warning. On any other chart type it is ignored with a 'chart-option-adapted' warning."
+        },
+        "stroke": { "$ref": "#/$defs/ChartLineStroke", "description": "The line of a line series, or the outline of its bars, area or bubbles. A color here is the color of a line series in the legend too. Default on a line: the series color, 8/3 reference pixels (2 points), solid; default elsewhere: no outline. 'none' on a line series leaves its markers only." },
+        "forecastFrom": { "type": "string", "minLength": 1, "description": "The category from which on the values are a forecast. A line is dashed from the point before it, and a column or bar from there on is drawn as an outline. For line and bar series over categories." },
+        "curve": { "type": "string", "enum": ["straight", "smooth"], "default": "straight", "description": "How a line series joins its points. A smooth curve can rise or fall past the values between two points." },
+        "marker": {
+          "description": "The mark at each point of a line or scatter series: a shape name, which is { \"shape\": … }, or an object. Default: what the chart type draws.",
+          "anyOf": [
+            { "type": "string", "enum": ["none", "circle", "square", "diamond"] },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "shape": { "type": "string", "enum": ["none", "circle", "square", "diamond"], "default": "circle", "description": "Its shape." },
+                "size": { "type": "number", "minimum": 2, "maximum": 72, "description": "Its width in points, drawn to a whole point. Default 6." },
+                "fill": { "$ref": "#/$defs/ColorRef", "description": "Its color. Default: the series color." }
+              }
+            }
+          ],
+          "examples": ["diamond"]
+        },
+        "fill": { "description": "The color of the series' bars, area, bubbles or points, over the chart's 'colors'; \"none\" leaves bars, an area or bubbles as outlines. A line takes its color from 'stroke'.", "anyOf": [{ "type": "string", "const": "none" }, { "$ref": "#/$defs/ColorRef" }], "examples": ["#D9E3DC"] },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 1, "description": "How solid the series is drawn, from 0 (invisible) to 1." },
+        "dataLabels": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "The look of this series' data labels, over the chart's own 'dataLabels'. In a chart that states no data labels, or 'none', it labels this series alone.",
+          "properties": {
+            "fontSize": { "type": "number", "minimum": 1, "maximum": 400, "description": "Size of the labels in points." },
+            "color": { "$ref": "#/$defs/ColorRef", "description": "Text color of the labels." },
+            "chip": { "$ref": "#/$defs/ColorRef", "description": "Color of a rounded box behind each label." }
+          },
+          "examples": [{ "color": "#FFFFFF", "chip": "#2D535A" }]
         }
       },
-      "examples": [{ "name": "Margin", "draw": "line", "axis": "secondary" }]
+      "examples": [{ "name": "Margin", "draw": "line", "axis": "secondary" }, { "name": "Visits", "curve": "smooth", "marker": "diamond", "stroke": { "width": 4 } }, { "name": "Plan", "fill": "#D9E3DC", "stroke": { "color": "accent1" } }]
     },
     "ChartHighlight": {
       "type": "object",
@@ -6643,13 +6807,16 @@
         "position": {
           "type": "string",
           "enum": ["auto", "center", "inside-end", "inside-base", "outside-end", "above", "below", "left", "right"],
-          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. Area, doughnut and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
+          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. A doughnut's labels sit inside its ring ('auto', 'center'), or around it with 'outside-end' (OPF 0.40; one ring), which makes room by drawing a smaller ring. Area and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
         },
         "separator": {
           "type": "string",
           "description": "Text between the parts of a label that shows more than one. Defaults to ', '.",
           "examples": [", ", "; "]
         },
+        "fontSize": { "type": "number", "minimum": 1, "maximum": 400, "description": "Size of the labels in points (OPF 0.40). Absent: the chart text size, which follows the chart's size. On the types drawn by PowerPoint's newer chart engine (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker) and on 'world' the labels take no style of their own, with a 'chart-option-adapted' warning; so with 'color' and 'chip'.", "examples": [14] },
+        "color": { "$ref": "#/$defs/ColorRef", "description": "Text color of the labels (OPF 0.40), drawn as written. Absent: the engines choose the color that reads on what each label stands on." },
+        "chip": { "$ref": "#/$defs/ColorRef", "description": "Color of a rounded box behind each label (OPF 0.40). Absent: no box. Without a 'color' the text takes the color that reads on the box.", "examples": ["accent3", "#2D535A"] },
         "marks": {
           "description": "Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader needs. Supported on column, bar, line, area, pie, doughnut, radar and the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble); on any other chart type every mark is labeled, with a 'chart-option-adapted' warning. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. dataLabels \"all\" is the same as { \"marks\": \"all\" }, and dataLabels \"none\" draws no labels.",
           "default": "all",
@@ -7180,21 +7347,35 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["max"],
-      "description": "A metric's gauge (see Metric.gauge): the range its value is drawn against, with optional bands and a target.",
+      "description": "A metric's gauge (see Metric.gauge): the range its value is drawn against and how it is drawn ('style'), with optional bands and a target.",
       "properties": {
-        "min": { "$ref": "#/$defs/FiniteNumber", "default": 0, "description": "The value at the arc's start (its left end)." },
-        "max": { "$ref": "#/$defs/FiniteNumber", "description": "The value at the arc's end (its right end). Must be greater than 'min' ('metric-gauge-range' warning otherwise, and no gauge is drawn)." },
+        "style": {
+          "type": "string",
+          "enum": ["arc", "ring", "bar", "icons"],
+          "default": "arc",
+          "description": "How the gauge is drawn (OPF 0.40). 'arc': a half circle with the value in its bowl. 'ring': a full circle filled clockwise from the top, the value in its middle. 'bar': a straight bar filled from the start, under the value. 'icons': one icon for each unit of the range, the first ones up to the value (rounded) in color and the rest gray; where 'max' less 'min' is over 50 or not a whole number, ten icons each stand for a tenth of the range.",
+          "examples": ["ring", "icons"]
+        },
+        "icon": {
+          "$ref": "#/$defs/IconReference",
+          "description": "The icon the 'icons' style repeats (OPF 0.40), such as \"lucide:user\". Default: a filled circle. The other styles draw no icon. A multicolor icon cannot be drawn gray, so the icon must have one color; any other is drawn as filled circles.",
+          "examples": ["lucide:user"]
+        },
+        "min": { "$ref": "#/$defs/FiniteNumber", "default": 0, "description": "The value at the gauge's start: the left end of an arc, the top of a ring, the start of a bar." },
+        "max": { "$ref": "#/$defs/FiniteNumber", "description": "The value at the gauge's end: the right end of an arc, a full turn of a ring, the end of a bar. Must be greater than 'min' ('metric-gauge-range' warning otherwise, and no gauge is drawn)." },
         "bands": {
           "type": "array",
           "items": { "$ref": "#/$defs/ChartBand" },
           "minItems": 1,
           "maxItems": 6,
-          "description": "Ranges of the gauge shaded along its arc, as a chart's bands: each from the previous 'to' (the first from 'min') to its own 'to'. A band without a color is a neutral; a band with one is a light tint of it, and the value arc takes the band's full color while the value falls in it."
+          "description": "Ranges of the gauge shaded along it, as a chart's bands: each from the previous 'to' (the first from 'min') to its own 'to'. A band without a color is a neutral; a band with one is a light tint of it, and the value takes the band's full color while it falls in it. The 'icons' style draws no bands: only that color."
         },
-        "target": { "$ref": "#/$defs/FiniteNumber", "description": "A value marked by a tick across the arc. A target outside 'min' to 'max' is not drawn ('metric-gauge-range' warning)." }
+        "target": { "$ref": "#/$defs/FiniteNumber", "description": "A value marked by a tick across the gauge (the 'icons' style draws none). A target outside 'min' to 'max' is not drawn ('metric-gauge-range' warning)." }
       },
       "examples": [
         { "max": 1 },
+        { "style": "ring", "max": 100 },
+        { "style": "icons", "icon": "lucide:user", "max": 10 },
         { "min": -100, "max": 100, "bands": [{ "to": 0, "label": "Detractors lead", "color": "accent2" }, { "to": 30 }, { "to": 100, "label": "Strong", "color": "accent3" }], "target": 40 }
       ]
     },

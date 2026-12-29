@@ -38,8 +38,12 @@ export function addTagChip(slide, chip, fill, tags) {
 /** FR-18: draw a slide's block rules (core `geometry.blockRules`) as native lines, each in `colorOf(rule)`; `tags` collects their names and records. */
 export function addBlockRules(slide, rules, colorOf, tags) {
   for (const rule of rules ?? []) {
-    const objectName = `OPF block rule ${rule.path}`, middle = rule.box.y + rule.box.height / 2;
-    slide.addShape('line', {objectName, x: rule.box.x / 96, y: middle / 96, w: rule.box.width / 96, h: 0, line: {color: colorOf(rule), width: rule.box.height * .75}});
+    // OPF 0.40: a group's `between` draws a line in each gap between its blocks, upright between blocks side by side.
+    const name = `OPF block rule ${rule.path}`, number = [...tags.keys()].filter(key => key === name || key.startsWith(`${name} line `)).length, objectName = number ? `${name} line ${number + 1}` : name;
+    const middle = rule.box.y + rule.box.height / 2, across = rule.box.x + rule.box.width / 2;
+    slide.addShape('line', rule.upright
+      ? {objectName, x: across / 96, y: rule.box.y / 96, w: 0, h: rule.box.height / 96, line: {color: colorOf(rule), width: rule.box.width * .75}}
+      : {objectName, x: rule.box.x / 96, y: middle / 96, w: rule.box.width / 96, h: 0, line: {color: colorOf(rule), width: rule.box.height * .75}});
     tags.set(objectName, {v: 1, path: rule.path, position: rule.position});
   }
 }
@@ -61,7 +65,7 @@ export function importTitleRules(shapes, relationships, entries) {
 
 /** FR-18 import: the lines of a slide that carry a valid OPF_BLOCK_RULE_V1 tag (consumed: a block's rule, which its content record restores). */
 export function importBlockRules(shapes, relationships, entries) {
-  return taggedShapes(shapes, relationships, entries, BLOCK_RULE_TAG, record => typeof record.path === 'string' && (record.position === 'above' || record.position === 'below'));
+  return taggedShapes(shapes, relationships, entries, BLOCK_RULE_TAG, record => typeof record.path === 'string' && ['above', 'below', 'between'].includes(record.position));
 }
 
 function taggedShapes(shapes, relationships, entries, name, valid) {

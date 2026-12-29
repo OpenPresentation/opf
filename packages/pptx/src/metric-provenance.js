@@ -144,7 +144,7 @@ function restoreMetricLink(drawn,link,edited) {
   return metric;
 }
 
-const GAUGE_PART=/^gauge (?:track|band [1-6]|value|target|min|max)$/;
+const GAUGE_PART=/^gauge (?:icon \d{1,3}|track|band [1-6]|value|target|min|max)$/;
 const gdValue=(shape,name)=>{const gd=array(shape?.['p:spPr']?.['a:prstGeom']?.['a:avLst']?.['a:gd']).find(entry=>entry?.name===name);const match=/^val (-?\d+)$/.exec(String(gd?.fmla??''));return match?Number(match[1]):undefined;};
 
 /** The two end points of a straight line shape in EMU (its frame's corners, by its flips). */
@@ -155,16 +155,27 @@ function lineEnds(shape) {
   const [x1,x2]=flipH?[x+w,x]:[x,x+w],[y1,y2]=flipV?[y+h,y]:[y,y+h];
   return [x1,y1,x2,y2];
 }
-/** Whether every gauge part the manifest recorded is in the group, unedited: an arc's preset, angles and fill, the target's end points. */
+/**
+ * Whether every gauge part the manifest recorded is in the group, unedited: an arc's preset, angles and fill, the target's end points.
+ * OPF 0.40: a donut's thickness, or a bar part's or circle's proportions (its two numbers are its adjustment and its width by its height, in
+ * thousandths), so a bar someone lengthened is an edited gauge. A gauge that repeats an icon has no parts here: the icons are the slide's.
+ */
+const PLAIN_PARTS=new Set(['donut','roundRect','rect','ellipse']);
 function gaugeIntact(evidence,parts,fillOf) {
-  if (!evidence||typeof evidence!=='object'||!Array.isArray(evidence.arcs)||!evidence.arcs.length) return false;
+  if (!evidence||typeof evidence!=='object'||!Array.isArray(evidence.arcs)||!evidence.arcs.length&&!(Number.isSafeInteger(evidence.icons)&&evidence.icons>0)) return false;
   const byPart=new Map(parts.map(item=>[item.data.part,item.shape]));
   for (const entry of evidence.arcs) {
     if (!Array.isArray(entry)||entry.length!==5) return false;
     const [part,preset,adj1,adj2,fill]=entry,shape=byPart.get(part);
+    const sameFill=()=>[fillOf(shape)].flat().some(hex=>String(hex??'').replace(/^#/,'').toUpperCase()===String(fill).toUpperCase());
+    if (PLAIN_PARTS.has(preset)) {
+      const size=shape?.['p:spPr']?.['a:xfrm']?.['a:ext'],ratio=Number(size?.cx)/Number(size?.cy)*1000;
+      if (!shape||shape['p:spPr']?.['a:prstGeom']?.prst!==preset||adj1!==0&&!(Math.abs((gdValue(shape,'adj')??NaN)-adj1)<=1)||!(Math.abs(ratio-adj2)<=Math.max(2,adj2*.002))||!sameFill()) return false;
+      continue;
+    }
     // An angle is the same modulo a full turn (PowerPoint reports 270 degrees as -90).
     const sameAngle=(value,recorded)=>value!==undefined&&Number.isFinite(recorded)&&((value-recorded)%21600000+21600000)%21600000===0;
-    if (!shape||shape['p:spPr']?.['a:prstGeom']?.prst!==preset||!sameAngle(gdValue(shape,'adj1'),adj1)||!sameAngle(gdValue(shape,'adj2'),adj2)||![fillOf(shape)].flat().some(hex=>String(hex??'').replace(/^#/,'').toUpperCase()===String(fill).toUpperCase())) return false;
+    if (!shape||shape['p:spPr']?.['a:prstGeom']?.prst!==preset||!sameAngle(gdValue(shape,'adj1'),adj1)||!sameAngle(gdValue(shape,'adj2'),adj2)||!sameFill()) return false;
   }
   if (evidence.target!==undefined) {
     const ends=lineEnds(byPart.get('gauge target'));

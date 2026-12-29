@@ -13,6 +13,7 @@
 import { chartAxisFraction, chartTextSize, stackCategoryValues, type ChartValueAxis } from './chart-axis.js';
 import { chartBandRanges, chartBands } from './chart-bands.js';
 import { colorContrast } from './color.js';
+import { chartBarGapWidth } from './chart-form.js';
 import { chartNumber, type ResolvedChartData } from './chart-data.js';
 import type { ChartPlotInset } from './chart-layer.js';
 import { chartBarGeometry, chartBarSeriesOffset } from './chart-layer.js';
@@ -59,7 +60,7 @@ const overlap = (a: Box, b: Box) => a.x < b.x + b.width && a.x + a.width > b.x &
  * point with its label room, a bullet's bars and ticks. `labeled` adds the room a data label takes beside its mark (a line above a point or a
  * column, the text's width beyond a bar). Approximate where a mark is not a rectangle (a sloped line segment counts as its bounding box).
  */
-function dataMarks(type: string, data: Extract<ResolvedChartData, { ok: true }>, axis: { min: number; max: number }, plot: Box, options: { rtl: boolean; labeled: boolean; fontPx: number; target?: (number | null)[] }): Box[] {
+function dataMarks(type: string, data: Extract<ResolvedChartData, { ok: true }>, axis: { min: number; max: number }, plot: Box, options: { rtl: boolean; labeled: boolean; fontPx: number; gapWidth?: number; target?: (number | null)[] }): Box[] {
   const lineHeight = options.fontPx * 1.5, count = data.rows.length;
   const series = data.columns.slice(1, type === 'bullet' ? 2 : undefined).map((_, j) => ({ values: data.rows.map(row => chartNumber(row[j + 1])) }));
   const marks: Box[] = [];
@@ -82,7 +83,7 @@ function dataMarks(type: string, data: Extract<ResolvedChartData, { ok: true }>,
   if (bar) {
     const grouping = bar.stacked ? 'stacked' : 'clustered';
     const stacks = stackCategoryValues(series, count, 'bar', type.startsWith('100pct') ? 'percentStacked' : grouping);
-    const band = (bar.horizontal ? plot.height : plot.width) / count, geometry = chartBarGeometry(band, bar.stacked ? 1 : series.length, grouping);
+    const band = (bar.horizontal ? plot.height : plot.width) / count, geometry = chartBarGeometry(band, bar.stacked ? 1 : series.length, grouping, options.gapWidth);
     stacks.forEach((points, j) => { points.forEach((point, i) => {
       if (!point) return;
       const offset = geometry.offset + (bar.stacked ? 0 : chartBarSeriesOffset(geometry, j, series.length, !bar.horizontal && options.rtl));
@@ -139,7 +140,7 @@ export function placeBandLabels(chart: unknown, data: ResolvedChartData, axis: C
   const mirrored = rtl && (type === 'bullet' || !strip);
   const target = type === 'bullet' ? data.target?.values : undefined;
   // The data marks and labels, and what else composition placed in the plot (reference lines and their labels, the names at the line ends).
-  const marks = [...dataMarks(type, data, axis, plot, { rtl: mirrored, labeled: geometry.labeled === true, fontPx, ...(target ? { target } : {}) }), ...(geometry.avoid ?? [])];
+  const marks = [...dataMarks(type, data, axis, plot, { rtl: mirrored, labeled: geometry.labeled === true, fontPx, gapWidth: chartBarGapWidth(chart, data.columns.length - 1, BAR_TYPES[type]?.stacked ? 'stacked' : 'clustered'), ...(target ? { target } : {}) }), ...(geometry.avoid ?? [])];
   const at = (value: number) => strip
     ? (mirrored ? plot.x + plot.width - chartAxisFraction(value, axis) * plot.width : plot.x + chartAxisFraction(value, axis) * plot.width)
     : plot.y + chartAxisFraction(value, axis, true) * plot.height;
