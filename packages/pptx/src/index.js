@@ -64,7 +64,7 @@ import {unwrapQuote, attachQuoteTags, quoteManifest, importQuoteGroups, quotePho
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
 import {followOwnText, followSignal, followStyles, inheritPlainBackgrounds, pinChartLabels, pinTableStyle, pinToGrounds, withDerivedColors} from './color-map-follow.js';
-import {exportedShape, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
+import {curvedTexts, exportedShape, overlayGroups, pictureShadow, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText, readColor} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -87,7 +87,7 @@ import {arrangeSlide} from './source-arrangement.js';
 import {floatText, placeholderFrames, keepShapeSizes, mayFloat, pictureBackground, sizedShapeText, textRoom} from './floating-text.js';
 import {applyInherited, listSize, takeInherited, withoutInherited} from './source-formatting.js';
 import {currentListPath, currentTags} from './legacy-tags.js';
-import {OVERLAY_PICTURE_KEYS, recordableImageSource, importDecorationPictures, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
+import {cutPicturesAsShapes, picturesFromCutShapes, OVERLAY_PICTURE_KEYS, recordableImageSource, importDecorationPictures, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
 import {dedupeMedia, mediaKey} from './media-dedupe.js';
 import {placeWatermarks, importWatermark, importTextWatermark, tagTextWatermarks, watermarkName, watermarkTextName, watermarkBox, watermarkOpacity} from './watermark-provenance.js';
 import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from './logo-provenance.js';
@@ -98,11 +98,12 @@ import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, delet
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset, withErrorBarGray} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
-import {attachChartPictures, readChartPictures} from './chart-pictures.js';
+import {attachChartPictures, drawnWrongInKeynote, hasChangeBracket, readChartPictures, writeTableFallbacks} from './chart-pictures.js';
 import {attachMath, raiseMath, readMath, signMath, withEquations} from './math.js';
 import {orderChartSeries} from './chart-order.js';
 import {markLoneLinePoints} from './chart-lone-points.js';
-import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
+import {curvedTextName, curvedTextRecord, drawEffects, lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
+import {groupOverlays, overlayGroupMembers} from './overlay-groups.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
@@ -606,8 +607,10 @@ async function writeDeck(input, options) {
   context.shapeBlocks = new Map();
   // FR-12: the shapes (by path) written with an icon, grouped with its glyph in the finished slide part.
   context.shapeIconGroups = new Set();
+  context.overlayGroups = [];
   // OPF 0.40: the tables with icons in their cells, frame name to table path, and what each icon says, by its path (groupTableIcons).
   context.tableIconGroups = new Map();
+  context.tableIconLines = new Map();
   context.chartOverlayGroups = new Map();
   // OPF 0.40 (opf#1955): the frame of each chart by its path, and the overlay shapes that stand at a point of a chart, by name.
   context.chartFrames = new Map();
@@ -727,6 +730,12 @@ async function readPackage(entries, options) {
     if (!/^ppt\/charts\/chart\d+\.xml$/.test(path)) continue;
     const xml = decodeText(entries[path]), joined = joinPointSeries(xml, diagnostic => options.onDiagnostic?.({...diagnostic, path}), () => pointSeriesWorkbookReader(entries, path));
     if (joined !== xml) entries[path] = encodeText(joined);
+  }
+  // opf#1954: a cut picture the export wrote as a shape is read as the picture it is.
+  for (const path of Object.keys(entries)) {
+    if (!/^ppt\/slides\/slide\d+\.xml$/.test(path)) continue;
+    const xml = decodeText(entries[path]), read = picturesFromCutShapes(xml);
+    if (read !== xml) entries[path] = encodeText(read);
   }
   readPlainCharacters(entries, decodeText, encodeText);
   // OPF 0.40: a table exported in one group with the icons of its cells is read as a table on the slide, and a chart with its overlays as a chart.
@@ -1858,7 +1867,11 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const stepShapes=importStepShapes(shapes,relationships,entries);
   nativeContext.stepNumbers=stepShapes.numbers;
   // SH-09: a pyramid's or matrix's native nodes (OPF_ARRANGEMENT_V1) are its layout's drawing, not content.
-  const {shapes:arrangementShapes,entries:arrangementEntries,painted:arrangementPaint}=importArrangementShapes(shapes,relationships,entries);
+  const {shapes:arrangementShapes,entries:arrangementEntries,painted:arrangementPaint}=importArrangementShapes(shapes,relationships,entries,nativeContext.pictures,
+    picture=>importPicture(entries,picture,slidePath,relationships,diagnostic=>{
+      // The recorded crop is re-derived from the entry's frame.
+      if(diagnostic.code!=='unsupported-image-crop')options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.list`});
+    }));
   nativeContext.arrangementEntries=arrangementEntries;nativeContext.arrangementPaint=arrangementPaint;
   // LH-14: an icon's chip, glyph and picture are the drawing of its `icon`, not content; the references go back on the document.
   const iconShapes=importIconShapes([...shapes,...(nativeContext.pictures??[])],relationships,entries);
@@ -1939,6 +1952,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
 
   const shapeContext = {width: nativeContext.slideWidth, height: nativeContext.slideHeight, scale: Math.min(nativeContext.slideWidth, nativeContext.slideHeight) / 9525 / 720, rtl: options.rtlDeck === true,
     mapping: slideTheme.mapping, colors: slideTheme.colors, format: slideTheme.format, relationships, report: diagnostic => options.onDiagnostic?.(diagnostic), slideIndex, keepsPlace: nativeContext.keepFormatting === true, background: nativeContext.slideBackground, state: nativeContext.shapeImport = {overlays: [], connectors: [], resolve: nativeColorResolver(slideTheme), ...nativeShapeNames(shapes, nativeContext.pictures ?? [])}};
+  shapeContext.state.groups = overlayGroups(drawnAll, asArray(tree?.['p:grpSp']).map(group => scalarText(group?.['p:nvGrpSpPr']?.['p:cNvPr']?.name).trim()));
+  const curved = curvedTexts([...drawnShapes.values()]), curvedParts = new Set([...curved.values()].map(text => text.index));
   // SH-07: an intact diagram group (diagrams: "shapes") is its diagram block again; its member shapes are its drawing, not content.
   const diagramMembers = new Set(), intactDiagramGroups = new Set();
   for (const {group, payload} of importDiagramGroups({groups: asArray(tree?.['p:grpSp']), relationships, entries, slideIndex,
@@ -1967,6 +1982,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (stepShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'step-badge'); continue; }
     if (arrangementShapes.has(shape)) { roles.set(shapeKeys.get(shape), 'arrangement'); continue; }
     if (iconShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'icon'); continue; }
+    if (curvedParts.has(index)) { roles.set(shapeKeys.get(shape), 'shape'); continue; }
     if (numberChips.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'number-chip'); continue; }
     if (titleRules.has(shape)) { roles.set(shapeKeys.get(shape), 'title-rule'); continue; }
     if (blockRules.has(shape)) { roles.set(shapeKeys.get(shape), 'block-rule'); continue; }
@@ -1981,10 +1997,11 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     const shapeKind = drawnShape&&(referenceDrawing||referenceOverlays.preserved.has(shape)||chartMarks.preserved.has(shape))?'overlay':drawnShape ? shapeRole(drawnShape, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) : 'text';
     if (shapeKind === 'decoration') { roles.set(shapeKeys.get(shape), 'decoration'); continue; }
     if (shapeKind !== 'text') {
-      const shapeBody = readBody(index, {shapeLink: false});
+      // Text along a curve is read from the shape that holds it.
+      const text = curved.get(index), textIndex = text?.index ?? index, shapeBody = readBody(textIndex, {shapeLink: false});
       // Text with sizes and faces as the file has them, for a slide that keeps its arrangement and for an exported shape whose text states them.
-      shapeContext.sizedText = shapeKind === 'overlay' ? () => sizedShapeText(nativeContext.keepFormatting ? readBody(index, {shapeLink: false, formatting: true}) : shapeBody) : undefined;
-      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody)});
+      shapeContext.sizedText = shapeKind === 'overlay' ? () => sizedShapeText(nativeContext.keepFormatting ? readBody(textIndex, {shapeLink: false, formatting: true}) : shapeBody) : undefined;
+      const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, ...(text ? {curve: text.curve} : {}), text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody)});
       roles.set(shapeKeys.get(shape), shapeKind === 'block' ? 'shape' : 'overlay');
       if (imported) items.push({...imported, sources: [`sp:${index}`]});
       continue;
@@ -2021,15 +2038,17 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (entry.tag === 'p:pic' && exportedShape(shapeContext.state.names.get(entry.nativeId))) return [];
     if (entry.tag === 'p:pic' || entry.tag === 'p:graphicFrame') return [{z: entry.z, frame: entry.frame, name: entry.tag === 'p:pic' ? 'picture' : 'table or chart'}];
     const index = entry.tag === 'p:sp' ? entry.index : undefined;
-    return index !== undefined && (paragraphs[index] ?? []).some(paragraph => paragraph.text) && shapeRole(entry, {hasText: true}) === 'text' ? [{z: entry.z, frame: entry.frame, name: String(entry.props?.['p:nvSpPr']?.['p:cNvPr']?.name ?? 'text')}] : [];
+    return index !== undefined && !curvedParts.has(index) && (paragraphs[index] ?? []).some(paragraph => paragraph.text) && shapeRole(entry, {hasText: true}) === 'text' ? [{z: entry.z, frame: entry.frame, name: String(entry.props?.['p:nvSpPr']?.['p:cNvPr']?.name ?? 'text')}] : [];
   });
   settleLayers(drawnContent, shapeContext);
   // opf-pptx#221, SH-05: an exported image placeholder group (identity transform) is not a reflow risk, and nor is a group of shapes and connectors, which are
   // imported with their transforms applied; grouped text and pictures keep their untransformed bounds.
-  const groupAtRisk = group => !['p:sp', 'p:cxnSp', 'p:pic', 'p:graphicFrame', 'p:grpSp'].some(tag => asArray(group?.[tag]).length) || ['p:pic', 'p:graphicFrame'].some(tag => asArray(group?.[tag]).length) || asArray(group?.['p:sp']).some(member => {
+  // An exported overlay picture (opf#1954: a member of a `group`) keeps its place as those shapes do.
+  const groupAtRisk = group => !['p:sp', 'p:cxnSp', 'p:pic', 'p:graphicFrame', 'p:grpSp'].some(tag => asArray(group?.[tag]).length) || asArray(group?.['p:graphicFrame']).length > 0 || asArray(group?.['p:pic']).some(picture => exportedShape(scalarText(picture?.['p:nvPicPr']?.['p:cNvPr']?.name))?.kind !== 'overlay') || asArray(group?.['p:sp']).some(member => {
     const index = shapes.indexOf(member), drawnMember = drawnShapes.get(index);
+    if (curvedParts.has(index)) return false;
     return !drawnMember || shapeRole(drawnMember, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) === 'text';
-  }) || asArray(group?.['p:grpSp']).some(groupAtRisk);
+  }) || asArray(group?.['p:grpSp']).some(inner => !isShapeIconGroup(inner) && groupAtRisk(inner));
   if (asArray(tree?.['p:grpSp']).some(group => !isImagePlaceholderGroup(group) && !isEmbedCardGroup(group) && !isShapeIconGroup(group) && !intactDiagramGroups.has(group) && groupAtRisk(group))) options.onDiagnostic?.({code:'grouped-text-reflow',path:`slides.${slideIndex}`,message:'Grouped native text and pictures are retained, but group transforms and unsupported group members are not reconstructed; review the reflowed OPF.'});
   const frames = asArray(tree?.["p:graphicFrame"]);
   // RR-35: what a chart's axis titles, legend and data labels cannot express in OPF is reported on the chart's path.
@@ -2116,7 +2135,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       items.push({kind: 'list', bounds: shapeBounds(found.frame), payload: found.payload, sources: [`pic:${index}`]});
       continue;
     }
-    const pictureRole = furniture.pictures.has(index) ? 'furniture' : nativeContext.imagePictures?.has(index) ? 'background' : nativeContext.watermarkPictures?.has(index) ? 'watermark' : nativeContext.logoPictures?.has(index) ? 'logo' : quotes.consumedPictures.has(picture) || named.consumedPictures.has(picture) ? 'quote' : iconShapes.consumed.has(picture) ? 'icon' : undefined;
+    const pictureRole = furniture.pictures.has(index) ? 'furniture' : nativeContext.imagePictures?.has(index) ? 'background' : nativeContext.watermarkPictures?.has(index) ? 'watermark' : nativeContext.logoPictures?.has(index) ? 'logo' : quotes.consumedPictures.has(picture) || named.consumedPictures.has(picture) ? 'quote' : iconShapes.consumed.has(picture) ? 'icon' : arrangementShapes.has(picture) ? 'arrangement' : undefined;
     if (pictureRole ?? (decorationName(picture['p:nvPicPr']?.['p:cNvPr']?.name) ? 'decoration' : undefined)) { roles.set(`pic:${index}`, pictureRole ?? 'decoration'); continue; }
     if (diagrams.pictures.has(index)) {
       items.push({kind: 'diagram', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: diagrams.pictures.get(index), sources: [`pic:${index}`]});
@@ -2135,7 +2154,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (drawnPicture?.frame) {
       const treatment = nativeContext.overlayPictures?.get(index), read = importPicture(entries, picture, slidePath, relationships, diagnostic => { if (!(treatment && diagnostic.code === 'unsupported-image-crop')) options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.pictures.${index}`}); });
       if (read?.payload) {
-        const {alt, ...image} = read.payload.image, source = nativeContext.imageSources?.get(index);
+        const shadow = pictureShadow(picture['p:spPr']?.['a:effectLst'], shapeContext);
+        const {alt, ...image} = {...read.payload.image, ...(shadow !== undefined ? {shadow} : {})}, source = nativeContext.imageSources?.get(index);
         // An alt text on the entry names the native picture too; it is the entry's, not the image's.
         const overlay = importOverlayPicture({drawn: drawnPicture, name: pictureName, image: {...image, ...(alt && treatment?.alt !== alt ? {alt} : {}), ...(source !== undefined ? {src: source} : {})}, treatment, stretch: !treatment && read.nativeStretch}, shapeContext);
         settleLayers(drawnContent, {...shapeContext, state: {overlays: [overlay]}});
@@ -2146,7 +2166,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     // A tagged, unchanged image block brings back its own fields (fit, focus, treatment, placement); its crop is theirs.
     const treatment = nativeContext.imageBlocks?.get(index);
     const report = diagnostic => { if (!(treatment && diagnostic.code === 'unsupported-image-crop')) options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.pictures.${index}`}); };
-    const item = importPicture(entries, picture, slidePath, relationships, report);
+    const item = importPicture(entries, picture, slidePath, relationships, report), shadow = pictureShadow(picture['p:spPr']?.['a:effectLst'], shapeContext);
+    if (item?.payload?.image && shadow !== undefined) item.payload.image.shadow = shadow;
     if (item?.payload && treatment) item.payload = {...item.payload, ...structuredClone(treatment), ...(nativeContext.imageSources?.has(index) ? {image: {...item.payload.image, src: nativeContext.imageSources.get(index)}} : {})};
     else if (item?.nativeStretch) { item.payload.fit='stretch'; item.inferredStretch=true; }
     else if (item?.nativeFitUnsupported) report({code:'unsupported-image-fit',message:'Native picture tiling or an offset stretch fill is not represented by the imported image block; review the reflowed image.'});
@@ -3954,6 +3975,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   let preview;
   const liveArrangements = await addArrangements(slide, geometry.arrangements, {context: {...slideContext, direction: geometry.direction, deckLang: context.scriptFonts?.slides?.[slideIndex]?.lang ?? context.deckLang}, mode: slideReveal(presentation, slideIndex).steps.some(({targets}) => targets.some(target => target.kind === 'item')) ? 'shapes' : context.smartArtMode, items: geometry.items, slideIndex,
     records: context.smartArt, tags: context.arrangementTags, smartArtTags: context.smartArtTags, provenance: context.provenanceMode, report: options.onDiagnostic, fontOf: nativeFontOptions,
+    // opf#1957: a path's numbers and the phases' names, and the pictures on a diagram's nodes.
+    addLabel: (label, objectName) => slide.addText(label.text, {...textBoxOptions({x: label.box.x / 96, y: label.box.y / 96, w: label.box.width / 96, h: label.box.height / 96}, slideContext, label.fontSize * .75), lineSpacingMultiple: 1, bold: true, color: iconColor(label.color, slideContext), align: 'center', wrap: false, objectName}),
+    addPicture: (picture, objectName) => addFramedPhoto(slide, presentation, picture, objectName, slideContext, options, assetAlt(picture.value, presentation) ?? ''),
     fallback: (arrangement, picture) => smartArtFallback(slide, arrangement, picture, () => (preview ??= smartArtSlideSvg(presentation, slideIndex + 1, options)), context, options)});
   const arranged = new Set((geometry.arrangements ?? []).map(arrangement => arrangement.path));
   // RR-105: the chartex charts this slide adds get their fallback pictures once the slide is drawn (below).
@@ -4496,6 +4520,8 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
   }
   let lineNumber=0;
   for(const entry of fit.listEntries){
+    // opf#1957: an entry on a diagram's node: its own alignment, and its text in the color that reads on the node.
+    const entryAlign=entry.align??align,ink=entry.paint&&{hex:normalizeHex(entry.paint.hex),color:iconColor(entry.paint,context)};
     // FR-12: a number's chip (core entry.numberChip, numbering[].chip): a native preset shape behind the paragraph's auto-number, named and
     // tagged for the import, which reads it back as the level's chip.
     if(entry.numberChip){
@@ -4518,7 +4544,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         const hang=line.hang>0?line.hang:0,glyphs=hang?line.advance-hang:line.width;
         // (PowerPoint puts the whitespace of a line whose text is right to left on its left, before its glyphs: annotation-export.js.)
         const textRtl=hang>0&&paragraphDirection(line.fragments.map(fragment=>fragment.text).join(''),'rtl')==='rtl';
-        const centered=align==='center'&&!inset,offset=centered?Math.max(0,(box.width-glyphs)/2)-(textRtl?hang:0):0;
+        const centered=entryAlign==='center'&&!inset,offset=centered?Math.max(0,(box.width-glyphs)/2)-(textRtl?hang:0):0;
         const region=centered?{x:(box.x+offset)/96,y:(box.y+line.y)/96,w:Math.max(1,hang?line.advance:line.width)/96,h:line.height/96}:{x:(entryRtl?box.x:box.x-inset)/96,y:(box.y+line.y)/96,w:(box.width+inset)/96,h:line.height/96};
         const lineAlign=physicalAlignment('left',lineDirection);
         const objectName=`OPF list ${path} line ${lineNumber++}`;
@@ -4542,8 +4568,8 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     };
     // LH-133: a glossary's term (entry.accent) is written in the tag's color on its backdrop, as the preview draws it.
     if(entry.accent)addLines(entry.text,entry.textBox,eyebrowHex(context),eyebrowColor(context),true);
-    else addLines(entry.text,entry.textBox,context.colors.text,context.textColor,true);
-    if(entry.description)addLines(entry.description,entry.descriptionBox,context.colors.mutedText,context.mutedColor,false);
+    else addLines(entry.text,entry.textBox,ink?.hex??context.colors.text,ink?.color??context.textColor,true);
+    if(entry.description)addLines(entry.description,entry.descriptionBox,ink?.hex??context.colors.mutedText,ink?.color??context.mutedColor,false);
   }
   // LH-08: a list drawn as ruled rows (design.list.style: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
   // the scheme's border neutral, as the preview draws them. The export draws them again from the list, so import reads them as no content.
@@ -4644,6 +4670,8 @@ function imageEffects(image, context) {
   return {
     shape: image.shape ?? null,
     strokeXml: image.stroke ? lineXml(image.stroke, shapePaint(context), shapePalette(context), image.box) : null,
+    // image.shadow (core image.effects), after the line as a shape's effects are.
+    effectXml: image.effects ? drawEffects({effects: {shadow: image.effects.shadow}, effectScale: image.effects.scale}, shapePaint(context)) : null,
     opacity: image.opacity ?? null,
     recolor: image.recolor?.type === 'grayscale' ? { type: 'grayscale' }
       : image.recolor?.type === 'duotone' ? { type: 'duotone', dark: paint(image.recolor.dark, '000000'), light: paint(image.recolor.light, 'FFFFFF') } : null,
@@ -4753,9 +4781,16 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
   else if (Array.isArray(value)) value.forEach((run, index) => typeof run === 'string' ? push(run) : push(run?.text ?? '', run ?? {}, index));
   if (runs.length) assertXmlText(runs.map(run => run.text).join(''), `${item.path}.text`);
   const box = shape.box;
-  slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: aligned ? alignOf(0).align : 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
+  // Text on a curve (core shape.curve) is a shape of its own right after this one, grouped with it in the finished part (groupShapeIcons).
+  slide.addText(runs.length && !shape.curve ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: aligned ? alignOf(0).align : 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
     ...(lineHeight ? {lineSpacing: Math.round(lineHeight * 100) / 100} : {}), fit: 'none'});
   deck.shapeBlocks.set(name, {...shapeBlockRecord(shape, paint, palette), ...(shape.link ? (slideLinkNumber(shape.link, context) !== undefined ? {slide: slideLinkNumber(shape.link, context)} : /^slide:/.test(shape.link) ? {} : {link: shape.link}) : {})});
+  if (shape.curve && runs.length) {
+    const warp = shape.curve.warp.box, curved = curvedTextName(item.path);
+    slide.addText(runs, {x: warp.x / 96, y: warp.y / 96, w: warp.width / 96, h: warp.height / 96, objectName: curved, ...base, align: aligned ? alignOf(0).align : 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0, fit: 'none', isTextBox: true});
+    deck.shapeBlocks.set(curved, curvedTextRecord(shape));
+    deck.shapeIconGroups.add(item.path);
+  }
   // FR-12: the shape's icon (core item.shapeIcon): its glyph shapes (or picture) right after the shape, grouped with it in the finished part
   // (groupShapeIcons); the tag also carries the shape's icon and its padding as written (null: none), since the text body's insets
   // hold the room core made for the glyph, which import must not read as the author's padding.
@@ -4772,6 +4807,7 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
 /** A slide's decoration (core geometry.decoration) as entries of the slide, so that the native names of every slide's shapes are its own. */
 const decorationOf = (geometry, slideIndex) => (geometry.decoration ?? []).map((entry, index) => ({...entry, path: `slides.${slideIndex}.design.decoration.${index}`}));
 async function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer, addPicture, overlayPicture) {
+  deck.overlayGroups.push(...overlayGroupMembers(geometry.overlayShapes ?? [], layer));
   // The back layer (overlay shapes with layer back) goes before the content shapes in the shape tree; the front layer and every connector after.
   for (const entry of (geometry.overlayShapes ?? []).filter(entry => (entry.kind === 'shape' && entry.layer === 'back' ? 'back' : 'front') === layer)) {
     // A shape at a point of a chart moves with it, in one group. One with an icon is a group of its own already.
@@ -4838,7 +4874,7 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   // diagnostic, and one authored from a relative path or URL records that source to give it back.
   const source = recordableImageSource(item.value);
   // A drawing in the deck's colors is its marks as native shapes, grouped, unless a treatment applies to it as one picture.
-  const drawing = treated || image.callouts?.length ? undefined : nativeImageDrawing(image);
+  const drawing = treated || effects.effectXml || image.callouts?.length ? undefined : nativeImageDrawing(image);
   if (drawing) {
     const panel = `OPF image drawing ${context.imagePlaceholders.size + 1}`;
     context.imagePlaceholders.set(panel, assetAlt(item.value, presentation));
@@ -4851,7 +4887,7 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   // A plain contained picture in the flow is framed by the picture itself (0.14 content images); a treated or placed one
   // keeps core's frame (0.14 slide images), so its mask, line and overlay apply to that frame.
   const name = await addImagePicture(slide, presentation, item.value, box, item.path, { ...context, slidePath: `slides.${slideIndex}` }, options, {
-    fit: image.fit, focus: image.focus, effects: treated ? effects : null, shrink: !treated && !image.placement, treatment, src: source, measured, drawing: image.drawing
+    fit: image.fit, focus: image.focus, effects: treated || effects.effectXml ? effects : null, shrink: !treated && !image.placement, treatment, src: source, measured, drawing: image.drawing
   });
   if (!name) {
     const panel = addImagePlaceholder(slide, presentation, item.value, box, item.path, context, options);
@@ -4882,7 +4918,7 @@ async function addOverlayPicture(slide, presentation, entry, slideIndex, context
   const {image, value, path} = entry.picture, settings = entry.payload.image, authored = {...(isPlainObject(settings) ? settings : {}), ...entry.payload}, effects = imageEffects(image, context);
   const box = {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96};
   const name = await addImagePicture(slide, presentation, value, box, entry.path, {...context, slidePath: `slides.${slideIndex}`}, options, {
-    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`, drawing: image.drawing,
+    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.effectXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`, drawing: image.drawing,
     treatment: Object.fromEntries(OVERLAY_PICTURE_KEYS.filter(key => authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])), src: recordableImageSource(value), ...(authored.alt !== undefined ? {alt: authored.alt} : {})
   });
   if (!name) return addImagePlaceholder(slide, presentation, value, box, path, context, options);
@@ -6473,7 +6509,10 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   }));
   const objectName = `OPF table ${context.tableHeaders.size + 1}`;
   context.tableHeaders.set(objectName, hasHeaders);
-  if (layout.rows.some(row => row.cells.some(cell => cell.icon))) context.tableIconGroups.set(objectName, String(path));
+  if (layout.rows.some(row => row.cells.some(cell => cell.icon))) {
+    context.tableIconGroups.set(objectName, String(path));
+    context.tableIconLines.set(objectName, layout.rows.flatMap(row => row.cells).filter(cell => cell.icon && cell.fit?.lines?.length > 1).map(cell => cell.fit.lines.map(line => String(line.text ?? line))));
+  }
   if (table?.colorScale) context.colorRamps.add(objectName);
   recordPayloadData(context, objectName, 'table', presentation, path, layout);
   // FA-27: the table's text alternative (the frame's descr; the empty string is PowerPoint's decorative marker).
@@ -7451,6 +7490,13 @@ async function addQuotePayload(slide, presentation, value, layout, context, opti
 // FA-12: the attributed person's headshot is a native picture in the core circle frame: cropped to fill it (a:srcRect after the bytes
 // are embedded) with the `ellipse` preset geometry, the alt text as its description, tagged into the quote's provenance group.
 async function addQuotePhoto(slide, presentation, photo, group, context, options, attribution) {
+  const objectName = quotePhotoName(group);
+  // RR-105 (#1290): with no asset alt, the attribution ("Photo of Ada Lovelace"); import leaves that generated text out (quote-provenance.js).
+  if (await addFramedPhoto(slide, presentation, photo, objectName, context, options, assetAlt(photo.value, presentation) ?? photoAlt(attribution === undefined ? undefined : stringifyText(attribution)))) context.quoteTags.set(objectName, { v: 1, role: 'photo', group });
+}
+
+/** A picture cropped to core's frame and its preset outline (a quote's headshot, opf#1957: a diagram entry's picture); false when it cannot be embedded. */
+async function addFramedPhoto(slide, presentation, photo, objectName, context, options, alt) {
   const box = { x: photo.box.x / 96, y: photo.box.y / 96, w: photo.box.width / 96, h: photo.box.height / 96 };
   const outcome = { box, cover: true };
   const resolved = await resolveImage(photo.value, presentation, options, photo.path, outcome);
@@ -7458,17 +7504,14 @@ async function addQuotePhoto(slide, presentation, photo, group, context, options
     // opf-pptx#210: the headshot placeholder reports its cause like every other picture, so strict export (--fail-on warning) gates it.
     if (!outcome.reported) options.onDiagnostic?.({code: 'unresolved-asset', path: photo.path, reason: 'unresolved-source', message: 'The quote photo needs an embedded raster, a declared asset or a host imageResolver; the photo exports as the unavailable-image placeholder. Remote images are never fetched.'});
     addImagePlaceholder(slide, presentation, photo.value, box, photo.path, context, options);
-    return;
+    return false;
   }
-  const objectName = quotePhotoName(group);
   // PowerPoint is not confirmed to apply a non-rectangular mask to an SVG picture, so an SVG photo exports as its PNG raster (as a masked slide image does).
   if (outcome.svg) options.onDiagnostic?.({ code: 'export-lossy', feature: 'svg-rasterized', path: photo.path, message: 'An SVG quote photo exports as its PNG raster so the circular mask applies as in the preview; PowerPoint has not been confirmed to apply it to an SVG picture.' });
   context.quotePhotos.set(objectName, { region: box, mode: 'crop', path: photo.path, shape: photo.shape, ...(photo.focus ? { focus: photo.focus } : {}) });
-  context.quoteTags.set(objectName, { v: 1, role: 'photo', group });
-  // RR-105 (#1290): with no asset alt, the attribution ("Photo of Ada Lovelace"); import leaves that generated text out (quote-provenance.js).
-  const alt = assetAlt(photo.value, presentation) ?? photoAlt(attribution === undefined ? undefined : stringifyText(attribution));
   context.pictureText.set(objectName, pictureText(alt, photo.value, presentation));
   slide.addImage({ ...resolved, objectName, ...box, altText: alt });
+  return true;
 }
 
 // OPF 0.40: the organization's logo is a native picture in core's box, whole (an SVG as a picture over its PNG), tagged into the quote's group.
@@ -9150,15 +9193,19 @@ async function normalizePptxZip(entries, context) {
     if (pictures.size && !/<Default\b[^>]*\bExtension="png"/i.test(types)) output['[Content_Types].xml'] = [encodeText(types.replace(/(<Types\b[^>]*>)/, '$1<Default Extension="png" ContentType="image/png"/>')), output['[Content_Types].xml'][1]];
   }
   // opf#1541, opf#1494: for Keynote, a picture beside each live chart Keynote draws wrong: one that mixes chart groups for its bands,
-  // target or reference lines, or whose colored points became series of their own (above).
+  // target or reference lines, whose colored points became series of their own (above), or whose finished part Keynote reads otherwise.
   const pictures = new Map();
   for (const [name, chart] of context.classicCharts) {
-    if (!chart.mixed && !splitCharts.has(chartPartOf(output, chart.part, name))) continue;
+    const part = chartPartOf(output, chart.part, name);
+    if (!chart.mixed && !splitCharts.has(part) && !(part && drawnWrongInKeynote(decodeText(output[part][0]))) && !hasChangeBracket(decodeText(output[chart.part][0]), name)) continue;
     const png = await chart.draw();
     if (png) pictures.set(name, {part: chart.part, png});
   }
   if (pictures.size) attachChartPictures(pictures, {read: path => decodeText(output[path][0]), write: (path, xml) => { output[path] = [encodeText(xml), output[path][1]]; },
     add: (path, bytes) => { output[path] = [bytes, {level: context.compressionLevel, mtime: context.zipDate}]; }});
+  if (context.mixedCharts === 'picture' && context.tableHeaders.size) for (const path of Object.keys(output)) {
+    if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) output[path] = [encodeText(writeTableFallbacks(decodeText(output[path][0]), context.tableIconLines)), output[path][1]];
+  }
 
   // opf#509: PowerPoint's equations, over a picture for the apps that have none.
   if (context.math) await attachMath(context.math.equations, Object.keys(output).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path)), {picture: context.math.picture, read: path => decodeText(output[path][0]),
@@ -9230,7 +9277,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
         const text = context.pictureText.get(picture.match(/<p:cNvPr\b[^>]*\bname="([^"]+)"/)?.[1]);
         if (text) picture = writePictureText(picture, text);
         // Image pictures were placed with the slide's other pictures (placeImages); quote photos are fitted here.
-        const placement = context.quotePhotos.get(picture.match(/name="(OPF quote (?:photo|logo) \d+)"/)?.[1]);
+        const placement = context.quotePhotos.get(picture.match(/name="(OPF quote (?:photo|logo) \d+|OPF arrangement [^"]* picture \d+)"/)?.[1]);
         if (!placement) return picture;
         const id = picture.match(/<a:blip\b[^>]*r:embed="([^"]+)"/)?.[1];
         const dimensions = imageMetadata.get(relationships.get(id)?.path);
@@ -9308,6 +9355,7 @@ function normalizePartBytes(path, bytes, context, mediaRenames, entries, imageMe
     else if (/^ppt\/theme\/theme\d+\.xml$/.test(path)) xml = themeEastAsianFromLatin(xml);
     if (/^ppt\/(?:slides\/slide|notesSlides\/notesSlide)\d+\.xml$/.test(path)) xml = stripRunScriptFonts(xml);
     if (context.scriptFonts && /^ppt\/slides\/slide\d+\.xml$/.test(path)) xml = runLanguageFonts(xml, context.scriptFonts, context.partSlides.get(path) ?? 0);
+    if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) xml = cutPicturesAsShapes(xml);
     return encodeText(renameMediaReferences(xml, mediaRenames));
   }
   return bytes;
@@ -9326,7 +9374,9 @@ function groupSlideObjects(xml,context,apart=new Set()){
   xml=groupShapeIcons(xml,context.shapeIconGroups);
   xml=groupChartOverlays(xml,context.chartOverlayGroups,apart);
   xml=groupChartCallouts(xml,context.chartCallouts,context.chartFrames,apart);
-  return groupTableIcons(xml,context.tableIconGroups,context.iconAlts);
+  xml=groupTableIcons(xml,context.tableIconGroups,context.iconAlts);
+  // The overlay entries of one `group` as one native group.
+  return groupOverlays(xml,context.overlayGroups);
 }
 
 // opf-pptx#221: each unavailable-image placeholder (panel, then its label lines or cross strokes, written consecutively) becomes

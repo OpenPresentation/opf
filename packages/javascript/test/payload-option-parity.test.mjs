@@ -17,7 +17,8 @@ const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const samples={align:'center',hidden:true,
  shape:'ellipse',caption:'A caption',size:{widthPx:150},icon:{chip:{shape:'roundedRectangle'}},
  // FR-13: the typography options of a block's text (fontWeight, letterSpacing, caps also of a list), and the spacing of its text.
- fontWeight:300,letterSpacing:.05,caps:'small',lineHeight:1.3,paragraphSpacing:.5};
+ fontWeight:300,letterSpacing:.05,caps:'small',lineHeight:1.3,paragraphSpacing:.5,
+};
 // FR-12: an option that needs another key beside it is tried with that key (none today).
 const companions={};
 const kinds={text:{text:'Body'},list:{list:['One','Two']},image:{image:{src:image,alt:'A picture'}},shape:{shape:'roundedRectangle',text:'Plan'},chart:{chart:{type:'column',alt:'Two bars',data:{columns:['Q','A'],rows:[['Q1',1],['Q2',2]]}}},table:{table:{rows:[['a','b']]}},

@@ -5,12 +5,12 @@ A PPTX opened in Keynote is not drawn like OPF's preview or PowerPoint. The 0.34
 Keynote's exported images carry a Display P3 profile and an alpha channel. A comparison that ignores the profile reads colors as grayer and a gradient as shifted, and one that drops alpha without compositing reads a transparent fill as opaque. The first pass did both, so its "gradients shift" and "saturated fills grayer" rows are not differences and are not listed; no remaining row about color has evidence that survives the correction.
 
 <!-- native-known:keynote:start -->
-These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.39.1.
+These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.40.0.
 
 | What the deck has | What an author sees in Keynote | What to do |
 | --- | --- | --- |
 | Slide number beside footer text | The whole footer shows only the number ("Page 1 of 4" reads "1") | Export with `--slide-numbers static` |
-| Right-to-left table | All columns are drawn, but the table sits one table width too far left, over what is beside it (PowerPoint draws it in its frame) | None measured that keeps PowerPoint's right-to-left table; an opt-in route is undecided |
+| Right-to-left table | All columns are drawn, but the table sits one table width too far left, over what is beside it (PowerPoint draws it in its frame) | Export with `--reader keynote`: Keynote then draws the table in its frame, and PowerPoint keeps its right-to-left table |
 | Extended chart (histogram, Pareto, waterfall, box and whisker, funnel, treemap) | A picture of OPF's preview in the chart's frame, not a live chart | None; the live chart stays for PowerPoint |
 | Bar chart with negative values | Category labels clipped at the frame's left edge (measured on 0.34.0; PowerPoint draws them whole) | Fixed after 0.35.1: the export now writes the plot area as the plot itself, which keeps the labels inside the frame. Not yet checked in Keynote |
 | Sketch outline (`stroke.sketch`: curved, freehand, scribble) | A plain outline (PowerPoint draws it) | None measured |
@@ -26,6 +26,8 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | Stacked lines | Drawn unstacked (values 18 to 55 where the preview stacks to 122) | None measured |
 | Elbow connector | Keynote reroutes around the target box; PowerPoint draws the route as the preview does, through the box to its top edge | None measured |
 | Curved connector | Drawn straight | None |
+| Text on a curve (`textCurve`) | Straight text in the middle of the shape; text on a full circle stands upright as one line (PowerPoint draws the curve) | Keep the words readable without the curve, and nothing on top of the middle of the shape |
+| Overlay picture with a line, cut off by `at.clip` | The cut and the line are right, but the whole picture is squeezed into the part that is left, because Keynote ignores the crop of a picture fill | Leave out the line |
 | Quote beside a portrait | Ran off the right edge, because Helvetica replaces Aptos on a Mac without Office fonts and is wider (PowerPoint fits it) | Install the deck's fonts on the Mac |
 | Link text in a footer, or a video link label | Drawn in the theme's hyperlink color (blue), because Keynote ignores the hyperlink color extension; low contrast on a dark ground | None measured |
 | Chart title | Centered, not left aligned | None |

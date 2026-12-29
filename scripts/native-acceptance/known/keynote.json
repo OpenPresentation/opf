@@ -451,8 +451,8 @@
       "title": "Right-to-left table",
       "feature": "tables",
       "sees": "All columns are drawn, but the table sits one table width too far left, over what is beside it (PowerPoint draws it in its frame)",
-      "workaround": "None measured that keeps PowerPoint's right-to-left table; an opt-in route is undecided",
-      "workaroundTried": null,
+      "workaround": "Export with `--reader keynote`: Keynote then draws the table in its frame, and PowerPoint keeps its right-to-left table",
+      "workaroundTried": true,
       "whose": "application",
       "grade": "wrong",
       "where": [
@@ -481,7 +481,7 @@
       "finding": "LG-02",
       "skill": true,
       "status": "open",
-      "note": "Keynote 15.1.1 drew only the first column, clipped at the left edge. Keynote 16.0 (since OPF 0.36.0, finding LG-02) draws all three columns, but anchors the table by its right edge at the frame's left edge (lang-rtl 1 and 2, combinations 1)."
+      "note": "Keynote 15.1.1 drew only the first column, clipped at the left edge. Keynote 16.0 (since OPF 0.36.0, finding LG-02) draws all three columns, but anchors the table by its right edge at the frame's left edge (lang-rtl 1 and 2, combinations 1). With the second table form of `mixedCharts: \"picture\"` (OPF 0.40, part of `--reader keynote`) Keynote 16.0 drew it in its frame, alone and in a group with icons (checked 2026-12-29)."
     },
     {
       "id": "kn-extended-chart",
@@ -1069,6 +1069,64 @@
       "issue": null,
       "skill": true,
       "status": "open"
+    },
+    {
+      "id": "kn-curved-text",
+      "title": "Text on a curve (`textCurve`)",
+      "feature": "shapes",
+      "sees": "Straight text in the middle of the shape; text on a full circle stands upright as one line (PowerPoint draws the curve)",
+      "workaround": "Keep the words readable without the curve, and nothing on top of the middle of the shape",
+      "where": [
+        {
+          "deck": "overlay-shape-options",
+          "slide": 4
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 5
+        },
+        {
+          "deck": "overlay-shape-options",
+          "slide": 7
+        }
+      ],
+      "grade": "wrong",
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": "OpenPresentation/opf#1954",
+      "skill": true,
+      "status": "open"
+    },
+    {
+      "id": "kn-cut-picture-line",
+      "title": "Overlay picture with a line, cut off by `at.clip`",
+      "feature": "pictures",
+      "sees": "The cut and the line are right, but the whole picture is squeezed into the part that is left, because Keynote ignores the crop of a picture fill",
+      "workaround": "Leave out the line",
+      "where": [],
+      "grade": "wrong",
+      "workaroundTried": null,
+      "whose": "application",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.40.0"
+      },
+      "issue": "OpenPresentation/opf#1954",
+      "skill": true,
+      "status": "open",
+      "located": false
     },
     {
       "id": "kn-quote-beside-portrait",

@@ -39,7 +39,7 @@ import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
 import { renderCaption, renderFootnotes } from "./annotations.js";
-import { gradientBackdrop, linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
+import { drawEffects, gradientBackdrop, linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
 import { drawnFaces } from "./drawn-faces.js";
 import { dataUrlFsType, fsTypeOf, embeddingAllowed } from "./font-fstype.js";
 import { embeddedSource, withFields } from "./embedded-face.js";
@@ -1019,8 +1019,9 @@ function renderImageBlock(item, bound, options) {
   if (masked) pixels = tag("g", { "clip-path": `url(#${id}-clip)` }, pixels);
   const children = [defs.length ? tag("defs", {}, defs.join("")) : "", pixels];
   // SH-02: the picture's stroke (renamed from border) takes every stroke property, along the frame's preset outline.
-  if (image.stroke) {
-    const stroke = strokeElements(image.stroke, image.stroke.sketched?.lines[0] ?? shape?.path ?? rectanglePath(image.box), `${id}-stroke`, { box: image.box, closed: true, helpers: shapeHelpers(item, bound, options) });
+  // The cut edge of a picture cut along its block (core image.shape.line) has no line.
+  if (image.stroke && shape?.line !== "") {
+    const stroke = strokeElements(image.stroke, image.stroke.sketched?.lines[0] ?? shape?.line ?? shape?.path ?? rectanglePath(image.box), `${id}-stroke`, { box: image.box, closed: shape?.line === undefined, helpers: shapeHelpers(item, bound, options) });
     if (stroke.defs) children[0] = (children[0] ? children[0].replace(/<\/defs>$/, "") : "<defs>") + stroke.defs + "</defs>";
     children.push(stroke.elements);
   }
@@ -1028,6 +1029,11 @@ function renderImageBlock(item, bound, options) {
   // source) is measured here, from the drawable source, as the PPTX export does.
   const overlay = image.overlay && !image.picture && image.fit === "contain" ? pictureOverlay(image, intrinsicImageAspect(resolveImageSource(item, bound, options).source)) : image.overlay;
   if (overlay) children.push(renderImageOverlay(overlay, bound, options));
+  // image.shadow (core image.effects): a shape's shadow, cast by the picture with its line and its overlay as they are drawn.
+  if (image.effects) {
+    const effects = drawEffects({ effects: { shadow: image.effects.shadow }, effectScale: image.effects.scale, box: image.box }, id, shapeHelpers(item, bound, options));
+    return tag("g", trace, (effects.defs ? tag("defs", {}, effects.defs) : "") + effects.wrap(children.filter(Boolean).join(""), "") + labels);
+  }
   if (labels) children.push(labels);
   if (children.length === 2 && !children[0] && !Object.keys(trace).length) return pixels;
   return tag("g", trace, children.filter(Boolean).join(""));
@@ -1042,6 +1048,20 @@ function shapeHelpers(item, bound, options) {
     colors: { primary: colors.primary, background: bound.design.backgroundColor ?? colors.background, text: colors.text, border: colors.border },
     resolveColorRef: (value, fallback) => resolveColorRef(value, bound, fallback),
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
+    // Each letter of a text on a curve as a text of its own, its baseline's middle at core's point, turned about it (or slanted, on a wave).
+    // The letters are one image to assistive technology, named by the whole text.
+    drawCurve: (shapeItem, fill, ground) => {
+      const { curve } = shapeItem.shape, fragments = shapeItem.text.richLines[0].fragments, untraced = { ...options, trace: false };
+      const letters = curve.glyphs.map(glyph => {
+        const { style, run, fontSize } = fragments[glyph.fragment], linked = typeof run.link === "string" && LINK_URL.test(run.link);
+        const color = run.color == null ? (linked ? colors.hyperlink : fill) : resolveTextColorRef(run.color, bound, fill, ground);
+        const drawn = renderTextBox(glyph.text, { x: glyph.x - glyph.width / 2, y: glyph.y - fontSize, width: glyph.width, height: fontSize }, bound, {
+          path: shapeItem.path, align: "center", fit: { lines: [glyph.text], fontSize, lineHeight: fontSize, overflow: false }, textStyle: { ...style, letterSpacing: undefined }, fill: color, fontFamily: style.fontFamily, diagnosticsHandled: true, options: untraced });
+        const n = value => preciseNumber(value), transform = glyph.rotate !== undefined ? `rotate(${n(glyph.rotate)} ${n(glyph.x)} ${n(glyph.y)})` : glyph.slant ? `matrix(1 ${n(glyph.slant)} 0 1 0 ${n(-glyph.slant * glyph.x)})` : undefined;
+        return transform ? tag("g", { transform }, drawn) : drawn;
+      }).join("");
+      return tag("g", { role: "img", "aria-label": flattenText(shapeItem.payload.text), ...traceAttrs(options, `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`) }, letters);
+    },
     drawText: (shapeItem, area, fill, ground) => {
       const drawn = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
       // FR-13: a plain text with lineHeight or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
@@ -1184,6 +1204,7 @@ function renderArrangements(bound, options) {
   if (!arrangements?.length) return '';
   const roles = bound.design.roles, paint = boundArrangementPaint(bound), n = stableNumber;
   return arrangements.map(arrangement => {
+    if (arrangement.drawing) return renderListDiagram(arrangement, bound, options);
     // A card grid (a matrix of other than four entries) is drawn in the card neutral with its border, as every OPF card.
     const card = arrangement.paint === 'card', fill = card ? roles.neutrals.card.hex : paint.fill.hex;
     const all = [], stroke = {stroke: card ? roles.neutrals.cardBorder.hex : paint.line.hex, 'stroke-width': n(arrangement.lineWidth), 'stroke-linejoin': 'miter', 'stroke-miterlimit': 8};
@@ -1210,6 +1231,33 @@ function renderArrangements(bound, options) {
     }
     return tag('g', options.trace ? {'data-opf-arrangement': arrangement.kind, 'data-opf-arrangement-design': arrangement.design, 'data-opf-region': arrangement.region} : {}, all.join(''));
   }).join('\n');
+}
+// opf#1957: a diagram whose nodes have paints of their own (core arrangement.drawing): its shapes in core's order, then the names of its
+// phases and the numbers of its stops, as the PPTX export writes them.
+function renderListDiagram(arrangement, bound, options) {
+  const at = index => `${arrangement.path}.${index}`, parts = [drawnShapes(arrangement.drawing, bound, options, {path: arrangement.path, at})];
+  // The entries' pictures, cropped to core's frame as a quote's photo is.
+  for (const picture of arrangement.pictures ?? []) parts.push(stepped(renderQuotePhoto(picture, arrangement, bound, options, 'diagram'), options, picture.path.replace(/\.image$/, ''), undefined, arrangement.path));
+  return tag('g', options.trace ? {'data-opf-arrangement': arrangement.kind, 'data-opf-arrangement-design': arrangement.design, 'data-opf-region': arrangement.region} : {}, parts.join(''));
+}
+// The shapes and labels of a core DiagramDrawing (a list diagram's, opf#1958 a timeline's), in core's order.
+// opf#250: `within` is the block, and `at` the path of an entry: a shape comes with its entry, and an arrow with the one it leads to.
+function drawnShapes(drawing, bound, options, within) {
+  const n = stableNumber, parts = [], family = fontStack(resolveTextStyle({fontFamily: bound.design.fonts.body, fontWeight: 700, path: bound.path}, options.textMeasurement).fontFamily, schemeType(bound, bound.design.fonts.body));
+  const last = Math.max(0, ...drawing.shapes.filter(shape => shape.role === 'node').map(shape => shape.index));
+  const push = (index, drawn) => parts.push(stepped(drawn, options, within.at(index) ?? within.path, undefined, within.path));
+  for (const shape of drawing.shapes) {
+    const trace = options.trace && shape.path ? {'data-opf-arrangement-path': shape.path} : {}, {box, line} = shape;
+    if (shape.arrow) { push(Math.min(shape.index + 1, last), cycleArrowPath(shape.arrow, shape.fill.hex)); continue; }
+    const closed = shape.points && shape.fill || shape.role === 'node', paint = {fill: shape.fill?.hex ?? 'none', ...(shape.opacity !== undefined ? {'fill-opacity': shape.opacity} : {}),
+      ...(line ? {stroke: line.color.hex, 'stroke-width': n(line.width), ...(line.dash ? {'stroke-dasharray': line.dash.map(n).join(' ')} : {}), ...(line.round ? {'stroke-linecap': 'round', 'stroke-linejoin': 'round'} : {'stroke-linejoin': 'miter', 'stroke-miterlimit': 8})} : {}), ...trace};
+    if (shape.commands) push(shape.index, tag('path', {...HIDDEN, d: iconPathData(shape.commands), ...paint}));
+    else if (shape.points) push(shape.index, tag('path', {...HIDDEN, d: `M${shape.points.map(([x, y]) => `${n(x)} ${n(y)}`).join(' L')}${closed ? ' Z' : ''}`, ...paint}));
+    else if (shape.preset === 'ellipse') push(shape.index, tag('ellipse', {...HIDDEN, cx: n(box.x + box.width / 2), cy: n(box.y + box.height / 2), rx: n(box.width / 2), ry: n(box.height / 2), ...paint}));
+    else push(shape.index, tag('rect', {...HIDDEN, x: n(box.x), y: n(box.y), width: n(box.width), height: n(box.height), rx: n(shape.radius ?? 0), ...paint}));
+  }
+  for (const label of drawing.labels) push(label.index, tag('text', {x: n(label.box.x + label.box.width / 2), y: n(label.baseline), 'text-anchor': 'middle', 'font-family': family, 'font-size': n(label.fontSize), 'font-weight': 700, fill: label.color.hex, ...(label.role === 'number' ? HIDDEN : {})}, escapeText(label.text)));
+  return parts.join('');
 }
 // LH-14: core's icons (geometry.icons) on their chips, over the cards they sit on, as the PPTX export draws them: the chip a circle in
 // core's chip color; a monochrome glyph core's placed path commands in its glyph color, each part filled (nonzero or even-odd), stroked at
@@ -1509,9 +1557,10 @@ function listEntriesSvg(item, fit, bound, options) {
     else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack((entry.marker.number?undefined:bound.scriptFonts?.bulletFace?.(entry.marker.text,entry.marker.style)?.drawn)??entry.marker.style.fontFamily,schemeType(bound,entry.marker.style)),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:entry.marker.paint?.hex??bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
     // LH-133: a glossary's term (entry.accent) draws in the tag's color on its backdrop, as the export writes it.
     // SH-09: an entry of a pyramid or matrix (geometry.arrangements) is centered on its node, as the export writes it.
-    const config={path:entry.textPath,align:arranged?'center':'left',fill:entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text,rich:Array.isArray(entry.value),options};
+    // opf#1957: an entry on a diagram's node takes that node's text color (entry.paint) and may start at its edge (entry.align).
+    const config={path:entry.textPath,align:(entry.align??(arranged?'center':'left'))==='center'?'center':'left',fill:entry.paint?.hex??(entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text),rich:Array.isArray(entry.value),options};
     children.push(renderRichLines(typeof entry.value==='string'?[entry.value]:entry.value,entry.text,entry.textBox,bound,config));
-    if(entry.description)children.push(renderRichLines(typeof entry.descriptionValue==='string'?[entry.descriptionValue]:entry.descriptionValue,entry.description,entry.descriptionBox,bound,{...config,path:entry.descriptionPath,rich:Array.isArray(entry.descriptionValue),fill:bound.design.colors.mutedText}));
+    if(entry.description)children.push(renderRichLines(typeof entry.descriptionValue==='string'?[entry.descriptionValue]:entry.descriptionValue,entry.description,entry.descriptionBox,bound,{...config,path:entry.descriptionPath,rich:Array.isArray(entry.descriptionValue),fill:entry.paint?.hex??bound.design.colors.mutedText}));
     all.push(...(options._reveal?[stepped(children.join('\n'),options,entry.textPath,undefined,item.path)]:children));
   }
   // LH-08: a list drawn as ruled rows (design.list.style: rows) draws core's hairlines between its rows, LIST_RULE_WIDTH thick in the
@@ -2132,12 +2181,12 @@ function renderQuote(item, box, bound, options) {
   return tag("g", traceAttrs(options, item.path), children.join("\n"));
 }
 
-function renderQuotePhoto(photo, item, bound, options) {
+function renderQuotePhoto(photo, item, bound, options, kind = 'quote') {
   // LH-132: a portrait beside the quote crops around the focus core gave it (the upper third), as the export does.
   const picture = renderImage({ value: photo.value, path: photo.path }, photo.box, bound, { ...options, imageFit: 'cover', ...(photo.focus ? { imageFocus: photo.focus } : {}) });
   // An unresolved source keeps the ordinary placeholder, unmasked, like the export.
   if (isImagePlaceholder(picture)) return picture;
-  const id = `opf-s${bound.index + 1}-quote-photo-${item.path.replace(/[^A-Za-z0-9]+/g, '-')}`;
+  const id = `opf-s${bound.index + 1}-${kind}-photo-${(kind === 'quote' ? item : photo).path.replace(/[^A-Za-z0-9]+/g, '-')}`;
   return tag('g', {}, tag('defs', {}, tag('clipPath', { id }, tag('path', { d: photo.shape.path }))) + tag('g', { 'clip-path': `url(#${id})` }, picture));
 }
 
@@ -2147,30 +2196,32 @@ function renderTimeline(item, box, bound, options) {
   const scale=Math.min(bound.design.dimensions.width,bound.design.dimensions.height)/720;
   const background=bound.design.backgroundColor??bound.design.colors.background;
   const statusColors={background,primary:bound.design.colors.primary,text:bound.design.colors.text,mutedText:bound.design.colors.mutedText};
-  const children=layout.connector?[tag('line',{...HIDDEN,...layout.connector,stroke:bound.design.colors.border,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path)})]:[];
   // opf#250: what a click shows of the timeline is an event.
-  const push=(path,drawn)=>children.push(stepped(drawn,options,path,undefined,item.path));
+  const push=(path,part)=>children.push(stepped(part,options,path,undefined,item.path));
+  // opf#1958: a timeline with a look is drawn with core's own shapes, under its texts; the icons of its badges follow with the slide's.
+  const drawn=layout.drawing!==undefined;
+  const children=drawn?[tag('g',{},drawnShapes(layout.drawing,bound,options,{path:item.path,at:index=>layout.parts.find(part=>part.eventIndex===index)?.path}))]:layout.connector?[tag('line',{...HIDDEN,...layout.connector,stroke:bound.design.colors.border,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path)})]:[];
   // #1304: the periods of a timeline with durations are solid blocks (core's timelineBlockShape), with the event's name on its block.
   const blockText=new Map();
-  for(const range of layout.ranges??[]){
+  for(const range of drawn?[]:layout.ranges??[]){
     const shape=timelineBlockShape(range,statusColors),{x,y,width,height}=shape.box;
     blockText.set(range.eventIndex,shape.text);
     push(range.path,tag('rect',{...HIDDEN,x:stableNumber(x),y:stableNumber(y),width:stableNumber(width),height:stableNumber(height),fill:shape.fill,...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':stableNumber(shape.stroke.width)}:{}),...traceAttrs(options,range.path),...(options.trace?{'data-opf-timeline-range':range.eventIndex,...(range.status?{'data-opf-timeline-status':range.status}:{})}:{})}));
   }
-  for(const link of layout.rangeLinks??[])push(link.path,tag('line',{...HIDDEN,x1:stableNumber(link.x1),y1:stableNumber(link.y1),x2:stableNumber(link.x2),y2:stableNumber(link.y2),stroke:bound.design.colors.border,'stroke-width':stableNumber(scale),...traceAttrs(options,link.path),...(options.trace?{'data-opf-timeline-range-link':link.eventIndex}:{})}));
+  for(const link of drawn?[]:layout.rangeLinks??[])push(link.path,tag('line',{...HIDDEN,x1:stableNumber(link.x1),y1:stableNumber(link.y1),x2:stableNumber(link.x2),y2:stableNumber(link.y2),stroke:bound.design.colors.border,'stroke-width':stableNumber(scale),...traceAttrs(options,link.path),...(options.trace?{'data-opf-timeline-range-link':link.eventIndex}:{})}));
   // LH-121: the connector up to the current event in the primary color, over the border-colored rest.
-  if(layout.progress)children.push(tag('line',{...HIDDEN,...layout.progress,stroke:bound.design.colors.primary,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path),...(options.trace?{'data-opf-timeline-progress':'true'}:{})}));
+  if(layout.progress&&!drawn)children.push(tag('line',{...HIDDEN,...layout.progress,stroke:bound.design.colors.primary,'stroke-width':layout.lineWidth??3*scale,...traceAttrs(options,item.path),...(options.trace?{'data-opf-timeline-progress':'true'}:{})}));
   // FA-11: status colors come from the deck (core's timelineMarkerShapes / timelineTextColor); a marker with no status draws the plain primary circle.
-  for(const marker of layout.markers){
+  for(const marker of drawn?[]:layout.markers){
     if(!marker.status){
       push(marker.path,tag('circle',{...HIDDEN,cx:marker.x,cy:marker.y,r:marker.radius,fill:bound.design.colors.primary,...traceAttrs(options,marker.path)}));
       continue;
     }
     for(const shape of timelineMarkerShapes(marker,statusColors))push(marker.path,tag('circle',{...HIDDEN,cx:shape.cx,cy:shape.cy,r:shape.radius,fill:shape.fill??'none',...(shape.stroke?{stroke:shape.stroke.color,'stroke-width':shape.stroke.width}:{}),...traceAttrs(options,marker.path),...(options.trace?{'data-opf-timeline-status':marker.status,'data-opf-timeline-shape':shape.role}:{})}));
   }
-  for(const part of layout.parts){
+  for(const part of [...layout.parts,...(layout.phases??[]).map(phase=>phase.label)]){
     if(!part.fit)throw new OPFRenderError('layout-overflow','Timeline field has no usable space; change the arrangement or paginate events.',{path:part.path,diagnostics:layout.diagnostics});
-    const fill=part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text;
+    const fill=part.paint?part.paint.hex:part.onBlock?blockText.get(part.eventIndex):part.status?timelineTextColor(part,statusColors):bound.design.colors.text;
     push(part.path,tag('g',options.trace?{'data-opf-timeline-role':part.role}:{},part.runs?renderRichLines(part.runs,part.fit,part.box,bound,{
       path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,align:part.alignment,diagnosticsHandled:true,options,
     }):renderTextBox(part.text,part.box,bound,{

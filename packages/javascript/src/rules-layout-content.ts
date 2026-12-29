@@ -84,7 +84,7 @@ const layoutRules: ValidationRule[] = [
 						context.report(headingGapIgnoredRule, { path, slide, message: diagnostic.message, help: 'Remove headingGap, or give the slide what it acts on: a tag, title or subtitle over a body, on a layout whose heading rows hold only the title and subtitle.' });
 					// SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 					else if (diagnostic.code === 'arrangement-adapted')
-						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries, write one level without descriptions, or choose another layout.' });
+						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries and their descriptions, write one level, or choose another layout.' });
 					// OPF 0.38: a diagram highlight on a family that takes none, or a link on a family without links.
 					else if (diagnostic.code === 'diagram-highlight-adapted')
 						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey, venn, chord, circle packing, arc or tile map diagram.' : 'Name the parts in highlight.nodes, or remove the entry.' });

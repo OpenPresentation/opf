@@ -4,7 +4,7 @@ Several layouts of the default catalog draw a list as a diagram: `pyramid` (leve
 `matrix` (four parts of a whole, or the four cases of two choices, as quadrants), `cycle` (steps that repeat, as a loop; see
 [Cycles](#cycles-sh-18)) and [`chevrons`, `process` and `vertical-process`](#chevrons-and-flows) (stages or steps in order; their regions' `arrangement` is `chevrons`, `steps` (a short list draws Basic Process) and `vertical-process`). The PowerPoint export writes them as **live
 SmartArt** where PowerPoint lays the SmartArt out exactly as the preview draws it (PowerPoint's designs on its built-in layouts, OPF's
-own designs on [OPF's own layout definitions](#opfs-own-layouts-sh-19)), and as the same drawing in native shapes everywhere else. A slide on either layout never turns into a stray bullet list: the arrangement has a second design of its own, drawn when
+own designs on [OPF's own layout definitions](#opfs-own-layouts-sh-19)), and as the same drawing in native shapes everywhere else. Eight more layouts (`stairs`, `hub`, `nested-circles`, `linked-rings`, `converging`, `honeycomb`, `path` and `funnel`) and the icons, pictures, colors and phases of the entries are in [List diagrams](#list-diagrams). A slide on either layout never turns into a stray bullet list: the arrangement has a second design of its own, drawn when
 PowerPoint's does not hold the entries.
 
 ```json
@@ -17,8 +17,8 @@ PowerPoint's does not hold the entries.
 
 ## The arrangement of a region
 
-A layout record's region takes `arrangement: "pyramid"` or `"matrix"` ([layout templates](layout-templates.md); the other diagram values are `inverted-pyramid`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` and `venn`, and `steps` and `numbered` draw [step sequences](layout-templates.md#step-sequences-lh-07) instead). When the region holds
-one list of one level (no nested entries, no descriptions, no icons, no `numbering`), composition draws it as that diagram
+A layout record's region takes `arrangement: "pyramid"` or `"matrix"` ([layout templates](layout-templates.md); the other diagram values are `inverted-pyramid`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy`, `venn` and the eight [list diagrams](#list-diagrams), and `steps` and `numbered` draw [step sequences](layout-templates.md#step-sequences-lh-07) instead). When the region holds
+one list of one level (no nested entries, no `numbering`), composition draws it as that diagram
 (`SlideComposition.arrangements`, core `arrangements.ts`), in the first of these designs that holds every entry:
 
 | Design (`design`) | Pyramid (1 to 8 entries) | Matrix |
@@ -27,8 +27,8 @@ one list of one level (no nested entries, no descriptions, no icons, no `numberi
 | OPF's own (`opf`), where PowerPoint's does not hold the entries at the list's size or lies outside the domain | a stepped pyramid of rounded bars (level i is i/n of the steps' width, each level at most 0.3 of the widest bar tall and the levels in the middle of the region's height), each entry beside its level in one column, start-aligned; the bars widen into the room the labels leave until the bars, two gaps and the widest label span 90% of the region (at most 1.6 times the region's height), and the group sits in the middle of the region (IP1, PY1: the layout recipe's `barWidth` and `inset`) | four rounded quadrants filling the region two by two (rectangular where the region is), the entries centered |
 | A grid of cards (`cards`), for a matrix of other than four entries | — | one card per entry in the matrix's primary paint, its entry centered as in the four quadrants, in the grid that holds the text largest and, at one size, whose cards are nearest 1.25 times as wide as tall (MX1: three entries two and one, not three wide strips); reported as `opf/arrangement-adapted` (info): a matrix needs four entries |
 
-When none of them holds the entries, or the list has a shape the arrangement does not draw (nested entries, descriptions, icons,
-numbering, more than 8 levels or 8 cards), the list draws as a list and `opf/arrangement-adapted` (info) says why. A list that no design
+When none of them holds the entries, or the list has a shape the arrangement does not draw (nested entries, numbering,
+more than 8 levels or 8 cards), the list draws as a list and `opf/arrangement-adapted` (info) says why. A list that no design
 holds still fills the region (SH-18 review, for every arrangement): its text takes the largest size from 1.5 times the role size down to
 the size it has at which the whole list fits the region, and it sits in the middle of the region's height (LH-48's body growth leaves a
 list alone once it covers half the body).
@@ -111,14 +111,14 @@ To name where all the sets meet, which is usually the point of the slide, add on
 ] }
 ```
 
-The arrangement keeps the previous fitted list size or grows. A malformed tree, unsupported forest, nested Venn, descriptions, icons, numbering, too many entries or labels that do not fit keeps the complete list with `opf/arrangement-adapted`; no entry is dropped or silently reparented. Use a diagram for relationships outside the single-root model. These three layouts currently export as editable native shapes; live SmartArt remains outside their qualified domain. An assistant is a rectangle like the other nodes and its elbow two line segments; the overlap label is a rounded rectangle (`roundRect`, fully rounded) with its text in a text box over it. Each node's tag records `assistant` or `overlap`, so `fromPptx` puts the field back on its entry. Import recognizes native Organization Chart (orgChart1), Hierarchy (hierarchy1) and Basic Venn (venn1), preserving tree depths. Native assistants, forests or labeled edges use the reported Mermaid hierarchy adaptation instead. A drawing with additional labels beyond the data entries keeps its overlay drawing and reports the adaptation, preserving that extra text.
+The arrangement keeps the previous fitted list size or grows. A malformed tree, unsupported forest, nested Venn, numbering, too many entries or labels that do not fit keeps the complete list with `opf/arrangement-adapted`; no entry is dropped or silently reparented. Use a diagram for relationships outside the single-root model. These three layouts currently export as editable native shapes; live SmartArt remains outside their qualified domain. An assistant is a rectangle like the other nodes and its elbow two line segments; the overlap label is a rounded rectangle (`roundRect`, fully rounded) with its text in a text box over it. Each node's tag records `assistant` or `overlap`, so `fromPptx` puts the field back on its entry. Import recognizes native Organization Chart (orgChart1), Hierarchy (hierarchy1) and Basic Venn (venn1), preserving tree depths. Native assistants, forests or labeled edges use the reported Mermaid hierarchy adaptation instead. A drawing with additional labels beyond the data entries keeps its overlay drawing and reports the adaptation, preserving that extra text.
 
 [The trees and sets example](../examples/technical/trees-and-sets.opf.json) contains the three layouts, an org chart with an assistant and a Venn with an overlap label.
 
 ## Chevrons and flows
 
 Three more layouts draw a list of stages or steps in order (SH-17): `chevrons` (a row of chevrons, each leading into the next), `process`
-(boxes joined by arrows in one row, for a list of 2 to 8 entries of one or two words; OPF 0.35: other steps draw as numbered steps) and `vertical-process` (the same as a column, beside the title). Their regions' `arrangement` is
+(boxes joined by arrows in one row, for a list of 2 to 8 entries of one or two words; OPF 0.35: other steps draw as numbered steps, unless every entry has an icon or one has a color, a picture or a phase, see [List diagrams](#list-diagrams)) and `vertical-process` (the same as a column, beside the title). Their regions' `arrangement` is
 `chevrons`, `steps` (a short list draws as `process`, PowerPoint's Basic Process) and `vertical-process` (its Vertical Process), with the same rules as a pyramid's: one list of one level, 1 to 8 short entries, one size for every node, never below the
 list's role size.
 
@@ -628,6 +628,63 @@ or imported (`examples/technical/shape-overlays.opf.json` slide 5's title moves 
 SH-23: custom layout text algorithms set their LTR/RTL paragraph alignment defaults, so newly added nodes keep the design's alignment without a script changing their formatting after the edit.
 
 SH-23 qualification: five in-domain OPF designs retain an added ninth node and a text edit through SaveCopyAs/reopen, with unchanged font sizes, correct paragraph/first-line alignment and maximum geometry error0.0000876pt. The native text algorithms explicitly preserve start or center alignment for newly added nodes, which have no authored paragraph properties. [Raw qualification and limits](https://github.com/OpenPresentation/opf/blob/d7486ce6fe43a7db2f412a6e133a8a0a6b06ab8d/docs/programs/shapes/sh23-2026-11-07/README.md) retain the initial visual failure and all corrected witnesses.
+
+## List diagrams
+
+Eight layouts draw a list as a diagram SmartArt has no exact match for. Each is a region's `arrangement` of the same name, and each
+entry stays a list entry: the text, its order and its descriptions are the slide's list.
+
+| Layout | Draws | Entries | Special entry |
+| --- | --- | --- | --- |
+| `stairs` | steps that rise to a goal | 2 to 8 | the first is the lowest step |
+| `hub` | a center and what it connects | 3 to 8 | the first is the center |
+| `nested-circles` | circles inside each other, labels beside them | 2 to 5 | the first is the outer circle |
+| `linked-rings` | rings in a chain | 2 to 5 | |
+| `converging` | inputs that flow into one result | 3 to 6 | the last is the result |
+| `honeycomb` | hexagons around a center | 3 to 7 | the first is the center |
+| `path` | a winding road with a numbered stop per entry | 2 to 7 | |
+| `funnel` | stages that narrow | 2 to 6 | the first is the widest |
+
+```json
+{ "layout": "hub", "title": "Everything runs on one platform", "list": ["Platform", "Sales", "Support", "Finance", "Marketing"] }
+```
+
+**Entries with more than a label.** In these layouts and in every other diagram layout, an entry's `icon` or `image` stands over its
+text on its node (in a `path`, in the stop in place of its number; beside the text where the text starts at an edge), and its
+`description` is drawn under its label. The text may then be set down to 0.72 of a list's size, never below the slide's smallest size (`minFontSize`). When the entries do not fit, the slide keeps the form it has without the diagram (cards, rows or a list) and
+`opf/arrangement-adapted` says so. In the `process` layout an icon on every entry, or a color, `highlight`, picture or phase on any, draws the boxes;
+descriptions alone stay numbered steps.
+
+**Colors.** `color` on an entry takes the primary color's place on its node (under `pale`, a light tint of it), `highlight: true` gives the node the full color, and `design.list.nodeStyle` sets the look
+of all of them: `filled`, `pale`, `outline` or `tints` (from a light tint to the full color). On a dark slide the tints are darker than the color, so a
+highlighted node still stands out. Without a `nodeStyle` the nodes are filled, except where a diagram has a look of its own: a hub's and a honeycomb's
+center is filled among pale nodes, and `nested-circles`, `converging` and `funnel` are tinted. A `process` or `chevrons` list with any of
+these keeps one row while that holds its entries.
+
+```json
+{
+  "layout": "chevrons", "title": "How an order moves",
+  "design": { "list": { "nodeStyle": "pale" } },
+  "list": ["Order", "Pick", "Pack", { "text": "Ship", "highlight": true }, "Invoice"]
+}
+```
+
+**Phases.** Neighboring entries with the same `phase` share a bar and its name under a `process`, `chevrons` or `stairs` diagram. Other diagrams do not draw phases.
+
+```json
+{
+  "layout": "chevrons", "title": "How an order moves",
+  "list": [
+    { "text": "Order", "phase": "Warehouse" }, { "text": "Pick", "phase": "Warehouse" }, { "text": "Pack", "phase": "Warehouse" },
+    { "text": "Ship", "phase": "Delivery" }, { "text": "Invoice", "phase": "Accounts" }
+  ]
+}
+```
+
+**PowerPoint.** All of this is exported as native, editable shapes in the theme's colors: presets where PowerPoint has one, custom
+geometry for hexagons, ribbons, the road and the front of a ring. A diagram SmartArt could have held (a cycle, a pyramid) reports
+`smartart-unavailable` (info), since its entries carry more than a SmartArt node does. `fromPptx` gives the list back with its colors, highlights,
+phases, icons and pictures.
 
 ## Inverted pyramids
 

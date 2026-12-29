@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v1",
+  "id": "nested-circles",
+  "name": "Nested circles",
+  "summary": "Circles inside each other, from the whole to its core.",
+  "keywords": [
+    "Groups of items"
+  ],
+  "direction": "column",
+  "regions": [
+    {
+      "name": "title"
+    },
+    {
+      "name": "body",
+      "accepts": [
+        "list"
+      ],
+      "max": 1,
+      "arrangement": "nested-circles"
+    }
+  ],
+  "description": "Show 2 to 5 parts that each lie inside the one before, such as a market and the share you can reach. Write the largest first; a description holds its figure. The sizes show the order, not the amounts.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/nested-circles.svg"
+  }
+}

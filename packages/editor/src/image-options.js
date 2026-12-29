@@ -17,7 +17,7 @@ export const IMAGE_EDGES = Object.freeze(["start", "end", "top", "bottom"]);
 /** LH-132: how a person's picture is drawn in a team: the avatar, beside the text, or across the top of the card. */
 export const IMAGE_PORTRAITS = Object.freeze(["avatar", "side", "top"]);
 /** The settings of an image block, in schema order: all are written inside its `image`, but for the block's own `size`; `adjust` goes with the `shape`. */
-export const IMAGE_TREATMENT_FIELDS = Object.freeze(["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
+export const IMAGE_TREATMENT_FIELDS = Object.freeze(["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", "shadow", BLOCK_SIZE_KEY]);
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const bad = (message, details) => fail("invalid-image-treatment", message, details);
@@ -150,9 +150,21 @@ function normalizeField(key, value) {
     case "portrait":
       if (!IMAGE_PORTRAITS.includes(value)) throw bad(`A person's portrait is one of ${IMAGE_PORTRAITS.join(", ")}.`, { field: key, value });
       return value;
+    case "shadow":
+      if (!IMAGE_SHADOWS.includes(value) && !isObject(value)) throw bad(`A picture's shadow is ${IMAGE_SHADOWS.join(", ")}, or { color, opacity, blur, distance, angle, size }.`, { field: key, value });
+      return value;
     default:
       throw bad(`Unknown image treatment: ${key}. Use ${IMAGE_TREATMENT_FIELDS.join(", ")}.`, { field: key });
   }
+}
+
+/** The named shadows of a picture (`image.shadow`, opf#1954), in the order a form lists them; an object states its own values. */
+export const IMAGE_SHADOWS = Object.freeze(["soft", "hard", "perspective"]);
+
+/** What a form's shadow list holds and shows for a picture's `image.shadow`: the named shadows, and "Own values" while the picture states its own. */
+export function imageShadowChoice(shadow) {
+  const named = IMAGE_SHADOWS.map((value) => ({ value, label: value.replace(/^./, (letter) => letter.toUpperCase()) }));
+  return isObject(shadow) ? { options: [...named, { value: "own", label: "Own values", disabled: true }], value: "own" } : { options: named, value: shadow ?? "" };
 }
 
 /** The payload that holds the picture at `blockPath` (a block or a region payload). */
@@ -181,7 +193,7 @@ function usedEdges(presentation, parts) {
 
 /**
  * The image block's framing as a form shows it: `{ path, fit, focus, aspectRatio, shape, adjust, stroke, opacity, recolor,
- * overlay, placement, placeable, usedEdges }`. Fields the block does not set are undefined (the effective fit is then
+ * overlay, placement, shadow, placeable, usedEdges }` (`shadow` is the picture's own `image.shadow`). Fields the block does not set are undefined (the effective fit is then
  * `design.image.fit`, else cover).
  */
 export function readImageTreatments(presentation, blockPath) {

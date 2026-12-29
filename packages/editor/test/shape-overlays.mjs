@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createEditorSession } from "../src/index.js";
 import { readShape, setShapeProperties } from "../src/shape-options.js";
 import { setDesignOption } from "../src/design-options.js";
-import { CONNECTOR_ROUTES, OVERLAY_LAYER_MOVES, connectShapes, detachOverlay, insertOverlayShape, listConnectionEnds, moveOverlayLayer, overlayPathForSelection, prepareConnect, readOverlay, slideIsRtl, removeOverlay, repeatOverlay, setConnector, setOverlayFrame } from "../src/shape-overlays.js";
+import { CONNECTOR_ROUTES, OVERLAY_ANCHOR_EDGES, OVERLAY_LAYER_MOVES, connectShapes, detachOverlay, insertOverlayShape, listConnectionEnds, listTableCellTargets, moveOverlayLayer, overlayPathForSelection, prepareConnect, readOverlay, slideIsRtl, removeOverlay, repeatOverlay, setConnector, setOverlayAnchor, setOverlayFrame } from "../src/shape-overlays.js";
 
 // SH-06 part B: overlay shapes and connectors as one undoable step each: insert, move and resize (fractions, or an anchored shape keeps its `at`),
 // restack (array order), remove, connect two blocks or overlays (ends without an id get one), change a connector.
@@ -225,6 +225,23 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
   assert.equal(entry().image.fit, undefined, "cover is the default, so it is not written");
   fails(() => setShapeProperties(editor, path, {fill: "accent1"}), "invalid-opf-edit");
   assert.equal(listConnectionEnds(editor.presentation, 1).at(-1).label, "Logo");
+}
+
+// opf#1954: a column, row or cell of a table, the corners, the cut and the group.
+{
+  const document = deck();
+  document.slides[1].blocks = [{id: "plans", table: {columns: ["", "Free", {value: "Pro"}], rows: [["Decks", "3", "9"], [[{text: "Pri"}, {text: "ce"}], "0", "19"]]}}, {text: "No table"}];
+  document.slides[1].shapes = [{shape: "rectangle", x: 0.1, y: 0.1, width: 0.2, height: 0.1}];
+  const editor = createEditorSession(document), path = "slides.1.shapes.0", entry = () => editor.presentation.slides[1].shapes[0];
+  assert.deepEqual(listTableCellTargets(editor.presentation, 1).map(({id, columns, rows}) => ({id, columns, rows})), [{id: "plans", columns: [{index: 0, name: ""}, {index: 1, name: "Free"}, {index: 2, name: "Pro"}], rows: [{index: 0, name: "Decks"}, {index: 1, name: "Price"}]}]);
+  assert.deepEqual(listTableCellTargets(editor.presentation, 0), []);
+  for (const edge of OVERLAY_ANCHOR_EDGES) setOverlayAnchor(editor, path, {block: "plans", column: "Pro", row: 1, edge, width: 1, height: 1, clip: true});
+  assert.deepEqual([entry().at.edge, entry().at.column, entry().at.clip], ["bottom-end", "Pro", true]);
+  assert.throws(() => setOverlayAnchor(createEditorSession(editor.presentation, {rejectInvalid: true}), path, {block: "plans", column: "Pro", point: 0, edge: "top"}), "a chart point and a table column are not combined");
+  setShapeProperties(editor, path, {group: " frame ", textCurve: "wave"});
+  assert.deepEqual([entry().group, entry().shape.textCurve], ["frame", "wave"]);
+  setShapeProperties(editor, path, {group: ""});
+  assert.equal(entry().group, undefined);
 }
 console.log("shape overlays ok");
 

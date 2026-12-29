@@ -1,0 +1,563 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Overlay shape options",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "plans",
+      "title": "The Pro plan fits most teams",
+      "blocks": [
+        {
+          "id": "plans-table",
+          "table": {
+            "columns": [
+              "",
+              "Free",
+              "Pro",
+              "Enterprise"
+            ],
+            "rows": [
+              [
+                "Decks",
+                "3",
+                "Unlimited",
+                "Unlimited"
+              ],
+              [
+                "Brand themes",
+                "No",
+                "Yes",
+                "Yes"
+              ],
+              [
+                "Single sign-on",
+                "No",
+                "No",
+                "Yes"
+              ],
+              [
+                "Price a month",
+                "$0",
+                "$19",
+                "$99"
+              ]
+            ]
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "rectangle",
+            "fill": "accent1",
+            "stroke": {
+              "color": "accent1",
+              "width": 4
+            },
+            "opacity": 0.1,
+            "decorative": true
+          },
+          "at": {
+            "block": "plans-table",
+            "column": "Pro",
+            "edge": "center",
+            "width": 1,
+            "height": 1
+          }
+        },
+        {
+          "shape": {
+            "name": "roundedRectangle",
+            "adjust": {
+              "adj": 0.5
+            },
+            "stroke": "none"
+          },
+          "text": [
+            {
+              "text": "Most popular",
+              "bold": true
+            }
+          ],
+          "at": {
+            "block": "plans-table",
+            "column": "Pro",
+            "edge": "top",
+            "offset": 6,
+            "widthPx": 220,
+            "heightPx": 44
+          }
+        },
+        {
+          "shape": {
+            "name": "rectangle",
+            "fill": "accent1",
+            "stroke": "none",
+            "opacity": 0.15,
+            "decorative": true
+          },
+          "at": {
+            "block": "plans-table",
+            "row": 3,
+            "column": 2,
+            "edge": "center",
+            "width": 1,
+            "height": 1
+          }
+        },
+        {
+          "shape": {
+            "name": "roundedRectangle",
+            "fill": "none",
+            "stroke": {
+              "color": "accent2",
+              "width": 4
+            },
+            "alt": "Only Enterprise has single sign-on"
+          },
+          "at": {
+            "block": "plans-table",
+            "row": "Single sign-on",
+            "column": "Enterprise",
+            "edge": "center",
+            "width": 0.98,
+            "height": 0.86
+          }
+        }
+      ]
+    },
+    {
+      "id": "ribbon",
+      "title": "Our new home in the hills",
+      "blocks": [
+        {
+          "id": "photo",
+          "image": {
+            "src": "assets/cover-image.png",
+            "alt": "Low buildings on purple hills under a white sun"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "rectangle",
+            "stroke": "none",
+            "rotate": 45
+          },
+          "text": [
+            {
+              "text": "Opens in May",
+              "bold": true
+            }
+          ],
+          "at": {
+            "block": "photo",
+            "edge": "top-end",
+            "offset": -88,
+            "clip": true,
+            "widthPx": 460,
+            "heightPx": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "title": "We aim for the middle",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "list": [
+            "Teams that build one deck a week",
+            "Teams that share a brand",
+            "Everyone else can wait a year"
+          ]
+        },
+        {
+          "id": "rings",
+          "shape": {
+            "name": "ellipse",
+            "aspectRatio": 1,
+            "stroke": "none",
+            "alt": "A target with an arrow in the middle"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "group": "bullseye",
+          "shape": {
+            "name": "ellipse",
+            "fill": "background",
+            "stroke": "none",
+            "decorative": true
+          },
+          "at": {
+            "block": "rings",
+            "edge": "center",
+            "width": 0.68,
+            "height": 0.68
+          }
+        },
+        {
+          "group": "bullseye",
+          "shape": {
+            "name": "ellipse",
+            "stroke": "none",
+            "decorative": true
+          },
+          "at": {
+            "block": "rings",
+            "edge": "center",
+            "width": 0.34,
+            "height": 0.34
+          }
+        },
+        {
+          "group": "bullseye",
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent2",
+            "stroke": "none",
+            "decorative": true
+          },
+          "at": {
+            "block": "rings",
+            "edge": "center",
+            "width": 0.1,
+            "height": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "badge",
+      "title": "Certified by an outside lab",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "list": [
+            "Tested for 90 days in three offices",
+            "No data left the building",
+            "Repeated every year"
+          ]
+        },
+        {
+          "id": "seal",
+          "shape": {
+            "name": "ellipse",
+            "aspectRatio": 1,
+            "stroke": "none",
+            "textCurve": "circle"
+          },
+          "text": [
+            {
+              "text": "TESTED AND APPROVED • TESTED AND APPROVED •",
+              "bold": true
+            }
+          ]
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "fill": "accent1",
+            "stroke": {
+              "color": "background",
+              "width": 6
+            }
+          },
+          "at": {
+            "block": "seal",
+            "edge": "center",
+            "width": 0.56,
+            "height": 0.56
+          },
+          "text": "3 of 3"
+        }
+      ]
+    },
+    {
+      "id": "curves",
+      "title": "Words can follow a curve",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "aspectRatio": 1,
+            "textCurve": "arch-up"
+          },
+          "text": [
+            {
+              "text": "Over the top",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "shape": {
+            "name": "ellipse",
+            "aspectRatio": 1,
+            "textCurve": "arch-down"
+          },
+          "text": [
+            {
+              "text": "Along the bottom",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "shape": {
+            "name": "rectangle",
+            "aspectRatio": 2,
+            "fill": "none",
+            "stroke": "none",
+            "textCurve": "wave"
+          },
+          "text": [
+            {
+              "text": "On a wave",
+              "bold": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shadow",
+      "title": "The new office opens in May",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "image": {
+            "src": "assets/cover-image.png",
+            "alt": "Low buildings on purple hills under a white sun",
+            "shadow": "soft"
+          }
+        },
+        {
+          "image": {
+            "src": "assets/cover-image.png",
+            "alt": "Low buildings on purple hills under a white sun",
+            "shadow": "hard",
+            "shape": "roundedRectangle"
+          }
+        }
+      ]
+    },
+    {
+      "id": "corners",
+      "title": "One badge on each corner",
+      "blocks": [
+        {
+          "id": "view",
+          "image": {
+            "src": "assets/cover-image.png",
+            "alt": "Low buildings on purple hills under a white sun"
+          }
+        }
+      ],
+      "shapes": [
+        {
+          "shape": {
+            "name": "ellipse",
+            "stroke": "none",
+            "textCurve": "circle"
+          },
+          "at": {
+            "block": "view",
+            "edge": "top-start",
+            "offset": -90,
+            "widthPx": 150,
+            "heightPx": 150
+          },
+          "text": [
+            {
+              "text": "NEW • NEW • NEW • NEW •",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "shape": {
+            "name": "ellipse",
+            "stroke": "none",
+            "textCurve": "arch-up"
+          },
+          "at": {
+            "block": "view",
+            "edge": "top-end",
+            "offset": -90,
+            "widthPx": 150,
+            "heightPx": 150
+          },
+          "text": [
+            {
+              "text": "Built to last",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "shape": {
+            "name": "ellipse",
+            "stroke": "none",
+            "textCurve": "arch-down"
+          },
+          "at": {
+            "block": "view",
+            "edge": "bottom-start",
+            "offset": -90,
+            "widthPx": 150,
+            "heightPx": 150
+          },
+          "text": [
+            {
+              "text": "Close to town",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "shape": {
+            "name": "roundedRectangle",
+            "stroke": "none",
+            "textCurve": "wave"
+          },
+          "at": {
+            "block": "view",
+            "edge": "bottom-end",
+            "offset": -60,
+            "widthPx": 300,
+            "heightPx": 80
+          },
+          "text": [
+            {
+              "text": "Open to all",
+              "bold": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": "light1",
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "keywords": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "positive": "accent2",
+          "negative": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "primary",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "keywords": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "keywords": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ],
+          "heading": "Figtree",
+          "body": "Figtree"
+        }
+      }
+    }
+  }
+}

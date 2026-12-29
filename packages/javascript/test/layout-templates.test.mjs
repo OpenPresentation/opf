@@ -17,7 +17,7 @@ const regionsOf = (...regions) => ({ ...base, regions });
 
 describe('the 48 built-in templates (design section 6)', () => {
   test('there are 48, in six groups, and every one has a title area', () => {
-    assert.equal(Object.keys(layouts).length, 48);
+    assert.equal(Object.keys(layouts).length, 56);
     assert.deepEqual([...new Set(Object.values(layouts).map((record) => record.keywords[0]))], ['Openers and closers', 'Text', 'Groups of items', 'Numbers', 'Visuals', 'Mixed']);
     for (const [id, record] of Object.entries(layouts)) assert.ok(JSON.stringify(record.regions).includes('"title"'), id);
   });
