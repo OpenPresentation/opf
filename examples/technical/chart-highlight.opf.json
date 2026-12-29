@@ -37,8 +37,8 @@
             ]
           ]
         },
-        "axisTitles": {
-          "value": "$M"
+        "axes": {
+          "value": { "title": "$M" }
         },
         "highlight": {
           "series": [

@@ -1963,6 +1963,16 @@
   color: var(--opf-ui-fg);
 }
 
+.opf-co-ends {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.opf-co-ends input[type="text"] {
+  width: 50%;
+}
+
 .opf-co-content,
 .opf-co-highlight,
 .opf-co-colors {

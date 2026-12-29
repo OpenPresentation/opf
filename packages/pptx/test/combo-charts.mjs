@@ -4,7 +4,7 @@
 // with markers per value axis; line series on the secondary axis plot against a second c:valAx (at the right, crossing at the
 // maximum, in the first secondary series' number format, without gridlines) and a deleted second c:catAx. The embedded workbook
 // holds every series. The part is checked against the dml-chart.xsd child sequences, and fromPptx reads type, `line`,
-// `secondaryAxis`, the secondary axis title and the data labels back.
+// `series`, the secondary axis title and the data labels back.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
@@ -29,7 +29,7 @@ const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(
 
 // 1. Secondary axis: the native structure, the formats, the workbook, schema order, and the import.
 {
-  const {entries, xml, diagnostics, imported} = await exportDeck(combo({secondaryAxis: ['Margin'], axisTitles: {category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin (%)'}, dataLabels: 'all', legend: 'bottom'}));
+  const {entries, xml, diagnostics, imported} = await exportDeck(combo({series: [{ name: 'Margin', axis: 'secondary' }], axes: {category: { title: 'Quarter' }, value: { title: 'Revenue ($M)' }, secondary: { title: 'Margin (%)' }}, dataLabels: 'all', legend: 'bottom'}));
   assert.deepEqual(chartOrderProblems(xml), [], 'the chart part follows the dml-chart.xsd sequences');
   assert.equal(groups(xml, 'plotArea').length, 1, 'one plot area');
   const [bar] = groups(xml, 'barChart');
@@ -85,9 +85,9 @@ const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(
   assert.equal(diagnostics.filter(d => d.phase !== 'import' && /chart/.test(d.code)).length, 0, JSON.stringify(diagnostics));
   // Import.
   assert.equal(imported.type, 'combo');
-  assert.deepEqual(imported.secondaryAxis, ['Margin']);
+  assert.ok(imported.series.some(entry => entry.name === 'Margin' && entry.axis === 'secondary'));
   assert.equal(imported.line, undefined, 'the default line (the last series) is not written');
-  assert.deepEqual(imported.axisTitles, {category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin (%)'});
+  assert.deepEqual(imported.axes, {category: {title: 'Quarter'}, value: {title: 'Revenue ($M)'}, secondary: {title: 'Margin (%)'}});
   assert.equal(imported.legend, 'bottom');
   assert.equal(imported.dataLabels, 'all');
   assert.deepEqual(imported.data.columns, columns);
@@ -106,7 +106,7 @@ const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(
 // 3. Columns first, then the primary-axis lines, then the secondary-axis lines; the authored order and fields come back.
 {
   const data = {columns: ['Quarter', 'Margin', 'Revenue', 'Cost', 'Target'], rows: [['Q1', 0.3, 12, 8, 13], ['Q2', 0.32, 15, 9, 14]]};
-  const chart = {type: 'combo', data, lineSeries: ['Margin', 'Target'], secondaryAxis: ['Margin']};
+  const chart = {type: 'combo', data, series: [{ name: 'Margin', draw: 'line', axis: 'secondary' }, { name: 'Target', draw: 'line' }]};
   const {xml, imported} = await exportDeck(chart);
   assert.deepEqual(chartOrderProblems(xml), []);
   const lines = groups(xml, 'lineChart');
@@ -114,13 +114,13 @@ const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(
   assert.deepEqual(lines.map(seriesNames), [['Target'], ['Margin']], 'a line group per axis');
   assert.equal(imported.type, 'combo');
   assert.deepEqual(imported.data, data, 'the authored column order is restored');
-  assert.deepEqual([...imported.lineSeries].sort(), ['Margin', 'Target']);
-  assert.deepEqual(imported.secondaryAxis, ['Margin']);
+  assert.deepEqual(imported.series.filter(entry => entry.draw === 'line').map(entry => entry.name).sort(), ['Margin', 'Target']);
+  assert.ok(imported.series.some(entry => entry.name === 'Margin' && entry.axis === 'secondary'));
 }
 
 // 4. Right to left: both category axes run from the right, so the secondary axis moves to the left with them.
 {
-  const {xml} = await exportDeck(combo({secondaryAxis: ['Margin']}), {language: 'ar'});
+  const {xml} = await exportDeck(combo({series: [{ name: 'Margin', axis: 'secondary' }]}), {language: 'ar'});
   assert.deepEqual(chartOrderProblems(xml), []);
   assert.deepEqual(groups(xml, 'catAx').map(body => attr(body, 'orientation')), ['maxMin', 'maxMin']);
 }

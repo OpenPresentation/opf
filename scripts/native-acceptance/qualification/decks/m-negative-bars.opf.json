@@ -296,9 +296,9 @@
      ]
     },
     "legend": "top",
-    "axisTitles": {
-     "category": "Product",
-     "value": "Margin (%)"
+    "axes": {
+      "category": { "title": "Product" },
+      "value": { "title": "Margin (%)" }
     },
     "alt": "Margin by product in two years"
    },

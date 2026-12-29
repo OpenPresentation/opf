@@ -208,7 +208,7 @@ const policyRules: ValidationRuleInfo[] = [
 ];
 
 const dataRules: ValidationRuleInfo[] = [
-	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
+	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title or end, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
 	rule(
 		'chart-value-not-numeric',
 		'content',
@@ -788,7 +788,7 @@ export const chartDualAxisRule = rule(
 	'Two value scales in one plot invite the reader to compare heights that are not comparable: where the lines cross, and which is higher, depends only on how each axis was scaled. Two charts side by side, each with its own axis, read more truly than one chart with two scales (Few, Show Me the Numbers).',
 	{
 		standard: 'Stephen Few, Show Me the Numbers (2012), on dual-scaled graphs.',
-		approximations: 'Reports a `combo` chart whose `secondaryAxis` names at least one plotted line series (the axis core resolves). A combo chart on one axis is not reported.',
+		approximations: 'Reports a `combo` chart with at least one plotted line series on `axis` "secondary" (the axis core resolves). A combo chart on one axis is not reported.',
 	},
 );
 export const chartPieManySlicesRule = rule(

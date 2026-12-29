@@ -1,3 +1,4 @@
+import { chartSeriesEntries } from './chart-series.js';
 import { resolveChartData } from './chart-data.js';
 import type { ValidationRule } from './rule-context.js';
 import { slidePayloads } from './rule-content.js';
@@ -24,10 +25,10 @@ const chartDualAxis: ValidationRule = {
 				const secondary = resolved.combo.flatMap((entry, index) => (entry.axis === 'secondary' ? [String(resolved.columns[index + 1] ?? '')] : []));
 				if (!secondary.length) continue;
 				context.report(chartDualAxisRule, {
-					path: `${chartPath(payload.path, slide.path)}/secondaryAxis`,
+					path: `${chartPath(payload.path, slide.path)}/series/${Math.max(0, chartSeriesEntries(chart).find((entry) => entry.axis === 'secondary')?.index ?? 0)}/axis`,
 					slide,
 					message: `The combo chart plots ${secondary.map((name) => JSON.stringify(name)).join(', ')} on a second value axis, so two scales share one plot.`,
-					help: 'Two charts read more truly than one with two scales: show the secondary series in a chart of its own beside this one, or drop `secondaryAxis` when the series share a unit.',
+					help: 'Two charts read more truly than one with two scales: show the secondary series in a chart of its own beside this one, or drop `axis: "secondary"` when the series share a unit.',
 					measured: { secondary: secondary.length },
 				});
 			}

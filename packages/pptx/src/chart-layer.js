@@ -18,7 +18,7 @@
 // authored options only.
 import {escapeXmlText as escapeXml} from './xml-text.js';
 import {schemeColorXml} from './chart-scheme-colors.js';
-import {chartContextColors, chartEmphasisColors, chartFocusContextColors, chartSeriesStrokes, chartOptionSupport, chartOptionTarget, chartValueAxisHidden, resolveChartData, smallChart} from '@openpresentation/opf/composition';
+import {chartAxisTitle, chartContextColors, chartEmphasisColors, chartFocusContextColors, chartSeriesStrokes, chartOptionSupport, chartOptionTarget, chartSeriesEntries, chartValueAxisHidden, resolveChartData, smallChart} from '@openpresentation/opf/composition';
 
 const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
 
@@ -67,7 +67,7 @@ export function chartLayerOptions(layer, {region, scale, textSize, labelColor, f
   const rows = layer.rows;
   if (rows && !plot) {
     // The row gutter accommodates the tick labels. The native rotated title needs its own band outside those labels.
-    const titleBand = chart?.axisTitles?.category?.trim() ? 1.5 * textSize / 75 : 0;
+    const titleBand = chartAxisTitle(chart, 'category') ? 1.5 * textSize / 75 : 0;
     const leftInset = Math.min(rows.left + titleBand, width - rows.right - 1);
     layout.plot = {x: fraction(leftInset / width), y: fraction(rows.top / height), w: fraction((width - leftInset - rows.right) / width), h: fraction((rows.bottom - rows.top) / height), target: 'inner'};
   }
@@ -90,13 +90,12 @@ export function chartLayerOptions(layer, {region, scale, textSize, labelColor, f
   }
   // The plot area (with its tick labels: layoutTarget outer) fills the chart below the header, inside the padding the preview keeps,
   // less a band for each axis title on the side the preview puts it.
-  const titles = chart?.axisTitles && typeof chart.axisTitles === 'object' ? chart.axisTitles : {};
   const horizontalBars = ['bar', 'stacked-bar', '100pct-stacked-bar'].includes(String(chart?.type ?? '').trim().toLowerCase());
   const lineHeight = fontPx * 1.5;
   const band = {left: 0, right: 0, bottom: 0};
-  if (typeof titles.category === 'string' && titles.category.trim()) band[horizontalBars ? 'left' : 'bottom'] += lineHeight;
-  if (typeof titles.value === 'string' && titles.value.trim()) band[horizontalBars ? 'bottom' : (rtl && String(chart?.type).trim().toLowerCase() === 'combo' ? 'right' : 'left')] += lineHeight;
-  if (typeof titles.secondary === 'string' && titles.secondary.trim() && Array.isArray(chart?.secondaryAxis) && chart.secondaryAxis.length) band[rtl ? 'left' : 'right'] += lineHeight;
+  if (chartAxisTitle(chart, 'category')) band[horizontalBars ? 'left' : 'bottom'] += lineHeight;
+  if (chartAxisTitle(chart, 'value')) band[horizontalBars ? 'bottom' : (rtl && String(chart?.type).trim().toLowerCase() === 'combo' ? 'right' : 'left')] += lineHeight;
+  if (chartAxisTitle(chart, 'secondary') && chartSeriesEntries(chart).some(entry => entry.axis === 'secondary')) band[rtl ? 'left' : 'right'] += lineHeight;
   const x = inset + band.left, y = header.height, w = width - 2 * inset - band.left - band.right, h = height - header.height - inset - band.bottom;
   layout.plot ??= {x: fraction(x / width), y: fraction(y / height), w: fraction(w / width), h: fraction(h / height)};
   return {options, layout};

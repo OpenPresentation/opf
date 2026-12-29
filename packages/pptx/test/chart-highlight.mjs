@@ -205,9 +205,9 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
 
 // 11. Every part is well-formed XML, with and without highlights; the package is deterministic.
 {
-  const first = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: 'all'});
+  const first = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axes: {value: { title: 'Revenue' }}, dataLabels: 'all'});
   for (const [name, xml] of Object.entries(first.parts)) assert.doesNotThrow(() => parser.parse(xml), name);
-  const second = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: 'all'});
+  const second = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axes: {value: { title: 'Revenue' }}, dataLabels: 'all'});
   assert.equal(first.classic, second.classic);
 }
 

@@ -16,7 +16,7 @@ for (const [name, chart] of [
   ['column', { type: 'column', data }],
   ['line', { type: 'line', data }],
   ['area', { type: 'area', data }],
-  ['combo', { type: 'combo', data, lineSeries: ['Plan'], secondaryAxis: ['Plan'] }],
+  ['combo', { type: 'combo', data, series: [{ name: 'Plan', draw: 'line', axis: 'secondary' }] }],
 ]) test(`${name}: the line reaches both edges of the plot in the preview and the export, and imports back`, async () => {
   const second = { value: 15, ...(name === 'combo' ? { axis: 'secondary' } : {}), span: 'plot' };
   const authored = { ...chart, referenceLines: [{ ...line, span: 'plot' }, { value: 22 }, second] };

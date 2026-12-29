@@ -483,11 +483,12 @@
                 ]
               ]
             },
-            "lineSeries": [
-              "Wait"
-            ],
-            "secondaryAxis": [
-              "Wait"
+            "series": [
+              {
+                "name": "Wait",
+                "draw": "line",
+                "axis": "secondary"
+              }
             ]
           }
         }

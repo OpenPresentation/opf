@@ -1881,11 +1881,10 @@ _No named properties._
 | `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pie \| radar \| radar-with-markers \| scatter \| scatter-straight-lines \| scatter-straight-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, a... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet... |
-| `lineSeries` | no | `array<string>` | Combo charts only (type 'combo'): the plotted series, by column name, that are drawn as lines with markers; every other plotted series is drawn as clustered columns. Absent: the last plotted series is the line. A comb... |
-| `secondaryAxis` | no | `array<string>` | Combo charts only: line series, by column name, plotted against a secondary value axis at the end of the plot (the right; the left in a right-to-left deck, where the category axis runs from the right). That axis has i... |
+| `series` | no | `array<ref:ChartSeries>` | How single series are drawn, one entry per series that needs one; a series without an entry keeps the chart type's own look. The order of the entries means nothing: 'mapping.series' orders the plotted columns. An entr... |
 | `referenceLines` | no | `array<ref:ChartReferenceLine>` | Explicit numeric references on the chart's value axis, supported on the chart types with one value axis for every series: column, bar, line, line-with-markers, area and combo. A non-empty list on any other type (the s... |
 | `bands` | no | `array<ref:ChartBand>` | Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest fir... |
-| `axisTitles` | no | `ref:ChartAxisTitles` | Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scat... |
+| `axes` | no | `ref:ChartAxes` | The axes of the chart, one entry per axis: its title and, on an axis of numbers, where it starts and ends. Absent: no titles, and ends chosen from the data. A setting the chart type has no axis for (a title on a pie,... |
 | `legend` | no | `enum:none \| top \| bottom \| left \| right` | Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legen... |
 | `dataLabels` | no | `oneOf:enum:none \| all \| highlighted \| related / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }), "related... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
@@ -1922,17 +1921,43 @@ _No named properties._
 _No named properties._
 
 
-### ChartAxisTitles
+### ChartAxes
 
 - Type: `object`
 - Required fields: none
-- Purpose: Titles for the axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of a scatter chart); 'value' is the other axis; 'secondary' is the secondary value axis of a combo chart.
+- Purpose: The axes of a chart. 'category' is the axis that carries the row labels (the horizontal axis of a column or line chart, the vertical axis of a bar chart, the X axis of an XY chart); 'value' is the other axis; 'secondary' is the second value axis of a combo chart.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `category` | no | `string` | Title of the category (X) axis. |
-| `value` | no | `string` | Title of the value (Y) axis. On a combo chart, the primary value axis (at the start of the plot). |
-| `secondary` | no | `string` | Combo charts only: title of the secondary value axis at the end of the plot (the right; the left in a right-to-left deck), drawn rotated like the primary value axis title. Dropped with a 'chart-option-adapted' diagnos... |
+| `category` | no | `ref:ChartAxis` | The category (X) axis. It takes 'min' and 'max' on the XY types only (scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble), where it is an axis of numbers. |
+| `value` | no | `ref:ChartAxis` | The value (Y) axis. On a combo chart, the value axis at the start of the plot. |
+| `secondary` | no | `ref:ChartAxis` | Combo charts only: the second value axis, at the end of the plot (the right; the left in a right-to-left deck). It is drawn when a line series has 'axis' "secondary"; without one, its settings are ignored with a 'char... |
+
+
+### ChartAxis
+
+- Type: `object`
+- Required fields: none
+- Purpose: One axis of a chart.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `title` | no | `string` | The title of the axis. Supported on the chart types that have a category/value (or X/Y) axis pair: column, bar, line, area, stock, the XY types, and the histogram, pareto, waterfall and box-and-whisker constructs; the... |
+| `min` | no | `number` | The number the axis starts at, in the data's own unit (0.2 for 20%). Absent: chosen from the data. For the value axes of column, bar, line, area (and their stacked forms), stock, bullet, combo and XY charts, and the c... |
+| `max` | no | `number` | The number the axis ends at, for the same axes and in the same unit as 'min'. Absent: chosen from the data. A 'max' below the highest plotted value is not used, and neither end is when 'min' is not the smaller; each i... |
+
+
+### ChartSeries
+
+- Type: `object`
+- Required fields: `name`
+- Purpose: How one series of a chart is drawn.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `name` | yes | `string` | The series: the name of its data column, matched exactly. |
+| `draw` | no | `enum:column \| line` | Combo charts only (type 'combo'): whether the series is drawn as clustered columns or as a line with markers. Absent on every series: the last plotted series is the line (the last one that is not 'column') and the oth... |
+| `axis` | no | `enum:value \| secondary` | Combo charts only: the value axis a line series is plotted against. 'secondary' is a second axis at the end of the plot (the right; the left in a right-to-left deck) with its own scale; its tick labels use the number... |
 
 
 ### ChartHighlight

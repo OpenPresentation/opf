@@ -652,9 +652,9 @@ function collapseChartShape(document: unknown, findings: Finding[]): void {
 	if (!collapsed.size) return;
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
-		if (entry?.ruleId !== 'opf/schema' || entry.validation?.keyword !== 'additionalProperties') continue;
-		const at = entry.path.lastIndexOf('/');
-		if (collapsed.has(entry.path.slice(0, at)) && FOREIGN_CHART_KEYS.includes(entry.path.slice(at + 1))) findings.splice(index, 1);
+		if (entry?.ruleId !== 'opf/schema') continue;
+		// The key itself, or what stands inside it: a chart's `series` holds looks since 0.40, so the schema reads the entries and refuses their values.
+		if ([...collapsed].some((chart) => FOREIGN_CHART_KEYS.some((key) => entry.path === `${chart}/${key}` || entry.path.startsWith(`${chart}/${key}/`)))) findings.splice(index, 1);
 	}
 }
 

@@ -1,5 +1,6 @@
 // RR-105: numeric chart axes shared by composition, preview and native PPTX.
-import {CHART_MAX_INTERVALS, chartIntervalsFor, chartTextSize, niceScale, waterfallSteps, type ChartValueAxis} from './chart-axis.js';
+import {CHART_MAX_INTERVALS, chartIntervalsFor, chartTextSize, limitedScale, niceScale, waterfallSteps, type ChartValueAxis} from './chart-axis.js';
+import {chartAxisLimits, type ChartAxisLimits} from './chart-series.js';
 import {chartNumber, type ResolvedChartData} from './chart-data.js';
 import {chartOptionTarget, resolveChartOptions} from './chart-options.js';
 import {groupsDataRange} from './number-grouping.js';
@@ -11,8 +12,8 @@ export interface ChartNumericAxes {
   /** A scatter chart's horizontal numeric axis (PowerPoint calls it the category axis). */
   category?: ChartValueAxis;
 }
-const axis = (values: number[], length: number, label: number, scale: number): ChartValueAxis => {
-  const fitted = niceScale(values.length ? Math.min(...values) : 0, values.length ? Math.max(...values) : 1, chartIntervalsFor(Math.max(1, length), label, scale));
+const axis = (values: number[], length: number, label: number, scale: number, limits: ChartAxisLimits = {}): ChartValueAxis => {
+  const fitted = limitedScale(values.length ? Math.min(...values) : 0, values.length ? Math.max(...values) : 1, chartIntervalsFor(Math.max(1, length), label, scale), limits);
   return {min: fitted.min, max: fitted.max, majorUnit: fitted.step};
 };
 const finiteAxis = (value: ChartValueAxis): boolean => [value.min, value.max, value.majorUnit, value.max - value.min].every(Number.isFinite) && value.majorUnit > 0 && value.max > value.min;
@@ -59,7 +60,8 @@ export function chartNumericAxes(chart: unknown, data: ResolvedChartData, geomet
     xValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.x ?? null, 'x'));
   }
   const length = Math.max(1, height - 2 * pad - 1.5 * lineHeight);
-  const value = axis(yValues, length, lineHeight * 1.2, scale);
+  const limits = (name: 'category' | 'value') => target.kind === 'scatter' ? chartAxisLimits(chart, name) : {};
+  const value = axis(yValues, length, lineHeight * 1.2, scale, limits('value'));
   if (!finiteAxis(value)) return undefined;
   if (target.kind === 'box') return {value};
   const yFormat = data.formats[first], xFormat = data.hasX ? data.formats[1] : undefined;
@@ -70,14 +72,14 @@ export function chartNumericAxes(chart: unknown, data: ResolvedChartData, geomet
   const minX = xValues.length ? Math.min(...xValues) : 0, maxX = xValues.length ? Math.max(...xValues) : 1;
   const xLabel = Math.max(measure(label(minX, xFormat, xGroup)), measure(label(maxX, xFormat, xGroup))) + fontPx;
   let x = pad + tickWidth, plotWidth = Math.max(1, width - pad - sideLegend - fontPx - x);
-  let category = axis(xValues, plotWidth, xLabel, scale);
+  let category = axis(xValues, plotWidth, xLabel, scale, limits('category'));
   if (!finiteAxis(category)) return undefined;
   // Formatted end tick labels stay inside the chart, including long currency codes.
   if (xFormat !== undefined) for (let pass = 0; pass < 3; pass++) {
     const end = ticks(category), left = measure(label(end[0]!, xFormat, false)) / 2, right = measure(label(end.at(-1)!, xFormat, false)) / 2;
     const nextX = Math.max(x, pad + left), nextWidth = Math.max(1, Math.min(x + plotWidth, width - pad - right) - nextX);
     if (nextX === x && nextWidth === plotWidth) break;
-    x = nextX; plotWidth = nextWidth; category = axis(xValues, plotWidth, xLabel, scale);
+    x = nextX; plotWidth = nextWidth; category = axis(xValues, plotWidth, xLabel, scale, limits('category'));
     if (!finiteAxis(category)) return undefined;
   }
   return {value, category};

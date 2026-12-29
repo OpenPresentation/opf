@@ -209,17 +209,17 @@ const hex = color => color.slice(1).toUpperCase();
   const orders = {columns: ['Month', 'Orders', 'Returns'], rows: [['Jan', 120000, 52000], ['Feb', 152000, 61000], ['Mar', 171000, 70000], ['Apr', 166000, 64000]]};
   const scaleOf = xml => [...xml.matchAll(/<c:valAx>([\s\S]*?)<\/c:valAx>/g)].map(([, axis]) => ['min', 'max', 'majorUnit'].map(key => Number(new RegExp(`<c:${key} val="([^"]+)"`).exec(axis)?.[1])));
   const ticksOf = ([min, max, unit]) => Array.from({length: Math.round((max - min) / unit) + 1}, (_, index) => min + index * unit);
-  for (const chart of [{type: 'combo', data: orders, lineSeries: ['Returns']}, {type: 'combo', data: orders, lineSeries: ['Returns'], secondaryAxis: ['Returns']}]) {
+  for (const chart of [{type: 'combo', data: orders, series: [{ name: 'Returns', draw: 'line' }]}, {type: 'combo', data: orders, series: [{ name: 'Returns', draw: 'line', axis: 'secondary' }]}]) {
     const document = deckOf(chart);
     const scales = scaleOf((await exportDeck(document)).chart);
-    assert.equal(scales.length, chart.secondaryAxis ? 2 : 1);
+    assert.equal(scales.length, chart.series?.some(entry => entry.axis === 'secondary') ? 2 : 1);
     assert.ok(scales.every(scale => scale.every(Number.isFinite)), `every value axis has its scale (${JSON.stringify(scales)})`);
     const svg = toSvg(structuredClone(document), 1, {trace: true});
     const preview = [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].filter(([, attrs]) => /data-opf-path="slides\.0\.chart"/.test(attrs))
       .map(([, , body]) => body.replace(/<[^>]+>/g, '').replace(/,/g, '')).filter(text => /^-?\d+(\.\d+)?$/.test(text)).map(Number);
     assert.deepEqual(preview, scales.flatMap(ticksOf), 'the preview draws the ticks the export writes');
   }
-  assert.deepEqual(scaleOf((await exportDeck(deckOf({type: 'combo', data: orders, lineSeries: ['Returns']}))).chart)[0], [0, 200000, 50000]);
+  assert.deepEqual(scaleOf((await exportDeck(deckOf({type: 'combo', data: orders, series: [{ name: 'Returns', draw: 'line' }]}))).chart)[0], [0, 200000, 50000]);
   checks += 3;
 }
 
