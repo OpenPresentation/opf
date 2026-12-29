@@ -32,9 +32,9 @@ try {
   await marker("1 comment on Chart").waitFor();
   if (shot) await page.screenshot({ path: `${shot}/comments-markers.png` });
 
-  // The marker stands beside its chart and opens the comment in the side panel, not in a popup.
+  // The marker stands beside its chart (or the card that the theme draws the chart on, a card inset around it) and opens the comment in the side panel, not in a popup.
   const mark = await marker(/on Chart/u).boundingBox(), chart = await page.locator('.opf-canvas-preview [data-opf-path="slides.0.blocks.1.chart"], .opf-canvas-preview [data-opf-path="slides.0.blocks.1"]').first().boundingBox();
-  assert.ok(mark.x > chart.x + chart.width / 2 && mark.y >= chart.y - 4 && mark.y < chart.y + chart.height / 2, JSON.stringify([mark, chart]));
+  assert.ok(mark.x > chart.x + chart.width / 2 && mark.y >= chart.y - 24 && mark.y < chart.y + chart.height / 2, JSON.stringify([mark, chart]));
   await marker(/on Chart/u).click();
   const panel = page.locator(".opf-comments"), rows = panel.locator(".opf-comments-thread"), alert = panel.getByRole("alert");
   assert.equal(await page.getByRole("tab", { name: "Comments" }).getAttribute("aria-selected"), "true");
