@@ -40,7 +40,7 @@ A saved slide looks as OPF's preview draws it, and its parts stay editable:
 - Tables are tables, with merged cells, fills and borders.
 - Column, bar, line, area, pie, doughnut and scatter charts, stacked ones and columns with a line on a second axis included, are charts with their data table. A chart LibreOffice cannot draw the same way (waterfall, funnel, treemap, sunburst, radar, bubble, stock, box plot, histogram, map, bullet, and a chart whose look it cannot repeat) is a group of shapes and text, and `chart-drawn-as-shapes` says so. `chartMode: 'shapes'` saves every chart that way.
 - Pictures keep their crop, shapes their outline, fill and line. Only the part of a slide OpenDocument has no object for, such as a blurred shadow, becomes a picture.
-- Speaker notes, hidden slides, web links and links between slides, transitions and automatic advance carry over. With `clipResolver` (core's `convert` passes one) a clip goes into the file and plays there; its trim, speed and captions have no place in the format (`odp-clip-adapted`).
+- Speaker notes, hidden slides, web links and links between slides, transitions and automatic advance carry over. With `clipResolver` (core's `convert` passes one) a clip goes into the file and plays there; its trim, speed and captions have no place in the format (`odp-clip-adapted`). A slide with a `reveal` shows everything at once (`odp-reveal-dropped`).
 
 Fonts are named, not embedded: a computer without the deck's fonts shows others. The same deck and options give the same bytes. The options are in [index.d.ts](src/index.d.ts). An invalid deck throws `OPFOdpError` with code `invalid-opf`; without opf-render the code is `renderer-missing`.
 

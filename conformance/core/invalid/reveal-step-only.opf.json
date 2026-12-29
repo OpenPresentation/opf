@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "A slide's reveal says what comes with each click",
+  "slides": [
+    {
+      "title": "Points",
+      "list": [
+        "One",
+        "Two"
+      ],
+      "reveal": {
+        "effect": "fade"
+      }
+    }
+  ]
+}

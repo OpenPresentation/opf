@@ -8,6 +8,7 @@ import {fromReveal,toReveal} from '@openpresentation/opf/reveal';
 import {fromSlidev,toSlidev} from '@openpresentation/opf/slidev';
 import * as renderer from '@openpresentation/opf-render';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
+import {loadMath} from '@openpresentation/opf-render/math';
 
 const catalogs=[gallery],tools=[['marp',toMarp,fromMarp],['slidev',toSlidev,fromSlidev],['reveal',toReveal,fromReveal]];
 let fonts;
@@ -72,5 +73,15 @@ test('review comments stay out of the file, and the report says so',()=>{
   assert.doesNotMatch(saved.text,/Dana|dana@|audience/,tool);
   assert.ok(saved.loss.includes('comments'),tool);
   assert.equal(read(saved.text).presentation.comments,undefined,tool);
+ }
+});
+
+test('equations: LaTeX between dollar signs in Marp and Slidev, drawn in reveal.js, and back from all three (opf#509)',async()=>{
+ await loadMath();
+ const deck={slides:[{title:'Alone',math:'\\frac{1}{50}'},{title:['Rate ',{math:'c'}],text:['At ',{math:'c = 0.02',color:'#B42318'},' a month it costs $5 or $6.']},{title:'List',list:['a',['b ',{math:'x^2'}]]}]};
+ for(const [tool,write,read] of tools){
+  const saved=save(write,deck);assert.deepEqual(read(saved.text,{validate:false}).presentation.slides,deck.slides,tool);
+  assert.doesNotMatch(saved.text,/[\ufffc\u{108000}-\u{10fffd}]/u,tool);
+  if(tool==='reveal')assert.match(saved.text,/<svg[^>]*data-math="x\^2"/);else{assert.match(saved.text,/\$x\^2\$/,tool);assert.match(saved.text,/\\\$5/,`${tool}: a price is no equation`);}
  }
 });

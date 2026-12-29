@@ -4,6 +4,7 @@ import { presentationTimeline } from "@openpresentation/opf";
 import { prepareSlideSvg, sanitizeSvgTree } from "./deck-runtime.js";
 import { clipsOf } from "./live-clips.js";
 import { writeMp4 } from "./mp4-writer.js";
+import { REVEAL_MS, clipStep, drawingAt, revealSteps } from "./reveal-steps.js";
 import { SAMPLE_RATE, changeSpeed, mix } from "./video-sound.js";
 
 const DEFAULTS = { fps: 30, height: 1080 };
@@ -77,7 +78,8 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
   try {
     // ---- the pages, with the box of each clip as the browser lays the drawing out ------------------
     const pagesOf = plan.slides.map((slide) => (slide.hidden ? [] : slide.pages.map((svg) => {
-      if (!svg.includes("data-opf-video-area")) return { svg, clips: [] };
+      const steps = revealSteps(svg);
+      if (!steps.length && !svg.includes("data-opf-video-area")) return { svg, steps, clips: [], arrivals: [] };
       const template = doc.createElement("template");
       template.innerHTML = prepareSlideSvg(svg, { idPrefix: "video-" });
       const node = template.content.firstElementChild;
@@ -85,7 +87,12 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
       node.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
       stage.replaceChildren(node);
       const base = stage.getBoundingClientRect();
-      return { svg, clips: clipsOf(node).map(({ path, clip, area }) => { const at = area.getBoundingClientRect(); return { path, clip, box: { x: at.left - base.left, y: at.top - base.top, width: at.width, height: at.height } }; }) };
+      const boxOf = (element, room = 0) => { const at = element.getBoundingClientRect(); return { x: at.left - base.left - room, y: at.top - base.top - room, width: at.width + room * 2, height: at.height + room * 2 }; };
+      return {
+        svg, steps, clips: clipsOf(node).map(({ path, clip, area }) => ({ path, clip, box: boxOf(area), step: clipStep(steps, area) })),
+        // opf#250: what each click shows, and how it arrives.
+        arrivals: steps.map((step) => [...node.querySelectorAll(`[data-opf-reveal="${step}"]`)].map((part) => ({ effect: part.getAttribute("data-opf-effect"), box: boxOf(part, 9) }))),
+      };
     })));
     stage.replaceChildren();
 
@@ -114,21 +121,22 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
       const { after, ...rest } = slide.advance;
       return { hidden: slide.hidden === true, ...(clip ? { video: clip } : {}), design: { advance: waits && !(clip && media.get(clip.src) && !clip.loop) ? rest : after === undefined ? rest : slide.advance, transition: slide.transition } };
     });
-    const timeline = presentationTimeline({ slides: shown }, { clickSeconds, clipSeconds: (source) => media.get(source)?.seconds, pages: (index) => plan.slides[index].pages.length });
+    const timeline = presentationTimeline({ slides: shown }, { clickSeconds, clipSeconds: (source) => media.get(source)?.seconds, pages: (index) => plan.slides[index].pages.length, steps: (index, page) => pagesOf[index][page].steps.length, clipStep: (index) => pagesOf[index].flatMap((page) => page.clips)[0]?.step ?? 0 });
     const frames = Math.max(1, Math.round((timeline.duration * fps) / 1000));
 
     // ---- drawing ---------------------------------------------------------------------------------
     const canvas = doc.createElement("canvas"); canvas.width = width; canvas.height = height;
     const context = canvas.getContext("2d", { alpha: false });
     const pictures = new Map();
-    /** A slide's page: its picture and the boxes of its clips, in pixels of the recording. The last few are kept. */
-    const pageOf = async (index, number) => {
-      const key = `${index}:${number}`, page = pagesOf[index][number];
+    const scaled = ({ x, y, width, height }) => ({ x: x * scale, y: y * scale, width: width * scale, height: height * scale });
+    /** A slide's page after `count` clicks: its picture and the boxes of its clips, in pixels of the recording. The last few are kept. */
+    const pageOf = async (index, number, count) => {
+      const key = `${index}:${number}:${count}`, page = pagesOf[index][number];
       if (!pictures.has(key)) {
-        const image = new Image(width, height), url = URL.createObjectURL(new Blob([page.svg], { type: "image/svg+xml" }));
+        const image = new Image(width, height), url = URL.createObjectURL(new Blob([drawingAt(page.svg, count)], { type: "image/svg+xml" }));
         try { image.src = url; await image.decode(); } finally { URL.revokeObjectURL(url); }
         const still = await createImageBitmap(image, { resizeWidth: width, resizeHeight: height, resizeQuality: "high" });
-        pictures.set(key, { still, clips: playing(page).map((entry) => ({ ...entry, box: { x: entry.box.x * scale, y: entry.box.y * scale, width: entry.box.width * scale, height: entry.box.height * scale } })) });
+        pictures.set(key, { still, clips: playing(page).filter((entry) => entry.step <= count).map((entry) => ({ ...entry, box: scaled(entry.box) })) });
         if (pictures.size > 4) { const [oldest, { still: old }] = pictures.entries().next().value; old.close(); pictures.delete(oldest); }
       }
       return pictures.get(key);
@@ -150,21 +158,45 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
         target.fillStyle = "#fff"; target.fillText(words, box.x + box.width / 2, y);
       });
     };
+    /** The parts of a click on their way in, over the slide as it was: they fade, or an edge moves over all that wipe, from the reading side. */
+    const arrive = (target, still, parts, progress) => {
+      const wipes = parts.filter((part) => part.effect === "wipe").map((part) => part.box), left = Math.min(...wipes.map((box) => box.x)), right = Math.max(...wipes.map((box) => box.x + box.width)), edge = (right - left) * progress;
+      const groups = { appear: [1], fade: [1 - (1 - progress) ** 2], wipe: [1, direction > 0 ? left : right - edge, edge] };
+      for (const [effect, [alpha, from, wide]] of Object.entries(groups)) {
+        const boxes = parts.filter((part) => part.effect === effect).map((part) => part.box);
+        if (!boxes.length) continue;
+        target.save();
+        if (wide !== undefined) { target.beginPath(); target.rect(from, 0, wide, height); target.clip(); }
+        target.beginPath();
+        for (const box of boxes) target.rect(box.x, box.y, box.width, box.height);
+        target.clip();
+        target.globalAlpha = alpha;
+        target.drawImage(still, 0, 0);
+        target.restore();
+      }
+    };
     /** Draw a slide as it is at `time` (milliseconds on the timeline). Says whether it moves. */
     const drawSlide = async (target, entry, time) => {
       let number = entry.pages.findIndex((page) => time < page.end);
       if (number < 0) number = entry.pages.length - 1;
-      const page = await pageOf(entry.index, number), local = Math.max(0, time - entry.pages[number].start) / 1000;
-      target.drawImage(page.still, 0, 0);
+      const { start, steps = [] } = entry.pages[number], count = steps.filter((at) => time >= at).length, page = await pageOf(entry.index, number, count);
+      // A part that has just arrived comes in over the slide as it was, unless the slide itself has only just started.
+      const arrived = count ? steps[count - 1] : 0, progress = count && arrived > start && time - arrived < REVEAL_MS ? (time - arrived) / REVEAL_MS : 1;
+      if (progress < 1) {
+        target.drawImage((await pageOf(entry.index, number, count - 1)).still, 0, 0);
+        arrive(target, page.still, pagesOf[entry.index][number].arrivals[count - 1].map((part) => ({ ...part, box: scaled(part.box) })), progress);
+      } else target.drawImage(page.still, 0, 0);
       for (const item of page.clips) {
-        const { clip, box } = item, file = media.get(clip.src), at = Math.min(clipTime(clip, file.seconds, local), file.seconds - 0.001);
+        const { clip, box, step } = item, local = Math.max(0, time - (step ? steps[step - 1] : start)) / 1000;
+        const file = media.get(clip.src), at = Math.min(clipTime(clip, file.seconds, local), file.seconds - 0.001);
         if (Math.abs(file.at - at) > 1e-4) { await once(file.video, "seeked", () => { file.video.currentTime = at; }); file.at = at; }
         const fit = Math.min(box.width / file.video.videoWidth, box.height / file.video.videoHeight), w = file.video.videoWidth * fit, h = file.video.videoHeight * fit;
         if (clip.fill) { target.fillStyle = clip.fill; target.fillRect(box.x, box.y, box.width, box.height); }
         target.drawImage(file.video, box.x + (box.width - w) / 2, box.y + (box.height - h) / 2, w, h);
         caption(target, item, at);
       }
-      return `${entry.index}:${number}:${page.clips.map(({ clip }) => media.get(clip.src).at.toFixed(4))}`;
+      if (progress < 1) return undefined;
+      return `${entry.index}:${number}:${count}:${page.clips.map(({ clip }) => media.get(clip.src).at.toFixed(4))}`;
     };
     const layers = [0, 1].map(() => { const layer = doc.createElement("canvas"); layer.width = width; layer.height = height; return layer.getContext("2d", { alpha: false }); });
     const direction = /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)(?:-|$)/i.test(plan.language ?? "") ? -1 : 1;
@@ -186,7 +218,7 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
 
     // ---- sound -----------------------------------------------------------------------------------
     const sounds = [], decoded = new Map(), samples = (ms) => Math.round((ms * SAMPLE_RATE) / 1000);
-    for (const entry of timeline.slides) for (const [number, page] of pagesOf[entry.index].entries()) for (const { clip } of playing(page)) {
+    for (const entry of timeline.slides) for (const [number, page] of pagesOf[entry.index].entries()) for (const { clip, step } of playing(page)) {
       if (clip.muted) continue;
       const key = JSON.stringify([clip.src, clip.trim, clip.speed]), { seconds } = media.get(clip.src);
       if (!decoded.has(key)) decoded.set(key, await (async () => {
@@ -197,7 +229,7 @@ export async function recordVideo(plan, { address = () => undefined, fps = DEFAU
           return channels.some((channel) => channel.some((value) => value !== 0)) ? changeSpeed(channels, clip.speed ?? 1) : undefined;
         } catch { return undefined; } // A clip without sound.
       })());
-      if (decoded.get(key)) sounds.push({ channels: decoded.get(key), loop: clip.loop === true, start: samples(entry.pages[number].start), end: samples(entry.pages[number].end) });
+      if (decoded.get(key)) sounds.push({ channels: decoded.get(key), loop: clip.loop === true, start: samples(step ? entry.pages[number].steps[step - 1] : entry.pages[number].start), end: samples(entry.pages[number].end) });
     }
 
     // ---- encoding --------------------------------------------------------------------------------

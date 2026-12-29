@@ -1835,6 +1835,70 @@
       "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/mine" },
       "description": "A layout does not build on another layout.",
       "basis": "docs/extends.md"
+    },
+    {
+      "id": "core.valid.locked",
+      "file": "core/valid/locked.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A lock on the deck, a slide opened inside it, and a design lock on a group.",
+      "basis": "docs/locks.md"
+    },
+    {
+      "id": "core.invalid.locked-unknown-value",
+      "file": "core/invalid/locked-unknown-value.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/locked" },
+      "description": "A lock is true, \"design\" or false.",
+      "basis": "opf.schema.json#/$defs/Locked"
+    },
+    {
+      "id": "core.valid.math",
+      "file": "core/valid/math.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Equations that stand alone on a slide and in a block, and equations in a title, a text and a list item.",
+      "basis": "docs/math.md"
+    },
+    {
+      "id": "core.valid.reveal",
+      "file": "core/valid/reveal.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Points, blocks and a chart's series that appear one click at a time, as a string and as an object.",
+      "basis": "docs/reveals.md"
+    },
+    {
+      "id": "core.invalid.math-run-bold",
+      "file": "core/invalid/math-run-bold.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text" },
+      "description": "An equation in a line of text takes only a color and a font size.",
+      "basis": "opf.schema.json#/$defs/TextRun"
+    },
+    {
+      "id": "core.invalid.reveal-step-only",
+      "file": "core/invalid/reveal-step-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/reveal" },
+      "description": "A slide's reveal says what comes with each click.",
+      "basis": "opf.schema.json#/$defs/SlideReveal"
+    },
+    {
+      "id": "core.valid.made-from",
+      "file": "core/valid/made-from.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A filled deck that keeps its tokens, a value protected from a refresh, and where it came from.",
+      "basis": "docs/filled-decks.md"
+    },
+    {
+      "id": "core.invalid.made-from-row",
+      "file": "core/invalid/made-from-row.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/madeFrom/row" },
+      "description": "The row is a column's value or a line number from 1.",
+      "basis": "opf.schema.json#/$defs/MadeFrom"
     }
   ]
 }

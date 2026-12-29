@@ -49,15 +49,18 @@ export function assertJsonTree(value, what) {
 	visit(value, "");
 }
 
-/** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
-export function packedExpression(value, what) {
+/** The base64 `unpackJson` reads `value` from; throws unless it unpacks to the same value. */
+export function packedJson(value, what) {
 	assertJsonTree(value, what);
 	const text = JSON.stringify(value);
 	const base64 = deflateRawSync(Buffer.from(text, "utf8"), { level: 9, memLevel: 9 }).toString("base64");
 	const back = unpackJson(base64);
 	if (JSON.stringify(back) !== text || !isDeepStrictEqual(back, value)) throw new Error(`app-packed: ${what} does not unpack to the same value.`);
-	return `unpackJson("${base64}")`;
+	return base64;
 }
+
+/** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
+export const packedExpression = (value, what) => `unpackJson("${packedJson(value, what)}")`;
 
 // The literal a packable initializer may be: JSON values only, written as object and array literals.
 const literalOnly = (ts, node) => {
@@ -102,10 +105,10 @@ const evaluate = (text, what) => {
 	}
 };
 
-/** The generated tables of core's dist that the viewer packs, by the section comment tsup writes before each. */
-export const PACKED_SECTIONS = ["schemas", "preset-geometry", "font-policy", "symbol-font-encodings", "engine-data"];
+/** The tables of core's dist that the viewer packs (the generated ones and the outlines of the maps), by the section comment tsup writes before each. */
+export const PACKED_SECTIONS = ["schemas", "preset-geometry", "font-policy", "symbol-font-encodings", "engine-data", "chart-map-geometry-data"];
 
-const SECTION = /^\/\/ src\/generated\/([\w-]+)\.ts$/gm;
+const SECTION = /^\/\/ src\/(?:generated\/([\w-]+)|(chart-map-geometry-data))\.ts$/gm;
 
 /**
  * A core dist chunk with the tables of its packed sections written as packed JSON. In each section, the `var` statements whose
@@ -120,7 +123,7 @@ export function packCoreModule(source, sections = PACKED_SECTIONS) {
 	let code = "";
 	let at = 0;
 	for (const [index, match] of starts.entries()) {
-		const name = match[1];
+		const name = match[1] ?? match[2];
 		if (!sections.includes(name)) continue;
 		const bodyStart = match.index + match[0].length;
 		const ends = [starts[index + 1]?.index, source.indexOf("\nexport {", bodyStart)].filter((value) => value !== undefined && value >= 0);
@@ -166,7 +169,7 @@ export function packedDataPlugin(counts, sections = PACKED_SECTIONS) {
 			context.onResolve({ filter: /^opf-app:unpack$/ }, () => ({ path: UNPACK_FILE }));
 			context.onLoad({ filter: CORE_DIST }, async (args) => {
 				const source = await readFile(args.path, "utf8");
-				if (!sections.some((name) => source.includes(`\n// src/generated/${name}.ts\n`) || source.startsWith(`// src/generated/${name}.ts\n`))) return undefined;
+				if (![...source.matchAll(SECTION)].some((match) => sections.includes(match[1] ?? match[2]))) return undefined;
 				const { code, packed } = packCoreModule(source, sections);
 				for (const name of packed) counts[name] += 1;
 				return { contents: code, loader: "js", resolveDir: dirname(args.path) };

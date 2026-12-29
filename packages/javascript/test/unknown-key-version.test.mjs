@@ -10,13 +10,13 @@ const additional = (document) => validate(document, { only: ["format"] }).findin
 
 describe("unknown key and the validator's version", () => {
   test("no close key: the help names the package's own version, and the version is data", () => {
-    const [found] = additional({ slides: [{ title: "a", locked: true }] });
-    assert.equal(found.path, "/slides/0/locked");
+    const [found] = additional({ slides: [{ title: "a", heliport: true }] });
+    assert.equal(found.path, "/slides/0/heliport");
     assert.equal(found.suggestions, undefined);
-    assert.ok(found.help.endsWith(` This validator is OPF ${version}; a later OPF release may define "locked".`), found.help);
-    assert.ok(found.help.startsWith('Review "locked" against this object'), found.help);
+    assert.ok(found.help.endsWith(` This validator is OPF ${version}; a later OPF release may define "heliport".`), found.help);
+    assert.ok(found.help.startsWith('Review "heliport" against this object'), found.help);
     assert.equal(found.validation.params.validatorVersion, version);
-    assert.equal(found.validation.params.additionalProperty, "locked");
+    assert.equal(found.validation.params.additionalProperty, "heliport");
   });
   test("a typo with a suggestion keeps today's help and carries no version", () => {
     const [found] = additional({ slids: [] });

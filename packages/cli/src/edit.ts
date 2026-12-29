@@ -1,6 +1,6 @@
 // `opf edit <file> --patch <patch>`: a JSON Patch applied with core's `edit` (the input never changes, the patch applies whole or
 // not at all), the result checked, then written: stdout, an output file, or the input itself with -i.
-import { OPFValidationError, edit } from "@openpresentation/opf";
+import { OPFLockError, OPFValidationError, edit } from "@openpresentation/opf";
 import { type CommandSpec, parseArgs, printHelp } from "./args.js";
 import { CLI_CATALOGS } from "./catalogs.js";
 import { deckFormatFlag } from "./deck.js";
@@ -10,17 +10,18 @@ import { type Host, destinationOf, documentFailure, failOnOf, inputFact, readDec
 
 export const spec: CommandSpec = {
 	name: "edit",
-	usage: ["opf edit <file|-> [output|-] --patch <patch|-> [-i] [--expect-sha256 <hash>] [--from <format>] [--to <format>] [--force] [--fail-on <level>]"],
+	usage: ["opf edit <file|-> [output|-] --patch <patch|-> [-i] [--expect-sha256 <hash>] [--from <format>] [--to <format>] [--unlock] [--force] [--fail-on <level>]"],
 	summary: "Apply a JSON Patch to a deck, check the result, and write it.",
 	operands: ["<file> (a deck, or - for stdin)"],
 	positional: [1, 2],
 	values: ["patch", "expect-sha256", "from", "to", "fail-on"],
-	flags: ["in-place", "force"],
+	flags: ["in-place", "force", "unlock"],
 	help: `The patch is JSON or YAML (add, remove, replace, move, copy, test) and applies whole or not at all; the result must pass
 the format and references check (findings at or above --fail-on, default error, write nothing; exit 1). The result goes to
 stdout, to the output, or back to the input with -i (atomically; with --expect-sha256 only when the input still has that
 digest). The report { command, ok, input, outputs, findings, counts, inverse } goes to stdout, or stderr when stdout carries the
-deck; inverse is the patch that undoes the edit.
+deck; inverse is the patch that undoes the edit. A patch that changes a locked part ("locked" on the deck, a slide or a block) is
+refused (code locked, exit 1) and writes nothing; --unlock applies it for this one edit and leaves the locks in the file.
 
 Examples:
   opf edit deck.opf.json --patch patch.json -i
@@ -45,8 +46,12 @@ export async function run(args: string[], _host: Host): Promise<void> {
 	const patch = await readDeck(String(options.patch), { kind: "patch" });
 	let result: ReturnType<typeof edit>;
 	try {
-		result = edit(source.value, patch.value, { catalogs: CLI_CATALOGS, validate: false });
+		result = edit(source.value, patch.value, { catalogs: CLI_CATALOGS, validate: false, unlock: options.unlock === true });
 	} catch (error) {
+		if (error instanceof OPFLockError) {
+			const { path, lockedBy, lock, change } = error.refusal;
+			throw new CliError(`${error.message} Nothing was written. Use --unlock to change it anyway.`, "locked", 1, { path, lockedBy, lock, change });
+		}
 		if (error instanceof OPFValidationError) throw documentFailure("edit", error.message, error.report.findings);
 		throw error;
 	}

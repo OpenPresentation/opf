@@ -91,10 +91,11 @@ export function timelineDrawing(layout: TimelineLayout, options: { colors: Timel
     phase.label.paint = reads(fill.hex);
   });
   if (layout.arrangement !== 'vertical') bands();
-  for (const rule of layout.grid ?? []) line(0, { x: rule.x1, y: rule.y1 }, { x: rule.x2, y: rule.y2 }, border, scale);
+  // The grid, the line and its progress belong to no event (-1).
+  for (const rule of layout.grid ?? []) line(-1, { x: rule.x1, y: rule.y1 }, { x: rule.x2, y: rule.y2 }, border, scale);
   const width = layout.lineWidth ?? 3 * scale;
-  if (layout.connector) line(0, { x: layout.connector.x1, y: layout.connector.y1 }, { x: layout.connector.x2, y: layout.connector.y2 }, border, width);
-  if (layout.progress) line(0, { x: layout.progress.x1, y: layout.progress.y1 }, { x: layout.progress.x2, y: layout.progress.y2 }, primary, width);
+  if (layout.connector) line(-1, { x: layout.connector.x1, y: layout.connector.y1 }, { x: layout.connector.x2, y: layout.connector.y2 }, border, width);
+  if (layout.progress) line(-1, { x: layout.progress.x1, y: layout.progress.y1 }, { x: layout.progress.x2, y: layout.progress.y2 }, primary, width);
   // The bands of a timeline drawn down the slide stand on its line, which passes behind them.
   if (layout.arrangement === 'vertical') bands();
   for (const stem of layout.stems ?? []) line(stem.eventIndex, { x: stem.x, y: stem.y1 }, { x: stem.x, y: stem.y2 }, baseOf(stem.eventIndex), stem.width);
