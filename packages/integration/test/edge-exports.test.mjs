@@ -84,6 +84,15 @@ describe('exports in workerd', { skip: available ? false : 'workerd has no binar
 		});
 	}
 
+	it('the words of a logo that names a font nobody holds are drawn as Node draws them', async () => {
+		const logo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><text x="20" y="60" font-family="Arial" font-size="40" font-weight="700">Acme</text></svg>';
+		const deck = { name: 'Logo', design: { theme: 'studio' }, slides: [{ title: 'Logo', image: { src: `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`, alt: 'Acme' } }] };
+		for (const format of ['png', 'pdf', 'pptx']) {
+			const [expected, actual] = await Promise.all([convert(deck, { format, catalogs }), made({ deck, options: { format } })]);
+			assert.ok(Buffer.from(expected.files[0].bytes).equals(actual.files[0].bytes), format);
+		}
+	});
+
 	it('a PowerPoint file held in memory opens as the deck Node reads from it', async () => {
 		const { files } = await convert(example('kinds/chart'), { format: 'pptx', catalogs });
 		const { deck } = await made({ bytes: Buffer.from(files[0].bytes).toString('base64'), open: true });

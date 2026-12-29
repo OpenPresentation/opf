@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
+import {strFromU8, strToU8, zipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {gallery} from '@openpresentation/gallery';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {toPptx, fromPptx} from '../dist/index.js';

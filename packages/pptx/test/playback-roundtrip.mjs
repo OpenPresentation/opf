@@ -27,6 +27,11 @@ for (const code of ['views-first-only', 'clip-not-embedded', 'slide-timing-dropp
 assert.match(slide(2), /advTm="3\d\d\d"/); assert.match(slide(3), /<p:transition advClick="0" advTm="4000"\/>/); assert.doesNotMatch(slide(5), /advTm/);
 assert.deepEqual((await write()).bytes, bytes, 'the same deck gives the same file');
 
+// opf#1945: a clip without a preview shows the preview's placeholder until it plays: a play badge on the surface, in the clip's own shape.
+const posterOf = number => { const id = /<a:blip\b[^>]*r:embed="([^"]+)"/.exec(slide(number))[1]; return parts[`ppt/media/${new RegExp(`Id="${id}"[^>]*Target="\\.\\./media/([^"]+)"|Target="\\.\\./media/([^"]+)"[^>]*Id="${id}"`).exec(strFromU8(parts[`ppt/slides/_rels/slide${number}.xml.rels`])).slice(1).find(Boolean)}`]; };
+const poster = posterOf(1), size = new DataView(poster.buffer, poster.byteOffset).getUint32(16);
+assert.ok(size > 600 && poster.length < 60000, `${size} px wide in ${poster.length} bytes`);
+
 const back = await read(bytes);
 assert.deepEqual(back.deck.slides.slice(0, 2).map(entry => entry.video), deck.slides.slice(0, 2).map(entry => entry.video));
 assert.deepEqual(back.deck.assets.arrival, deck.assets.arrival);

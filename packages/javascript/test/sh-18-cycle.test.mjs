@@ -103,7 +103,7 @@ test("OPF's cycle fills the region: a ring of rounded rectangles, or a loop of t
 });
 
 test("the paint: circles in the primary, arrows in a soft tint of it, 40% lighter", () => {
-  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast);
+  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast, { light1: '#FFFFFF', dark1: '#111111' });
   const { satMod } = paint.arrow;
   assert.ok(satMod < 100000, 'less saturated than the primary, not neon');
   assert.deepEqual(paint.arrow, { slot: 'accent1', hex: '#79A9D1', satMod, lumMod: 60000, lumOff: 40000 });

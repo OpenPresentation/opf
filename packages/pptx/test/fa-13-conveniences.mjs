@@ -191,6 +191,13 @@ const runs = xml => [...xml.matchAll(/<a:r>(<a:rPr\b[\s\S]*?<\/a:rPr>)<a:t>([^<]
   assert.match(replayRuns.find(run => run.text === 'npm install').properties, /<a:latin typeface="Roboto Mono"/);
 }
 {
+  // opf#1316: a slide whose own scheme sets headings and body in the code family has plain text there, not code.
+  const {bytes} = await exportDeck({design: {fontScheme: 'roboto'}, slides: [{title: 'A slide in a monospace scheme', text: 'Status: all systems normal.', design: {fontScheme: {major: 'Roboto Mono', minor: 'Roboto Mono', type: 'monospace'}}}]});
+  const {document} = await importDeck(bytes);
+  assert.equal(document.slides[0].title, 'A slide in a monospace scheme');
+  assert.equal(document.slides[0].text, 'Status: all systems normal.');
+}
+{
   // A run's own fontFamily wins over code; a body-family run is not mistaken for code.
   const {slide} = await exportDeck(richDeck('en-US', [{text: 'x', code: true, fontFamily: 'Courier New'}]));
   assert.match(runs(slide()).find(run => run.text === 'x').properties, /<a:latin typeface="Courier New"/);

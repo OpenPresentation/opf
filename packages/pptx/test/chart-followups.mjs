@@ -2,7 +2,7 @@
 // the series name), and sibling charts that share a value axis write core's plot box as the plot area's inner manual layout, the plot
 // the preview draws. Import does not turn either into options. LH-95's emphasis is chart-layer.mjs's.
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {XMLParser} from 'fast-xml-parser';
 import {composeSlide, resolveChartData} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from '@openpresentation/opf-render';
@@ -43,10 +43,10 @@ async function exported(deck) {
   const text = [...svg.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].find(([, , body]) => body.replace(/<[^>]*>/g, '') === 'FY24');
   const ser = plain.charts[0].match(/<c:ser>[\s\S]*?<\/c:ser>/)[0];
   // DD-01: a label inside its slice takes the text color, else the slide's background color, before black or white; the background color is a
-  // scheme color, written as its slot (bg1, the slide's background through its color map), resolved here through the slide's own colors.
+  // scheme color, written as the theme slot (lt1), since the slice under it stays when the slide's background style changes, resolved here through the slide's own colors.
   const paint = ser.match(/<c:dLbl>[\s\S]*?<a:(srgbClr|schemeClr) val="(\w+)"/);
   const colors = resolvePresentation(deck({type: 'pie', data})).slides[0].design.colors;
-  const slot = {bg1: colors.background, tx1: colors.text};
+  const slot = {bg1: colors.background, tx1: colors.text, lt1: colors.background, dk1: colors.text};
   assert.equal((paint[1] === 'srgbClr' ? `#${paint[2]}` : slot[paint[2]] ?? '').toUpperCase(), attrs(text[1]).fill.toUpperCase());
   checks += 8;
 }

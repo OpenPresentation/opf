@@ -1,12 +1,13 @@
 // LH-160 and LH-161 in the PPTX export: a native histogram writes core's bin count (cx:binCount), the bin edges' number format on its category
 // axis (so PowerPoint keeps each bin label on one line) and no data labels that would overlap; a pie's last slice is written as the preview
-// draws it (an sRGB literal moved off the first slice's lightness).
+// draws it (a color moved off the first slice's lightness).
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {composeSlide, histogramBins, scottBinCount} from '@openpresentation/opf/composition';
 import {gallery} from '@openpresentation/gallery';
 import {toPptx} from '../dist/index.js';
 import {FORMER_COLOR_SCHEME} from './helpers/former-default.mjs';
+import {colorsInXml, themeColorsOf} from './helpers/scheme-colors.mjs';
 
 const decoder = new TextDecoder();
 const deckOf = (slide) => ({language: 'en', design: {fontScheme: 'roboto', colorScheme: 'forest-green', variant: 'light1'}, slides: [slide]});
@@ -52,13 +53,14 @@ const categoryFormat = (xml) => /<cx:axis id="0">[\s\S]*?<cx:tickLabels\/>(?:<cx
   check(/<cx:binCount val="\d+"\/>/.test(pareto) && categoryFormat(pareto) !== undefined, 'a binned Pareto chart takes the same bin count and edge format');
 }
 
-// 3. A pie's last slice: the preview's color as an sRGB literal, or every data point bordered 2 px (1.5 pt) in the surface color.
+// 3. A pie's last slice: the preview's color, or every data point bordered 2 px (1.5 pt) in the surface color.
 {
   const pie = async (scheme, count) => {
     const data = {columns: ['Segment', 'Revenue'], rows: Array.from({length: count}, (_, index) => [`S${index + 1}`, 50 - index * 3])};
     const entries = unzipSync(await toPptx({language: 'en', design: {colorScheme: scheme, variant: 'light1'}, slides: [{title: 'Chart', chart: {type: 'pie', data}}]}, {catalogs: [gallery]}));
     const xml = decoder.decode(entries['ppt/charts/chart1.xml']);
-    return [...xml.matchAll(/<c:dPt>[\s\S]*?<\/c:dPt>/g)].map((point) => ({color: /<c:spPr><a:solidFill><a:(?:srgbClr|schemeClr) val="([^"]+)"/.exec(point[0])?.[1], line: /<a:ln w="(\d+)"[^>]*><a:solidFill><a:(?:srgbClr|schemeClr) val="([^"]+)"/.exec(point[0])}));
+    const theme = themeColorsOf(decoder.decode(entries['ppt/theme/theme1.xml']));
+    return [...xml.matchAll(/<c:dPt>[\s\S]*?<\/c:dPt>/g)].map((point) => ({color: colorsInXml(/<c:spPr>(<a:solidFill>[\s\S]*?<\/a:solidFill>)/.exec(point[0])[1], theme)[0]?.hex, line: /<a:ln w="(\d+)"[^>]*><a:solidFill><a:(?:srgbClr|schemeClr) val="([^"]+)"/.exec(point[0])}));
   };
   let bordered = 0, moved = 0;
   // Since DD-01 the gallery schemes' wrap pairs all separate by a move; the former engine default colors (an inline scheme, cool-horizon before
@@ -70,7 +72,7 @@ const categoryFormat = (xml) => /<cx:axis id="0">[\s\S]*?<cx:tickLabels\/>(?:<cx
     const widths = new Set(slices.map((slice) => slice.line?.[1]));
     check(widths.size === 1, 'every point has the same border width');
     if (slices[0].line?.[1] === '19050') { bordered++; check(slices.every((slice) => slice.line[2] === 'FFFFFF' || slice.line[2] === 'bg1'), 'the border is the surface color (bg1)'); }
-    if (slices[count - 1].color !== longer[count - 1].color) { moved++; check(/^[0-9A-F]{6}$/.test(slices[count - 1].color), 'a moved slice is an sRGB literal'); }
+    if (slices[count - 1].color !== longer[count - 1].color) { moved++; }
   }
   check(bordered > 0 && moved > 0, `both ways of separating the wrap pair occur (${bordered} bordered, ${moved} moved)`);
 }

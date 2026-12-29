@@ -198,7 +198,7 @@ Content color fields (`TextRun.color`, styled table cell `style.fill` / `style.c
   | --- | --- |
   | `primary`, `secondary`, `accent` | the first three accents of the variant: `accent1`, `accent2`, `accent3` unless `variant.accents` reorders them |
   | `background` | the slide's own resolved background when it is one color (solid or pattern background color); else the variant's `bg1` (`light1` by default, the scheme's `background` role overriding it there). A gradient or picture background uses the variant, or its `tone`, or `light1`. |
-  | `surface` | `bg2` of the variant: `light2` on a light slide, `dark2` on a dark one |
+  | `surface` | `bg2` of the variant: `light2` on a light slide (`light1` on a `light2` one), `dark2` on a dark one |
   | `text` | `tx1` of the variant: `dark1`, or `light1` on a dark slide. A `text` override applies on a light slide only, so a dark slide always keeps readable light text. |
   | `textSecondary` | `tx2` of the variant: `dark2`, or `light2` on a dark slide |
 
@@ -228,11 +228,17 @@ A deck has one color scheme of twelve slots. A **variant** is a mapping over tho
 | --- | --- | --- | --- | --- |
 | `light1` (default) | `light1` | `dark1` | `light2` | `dark2` |
 | `dark1` | `dark1` | `light1` | `dark2` | `light2` |
-| `light2` | `light2` | `dark1` | `light2` | `dark2` |
+| `light2` | `light2` | `dark1` | `light1` | `dark2` |
 | `dark2` | `dark2` | `light1` | `dark2` | `light2` |
 | `accent1` to `accent6` (LH-01) | the accent | `light1` or `dark1` | the accent | `light2` or `dark2`, else tx1's slot |
 
-(`light2` and `dark2` keep the background slot as the surface too, as a slide with that theme background has always been drawn, so a theme whose background is `dark2` is unchanged.) An accent variant draws the slide on that accent with the scheme's light family (`light1`, `light2`) or dark family (`dark1`, `dark2`), whichever text slot has the higher contrast on the accent; where the family's tx2 is under 4.5:1 on it, tx2 maps to tx1's slot. No color is invented: the PowerPoint export writes it as a `clrMapOvr` with `bg1="accent1"`. `variant.accents` (object form) is a permutation of `accent1` to `accent6`; entry `i` is the slot drawn as accent `i + 1`, which reorders `primary`, `secondary`, `accent` and the chart series colors.
+The four light and dark variants are PowerPoint's Background Styles, which it shows in this order: `light1`, `light2`, `dark2`, `dark1`. A PowerPoint slide stores a style as two things: the color map (`clrMap`, or `clrMapOvr` on one slide), which has only a light and a dark setting, and a theme background. Style 2 is the light map with a `bg2` background and style 3 the dark map with one. The importer reads that pair as the variant `light2` or `dark2` where the slide's own tone is not the deck's, and as the theme background of that slot otherwise.
+
+On `light2` the surface is `light1`, so cards are white on the tinted slide. `dark2` keeps the background slot as the surface too; its cards are that color made a little lighter.
+
+Charts and diagrams keep the accents on every background, as PowerPoint's own do. The nodes of a diagram have a thin outline in the scheme's `light1`, whatever the slide's background is: on a light slide it separates the nodes, and on a slide in the diagram's own color it is what shows them. The front cards of a hierarchy are `light1` with `dark1` text.
+
+An accent variant draws the slide on that accent with the scheme's light family (`light1`, `light2`) or dark family (`dark1`, `dark2`), whichever text slot has the higher contrast on the accent; where the family's tx2 is under 4.5:1 on it, tx2 maps to tx1's slot. No color is invented: the PowerPoint export writes it as a `clrMapOvr` with `bg1="accent1"`. `variant.accents` (object form) is a permutation of `accent1` to `accent6`; entry `i` is the slot drawn as accent `i + 1`, which reorders `primary`, `secondary`, `accent` and the chart series colors.
 
 Which variant a slide has, from the most specific to the least (slide design, the slide's layout record's `design.variant` unless the deck or the theme draws a fixed background, deck design, then the theme record), at the first level that says anything:
 
@@ -268,7 +274,7 @@ A slide's variant replaces the deck's whole, accent order included. `resolveSlid
 
 #### Scheme-derived neutrals
 
-Lines and quiet colors are not fixed gray. `roles.neutrals` derives each from the map, as PowerPoint's chart styles do: the text color (tx1) at a share over the background (bg1), chosen as a DrawingML luminance transform of the slot so a PPTX can write `<a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr>` and the preview draws the same color. Each neutral is `{ slot, hex, lumMod?, lumOff?, alpha? }` (the transforms in thousandths of a percent; `hex` is the transform applied, `applyLuminance(slotHex, lumMod, lumOff)`).
+Lines and quiet colors are not fixed gray. `roles.neutrals` derives each from the map, as PowerPoint's chart styles do: the text color (tx1) at a share over the background (bg1), chosen as a DrawingML luminance transform of the slot so a PPTX can write `<a:schemeClr val="tx1"><a:lumMod val="15000"/><a:lumOff val="85000"/></a:schemeClr>` and the preview draws the same color. Each neutral is `{ slot, hex, lumMod?, lumOff?, alpha? }` (the transforms in thousandths of a percent; `hex` is the transform applied, `applyLuminance(slotHex, lumMod, lumOff)`). The PPTX export writes a transform with the same color on the slide as it is and a readable one on PowerPoint's other background styles; `lumMod` with a large `lumOff` alone would turn a quiet line nearly white on a dark style.
 
 | Neutral | Derivation |
 | --- | --- |

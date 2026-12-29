@@ -74,7 +74,7 @@ const installedLocal = new Set();
  * OPF 0.15 (FA-23): a sibling test copied into the consumer may import local test modules (`./helpers/default-catalog.mjs`,
  * `./catalog-harness.mjs`: the helpers that register the default catalog the way a host does). Install every such module,
  * and the ones it imports in turn, at the same path under the consumer, with its imports of the sibling's own build
- * (`../dist/index.js`, `../../dist/index.js`) resolved to the installed package. A copied test is written at the consumer
+ * (`../dist/index.js`, `../../dist/index.js`, or another module of `dist/`) resolved to the installed package. A copied test is written at the consumer
  * root, so its local imports resolve there.
  */
 async function installLocalImports(repo, file, source) {
@@ -90,10 +90,12 @@ async function installLocalImports(repo, file, source) {
     try { text = (await readHarnessBytes(repo, local)).toString('utf8'); } catch (error) { if (error.code === 'ENOENT' || /Cannot read/.test(error.message)) continue; throw error; }
     installedLocal.add(key);
     const depth = local.split('/').length - 2;
-    const dist = `${'../'.repeat(depth + 1)}dist/index.js`;
+    const build = `${'../'.repeat(depth + 1)}dist/`, dist = `${build}index.js`;
+    // An internal module of the build (`../../dist/color-map-follow.js`) is read from the installed package's own files.
+    const installed = `${depth ? '../'.repeat(depth) : './'}node_modules/${SIBLING_PACKAGES[repo]}/dist/`;
     const target = path.join(consumer, relative.split('/').join(path.sep));
     await mkdir(path.dirname(target), {recursive: true});
-    await writeFile(target, text.replaceAll(`'${dist}'`, `'${SIBLING_PACKAGES[repo]}'`).replaceAll(`"${dist}"`, `"${SIBLING_PACKAGES[repo]}"`));
+    await writeFile(target, text.replaceAll(`'${dist}'`, `'${SIBLING_PACKAGES[repo]}'`).replaceAll(`"${dist}"`, `"${SIBLING_PACKAGES[repo]}"`).replaceAll(`'${build}`, `'${installed}`).replaceAll(`"${build}`, `"${installed}`));
     await installLocalImports(repo, local, text);
   }
 }

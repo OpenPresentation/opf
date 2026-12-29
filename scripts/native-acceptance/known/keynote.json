@@ -2260,7 +2260,7 @@
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
       "status": "open",
-      "note": "Aptos and Aptos Display are the default theme's fonts; on a Mac without Office Keynote draws Latin text in Helvetica and Helvetica Bold. Findings LY-01, LY-02, LG-01, SW-01, MX-07, MX-08, RT-06 and QT-01 are its effects (59 of the round's 100 wrong slides). A font the deck chose itself is named the same way (Roboto, Roboto Mono, Open Sans, Noto Naskh Arabic in the round). --typefaces safe removed the banner and the lines in the round's font test. The first round (Keynote 15.1.1, OPF 0.34.0) recorded the effect in the quote row. The captured text for Nirmala UI and Segoe UI sometimes reads Ul. The two spellings refer to the same fonts in the warning pictures."
+      "note": "Aptos and Aptos Display are the default theme's fonts; on a Mac without Office Keynote draws Latin text in Helvetica and Helvetica Bold. Findings LY-01, LY-02, LG-01, SW-01, MX-07, MX-08, RT-06 and QT-01 are its effects (59 of the round's 100 wrong slides). A font the deck chose itself is named the same way (Roboto, Roboto Mono, Open Sans, Noto Naskh Arabic in the round). --typefaces safe removed the banner and the lines in the round's font test. The first round (Keynote 15.1.1, OPF 0.34.0) recorded the effect in the quote row. The captured text for Nirmala UI and Segoe UI sometimes reads Ul. The two spellings refer to the same fonts in the warning pictures. Findings EX-08 (a pull quote past the right edge, full-feature-tour 5) and EX-09 (card lines past the card) of the example decks are effects too; so is EX-12: a face named for its weight (Roboto SemiBold, duration-timeline 1) is drawn in regular Helvetica, so the text loses its weight."
     },
     {
       "id": "kn-hidden-slide-numbering",
@@ -2527,14 +2527,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1477",
       "finding": "RT-01",
       "importError": "invalid-chart-cache",
       "skill": false,
-      "status": "open",
-      "note": "Importer rule is not new: #1477 reproduces it without Keynote on 0.35.1, 0.36.0 and main; a 0.35.1 deck with a gap fails too. 0.36.0 M13 newly exposes it."
+      "status": "retired",
+      "note": "Importer rule is not new: #1477 reproduces it without Keynote on 0.35.1, 0.36.0 and main; a 0.35.1 deck with a gap fails too. 0.36.0 M13 newly exposes it. Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-import-missing-value",
@@ -2561,14 +2561,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1477",
       "finding": "QC-01",
       "importError": "invalid-chart-cache",
       "skill": false,
-      "status": "open",
-      "note": "See #1477: reproduced on 0.35.1, 0.36.0 and main without Keynote."
+      "status": "retired",
+      "note": "See #1477: reproduced on 0.35.1, 0.36.0 and main without Keynote. Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-highlight-legend-twice",
@@ -2667,7 +2667,7 @@
       "finding": "MX-01",
       "skill": false,
       "status": "open",
-      "note": "No longer shows on m-text-flush-rtl 6 and 7 with OPF 0.38.2."
+      "note": "No longer shows on m-text-flush-rtl 6 and 7 with OPF 0.38.2. The export stopped writing the trailing space (opf#1493). Look at the pictures in the next round and retire this record if the lines end flush."
     },
     {
       "id": "kn-native-note-at-foot",
@@ -2748,13 +2748,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1478",
       "finding": "RT-02",
       "importError": "unsupported-chart-cache",
       "skill": false,
-      "status": "open"
+      "status": "retired",
+      "note": "Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-import-colon-categories-layouts",
@@ -2800,13 +2801,14 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.39.0"
+        "opf": "0.36.0"
       },
       "issue": "OpenPresentation/opf#1478",
       "finding": "LY-05",
       "importError": "unsupported-chart-cache",
       "skill": false,
-      "status": "open"
+      "status": "retired",
+      "note": "Fixed in the importer. Every Keynote round since OPF 0.37.0 read this deck's copy back without an error (74 to 111 files each, 0.39.0 included, none failed), so a failure would be new."
     },
     {
       "id": "kn-import-tags-dropped",
@@ -3446,7 +3448,8 @@
       "issue": null,
       "finding": "MX-02",
       "skill": false,
-      "status": "open"
+      "status": "open",
+      "note": "Finding EX-07 (names under a column chart with a line hang below the frame) had the same cause. The export of 2026-12-27 writes an inner plot area (c:layoutTarget inner) for both. The slide's score fell from 0.126 to 0.027; look at the picture in the next round and retire this record if the names are whole."
     },
     {
       "id": "kn-general-one-decimal",
@@ -4424,6 +4427,171 @@
       "issue": null,
       "skill": false,
       "status": "open"
+    },
+    {
+      "id": "kn-two-ring-doughnut",
+      "title": "Doughnut chart with two series",
+      "feature": "charts",
+      "sees": "Only one ring; the second series is not drawn, though Keynote keeps its numbers",
+      "workaround": "Use one doughnut for each series, or a bar chart",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [],
+      "located": false,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-01",
+      "skill": true,
+      "status": "open",
+      "note": "Seen on 11 example decks of the 0.36.0 round. The examples have changed since and none has two rings now."
+    },
+    {
+      "id": "kn-picture-background-opacity",
+      "title": "Background picture with an opacity",
+      "feature": "pictures",
+      "sees": "The picture at full strength, over which text can be hard to read",
+      "workaround": "Use a picture that is already pale",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "example-bcb1c44491b372188f87aaee",
+          "slide": 4
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-02",
+      "skill": true,
+      "status": "open",
+      "note": "examples/technical/design-backgrounds.opf.json. Seen on 70 slides of 11 example decks in the 0.36.0 round; the export still writes the opacity as a:alphaModFix, which Keynote ignores on a background picture."
+    },
+    {
+      "id": "kn-pattern-background-opacity",
+      "title": "Pattern background with see-through colors",
+      "feature": "pictures",
+      "sees": "The pattern at full strength, behind all text",
+      "workaround": "Use pale colors without transparency",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "example-bcb1c44491b372188f87aaee",
+          "slide": 5
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-03",
+      "skill": true,
+      "status": "open",
+      "note": "examples/technical/design-backgrounds.opf.json. Seen on 65 slides of 11 example decks in the 0.36.0 round; the export still writes the transparency on both pattern colors."
+    },
+    {
+      "id": "kn-wide-picture-bullet",
+      "title": "Picture bullet from a wide picture, such as a logo",
+      "feature": "lists",
+      "sees": "The bullet as wide as the picture, which pushes the text to the right and can push it off the slide",
+      "workaround": "Use a square picture",
+      "workaroundTried": false,
+      "whose": "application",
+      "grade": "wrong",
+      "where": [],
+      "located": false,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-04",
+      "skill": true,
+      "status": "open",
+      "note": "Seen on 39 example decks of the 0.36.0 round, with a 320 x 96 logo as the bullet. The examples have changed since and none has such a bullet now."
+    },
+    {
+      "id": "kn-line-groups-edge-to-edge",
+      "title": "Line chart with a reference series, or an area chart",
+      "feature": "charts",
+      "sees": "The lines run from edge to edge of the plot area, where OPF keeps half a category free on both sides",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "explicit-chart-reference-lines",
+          "slide": 1
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 1
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 2
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 3
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 4
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 5
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 6
+        },
+        {
+          "deck": "localized-chart-references",
+          "slide": 7
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.36.0"
+      },
+      "issue": null,
+      "finding": "EX-10",
+      "skill": false,
+      "status": "open",
+      "note": "Keynote ignores crossBetween \"between\" on area charts and on a second line group; a chart with one line group is not affected. Seen on 13 slides of 7 example decks in the 0.36.0 round. coverage-charts 13 has the same setting: look for it there in the next round."
     }
   ]
 }

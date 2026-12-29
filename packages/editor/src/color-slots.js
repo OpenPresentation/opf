@@ -4,7 +4,7 @@
 import { resolveSlideContext } from "@openpresentation/opf";
 
 /** The four background slots a variant maps to the background, in the order PowerPoint's Variants gallery shows them. */
-export const VARIANT_BACKGROUND_SLOTS = Object.freeze(["light1", "light2", "dark1", "dark2"]);
+export const VARIANT_BACKGROUND_SLOTS = Object.freeze(["light1", "light2", "dark2", "dark1"]);
 /** The six accent slots, in the scheme's own order. */
 export const ACCENT_SLOTS = Object.freeze(["accent1", "accent2", "accent3", "accent4", "accent5", "accent6"]);
 /** LH-97: every slot a variant can put behind the slide (the schema's ColorVariantSlot): the four backgrounds, then the six accents. */

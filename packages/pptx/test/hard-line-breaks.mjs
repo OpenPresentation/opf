@@ -191,9 +191,9 @@ for (const save of [false, true]) {
 // --- Plain PPTX (no OPF record): lines stay separate, nothing is invented -----------------------------------------
 {
   const plain = await roundTrip({text: [{text: 'First paragraph', bold: true}, {text: `\nSecond paragraph`}]}, {strip: true});
-  assert.deepEqual(plain.provenance, []);
+  assert.deepEqual(plain.provenance.map(issue => issue.code), ['structure-from-names']); // the shape names are still there (opf#1480)
   assert.equal(plain.deck.slides[0].text, undefined);
-  assert.deepEqual(plain.deck.slides[0].blocks.map(block => normalize(block.text).map(run => run.text).join('')), ['First paragraph', 'Second paragraph']);
+  assert.deepEqual(plain.deck.slides[0].blocks.map(block => normalize(block.text).map(run => run.text).join('')), ['First paragraph\nSecond paragraph']);
 }
 
 // --- Hard breaks inside list items (root, group, region, nested levels, descriptions) -----------------------------
@@ -268,10 +268,9 @@ for (const save of [false, true]) {
     assert.deepEqual(damaged.provenance.map(issue => [issue.code, issue.path]), [['invalid-document-provenance', 'slides.0']], name);
     assert.deepEqual(flat(damaged.deck.slides[0].blocks.flatMap(block => block.list ?? [])), [{text: 'AB'}, {text: 'C', description: 'DE'}], name);
   }
-  // The unrecorded shape of a list: plain PPTX joins continuation lines (it cannot tell a wrap from a break) but never
-  // invents a description from a blank line.
+  // Without tags a blank line in a list stays the text's own (opf#1480: the shape names tell the lines), and never becomes a description.
   const plain = await roundTrip({list: ['Plain\n\nz', {text: 'x', description: 'q\n\nr'}]}, {strip: true});
-  assert.deepEqual(flat(plain.deck.slides[0].blocks[0].list), [{text: 'Plainz'}, {text: 'x', description: 'qr'}]);
+  assert.deepEqual(flat(plain.deck.slides[0].blocks[0].list), [{text: 'Plain\n\nz'}, {text: 'x', description: 'q\n\nr'}]);
   // A break that cannot be recorded exactly is reported at export, and the import says so.
   const issues = [];
   const unprovable = await toPptx({name: 'Unprovable', slides: [{title: 'T', list: ['a\nb\n', 'ok']}]}, {...EXPORT, onDiagnostic: issue => issues.push(issue)});

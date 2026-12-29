@@ -142,7 +142,7 @@ The registry tries an exact supplied family first, then an explicit alias, the p
 | --- | --- | --- |
 | Node, cloud or serverless | Supplied exact faces or loaded open replacements, controlled by the registry policy | Pinned font files available to the process |
 | Browser/editor | The same registry rules, with the host serving the required faces and awaiting `ensure(presentation)` | Self-hosted files, not a font CDN |
-| PowerPoint, exported PPTX | Authored font names; normal export does not embed fonts | Installed fonts or supported Office cloud fonts; otherwise PowerPoint substitutes |
+| PowerPoint, exported PPTX | Authored font names; normal export does not embed fonts | Installed fonts or supported Office cloud fonts; otherwise PowerPoint substitutes. An embedded font draws everywhere except in the names on a chart's axis, which PowerPoint draws in Arial until the font is installed |
 | Keynote, imported PPTX | Authored names when available to Keynote | Installed fonts; Keynote handles missing-font substitution |
 | LibreOffice Impress, PPTX | Authored names, subject to local replacement settings | Installed fonts or system/LibreOffice substitutions |
 

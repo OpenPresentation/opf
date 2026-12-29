@@ -59,13 +59,13 @@ for (const extra of [{}, {language: 'ar'}]) {
     assert.equal(override(layout(title).xml)?.bg1, VARIANT_BG1[variant], `${title} (${variant}) carries its variant's map`);
     assert.ok(layout(title).xml.includes(bg1Fill), `${title} draws bg1`);
   }
-  // 2. Every other layout is as it was: the master's map and the style background.
+  // 2. Every other layout is as it was: the master's map and the master's background, which it inherits.
   for (const {name, xml} of layouts) {
     if (CATALOG_VARIANTS.some(([title]) => xml.includes(`<p:cSld name="${title}">`))) continue;
     assert.ok(xml.includes('<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'), `${name} keeps the master map`);
     assert.ok(!/<a:schemeClr val="tx1"\/><\/a:solidFill><a:latin/.test(xml), `${name} placeholders are untouched`);
   }
-  assert.ok(layout('Text').xml.includes('<p:bgRef idx="1001">'));
+  assert.doesNotMatch(layout('Text').xml, /<p:bg>/);
   // 3. A slide on a variant layout that draws on the master's map states it (its own variant light1, equal to the deck's): left to
   // inherit, PowerPoint would draw it on the layout's accent.
   assert.deepEqual(override(slide(5)), master, 'an own-variant slide states the master map');

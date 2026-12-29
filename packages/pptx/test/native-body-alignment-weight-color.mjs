@@ -3,7 +3,8 @@
 // oracle for every value, read run by run.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {unzipSync, strFromU8} from 'fflate';
+import {strFromU8} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import * as nativeBody from '../dist/native-body.js';
 import {FORMER_DESIGN} from './helpers/former-default.mjs';

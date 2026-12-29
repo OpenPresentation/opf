@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-editor",
-  "version": "0.39.0",
+  "version": "0.39.1",
   "description": "Embeddable local OPF editor primitives built on the deterministic renderer.",
   "license": "MIT",
   "type": "module",
@@ -404,6 +404,7 @@
     "test:code-browser": "node test/code-browser.mjs",
     "test:selection-browser": "node test/selection-browser.mjs",
     "test:click-entry-browser": "node test/click-entry-browser.mjs",
+    "test:rtl-entry-browser": "node test/rtl-entry-browser.mjs",
     "test:title-split-editing-browser": "node test/title-split-editing-browser.mjs",
     "test:canvas-a11y-browser": "node test/canvas-a11y-browser.mjs",
     "test:picture-luminance-browser": "node test/picture-luminance-browser.mjs",

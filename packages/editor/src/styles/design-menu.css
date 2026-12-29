@@ -57,6 +57,8 @@
 
 /* ---- the sections ----------------------------------------------------------------------------------------------------------------- */
 .opf-design-menu-tabs + .opf-panel-body { margin-top: 4px; }
+/* Five names of different lengths: a tab is as wide as its name needs, and the rest is shared. */
+.opf-design-menu-popover .opf-design-menu-tabs { grid-auto-columns: minmax(min-content, auto); }
 .opf-design-menu-filter { margin: 6px 12px 0; }
 .opf-design-menu-more { margin: 6px 8px 0; width: calc(100% - 16px); color: var(--opf-ui-accent-strong); }
 .opf-design-menu-group-label:empty { display: none; }
@@ -89,11 +91,18 @@
 .opf-design-menu-list[data-section="colors"],
 .opf-design-menu-list[data-section="layout"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .opf-design-menu-swatches { display: inline-flex; flex: none; overflow: hidden; border: 1px solid var(--opf-ui-border-strong); border-radius: var(--opf-ui-radius-sm); }
-.opf-design-menu-swatch { width: 9px; height: 16px; }
+.opf-design-menu-swatch { width: 8px; height: 16px; }
 /* Every name of the default catalog fits a column at 360px: the room comes from the chip and the spacing, not the type. */
-.opf-design-menu-list[data-section="colors"] { padding-inline: 6px; }
-.opf-design-menu-item[data-section="colors"] { gap: 6px; padding-inline: 6px; }
+.opf-design-menu-list[data-section="colors"] { padding-inline: 4px; }
+.opf-design-menu-item[data-section="colors"] { gap: 4px; padding-inline: 5px; }
 .opf-design-menu-item[data-section="colors"] .opf-design-menu-check { margin-inline-start: 0; }
+
+/* Background: the four styles two by two, each a small slide in the deck's own colors on it. */
+.opf-design-menu-list[data-section="background"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 10px; }
+.opf-design-menu-item[data-section="background"] { position: relative; flex-direction: column; align-items: stretch; gap: 5px; padding: 5px 5px 6px; border-radius: var(--opf-ui-radius-md); }
+.opf-design-menu-item[data-section="background"] .opf-design-menu-thumb { width: auto; height: 72px; }
+.opf-design-menu-item[data-section="background"][aria-checked="true"] .opf-design-menu-thumb { border-color: var(--opf-ui-ring); }
+.opf-design-menu-item[data-section="background"] .opf-design-menu-check { position: absolute; bottom: 8px; inset-inline-end: 8px; }
 
 /* Fonts: "Ag" and the name in the scheme's own face, grouped by type. */
 .opf-design-menu-font-group { display: flex; flex-direction: column; gap: 2px; }

@@ -1,9 +1,10 @@
 // DD-31 (opf#1628): chartex text keeps the color the preview draws, in PowerPoint too.
 //
 // A classic chart (c: parts) may name the mapped scheme values bg1, tx1, bg2 and tx2, which PowerPoint resolves through the slide's color map.
-// A chartex part may not: PowerPoint 16 drew a funnel's bg1 value labels yellow on studio (a theme without a yellow) and chose its own color
-// per stage for tx1 labels. So a chartex part writes its text in literal sRGB, and its scheme fills and lines as the theme slot after the
-// slide's map (dk1, lt1, dk2, lt2).
+// A chartex part names them too, in the chart part and in its style part alike: PowerPoint 16 follows a background style only where both do
+// (measured 2026-12-27). The exception is a funnel's labels: PowerPoint 16 drew bg1 value labels yellow on studio (a theme without a yellow)
+// and chose its own color per stage for tx1 labels, so they are literal sRGB. This test compares the colors the parts resolve to
+// (unzipDrawn's literalChartexText); section 3 checks how they are written.
 // PowerPoint draws waterfall, histogram, Pareto and funnel labels in the style part's data-label color (cs:defRPr) whatever their cx:txPr
 // says (native checks 2026-12-05), so the style part carries each chart's label color. A funnel's label PowerPoint draws light on a bar of
 // relative luminance under 0.45 and dark on any other; it keeps a written white or near-black label on bars of its side and recolors any
@@ -11,7 +12,7 @@
 // #111111), and the file writes the one of those that makes PowerPoint draw the same. A stage whose label reads under 4.5:1 is reported by both
 // engines (funnel-label-contrast, info); a stage the scheme colors never is (DD-41: core funnelStepColors moves it off a mid-tone bar).
 import assert from 'node:assert/strict';
-import {unzipSync} from 'fflate';
+import {unzipDrawn as unzipSync} from './helpers/drawn-colors.mjs';
 import {toPptx, fromPptx, toSvg} from './helpers/default-catalog.mjs';
 import {colorContrast, FUNNEL_DARK_LABEL_MIN, FUNNEL_LABEL_LIGHT_BELOW, FUNNEL_LABEL_MIN_CONTRAST, FUNNEL_WHITE_LABEL_MAX, funnelLabelColor} from '@openpresentation/opf/composition';
 import {writeChartexSchemeColors} from '../src/theme-colors.js';
@@ -21,7 +22,7 @@ const stages = {columns: ['Stage', 'Accounts'], rows: [['Visit', 400], ['Trial',
 const STAGE_COLORS = ['#1B7F79', '#F4D35E', '#C0392B', '#E8E8E8'];
 const DARK = {background: 'dark2'};
 const parts = bytes => {
-  const entries = unzipSync(bytes);
+  const entries = unzipSync(bytes, {literalChartexText: true});
   return Object.fromEntries(Object.keys(entries).filter(name => /^ppt\/charts\/(?:chartEx|style)\d+\.xml$/.test(name)).map(name => [name, decoder.decode(entries[name])]));
 };
 const chartexOf = files => Object.entries(files).filter(([name]) => /chartEx\d+\.xml$/.test(name)).map(([, xml]) => xml);
@@ -160,7 +161,7 @@ let checks = 0;
   }
 }
 
-// 2. Every chartex type on light and dark grounds: no mapped scheme value in a chartex part or its style part, and literal text.
+// 2. Every chartex type on light and dark grounds: every color of a chartex part and its style part resolves through the slide's map.
 {
   const charts = [
     {type: 'treemap', data: stages},
@@ -176,25 +177,29 @@ let checks = 0;
     const chartex = Object.keys(files).filter(file => /chartEx/.test(file));
     assert.ok(chartex.length >= 5, `${name}: chartex parts`);
     for (const [file, xml] of Object.entries(files)) {
-      assert.doesNotMatch(xml, MAPPED, `${name}: ${file} names no mapped scheme value`);
-      for (const body of textBodies(xml)) assert.doesNotMatch(body, /<a:schemeClr\b/, `${name}: ${file} text is literal`);
-      for (const body of xml.matchAll(/<cs:(?:fontRef|defRPr)\b[\s\S]*?<\/cs:(?:fontRef|defRPr)>/g)) assert.doesNotMatch(body[0], /<a:schemeClr\b/, `${name}: ${file} style text is literal`);
+      assert.doesNotMatch(xml, MAPPED, `${name}: every role of ${file} resolves`);
+      for (const body of textBodies(xml)) assert.doesNotMatch(body, /<a:schemeClr\b/, `${name}: ${file} text resolves`);
+      for (const body of xml.matchAll(/<cs:(?:fontRef|defRPr)\b[\s\S]*?<\/cs:(?:fontRef|defRPr)>/g)) assert.doesNotMatch(body[0], /<a:schemeClr\b/, `${name}: ${file} style text resolves`);
     }
     checks += 2;
   }
 }
 
-// 3. writeChartexSchemeColors: mapped values become the slot of the slide's map, a permuted accent stays literal, text stays literal.
+// 3. writeChartexSchemeColors: a role stays a role in both parts, a permuted accent stays literal.
 {
   const table = new Map([['111111', {value: 'tx1'}], ['222222', {value: 'bg1', lumMod: 85000}], ['333333', {value: 'accent1'}], ['444444', {value: 'accent2'}]]);
   const map = {bg1: 'dk2', tx1: 'lt1', bg2: 'dk1', tx2: 'lt2', accent1: 'accent1', accent2: 'accent4', accent3: 'accent3', accent4: 'accent2', accent5: 'accent5', accent6: 'accent6'};
   const fill = hex => `<a:solidFill><a:srgbClr val="${hex}"/></a:solidFill>`;
   const xml = `<cx:spPr>${fill('111111')}${fill('222222')}${fill('333333')}${fill('444444')}</cx:spPr><cx:txPr>${fill('111111')}</cx:txPr><cs:chartArea><cs:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill></cs:spPr><cs:fontRef idx="minor">${fill('111111').slice(13, -14)}</cs:fontRef></cs:chartArea>`;
   assert.equal(writeChartexSchemeColors(xml, table, new Set(), map),
-    '<cx:spPr><a:solidFill><a:schemeClr val="lt1"></a:schemeClr></a:solidFill><a:solidFill><a:schemeClr val="dk2"><a:lumMod val="85000"/></a:schemeClr></a:solidFill>' +
-    `<a:solidFill><a:schemeClr val="accent1"></a:schemeClr></a:solidFill>${fill('444444')}</cx:spPr><cx:txPr>${fill('111111')}</cx:txPr>` +
-    '<cs:chartArea><cs:spPr><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></cs:spPr><cs:fontRef idx="minor"><a:srgbClr val="111111"/></cs:fontRef></cs:chartArea>');
-  checks += 1;
+    '<cx:spPr><a:solidFill><a:schemeClr val="tx1"></a:schemeClr></a:solidFill><a:solidFill><a:schemeClr val="bg1"><a:lumMod val="85000"/></a:schemeClr></a:solidFill>' +
+    `<a:solidFill><a:schemeClr val="accent1"></a:schemeClr></a:solidFill>${fill('444444')}</cx:spPr><cx:txPr>${fill('111111').replace('<a:srgbClr val="111111"/>', '<a:schemeClr val="tx1"></a:schemeClr>')}</cx:txPr>` +
+    '<cs:chartArea><cs:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill></cs:spPr><cs:fontRef idx="minor"><a:schemeClr val="tx1"></a:schemeClr></cs:fontRef></cs:chartArea>');
+  // The background color as text is only ever a label on a mark: the slot of the slide's map, which stays. A funnel's labels stay literal.
+  const label = new Map([['111111', {value: 'bg1'}]]), labels = `<cx:dataLabels><cx:txPr>${fill('111111')}</cx:txPr></cx:dataLabels>`;
+  assert.match(writeChartexSchemeColors(labels, label, new Set(), map), /<a:schemeClr val="dk2">/);
+  assert.equal(writeChartexSchemeColors(labels, label, new Set(), map, {funnel: true}), labels);
+  checks += 3;
 }
 
 // 4. The funnel's labels import back to the same chart (the default value labels are no option).

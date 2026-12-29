@@ -72,7 +72,11 @@ export const CURRENT_SEVEN_FIXTURE='packages/pptx/test/fixtures/chartex-fallback
 // ppt/charts/chart7.xml, the inner plot of a bar chart with a value below zero), `decks` and `decks['all-seven']` are byte-identical. Previous: 3a7ca75941861272bcbba334e7f7668d73fca57035db8bc359f2c74945145e60, 188341 bytes.
 // Chart and column defaults (2026-12-23, the owner's yes to the drawing changes with before and after pictures): the fixture's `source` review record and `entries` export hashes moved
 // (review-chartex-fallback-archives.mjs against origin/main 2c6d2c097: the bar gap (gapWidth 80, was 150), the caption edge and the column gap of the slide layouts' placeholders), `decks` and `decks['all-seven']` are byte-identical. Previous: 0e2382273294f345c75f46877be76d0adea2bea5b7a5c8863f376a62c14b26a3.
-export const CURRENT_SEVEN_FIXTURE_SHA256='31e101597a68a20f375beb07bd98d4c65a40f31897120a06815cc5b852c1b00f';
+// PowerPoint background styles (opf#1981, 2026-12-28, the owner's request that every exported object follows PowerPoint's color map): the fixture's `source` review record and `entries` export hashes moved
+// (colors that follow the background styles are theme colors with transforms, and a slide leaves a background that repeats the deck's to the master; every color is as before when the file opens), `decks` and `decks['all-seven']` are byte-identical. Previous: 31e101597a68a20f375beb07bd98d4c65a40f31897120a06815cc5b852c1b00f, 194374 bytes.
+// White cards on the light2 background (2026-12-28): the fixture's `source` review record and `entries` export hashes moved (the two slide layouts drawn on light2 say bg2="lt1"
+// in their color map, nothing else), `decks` and `decks['all-seven']` are byte-identical. Previous: 43b9fba7e83a37f5b12915b937ce9acc40866b7daef8b56be239670f20d9393e, 196042 bytes.
+export const CURRENT_SEVEN_FIXTURE_SHA256='2471e03a2e751f0c019ef6d4d374d8248360cabbacc4a14d797a93ba082f47c1';
 export const CURRENT_VALUE_PROFILE='seven-chart-treemap-single-value-edit-v1';
 export function currentSevenSource(root=fileURLToPath(new URL('../../',import.meta.url))){
  const bytes=fs.readFileSync(path.join(root,CURRENT_SEVEN_FIXTURE));

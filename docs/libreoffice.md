@@ -187,6 +187,38 @@ What each verb means for LibreOffice
 | `probe` | `not-run` | the runner does not read LibreOffice's object model; LibreOffice's PowerPoint copy is there for the round-trip step |
 | `resave` | `done`, or `failed` when LibreOffice wrote no copy | the PPTX re-export; `import` is OPF's import of that copy |
 
+### Edits
+
+`node scripts/libreoffice/edits.mjs --run <output folder>` checks that a deck can be edited in LibreOffice and come back. It takes the
+qualification decks of a finished run (`opf` profile) and makes eight edits, each on a freshly opened file: retype a table cell, refill
+it, add a row, delete a row, change a web link, add a paragraph, move a shape, and double the first number of every chart. LibreOffice
+writes a PowerPoint copy after each, OPF reads the copy, and `edit-checks.mjs` looks for the edit: the first seven are the PowerPoint
+driver's cases, so the results compare. A moved shape is measured in the copy itself, against LibreOffice's unedited copy.
+
+The edits run through LibreOffice's own Python (`scripts/native-acceptance/apps/impress/impress-edits.py`), one headless LibreOffice
+per process (`--processes`). LibreOffice crashes now and then under this remote control, on different edits each time; the script starts
+it again and the report counts the crashes. Results: `edits.md`, `edits.json` and `verbs.edits` in each `result.json`.
+
+A chart's own labels follow its numbers. A few charts also have numbers that OPF draws as text boxes over the chart (stack totals); those keep
+the old value, and the report counts the charts that have them (opf#1295).
+
+## How the slides look
+
+After the runner, the nightly compares every slide of the qualification decks with OPF's preview and classifies it with the same step
+as the Keynote and PowerPoint runs:
+
+```sh
+pnpm native impress --from-run <out>/native --inputs <out>/inputs --previews <qualification build>/preview
+```
+
+Only the `opf` font profile is judged, and not the exports written for another reader (`reader-keynote`). A slide whose difference is
+recorded in `scripts/native-acceptance/known/impress.json` counts as known; any other slide over the threshold is **new**, gets a
+side-by-side sheet in `native/sheets/` and is listed in the job summary and `look.txt`. The runner's own `pass` does not cover this: it
+checks text, content and structure, so a chart drawn wrong can pass there. On 2026-12-27 (OPF 0.38.4, commit 943afd12e, LibreOffice
+26.8.2.2) 90 of 857 slides carried a known difference; what readers notice most: shaded ranges and bullet charts, the chart types
+LibreOffice does not support, area charts with gaps or overlapping series, pictures shown whole inside a shape, tiled backgrounds,
+Arabic text, and tables in right-to-left languages.
+
 The runner's defects and differences stay in `results.json`. A case that did not export, and a retained PPTX whose exporter is
 unknown (`issue-925-original`), have no native result; `--profiles none` writes none. The runner validates every file against the
 format's schemas and fails (exit 2) when one does not validate.
