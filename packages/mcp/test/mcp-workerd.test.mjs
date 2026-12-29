@@ -152,7 +152,9 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// the branch's bytes, rounded up to 1,000 bytes: 1,592,000. The unminified and minified ceilings still hold.
 	// The key renames of 0.39 (`tags` to `keywords`, a speaker's `title` to `role`) with their findings, fixes and hints, measured on
 	// 2026-12-27: they add 966 gzip bytes to main c11ef62b, which fits under the ceiling set for the picture libraries.
-	assert.ok(compressed < 1_592_000, `${compressed} gzip bytes`);
+	// 0.40 (opf#1957 and opf#1954, diagrams from lists and overlay shape options): 1,593,092 gzip bytes; back to 3% above, rounded up to
+	// 1,000 bytes: 1,641,000.
+	assert.ok(compressed < 1_641_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {
