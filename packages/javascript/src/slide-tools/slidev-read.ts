@@ -108,7 +108,11 @@ export function fromSlidev(markdown: string, options: FromSlideToolOptions = {})
     const ground = oneLine(front.background) ?? oneLine(front.backgroundImage), picture = isRecord(front.image) ? oneLine(front.image.src) : oneLine(front.image), size = oneLine(front.backgroundSize);
     const placed = /^(image|iframe)-(left|right)$/.exec(layout), url = oneLine(front.url), placement = { edge: placed?.[2] === "left" ? "start" : "end", size: 0.5 };
     if (placed?.[1] === "image" && picture) slide.blocks = [{ image: size === "contain" ? { src: source(picture), fit: "contain" } : source(picture), placement }];
-    else if (url && /^https:/.test(url) && /^iframe/.test(layout)) { const embed = { embed: url }; if (placed) slide.blocks = [{ ...embed, placement }]; else content.push({ kind: "block", payload: embed, range }); }
+    else if (url && /^https:/.test(url) && /^iframe/.test(layout)) {
+      // A frame has no place at the slide's edge in OPF, as a picture has: it stands in a column beside the words.
+      const frame: Item = { kind: "block", payload: { embed: url }, range };
+      content = !placed || !content.length ? [...content, frame] : [{ kind: "columns", columns: placed[2] === "left" ? [[frame], content] : [content, [frame]], tracks: 2, range }];
+    }
     else if (url && /^iframe/.test(layout)) lost(host, "A frame that shows a page without an https address", range);
     const background = layout === "image" && picture ? picture : ground;
     if (background) setBackground(slide, background, layout === "cover" || layout === "intro" || layout === "section", size, source);
